@@ -1,0 +1,595 @@
+[DOCUMENT]
+TITLE: C++ interval values, endpoints and set queries
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000701
+TITLE: Interval types, initial storage and independent value copies
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Interval<Boundary, Info>`` shall own two boundary objects and one metadata
+object, expose their types as ``boundary_type`` and ``info_type``, and use
+``Info`` to select endpoint openness, special boundary representations and
+admitted empty/extended values. A metadata-based special-boundary encoding
+shall not be combined with a boundary type whose numerical limits already
+provide infinity. ``Rational_Interval`` shall use canonical ``mpq_class``
+boundaries with open endpoints available. ``Integer_Interval`` shall use
+``mpz_class`` boundaries with closed endpoints. Both presets shall admit
+empty intervals and represent unbounded endpoints through metadata; their
+concrete intervals shall exclude infinity as an element.
+
+Default construction shall default-construct the owned boundary and metadata
+objects. It shall not establish a common empty or universe value across all
+boundary types. Callers shall initialize an interval with a supported
+construction, assignment or build operation before using its numerical
+value. Construction from a supported scalar, interval or degenerate element
+shall have the value meaning of the corresponding assignment operation.
+
+Copy construction and same-type copy assignment of initialized valid
+intervals shall preserve the represented interval, active boundary values
+and metadata. Their owned storage shall be independent; changing or destroying
+one object shall not change the other's value. Same-object assignment shall
+preserve the value and return that object's reference. Distinct-object copy
+assignment shall return the destination reference. Destruction shall release
+the owned boundary and metadata objects. Copying shall require the resources
+and failure guarantees of their ordinary scalar/metadata copies; no strong
+rollback guarantee shall be inferred when an underlying copy throws.
+
+Boundary values and metadata shall satisfy their numerical and representation
+contracts. Source/destination objects shall be live and initialized for any
+operation that reads their values. Callers shall synchronize overlapping
+modifications and respect the scalar operations' shared-temporary and FPU
+prerequisites. Storage construction and same-type copying shall add no
+library-initialization or numerical-rounding prerequisite.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Members belong to
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``; free functions and
+preset aliases belong to PPL. Template forms below denote admitted instantiations.
+
+.. code-block:: cpp
+
+   template <typename Boundary, typename Info> class Interval;
+   typedef Interval<mpq_class, Rational_Interval_Info> Rational_Interval;
+   typedef Interval<mpz_class, Integer_Interval_Info> Integer_Interval;
+
+   Interval();
+   template <typename T> explicit Interval(const T& source);
+   Interval(const Interval& source);
+   Interval& operator=(const Interval& source);
+   ~Interval();
+<<<
+RATIONALE: >>>
+Explicit ownership and initial-state rules permit temporary storage without making an uninitialized native endpoint into a usable numerical value. Copies preserve independently mutable interval values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check preset type/policy traits, initialization before native reads, independent copies and assignments, self-assignment, source destruction, open endpoints, empty/universe values and large GMP endpoint allocation.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
+``tests/intervalvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000702
+TITLE: Interval endpoint and metadata references
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a live interval, mutable ``lower()``, ``upper()`` and ``info()`` shall
+return references to its owned lower boundary, upper boundary and metadata
+objects. Their const overloads shall return const references to those same
+objects, without copying or changing them. The references shall retain their
+owner storage identities across value assignments and swaps and shall remain
+valid until the owner is destroyed.
+
+Callers that read an endpoint shall ensure that its payload is initialized
+and meaningful for the current representation. A metadata-encoded unbounded
+endpoint shall not imply a readable numerical payload. Callers that mutate
+an endpoint or metadata directly shall establish a valid complete
+representation, including canonical rational values and consistent openness
+and special-boundary flags, before another interval operation reads it.
+Direct mutation shall not automatically perform numerical conversion,
+normalize the interval or repair other fields.
+
+Access itself shall require no library initialization or FPU setup. Reads
+shall be synchronized with overlapping owner modification; numerical writes
+shall obey the written scalar's prerequisites.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Members belong to
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``; free functions and
+preset aliases belong to PPL. Template forms below denote admitted instantiations.
+
+.. code-block:: cpp
+
+   Boundary& lower();
+   const Boundary& lower() const;
+   Boundary& upper();
+   const Boundary& upper() const;
+   Info& info();
+   const Info& info() const;
+<<<
+RATIONALE: >>>
+Borrowed storage references permit controlled endpoint updates while retaining ownership and making representation responsibilities explicit.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check reference types/address identity, const/mutable correspondence, retained identities after assignments/swaps, valid canonical endpoint mutation and explicit metadata changes without implicit normalization.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
+``tests/intervalvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000703
+TITLE: Interval shape and endpoint classification
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an initialized valid interval, ``is_empty()`` shall report whether its
+lower/upper endpoint predicates admit no common value; ``is_singleton()``
+shall report a single admitted value. Openness at equal finite endpoints
+shall distinguish an empty interval from a closed singleton.
+
+``lower_is_open()`` and ``upper_is_open()`` shall report whether the
+respective endpoint value is excluded under the boundary/metadata policy.
+The boundary-infinity queries shall identify outward unbounded endpoints.
+The domain-infimum/supremum queries shall identify the selected numerical
+domain's least/greatest extent, which may be a finite native limit in a
+bounded domain. ``is_bounded()`` shall return true exactly when neither
+endpoint is an outward boundary infinity. ``is_universe()`` shall return
+true exactly when the represented interval contains every value of the
+configured number carrier. Its endpoints shall reach the domain's infimum
+and supremum, and shall include those extent values whenever they belong
+to the carrier. Opening a finite domain-limit endpoint, or excluding an
+infinite endpoint admitted as an element of an extended carrier, shall
+therefore prevent the universe classification. A bounded numerical domain
+can have a bounded universe representation.
+
+For policies admitting actual extended infinity values, ``infinity_sign()``
+shall return ``1`` when the lower endpoint is reverse positive infinity,
+``-1`` when the upper endpoint is reverse negative infinity, and ``0``
+otherwise, checking the lower case first. Ordinary finite intervals and the
+real-unbounded universe shall return zero.
+
+These queries shall preserve endpoint and metadata values. They shall require
+initialized valid representations, sufficient comparison resources,
+synchronization against modification, and the comparisons' scalar/FPU and
+shared-temporary prerequisites. They shall add no initialization requirement.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Members belong to
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``; free functions and
+preset aliases belong to PPL. Template forms below denote admitted instantiations.
+
+.. code-block:: cpp
+
+   bool is_empty() const;
+   bool is_singleton() const;
+   bool lower_is_open() const;
+   bool upper_is_open() const;
+   bool lower_is_boundary_infinity() const;
+   bool upper_is_boundary_infinity() const;
+   bool lower_is_domain_inf() const;
+   bool upper_is_domain_sup() const;
+   bool is_bounded() const;
+   bool is_universe() const;
+   int infinity_sign() const;
+<<<
+RATIONALE: >>>
+Shape, openness, unboundedness and the selected endpoint domain are separate properties; finite native domain limits must not be confused with infinity.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every open/closed finite endpoint combination, reversed and equal endpoints, empty/singleton values, rays, universe, bounded native domain limits and admitted extended infinity singletons, preserving all inspected values.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
+``tests/intervalvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000704
+TITLE: Exact interval set comparisons
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For initialized valid intervals and admitted scalar singleton operands,
+``contains(y)`` shall report set inclusion of the argument in the receiving
+interval. ``strictly_contains(y)`` shall report inclusion with unequal
+represented sets. ``is_disjoint_from(y)`` shall report that the two sets have
+empty intersection. The interval comparison operators ``==`` and ``!=``
+shall report represented-set equality and its complement. These operators
+shall apply when at least one operand is an interval; they shall not change
+the raw scalar operators' contracts.
+
+Every interval shall contain the empty interval. The empty interval shall
+strictly contain no interval; a nonempty interval shall strictly contain the
+empty interval. Empty operands shall be disjoint from all operands. Equal
+closed endpoints shall have the same singleton meaning regardless of the
+admitted endpoint storage type. Open/closed contact shall determine whether
+touching intervals intersect. An interval with integer endpoints shall not
+thereby discard noninteger interior points.
+
+Mixed representations shall compare their endpoint meanings without changing
+the operands or narrowing an exact value merely to the other's storage
+width. Source values shall be canonical and admissible to their policies;
+comparison resources, shared-temporary serialization, synchronization and
+any required caller-owned FPU state shall follow the scalar comparison
+contracts. No additional library initialization shall be required.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Members belong to
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``; free functions and
+preset aliases belong to PPL. Template forms below denote admitted instantiations.
+
+.. code-block:: cpp
+
+   template <typename T> bool contains(const T& y) const;
+   template <typename T> bool strictly_contains(const T& y) const;
+   template <typename T> bool is_disjoint_from(const T& y) const;
+   template <typename T1, typename T2> bool operator==(const T1& x, const T2& y);
+   template <typename T1, typename T2> bool operator!=(const T1& x, const T2& y);
+<<<
+RATIONALE: >>>
+Exact inclusion and disjointness must preserve endpoint topology and set meaning across admitted scalar representations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent rational membership predicates for exhaustive finite open/closed interval pairs and scalar points. Check empty identities, proper inclusion, equality symmetry, touching endpoints, rays/universe and mixed rational/integer/native representations.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
+``tests/intervalvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000705
+TITLE: Interval closure and endpoint exclusion
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``is_always_topologically_closed()`` shall return true exactly when the
+metadata policy cannot store open endpoints. ``is_topologically_closed()``
+shall return true for that policy, for an empty interval, or when every
+finite endpoint is closed. An outward infinite endpoint shall not prevent
+this real-topology closure classification.
+
+``topological_closure_assign()`` shall retain empty intervals and clear
+openness at each finite endpoint of a nonempty interval when openness is
+supported. It shall preserve numerical endpoints and outward unbounded
+endpoints. For ordinary real intervals excluding infinity as an element,
+the represented result shall be their real topological closure under the
+admitted endpoint policy. Closure shall be idempotent.
+
+For a nonempty interval with openness support, ``remove_inf()`` shall mark
+its lower endpoint open and ``remove_sup()`` its upper endpoint open. These
+operations shall exclude a currently included finite infimum/supremum; they
+shall not move the numerical endpoints. Opening an endpoint of a singleton
+may make it empty. For a policy without openness support both calls shall
+leave the interval unchanged.
+
+Objects shall be live, initialized and valid, and permit any resulting empty
+value. Callers shall synchronize modification. The flag operations shall
+perform no scalar arithmetic or result-handler dispatch; queries shall
+retain their underlying endpoint-comparison prerequisites.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Members belong to
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``; free functions and
+preset aliases belong to PPL. Template forms below denote admitted instantiations.
+
+.. code-block:: cpp
+
+   static bool is_always_topologically_closed();
+   bool is_topologically_closed() const;
+   void topological_closure_assign();
+   void remove_inf();
+   void remove_sup();
+<<<
+RATIONALE: >>>
+Finite openness determines real topological closure. Removing an infimum or supremum is an endpoint-exclusion operation, including when that endpoint is finite.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all finite endpoint openness combinations, singleton/empty values, rays and universe, numeric endpoint preservation, closure idempotence, finite endpoint exclusion and the closed-only policy no-op.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
+``tests/intervalvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000706
+TITLE: Interval swap and owned boundary memory
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For two initialized valid intervals of the same type, member ``m_swap``
+and related ``swap`` shall exchange both owned boundary values and the
+metadata as one successful interval value exchange. Same-object swap shall
+preserve the represented interval. Retained endpoint and metadata references
+shall remain attached to their original owner storage and observe the
+exchanged contents. Swap shall require the underlying scalar and metadata
+swap resources; it shall not promise rollback if one of those operations
+throws.
+
+For PPL's nonallocating interval metadata policies,
+``external_memory_in_bytes()`` shall equal the sum of the owned lower and
+upper scalar external-memory metrics. ``total_memory_in_bytes()`` shall
+equal ``sizeof(*this)`` plus that external size. GMP endpoint metrics shall
+include retained allocated limbs according to their scalar memory contracts;
+native scalar endpoints shall add no external allocation. These queries
+shall preserve numerical values, metadata and borrowed storage identities.
+Their sums shall fit ``memory_size_type``. A user-defined metadata extension
+that owns additional external allocation shall require its own accounting
+contract.
+
+Objects shall be live and represent initialized valid intervals. Swap shall
+support valid metadata-encoded unbounded endpoints without reading an
+indeterminate inactive native payload as a numerical value. Callers shall
+synchronize mutation and inspection. Swaps and memory queries
+shall add no numerical-rounding or library-initialization requirement.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Members belong to
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``; free functions and
+preset aliases belong to PPL. Template forms below denote admitted instantiations.
+
+.. code-block:: cpp
+
+   void m_swap(Interval& other);
+   template <typename Boundary, typename Info>
+   void swap(Interval<Boundary, Info>& x, Interval<Boundary, Info>& y);
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+Endpoint storage and metadata together determine the value. Owned scalar allocation must be counted independently of significant numerical digits.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check distinct/self swaps of finite/open, empty and universe intervals, retained storage references, independent later mutation and large GMP allocations. Compare scalar external metrics with interval sums and total object size.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
+``tests/intervalvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000707
+TITLE: Interval endpoint constraint views
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a nonempty initialized valid interval, ``lower_constraint()`` shall
+return an interval-constraint object with the lower endpoint's relation and
+cutoff; ``upper_constraint()`` shall do the corresponding upper endpoint.
+A finite open lower endpoint shall use ``V_GT`` and a closed lower endpoint
+``V_GE``; finite open/closed upper endpoints shall use ``V_LT``/``V_LE``.
+A metadata-encoded special unbounded endpoint shall produce an unconstrained
+``V_LGE`` constraint with no initialized cutoff required.
+
+For an effective numerical cutoff, the returned object shall use the default
+storage criterion of [LINK: PPL-SPEC-000684]. A borrowed cutoff shall refer
+to that same owned boundary and reflect its later valid numerical changes;
+an owned cutoff shall retain an independent snapshot. In both cases the
+returned relation shall be a snapshot of the relation at construction and
+shall not change when the interval's metadata changes later. Borrowed
+constraints shall not outlive their interval owner.
+
+These queries shall preserve the interval. The interval shall be nonempty,
+and callers shall not read an unconstrained returned object's unbound
+cutoff. Lifetimes, canonical numerical representation, sufficient copy
+resources, synchronization and comparison prerequisites shall follow
+[LINK: PPL-SPEC-000684] and the interval classification contracts.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Members belong to
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``; free functions and
+preset aliases belong to PPL. Template forms below denote admitted instantiations.
+
+.. code-block:: cpp
+
+   I_Constraint<boundary_type> lower_constraint() const;
+   I_Constraint<boundary_type> upper_constraint() const;
+<<<
+RATIONALE: >>>
+A boundary view combines a relation snapshot with the selected cutoff ownership; relation metadata must not be mistaken for a live link to later topology changes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check each finite open/closed relation, unbounded special endpoints, borrowed GMP addresses and later value changes, independent native cutoff copies, relation snapshots after metadata changes and valid owner lifetimes.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
+``tests/intervalvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000708
+TITLE: Interpreting logical interval emptiness flags
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``check_empty(result)`` shall interpret the logical shape possibilities of
+[LINK: PPL-SPEC-000681]. An explicit ``I_EMPTY`` shape field shall return
+true without needing an endpoint emptiness calculation. An explicit
+``I_NOT_EMPTY`` shape field shall return false. For every other shape field,
+the query shall report the receiving interval's actual endpoint emptiness.
+Other status bits shall not change this interpretation.
+
+The input shall use the logical ``I_Result`` bit protocol. It shall not be
+an unrelated scalar ``Result`` or an unconverted packing of endpoint result
+codes. Explicit shape claims shall be supplied consistently with the
+operation whose result they describe when the caller uses this return value
+to decide that operation's actual emptiness. This helper shall not validate
+those claims against the interval's geometry.
+
+The receiving object shall have an initialized valid representation whenever
+an endpoint calculation is required. The query shall preserve it and retain
+the scalar comparison, synchronization and resource prerequisites of
+``is_empty()``. It shall require no additional initialization.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``. Members belong to
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``; free functions and
+preset aliases belong to PPL. Template forms below denote admitted instantiations.
+
+.. code-block:: cpp
+
+   bool check_empty(I_Result result) const;
+<<<
+RATIONALE: >>>
+A logical result can carry a definite shape or defer the decision to the represented endpoints. Explicit shape claims and scalar endpoint results are different protocols.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check definite empty/nonempty shape records, uncertain alternative sets, status-only records and combined status flags on empty, finite nonempty and universe intervals, preserving the receiver and comparing deferred answers with independent set emptiness.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
+``tests/intervalvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

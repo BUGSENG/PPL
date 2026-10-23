@@ -609,19 +609,24 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
     @satisfies PPL-SPEC-000346 Converts finite native values at floating range limits. */
 PPL_DECLARE_FUNC1_A(assign_r)
 /*! @satisfies PPL-SPEC-000325 Assigns the exact finite native floor value.
-    @satisfies PPL-SPEC-000511 Preserves an unbounded integral floor value. */
+    @satisfies PPL-SPEC-000511 Preserves an unbounded integral floor value.
+    @satisfies PPL-SPEC-000835 Preserves finite same-storage native integer values. */
 PPL_DECLARE_FUNC1_A(floor_assign_r)
 /*! @satisfies PPL-SPEC-000325 Assigns the exact finite native ceiling value.
-    @satisfies PPL-SPEC-000511 Preserves an unbounded integral ceiling value. */
+    @satisfies PPL-SPEC-000511 Preserves an unbounded integral ceiling value.
+    @satisfies PPL-SPEC-000835 Preserves finite same-storage native integer values. */
 PPL_DECLARE_FUNC1_A(ceil_assign_r)
 /*! @satisfies PPL-SPEC-000325 Assigns exact finite native truncation.
-    @satisfies PPL-SPEC-000511 Preserves an unbounded integral truncation value. */
+    @satisfies PPL-SPEC-000511 Preserves an unbounded integral truncation value.
+    @satisfies PPL-SPEC-000835 Preserves finite same-storage native integer values. */
 PPL_DECLARE_FUNC1_A(trunc_assign_r)
 /*! @satisfies PPL-SPEC-000326 Assigns exact finite native negation.
-    @satisfies PPL-SPEC-000511 Assigns exact unbounded integer negation. */
+    @satisfies PPL-SPEC-000511 Assigns exact unbounded integer negation.
+    @satisfies PPL-SPEC-000836 Assigns native integer negation or absolute value with range outcomes. */
 PPL_DECLARE_FUNC1_A(neg_assign_r)
 /*! @satisfies PPL-SPEC-000326 Assigns the exact finite native absolute value.
-    @satisfies PPL-SPEC-000511 Assigns exact unbounded integer absolute value. */
+    @satisfies PPL-SPEC-000511 Assigns exact unbounded integer absolute value.
+    @satisfies PPL-SPEC-000836 Assigns native integer negation or absolute value with range outcomes. */
 PPL_DECLARE_FUNC1_A(abs_assign_r)
 /*! @satisfies PPL-SPEC-000501 Assigns a rounded nonnegative native square root.
     @satisfies PPL-SPEC-000502 Assigns a rational precision-grid square-root bound.
@@ -668,26 +673,37 @@ typename Enable_If<Is_Native_Or_Checked<To>::value \
 
 /*! @satisfies PPL-SPEC-000481 Assigns finite native floating-point addition.
     @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes.
-    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer sum. */
+    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer sum.
+    @satisfies PPL-SPEC-000831 Assigns exact same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Reports native integer finite-range outcomes. */
 PPL_DECLARE_FUNC2(add_assign_r)
 /*! @satisfies PPL-SPEC-000481 Assigns finite native floating-point subtraction.
     @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes.
-    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer difference. */
+    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer difference.
+    @satisfies PPL-SPEC-000831 Assigns exact same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Reports native integer finite-range outcomes. */
 PPL_DECLARE_FUNC2(sub_assign_r)
 /*! @satisfies PPL-SPEC-000482 Assigns finite native floating-point multiplication.
     @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes.
-    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer product. */
+    @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer product.
+    @satisfies PPL-SPEC-000831 Assigns exact same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Reports native integer finite-range outcomes. */
 PPL_DECLARE_FUNC2(mul_assign_r)
 /*! @satisfies PPL-SPEC-000483 Assigns finite native floating-point division.
     @satisfies PPL-SPEC-000484 Returns native arithmetic rounding outcomes.
-    @satisfies PPL-SPEC-000513 Assigns a directed unbounded integer quotient. */
+    @satisfies PPL-SPEC-000513 Assigns a directed unbounded integer quotient.
+    @satisfies PPL-SPEC-000832 Assigns a directed native integer quotient.
+    @satisfies PPL-SPEC-000834 Reports native integer quotient range outcomes. */
 PPL_DECLARE_FUNC2(div_assign_r)
 /*! @satisfies PPL-SPEC-000506 Rounds the exact truncated native quotient.
-    @satisfies PPL-SPEC-000514 Assigns the exact truncated unbounded quotient. */
+    @satisfies PPL-SPEC-000514 Assigns the exact truncated unbounded quotient.
+    @satisfies PPL-SPEC-000833 Assigns an exact native integer truncated quotient or remainder.
+    @satisfies PPL-SPEC-000834 Reports native integer quotient range outcomes. */
 PPL_DECLARE_FUNC2(idiv_assign_r)
 /*! @satisfies PPL-SPEC-000053 Computes the bounded remainder for named assignment.
     @satisfies PPL-SPEC-000507 Assigns the exact finite native remainder.
-    @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder. */
+    @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder.
+    @satisfies PPL-SPEC-000833 Assigns an exact native integer truncated quotient or remainder. */
 PPL_DECLARE_FUNC2(rem_assign_r)
 /*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded gcd. */
 PPL_DECLARE_FUNC2(gcd_assign_r)

@@ -54,12 +54,20 @@ struct Aligned_Traits {
   }
 };
 
+/*! @verifies PPL-SPEC-000806 Checks ordered pending-event ownership, alignment, exact reference identities and the selected lifecycle behavior.
+    @verifies PPL-SPEC-000812
+    @verifies PPL-SPEC-000813
+*/
 bool
 empty_integer_list() {
   W::Pending_List<Integer_Traits> list;
   return list.empty() && list.begin() == list.end() && list.OK();
 }
 
+/*! @verifies PPL-SPEC-000801 Checks ordered pending-event ownership, alignment, exact reference identities and the selected lifecycle behavior.
+    @verifies PPL-SPEC-000806
+    @verifies PPL-SPEC-000812
+*/
 bool
 empty_overaligned_threshold_list() {
   typedef W::Pending_List<Aligned_Traits> List;
@@ -108,6 +116,13 @@ pending_order(List& list, const std::array<unsigned, N>& expected) {
   return i == list.begin() && list.OK();
 }
 
+/*! @verifies PPL-SPEC-000807 Checks ordered pending-event ownership, alignment, exact reference identities and the selected lifecycle behavior.
+    @verifies PPL-SPEC-000808
+    @verifies PPL-SPEC-000809
+    @verifies PPL-SPEC-000810
+    @verifies PPL-SPEC-000811
+    @verifies PPL-SPEC-000812
+*/
 bool
 pending_sorted_recycling_and_references() {
   typedef W::Pending_List<Aligned_Traits> List;
@@ -199,6 +214,10 @@ struct Counted_Traits {
   }
 };
 
+/*! @verifies PPL-SPEC-000806 Checks ordered pending-event ownership, alignment, exact reference identities and the selected lifecycle behavior.
+    @verifies PPL-SPEC-000810
+    @verifies PPL-SPEC-000812
+*/
 bool
 pending_active_and_free_destruction() {
   unsigned called = 0;

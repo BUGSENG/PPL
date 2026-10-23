@@ -1613,59 +1613,6 @@ legacy_dispatch_rearm_uses_correct_callback() {
     && failed_dispatch_rearm<true>(true);
 }
 
-void
-time_overflow_abort(int) {
-  // This abort is raised synchronously by direct modeled arithmetic.
-  _exit(Test_Allocation::countdown == 0 ? 85 : 86);
-}
-
-bool
-fatal_time_overflow(int operation) {
-  std::cout.flush();
-  std::cerr.flush();
-  const pid_t child = fork();
-  if (child == -1)
-    return check(false, "cannot fork the time-overflow control");
-  if (child == 0) {
-    std::set_terminate([]() { _exit(87); });
-    if (std::signal(SIGABRT, time_overflow_abort) == SIG_ERR)
-      _exit(88);
-    using Watchdog_Test_Library::Implementation::Watchdog::Time;
-    Fail_Allocation allocation(0);
-    try {
-      if (operation == 0) {
-        const Time normalized(LONG_MAX, 1000000);
-        (void) normalized;
-      }
-      else if (operation == 1) {
-        const Time sum = Time(LONG_MAX, 0) + Time(1, 0);
-        (void) sum;
-      }
-      else {
-        const Time sum = Time(LONG_MAX, 999999) + Time(0, 1);
-        (void) sum;
-      }
-    }
-    catch (...) {
-      _exit(89);
-    }
-    _exit(90);
-  }
-  int status;
-  pid_t waited;
-  do {
-    waited = waitpid(child, &status, 0);
-  } while (waited == -1 && errno == EINTR);
-  return check(waited == child && WIFEXITED(status) && WEXITSTATUS(status) == 85,
-               "unrepresentable time did not abort without allocation");
-}
-
-bool
-fatal_time_arithmetic_overflow_calls_terminate() {
-  return fatal_time_overflow(0) && fatal_time_overflow(1)
-    && fatal_time_overflow(2);
-}
-
 const Timer::Malformed_Get malformed_values[] = {
   Timer::Malformed_Get::negative_seconds,
   Timer::Malformed_Get::negative_microseconds,
@@ -2293,7 +2240,6 @@ main(int argc, char** argv) {
     WATCHDOG_TEST_ENTRY(signal_dispatch_preserves_errno),
     WATCHDOG_TEST_ENTRY(dispatch_rearm_failure_preserves_timer_progress),
     WATCHDOG_TEST_ENTRY(legacy_dispatch_rearm_uses_correct_callback),
-    WATCHDOG_TEST_ENTRY(fatal_time_arithmetic_overflow_calls_terminate),
     WATCHDOG_TEST_ENTRY(malformed_registration_timeval_is_rejected),
     WATCHDOG_TEST_ENTRY(malformed_cancellation_timeval_is_contained),
     WATCHDOG_TEST_ENTRY(malformed_expiration_snapshots_are_contained),

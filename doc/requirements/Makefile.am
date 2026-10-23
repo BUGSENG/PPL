@@ -103,6 +103,15 @@ specifications/cpp/or-matrices.sdoc \
 specifications/cpp/scalar-ascii.sdoc \
 specifications/cpp/scalar-ordering.sdoc \
 specifications/cpp/interval-conversions.sdoc \
+specifications/cpp/numeric-limits.sdoc \
+specifications/cpp/or-matrix-operations.sdoc \
+specifications/cpp/pending-lists.sdoc \
+specifications/cpp/event-handlers.sdoc \
+specifications/cpp/watchdog-time.sdoc \
+specifications/cpp/interval-values.sdoc \
+specifications/cpp/interval-integer-points.sdoc \
+specifications/cpp/native-integer-arithmetic.sdoc \
+specifications/cpp/native-integer-unary.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

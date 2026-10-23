@@ -109,6 +109,10 @@ db_finite_norms_preserve_independent_copy_histories() {
     && exact_metrics(x, old_y, {{7, 5, 4}});
 }
 
+/*! @verifies PPL-SPEC-000796 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+    @verifies PPL-SPEC-000797
+    @verifies PPL-SPEC-000798
+*/
 bool
 or_finite_norms_preserve_independent_copy_histories() {
   OR x(2), y(2);
@@ -145,6 +149,10 @@ shared_infinities() {
     @verifies PPL-SPEC-000769
 */
 bool db_shared_infinities_do_not_hide_finite_differences() { return shared_infinities<DB>(); }
+/*! @verifies PPL-SPEC-000796 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+    @verifies PPL-SPEC-000797
+    @verifies PPL-SPEC-000798
+*/
 bool or_shared_infinities_do_not_hide_finite_differences() { return shared_infinities<OR>(); }
 
 template <typename Matrix>
@@ -160,6 +168,10 @@ infinite_disagreement() {
     @verifies PPL-SPEC-000769
 */
 bool db_one_sided_infinity_has_infinite_distance() { return infinite_disagreement<DB>(); }
+/*! @verifies PPL-SPEC-000796 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+    @verifies PPL-SPEC-000797
+    @verifies PPL-SPEC-000798
+*/
 bool or_one_sided_infinity_has_infinite_distance() { return infinite_disagreement<OR>(); }
 
 template <typename Matrix>
@@ -189,10 +201,17 @@ empty_and_undefined() {
     @verifies PPL-SPEC-000770
 */
 bool db_empty_and_dimension_rejection_allow_fresh_recovery() { return empty_and_undefined<DB>(); }
+/*! @verifies PPL-SPEC-000796 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+    @verifies PPL-SPEC-000797
+    @verifies PPL-SPEC-000798
+    @verifies PPL-SPEC-000799
+*/
 bool or_empty_and_dimension_rejection_allow_fresh_recovery() { return empty_and_undefined<OR>(); }
 
 // A failed load is only destroyed; no general strong failure guarantee is
 // assumed. A separate fresh load establishes recovery and exact token framing.
+/*! @verifies PPL-SPEC-000792 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_rejects_missing_or_nonnumeric_dimension_tokens() {
   for (const char* text : {"", " \t\n", "dimension", " \nnot-a-dimension"}) {
     OR target(2);
@@ -215,6 +234,8 @@ std::string literal_or_dump(std::size_t cells) {
   return text.str();
 }
 
+/*! @verifies PPL-SPEC-000792 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_rejects_all_truncated_literal_payload_prefixes() {
   for (std::size_t count = 0; count != literal_or_cells.size(); ++count) {
     OR target(1);
@@ -232,6 +253,9 @@ bool or_matrix_rejects_all_truncated_literal_payload_prefixes() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000791 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+    @verifies PPL-SPEC-000792
+*/
 bool or_matrix_concatenated_dumps_preserve_the_following_frame_token() {
   OR empty(3), populated(0);
   std::istringstream input("0\n" + literal_or_dump(literal_or_cells.size())
@@ -403,6 +427,8 @@ or_matrix_nan_rejection_and_restoration() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000795 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool
 or_matrix_checker_propagates_nan_rejection_from_every_cell() {
   bool ok = or_matrix_nan_rejection_and_restoration<int>()
@@ -463,13 +489,19 @@ bool or_reject_special_payload_family() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000792 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_rejects_negative_infinity_and_nan_at_every_rational_cell() {
   return or_reject_special_payload_family<mpq_class>();
 }
+/*! @verifies PPL-SPEC-000792 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_rejects_negative_infinity_and_nan_at_every_integer_cell() {
   return or_reject_special_payload_family<signed char>()
     && or_reject_special_payload_family<mpz_class>();
 }
+/*! @verifies PPL-SPEC-000792 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_rejects_negative_infinity_and_nan_at_every_native_cell() {
   bool good = true;
 #if PPL_SUPPORTED_FLOAT
@@ -491,6 +523,8 @@ bool or_reject_fractional_integer_payload_family() {
       if (!or_payload_frame<Raw>(i, token, false, 0)) return false;
   return true;
 }
+/*! @verifies PPL-SPEC-000792 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_rejects_inexact_integral_cell_payloads() {
   return or_reject_fractional_integer_payload_family<signed char>()
     && or_reject_fractional_integer_payload_family<mpz_class>();
@@ -506,6 +540,8 @@ bool or_reject_nondyadic_native_payload_family() {
     return true;
   }
 }
+/*! @verifies PPL-SPEC-000792 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_rejects_inexact_native_cell_payloads() {
   bool good = true;
 #if PPL_SUPPORTED_FLOAT
@@ -520,16 +556,23 @@ bool or_matrix_rejects_inexact_native_cell_payloads() {
   return good;
 }
 
+/*! @verifies PPL-SPEC-000792 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_accepts_positive_infinity_at_every_rational_cell() {
   for (std::size_t i = 0; i != literal_or_cells.size(); ++i)
     if (!or_payload_frame<mpq_class>(i, "+inf", true, 0, true)) return false;
   return true;
 }
+/*! @verifies PPL-SPEC-000791 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+    @verifies PPL-SPEC-000792
+*/
 bool or_matrix_accepts_exact_fractional_payloads_and_preserves_framing() {
   for (std::size_t i = 0; i != literal_or_cells.size(); ++i)
     if (!or_payload_frame<mpq_class>(i, "3/2", true, mpq_class(3, 2))) return false;
   return true;
 }
+/*! @verifies PPL-SPEC-000777 Checks independent physical-entry values, complete mathematical frames or the selected metric domain.
+*/
 bool or_matrix_equality_distinguishes_dimensions_and_changed_cells() {
   for (dimension_type size : {dimension_type(0), dimension_type(1), dimension_type(2)}) {
     OR original(size);

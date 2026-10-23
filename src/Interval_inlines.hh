@@ -151,6 +151,8 @@ check_empty_arg(const T& x) {
   }
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000704 Compares exact represented interval sets. */
 template <typename T1, typename T2>
 inline typename Enable_If<((Is_Singleton<T1>::value
                             || Is_Interval<T1>::value)
@@ -172,6 +174,8 @@ operator==(const T1& x, const T2& y) {
     && eq(UPPER, f_upper(x), f_info(x), UPPER, f_upper(y), f_info(y));
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000704 Complements exact represented-set equality. */
 template <typename T1, typename T2>
 inline typename Enable_If<((Is_Singleton<T1>::value
                             || Is_Interval<T1>::value)

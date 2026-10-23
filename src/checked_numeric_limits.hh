@@ -31,7 +31,8 @@ namespace std {
 using namespace Parma_Polyhedra_Library;
 
 #define PPL_SPECIALIZE_LIMITS_INT(T)                                    \
-  /*! \brief Partial specialization of std::numeric_limits. */          \
+  /*! \brief Partial specialization of std::numeric_limits.             \
+      @satisfies PPL-SPEC-000577 Exposes checked integer finite limits. */ \
   template <typename Policy>                                            \
   class numeric_limits<Checked_Number<PPL_U(T), Policy> >              \
     : public numeric_limits<PPL_U(T)> {                                 \
@@ -86,7 +87,8 @@ PPL_SPECIALIZE_LIMITS_INT(unsigned long long)
 #undef PPL_SPECIALIZE_LIMITS_INT
 
 #define PPL_SPECIALIZE_LIMITS_FLOAT(T)                                  \
-  /*! \brief Partial specialization of std::numeric_limits. */          \
+  /*! \brief Partial specialization of std::numeric_limits.             \
+      @satisfies PPL-SPEC-000578 Exposes checked floating format limits. */ \
   template <typename Policy>                                            \
   struct numeric_limits<Checked_Number<PPL_U(T), Policy> >              \
     : public numeric_limits<PPL_U(T)> {                                 \
@@ -107,6 +109,8 @@ PPL_SPECIALIZE_LIMITS_FLOAT(long double)
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Partial specialization of std::numeric_limits.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000579 Exposes checked unbounded scalar metadata
+    and enabled extended-value factories. */
 template <typename Policy>
 class
 numeric_limits<Checked_Number<mpz_class, Policy> >
@@ -135,6 +139,8 @@ public:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Partial specialization of std::numeric_limits.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000579 Exposes checked unbounded scalar metadata
+    and enabled extended-value factories. */
 template <typename Policy>
 class
 numeric_limits<Checked_Number<mpq_class, Policy> >

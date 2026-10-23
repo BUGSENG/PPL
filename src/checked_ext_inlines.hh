@@ -111,6 +111,7 @@ assign_ext(To& to, const From& x, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000836 Dispatches finite native integer unary arithmetic. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -133,6 +134,7 @@ neg_ext(To& to, const From& x, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000835 Dispatches finite native integer rounding identities. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -155,6 +157,7 @@ floor_ext(To& to, const From& x, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000835 Dispatches finite native integer rounding identities. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -177,6 +180,7 @@ ceil_ext(To& to, const From& x, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000835 Dispatches finite native integer rounding identities. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -199,6 +203,7 @@ trunc_ext(To& to, const From& x, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000836 Dispatches finite native integer unary arithmetic. */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -218,6 +223,8 @@ abs_ext(To& to, const From& x, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000831 Dispatches finite same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Preserves native integer range reports. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -261,6 +268,8 @@ add_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000831 Dispatches finite same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Preserves native integer range reports. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -304,6 +313,8 @@ sub_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000831 Dispatches finite same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Preserves native integer range reports. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -533,6 +544,8 @@ sub_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000832 Dispatches directed native integer division.
+    @satisfies PPL-SPEC-000834 Preserves native integer quotient range reports. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -593,6 +606,8 @@ div_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 
+/*! @satisfies PPL-SPEC-000833 Dispatches exact native truncated quotient or remainder.
+    @satisfies PPL-SPEC-000834 Preserves native integer quotient range reports. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -653,6 +668,7 @@ idiv_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 
+/*! @satisfies PPL-SPEC-000833 Dispatches exact native truncated quotient or remainder. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result

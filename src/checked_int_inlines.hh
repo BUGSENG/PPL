@@ -91,7 +91,9 @@ struct Extended_Int {
 };
 
 /*! @satisfies PPL-SPEC-000165 Reports a negative integral conversion range failure.
-    @satisfies PPL-SPEC-000166 Reports a negative rational conversion range failure. */
+    @satisfies PPL-SPEC-000166 Reports a negative rational conversion range failure.
+    @satisfies PPL-SPEC-000834 Returns an inward endpoint or outward integer range outcome.
+    @satisfies PPL-SPEC-000836 Reports an unrepresentable native unary result. */
 template <typename Policy, typename To>
 inline Result
 set_neg_overflow_int(To& to, Rounding_Dir dir) {
@@ -109,7 +111,9 @@ set_neg_overflow_int(To& to, Rounding_Dir dir) {
 }
 
 /*! @satisfies PPL-SPEC-000165 Reports a positive integral conversion range failure.
-    @satisfies PPL-SPEC-000166 Reports a positive rational conversion range failure. */
+    @satisfies PPL-SPEC-000166 Reports a positive rational conversion range failure.
+    @satisfies PPL-SPEC-000834 Returns an inward endpoint or outward integer range outcome.
+    @satisfies PPL-SPEC-000836 Reports an unrepresentable native unary result. */
 template <typename Policy, typename To>
 inline Result
 set_pos_overflow_int(To& to, Rounding_Dir dir) {
@@ -317,6 +321,7 @@ PPL_SPECIALIZE_IS_INT(is_int_int, unsigned int)
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long)
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000577 Constructs enabled checked integer special representations. */
 template <typename Policy, typename Type>
 inline Result
 assign_special_int(Type& v, Result_Class c, Rounding_Dir dir) {
@@ -367,7 +372,8 @@ PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long)
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long long)
 
 /*! @satisfies PPL-SPEC-000161 Preserves representable signed integral values.
-    @satisfies PPL-SPEC-000165 Reports checked signed integral range outcomes. */
+    @satisfies PPL-SPEC-000165 Reports checked signed integral range outcomes.
+    @satisfies PPL-SPEC-000835 Preserves a finite same-storage integer rounding result. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_signed_int_signed_int(To& to, const From from, Rounding_Dir dir) {
@@ -424,7 +430,8 @@ assign_unsigned_int_signed_int(To& to, const From from, Rounding_Dir dir) {
 }
 
 /*! @satisfies PPL-SPEC-000161 Preserves representable unsigned integral values.
-    @satisfies PPL-SPEC-000165 Reports checked unsigned integral range outcomes. */
+    @satisfies PPL-SPEC-000165 Reports checked unsigned integral range outcomes.
+    @satisfies PPL-SPEC-000835 Preserves a finite same-storage integer rounding result. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_unsigned_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
@@ -999,6 +1006,7 @@ struct Larger<unsigned long long> {
   typedef uint_fast64_t type_for_mul;
 };
 
+/*! @satisfies PPL-SPEC-000836 Computes native integer negation with range checking. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_int_larger(Type& to, const Type x, Rounding_Dir dir) {
@@ -1007,6 +1015,8 @@ neg_int_larger(Type& to, const Type x, Rounding_Dir dir) {
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1016,6 +1026,8 @@ add_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1025,6 +1037,8 @@ sub_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1034,6 +1048,7 @@ mul_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
+/*! @satisfies PPL-SPEC-000836 Computes native integer negation with range checking. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_signed_int(Type& to, const Type from, Rounding_Dir dir) {
@@ -1048,6 +1063,7 @@ neg_signed_int(Type& to, const Type from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000836 Computes native integer negation with range checking. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
@@ -1061,6 +1077,8 @@ neg_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1082,6 +1100,8 @@ add_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1097,6 +1117,8 @@ add_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1118,6 +1140,8 @@ sub_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1133,6 +1157,8 @@ sub_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1179,6 +1205,8 @@ mul_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000831 Computes same-storage native integer arithmetic.
+    @satisfies PPL-SPEC-000834 Checks the selected finite integer range. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1201,6 +1229,8 @@ mul_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000832 Rounds a finite native integer quotient.
+    @satisfies PPL-SPEC-000834 Reports native integer quotient range outcomes. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1230,6 +1260,8 @@ div_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000832 Rounds a finite native integer quotient.
+    @satisfies PPL-SPEC-000834 Reports native integer quotient range outcomes. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1248,6 +1280,8 @@ div_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return round_gt_int<To_Policy>(to, dir);
 }
 
+/*! @satisfies PPL-SPEC-000833 Assigns a truncated native integer quotient.
+    @satisfies PPL-SPEC-000834 Reports native integer quotient range outcomes. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1262,6 +1296,8 @@ idiv_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000833 Assigns a truncated native integer quotient.
+    @satisfies PPL-SPEC-000834 Reports native integer quotient range outcomes. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1273,6 +1309,7 @@ idiv_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000833 Assigns the exact native integer signed remainder. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1284,6 +1321,7 @@ rem_signed_int(Type& to, const Type x, const Type y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000833 Assigns the exact native integer signed remainder. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result

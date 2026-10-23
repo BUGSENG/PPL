@@ -1,0 +1,832 @@
+[DOCUMENT]
+TITLE: Internal threshold-ordered pending event queues
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000801
+TITLE: Threshold-ordered pending events and caller prerequisites
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Pending_List<Traits>`` shall own a sequence of active event nodes and
+a separate pool of reusable inactive nodes. Each active event shall
+contain an owned threshold value and borrowed handler/expired-flag
+bindings. ``Traits::less_than`` shall define a stable strict weak order
+on admitted threshold values. Threshold copy construction, assignment,
+destruction and that comparison shall not throw; selected threshold
+operations shall satisfy their own validity and resource prerequisites.
+
+Clients shall synchronize access and retain the noncopying owning-list
+conditions of [LINK: PPL-SPEC-000646]. Active node positions shall belong
+to one list and remain valid only until their event is erased or their
+owner destroyed. Handlers and flags shall remain alive while their event
+is active or a borrowed reference is accessed. Inactive pooled nodes may
+retain old pointer values without accessing those external objects;
+their old external bindings need not outlive the pool. The queue shall
+not require global PPL initialization beyond the selected threshold's
+own needs. Any enclosing watcher interface shall retain its additional
+thread/signal restrictions.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   template <typename Traits> class Pending_List;
+   template <typename Threshold> class Pending_Element;
+<<<
+RATIONALE: >>>
+Queue ownership, threshold ordering and external notification-object lifetimes have distinct scopes, especially after cancellation recycles a node.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent ordered event models, separate owners, borrowed identities and pool lifetimes with nonthrowing threshold fixtures and no library initialization.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000802
+TITLE: Pending-element construction and embedded-link lifetime
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Pending_Element`` construction shall copy the supplied threshold and
+bind the supplied handler and flag by reference identity. It shall not
+invoke the handler, modify the flag or retain a reference to the caller's
+threshold object. The selected threshold shall satisfy
+[LINK: PPL-SPEC-000801].
+
+The newly constructed element's inherited links shall require binding
+into a valid ring before traversal, unlinking or destruction, retaining
+[LINK: PPL-SPEC-000643]. Queue insertion shall establish that binding
+before exposing the element. A directly constructed element shall be
+attached by its caller before destruction; completed linked-element
+destruction shall retain the nonthrowing threshold lifetime and embedded-
+node contract.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   Pending_Element(const Threshold& deadline, const Handler& handler,
+                   bool& expired_flag);
+<<<
+RATIONALE: >>>
+Attribute construction alone does not initialize the inherited embedded-node links.
+<<<
+VERIFICATION_CRITERIA: >>>
+Construct directly into an owning embedded list with a nondefault-constructible threshold; verify the independent threshold copy, borrowed identities, no notification and completed-node destruction.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000803
+TITLE: Element attribute reassignment without relinking
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``assign`` shall replace the owned threshold value and borrowed handler/
+flag bindings with the supplied attributes, preserving the element's
+existing link position. It shall not allocate an event node, invoke a
+handler or reset either flag. The supplied threshold may alias this
+element's current threshold; self-value assignment shall retain its
+meaning. Callers reassigning active elements shall preserve the pending
+list's ordering before using its ordinary operations. Pooled elements
+shall be rebound before exposure as new active events.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   void assign(const Threshold& deadline, const Handler& handler,
+               bool& expired_flag);
+<<<
+RATIONALE: >>>
+Pool reuse requires replacing every event attribute without changing the detached node ownership protocol.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every old/new handler/flag pairing, self-borrowed deadline assignment, unchanged node links and no handler/flag side effects.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000804
+TITLE: Threshold, handler and expired-flag reference access
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``deadline()`` shall return a const reference to the owned threshold;
+``handler()`` shall return a const reference to the bound handler;
+``expired_flag()`` shall return a mutable reference to the bound Boolean
+even through a const element wrapper. Access shall preserve all
+attributes and links. A reference to the threshold shall require the
+node and threshold object to remain alive, and shall observe any later
+admitted reassignment. Handler/flag references shall retain the external
+object's lifetime independently of the element wrapper. Invoking or
+modifying a returned external object shall be a caller action, not an
+automatic queue notification.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   const Threshold& deadline() const;
+   const Handler& handler() const;
+   bool& expired_flag() const;
+<<<
+RATIONALE: >>>
+Event access must preserve actual external identities and distinguish reference access from notification scheduling.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact types/addresses through const and mutable wrappers, independently copied thresholds, explicit caller notification and direct flag mutation.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000805
+TITLE: Pending-element attribute checker scope
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For an admitted completed element, ``OK()`` shall return true without
+modifying attributes or links. It shall not validate threshold positivity,
+current-time expiry, external handler policy or list sorting. Its use
+shall not dereference a handler or flag merely to validate their stored
+pointer values. This element checker shall not establish the inherited
+ring's structural validity or make a stale active-event position usable.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   bool OK() const;
+<<<
+RATIONALE: >>>
+The element checker supplies an embedded-list hook while deadline validity and ownership remain caller/queue obligations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check live elements before/after attribute replacement and inactive pooled nodes with expired external lifetimes, without accessing stale external bindings.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000806
+TITLE: Queue construction and complete active/free ownership cleanup
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Construction shall create a valid empty active sequence and empty free
+pool. Destruction shall release every owned active and pooled node and
+its threshold exactly once. It shall not delete borrowed handlers or
+flags, invoke notification actions or change external expired flags.
+Independent queue owners shall have independent nodes and lifetimes.
+No supported owner copy/assignment shall be required under
+[LINK: PPL-SPEC-000801].
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   Pending_List();
+   ~Pending_List();
+<<<
+RATIONALE: >>>
+Both active and recycled nodes remain queue-owned, while notification objects remain externally owned.
+<<<
+VERIFICATION_CRITERIA: >>>
+Count threshold construction/destruction across mixed active/free owners, empty owners and separate queues; verify no external handler destruction or notification.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000807
+TITLE: Sorted insertion and equivalent-deadline multiplicity
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Successful insertion shall add exactly one active event with the
+supplied attributes and return its live position. Traversing the active
+sequence shall produce nondecreasing threshold order under the supplied
+strict weak comparison. Every previously active event shall remain with
+its prior threshold, handler, flag and node identity. Distinct events
+with equivalent thresholds shall all remain present; their relative
+order shall not be required by this interface. Insertion shall not act
+on handlers or modify external flags. Threshold values need not be
+positive or related to a clock merely to use this internal queue.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   iterator insert(const typename Traits::Threshold& deadline, const Handler& handler,
+                   bool& expired_flag);
+<<<
+RATIONALE: >>>
+Ordered pending storage supports both timer and computational-weight clients without imposing one client's duration validation on the generic container.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all small insertion permutations, descending histories, duplicate/equivalent thresholds, zero thresholds and exact event identities with an independent ordered model.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000808
+TITLE: Insertion with borrowed active attributes
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+An insertion's threshold argument may borrow the threshold of an
+already active element; insertion shall preserve that source and copy
+its value into the new event. Handlers and flags may be shared among
+several active events. Their reference identities and preexisting flag
+values shall remain unchanged by insertion. These aliases shall not
+permit reuse of erased positions as active-event sources or destruction
+of external objects still referenced by active events.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   iterator insert(const typename Traits::Threshold& deadline, const Handler& handler,
+                   bool& expired_flag);
+<<<
+RATIONALE: >>>
+Watchdog records may share external notification state or use an existing active threshold without transferring its ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Insert from each active threshold reference into fresh and recycled nodes, share handler/flag objects and verify all source values and bindings survive.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000809
+TITLE: Active-event erasure and successor preservation
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Erasure shall require a live active position belonging to this queue.
+It shall remove exactly that event from the active sequence, preserve
+every other event and its ordering/identity, and return the removed
+event's next active position or this queue's end. It shall retain the
+removed node in the reusable pool without destroying its threshold,
+notifying its handler or changing its flag. The removed position shall
+cease to denote an active event even while the underlying node remains
+allocated. Erasure shall not allocate.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   iterator erase(iterator position);
+<<<
+RATIONALE: >>>
+Cancellation removes a logical event while retaining node storage for later low-allocation use.
+<<<
+VERIFICATION_CRITERIA: >>>
+Erase every possible active position, singleton and repeated front/back histories; check exact successor, unchanged surviving identities and attributes, no allocation or notification and retained threshold lifetimes.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000810
+TITLE: Recycled-node insertion and allocation-free reuse
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+When inactive nodes are available, insertion shall reuse one of them
+rather than allocate a new node. It shall replace every event attribute
+before linking the reused node into the sorted active sequence. The
+old external handler/flag bindings shall not be accessed during reuse.
+No particular selection order among available free nodes shall be
+required. Without an inactive node, insertion shall allocate a new
+properly aligned event node. Threshold operation costs shall remain
+those of the admitted nonthrowing threshold type.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   iterator insert(const typename Traits::Threshold& deadline, const Handler& handler,
+                   bool& expired_flag);
+<<<
+RATIONALE: >>>
+Recycling reduces later event-node allocation while requiring complete replacement of old notification bindings.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exhaust and replenish pools, disable allocation during reuse, check reused node-address membership and over-alignment, and replace bindings whose former external objects have been destroyed.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000811
+TITLE: Active-event iterator ranges and borrowed traversal
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``iterator`` and ``const_iterator`` shall retain the corresponding
+embedded-list iterator types and [LINK: PPL-SPEC-000637], [LINK: PPL-SPEC-000638],
+[LINK: PPL-SPEC-000639], [LINK: PPL-SPEC-000640] and
+[LINK: PPL-SPEC-000641]. The public nonconst begin/end members shall
+bound exactly the active sequence; free nodes shall never appear in
+that range. End shall be comparable and support retreat when nonempty,
+but not dereference. Positions shall preserve node identity under other
+event insertion/erasure, subject to [LINK: PPL-SPEC-000801]. Clients
+shall not change embedded links or break active threshold ordering
+through the borrowed element access.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   using iterator = typename EList<Pending_Element<typename Traits::Threshold>>::iterator;
+   using const_iterator = typename EList<Pending_Element<typename Traits::Threshold>>::const_iterator;
+   iterator begin();
+   iterator end();
+<<<
+RATIONALE: >>>
+Only active events participate in scheduling traversal; cached storage and borrowed-node access must not extend event validity.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare forward/backward prefix/postfix histories, separate cursor copies and exact event addresses before/after unrelated insertions and erasures; verify free nodes are excluded.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000812
+TITLE: Active emptiness independent of retained pool storage
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``empty()`` shall return true exactly when no active events remain.
+An empty active sequence shall have equal begin/end positions even if
+inactive node storage is retained. Emptiness shall not imply that all
+allocated event nodes have been released. The query shall not notify
+handlers, modify flags or change the active/free node ownership.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   bool empty() const;
+<<<
+RATIONALE: >>>
+Logical pending-event emptiness and physical pool emptiness are different resource states.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check construction, every erase-to-empty history, retained threshold/node counts and subsequent allocation-free insertion.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000813
+TITLE: Queue node checks and threshold-order validation
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For safely inspectable active/free rings, ``OK()`` shall require both
+embedded lists' element checks and nondecreasing active threshold order.
+An empty active list shall pass when its active/free node checks pass.
+Free nodes shall not require threshold sorting. Checking shall not
+invoke handlers, dereference expired external bindings, modify flags or
+change ownership. Corrupted embedded links shall remain outside the
+checker domain; this operation shall not provide memory-safe diagnosis
+of arbitrary ownership corruption. Clients may check and repair a
+threshold-order violation before resuming ordinary queue operations.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   bool OK() const;
+<<<
+RATIONALE: >>>
+Queue consistency adds threshold order to the embedded-node hooks without validating canceled notification objects or arbitrary corrupted memory.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty/singleton/sorted states, every adjacent valid-ring order violation and repaired order, unsorted free-node histories and absence of external notification side effects.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000814
+TITLE: Insertion-allocation failure preservation and retry
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With the nonthrowing threshold and comparison prerequisites of
+[LINK: PPL-SPEC-000801], a reported event-node allocation failure shall
+leave the active sequence, free pool, all existing event attributes,
+handler bindings and flag values unchanged. No incomplete event node
+shall remain owned or linked. The same queue shall permit a later
+successful insertion and ordinary erasure. Erasure and insertion using
+an available pooled node shall not require an event-node allocation.
+These guarantees shall not promise recovery from violated threshold or
+linking preconditions.
+<<<
+INTERFACE: >>>
+Internal source headers: ``Pending_List_defs.hh`` and
+``Pending_Element_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Members for
+element contracts apply to ``Pending_Element<Threshold>``; queue
+contracts apply to ``Pending_List<Traits>``.
+
+.. code-block:: cpp
+
+   iterator insert(const typename Traits::Threshold& deadline, const Handler& handler,
+                   bool& expired_flag);
+   iterator erase(iterator position);
+<<<
+RATIONALE: >>>
+Allocation occurs before an otherwise nonthrowing insertion can commit a new active event.
+<<<
+VERIFICATION_CRITERIA: >>>
+Fail the observed new-node allocation for empty and populated owners, verify complete event/address/flag/resource preservation, retry insertion and then exercise allocation-disabled pool reuse.
+<<<
+SOURCE: >>>
+``src/Pending_List_defs.hh``; ``src/Pending_List_inlines.hh``;
+``src/Pending_List_templates.hh``; ``src/Pending_Element_defs.hh``;
+``src/Pending_Element_inlines.hh``; ``src/Threshold_Watcher_defs.hh``;
+``src/Threshold_Watcher_templates.hh``; ``src/Watchdog.cc``;
+``tests/pendinglistspec1.cc``; ``tests/pendinglist1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies

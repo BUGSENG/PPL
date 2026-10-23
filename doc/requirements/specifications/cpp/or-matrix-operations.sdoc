@@ -1,0 +1,607 @@
+[DOCUMENT]
+TITLE: Internal octagonal matrix records, diagnostics and entry distances
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000791
+TITLE: Pseudo-triangular mathematical-value records
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a valid matrix of admitted finite or positive-infinite coefficients,
+``ascii_dump`` shall emit its space dimension, a space and a newline,
+followed by each physical row in [LINK: PPL-SPEC-000771] order.
+Each row shall contain its coefficient values in increasing column order,
+with a space after each coefficient and a newline after the row. A
+zero-dimensional record shall contain only the dimension line.
+Coefficient output shall retain [LINK: PPL-SPEC-000529] and
+[LINK: PPL-SPEC-000530] for the selected profile; finite native values
+shall retain their exact mathematical value independently of caller
+precision. These records shall not promise preservation of native zero
+signs or object representations.
+
+The matrix shall remain unchanged. Dumping shall not consume following
+stream data or promise a checksum, a trailing delimiter beyond its own
+frame, or an interchange guarantee across incompatible scalar profiles.
+The no-argument form shall write the same record to ``std::cerr``.
+Stream failures shall retain the stream's selected reporting mechanism.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream& s) const;
+   void ascii_dump() const;
+<<<
+RATIONALE: >>>
+Persistent raw entry values need a complete dimensioned frame and exact mathematical scalar meaning, distinct from ABI-dependent scalar object dumps.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent exact record text, concatenate empty/nonempty records and a following token, test rational/infinite and low-precision native-boundary round-trips, and capture the convenience output.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000792
+TITLE: Exact value-record loading and rejection states
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a valid stream record whose dimension and resulting storage are
+admitted by [LINK: PPL-SPEC-000771], ``ascii_load`` shall read that space
+dimension and exactly the physical row-major coefficient count required
+by its shape. It shall return true only after every coefficient has been
+accepted exactly by the selected scalar profile and every stored value
+is finite or positive infinity. True shall establish the specified
+dimension and values in independently owned coefficients and leave any
+following frame token available after permitted separating whitespace.
+
+Missing/nonnumeric dimension tokens, truncated or invalid coefficient
+tokens, negative infinity, NaN and non-exact scalar conversion shall
+return false through the scalar input's ordinary rejection channel.
+A rejected or exceptional load may leave a partial target without useful
+entry values or a coherent old/new dimension promise. Its completed
+objects shall remain safely destructible, and it may be replaced by a
+complete successful load or assignment before ordinary value access.
+Resource/stream exceptions shall retain their selected reporting channel;
+they shall not be true results. No strong rollback guarantee shall be
+required. Unrepresentable dimensions shall remain outside this parser's
+admitted-size preconditions rather than require arbitrary allocation.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   bool ascii_load(std::istream& s);
+<<<
+RATIONALE: >>>
+Exact mathematical scalar acceptance and matrix completion must precede a successful raw-bound record result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every incomplete/forbidden payload position, missing headers, inexact integral/native tokens, valid exact fractional and positive-infinite records, following-token preservation, owner independence and replacement after rejection.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000793
+TITLE: Human-readable physical rows and output channels
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The stream insertion operator shall write every stored row in physical
+order, each coefficient followed by a space and each row followed by a
+newline, and return the supplied stream. It shall omit the space-
+dimension header used by [LINK: PPL-SPEC-000791]. An empty matrix shall
+write no row text. Coefficient output shall retain the selected scalar's
+mathematical output contract. ``print()`` shall write that same human-
+readable representation to ``std::cerr``. Both forms shall preserve the
+matrix, and stream failure shall follow the selected stream policy.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   template <typename T>
+   std::ostream& operator<<(std::ostream& s, const OR_Matrix<T>& m);
+   void print() const;
+<<<
+RATIONALE: >>>
+Human-readable rows and machine reloadable records need distinct framing while sharing scalar output meaning.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact independent row text, empty output and stream identity; capture print output and inject stream failure without changing matrix values.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000794
+TITLE: Owned backing storage and live-payload memory accounting
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``external_memory_in_bytes()`` shall report the bytes owned outside the
+matrix wrapper: the backing row allocation, including its retained
+capacity and metadata, plus externally owned payload of every physically
+live coefficient under [LINK: PPL-SPEC-000658]. It shall not count
+borrowed views or unrelated allocations. Removing logical entries shall
+not remove still-retained backing capacity from that count.
+``total_memory_in_bytes()`` shall equal the external count plus
+``sizeof(*this)``. Counts shall require supported representable memory
+arithmetic and the selected coefficient type's own accounting contract.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+The owner retains the actual row capacity, so its reported owned memory must account for that allocation even when logical dimensions shrink.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare backing metadata/capacity and live coefficient payloads against independent allocation/accounting witnesses for tight and spare-capacity owners, copies, shrinkage, empty states and multi-limb values.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000795
+TITLE: Physical-shape and selected-coefficient invariant checking
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For an otherwise safely inspectable owner, ``OK()`` shall accept exactly
+when its live logical coefficient count matches :math:`2n(n+1)` for its
+recorded space dimension and its owned ``DB_Row<T>`` satisfies
+[LINK: PPL-SPEC-000659] with the recorded logical size and capacity.
+This includes each selected coefficient's ``OK()`` hook and rejection of
+NaN. Available extra-debug checks shall retain their configuration scope.
+A valid empty matrix shall pass.
+
+This checker shall not establish octagonal strong closure, consistency,
+coherent mirrored constraints or semantic diagonal conventions, and shall
+not substitute for higher-level finite/positive-infinite operation domains.
+Callers shall not pass corrupted ownership metadata or read beyond live
+storage merely to obtain a diagnostic. The checker shall preserve entry
+values and ownership.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   bool OK() const;
+<<<
+RATIONALE: >>>
+Raw storage validity and higher-level octagonal geometric invariants have different meanings and admissible checks.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check constructed and transformed valid matrices, permitted extended values, selected false coefficient hooks and NaN at every actual physical coordinate, restoring values before ordinary matrix access.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000796
+TITLE: Rectilinear distance of physical octagonal entry arrays
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With the conditions of [LINK: PPL-SPEC-000799], rectilinear distance
+shall return false on unequal space dimensions without modifying result
+or workspaces. For equal dimensions it shall return true and assign the
+requested directed approximation of
+:math:`\sum_{(k,j)\in D_n}d_{kj}`, where :math:`D_n` is exactly the
+physical coordinate domain of [LINK: PPL-SPEC-000771] and each finite
+:math:`d_{kj}` is the absolute difference of the entry values on call
+entry. Equal positive infinities shall contribute zero; exactly one
+positive infinity at any stored coordinate shall make the distance
+positive infinity. Empty equal-dimensional matrices shall have distance
+zero.
+
+Accumulation and result conversion shall retain the selected profile's
+rounding guarantees: successful upward bounds shall be no smaller than
+the exact sum and downward bounds no larger. Source entries shall be
+preserved except where the admitted result output overlaps an entry.
+Reported numerical/resource failures shall not be true results.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   template <typename Temp, typename To, typename T>
+   bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+                          const OR_Matrix<T>& x, const OR_Matrix<T>& y,
+                          Rounding_Dir dir, Temp& tmp0, Temp& tmp1, Temp& tmp2);
+<<<
+RATIONALE: >>>
+A physical bound-entry norm counts each stored coordinate once; it is not a distance between represented octagonal geometric sets.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent rational sums with differences at every stored coordinate, all shared/one-sided infinity cases, empty/dimension mismatch, symmetry and supported result overlaps.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000797
+TITLE: Euclidean distance of physical octagonal entry arrays
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With the conditions of [LINK: PPL-SPEC-000799], Euclidean distance
+shall return false on unequal space dimensions without modifying result
+or workspaces. For equal dimensions it shall return true and assign the
+requested directed approximation of
+:math:`\sqrt{\sum_{(k,j)\in D_n}d_{kj}^{\,2}}`, using exactly the
+physical coordinate domain of [LINK: PPL-SPEC-000771] and finite absolute
+entry differences on call entry. Equal positive infinities shall
+contribute zero; exactly one positive infinity at any stored coordinate
+shall make the distance positive infinity. Empty equal-dimensional
+matrices shall have distance zero.
+
+Accumulation, square root and result conversion shall retain the selected
+profile's directed enclosure guarantees. Rational square-root bounds
+shall retain [LINK: PPL-SPEC-000502] and the context precision of
+[LINK: PPL-SPEC-000503], without promising every rational perfect square
+is exact on the selected grid. Source entries shall be preserved except
+where the admitted result output overlaps an entry. Reported failures
+shall not be true results.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   template <typename Temp, typename To, typename T>
+   bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+                          const OR_Matrix<T>& x, const OR_Matrix<T>& y,
+                          Rounding_Dir dir, Temp& tmp0, Temp& tmp1, Temp& tmp2);
+<<<
+RATIONALE: >>>
+The entry-array Euclidean norm needs both a fixed physical coordinate count and the selected square-root enclosure semantics.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare literal Pythagorean families at all stored coordinates with independently calculated rational-grid bounds, integer/native sqrt(2) enclosures, infinity/empty/dimension cases and supported result overlaps.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000798
+TITLE: Maximum-coordinate distance of physical octagonal entry arrays
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With the conditions of [LINK: PPL-SPEC-000799], maximum-coordinate
+distance shall return false on unequal space dimensions without changing
+result or workspaces. For equal dimensions it shall return true and
+assign the requested directed approximation of
+:math:`\max_{(k,j)\in D_n}d_{kj}`, using exactly the physical coordinate
+domain of [LINK: PPL-SPEC-000771] and finite absolute entry differences
+on call entry. Equal positive infinities shall contribute zero; exactly
+one positive infinity at any stored coordinate shall make the distance
+positive infinity. Empty equal-dimensional matrices shall have distance
+zero.
+
+Coordinate difference, maximum and result conversion shall retain the
+selected profile's directed guarantees. Source entries shall be preserved
+except where the admitted result output overlaps an entry. Reported
+numerical/resource failures shall not be true results.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   template <typename Temp, typename To, typename T>
+   bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+                          const OR_Matrix<T>& x, const OR_Matrix<T>& y,
+                          Rounding_Dir dir, Temp& tmp0, Temp& tmp1, Temp& tmp2);
+<<<
+RATIONALE: >>>
+A maximum over physical bound entries must visit every stored row and column without introducing unstored symmetric coordinates.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent coordinate maxima with differences at every stored coordinate, symmetry, all infinity cases, empty/dimension mismatch and admitted result overlaps.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000799
+TITLE: Distance workspace protocol and admissible overlaps
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Distance operations shall require valid matrices of admitted finite or
+positive-infinite entries, supported rounding directions and temporary/
+result profiles supporting every required conversion, subtraction,
+accumulation, square-root or maximum operation. Negative infinity and
+NaN shall remain outside these metric domains. Every intermediate shall
+satisfy the selected arithmetic, precision and resource prerequisites.
+Initialization and synchronization shall retain
+[LINK: PPL-SPEC-000033] where required.
+
+The three mutable workspaces shall be pairwise distinct and independent
+of matrix coefficients; their values may be overwritten. The result may
+be independent, overlap one workspace when types permit, or overlap one
+live input entry while all workspaces remain independent. Results shall
+use input values on entry. Identical matrix owners may be passed as both
+inputs. Dimension mismatch shall precede any result/workspace update.
+Other failures shall retain the selected numerical policy's permitted
+output states without a universal rollback guarantee. The generic helper
+shall apply these conditions with the library's rectilinear, Euclidean
+or maximum-coordinate specialization for the same temporary type.
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   template <typename Specialization, typename Temp, typename To, typename T>
+   bool l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+                          const OR_Matrix<T>& x, const OR_Matrix<T>& y,
+                          Rounding_Dir dir, Temp& tmp0, Temp& tmp1, Temp& tmp2);
+<<<
+RATIONALE: >>>
+Exact input-value and scratch alias rules are necessary for sound results when callers supply reusable workspaces.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise result overlap with each workspace and source entries, identical owners, unchanged result/workspaces on dimension mismatch and supported exact/native temporary profiles.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000800
+TITLE: Integer square root for capacity calculations
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For every ``dimension_type`` input :math:`x`, ``isqrt`` shall return the
+nonnegative integer :math:`r` satisfying :math:`r^2\leq x<(r+1)^2`.
+The inequalities describe mathematical integers and shall not require
+overflowing machine multiplication to check their meaning. The helper
+shall not allocate or require numerical-library initialization. Its
+result shall be valid for the actual radicand used in the row-bound
+calculation of [LINK: PPL-SPEC-000772].
+<<<
+INTERFACE: >>>
+Internal source header: ``OR_Matrix_defs.hh``. Names belong to
+``Parma_Polyhedra_Library``; unqualified members apply to ``OR_Matrix<T>``.
+The stream insertion operator belongs to its ``IO_Operators`` namespace.
+
+.. code-block:: cpp
+
+   dimension_type isqrt(dimension_type x);
+<<<
+RATIONALE: >>>
+The capacity helper needs an exact integer floor characterization across its input type and actual production caller domain.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent division or arbitrary-precision inequalities across zero, every small radicand, perfect-square neighbors, all binary boundaries, the full input-type range and actual row-capacity radicands.
+<<<
+SOURCE: >>>
+``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
+``src/OR_Matrix_templates.hh``; ``src/distances_defs.hh``;
+``src/distances_inlines.hh``; ``tests/ormatrixoperationsspec1.cc``;
+``tests/ormatrixiteratorhistories1.cc``; ``tests/rawmatrixmetricshistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

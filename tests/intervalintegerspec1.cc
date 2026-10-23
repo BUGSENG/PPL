@@ -1,0 +1,196 @@
+/* Interval integer-point decisions and endpoint normalization.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+
+#include "ppl-config.h"
+#include "Rational_Interval.hh"
+#include "Integer_Interval.hh"
+#include "checked_numeric_limits.hh"
+#include <cfenv>
+#include <iostream>
+#include <limits>
+#include <utility>
+using namespace Parma_Polyhedra_Library;
+namespace {
+
+struct Closed_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool store_open=false;
+};
+using Closed=Interval<mpq_class,Interval_Info_Bitset<unsigned,Closed_Policy>>;
+
+mpq_class quarter(int numerator) {
+  mpq_class value(numerator,4);value.canonicalize();return value;
+}
+std::pair<mpz_class,mpz_class> integer_hull(const mpq_class& lower,
+    const mpq_class& upper,bool lower_open,bool upper_open) {
+  mpz_class first,last;
+  mpz_cdiv_q(first.get_mpz_t(),lower.get_num_mpz_t(),lower.get_den_mpz_t());
+  mpz_fdiv_q(last.get_mpz_t(),upper.get_num_mpz_t(),upper.get_den_mpz_t());
+  if(lower_open && lower.get_den()==1) ++first;
+  if(upper_open && upper.get_den()==1) --last;
+  return {first,last};
+}
+Rational_Interval make(const mpq_class& lower,const mpq_class& upper,
+                       bool lower_open,bool upper_open) {
+  Rational_Interval value;
+  value.build(i_constraint(lower_open ? GREATER_THAN : GREATER_OR_EQUAL,lower,true),
+              i_constraint(upper_open ? LESS_THAN : LESS_OR_EQUAL,upper,true));
+  return value;
+}
+
+/*! @verifies PPL-SPEC-000709 Checks exact rational integer-point existence against independent GMP ceil/floor inequalities.
+    @verifies PPL-SPEC-000710 Checks the exact closed interval hull of integer points and idempotence.
+*/
+bool rational_integer_hulls() {
+  for(int l=-16;l<=16;++l) for(int u=l;u<=16;++u)
+    for(bool open_l:{false,true}) for(bool open_u:{false,true}) {
+      const mpq_class lower=quarter(l),upper=quarter(u);
+      const auto expected=integer_hull(lower,upper,open_l,open_u);
+      const bool exists=expected.first<=expected.second;
+      Rational_Interval value=make(lower,upper,open_l,open_u);
+      const Rational_Interval original(value);
+      if(value.contains_integer_point()!=exists || value!=original) return false;
+      value.drop_some_non_integer_points();
+      if(!value.OK() || value.is_empty()==exists
+          || value.contains_integer_point()!=exists) return false;
+      if(exists && (value.lower()!=expected.first || value.upper()!=expected.second
+          || value.lower_is_open() || value.upper_is_open())) return false;
+      for(int n=-6;n<=6;++n) if(value.contains(n)!=original.contains(n)) return false;
+      const Rational_Interval normalized(value);
+      value.drop_some_non_integer_points();
+      if(value!=normalized) return false;
+    }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000709 Checks empty/universe/ray integer-point decisions and initialized integral presets.
+    @verifies PPL-SPEC-000710 Checks unbounded endpoint preservation and one-sided exact integer hulls.
+*/
+bool unbounded_and_integral_intervals() {
+  Rational_Interval empty(EMPTY),universe(UNIVERSE);
+  if(empty.contains_integer_point() || !universe.contains_integer_point()) return false;
+  empty.drop_some_non_integer_points();universe.drop_some_non_integer_points();
+  if(!empty.is_empty() || !universe.is_universe()) return false;
+  for(int n=-15;n<=15;++n) for(bool open:{false,true}) {
+    const mpq_class cutoff=quarter(n);
+    const auto expected=integer_hull(cutoff,cutoff,open,open);
+    Rational_Interval lower(UNIVERSE),upper(UNIVERSE);
+    lower.add_constraint(i_constraint(open ? GREATER_THAN : GREATER_OR_EQUAL,cutoff,true));
+    upper.add_constraint(i_constraint(open ? LESS_THAN : LESS_OR_EQUAL,cutoff,true));
+    if(!lower.contains_integer_point() || !upper.contains_integer_point()) return false;
+    lower.drop_some_non_integer_points();upper.drop_some_non_integer_points();
+    if(!lower.OK() || !upper.OK() || lower.lower()!=expected.first
+        || upper.upper()!=expected.second || lower.lower_is_open()
+        || upper.upper_is_open() || !lower.upper_is_boundary_infinity()
+        || !upper.lower_is_boundary_infinity()) return false;
+  }
+  for(int l=-4;l<=4;++l) for(int u=l;u<=4;++u) {
+    Integer_Interval integer;
+    integer.build(i_constraint(GREATER_OR_EQUAL,l),i_constraint(LESS_OR_EQUAL,u));
+    const Integer_Interval original(integer);
+    integer.drop_some_non_integer_points();
+    if(!integer.contains_integer_point() || integer!=original) return false;
+    Closed closed;
+    closed.build(i_constraint(GREATER_OR_EQUAL,quarter(4*l+1),true),
+                 i_constraint(LESS_OR_EQUAL,quarter(4*u+3),true));
+    const auto expected=integer_hull(quarter(4*l+1),quarter(4*u+3),false,false);
+    if(closed.contains_integer_point()!=(expected.first<=expected.second)) return false;
+    closed.drop_some_non_integer_points();
+    if(closed.is_empty()!=(expected.first>expected.second)) return false;
+  }
+  return true;
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+struct Native_Open_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool store_special=false;
+};
+template <typename F> bool floating_integer_hulls() {
+  using I=Interval<F,Interval_Info_Bitset<unsigned,Native_Open_Policy>>;
+  for(int l=-16;l<=16;++l) for(int u=l;u<=16;++u)
+    for(bool ol:{false,true}) for(bool ou:{false,true}) {
+      const auto expected=integer_hull(quarter(l),quarter(u),ol,ou);
+      const bool exists=expected.first<=expected.second;
+      I value;
+      value.build(i_constraint(ol ? GREATER_THAN : GREATER_OR_EQUAL,F(l)/F(4)),
+                  i_constraint(ou ? LESS_THAN : LESS_OR_EQUAL,F(u)/F(4)));
+      if(value.contains_integer_point()!=exists) return false;
+      value.drop_some_non_integer_points();
+      if(!value.OK() || value.is_empty()==exists) return false;
+      if(exists && (value.lower()!=F(expected.first.get_si())
+          || value.upper()!=F(expected.second.get_si()) || value.lower_is_open()
+          || value.upper_is_open())) return false;
+    }
+  return true;
+}
+struct Extended_Info_Policy : Native_Open_Policy {
+  static constexpr bool may_contain_infinity=true;
+};
+struct Extended_Scalar_Policy : Extended_Number_Policy {
+  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR=ROUND_IGNORE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR=ROUND_IGNORE;
+};
+template <typename F> bool retained_extended_endpoints() {
+  using B=Checked_Number<F,Extended_Scalar_Policy>;
+  using I=Interval<B,Interval_Info_Bitset<unsigned,Extended_Info_Policy>>;
+  for(F sign:{F(-1),F(1)}) {
+    I point(EMPTY);
+    point.lower().raw_value()=point.upper().raw_value()=
+      sign*std::numeric_limits<F>::infinity();
+    point.drop_some_non_integer_points();
+    if(!point.OK() || !point.is_singleton()
+        || point.infinity_sign()!=(sign<F(0) ? -1 : 1)) return false;
+    const I before(point);
+    point.drop_some_non_integer_points();
+    if(point!=before) return false;
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-000709 Checks exact native integer-point decisions at all quarter-grid endpoint topologies.
+    @verifies PPL-SPEC-000710 Checks directed native normalization and retention of admitted checked extended infinity endpoints.
+*/
+bool native_integer_hulls() {
+  const int previous=std::fegetround();
+  struct Restore {int mode;~Restore(){std::fesetround(mode);}} restore{previous};
+  if(previous==-1 || std::fesetround(FE_UPWARD)!=0) return false;
+#if PPL_SUPPORTED_FLOAT
+  if(!floating_integer_hulls<float>() || !retained_extended_endpoints<float>()) return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if(!floating_integer_hulls<double>() || !retained_extended_endpoints<double>()) return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if(!floating_integer_hulls<long double>() || !retained_extended_endpoints<long double>()) return false;
+#endif
+  return std::fegetround()==FE_UPWARD;
+}
+#endif
+} // namespace
+int main() {
+#define RUN_CASE(name) do {if(!name()){std::cerr<<#name<<" failed\n";return 1;}} while(false)
+  RUN_CASE(rational_integer_hulls);
+  RUN_CASE(unbounded_and_integral_intervals);
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  RUN_CASE(native_integer_hulls);
+#endif
+#undef RUN_CASE
+  return 0;
+}

@@ -260,6 +260,8 @@ capacity_root_matches_integer_floor(dimension_type value) {
     && root + 1 > value/(root + 1);
 }
 
+/*! @verifies PPL-SPEC-000800 Checks independent exact integer-root inequalities across bounded-word neighbors.
+*/
 bool
 capacity_integer_roots_cover_zero_and_every_small_radicand() {
   for (dimension_type value = 0; value != 4096; ++value)
@@ -268,6 +270,8 @@ capacity_integer_roots_cover_zero_and_every_small_radicand() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000800 Checks independent exact integer-root inequalities across bounded-word neighbors.
+*/
 bool
 capacity_integer_roots_bracket_every_bounded_perfect_square() {
   for (dimension_type root = 1; root <= 65535; ++root) {
@@ -280,6 +284,8 @@ capacity_integer_roots_bracket_every_bounded_perfect_square() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000800 Checks independent exact integer-root inequalities across bounded-word neighbors.
+*/
 bool
 capacity_integer_roots_cross_every_binary_digit_boundary() {
   dimension_type power = 1;
@@ -294,6 +300,8 @@ capacity_integer_roots_cross_every_binary_digit_boundary() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000800 Checks independent exact integer-root inequalities across bounded-word neighbors.
+*/
 bool
 capacity_integer_roots_preserve_the_upper_bounded_word_neighbors() {
   const dimension_type largest = static_cast<dimension_type>(UINT32_MAX);

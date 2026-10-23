@@ -1,0 +1,481 @@
+[DOCUMENT]
+TITLE: Internal watchdog time-interval values
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000821
+TITLE: Normalized nonnegative microsecond interval values
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Time`` shall represent an exact nonnegative integral number of
+microseconds, with maximum value
+:math:`10^6\,\mathrm{LONG\_MAX}+999999`. A valid completed value shall
+have whole seconds in :math:`[0,\mathrm{LONG\_MAX}]` and a residual
+microsecond count in :math:`[0,999999]`. This raw value interface shall be
+available independently of operating-system watchdog-timer support and
+shall not require PPL initialization or floating-point state.
+
+Constructor inputs shall satisfy their stated nonnegative argument
+preconditions. Concurrent access shall retain ordinary C++ object
+synchronization requirements. An interval value shall not itself promise
+elapsed-time measurement, timer resolution or notification scheduling.
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   class Time;
+<<<
+RATIONALE: >>>
+Raw watchdog duration arithmetic needs an exact normalized value domain independent of operating-system timer behavior.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent arbitrary-precision total-microsecond oracles for zero, carry boundaries and the largest representable pair without initializing the PPL.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000822
+TITLE: Zero and centisecond construction
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Default construction shall produce the zero interval. Construction
+from a nonnegative ``long`` centisecond count :math:`c` shall produce
+exactly :math:`10000c` microseconds in normalized form. Every nonnegative
+``long`` centisecond value, including ``LONG_MAX``, shall be representable
+by this conversion. Construction shall retain the allocation-free value
+protocol of [LINK: PPL-SPEC-000829].
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   Time();
+   explicit Time(long centisecs);
+<<<
+RATIONALE: >>>
+User timer durations are expressed in centiseconds while internal normalized values use microseconds.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare centisecond values around multiples of100, zero, signed-long upper neighbors and LONG_MAX against independent total-microsecond expectations.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000823
+TITLE: Second/microsecond normalization and excessive results
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For nonnegative ``long`` arguments :math:`s` and :math:`m`, two-argument
+construction shall represent exactly :math:`10^6s+m` microseconds when
+that result is within [LINK: PPL-SPEC-000821]. Microseconds at or above
+one million shall be carried into whole seconds and reduced to a
+residual less than one million. If this nonnegative mathematical result
+exceeds the representable maximum, construction shall call ``std::abort``
+under [LINK: PPL-SPEC-000829], without signed arithmetic overflow or a
+constructed C++ exception.
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   Time(long seconds, long microseconds);
+<<<
+RATIONALE: >>>
+Normalization must distinguish a valid carry from an unrepresentable duration before overflowing signed seconds.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all selected second/microsecond boundary combinations with arbitrary-precision normalization, including LONG_MAX microseconds and the largest admitted carried value; monitor excessive results in an isolated process.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000824
+TITLE: Independent value copies and assignment
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Copy construction and assignment shall preserve the exact interval
+value in independent scalar state. Rvalue construction/assignment shall
+retain the same value semantics, leaving the source value unchanged.
+Self-assignment shall preserve the interval. Assignment shall return the
+target object. No copy shall share owned duration state or require
+allocation, and ordinary destruction shall require no external resource
+cleanup.
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   Time(const Time& y) = default;
+   Time& operator=(const Time& y) = default;
+   ~Time() = default;
+<<<
+RATIONALE: >>>
+Interval values are copied scalars rather than timer-resource owners.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check normal/rvalue copies and assignments, self-assignment, source mutation and independent surviving values with allocation disabled.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000825
+TITLE: Whole-second, residual-microsecond and validity queries
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a valid completed interval, ``seconds()`` shall return its whole
+second count and ``microseconds()`` its normalized residual, so their
+mathematical combination equals the exact value.
+``OK()`` shall test the stored normalization conditions: nonnegative
+whole seconds and a residual in :math:`[0,999999]`. The queries shall
+preserve the value and require no allocation. They shall not provide a
+memory-safe validity check for arbitrary corrupted storage or remove
+constructor preconditions.
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   long seconds() const;
+   long microseconds() const;
+   bool OK() const;
+<<<
+RATIONALE: >>>
+Normalized components and the invariant checker must agree on the represented duration.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both components and the checker for every constructed and computed boundary value; inspect the exact validity predicate without manufacturing invalid objects through prohibited constructor inputs.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000826
+TITLE: Exact interval ordering and equality
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The six comparison operators shall compare exact total-microsecond
+values. Equality shall hold exactly for the same duration, regardless of
+which admitted normalization inputs produced it. Strict and nonstrict
+order shall have their ordinary mathematical meanings and inequality
+shall negate equality. Comparing valid values shall not change either
+operand, allocate or depend on the current clock.
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   bool operator==(const Time& x, const Time& y);
+   bool operator!=(const Time& x, const Time& y);
+   bool operator<(const Time& x, const Time& y);
+   bool operator<=(const Time& x, const Time& y);
+   bool operator>(const Time& x, const Time& y);
+   bool operator>=(const Time& x, const Time& y);
+<<<
+RATIONALE: >>>
+Pending event order requires exact duration comparisons across whole-second and microsecond boundaries.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all ordered pairs of independently valued normalized intervals, alternate equal constructions and maximum boundaries with arbitrary-precision integer order.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000827
+TITLE: Exact addition, aliasing and representability failure
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For valid operands with a representable sum, compound addition shall
+replace the target by their exact total-microsecond sum, normalized into
+seconds and residual microseconds, and return the target object. Adding
+an object to itself shall use its value on entry. Free addition shall
+produce the same exact value without changing either input.
+
+If the exact sum exceeds [LINK: PPL-SPEC-000821], both forms shall call
+``std::abort`` under [LINK: PPL-SPEC-000829] before signed arithmetic
+overflow, without constructing a C++ exception. A valid microsecond carry
+shall be included in that representability decision.
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   Time& operator+=(const Time& y);
+   Time operator+(const Time& x, const Time& y);
+<<<
+RATIONALE: >>>
+Normalized duration addition must account for both whole seconds and a possible carry at the representable limit.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent exact sums for all selected carry/no-carry operand pairs and self-aliasing, preserve free-operation inputs and isolate both excessive whole-second and carry-only failures.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000828
+TITLE: Saturating nonnegative interval subtraction
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For valid operands, compound subtraction shall replace the target by
+:math:`\max(0,x-y)`, using their exact values on entry, and return the
+target object. A needed microsecond borrow shall preserve that exact
+nonnegative result. Self-subtraction shall yield zero. Free subtraction
+shall return the same value without modifying either input. Subtraction
+shall remain within the normalized value domain and shall not allocate
+or signal an arithmetic-range failure for valid operands.
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   Time& operator-=(const Time& y);
+   Time operator-(const Time& x, const Time& y);
+<<<
+RATIONALE: >>>
+Timer differences saturate at zero rather than create negative durations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all selected operand pairs with independent max-zero differences, equal/self operands, whole-second ordering and microsecond-borrow boundaries.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000829
+TITLE: Allocation-free value operations and fatal range policy
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Admitted ``Time`` construction, copying, queries, comparisons,
+addition and subtraction shall use no heap allocation, floating-point
+arithmetic, PPL initialization or operating-system timer operation.
+Unrepresentable normalization/addition shall report its fatal condition
+by calling ``std::abort``; it shall not allocate or construct a C++
+exception in an attempt to report that condition. No recovery or owned-
+resource cleanup after process termination shall be promised by this
+value interface. The caller shall retain any surrounding signal/thread
+context restrictions.
+<<<
+INTERFACE: >>>
+Internal source header: ``Time_defs.hh``. Names belong to
+``Parma_Polyhedra_Library::Implementation::Watchdog``. Member excerpts
+apply to ``Time``; copy/destruction excerpts describe implicitly generated
+operations.
+
+.. code-block:: cpp
+
+   Time();
+   explicit Time(long centisecs);
+   Time(long seconds, long microseconds);
+   Time& operator+=(const Time& y);
+   Time& operator-=(const Time& y);
+<<<
+RATIONALE: >>>
+The value type is used by watchdog signal paths where exception allocation is not an admissible range-reporting mechanism.
+<<<
+VERIFICATION_CRITERIA: >>>
+Disable allocation around all valid value operations and use isolated-process controls to distinguish synchronous abort from C++ exceptions or allocation attempts on the three excessive-result histories.
+<<<
+SOURCE: >>>
+``src/Time_defs.hh``; ``src/Time_inlines.hh``; ``src/Time.cc``;
+``src/Watchdog.cc``; ``tests/timespec1.cc``;
+``tests/timedeathlegacy1.cc``; ``tests/timedeathlegacy1_time.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies

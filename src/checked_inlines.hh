@@ -286,6 +286,7 @@ copy_generic(Type& to, const Type& from) {
   to = from;
 }
 
+/*! @satisfies PPL-SPEC-000836 Assigns native integer absolute value or its range outcome. */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 abs_generic(To& to, const From& from, Rounding_Dir dir) {

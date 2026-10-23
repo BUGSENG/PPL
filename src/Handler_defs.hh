@@ -25,12 +25,18 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Handler_types.hh"
 
 //! Abstract base class for handlers of the watchdog events.
+/*! @satisfies PPL-SPEC-000815 Provides const action dispatch and virtual destruction.
+*/
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler {
 public:
   //! Does the job.
+  /*! @satisfies PPL-SPEC-000815 Dispatches the selected derived event action.
+  */
   virtual void act() const = 0;
 
   //! Virtual destructor.
+  /*! @satisfies PPL-SPEC-000815 Destroys an owned action through the abstract base interface.
+  */
   virtual ~Handler();
 };
 
@@ -56,16 +62,21 @@ public:
   flag of strictly lower priority.
  */
 template <typename Flag_Base, typename Flag>
+/*! @satisfies PPL-SPEC-000816 Borrows a volatile holder reference and compatible flag object.
+*/
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Flag
   : public Handler {
 public:
   //! Constructor with a given function.
+  /*! @satisfies PPL-SPEC-000816 Binds the holder and flag without notifying or taking ownership.
+  */
   Handler_Flag(const Flag_Base* volatile& holder, Flag& flag);
 
   /*! \brief
     Does its job: installs the flag onto the holder, if a flag with
     an higher priority has not already been installed.
   */
+  /*! @satisfies PPL-SPEC-000817 Installs the bound flag only for an empty holder or strictly greater observed priority. */
   virtual void act() const override;
 
 private:
@@ -75,13 +86,18 @@ private:
 };
 
 //! A kind of Handler calling a given function.
+/*! @satisfies PPL-SPEC-000818 Stores a nonowning function target binding.
+*/
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Function
   : public Handler {
 public:
   //! Constructor with a given function.
+  /*! @satisfies PPL-SPEC-000818 Captures the callback pointer without invoking it.
+  */
   Handler_Function(void (* const function)());
 
   //! Does its job: calls the embedded function.
+  /*! @satisfies PPL-SPEC-000819 Invokes the stored callback once and propagates its ordinary result or exception. */
   virtual void act() const override;
 
 private:

@@ -65,6 +65,7 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   embeddedlistsspec1 embeddedlistlegacy1 dbrowspec1 dbrowlegacy1 boxstatusspec1 intervalcutoffspec1 \
   numericpoliciesspec1 checkedscalarsspec1 \
   dbmatrixspec1 ormatrixspec1 dbrowswaplegacy1 scalarasciispec1 scalarorderingspec1 intervalconversionspec1 \
+  numericlimitsspec1 ormatrixoperationsspec1 pendinglistspec1 handlerspec1 timespec1 timedeathlegacy1 intervalvaluesspec1 intervalintegerspec1 nativeintegerarithmeticspec1 nativeintegerunaryspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -94,6 +95,7 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   embeddedlistsspec1 embeddedlistlegacy1 dbrowspec1 dbrowlegacy1 boxstatusspec1 intervalcutoffspec1 \
   numericpoliciesspec1 checkedscalarsspec1 \
   dbmatrixspec1 ormatrixspec1 dbrowswaplegacy1 scalarasciispec1 scalarorderingspec1 intervalconversionspec1 \
+  numericlimitsspec1 ormatrixoperationsspec1 pendinglistspec1 handlerspec1 timespec1 timedeathlegacy1 intervalvaluesspec1 intervalintegerspec1 nativeintegerarithmeticspec1 nativeintegerunaryspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -227,6 +229,26 @@ scalarorderingspec1_SOURCES = scalarorderingspec1.cc
 scalarorderingspec1_LDADD = $(fpu1_LDADD)
 intervalconversionspec1_SOURCES = intervalconversionspec1.cc
 intervalconversionspec1_LDADD = $(fpu1_LDADD)
+numericlimitsspec1_SOURCES = numericlimitsspec1.cc
+numericlimitsspec1_LDADD = $(fpu1_LDADD)
+ormatrixoperationsspec1_SOURCES = ormatrixoperationsspec1.cc
+ormatrixoperationsspec1_LDADD = $(float1_LDADD)
+pendinglistspec1_SOURCES = pendinglistspec1.cc
+pendinglistspec1_LDADD = $(fpu1_LDADD)
+handlerspec1_SOURCES = handlerspec1.cc
+handlerspec1_LDADD = $(fpu1_LDADD)
+timespec1_SOURCES = timespec1.cc
+timespec1_LDADD = $(fpu1_LDADD)
+timedeathlegacy1_SOURCES = timedeathlegacy1.cc timedeathlegacy1_time.cc
+timedeathlegacy1_LDADD = $(fpu1_LDADD)
+intervalvaluesspec1_SOURCES = intervalvaluesspec1.cc
+intervalvaluesspec1_LDADD = $(fpu1_LDADD)
+intervalintegerspec1_SOURCES = intervalintegerspec1.cc
+intervalintegerspec1_LDADD = $(fpu1_LDADD)
+nativeintegerarithmeticspec1_SOURCES = nativeintegerarithmeticspec1.cc
+nativeintegerarithmeticspec1_LDADD = $(fpu1_LDADD)
+nativeintegerunaryspec1_SOURCES = nativeintegerunaryspec1.cc
+nativeintegerunaryspec1_LDADD = $(fpu1_LDADD)
 bitrowspec1_SOURCES = bitrowspec1.cc
 bitrowspec1_LDADD = $(fpu1_LDADD)
 gridgeneratorbranches1_SOURCES = gridgeneratorbranches1.cc

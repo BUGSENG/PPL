@@ -62,6 +62,8 @@ namespace IO_Operators {
 //! Output operator.
 /*! \relates Parma_Polyhedra_Library::OR_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000793 Writes physical rows without the reloadable space-dimension header.
+*/
 template <typename T>
 std::ostream&
 operator<<(std::ostream& s, const OR_Matrix<T>& m);
@@ -679,22 +681,40 @@ public:
 
   PPL_OUTPUT_DECLARATIONS
 
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000791 Emits the dimensioned exact mathematical-value frame.
+  */
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-000791 Emits the same frame to std::cerr.
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-000793 Displays physical rows on std::cerr.
+  */
+
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*! @satisfies PPL-SPEC-000792 Accepts an exact complete dimensioned physical-entry record.
+  */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000794 Reports owned external storage together with the wrapper size.
+  */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000794 Reports the storage managed by the matrix owner.
+  */
   memory_size_type external_memory_in_bytes() const;
 
   friend bool operator==<T>(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-000795 Checks the physical coefficient count and selected underlying row invariants.
+  */
   bool OK() const;
 };
 
@@ -731,6 +751,9 @@ bool operator!=(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
   \p tmp0, \p tmp1 and \p tmp2.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000796 Computes the selected directed distance over physical stored coordinates.
+    @satisfies PPL-SPEC-000799 Retains the declared workspace and overlap protocol.
+*/
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const OR_Matrix<T>& x,
@@ -753,6 +776,9 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \p tmp0, \p tmp1 and \p tmp2.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000797 Computes the selected directed distance over physical stored coordinates.
+    @satisfies PPL-SPEC-000799 Retains the declared workspace and overlap protocol.
+*/
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const OR_Matrix<T>& x,
@@ -775,6 +801,9 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \p tmp0, \p tmp1 and \p tmp2.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000798 Computes the selected directed distance over physical stored coordinates.
+    @satisfies PPL-SPEC-000799 Retains the declared workspace and overlap protocol.
+*/
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const OR_Matrix<T>& x,

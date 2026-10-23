@@ -76,6 +76,7 @@ struct Is_Interval : public Is_Same_Or_Derived<Interval_Base, T> {};
     that contain positive and negative infinities;
 */
 template <typename Boundary, typename Info>
+/*! @satisfies PPL-SPEC-000701 Owns boundary/metadata values and supplies implicit independent copying. */
 class Interval : public Interval_Base, private Info {
 private:
   PPL_COMPILE_TIME_CHECK(!Info::store_special
@@ -121,32 +122,40 @@ public:
   }
 
   //! Swaps \p *this with \p y.
+  /*! @satisfies PPL-SPEC-000706 Exchanges both owned endpoints and metadata. */
   void m_swap(Interval& y);
 
+  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
   Info& info() {
     return *this;
   }
 
+  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
   const Info& info() const {
     return *this;
   }
 
+  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
   Boundary& lower() {
     return lower_;
   }
 
+  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
   const Boundary& lower() const {
     return lower_;
   }
 
+  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
   Boundary& upper() {
     return upper_;
   }
 
+  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
   const Boundary& upper() const {
     return upper_;
   }
 
+  /*! @satisfies PPL-SPEC-000707 Captures endpoint relation and the selected cutoff ownership. */
   I_Constraint<boundary_type> lower_constraint() const {
     PPL_ASSERT(!is_empty());
     if (info().get_boundary_property(LOWER, SPECIAL)) {
@@ -155,6 +164,7 @@ public:
     return i_constraint(lower_is_open() ? GREATER_THAN : GREATER_OR_EQUAL,
                         lower(), true);
   }
+  /*! @satisfies PPL-SPEC-000707 Captures endpoint relation and the selected cutoff ownership. */
   I_Constraint<boundary_type> upper_constraint() const {
     PPL_ASSERT(!is_empty());
     if (info().get_boundary_property(UPPER, SPECIAL)) {
@@ -164,54 +174,65 @@ public:
                         upper(), true);
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool is_empty() const {
     return lt(UPPER, upper(), info(), LOWER, lower(), info());
   }
 
+  /*! @satisfies PPL-SPEC-000708 Trusts definite logical shape claims and otherwise inspects the endpoints. */
   bool check_empty(I_Result r) const {
     return (r & I_ANY) == I_EMPTY
       || ((r & I_ANY) != I_NOT_EMPTY && is_empty());
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool is_singleton() const {
     return eq(LOWER, lower(), info(), UPPER, upper(), info());
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool lower_is_open() const {
     PPL_ASSERT(OK());
     return is_open(LOWER, lower(), info());
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool upper_is_open() const {
     PPL_ASSERT(OK());
     return is_open(UPPER, upper(), info());
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool lower_is_boundary_infinity() const {
     PPL_ASSERT(OK());
     return Boundary_NS::is_boundary_infinity(LOWER, lower(), info());
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool upper_is_boundary_infinity() const {
     PPL_ASSERT(OK());
     return Boundary_NS::is_boundary_infinity(UPPER, upper(), info());
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool lower_is_domain_inf() const {
     PPL_ASSERT(OK());
     return Boundary_NS::is_domain_inf(LOWER, lower(), info());
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool upper_is_domain_sup() const {
     PPL_ASSERT(OK());
     return Boundary_NS::is_domain_sup(UPPER, upper(), info());
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool is_bounded() const {
     PPL_ASSERT(OK());
     return !lower_is_boundary_infinity() && !upper_is_boundary_infinity();
   }
 
+  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
   bool is_universe() const {
     PPL_ASSERT(OK());
     return lower_is_domain_inf() && upper_is_domain_sup();
@@ -355,10 +376,12 @@ public:
     return combine(rl, ru);
   }
 
+  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
   static bool is_always_topologically_closed() {
     return !Info::store_open;
   }
 
+  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
   bool is_topologically_closed() const {
     PPL_ASSERT(OK());
     return is_always_topologically_closed()
@@ -368,6 +391,7 @@ public:
   }
 
   //! Assigns to \p *this its topological closure.
+  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
   void topological_closure_assign() {
     if (!Info::store_open || is_empty()) {
       return;
@@ -380,6 +404,7 @@ public:
     }
   }
 
+  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
   void remove_inf() {
     PPL_ASSERT(!is_empty());
     if (!Info::store_open) {
@@ -388,6 +413,7 @@ public:
     info().set_boundary_property(LOWER, OPEN, true);
   }
 
+  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
   void remove_sup() {
     PPL_ASSERT(!is_empty());
     if (!Info::store_open) {
@@ -396,6 +422,7 @@ public:
     info().set_boundary_property(UPPER, OPEN, true);
   }
 
+  /*! @satisfies PPL-SPEC-000703 Distinguishes admitted reverse-infinity singleton signs. */
   int infinity_sign() const {
     PPL_ASSERT(OK());
     if (is_reverse_infinity(LOWER, lower(), info())) {
@@ -409,6 +436,7 @@ public:
     }
   }
 
+  /*! @satisfies PPL-SPEC-000709 Decides integer-point existence from admitted interval bounds. */
   bool contains_integer_point() const {
     PPL_ASSERT(OK());
     if (is_empty()) {
@@ -436,6 +464,7 @@ public:
     return u >= l;
   }
 
+  /*! @satisfies PPL-SPEC-000710 Closes effective finite endpoints at their integer hull bounds. */
   void drop_some_non_integer_points() {
     if (is_empty()) {
       return;
@@ -507,9 +536,11 @@ public:
   }
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! @satisfies PPL-SPEC-000706 Includes the interval object and owned boundary external allocations. */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*! @satisfies PPL-SPEC-000706 Sums the two owned scalar allocation metrics. */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -585,9 +616,11 @@ public:
     return true;
   }
 
+  /*! @satisfies PPL-SPEC-000701 Default-constructs storage without a common initialized interval value. */
   Interval() {
   }
 
+  /*! @satisfies PPL-SPEC-000701 Constructs an initialized interval using the admitted assignment semantics. */
   template <typename T>
   explicit Interval(const T& x) {
     assign(x);
@@ -599,16 +632,19 @@ public:
   */
   explicit Interval(const char* s);
 
+  /*! @satisfies PPL-SPEC-000704 Reports exact represented-set inclusion. */
   template <typename T>
   typename Enable_If<Is_Singleton<T>::value
                      || Is_Interval<T>::value, bool>::type
   contains(const T& y) const;
 
+  /*! @satisfies PPL-SPEC-000704 Reports proper represented-set inclusion. */
   template <typename T>
   typename Enable_If<Is_Singleton<T>::value
                      || Is_Interval<T>::value, bool>::type
   strictly_contains(const T& y) const;
 
+  /*! @satisfies PPL-SPEC-000704 Reports empty represented-set intersection. */
   template <typename T>
   typename Enable_If<Is_Singleton<T>::value
                      || Is_Interval<T>::value, bool>::type
@@ -803,7 +839,8 @@ private:
 };
 
 //! Swaps \p x with \p y.
-/*! \relates Interval */
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000706 Exchanges owned interval values through member swap. */
 template <typename Boundary, typename Info>
 void swap(Interval<Boundary, Info>& x, Interval<Boundary, Info>& y);
 

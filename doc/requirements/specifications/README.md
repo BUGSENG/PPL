@@ -857,6 +857,126 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000687 | Paired real cutoff conversion and point enclosure |
 | PPL-SPEC-000688 | Integral cutoff normalization |
 
+## C++ checked scalar numerical limits
+
+[C++ checked scalar numerical limits](cpp/numeric-limits.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000577 | Bounded checked integer limits and reserved endpoints |
+| PPL-SPEC-000578 | Checked native floating format limits and factories |
+| PPL-SPEC-000579 | Checked unbounded scalar limits and special factories |
+
+## Internal octagonal matrix records, diagnostics and entry distances
+
+[Internal octagonal matrix records, diagnostics and entry distances](cpp/or-matrix-operations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000791 | Pseudo-triangular mathematical-value records |
+| PPL-SPEC-000792 | Exact value-record loading and rejection states |
+| PPL-SPEC-000793 | Human-readable physical rows and output channels |
+| PPL-SPEC-000794 | Owned backing storage and live-payload memory accounting |
+| PPL-SPEC-000795 | Physical-shape and selected-coefficient invariant checking |
+| PPL-SPEC-000796 | Rectilinear distance of physical octagonal entry arrays |
+| PPL-SPEC-000797 | Euclidean distance of physical octagonal entry arrays |
+| PPL-SPEC-000798 | Maximum-coordinate distance of physical octagonal entry arrays |
+| PPL-SPEC-000799 | Distance workspace protocol and admissible overlaps |
+| PPL-SPEC-000800 | Integer square root for capacity calculations |
+
+## Internal threshold-ordered pending event queues
+
+[Internal threshold-ordered pending event queues](cpp/pending-lists.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000801 | Threshold-ordered pending events and caller prerequisites |
+| PPL-SPEC-000802 | Pending-element construction and embedded-link lifetime |
+| PPL-SPEC-000803 | Element attribute reassignment without relinking |
+| PPL-SPEC-000804 | Threshold, handler and expired-flag reference access |
+| PPL-SPEC-000805 | Pending-element attribute checker scope |
+| PPL-SPEC-000806 | Queue construction and complete active/free ownership cleanup |
+| PPL-SPEC-000807 | Sorted insertion and equivalent-deadline multiplicity |
+| PPL-SPEC-000808 | Insertion with borrowed active attributes |
+| PPL-SPEC-000809 | Active-event erasure and successor preservation |
+| PPL-SPEC-000810 | Recycled-node insertion and allocation-free reuse |
+| PPL-SPEC-000811 | Active-event iterator ranges and borrowed traversal |
+| PPL-SPEC-000812 | Active emptiness independent of retained pool storage |
+| PPL-SPEC-000813 | Queue node checks and threshold-order validation |
+| PPL-SPEC-000814 | Insertion-allocation failure preservation and retry |
+
+## Internal watchdog event-action bindings
+
+[Internal watchdog event-action bindings](cpp/event-handlers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000815 | Polymorphic event-action interface and virtual destruction |
+| PPL-SPEC-000816 | Flag-handler binding and binding-preserving copies |
+| PPL-SPEC-000817 | Strict-priority flag installation |
+| PPL-SPEC-000818 | Function-handler target binding and copies |
+| PPL-SPEC-000819 | Function action dispatch and callback failure |
+
+## Internal watchdog time-interval values
+
+[Internal watchdog time-interval values](cpp/watchdog-time.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000821 | Normalized nonnegative microsecond interval values |
+| PPL-SPEC-000822 | Zero and centisecond construction |
+| PPL-SPEC-000823 | Second/microsecond normalization and excessive results |
+| PPL-SPEC-000824 | Independent value copies and assignment |
+| PPL-SPEC-000825 | Whole-second, residual-microsecond and validity queries |
+| PPL-SPEC-000826 | Exact interval ordering and equality |
+| PPL-SPEC-000827 | Exact addition, aliasing and representability failure |
+| PPL-SPEC-000828 | Saturating nonnegative interval subtraction |
+| PPL-SPEC-000829 | Allocation-free value operations and fatal range policy |
+
+## C++ interval values, endpoints and set queries
+
+[C++ interval values, endpoints and set queries](cpp/interval-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000701 | Interval types, initial storage and independent value copies |
+| PPL-SPEC-000702 | Interval endpoint and metadata references |
+| PPL-SPEC-000703 | Interval shape and endpoint classification |
+| PPL-SPEC-000704 | Exact interval set comparisons |
+| PPL-SPEC-000705 | Interval closure and endpoint exclusion |
+| PPL-SPEC-000706 | Interval swap and owned boundary memory |
+| PPL-SPEC-000707 | Interval endpoint constraint views |
+| PPL-SPEC-000708 | Interpreting logical interval emptiness flags |
+
+## C++ interval integer-point decisions and normalization
+
+[C++ interval integer-point decisions and normalization](cpp/interval-integer-points.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000709 | Exact interval integer-point existence |
+| PPL-SPEC-000710 | Interval endpoint normalization around integer points |
+
+## C++ same-storage native integer named arithmetic
+
+[C++ same-storage native integer named arithmetic](cpp/native-integer-arithmetic.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000831 | Exact same-storage native integer arithmetic |
+| PPL-SPEC-000832 | Directed native integer division and delegated truncation |
+| PPL-SPEC-000833 | Exact native truncated quotient and remainder |
+| PPL-SPEC-000834 | Checked native arithmetic range outcomes |
+
+## C++ same-storage native integer unary arithmetic
+
+[C++ same-storage native integer unary arithmetic](cpp/native-integer-unary.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000835 | Native integer floor, ceiling and truncation identity |
+| PPL-SPEC-000836 | Native integer negation and absolute value |
+
 ## Code and test traceability
 
 Use `@satisfies PPL-SPEC-...` in canonical class or member documentation and
@@ -984,7 +1104,8 @@ from the annotations. Requirement definitions remain in StrictDoc.
    MACRO_EXPANSION = YES
    MARKDOWN_SUPPORT = YES
    EXPAND_ONLY_PREDEF = YES
-   EXPAND_AS_DEFINED = PPL_OUTPUT_DECLARATIONS PPL_OUTPUT_DEFINITIONS \
+   EXPAND_AS_DEFINED = PPL_SPECIALIZE_LIMITS_INT PPL_SPECIALIZE_LIMITS_FLOAT \
+                       PPL_OUTPUT_DECLARATIONS PPL_OUTPUT_DEFINITIONS \
                        PPL_DECLARE_FUNC1_A PPL_DECLARE_FUNC1_B \
                        PPL_DECLARE_FUNC2 PPL_DECLARE_FUNC4 \
                        PPL_DEFINE_FUNC1_A PPL_DEFINE_FUNC1_B \

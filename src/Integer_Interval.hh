@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-000701 Selects the preset interval endpoint and metadata capabilities. */
 struct Integer_Interval_Info_Policy {
   const_bool_nodef(store_special, true);
   const_bool_nodef(store_open, false);
@@ -44,6 +45,7 @@ typedef Interval_Info_Bitset<unsigned int, Integer_Interval_Info_Policy> Integer
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! An interval with integral, necessarily closed boundaries.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000701 Exposes the configured owned interval value type. */
 typedef Interval<mpz_class, Integer_Interval_Info> Integer_Interval;
 
 } // namespace Parma_Polyhedra_Library

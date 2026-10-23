@@ -451,6 +451,8 @@ OR_Matrix<T>::m_swap(OR_Matrix& y) {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns the integer square root of \p x.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000800 Computes the integer floor square root for capacity arithmetic.
+*/
 inline dimension_type
 isqrt(dimension_type x) {
   dimension_type r = 0;
@@ -637,6 +639,11 @@ OR_Matrix<T>::resize_no_copy(const dimension_type new_dim) {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates OR_Matrix */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000796 Applies the selected norm to the physical flattened coefficient domain.
+    @satisfies PPL-SPEC-000797
+    @satisfies PPL-SPEC-000798
+    @satisfies PPL-SPEC-000799
+*/
 template <typename Specialization, typename Temp, typename To, typename T>
 inline bool
 l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

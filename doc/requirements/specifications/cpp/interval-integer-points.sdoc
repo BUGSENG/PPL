@@ -1,0 +1,151 @@
+[DOCUMENT]
+TITLE: C++ interval integer-point decisions and normalization
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000709
+TITLE: Exact interval integer-point existence
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an initialized valid interval with represented set :math:`I`,
+``contains_integer_point()`` shall return true exactly when
+:math:`I\cap\mathbb{Z}\ne\varnothing`. Empty intervals shall return false;
+ordinary real-unbounded nonempty intervals shall return true. A singleton
+at positive or negative infinity shall return false: an admitted extended
+infinite value shall not be classified as an integer.
+
+For finite bounds :math:`l,u`, the least admitted integer shall be
+:math:`\lceil l\rceil` for a closed lower endpoint and
+:math:`\lfloor l\rfloor+1` for an open lower endpoint. The greatest admitted
+integer shall be :math:`\lfloor u\rfloor` for a closed upper endpoint and
+:math:`\lceil u\rceil-1` for an open upper endpoint. The query shall report
+whether that least integer exceeds the greatest integer, returning false
+exactly in that case. It shall preserve boundary values and metadata.
+
+The finite ceil/floor values and unit adjustments used to establish this
+exact decision shall be representable exactly by the boundary scalar, and
+their numerical operations shall satisfy the scalar's policy, resource,
+shared-temporary and caller-owned FPU prerequisites. Rational values shall
+be canonical. Inspection shall be synchronized with modification of the
+interval. The query shall require no additional library initialization.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``:
+
+.. code-block:: cpp
+
+   bool contains_integer_point() const;
+<<<
+RATIONALE: >>>
+A complete integer-point decision must account for strict endpoint
+membership and distinguish an included infinite value from an unbounded
+range of finite numbers.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare open/closed rational endpoint pairs with independent arbitrary-
+precision floor/ceiling integer bounds. Cover empty intervals, finite
+singletons, intervals between consecutive integers, positive/negative
+fractions, closed-only and integer-bound presets, rays, universe and admitted
+signed infinity singletons. Exercise supported native floating boundaries
+within the exact arithmetic range and confirm source preservation.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``tests/intervalintegerspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000710
+TITLE: Interval endpoint normalization around integer points
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``drop_some_non_integer_points()`` shall preserve every integer point of
+the receiving interval while replacing effective finite endpoints by closed
+integral endpoints. Empty intervals shall remain unchanged. A finite closed
+lower bound :math:`l` shall become :math:`\lceil l\rceil`; a finite open
+lower bound shall become :math:`\lfloor l\rfloor+1`. A finite closed upper
+bound :math:`u` shall become :math:`\lfloor u\rfloor`; a finite open upper
+bound shall become :math:`\lceil u\rceil-1`.
+
+For an ordinary real interval, these replacements shall yield the interval
+hull of its integer points, becoming empty when no integer point remains.
+Unbounded endpoints shall retain their unbounded meaning without requiring
+evaluation of an inactive numerical payload. Normalization
+shall be idempotent and may retain noninteger interior values between
+distinct integer endpoints. For a policy admitting infinity as an element,
+the operation shall preserve the extended endpoint values; it shall not
+establish that every retained element is an integer or that its result is
+the least interval hull of the finite integer points.
+
+The interval shall be initialized and valid, and its policy shall admit any
+resulting empty value. Active finite numerical payloads shall be initialized.
+The relevant rounded integers and unit adjustments
+shall be representable exactly for the stated exact endpoint guarantee.
+Numerical policy, resources, shared-temporary serialization and caller-owned
+FPU state shall satisfy the scalar floor/ceiling and unit-arithmetic
+contracts. Callers shall synchronize modification. The operation shall
+require no additional library initialization; underlying numerical failure
+shall retain the scalar operation's guarantees.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``:
+
+.. code-block:: cpp
+
+   void drop_some_non_integer_points();
+<<<
+RATIONALE: >>>
+Rounding the effective endpoints removes finite boundary portions that
+cannot contain an integer while retaining all integer solutions. A convex
+interval can still contain noninteger interior values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent exact floor/ceiling endpoint formulas on exhaustive
+quarter-grid rational intervals with all endpoint topologies. Confirm
+preserved integer membership, closed effective endpoints, empty results and
+idempotence. Include rays, universe, integer-bound and closed-only presets,
+supported native floating formats within the exact range, and the stated
+retention of admitted extended endpoints.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``tests/intervalintegerspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

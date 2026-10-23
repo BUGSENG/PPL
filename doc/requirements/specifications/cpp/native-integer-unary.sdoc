@@ -1,0 +1,139 @@
+[DOCUMENT]
+TITLE: C++ same-storage native integer unary arithmetic
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000835
+TITLE: Native integer floor, ceiling and truncation identity
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the eleven standard native integer storage types and same-storage
+raw/checked argument forms in [LINK: PPL-SPEC-000831], ``floor_assign_r``,
+``ceil_assign_r`` and ``trunc_assign_r`` shall assign the source integer
+unchanged and return ``V_EQ``. Every valid rounding request, with or without
+``ROUND_STRICT_RELATION``, shall have this identity behavior.
+
+The entry source shall be finite under its policy and within the selected
+destination policy's finite interval. The source and output may be the same
+object; distinct sources shall remain unchanged. Named calls shall require
+no rounding default or policy result handler and invoke no handler. The
+lifetime, synchronization, initialization and hardware-direction conditions
+of [LINK: PPL-SPEC-000831] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective instantiations in
+``Parma_Polyhedra_Library`` for admitted argument types:
+
+.. code-block:: cpp
+
+   Result floor_assign_r(To& to, const From& source, Rounding_Dir dir);
+   Result ceil_assign_r(To& to, const From& source, Rounding_Dir dir);
+   Result trunc_assign_r(To& to, const From& source, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Applying an integral rounding operation to an integer must preserve every
+finite bit value, including its range endpoints and source aliases.
+<<<
+VERIFICATION_CRITERIA: >>>
+For every standard native integer type and admitted policy reservation
+combination, check finite endpoints and interior signed/unsigned values
+under all eight requests. Verify raw/checked argument combinations, same
+object assignment, unchanged distinct sources, exact result codes, no
+handler calls and preserved hardware direction without initialization.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/checked_inlines.hh``;
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_ext_inlines.hh``; ``tests/nativeintegerunaryspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000836
+TITLE: Native integer negation and absolute value
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the same-storage native integer argument forms and entry-value
+preconditions in [LINK: PPL-SPEC-000831], ``neg_assign_r`` shall assign
+:math:`-x` and ``abs_assign_r`` shall assign :math:`|x|` whenever that
+mathematical integer is within the selected destination's finite interval.
+Each successful operation shall return ``V_EQ`` for every valid rounding
+request, with or without ``ROUND_STRICT_RELATION``. Zero shall remain zero;
+unsigned absolute value shall preserve its source value.
+
+When the selected destination enables overflow checking, an exact result
+outside its finite interval shall have the inward endpoint, admitted
+outward infinity or unrepresentability outcome of [LINK: PPL-SPEC-000834].
+In particular, negating a nonzero unsigned integer shall not report a
+wrapped unsigned value as successful exact negation. A signed minimum's
+positive negation or absolute value shall be range-checked when it is
+outside the destination interval. If checking is disabled, the result
+shall be representable as a precondition. ``ROUND_NOT_NEEDED`` shall
+require representability, including when a strict flag is present.
+
+The source and output may be the same object; every calculation shall use
+the entry source value. Distinct sources shall remain unchanged. Calls
+shall require no rounding default or policy result handler and shall not
+invoke a handler, including when a range outcome is returned. Output
+reusability after unrepresentability, object lifetime, synchronization,
+initialization and hardware-direction conditions shall follow
+[LINK: PPL-SPEC-000831] and [LINK: PPL-SPEC-000834].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective instantiations in
+``Parma_Polyhedra_Library`` for admitted argument types:
+
+.. code-block:: cpp
+
+   Result neg_assign_r(To& to, const From& source, Rounding_Dir dir);
+   Result abs_assign_r(To& to, const From& source, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+The positive magnitude of a signed minimum and the negative of an unsigned
+value require explicit range treatment even though the source itself is
+finite and valid.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent unbounded negation/absolute-value oracles for all eleven
+native types, every policy reservation combination, signed minima, finite
+endpoints, zero and both signs. Check all valid requests, exact payloads,
+literal range codes, inward endpoints, enabled outward infinity, reusable
+unrepresentable outputs, raw/checked forms and both permitted aliases.
+Verify handler independence and preserved hardware direction.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/checked_inlines.hh``;
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_ext_inlines.hh``; ``tests/nativeintegerunaryspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
