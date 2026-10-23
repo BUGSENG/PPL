@@ -110,6 +110,7 @@ bool known_empty_status(const Box<ITV>& box, bool known, bool empty = false) {
     && (!known || dump.str().find(flag) != std::string::npos);
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool disjoint_interval_construction_respects_endpoint_policy() {
   for (bool open_lo : {false, true}) {
     for (bool open_hi : {false, true}) {
@@ -148,6 +149,7 @@ bool disjoint_interval_construction_respects_endpoint_policy() {
     && integral.lower_is_boundary_infinity();
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool bounded_integer_complement_tries_opposite_side_at_minimum() {
   // The bounded endpoint domain has no predecessor at its minimum. Try the
   // right component before concluding that no disjoint interval exists.
@@ -215,6 +217,7 @@ bool floating_complement() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool floating_complement_uses_adjacent_representable_endpoint() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
@@ -404,6 +407,7 @@ bool fractional_congruence_relations_respect_open_lattice_endpoint() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool extended_integer_complement_keeps_infinity_singleton() {
   using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
   using ITV = Interval<Boundary,
@@ -472,6 +476,7 @@ bool interval_upper_extensions() {
   return interval_matches(value, half_line);
 }
 
+/*! @verifies PPL-SPEC-000721 Exercises the corresponding interval interface against literal expected sets or records. */
 bool interval_threshold_bracketing() {
   const std::vector<mpq_class> stops{mpq_class(-4), mpq_class(-2), mpq_class(0),
                                    mpq_class(3), mpq_class(5)};
@@ -1369,6 +1374,7 @@ Rational_Interval complement_rational_context(const mpq_class& lo,
   return result;
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_rational_translated_endpoints() {
   for (int shift : {-9, 0, 6}) {
     const mpq_class lo = mpq_class(shift) - mpq_class(7, 3);
@@ -1386,6 +1392,7 @@ bool complement_rational_translated_endpoints() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_rational_singletons() {
   for (const mpq_class& cut : {mpq_class(-7, 3), mpq_class(0), mpq_class(5, 4)}) {
     const Rational_Interval context(cut);
@@ -1395,6 +1402,7 @@ bool complement_rational_singletons() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_rational_right_half_lines() {
   for (int shift : {-8, 0, 11}) {
     const mpq_class cut = mpq_class(shift) + mpq_class(1, 3);
@@ -1424,6 +1432,7 @@ bool complement_degenerate_history() {
     && check_literal_complement(ITV(UNIVERSE), ITV(EMPTY));
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_empty_universe_histories() {
   return complement_degenerate_history<Rational_Interval>()
     && complement_degenerate_history<Closed_Rational>()
@@ -1431,6 +1440,7 @@ bool complement_empty_universe_histories() {
     && complement_degenerate_history<Native_Integer>();
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_closed_rational_left_cutoffs() {
   for (const mpq_class& cut : {mpq_class(-7, 3), mpq_class(0), mpq_class(5, 4)}) {
     for (bool open : {false, true}) {
@@ -1450,6 +1460,7 @@ bool complement_closed_rational_left_cutoffs() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_closed_rational_right_cutoffs() {
   for (const mpq_class& cut : {mpq_class(-5, 4), mpq_class(0), mpq_class(7, 3)}) {
     for (bool open : {false, true}) {
@@ -1499,13 +1510,16 @@ bool complement_integer_cutoff_matrix(bool left) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_integer_left_fractional_cuts() {
   return complement_integer_cutoff_matrix<Integer_Interval>(true);
 }
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_integer_right_fractional_cuts() {
   return complement_integer_cutoff_matrix<Integer_Interval>(false);
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_integer_range_fallbacks() {
   const int least = std::numeric_limits<int>::min();
   const int greatest = std::numeric_limits<int>::max();
@@ -1521,11 +1535,13 @@ bool complement_native_integer_range_fallbacks() {
     && check_literal_complement(Native_Integer(UNIVERSE), Native_Integer(EMPTY));
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_integer_fractional_cuts() {
   return complement_integer_cutoff_matrix<Native_Integer>(true)
     && complement_integer_cutoff_matrix<Native_Integer>(false);
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_integer_out_of_range_contexts() {
   const mpq_class least(std::numeric_limits<int>::min());
   const mpq_class greatest(std::numeric_limits<int>::max());
@@ -1541,6 +1557,7 @@ bool complement_native_integer_out_of_range_contexts() {
     && check_literal_complement(above, expected);
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_integer_domain_covering_context() {
   const mpq_class least(std::numeric_limits<int>::min());
   const mpq_class greatest(std::numeric_limits<int>::max());
@@ -1743,24 +1760,31 @@ bool complement_supported_floating_lane(unsigned group) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_closed_dyadic_left() {
   return complement_supported_floating_lane(0);
 }
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_closed_dyadic_right() {
   return complement_supported_floating_lane(1);
 }
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_open_dyadic_cutoffs() {
   return complement_supported_floating_lane(2);
 }
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_fractional_left_neighbors() {
   return complement_supported_floating_lane(3);
 }
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_fractional_right_neighbors() {
   return complement_supported_floating_lane(4);
 }
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_finite_range_overflows() {
   return complement_supported_floating_lane(5);
 }
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_native_actual_infinity_points() {
   return complement_supported_floating_lane(6);
 }
@@ -1793,6 +1817,7 @@ bool checked_integer_plus_infinity_singleton() {
     && is_plus_infinity(interval.upper());
 }
 
+/*! @verifies PPL-SPEC-000723 Exercises the corresponding interval interface against literal expected sets or records. */
 bool complement_checked_integer_finite_extremes() {
   using Boundary = Checked_Number<signed char, Extended_Integer_Number_Policy>;
   using ITV = Interval<Boundary,
@@ -2652,6 +2677,7 @@ parsed_interval_matches(const Rational_Interval& value,
   return true;
 }
 
+/*! @verifies PPL-SPEC-000724 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_text_integral_singletons() {
   for (const auto& item : {
@@ -2665,6 +2691,7 @@ interval_text_integral_singletons() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000724 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_text_fractional_singletons() {
   for (const auto& item : {
@@ -2679,6 +2706,7 @@ interval_text_fractional_singletons() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000724 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_text_decimal_singletons() {
   for (const auto& item : {
@@ -2693,6 +2721,7 @@ interval_text_decimal_singletons() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000724 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_text_rejects_malformed_finite() {
   for (const char* text : {"", " ", "word", "1/", "2^^", "0x", "1e+"}) {
@@ -2707,6 +2736,7 @@ interval_text_rejects_malformed_finite() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_human_finite_endpoint_matrix() {
   for (bool open_lo : {false, true}) {
@@ -2728,6 +2758,7 @@ interval_human_finite_endpoint_matrix() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_human_empty_representations() {
   for (const char* text : {"[]", "[2,1]", "[2,2)", "(2,2]", "(2,2)"}) {
@@ -2740,6 +2771,7 @@ interval_human_empty_representations() {
   return bool(input >> point) && parsed_interval_matches(point, 2, 2);
 }
 
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_human_whitespace_and_suffix() {
   Rational_Interval value;
@@ -2751,6 +2783,7 @@ interval_human_whitespace_and_suffix() {
     && bool(input >> suffix) && suffix == "suffix";
 }
 
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_human_sequential_histories() {
   std::istringstream input("(-3/2,7/4] [] [2,2] tail");
@@ -2786,16 +2819,20 @@ human_interval_rejection_then_stream_recovery(const std::vector<const char*>& te
   return true;
 }
 
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool interval_human_truncated_recovery() {
   return human_interval_rejection_then_stream_recovery(
     {"", " ", "[", "(", "[0", "[0,", "[0,1"});
 }
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool interval_human_bad_opening_recovery() {
   return human_interval_rejection_then_stream_recovery({"{0,1]", "0,1]", "word"});
 }
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool interval_human_bad_separator_recovery() {
   return human_interval_rejection_then_stream_recovery({"[0;1]", "[0 1]", "[0:1]"});
 }
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool interval_human_bad_closing_recovery() {
   return human_interval_rejection_then_stream_recovery({"[0,1}", "[0,1x", "(0,1{"});
 }
@@ -2829,6 +2866,8 @@ machine_interval_rejection_then_reuse(const std::vector<std::string>& texts) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000727
+    @verifies PPL-SPEC-000728 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_machine_bad_labels() {
   const std::string dump = finite_interval_machine_dump();
@@ -2841,6 +2880,8 @@ interval_machine_bad_labels() {
      dump.substr(0, upper) + "wrong 1"});
 }
 
+/*! @verifies PPL-SPEC-000727
+    @verifies PPL-SPEC-000728 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_machine_bad_lower_payload() {
   const std::string dump = finite_interval_machine_dump();
@@ -2852,6 +2893,8 @@ interval_machine_bad_lower_payload() {
      dump.substr(0, lower) + "lower word upper 4"});
 }
 
+/*! @verifies PPL-SPEC-000727
+    @verifies PPL-SPEC-000728 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_machine_bad_upper_payload() {
   const std::string dump = finite_interval_machine_dump();
@@ -2864,6 +2907,8 @@ interval_machine_bad_upper_payload() {
      dump.substr(0, upper) + "upper word"});
 }
 
+/*! @verifies PPL-SPEC-000727
+    @verifies PPL-SPEC-000728 Exercises the corresponding interval interface against literal expected sets or records. */
 bool
 interval_machine_sequential_reuse() {
   const Rational_Interval first = bounded<Rational_Interval>(-3, 4, true, false);
@@ -2929,6 +2974,7 @@ bool native_constraint_owned_copy_isolation() {
 }
 
 
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool human_interval_infinite_bounds_keep_literal_real_ray_membership() {
   const mpq_class cut(3, 2);
   for (bool lower_ray : {false, true})
@@ -3013,6 +3059,7 @@ bool native_text_underflow_enclosure() {
     && negative.lower_is_open() && negative.upper_is_open();
 }
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool native_fraction_interval_input_has_adjacent_outward_binary_bounds() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
@@ -3023,6 +3070,7 @@ bool native_fraction_interval_input_has_adjacent_outward_binary_bounds() {
 #endif // PPL_SUPPORTED_DOUBLE
   return ok;
 }
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool native_finite_decimal_overflow_has_literal_open_ray_enclosures() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
@@ -3033,6 +3081,7 @@ bool native_finite_decimal_overflow_has_literal_open_ray_enclosures() {
 #endif // PPL_SUPPORTED_DOUBLE
   return ok;
 }
+/*! @verifies PPL-SPEC-000726 Exercises the corresponding interval interface against literal expected sets or records. */
 bool native_finite_decimal_underflow_has_literal_subnormal_enclosures() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT

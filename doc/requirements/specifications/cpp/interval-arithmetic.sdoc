@@ -1,0 +1,420 @@
+[DOCUMENT]
+TITLE: C++ ordinary interval arithmetic
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000729
+TITLE: Ordinary interval additive inversion
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``neg_assign(x)`` shall replace the receiver by an outward interval
+enclosure of :math:`\{-a\mid a\in X\}`, where :math:`X` is the
+source entry set. Empty shall give empty. With exact admitted endpoint
+operations and supported endpoint membership, the result shall be exact:
+source upper/lower endpoints shall become negated lower/upper endpoints,
+with their respective membership interchanged. Unbounded lower/upper
+extents shall exchange sign and side. An inexact conversion or unsupported
+openness shall enlarge the result without excluding source images.
+
+Operands shall be initialized and valid intervals or admitted finite scalar
+singletons over the ordinary real carrier. The receiving policy shall admit
+the result, including empty and unbounded sets where required. Active
+rational payloads shall be canonical. The selected source/destination numerical combinations shall have well-formed
+underlying endpoint operations; the generic signatures shall not promise every
+possible cross-family instantiation. Each selected operation and
+all its intermediates shall satisfy the boundary type's range, resource,
+policy, shared-temporary and caller-owned FPU prerequisites. Separate
+operands shall remain unchanged. The receiver may alias an interval operand
+or both interval operands; scalar references shall not borrow numerical
+storage overwritten during the operation. Access shall be synchronized
+against mutation. No additional library initialization shall be required.
+Underlying failure shall retain the underlying numerical/allocation
+guarantees; a general rollback guarantee shall not be implied. Returned
+``I_Result`` values shall obey the logical shape/status meanings of
+[LINK: PPL-SPEC-000681]; only established claims shall be reported.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>`` and free operators
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename From>
+   typename Enable_If<Is_Singleton<From>::value || Is_Interval<From>::value,
+                      I_Result>::type neg_assign(const From& x);
+<<<
+RATIONALE: >>>
+Additive inversion reverses endpoint order and membership while remaining safe when the receiver is the source.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all finite rational endpoint orders/topologies and scalar values with the independent negated endpoint model. Include empty, source/receiver aliasing, rays, universe, same-family integer endpoints and supported directed conversion.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000023
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000730
+TITLE: Ordinary interval addition and subtraction
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_assign(x,y)`` shall enclose
+:math:`\{a+b\mid a\in X,b\in Y\}`;
+``sub_assign(x,y)`` shall enclose
+:math:`\{a-b\mid a\in X,b\in Y\}`.
+An empty operand shall give empty. With exact admitted endpoint operations
+and supported endpoint membership, these interval images shall be exact.
+For finite nonempty operands, addition shall use the sums of lower endpoints
+and upper endpoints. Subtraction shall use the first lower minus second
+upper endpoint, and first upper minus second lower endpoint. An extremum
+shall be attained exactly when both required source extrema are attained.
+Ordinary unbounded extents shall propagate according to these set images.
+Inexact conversion or unsupported openness may enlarge the result.
+
+Operands shall be initialized and valid intervals or admitted finite scalar
+singletons over the ordinary real carrier. The receiving policy shall admit
+the result, including empty and unbounded sets where required. Active
+rational payloads shall be canonical. The selected source/destination numerical combinations shall have well-formed
+underlying endpoint operations; the generic signatures shall not promise every
+possible cross-family instantiation. Each selected operation and
+all its intermediates shall satisfy the boundary type's range, resource,
+policy, shared-temporary and caller-owned FPU prerequisites. Separate
+operands shall remain unchanged. The receiver may alias an interval operand
+or both interval operands; scalar references shall not borrow numerical
+storage overwritten during the operation. Access shall be synchronized
+against mutation. No additional library initialization shall be required.
+Underlying failure shall retain the underlying numerical/allocation
+guarantees; a general rollback guarantee shall not be implied. Returned
+``I_Result`` values shall obey the logical shape/status meanings of
+[LINK: PPL-SPEC-000681]; only established claims shall be reported.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>`` and free operators
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename From1, typename From2>
+   typename Enable_If<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
+                     && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
+                     I_Result>::type add_assign(const From1& x,const From2& y);
+   template <typename From1, typename From2>
+   typename Enable_If<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
+                     && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
+                     I_Result>::type sub_assign(const From1& x,const From2& y);
+<<<
+RATIONALE: >>>
+Addition and subtraction use different endpoint pairings; subtraction must preserve the source entry endpoints under either operand alias.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact rational endpoint/cell models with every finite topology and endpoint order, both operand orders, scalar forms, empty cases and each receiver alias. Check ordinary rays/universe and same-family integral arithmetic and directed integral division.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000023
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000731
+TITLE: Ordinary interval multiplication
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``mul_assign(x,y)`` shall enclose
+:math:`\{ab\mid a\in X,b\in Y\}`. An empty operand shall
+give empty. With exact admitted endpoint operations and supported endpoint
+membership, the result shall be the exact interval image. For finite
+nonempty operands its extrema shall be the least and greatest of the four
+endpoint products. Endpoint membership shall account for every tied
+extremizer and for an attained zero in either operand; it shall not infer
+that zero is excluded merely because one nonzero factor approaches an
+excluded endpoint. Ordinary unbounded endpoints shall retain their limiting
+meaning, including a singleton zero multiplied by an unbounded interval.
+Inexact conversion or unsupported openness may enlarge the result.
+
+Operands shall be initialized and valid intervals or admitted finite scalar
+singletons over the ordinary real carrier. The receiving policy shall admit
+the result, including empty and unbounded sets where required. Active
+rational payloads shall be canonical. The selected source/destination numerical combinations shall have well-formed
+underlying endpoint operations; the generic signatures shall not promise every
+possible cross-family instantiation. Each selected operation and
+all its intermediates shall satisfy the boundary type's range, resource,
+policy, shared-temporary and caller-owned FPU prerequisites. Separate
+operands shall remain unchanged. The receiver may alias an interval operand
+or both interval operands; scalar references shall not borrow numerical
+storage overwritten during the operation. Access shall be synchronized
+against mutation. No additional library initialization shall be required.
+Underlying failure shall retain the underlying numerical/allocation
+guarantees; a general rollback guarantee shall not be implied. Returned
+``I_Result`` values shall obey the logical shape/status meanings of
+[LINK: PPL-SPEC-000681]; only established claims shall be reported.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>`` and free operators
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename From1, typename From2>
+   typename Enable_If<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
+                     && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
+                     I_Result>::type mul_assign(const From1& x,const From2& y);
+<<<
+RATIONALE: >>>
+Multiplication needs sign-sensitive extrema and zero-attainment rules in addition to numerical endpoint products.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently evaluate all four exact finite endpoint products and tied/zero attainment for every source topology/sign combination. Include both operand orders, scalar forms, empty and zero singletons, each receiver alias and the dedicated ordinary unbounded-zero/ray regressions.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000023
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000732
+TITLE: Ordinary interval division and zero-divisor abstraction
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``div_assign(x,y)`` shall enclose
+:math:`\{a/b\mid a\in X,b\in Y,b\ne0\}`.
+An empty operand or a divisor consisting only of zero shall give empty.
+A divisor with negative and positive values shall give universe as the
+specified conservative interval abstraction, including when a tighter
+interval image could be representable. A divisor with only one nonzero
+sign, possibly with zero as an endpoint, shall retain every defined
+quotient; zero-denominator pairs shall not become mathematical results.
+
+For finite nonempty operands whose divisor has finite endpoints strictly
+on one side of zero, exact admitted endpoint operations and supported
+membership shall give the exact interval image. Its extrema shall be the
+least/greatest of the four endpoint quotients; attainment shall account for
+all ties and an attained zero numerator. A one-sided divisor approaching
+zero may require an unbounded endpoint. Inexact conversion or unsupported
+openness may enlarge the result.
+
+Operands shall be initialized and valid intervals or admitted finite scalar
+singletons over the ordinary real carrier. The receiving policy shall admit
+the result, including empty and unbounded sets where required. Active
+rational payloads shall be canonical. The selected source/destination numerical combinations shall have well-formed
+underlying endpoint operations; the generic signatures shall not promise every
+possible cross-family instantiation. Each selected operation and
+all its intermediates shall satisfy the boundary type's range, resource,
+policy, shared-temporary and caller-owned FPU prerequisites. Separate
+operands shall remain unchanged. The receiver may alias an interval operand
+or both interval operands; scalar references shall not borrow numerical
+storage overwritten during the operation. Access shall be synchronized
+against mutation. No additional library initialization shall be required.
+Underlying failure shall retain the underlying numerical/allocation
+guarantees; a general rollback guarantee shall not be implied. Returned
+``I_Result`` values shall obey the logical shape/status meanings of
+[LINK: PPL-SPEC-000681]; only established claims shall be reported.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>`` and free operators
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename From1, typename From2>
+   typename Enable_If<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
+                     && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
+                     I_Result>::type div_assign(const From1& x,const From2& y);
+<<<
+RATIONALE: >>>
+Excluding undefined zero-denominator pairs differs from choosing a conservative universe for a divisor that crosses zero.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare four-corner rational quotient extrema and tied/zero attainment for all finite topologies with a divisor bounded away from zero. Check empty/zero divisors, negative/positive divisor signs, strict crossing with a zero numerator, one-sided zero limits, scalar forms and each receiver alias. Check directed integral quotient enclosures.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000023
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000733
+TITLE: Ordinary interval arithmetic value operators
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The free binary ``+``, ``-``, ``*`` and ``/`` operators shall return
+an independent interval value of the interval operand's boundary/information
+type, with the corresponding semantics of [LINK: PPL-SPEC-000730],
+[LINK: PPL-SPEC-000731] and [LINK: PPL-SPEC-000732]. They shall support
+two intervals of that type, an interval followed by an admitted scalar
+singleton, and a scalar followed by an interval. Operand order shall be
+preserved for subtraction and division. Separate returned values shall not
+share mutable owned endpoint storage with their operands.
+
+Operands shall satisfy the corresponding assignment operation's numerical,
+policy and runtime prerequisites. Operand values shall remain unchanged on
+successful return. Access shall be synchronized with mutation. Allocation
+or numerical exceptions shall propagate with the corresponding operation's
+guarantees. No additional library initialization shall be required.
+
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>`` and free operators
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename B,typename Info>
+   Interval<B,Info> operator+(const Interval<B,Info>& x,
+                               const Interval<B,Info>& y);
+   template <typename B,typename Info,typename T>
+   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   operator+(const Interval<B,Info>& x,const T& y);
+   template <typename B,typename Info,typename T>
+   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   operator+(const T& x,const Interval<B,Info>& y);
+   template <typename B,typename Info>
+   Interval<B,Info> operator-(const Interval<B,Info>& x,
+                               const Interval<B,Info>& y);
+   template <typename B,typename Info,typename T>
+   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   operator-(const Interval<B,Info>& x,const T& y);
+   template <typename B,typename Info,typename T>
+   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   operator-(const T& x,const Interval<B,Info>& y);
+   template <typename B,typename Info>
+   Interval<B,Info> operator*(const Interval<B,Info>& x,
+                               const Interval<B,Info>& y);
+   template <typename B,typename Info,typename T>
+   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   operator*(const Interval<B,Info>& x,const T& y);
+   template <typename B,typename Info,typename T>
+   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   operator*(const T& x,const Interval<B,Info>& y);
+   template <typename B,typename Info>
+   Interval<B,Info> operator/(const Interval<B,Info>& x,
+                               const Interval<B,Info>& y);
+   template <typename B,typename Info,typename T>
+   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   operator/(const Interval<B,Info>& x,const T& y);
+   template <typename B,typename Info,typename T>
+   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   operator/(const T& x,const Interval<B,Info>& y);
+<<<
+RATIONALE: >>>
+Value operators must retain directed assignment semantics, operand order and independent ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise all twelve overload forms against independent literal rational results, including asymmetric subtraction/division, empty and zero-divisor cases. Mutate/destroy operands and returned values independently to check storage ownership; retain no-initialization and numerical configuration controls.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000023
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -77,11 +77,13 @@ scalar_literals_have_the_expected_point(int sign) {
   return all_ok;
 }
 
+/*! @verifies PPL-SPEC-000724 Checks an admitted signed-infinity scalar literal against its literal singleton. */
 bool
 positive_infinity_scalar_text_is_the_positive_point() {
   return scalar_literals_have_the_expected_point(1);
 }
 
+/*! @verifies PPL-SPEC-000724 Checks an admitted signed-infinity scalar literal against its literal singleton. */
 bool
 negative_infinity_scalar_text_is_the_negative_point() {
   return scalar_literals_have_the_expected_point(-1);

@@ -1066,6 +1066,8 @@ Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
   return combine(rl, ru);
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info, typename T>
 inline typename Enable_If<Is_Singleton<T>::value, Interval<B, Info> >::type
 operator+(const Interval<B, Info>& x, const T& y) {
@@ -1074,6 +1076,8 @@ operator+(const Interval<B, Info>& x, const T& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info, typename T>
 inline typename Enable_If<Is_Singleton<T>::value, Interval<B, Info> >::type
 operator+(const T& x, const Interval<B, Info>& y) {
@@ -1082,6 +1086,8 @@ operator+(const T& x, const Interval<B, Info>& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info>
 inline Interval<B, Info>
 operator+(const Interval<B, Info>& x, const Interval<B, Info>& y) {
@@ -1090,6 +1096,8 @@ operator+(const Interval<B, Info>& x, const Interval<B, Info>& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info, typename T>
 inline typename Enable_If<Is_Singleton<T>::value, Interval<B, Info> >::type
 operator-(const Interval<B, Info>& x, const T& y) {
@@ -1098,6 +1106,8 @@ operator-(const Interval<B, Info>& x, const T& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info, typename T>
 inline typename Enable_If<Is_Singleton<T>::value, Interval<B, Info> >::type
 operator-(const T& x, const Interval<B, Info>& y) {
@@ -1106,6 +1116,8 @@ operator-(const T& x, const Interval<B, Info>& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info>
 inline Interval<B, Info>
 operator-(const Interval<B, Info>& x, const Interval<B, Info>& y) {
@@ -1114,6 +1126,8 @@ operator-(const Interval<B, Info>& x, const Interval<B, Info>& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info, typename T>
 inline typename Enable_If<Is_Singleton<T>::value, Interval<B, Info> >::type
 operator*(const Interval<B, Info>& x, const T& y) {
@@ -1122,6 +1136,8 @@ operator*(const Interval<B, Info>& x, const T& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info, typename T>
 inline typename Enable_If<Is_Singleton<T>::value, Interval<B, Info> >::type
 operator*(const T& x, const Interval<B, Info>& y) {
@@ -1130,6 +1146,8 @@ operator*(const T& x, const Interval<B, Info>& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info>
 inline Interval<B, Info>
 operator*(const Interval<B, Info>& x, const Interval<B, Info>& y) {
@@ -1138,6 +1156,8 @@ operator*(const Interval<B, Info>& x, const Interval<B, Info>& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info, typename T>
 inline typename Enable_If<Is_Singleton<T>::value, Interval<B, Info> >::type
 operator/(const Interval<B, Info>& x, const T& y) {
@@ -1146,6 +1166,8 @@ operator/(const Interval<B, Info>& x, const T& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info, typename T>
 inline typename Enable_If<Is_Singleton<T>::value, Interval<B, Info> >::type
 operator/(const T& x, const Interval<B, Info>& y) {
@@ -1154,6 +1176,8 @@ operator/(const T& x, const Interval<B, Info>& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
 template <typename B, typename Info>
 inline Interval<B, Info>
 operator/(const Interval<B, Info>& x, const Interval<B, Info>& y) {
@@ -1162,6 +1186,8 @@ operator/(const Interval<B, Info>& x, const Interval<B, Info>& y) {
   return z;
 }
 
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000725 Presents empty, singleton or bracketed interval values through the supplied stream. */
 template <typename Boundary, typename Info>
 inline std::ostream&
 operator<<(std::ostream& os, const Interval<Boundary, Info>& x) {

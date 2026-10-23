@@ -562,9 +562,11 @@ public:
     zero numeric payload. Its previous inactive payload is not preserved;
     the represented interval and all active boundaries are unchanged.
   */
+  /*! @satisfies PPL-SPEC-000727 Exports metadata and framed endpoint payloads with canonical inactive zeros. */
   void ascii_dump(std::ostream& s) const;
 
   //! Loads an interval representation produced by ascii_dump().
+  /*! @satisfies PPL-SPEC-000728 Loads a complete compatible framed record with permitted partial failure state. */
   bool ascii_load(std::istream& s);
 
   bool OK() const {
@@ -642,6 +644,7 @@ public:
     Builds the smallest interval containing the number whose textual
     representation is contained in \p s.
   */
+  /*! @satisfies PPL-SPEC-000724 Constructs an outward interval enclosure of a scalar numeric literal. */
   explicit Interval(const char* s);
 
   /*! @satisfies PPL-SPEC-000704 Reports exact represented-set inclusion. */
@@ -761,6 +764,7 @@ public:
     \return
     \c false if and only if the meet of \p *this and \p y is empty.
   */
+  /*! @satisfies PPL-SPEC-000722 Enlarges while preserving intersection with the entry context. */
   template <typename From>
   typename Enable_If<Is_Interval<From>::value, bool>::type
   simplify_using_context_assign(const From& y);
@@ -780,6 +784,7 @@ public:
     component can be represented as nonempty, the result is empty; the
     interval policy must permit that result. The argument may alias \p *this.
   */
+  /*! @satisfies PPL-SPEC-000723 Constructs a representable component disjoint from the entry context. */
   template <typename From>
   typename Enable_If<Is_Interval<From>::value, void>::type
   empty_intersection_assign(const From& y);
@@ -826,31 +831,37 @@ public:
                      || Is_Interval<From>::value, I_Result>::type
   refine_universal(Relation_Symbol rel, const From& x);
 
+  /*! @satisfies PPL-SPEC-000729 Encloses the ordinary-real additive inverse of the source entry set. */
   template <typename From>
   typename Enable_If<Is_Singleton<From>::value
                      || Is_Interval<From>::value, I_Result>::type
   neg_assign(const From& x);
 
+  /*! @satisfies PPL-SPEC-000730 Encloses the ordinary-real sum image. */
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value || Is_Interval<From1>::value)
                       && (Is_Singleton<From2>::value || Is_Interval<From2>::value)), I_Result>::type
   add_assign(const From1& x, const From2& y);
 
+  /*! @satisfies PPL-SPEC-000730 Encloses the ordinary-real difference image. */
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value || Is_Interval<From1>::value)
                       && (Is_Singleton<From2>::value || Is_Interval<From2>::value)), I_Result>::type
   sub_assign(const From1& x, const From2& y);
 
+  /*! @satisfies PPL-SPEC-000731 Encloses ordinary-real products with sign and zero attainment. */
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value || Is_Interval<From1>::value)
                       && (Is_Singleton<From2>::value || Is_Interval<From2>::value)), I_Result>::type
   mul_assign(const From1& x, const From2& y);
 
+  /*! @satisfies PPL-SPEC-000732 Encloses defined ordinary-real quotients with the declared zero-divisor abstraction. */
   template <typename From1, typename From2>
   typename Enable_If<((Is_Singleton<From1>::value || Is_Interval<From1>::value)
                       && (Is_Singleton<From2>::value || Is_Interval<From2>::value)), I_Result>::type
   div_assign(const From1& x, const From2& y);
 
+  /*! @satisfies PPL-SPEC-000721 Widens ordered intervals using a fixed finite threshold range. */
   template <typename From, typename Iterator>
   typename Enable_If<Is_Interval<From>::value, void>::type
   CC76_widening_assign(const From& y, Iterator first, Iterator last);

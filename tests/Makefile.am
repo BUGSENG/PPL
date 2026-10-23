@@ -899,3 +899,12 @@ checkedspecialcopyspec1_SOURCES = checkedspecialcopyspec1.cc
 checkedspecialcopyspec1_LDADD = $(fpu1_LDADD)
 tempcachespec1_SOURCES = tempcachespec1.cc tempcacheallocation.hh
 tempcachespec1_LDADD =
+
+TESTS += intervalcontextspec1 intervaltextspec1 intervalarithmeticspec1
+check_PROGRAMS += intervalcontextspec1 intervaltextspec1 intervalarithmeticspec1
+intervalcontextspec1_SOURCES = intervalcontextspec1.cc
+intervalcontextspec1_LDADD = $(fpu1_LDADD)
+intervaltextspec1_SOURCES = intervaltextspec1.cc
+intervaltextspec1_LDADD = $(fpu1_LDADD)
+intervalarithmeticspec1_SOURCES = intervalarithmeticspec1.cc
+intervalarithmeticspec1_LDADD = $(fpu1_LDADD)

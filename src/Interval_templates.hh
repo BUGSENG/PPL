@@ -241,7 +241,8 @@ Interval<Boundary, Info>::Interval(const char* s) {
 }
 
 
-/*! \relates Interval
+/*! \relates Parma_Polyhedra_Library::Interval
+    @satisfies PPL-SPEC-000726
   Reads bracketed interval text. When the policy and boundary representation
   support actual infinity points and empty intervals, equal exact infinite
   endpoints denote the signed singleton if both brackets are closed, and the

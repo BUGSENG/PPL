@@ -1273,6 +1273,40 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000901 | Allocation and element-construction failure cleanup |
 | PPL-SPEC-000902 | Cache contexts, teardown and retained storage lifetime |
 
+## C++ interval widening and context operations
+
+[C++ interval widening and context operations](cpp/interval-context.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000721 | Threshold interval widening and finite stabilization |
+| PPL-SPEC-000722 | Meet-preserving interval context simplification |
+| PPL-SPEC-000723 | Interval construction disjoint from a supplied context |
+
+## C++ interval textual interfaces
+
+[C++ interval textual interfaces](cpp/interval-text.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000724 | Interval construction from a scalar numeric literal |
+| PPL-SPEC-000725 | Readable interval presentation and output delivery |
+| PPL-SPEC-000726 | Bracketed interval stream parsing and rejection |
+| PPL-SPEC-000727 | Reloadable interval metadata and endpoint export |
+| PPL-SPEC-000728 | Compatible interval record loading and partial failure state |
+
+## C++ ordinary interval arithmetic
+
+[C++ ordinary interval arithmetic](cpp/interval-arithmetic.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000729 | Ordinary interval additive inversion |
+| PPL-SPEC-000730 | Ordinary interval addition and subtraction |
+| PPL-SPEC-000731 | Ordinary interval multiplication |
+| PPL-SPEC-000732 | Ordinary interval division and zero-divisor abstraction |
+| PPL-SPEC-000733 | Ordinary interval arithmetic value operators |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the
