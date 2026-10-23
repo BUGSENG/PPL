@@ -187,7 +187,8 @@ public:
 
   //! Copy constructor.
   /*! @satisfies PPL-SPEC-000556 Copies finite scalar ownership independently.
-      @satisfies PPL-SPEC-000551 Copies without conversion-handler dispatch. */
+      @satisfies PPL-SPEC-000551 Copies without conversion-handler dispatch.
+    @satisfies PPL-SPEC-000850 Copies admitted special values without policy conversion. */
   Checked_Number(const Checked_Number& y);
 
   //! Direct initialization from a Checked_Number and rounding mode.
@@ -288,8 +289,8 @@ public:
   Checked_Number(const char* y, Rounding_Dir dir);
 
   //! Direct initialization from special and rounding mode.
-  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+  /*! @satisfies PPL-SPEC-000848 Assigns a typed special marker and
+      dispatches the result through the constructor policy. */
   template <typename From>
   Checked_Number(const From&, Rounding_Dir dir,
                  typename Enable_If<Is_Special<From>::value, bool>::type
@@ -387,8 +388,8 @@ public:
   Checked_Number(const char* y);
 
   //! Direct initialization from special, default rounding mode
-  /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+  /*! @satisfies PPL-SPEC-000848 Assigns a typed special marker and
+      dispatches the result through the constructor policy. */
   template <typename From>
   Checked_Number(const From&, typename Enable_If<Is_Special<From>::value, bool>::type ignored = false);
 
@@ -428,19 +429,22 @@ public:
     - the sign of \p *this,
       if \p sign is <CODE>true</CODE>.
     @satisfies PPL-SPEC-000322 Classifies admitted native floating-point values.
-  */
+    @satisfies PPL-SPEC-000846 Selectively classifies native integer values.
+    @satisfies PPL-SPEC-000847 Selectively classifies GMP integer and rational values. */
   Result classify(bool nan = true, bool inf = true, bool sign = true) const;
 
   //! \name Assignment Operators
   //@{
 
   //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000556 Copies scalar ownership, including self-assignment. */
+  /*! @satisfies PPL-SPEC-000556 Copies scalar ownership, including self-assignment.
+    @satisfies PPL-SPEC-000850 Copies admitted special values, including self-assignment. */
   Checked_Number& operator=(const Checked_Number& y);
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000557 Assigns a converted finite value using the
-      operator rounding default and result handler. */
+      operator rounding default and result handler.
+    @satisfies PPL-SPEC-000848 Assigns typed special markers through the operator result policy. */
   template <typename From>
   Checked_Number& operator=(const From& y);
 
@@ -541,25 +545,33 @@ template <typename T, typename P>
 struct Slow_Copy<Checked_Number<T, P> > : public Bool<Slow_Copy<T>::value> {};
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000321 Recognizes native floating-point NaNs. */
+    @satisfies PPL-SPEC-000321 Recognizes native floating-point NaNs.
+    @satisfies PPL-SPEC-000846 Classifies policy-dependent native integer special values.
+    @satisfies PPL-SPEC-000847 Classifies admitted GMP integer and rational special values. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_not_a_number(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000321 Recognizes native negative infinity. */
+    @satisfies PPL-SPEC-000321 Recognizes native negative infinity.
+    @satisfies PPL-SPEC-000846 Classifies policy-dependent native integer special values.
+    @satisfies PPL-SPEC-000847 Classifies admitted GMP integer and rational special values. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_minus_infinity(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000321 Recognizes native positive infinity. */
+    @satisfies PPL-SPEC-000321 Recognizes native positive infinity.
+    @satisfies PPL-SPEC-000846 Classifies policy-dependent native integer special values.
+    @satisfies PPL-SPEC-000847 Classifies admitted GMP integer and rational special values. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_plus_infinity(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000321 Returns the sign of a native floating-point infinity. */
+    @satisfies PPL-SPEC-000321 Returns the sign of a native floating-point infinity.
+    @satisfies PPL-SPEC-000846 Classifies policy-dependent native integer special values.
+    @satisfies PPL-SPEC-000847 Classifies admitted GMP integer and rational special values. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, int>::type
 infinity_sign(const T& x);
@@ -570,13 +582,16 @@ template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_integer(const T& x);
 
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+    @satisfies PPL-SPEC-000849 Begins a native scalar lifetime with typed special assignment. */
 template <typename To, typename From>
 typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
 construct(To& to, const From& x, Rounding_Dir dir);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000324 Assigns a typed marker to native floating-point storage. */
+    @satisfies PPL-SPEC-000324 Assigns a typed marker to native floating-point storage.
+    @satisfies PPL-SPEC-000844 Assigns a typed special marker to native integer storage.
+    @satisfies PPL-SPEC-000845 Assigns a typed special marker to GMP scalar storage. */
 template <typename To, typename From>
 typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
 assign_r(To& to, const From& x, Rounding_Dir dir);
@@ -720,11 +735,13 @@ PPL_DECLARE_FUNC2(gcd_assign_r)
 PPL_DECLARE_FUNC2(lcm_assign_r)
 /*! @satisfies PPL-SPEC-000512 Accumulates an exact unbounded integer product.
     @satisfies PPL-SPEC-000521 Bounds the complete native accumulated sum.
-    @satisfies PPL-SPEC-000523 Applies configured native accumulation precision. */
+    @satisfies PPL-SPEC-000523 Applies configured native accumulation precision.
+    @satisfies PPL-SPEC-000842 Accumulates a native integer product with truthful intermediate outcomes. */
 PPL_DECLARE_FUNC2(add_mul_assign_r)
 /*! @satisfies PPL-SPEC-000512 Subtracts an exact unbounded integer product.
     @satisfies PPL-SPEC-000522 Bounds the complete native accumulated difference.
-    @satisfies PPL-SPEC-000523 Applies configured native accumulation precision. */
+    @satisfies PPL-SPEC-000523 Applies configured native accumulation precision.
+    @satisfies PPL-SPEC-000842 Accumulates a native integer product with truthful intermediate outcomes. */
 PPL_DECLARE_FUNC2(sub_mul_assign_r)
 
 #undef PPL_DECLARE_FUNC2
@@ -742,7 +759,8 @@ typename Enable_If<Is_Native_Or_Checked<To1>::value \
      const From1& x, const From2& y, \
      Rounding_Dir dir);
 
-/*! @satisfies PPL-SPEC-000518 Assigns an unbounded gcd and Bezout coefficients. */
+/*! @satisfies PPL-SPEC-000518 Assigns an unbounded gcd and Bezout coefficients.
+    @satisfies PPL-SPEC-000843 Assigns bounded native gcd and Bezout coefficients. */
 PPL_DECLARE_FUNC4(gcdext_assign_r)
 
 #undef PPL_DECLARE_FUNC4

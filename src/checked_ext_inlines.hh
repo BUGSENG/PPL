@@ -378,6 +378,7 @@ mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 
+/*! @satisfies PPL-SPEC-000842 Delegates finite native accumulated products. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -461,6 +462,7 @@ add_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000842 Delegates finite native accumulated products. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -871,6 +873,7 @@ gcd_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000843 Delegates finite native integer Bezout assignment. */
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
           typename To1, typename To2, typename To3,

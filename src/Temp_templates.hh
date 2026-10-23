@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-000902 Destroys every returned item retained by this pool. */
 template <typename T>
 Temp_Item<T>::Free_List::~Free_List() {
   while (head_ptr != nullptr) {

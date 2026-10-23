@@ -37,6 +37,12 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 // Set linkage now to declare it friend later.
+/*! @satisfies PPL-SPEC-000883
+    @satisfies PPL-SPEC-000884
+    @satisfies PPL-SPEC-000885
+    @satisfies PPL-SPEC-000886
+    @satisfies PPL-SPEC-000887
+    @satisfies PPL-SPEC-000890 Provides the internal signal-entry bridge under the native watchdog protocol. */
 extern "C" void PPL_handle_timeout(int signum);
 
 struct Watchdog_Traits {
@@ -101,8 +107,16 @@ struct Watchdog_Traits {
   When timeout dispatch returns, it preserves the interrupted code's errno,
   including when a callback or successful timer call changes it.
 */
+/*! @satisfies PPL-SPEC-000871
+    @satisfies PPL-SPEC-000875
+    @satisfies PPL-SPEC-000876
+    @satisfies PPL-SPEC-000877
+    @satisfies PPL-SPEC-000881 Defines native timer availability, stable event ownership and exclusive signal-context use. */
 class Watchdog {
 public:
+/*! @satisfies PPL-SPEC-000872
+    @satisfies PPL-SPEC-000874
+    @satisfies PPL-SPEC-000878 Registers a borrowed flag binding with duration validation and failed-construction cleanup. */
   template <typename Flag_Base, typename Flag>
   Watchdog(long csecs, const Flag_Base* volatile& holder, Flag& flag);
 
@@ -110,6 +124,9 @@ public:
     Constructor: if not reset, the watchdog will trigger after \p csecs
     centiseconds, invoking handler \p function.
   */
+/*! @satisfies PPL-SPEC-000873
+    @satisfies PPL-SPEC-000874
+    @satisfies PPL-SPEC-000878 Registers a function binding with duration validation and failed-construction cleanup. */
   Watchdog(long csecs, void (* const function)());
 
   /*! \brief
@@ -119,17 +136,25 @@ public:
     the previously armed timer is retained as a checkpoint for any remaining
     watchdogs; their handlers are invoked only when their deadlines are due.
   */
+/*! @satisfies PPL-SPEC-000879
+    @satisfies PPL-SPEC-000880
+    @satisfies PPL-SPEC-000882 Cancels the owned event and releases its handler under the nonthrowing timer/mask protocol. */
   ~Watchdog() noexcept;
 
 #if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
   //! Static class initialization.
+/*! @satisfies PPL-SPEC-000888 Acquires the selected signal action and initializes the one-shot protocol. */
   static void initialize();
   //! Static class finalization.
+/*! @satisfies PPL-SPEC-000889
+    @satisfies PPL-SPEC-000890 Disposes of owned pending signals and restores prior action, mask and errno. */
   static void finalize();
 
 private:
   //! Blocks the timer signal for one queue/timer transaction.
+/*! @satisfies PPL-SPEC-000882
+    @satisfies PPL-SPEC-000890 Protects timer transactions and restores the exact previous signal mask. */
   class Signal_Mask {
   public:
     Signal_Mask();
@@ -162,6 +187,7 @@ private:
   static itimerval current_timer_status;
 
   //! Reads the timer value into \p time.
+/*! @satisfies PPL-SPEC-000887 Obtains and validates a timer interval for synchronous use. */
   static void get_timer(Implementation::Watchdog::Time& time);
 
   // Pass this to setitimer().
@@ -172,16 +198,25 @@ private:
   static Implementation::Watchdog::Time last_time_requested;
 
   //! Sets the timer value to \p time.
+/*! @satisfies PPL-SPEC-000877
+    @satisfies PPL-SPEC-000878
+    @satisfies PPL-SPEC-000880 Arms a nonzero bounded physical interval or reports synchronous failure. */
   static void set_timer(const Implementation::Watchdog::Time& time);
 
   //! Attempts to arm a nonzero timer, publishing its span only on success.
+/*! @satisfies PPL-SPEC-000877
+    @satisfies PPL-SPEC-000886 Attempts a bounded arm without constructing an exception. */
   static bool
   try_set_timer(const Implementation::Watchdog::Time& time) noexcept;
 
   //! Stops the timer.
+/*! @satisfies PPL-SPEC-000879
+    @satisfies PPL-SPEC-000880 Stops the owned timer through the synchronous cancellation path. */
   static void stop_timer();
 
   //! Quick reschedule to avoid race conditions.
+/*! @satisfies PPL-SPEC-000885
+    @satisfies PPL-SPEC-000886 Defers a timeout without losing the consumed span. */
   static void reschedule();
 
   // Used by the above.
@@ -194,15 +229,26 @@ private:
   static WD_Pending_List pending;
 
   //! The actual signal handler.
+/*! @satisfies PPL-SPEC-000883
+    @satisfies PPL-SPEC-000884
+    @satisfies PPL-SPEC-000885
+    @satisfies PPL-SPEC-000886
+    @satisfies PPL-SPEC-000887
+    @satisfies PPL-SPEC-000890 Processes stale, due and deferred notifications while preserving errno on return. */
   static void handle_timeout(int);
 
   //! Handles the addition of a new watchdog event.
+/*! @satisfies PPL-SPEC-000876
+    @satisfies PPL-SPEC-000877
+    @satisfies PPL-SPEC-000878 Publishes one complete logical event and rolls back a failed registration. */
   static WD_Pending_List::iterator
   new_watchdog_event(long csecs,
                      const WD_Handler& handler,
                      bool& expired_flag);
 
   //! Handles the removal of the watchdog event referred by \p position.
+/*! @satisfies PPL-SPEC-000879
+    @satisfies PPL-SPEC-000880 Erases only the canceled event and retains an old checkpoint if a timer update fails. */
   void remove_watchdog_event(WD_Pending_List::iterator position) noexcept;
 
   //! Whether the alarm clock is running.

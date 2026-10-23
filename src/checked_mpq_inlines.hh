@@ -31,6 +31,7 @@ namespace Parma_Polyhedra_Library {
 
 namespace Checked {
 
+/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline Result
 classify_mpq(const mpq_class& v, bool nan, bool inf, bool sign) {
@@ -60,7 +61,8 @@ classify_mpq(const mpq_class& v, bool nan, bool inf, bool sign) {
 
 PPL_SPECIALIZE_CLASSIFY(classify_mpq, mpq_class)
 
-/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not NaN. */
+/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not NaN.
+    @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_nan_mpq(const mpq_class& v) {
@@ -71,7 +73,8 @@ is_nan_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_NAN(is_nan_mpq, mpq_class)
 
-/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not minus infinity. */
+/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not minus infinity.
+    @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_minf_mpq(const mpq_class& v) {
@@ -82,7 +85,8 @@ is_minf_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_MINF(is_minf_mpq, mpq_class)
 
-/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not plus infinity. */
+/*! @satisfies PPL-SPEC-000099 Recognizes that a finite canonical rational is not plus infinity.
+    @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_pinf_mpq(const mpq_class& v) {
@@ -108,6 +112,7 @@ is_int_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_INT(is_int_mpq, mpq_class)
 
+/*! @satisfies PPL-SPEC-000845 Stores supported GMP special values and reports marker results. */
 template <typename Policy>
 inline Result
 assign_special_mpq(mpq_class& v, Result_Class c, Rounding_Dir) {

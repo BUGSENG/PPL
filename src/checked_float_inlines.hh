@@ -222,7 +222,8 @@ is_int_float(const T v) {
 }
 
 /*! @satisfies PPL-SPEC-000324 Stores native floating-point special values
-    with their result classifications. */
+    with their result classifications.
+    @satisfies PPL-SPEC-000849 Supplies supported floating specials during native construction. */
 template <typename Policy, typename T>
 inline Result
 assign_special_float(T& v, Result_Class c, Rounding_Dir) {

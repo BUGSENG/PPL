@@ -93,6 +93,8 @@ Watchdog::~Watchdog() noexcept {
   delete &handler;
 }
 
+/*! @satisfies PPL-SPEC-000885
+    @satisfies PPL-SPEC-000886 Retains the consumed timeout span when a short checkpoint is installed. */
 inline void
 Watchdog::reschedule() {
   const Implementation::Watchdog::Time elapsed(last_time_requested);

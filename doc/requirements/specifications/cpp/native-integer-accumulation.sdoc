@@ -1,0 +1,104 @@
+[DOCUMENT]
+TITLE: C++ same-storage native integer product accumulation
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000842
+TITLE: Native integer accumulated products and intermediate overflow
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the eleven native integer storage types and same-storage raw/checked
+forms in [LINK: PPL-SPEC-000831], entry values :math:`d`, :math:`a` and
+:math:`b` shall denote the destination and two sources. When the product
+:math:`p=ab` and complete expression are within the destination policy's
+finite interval, ``add_mul_assign_r`` shall assign :math:`d+p` and
+``sub_mul_assign_r`` shall assign :math:`d-p`. They shall return ``V_EQ``
+for each valid rounding request, including a strict relation flag.
+
+When overflow checking is enabled and :math:`p` is finite and
+representable, an unrepresentable final sum or difference shall have the
+range outcome of [LINK: PPL-SPEC-000834]. An unrepresentable product may
+cause an intermediate-overflow failure even if cancellation would bring
+the complete expression into range. ``V_UNKNOWN_NEG_OVERFLOW`` and
+``V_UNKNOWN_POS_OVERFLOW`` shall identify the sign of that intermediate
+product overflow and promise no numeric answer. If the destination policy
+admits NaN, such a diagnostic shall leave its NaN representation; otherwise
+its payload shall be unspecified and reusable. No exactness, infinity or
+finite-result meaning shall be inferred from that payload.
+
+An intermediate overflow may instead yield the range outcome of
+[LINK: PPL-SPEC-000834] when the complete expression is outside the finite
+interval. Every reported relation shall describe the complete expression's
+ordering relative to its reported computed value; an intermediate overflow
+shall not justify a false final-result relation. A successful finite answer
+shall equal the complete expression, including if an implementation
+recovers it after an intermediate range limit. No wider or fused
+accumulator shall be required.
+
+With overflow checking disabled, both product and final expression shall
+be finite and representable. ``ROUND_NOT_NEEDED`` shall require those same
+two representability conditions. Entry values shall be finite for their
+own policies and lie in the destination policy's finite interval. The
+finite interval and raw destination policy shall follow
+[LINK: PPL-SPEC-000831].
+
+The destination may be either source, the sources may share an object,
+and all arguments may be the same object. Each occurrence shall use its
+entry value, including the initial destination. Distinct sources shall
+remain unchanged. Calls shall require no rounding default or result
+handler and shall not invoke a handler. Live-object, synchronization,
+initialization and hardware-direction prerequisites shall follow
+[LINK: PPL-SPEC-000831]. Configured coefficient convenience operations
+shall retain [LINK: PPL-SPEC-000056].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective instantiations in
+``Parma_Polyhedra_Library`` for the admitted argument types:
+
+.. code-block:: cpp
+
+   Result add_mul_assign_r(To& to, const X& x, const Y& y,
+                           Rounding_Dir dir);
+   Result sub_mul_assign_r(To& to, const X& x, const Y& y,
+                           Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+A bounded two-step accumulator has distinct product and final range limits.
+Intermediate failure can be reported honestly without confusing it with a
+proved bound on the complete expression.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent unbounded integer products and complete-expression oracles
+for all native storage types and reserved-value policies. Check exact
+products, final-only overflow, both product-overflow signs, cancellation,
+zero and nonzero destinations, all admitted requests and every alias
+pattern. Check that range relations apply to the complete expression,
+unknown diagnostics identify the product-overflow sign, distinct sources
+remain unchanged, no handler is invoked, outputs remain reusable and
+hardware direction is preserved without initialization.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_int_inlines.hh``; ``src/checked_ext_inlines.hh``;
+``tests/nativeintegeraccumulationspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

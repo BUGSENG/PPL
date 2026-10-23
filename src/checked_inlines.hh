@@ -265,6 +265,7 @@ struct PPL_FUNCTION_CLASS(construct) {
   }
 };
 
+/*! @satisfies PPL-SPEC-000849 Begins the native scalar lifetime before special-value assignment. */
 template <typename To_Policy, typename To>
 struct PPL_FUNCTION_CLASS(construct_special) {
   static inline Result function(To& to, Result_Class r, Rounding_Dir dir) {
@@ -280,6 +281,7 @@ assign_exact(To& to, const From& from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-000850 Copies same-policy special representations independently. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline typename Enable_If<Is_Same<To_Policy, From_Policy>::value, void>::type
 copy_generic(Type& to, const Type& from) {
@@ -327,6 +329,7 @@ gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   return abs<To_Policy, To_Policy>(to, to, dir);
 }
 
+/*! @satisfies PPL-SPEC-000843 Computes bounded native Bezout outputs with admitted intermediates. */
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
           typename To1, typename To2, typename To3,

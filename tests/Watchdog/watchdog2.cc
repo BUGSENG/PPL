@@ -18,250 +18,10 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#include "ppl-config.h"
-#include <cerrno>
-#include <climits>
-#include <csignal>
-#include <cstdlib>
-#include <cstring>
-#include <exception>
-#include <iostream>
-#include <optional>
-#include <stdexcept>
-#include <string>
-#include "throw_on_allocation.hh"
+#include "watchdogtimerfixture.hh"
 
 #if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION \
   && PPL_HAVE_PTHREAD_SIGMASK
-
-#include <pthread.h>
-#include <sys/time.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
-namespace {
-
-namespace Timer {
-itimerval value = {};
-struct sigaction signal_action = {};
-void (*handler)(int) = nullptr;
-int signum = 0;
-bool fail_get = false;
-bool fail_set = false;
-bool queued_signal = false;
-bool in_handler = false;
-bool clobber_get_errno = false;
-bool clobber_set_errno = false;
-enum class Malformed_Get {
-  none, negative_seconds, negative_microseconds, large_microseconds
-};
-Malformed_Get malformed_get = Malformed_Get::none;
-bool expire_after_set = false;
-bool deliver_after_get = false;
-bool deliver_before_block = false;
-bool fail_block = false;
-bool fail_restore = false;
-sigset_t blocked_signals = {};
-long now = 0;
-unsigned int mask_calls = 0;
-unsigned int get_calls = 0;
-unsigned int set_calls = 0;
-long allocations_at_failure = 0;
-
-long
-allocations() {
-  // Replacement allocation functions can be called from deleting
-  // destructors: read the observer rather than an optimizer's snapshot.
-  return static_cast<const volatile long&>(Test_Allocation::outstanding);
-}
-
-void fire();
-void deliver();
-
-bool
-blocked(int signal_number) {
-  return sigismember(&blocked_signals, signal_number) == 1;
-}
-
-int
-mask(int how, const sigset_t* next, sigset_t* previous) {
-  ++mask_calls;
-  // pthread_sigmask returns an error number without changing errno.
-  if ((how == SIG_BLOCK && fail_block)
-      || (how == SIG_SETMASK && fail_restore)) {
-    fail_block = false;
-    fail_restore = false;
-    return EIO;
-  }
-  if (deliver_before_block && how == SIG_BLOCK) {
-    deliver_before_block = false;
-    deliver();
-  }
-  if (previous != nullptr)
-    *previous = blocked_signals;
-  if (next == nullptr)
-    return 0;
-  const int saved_errno = errno;
-  if (how == SIG_SETMASK)
-    blocked_signals = *next;
-  else if (how == SIG_BLOCK || how == SIG_UNBLOCK) {
-    for (int signal_number = 1; signal_number < NSIG; ++signal_number) {
-      if (sigismember(next, signal_number) == 1) {
-        if (how == SIG_BLOCK)
-          sigaddset(&blocked_signals, signal_number);
-        else
-          sigdelset(&blocked_signals, signal_number);
-      }
-    }
-  }
-  else
-    return EINVAL;
-  errno = saved_errno;
-  // Unblocking delivers a pending instance before returning to the caller.
-  deliver();
-  return 0;
-}
-
-int
-get(int, itimerval* result) {
-  ++get_calls;
-  if (fail_get) {
-    fail_get = false;
-    allocations_at_failure = allocations();
-    errno = EIO;
-    return -1;
-  }
-  *result = value;
-  // Corrupt only the successful read's snapshot, never the physical timer.
-  switch (malformed_get) {
-  case Malformed_Get::negative_seconds:
-    result->it_value.tv_sec = -1;
-    break;
-  case Malformed_Get::negative_microseconds:
-    result->it_value.tv_usec = -1;
-    break;
-  case Malformed_Get::large_microseconds:
-    result->it_value.tv_usec = 1000000;
-    break;
-  case Malformed_Get::none:
-    break;
-  }
-  malformed_get = Malformed_Get::none;
-  if (deliver_after_get && !in_handler) {
-    deliver_after_get = false;
-    deliver();
-  }
-  if (clobber_get_errno) {
-    clobber_get_errno = false;
-    errno = ERANGE;
-  }
-  return 0;
-}
-
-int
-set(int, const itimerval* next, itimerval* previous) {
-  ++set_calls;
-  if (fail_set) {
-    fail_set = false;
-    allocations_at_failure = allocations();
-    errno = EIO;
-    return -1;
-  }
-  if (previous != nullptr)
-    *previous = value;
-  // Stop/rearm does not consume an already queued notification.
-  value = *next;
-  if (expire_after_set && !in_handler
-      && (value.it_value.tv_sec != 0 || value.it_value.tv_usec != 0)) {
-    expire_after_set = false;
-    fire();
-  }
-  if (clobber_set_errno) {
-    clobber_set_errno = false;
-    errno = ERANGE;
-  }
-  return 0;
-}
-
-int
-action(int signal_number, const struct sigaction* next,
-       struct sigaction* previous) {
-  if (previous != nullptr)
-    *previous = signal_action;
-  if (next != nullptr) {
-    signal_action = *next;
-    signum = signal_number;
-    handler = next->sa_handler;
-    if (handler == SIG_IGN)
-      queued_signal = false;
-  }
-  return 0;
-}
-
-bool
-remaining(long csecs) {
-  return value.it_value.tv_sec == csecs / 100
-    && value.it_value.tv_usec == (csecs % 100) * 10000;
-}
-
-void
-elapse(long remaining_csecs) {
-  const long before = value.it_value.tv_sec * 100
-    + value.it_value.tv_usec / 10000;
-  now += before - remaining_csecs;
-  value.it_value.tv_sec = remaining_csecs / 100;
-  value.it_value.tv_usec = (remaining_csecs % 100) * 10000;
-}
-
-void
-expire() {
-  elapse(0);
-  queued_signal = true;
-}
-
-void
-deliver() {
-  // sigaction blocks its own signal while the handler is running.
-  while (queued_signal && !in_handler && !blocked(signum)) {
-    queued_signal = false;
-    if (handler == SIG_IGN)
-      continue;
-    if (handler == SIG_DFL)
-      std::abort();
-    const sigset_t previous = blocked_signals;
-    sigaddset(&blocked_signals, signum);
-    in_handler = true;
-    handler(signum);
-    in_handler = false;
-    blocked_signals = previous;
-  }
-}
-
-void
-fire() {
-  expire();
-  deliver();
-}
-} // namespace Timer
-
-} // namespace
-
-// Compile the unchanged implementation in its own namespace. This keeps
-// allocation interception reliable without replacing symbols in libppl.
-// Parse the system headers before redirecting only the system-call sites.
-#define Parma_Polyhedra_Library Watchdog_Test_Library
-#define getitimer(which, result) Timer::get(which, result)
-#define setitimer(which, next, previous) Timer::set(which, next, previous)
-#define sigaction(signum, next, previous) Timer::action(signum, next, previous)
-#define pthread_sigmask(how, next, previous) Timer::mask(how, next, previous)
-#include "../../src/Watchdog.cc"
-#undef pthread_sigmask
-#undef sigaction
-#undef setitimer
-#undef getitimer
-#include "../../src/Handler.cc"
-#include "../../src/Time.cc"
-#undef Parma_Polyhedra_Library
 
 namespace {
 
@@ -284,7 +44,7 @@ void
 new_interrupt() {
   callback_context &= Timer::in_handler && Timer::blocked(Timer::signum);
   new_time = Timer::now;
-  ++new_interrupts;
+  new_interrupts = new_interrupts + 1;
   if (clobber_callback_errno) {
     clobber_callback_errno = false;
     errno = ERANGE;
@@ -295,7 +55,7 @@ void
 existing_interrupt() {
   callback_context &= Timer::in_handler && Timer::blocked(Timer::signum);
   existing_time = Timer::now;
-  ++existing_interrupts;
+  existing_interrupts = existing_interrupts + 1;
 }
 
 bool
@@ -385,6 +145,7 @@ warm_up() {
   return retry<false>(true);
 }
 
+/*! @verifies PPL-SPEC-000815 */
 bool
 calibrate_virtual_handler_allocation_accounting() {
   using namespace Watchdog_Test_Library::Implementation::Watchdog;
@@ -429,11 +190,19 @@ rejected_duration(long csecs) {
     && check(holder == nullptr, "rejected duration installed its flag");
 }
 
+/*! @verifies PPL-SPEC-000872
+    @verifies PPL-SPEC-000873
+    @verifies PPL-SPEC-000874
+    @verifies PPL-SPEC-000878 */
 bool
 reject_zero_watchdog_duration() {
   return rejected_duration<false>(0) && rejected_duration<true>(0);
 }
 
+/*! @verifies PPL-SPEC-000872
+    @verifies PPL-SPEC-000873
+    @verifies PPL-SPEC-000874
+    @verifies PPL-SPEC-000878 */
 bool
 reject_negative_watchdog_durations() {
   return rejected_duration<false>(-1) && rejected_duration<true>(-1)
@@ -461,6 +230,7 @@ failed_allocation(long countdown) {
     && check(Timer::remaining(0), "allocation failure armed a timer");
 }
 
+/*! @verifies PPL-SPEC-000878 */
 bool
 first_pending_node_allocation_failure_rolls_back() {
   // Run both first-node failures before a successful registration has
@@ -469,6 +239,7 @@ first_pending_node_allocation_failure_rolls_back() {
     && retry<false>(true) && retry<true>(false);
 }
 
+/*! @verifies PPL-SPEC-000878 */
 bool
 handler_allocation_failure_rolls_back() {
   return failed_allocation<false>(0) && failed_allocation<true>(0)
@@ -496,6 +267,7 @@ failed_initial_set() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000878 */
 bool
 initial_timer_set_failure_releases_handler() {
   // The one cached node makes handler ownership measurable independently
@@ -552,12 +324,16 @@ failed_existing(bool node_allocation, bool expire) {
     && retry<Flag_Handler>(true);
 }
 
+/*! @verifies PPL-SPEC-000878
+    @verifies PPL-SPEC-000887 */
 bool
 existing_timer_failure_preserves_registered_watchdog() {
   return failed_existing<false>(false, true)
     && failed_existing<true>(false, false);
 }
 
+/*! @verifies PPL-SPEC-000876
+    @verifies PPL-SPEC-000878 */
 bool
 second_pending_node_failure_preserves_registered_watchdog() {
   // Until this point successful registrations need only one cached node.
@@ -618,6 +394,9 @@ failed_earlier_set(bool expire) {
     && retry<Flag_Handler>(true);
 }
 
+/*! @verifies PPL-SPEC-000876
+    @verifies PPL-SPEC-000877
+    @verifies PPL-SPEC-000878 */
 bool
 earlier_deadline_timer_set_failure_rolls_back() {
   return failed_earlier_set<false>(true)
@@ -675,6 +454,9 @@ equal_deadlines() {
     && check(Timer::remaining(0), "equal deadlines left an active timer");
 }
 
+/*! @verifies PPL-SPEC-000876
+    @verifies PPL-SPEC-000877
+    @verifies PPL-SPEC-000884 */
 bool
 successful_rearm_preserves_pending_order() {
   return successful_rearm<false>(true) && successful_rearm<true>(true)
@@ -736,6 +518,8 @@ failed_last_stop(bool replace_before_expiration, long replacement_duration) {
   return retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000879
+    @verifies PPL-SPEC-000880 */
 bool
 failed_last_timer_stop_has_safe_fallback() {
   return warm_up()
@@ -786,12 +570,16 @@ failed_first_cancellation(bool fail_read) {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000877
+    @verifies PPL-SPEC-000880 */
 bool
 failed_first_cancellation_restores_earlier_expiration() {
   return failed_first_cancellation<false>(true)
     && failed_first_cancellation<true>(true);
 }
 
+/*! @verifies PPL-SPEC-000877
+    @verifies PPL-SPEC-000880 */
 bool
 failed_first_cancellation_preserves_later_expiration() {
   return failed_first_cancellation<false>(false)
@@ -833,6 +621,8 @@ cancel_without_timer_change(bool equal_deadline) {
     && check(Timer::remaining(0), "retained watcher left an active timer");
 }
 
+/*! @verifies PPL-SPEC-000876
+    @verifies PPL-SPEC-000879 */
 bool
 nonleading_cancellation_does_not_rearm_timer() {
   return cancel_without_timer_change<false>(false)
@@ -887,6 +677,8 @@ chained_cancellation(bool fail_second_read) {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000877
+    @verifies PPL-SPEC-000880 */
 bool
 chained_cancellation_preserves_pending_deadlines() {
   return chained_cancellation<false>(false)
@@ -923,6 +715,8 @@ failed_stop_while_unwinding() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000879
+    @verifies PPL-SPEC-000880 */
 bool
 timer_stop_failure_during_unwinding_is_contained() {
   return warm_up() && failed_stop_while_unwinding<false>()
@@ -970,6 +764,9 @@ queued_cancellation() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000879
+    @verifies PPL-SPEC-000882
+    @verifies PPL-SPEC-000884 */
 bool
 queued_expiration_survives_other_cancellation() {
   return queued_cancellation<false>() && queued_cancellation<true>();
@@ -1042,6 +839,7 @@ failed_error_allocation() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000878 */
 bool
 error_reporting_with_allocation_failure_armed_preserves_ownership() {
   return failed_error_allocation<false>() && failed_error_allocation<true>();
@@ -1081,6 +879,8 @@ preserved_caller_mask() {
              "destruction changed the caller's blocked signals");
 }
 
+/*! @verifies PPL-SPEC-000881
+    @verifies PPL-SPEC-000882 */
 bool
 watchdog_transactions_preserve_caller_signal_mask() {
   return preserved_caller_mask<false>() && preserved_caller_mask<true>();
@@ -1135,6 +935,7 @@ stale_notification(bool retime, bool coalesce) {
     && check(Timer::remaining(0), "current expiration retained an active timer");
 }
 
+/*! @verifies PPL-SPEC-000883 */
 bool
 stale_notification_does_not_expire_replacement() {
   // Repeated stale deliveries come from successive timer generations;
@@ -1145,6 +946,7 @@ stale_notification_does_not_expire_replacement() {
     && stale_notification<true>(false, false);
 }
 
+/*! @verifies PPL-SPEC-000883 */
 bool
 delayed_stale_notification_does_not_expire_replacement() {
   return stale_notification<false>(true, false)
@@ -1153,6 +955,8 @@ delayed_stale_notification_does_not_expire_replacement() {
     && stale_notification<true>(true, false);
 }
 
+/*! @verifies PPL-SPEC-000883
+    @verifies PPL-SPEC-000884 */
 bool
 coalesced_stale_and_current_notification_expires_once() {
   // The old and current expirations coalesce into a single pending signal.
@@ -1187,6 +991,8 @@ sample_expiration(bool fail_read) {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000882
+    @verifies PPL-SPEC-000884 */
 bool
 timer_sample_expiration_is_dispatched_once() {
   return sample_expiration<false>(false) && sample_expiration<true>(false)
@@ -1227,6 +1033,9 @@ publication_expiration() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000882
+    @verifies PPL-SPEC-000884
+    @verifies PPL-SPEC-000885 */
 bool
 expiration_during_timer_publication_is_dispatched_once() {
   return publication_expiration<false>() && publication_expiration<true>();
@@ -1267,6 +1076,8 @@ construction_failure_with_pending_expiration() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000878
+    @verifies PPL-SPEC-000884 */
 bool
 constructor_failure_preserves_pending_expiration() {
   return warm_up() && construction_failure_with_pending_expiration<false>()
@@ -1314,6 +1125,8 @@ failed_constructor_block() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000878
+    @verifies PPL-SPEC-000882 */
 bool
 constructor_signal_block_failure_rolls_back() {
   return warm_up() && failed_constructor_block<false>()
@@ -1344,6 +1157,9 @@ expiration_before_destructor_block() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000879
+    @verifies PPL-SPEC-000882
+    @verifies PPL-SPEC-000884 */
 bool
 expiration_before_destructor_block_is_safe() {
   return expiration_before_destructor_block<false>()
@@ -1402,24 +1218,30 @@ fatal_mask_failure(Fatal_Mask_Failure failure) {
                "an unsafe mask failure did not terminate its child");
 }
 
+/*! @verifies PPL-SPEC-000882 */
 bool
 fatal_destructor_block_failure_calls_terminate() {
   return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_block)
     && fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_block);
 }
 
+/*! @verifies PPL-SPEC-000882 */
 bool
 fatal_destructor_mask_restore_failure_calls_terminate() {
   return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_restore)
     && fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_restore);
 }
 
+/*! @verifies PPL-SPEC-000878
+    @verifies PPL-SPEC-000882 */
 bool
 fatal_constructor_mask_restore_failure_calls_terminate() {
   return fatal_mask_failure<false>(Fatal_Mask_Failure::constructor_restore)
     && fatal_mask_failure<true>(Fatal_Mask_Failure::constructor_restore);
 }
 
+/*! @verifies PPL-SPEC-000878
+    @verifies PPL-SPEC-000882 */
 bool
 fatal_unwinding_mask_restore_failure_calls_terminate() {
   return fatal_mask_failure<false>(Fatal_Mask_Failure::unwinding_restore)
@@ -1461,6 +1283,8 @@ dispatch_errno(bool survivor) {
     && check(Timer::remaining(0), "dispatch retained an unexpected timer");
 }
 
+/*! @verifies PPL-SPEC-000884
+    @verifies PPL-SPEC-000890 */
 bool
 signal_dispatch_preserves_errno() {
   return dispatch_errno<false>(false) && dispatch_errno<true>(false)
@@ -1566,6 +1390,8 @@ failed_dispatch_rearm(bool legacy_critical) {
                "signal-side rearm failure did not abort without allocation");
 }
 
+/*! @verifies PPL-SPEC-000885
+    @verifies PPL-SPEC-000886 */
 bool
 dispatch_rearm_failure_preserves_timer_progress() {
   return failed_dispatch_rearm<false>(false)
@@ -1606,6 +1432,9 @@ legacy_dispatch_rearm() {
                "legacy reschedule lost the later event");
 }
 
+/*! @verifies PPL-SPEC-000884
+    @verifies PPL-SPEC-000885
+    @verifies PPL-SPEC-000886 */
 bool
 legacy_dispatch_rearm_uses_correct_callback() {
   return legacy_dispatch_rearm<false>() && legacy_dispatch_rearm<true>()
@@ -1688,6 +1517,8 @@ malformed_registration(Timer::Malformed_Get kind) {
     && check(Timer::remaining(0), "malformed registration retained a timer");
 }
 
+/*! @verifies PPL-SPEC-000878
+    @verifies PPL-SPEC-000887 */
 bool
 malformed_registration_timeval_is_rejected() {
   if (!warm_up() || !valid_upper_fraction())
@@ -1733,6 +1564,8 @@ malformed_cancellation(Timer::Malformed_Get kind) {
     && check(Timer::remaining(0), "malformed cancellation retained a timer");
 }
 
+/*! @verifies PPL-SPEC-000880
+    @verifies PPL-SPEC-000887 */
 bool
 malformed_cancellation_timeval_is_contained() {
   for (const auto kind : malformed_values) {
@@ -1820,6 +1653,10 @@ unavailable_stale_snapshot() {
   return check(ok, "unavailable stale snapshot did not follow failed-read policy");
 }
 
+/*! @verifies PPL-SPEC-000883
+    @verifies PPL-SPEC-000884
+    @verifies PPL-SPEC-000887
+    @verifies PPL-SPEC-000890 */
 bool
 malformed_expiration_snapshots_are_contained() {
   for (const auto kind : malformed_values) {
@@ -1925,6 +1762,8 @@ huge_pending_duration() {
     && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
+/*! @verifies PPL-SPEC-000874
+    @verifies PPL-SPEC-000877 */
 bool
 chunk_boundary_and_huge_durations_remain_representable() {
   return warm_up()
@@ -2014,6 +1853,8 @@ chunk_insertion(Chunk_Insertion order) {
                "insertion expired the huge sentinel or retained a timer");
 }
 
+/*! @verifies PPL-SPEC-000876
+    @verifies PPL-SPEC-000877 */
 bool
 insert_earlier_equal_and_later_chunked_deadlines() {
   return chunk_insertion<false>(Chunk_Insertion::earlier)
@@ -2184,6 +2025,10 @@ deferred_chunk() {
                "the deferred chunk lost its later event");
 }
 
+/*! @verifies PPL-SPEC-000877
+    @verifies PPL-SPEC-000884
+    @verifies PPL-SPEC-000885
+    @verifies PPL-SPEC-000890 */
 bool
 retained_masked_and_deferred_chunks_preserve_expiration() {
   return retained_chunk<false>(true) && retained_chunk<true>(true)
@@ -2274,7 +2119,7 @@ main(int argc, char** argv) {
 
 int
 main() {
-  return 0;
+  return 77;
 }
 
 #endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK

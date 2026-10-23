@@ -44,6 +44,7 @@ Temp_Item<T>::Free_List::Free_List()
   : head_ptr(nullptr) {
 }
 
+/*! @satisfies PPL-SPEC-000902 Selects the per-type thread-local or shared free pool. */
 template <typename T>
 inline Temp_Item<T>*&
 Temp_Item<T>::free_list_ref() {
@@ -51,6 +52,8 @@ Temp_Item<T>::free_list_ref() {
   return free_list.head_ptr;
 }
 
+/*! @satisfies PPL-SPEC-000893
+    @satisfies PPL-SPEC-000901 Pops an existing item or allocates a completely constructed replacement. */
 template <typename T>
 inline Temp_Item<T>&
 Temp_Item<T>::obtain() {
@@ -64,6 +67,8 @@ Temp_Item<T>::obtain() {
   }
 }
 
+/*! @satisfies PPL-SPEC-000894
+    @satisfies PPL-SPEC-000902 Transfers the released item to the current live free pool. */
 template <typename T>
 inline void
 Temp_Item<T>::release(Temp_Item& p) {
@@ -102,6 +107,7 @@ Temp_Value_Holder<T>::item() {
 
 } // namespace Parma_Polyhedra_Library
 
+/*! @satisfies PPL-SPEC-000900 Declares a scope-owned selected holder and a reference to its item. */
 #define PPL_DIRTY_TEMP(T, id)                                           \
   Parma_Polyhedra_Library::Dirty_Temp<PPL_U(T)> holder_ ## id;          \
   PPL_U(T)& PPL_U(id) = holder_ ## id.item()

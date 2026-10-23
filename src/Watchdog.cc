@@ -158,6 +158,9 @@ my_sigaction(int signum,
   }
 }
 
+/*! @satisfies PPL-SPEC-000888
+    @satisfies PPL-SPEC-000889
+    @satisfies PPL-SPEC-000890 Restores the preceding signal action without changing errno. */
 void
 restore_previous_signal_action() noexcept {
   const int saved_errno = errno;
@@ -169,6 +172,8 @@ restore_previous_signal_action() noexcept {
 
 } // namespace
 
+/*! @satisfies PPL-SPEC-000882
+    @satisfies PPL-SPEC-000890 Blocks the selected signal and saves the caller mask. */
 PPL::Watchdog::Signal_Mask::Signal_Mask() {
   const int saved_errno = errno;
   sigset_t mask;
@@ -181,6 +186,8 @@ PPL::Watchdog::Signal_Mask::Signal_Mask() {
   }
 }
 
+/*! @satisfies PPL-SPEC-000882
+    @satisfies PPL-SPEC-000890 Restores the exact saved mask or terminates. */
 PPL::Watchdog::Signal_Mask::~Signal_Mask() noexcept {
   const int saved_errno = errno;
   const int error = pthread_sigmask(SIG_SETMASK, &previous_mask, nullptr);
@@ -220,6 +227,12 @@ PPL::Watchdog::stop_timer() {
   my_setitimer(THE_TIMER, &signal_once, nullptr);
 }
 
+/*! @satisfies PPL-SPEC-000883
+    @satisfies PPL-SPEC-000884
+    @satisfies PPL-SPEC-000885
+    @satisfies PPL-SPEC-000886
+    @satisfies PPL-SPEC-000887
+    @satisfies PPL-SPEC-000890 Separates stale notifications, protected deferral and due-event dispatch. */
 void
 PPL::Watchdog::handle_timeout(int) {
   // Replacing a timer does not retract a signal that is already pending.
@@ -268,6 +281,9 @@ PPL::PPL_handle_timeout(int signum) {
   PPL::Watchdog::handle_timeout(signum);
 }
 
+/*! @satisfies PPL-SPEC-000876
+    @satisfies PPL-SPEC-000877
+    @satisfies PPL-SPEC-000878 Maintains logical event deadlines across bounded physical timer changes. */
 PPL::Watchdog::WD_Pending_List::iterator
 PPL::Watchdog::new_watchdog_event(long csecs,
                                   const WD_Handler& handler,
@@ -312,6 +328,8 @@ PPL::Watchdog::new_watchdog_event(long csecs,
   return position;
 }
 
+/*! @satisfies PPL-SPEC-000879
+    @satisfies PPL-SPEC-000880 Retains prior timer bookkeeping when cancellation cannot change the timer. */
 void
 PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) noexcept {
   using namespace Implementation::Watchdog;
@@ -351,6 +369,7 @@ PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) noexcep
 
 PPL::Implementation::Watchdog::Time PPL::Watchdog::reschedule_time(1);
 
+/*! @satisfies PPL-SPEC-000888 Installs the one-shot watchdog signal action. */
 void
 PPL::Watchdog::initialize() {
   signal_once.it_interval.tv_sec = 0;
@@ -367,6 +386,8 @@ PPL::Watchdog::initialize() {
   my_sigaction(THE_SIGNAL, &s, &previous_signal_action);
 }
 
+/*! @satisfies PPL-SPEC-000889
+    @satisfies PPL-SPEC-000890 Stops and disposes of owned notifications before restoring the caller action. */
 void
 PPL::Watchdog::finalize() {
   const int saved_errno = errno;
@@ -399,6 +420,7 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
+/*! @satisfies PPL-SPEC-000888 Restores only the acquired signal action during pre-event initialization rollback. */
 void
 rollback_watchdog_initialization() noexcept {
   // Failed library setup has not acquired or armed the interval timer.

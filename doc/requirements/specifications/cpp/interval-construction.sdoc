@@ -1,0 +1,255 @@
+[DOCUMENT]
+TITLE: C++ ordinary interval constraints and endpoint extension
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000718
+TITLE: Interval construction from ordinary real constraints
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``build()`` shall initialize the receiver as its universe. ``build(c)``
+shall replace it with an outward interval enclosure of the values satisfying
+the supplied ordinary real constraint. Under exact boundary conversion and
+supported openness, an ordinary equality or ordered inequality shall give
+the exact interval predicate. Disequality shall give the interval hull of
+its punctured carrier, which may be universe. Unsupported endpoint strictness
+or inexact conversion may enlarge that enclosure.
+
+For this ordinary real carrier, ``V_LGE``, ``V_GT_MINUS_INFINITY`` and
+``V_LT_PLUS_INFINITY`` shall build universe without inspecting a cutoff;
+``V_EMPTY`` and ``V_NAN`` shall build empty without inspecting a cutoff.
+Their unused cutoff storage need not be initialized or bound.
+The ordinary finite relations shall be ``V_LT``, ``V_LE``, ``V_GT``,
+``V_GE``, ``V_EQ`` and ``V_NE``. An included-infinity carrier shall not be
+inferred from these ordinary-real special-relation rules.
+
+``build(c1,c2)`` shall intersect the single-constraint interval enclosures.
+With exact endpoint conversion, supported openness and interval-valued
+individual predicates, the result shall denote their exact conjunction.
+Otherwise it shall enclose the conjunction; taking a hull of a disequality
+before intersection may retain its removed point. A ``V_LGE`` constraint
+shall be neutral, and either ``V_NAN`` constraint shall give empty without
+reading its cutoff. Separate constraint objects and cutoff values shall
+remain unchanged.
+
+Arguments shall be live and valid constraints under
+[LINK: PPL-SPEC-000684]; borrowed cutoffs shall remain live and retain
+stable values throughout the operation. Active finite rational cutoffs shall
+be canonical. Receiving boundary/information policies shall admit the result,
+including empty values where possible. Numerical conversion, policy,
+finite-range, resource, shared-temporary and caller-owned FPU prerequisites
+shall follow the selected endpoint operations. Access shall be synchronized
+against modification. No additional library initialization shall be required.
+Underlying numerical or allocation failure shall retain the underlying
+operation's guarantees. Returned ``I_Result`` values shall have the logical
+shape/status meanings of [LINK: PPL-SPEC-000681]; only established claims
+shall be reported.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``:
+
+.. code-block:: cpp
+
+   I_Result build();
+   template <typename C>
+   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C>::value,
+                      I_Result>::type build(const C& c);
+   template <typename C1, typename C2>
+   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C1>::value
+                     && Is_Same_Or_Derived<I_Constraint_Base,C2>::value,
+                     I_Result>::type build(const C1& c1,const C2& c2);
+<<<
+RATIONALE: >>>
+Constructing an interval from a predicate must distinguish exact interval predicates from a disconnected disequality abstraction and ignore irrelevant cutoff storage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all ordinary relations and ordered pairs of finite constraints with independent endpoint-and-cell predicate hulls. Check universe/empty logical relations using cutoffs that fail if read, neutral/contradictory paired relations, stable separate sources, exact open endpoints and inexact rational-to-integer conversion.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
+``tests/intervalconstructionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000719
+TITLE: Constraint refinement through interval abstraction
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_constraint(c)`` shall replace receiving entry set :math:`A` by
+an outward interval enclosure of its intersection with the interval
+abstraction of ``c`` described by [LINK: PPL-SPEC-000718]. The represented
+result shall retain every input value satisfying ``c`` and shall introduce
+no value outside :math:`A`.
+
+With exact conversion, supported openness and an interval-valued constraint,
+the result shall be the exact set intersection. A disequality shall first
+be replaced by its interval hull; this refinement shall not promise removal
+of the excluded point when that hull fills the puncture. An unconstrained
+constraint shall preserve :math:`A`; a false constraint shall give empty.
+The receiver shall be initialized and valid, and the ordinary-real carrier
+and admitted relation set shall follow [LINK: PPL-SPEC-000718]. Separate
+constraint/cutoff objects shall remain unchanged.
+
+Arguments shall be live and valid constraints under
+[LINK: PPL-SPEC-000684]; borrowed cutoffs shall remain live and retain
+stable values throughout the operation. Active finite rational cutoffs shall
+be canonical. Receiving boundary/information policies shall admit the result,
+including empty values where possible. Numerical conversion, policy,
+finite-range, resource, shared-temporary and caller-owned FPU prerequisites
+shall follow the selected endpoint operations. Access shall be synchronized
+against modification. No additional library initialization shall be required.
+Underlying numerical or allocation failure shall retain the underlying
+operation's guarantees. Returned ``I_Result`` values shall have the logical
+shape/status meanings of [LINK: PPL-SPEC-000681]; only established claims
+shall be reported.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``:
+
+.. code-block:: cpp
+
+   template <typename C>
+   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C>::value,
+                      I_Result>::type add_constraint(const C& c);
+<<<
+RATIONALE: >>>
+Intersecting with a sound interval abstraction gives conservative refinement while making its disequality precision explicit.
+<<<
+VERIFICATION_CRITERIA: >>>
+For all finite endpoint orders/topologies, compare refinement with the intersection of the original literal set and the independent constraint hull. Include empty and universe receivers, tautology, contradiction, equality, disequality, open boundaries and preserved cutoffs. Confirm satisfying-value inclusion and absence of points outside the entry interval.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
+``tests/intervalconstructionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000720
+TITLE: Independent outward endpoint extension
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a nonempty initialized valid receiver, ``lower_extend()`` shall
+replace its lower endpoint by the lower extent of the receiving carrier,
+and ``upper_extend()`` shall analogously replace its upper endpoint by the
+upper extent. The other endpoint shall remain unchanged. The result shall
+contain the entry interval and remain valid under its information policy.
+
+``lower_extend(c)`` shall admit finite relations ``V_GT``, ``V_GE`` and
+``V_EQ``. It shall replace the lower endpoint by the lesser of its entry
+endpoint and the cutoff, taking an open cutoff for ``V_GT`` and a closed
+cutoff otherwise. ``upper_extend(c)`` shall analogously admit ``V_LT``,
+``V_LE`` and ``V_EQ`` and take the greater endpoint, with an open cutoff
+for ``V_LT`` and a closed cutoff otherwise. Equal limits shall be included
+when either alternative includes them. Conversion shall be outward when
+the selected scalar cannot store a cutoff exactly.
+
+For either constrained overload, ``V_LGE`` shall perform the corresponding
+unconstrained extension without reading a cutoff; ``V_NAN`` shall preserve
+the receiver without reading a cutoff. Those unused cutoff values need
+not be initialized or bound. Other relations shall lie outside these
+endpoint-extension overloads' admitted protocol. Separate cutoff sources
+shall remain unchanged. Endpoint metadata shall preserve unbounded extent
+meaning independently of an inactive payload.
+
+Arguments shall be live and valid constraints under
+[LINK: PPL-SPEC-000684]; borrowed cutoffs shall remain live and retain
+stable values throughout the operation. Active finite rational cutoffs shall
+be canonical. Receiving boundary/information policies shall admit the result,
+including empty values where possible. Numerical conversion, policy,
+finite-range, resource, shared-temporary and caller-owned FPU prerequisites
+shall follow the selected endpoint operations. Access shall be synchronized
+against modification. No additional library initialization shall be required.
+Underlying numerical or allocation failure shall retain the underlying
+operation's guarantees. Returned ``I_Result`` values shall have the logical
+shape/status meanings of [LINK: PPL-SPEC-000681]; only established claims
+shall be reported.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Interval<Boundary, Info>``:
+
+.. code-block:: cpp
+
+   I_Result lower_extend();
+   I_Result upper_extend();
+   template <typename C>
+   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C>::value,
+                      I_Result>::type lower_extend(const C& c);
+   template <typename C>
+   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C>::value,
+                      I_Result>::type upper_extend(const C& c);
+<<<
+RATIONALE: >>>
+Endpoint extension must enlarge one side without disturbing the other, including equal-limit membership and metadata-based unbounded extents.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check each admitted finite relation against independent minimum/maximum endpoint formulas, including already unbounded sides, inward/no-op cutoffs, equal open/closed limits and both signs. Check unchanged opposite endpoints, empty-result exclusion prerequisites, source preservation and unconstrained/no-op relations with unreadable cutoffs.
+<<<
+SOURCE: >>>
+``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
+``tests/intervalconstructionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000024
+  ROLE: Specifies

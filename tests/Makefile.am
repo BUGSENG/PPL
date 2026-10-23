@@ -379,7 +379,7 @@ Random_Number_Generator_types.hh
 EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
-  generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc
+  generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -403,7 +403,7 @@ installcheck-local:
 	    linearexpression linearexpression-manual constraint constraint-manual \
 	    congruence congruence-manual generator generator-manual \
 	    gridgenerator gridgenerator-manual numeric numeric-manual \
-	    thresholdwatcher thresholdwatcher-manual; do \
+	    thresholdwatcher thresholdwatcher-manual watchdog watchdog-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -428,6 +428,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    thresholdwatcher) ppl_client_source=thresholdwatcherpublic1.cc ;; \
 	    thresholdwatcher-manual) ppl_client_source=thresholdwatcherpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    watchdog) ppl_client_source=watchdogpublic1.cc ;; \
+	    watchdog-manual) ppl_client_source=watchdogpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -480,7 +483,8 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   generator-installed$(EXEEXT) generator-manual-installed$(EXEEXT) \
   gridgenerator-installed$(EXEEXT) gridgenerator-manual-installed$(EXEEXT) \
   numeric-installed$(EXEEXT) numeric-manual-installed$(EXEEXT) \
-  thresholdwatcher-installed$(EXEEXT) thresholdwatcher-manual-installed$(EXEEXT)
+  thresholdwatcher-installed$(EXEEXT) thresholdwatcher-manual-installed$(EXEEXT) \
+  watchdog-installed$(EXEEXT) watchdog-manual-installed$(EXEEXT)
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 
@@ -874,3 +878,24 @@ TESTS += polyhedronpendinguniverse1
 check_PROGRAMS += polyhedronpendinguniverse1
 polyhedronpendinguniverse1_SOURCES = polyhedronpendinguniverse1.cc
 polyhedronpendinguniverse1_LDADD = $(float1_LDADD)
+
+TESTS += intervalconstructionspec1 nativeintegeraccumulationspec1 nativeintegerbezoutspec1 scalarspecialmarkersspec1 scalarclassificationspec1 checkedspecialwrappersspec1 nativespecialconstructionspec1 checkedspecialcopyspec1 tempcachespec1
+check_PROGRAMS += intervalconstructionspec1 nativeintegeraccumulationspec1 nativeintegerbezoutspec1 scalarspecialmarkersspec1 scalarclassificationspec1 checkedspecialwrappersspec1 nativespecialconstructionspec1 checkedspecialcopyspec1 tempcachespec1
+intervalconstructionspec1_SOURCES = intervalconstructionspec1.cc
+intervalconstructionspec1_LDADD = $(fpu1_LDADD)
+nativeintegeraccumulationspec1_SOURCES = nativeintegeraccumulationspec1.cc
+nativeintegeraccumulationspec1_LDADD = $(fpu1_LDADD)
+nativeintegerbezoutspec1_SOURCES = nativeintegerbezoutspec1.cc
+nativeintegerbezoutspec1_LDADD = $(fpu1_LDADD)
+scalarspecialmarkersspec1_SOURCES = scalarspecialmarkersspec1.cc
+scalarspecialmarkersspec1_LDADD = $(fpu1_LDADD)
+scalarclassificationspec1_SOURCES = scalarclassificationspec1.cc
+scalarclassificationspec1_LDADD = $(fpu1_LDADD)
+checkedspecialwrappersspec1_SOURCES = checkedspecialwrappersspec1.cc
+checkedspecialwrappersspec1_LDADD = $(fpu1_LDADD)
+nativespecialconstructionspec1_SOURCES = nativespecialconstructionspec1.cc
+nativespecialconstructionspec1_LDADD = $(fpu1_LDADD)
+checkedspecialcopyspec1_SOURCES = checkedspecialcopyspec1.cc
+checkedspecialcopyspec1_LDADD = $(fpu1_LDADD)
+tempcachespec1_SOURCES = tempcachespec1.cc tempcacheallocation.hh
+tempcachespec1_LDADD =

@@ -31,16 +31,24 @@ namespace Parma_Polyhedra_Library {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A pool of temporary items of type \p T.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000891
+    @satisfies PPL-SPEC-000896
+    @satisfies PPL-SPEC-000902 Defines cache-owned items with explicit exclusive leases and context-bound free pools. */
 template <typename T>
 class Temp_Item {
 public:
   //! Obtains a reference to a temporary item.
+/*! @satisfies PPL-SPEC-000893
+    @satisfies PPL-SPEC-000901 Obtains a retained or newly value-initialized item. */
   static Temp_Item& obtain();
 
   //! Releases the temporary item \p p.
+/*! @satisfies PPL-SPEC-000894
+    @satisfies PPL-SPEC-000902 Returns one lease to the current live pool without reconstructing its value. */
   static void release(Temp_Item& p);
 
   //! Returns a reference to the encapsulated item.
+/*! @satisfies PPL-SPEC-000895 Borrows the currently leased element. */
   T& item();
 
 private:
@@ -50,6 +58,7 @@ private:
   //! Pointer to the next item in the free list.
   Temp_Item* next;
 
+/*! @satisfies PPL-SPEC-000902 Owns returned items until the pool context is destroyed. */
   class Free_List {
   public:
     Free_List();
@@ -66,6 +75,8 @@ private:
   static Temp_Item*& free_list_ref();
 
   //! Default constructor.
+/*! @satisfies PPL-SPEC-000893
+    @satisfies PPL-SPEC-000901 Value-initializes a newly allocated element. */
   Temp_Item();
 
   //! Copy constructor: private and intentionally not implemented.
@@ -78,16 +89,22 @@ private:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! An holder for a reference to a temporary object.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000897 Acquires and returns an exclusive cache lease through lexical lifetime. */
 template <typename T>
 class Temp_Reference_Holder {
 public:
   //! Constructs an holder holding a dirty temp.
+/*! @satisfies PPL-SPEC-000897
+    @satisfies PPL-SPEC-000901 Acquires one lease with failed-construction cleanup. */
   Temp_Reference_Holder();
 
   //! Destructor.
+/*! @satisfies PPL-SPEC-000897 Returns the held lease during normal exit or unwinding. */
   ~Temp_Reference_Holder();
 
   //! Returns a reference to the held item.
+/*! @satisfies PPL-SPEC-000895
+    @satisfies PPL-SPEC-000897 Borrows the holder-owned lease. */
   T& item();
 
 private:
@@ -104,13 +121,17 @@ private:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! An (fake) holder for the value of a temporary object.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000898 Owns a default-initialized local value without a cache lease. */
 template <typename T>
 class Temp_Value_Holder {
 public:
   //! Constructs a fake holder.
+/*! @satisfies PPL-SPEC-000898
+    @satisfies PPL-SPEC-000901 Default-initializes its local element under the element cleanup protocol. */
   Temp_Value_Holder();
 
   //! Returns the value of the held item.
+/*! @satisfies PPL-SPEC-000898 Borrows the local element with its declared qualification. */
   T& item();
 
 private:
@@ -127,12 +148,14 @@ private:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A structure for the efficient handling of temporaries.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000899 Selects the temporary-holder strategy through Slow_Copy. */
 template <typename T, typename Enable = void>
 class Dirty_Temp;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Specialization for the handling of temporaries with a free list.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000899 Selects the pool-backed reference holder. */
 template <typename T>
 class Dirty_Temp<T, typename Enable_If<Slow_Copy<T>::value>::type>
   : public Temp_Reference_Holder<T> {
@@ -141,6 +164,7 @@ class Dirty_Temp<T, typename Enable_If<Slow_Copy<T>::value>::type>
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Specialization for the handling of temporaries with local variables.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000899 Selects the local value holder. */
 template <typename T>
 class Dirty_Temp<T, typename Enable_If<!Slow_Copy<T>::value>::type>
   : public Temp_Value_Holder<T> {

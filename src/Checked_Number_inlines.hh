@@ -304,18 +304,24 @@ Checked_Number<T, Policy>::classify(bool nan, bool inf, bool sign) const {
   return Checked::classify<Policy>(v, nan, inf, sign);
 }
 
+/*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
+    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
 template <typename T, typename Policy>
 inline bool
 is_not_a_number(const Checked_Number<T, Policy>& x) {
   return Checked::is_nan<Policy>(x.raw_value());
 }
 
+/*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
+    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
 template <typename T, typename Policy>
 inline bool
 is_minus_infinity(const Checked_Number<T, Policy>& x) {
   return Checked::is_minf<Policy>(x.raw_value());
 }
 
+/*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
+    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
 template <typename T, typename Policy>
 inline bool
 is_plus_infinity(const Checked_Number<T, Policy>& x) {

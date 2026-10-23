@@ -1,0 +1,90 @@
+[DOCUMENT]
+TITLE: C++ same-storage native integer Bezout coefficients
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000843
+TITLE: Bounded native integer Bezout assignment
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For finite native integer source entry values :math:`a` and :math:`b`,
+``gcdext_assign_r`` shall assign a nonnegative greatest common divisor
+:math:`g` and integer coefficients :math:`s,t` satisfying
+:math:`as+bt=g`. For two zero sources, :math:`g` shall be zero. No unique
+coefficient pair shall be required, including for zero, equal or opposite
+sources. The operation shall return ``V_EQ`` for each valid rounding
+request, including strict and exactness requests.
+
+All arguments shall have the same one of the eleven native integer
+storage types ``I``. The three outputs shall either all be raw ``I`` or
+all have the same admitted ``Checked_Number<I, Policy>`` type; either
+source may be raw ``I`` or that checked type. Source values shall be finite
+for their own policies and in the output policy's finite interval.
+The output interval and raw destination policy shall follow
+[LINK: PPL-SPEC-000831].
+
+Both source absolute values, each evaluated Euclidean quotient,
+coefficient, product and difference, and the final outputs shall be finite
+and representable in the selected output interval. These conditions shall
+apply even when overflow checking is enabled: native intermediate
+expressions shall not promise a checked-overflow result. Unsigned storage
+shall admit only computations whose coefficients and evaluated
+intermediates remain nonnegative and representable. Existence of some
+mathematical Bezout pair alone shall not imply these bounded computation
+prerequisites. Configured coefficient convenience operations shall retain
+[LINK: PPL-SPEC-000055]; unbounded integer forms shall retain
+[LINK: PPL-SPEC-000518].
+
+The three outputs shall be pairwise distinct and distinct from both
+sources. The sources may be the same object and shall remain unchanged.
+No other aliasing shall be admitted. Calls shall require no rounding
+default or result handler and shall not invoke a handler. Live-object,
+synchronization, initialization and hardware-direction prerequisites shall
+follow [LINK: PPL-SPEC-000831].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective instantiations in
+``Parma_Polyhedra_Library`` for the admitted argument types:
+
+.. code-block:: cpp
+
+   Result gcdext_assign_r(To& g, To& s, To& t,
+                          const X& x, const Y& y, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+The Bezout identity gives a portable numerical guarantee without selecting
+one backend's coefficients. Multiple outputs and native intermediate
+expressions require explicit separation and representability conditions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check nonnegative gcd and Bezout reconstruction with independent unbounded
+integer arithmetic, without requiring the oracle's coefficient pair.
+Include zero, equal and opposite sources, both source orders, coprime and
+noncoprime inputs, signed endpoint magnitudes, small exhaustive signed
+operands and admitted unsigned cases. Check exact intermediate
+representability before bounded calls, all eight requests, distinct and
+shared sources, raw/checked forms, source preservation, no handler calls
+and hardware-direction preservation without initialization.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_int_inlines.hh``; ``src/checked_inlines.hh``;
+``src/checked_ext_inlines.hh``; ``tests/nativeintegerbezoutspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

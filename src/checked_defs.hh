@@ -589,30 +589,40 @@ std::string float_mpq_to_string(mpq_class& q);
 
 } // namespace Checked
 
+/*! @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Minus_Infinity {
   static const Result_Class vclass = VC_MINUS_INFINITY;
 };
+/*! @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Plus_Infinity {
   static const Result_Class vclass = VC_PLUS_INFINITY;
 };
+/*! @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Not_A_Number {
   static const Result_Class vclass = VC_NAN;
 };
 
+/*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <typename T>
 struct Is_Special : public False { };
 
+/*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
 struct Is_Special<Minus_Infinity> : public True {};
 
+/*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
 struct Is_Special<Plus_Infinity> : public True {};
 
+/*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
 struct Is_Special<Not_A_Number> : public True {};
 
+/*! @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
 extern PPL_TLS constinit Minus_Infinity MINUS_INFINITY;
+/*! @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
 extern PPL_TLS constinit Plus_Infinity PLUS_INFINITY;
+/*! @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
 extern PPL_TLS constinit Not_A_Number NOT_A_NUMBER;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

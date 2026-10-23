@@ -1,0 +1,199 @@
+[DOCUMENT]
+TITLE: C++ integer and rational special-value classification
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000846
+TITLE: Policy-dependent native integer classification
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source shall have one of the eleven native integer storage types,
+either raw or wrapped as in [LINK: PPL-SPEC-000831]. Every native integer
+payload shall denote its ordinary finite value or an admitted special
+representation according to the source policy. Reserved representations
+shall follow [LINK: PPL-SPEC-000844]. A raw native integer source shall
+have no reserved infinity or NaN patterns.
+
+``is_not_a_number(x)`` shall be true exactly for an admitted NaN;
+``is_minus_infinity(x)`` and ``is_plus_infinity(x)`` shall be true exactly
+for their admitted signed infinities. ``infinity_sign(x)`` shall return
+:math:`-1` for negative infinity, :math:`1` for positive infinity and zero
+for finite values and NaN. A representation reserved only by another
+policy shall not be interpreted as special under the source's own policy.
+
+For a checked source, ``classify(nan, inf, sign)`` shall apply these rules
+in order:
+
+- For a NaN, if ``nan`` or ``sign`` is true, return ``V_NAN``.
+- If ``inf`` is true, return ``V_EQ_MINUS_INFINITY`` or
+  ``V_EQ_PLUS_INFINITY`` for an infinity of the corresponding sign.
+- If ``sign`` is true, return ``V_LT`` for a negative value, ``V_GT`` for a
+  positive value and ``V_EQ`` for zero. This shall include an infinity whose
+  infinity classification was not requested.
+- Otherwise return ``V_LGE``, including for NaN when neither NaN nor sign
+  classification was requested.
+
+Omitted arguments shall request all three classifications. Normal relation
+codes in this query shall classify the source's sign relative to zero;
+they shall not describe an arithmetic rounding error. No overflow or
+unrepresentability flag shall be added. The classes and relations shall
+have the meanings of [LINK: PPL-SPEC-000121].
+
+Sources shall be live and remain unchanged, and access overlapping mutation
+shall be synchronized. Calls shall require no library initialization,
+coefficient-constant stage, FPU setup, rounding default or policy handler.
+They shall invoke no handler and preserve hardware direction.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective query instantiations in
+``Parma_Polyhedra_Library`` for admitted ``N``:
+
+.. code-block:: cpp
+
+   bool is_not_a_number(const N& x);
+   bool is_minus_infinity(const N& x);
+   bool is_plus_infinity(const N& x);
+   int infinity_sign(const N& x);
+
+For an admitted ``Checked_Number`` source, the member interface shall be:
+
+.. code-block:: cpp
+
+   Result classify(bool nan = true, bool inf = true,
+                   bool sign = true) const;
+<<<
+RATIONALE: >>>
+A native bit pattern can denote a finite endpoint under one policy and a
+special value under another. Classification must honor the selected policy
+and the requested information.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all eleven storage types and reserved-value policy combinations,
+including every eight-bit payload and larger finite/reserved boundaries.
+Use independent literal policy/representation oracles, all eight Boolean
+classification requests, default arguments and raw/checked predicates.
+Check negative infinity in unsigned storage, NaN request precedence,
+source preservation and hardware independence without initialization.
+<<<
+SOURCE: >>>
+``src/checked_int_inlines.hh``; ``src/Checked_Number_defs.hh``;
+``src/Checked_Number_inlines.hh``; ``tests/scalarclassificationspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000847
+TITLE: GMP integer and rational special-value classification
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPZ, SCALAR_MPQ
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The source shall be raw ``mpz_class`` or ``mpq_class``, or an admitted
+``Checked_Number<T, Policy>`` with either underlying type. It shall contain
+a finite valid value, or a PPL special representation admitted by its own
+policy as in [LINK: PPL-SPEC-000845]. Finite rational sources shall be
+canonical with a positive nonzero denominator as in
+[LINK: PPL-SPEC-000091]. Raw GMP sources shall have their native transparent
+source policy and shall admit only its supported representations.
+
+``is_not_a_number(x)`` shall be true exactly for an admitted NaN;
+``is_minus_infinity(x)`` and ``is_plus_infinity(x)`` shall be true exactly
+for their admitted signed infinities. ``infinity_sign(x)`` shall return
+:math:`-1` for negative infinity, :math:`1` for positive infinity and zero
+for finite values and NaN. A representation reserved only by another
+policy shall not be interpreted as special under the source's own policy.
+
+For a checked source, ``classify(nan, inf, sign)`` shall apply these rules
+in order:
+
+- For a NaN, if ``nan`` or ``sign`` is true, return ``V_NAN``.
+- If ``inf`` is true, return ``V_EQ_MINUS_INFINITY`` or
+  ``V_EQ_PLUS_INFINITY`` for an infinity of the corresponding sign.
+- If ``sign`` is true, return ``V_LT`` for a negative value, ``V_GT`` for a
+  positive value and ``V_EQ`` for zero. This shall include an infinity whose
+  infinity classification was not requested.
+- Otherwise return ``V_LGE``, including for NaN when neither NaN nor sign
+  classification was requested.
+
+Omitted arguments shall request all three classifications. Normal relation
+codes in this query shall classify the source's sign relative to zero;
+they shall not describe an arithmetic rounding error. No overflow or
+unrepresentability flag shall be added. The classes and relations shall
+have the meanings of [LINK: PPL-SPEC-000121].
+
+Sources shall be live and remain unchanged, and access overlapping mutation
+shall be synchronized. Calls shall require no library initialization,
+coefficient-constant stage, FPU setup, rounding default or policy handler.
+They shall invoke no handler and preserve hardware direction.
+
+A supported PPL special representation shall be inspected through the PPL
+queries rather than ordinary GMP numerical operations. Available resources
+shall suffice for the source objects. Unbounded finite magnitudes shall
+not be classified as infinities. Native floating-point classification
+shall retain [LINK: PPL-SPEC-000321] and [LINK: PPL-SPEC-000322].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective query instantiations in
+``Parma_Polyhedra_Library`` for admitted ``N``:
+
+.. code-block:: cpp
+
+   bool is_not_a_number(const N& x);
+   bool is_minus_infinity(const N& x);
+   bool is_plus_infinity(const N& x);
+   int infinity_sign(const N& x);
+
+For an admitted ``Checked_Number`` source, the member interface shall be:
+
+.. code-block:: cpp
+
+   Result classify(bool nan = true, bool inf = true,
+                   bool sign = true) const;
+<<<
+RATIONALE: >>>
+GMP finite values and PPL special representations have separate numerical
+domains. Selective classification gives clients the requested sign or class
+without treating an unbounded magnitude as an overflow sentinel.
+<<<
+VERIFICATION_CRITERIA: >>>
+For both GMP types, check zero, both finite signs, large magnitudes and
+admitted NaN/infinities under every policy combination. Include canonical
+proper fractions and very small nonzero rationals. Check all Boolean
+classification requests, default arguments, raw/checked predicates,
+source representation preservation, no handler calls and hardware
+independence without initialization.
+<<<
+SOURCE: >>>
+``src/checked_mpz_inlines.hh``; ``src/checked_mpq_inlines.hh``;
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/scalarclassificationspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

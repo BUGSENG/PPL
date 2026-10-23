@@ -1,0 +1,111 @@
+[DOCUMENT]
+TITLE: C++ checked scalar special-marker wrappers
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000848
+TITLE: Checked special-marker construction and policy assignment
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For ``Checked_Number<T, Policy>``, the underlying type ``T`` shall be an
+admitted native integer, ``mpz_class``, ``mpq_class`` or configured
+supported native floating-point type. Native floating-point policies shall
+admit the format's infinities and quiet NaN. Marker types shall be
+``Minus_Infinity``, ``Plus_Infinity`` and ``Not_A_Number``.
+
+The explicit-direction marker constructor shall assign the special marker
+using the supplied direction and deliver that numerical ``Result`` exactly
+once to ``Policy::handle_result``. It shall require that handler but no
+policy default direction. The default-direction marker constructor shall
+instead use ``Policy::ROUND_DEFAULT_CONSTRUCTOR`` and deliver the result
+exactly once to that same handler. Assignment from a marker shall use
+``Policy::ROUND_DEFAULT_OPERATOR``, deliver its result exactly once to the
+handler and return a reference to the destination if the handler returns.
+An assignment default shall not be required merely to construct an object,
+nor a constructor default merely to assign to a live object.
+
+Numerical payloads, supported/unsupported classes, representability flags
+and admitted directions shall follow [LINK: PPL-SPEC-000844],
+[LINK: PPL-SPEC-000845] or [LINK: PPL-SPEC-000324] according to storage.
+In particular, supported NaN representation shall not produce a false
+unrepresentability flag. A NaN marker shall retain an empty ordered
+relation and shall not admit ``ROUND_NOT_NEEDED``. Handler acceptance shall
+not turn an unsupported numerical result into a represented number: such
+an accepted object shall remain reusable as a destination, without
+inspecting its unspecified payload.
+
+A handler exception shall propagate. Failed construction shall not leave
+a completed destination object; already constructed members shall have
+normal C++ cleanup. If assignment's handler throws, the destination shall
+remain live and reusable but need not retain its old payload. No strong
+assignment rollback shall be required. Marker sources shall remain
+unchanged. Underlying object ownership and cleanup shall follow
+[LINK: PPL-SPEC-000556].
+
+Object access overlapping mutation shall be synchronized, and resources
+shall suffice for underlying objects. Calls shall require no library
+initialization, coefficient-constant stage or FPU setup and shall preserve
+hardware direction. Unavailable floating-point formats shall not be
+instantiated. Native floating-point exception/status conditions shall follow
+[LINK: PPL-SPEC-000324]. The optional SFINAE Boolean parameters shall not alter the operation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of an admitted
+``Checked_Number<T, Policy>``:
+
+.. code-block:: cpp
+
+   template <typename Special>
+   Checked_Number(const Special&, Rounding_Dir dir,
+       typename Enable_If<Is_Special<Special>::value, bool>::type
+           ignored = false);
+
+   template <typename Special>
+   Checked_Number(const Special&,
+       typename Enable_If<Is_Special<Special>::value, bool>::type
+           ignored = false);
+
+   template <typename From>
+   Checked_Number& operator=(const From&);
+
+The assignment instantiations admitted here shall have ``From`` equal to
+one of the three special-marker types.
+<<<
+RATIONALE: >>>
+Convenience construction and assignment apply a caller-selected result
+policy. That policy must receive the actual numerical outcome once, with
+the correct default source and ordinary C++ exception/lifetime effects.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use recording and throwing policies to check exact handler call counts and
+results, explicit directions without defaults, constructor-only and
+assignment-only defaults, and distinct constructor/operator rounding
+choices. Check supported and unsupported marker outcomes across storage
+families, returned assignment identity, unchanged markers, handler
+exceptions and destination reuse after assignment failure. Check all
+admitted requests, available floating formats and hardware directions
+without initialization; require truthful supported-NaN flags.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/checked_int_inlines.hh``; ``src/checked_mpz_inlines.hh``;
+``src/checked_mpq_inlines.hh``; ``src/checked_float_inlines.hh``;
+``tests/checkedspecialwrappersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

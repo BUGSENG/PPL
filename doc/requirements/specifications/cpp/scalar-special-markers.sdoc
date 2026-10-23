@@ -1,0 +1,183 @@
+[DOCUMENT]
+TITLE: C++ typed special markers for integer and rational storage
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000844
+TITLE: Typed special-marker assignment to native integer storage
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Minus_Infinity``, ``Plus_Infinity`` and ``Not_A_Number`` shall be typed
+markers for ``VC_MINUS_INFINITY``, ``VC_PLUS_INFINITY`` and ``VC_NAN``.
+Their static ``vclass`` members shall give those classes, and ``Is_Special``
+shall identify those three unqualified marker types. ``MINUS_INFINITY``,
+``PLUS_INFINITY`` and ``NOT_A_NUMBER`` shall provide corresponding marker
+objects.
+
+For the raw or checked native integer destinations in
+[LINK: PPL-SPEC-000831], ``assign_r`` shall replace the destination according
+to the marker and the destination policy. If infinities are admitted,
+negative and positive infinity shall be stored in their reserved
+representations and return ``V_EQ_MINUS_INFINITY`` and
+``V_EQ_PLUS_INFINITY`` without ``V_UNREPRESENTABLE``. If NaN is admitted,
+its reserved representation shall be stored and ``V_NAN`` returned without
+``V_UNREPRESENTABLE``. A NaN shall require no ordered relation.
+
+If infinities are not admitted, negative infinity with ``ROUND_UP`` shall
+store the lower finite endpoint and return ``V_LT_INF``; positive infinity
+with ``ROUND_DOWN`` shall store the upper finite endpoint and return
+``V_GT_SUP``. For the other admitted directions, the result shall be
+``V_EQ_MINUS_INFINITY | V_UNREPRESENTABLE`` or
+``V_EQ_PLUS_INFINITY | V_UNREPRESENTABLE``, respectively, with no payload
+promise. Unsupported NaN shall return ``V_NAN | V_UNREPRESENTABLE`` with
+no payload promise. The finite interval shall follow [LINK: PPL-SPEC-000577]. In signed
+storage, positive infinity shall use the native maximum, negative infinity
+the native minimum, and NaN the native minimum plus one when infinities
+are admitted, or the native minimum otherwise. In unsigned storage,
+positive infinity shall use the native maximum, negative infinity the
+native maximum minus one, and NaN the native maximum minus twice the
+policy's infinity-admission Boolean.
+
+Infinity markers shall admit ``ROUND_DOWN``, ``ROUND_UP`` and
+``ROUND_IGNORE``, with or without ``ROUND_STRICT_RELATION``. They shall
+also admit ``ROUND_NOT_NEEDED`` and its strict form when infinities are
+representable. NaN markers shall admit the first three base directions and
+their strict forms. A strict flag shall not alter these class, relation or
+flag outcomes. The supplied marker shall remain unchanged.
+
+The entry payload shall impose no numerical precondition on replacement.
+After an unrepresentable result, the destination shall remain live and
+reusable without inspecting an unspecified payload. Calls shall require no
+rounding default or result handler and shall not invoke a handler.
+Live-object, synchronization, initialization and hardware-direction
+prerequisites shall follow [LINK: PPL-SPEC-000831].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; the three marker types ``Special`` and admitted
+raw/checked integer type ``To`` shall give these effective instantiations
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   Result assign_r(To& to, const Special& marker, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Typed markers distinguish mathematical special values from finite integer
+endpoints, including when a policy cannot represent the requested value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check marker traits/classes and all eleven native storage types with and
+without reserved infinities and NaN. Independently check reserved payloads,
+finite endpoints, exact result codes and representability flags for each
+admitted request. Replace finite and admitted special entry values, preserve
+markers and hardware direction, require no handler or initialization, and
+reset/reuse destinations after unsupported results.
+<<<
+SOURCE: >>>
+``src/checked_defs.hh``; ``src/checked_int_inlines.hh``;
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/scalarspecialmarkersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000845
+TITLE: Typed special-marker assignment to GMP integer and rational storage
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPZ, SCALAR_MPQ
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For raw ``mpz_class`` or ``mpq_class`` destinations, and admitted
+``Checked_Number<T, Policy>`` destinations with either underlying type,
+``assign_r`` from the typed markers in [LINK: PPL-SPEC-000844] shall
+replace the destination according to its policy. If infinities are
+admitted, negative and positive infinity shall be stored as their PPL
+special representations and return ``V_EQ_MINUS_INFINITY`` and
+``V_EQ_PLUS_INFINITY`` without ``V_UNREPRESENTABLE``. If NaN is admitted,
+its PPL representation shall be stored and ``V_NAN`` returned without
+``V_UNREPRESENTABLE``. These result flags shall truthfully characterize the
+supported stored representations as specified by [LINK: PPL-SPEC-000121].
+
+If infinities are not admitted, either infinity marker shall return its
+exact infinity class/relation with ``V_UNREPRESENTABLE`` and no payload
+promise. An unbounded finite range shall not provide a finite inward
+endpoint for infinity. Unsupported NaN shall return a NaN-class diagnostic
+with no payload promise; absence of ``V_UNREPRESENTABLE`` alone shall not
+claim successful NaN representation. No ordinary finite numerical answer
+shall be inferred from an unsupported result.
+
+Infinity markers shall admit ``ROUND_DOWN``, ``ROUND_UP`` and
+``ROUND_IGNORE``, with or without a strict flag, and additionally
+``ROUND_NOT_NEEDED`` and its strict form when infinities are representable.
+NaN markers shall admit the first three base directions and their strict
+forms, with an empty ordered relation. The marker shall remain unchanged;
+the entry payload shall impose no numerical precondition on replacement.
+
+A PPL special representation shall not be passed to ordinary GMP numerical
+operations. Subsequent finite arithmetic shall satisfy its applicable
+finite/canonical prerequisites; in particular, a PPL rational special
+representation shall not be treated as a finite canonical rational. After
+an unsupported result, the destination shall remain live and reusable
+without inspecting an unspecified payload. Available resources shall
+suffice for the objects and their replacement. Object access overlapping
+mutation shall be synchronized. Calls shall require no library
+initialization, coefficient-constant stage, FPU setup, rounding default or
+policy handler, shall invoke no handler and shall preserve hardware
+direction. Raw destinations shall use their native checked destination
+policy; native floating-point forms shall retain [LINK: PPL-SPEC-000324].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; effective instantiations for the admitted ``To``
+and marker type ``Special`` in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   Result assign_r(To& to, const Special& marker, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+An unbounded finite range and a supported special representation are separate
+properties. A representability flag must not contradict the value that a
+policy can actually store.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise both GMP underlying types and policies admitting neither, either or
+both special classes. Check every admitted direction/strict flag, exact
+infinity classes, supported NaN classification and truthful
+representability flags. Check replacement of finite and admitted special
+values, preserved markers, no handler dispatch, reset/reuse after
+unsupported results and hardware independence without initialization.
+<<<
+SOURCE: >>>
+``src/checked_mpz_inlines.hh``; ``src/checked_mpq_inlines.hh``;
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/scalarspecialmarkersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

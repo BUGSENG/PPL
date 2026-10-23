@@ -75,6 +75,7 @@ set_mp_size(mpz_class &v, mp_size_field_t size) {
   v.get_mpz_t()->_mp_size = size;
 }
 
+/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline Result
 classify_mpz(const mpz_class& v, bool nan, bool inf, bool sign) {
@@ -105,6 +106,7 @@ classify_mpz(const mpz_class& v, bool nan, bool inf, bool sign) {
 
 PPL_SPECIALIZE_CLASSIFY(classify_mpz, mpz_class)
 
+/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_nan_mpz(const mpz_class& v) {
@@ -114,6 +116,7 @@ is_nan_mpz(const mpz_class& v) {
 
 PPL_SPECIALIZE_IS_NAN(is_nan_mpz, mpz_class)
 
+/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_minf_mpz(const mpz_class& v) {
@@ -123,6 +126,7 @@ is_minf_mpz(const mpz_class& v) {
 
 PPL_SPECIALIZE_IS_MINF(is_minf_mpz, mpz_class)
 
+/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_pinf_mpz(const mpz_class& v) {
@@ -140,6 +144,7 @@ is_int_mpz(const mpz_class& v) {
 
 PPL_SPECIALIZE_IS_INT(is_int_mpz, mpz_class)
 
+/*! @satisfies PPL-SPEC-000845 Stores supported GMP special values and reports marker results. */
 template <typename Policy>
 inline Result
 assign_special_mpz(mpz_class& v, Result_Class c, Rounding_Dir) {
@@ -169,6 +174,7 @@ assign_special_mpz(mpz_class& v, Result_Class c, Rounding_Dir) {
 
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_mpz, mpz_class)
 
+/*! @satisfies PPL-SPEC-000850 Copies admitted GMP integer special representations. */
 template <typename To_Policy, typename From_Policy>
 inline void
 copy_mpz(mpz_class& to, const mpz_class& from) {

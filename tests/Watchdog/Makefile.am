@@ -62,7 +62,7 @@ XFAIL_TESTS =
 #
 
 watchdog1_SOURCES = watchdog1.cc
-watchdog2_SOURCES = watchdog2.cc
+watchdog2_SOURCES = watchdog2.cc watchdogtimerfixture.hh
 # The deterministic timer tests compile the implementation into an isolated
 # namespace and replace its system calls, without linking another copy.
 watchdog2_LDADD =
@@ -74,3 +74,16 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+TESTS += watchdoglifecyclespec1 watchdogunavailablespec1 \
+  watchdognosigactionspec1 watchdognosigmaskspec1
+watchdoglifecyclespec1_SOURCES = watchdoglifecyclespec1.cc watchdogtimerfixture.hh
+watchdoglifecyclespec1_LDADD =
+watchdogunavailablespec1_SOURCES = watchdogunavailablespec1.cc
+watchdogunavailablespec1_LDADD =
+watchdognosigactionspec1_SOURCES = watchdogunavailablespec1.cc
+watchdognosigactionspec1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_WATCHDOG_MISSING_FEATURE=1
+watchdognosigactionspec1_LDADD =
+watchdognosigmaskspec1_SOURCES = watchdogunavailablespec1.cc
+watchdognosigmaskspec1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_WATCHDOG_MISSING_FEATURE=2
+watchdognosigmaskspec1_LDADD =

@@ -1,0 +1,1133 @@
+[DOCUMENT]
+TITLE: Native watchdog timer and signal interfaces
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000871
+TITLE: Watchdog platform availability and initialization prerequisites
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Watchdog timers shall be available when the configured platform
+provides the required ``setitimer``, ``sigaction`` and
+``pthread_sigmask`` operations. In that configuration, clients shall
+retain the library/class initialization and exclusive signal-ownership
+protocols of [LINK: PPL-SPEC-000881], [LINK: PPL-SPEC-000888] and
+[LINK: PPL-SPEC-000889]. If any required operation is unavailable,
+both construction forms shall throw ``std::logic_error`` and shall
+neither publish a notification nor modify the supplied flag holder,
+regardless of the supplied duration. Construction may also report a
+resource failure while creating its exception object.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   class Watchdog;
+<<<
+RATIONALE: >>>
+Availability must follow the configured timer/signal capabilities rather than imply that every supported library target has native timers.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compile controlled configurations with each required capability unavailable; check both constructor forms over positive, zero and negative durations and unchanged notification objects.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000872
+TITLE: Flag-form watchdog registration
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+On an available, correctly initialized platform, successful flag-form
+construction shall own one handler bound to the supplied holder/flag
+under [LINK: PPL-SPEC-000816] and [LINK: PPL-SPEC-000817], register
+one pending event for its admitted duration, and leave those external
+notification objects borrowed. Registration shall neither install the
+flag nor query its priority as a notification. At expiration, priority
+selection shall use the then-current holder and flag. The flag's priority
+operation shall satisfy [LINK: PPL-SPEC-000881]. Failure shall retain
+[LINK: PPL-SPEC-000878].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   template <typename Flag_Base, typename Flag>
+   Watchdog(long centiseconds, const Flag_Base* volatile& holder, Flag& flag);
+<<<
+RATIONALE: >>>
+Flag registration and later signal-context notification require separate ownership and execution rules.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check distinct flag handlers, unchanged registration-time state, serial priority changes, due notification, cancellation and constructor failures under a controlled timer.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000873
+TITLE: Function-form watchdog registration
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+On an available, correctly initialized platform, successful
+function-form construction shall own one handler retaining the supplied
+function under [LINK: PPL-SPEC-000818], register one pending event and
+not invoke that function merely to register it. A pending callback shall
+be nonnull, live and satisfy [LINK: PPL-SPEC-000881]. Dispatch shall
+invoke that bound function exactly once for its successfully completed
+event. Failure shall retain [LINK: PPL-SPEC-000878].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   Watchdog(long centiseconds, void (*function)());
+<<<
+RATIONALE: >>>
+A one-shot notification must preserve callback identity without executing it during registration.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use distinct function callbacks and a controlled timer to check registration, ordering, cancellation, exact callback counts and failed construction.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000874
+TITLE: Positive watchdog duration and exact nominal units
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+When native timers are available, both construction forms shall
+accept a positive ``long`` duration in centiseconds and interpret its
+nominal value as :math:`c/100` seconds. A zero or negative duration
+shall throw ``std::invalid_argument`` without registering an event;
+construction cleanup shall retain [LINK: PPL-SPEC-000878]. Large
+positive durations through ``LONG_MAX`` shall retain their full logical
+value under [LINK: PPL-SPEC-000877], subject to supported resource or
+timer-system-call failures. Timer resolution, signal delivery and masked
+operations shall retain [LINK: PPL-SPEC-000881].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   Watchdog(long centiseconds, void (*function)());
+   template <typename Flag_Base, typename Flag>
+   Watchdog(long centiseconds, const Flag_Base* volatile& holder, Flag& flag);
+<<<
+RATIONALE: >>>
+Duration validation and exact nominal units must not silently truncate large supported requests to a kernel checkpoint.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero and negative boundaries, centisecond normalization, one-day boundaries and huge positive durations against an independent controlled elapsed-time model.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000875
+TITLE: Stable watcher and notification lifetimes
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+An available-platform watchdog shall not be default constructible,
+copy constructible, move constructible or assignable. Its stable live
+address shall retain its expiration state and event identity until
+destruction. Borrowed holder/flag/function objects shall remain valid
+whenever the event may notify. Clients shall not end a live watchdog's
+lifetime from its callback or concurrently with signal dispatch; the
+masking/exclusive-use protocol shall govern admitted cancellation.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   class Watchdog;
+   ~Watchdog() noexcept;
+<<<
+RATIONALE: >>>
+Queue entries borrow watcher expiration state and external notification objects, so their lifetimes cannot be transferred implicitly.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check available-platform type traits, stable simultaneous event identities, distinct expired/unexpired destruction and admitted external binding lifetimes.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000876
+TITLE: Ordered event multiplicity and existing-event preservation
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Each successful constructor shall add one distinct event to the
+shared queue. Equal logical deadlines shall retain all registered events;
+their relative callback order shall be unspecified. An earlier or later
+insertion shall preserve every other event's logical deadline and bound
+notification. Registration and cancellation shall not notify unrelated
+events merely because the queue or physical timer has changed.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   class Watchdog;
+<<<
+RATIONALE: >>>
+Distinct watchers remain distinct even when their nominal deadlines coincide or the timer is replaced.
+<<<
+VERIFICATION_CRITERIA: >>>
+Interleave earlier/equal/later events and cancellation against an independent deadline-to-callback multiset, including previously active timers and multiple due events.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000877
+TITLE: Logical deadlines and bounded physical timer checkpoints
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The first event shall establish a relative logical time base. Later
+registration shall account for elapsed time observed from the armed
+timer and retain the requested relative duration in its full logical
+deadline. Each nonzero physical timer request shall be at most one day
+(86400 seconds), using an intermediate checkpoint when a logical interval
+is longer. A checkpoint before a pending event's deadline shall not notify
+it; subsequent checkpoints shall preserve the remaining interval and
+other event deadlines. Bounded requests shall not imply that every kernel
+accepts them or guarantee exact elapsed deadlines across arbitrary
+signal-masked one-shot expiration periods.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   Watchdog(long centiseconds, void (*function)());
+<<<
+RATIONALE: >>>
+A bounded kernel request must preserve a potentially much longer logical deadline and timer replacement history.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare one-day boundary, huge duration, earlier/equal/later insertion and retained/deferred chunk histories with exact controlled timer arithmetic.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000878
+TITLE: Failed watchdog construction and surviving events
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+When construction reports a supported recoverable exception, it shall
+release its allocated handler and not leave the failed event pending.
+Previously live watchdogs shall remain usable with their logical
+notifications/deadlines preserved. This shall cover invalid duration,
+handler/node allocation failure, signal-block failure, timer-read failure,
+invalid successful timer read and timer-arm failure, including a failure
+while reporting another error. The constructor shall restore its internal
+critical-section state and caller signal mask before propagation, subject
+to the fatal restoration rule of [LINK: PPL-SPEC-000882]. Internal freed
+nodes may remain owned by the shared queue's reuse pool.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   Watchdog(long centiseconds, void (*function)());
+   template <typename Flag_Base, typename Flag>
+   Watchdog(long centiseconds, const Flag_Base* volatile& holder, Flag& flag);
+<<<
+RATIONALE: >>>
+A failed constructor must release its own resources without disabling surviving timers or borrowing its unwound stack.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inject every constructor allocation/system-call failure for both forms, compare existing events before/after and exercise exact later notifications with balanced handler ownership.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000879
+TITLE: Nonthrowing destruction and ordinary cancellation
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``~Watchdog()`` shall not throw. It shall destroy its owned handler
+exactly once. An unexpired watchdog shall remove its own event without
+notifying it; an expired watchdog shall not remove or notify another
+event. Cancellation of a nonleading or equal-deadline event shall preserve
+remaining deadlines; canceling the first event shall schedule the next
+one or stop the timer when no event remains. If a next deadline is
+already due, cancellation shall schedule a short nonzero checkpoint
+rather than dispatch a notification from the destructor. System-call
+failure and fatal masking outcomes shall retain
+[LINK: PPL-SPEC-000880] and [LINK: PPL-SPEC-000882].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   ~Watchdog() noexcept;
+<<<
+RATIONALE: >>>
+Destruction owns cancellation and handler cleanup while notification remains a signal-dispatch operation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check nonleading/equal/leading/last and already-expired cancellation, pending-signal races, unwinding and due-next-event rescheduling without destructor notification.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000880
+TITLE: Cancellation failure and retained-checkpoint fallback
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+If cancellation cannot read a valid timer interval, rearm the next
+event or stop the last timer, it shall still erase the canceled event
+without propagating that system-call exception. The previous physical
+timer/bookkeeping shall remain as a checkpoint for remaining events;
+its later signal shall notify only events whose logical deadlines are
+due and schedule others for their remaining duration. A failed last-event
+stop may leave a physical notification, which shall not invoke a canceled
+handler. Later cancellation/insertion shall remain consistent with the
+retained checkpoint rather than assume it equals the first remaining
+event's deadline.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   ~Watchdog() noexcept;
+<<<
+RATIONALE: >>>
+Nonthrowing cleanup needs a safe scheduling fallback even when a timer cannot be changed.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inject failed reads, invalid read intervals, failed rearm/stop and chained cancellation histories; compare remaining event times and assert canceled objects never notify.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000881
+TITLE: Process timer ownership and signal-safe callbacks
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The facility shall reserve ``ITIMER_PROF``/``SIGPROF``, or
+``ITIMER_REAL``/``SIGALRM`` on Cygwin, GNU Hurd and profiling builds.
+One thread shall own all watchdog operations and receive the selected
+signal; every other thread shall keep it blocked. These restrictions
+shall also apply to a thread-safe PPL build, and clients shall not
+independently replace/use the owned timer or signal while the facility
+owns them. Callbacks, including flag priority queries, shall use only
+operations valid in asynchronous signal context. They shall not throw,
+construct/destroy watchdogs or reenter their queue. Signal resolution,
+delivery delays and arbitrary prolonged masked operations shall not imply
+a hard elapsed-time guarantee.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   class Watchdog;
+<<<
+RATIONALE: >>>
+The native timer and asynchronous callback context remain process resources despite other thread-local library facilities.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect platform timer/signal selection and documented ownership; use signal-safe counters/holders in controlled and native smoke cases and check exact signal-mask restoration.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000882
+TITLE: Signal-mask transactions and fatal restoration failures
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Construction and cancellation shall block the selected signal while
+updating shared queue/timer state and restore the caller's exact previous
+mask afterward, including unrelated blocked signals. Failure to block
+the signal shall propagate from construction with
+[LINK: PPL-SPEC-000878]. The same failure during noexcept cancellation,
+or any failure to restore the mask, shall invoke ``std::terminate``
+rather than continue with unprotected state or a newly retained mask.
+Pending delivery released by mask restoration shall see a consistent
+published queue and timer state.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   class Watchdog;
+   ~Watchdog() noexcept;
+<<<
+RATIONALE: >>>
+Shared timer transactions must remain protected through both ordinary updates and synchronous delivery on unblocking.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check originally blocked/unblocked and unrelated signals, delivery before/after transaction points, construction block failure and isolated-process fatal block/restore controls.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000883
+TITLE: Stale timer-notification suppression
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+On timeout entry, if a successful timer-state read yields a valid
+nonzero remaining interval, the notification shall be treated as stale
+and shall return without advancing the logical clock or notifying a
+replacement event. If the read fails or is invalid, dispatch shall use
+the timeout fallback of [LINK: PPL-SPEC-000884]; this fallback shall not
+promise to preserve a still-armed replacement deadline when the signal
+was in fact stale. A valid zero interval shall be processed as an actual
+timeout. Replacing a timer shall not assume that a previously pending
+signal has been retracted.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   extern "C" void PPL_handle_timeout(int signum);
+<<<
+RATIONALE: >>>
+A delayed notification must not consume a newer timer whenever its still-armed state can be established.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check immediate/delayed/coalesced stale signals, valid zero/nonzero reads and failed/malformed snapshots without equating fallback behavior with guaranteed stale suppression.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000884
+TITLE: Due-event signal dispatch and successful one-shot expiration
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+An actual timeout outside an active timer transaction shall advance
+the logical clock by the accounted last requested span, inspect events
+in deadline order and invoke each event whose deadline is no later than
+that clock. After its signal-safe action returns, dispatch shall mark it
+expired and remove it. A future event shall remain pending and be
+scheduled for its remaining logical interval. When no event remains,
+the logical alarm shall become inactive. An empty-queue signal shall not
+invoke a handler. The errno and fatal rearm outcomes shall retain
+[LINK: PPL-SPEC-000886] and [LINK: PPL-SPEC-000890].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   extern "C" void PPL_handle_timeout(int signum);
+<<<
+RATIONALE: >>>
+Successful signal delivery must distinguish due, future and already removed events with exact one-shot ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent callback/deadline logs for multiple due events, equal deadlines, remaining future events and empty/canceled queues, including subsequent expired destruction.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000885
+TITLE: Deferred timeout accounting inside a transaction
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+If an actual timeout is processed while the internal transaction
+state is active, it shall defer event dispatch by arming a short nonzero
+checkpoint. The previously consumed timeout span shall remain included
+in the elapsed-time accounting for that later dispatch; repeated
+replacement/chunk histories shall not lose the consumed span. A deferred
+checkpoint by itself shall not notify a future event. Failure to arm
+this checkpoint shall retain [LINK: PPL-SPEC-000886].
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   extern "C" void PPL_handle_timeout(int signum);
+<<<
+RATIONALE: >>>
+A timeout deferred during publication must preserve the elapsed interval already consumed, including a capped long interval.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inject timeout delivery at read/publication/transaction boundaries and compare ordinary and chunked deferred histories with a separately maintained logical clock.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000886
+TITLE: Fatal signal-context timer-rearm failure
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+When timeout dispatch or transaction deferral cannot rearm the
+required timer, it shall call ``std::abort``. It shall not report that
+failure by constructing or throwing a C++ exception in signal context.
+Earlier successfully completed callbacks in that dispatch shall retain
+their effects up to process termination. This fatal policy shall not be
+replaced by silently leaving future pending events unscheduled.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   extern "C" void PPL_handle_timeout(int signum);
+<<<
+RATIONALE: >>>
+Once pending timeouts cannot be scheduled, continuing would lose required notifications and exception creation is unsafe in signal context.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use isolated-process fatal controls for rearm and deferral failures with allocation disabled and distinguish abort from exception, terminate and silent return.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000887
+TITLE: Timer-read validity and context-specific error channels
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+A valid timer interval shall have nonnegative seconds representable
+by ``long`` and microseconds in :math:`[0,1000000)`. A failed timer
+read shall not be interpreted as a successful sample. During construction,
+a successful read outside this range shall report ``std::runtime_error``
+with [LINK: PPL-SPEC-000878]. During cancellation it shall use
+[LINK: PPL-SPEC-000880], and during signal entry it shall use the fallback
+in [LINK: PPL-SPEC-000883]. Successful zero and boundary-valid intervals
+shall retain their ordinary context meaning.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   class Watchdog;
+   extern "C" void PPL_handle_timeout(int signum);
+<<<
+RATIONALE: >>>
+The same malformed platform snapshot requires different safe reporting in construction, noexcept cleanup and asynchronous dispatch.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inject negative seconds/microseconds, excessive microseconds and supported wider-second overflow in each context, with valid zero/nonzero boundary controls.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000888
+TITLE: Class initialization and preceding signal action
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+On an available platform, class initialization shall establish a
+one-shot timer protocol (zero repeated interval), install the watchdog
+signal action for the selected signal and preserve its preceding action
+for later restoration. Failed installation shall report its system-call
+failure. The caller/library shall provide balanced initialization and
+finalization, without independently repeated initialization or live
+watchdogs before setup. If later library initialization fails after this
+signal action was acquired but before any timer/event was acquired, its
+internal rollback shall restore the preceding action without modifying
+an unrelated existing interval timer.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   static void initialize();
+<<<
+RATIONALE: >>>
+Signal-handler acquisition and later library setup rollback must preserve the resource that preceded the PPL lifecycle.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check controlled preceding actions and installation failure; inspect and exercise post-acquisition initialization rollback separately from ordinary active-timer finalization.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000131
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000889
+TITLE: Class finalization and pending-notification cleanup
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+On an available platform, finalization shall require no live pending
+watchdog events. With the selected signal blocked, it shall stop the
+owned timer, mark the logical alarm inactive, discard an owned pending
+notification and restore the preceding signal action. It shall restore
+the caller's exact mask and preserve errno when it returns. Failure to
+block, stop the timer, install the discard action, restore the preceding
+action or restore the mask shall invoke ``std::terminate``. A stale
+notification from a canceled timer shall not escape later to the
+preceding client handler.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   static void finalize();
+<<<
+RATIONALE: >>>
+Returning signal ownership must dispose of notifications still owned by the timer being finalized.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use controlled previous actions/masks, queued canceled notifications and isolated-process failure controls for each finalization step, with no live pending watchdogs.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000131
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000890
+TITLE: Timeout and signal-mask errno preservation
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Whenever timeout dispatch returns normally, it shall restore its
+entry ``errno``, including a stale-signal return, callback effects and
+successful read/rearm calls that change errno. Signal-mask acquisition
+and restoration shall preserve the errno with which those individual
+mask operations were entered. Finalization shall preserve its entry
+errno on return under [LINK: PPL-SPEC-000889]. This shall not turn a
+reported constructor system-call failure into an unchanged-errno promise.
+<<<
+INTERFACE: >>>
+Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library``. Constructor/destructor and
+static member excerpts apply to ``Watchdog``. Static class lifecycle
+members exist only when the required timer/signal operations are available;
+``PPL_handle_timeout`` is the internal signal-entry bridge.
+
+.. code-block:: cpp
+
+   extern "C" void PPL_handle_timeout(int signum);
+   static void finalize();
+<<<
+RATIONALE: >>>
+Asynchronous notification must not corrupt the interrupted computation's error state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Set distinct sentinel error values and clobber read/rearm/callback operations in stale, ordinary, deferred and chunked histories; verify successful mask/finalization preservation.
+<<<
+SOURCE: >>>
+``src/Watchdog_defs.hh``; ``src/Watchdog_inlines.hh``; ``src/Watchdog.cc``;
+``src/Init.cc``; ``tests/Watchdog/watchdog1.cc``;
+``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
+``tests/Watchdog/watchdoglifecyclespec1.cc``;
+``tests/Watchdog/watchdogunavailablespec1.cc``;
+``tests/watchdogpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000135
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies

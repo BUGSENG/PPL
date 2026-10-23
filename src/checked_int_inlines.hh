@@ -204,6 +204,7 @@ PPL_SPECIALIZE_COPY(copy_generic, unsigned int)
 PPL_SPECIALIZE_COPY(copy_generic, unsigned long)
 PPL_SPECIALIZE_COPY(copy_generic, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000846 Classifies the selected native integer policy representation. */
 template <typename Policy, typename Type>
 inline Result
 classify_int(const Type v, bool nan, bool inf, bool sign) {
@@ -247,6 +248,7 @@ PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned int)
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned long)
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000846 Classifies the selected native integer policy representation. */
 template <typename Policy, typename Type>
 inline bool
 is_nan_int(const Type v) {
@@ -265,6 +267,7 @@ PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned int)
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned long)
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000846 Classifies the selected native integer policy representation. */
 template <typename Policy, typename Type>
 inline bool
 is_minf_int(const Type v) {
@@ -284,6 +287,7 @@ PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned int)
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned long)
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000846 Classifies the selected native integer policy representation. */
 template <typename Policy, typename Type>
 inline bool
 is_pinf_int(const Type v) {
@@ -321,7 +325,9 @@ PPL_SPECIALIZE_IS_INT(is_int_int, unsigned int)
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long)
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long long)
 
-/*! @satisfies PPL-SPEC-000577 Constructs enabled checked integer special representations. */
+/*! @satisfies PPL-SPEC-000577 Constructs enabled checked integer special representations.
+    @satisfies PPL-SPEC-000844 Stores admitted integer specials or reports unsupported marker outcomes.
+    @satisfies PPL-SPEC-000849 Supplies typed special values during native scalar construction. */
 template <typename Policy, typename Type>
 inline Result
 assign_special_int(Type& v, Result_Class c, Rounding_Dir dir) {
@@ -1683,6 +1689,7 @@ sqrt_signed_int(Type& to, const Type from, Rounding_Dir dir) {
   return r;
 }
 
+/*! @satisfies PPL-SPEC-000842 Reports exact accumulation, final range or intermediate product failure. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1708,6 +1715,7 @@ add_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000842 Reports exact accumulation, final range or intermediate product failure. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result

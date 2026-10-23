@@ -239,30 +239,36 @@ public:
     return lower_is_domain_inf() && upper_is_domain_sup();
   }
 
+  /*! @satisfies PPL-SPEC-000720 Enlarges the lower endpoint to the carrier extent. */
   I_Result lower_extend() {
     info().clear_boundary_properties(LOWER);
     set_unbounded(LOWER, lower(), info());
     return I_ANY;
   }
 
+  /*! @satisfies PPL-SPEC-000720 Enlarges the lower endpoint using an admitted lower constraint. */
   template <typename C>
   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
   lower_extend(const C& c);
 
+  /*! @satisfies PPL-SPEC-000720 Enlarges the upper endpoint to the carrier extent. */
   I_Result upper_extend() {
     info().clear_boundary_properties(UPPER);
     set_unbounded(UPPER, upper(), info());
     return I_ANY;
   }
 
+  /*! @satisfies PPL-SPEC-000720 Enlarges the upper endpoint using an admitted upper constraint. */
   template <typename C>
   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
   upper_extend(const C& c);
 
+  /*! @satisfies PPL-SPEC-000718 Constructs the ordinary constraint universe. */
   I_Result build() {
     return assign(UNIVERSE);
   }
 
+  /*! @satisfies PPL-SPEC-000718 Constructs an outward ordinary-real constraint enclosure. */
   template <typename C>
   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
   build(const C& c) {
@@ -286,6 +292,7 @@ public:
     }
   }
 
+  /*! @satisfies PPL-SPEC-000718 Intersects the two constraint abstractions. */
   template <typename C1, typename C2>
   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C1>::value
                      &&
@@ -313,6 +320,7 @@ public:
     return r - (I_CHANGED | I_UNCHANGED);
   }
 
+  /*! @satisfies PPL-SPEC-000719 Intersects the receiver with a constraint interval abstraction. */
   template <typename C>
   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
   add_constraint(const C& c) {

@@ -671,6 +671,7 @@ pending_timer_signal(bool expected) {
   @verifies PPL-SPEC-000031 Checks failed setup preserves caller handler and pending signal.
   @verifies PPL-SPEC-000032 Checks cleanup after explicit first-owner acquisition fails.
 */
+/*! @verifies PPL-SPEC-000888 */
 bool
 failed_entry_preserves_caller_signal() {
   sigset_t one_signal;
@@ -721,6 +722,7 @@ unexpected_watchdog_expiration() {
   @verifies PPL-SPEC-000031 Checks signal resource cleanup before returning caller ownership.
   @verifies PPL-SPEC-000032 Checks balanced explicit finalization restores the caller handler.
 */
+/*! @verifies PPL-SPEC-000889 */
 bool
 finalization_discards_library_signal() {
   prepare_preceding_state();

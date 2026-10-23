@@ -118,6 +118,16 @@ specifications/cpp/native-integer-dyadics.sdoc \
 specifications/cpp/native-integer-functions.sdoc \
 specifications/cpp/threshold-watchers.sdoc \
 specifications/cpp/weightwatch.sdoc \
+specifications/cpp/interval-construction.sdoc \
+specifications/cpp/native-integer-accumulation.sdoc \
+specifications/cpp/native-integer-bezout.sdoc \
+specifications/cpp/scalar-special-markers.sdoc \
+specifications/cpp/scalar-classification.sdoc \
+specifications/cpp/checked-special-wrappers.sdoc \
+specifications/cpp/native-special-construction.sdoc \
+specifications/cpp/checked-special-copy.sdoc \
+specifications/cpp/watchdogs.sdoc \
+specifications/cpp/temporary-caches.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

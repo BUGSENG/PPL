@@ -1159,6 +1159,120 @@ by `tests/gridgeneratorspec1.cc`, `tests/gridgeneratorbranches1.cc` and the inst
 `SOURCE` fields record provenance; Doxygen generates the reverse associations
 from the annotations. Requirement definitions remain in StrictDoc.
 
+## C++ ordinary interval constraints and endpoint extension
+
+[C++ ordinary interval constraints and endpoint extension](cpp/interval-construction.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000718 | Interval construction from ordinary real constraints |
+| PPL-SPEC-000719 | Constraint refinement through interval abstraction |
+| PPL-SPEC-000720 | Independent outward endpoint extension |
+
+## C++ same-storage native integer product accumulation
+
+[C++ same-storage native integer product accumulation](cpp/native-integer-accumulation.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000842 | Native integer accumulated products and intermediate overflow |
+
+## C++ same-storage native integer Bezout coefficients
+
+[C++ same-storage native integer Bezout coefficients](cpp/native-integer-bezout.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000843 | Bounded native integer Bezout assignment |
+
+## C++ typed special markers for integer and rational storage
+
+[C++ typed special markers for integer and rational storage](cpp/scalar-special-markers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000844 | Typed special-marker assignment to native integer storage |
+| PPL-SPEC-000845 | Typed special-marker assignment to GMP integer and rational storage |
+
+## C++ integer and rational special-value classification
+
+[C++ integer and rational special-value classification](cpp/scalar-classification.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000846 | Policy-dependent native integer classification |
+| PPL-SPEC-000847 | GMP integer and rational special-value classification |
+
+## C++ checked scalar special-marker wrappers
+
+[C++ checked scalar special-marker wrappers](cpp/checked-special-wrappers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000848 | Checked special-marker construction and policy assignment |
+
+## C++ native scalar special-marker construction
+
+[C++ native scalar special-marker construction](cpp/native-special-construction.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000849 | Typed special construction in native scalar storage |
+
+## C++ checked scalar copying of special values
+
+[C++ checked scalar copying of special values](cpp/checked-special-copy.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000850 | Same-type checked copying of admitted special values |
+
+## Native watchdog timer and signal interfaces
+
+[Native watchdog timer and signal interfaces](cpp/watchdogs.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000871 | Watchdog platform availability and initialization prerequisites |
+| PPL-SPEC-000872 | Flag-form watchdog registration |
+| PPL-SPEC-000873 | Function-form watchdog registration |
+| PPL-SPEC-000874 | Positive watchdog duration and exact nominal units |
+| PPL-SPEC-000875 | Stable watcher and notification lifetimes |
+| PPL-SPEC-000876 | Ordered event multiplicity and existing-event preservation |
+| PPL-SPEC-000877 | Logical deadlines and bounded physical timer checkpoints |
+| PPL-SPEC-000878 | Failed watchdog construction and surviving events |
+| PPL-SPEC-000879 | Nonthrowing destruction and ordinary cancellation |
+| PPL-SPEC-000880 | Cancellation failure and retained-checkpoint fallback |
+| PPL-SPEC-000881 | Process timer ownership and signal-safe callbacks |
+| PPL-SPEC-000882 | Signal-mask transactions and fatal restoration failures |
+| PPL-SPEC-000883 | Stale timer-notification suppression |
+| PPL-SPEC-000884 | Due-event signal dispatch and successful one-shot expiration |
+| PPL-SPEC-000885 | Deferred timeout accounting inside a transaction |
+| PPL-SPEC-000886 | Fatal signal-context timer-rearm failure |
+| PPL-SPEC-000887 | Timer-read validity and context-specific error channels |
+| PPL-SPEC-000888 | Class initialization and preceding signal action |
+| PPL-SPEC-000889 | Class finalization and pending-notification cleanup |
+| PPL-SPEC-000890 | Timeout and signal-mask errno preservation |
+
+## Internal dirty-temporary caches and holders
+
+[Internal dirty-temporary caches and holders](cpp/temporary-caches.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-000891 | Temporary-cache values, leases and element prerequisites |
+| PPL-SPEC-000892 | Slow-copy trait selection and built-in GMP classifications |
+| PPL-SPEC-000893 | Obtaining a fresh or retained pool item |
+| PPL-SPEC-000894 | Returning a lease without destroying its value |
+| PPL-SPEC-000895 | Qualified item reference and admitted borrowing |
+| PPL-SPEC-000896 | Pool-item construction and ownership restrictions |
+| PPL-SPEC-000897 | Reference-holder acquisition, access and scope cleanup |
+| PPL-SPEC-000898 | Local value-holder construction and lifetime |
+| PPL-SPEC-000899 | Dirty temporary storage strategy |
+| PPL-SPEC-000900 | Dirty-temporary declaration macro and lexical lifetime |
+| PPL-SPEC-000901 | Allocation and element-construction failure cleanup |
+| PPL-SPEC-000902 | Cache contexts, teardown and retained storage lifetime |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the
