@@ -1835,6 +1835,18 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001160 | Affine boundedness, extrema and witnesses on octagonal values |
 | PPL-SPEC-001161 | Constant affine values and zero frequency on octagonal sets |
 
+## C++ octagonal geometric conversions
+
+[C++ octagonal geometric conversions](cpp/octagonal-shape-conversions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001162 | Closed octagonal support hull of geometric generators |
+| PPL-SPEC-001163 | Complexity-sensitive octagonal conversion from polyhedra |
+| PPL-SPEC-001164 | Best octagonal enclosure of Cartesian boxes |
+| PPL-SPEC-001165 | Best octagonal enclosure of rational grids |
+| PPL-SPEC-001166 | Best octagonal enclosure of bounded-difference shapes |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

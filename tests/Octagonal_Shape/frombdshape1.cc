@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001166 */
 bool
 difference_shape_conversion_preserves_unary_and_difference_bounds() {
   Variable A(0);
@@ -49,6 +50,7 @@ difference_shape_conversion_preserves_unary_and_difference_bounds() {
 
 
 // The empty-set image is empty independently of dimension and complexity hint.
+/*! @verifies PPL-SPEC-001166 */
 bool
 empty_bd_conversions_preserve_dimension() {
   for (const dimension_type dimension : {dimension_type(0), dimension_type(1),
@@ -72,6 +74,7 @@ empty_bd_conversions_preserve_dimension() {
 
 // Adding these two inequalities gives 0 <= -1, so there is no source point.
 // Do not query source emptiness before the conversion checks it itself.
+/*! @verifies PPL-SPEC-001166 */
 bool
 contradictory_bd_source_converts_to_empty_octagon() {
   const Variable A(0), B(1);

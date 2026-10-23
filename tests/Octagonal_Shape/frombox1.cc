@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Universe box.
+/*! @verifies PPL-SPEC-001164 */
 bool
 box_universe_converts_to_octagonal_universe() {
   Rational_Box box(2);
@@ -40,6 +41,7 @@ box_universe_converts_to_octagonal_universe() {
 }
 
 // A 2D box which is a line parallel to the x axis.
+/*! @verifies PPL-SPEC-001164 */
 bool
 positive_fractional_fixed_coordinate_survives_box_conversion() {
   Variable B(1);
@@ -60,6 +62,7 @@ positive_fractional_fixed_coordinate_survives_box_conversion() {
 }
 
 // A 2D box that is a point, with divisors.
+/*! @verifies PPL-SPEC-001164 */
 bool
 negative_fixed_coordinates_survive_box_conversion() {
   Variable A(0);
@@ -84,6 +87,7 @@ negative_fixed_coordinates_survive_box_conversion() {
 }
 
 // A 3D box which is a 2D plane.
+/*! @verifies PPL-SPEC-001164 */
 bool
 fixed_last_coordinate_preserves_free_prefix_coordinates() {
   Variable A(0);
@@ -106,6 +110,7 @@ fixed_last_coordinate_preserves_free_prefix_coordinates() {
 }
 
 // Zero-dimensional box.
+/*! @verifies PPL-SPEC-001164 */
 bool
 zero_dimensional_box_universe_converts_to_universe() {
   Rational_Box box(0);
@@ -122,6 +127,7 @@ zero_dimensional_box_universe_converts_to_universe() {
 }
 
 // Empty box in 2D.
+/*! @verifies PPL-SPEC-001164 */
 bool
 explicit_empty_box_converts_to_empty_octagon() {
   Rational_Box box(2);
@@ -139,6 +145,7 @@ explicit_empty_box_converts_to_empty_octagon() {
 }
 
 // A 4D box containing a single 3D space.
+/*! @verifies PPL-SPEC-001164 */
 bool
 four_dimensional_box_preserves_a_fixed_last_coordinate() {
   Variable A(0);
@@ -162,6 +169,7 @@ four_dimensional_box_preserves_a_fixed_last_coordinate() {
 }
 
 // Unit square.
+/*! @verifies PPL-SPEC-001164 */
 bool
 unit_square_box_converts_to_the_same_octagon() {
   Variable A(0);
@@ -189,6 +197,7 @@ unit_square_box_converts_to_the_same_octagon() {
 }
 
 // Simple box with divisor and an interval bounded only from below.
+/*! @verifies PPL-SPEC-001164 */
 bool
 halfline_and_fractional_fixed_coordinate_survive_box_conversion() {
   Variable A(0);
@@ -212,6 +221,7 @@ halfline_and_fractional_fixed_coordinate_survive_box_conversion() {
 }
 
 // Box with a dimension bounded only from above.
+/*! @verifies PPL-SPEC-001164 */
 bool
 fractional_upper_bound_and_fixed_coordinate_survive_box_conversion() {
   Variable A(0);
@@ -236,6 +246,7 @@ fractional_upper_bound_and_fixed_coordinate_survive_box_conversion() {
 
 // A box having a dimension with an open bound, where
 // the open bound makes the box empty.
+/*! @verifies PPL-SPEC-001164 */
 bool
 inconsistent_fractional_box_converts_to_empty_octagon() {
   Variable A(0);
@@ -261,6 +272,7 @@ inconsistent_fractional_box_converts_to_empty_octagon() {
 }
 
 // Zero-dimensional empty box.
+/*! @verifies PPL-SPEC-001164 */
 bool
 zero_dimensional_empty_box_converts_to_empty_octagon() {
   Rational_Box box(0);
@@ -278,6 +290,7 @@ zero_dimensional_empty_box_converts_to_empty_octagon() {
 }
 
 // A box from a higher dimension.
+/*! @verifies PPL-SPEC-001164 */
 bool
 mixed_signed_fractional_singletons_survive_box_conversion() {
   Variable A(0);
@@ -312,6 +325,7 @@ mixed_signed_fractional_singletons_survive_box_conversion() {
 
 // A box having a dimension with an open bound, where
 // the open bound does not make the box empty.
+/*! @verifies PPL-SPEC-001164 */
 bool
 stronger_integral_lower_bound_survives_fractional_box_conversion() {
   Variable A(0);
@@ -369,6 +383,7 @@ bool open_box_product_closure_model() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001164 */
 bool strict_box_products_have_literal_closed_corners() {
   return open_box_product_closure_model<Rational_Interval>()
     && open_box_product_closure_model<rt_r_oc>();
@@ -398,6 +413,7 @@ bool signed_box_rays_model() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-001164 */
 bool mixed_box_rays_and_free_axes_keep_signed_integer_bounds() {
   return signed_box_rays_model<Rational_Interval>()
     && signed_box_rays_model<rt_r_oc>();
@@ -423,6 +439,7 @@ bool latent_box_empty_conversion_model() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001164 */
 bool empty_open_touching_box_is_not_replaced_by_its_endpoint() {
   return latent_box_empty_conversion_model<Rational_Interval>()
     && latent_box_empty_conversion_model<rt_r_oc>();
@@ -456,6 +473,7 @@ bool owned_box_conversion_model() {
   TOctagonal_Shape cut(expected); cut.add_constraint(A <= 0);
   return owned.OK() && copied.OK() && owned == cut && copied == expected;
 }
+/*! @verifies PPL-SPEC-001164 */
 bool box_conversion_results_own_bounds_after_donor_edits_and_destruction() {
   return owned_box_conversion_model<Rational_Interval>()
     && owned_box_conversion_model<rt_r_oc>();

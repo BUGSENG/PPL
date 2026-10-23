@@ -184,6 +184,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Congruence_System& cgs)
   add_congruences(cgs);
 }
 
+/*! @satisfies PPL-SPEC-001164 */
 template <typename T>
 template <typename Interval>
 inline
@@ -203,6 +204,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Box<Interval>& box,
   }
 }
 
+/*! @satisfies PPL-SPEC-001165 */
 template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Grid& grid,
@@ -218,6 +220,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Grid& grid,
   refine_with_congruences(grid.minimized_congruences());
 }
 
+/*! @satisfies PPL-SPEC-001166 */
 template <typename T>
 template <typename U>
 inline

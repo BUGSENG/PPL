@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 empty_generator_system_constructs_zero_dimensional_empty() {
   Generator_System gs;
@@ -37,6 +38,7 @@ empty_generator_system_constructs_zero_dimensional_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 closure_points_without_points_are_rejected() {
   Variable V(10);
@@ -62,6 +64,7 @@ closure_points_without_points_are_rejected() {
   }
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 rays_without_points_are_rejected() {
   Variable V(10);
@@ -87,6 +90,7 @@ rays_without_points_are_rejected() {
   }
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 two_points_and_a_diagonal_ray_preserve_bounded_and_linked_coordinates() {
   Variable A(0);
@@ -118,6 +122,7 @@ two_points_and_a_diagonal_ray_preserve_bounded_and_linked_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 polyhedral_generators_produce_the_expected_octagonal_bounds() {
   Variable A(0);
@@ -151,6 +156,7 @@ polyhedral_generators_produce_the_expected_octagonal_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 oblique_rays_forget_nonoctagonal_relations_and_keep_fixed_coordinates() {
   Variable A(0);
@@ -177,6 +183,7 @@ oblique_rays_forget_nonoctagonal_relations_and_keep_fixed_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 negative_axis_rays_preserve_fixed_zero_coordinates() {
   Variable A(0);
@@ -204,6 +211,7 @@ negative_axis_rays_preserve_fixed_zero_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 oblique_lines_keep_only_the_unaffected_fixed_coordinate() {
   Variable A(0);
@@ -228,6 +236,7 @@ oblique_lines_keep_only_the_unaffected_fixed_coordinate() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 axis_lines_keep_the_other_coordinates_fixed() {
   Variable A(0);
@@ -274,6 +283,7 @@ matches_generator_hull(const Generator_System& gs,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_relational_point_extrema() {
   const Variable A(0), B(1), C(2);
@@ -304,6 +314,7 @@ test_relational_point_extrema() {
   return matches_generator_hull(gs, expected);
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_equal_direction_line_kernel() {
   const Variable A(0), B(1), C(2);
@@ -319,6 +330,7 @@ test_equal_direction_line_kernel() {
   return matches_generator_hull(gs, expected);
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_opposite_direction_line_kernel() {
   const Variable A(0), B(1), C(2);
@@ -334,6 +346,7 @@ test_opposite_direction_line_kernel() {
   return matches_generator_hull(gs, expected);
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_signed_recession_bounds() {
   const Variable A(0), B(1), C(2);
@@ -358,6 +371,7 @@ test_signed_recession_bounds() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_unequal_speed_ray_supports() {
   const Variable A(0), B(1), C(2);
@@ -398,6 +412,7 @@ test_unequal_speed_ray_supports() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_opposing_and_independent_rays() {
   const Variable A(0), B(1), C(2);
@@ -422,6 +437,7 @@ test_opposing_and_independent_rays() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_closure_point_relational_extrema() {
   const Variable A(0), B(1);
@@ -443,6 +459,7 @@ test_closure_point_relational_extrema() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_ambient_empty_and_zero_dimensions() {
   Generator_System empty;
@@ -455,6 +472,7 @@ test_ambient_empty_and_zero_dimensions() {
   return matches_generator_hull(origin, Octagonal_Shape<mpq_class>(0, UNIVERSE));
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_nonempty_system_requires_actual_point() {
   const Variable A(0), F(5);
@@ -484,6 +502,7 @@ test_nonempty_system_requires_actual_point() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001162 */
 bool
 test_sparse_relational_frame() {
   const Variable A(0), C(2), F(5);

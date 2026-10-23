@@ -387,7 +387,8 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   bdshapeoperationspublic1.cc bdshapecoordinatespublic1.cc \
   bdshapeaffinepublic1.cc bdshapeconvergencepublic1.cc \
   bdshapeevolutionpublic1.cc bdshapefiltertextpublic1.cc \
-  bdshapedistancepublic1.cc octagonalshapevaluespublic1.cc
+  bdshapedistancepublic1.cc octagonalshapevaluespublic1.cc \
+  octagonalshapeconversionspublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -428,7 +429,8 @@ installcheck-local:
 	    bdshapeevolution bdshapeevolution-manual \
 	    bdshapefiltertext bdshapefiltertext-manual \
 	    bdshapedistance bdshapedistance-manual \
-	    octagonalshapevalues octagonalshapevalues-manual; do \
+	    octagonalshapevalues octagonalshapevalues-manual \
+	    octagonalshapeconversions octagonalshapeconversions-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -519,6 +521,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    octagonalshapevalues) ppl_client_source=octagonalshapevaluespublic1.cc ;; \
 	    octagonalshapevalues-manual) ppl_client_source=octagonalshapevaluespublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeconversions) ppl_client_source=octagonalshapeconversionspublic1.cc ;; \
+	    octagonalshapeconversions-manual) ppl_client_source=octagonalshapeconversionspublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -1290,4 +1295,27 @@ octagonalshapevaluesfailure1_SOURCES = \
   boxallocationfixture.hh boxrefinementoracle.hh boxsetoracle.hh
 octagonalshapevaluesfailure1_LDADD = $(fpu1_LDADD)
 octagonalshapevaluesfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+CLEANFILES += octagonalshapeconversions-installed$(EXEEXT) \
+  octagonalshapeconversions-manual-installed$(EXEEXT)
+
+TESTS += octagonalshapeconversionsspec1
+check_PROGRAMS += octagonalshapeconversionsspec1
+octagonalshapeconversionsspec1_SOURCES = \
+  octagonalshapeconversionsspec1.cc octagonalshapeconversionoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh \
+  bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapeconversionsspec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapeconversionsfailure1
+check_PROGRAMS += octagonalshapeconversionsfailure1
+octagonalshapeconversionsfailure1_SOURCES = \
+  octagonalshapeconversionsfailure1.cc octagonalshapeconversionoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh \
+  bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh \
+  boxallocationfixture.hh
+octagonalshapeconversionsfailure1_LDADD = $(fpu1_LDADD)
+octagonalshapeconversionsfailure1_LDFLAGS = -static
 endif ENABLE_STATIC

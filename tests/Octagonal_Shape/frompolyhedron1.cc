@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001163 */
 bool
 simplex_and_unrestricted_conversion_find_tight_fractional_octagonal_bounds() {
   Variable A(0);
@@ -57,6 +58,7 @@ simplex_and_unrestricted_conversion_find_tight_fractional_octagonal_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool
 explicit_empty_polyhedron_converts_to_empty_octagon() {
   Variable A(0);
@@ -78,6 +80,7 @@ explicit_empty_polyhedron_converts_to_empty_octagon() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool
 zero_dimensional_polyhedral_universe_converts_to_universe() {
   C_Polyhedron ph(0, UNIVERSE);
@@ -96,6 +99,7 @@ zero_dimensional_polyhedral_universe_converts_to_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool
 positive_dimensional_polyhedral_universe_converts_to_universe() {
 //   Variable A(0);
@@ -119,6 +123,7 @@ positive_dimensional_polyhedral_universe_converts_to_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool
 inconsistent_constant_constraints_convert_to_empty_octagon() {
   Variable A(0);
@@ -144,6 +149,7 @@ inconsistent_constant_constraints_convert_to_empty_octagon() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool
 nnc_polyhedron_conversion_closes_strict_octagonal_bounds() {
   Variable A(0);
@@ -180,6 +186,7 @@ nnc_polyhedron_conversion_closes_strict_octagonal_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool
 polynomial_conversion_keeps_the_octagonal_constraint_approximation() {
   Variable A(0);
@@ -204,6 +211,7 @@ polynomial_conversion_keeps_the_octagonal_constraint_approximation() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool
 inconsistent_unary_polyhedral_bounds_convert_to_empty_octagon() {
   Variable A(0);
@@ -248,6 +256,7 @@ bool literal_policy_hulls(const Polyhedron& source,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool typed_explicit_false_constraint_system_keeps_ambient_dimension() {
   const Variable A(0), B(1);
   Constraint_System constraints;
@@ -263,6 +272,7 @@ bool typed_explicit_false_constraint_system_keeps_ambient_dimension() {
     && literal_policy_hulls(nnc, expected) && constraints.OK();
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool typed_zero_and_positive_dimensional_conversions_keep_origin_and_embedding_distinct() {
   const Variable A(0), B(1), C(2);
   // A fresh positive-dimensional universe has minimized constraints before
@@ -293,6 +303,7 @@ bool typed_zero_and_positive_dimensional_conversions_keep_origin_and_embedding_d
   return true;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool typed_strict_relational_chain_has_literal_closed_hull() {
   const Variable A(0), B(1), C(2);
   NNC_Polyhedron source(4);
@@ -310,6 +321,7 @@ bool typed_strict_relational_chain_has_literal_closed_hull() {
   return literal_policy_hulls(source, expected);
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool typed_coupled_rows_distinguish_optimal_and_polynomial_hulls() {
   const Variable A(0), B(1), C(2);
   C_Polyhedron source(4);
@@ -327,6 +339,7 @@ bool typed_coupled_rows_distinguish_optimal_and_polynomial_hulls() {
   return literal_policy_hulls(source, expected, false);
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool typed_generator_ray_and_lineality_have_literal_signed_hull() {
   const Variable A(0), B(1), C(2), D(3);
   Generator_System generators;
@@ -341,6 +354,7 @@ bool typed_generator_ray_and_lineality_have_literal_signed_hull() {
   return literal_policy_hulls(source, expected) && generators.OK();
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool typed_nnc_closure_point_donors_leave_owned_closed_results() {
   const Variable A(0), B(1), C(2), D(3);
   TOctagonal_Shape expected(4);
@@ -373,6 +387,7 @@ bool typed_nnc_closure_point_donors_leave_owned_closed_results() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool typed_cache_and_cut_histories_preserve_preconversion_values() {
   const Variable A(0), B(1), C(2);
   Constraint_System rows;
@@ -398,6 +413,7 @@ bool typed_cache_and_cut_histories_preserve_preconversion_values() {
   return literal_policy_hulls(source, cut) && saved == expected && source.OK();
 }
 
+/*! @verifies PPL-SPEC-001163 */
 bool typed_opposite_sign_slice_uses_the_documented_domain_hull() {
   const Variable A(0), B(1);
   NNC_Polyhedron source(3);

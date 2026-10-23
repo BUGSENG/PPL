@@ -1,5 +1,4 @@
-/* Test C_Polyhedron::C_Polyhedron(const Grid&)
-   and NNC_Polyhedron::NNC_Polyhedron(const Grid&).
+/* Test Octagonal_Shape construction from grids and exported constraints.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -26,6 +25,7 @@ namespace {
 
 // Constructs the polyhedron { x + y == 0, y - z == 0 }
 // from a grid with the same equalities but 1 extra congruence.
+/*! @verifies PPL-SPEC-001165 */
 bool
 grid_conversion_keeps_octagonal_equalities_and_forgets_periodicity() {
   Variable x(0);
@@ -53,6 +53,7 @@ grid_conversion_keeps_octagonal_equalities_and_forgets_periodicity() {
 }
 
 // The grid is the xy plane.
+/*! @verifies PPL-SPEC-001165 */
 bool
 grid_universe_converts_to_octagonal_universe() {
   Grid gr(2);
@@ -70,6 +71,7 @@ grid_universe_converts_to_octagonal_universe() {
 }
 
 // This grid is unbounded.
+/*! @verifies PPL-SPEC-001165 */
 bool
 proper_grid_congruences_convert_to_octagonal_universe() {
   Variable x(0);
@@ -93,6 +95,7 @@ proper_grid_congruences_convert_to_octagonal_universe() {
 }
 
 // A zero-dimensional grid.
+/*! @verifies PPL-SPEC-001165 */
 bool
 zero_dimensional_grid_universe_converts_to_universe() {
   Grid gr(0);
@@ -110,6 +113,7 @@ zero_dimensional_grid_universe_converts_to_universe() {
 }
 
 // An empty closed grid in 2D.
+/*! @verifies PPL-SPEC-001165 */
 bool
 empty_grid_converts_to_empty_octagon() {
   Grid gr(2, EMPTY);
@@ -127,6 +131,7 @@ empty_grid_converts_to_empty_octagon() {
 }
 
 // A single point.
+/*! @verifies PPL-SPEC-001165 */
 bool
 grid_equalities_derive_fixed_octagonal_coordinates() {
   Variable x(0);
@@ -152,6 +157,7 @@ grid_equalities_derive_fixed_octagonal_coordinates() {
 }
 
 // A zero-dimensional empty grid.
+/*! @verifies PPL-SPEC-001165 */
 bool
 zero_dimensional_empty_grid_converts_to_empty_octagon() {
   Grid gr(0, EMPTY);
@@ -169,6 +175,7 @@ zero_dimensional_empty_grid_converts_to_empty_octagon() {
 }
 
 // The grid is the xy plane.
+/*! @verifies PPL-SPEC-001151 */
 bool
 universe_grid_constraint_export_constructs_octagonal_universe() {
   Grid gr(2);
@@ -199,6 +206,7 @@ bool grid_literal_policy_hull(const Grid& source, const TOctagonal_Shape& expect
   return true;
 }
 
+/*! @verifies PPL-SPEC-001165 */
 bool signed_lattice_chain_has_literal_unbounded_affine_hull() {
   const Variable A(0), B(1), C(2), D(3);
   Grid_Generator_System generators;
@@ -217,6 +225,7 @@ bool signed_lattice_chain_has_literal_unbounded_affine_hull() {
   return grid_literal_policy_hull(source, expected) && source == saved;
 }
 
+/*! @verifies PPL-SPEC-001165 */
 bool independent_lattice_parameters_drop_only_discrete_spacing() {
   const Variable A(0), B(1), C(2), D(3);
   Grid_Generator_System generators;
@@ -239,6 +248,7 @@ bool independent_lattice_parameters_drop_only_discrete_spacing() {
     && actual.relation_with(point(missing)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*! @verifies PPL-SPEC-001165 */
 bool congruence_cache_and_singleton_cut_leave_owned_affine_hulls() {
   const Variable A(0), B(1), C(2), D(3);
   Grid source(4);
@@ -263,6 +273,7 @@ bool congruence_cache_and_singleton_cut_leave_owned_affine_hulls() {
   return grid_literal_policy_hull(source, singleton) && owned == expected;
 }
 
+/*! @verifies PPL-SPEC-001165 */
 bool permuted_lattice_axes_and_donor_lifetime_keep_literal_equalities() {
   const Variable A(0), B(1), C(2), D(3);
   TOctagonal_Shape owned(4, EMPTY), expected(4);

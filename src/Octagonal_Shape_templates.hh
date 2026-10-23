@@ -45,6 +45,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001163 */
 template <typename T>
 Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
                                     const Complexity_Class complexity)
@@ -213,6 +214,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
   refine_with_constraints(ph.constraints());
 }
 
+/*! @satisfies PPL-SPEC-001162 */
 template <typename T>
 Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   : matrix(gs.space_dimension()),

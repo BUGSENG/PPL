@@ -528,7 +528,8 @@ SOURCE: >>>
 ``tests/octagonalshapevaluespublic1.cc``;
 ``tests/Octagonal_Shape/constraints1.cc``;
 ``tests/octagonalshapevaluesfailure1.cc``;
-``tests/Octagonal_Shape/congruences1.cc``.
+``tests/Octagonal_Shape/congruences1.cc``;
+``tests/Octagonal_Shape/fromgrid1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

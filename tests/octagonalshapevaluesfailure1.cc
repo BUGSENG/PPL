@@ -38,7 +38,7 @@ namespace C = BD_Shape_Conversion_Oracle;
 using B = Octagonal_Shape<mpq_class>;
 struct Record {
   long sites;
-  bool completed, valid;
+  bool completed, valid, injected;
   std::size_t retained;
   long long microseconds;
 };
@@ -113,10 +113,11 @@ struct Record {
           throw std::logic_error("Unknown octagonal allocation form.");
         }
         record.completed = true;
-        if (observe)
-          record.sites = position - Box_Allocation::fail_after;
       } catch (const std::bad_alloc&) {
       }
+      record.injected = observe && Box_Allocation::fail_after < 0;
+      if (observe && record.completed && !record.injected)
+        record.sites = position - Box_Allocation::fail_after;
       Box_Allocation::fail_after = -1;
     }
     record.microseconds = std::chrono::duration_cast<std::chrono::microseconds>(
@@ -242,7 +243,7 @@ int main(int argc, char** argv) {
     for (bool warm : {false, true}) {
       Record measured{};
       if (!child(argv[0], 0, form, warm, limit, measured) ||
-          !measured.completed || measured.sites >= limit)
+          !measured.completed || measured.injected || measured.sites >= limit)
         return 4;
       std::fprintf(stderr,
                    "form%u warm%u sites%ld retained%zu microseconds%lld\n",
@@ -253,8 +254,9 @@ int main(int argc, char** argv) {
       for (long position = 0; position <= measured.sites; ++position) {
         Record trial{};
         if (!child(argv[0], 0, form, warm, position, trial) ||
-            (position == measured.sites && !trial.completed) ||
-            (position < measured.sites && trial.completed))
+            (position == measured.sites &&
+             (!trial.completed || trial.injected)) ||
+            (position < measured.sites && !trial.injected))
           return 5;
       }
     }
