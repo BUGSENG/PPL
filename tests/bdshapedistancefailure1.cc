@@ -37,7 +37,7 @@ namespace V = BD_Shape_Value_Oracle;
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 struct Record {
   long sites;
-  bool completed, valid;
+  bool completed, valid, injected;
   std::size_t retained;
 };
 [[maybe_unused]] void check_process_pool_cleanup() {
@@ -71,7 +71,7 @@ template <class T> Record operation(unsigned form, bool warm, long position) {
     const BD_Shape<T> x(x_seed), y(y_seed);
     Q result, a, b, c;
     if (!invoke(form, result, x, y, a, b, c))
-      return {0, false, false, 0};
+      return {0, false, false, false, 0};
   }
   Record record{};
   {
@@ -83,10 +83,11 @@ template <class T> Record operation(unsigned form, bool warm, long position) {
       Box_Allocation::fail_after = position;
       try {
         record.completed = invoke(form, result, x, y, a, b, c);
-        if (record.completed)
-          record.sites = position - Box_Allocation::fail_after;
       } catch (const std::bad_alloc &) {
       }
+      record.injected = Box_Allocation::fail_after < 0;
+      if (record.completed && !record.injected)
+        record.sites = position - Box_Allocation::fail_after;
       Box_Allocation::fail_after = -1;
     }
     record.valid = x.OK() && y.OK() && D::same_set(bx, D::observe(x)) &&
@@ -207,7 +208,8 @@ int main(int argc, char **argv) {
       for (bool warm : {false, true}) {
         Record measured{};
         if (!child(argv[0], family, form, warm, limit, measured) ||
-            !measured.completed || measured.sites >= limit)
+            !measured.completed || measured.injected ||
+            measured.sites >= limit)
           return 4;
         std::fprintf(stderr, "family%u form%u warm%u sites%ld retained%zu\n",
                      family, form, unsigned(warm), measured.sites,
@@ -215,8 +217,9 @@ int main(int argc, char **argv) {
         for (long position = 0; position <= measured.sites; ++position) {
           Record trial{};
           if (!child(argv[0], family, form, warm, position, trial) ||
-              (position == measured.sites && !trial.completed) ||
-              (position < measured.sites && trial.completed))
+              (position == measured.sites &&
+               (!trial.completed || trial.injected)) ||
+              (position < measured.sites && !trial.injected))
             return 5;
         }
       }
