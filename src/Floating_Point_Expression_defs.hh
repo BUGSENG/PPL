@@ -31,7 +31,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-/*! \ingroup PPL_CXX_Interface \brief
+/*! \ingroup PPL_CXX_interface
+  \brief
   A floating point expression on a given format.
 
   This class represents a concrete <EM>floating point expression</EM>. This
@@ -48,6 +49,8 @@ namespace Parma_Polyhedra_Library {
   This parameter must be a struct similar to the ones defined in file
   Float_defs.hh, even though it is sufficient to define the three
   fields BASE, MANTISSA_BITS and EXPONENT_BIAS.
+
+  @satisfies PPL-SPEC-001000
 */
 template <typename FP_Interval_Type, typename FP_Format>
 class Floating_Point_Expression {
@@ -57,12 +60,12 @@ public:
   //! Alias for a linear form with template argument \p FP_Interval_Type.
   typedef Linear_Form<FP_Interval_Type> FP_Linear_Form;
 
-  //! Alias for a map that associates a variable index to an interval.
+  //! Alias for a box associating coordinate indices with intervals.
   /*! \brief
     Alias for a Box storing lower and upper bounds for floating point
     variables.
 
-    The type a linear form abstract store associating each variable with an
+    The interval abstract store associates each variable with an
     interval that correctly approximates its value.
   */
   typedef Box<FP_Interval_Type> FP_Interval_Abstract_Store;
@@ -81,7 +84,11 @@ public:
   //! The interval policy used by \p FP_Interval_Type.
   typedef typename FP_Interval_Type::info_type info_type;
 
-  //! Destructor.
+  /*!
+    Destructor.
+
+    @satisfies PPL-SPEC-001000
+  */
   virtual ~Floating_Point_Expression();
 
   //! Linearizes a floating point expression.
@@ -108,6 +115,8 @@ public:
     an associated interval in \p int_store.
     If this precondition is not met, calling the method causes an
     undefined behavior.
+
+    @satisfies PPL-SPEC-001000
   */
   virtual bool linearize(const FP_Interval_Abstract_Store& int_store,
                          const FP_Linear_Form_Abstract_Store& lf_store,
@@ -125,6 +134,7 @@ public:
     Custom three-field format descriptors retain the historical radius
     \f$\beta^{1-b-p}\f$, where b is EXPONENT_BIAS and p is MANTISSA_BITS.
 
+    @satisfies PPL-SPEC-001012
   */
   static PPL_TLS FP_Interval_Type absolute_error;
 
@@ -137,6 +147,8 @@ public:
     \return
     Returns <CODE>false</CODE> if all coefficients in \p lf are bounded,
     <CODE>true</CODE> otherwise.
+
+    @satisfies PPL-SPEC-001000
   */
   static bool overflows(const FP_Linear_Form& lf);
 
@@ -167,6 +179,8 @@ public:
     \f$u=2^{-p}\f$, where p excludes the leading significand bit.  For
     normalized IBM hexadecimal formats with p hexadecimal fraction digits,
     \f$u=16^{1-p}\f$ (p is 6 for short and 14 for long precision).
+
+    @satisfies PPL-SPEC-001010
   */
   static void relative_error(const FP_Linear_Form& lf,
                              FP_Linear_Form& result);
@@ -187,6 +201,8 @@ public:
     i \asifp \left(\bigoplus_{v \in \cV}{}^{\#}i_{v} \amifp
     \rho^{\#}(v)\right)
     \f]
+
+    @satisfies PPL-SPEC-001011
   */
   static void intervalize(const FP_Linear_Form& lf,
                           const FP_Interval_Abstract_Store& store,
@@ -202,6 +218,8 @@ private:
 
     \return The interval \f$[-\omega, \omega]\f$ corresponding to the value
     of <CODE>absolute_error</CODE>
+
+    @satisfies PPL-SPEC-001012
   */
   static FP_Interval_Type compute_absolute_error();
 

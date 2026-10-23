@@ -31,7 +31,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 //! Swaps \p x with \p y.
-/*! \relates Constant_Floating_Point_Expression */
+/*! \relates Constant_Floating_Point_Expression
+
+  @satisfies PPL-SPEC-001009
+*/
 template<typename FP_Interval_Type, typename FP_Format>
 void swap(Constant_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
           Constant_Floating_Point_Expression<FP_Interval_Type, FP_Format>& y);
@@ -54,6 +57,8 @@ void swap(Constant_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   linear form consisting of only the inhomogeneous term
   \f$[l, u]\f$, where \f$l\f$ and \f$u\f$ are the lower
   and upper bounds of the constant value given to the class constructor.
+
+  @satisfies PPL-SPEC-001000
 */
 template <typename FP_Interval_Type, typename FP_Format>
 class Constant_Floating_Point_Expression
@@ -101,26 +106,39 @@ public:
 
   //! \name Constructors and Destructor
   //@{
-  /*! \brief
+  /*!
+    \brief
     Constructor with two parameters: builds the constant floating point
     expression from a \p lower_bound and an \p upper_bound of its
     value in the concrete domain.
+
+    @satisfies PPL-SPEC-001000
+    @satisfies PPL-SPEC-001001
   */
   Constant_Floating_Point_Expression(const boundary_type lower_bound,
                                      const boundary_type upper_bound);
 
-  /*! \brief
+  /*!
+    \brief
     Builds a constant floating point expression with the value
     expressed by the string \p str_value.
+
+    @satisfies PPL-SPEC-001000
+    @satisfies PPL-SPEC-001001
   */
   Constant_Floating_Point_Expression(const char* str_value);
 
-  //! Destructor.
+  /*!
+    Destructor.
+
+    @satisfies PPL-SPEC-001000
+  */
   ~Constant_Floating_Point_Expression() override;
 
   //@} // Constructors and Destructor
 
-  /*! \brief
+  /*!
+    \brief
     Linearizes the expression in a given abstract store.
 
     Makes \p result become the linearization of \p *this in the given
@@ -134,12 +152,18 @@ public:
     <CODE>false</CODE> otherwise.
 
     See the class description for an explanation of how \p result is computed.
+
+    @satisfies PPL-SPEC-001001
   */
   bool linearize(const FP_Interval_Abstract_Store& int_store,
                  const FP_Linear_Form_Abstract_Store& lf_store,
                  FP_Linear_Form& result) const override;
 
-  //! Swaps \p *this with \p y.
+  /*!
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-001009
+  */
   void m_swap(Constant_Floating_Point_Expression& y);
 
 private:

@@ -1519,6 +1519,36 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001019 | Conservative box refinement by linear congruences |
 | PPL-SPEC-001020 | Controlled box constraint propagation |
 
+## C++ owning floating-expression trees and evaluation
+
+[C++ owning floating-expression trees and evaluation](cpp/owning-floating-expressions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001000 | Owned floating-expression protocol and lifetime |
+| PPL-SPEC-001001 | Owned constant construction and evaluation |
+| PPL-SPEC-001002 | Owned variable lookup and symbolic fallback |
+| PPL-SPEC-001003 | Owned exact opposite |
+| PPL-SPEC-001004 | Owned rounding cast |
+| PPL-SPEC-001005 | Owned floating sum |
+| PPL-SPEC-001006 | Owned floating difference |
+| PPL-SPEC-001007 | Owned floating multiplication |
+| PPL-SPEC-001008 | Owned floating division |
+| PPL-SPEC-001009 | Owned expression exchange |
+| PPL-SPEC-001010 | Descriptor-based relative rounding error |
+| PPL-SPEC-001011 | Box-based affine intervalization |
+| PPL-SPEC-001015 | Owned-variable symbolic assignment |
+
+## C++ modeled floating-format errors and finite-value inclusion
+
+[C++ modeled floating-format errors and finite-value inclusion](cpp/floating-format-errors.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001012 | Descriptor absolute-error interval |
+| PPL-SPEC-001013 | Enumeration-based cached absolute error |
+| PPL-SPEC-001014 | Finite floating-format value inclusion |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

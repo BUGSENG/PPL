@@ -35,6 +35,8 @@ namespace Parma_Polyhedra_Library {
   of Opposite_Floating_Point_Expression::m_swap().
 
   \relates Opposite_Floating_Point_Expression
+
+  @satisfies PPL-SPEC-001009
 */
 template<typename FP_Interval_Type, typename FP_Format>
 void swap(Opposite_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
@@ -78,6 +80,8 @@ void swap(Opposite_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   \linexprenv{e}{\rho^{\#}}{\rho^{\#}_l}
   \right).
   \f]
+
+  @satisfies PPL-SPEC-001000
 */
 template <typename FP_Interval_Type, typename FP_Format>
 class Opposite_Floating_Point_Expression
@@ -125,7 +129,8 @@ public:
 
   //! \name Constructors and Destructor
   //@{
-  /*! \brief
+  /*!
+    \brief
     Constructor with one parameter: builds the opposite floating point
     expression \f$\ominus\f$ \p op.
 
@@ -135,16 +140,24 @@ public:
     finite, acyclic owned subtree to this object, whose destructor deletes
     the operand. Do not share an owned node with another owning expression
     or delete it separately.
+
+    @satisfies PPL-SPEC-001000
+    @satisfies PPL-SPEC-001003
   */
   explicit Opposite_Floating_Point_Expression(
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const op);
 
-  //! Destructor.
+  /*!
+    Destructor.
+
+    @satisfies PPL-SPEC-001000
+  */
   ~Opposite_Floating_Point_Expression() override;
 
   //@} // Constructors and Destructor
 
-  /*! \brief
+  /*!
+    \brief
     Linearizes the expression in a given abstract store.
 
     Makes \p result become the linearization of \p *this in the given
@@ -165,6 +178,8 @@ public:
 
     See the class description for a detailed explanation of how \p result
     is computed.
+
+    @satisfies PPL-SPEC-001003
   */
   bool linearize(const FP_Interval_Abstract_Store& int_store,
                  const FP_Linear_Form_Abstract_Store& lf_store,
@@ -177,6 +192,8 @@ public:
     may be directly or indirectly owned by the other: their owned subtrees,
     including the objects themselves, must be disjoint. Siblings in one
     larger owning tree satisfy this condition.
+
+    @satisfies PPL-SPEC-001009
   */
   void m_swap(Opposite_Floating_Point_Expression& y);
 

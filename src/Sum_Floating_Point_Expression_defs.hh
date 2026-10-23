@@ -31,7 +31,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 //! Swaps \p x with \p y.
-/*! \relates Sum_Floating_Point_Expression */
+/*! \relates Sum_Floating_Point_Expression
+
+  @satisfies PPL-SPEC-001009
+*/
 template <typename FP_Interval_Type, typename FP_Format>
 void swap(Sum_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
           Sum_Floating_Point_Expression<FP_Interval_Type, FP_Format>& y);
@@ -88,6 +91,8 @@ void swap(Sum_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   calling method <CODE>Floating_Point_Expression::relative_error</CODE>
   on \f$l\f$ and \f$mf_{\mathbf{f}}\f$ is a rounding error defined in
   <CODE>Floating_Point_Expression::absolute_error</CODE>.
+
+  @satisfies PPL-SPEC-001000
 */
 template <typename FP_Interval_Type, typename FP_Format>
 class Sum_Floating_Point_Expression
@@ -135,20 +140,29 @@ public:
 
   //! \name Constructors and Destructor
   //@{
-  /*! \brief
+  /*!
+    \brief
     Constructor with two parameters: builds the sum floating point expression
     corresponding to \p x \f$\oplus\f$ \p y.
+
+    @satisfies PPL-SPEC-001000
+    @satisfies PPL-SPEC-001005
   */
   Sum_Floating_Point_Expression(
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const x,
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const y);
 
-  //! Destructor.
+  /*!
+    Destructor.
+
+    @satisfies PPL-SPEC-001000
+  */
   ~Sum_Floating_Point_Expression() override;
 
   //@} // Constructors and Destructor
 
-  /*! \brief
+  /*!
+    \brief
     Linearizes the expression in a given abstract store.
 
     Makes \p result become the linearization of \p *this in the given
@@ -168,12 +182,18 @@ public:
 
     See the class description for a detailed explanation of how \p result
     is computed.
+
+    @satisfies PPL-SPEC-001005
   */
   bool linearize(const FP_Interval_Abstract_Store& int_store,
                  const FP_Linear_Form_Abstract_Store& lf_store,
                  FP_Linear_Form& result) const override;
 
-  //! Swaps \p *this with \p y.
+  /*!
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-001009
+  */
   void m_swap(Sum_Floating_Point_Expression<FP_Interval_Type, FP_Format>& y);
 
 private:

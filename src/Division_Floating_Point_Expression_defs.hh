@@ -31,7 +31,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 //! Swaps \p x with \p y.
-/*! \relates Division_Floating_Point_Expression */
+/*! \relates Division_Floating_Point_Expression
+
+  @satisfies PPL-SPEC-001009
+*/
 template <typename FP_Interval_Type, typename FP_Format>
 void swap(Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
           Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>& y);
@@ -111,6 +114,8 @@ void swap(Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   method <CODE>Floating_Point_Expression::intervalize</CODE> on \f$l\f$
   and \f$\rho^{\#}\f$, and \f$mf_{\mathbf{f}}\f$ is a rounding error defined in
   <CODE>Floating_Point_Expression::absolute_error</CODE>.
+
+  @satisfies PPL-SPEC-001000
 */
 template <typename FP_Interval_Type, typename FP_Format>
 class Division_Floating_Point_Expression
@@ -158,20 +163,29 @@ public:
 
   //! \name Constructors and Destructor
   //@{
-  /*! \brief
+  /*!
+    \brief
     Constructor with two parameters: builds the division floating point
     expression corresponding to \p num \f$\oslash\f$ \p den.
+
+    @satisfies PPL-SPEC-001000
+    @satisfies PPL-SPEC-001008
   */
   Division_Floating_Point_Expression(
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const num,
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const den);
 
-  //! Destructor.
+  /*!
+    Destructor.
+
+    @satisfies PPL-SPEC-001000
+  */
   ~Division_Floating_Point_Expression() override;
 
   //@} // Constructors and Destructor
 
-  /*! \brief
+  /*!
+    \brief
     Linearizes the expression in a given abstract store.
 
     Makes \p result become the linearization of \p *this in the given
@@ -191,12 +205,18 @@ public:
 
     See the class description for a detailed explanation of how \p result
     is computed.
+
+    @satisfies PPL-SPEC-001008
   */
   bool linearize(const FP_Interval_Abstract_Store& int_store,
                  const FP_Linear_Form_Abstract_Store& lf_store,
                  FP_Linear_Form& result) const override;
 
-  //! Swaps \p *this with \p y.
+  /*!
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-001009
+  */
   void m_swap(Division_Floating_Point_Expression<FP_Interval_Type,
                                                  FP_Format>& y);
 

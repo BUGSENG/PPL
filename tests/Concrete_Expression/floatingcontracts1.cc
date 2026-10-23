@@ -118,6 +118,7 @@ bool every_cached_format() {
     && cached_error<float_intel_double_extended, ITV>();
 }
 
+/*! @verifies PPL-SPEC-001013 Exercises the owning floating-expression interface. */
 bool cache_contracts() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
@@ -253,6 +254,7 @@ bool multiplication_apis() {
 
 /*! @verifies PPL-SPEC-000991
     @verifies PPL-SPEC-000996 */
+/*! @verifies PPL-SPEC-001007 Exercises the owning floating-expression interface. */
 bool multiplication_contracts() {
   typedef FP_Interval::boundary_type Boundary;
   typedef Interval<Boundary, Closed_Interval_Info> Finite_Interval;
@@ -272,6 +274,7 @@ bool multiplication_contracts() {
     && multiplication_apis<Interval<Boundary, Tracked_Interval_Info>>();
 }
 
+/*! @verifies PPL-SPEC-001012 Exercises the owning floating-expression interface. */
 bool legacy_descriptors() {
   typedef FP_Interval::boundary_type Boundary;
   // The IBM double descriptor has no floating_point_format field. Its

@@ -2040,9 +2040,9 @@ bool native_integral_quotient_full_significands() {
 }
 
 
-// Held finite-value contract reproducer. The literal table is justified by
-// finite-set inclusion proofs and rational non-containment witnesses in the
-// separate review; it is not derived from enum order or native FP evaluation.
+// Finite mathematical-value inclusion accounts for significand precision,
+// exponent ranges and normalized hexadecimal representations.
+/*! @verifies PPL-SPEC-001014 Checks the complete named finite-value relation against independently justified literal outcomes. */
 bool
 format_finite_representability_pairs(bool binary_only) {
   const Floating_Point_Format formats[] = {

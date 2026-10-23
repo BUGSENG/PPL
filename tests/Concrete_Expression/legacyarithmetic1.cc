@@ -41,6 +41,7 @@ bool encloses(const Form& form, const mpq_class& expected) {
     && expected <= exact(interval.upper());
 }
 
+/*! @verifies PPL-SPEC-001005 Exercises the owning floating-expression interface. */
 bool sums() {
   const Box<ITV> store(0);
   const std::map<dimension_type, Form> symbolic;
@@ -61,6 +62,7 @@ bool sums() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001006 Exercises the owning floating-expression interface. */
 bool differences() {
   const Box<ITV> store(0);
   const std::map<dimension_type, Form> symbolic;
@@ -81,6 +83,7 @@ bool differences() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001004 Exercises the owning floating-expression interface. */
 bool casts() {
   const Box<ITV> store(0);
   const std::map<dimension_type, Form> symbolic;
@@ -102,6 +105,7 @@ bool casts() {
     && encloses(result, mpq_class(5, 2));
 }
 
+/*! @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
 bool divisions() {
   const Box<ITV> store(0);
   const std::map<dimension_type, Form> symbolic;
@@ -153,6 +157,7 @@ rejects_invalid_arithmetic(const Legacy_Expression& expression) {
   return !expression.linearize(store, symbolic, result);
 }
 
+/*! @verifies PPL-SPEC-001005 Exercises the owning floating-expression interface. */
 bool
 sum_rejects_left_zero_divisor() {
   Sum_Floating_Point_Expression<ITV, Descriptor> expression(
@@ -160,6 +165,7 @@ sum_rejects_left_zero_divisor() {
   return rejects_invalid_arithmetic(expression);
 }
 
+/*! @verifies PPL-SPEC-001005 Exercises the owning floating-expression interface. */
 bool
 sum_rejects_right_zero_divisor() {
   Sum_Floating_Point_Expression<ITV, Descriptor> expression(
@@ -167,6 +173,7 @@ sum_rejects_right_zero_divisor() {
   return rejects_invalid_arithmetic(expression);
 }
 
+/*! @verifies PPL-SPEC-001006 Exercises the owning floating-expression interface. */
 bool
 difference_rejects_left_zero_divisor() {
   Difference_Floating_Point_Expression<ITV, Descriptor> expression(
@@ -174,6 +181,7 @@ difference_rejects_left_zero_divisor() {
   return rejects_invalid_arithmetic(expression);
 }
 
+/*! @verifies PPL-SPEC-001006 Exercises the owning floating-expression interface. */
 bool
 difference_rejects_right_zero_divisor() {
   Difference_Floating_Point_Expression<ITV, Descriptor> expression(
@@ -181,6 +189,7 @@ difference_rejects_right_zero_divisor() {
   return rejects_invalid_arithmetic(expression);
 }
 
+/*! @verifies PPL-SPEC-001007 Exercises the owning floating-expression interface. */
 bool
 multiplication_rejects_left_zero_divisor() {
   Multiplication_Floating_Point_Expression<ITV, Descriptor> expression(
@@ -188,6 +197,7 @@ multiplication_rejects_left_zero_divisor() {
   return rejects_invalid_arithmetic(expression);
 }
 
+/*! @verifies PPL-SPEC-001007 Exercises the owning floating-expression interface. */
 bool
 multiplication_rejects_right_zero_divisor() {
   Multiplication_Floating_Point_Expression<ITV, Descriptor> expression(
@@ -195,18 +205,21 @@ multiplication_rejects_right_zero_divisor() {
   return rejects_invalid_arithmetic(expression);
 }
 
+/*! @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
 bool
 division_rejects_invalid_numerator() {
   Quotient expression(unavailable_quotient(), new Constant(2, 2));
   return rejects_invalid_arithmetic(expression);
 }
 
+/*! @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
 bool
 division_rejects_invalid_denominator() {
   Quotient expression(new Constant(2, 2), unavailable_quotient());
   return rejects_invalid_arithmetic(expression);
 }
 
+/*! @verifies PPL-SPEC-001007 Exercises the owning floating-expression interface. */
 bool
 multiplication_unbounded_stores() {
   const Box<ITV> store(2);
@@ -219,6 +232,7 @@ multiplication_unbounded_stores() {
   return !expression.linearize(store, symbolic, result);
 }
 
+/*! @verifies PPL-SPEC-001002 Exercises the owning floating-expression interface. */
 bool
 symbolic_variable_substitution() {
   const Variable A(0);
@@ -288,6 +302,7 @@ closed_interval_is(const ITV& actual, mpq_class lower, mpq_class upper) {
     && exact(actual.lower()) == lower && exact(actual.upper()) == upper;
 }
 
+/*! @verifies PPL-SPEC-001003 Exercises the owning floating-expression interface. */
 bool
 opposite_singleton_signs() {
   const Box<ITV> store(0);
@@ -306,6 +321,7 @@ opposite_singleton_signs() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001003 Exercises the owning floating-expression interface. */
 bool
 opposite_interval_endpoint_reversal() {
   const Box<ITV> store(0);
@@ -328,6 +344,7 @@ opposite_interval_endpoint_reversal() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001003 Exercises the owning floating-expression interface. */
 bool
 opposite_variable_coefficients() {
   Box<ITV> store(3);
@@ -374,6 +391,7 @@ symbolic_opposite_store() {
   return store;
 }
 
+/*! @verifies PPL-SPEC-001003 Exercises the owning floating-expression interface. */
 bool
 opposite_symbolic_interval_coefficients() {
   const Variable A(0), B(1), C(2);
@@ -416,6 +434,7 @@ opposite_symbolic_interval_coefficients() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001003 Exercises the owning floating-expression interface. */
 bool
 opposite_nested_involution() {
   const Box<ITV> store = symbolic_opposite_store();
@@ -429,6 +448,7 @@ opposite_nested_involution() {
     && result.OK() && symbolic.at(0) == input;
 }
 
+/*! @verifies PPL-SPEC-001003 Exercises the owning floating-expression interface. */
 bool
 opposite_propagates_zero_divisor_failure() {
   const Box<ITV> store(0);
@@ -446,6 +466,7 @@ opposite_propagates_zero_divisor_failure() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001003 Exercises the owning floating-expression interface. */
 bool
 opposite_propagates_unbounded_symbolic_failure() {
   const Box<ITV> store(1);
@@ -486,6 +507,8 @@ private:
   unsigned& destroyed_;
 };
 
+/*! @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001009 Exercises the owning floating-expression interface. */
 bool
 opposite_swap_and_unique_child_destruction() {
   const Box<ITV> store(0);
@@ -526,6 +549,8 @@ opposite_swap_and_unique_child_destruction() {
   return ok && destroyed == 3;
 }
 
+/*! @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001009 Exercises the owning floating-expression interface. */
 bool
 opposite_sibling_swaps_preserve_ownership() {
   const Box<ITV> store(0);
@@ -593,6 +618,7 @@ encloses_at(const Form& form, const std::array<mpq_class, 3>& point,
   return lower <= expected && expected <= upper;
 }
 
+/*! @verifies PPL-SPEC-001001 Exercises the owning floating-expression interface. */
 bool
 constant_text_dyadic_and_decimal_enclosures() {
   const Box<ITV> store(0);
@@ -613,6 +639,8 @@ constant_text_dyadic_and_decimal_enclosures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001001
+    @verifies PPL-SPEC-001009 Exercises the owning floating-expression interface. */
 bool
 constant_swap_value_snapshots() {
   const Box<ITV> store(0);
@@ -637,6 +665,8 @@ constant_swap_value_snapshots() {
     && closed_interval_is(before_right.inhomogeneous_term(), 2, 5);
 }
 
+/*! @verifies PPL-SPEC-001002
+    @verifies PPL-SPEC-001009 Exercises the owning floating-expression interface. */
 bool
 variable_swap_rebinds_index() {
   Box<ITV> store(3);
@@ -667,6 +697,7 @@ affine_form(dimension_type variable, int coefficient, int constant) {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001015 Exercises the owning floating-expression interface. */
 bool
 symbolic_assignment_invalidates_dependents() {
   // Assign A:=3B+2. Existing aliases using old A must be forgotten;
@@ -685,6 +716,7 @@ symbolic_assignment_invalidates_dependents() {
     && symbolic.at(2) == preserved && replacement == affine_form(1, 3, 2);
 }
 
+/*! @verifies PPL-SPEC-001015 Exercises the owning floating-expression interface. */
 bool
 symbolic_assignment_replaces_target_snapshot() {
   std::map<dimension_type, Form> symbolic;
@@ -698,6 +730,7 @@ symbolic_assignment_replaces_target_snapshot() {
     && replacement != snapshot;
 }
 
+/*! @verifies PPL-SPEC-001015 Exercises the owning floating-expression interface. */
 bool
 symbolic_assignment_retains_zero_dependencies() {
   std::map<dimension_type, Form> symbolic;
@@ -714,6 +747,7 @@ symbolic_assignment_retains_zero_dependencies() {
     && closed_interval_is(cancelled.coefficient(Variable(1)), 0, 0);
 }
 
+/*! @verifies PPL-SPEC-001004 Exercises the owning floating-expression interface. */
 bool
 cast_propagates_invalid_child() {
   Cast_Floating_Point_Expression<ITV, Descriptor> expression(
@@ -738,6 +772,7 @@ affine_witness_symbolic() {
   return symbolic;
 }
 
+/*! @verifies PPL-SPEC-001004 Exercises the owning floating-expression interface. */
 bool
 cast_symbolic_affine_enclosures() {
   const Box<ITV> store = affine_witness_store();
@@ -781,6 +816,7 @@ affine_pair_enclosures(const Oracle& operation) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001005 Exercises the owning floating-expression interface. */
 bool
 sum_symbolic_affine_enclosures() {
   return affine_pair_enclosures<
@@ -790,6 +826,7 @@ sum_symbolic_affine_enclosures() {
       });
 }
 
+/*! @verifies PPL-SPEC-001006 Exercises the owning floating-expression interface. */
 bool
 difference_symbolic_affine_enclosures() {
   return affine_pair_enclosures<
@@ -799,6 +836,7 @@ difference_symbolic_affine_enclosures() {
       });
 }
 
+/*! @verifies PPL-SPEC-001007 Exercises the owning floating-expression interface. */
 bool
 product_bounded_variable_enclosures() {
   return affine_pair_enclosures<
@@ -808,6 +846,7 @@ product_bounded_variable_enclosures() {
       });
 }
 
+/*! @verifies PPL-SPEC-001007 Exercises the owning floating-expression interface. */
 bool
 product_interval_factor_enclosures() {
   const Box<ITV> store(1);
@@ -829,6 +868,7 @@ product_interval_factor_enclosures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
 bool
 division_variable_positive_denominator_enclosures() {
   return affine_pair_enclosures<Quotient>(
@@ -837,6 +877,7 @@ division_variable_positive_denominator_enclosures() {
     });
 }
 
+/*! @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
 bool
 division_variable_negative_denominator_enclosures() {
   Box<ITV> store = affine_witness_store();
@@ -857,6 +898,7 @@ division_variable_negative_denominator_enclosures() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
 bool
 division_zero_crossing_variable_rejection() {
   const auto symbolic = affine_witness_symbolic();
@@ -908,29 +950,40 @@ binary_swap_ownership(const mpq_class& first_value,
   return ok && destroyed == 4;
 }
 
+/*! @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001009 Exercises the owning floating-expression interface. */
 bool
 sum_swaps_preserve_values_and_ownership() {
   return binary_swap_ownership<
     Sum_Floating_Point_Expression<ITV, Descriptor>>(5, -2);
 }
 
+/*! @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001009 Exercises the owning floating-expression interface. */
 bool
 difference_swaps_preserve_values_and_ownership() {
   return binary_swap_ownership<
     Difference_Floating_Point_Expression<ITV, Descriptor>>(-1, -6);
 }
 
+/*! @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001009 Exercises the owning floating-expression interface. */
 bool
 product_swaps_preserve_values_and_ownership() {
   return binary_swap_ownership<
     Multiplication_Floating_Point_Expression<ITV, Descriptor>>(6, -8);
 }
 
+/*! @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001009 Exercises the owning floating-expression interface. */
 bool
 division_swaps_preserve_values_and_ownership() {
   return binary_swap_ownership<Quotient>(mpq_class(2, 3), -2);
 }
 
+/*! @verifies PPL-SPEC-001005
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
 bool
 nested_affine_quotient_product_enclosures() {
   const Box<ITV> store = affine_witness_store();

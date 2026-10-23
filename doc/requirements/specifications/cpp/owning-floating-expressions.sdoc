@@ -1,0 +1,1055 @@
+[DOCUMENT]
+TITLE: C++ owning floating-expression trees and evaluation
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001000
+TITLE: Owned floating-expression protocol and lifetime
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Floating_Point_Expression<I, Format>`` shall provide polymorphic numerical
+linearization and virtual destruction. ``FP_Linear_Form`` shall denote
+``Linear_Form<I>``, ``FP_Interval_Abstract_Store`` shall denote ``Box<I>``
+and ``FP_Linear_Form_Abstract_Store`` shall denote the map from valid
+coordinate indices to such forms. ``I`` shall have a supported native
+floating-point boundary type and well-formed interval operations under the
+selected arithmetic/FPU initialization prerequisites. ``Format`` shall
+provide ``BASE``, ``MANTISSA_BITS`` and ``EXPONENT_BIAS`` describing the
+analyzed arithmetic; a format-enumeration member shall not be required.
+The radix shall be an integer at least two, precision shall be positive,
+and bias/exponent calculations shall stay within their representable
+descriptor ranges. Custom decimal radices shall remain admitted.
+Its modeled rounding and underflow behavior shall meet the selected error
+bounds in [LINK: PPL-SPEC-001010] and [LINK: PPL-SPEC-001012].
+
+All expression coordinates and coefficients used in intervalization shall
+have corresponding intervals in the entry box. The box and every symbolic
+binding shall soundly describe the same modeled state. A successful
+``linearize()`` shall enclose all corresponding modeled expression values,
+including operation rounding. Input entry values shall determine the result,
+including when the output is a symbolic-store binding. Other input bindings
+shall remain unchanged. A false result shall not certify an enclosure or
+promise preservation of the previous output. Allocation, coefficient and
+custom-node callback exceptions may propagate; live owners and outputs
+shall remain safely destructible and reusable without whole-operation
+rollback.
+
+Pointer-taking concrete nodes shall acquire exclusive ownership of their
+nonnull child trees after successful construction. Children shall be
+independently owned, with no shared ownership or cycles. Deleting through
+the base pointer shall destroy every owned child exactly once. Concrete
+nodes shall provide neither public copying nor implicit move ownership.
+Borrowed access to a child shall not transfer its ownership.
+
+``overflows()`` shall return true exactly when the constant or a homogeneous
+coefficient interval is unbounded. It shall inspect every declared
+coordinate, treating absent coefficients as zero under
+[LINK: PPL-SPEC-000926], without changing the form.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Floating_Point_Expression {
+   public:
+     typedef Linear_Form<I> FP_Linear_Form;
+     typedef Box<I> FP_Interval_Abstract_Store;
+     typedef std::map<dimension_type, FP_Linear_Form> FP_Linear_Form_Abstract_Store;
+     typedef typename I::boundary_type boundary_type;
+     typedef typename I::info_type info_type;
+     virtual ~Floating_Point_Expression();
+     virtual bool linearize(const FP_Interval_Abstract_Store& intervals,
+       const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const = 0;
+     static bool overflows(const FP_Linear_Form& form);
+   };
+<<<
+RATIONALE: >>>
+Owned trees need a numerical success promise and an explicit lifetime model independent of the non-owning target adapters.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check virtual destruction, child counters, noncopyable concrete types, callback exception/retry, both refusal and recovery, input snapshots and boundedness at each coefficient position. Evaluate successful forms using exact rational and independently rounded native-format samples.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, Theorem 1 and failed linearization (PDF page index 7, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Constant_Floating_Point_Expression_defs.hh``;
+``src/Constant_Floating_Point_Expression_inlines.hh``;
+``src/Variable_Floating_Point_Expression_defs.hh``;
+``src/Variable_Floating_Point_Expression_inlines.hh``;
+``src/Opposite_Floating_Point_Expression_defs.hh``;
+``src/Opposite_Floating_Point_Expression_inlines.hh``;
+``src/Cast_Floating_Point_Expression_defs.hh``;
+``src/Cast_Floating_Point_Expression_inlines.hh``;
+``src/Sum_Floating_Point_Expression_defs.hh``;
+``src/Sum_Floating_Point_Expression_inlines.hh``;
+``src/Difference_Floating_Point_Expression_defs.hh``;
+``src/Difference_Floating_Point_Expression_inlines.hh``;
+``src/Multiplication_Floating_Point_Expression_defs.hh``;
+``src/Multiplication_Floating_Point_Expression_inlines.hh``;
+``src/Division_Floating_Point_Expression_defs.hh``;
+``src/Division_Floating_Point_Expression_inlines.hh``;
+``src/Float_defs.hh``;
+``src/Float_templates.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001001
+TITLE: Owned constant construction and evaluation
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The two-bound constructor shall store the closed interval between its
+ordered boundary values. The string constructor shall store the selected
+interval parser's enclosure of a valid constant expression; it shall not
+retain the caller's character storage. ``linearize()`` shall replace the
+output by a dimension-zero form containing exactly that stored interval,
+return true and add no operation-rounding term. A valid unbounded constant
+interval shall remain an admitted leaf result; true at that leaf shall not
+imply a finite coefficient. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Constant_Floating_Point_Expression;
+   // Members of Constant_Floating_Point_Expression<I, Format>:
+   Constant_Floating_Point_Expression(boundary_type lower, boundary_type upper);
+   Constant_Floating_Point_Expression(const char* value);
+   ~Constant_Floating_Point_Expression() override;
+   bool linearize(const FP_Interval_Abstract_Store& intervals,
+     const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const override;
+<<<
+RATIONALE: >>>
+A constant is interpreted once; evaluation copies its enclosure without treating it as another arithmetic operation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare ordered endpoints, decimal text against an exact rational, caller storage lifetime, dimension replacement and admitted unbounded constants.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, constant linearization rule (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Constant_Floating_Point_Expression_defs.hh``;
+``src/Constant_Floating_Point_Expression_inlines.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001002
+TITLE: Owned variable lookup and symbolic fallback
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a valid coordinate index, variable construction shall retain that
+identity. If the symbolic store has a binding at that index,
+``linearize()`` shall copy its entry form to the output and return true
+exactly when the copied coefficients are bounded. Without such a binding,
+it shall return the unit coordinate form, with dimension one greater than
+the index and all other coefficients zero. It shall not mutate the store or
+borrow its coefficient storage as output ownership. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Variable_Floating_Point_Expression;
+   // Members of Variable_Floating_Point_Expression<I, Format>:
+   explicit Variable_Floating_Point_Expression(dimension_type index);
+   ~Variable_Floating_Point_Expression() override;
+   bool linearize(const FP_Interval_Abstract_Store& intervals,
+     const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const override;
+<<<
+RATIONALE: >>>
+Stable coordinate identities preserve symbolic dependencies without requiring every variable to have a stored affine substitute.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check missing and present bindings, trailing indices, copied-output independence, unbounded stored constants/coefficients, refusal and recovered replacement.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, variable rule and Linear Form Propagation (PDF page indices 6–7, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Variable_Floating_Point_Expression_defs.hh``;
+``src/Variable_Floating_Point_Expression_inlines.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001003
+TITLE: Owned exact opposite
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The opposite node shall own its child. It shall propagate child refusal;
+on success, it shall negate all coefficient intervals of the child's form,
+preserving its dimension, and return true without an additional rounding
+term. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Opposite_Floating_Point_Expression;
+   // Members of Opposite_Floating_Point_Expression<I, Format>:
+   explicit Opposite_Floating_Point_Expression(Floating_Point_Expression<I, Format>* child);
+   ~Opposite_Floating_Point_Expression() override;
+   bool linearize(const FP_Interval_Abstract_Store& intervals,
+     const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const override;
+<<<
+RATIONALE: >>>
+Changing a floating-point sign is exact within the modeled finite format.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare coefficient-wise interval negation, symbolic dimensions, refused child/retry and child destruction.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, interval linear forms and coefficient-wise arithmetic (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Opposite_Floating_Point_Expression_defs.hh``;
+``src/Opposite_Floating_Point_Expression_inlines.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001004
+TITLE: Owned rounding cast
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The cast node shall own its child and model rounding to its ``Format``.
+It shall propagate child refusal. On success, it shall add the relative
+error of the child's form and the selected absolute-error interval, then
+return true exactly when all resulting coefficients are bounded. This
+explicit rounding node shall apply those terms even for zero or a
+representable child constant; it shall not infer a different source format
+or a widening conversion from the tree's common format parameter. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Cast_Floating_Point_Expression;
+   // Members of Cast_Floating_Point_Expression<I, Format>:
+   Cast_Floating_Point_Expression(Floating_Point_Expression<I, Format>* child);
+   ~Cast_Floating_Point_Expression() override;
+   bool linearize(const FP_Interval_Abstract_Store& intervals,
+     const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const override;
+<<<
+RATIONALE: >>>
+An explicit rounding node needs its own error model even when another interface could prove a particular conversion exact.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check a zero child exposes absolute error, nonzero and symbolic children expose relative error, exact rational rounding samples, overflow, refusal/retry and owned destruction.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, rounding-error and cast rules (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Cast_Floating_Point_Expression_defs.hh``;
+``src/Cast_Floating_Point_Expression_inlines.hh``;
+``src/Cast_Floating_Point_Expression_templates.hh``;
+``src/Float_defs.hh``;
+``src/Float_templates.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001005
+TITLE: Owned floating sum
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The node shall own both ordered children. It shall linearize the first
+child before the second, propagating refusal. With successful child forms
+:math:`L_1` and :math:`L_2`, it shall enclose the coefficient-wise form
+:math:`L_1+L_2+R(L_1)+R(L_2)+A`, where ``R`` is the relative-error
+helper and ``A`` is the selected absolute-error interval. It shall return
+true exactly when the resulting coefficients are bounded. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Sum_Floating_Point_Expression;
+   // Members of Sum_Floating_Point_Expression<I, Format>:
+   Sum_Floating_Point_Expression(Floating_Point_Expression<I, Format>* first,
+     Floating_Point_Expression<I, Format>* second);
+   ~Sum_Floating_Point_Expression() override;
+   bool linearize(const FP_Interval_Abstract_Store& intervals,
+     const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const override;
+<<<
+RATIONALE: >>>
+Both operand magnitudes contribute to a conservative rounding enclosure, including cancellation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare coefficient signs and error radii, independent binary32 tie/cancellation samples, ordered child refusals, overflow and destruction.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, addition/subtraction rules (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Sum_Floating_Point_Expression_defs.hh``;
+``src/Sum_Floating_Point_Expression_inlines.hh``;
+``src/Sum_Floating_Point_Expression_templates.hh``;
+``src/Float_defs.hh``;
+``src/Float_templates.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001006
+TITLE: Owned floating difference
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The node shall own both ordered children. It shall linearize the first
+child before the second, propagating refusal. With successful child forms
+:math:`L_1` and :math:`L_2`, it shall enclose the coefficient-wise form
+:math:`L_1-L_2+R(L_1)+R(L_2)+A`, where ``R`` is the relative-error
+helper and ``A`` is the selected absolute-error interval. It shall return
+true exactly when the resulting coefficients are bounded. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Difference_Floating_Point_Expression;
+   // Members of Difference_Floating_Point_Expression<I, Format>:
+   Difference_Floating_Point_Expression(Floating_Point_Expression<I, Format>* first,
+     Floating_Point_Expression<I, Format>* second);
+   ~Difference_Floating_Point_Expression() override;
+   bool linearize(const FP_Interval_Abstract_Store& intervals,
+     const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const override;
+<<<
+RATIONALE: >>>
+Both operand magnitudes contribute to a conservative rounding enclosure, including cancellation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare coefficient signs and error radii, independent binary32 tie/cancellation samples, ordered child refusals, overflow and destruction.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, addition/subtraction rules (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Difference_Floating_Point_Expression_defs.hh``;
+``src/Difference_Floating_Point_Expression_inlines.hh``;
+``src/Difference_Floating_Point_Expression_templates.hh``;
+``src/Float_defs.hh``;
+``src/Float_templates.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001007
+TITLE: Owned floating multiplication
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The product node shall own both ordered children, linearize them in order
+and intervalize both forms in the supplied box. Child refusal or the
+absence of a bounded scalar selection shall return false. With a bounded
+selected operand interval ``J`` and the other form ``L``, a successful
+result shall enclose ``J * (L + R(L)) + A``, retaining the other form's
+symbolic coordinates. The bounded-width selection shall admit either
+orientation and one unbounded operand when the other provides a bounded
+scalar. It shall not promise an optimal multiplication strategy.
+Final unbounded coefficients shall return false. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Multiplication_Floating_Point_Expression;
+   // Members of Multiplication_Floating_Point_Expression<I, Format>:
+   Multiplication_Floating_Point_Expression(Floating_Point_Expression<I, Format>* first,
+     Floating_Point_Expression<I, Format>* second);
+   ~Multiplication_Floating_Point_Expression() override;
+   bool linearize(const FP_Interval_Abstract_Store& intervals,
+     const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const override;
+<<<
+RATIONALE: >>>
+Intervalizing one operand bounds the product while retaining useful dependencies from the other.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both selected orientations, one/two unbounded operand enclosures, exact rational product rounding, child refusals, finite overflow and owner destruction.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, multiplication and intervalization rules (PDF page indices 6–7, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Multiplication_Floating_Point_Expression_defs.hh``;
+``src/Multiplication_Floating_Point_Expression_inlines.hh``;
+``src/Multiplication_Floating_Point_Expression_templates.hh``;
+``src/Float_defs.hh``;
+``src/Float_templates.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001008
+TITLE: Owned floating division
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The quotient node shall own its numerator and denominator children. It
+shall linearize and intervalize the denominator first. Denominator refusal
+or a closed endpoint hull containing zero shall return false before
+linearizing the numerator; an open zero endpoint shall not evade that
+conservative rejection. Sign-separated positive or negative unbounded
+intervals shall be admitted when the selected interval division supports
+them. After successful numerator linearization ``L`` and divisor enclosure
+``J``, the output shall enclose ``L/J + R(L)/J + A``. Numerator refusal or
+unbounded final coefficients shall return false. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   template <typename I, typename Format>
+   class Division_Floating_Point_Expression;
+   // Members of Division_Floating_Point_Expression<I, Format>:
+   Division_Floating_Point_Expression(Floating_Point_Expression<I, Format>* numerator,
+     Floating_Point_Expression<I, Format>* denominator);
+   ~Division_Floating_Point_Expression() override;
+   bool linearize(const FP_Interval_Abstract_Store& intervals,
+     const FP_Linear_Form_Abstract_Store& symbols, FP_Linear_Form& result) const override;
+<<<
+RATIONALE: >>>
+Testing the complete divisor enclosure before the numerator prevents an unsupported quotient from being accepted.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check denominator-first counters, numerator refusal, zero-crossing and open-zero hulls, both sign-separated rays, exact rational quotient rounding, overflow and destruction.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, division and intervalization rules (PDF page indices 6–7, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Division_Floating_Point_Expression_defs.hh``;
+``src/Division_Floating_Point_Expression_inlines.hh``;
+``src/Division_Floating_Point_Expression_templates.hh``;
+``src/Float_defs.hh``;
+``src/Float_templates.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001009
+TITLE: Owned expression exchange
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For two live nodes of the same concrete class and template arguments,
+``m_swap()`` and the matching free ``swap()`` shall exchange their complete
+values. Constants shall exchange their stored intervals, variables their
+indices, unary nodes their owned children, and binary nodes both ordered
+owned children. The resulting nodes shall linearize as the corresponding
+pre-exchange nodes and preserve exclusive ownership. Self-exchange shall
+preserve value and ownership. No child shall be copied, destroyed or
+linearized merely to exchange an owned pointer. Selected constant-interval
+exchange operations shall meet their documented prerequisites. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   // Member of Constant_Floating_Point_Expression<I, Format>:
+   void m_swap(Constant_Floating_Point_Expression& other);
+   template <typename I, typename Format>
+   void swap(Constant_Floating_Point_Expression<I, Format>& first,
+             Constant_Floating_Point_Expression<I, Format>& second);
+   
+   // Member of Variable_Floating_Point_Expression<I, Format>:
+   void m_swap(Variable_Floating_Point_Expression& other);
+   template <typename I, typename Format>
+   void swap(Variable_Floating_Point_Expression<I, Format>& first,
+             Variable_Floating_Point_Expression<I, Format>& second);
+   
+   // Member of Opposite_Floating_Point_Expression<I, Format>:
+   void m_swap(Opposite_Floating_Point_Expression& other);
+   template <typename I, typename Format>
+   void swap(Opposite_Floating_Point_Expression<I, Format>& first,
+             Opposite_Floating_Point_Expression<I, Format>& second);
+   
+   // Member of Cast_Floating_Point_Expression<I, Format>:
+   void m_swap(Cast_Floating_Point_Expression& other);
+   template <typename I, typename Format>
+   void swap(Cast_Floating_Point_Expression<I, Format>& first,
+             Cast_Floating_Point_Expression<I, Format>& second);
+   
+   // Member of Sum_Floating_Point_Expression<I, Format>:
+   void m_swap(Sum_Floating_Point_Expression& other);
+   template <typename I, typename Format>
+   void swap(Sum_Floating_Point_Expression<I, Format>& first,
+             Sum_Floating_Point_Expression<I, Format>& second);
+   
+   // Member of Difference_Floating_Point_Expression<I, Format>:
+   void m_swap(Difference_Floating_Point_Expression& other);
+   template <typename I, typename Format>
+   void swap(Difference_Floating_Point_Expression<I, Format>& first,
+             Difference_Floating_Point_Expression<I, Format>& second);
+   
+   // Member of Multiplication_Floating_Point_Expression<I, Format>:
+   void m_swap(Multiplication_Floating_Point_Expression& other);
+   template <typename I, typename Format>
+   void swap(Multiplication_Floating_Point_Expression<I, Format>& first,
+             Multiplication_Floating_Point_Expression<I, Format>& second);
+   
+   // Member of Division_Floating_Point_Expression<I, Format>:
+   void m_swap(Division_Floating_Point_Expression& other);
+   template <typename I, typename Format>
+   void swap(Division_Floating_Point_Expression<I, Format>& first,
+             Division_Floating_Point_Expression<I, Format>& second);
+<<<
+RATIONALE: >>>
+Exchanging full node values must carry the owned subtrees and preserve operand order.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise member/free and self exchange for all eight classes with distinguishable leaf values and ordered operands; compare evaluations and destruction counters.
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Constant_Floating_Point_Expression_defs.hh``;
+``src/Constant_Floating_Point_Expression_inlines.hh``;
+``src/Variable_Floating_Point_Expression_defs.hh``;
+``src/Variable_Floating_Point_Expression_inlines.hh``;
+``src/Opposite_Floating_Point_Expression_defs.hh``;
+``src/Opposite_Floating_Point_Expression_inlines.hh``;
+``src/Cast_Floating_Point_Expression_defs.hh``;
+``src/Cast_Floating_Point_Expression_inlines.hh``;
+``src/Sum_Floating_Point_Expression_defs.hh``;
+``src/Sum_Floating_Point_Expression_inlines.hh``;
+``src/Difference_Floating_Point_Expression_defs.hh``;
+``src/Difference_Floating_Point_Expression_inlines.hh``;
+``src/Multiplication_Floating_Point_Expression_defs.hh``;
+``src/Multiplication_Floating_Point_Expression_inlines.hh``;
+``src/Division_Floating_Point_Expression_defs.hh``;
+``src/Division_Floating_Point_Expression_inlines.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001010
+TITLE: Descriptor-based relative rounding error
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a bounded well-formed linear form, static ``relative_error()`` shall
+replace the output with a form of the same dimension. For every coefficient
+interval ``[a,b]``, including the constant, its error coefficient shall
+enclose :math:`[-m u,m u]`, where :math:`m=\max(|a|,|b|)`.
+For built-in binary descriptors, :math:`u=2^{-p}` with ``p`` excluding the
+leading significand bit. For normalized IBM hexadecimal short/long
+arithmetic, :math:`u=16^{1-p}` with ``p`` equal to six/fourteen fraction
+digits. A custom three-field descriptor shall use
+:math:`u=\mathrm{BASE}^{-\mathrm{MANTISSA\_BITS}}`.
+
+The source entry value shall determine every coefficient, including when
+the output aliases it. Independent sources shall remain unchanged.
+Coefficients shall use sound outward interval arithmetic rather than an
+inward approximation of the selected error radius. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   // Static member of Floating_Point_Expression<I, Format>:
+   static void relative_error(const FP_Linear_Form& form, FP_Linear_Form& result);
+<<<
+RATIONALE: >>>
+Every coefficient needs an enclosing error term; a small inward radius can invalidate the whole successful linearization.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact rational radii for binary, hexadecimal and custom decimal descriptors, positive/negative and uncertain coefficients, zero/trailing dimensions, distinct outputs and source/output aliases.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, relative rounding-error definition (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Float_defs.hh``;
+``src/Float_templates.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001011
+TITLE: Box-based affine intervalization
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Static ``intervalize()`` shall enclose the sum of the constant interval
+and every homogeneous coefficient interval multiplied by the corresponding
+box interval, using the source form's entry values. The box shall have at
+least the form's dimension and valid factor intervals for every declared
+coordinate, including zero coefficients. Its result shall not preserve
+cross-coordinate correlations beyond those factors. Independent form and
+box inputs shall remain unchanged. The result shall be a separate interval
+owner from input form coefficients and box factors. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   // Static member of Floating_Point_Expression<I, Format>:
+   static void intervalize(const FP_Linear_Form& form,
+     const FP_Interval_Abstract_Store& intervals, I& result);
+<<<
+RATIONALE: >>>
+An interval enclosure supplies the scalar bounds needed by multiplication and division without changing the underlying affine form.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact rational corner sums for positive/negative/zero coefficients, sparse and trailing dimensions, singleton and interval factors, preserving input snapshots.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, intervalization rule (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001015
+TITLE: Owned-variable symbolic assignment
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``linear_form_assign()`` shall assign a copy of the supplied form's entry
+value to the node's coordinate in the symbolic store, replacing an existing
+binding or inserting one. Every other pre-existing binding with a
+non-singleton-zero coefficient for that coordinate shall be discarded;
+independent bindings, including explicit zero dependencies and coordinates
+beyond a form's dimension, shall be retained. A newly assigned form shall
+be retained, including when it contains the target coordinate; callers
+shall ensure its interpretation remains valid for their modeled state.
+
+A form borrowed from the same store shall use its entry value even if
+invalidation removes the donor. Independent inputs shall remain unchanged.
+Valid coordinate, coefficient and lifetime prerequisites of
+[LINK: PPL-SPEC-000988] shall apply. Allocation and coefficient exceptions
+may propagate without whole-store rollback; live owners shall remain
+safely destructible.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated class
+templates.
+
+.. code-block:: cpp
+
+   // Member of Variable_Floating_Point_Expression<I, Format>:
+   void linear_form_assign(const FP_Linear_Form& form,
+                           FP_Linear_Form_Abstract_Store& symbols) const;
+<<<
+RATIONALE: >>>
+Changing a variable invalidates the other expressions that may depend on its previous value while explicitly recording the caller-supplied new form.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check insertion/replacement, consecutive dependencies, uncertain/zero coefficients, retained keys and values, same-store borrowed donors and independent input snapshots.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, Linear Form Propagation (PDF page index 7, zero-based).
+<<<
+SOURCE: >>>
+``src/Floating_Point_Expression_defs.hh``;
+``src/Floating_Point_Expression_inlines.hh``;
+``src/Floating_Point_Expression_templates.hh``;
+``src/Variable_Floating_Point_Expression_defs.hh``;
+``src/Variable_Floating_Point_Expression_inlines.hh``;
+``tests/ownedexpressionspec1.cc``;
+``tests/ownedexpressionpublic1.cc``;
+``tests/Concrete_Expression/legacyarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies

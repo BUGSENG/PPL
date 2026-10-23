@@ -32,7 +32,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 //! Swaps \p x with \p y.
-/*! \relates Variable_Floating_Point_Expression */
+/*! \relates Variable_Floating_Point_Expression
+
+  @satisfies PPL-SPEC-001009
+*/
 template<typename FP_Interval_Type, typename FP_Format>
 void swap(Variable_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
           Variable_Floating_Point_Expression<FP_Interval_Type, FP_Format>& y);
@@ -56,7 +59,9 @@ void swap(Variable_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   \rrbracket\f$, we construct the interval
   linear form \f$\linexprenv{v}{\rho^{\#}}{\rho^{\#}_l}\f$ as
   \f$\rho^{\#}_l(v)\f$ if it is defined; otherwise we construct it as
-  \f$[-1, 1]v\f$.
+  \f$[1, 1]v\f$.
+
+  @satisfies PPL-SPEC-001000
 */
 template <typename FP_Interval_Type, typename FP_Format>
 class Variable_Floating_Point_Expression
@@ -104,18 +109,27 @@ public:
 
   //! \name Constructors and Destructor
   //@{
-  /*! \brief
+  /*!
+    \brief
     Constructor with a parameter: builds the variable floating point
     expression corresponding to the variable having \p v_index as its index.
+
+    @satisfies PPL-SPEC-001000
+    @satisfies PPL-SPEC-001002
   */
   explicit Variable_Floating_Point_Expression(const dimension_type v_index);
 
-  //! Destructor.
+  /*!
+    Destructor.
+
+    @satisfies PPL-SPEC-001000
+  */
   ~Variable_Floating_Point_Expression() override;
 
   //@} // Constructors and Destructor
 
-  /*! \brief
+  /*!
+    \brief
     Linearizes the expression in a given abstract store.
 
     Makes \p result become the linearization of \p *this in the given
@@ -134,6 +148,8 @@ public:
 
     See the class description for a detailed explanation of how \p result is
     computed.
+
+    @satisfies PPL-SPEC-001002
   */
   bool linearize(const FP_Interval_Abstract_Store& int_store,
                  const FP_Linear_Form_Abstract_Store& lf_store,
@@ -148,11 +164,17 @@ public:
 
     Note that once \p lf is assigned to a variable, all the other entries
     of \p lf_store which contain that variable are discarded.
+
+    @satisfies PPL-SPEC-001015
   */
   void linear_form_assign(const FP_Linear_Form& lf,
                                 FP_Linear_Form_Abstract_Store& lf_store) const;
 
-  //! Swaps \p *this with \p y.
+  /*!
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-001009
+  */
   void m_swap(Variable_Floating_Point_Expression& y);
 
 private:

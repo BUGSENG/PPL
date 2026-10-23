@@ -148,6 +148,8 @@ specifications/cpp/scalar-coefficient-components.sdoc \
 specifications/cpp/extended-scalar-ordering.sdoc \
 specifications/cpp/box-set-operations.sdoc \
 specifications/cpp/box-refinement.sdoc \
+specifications/cpp/owning-floating-expressions.sdoc \
+specifications/cpp/floating-format-errors.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

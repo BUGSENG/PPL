@@ -1,0 +1,301 @@
+/* Owning floating-expression contracts with independent rational oracles.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License
+for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl-config.h"
+#include "Init_defs.hh"
+#include "Linear_Form_templates.hh"
+#include "Constant_Floating_Point_Expression_defs.hh"
+#include "Variable_Floating_Point_Expression_defs.hh"
+#include "Opposite_Floating_Point_Expression_defs.hh"
+#include "Cast_Floating_Point_Expression_defs.hh"
+#include "Cast_Floating_Point_Expression_templates.hh"
+#include "Sum_Floating_Point_Expression_defs.hh"
+#include "Difference_Floating_Point_Expression_defs.hh"
+#include "Multiplication_Floating_Point_Expression_defs.hh"
+#include "Division_Floating_Point_Expression_defs.hh"
+#include "Box_defs.hh"
+#include "Box_templates.hh"
+#include <algorithm>
+#include <array>
+#include <iostream>
+#include <limits>
+#include <memory>
+#include <stdexcept>
+#include <type_traits>
+using namespace Parma_Polyhedra_Library;
+namespace {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+mpq_class pow2(int exponent){mpq_class q(1);if(exponent<0)q.get_den()<<=-exponent;else q.get_num()<<=exponent;return q;}
+// Exact rational binary32 rounding, nearest with an even tie significand.
+mpq_class binary32(const mpq_class&x){
+  if(x==0)return 0;const bool negative=x<0;const mpq_class a=negative?-x:x;
+  int e=0;while(a<pow2(e))--e;while(a>=pow2(e+1))++e;
+  const mpq_class step=pow2(std::max(e-23,-149)),scaled=a/step;
+  mpz_class n,remainder;mpz_fdiv_qr(n.get_mpz_t(),remainder.get_mpz_t(),scaled.get_num_mpz_t(),scaled.get_den_mpz_t());
+  const mpz_class twice=2*remainder;if(twice>scaled.get_den()||(twice==scaled.get_den()&&mpz_odd_p(n.get_mpz_t())))++n;
+  const mpq_class out=n*step;return negative?-out:out;
+}
+struct Native_Policy:public Rational_Interval_Info_Policy{static constexpr bool store_special=false;};
+struct Three_Field_Single {static constexpr unsigned BASE=2,MANTISSA_BITS=23;static constexpr int EXPONENT_BIAS=127;};
+struct Three_Field_Decimal {static constexpr unsigned BASE=10,MANTISSA_BITS=1;static constexpr int EXPONENT_BIAS=0;};
+struct Trace {std::array<unsigned,64> order{};unsigned used=0,live=0,deleted=0;void call(unsigned id){if(used<order.size())order[used++]=id;}void reset(){used=0;}};
+template<typename N>struct Model{
+  using I=Interval<N,Interval_Info_Bitset<unsigned int,Native_Policy>>;
+  using F=Linear_Form<I>;using B=Floating_Point_Expression<I,float_ieee754_single>;
+  using Store=typename B::FP_Linear_Form_Abstract_Store;using Box_Type=typename B::FP_Interval_Abstract_Store;
+  using Constant=Constant_Floating_Point_Expression<I,float_ieee754_single>;
+  using Reference=Variable_Floating_Point_Expression<I,float_ieee754_single>;
+  using Opposite=Opposite_Floating_Point_Expression<I,float_ieee754_single>;
+  using Cast=Cast_Floating_Point_Expression<I,float_ieee754_single>;
+  using Sum=Sum_Floating_Point_Expression<I,float_ieee754_single>;
+  using Difference=Difference_Floating_Point_Expression<I,float_ieee754_single>;
+  using Product=Multiplication_Floating_Point_Expression<I,float_ieee754_single>;
+  using Quotient=Division_Floating_Point_Expression<I,float_ieee754_single>;
+  class Leaf final:public B{
+  public:
+    F value;Trace&trace;unsigned id;bool succeeds=true,throws=false;
+    Leaf(F x,Trace&t,unsigned n):value(x),trace(t),id(n){++trace.live;}
+    ~Leaf()override{--trace.live;++trace.deleted;}
+    bool linearize(const Box_Type&,const Store&,F&out)const override{
+      trace.call(id);if(throws)throw std::runtime_error("leaf callback");if(!succeeds)return false;out=value;return true;
+    }
+  };
+  static mpq_class exact(N x){mpq_class q;Checked::assign_mpq_numeric_float(q,x);return q;}
+  static I interval(N lower,N upper){I out(lower);out.join_assign(upper);return out;}
+  static F affine(unsigned id,int coefficient,int constant){F f{Variable(id)};f*=I(coefficient);f+=I(constant);return f;}
+  static bool finite_contains(const I&i,const mpq_class&q){return !i.is_empty()&&i.is_bounded()&&exact(i.lower())<=q&&q<=exact(i.upper());}
+  static bool encloses(const F&f,const std::array<mpq_class,3>&point,const mpq_class&expected){
+    if(B::overflows(f)||f.space_dimension()>3)return false;
+    mpq_class lower=exact(f.inhomogeneous_term().lower()),upper=exact(f.inhomogeneous_term().upper());
+    for(unsigned j=0;j<3;++j){const I&c=f.coefficient(Variable(j));const mpq_class x=exact(c.lower())*point[j],y=exact(c.upper())*point[j];lower+=std::min(x,y);upper+=std::max(x,y);}
+    return lower<=expected&&expected<=upper;
+  }
+  static bool error_present(const F&f){const I&c=f.inhomogeneous_term();return c.is_bounded()&&exact(c.lower())<=-pow2(-149)&&pow2(-149)<=exact(c.upper());}
+  static Box_Type box(){Box_Type b(3);b.set_interval(Variable(0),interval(1,2));b.set_interval(Variable(1),interval(2,4));b.set_interval(Variable(2),interval(-4,-2));return b;}
+  /*! @verifies PPL-SPEC-001000
+      @verifies PPL-SPEC-001001
+      @verifies PPL-SPEC-001002 Checks native leaf construction, independent values, dimensions, unbounded constants and stored-reference refusal. */
+  static bool leaves(){
+    static_assert(std::has_virtual_destructor<B>::value);
+    static_assert(!std::is_copy_constructible<Constant>::value&&!std::is_move_constructible<Constant>::value);
+    static_assert(!std::is_copy_assignable<Reference>::value&&!std::is_move_assignable<Reference>::value);
+    static_assert(std::is_same<typename B::boundary_type,N>::value);
+    Box_Type b=box();Store store;F out{Variable(2)};Constant c(N(-3),N(2));
+    if(!c.linearize(b,store,out)||out.space_dimension()!=0||out.inhomogeneous_term()!=interval(-3,2))return false;
+    char text_storage[]="0.1";Constant text(text_storage);text_storage[0]='9';if(!text.linearize(b,store,out)||!finite_contains(out.inhomogeneous_term(),mpq_class(1,10)))return false;
+    const N infinity=std::numeric_limits<N>::infinity();Constant unbounded(-infinity,infinity);
+    if(!unbounded.linearize(b,store,out)||!B::overflows(out))return false;
+    Reference ref(2);if(!ref.linearize(b,store,out)||out!=F(Variable(2))||out.space_dimension()!=3)return false;
+    b.set_interval(Variable(2),interval(5,7));store.emplace(2,affine(0,2,3));const Store snapshot=store;
+    if(!ref.linearize(b,store,out)||out!=store.at(2))return false;out+=I(9);if(store!=snapshot)return false;
+    store.at(2)=F(I(UNIVERSE));if(ref.linearize(b,store,out))return false;
+    store=snapshot;return ref.linearize(b,store,out)&&out==snapshot.at(2);
+  }
+  template<class Owner>static bool binary_lifetime(){
+    Trace t;B*owner=new Owner(new Leaf(F(I(2)),t,1),new Leaf(F(I(3)),t,2));
+    if(t.live!=2)return false;delete owner;return t.live==0&&t.deleted==2;
+  }
+  /*! @verifies PPL-SPEC-001000
+      @verifies PPL-SPEC-001003
+      @verifies PPL-SPEC-001004
+      @verifies PPL-SPEC-001005
+      @verifies PPL-SPEC-001006
+      @verifies PPL-SPEC-001007
+      @verifies PPL-SPEC-001008 Checks unique tree ownership through virtual deletion and callback exceptions followed by reuse. */
+  static bool ownership_and_callbacks(){
+    static_assert(!std::is_copy_constructible<Opposite>::value&&!std::is_copy_constructible<Cast>::value);
+    static_assert(!std::is_copy_constructible<Sum>::value&&!std::is_copy_constructible<Difference>::value);
+    static_assert(!std::is_copy_constructible<Product>::value&&!std::is_copy_constructible<Quotient>::value);
+    if(!binary_lifetime<Sum>()||!binary_lifetime<Difference>()||!binary_lifetime<Product>()||!binary_lifetime<Quotient>())return false;
+    Trace t;{B*o=new Opposite(new Leaf(F(I(3)),t,1));delete o;B*c=new Cast(new Leaf(F(I(4)),t,2));delete c;}if(t.live||t.deleted!=2)return false;
+    Box_Type b=box();Store store;F out;Trace calls;auto*left=new Leaf(F(I(2)),calls,1);auto*right=new Leaf(F(I(3)),calls,2);Sum sum(left,right);
+    right->throws=true;try{sum.linearize(b,store,out);return false;}catch(const std::runtime_error&){}
+    if(calls.live!=2||calls.used!=2||calls.order[0]!=1||calls.order[1]!=2)return false;
+    right->throws=false;return sum.linearize(b,store,out)&&encloses(out,{{0,0,0}},5);
+  }
+  /*! @verifies PPL-SPEC-001003
+      @verifies PPL-SPEC-001004 Checks exact negation and explicit rounding, including absolute underflow error on zero and refused child recovery. */
+  static bool unary_nodes(){
+    Box_Type b=box();Store store;F out;Trace t;auto*child=new Leaf(affine(1,2,3),t,1);Opposite negate(child);
+    if(!negate.linearize(b,store,out)||out!=-child->value)return false;
+    child->succeeds=false;if(negate.linearize(b,store,out))return false;child->succeeds=true;
+    auto*rounded=new Leaf(F(I(0)),t,2);Cast cast(rounded);
+    if(!cast.linearize(b,store,out)||!error_present(out)||out.space_dimension()!=0)return false;
+    rounded->value=affine(0,1,3);if(!cast.linearize(b,store,out))return false;
+    const mpq_class u=pow2(-23);const I&coefficient=out.coefficient(Variable(0));
+    if(!finite_contains(coefficient,1-u)||!finite_contains(coefficient,1+u))return false;
+    for(const mpq_class&x:{mpq_class(1),mpq_class(1+pow2(-24)),mpq_class(2)})if(!encloses(out,{{x,0,0}},binary32(x+3)))return false;
+    rounded->succeeds=false;if(cast.linearize(b,store,out))return false;rounded->succeeds=true;return negate.linearize(b,store,out)&&out==-child->value;
+  }
+  /*! @verifies PPL-SPEC-001005
+      @verifies PPL-SPEC-001006 Checks both affine signs, exact rational rounding samples, error coefficients, ordered refusals and finite overflow. */
+  static bool sums_and_differences(){
+    Box_Type b=box();b.set_interval(Variable(0),interval(-2,2));b.set_interval(Variable(1),interval(-2,2));const Store store;Trace t;auto*l=new Leaf(F(Variable(0)),t,1);auto*r=new Leaf(F(Variable(1)),t,2);Sum sum(l,r);F out;
+    const mpq_class u=pow2(-23);if(!sum.linearize(b,store,out)||!error_present(out))return false;
+    if(!finite_contains(out.coefficient(Variable(0)),1-u)||!finite_contains(out.coefficient(Variable(1)),1+u))return false;
+    for(const auto&v:std::array<std::array<mpq_class,2>,4>{{{{1,pow2(-24)}},{{1,3*pow2(-24)}},{{1+pow2(-23),-1}},{{-1,-3*pow2(-24)}}}})
+      if(!encloses(out,{{v[0],v[1],0}},binary32(v[0]+v[1])))return false;
+    for(auto*failed:{l,r}){t.reset();failed->succeeds=false;if(sum.linearize(b,store,out)||t.used!=(failed==l?1U:2U))return false;failed->succeeds=true;}
+    Trace d;auto*dl=new Leaf(F(Variable(0)),d,1);auto*dr=new Leaf(F(Variable(1)),d,2);Difference difference(dl,dr);
+    if(!difference.linearize(b,store,out)||!error_present(out)||!finite_contains(out.coefficient(Variable(0)),1-u)||!finite_contains(out.coefficient(Variable(0)),1+u)||!finite_contains(out.coefficient(Variable(1)),-1-u)||!finite_contains(out.coefficient(Variable(1)),-1+u))return false;
+    for(const auto&v:std::array<std::array<mpq_class,2>,3>{{{{1,pow2(-24)}},{{1+pow2(-23),-1}},{{-1,-3*pow2(-24)}}}})
+      if(!encloses(out,{{v[0],v[1],0}},binary32(v[0]-v[1])))return false;
+    for(auto*failed:{dl,dr}){d.reset();failed->succeeds=false;if(difference.linearize(b,store,out)||d.used!=(failed==dl?1U:2U))return false;failed->succeeds=true;}
+    const N maximum=std::numeric_limits<N>::max();l->value=F(I(maximum));r->value=F(I(maximum));if(sum.linearize(b,store,out))return false;
+    dl->value=F(I(maximum));dr->value=F(I(-maximum));if(difference.linearize(b,store,out))return false;
+    return store.empty();
+  }
+  /*! @verifies PPL-SPEC-001007 Checks both bounded scalar selections, preserved symbolic dependence, unbounded selection/refusal and independent product rounding. */
+  static bool products(){
+    Box_Type b=box();Store store;F out;Trace t;auto*l=new Leaf(F(Variable(0)),t,1);auto*r=new Leaf(F(Variable(1)),t,2);Product product(l,r);
+    for(unsigned scalar:{0U,1U}){b.set_interval(Variable(scalar),I(2));b.set_interval(Variable(1-scalar),interval(2,4));
+      if(!product.linearize(b,store,out)||!error_present(out)||out.coefficient(Variable(1-scalar))==0||out.coefficient(Variable(scalar))!=0
+          ||!finite_contains(out.coefficient(Variable(1-scalar)),2*(1-pow2(-23)))||!finite_contains(out.coefficient(Variable(1-scalar)),2*(1+pow2(-23))))return false;
+      for(int value:{2,3,4}){const std::array<mpq_class,3>x=scalar==0?std::array<mpq_class,3>{{2,value,0}}:std::array<mpq_class,3>{{value,2,0}};if(!encloses(out,x,binary32(2*value)))return false;}
+    }
+    const mpq_class near=1+pow2(-23);b.set_interval(Variable(0),I(near));b.set_interval(Variable(1),I(near));
+    if(!product.linearize(b,store,out)||!encloses(out,{{near,near,0}},binary32(near*near)))return false;
+    for(auto*failed:{l,r}){failed->succeeds=false;if(product.linearize(b,store,out))return false;failed->succeeds=true;}
+    b.set_interval(Variable(0),I(UNIVERSE));b.set_interval(Variable(1),I(UNIVERSE));if(product.linearize(b,store,out))return false;
+    b.set_interval(Variable(1),I(3));if(!product.linearize(b,store,out)||out.coefficient(Variable(0))==0)return false;
+    b.set_interval(Variable(0),I(2));b.set_interval(Variable(1),I(UNIVERSE));if(!product.linearize(b,store,out)||out.coefficient(Variable(1))==0)return false;
+    const N maximum=std::numeric_limits<N>::max();l->value=F(I(maximum));r->value=F(I(2));return !product.linearize(b,store,out);
+  }
+  /*! @verifies PPL-SPEC-001008 Checks denominator-first refusal, closed zero hulls, sign-separated rays and independent quotient rounding. */
+  static bool quotients(){
+    Box_Type b=box();Store store;F out;Trace t;auto*n=new Leaf(F(Variable(0)),t,1);auto*d=new Leaf(F(Variable(1)),t,2);Quotient quotient(n,d);
+    b.set_interval(Variable(0),I(1));b.set_interval(Variable(1),I(3));
+    if(!quotient.linearize(b,store,out)||t.used!=2||t.order[0]!=2||t.order[1]!=1||!error_present(out)||!encloses(out,{{1,3,0}},binary32(mpq_class(1,3))))return false;
+    for(auto*failed:{d,n}){t.reset();failed->succeeds=false;if(quotient.linearize(b,store,out)||t.used!=(failed==d?1U:2U))return false;failed->succeeds=true;}
+    for(bool open:{false,true}){I denominator;if(open)denominator.build(i_constraint(GREATER_THAN,0),i_constraint(LESS_OR_EQUAL,2));else denominator=interval(-1,1);b.set_interval(Variable(1),denominator);t.reset();if(quotient.linearize(b,store,out)||t.used!=1)return false;}
+    for(bool negative:{false,true}){I ray;if(negative)ray.build(i_constraint(LESS_OR_EQUAL,-1));else ray.build(i_constraint(GREATER_OR_EQUAL,1));b.set_interval(Variable(1),ray);
+      if(!quotient.linearize(b,store,out)||!encloses(out,{{1,negative?-4:4,0}},mpq_class(negative?-1:1,4)))return false;}
+    b.set_interval(Variable(1),I(UNIVERSE));if(quotient.linearize(b,store,out))return false;
+    n->value=F(I(std::numeric_limits<N>::max()));d->value=F(I(std::numeric_limits<N>::denorm_min()));return !quotient.linearize(b,store,out);
+  }
+  template<class Owner>static bool binary_swaps(){
+    Trace t;{
+      Box_Type b=box();Store store;F first,second,out;Owner a(new Leaf(F(I(2)),t,1),new Leaf(F(I(3)),t,2)),z(new Leaf(F(I(5)),t,3),new Leaf(F(I(7)),t,4));
+      if(!a.linearize(b,store,first)||!z.linearize(b,store,second)||first==second)return false;
+      t.reset();a.m_swap(z);if(t.used||t.deleted||t.live!=4)return false;
+      if(!a.linearize(b,store,out)||out!=second||!z.linearize(b,store,out)||out!=first)return false;
+      t.reset();swap(a,z);if(t.used||t.deleted||t.live!=4)return false;
+      if(!a.linearize(b,store,out)||out!=first||!z.linearize(b,store,out)||out!=second)return false;
+      t.reset();a.m_swap(a);swap(z,z);if(t.used||t.deleted||t.live!=4)return false;
+      if(!a.linearize(b,store,out)||out!=first||!z.linearize(b,store,out)||out!=second)return false;
+    }
+    return t.live==0&&t.deleted==4;
+  }
+  template<class Owner>static bool unary_swaps(){
+    Trace t;{
+      Box_Type b=box();Store store;F first,second,out;Owner a(new Leaf(F(I(2)),t,1)),z(new Leaf(F(I(7)),t,2));
+      if(!a.linearize(b,store,first)||!z.linearize(b,store,second)||first==second)return false;
+      t.reset();a.m_swap(z);if(t.used||t.deleted||t.live!=2)return false;
+      if(!a.linearize(b,store,out)||out!=second||!z.linearize(b,store,out)||out!=first)return false;
+      t.reset();swap(a,z);a.m_swap(a);swap(z,z);if(t.used||t.deleted||t.live!=2)return false;
+      if(!a.linearize(b,store,out)||out!=first||!z.linearize(b,store,out)||out!=second)return false;
+    }
+    return t.live==0&&t.deleted==2;
+  }
+  /*! @verifies PPL-SPEC-001009 Checks all eight member/free swaps, both child positions, independent leaves, self-swaps and retained owner destruction. */
+  static bool swaps(){
+    if(!binary_swaps<Sum>()||!binary_swaps<Difference>()||!binary_swaps<Product>()||!binary_swaps<Quotient>()||!unary_swaps<Opposite>()||!unary_swaps<Cast>())return false;
+    Box_Type b=box();Store store;F out;Constant a(2,3),z(7,9);a.m_swap(z);if(!a.linearize(b,store,out)||out!=F(interval(7,9)))return false;swap(a,z);a.m_swap(a);swap(z,z);if(!a.linearize(b,store,out)||out!=F(interval(2,3)))return false;
+    Reference x(0),y(2);x.m_swap(y);if(!x.linearize(b,store,out)||out!=F(Variable(2)))return false;swap(x,y);x.m_swap(x);swap(y,y);return x.linearize(b,store,out)&&out==F(Variable(0));
+  }
+  /*! @verifies PPL-SPEC-001010
+      @verifies PPL-SPEC-001011 Checks exact coefficient radii and independent rational interval sums, sparse/trailing coordinates and source/result ownership. */
+  static bool helpers(){
+    F f=affine(2,-3,2);f+=F(Variable(0))*I(2);const F saved=f;F error;
+    B::relative_error(f,error);const mpq_class u=pow2(-23);
+    if(error.space_dimension()!=3||!finite_contains(error.inhomogeneous_term(),-2*u)||!finite_contains(error.inhomogeneous_term(),2*u)
+       ||!finite_contains(error.coefficient(Variable(0)),-2*u)||!finite_contains(error.coefficient(Variable(0)),2*u)
+       ||!finite_contains(error.coefficient(Variable(2)),-3*u)||!finite_contains(error.coefficient(Variable(2)),3*u)||error.coefficient(Variable(1))!=0)return false;
+    Box_Type b=box();I out;B::intervalize(f,b,out);if(out!=interval(10,18)||f!=saved)return false;
+    F zero{Variable(2)};zero*=I(0);B::intervalize(zero,b,out);if(out!=0)return false;
+    for(unsigned j=0;j<3;++j)for(int sign:{-1,1}){F value{Variable(j)};value*=I(sign);I result;B::intervalize(value,b,result);I expected=b.get_interval(Variable(j));if(sign<0)expected.neg_assign(expected);if(result!=expected)return false;}
+    F unbounded{I(UNIVERSE)};if(!B::overflows(unbounded))return false;unbounded=F(Variable(2));unbounded*=I(UNIVERSE);if(!B::overflows(unbounded)||B::overflows(saved))return false;
+    F uncertain{Variable(1)};uncertain*=interval(-4,2);uncertain+=interval(-3,5);B::relative_error(uncertain,error);
+    if(!finite_contains(error.inhomogeneous_term(),-5*u)||!finite_contains(error.inhomogeneous_term(),5*u)
+       ||!finite_contains(error.coefficient(Variable(1)),-4*u)||!finite_contains(error.coefficient(Variable(1)),4*u))return false;
+    return f==saved;
+  }
+  template<typename Format>static bool error_profile(const mpq_class&relative,const mpq_class&absolute){
+    using E=Floating_Point_Expression<I,Format>;F out;E::relative_error(F(I(1)),out);
+    const mpq_class radius=std::max(absolute,exact(std::numeric_limits<N>::denorm_min()));
+    return finite_contains(out.inhomogeneous_term(),-relative)&&finite_contains(out.inhomogeneous_term(),relative)
+      &&finite_contains(E::absolute_error,-radius)&&finite_contains(E::absolute_error,radius);
+  }
+  /*! @verifies PPL-SPEC-001010
+      @verifies PPL-SPEC-001012
+      @verifies PPL-SPEC-001013 Checks binary/hexadecimal descriptor errors, three-field support, cached references and unsupported enum rejection. */
+  static bool error_profiles(){
+    using Decimal=Floating_Point_Expression<I,Three_Field_Decimal>;
+    if(!finite_contains(Decimal::absolute_error,-1)||!finite_contains(Decimal::absolute_error,1))return false;
+    if(!error_profile<float_ieee754_half>(pow2(-10),pow2(-24))||!error_profile<float_ieee754_single>(pow2(-23),pow2(-149))
+       ||!error_profile<float_ieee754_double>(pow2(-52),pow2(-1074))||!error_profile<float_ieee754_quad>(pow2(-112),pow2(-16494))
+       ||!error_profile<float_intel_double_extended>(pow2(-63),pow2(-16445))||!error_profile<float_ibm_single>(pow2(-20),pow2(-260))
+       ||!error_profile<float_ibm_double>(pow2(-52),pow2(-260))||!error_profile<Three_Field_Single>(pow2(-23),pow2(-149)))return false;
+    const std::array<std::pair<Floating_Point_Format,int>,6>formats={{{IEEE754_HALF,-24},{IEEE754_SINGLE,-149},{IEEE754_DOUBLE,-1074},{IEEE754_QUAD,-16494},{INTEL_DOUBLE_EXTENDED,-16445},{IBM_SINGLE,-260}}};
+    std::array<const I*,6> references{};std::array<I,6> snapshots;unsigned index=0;
+    for(const auto&p:formats){const I&first=compute_absolute_error<I>(p.first);const I&second=compute_absolute_error<I>(p.first);const mpq_class radius=std::max(pow2(p.second),exact(std::numeric_limits<N>::denorm_min()));if(&first!=&second||!finite_contains(first,-radius)||!finite_contains(first,radius))return false;references[index]=&first;snapshots[index++]=first;}
+    try{compute_absolute_error<I>(IBM_DOUBLE);return false;}catch(const std::invalid_argument&){}
+    for(unsigned j=0;j<references.size();++j)if(*references[j]!=snapshots[j])return false;
+    I&mutable_error=B::absolute_error;const I before=mutable_error;mutable_error.join_assign(N(2)*before.upper());
+    Box_Type b=box();Store store;F out;Cast rounding(new Constant(0,0));const bool used=rounding.linearize(b,store,out)&&out.inhomogeneous_term()==mutable_error;
+    mutable_error=before;return used&&mutable_error==before;
+  }
+  /*! @verifies PPL-SPEC-001015 Checks target replacement and invalidation by nonzero dependency, preserving independent bindings and supplied values. */
+  static bool assignment(){
+    Reference target(1);Store store={{0,affine(1,2,3)},{1,F(I(11))},{2,affine(0,3,2)},{3,F(I(9))}};
+    F uncertain{Variable(1)};uncertain*=interval(-1,1);store.emplace(4,uncertain);
+    F next=affine(2,-2,5);const F snapshot=next;const F independent=store.at(2);target.linear_form_assign(next,store);
+    if(store.size()!=3||store.count(0)||store.at(1)!=next||store.at(2)!=independent||store.at(3)!=F(I(9))||next!=snapshot)return false;
+    next=F(I(7));target.linear_form_assign(next,store);if(store.at(1)!=next)return false;
+    F zeros{Variable(1)};zeros*=I(0);store.emplace(0,zeros);target.linear_form_assign(F(I(4)),store);
+    if(!store.count(0)||store.at(0)!=zeros)return false;
+    target.linear_form_assign(store.at(3),store);if(store.at(1)!=F(I(9))||store.at(3)!=F(I(9)))return false;
+    target.linear_form_assign(store.at(1),store);if(store.at(1)!=F(I(9)))return false;
+    const F self{Variable(1)};target.linear_form_assign(self,store);return store.at(1)==self;
+  }
+  static bool run(){
+    const std::array<std::pair<const char*,bool(*)()>,11>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}}}};
+    for(const auto&group:groups)if(!group.second()){std::cerr<<sizeof(N)<<"-byte native profile: "<<group.first<<" failed\n";return false;}return true;
+  }
+};
+#endif
+}
+int main(){
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  Init lifetime;bool result=true;
+#if PPL_SUPPORTED_FLOAT
+  result=Model<float>::run()&&result;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  result=Model<double>::run()&&result;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  result=Model<long double>::run()&&result;
+#endif
+  return result?0:1;
+#else
+  return 77;
+#endif
+}

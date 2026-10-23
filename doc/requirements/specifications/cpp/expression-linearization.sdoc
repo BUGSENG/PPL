@@ -53,8 +53,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 A successful result is a numerical enclosure promise for the original modeled state, rather than a claim about real arithmetic alone.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Use exact rational modeled arithmetic and independently rounded binary32 samples, retained input snapshots, refusal/recovery, supported native boundary profiles and entry-value alias histories; compare every successful affine enclosure at explicit valuations.
@@ -123,8 +121,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Constant interpretation belongs to the oracle; constructing its affine enclosure must not reinterpret it as an additional arithmetic operation.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check exact and non-dyadic rational payloads, dimension replacement, unbounded constant intervals, oracle refusal and recovery, without introducing coordinate queries.
@@ -197,8 +193,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Expression syntax must distinguish supported arithmetic, exact sign changes and explicit unsupported outcomes.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check both unary signs on constant and symbolic forms, nested refusal, every named unsupported binary operator and the unary exception, with independent child-query counters and preserved inputs.
@@ -269,8 +263,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Addition requires both operand-sensitive relative error and an absolute error allowance while retaining useful affine dependence.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare exact rational affine coefficients and independently rounded binary32 sums at explicit valuations, including half-ulp ties, cancellation, unequal dimensions and operand refusal; distinguish removal of each error component.
@@ -339,8 +331,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Subtraction must preserve cancellation relationships while accounting for both operands in its rounding bound.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Use independently rounded subtraction samples, cancellation and nontrivial signs, different symbolic dimensions and refusal at either operand; compare rational coefficient bounds and input snapshots.
@@ -415,8 +405,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 One operand is enclosed as a scalar interval so that the remaining affine dependence can be retained without introducing nonlinear terms.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Use independent rational products and binary32 rounding, opposite width choices, signed intervals, ties, one/two unbounded enclosures and refusal at each required query; ensure the unselected symbolic dependence remains represented.
@@ -492,8 +480,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Division requires established separation from zero before applying a reciprocal scalar enclosure and its rounding allowance.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check positive/negative and one-sided unbounded denominators, interior/closed/open-endpoint zero exclusions, denominator-first refusal and successful retry; compare exact rational quotient and independently rounded binary32 samples.
@@ -575,8 +561,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Cast reasoning depends on both modeled representability and the analyzer interval enclosure; metadata identities alone do not form a total precision order.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check widening/narrowing floating casts, exact zero/one, modeled128-bit integers without native128 arithmetic, integer-query refusal, nonrepresentable integer values and native analyzer/destination format relationships using rational rounding oracles.
@@ -652,8 +636,6 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 A known identity permits affine substitution; several possible identities require a conservative numerical union.
-The cited conference publication supplies the original interval-linearization
-model and its soundness result.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check absent/present single keys, independent copies, high valid indices, unbounded stored forms, multiple coordinate hulls, empty/refused sets and failure at first/middle/last value query followed by recovery.

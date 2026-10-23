@@ -470,6 +470,8 @@ protected:
   This compares sets of finite values, excluding infinities and NaNs.
   Neither format need include the other: the result may be true for both
   orders when precision and exponent range provide different advantages.
+
+  @satisfies PPL-SPEC-001014
 */
 bool is_less_precise_than(Floating_Point_Format f1, Floating_Point_Format f2);
 
@@ -529,6 +531,8 @@ struct Floating_Point_Error_Parameters<float_ibm_double> {
   normalized IBM hexadecimal arithmetic it is the smallest positive normal,
   \f$16^{-65}\f$, covering a result flushed to zero when the
   exponent-underflow interruption is disabled (mask bit zero).
+
+  @satisfies PPL-SPEC-001013
 */
 template <typename FP_Interval_Type>
 const FP_Interval_Type&
