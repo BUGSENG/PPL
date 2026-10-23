@@ -71,6 +71,7 @@ rejects_without_changing_receiver(Action action) {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001092 */
 bool
 refinement_rejects_outside_constraint() {
   const Constraint constraint(outside >= 0);
@@ -80,6 +81,7 @@ refinement_rejects_outside_constraint() {
   return rejected && constraint.is_equal_to(original);
 }
 
+/*! @verifies PPL-SPEC-001092 */
 bool
 refinement_rejects_outside_constraint_system() {
   Constraint_System constraints;
@@ -91,6 +93,7 @@ refinement_rejects_outside_constraint_system() {
   return rejected && constraints == original;
 }
 
+/*! @verifies PPL-SPEC-001093 */
 bool
 refinement_rejects_outside_congruence() {
   const Congruence congruence((outside %= 1) / 2);
@@ -100,6 +103,7 @@ refinement_rejects_outside_congruence() {
   return rejected && congruence == original;
 }
 
+/*! @verifies PPL-SPEC-001093 */
 bool
 refinement_rejects_outside_congruence_system() {
   Congruence_System congruences;
@@ -133,6 +137,7 @@ affine_preimage_rejects_outside_target() {
   return rejected && expression.is_equal_to(original);
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 expand_rejects_outside_variable() {
   return rejects_without_changing_receiver<TBD_Shape>([](TBD_Shape& receiver) {
@@ -140,6 +145,7 @@ expand_rejects_outside_variable() {
   });
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_rejects_outside_destination() {
   Variables_Set sources;
@@ -152,6 +158,7 @@ fold_rejects_outside_destination() {
   return rejected && sources == original;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_rejects_outside_source() {
   Variables_Set sources;
@@ -162,6 +169,7 @@ fold_rejects_outside_source() {
   return rejected && sources == original;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_rejects_destination_in_sources() {
   Variables_Set sources;
@@ -172,6 +180,7 @@ fold_rejects_destination_in_sources() {
   return rejected && sources == original;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 integer_exact_join_rejects_mismatched_dimensions() {
   // The integer-only operation is instantiated for an integral bound type,
@@ -191,6 +200,7 @@ integer_exact_join_rejects_mismatched_dimensions() {
 }
 
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 oversized_expansion_throws_length_error() {
   // The existing variable is valid.  With n=2 and m=M=max_space_dimension(),
@@ -201,6 +211,7 @@ oversized_expansion_throws_length_error() {
     });
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 zero_expansion_preserves_bounded_and_empty_receivers() {
   Constraint_System frame;

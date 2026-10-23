@@ -1,0 +1,589 @@
+[DOCUMENT]
+TITLE: C++ bounded-difference coordinate transformations
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001102
+TITLE: Unrestricted bounded-difference coordinate extension
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_space_dimensions_and_embed(m)`` shall change an entry value
+:math:`X\subseteq\mathbb{R}^n` into exactly :math:`X\times\mathbb{R}^m` in
+dimension :math:`n+m`. Original coordinates shall keep their indices and
+relationships. The fresh coordinates shall have indices :math:`n,\ldots,n+m-1`
+and be unrestricted; no fresh-to-original or fresh-to-fresh equality shall be
+imposed. Empty input shall remain empty in the new ambient dimension.
+Zero-dimensional universe shall extend to universe. Adding zero coordinates
+shall preserve the value.
+
+A requested final dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating the corresponding matrix. The
+rejection shall include counts whose mathematical sum with the current
+dimension exceeds the range of ``dimension_type``; arithmetic wraparound shall
+not turn an excessive extension into a successful smaller one.
+
+The supported coefficient profiles, real-set interpretation, initialized
+runtime, numerical-intermediate, FPU, resource and synchronization conditions
+of [LINK: PPL-SPEC-001056] shall apply. Underlying allocation and numerical
+failures may propagate; no additional rollback guarantee shall be inferred.
+Storage acquired by discarded temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void add_space_dimensions_and_embed(dimension_type m);
+<<<
+RATIONALE: >>>
+Unrestricted extension is an ordered Cartesian product with free axes, distinct from adjoining zero-valued coordinates.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independently lifted input halfspaces with all fresh coefficients zero. Include zero/one/multiple fresh coordinates, coupled old coordinates, empty/universe and both zero-dimensional values, cache histories, supported profiles, zero-count identity and oversized-count rejection.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``; ``tests/bdshapecoordinatesspec1.cc``;
+``tests/bdshapecoordinateoracle.hh``;
+``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
+``tests/BD_Shape/addspacedims1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000418
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001103
+TITLE: Zero-fixed bounded-difference coordinate extension
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_space_dimensions_and_project(m)`` shall change an entry value
+:math:`X\subseteq\mathbb{R}^n` into exactly :math:`X\times\{0\}^m` in
+dimension :math:`n+m`. Original coordinates shall keep their indices and
+relationships. Every fresh coordinate, with index :math:`n,\ldots,n+m-1`,
+shall equal zero. Empty input shall remain empty in the new dimension;
+zero-dimensional universe shall extend to the origin. Adding zero coordinates
+shall preserve the value.
+
+A requested final dimension above ``max_space_dimension()`` shall throw
+``std::length_error`` before allocating the corresponding matrix. The
+rejection shall include a mathematical sum outside ``dimension_type``'s range,
+without accepting its wrapped value.
+
+The supported coefficient profiles, real-set interpretation, initialized
+runtime, numerical-intermediate, FPU, resource and synchronization conditions
+of [LINK: PPL-SPEC-001056] shall apply. Underlying allocation and numerical
+failures may propagate; no additional rollback guarantee shall be inferred.
+Storage acquired by discarded temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void add_space_dimensions_and_project(dimension_type m);
+<<<
+RATIONALE: >>>
+Zero-fixed extension preserves the old set while adding a distinguished origin in the new coordinates.
+<<<
+VERIFICATION_CRITERIA: >>>
+Adjoin independent zero equations to lifted halfspaces; verify all unary and difference supports, old/fresh coupling, multiple zeros, empty and zero-dimensional cases, zero-count identity, cache histories and oversized-count rejection.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``; ``tests/bdshapecoordinatesspec1.cc``;
+``tests/bdshapecoordinateoracle.hh``;
+``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
+``tests/BD_Shape/addspacedims1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000418
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001104
+TITLE: Ordered Cartesian concatenation of bounded-difference values
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``concatenate_assign(other)`` shall replace an entry value
+:math:`X\subseteq\mathbb{R}^n` with exactly :math:`X\times
+Y\subseteq\mathbb{R}^{n+m}`, where :math:`Y\subseteq\mathbb{R}^m` is
+``other``'s entry value. The first :math:`n` coordinates shall belong to
+:math:`X`, followed by :math:`Y`'s coordinates in their original order.
+Cross-block consequences shall follow from Cartesian independence, rather than
+identifying coordinates with equal indices in the two operands.
+
+An empty operand shall give empty in dimension :math:`n+m`. Zero-dimensional
+universe shall be an identity on either side; zero-dimensional empty shall be
+an annihilator while retaining the sum dimension. Self concatenation shall use
+two independent copies of the entry value. A requested sum dimension above
+``max_space_dimension()`` shall throw ``std::length_error``.
+
+The supported coefficient profiles, real-set interpretation, initialized
+runtime, numerical-intermediate, FPU, resource and synchronization conditions
+of [LINK: PPL-SPEC-001056] shall apply. A distinct ``other`` shall retain its
+represented entry value; logically const cache normalization may change its
+storage. Underlying allocation and numerical failures may propagate; no
+additional rollback guarantee shall be inferred. Storage acquired by discarded
+temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void concatenate_assign(const BD_Shape& other);
+<<<
+RATIONALE: >>>
+Concatenation composes independently chosen valuations in a fixed coordinate order, including when the two source references coincide.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare disjointly lifted operand halfspaces, mixed dimensions, both zero-dimensional values, all empty positions, coupled operands, cross-block supports, repeated composition and self concatenation. Check a distinct right operand remains equivalent to its entry value and verify the dimension limit.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``; ``tests/bdshapecoordinatesspec1.cc``;
+``tests/bdshapecoordinateoracle.hh``;
+``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
+``tests/BD_Shape/concatenate1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001105
+TITLE: Existential bounded-difference coordinate removal
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``remove_space_dimensions(vars)`` shall existentially remove exactly the entry
+coordinates in ``vars``. Remaining coordinates shall be compacted in ascending
+original-index order. ``remove_higher_space_dimensions(k)`` shall
+existentially remove the suffix with indices :math:`k,\ldots,n-1`, retaining
+the original prefix order. Removal shall retain all implied relations among
+survivors, including relations whose proof uses removed coordinates.
+
+With exact computational arithmetic, both operations shall give the exact
+existential projection, which is bounded-difference representable. Rounded
+computational profiles shall give a sound projection with the closure
+precision admitted by [LINK: PPL-SPEC-001056]. Removing no coordinates shall
+preserve the entry value; removing every coordinate shall give
+zero-dimensional universe exactly when the entry value is nonempty, otherwise
+zero-dimensional empty. Empty inputs shall retain emptiness in the reduced
+dimension.
+
+An element of ``vars`` outside the entry dimension, or ``k`` greater than that
+dimension, shall throw ``std::invalid_argument``. Empty selections and a
+suffix length of zero shall also apply to zero-dimensional values.
+
+The supported coefficient profiles, real-set interpretation, initialized
+runtime, numerical-intermediate, FPU, resource and synchronization conditions
+of [LINK: PPL-SPEC-001056] shall apply. The supplied ``Variables_Set`` shall
+retain its own valid-use contract and shall remain unchanged. Underlying
+allocation and numerical failures may propagate; no additional rollback
+guarantee shall be inferred. Storage acquired by discarded temporaries shall
+be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void remove_space_dimensions(const Variables_Set& vars);
+   void remove_higher_space_dimensions(dimension_type k);
+<<<
+RATIONALE: >>>
+Projection must preserve paths and equalities through eliminated coordinates, rather than simply deleting their explicitly stored restrictions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Eliminate selected columns from raw rational halfspaces independently, compact survivors and compare all primitive supports. Include nonadjacent selections, implied surviving relations, equalities, all/none removal, empty/lazy-empty and universe, cached/uncached descriptions, repeated removal and invalid dimensions.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``; ``tests/bdshapecoordinatesspec1.cc``;
+``tests/bdshapecoordinateoracle.hh``;
+``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
+``tests/BD_Shape/removespacedims1.cc``; ``tests/BD_Shape/addspacedims1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001106
+TITLE: Injective partial remapping of bounded-difference coordinates
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``map_space_dimensions(mapping)`` shall existentially discard every entry
+coordinate outside the mapping domain and place each surviving coordinate
+:math:`i` at target index :math:`f(i)`. For a positive-dimensional receiver,
+the admitted mapping shall be a partial injection from the entry indices
+:math:`0,\ldots,n-1`, with image exactly :math:`0,\ldots,m-1` for some
+:math:`m\leq n`. The result shall have dimension :math:`m`; an empty mapping
+shall project to the zero-dimensional value.
+
+With exact computational arithmetic, the result shall equal the projected and
+relabeled entry set. Rounded profiles shall retain the projection precision of
+[LINK: PPL-SPEC-001105]. Empty and universe values shall retain those meanings
+in the mapped dimension. An identity mapping shall preserve the value; a
+permutation shall retain all renamed relations.
+
+The mapping type shall supply logically const ``has_empty_codomain()``,
+``max_in_codomain()`` and ``maps(i,j)`` queries with the meanings of [LINK:
+PPL-SPEC-000004], [LINK: PPL-SPEC-000005] and [LINK: PPL-SPEC-000006]. A
+zero-dimensional input shall remain unchanged and require no mapping query;
+mapping-value restrictions shall apply only to positive-dimensional receivers.
+Otherwise ``has_empty_codomain()`` shall be queried first; when true, neither
+remaining query shall be called. When false, the maximum shall be queried
+before mappings are consumed. Queries shall describe one stable mapping
+throughout the call. No specific number or order of individual ``maps``
+queries shall be required. Violating injectivity, source bounds, contiguous
+image or query consistency shall be outside the admitted interface.
+
+The supported coefficient profiles, real-set interpretation, initialized
+runtime, numerical-intermediate, FPU, resource and synchronization conditions
+of [LINK: PPL-SPEC-001056] shall apply. The supplied mapping shall remain live
+and describe a stable partial function. Exceptions escaping its queries shall
+propagate. After a query exception, destruction shall release owned storage,
+and assigning a complete valid value to the destination shall be supported
+before further geometric use. Underlying allocation and numerical failures may
+propagate; no additional rollback guarantee shall be inferred. Storage
+acquired by discarded temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   template <typename Partial_Function>
+   void map_space_dimensions(const Partial_Function& mapping);
+
+The admitted ``Partial_Function`` type shall provide these const queries:
+
+.. code-block:: cpp
+
+   bool has_empty_codomain() const;
+   dimension_type max_in_codomain() const;
+   bool maps(dimension_type source, dimension_type& target) const;
+<<<
+RATIONALE: >>>
+Mapping combines existential projection with a permutation; its query protocol also permits lightweight user-supplied mapping objects.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently eliminate and permute coordinates for every small contiguous-image injection, including nonadjacent domains, permutations, empty and identity maps, implied relations, empty/zero-dimensional and cached values. Use a custom query recorder to verify mandatory ordering and forbidden queries after an empty answer, and check source mapping preservation.
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``; ``tests/bdshapecoordinatesspec1.cc``;
+``tests/bdshapecoordinateoracle.hh``;
+``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
+``tests/BD_Shape/mapspacedims1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000419
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001107
+TITLE: Bounded-difference coordinate expansion by independent fibers
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an existing coordinate :math:`v<n`, ``expand_space_dimension(var,m)``
+shall append :math:`m` coordinates in positions :math:`n,\ldots,n+m-1` and
+retain original coordinate positions. Let :math:`X\subseteq\mathbb{R}^n` be
+the entry set and let :math:`u[v\leftarrow a]` denote replacing coordinate
+:math:`v` of the old-coordinate prefix of :math:`u` by :math:`a`. The declared
+bounded-difference result shall be the independent-fiber relation
+
+.. math::
+
+   \left\{u\in\mathbb{R}^{n+m}\ \mid
+   (u_0,\ldots,u_{n-1})\in X\ \land
+   \bigwedge_{j=n}^{n+m-1}u[v\leftarrow u_j]\in X\right\}.
+
+Thus every replica shall reproduce the selected coordinate's restrictions
+against retained original coordinates. Neither equality with the original
+selected coordinate nor equality among replicas shall be imposed unless
+implied by those restrictions. This result shall contain the generic
+common-replica coordinate-expansion relation of [LINK: PPL-LLR-000444]. Each
+new coordinate shall have independently owned storage.
+
+The relation above is itself bounded-difference representable. Exact copying
+of admitted entry bounds shall preserve it; any delegated computational
+rounding shall retain the supported numerical guarantees of [LINK:
+PPL-SPEC-001056]. Empty input shall remain empty. Adding zero replicas shall
+preserve the value after checking that ``var`` is an existing coordinate. An
+invalid coordinate shall throw ``std::invalid_argument`` even for zero
+replicas or empty input. A final dimension above ``max_space_dimension()``
+shall throw ``std::length_error``.
+
+The supported coefficient profiles, real-set interpretation, initialized
+runtime, numerical-intermediate, FPU, resource and synchronization conditions
+of [LINK: PPL-SPEC-001056] shall apply. The supplied ``Variable`` shall retain
+its own valid-use contract. Underlying allocation and numerical failures may
+propagate; no additional rollback guarantee shall be inferred. Storage
+acquired by discarded temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void expand_space_dimension(Variable var, dimension_type m);
+<<<
+RATIONALE: >>>
+Independent fibers preserve relationships with retained coordinates while allowing distinct choices for the original selected coordinate and its replicas.
+<<<
+VERIFICATION_CRITERIA: >>>
+Generate each replica relation by independently substituting its coordinate into source halfspaces. Check all primitive supports and common-replica containment separately, multiple replicas with distinct values, source/retained correlations, forced equalities, empty/universe, zero replicas and invalid/oversized requests.
+<<<
+BIBLIOGRAPHY: >>>
+GopanDMDRS04 | Sections 4.3 and 4.5, expansion and weakly relational implementation (author PDF page indices 7-9, zero-based).
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``; ``tests/bdshapecoordinatesspec1.cc``;
+``tests/bdshapecoordinateoracle.hh``;
+``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
+``tests/BD_Shape/expandspacedim1.cc``; ``tests/BD_Shape/dimensioncontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001108
+TITLE: Alternative-coordinate folding of bounded-difference values
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``fold_space_dimensions(vars,dest)`` shall combine the alternatives obtained
+by keeping the original destination value or replacing it by the value of any
+entry coordinate in ``vars``, then remove every folded coordinate. Surviving
+indices, including the destination's new index, shall be compacted in
+ascending original order. Other surviving coordinates shall keep their entry
+meanings within each alternative.
+
+With exact computational arithmetic, the result shall be the least
+bounded-difference enclosure of that union of alternatives. In particular, its
+unary and difference bounds shall be the corresponding suprema over all
+alternatives. Rounded profiles shall retain a sound enclosure and their
+admitted closure and numerical precision under [LINK: PPL-SPEC-001056]. The
+union need not be convex or itself bounded-difference representable. Empty
+input shall remain empty in the reduced dimension. Empty ``vars`` shall
+preserve the value after validating the destination coordinate.
+
+The destination and every folded coordinate shall be inside the entry space,
+and the destination shall not belong to ``vars``. An invalid coordinate or
+selection containing the destination shall throw ``std::invalid_argument``.
+The ``Variables_Set`` selection shall remain unchanged.
+
+The supported coefficient profiles, real-set interpretation, initialized
+runtime, numerical-intermediate, FPU, resource and synchronization conditions
+of [LINK: PPL-SPEC-001056] shall apply. The supplied ``Variable`` and
+``Variables_Set`` shall retain their own valid-use contracts. Underlying
+allocation and numerical failures may propagate; no additional rollback
+guarantee shall be inferred. Storage acquired by discarded temporaries shall
+be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
+<<<
+RATIONALE: >>>
+Folding joins alternative destination values and then projects away source axes; it is neither simultaneous equality nor an injective renaming.
+<<<
+VERIFICATION_CRITERIA: >>>
+Project each destination-substitution alternative independently and maximize each supported normal over the alternatives. Include multiple folded coordinates, destination before/between/after removed indices, coupled/empty/universe and zero selections, representation histories, rounded profiles and all invalid selections.
+<<<
+BIBLIOGRAPHY: >>>
+GopanDMDRS04 | Sections 4.2 and 4.5, folding and weakly relational implementation (author PDF page indices 6-9, zero-based).
+<<<
+SOURCE: >>>
+``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
+``src/BD_Shape_templates.hh``; ``tests/bdshapecoordinatesspec1.cc``;
+``tests/bdshapecoordinateoracle.hh``;
+``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
+``tests/BD_Shape/foldspacedims1.cc``; ``tests/BD_Shape/expandspacedim1.cc``; ``tests/BD_Shape/dimensioncontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

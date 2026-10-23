@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 expand_universe_with_unconstrained_axis() {
   Variable A(0);
@@ -42,6 +43,7 @@ expand_universe_with_unconstrained_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 expand_empty_shape_preserves_emptiness() {
   //  Variable A(0);
@@ -62,6 +64,7 @@ expand_empty_shape_preserves_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 zero_expansion_preserves_constraints() {
   Variable A(0);
@@ -89,6 +92,7 @@ zero_expansion_preserves_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 expand_empty_shape_with_recorded_constraints() {
   Variable A(0);
@@ -112,6 +116,7 @@ expand_empty_shape_with_recorded_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 duplicate_nonnegative_axis_constraints() {
   Variable A(0);
@@ -139,6 +144,7 @@ duplicate_nonnegative_axis_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 duplicate_axis_into_two_new_coordinates() {
   Variable A(0);
@@ -169,6 +175,7 @@ duplicate_axis_into_two_new_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 expand_bounded_and_fixed_axes_successively() {
   Variable A(0);
@@ -206,6 +213,7 @@ expand_bounded_and_fixed_axes_successively() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001107 */
 bool
 expand_empty_bounded_axis() {
   Variable A(0);
@@ -230,6 +238,8 @@ expand_empty_bounded_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001107
+    @verifies PPL-SPEC-001108 */
 bool
 check_exact_bd_expansion_and_fold(const BD_Shape<mpq_class>& source,
                                   Variable variable, dimension_type added,
@@ -269,6 +279,8 @@ check_exact_bd_expansion_and_fold(const BD_Shape<mpq_class>& source,
     && C_Polyhedron(source.constraints()) == original_literal;
 }
 
+/*! @verifies PPL-SPEC-001107
+    @verifies PPL-SPEC-001108 */
 bool
 expanded_difference_band_copies_have_independent_offsets() {
   const Variable A(0), B(1), C(2), D(3);
@@ -289,6 +301,8 @@ expanded_difference_band_copies_have_independent_offsets() {
   return check_exact_bd_expansion_and_fold(source, A, 2, expanded, original, 4);
 }
 
+/*! @verifies PPL-SPEC-001107
+    @verifies PPL-SPEC-001108 */
 bool
 expanded_difference_equality_forces_copies_to_coincide() {
   const Variable A(0), B(1), C(2), D(3), E(4);

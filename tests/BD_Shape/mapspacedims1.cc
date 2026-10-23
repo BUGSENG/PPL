@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 empty_mapping_projects_universe_to_zero_dimensions() {
   Partial_Function function;
@@ -43,6 +44,7 @@ empty_mapping_projects_universe_to_zero_dimensions() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 empty_mapping_preserves_emptiness() {
   Partial_Function function;
@@ -63,6 +65,7 @@ empty_mapping_preserves_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 permutation_mapping_resizes_empty_shape() {
   Partial_Function function;
@@ -85,6 +88,7 @@ permutation_mapping_resizes_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 retain_and_compact_selected_axes() {
   Variable x(0);
@@ -118,6 +122,7 @@ retain_and_compact_selected_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 project_onto_last_axis() {
   Variable x(0);
@@ -150,6 +155,7 @@ project_onto_last_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 project_and_reorder_remaining_axes() {
   Variable x(0);
@@ -185,6 +191,7 @@ project_and_reorder_remaining_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 swap_bounded_coordinates() {
   Variable x(0);
@@ -216,6 +223,7 @@ swap_bounded_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 reorder_fixed_and_nonnegative_coordinates() {
   Variable A(0);
@@ -254,6 +262,7 @@ reorder_fixed_and_nonnegative_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 ignore_unused_mapping_entries_in_zero_dimensions() {
   Partial_Function function;
@@ -285,6 +294,7 @@ map_matches(const Shape& actual, const Shape& known) {
 }
 
 // Reversal moves every unary bound and both directed relational cells.
+/*! @verifies PPL-SPEC-001106 */
 bool
 map_reverse_and_inverse() {
   Variable A(0), B(1), C(2), D(3);
@@ -322,6 +332,7 @@ map_reverse_and_inverse() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 map_asymmetric_four_cycle() {
   Variable A(0), B(1), C(2), D(3);
@@ -355,6 +366,7 @@ map_asymmetric_four_cycle() {
 }
 
 // Eliminating B and D leaves intervals [A-1,C+2] and [C-3,E+4].
+/*! @verifies PPL-SPEC-001106 */
 bool
 map_project_two_mediators() {
   Variable A(0), B(1), C(2), D(3), E(4);
@@ -386,6 +398,7 @@ map_project_two_mediators() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 map_pending_negative_cycle() {
   Variable A(0), B(1), C(2);
@@ -408,6 +421,7 @@ map_pending_negative_cycle() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 map_all_removed_and_zero_dimensional() {
   Variable A(0), B(1), C(2);
@@ -439,6 +453,7 @@ map_all_removed_and_zero_dimensional() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 map_reduced_identity_then_new_constraint() {
   Variable A(0), B(1), C(2);
@@ -466,6 +481,7 @@ map_reduced_identity_then_new_constraint() {
   return map_matches(shape, known);
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 map_successive_partial_projections() {
   Variable A(0), B(1), C(2), D(3), E(4);
@@ -495,6 +511,7 @@ map_successive_partial_projections() {
   return map_matches(shape, known) && map_matches(direct, known);
 }
 
+/*! @verifies PPL-SPEC-001106 */
 bool
 map_sparse_source_dense_target() {
   Variable A(0), C(2), F(5), B(1);

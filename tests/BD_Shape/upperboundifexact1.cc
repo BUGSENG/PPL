@@ -28,6 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
   TBD_Shape bds_empty(0, EMPTY);
@@ -64,6 +65,7 @@ zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 separated_rectangles_reject_exact_hull() {
   Variable x(0);
@@ -95,6 +97,7 @@ separated_rectangles_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 touching_rectangles_have_exact_hull() {
   Variable x(0);
@@ -130,6 +133,7 @@ touching_rectangles_have_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 contained_singleton_has_exact_hull() {
   Variable x(0);
@@ -159,6 +163,7 @@ contained_singleton_has_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 separated_horizontal_components_reject_exact_hull() {
   Variable x(0);
@@ -187,6 +192,7 @@ separated_horizontal_components_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 crossing_lines_reject_exact_hull() {
   Variable x(0);
@@ -212,6 +218,7 @@ crossing_lines_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 incomparable_halfspaces_reject_exact_hull() {
   Variable x(0);
@@ -237,6 +244,7 @@ incomparable_halfspaces_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 opposite_difference_halfspaces_cover_universe() {
   Variable x(0);
@@ -262,6 +270,7 @@ opposite_difference_halfspaces_cover_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 complementary_difference_cuts_restore_exact_hull() {
   Variable x(0);
@@ -295,6 +304,7 @@ complementary_difference_cuts_restore_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 adjacent_real_pieces_leave_difference_gap() {
   Variable x(0);
@@ -327,6 +337,7 @@ adjacent_real_pieces_leave_difference_gap() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 high_dimensional_cubes_have_exact_overlap_hull() {
   // const dimension_type dim = 500;
@@ -363,6 +374,7 @@ high_dimensional_cubes_have_exact_overlap_hull() {
 }
 
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 exact_hull_discovers_projected_rounded_emptiness() {
   typedef TBD_Shape::coefficient_type N;
@@ -401,6 +413,7 @@ exact_hull_discovers_projected_rounded_emptiness() {
 // Expected decisions come from the literal cover proofs and midpoint witnesses
 // below. Compare the resulting sets independently of the graph representation,
 // and check both operand orders without modifying either donor.
+/*! @verifies PPL-SPEC-001098 */
 bool
 check_literal_join(const char* label, const Constraint_System& left_cs,
                    const Constraint_System& right_cs,
@@ -562,6 +575,7 @@ join_containment_with_shared_cycle() {
 // Each coefficient is an exactly represented input bound.  Opposite
 // operand points have a midpoint outside both sets, so their union is
 // nonconvex independently of the implementation's closure and join.
+/*! @verifies PPL-SPEC-001098 */
 template <typename T>
 bool
 join_bound_overflow_for(bool capped) {
@@ -651,6 +665,7 @@ join_finite_rhs_overflow() {
   return join_bound_overflow(true);
 }
 
+/*! @verifies PPL-SPEC-001098 */
 template <typename T>
 bool
 join_finite_rounding_gap_for() {
@@ -714,6 +729,7 @@ join_finite_rounding_gap() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 template <typename T>
 bool
 join_large_difference_cover_for(bool overflow) {
@@ -803,6 +819,7 @@ join_finite_equal_sum_cover() {
 }
 
 // Dimension compatibility is checked even for zero-dimensional and empty sets.
+/*! @verifies PPL-SPEC-001098 */
 bool
 join_dimension_error_preserves_sets() {
   for (dimension_type left_dim : {0U, 1U, 3U}) {
@@ -827,6 +844,7 @@ join_dimension_error_preserves_sets() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 join_positive_dimensional_empty_identity() {
   const Variable A(0), B(1), C(2);
@@ -859,6 +877,7 @@ join_positive_dimensional_empty_identity() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 join_self_alias_preserves_set() {
   const Variable A(0), B(1), C(2);
@@ -883,6 +902,7 @@ join_self_alias_preserves_set() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001098 */
 bool
 join_failed_gap_then_exact_recovery() {
   const Variable A(0), B(1), C(2);
@@ -912,6 +932,7 @@ join_failed_gap_then_exact_recovery() {
 
 // Independently solve the two equal-slack equations for rational intervals.
 // These exact LP controls do not call the disabled private BFT algorithm.
+/*! @verifies PPL-SPEC-001098 */
 template <typename T>
 bool
 interval_join_with_equal_slack_lp(int left_upper_n, int left_upper_d,
@@ -1009,6 +1030,7 @@ join_scaled_rational_slacks_preserve_gap_sign() {
 // C_Polyhedron exact-hull test uses the active BFT algorithm; the ordinary
 // rational BD operation uses BHZ09. Build their inputs independently from
 // the original constraints, and also check literal hulls and decisions below.
+/*! @verifies PPL-SPEC-001098 */
 bool
 check_exact_polyhedral_reference(const char* label, dimension_type dimension,
                                 const Constraint_System& left_cs,

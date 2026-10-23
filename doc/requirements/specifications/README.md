@@ -1702,6 +1702,39 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001075 | Best bounded-difference enclosure of rational grids |
 | PPL-SPEC-001076 | Best bounded-difference enclosure of octagonal shapes |
 
+## C++ bounded-difference refinement and lattice operations
+
+[C++ bounded-difference refinement and lattice operations](cpp/bd-shape-operations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001090 | Addition of admitted bounded-difference constraints |
+| PPL-SPEC-001091 | Addition of bounded-difference congruences |
+| PPL-SPEC-001092 | Conservative constraint refinement |
+| PPL-SPEC-001093 | Conservative congruence refinement |
+| PPL-SPEC-001094 | Forgetting one coordinate without removing it |
+| PPL-SPEC-001095 | Forgetting a coordinate set simultaneously |
+| PPL-SPEC-001096 | Exact intersection of compatible shapes |
+| PPL-SPEC-001097 | Conservative and exact-arithmetic upper bounds |
+| PPL-SPEC-001098 | Certified set-theoretic union |
+| PPL-SPEC-001099 | Certified integer-point union |
+| PPL-SPEC-001100 | Least closed bounded-difference abstraction of subtraction |
+| PPL-SPEC-001101 | Meet-preserving simplification in a context |
+
+## C++ bounded-difference coordinate transformations
+
+[C++ bounded-difference coordinate transformations](cpp/bd-shape-coordinates.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001102 | Unrestricted bounded-difference coordinate extension |
+| PPL-SPEC-001103 | Zero-fixed bounded-difference coordinate extension |
+| PPL-SPEC-001104 | Ordered Cartesian concatenation of bounded-difference values |
+| PPL-SPEC-001105 | Existential bounded-difference coordinate removal |
+| PPL-SPEC-001106 | Injective partial remapping of bounded-difference coordinates |
+| PPL-SPEC-001107 | Bounded-difference coordinate expansion by independent fibers |
+| PPL-SPEC-001108 | Alternative-coordinate folding of bounded-difference values |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 zero_dimensional_integer_hulls_handle_all_degenerate_pairs() {
   BD_Shape<mpz_class> bds_empty(0, EMPTY);
@@ -61,6 +62,7 @@ zero_dimensional_integer_hulls_handle_all_degenerate_pairs() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 separated_integer_rectangles_reject_exact_hull() {
   Variable x(0);
@@ -93,6 +95,7 @@ separated_integer_rectangles_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 touching_integer_rectangles_have_exact_hull() {
   Variable x(0);
@@ -129,6 +132,7 @@ touching_integer_rectangles_have_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 contained_singleton_has_exact_integer_hull() {
   Variable x(0);
@@ -159,6 +163,7 @@ contained_singleton_has_exact_integer_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 separated_horizontal_integer_components_reject_exact_hull() {
   Variable x(0);
@@ -188,6 +193,7 @@ separated_horizontal_integer_components_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 crossing_integer_lines_reject_exact_hull() {
   Variable x(0);
@@ -214,6 +220,7 @@ crossing_integer_lines_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 incomparable_integer_halfspaces_reject_exact_hull() {
   Variable x(0);
@@ -240,6 +247,7 @@ incomparable_integer_halfspaces_reject_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 opposite_integer_difference_halfspaces_cover_universe() {
   Variable x(0);
@@ -266,6 +274,7 @@ opposite_integer_difference_halfspaces_cover_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 complementary_integer_cuts_restore_exact_hull() {
   Variable x(0);
@@ -300,6 +309,7 @@ complementary_integer_cuts_restore_exact_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 high_dimensional_integer_cubes_have_exact_overlap_hull() {
   // const dimension_type dim = 500;
@@ -335,6 +345,7 @@ high_dimensional_integer_cubes_have_exact_overlap_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 adjacent_integer_pieces_fill_difference_cut() {
   Variable x(0);
@@ -372,6 +383,7 @@ adjacent_integer_pieces_fill_difference_cut() {
 }
 
 
+/*! @verifies PPL-SPEC-001099 */
 bool
 exact_integer_hull_discovers_overflow_hidden_emptiness() {
   const Variable A(0), B(1), C(2), D(3);

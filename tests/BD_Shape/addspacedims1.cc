@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001102 */
 bool
 constrain_new_axis_after_embedding() {
   Variable x(0);
@@ -51,6 +52,7 @@ constrain_new_axis_after_embedding() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001102 */
 bool
 embed_empty_shapes_to_same_dimension() {
   TBD_Shape bds1(0, EMPTY);
@@ -70,6 +72,7 @@ embed_empty_shapes_to_same_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001102 */
 bool
 embed_zero_dimensional_universe() {
   TBD_Shape bds(0, UNIVERSE);
@@ -87,6 +90,7 @@ embed_zero_dimensional_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001103 */
 bool
 zero_dimensional_projection_creates_origin() {
   Variable A(0);
@@ -113,6 +117,7 @@ zero_dimensional_projection_creates_origin() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001103 */
 bool
 projecting_no_dimensions_preserves_constraints() {
   Variable A(0);
@@ -136,6 +141,7 @@ projecting_no_dimensions_preserves_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001103 */
 bool
 project_new_coordinates_of_universe_to_zero() {
   //Variable A(0);
@@ -161,6 +167,8 @@ project_new_coordinates_of_universe_to_zero() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001102
+    @verifies PPL-SPEC-001105 */
 bool
 embed_after_removing_higher_dimensions() {
   TBD_Shape bds(10, UNIVERSE);
@@ -171,6 +179,7 @@ embed_after_removing_higher_dimensions() {
   return bds == TBD_Shape(11, UNIVERSE);
 }
 
+/*! @verifies PPL-SPEC-001103 */
 bool
 project_new_coordinates_preserves_existing_bound() {
   Variable x(0);
@@ -197,6 +206,7 @@ project_new_coordinates_preserves_existing_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001103 */
 bool
 project_empty_shapes_to_same_dimension() {
   TBD_Shape bds1(0, EMPTY);
@@ -216,6 +226,7 @@ project_empty_shapes_to_same_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001103 */
 bool
 project_empty_zero_dimensional_shape() {
   TBD_Shape bds(0, EMPTY);
@@ -233,6 +244,7 @@ project_empty_zero_dimensional_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001103 */
 bool
 projected_new_coordinates_are_all_zero() {
   Variable A(0);
@@ -259,6 +271,8 @@ projected_new_coordinates_are_all_zero() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001102
+    @verifies PPL-SPEC-001103 */
 bool
 adding_no_dimensions_preserves_interval() {
   Variable A(0);
@@ -283,6 +297,7 @@ adding_no_dimensions_preserves_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001102 */
 bool
 embed_reduced_shape_and_constrain_new_axis() {
   Variable x(0);

@@ -25,6 +25,7 @@ namespace {
 
 // Compare exact intersections, independently of the simplification algorithm.
 // When self is true, the saved context is the original value of x.
+/*! @verifies PPL-SPEC-001101 */
 bool
 check_context_simplification(TBD_Shape x, const TBD_Shape& y,
                              bool self = false) {
@@ -46,6 +47,7 @@ check_context_simplification(TBD_Shape x, const TBD_Shape& y,
     && (result || expected.is_empty());
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 disjoint_translated_square_needs_one_separating_halfspace() {
   Variable x(0);
@@ -75,6 +77,7 @@ disjoint_translated_square_needs_one_separating_halfspace() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 disjoint_diagonal_translation_retains_heuristic_upper_bounds() {
   Variable x(0);
@@ -109,6 +112,7 @@ disjoint_diagonal_translation_retains_heuristic_upper_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 stronger_interval_context_removes_all_input_bounds() {
   Variable x(0);
@@ -139,6 +143,7 @@ stronger_interval_context_removes_all_input_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 context_removes_implied_rectangle_and_fixed_axis_bounds() {
   Variable i(0);
@@ -174,6 +179,7 @@ context_removes_implied_rectangle_and_fixed_axis_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 context_keeps_only_missing_direction_of_fixed_coordinate() {
   Variable i(0);
@@ -206,6 +212,7 @@ context_keeps_only_missing_direction_of_fixed_coordinate() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 context_supplies_fixed_axis_and_implied_lower_bound() {
   Variable A(0);
@@ -235,6 +242,7 @@ context_supplies_fixed_axis_and_implied_lower_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 empty_zero_dimensional_input_stays_empty_against_universe() {
   TBD_Shape bds1(0, EMPTY);
@@ -255,6 +263,7 @@ empty_zero_dimensional_input_stays_empty_against_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 universe_input_needs_no_context_constraints() {
   Variable A(0);
@@ -279,6 +288,7 @@ universe_input_needs_no_context_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 weaker_context_removes_only_shared_fixed_coordinate() {
   Variable i(0);
@@ -368,6 +378,7 @@ empty_input_finds_unary_or_difference_separator() {
   return check_context_simplification(TBD_Shape(2, EMPTY), TBD_Shape(2));
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 finite_extrema_limit_representable_empty_input_separators() {
   const Variable A(0);
@@ -415,6 +426,7 @@ finite_extrema_limit_representable_empty_input_separators() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 unsigned_bounds_cannot_represent_negative_separator() {
   // A finite positive unsigned bound has no finite negative opposite.
@@ -477,6 +489,7 @@ independent_equality_classes_process_implied_directions() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001101 */
 bool
 dimension_mismatch_preserves_both_operands() {
   const Variable A(0);
@@ -610,6 +623,7 @@ rounded_context_constants(Coefficient& large) {
   }
 }
 
+/*! @verifies PPL-SPEC-001101 */
 template <typename T>
 bool
 rounded_context_literal(const Constraint_System& input,

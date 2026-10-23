@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001097 */
 bool
 hull_keeps_shared_unary_and_difference_bounds() {
   Variable x1(0);
@@ -57,6 +58,7 @@ hull_keeps_shared_unary_and_difference_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001097 */
 bool
 hull_joins_rectangles_with_difference_constraints() {
   Variable x(0);
@@ -94,6 +96,7 @@ hull_joins_rectangles_with_difference_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001097 */
 bool
 hull_with_empty_right_operand_preserves_shape() {
   Variable x(0);
@@ -125,6 +128,7 @@ hull_with_empty_right_operand_preserves_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001097 */
 bool
 hull_tightens_all_closed_difference_bounds() {
   Variable A(0);
@@ -162,6 +166,7 @@ hull_tightens_all_closed_difference_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001097 */
 bool
 reject_hull_with_smaller_dimension() {
   TBD_Shape bds1(12);
@@ -182,6 +187,7 @@ reject_hull_with_smaller_dimension() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001097 */
 bool
 reject_hull_with_larger_dimension() {
   Variable x(0);
@@ -207,6 +213,7 @@ reject_hull_with_larger_dimension() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001097 */
 bool
 empty_receiver_hull_copies_nonempty_operand() {
   Variable A(0);
@@ -233,6 +240,7 @@ empty_receiver_hull_copies_nonempty_operand() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001097 */
 bool
 hull_after_minimization_drops_unshared_bound() {
   Variable A(0);

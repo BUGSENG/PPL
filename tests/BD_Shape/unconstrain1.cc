@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001094 */
 bool
 unconstrain_single_axis_of_empty_shape() {
   Variable A(0);
@@ -41,6 +42,7 @@ unconstrain_single_axis_of_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001095 */
 bool
 unconstrain_all_axes_of_empty_shape() {
   Variable A(0);
@@ -60,6 +62,7 @@ unconstrain_all_axes_of_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001094 */
 bool
 unconstrain_equal_axis_preserves_implied_bound() {
   Variable A(0);
@@ -82,6 +85,7 @@ unconstrain_equal_axis_preserves_implied_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001095 */
 bool
 unconstrain_axis_set_preserves_implied_bound() {
   Variable A(0);
@@ -105,6 +109,7 @@ unconstrain_axis_set_preserves_implied_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001095 */
 bool
 empty_axis_set_preserves_zero_dimensional_empty_shape() {
   TBD_Shape bds(0, EMPTY);
@@ -122,6 +127,7 @@ empty_axis_set_preserves_zero_dimensional_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001095 */
 bool
 empty_axis_set_preserves_zero_dimensional_universe() {
   TBD_Shape bds(0);
@@ -139,6 +145,7 @@ empty_axis_set_preserves_zero_dimensional_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001094 */
 bool
 reject_far_out_of_space_axis() {
   try {
@@ -160,6 +167,7 @@ reject_far_out_of_space_axis() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001095 */
 bool
 reject_axis_set_containing_out_of_space_axis() {
   try {
@@ -182,6 +190,7 @@ reject_axis_set_containing_out_of_space_axis() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001095 */
 bool
 unconstrain_multiple_axes_preserves_other_bounds() {
   Variable A(0);
@@ -212,6 +221,7 @@ unconstrain_multiple_axes_preserves_other_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001094 */
 bool
 reject_axis_equal_to_space_dimension() {
   try {

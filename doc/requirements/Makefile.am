@@ -162,6 +162,8 @@ specifications/cpp/interval-boundary-updates.sdoc \
 specifications/cpp/interval-boundary-arithmetic.sdoc \
 specifications/cpp/bd-shape-values.sdoc \
 specifications/cpp/bd-shape-conversions.sdoc \
+specifications/cpp/bd-shape-operations.sdoc \
+specifications/cpp/bd-shape-coordinates.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

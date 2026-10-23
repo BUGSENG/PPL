@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 concatenate_disjoint_coordinate_blocks() {
   // Variable x1(0);
@@ -65,6 +66,7 @@ concatenate_disjoint_coordinate_blocks() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 empty_zero_dimensional_left_operand_absorbs_product() {
   Variable x(0);
@@ -90,6 +92,7 @@ empty_zero_dimensional_left_operand_absorbs_product() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 zero_dimensional_universe_preserves_left_operand() {
   Variable x(0);
@@ -122,6 +125,7 @@ zero_dimensional_universe_preserves_left_operand() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 concatenate_orthant_and_bounded_rectangle() {
   Variable A(0);
@@ -166,6 +170,7 @@ concatenate_orthant_and_bounded_rectangle() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 empty_zero_dimensional_right_operand_absorbs_product() {
   Variable x(0);
@@ -194,6 +199,7 @@ empty_zero_dimensional_right_operand_absorbs_product() {
 
 // The singleton zero-dimensional universe is the Cartesian-product unit.
 // Its left occurrence must enter the ordinary nonempty concatenation path.
+/*! @verifies PPL-SPEC-001104 */
 bool
 zero_dimensional_universe_as_left_operand_preserves_the_complete_right_shape() {
   const Variable A(0), B(1), C(2);
@@ -224,6 +230,7 @@ zero_dimensional_universe_as_left_operand_preserves_the_complete_right_shape() {
 
 
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 zero_dimensional_unit_between_nonempty_factors_preserves_product_associativity() {
   const Variable A(0), B(1), C(2);
@@ -256,6 +263,7 @@ zero_dimensional_unit_between_nonempty_factors_preserves_product_associativity()
     && first == TBD_Shape(first_rows) && last == TBD_Shape(last_rows);
 }
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 concatenating_free_blocks_after_the_zero_dimensional_unit_keeps_exact_coordinate_offsets() {
   const Variable A(0), B(1);
@@ -277,6 +285,7 @@ concatenating_free_blocks_after_the_zero_dimensional_unit_keeps_exact_coordinate
     && !actual.constrains(Variable(2)) && !actual.constrains(Variable(3));
 }
 
+/*! @verifies PPL-SPEC-001104 */
 template <typename Raw>
 bool
 minimal_right_empty_product() {
@@ -288,6 +297,7 @@ minimal_right_empty_product() {
   return left.space_dimension() == 3 && left.is_empty() && left.OK();
 }
 
+/*! @verifies PPL-SPEC-001104 */
 template <typename Raw>
 bool
 cartesian_empty_product_table() {
@@ -350,6 +360,7 @@ cartesian_empty_product_table() {
 
 // An independent oracle: these constraints are literal coordinates of
 // X x X, rather than a copied or concatenated instance of X.
+/*! @verifies PPL-SPEC-001104 */
 template <typename Raw>
 bool
 self_product_table() {
@@ -414,6 +425,7 @@ self_product_table() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 self_products_preserve_emptiness_and_coordinate_constraints() {
   bool ok = self_product_table<mpq_class>();
@@ -430,6 +442,7 @@ self_products_preserve_emptiness_and_coordinate_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 positive_dimensional_empty_right_operand_absorbs_product() {
   bool ok = minimal_right_empty_product<mpq_class>();
@@ -446,6 +459,7 @@ positive_dimensional_empty_right_operand_absorbs_product() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001104 */
 bool
 empty_product_states_preserve_absorption_and_dimension_addition() {
   bool ok = cartesian_empty_product_table<mpq_class>();

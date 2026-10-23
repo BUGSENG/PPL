@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 add_unary_and_equality_constraints() {
   Variable A(0);
@@ -50,6 +51,7 @@ add_unary_and_equality_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 reject_strict_inequality() {
   Variable x(0);
@@ -73,6 +75,7 @@ reject_strict_inequality() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 reject_ternary_constraint_dimension() {
   Variable x(0);
@@ -97,6 +100,7 @@ reject_ternary_constraint_dimension() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 reject_inequality_system_dimension() {
   Variable x(0);
@@ -122,6 +126,7 @@ reject_inequality_system_dimension() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 reject_out_of_space_variable() {
   Variable y(1);
@@ -144,6 +149,7 @@ reject_out_of_space_variable() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 reject_equality_system_dimension() {
   Variable x(0);
@@ -199,6 +205,7 @@ admission_base(dimension_type dim, Degenerate_Element kind) {
   return actual;
 }
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 bd_constraint_system_paths_match_literal_generators() {
   const Variable A(0), B(1), C(2);
@@ -221,6 +228,7 @@ bd_constraint_system_paths_match_literal_generators() {
     && NNC_Polyhedron(source) == expected;
 }
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 bd_unsupported_constraint_forms_reject_before_empty_shortcuts() {
   const Variable A(0), B(1), C(2);
@@ -241,6 +249,7 @@ bd_unsupported_constraint_forms_reject_before_empty_shortcuts() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001090 */
 bool
 bd_strict_constants_and_nontrivial_boundaries_obey_admission() {
   const Variable A(0);
@@ -272,6 +281,8 @@ bd_strict_constants_and_nontrivial_boundaries_obey_admission() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001090
+    @verifies PPL-SPEC-001091 */
 bool
 bd_proper_congruences_require_truth_or_inconsistency() {
   const Variable A(0), B(1);
@@ -298,6 +309,8 @@ bd_proper_congruences_require_truth_or_inconsistency() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001090
+    @verifies PPL-SPEC-001091 */
 bool
 bd_dimension_guards_check_oversized_constants_and_visible_rows() {
   for (dimension_type dim : {0U,3U})

@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_universe_preserves_universe() {
   Variable A(0);
@@ -47,6 +48,7 @@ fold_universe_preserves_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_empty_shape_preserves_emptiness() {
   Variable A(0);
@@ -71,6 +73,7 @@ fold_empty_shape_preserves_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_empty_axis_set_preserves_constraints() {
   Variable A(0);
@@ -99,6 +102,7 @@ fold_empty_axis_set_preserves_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_disjoint_intervals_takes_interval_hull() {
   Variable A(0);
@@ -129,6 +133,7 @@ fold_disjoint_intervals_takes_interval_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_two_intervals_into_fixed_axis() {
   Variable A(0);
@@ -163,6 +168,7 @@ fold_two_intervals_into_fixed_axis() {
 }
 
 // Test folding dimensions into a lower dimension.
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_higher_axes_into_lower_axis() {
   Variable A(0);
@@ -198,6 +204,7 @@ fold_higher_axes_into_lower_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_fixed_and_bounded_axes_into_middle_axis() {
   Variable A(0);
@@ -236,6 +243,7 @@ fold_fixed_and_bounded_axes_into_middle_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_contradictory_shape_preserves_emptiness() {
   Variable A(0);
@@ -266,6 +274,7 @@ fold_contradictory_shape_preserves_emptiness() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_empty_shape_after_invariant_check() {
   Variable A(0);
@@ -292,6 +301,7 @@ fold_empty_shape_after_invariant_check() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001108 */
 bool
 fold_embedded_empty_shape() {
   Variable A(0);

@@ -2705,6 +2705,8 @@ BD_Shape<T>::upper_bound_assign(const BD_Shape& y) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001098 Certifies the set-theoretic union before replacing the receiver.
+    @satisfies PPL-SPEC-001099 Certifies integer-point union with the integral specialization. */
 template <typename T>
 template <bool integer_upper_bound>
 bool

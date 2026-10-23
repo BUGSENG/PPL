@@ -383,7 +383,8 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   linearformpublic1.cc boxpublic1.cc expressionpublic1.cc ownedexpressionpublic1.cc boxaffinepublic1.cc boxqueriespublic1.cc \
   boxconvergencepublic1.cc boxnormalizationpublic1.cc \
   wrappingpublic1.cc boxconversionspublic1.cc boxdistancespublic1.cc \
-  bdshapevaluespublic1.cc bdshapeconversionspublic1.cc
+  bdshapevaluespublic1.cc bdshapeconversionspublic1.cc \
+  bdshapeoperationspublic1.cc bdshapecoordinatespublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -416,7 +417,9 @@ installcheck-local:
 	    wrapping wrapping-manual boxconversions boxconversions-manual \
 	    boxdistances boxdistances-manual \
 	    bdshapevalues bdshapevalues-manual \
-	    bdshapeconversions bdshapeconversions-manual; do \
+	    bdshapeconversions bdshapeconversions-manual \
+	    bdshapeoperations bdshapeoperations-manual \
+	    bdshapecoordinates bdshapecoordinates-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -483,6 +486,12 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapeconversions) ppl_client_source=bdshapeconversionspublic1.cc ;; \
 	    bdshapeconversions-manual) ppl_client_source=bdshapeconversionspublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    bdshapeoperations) ppl_client_source=bdshapeoperationspublic1.cc ;; \
+	    bdshapeoperations-manual) ppl_client_source=bdshapeoperationspublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    bdshapecoordinates) ppl_client_source=bdshapecoordinatespublic1.cc ;; \
+	    bdshapecoordinates-manual) ppl_client_source=bdshapecoordinatespublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -1107,3 +1116,28 @@ intervalboundaryarithmeticsspec1_SOURCES = intervalboundaryarithmeticsspec1.cc \
 intervalboundaryarithmeticsspec1_LDADD = $(float1_LDADD)
 CLEANFILES += bdshapeconversions-installed$(EXEEXT) \
   bdshapeconversions-manual-installed$(EXEEXT)
+
+TESTS += bdshapeoperationsspec1 bdshapecoordinatesspec1 \
+  bdshapecoordinateallocationsspec1 bdshapeoperationsfailure1
+check_PROGRAMS += bdshapeoperationsspec1 bdshapecoordinatesspec1 \
+  bdshapecoordinateallocationsspec1 bdshapeoperationsfailure1
+bdshapeoperationsspec1_SOURCES = bdshapeoperationsspec1.cc \
+  bdshapeoperationoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+bdshapeoperationsspec1_LDADD = $(float1_LDADD)
+bdshapeoperationsfailure1_SOURCES = bdshapeoperationsfailure1.cc \
+  bdshapeoperationoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+bdshapeoperationsfailure1_LDADD = $(float1_LDADD)
+bdshapecoordinatesspec1_SOURCES = bdshapecoordinatesspec1.cc \
+  bdshapecoordinateoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+bdshapecoordinatesspec1_LDADD = $(float1_LDADD)
+bdshapecoordinateallocationsspec1_SOURCES = bdshapecoordinateallocationsspec1.cc \
+  bdshapecoordinateoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+bdshapecoordinateallocationsspec1_LDADD = $(float1_LDADD)
+CLEANFILES += bdshapeoperations-installed$(EXEEXT) \
+  bdshapeoperations-manual-installed$(EXEEXT) \
+  bdshapecoordinates-installed$(EXEEXT) \
+  bdshapecoordinates-manual-installed$(EXEEXT)
