@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001125 Checks zero dimensional limited extrapolation is identity. */
 bool
 zero_dimensional_limited_extrapolation_is_identity() {
   TBD_Shape bds1(0);
@@ -44,6 +45,7 @@ zero_dimensional_limited_extrapolation_is_identity() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks fixed axis survives affine dimension growth. */
 bool
 fixed_axis_survives_affine_dimension_growth() {
   Variable A(0);
@@ -76,6 +78,7 @@ fixed_axis_survives_affine_dimension_growth() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks unsatisfied limits do not restore unstable bound. */
 bool
 unsatisfied_limits_do_not_restore_unstable_bound() {
   Variable A(0);
@@ -107,6 +110,7 @@ unsatisfied_limits_do_not_restore_unstable_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks satisfied unary limit caps expanding axis. */
 bool
 satisfied_unary_limit_caps_expanding_axis() {
   Variable A(0);
@@ -143,6 +147,7 @@ satisfied_unary_limit_caps_expanding_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks unsatisfied non difference limits preserve only stable bound. */
 bool
 unsatisfied_non_difference_limits_preserve_only_stable_bound() {
   Variable A(0);
@@ -177,6 +182,7 @@ unsatisfied_non_difference_limits_preserve_only_stable_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks satisfied difference limit bounds expanding axis. */
 bool
 satisfied_difference_limit_bounds_expanding_axis() {
   Variable A(0);
@@ -212,6 +218,7 @@ satisfied_difference_limit_bounds_expanding_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks limited extrapolation of two empty shapes stays empty. */
 bool
 limited_extrapolation_of_two_empty_shapes_stays_empty() {
   Variable A(0);
@@ -247,6 +254,7 @@ limited_extrapolation_of_two_empty_shapes_stays_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks empty previous shape ignores limits. */
 bool
 empty_previous_shape_ignores_limits() {
   Variable A(0);
@@ -281,6 +289,7 @@ empty_previous_shape_ignores_limits() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks equality limit preserves stable difference class. */
 bool
 equality_limit_preserves_stable_difference_class() {
   Variable A(0);
@@ -321,6 +330,7 @@ equality_limit_preserves_stable_difference_class() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks default stop point and limit bound both axes. */
 bool
 default_stop_point_and_limit_bound_both_axes() {
   Variable x(0);
@@ -360,6 +370,7 @@ default_stop_point_and_limit_bound_both_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks explicit empty operands ignore limits. */
 bool
 explicit_empty_operands_ignore_limits() {
   Variable x(0);
@@ -388,6 +399,7 @@ explicit_empty_operands_ignore_limits() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks hidden empty receiver stays empty with empty history. */
 bool
 hidden_empty_receiver_stays_empty_with_empty_history() {
   Variable x(0);
@@ -421,6 +433,7 @@ hidden_empty_receiver_stays_empty_with_empty_history() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks reject limited extrapolation between different dimensions. */
 bool
 reject_limited_extrapolation_between_different_dimensions() {
   Variable y(1);
@@ -447,6 +460,7 @@ reject_limited_extrapolation_between_different_dimensions() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks reject limit system outside space. */
 bool
 reject_limit_system_outside_space() {
   Variable x(0);
@@ -482,6 +496,7 @@ reject_limit_system_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks reject strict limiting constraint. */
 bool
 reject_strict_limiting_constraint() {
   Variable x(0);
@@ -518,6 +533,7 @@ reject_strict_limiting_constraint() {
 
 // A == 4 is not satisfied by the whole current interval, even though
 // its lower-bound direction is satisfied.
+/*! @verifies PPL-SPEC-001125 Checks partially satisfied equality is not selected as limit. */
 bool
 partially_satisfied_equality_is_not_selected_as_limit() {
   const Variable A(0);
@@ -546,6 +562,7 @@ partially_satisfied_equality_is_not_selected_as_limit() {
 
 // Selecting A <= 4 before A == 4 has already filled one direction of
 // the equality.  Reversing their order must give the same result.
+/*! @verifies PPL-SPEC-001125 Checks equality limit selection is independent of row order. */
 bool
 equality_limit_selection_is_independent_of_row_order() {
   const Variable A(0), B(1);
@@ -590,6 +607,7 @@ equality_limit_selection_is_independent_of_row_order() {
 
 // The current rectangle satisfies this supplied limit, but its unequal
 // coefficients are outside the bounded-difference fragment.
+/*! @verifies PPL-SPEC-001125 Checks test satisfied non fragment limit. */
 bool
 test_satisfied_non_fragment_limit() {
   const Variable A(0), B(1);
@@ -732,31 +750,37 @@ duplicate_limit_history(Duplicate_Limit_Algorithm algorithm, bool binary) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks cc76 duplicate unary equalities preserve the selected limit. */
 bool
 cc76_duplicate_unary_equalities_preserve_the_selected_limit() {
   return duplicate_limit_history(DUPLICATE_CC76, false);
 }
 
+/*! @verifies PPL-SPEC-001125 Checks cc76 duplicate difference equalities preserve the selected limit. */
 bool
 cc76_duplicate_difference_equalities_preserve_the_selected_limit() {
   return duplicate_limit_history(DUPLICATE_CC76, true);
 }
 
+/*! @verifies PPL-SPEC-001127 Checks h79 duplicate unary equalities preserve the selected limit. */
 bool
 h79_duplicate_unary_equalities_preserve_the_selected_limit() {
   return duplicate_limit_history(DUPLICATE_H79, false);
 }
 
+/*! @verifies PPL-SPEC-001127 Checks h79 duplicate difference equalities preserve the selected limit. */
 bool
 h79_duplicate_difference_equalities_preserve_the_selected_limit() {
   return duplicate_limit_history(DUPLICATE_H79, true);
 }
 
+/*! @verifies PPL-SPEC-001123 Checks bhmz05 duplicate unary equalities preserve the selected limit. */
 bool
 bhmz05_duplicate_unary_equalities_preserve_the_selected_limit() {
   return duplicate_limit_history(DUPLICATE_BHMZ05, false);
 }
 
+/*! @verifies PPL-SPEC-001123 Checks bhmz05 duplicate difference equalities preserve the selected limit. */
 bool
 bhmz05_duplicate_difference_equalities_preserve_the_selected_limit() {
   return duplicate_limit_history(DUPLICATE_BHMZ05, true);

@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 inverted_constant_update_interval_has_empty_preimage() {
   Variable A(0);
@@ -51,6 +52,7 @@ inverted_constant_update_interval_has_empty_preimage() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 constant_update_interval_transfers_difference_lower_bound() {
   Variable A(0);
@@ -80,6 +82,7 @@ constant_update_interval_transfers_difference_lower_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 negative_constant_update_interval_misses_postcondition() {
   Variable A(0);
@@ -108,6 +111,7 @@ negative_constant_update_interval_misses_postcondition() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 negative_denominator_inverted_interval_has_empty_preimage() {
   Variable A(0);
@@ -136,6 +140,7 @@ negative_denominator_inverted_interval_has_empty_preimage() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 self_upper_endpoint_transfers_difference_lower_bound() {
   Variable A(0);
@@ -168,6 +173,7 @@ self_upper_endpoint_transfers_difference_lower_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 negative_self_upper_endpoint_implies_upper_halfspace() {
   Variable A(0);
@@ -198,6 +204,7 @@ negative_self_upper_endpoint_implies_upper_halfspace() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 other_axis_upper_endpoint_projects_target() {
   Variable A(0);
@@ -227,6 +234,7 @@ other_axis_upper_endpoint_projects_target() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 negative_denominator_other_axis_endpoint_preserves_interval() {
   Variable A(0);
@@ -256,6 +264,7 @@ negative_denominator_other_axis_endpoint_preserves_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 multivariate_self_endpoint_derives_fractional_difference_bound() {
   Variable A(0);
@@ -287,6 +296,7 @@ multivariate_self_endpoint_derives_fractional_difference_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 negative_denominator_multivariate_endpoint_derives_unary_bound() {
   Variable A(0);
@@ -318,6 +328,7 @@ negative_denominator_multivariate_endpoint_derives_unary_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 equal_identity_bounds_preserve_interval() {
   Variable A(0);
@@ -342,6 +353,7 @@ equal_identity_bounds_preserve_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001118 */
 bool
 integer_coefficients_preserve_valid_fractional_copy_preimage() {
   Variable A(0);
@@ -390,6 +402,7 @@ project_bounded_window(const Constraint_System& post, Variable target,
 // must be enclosed, while the result must retain the independent frame and
 // the native precision controls.  A precision failure is distinct from
 // excluding concrete states; these envelopes accept more precise results.
+/*! @verifies PPL-SPEC-001118 */
 bool
 check_bounded_window(const Constraint_System& post, Variable target,
                      const Linear_Expression& lb,

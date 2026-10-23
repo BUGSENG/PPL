@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001127 Checks limiting constraints keep only satisfied bounds. */
 bool
 limiting_constraints_keep_only_satisfied_bounds() {
   Variable x(0);
@@ -89,6 +90,7 @@ check_limited_h79_result(const TBD_Shape& result,
     && input_satisfies && !result_satisfies && includes_witness;
 }
 
+/*! @verifies PPL-SPEC-001127 Checks nonrepresentable limit is approximated with rectangular limits. */
 bool
 nonrepresentable_limit_is_approximated_with_rectangular_limits() {
   const Variable A(0), B(1);
@@ -122,6 +124,7 @@ nonrepresentable_limit_is_approximated_with_rectangular_limits() {
                                   original_limit, point(5*A + 7*B));
 }
 
+/*! @verifies PPL-SPEC-001127 Checks single relational limit produces triangle difference hull. */
 bool
 single_relational_limit_produces_triangle_difference_hull() {
   const Variable A(0), B(1);
@@ -169,6 +172,7 @@ rejects_invalid_h79_limit(const TBD_Shape& current,
   return false;
 }
 
+/*! @verifies PPL-SPEC-001127 Checks invalid limits leave current geometry unchanged. */
 bool
 invalid_limits_leave_current_geometry_unchanged() {
   const Variable A(0), B(1), C(2);

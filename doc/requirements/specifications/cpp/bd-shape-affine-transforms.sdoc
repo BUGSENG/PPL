@@ -1,0 +1,960 @@
+[DOCUMENT]
+TITLE: C++ bounded-difference affine transfers
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001111
+TITLE: Rational affine image of one coordinate
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an entry shape :math:`X\subseteq\mathbb{R}^n` , a valid coordinate
+:math:`k` , a dimension-compatible integer-coefficient affine expression
+:math:`e` and a nonzero coefficient :math:`d` , ``affine_image(k,e,d)`` shall
+replace the receiver with a bounded-difference shape containing
+
+.. math::
+
+   \{y\in\mathbb{R}^n\mid \exists x\in X:
+       y_k=e(x)/d\ \land\ \forall i\ne k,\ y_i=x_i\}.
+
+With exact rational boundary arithmetic, constant replacement and assignments
+:math:`x_k:=x_j+c` , including self translation, shall give the exact image.
+Other affine expressions may require a conservative bounded-difference
+enclosure. Rounded profiles shall keep the delegated outward bounds.
+Constraints involving only unchanged coordinates shall remain valid. The
+source expression and denominator shall keep their values.
+
+The ambient dimension shall remain unchanged on successful return. Empty input
+shall remain empty after argument validation. A zero denominator, a selected
+coordinate outside the receiver or an expression of greater ambient dimension
+shall throw ``std::invalid_argument`` before changing the represented set,
+including on empty input. The real-set interpretation, admitted boundary
+profiles, initialized runtime, numerical-intermediate, synchronization and
+resource conditions of [LINK: PPL-SPEC-001056] shall apply. Exactness clauses
+refer to exact rational boundary arithmetic; native or integral bounds shall
+retain the selected arithmetic operations' outward guarantees. Const
+expression and denominator arguments may share still-live source storage.
+Allocation and numerical exceptions may propagate; discarded temporaries shall
+release owned storage and the receiver shall remain destructible. No
+additional rollback guarantee is imposed.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void affine_image(Variable var, const Linear_Expression& expr,
+                     Coefficient_traits::const_reference denominator
+                       = Coefficient_one());
+<<<
+RATIONALE: >>>
+Transporting a correlated state through an assignment requires an
+old/new-coordinate relation; independent interval evaluation alone loses those
+correlations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Project independent old/new halfspaces. Check constant, copy, translation,
+negation, nonunit scaling and multiple-variable forms; require exact rational
+equality for constant/copy/translation classes and sound inclusion elsewhere.
+Include negative denominators, bounded/unbounded sources, latent emptiness,
+cache histories and unchanged-coordinate constraints.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``tests/BD_Shape/affineimage1.cc``;
+``tests/BD_Shape/affineimage2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001112
+TITLE: Rational affine preimage of one coordinate
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+With the coordinate, expression and denominator admitted by
+[LINK: PPL-SPEC-001111] , ``affine_preimage(k,e,d)`` shall contain every
+:math:`x\in\mathbb{R}^n` whose successor, obtained by replacing coordinate
+:math:`k` with :math:`e(x)/d` , belongs to the entry post-state shape.
+Expression occurrences of the updated coordinate shall denote its pre-state
+value.
+
+For :math:`x_k:=x_j+c` , the post-state constraints shall be substituted using
+that expression. With exact rational boundary arithmetic, both self
+translation and distinct-coordinate copy plus translation shall give the exact
+bounded-difference preimage; in the distinct-coordinate case the pre-state
+:math:`x_k` shall be free. Rounded profiles shall preserve the corresponding
+outward substitutions and consistency checks. Other transformations shall give
+sound containing shapes; they need not compute the least bounded-difference
+enclosure even when the exact preimage is representable, as specified by
+``WR_Affine_Preimage_Precision`` in the mathematical interface definitions.
+Invertible transformations shall use the same relational predecessor meaning
+as noninvertible ones. Constraints involving only unchanged coordinates shall
+remain valid. The source expression and denominator shall keep their values.
+
+The ambient dimension shall remain unchanged on successful return. Empty input
+shall remain empty after argument validation. A zero denominator, a selected
+coordinate outside the receiver or an expression of greater ambient dimension
+shall throw ``std::invalid_argument`` before changing the represented set,
+including on empty input. The real-set interpretation, admitted boundary
+profiles, initialized runtime, numerical-intermediate, synchronization and
+resource conditions of [LINK: PPL-SPEC-001056] shall apply. Exactness clauses
+refer to exact rational boundary arithmetic; native or integral bounds shall
+retain the selected arithmetic operations' outward guarantees. Const
+expression and denominator arguments may share still-live source storage.
+Allocation and numerical exceptions may propagate; discarded temporaries shall
+release owned storage and the receiver shall remain destructible. No
+additional rollback guarantee is imposed.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void affine_preimage(Variable var, const Linear_Expression& expr,
+                        Coefficient_traits::const_reference denominator
+                          = Coefficient_one());
+<<<
+RATIONALE: >>>
+Backward transfer selects predecessors of the postcondition and must
+distinguish pre-state and post-state occurrences of an assigned variable.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive relational predecessors by eliminating new coordinates. Check the
+documented exact copy-plus-offset substitution with all scalar and difference
+postconditions, including contradictory consistency tests and fractional
+offsets. Cover self inverses, constants, noninvertible general maps, negative
+denominators and bottom. Check soundness rather than universal leastness
+outside the promised classes.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``tests/BD_Shape/affinepreimage1.cc``;
+``tests/BD_Shape/negativeselfpreimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001113
+TITLE: Single-coordinate generalized affine image
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For :math:`\bowtie\in\{=,\le,\ge\}` , the variable overload of
+``generalized_affine_image(k,relsym,e,d)`` shall contain
+
+.. math::
+
+   \{y\mid \exists x\in X:\ y_k\bowtie e(x)/d
+                    \ \land\ \forall i\ne k,\ y_i=x_i\}.
+
+Equality shall have the behavior of [LINK: PPL-SPEC-001111] . A one-sided
+relation shall use the indicated quotient, including the sign of the
+denominator; it shall not silently turn a lower relation into an upper
+relation. The result may conservatively approximate the affine relation.
+Constraints involving only unchanged coordinates shall remain valid. The
+source expression and denominator shall keep their values.
+
+The ambient dimension shall remain unchanged on successful return. Empty input
+shall remain empty after argument validation. A zero denominator, a selected
+coordinate outside the receiver or an expression of greater ambient dimension
+shall throw ``std::invalid_argument`` before changing the represented set,
+including on empty input. Strict inequality and disequality relation symbols
+shall throw ``std::invalid_argument`` before changing the represented set,
+including on empty input.
+
+The real-set interpretation, admitted boundary profiles, initialized runtime,
+numerical-intermediate, synchronization and resource conditions of
+[LINK: PPL-SPEC-001056] shall apply. Exactness clauses refer to exact rational
+boundary arithmetic; native or integral bounds shall retain the selected
+arithmetic operations' outward guarantees. Const expression and denominator
+arguments may share still-live source storage. Allocation and numerical
+exceptions may propagate; discarded temporaries shall release owned storage
+and the receiver shall remain destructible. No additional rollback guarantee
+is imposed.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void generalized_affine_image(
+       Variable var, Relation_Symbol relsym, const Linear_Expression& expr,
+       Coefficient_traits::const_reference denominator = Coefficient_one());
+<<<
+RATIONALE: >>>
+A one-sided update nondeterministically chooses a successor satisfying its
+affine bound, while leaving all other coordinates framed.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently project equality and both non-strict relation directions.
+Compare equality with1111; include positive/negative denominators, self
+dependence, distinct-variable dependence, general expressions, unbounded
+inputs and infeasible relations. Check unchanged-coordinate constraints and
+rejected strict/disequality symbols.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``tests/BD_Shape/generalizedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001114
+TITLE: Single-coordinate generalized affine preimage
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For :math:`\bowtie\in\{=,\le,\ge\}` , the variable overload of
+``generalized_affine_preimage(k,relsym,e,d)`` shall contain
+
+.. math::
+
+   \{x\mid \exists y\in X:\ y_k\bowtie e(x)/d
+                    \ \land\ \forall i\ne k,\ y_i=x_i\}.
+
+Equality shall have the behavior and class-specific precision of
+[LINK: PPL-SPEC-001112] . Other admitted relations may give sound nonleast
+bounded-difference enclosures according to the documented preimage
+approximation contract. The denominator sign shall be respected. The relation
+shall use the same old/new coordinate frame for self-dependent and
+non-self-dependent expressions. Constraints involving only unchanged
+coordinates shall remain valid. The source expression and denominator shall
+keep their values.
+
+The ambient dimension shall remain unchanged on successful return. Empty input
+shall remain empty after argument validation. A zero denominator, a selected
+coordinate outside the receiver or an expression of greater ambient dimension
+shall throw ``std::invalid_argument`` before changing the represented set,
+including on empty input. Strict inequality and disequality relation symbols
+shall throw ``std::invalid_argument`` before changing the represented set,
+including on empty input.
+
+The real-set interpretation, admitted boundary profiles, initialized runtime,
+numerical-intermediate, synchronization and resource conditions of
+[LINK: PPL-SPEC-001056] shall apply. Exactness clauses refer to exact rational
+boundary arithmetic; native or integral bounds shall retain the selected
+arithmetic operations' outward guarantees. Const expression and denominator
+arguments may share still-live source storage. Allocation and numerical
+exceptions may propagate; discarded temporaries shall release owned storage
+and the receiver shall remain destructible. No additional rollback guarantee
+is imposed.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void generalized_affine_preimage(
+       Variable var, Relation_Symbol relsym, const Linear_Expression& expr,
+       Coefficient_traits::const_reference denominator = Coefficient_one());
+<<<
+RATIONALE: >>>
+A predecessor exists when some framed successor satisfies the postcondition
+and the selected relation, not when every possible successor does.
+<<<
+VERIFICATION_CRITERIA: >>>
+Eliminate new coordinates independently, with equality and both inequality
+directions, sign-normalized denominators, self/non-self dependence and general
+affine expressions. Check equality delegation, empty postconditions,
+surviving-coordinate restrictions and invalid symbols.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``tests/BD_Shape/generalizedaffinepreimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001115
+TITLE: Expression-left generalized affine image
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Let :math:`l` and :math:`r` be dimension-compatible affine expressions,
+:math:`U` the coordinates with nonzero homogeneous coefficient in :math:`l` ,
+and :math:`\bowtie\in\{=,\le,\ge\}` . The expression overload of
+``generalized_affine_image(l,relsym,r)`` shall contain
+
+.. math::
+
+   \{y\mid \exists x\in X:\ l(y)\bowtie r(x)
+                       \ \land\ \forall i\notin U,\ y_i=x_i\}.
+
+The left expression shall be interpreted in the new state and the right
+expression in the old state; exchanging them and reversing the relation shall
+not in general describe the same update. A constant left expression shall be a
+guard with every coordinate framed. Multiple updated coordinates may lose
+precision through a sound bounded-difference enclosure. Constraints involving
+only coordinates outside :math:`U` shall remain valid. Separately stored
+source expressions shall remain unchanged; ``lhs`` and ``rhs`` may denote the
+same live expression.
+
+The ambient dimension shall remain unchanged on successful return. Empty input
+shall remain empty after argument validation. An expression of greater ambient
+dimension shall throw ``std::invalid_argument`` before changing the
+represented set, including on empty input. Strict inequality and disequality
+relation symbols shall throw ``std::invalid_argument`` before changing the
+represented set, including on empty input.
+
+The real-set interpretation, admitted boundary profiles, initialized runtime,
+numerical-intermediate, synchronization and resource conditions of
+[LINK: PPL-SPEC-001056] shall apply. Exactness clauses refer to exact rational
+boundary arithmetic; native or integral bounds shall retain the selected
+arithmetic operations' outward guarantees. Const expression arguments may
+share still-live source storage. Allocation and numerical exceptions may
+propagate; discarded temporaries shall release owned storage and the receiver
+shall remain destructible. No additional rollback guarantee is imposed.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void generalized_affine_image(const Linear_Expression& lhs,
+                                 Relation_Symbol relsym,
+                                 const Linear_Expression& rhs);
+<<<
+RATIONALE: >>>
+The support of the left expression determines which coordinates are assigned
+together; all occurrences on the right refer to the entry state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent old/new relations for constant, single-variable and
+multi-variable left sides, disjoint/overlapping supports, shared lhs/rhs, all
+admitted relations and rejected symbols. Check full frame constraints and
+soundness for approximate general updates rather than imposing an unsupported
+universal leastness requirement.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``tests/BD_Shape/generalizedaffineimage2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001116
+TITLE: Expression-left generalized affine preimage
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+With :math:`l` , :math:`r` , :math:`U` and :math:`\bowtie` admitted by
+[LINK: PPL-SPEC-001115] , the expression overload of
+``generalized_affine_preimage(l,relsym,r)`` shall contain
+
+.. math::
+
+   \{x\mid \exists y\in X:\ l(y)\bowtie r(x)
+                       \ \land\ \forall i\notin U,\ y_i=x_i\}.
+
+A constant left expression shall be a guard with every coordinate framed.
+Other forms may return sound nonleast bounded-difference enclosures as
+specified by the preimage approximation contract. Constraints involving only
+coordinates outside :math:`U` shall remain valid. Separately stored source
+expressions shall remain unchanged; the same live expression may supply both
+``lhs`` and ``rhs`` .
+
+The ambient dimension shall remain unchanged on successful return. Empty input
+shall remain empty after argument validation. An expression of greater ambient
+dimension shall throw ``std::invalid_argument`` before changing the
+represented set, including on empty input. Strict inequality and disequality
+relation symbols shall throw ``std::invalid_argument`` before changing the
+represented set, including on empty input.
+
+The real-set interpretation, admitted boundary profiles, initialized runtime,
+numerical-intermediate, synchronization and resource conditions of
+[LINK: PPL-SPEC-001056] shall apply. Exactness clauses refer to exact rational
+boundary arithmetic; native or integral bounds shall retain the selected
+arithmetic operations' outward guarantees. Const expression arguments may
+share still-live source storage. Allocation and numerical exceptions may
+propagate; discarded temporaries shall release owned storage and the receiver
+shall remain destructible. No additional rollback guarantee is imposed.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void generalized_affine_preimage(const Linear_Expression& lhs,
+                                    Relation_Symbol relsym,
+                                    const Linear_Expression& rhs);
+<<<
+RATIONALE: >>>
+Expression-left backward transfer uses the same transition relation as the
+forward operation, with the postcondition placed on new coordinates.
+<<<
+VERIFICATION_CRITERIA: >>>
+Eliminate the new coordinates from relational postconditions for
+constant/single/multiple left supports, overlap with the right side, shared
+expressions and every admitted relation. Include empty/zero-dimensional
+guards, incompatibility and rejected symbols; retain every feasible
+predecessor.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``tests/BD_Shape/generalizedaffinepreimage2.cc``;
+``tests/BD_Shape/generalizedaffinepreimage3.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001117
+TITLE: Single-coordinate bounded affine image
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For admitted coordinate :math:`k` , dimension-compatible expressions
+:math:`l,u` and nonzero denominator :math:`d` ,
+``bounded_affine_image(k,l,u,d)`` shall contain
+
+.. math::
+
+   \{y\mid \exists x\in X:\ l(x)/d\le y_k\le u(x)/d
+                     \ \land\ \forall i\ne k,\ y_i=x_i\}.
+
+Both bounding expressions shall use the same entry state. A negative common
+denominator shall preserve the displayed quotient inequalities; the lower and
+upper argument roles shall not be exchanged merely because the denominator is
+negative. The bounds may depend on the replaced coordinate. The result may
+conservatively approximate this simultaneous relation. Constraints involving
+only unchanged coordinates shall remain valid. Both expressions and the
+denominator shall remain unchanged; ``lb_expr`` and ``ub_expr`` may refer to
+the same live expression.
+
+The ambient dimension shall remain unchanged on successful return. Empty input
+shall remain empty after argument validation. A zero denominator, a selected
+coordinate outside the receiver or an expression of greater ambient dimension
+shall throw ``std::invalid_argument`` before changing the represented set,
+including on empty input. The real-set interpretation, admitted boundary
+profiles, initialized runtime, numerical-intermediate, synchronization and
+resource conditions of [LINK: PPL-SPEC-001056] shall apply. Exactness clauses
+refer to exact rational boundary arithmetic; native or integral bounds shall
+retain the selected arithmetic operations' outward guarantees. Const
+expression and denominator arguments may share still-live source storage.
+Allocation and numerical exceptions may propagate; discarded temporaries shall
+release owned storage and the receiver shall remain destructible. No
+additional rollback guarantee is imposed.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void bounded_affine_image(
+       Variable var, const Linear_Expression& lb_expr,
+       const Linear_Expression& ub_expr,
+       Coefficient_traits::const_reference denominator = Coefficient_one());
+<<<
+RATIONALE: >>>
+Two bounds constrain one nondeterministic assignment in a common old state;
+sequentially changing the variable would define a different relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Project both divided inequalities together. Cover equal and inconsistent
+bounds, self dependence in zero/one/both bounds, negative denominators, shared
+bound expressions, unbounded correlated inputs, empty input and invalid
+dimensions/zero denominators. Check simultaneous-transition soundness and
+unchanged-coordinate constraints.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``tests/BD_Shape/boundedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001118
+TITLE: Single-coordinate bounded affine preimage
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+With the coordinate, expressions and denominator admitted by
+[LINK: PPL-SPEC-001117] , ``bounded_affine_preimage(k,l,u,d)`` shall contain
+
+.. math::
+
+   \{x\mid \exists y\in X:\ l(x)/d\le y_k\le u(x)/d
+                     \ \land\ \forall i\ne k,\ y_i=x_i\}.
+
+The two bounds shall be evaluated in the same pre-state, including when one or
+both contain :math:`x_k` . The result may be a sound nonleast
+bounded-difference enclosure under the documented preimage approximation
+contract. Any auxiliary coordinate used internally shall not remain in a
+successful result. Constraints involving only unchanged coordinates shall
+remain valid. Both source expressions and the denominator shall remain
+unchanged, including shared bound-expression arguments.
+
+The ambient dimension shall remain unchanged on successful return. Empty input
+shall remain empty after argument validation. A zero denominator, a selected
+coordinate outside the receiver or an expression of greater ambient dimension
+shall throw ``std::invalid_argument`` before changing the represented set,
+including on empty input. The real-set interpretation, admitted boundary
+profiles, initialized runtime, numerical-intermediate, synchronization and
+resource conditions of [LINK: PPL-SPEC-001056] shall apply. Exactness clauses
+refer to exact rational boundary arithmetic; native or integral bounds shall
+retain the selected arithmetic operations' outward guarantees. Const
+expression and denominator arguments may share still-live source storage.
+Allocation and numerical exceptions may propagate; discarded temporaries shall
+release owned storage and the receiver shall remain destructible. No
+additional rollback guarantee is imposed.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   void bounded_affine_preimage(
+       Variable var, const Linear_Expression& lb_expr,
+       const Linear_Expression& ub_expr,
+       Coefficient_traits::const_reference denominator = Coefficient_one());
+<<<
+RATIONALE: >>>
+Backward bounded transfer must find a single successor satisfying both
+old-state bounds and the complete postcondition.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive predecessors by eliminating new coordinates with both affine bounds
+present. Include zero/one/both-bound self dependence, constant and
+inconsistent pairs, positive/negative denominators and shared source
+expressions. Verify bottom preservation, unchanged-coordinate restrictions,
+final dimension and ownership when temporary coordinates are used.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``tests/BD_Shape/boundedaffinepreimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001119
+TITLE: Native interval-affine image
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a supported native floating-point boundary type ``T`` , a valid coordinate
+:math:`k` and a dimension-compatible
+``Linear_Form<Interval<T,Interval_Info>>`` with bounded coefficient intervals
+:math:`A_i` and bounded constant interval :math:`B` ,
+``affine_form_image(k,lf)`` shall contain every successor
+
+.. math::
+
+   \{y\mid \exists x\in X,\ b\in B,\ a_i\in A_i:
+       y_k=b+\sum_i a_i x_i\ \land\ \forall j\ne k,\ y_j=x_j\}.
+
+Coefficient and constant choices shall be independent as specified by
+[LINK: PPL-SPEC-000921] . The result shall use outward numerical bounds;
+interval uncertainty and the restricted difference-bound language may lose
+precision, without a general least-enclosure guarantee. Constraints involving
+only unchanged coordinates shall remain valid. The source form and its
+coefficient intervals shall retain their values. An empty coefficient or
+constant interval shall make the receiver empty.
+
+The selected native format, interval representation, initialized numerical
+runtime, caller-owned upward FPU environment and arithmetic/resource
+prerequisites of [LINK: PPL-SPEC-001056] and [LINK: PPL-SPEC-000921] shall
+hold. Bounded intervals shall satisfy their stored-value and endpoint-access
+prerequisites. Unbounded coefficients are outside this operation's documented
+admission. Native availability shall follow the corresponding configured
+supported-format predicate.
+
+The ambient dimension shall remain unchanged. Empty input shall remain empty
+after validation. An invalid selected coordinate or a form of greater ambient
+dimension shall throw ``std::invalid_argument`` before changing the
+represented set, including on empty input. Allocation and numerical exceptions
+may propagate; discarded temporaries shall release owned storage and the
+receiver shall remain destructible, without an additional rollback guarantee.
+Callers shall synchronize shared owners and facilities.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::BD_Shape<T>``:
+
+.. code-block:: cpp
+
+   template <typename Interval_Info>
+   void affine_form_image(
+       Variable var, const Linear_Form<Interval<T, Interval_Info>>& lf);
+<<<
+RATIONALE: >>>
+Interval coefficients represent independent uncertainty rather than fixed
+rational scalars; their choices must be included together with correlated
+input states.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently enumerate finite coefficient corners and project each old/new
+affine relation, then derive the union supports; check conservative inclusion
+with constant, ±unit, uncertain-sign and general coefficients, zero tails and
+unbounded source directions. Include supported formats, caller FPU
+preservation, source-form preservation, empty input/choice sets, dimension
+errors and resource failures.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``;
+``src/BD_Shape_defs.hh``;
+``src/BD_Shape_templates.hh``;
+``tests/bdshapeaffinespec1.cc``;
+``tests/bdshapeaffineoracle.hh``;
+``tests/bdshapeaffineallocationsspec1.cc``;
+``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``;
+``tests/boxallocationfixture.hh``;
+``tests/bdshapeaffinepublic1.cc``;
+``src/Linear_Form_defs.hh``;
+``src/Linear_Form_inlines.hh``;
+``src/Interval_defs.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000052
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

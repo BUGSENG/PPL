@@ -3536,6 +3536,8 @@ BD_Shape<T>::CC76_extrapolation_assign(const BD_Shape& y,
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001123 Selects normalized bounded-difference limits for semantic extrapolation.
+    @satisfies PPL-SPEC-001125 Selects normalized bounded-difference limits for threshold extrapolation. */
 template <typename T>
 void
 BD_Shape<T>::get_limiting_shape(const Constraint_System& cs,
@@ -3810,6 +3812,11 @@ BD_Shape<T>::CC76_narrowing_assign(const BD_Shape& y) {
   PPL_ASSERT(OK());
 }
 
+/*! \brief Derives outward bounds on the assigned coordinate minus an unchanged coordinate.
+    @satisfies PPL-SPEC-001111
+    @satisfies PPL-SPEC-001113
+    @satisfies PPL-SPEC-001117
+*/
 template <typename T>
 void
 BD_Shape<T>
@@ -3879,6 +3886,10 @@ BD_Shape<T>
   }
 }
 
+/*! \brief Derives outward bounds on an unchanged coordinate minus the assigned coordinate.
+    @satisfies PPL-SPEC-001111
+    @satisfies PPL-SPEC-001113
+*/
 template <typename T>
 void
 BD_Shape<T>
@@ -4024,6 +4035,9 @@ BD_Shape<T>::unconstrain(const Variables_Set& vars) {
   PPL_ASSERT(OK());
 }
 
+/*! Refines the bounds on a coordinate using an affine comparison.
+    @satisfies PPL-SPEC-001114
+    @satisfies PPL-SPEC-001118 */
 template <typename T>
 void
 BD_Shape<T>::refine(const Variable var,
@@ -4894,6 +4908,9 @@ BD_Shape<T>::affine_form_image(const Variable var,
 }
 
 // Case 1: var = b, where b = [-b_mlb, b_ub]
+/*! \brief Replaces the selected coordinate by the bounded constant interval.
+    @satisfies PPL-SPEC-001119
+*/
 template <typename T>
 template <typename Interval_Info>
 void
@@ -4919,6 +4936,9 @@ BD_Shape<T>
 
 // case 2: var = (+/-1) * w + [-b_mlb, b_ub], where `w' can be `var'
 // or another variable.
+/*! \brief Propagates a unit-coefficient interval-affine assignment.
+    @satisfies PPL-SPEC-001119
+*/
 template <typename T>
 template <typename Interval_Info>
 void BD_Shape<T>
@@ -5015,6 +5035,9 @@ void BD_Shape<T>
 // Either t == 2, so that
 // lf == i_1*x_1 + i_2*x_2 + ... + i_n*x_n + b, where n >= 2,
 // or t == 1, lf == i*w + b, but i <> [+/-1, +/-1].
+/*! \brief Encloses a general interval-affine assignment with difference bounds.
+    @satisfies PPL-SPEC-001119
+*/
 template <typename T>
 template <typename Interval_Info>
 void BD_Shape<T>
@@ -5509,6 +5532,9 @@ BD_Shape<T>
 
 }
 
+/*! \brief Computes an outward upper bound for an interval linear form on the shape.
+    @satisfies PPL-SPEC-001119
+*/
 template <typename T>
 template <typename Interval_Info>
 void

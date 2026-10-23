@@ -1735,6 +1735,37 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001107 | Bounded-difference coordinate expansion by independent fibers |
 | PPL-SPEC-001108 | Alternative-coordinate folding of bounded-difference values |
 
+## C++ bounded-difference affine transfers
+
+[C++ bounded-difference affine transfers](cpp/bd-shape-affine-transforms.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001111 | Rational affine image of one coordinate |
+| PPL-SPEC-001112 | Rational affine preimage of one coordinate |
+| PPL-SPEC-001113 | Single-coordinate generalized affine image |
+| PPL-SPEC-001114 | Single-coordinate generalized affine preimage |
+| PPL-SPEC-001115 | Expression-left generalized affine image |
+| PPL-SPEC-001116 | Expression-left generalized affine preimage |
+| PPL-SPEC-001117 | Single-coordinate bounded affine image |
+| PPL-SPEC-001118 | Single-coordinate bounded affine preimage |
+| PPL-SPEC-001119 | Native interval-affine image |
+
+## C++ bounded-difference convergence operators
+
+[C++ bounded-difference convergence operators](cpp/bd-shape-convergence.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001120 | Threshold bounded-difference extrapolation and precision-sensitive tokens |
+| PPL-SPEC-001121 | Default bounded-difference stop points |
+| PPL-SPEC-001122 | Semantic bounded-difference widening |
+| PPL-SPEC-001123 | Limited semantic bounded-difference extrapolation |
+| PPL-SPEC-001124 | Bounded-difference narrowing and descending operand order |
+| PPL-SPEC-001125 | Limited threshold bounded-difference extrapolation |
+| PPL-SPEC-001126 | Polyhedral standard widening of bounded-difference values |
+| PPL-SPEC-001127 | Polyhedral limited extrapolation of bounded-difference values |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

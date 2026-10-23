@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 equality_preimage_preserves_independent_fractional_bounds() {
   Variable A(0);
@@ -54,6 +55,7 @@ equality_preimage_preserves_independent_fractional_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 constant_lower_update_meets_upper_bounded_poststate() {
   Variable A(0);
@@ -79,6 +81,7 @@ constant_lower_update_meets_upper_bounded_poststate() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 equality_preimage_preserves_hidden_empty_coordinate() {
   Variable A(0);
@@ -106,6 +109,7 @@ equality_preimage_preserves_hidden_empty_coordinate() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 scaled_copy_upper_update_filters_source_bound() {
   Variable A(0);
@@ -131,6 +135,7 @@ scaled_copy_upper_update_filters_source_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 copy_lower_update_projects_target() {
   Variable A(0);
@@ -156,6 +161,7 @@ copy_lower_update_projects_target() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 expression_copy_lower_update_preserves_source_bound() {
   Variable A(0);
@@ -183,6 +189,7 @@ expression_copy_lower_update_preserves_source_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 overlapping_difference_lhs_forgets_updated_axes() {
   Variable A(0);
@@ -211,6 +218,7 @@ overlapping_difference_lhs_forgets_updated_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 constant_rhs_difference_preimage_preserves_untouched_axis() {
   Variable A(0);
@@ -239,6 +247,7 @@ constant_rhs_difference_preimage_preserves_untouched_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 disjoint_rhs_difference_preimage_preserves_untouched_axis() {
   Variable A(0);
@@ -267,6 +276,7 @@ disjoint_rhs_difference_preimage_preserves_untouched_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 false_constant_guard_makes_preimage_empty() {
   Variable A(0);
@@ -295,6 +305,7 @@ false_constant_guard_makes_preimage_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 sum_lhs_preimage_forgets_both_updated_coordinates() {
   Variable A(0);
@@ -324,6 +335,7 @@ sum_lhs_preimage_forgets_both_updated_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 overlapping_sum_lhs_preimage_preserves_untouched_axis() {
   Variable A(0);
@@ -354,6 +366,7 @@ overlapping_sum_lhs_preimage_preserves_untouched_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 difference_lhs_with_overlapping_rhs_bounds_old_axis() {
   Variable A(0);
@@ -381,6 +394,7 @@ difference_lhs_with_overlapping_rhs_bounds_old_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 multivariate_equality_preimage_has_universe_difference_hull() {
   Variable A(0);
@@ -407,6 +421,7 @@ multivariate_equality_preimage_has_universe_difference_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 partially_overlapping_difference_rhs_preserves_untouched_lower_bound() {
   Variable A(0);
@@ -436,6 +451,7 @@ partially_overlapping_difference_rhs_preserves_untouched_lower_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 unbounded_target_postcondition_projects_to_other_axes() {
   Variable A(0);
@@ -465,6 +481,7 @@ unbounded_target_postcondition_projects_to_other_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 self_overlapping_equality_preimage_keeps_other_difference_bounds() {
   Variable A(0);
@@ -497,6 +514,7 @@ self_overlapping_equality_preimage_keeps_other_difference_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 incompatible_difference_postcondition_has_empty_preimage() {
   Variable A(0);
@@ -524,6 +542,7 @@ incompatible_difference_postcondition_has_empty_preimage() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 scaled_difference_preimage_transfers_untouched_difference_bound() {
   Variable A(0);
@@ -553,6 +572,7 @@ scaled_difference_preimage_transfers_untouched_difference_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 three_axis_equality_preimage_forgets_updated_coordinates() {
   Variable A(0);
@@ -583,6 +603,7 @@ three_axis_equality_preimage_forgets_updated_coordinates() {
 
 // Relate distinct post-state and pre-state coordinates, then eliminate the
 // post-state.  The oracle uses no affine image or preimage operation.
+/*! @verifies PPL-SPEC-001116 */
 bool
 check_negative_lhs_preimage(const TBD_Shape& post,
                             const Linear_Expression& lhs,
@@ -740,6 +761,7 @@ bd_matrix_quotient_cut(C_Polyhedron& literal, const Linear_Expression& rhs,
 }
 
 template <typename Shape>
+/*! @verifies PPL-SPEC-001116 */
 bool
 bd_matrix_check_cell(unsigned family, unsigned order, bool cached,
                   Relation_Symbol relation, int divisor, int sign) {

@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 copy_preimage_projects_old_target_axis() {
   Variable x(0);
@@ -47,6 +48,7 @@ copy_preimage_projects_old_target_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 offset_copy_preimage_detects_difference_contradiction() {
   Variable A(0);
@@ -71,6 +73,7 @@ offset_copy_preimage_detects_difference_contradiction() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 self_translation_preimage_shifts_lower_bound() {
   Variable A(0);
@@ -95,6 +98,7 @@ self_translation_preimage_shifts_lower_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 constant_preimage_forgets_valid_target_bound() {
   Variable A(0);
@@ -118,6 +122,7 @@ constant_preimage_forgets_valid_target_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 reject_preimage_with_zero_denominator() {
   Variable x(0);
@@ -143,6 +148,7 @@ reject_preimage_with_zero_denominator() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 reject_preimage_expression_outside_space() {
   Variable x(0);
@@ -168,6 +174,7 @@ reject_preimage_expression_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 negative_denominator_preimage_retains_unaffected_bounds() {
   Variable A(0);
@@ -194,6 +201,7 @@ negative_denominator_preimage_retains_unaffected_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 positive_self_preimage_tightens_unary_bound() {
   Variable A(0);
@@ -221,6 +229,7 @@ positive_self_preimage_tightens_unary_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 positive_self_preimage_preserves_independent_halfspaces() {
   Variable A(0);
@@ -248,6 +257,7 @@ positive_self_preimage_preserves_independent_halfspaces() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 sign_reversing_self_preimage_forgets_unrepresentable_relation() {
   Variable A(0);
@@ -274,6 +284,7 @@ sign_reversing_self_preimage_forgets_unrepresentable_relation() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 positive_ratio_self_preimage_retains_independent_bounds() {
   Variable A(0);
@@ -300,6 +311,7 @@ positive_ratio_self_preimage_retains_independent_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 multi_axis_preimage_uses_fixed_coordinates() {
   Variable A(0);
@@ -331,6 +343,7 @@ multi_axis_preimage_uses_fixed_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 negation_preimage_reverses_halfspace() {
   Variable A(0);
@@ -358,6 +371,7 @@ negation_preimage_reverses_halfspace() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 double_negation_preimage_is_identity() {
   Variable A(0);
@@ -382,6 +396,7 @@ double_negation_preimage_is_identity() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 negative_offset_preimage_transfers_lower_bound() {
   Variable A(0);
@@ -434,6 +449,7 @@ fractional_image_preserves_negative_upper_bound() {
 // Relate distinct post-state and pre-state coordinates, then eliminate
 // the post-state.  Neither the oracle nor the hand-derived expectations
 // uses an affine image or preimage operation.
+/*! @verifies PPL-SPEC-001112 */
 bool
 check_unit_preimage(const TBD_Shape& post, Variable var, Variable source,
                     int constant, int denominator,
@@ -712,6 +728,7 @@ unit_copy_preimage_recomputes_rounded_closure() {
   return check_unit_preimage(post, A, B, 16777216, 1, expected, expected);
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 translated_copy_preserves_stronger_lower_bound() {
   for (const dimension_type target : {0, 1}) {
@@ -763,6 +780,7 @@ translated_copy_preserves_stronger_lower_bound() {
 }
 
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 unit_preimage_literal_interval_history(int alo, int ahi, int blo, int bhi,
                                        bool relative) {

@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001121 Checks extrapolation keeps stable difference and default stop point. */
 bool
 extrapolation_keeps_stable_difference_and_default_stop_point() {
   Variable x(0);
@@ -56,6 +57,7 @@ extrapolation_keeps_stable_difference_and_default_stop_point() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001125 Checks limited extrapolation preserves implied nonnegative bounds. */
 bool
 limited_extrapolation_preserves_implied_nonnegative_bounds() {
   Variable A(0);
@@ -131,6 +133,7 @@ limited_extrapolation_preserves_implied_nonnegative_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks closed extrapolation drops growing unary bounds. */
 bool
 closed_extrapolation_drops_growing_unary_bounds() {
   Variable A(0);
@@ -208,6 +211,7 @@ closed_extrapolation_drops_growing_unary_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks default stop points preserve small expanding interval. */
 bool
 default_stop_points_preserve_small_expanding_interval() {
   Variable A(0);
@@ -266,6 +270,7 @@ make_growing_difference_strip(int i, Variable a, Variable b, Variable c) {
   return bds;
 }
 
+/*! @verifies PPL-SPEC-001120 Checks empty stop point extrapolation reclosed history stabilizes. */
 bool
 empty_stop_point_extrapolation_reclosed_history_stabilizes() {
   Variable a(0);
@@ -298,6 +303,7 @@ empty_stop_point_extrapolation_reclosed_history_stabilizes() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks zero dimensional universe ignores empty history. */
 bool
 zero_dimensional_universe_ignores_empty_history() {
   TBD_Shape bds1(0);
@@ -319,6 +325,7 @@ zero_dimensional_universe_ignores_empty_history() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks empty shapes extrapolate to empty shape. */
 bool
 empty_shapes_extrapolate_to_empty_shape() {
   TBD_Shape bds1(2, EMPTY);
@@ -338,6 +345,7 @@ empty_shapes_extrapolate_to_empty_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks empty previous difference cycle preserves current shape. */
 bool
 empty_previous_difference_cycle_preserves_current_shape() {
   Variable A(0);
@@ -369,6 +377,7 @@ empty_previous_difference_cycle_preserves_current_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks default stop point preserves upper halfspace. */
 bool
 default_stop_point_preserves_upper_halfspace() {
   Variable A(0);
@@ -396,6 +405,7 @@ default_stop_point_preserves_upper_halfspace() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks extrapolation retains stable implied difference. */
 bool
 extrapolation_retains_stable_implied_difference() {
   Variable A(0);
@@ -428,6 +438,7 @@ extrapolation_retains_stable_implied_difference() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks reject extrapolation with smaller dimension. */
 bool
 reject_extrapolation_with_smaller_dimension() {
   TBD_Shape bds1(1);
@@ -449,6 +460,7 @@ reject_extrapolation_with_smaller_dimension() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001121 Checks reject extrapolation between large incompatible dimensions. */
 bool
 reject_extrapolation_between_large_incompatible_dimensions() {
   TBD_Shape bds1(5);
@@ -471,6 +483,7 @@ reject_extrapolation_between_large_incompatible_dimensions() {
 }
 
 
+/*! @verifies PPL-SPEC-001120 Checks tokens delay extrapolation to next stop point. */
 bool
 tokens_delay_extrapolation_to_next_stop_point() {
   const Variable A(0), B(1);
@@ -509,6 +522,7 @@ tokens_delay_extrapolation_to_next_stop_point() {
     && after.contains(before) && after.contains(old);
 }
 
+/*! @verifies PPL-SPEC-001120 Checks last stop point exhaustion drops only growing axis bound. */
 bool
 last_stop_point_exhaustion_drops_only_growing_axis_bound() {
   const Variable A(0), B(1);

@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 equal_bounds_copy_axis() {
   Variable x(0);
@@ -49,6 +50,7 @@ equal_bounds_copy_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 equal_bounds_translate_self() {
   Variable x(0);
@@ -75,6 +77,7 @@ equal_bounds_translate_self() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 equal_constant_bounds_fix_target() {
   Variable x(0);
@@ -100,6 +103,7 @@ equal_constant_bounds_fix_target() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 equal_identity_bounds_preserve_shape() {
   Variable x(0);
@@ -123,6 +127,7 @@ equal_identity_bounds_preserve_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 scaled_equal_bounds_translate_self() {
   Variable x(0);
@@ -150,6 +155,7 @@ scaled_equal_bounds_translate_self() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 scaled_equal_bounds_copy_axis() {
   Variable x(0);
@@ -175,6 +181,7 @@ scaled_equal_bounds_copy_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 equal_negative_self_bounds_preserve_difference_interval() {
   Variable x(0);
@@ -206,6 +213,7 @@ equal_negative_self_bounds_preserve_difference_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 constant_lower_bound_survives_unbounded_upper_expression() {
   Variable A(0);
@@ -241,6 +249,7 @@ constant_lower_bound_survives_unbounded_upper_expression() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 self_upper_expression_retains_finite_bound() {
   Variable A(0);
@@ -273,6 +282,7 @@ self_upper_expression_retains_finite_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 negative_self_lower_expression_retains_finite_bound() {
   Variable A(0);
@@ -303,6 +313,7 @@ negative_self_lower_expression_retains_finite_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 fractional_negative_self_lower_bound_is_preserved() {
   Variable A(0);
@@ -334,6 +345,7 @@ fractional_negative_self_lower_bound_is_preserved() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 negative_denominator_unbounded_expressions_forget_target() {
   Variable A(0);
@@ -364,6 +376,7 @@ negative_denominator_unbounded_expressions_forget_target() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 reject_upper_expression_outside_space() {
   Variable x(0);
@@ -389,6 +402,7 @@ reject_upper_expression_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 reject_lower_expression_outside_space() {
   Variable x(0);
@@ -414,6 +428,7 @@ reject_lower_expression_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 reject_zero_denominator() {
   Variable x(0);
@@ -439,6 +454,7 @@ reject_zero_denominator() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001117 */
 bool
 reject_target_axis_outside_space() {
   Variable x(0);
@@ -468,6 +484,7 @@ reject_target_axis_outside_space() {
 // remove the old target.  No affine transformer is used by the oracle.
 // An exact result is required only where it is representable; otherwise
 // the envelope records bounds that must survive the approximation.
+/*! @verifies PPL-SPEC-001117 */
 bool
 check_bounded_image(const TBD_Shape& input, const Variable var,
                     const Linear_Expression& lower,

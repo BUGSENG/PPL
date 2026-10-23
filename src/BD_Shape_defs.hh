@@ -1351,6 +1351,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p denominator is zero or if \p expr and \p *this
     are dimension-incompatible or if \p var is not a dimension of \p *this.
+    @satisfies PPL-SPEC-001111
   */
   void affine_image(Variable var,
                     const Linear_Expression& expr,
@@ -1381,6 +1382,7 @@ public:
     interval coefficients and expressions outside the bounded-difference
     domain can cause loss of precision. Other coordinates retain their
     old values. An empty shape remains empty, after dimension checks.
+    @satisfies PPL-SPEC-001119
   */
   template <typename Interval_Info>
   void affine_form_image(Variable var,
@@ -1410,6 +1412,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p denominator is zero or if \p expr and \p *this
     are dimension-incompatible or if \p var is not a dimension of \p *this.
+    @satisfies PPL-SPEC-001112
   */
   void affine_preimage(Variable var,
                        const Linear_Expression& expr,
@@ -1439,6 +1442,7 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this
     are dimension-incompatible or if \p var is not a dimension
     of \p *this or if \p relsym is a strict relation symbol.
+    @satisfies PPL-SPEC-001113
   */
   void generalized_affine_image(Variable var,
                                 Relation_Symbol relsym,
@@ -1464,6 +1468,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p relsym is a strict relation symbol.
+    @satisfies PPL-SPEC-001115
   */
   void generalized_affine_image(const Linear_Expression& lhs,
                                 Relation_Symbol relsym,
@@ -1492,6 +1497,7 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this
     are dimension-incompatible or if \p var is not a dimension
     of \p *this or if \p relsym is a strict relation symbol.
+    @satisfies PPL-SPEC-001114
   */
   void generalized_affine_preimage(Variable var,
                                    Relation_Symbol relsym,
@@ -1517,6 +1523,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p relsym is a strict relation symbol.
+    @satisfies PPL-SPEC-001116
   */
   void generalized_affine_preimage(const Linear_Expression& lhs,
                                    Relation_Symbol relsym,
@@ -1547,6 +1554,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+    @satisfies PPL-SPEC-001117
   */
   void bounded_affine_image(Variable var,
                             const Linear_Expression& lb_expr,
@@ -1579,6 +1587,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+    @satisfies PPL-SPEC-001118
   */
   void bounded_affine_preimage(Variable var,
                                const Linear_Expression& lb_expr,
@@ -1698,6 +1707,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001121
   */
   void CC76_extrapolation_assign(const BD_Shape& y, unsigned* tp = nullptr);
 
@@ -1721,6 +1731,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001120
   */
   template <typename Iterator>
   void CC76_extrapolation_assign(const BD_Shape& y,
@@ -1741,6 +1752,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001122
   */
   void BHMZ05_widening_assign(const BD_Shape& y, unsigned* tp = nullptr);
 
@@ -1763,6 +1775,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are dimension-incompatible or
     if \p cs contains a strict inequality.
+    @satisfies PPL-SPEC-001123
   */
   void limited_BHMZ05_extrapolation_assign(const BD_Shape& y,
                                            const Constraint_System& cs,
@@ -1786,6 +1799,7 @@ public:
     (in the <EM>decreasing</EM> iteration sequence). Hence, the call
     <CODE>x.CC76_narrowing_assign(y)</CODE> will assign to \p x
     the result of the computation \f$\mathtt{y} \Delta \mathtt{x}\f$.
+    @satisfies PPL-SPEC-001124
   */
   void CC76_narrowing_assign(const BD_Shape& y);
 
@@ -1808,6 +1822,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are dimension-incompatible or
     if \p cs contains a strict inequality.
+    @satisfies PPL-SPEC-001125
   */
   void limited_CC76_extrapolation_assign(const BD_Shape& y,
                                          const Constraint_System& cs,
@@ -1827,10 +1842,12 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001126
   */
   void H79_widening_assign(const BD_Shape& y, unsigned* tp = nullptr);
 
   //! Same as H79_widening_assign(y, tp).
+  //! @satisfies PPL-SPEC-001126
   void widening_assign(const BD_Shape& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -1851,6 +1868,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are dimension-incompatible.
+    @satisfies PPL-SPEC-001127
   */
   void limited_H79_extrapolation_assign(const BD_Shape& y,
                                         const Constraint_System& cs,

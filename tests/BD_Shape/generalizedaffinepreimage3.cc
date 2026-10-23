@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 multivariate_equality_preimage_preserves_only_untouched_axes() {
   Variable A(0);
@@ -61,6 +62,7 @@ multivariate_equality_preimage_preserves_only_untouched_axes() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 reject_expression_preimage_rhs_outside_space() {
   Variable A(0);
@@ -87,6 +89,7 @@ reject_expression_preimage_rhs_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 reject_expression_preimage_lhs_outside_space() {
   Variable A(0);
@@ -112,6 +115,7 @@ reject_expression_preimage_lhs_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 reject_expression_preimage_strict_greater_relation() {
   Variable A(0);
@@ -136,6 +140,7 @@ reject_expression_preimage_strict_greater_relation() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001116 */
 bool
 reject_expression_preimage_strict_less_relation() {
   Variable A(0);

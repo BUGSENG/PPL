@@ -744,6 +744,7 @@ bool bd_recycling_capabilities_and_degenerate_closure_lifetimes() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-001126 Checks the default widening alias, stable identity, growth enclosure and source preservation. */
 bool bd_default_widening_preserves_stable_closed_models_and_growth_soundness() {
   const TBD_Shape old = closed_ownership_shape(2), saved(old);
   TBD_Shape stable(old);

@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001124 Checks narrowing replaces finite endpoints from larger operand. */
 bool
 narrowing_replaces_finite_endpoints_from_larger_operand() {
   Variable x(0);
@@ -59,6 +60,7 @@ narrowing_replaces_finite_endpoints_from_larger_operand() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks narrowing keeps unbounded operand coordinates. */
 bool
 narrowing_keeps_unbounded_operand_coordinates() {
   Variable x(0);
@@ -98,6 +100,7 @@ narrowing_keeps_unbounded_operand_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks narrowing preserves hidden empty receiver. */
 bool
 narrowing_preserves_hidden_empty_receiver() {
   Variable x(0);
@@ -128,6 +131,7 @@ narrowing_preserves_hidden_empty_receiver() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks narrowing of two inconsistent shapes is empty. */
 bool
 narrowing_of_two_inconsistent_shapes_is_empty() {
   Variable x(0);
@@ -159,6 +163,7 @@ narrowing_of_two_inconsistent_shapes_is_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks narrowing zero dimensional empty receiver. */
 bool
 narrowing_zero_dimensional_empty_receiver() {
   TBD_Shape bds1;
@@ -177,6 +182,7 @@ narrowing_zero_dimensional_empty_receiver() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks reject narrowing between different dimensions. */
 bool
 reject_narrowing_between_different_dimensions() {
   Variable y(1);
@@ -239,6 +245,7 @@ check_literal_narrowing(Shape& current, const Shape& reference,
              .implies(Poly_Gen_Relation::subsumes()));
 }
 
+/*! @verifies PPL-SPEC-001124 Checks stable closed difference chain. */
 bool
 stable_closed_difference_chain() {
   const Variable A(0), B(1), C(2), D(3);
@@ -282,6 +289,7 @@ stable_closed_difference_chain() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks retained lower faces and difference caps. */
 bool
 retained_lower_faces_and_difference_caps() {
   const Variable A(0), B(1);
@@ -314,6 +322,7 @@ retained_lower_faces_and_difference_caps() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks retained affine fiber closes transferred bounds. */
 bool
 retained_affine_fiber_closes_transferred_bounds() {
   const Variable A(0), B(1);
@@ -344,6 +353,7 @@ retained_affine_fiber_closes_transferred_bounds() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks one sided donor restores finite frame. */
 bool
 one_sided_donor_restores_finite_frame() {
   const Variable A(0), B(1);
@@ -375,6 +385,7 @@ one_sided_donor_restores_finite_frame() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks three variable chain with lost unary frame. */
 bool
 three_variable_chain_with_lost_unary_frame() {
   const Variable A(0), B(1), C(2);
@@ -410,6 +421,7 @@ three_variable_chain_with_lost_unary_frame() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks staged induced upper bound history. */
 bool
 staged_induced_upper_bound_history() {
   const Variable A(0), B(1);
@@ -457,6 +469,7 @@ staged_induced_upper_bound_history() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks negative unbounded chain finite lower retention. */
 bool
 negative_unbounded_chain_finite_lower_retention() {
   const Variable A(0), B(1), C(2);
@@ -493,6 +506,7 @@ negative_unbounded_chain_finite_lower_retention() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001124 Checks unbounded recession chain retains missing gap. */
 bool
 unbounded_recession_chain_retains_missing_gap() {
   const Variable A(0), B(1), C(2);

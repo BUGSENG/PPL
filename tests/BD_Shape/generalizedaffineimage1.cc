@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 lower_update_transfers_offset_difference() {
   Variable A(0);
@@ -53,6 +54,7 @@ lower_update_transfers_offset_difference() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 equality_update_matches_affine_translation() {
   Variable A(0);
@@ -78,6 +80,7 @@ equality_update_matches_affine_translation() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 relational_update_preserves_empty_input() {
   Variable A(0);
@@ -99,6 +102,7 @@ relational_update_preserves_empty_input() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 self_lower_update_preserves_implied_difference_bound() {
   Variable x(0);
@@ -128,6 +132,7 @@ self_lower_update_preserves_implied_difference_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 other_axis_lower_update_preserves_source_interval() {
   Variable x(0);
@@ -155,6 +160,7 @@ other_axis_lower_update_preserves_source_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 self_expression_lower_update_forgets_upper_bound() {
   Variable A(0);
@@ -185,6 +191,7 @@ self_expression_lower_update_forgets_upper_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 constant_lower_update_forgets_old_target_relations() {
   Variable A(0);
@@ -213,6 +220,7 @@ constant_lower_update_forgets_old_target_relations() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 negated_lhs_upper_update_imposes_lower_bound() {
   Variable A(0);
@@ -247,6 +255,7 @@ negated_lhs_upper_update_imposes_lower_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 expression_upper_update_transfers_source_offset() {
   Variable A(0);
@@ -280,6 +289,7 @@ expression_upper_update_transfers_source_offset() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 constant_upper_update_replaces_old_target_interval() {
   Variable A(0);
@@ -306,6 +316,7 @@ constant_upper_update_replaces_old_target_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 scaled_lhs_upper_update_uses_old_rhs_value() {
   Variable x(0);
@@ -332,6 +343,7 @@ scaled_lhs_upper_update_uses_old_rhs_value() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 constant_lhs_equality_filters_existing_coordinates() {
   Variable x(0);
@@ -357,6 +369,7 @@ constant_lhs_equality_filters_existing_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 multivariate_lhs_update_has_universe_difference_hull() {
   Variable A(0);
@@ -381,6 +394,7 @@ multivariate_lhs_update_has_universe_difference_hull() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 negative_lhs_equality_matches_affine_copy() {
   Variable A(0);
@@ -407,6 +421,7 @@ negative_lhs_equality_matches_affine_copy() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 overlapping_multivariate_lower_update_forgets_old_equalities() {
   Variable A(0);
@@ -430,6 +445,7 @@ overlapping_multivariate_lower_update_forgets_old_equalities() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 multivariate_upper_update_preserves_untouched_axis_bound() {
   Variable A(0);
@@ -457,6 +473,7 @@ multivariate_upper_update_preserves_untouched_axis_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 multivariate_lower_update_preserves_untouched_axis_bound() {
   Variable A(0);
@@ -483,6 +500,7 @@ multivariate_lower_update_preserves_untouched_axis_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 overlapping_negative_lhs_preserves_untouched_derived_bound() {
   Variable A(0);
@@ -510,6 +528,7 @@ overlapping_negative_lhs_preserves_untouched_derived_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 negative_single_axis_lhs_preserves_other_equality_class() {
   Variable A(0);
@@ -538,6 +557,7 @@ negative_single_axis_lhs_preserves_other_equality_class() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001113 */
 bool
 false_constant_guard_makes_image_empty() {
   Variable A(0);
@@ -569,6 +589,7 @@ false_constant_guard_makes_image_empty() {
 // each unary/difference form independently to check the proposed BD hull.
 // Copy before extracting constraints, so the oracle does not close the
 // representation on which the tested operation runs.
+/*! @verifies PPL-SPEC-001113 */
 bool
 check_variable_image(const TBD_Shape& input, const Variable var,
                      const Relation_Symbol rel,
@@ -847,6 +868,7 @@ self_offset_update_retains_untouched_difference_chain() {
 
 // These images overwrite only the target. Literal bounds are derived from
 // the independent donor intervals; the polyhedral control checks soundness.
+/*! @verifies PPL-SPEC-001113 */
 bool
 check_donor_image(const Constraint_System& input,
                   const Variable target, const Relation_Symbol relation,
@@ -1139,6 +1161,7 @@ self_donor_exact_image(const Constraint_System& input, const Variable target,
 }
 
 template <typename Shape>
+/*! @verifies PPL-SPEC-001113 */
 bool
 check_self_donor_image(const Constraint_System& input, const Variable target,
                        const Relation_Symbol relation,

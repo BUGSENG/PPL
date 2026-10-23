@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001122 Checks widening keeps stable difference bound. */
 bool
 widening_keeps_stable_difference_bound() {
   Variable x(0);
@@ -54,6 +55,7 @@ widening_keeps_stable_difference_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001122 Checks zero dimensional widening with empty history preserves universe. */
 bool
 zero_dimensional_widening_with_empty_history_preserves_universe() {
   TBD_Shape bds1;
@@ -73,6 +75,7 @@ zero_dimensional_widening_with_empty_history_preserves_universe() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001122 Checks widening retains equal axes and stable lower bounds. */
 bool
 widening_retains_equal_axes_and_stable_lower_bounds() {
   Variable A(0);
@@ -120,6 +123,7 @@ widening_retains_equal_axes_and_stable_lower_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001122 Checks reduced history can drop redundantly implied difference bound. */
 bool
 reduced_history_can_drop_redundantly_implied_difference_bound() {
   Variable A(0);
@@ -148,6 +152,7 @@ reduced_history_can_drop_redundantly_implied_difference_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001122 Checks widening two hidden empty shapes stays empty. */
 bool
 widening_two_hidden_empty_shapes_stays_empty() {
   Variable A(0);
@@ -205,6 +210,7 @@ make_growing_difference_strip(int i, Variable a, Variable b, Variable c) {
   return bds;
 }
 
+/*! @verifies PPL-SPEC-001122 Checks reclosed widening history converges on difference strip. */
 bool
 reclosed_widening_history_converges_on_difference_strip() {
   Variable a(0);
@@ -243,6 +249,7 @@ reclosed_widening_history_converges_on_difference_strip() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001122 Checks empty previous shape preserves current shape. */
 bool
 empty_previous_shape_preserves_current_shape() {
   Variable A(0);
@@ -272,6 +279,7 @@ empty_previous_shape_preserves_current_shape() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001122 Checks affine dimension increase preserves current geometry. */
 bool
 affine_dimension_increase_preserves_current_geometry() {
   Variable x(0);
@@ -306,6 +314,7 @@ affine_dimension_increase_preserves_current_geometry() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001122 Checks reject widening between different dimensions. */
 bool
 reject_widening_between_different_dimensions() {
   TBD_Shape bds1(5);
@@ -328,6 +337,7 @@ reject_widening_between_different_dimensions() {
 }
 
 
+/*! @verifies PPL-SPEC-001122 Checks large equality class survives unstable translation bound. */
 bool
 large_equality_class_survives_unstable_translation_bound() {
   typedef TBD_Shape::coefficient_type N;
@@ -368,6 +378,7 @@ large_equality_class_survives_unstable_translation_bound() {
 }
 
 
+/*! @verifies PPL-SPEC-001122 Checks tokens delay loss of translation upper bound. */
 bool
 tokens_delay_loss_of_translation_upper_bound() {
   const Variable A(0), B(1);
@@ -401,6 +412,7 @@ tokens_delay_loss_of_translation_upper_bound() {
     && after.contains(before) && after.contains(old);
 }
 
+/*! @verifies PPL-SPEC-001122 Checks exact or dimension growing steps preserve tokens. */
 bool
 exact_or_dimension_growing_steps_preserve_tokens() {
   const Variable A(0), B(1);

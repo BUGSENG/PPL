@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 negative_self_upper_update_fixes_finite_endpoint() {
   Variable x(0);
@@ -51,6 +52,7 @@ negative_self_upper_update_fixes_finite_endpoint() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 negative_self_lower_update_uses_old_maximum() {
   Variable x(0);
@@ -77,6 +79,7 @@ negative_self_lower_update_uses_old_maximum() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 fractional_self_upper_update_uses_scaled_endpoint() {
   Variable A(0);
@@ -102,6 +105,7 @@ fractional_self_upper_update_uses_scaled_endpoint() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 self_lower_translation_drops_upper_bound() {
   Variable A(0);
@@ -127,6 +131,7 @@ self_lower_translation_drops_upper_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 fractional_self_offset_retains_difference_lower_bound() {
   Variable A(0);
@@ -152,6 +157,7 @@ fractional_self_offset_retains_difference_lower_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 fractional_self_upper_update_keeps_unary_bound() {
   Variable A(0);
@@ -181,6 +187,7 @@ fractional_self_upper_update_keeps_unary_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 scaled_self_equality_matches_affine_image() {
   Variable A(0);
@@ -208,6 +215,7 @@ scaled_self_equality_matches_affine_image() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 negative_self_fractional_lower_update_keeps_unaffected_relation() {
   Variable A(0);
@@ -236,6 +244,7 @@ negative_self_fractional_lower_update_keeps_unaffected_relation() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 negative_denominator_unbounded_update_forgets_target() {
   Variable A(0);
@@ -263,6 +272,7 @@ negative_denominator_unbounded_update_forgets_target() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 multivariate_equality_matches_affine_image() {
   Variable A(0);
@@ -290,6 +300,7 @@ multivariate_equality_matches_affine_image() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 expression_equality_with_constant_fixes_target() {
   Variable A(0);
@@ -317,6 +328,7 @@ expression_equality_with_constant_fixes_target() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 overlapping_expression_equality_uses_old_target() {
   Variable A(0);
@@ -346,6 +358,7 @@ overlapping_expression_equality_uses_old_target() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 reject_strict_less_relation_for_variable_image() {
   Variable x(0);
@@ -369,6 +382,7 @@ reject_strict_less_relation_for_variable_image() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 reject_strict_greater_relation_for_variable_image() {
   Variable x(0);
@@ -392,6 +406,7 @@ reject_strict_greater_relation_for_variable_image() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 reject_zero_denominator_for_relational_image() {
   Variable x(0);
@@ -417,6 +432,7 @@ reject_zero_denominator_for_relational_image() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 reject_rhs_axis_outside_space() {
   Variable x(0);
@@ -442,6 +458,7 @@ reject_rhs_axis_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 reject_expression_rhs_outside_space() {
   Variable A(0);
@@ -468,6 +485,7 @@ reject_expression_rhs_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 reject_expression_lhs_outside_space() {
   Variable A(0);
@@ -493,6 +511,7 @@ reject_expression_lhs_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 check_expression_image(const TBD_Shape& input,
                        const Linear_Expression& lhs,
@@ -735,6 +754,7 @@ expression_image_handles_zero_dimensions_and_empty_input() {
                                 EQUAL, Variable(1), positive_dim_result);
 }
 
+/*! @verifies PPL-SPEC-001115 */
 bool
 unsupported_expression_relations_preserve_input() {
   const Variable x(0);

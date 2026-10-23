@@ -164,6 +164,8 @@ specifications/cpp/bd-shape-values.sdoc \
 specifications/cpp/bd-shape-conversions.sdoc \
 specifications/cpp/bd-shape-operations.sdoc \
 specifications/cpp/bd-shape-coordinates.sdoc \
+specifications/cpp/bd-shape-affine-transforms.sdoc \
+specifications/cpp/bd-shape-convergence.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

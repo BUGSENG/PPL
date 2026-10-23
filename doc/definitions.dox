@@ -1509,7 +1509,7 @@ for each \f$k = 0, \ldots, n - 1\f$.
 Given a such linear form \f$\mathrm{lf}\f$ and a primed variable \f$x'_k\f$ the
 <EM>affine form image</EM> operator computes the bounded affine image of a
 polyhedron \f$\cP\f$ under \f$\mathrm{lb} \leq x'_k \leq \mathrm{ub}\f$, where
-\f$\mathrm{lb}\f$ and \f$\mathrm{ub}\f$ are the upper and lower bound
+\f$\mathrm{lb}\f$ and \f$\mathrm{ub}\f$ are the lower and upper bound
 of \f$\mathrm{lf}\f$ respectively.
 
 \subsection Generalized_Affine_Relations Generalized Affine Relations.

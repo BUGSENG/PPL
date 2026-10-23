@@ -2508,7 +2508,7 @@ private:
                                Constraint_System& cs_selection) const;
 
   /*! \brief
-    Splits the constraints of `x' into two subsets, depending on whether
+    Splits the constraints of \p *this into two subsets, depending on whether
     or not they are selected to compute the \ref H79_widening "H79-widening"
     of \p *this and \p y.
   */

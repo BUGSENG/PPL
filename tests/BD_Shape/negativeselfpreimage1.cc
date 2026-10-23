@@ -46,6 +46,7 @@ project_transition(const Constraint_System& post, Variable target,
   return relation;
 }
 
+/*! @verifies PPL-SPEC-001112 */
 bool
 negative_self_preimage(dimension_type target_id, int post_lower,
                        int post_upper, int denominator, bool closed_history) {

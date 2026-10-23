@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 copy_axis_overwrites_previous_target_bounds() {
   Variable x(0);
@@ -48,6 +49,7 @@ copy_axis_overwrites_previous_target_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 translate_axis_updates_unary_bounds() {
   Variable x(0);
@@ -74,6 +76,7 @@ translate_axis_updates_unary_bounds() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 assign_constant_fixes_target_axis() {
   Variable x(0);
@@ -99,6 +102,7 @@ assign_constant_fixes_target_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 identity_assignment_preserves_constraints() {
   Variable x(0);
@@ -122,6 +126,7 @@ identity_assignment_preserves_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 scaled_self_translation_reduces_denominator() {
   Variable x(0);
@@ -148,6 +153,7 @@ scaled_self_translation_reduces_denominator() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 scaled_copy_reduces_denominator() {
   Variable x(0);
@@ -173,6 +179,7 @@ scaled_copy_reduces_denominator() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 scaled_offset_copy_reduces_denominator() {
   Variable x(0);
@@ -198,6 +205,7 @@ scaled_offset_copy_reduces_denominator() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negative_denominator_combination_encloses_extrema() {
   Variable x(0);
@@ -228,6 +236,7 @@ negative_denominator_combination_encloses_extrema() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 mixed_sign_three_axis_image_keeps_finite_upper_bound() {
   Variable x(0);
@@ -255,6 +264,7 @@ mixed_sign_three_axis_image_keeps_finite_upper_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negative_denominator_image_keeps_one_sided_bound() {
   Variable A(0);
@@ -288,6 +298,7 @@ negative_denominator_image_keeps_one_sided_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 unbounded_expression_operand_frees_target() {
   Variable x(0);
@@ -312,6 +323,7 @@ unbounded_expression_operand_frees_target() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 reject_translation_with_zero_denominator() {
   Variable x(0);
@@ -341,6 +353,7 @@ reject_translation_with_zero_denominator() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 reject_target_axis_outside_space() {
   Variable x(0);
@@ -365,6 +378,7 @@ reject_target_axis_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 reject_expression_axis_outside_space() {
   Variable x(0);
@@ -391,6 +405,7 @@ reject_expression_axis_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 reject_scaled_image_with_zero_denominator() {
   Variable x(0);
@@ -422,6 +437,7 @@ reject_scaled_image_with_zero_denominator() {
 
 // Compute a translation by relating separate old and new coordinates and
 // projecting out the old state.  No affine transformer is used by the oracle.
+/*! @verifies PPL-SPEC-001111 */
 bool
 check_translation(const TBD_Shape& input, Variable var,
                   Coefficient_traits::const_reference numerator,
@@ -601,6 +617,7 @@ fractional_translation_invalidates_old_reduction_safely() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 translation_handles_degenerate_identity_and_preimage_paths() {
   const Variable A(0), C(1);
@@ -661,6 +678,7 @@ translation_handles_degenerate_identity_and_preimage_paths() {
 
 // A free contributor with unit coefficient leaves a finite difference
 // even though the new target has no unary bounds.
+/*! @verifies PPL-SPEC-001111 */
 bool
 test_unit_free_contributor() {
   const Variable A(0), B(1), C(2);
@@ -703,6 +721,7 @@ test_unit_free_contributor() {
 
 // Once two independent free contributors have exhausted both bound
 // approximations, later positive and negative contributors stay free.
+/*! @verifies PPL-SPEC-001111 */
 bool
 test_multiple_free_contributors() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -762,6 +781,7 @@ insert_reflected_endpoint(Constraint_System& rows, Variable v,
 // The exact image v'=-w+c has unary range c-range(w). A sum equality
 // v'+w=c is outside the bounded-difference language; its best DB hull is
 // exactly these unary bounds together with the untouched frame rows.
+/*! @verifies PPL-SPEC-001111 */
 bool
 reflected_axis_history(Reflected_Axis_Model model) {
   for (unsigned axis : {0U, 2U}) {

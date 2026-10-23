@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negate_self_reverses_unary_bound() {
   Variable x(0);
@@ -50,6 +51,7 @@ negate_self_reverses_unary_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negated_copy_transfers_lower_bound() {
   Variable x(0);
@@ -77,6 +79,7 @@ negated_copy_transfers_lower_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negated_offset_copy_encloses_interval() {
   Variable x(0);
@@ -104,6 +107,7 @@ negated_offset_copy_encloses_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negative_denominator_copy_preserves_difference_equality() {
   Variable x(0);
@@ -130,6 +134,7 @@ negative_denominator_copy_preserves_difference_equality() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 positive_denominator_negated_copy_encloses_interval() {
   Variable x(0);
@@ -157,6 +162,7 @@ positive_denominator_negated_copy_encloses_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 positive_self_scaling_preserves_difference_interval() {
   Variable x(0);
@@ -187,6 +193,7 @@ positive_self_scaling_preserves_difference_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negative_self_scaling_reverses_difference_interval() {
   Variable x(0);
@@ -217,6 +224,7 @@ negative_self_scaling_reverses_difference_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 mixed_sign_positive_denominator_image_encloses_extrema() {
   Variable x(0);
@@ -245,6 +253,7 @@ mixed_sign_positive_denominator_image_encloses_extrema() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negative_self_and_other_coefficients_enclose_extrema() {
   Variable x(0);
@@ -273,6 +282,7 @@ negative_self_and_other_coefficients_enclose_extrema() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 negative_denominator_image_preserves_difference_interval() {
   Variable x(0);
@@ -303,6 +313,7 @@ negative_denominator_image_preserves_difference_interval() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001111 */
 bool
 multi_axis_fractional_image_derives_relational_upper_bounds() {
   Variable x(0);

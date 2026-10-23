@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001126 Checks h79 widening keeps stable difference bound. */
 bool
 h79_widening_keeps_stable_difference_bound() {
   Variable x(0);

@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001123 Checks retain only satisfied limiting halfspaces. */
 bool
 retain_only_satisfied_limiting_halfspaces() {
   Variable x(0);
@@ -60,6 +61,7 @@ retain_only_satisfied_limiting_halfspaces() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks limit expanding triangle with finite axis bound. */
 bool
 limit_expanding_triangle_with_finite_axis_bound() {
   Variable x(0);
@@ -106,6 +108,7 @@ limit_expanding_triangle_with_finite_axis_bound() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks limited widening of two empty shapes stays empty. */
 bool
 limited_widening_of_two_empty_shapes_stays_empty() {
   Variable x(0);
@@ -148,6 +151,7 @@ limited_widening_of_two_empty_shapes_stays_empty() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks empty history ignores limiting constraints. */
 bool
 empty_history_ignores_limiting_constraints() {
   Variable x(0);
@@ -191,6 +195,7 @@ empty_history_ignores_limiting_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks zero dimensional limited widening is identity. */
 bool
 zero_dimensional_limited_widening_is_identity() {
   TBD_Shape bds1;
@@ -213,6 +218,7 @@ zero_dimensional_limited_widening_is_identity() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks higher dimensional limit preserves stable axis. */
 bool
 higher_dimensional_limit_preserves_stable_axis() {
   Variable x(0);
@@ -264,6 +270,7 @@ higher_dimensional_limit_preserves_stable_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks fixed equality survives unstable third axis. */
 bool
 fixed_equality_survives_unstable_third_axis() {
   Variable x(0);
@@ -310,6 +317,7 @@ fixed_equality_survives_unstable_third_axis() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks non difference limit is approximated safely. */
 bool
 non_difference_limit_is_approximated_safely() {
   Variable x(0);
@@ -361,6 +369,7 @@ non_difference_limit_is_approximated_safely() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks difference limit preserves stable triangle. */
 bool
 difference_limit_preserves_stable_triangle() {
   Variable x(0);
@@ -412,6 +421,7 @@ difference_limit_preserves_stable_triangle() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks reject limit system outside space. */
 bool
 reject_limit_system_outside_space() {
   Variable x(0);
@@ -447,6 +457,7 @@ reject_limit_system_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks reject limited widening between different dimensions. */
 bool
 reject_limited_widening_between_different_dimensions() {
   Variable y(1);
@@ -473,6 +484,7 @@ reject_limited_widening_between_different_dimensions() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001123 Checks reject strict limiting constraint. */
 bool
 reject_strict_limiting_constraint() {
   Variable x(0);
@@ -509,6 +521,7 @@ reject_strict_limiting_constraint() {
 
 // A == 4 is not satisfied by the whole current interval, even though
 // its lower-bound direction is satisfied.
+/*! @verifies PPL-SPEC-001123 Checks partially satisfied equality is not selected as limit. */
 bool
 partially_satisfied_equality_is_not_selected_as_limit() {
   const Variable A(0);
@@ -537,6 +550,7 @@ partially_satisfied_equality_is_not_selected_as_limit() {
 
 // Selecting A <= 4 before A == 4 has already filled one direction of
 // the equality.  Reversing their order must give the same result.
+/*! @verifies PPL-SPEC-001123 Checks equality limit selection is independent of row order. */
 bool
 equality_limit_selection_is_independent_of_row_order() {
   const Variable A(0), B(1);
@@ -579,6 +593,7 @@ equality_limit_selection_is_independent_of_row_order() {
 
 // The current rectangle satisfies this supplied limit, but its unequal
 // coefficients are outside the bounded-difference fragment.
+/*! @verifies PPL-SPEC-001123 Checks test satisfied non fragment limit. */
 bool
 test_satisfied_non_fragment_limit() {
   const Variable A(0), B(1);
