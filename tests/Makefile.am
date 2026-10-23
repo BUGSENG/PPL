@@ -1078,6 +1078,12 @@ check_PROGRAMS += intervalboundariesspec1
 intervalboundariesspec1_SOURCES = intervalboundariesspec1.cc intervalboundaryoracle.hh
 intervalboundariesspec1_LDADD = $(float1_LDADD)
 
+TESTS += intervalboundaryupdatesspec1
+check_PROGRAMS += intervalboundaryupdatesspec1
+intervalboundaryupdatesspec1_SOURCES = intervalboundaryupdatesspec1.cc \
+  intervalboundaryupdateoracle.hh intervalboundaryoracle.hh
+intervalboundaryupdatesspec1_LDADD = $(float1_LDADD)
+
 TESTS += bdshapevaluesspec1
 check_PROGRAMS += bdshapevaluesspec1
 bdshapevaluesspec1_SOURCES = bdshapevaluesspec1.cc bdshapevalueoracle.hh \

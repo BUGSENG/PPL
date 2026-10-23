@@ -1645,6 +1645,17 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001080 | Numerical sign of an interval boundary |
 | PPL-SPEC-001081 | Ordering of interval boundary cuts |
 
+## Internal interval boundary updates and cut selection
+
+[Internal interval boundary updates and cut selection](cpp/interval-boundary-updates.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001082 | Normalization of numerical results into boundary properties |
+| PPL-SPEC-001083 | Same-side outward boundary conversion and retained properties |
+| PPL-SPEC-001084 | Opposite-side complement and additive inversion of boundaries |
+| PPL-SPEC-001085 | Minimum and maximum selection of interval boundary cuts |
+
 ## C++ bounded-difference values and foundational queries
 
 [C++ bounded-difference values and foundational queries](cpp/bd-shape-values.sdoc):

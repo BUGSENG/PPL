@@ -473,6 +473,7 @@ ge(const Boundary_Type type1, const T1& x1, const Info1& info1,
   return !lt(type1, x1, info1, type2, x2, info2);
 }
 
+/*! @satisfies PPL-SPEC-001082 */
 template <typename T, typename Info>
 inline Result
 adjust_boundary(const Boundary_Type type, T& x, Info& info,
@@ -550,6 +551,7 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
   }
 }
 
+/*! @satisfies PPL-SPEC-001084 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 complement(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -571,6 +573,7 @@ complement(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
+/*! @satisfies PPL-SPEC-001083 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -588,6 +591,7 @@ assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
+/*! @satisfies PPL-SPEC-001085 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -599,6 +603,7 @@ min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-001085 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -612,6 +617,7 @@ min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
 }
 
+/*! @satisfies PPL-SPEC-001085 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -623,6 +629,7 @@ max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return V_EQ;
 }
 
+/*! @satisfies PPL-SPEC-001085 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -636,6 +643,7 @@ max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
 }
 
+/*! @satisfies PPL-SPEC-001084 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 neg_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
