@@ -359,17 +359,76 @@ bool intervalize_encloses_independent_corners_and_propagates_refusal() {
   return true;
 }
 
-/*! @verifies PPL-SPEC-000941 Checks literal relative-error units and magnitude bounds for six admitted format dispatches. */
+/*! @verifies PPL-SPEC-000941 Checks literal format units, entry magnitudes and aliased output. */
 bool relative_error_uses_literal_format_units_and_entry_magnitudes() {
 #if PPL_SUPPORTED_DOUBLE
-  struct Format{Floating_Point_Format id;int exponent;};
-  const Format formats[]={{IEEE754_HALF,-10},{IEEE754_SINGLE,-23},{IEEE754_DOUBLE,-52},{IEEE754_QUAD,-112},{INTEL_DOUBLE_EXTENDED,-63},{IBM_SINGLE,-20}};
-  const Row row={cell(-3,7,2),cell(-5,2),cell(0,0),cell(-1,4,2)};
-  const Native_Form source=native_form(row,3),saved(source);
-  for(const Format format:formats){Native_Form result{Variable(8)};result+=Native_Interval(19);source.relative_error(format.id,result);if(!result.OK()||result.space_dimension()!=3||source!=saved)return false;
-    mpq_class unit(1);if(format.exponent<0)unit/=mpz_class(1)<<(-format.exponent);else unit*=mpz_class(1)<<format.exponent;
-    for(unsigned i=0;i<4;++i){const mpq_class magnitude=std::max(mpq_class(abs(row[i][0])),mpq_class(abs(row[i][1])));const Cell expected={{-magnitude*unit,magnitude*unit}};const auto&actual=i?result.coefficient(Variable(i-1)):result.inhomogeneous_term();if(!encloses(actual,expected)||mpq_class(actual.lower())!=expected[0]||mpq_class(actual.upper())!=expected[1])return false;}
-    Native_Form zero;zero.relative_error(format.id,result);if(result.space_dimension()!=0||!encloses(result.inhomogeneous_term(),cell(0,0)))return false;
+  struct Rounding_Scope {
+    fpu_rounding_direction_type saved;
+    Rounding_Scope() : saved(fpu_get_rounding_direction()) {
+      fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
+    }
+    ~Rounding_Scope() {
+      fpu_set_rounding_direction(saved);
+    }
+  } rounding;
+  struct Format {
+    Floating_Point_Format id;
+    int exponent;
+  };
+  const Format formats[] = {
+    {IEEE754_HALF, -10}, {IEEE754_SINGLE, -23}, {IEEE754_DOUBLE, -52},
+    {IEEE754_QUAD, -112}, {INTEL_DOUBLE_EXTENDED, -63},
+    {IBM_SINGLE, -20}, {IBM_DOUBLE, -52}
+  };
+  struct Case {
+    Row row;
+    unsigned dimension;
+  };
+  const Case cases[] = {
+    {{cell(-3,7,2),cell(-5,2),cell(0,0),cell(-1,4,2)}, 3},
+    {{cell(1,1),cell(2,2),cell(3,3),cell(4,4)}, 3},
+    {{cell(-1,-1),cell(-2,-2),cell(-3,-3),cell(-4,-4)}, 3},
+    {{cell(1,3),cell(-5,-2),cell(-3,4),cell(2,7)}, 3},
+    {{cell(0,0),cell(-2,3),cell(0,0),cell(0,0)}, 3},
+    {{cell(0,0),cell(0,0),cell(0,0),cell(0,0)}, 3},
+    {{cell(3,7),cell(0,0),cell(0,0),cell(0,0)}, 0},
+    {{cell(-7,-3),cell(0,0),cell(0,0),cell(0,0)}, 0},
+    {{cell(0,0),cell(0,0),cell(0,0),cell(0,0)}, 0}
+  };
+  for (const Format format : formats) {
+    const mpq_class unit(1, mpz_class(1) << (-format.exponent));
+    for (const Case& scenario : cases) {
+      const Native_Form source = native_form(scenario.row, scenario.dimension);
+      const Native_Form saved(source);
+      Native_Form result{Variable(8)};
+      result += Native_Interval(19);
+      source.relative_error(format.id, result);
+      if (source != saved || source.space_dimension() != scenario.dimension)
+        return false;
+      Native_Form aliased(source);
+      aliased.relative_error(format.id, aliased);
+      for (const Native_Form* output : {&result, &aliased}) {
+        if (!output->OK() || output->space_dimension() != scenario.dimension)
+          return false;
+        for (unsigned i = 0; i <= scenario.dimension; ++i) {
+          const mpq_class magnitude = std::max(
+            mpq_class(abs(scenario.row[i][0])),
+            mpq_class(abs(scenario.row[i][1])));
+          const Cell expected = {{-magnitude * unit, magnitude * unit}};
+          const auto& actual = i ? output->coefficient(Variable(i - 1))
+                                 : output->inhomogeneous_term();
+          if (!encloses(actual, expected)
+              || actual.lower_is_open() || actual.upper_is_open()
+              || mpq_class(actual.lower()) != expected[0]
+              || mpq_class(actual.upper()) != expected[1])
+            return false;
+        }
+        if (!encloses(output->coefficient(Variable(scenario.dimension)), cell(0,0)))
+          return false;
+      }
+      if (fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+        return false;
+    }
   }
 #endif
   return true;

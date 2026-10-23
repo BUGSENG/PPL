@@ -275,8 +275,58 @@ template<typename N>struct Model{
     target.linear_form_assign(store.at(1),store);if(store.at(1)!=F(I(9)))return false;
     const F self{Variable(1)};target.linear_form_assign(self,store);return store.at(1)==self;
   }
+  /*! @verifies PPL-SPEC-001010 */
+  static bool relative_error_uses_source_entry_value() {
+    using Row = std::array<std::pair<int, int>, 5>;
+    const auto check = [](const Row& row, unsigned dimension) {
+      F source(interval(N(row[0].first), N(row[0].second)));
+      for (unsigned i = 0; i != dimension; ++i) {
+        F term{Variable(i)};
+        term *= interval(N(row[i + 1].first), N(row[i + 1].second));
+        source += term;
+      }
+      const F saved(source);
+      const auto matches = [&row, dimension](const F& result) {
+        if (!result.OK() || result.space_dimension() != dimension)
+          return false;
+        for (unsigned i = 0; i <= dimension; ++i) {
+          const int lower_magnitude = row[i].first < 0
+                                          ? -row[i].first : row[i].first;
+          const int upper_magnitude = row[i].second < 0
+                                          ? -row[i].second : row[i].second;
+          const mpq_class radius =
+              mpq_class(std::max(lower_magnitude, upper_magnitude)) * pow2(-23);
+          const I& coefficient = i == 0 ? result.inhomogeneous_term()
+                                       : result.coefficient(Variable(i - 1));
+          if (coefficient.is_empty() || !coefficient.is_bounded())
+            return false;
+          const mpq_class lower = exact(coefficient.lower());
+          const mpq_class upper = exact(coefficient.upper());
+          if (lower > -radius || upper < radius
+              || (lower == -radius && coefficient.lower_is_open())
+              || (upper == radius && coefficient.upper_is_open()))
+            return false;
+        }
+        return true;
+      };
+      F distinct{Variable(6)};
+      distinct += I(19);
+      B::relative_error(source, distinct);
+      if (source != saved || !matches(distinct))
+        return false;
+      F aliased(source);
+      B::relative_error(aliased, aliased);
+      return source == saved && matches(aliased);
+    };
+    return check(Row{{{-3, 5}, {-4, -1}, {0, 0}, {2, 7}, {0, 0}}}, 4)
+        && check(Row{{{2, 2}, {-3, -3}, {4, 4}, {0, 0}, {0, 0}}}, 4)
+        && check(Row{{{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}}, 3)
+        && check(Row{{{-4, 2}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}}, 0)
+        && check(Row{{{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}}, 0)
+        && check(Row{{{-5, -2}, {-5, -2}, {-2, 3}, {0, 0}, {0, 0}}}, 2);
+  }
   static bool run(){
-    const std::array<std::pair<const char*,bool(*)()>,11>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}}}};
+    const std::array<std::pair<const char*,bool(*)()>,12>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}}}};
     for(const auto&group:groups)if(!group.second()){std::cerr<<sizeof(N)<<"-byte native profile: "<<group.first<<" failed\n";return false;}return true;
   }
 };

@@ -33,6 +33,13 @@ void
 Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::relative_error(const FP_Linear_Form& lf, FP_Linear_Form& result) {
 
+  if (&lf == &result) {
+    FP_Linear_Form error;
+    relative_error(lf, error);
+    result.m_swap(error);
+    return;
+  }
+
   FP_Interval_Type error_propagator;
   const boundary_type lb = static_cast<boundary_type>(
     -pow(FP_Format::BASE,
