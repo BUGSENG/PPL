@@ -1801,6 +1801,17 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001140 | Owned bounded-difference memory accounting |
 | PPL-SPEC-001141 | Bounded-difference representation invariant query |
 
+## C++ bounded-difference distances
+
+[C++ bounded-difference distances](cpp/bd-shape-distances.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001142 | Rectilinear distance of bounded-difference closed-bound tables |
+| PPL-SPEC-001143 | Euclidean distance of bounded-difference closed-bound tables |
+| PPL-SPEC-001144 | Maximum-coordinate distance of bounded-difference closed-bound tables |
+| PPL-SPEC-001145 | Bounded-difference distance normalization, boundaries and workspaces |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

@@ -156,12 +156,18 @@ bool metric_boundaries(unsigned metric) {
                    Expected_Distance::undefined);
 }
 
+/*! @verifies PPL-SPEC-001142
+    @verifies PPL-SPEC-001145 */
 bool bd_rectilinear_boundaries() {
   return metric_boundaries<Rational_BD_Shape>(0);
 }
+/*! @verifies PPL-SPEC-001143
+    @verifies PPL-SPEC-001145 */
 bool bd_euclidean_boundaries() {
   return metric_boundaries<Rational_BD_Shape>(1);
 }
+/*! @verifies PPL-SPEC-001144
+    @verifies PPL-SPEC-001145 */
 bool bd_l_infinity_boundaries() {
   return metric_boundaries<Rational_BD_Shape>(2);
 }

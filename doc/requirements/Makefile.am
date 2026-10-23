@@ -169,6 +169,7 @@ specifications/cpp/bd-shape-convergence.sdoc \
 specifications/cpp/bd-shape-evolution-and-integer-restrictions.sdoc \
 specifications/cpp/bd-shape-interval-refinement.sdoc \
 specifications/cpp/bd-shape-text-memory.sdoc \
+specifications/cpp/bd-shape-distances.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

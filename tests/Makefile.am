@@ -386,7 +386,8 @@ EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
   bdshapevaluespublic1.cc bdshapeconversionspublic1.cc \
   bdshapeoperationspublic1.cc bdshapecoordinatespublic1.cc \
   bdshapeaffinepublic1.cc bdshapeconvergencepublic1.cc \
-  bdshapeevolutionpublic1.cc bdshapefiltertextpublic1.cc
+  bdshapeevolutionpublic1.cc bdshapefiltertextpublic1.cc \
+  bdshapedistancepublic1.cc
 
 if BUILD_CXX_INTERFACE
 
@@ -425,7 +426,8 @@ installcheck-local:
 	    bdshapeaffine bdshapeaffine-manual \
 	    bdshapeconvergence bdshapeconvergence-manual \
 	    bdshapeevolution bdshapeevolution-manual \
-	    bdshapefiltertext bdshapefiltertext-manual; do \
+	    bdshapefiltertext bdshapefiltertext-manual \
+	    bdshapedistance bdshapedistance-manual; do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
@@ -510,6 +512,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapefiltertext) ppl_client_source=bdshapefiltertextpublic1.cc ;; \
 	    bdshapefiltertext-manual) ppl_client_source=bdshapefiltertextpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    bdshapedistance) ppl_client_source=bdshapedistancepublic1.cc ;; \
+	    bdshapedistance-manual) ppl_client_source=bdshapedistancepublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    coordinates) ppl_client_source=coordinates1.cc ;; \
 	    coordinates-manual) ppl_client_source=coordinates1.cc; \
@@ -1238,3 +1243,25 @@ bdshapetextspec1_SOURCES = \
   bdshapevalueoracle.hh boxallocationfixture.hh \
   boxrefinementoracle.hh boxsetoracle.hh
 bdshapetextspec1_LDADD = $(float1_LDADD)
+
+CLEANFILES += bdshapedistance-installed$(EXEEXT) \
+  bdshapedistance-manual-installed$(EXEEXT)
+
+TESTS += bdshapedistancespec1
+check_PROGRAMS += bdshapedistancespec1
+bdshapedistancespec1_SOURCES = \
+  bdshapedistancespec1.cc bdshapedistanceoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh
+bdshapedistancespec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += bdshapedistancefailure1
+check_PROGRAMS += bdshapedistancefailure1
+bdshapedistancefailure1_SOURCES = \
+  bdshapedistancefailure1.cc bdshapedistanceoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxallocationfixture.hh boxrefinementoracle.hh boxsetoracle.hh
+bdshapedistancefailure1_LDADD = $(fpu1_LDADD)
+bdshapedistancefailure1_LDFLAGS = -static
+endif ENABLE_STATIC
