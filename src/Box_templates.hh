@@ -2360,6 +2360,15 @@ Box<ITV>::remove_higher_space_dimensions(const dimension_type new_dimension) {
     return;
   }
 
+  if (!status.test_empty_up_to_date()) {
+    for (dimension_type i = new_dimension; i < space_dim; ++i) {
+      if (seq[i].is_empty()) {
+        set_empty();
+        break;
+      }
+    }
+  }
+
   seq.resize(new_dimension);
   PPL_ASSERT(OK());
 }

@@ -191,18 +191,77 @@ bool selected_projection() {
 }
 
 /*! @verifies PPL-SPEC-000965 */
-bool higher_projection_from_classified_values() {
-  for(const Model& m:cases(3))for(unsigned d=0;d<=m.factors.size();++d) {
-    Rational_Box x=box(m);if(x.is_empty()!=m.empty)return false;
-    x.remove_higher_space_dimensions(d);Model expected=m;expected.factors.resize(d);
-    if(!matches(x,expected))return false;
-  }
+bool higher_projection() {
+  for(const Model& m:cases(3))for(unsigned d=0;d<=m.factors.size();++d)
+    for(bool classified:{false,true}) {
+      Rational_Box x=box(m);
+      if(classified&&x.is_empty()!=m.empty)return false;
+      x.remove_higher_space_dimensions(d);Model expected=m;expected.factors.resize(d);
+      if(!matches(x,expected))return false;
+    }
   // A retained empty factor also detects emptiness after truncation.
   for(unsigned d:{1U,2U}) {
     Model m{{alphabet[4],alphabet[2],alphabet[3]},true};Rational_Box x=box(m);
     x.remove_higher_space_dimensions(d);m.factors.resize(d);
     if(!matches(x,m))return false;
   }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000965
+    @verifies PPL-SPEC-000966 */
+bool lazy_empty_projection_without_prior_observation() {
+  for(unsigned n=1;n<=4;++n)for(unsigned empty=0;empty<n;++empty)
+    for(bool classified:{false,true})for(unsigned operation=0;operation!=2;++operation)
+      for(unsigned d=0;d<=(operation==0?n:0);++d) {
+        Rational_Box value(n);
+        for(unsigned i=0;i<n;++i) {
+          Rational_Interval factor(i+1);
+          factor.join_assign(i+2);
+          value.set_interval(Variable(i),factor);
+        }
+        value.set_interval(Variable(empty),Rational_Interval(EMPTY));
+        if(classified&&!value.is_empty())return false;
+        if(operation==0)value.remove_higher_space_dimensions(d);
+        else {
+          const Partial_Function empty_mapping;
+          value.map_space_dimensions(empty_mapping);
+        }
+        if(value.space_dimension()!=d||!value.is_empty()||!value.OK())return false;
+      }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000965
+    @verifies PPL-SPEC-000966 */
+bool projection_cache_and_argument_boundaries() {
+  for(unsigned n=0;n<=3;++n)for(Degenerate_Element kind:{EMPTY,UNIVERSE})
+    for(bool stale:{false,true})for(unsigned operation=0;operation!=3;++operation) {
+      Rational_Box value(n,kind);
+      Model expected{std::vector<Axis>(n,full),kind==EMPTY};
+      if(stale&&n!=0) {
+        value=Rational_Box(n);
+        if(kind==EMPTY)value.set_interval(Variable(n-1),Rational_Interval(EMPTY));
+        else {
+          Rational_Interval factor(-2);factor.join_assign(4);
+          value.set_interval(Variable(n-1),factor);
+          expected.factors[n-1]={-2,4,false,false,false,false,false};
+        }
+      }
+      if(operation==0)value.remove_higher_space_dimensions(n);
+      else if(operation==1) {
+        bool rejected=false;
+        try {value.remove_higher_space_dimensions(n+1);}
+        catch(const std::invalid_argument&){rejected=true;}
+        if(!rejected)return false;
+      }
+      else {
+        const Partial_Function empty_mapping;
+        value.map_space_dimensions(empty_mapping);
+        expected.factors.clear();
+      }
+      if(!matches(value,expected))return false;
+    }
   return true;
 }
 
@@ -236,7 +295,6 @@ bool remapping() {
           map.image[order[j]]=j;pfunc.insert(order[j],j);expected.factors.push_back(m.factors[order[j]]);
         }
         Rational_Box x=box(m),y=box(m);
-        if(kept==0&&m.empty) {if(!x.is_empty()||!y.is_empty())return false;}
         x.map_space_dimensions(map);y.map_space_dimensions(pfunc);
         if(!matches(x,expected)||!matches(y,expected)||!map.valid)return false;
         if(n==0&&map.calls!=0)return false;
@@ -382,7 +440,9 @@ BEGIN_MAIN
   DO_TEST(extensions);
   DO_TEST(concatenation);
   DO_TEST(selected_projection);
-  DO_TEST(higher_projection_from_classified_values);
+  DO_TEST(higher_projection);
+  DO_TEST(lazy_empty_projection_without_prior_observation);
+  DO_TEST(projection_cache_and_argument_boundaries);
   DO_TEST(remapping);
   DO_TEST(expansion);
   DO_TEST(folding);
