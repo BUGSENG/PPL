@@ -30,7 +30,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-/*! \brief \relates Parma_Polyhedra_Library::Concrete_Expression
+/*! @satisfies PPL-SPEC-000994
+  \brief \relates Parma_Polyhedra_Library::Concrete_Expression
   Helper function used by <CODE>linearize</CODE> to linearize a
   sum of floating point expressions.
 
@@ -138,7 +139,8 @@ add_linearize(const Binary_Operator<Target>& bop_expr,
   return !result.overflows();
 }
 
-/*! \brief \relates Parma_Polyhedra_Library::Concrete_Expression
+/*! @satisfies PPL-SPEC-000995
+  \brief \relates Parma_Polyhedra_Library::Concrete_Expression
   Helper function used by <CODE>linearize</CODE> to linearize a
   difference of floating point expressions.
 
@@ -251,7 +253,8 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
   return !result.overflows();
 }
 
-/*! \brief \relates Parma_Polyhedra_Library::Concrete_Expression
+/*! @satisfies PPL-SPEC-000996
+  \brief \relates Parma_Polyhedra_Library::Concrete_Expression
   Helper function used by <CODE>linearize</CODE> to linearize a
   product of floating point expressions.
 
@@ -432,7 +435,8 @@ mul_linearize(const Binary_Operator<Target>& bop_expr,
   return !result.overflows();
 }
 
-/*! \brief \relates Parma_Polyhedra_Library::Concrete_Expression
+/*! @satisfies PPL-SPEC-000997
+  \brief \relates Parma_Polyhedra_Library::Concrete_Expression
   Helper function used by <CODE>linearize</CODE> to linearize a
   division of floating point expressions.
 
@@ -572,7 +576,8 @@ div_linearize(const Binary_Operator<Target>& bop_expr,
   return !result.overflows();
 }
 
-/*! \brief \relates Parma_Polyhedra_Library::Concrete_Expression
+/*! @satisfies PPL-SPEC-000998
+  \brief \relates Parma_Polyhedra_Library::Concrete_Expression
   Helper function used by <CODE>linearize</CODE> to linearize a cast
   floating point expression.
 
@@ -664,7 +669,11 @@ cast_linearize(const Cast_Operator<Target>& cast_expr,
 }
 
 //! Linearizes a floating point expression.
-/*! \relates Parma_Polyhedra_Library::Concrete_Expression
+/*! @satisfies PPL-SPEC-000991
+  @satisfies PPL-SPEC-000992
+  @satisfies PPL-SPEC-000993
+  @satisfies PPL-SPEC-000999
+  \relates Parma_Polyhedra_Library::Concrete_Expression
   Makes \p result become a linear form that correctly approximates the
   value of \p expr in the given composite abstract store.
 

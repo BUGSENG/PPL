@@ -1,0 +1,104 @@
+[DOCUMENT]
+TITLE: C++ configured-coefficient quotient conversion
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000918
+TITLE: Exact coefficient ratio followed by upward scalar conversion
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For finite configured-coefficient entry values :math:`a` and nonzero
+:math:`b`, ``div_round_up(to, x, y)`` shall form the exact rational ratio
+:math:`a/b` and convert that ratio to the selected scalar destination using
+``ROUND_UP``. Neither coefficient shall first be rounded to the destination
+storage, and an integral intermediate quotient shall not replace the ratio.
+The ratio's numerator and denominator shall not be constrained by the range
+of the configured coefficient type.
+
+An admitted destination shall be a native scalar, ``mpz_class``,
+``mpq_class`` or ``Checked_Number`` specialization for which the finite
+rational assignment is well-formed under its policy and configured scalar
+availability. For a native-integer destination, or checked native-integer
+storage, whose upward integer is within its finite policy range, the result
+shall be :math:`\lceil a/b\rceil`. An unbounded integer destination shall
+receive that exact integer; a rational destination shall receive the exact
+canonical ratio. Supported native floating storage shall receive the upward
+bound required by [LINK: PPL-SPEC-000201], [LINK: PPL-SPEC-000202],
+[LINK: PPL-SPEC-000203], [LINK: PPL-SPEC-000204] and
+[LINK: PPL-SPEC-000205]. Checked floating storage shall retain the policy
+admission in [LINK: PPL-SPEC-000328].
+
+Destination range outcomes and unsupported-payload meaning shall retain
+[LINK: PPL-SPEC-000165] and [LINK: PPL-SPEC-000166] for bounded integral
+storage. An unchecked bounded policy shall require its admitted
+representability conditions. The helper shall return ``void`` and shall not
+expose intermediate or final ``Result`` values. It shall not invoke a policy
+handler, consult a constructor/operator/function rounding default, or turn a
+returned unsupported-result classification into a numeric exception. An
+unsupported destination outcome shall not promise a represented answer;
+callers requiring one shall satisfy the selected conversion's range
+conditions. Allocation and other exceptions escaping the underlying
+operations shall propagate with their own destination guarantees.
+
+The two source arguments may identify the same coefficient. When its types
+permit, the destination may be either or both source objects; every source
+shall be read using its entry value before the destination is written.
+Distinct sources shall remain unchanged. Objects shall remain live and
+access shall be synchronized against overlapping modifications. In a
+non-thread-safe build, calls shall not overlap other PPL operations using
+shared temporary storage; a thread-safe build shall provide independent
+per-thread temporaries. Available resources shall limit temporary rational
+storage. No library/thread initialization or coefficient-constant stage
+shall be required. Floating conversion shall add only its delegated
+configured-format prerequisites, require no particular current hardware
+rounding direction and preserve that direction.
+<<<
+INTERFACE: >>>
+Internal header: ``math_utilities_defs.hh``; function template in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   template <typename T>
+   typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
+   div_round_up(T& to, Coefficient_traits::const_reference x,
+                Coefficient_traits::const_reference y);
+<<<
+RATIONALE: >>>
+Geometric domains need an upward scalar bound for an exact coefficient ratio,
+including when the numerator and denominator cannot first be represented in
+the destination storage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use an independent integer quotient/remainder oracle for every sign
+combination, zero numerators, exact and fractional ratios, coefficient
+endpoints and large GMP ratios. Check raw and checked scalar destinations,
+finite policy ranges, represented range fallbacks, unsupported-result reuse,
+canonical rationals and adjacent floating upper bounds including subnormal
+and overflow endpoints. Check source preservation, both destination aliases,
+identical sources, all-same calls, exact ``void`` return type and policies
+without handlers or rounding defaults. Run actual configured coefficient
+profiles, supported floating formats and hardware rounding modes; compile
+and run the admitted non-floating scope with floating support disabled.
+<<<
+SOURCE: >>>
+``src/math_utilities_defs.hh``; ``src/math_utilities_inlines.hh``;
+``tests/coefficientquotientspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

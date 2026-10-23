@@ -961,3 +961,15 @@ checkedspecialfactoriesspec1_SOURCES = checkedspecialfactoriesspec1.cc
 checkedspecialfactoriesspec1_LDADD = $(fpu1_LDADD)
 numericinexactselectionspec1_SOURCES = numericinexactselectionspec1.cc
 numericinexactselectionspec1_LDADD = $(fpu1_LDADD)
+
+TESTS += boxtextspec1
+check_PROGRAMS += boxtextspec1
+boxtextspec1_SOURCES = boxtextspec1.cc boxallocationfixture.hh
+boxtextspec1_LDADD = $(fpu1_LDADD)
+
+TESTS += expressionlinearizationspec1 coefficientquotientspec1
+check_PROGRAMS += expressionlinearizationspec1 coefficientquotientspec1
+expressionlinearizationspec1_SOURCES = expressionlinearizationspec1.cc
+expressionlinearizationspec1_LDADD = $(fpu1_LDADD)
+coefficientquotientspec1_SOURCES = coefficientquotientspec1.cc
+coefficientquotientspec1_LDADD = $(fpu1_LDADD)

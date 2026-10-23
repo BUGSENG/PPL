@@ -40,6 +40,7 @@ numer_denom(const T& from,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Divides \p x by \p y into \p to, rounding the result towards plus infinity.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000918 Converts an exact coefficient ratio upward without policy-handler dispatch. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
 div_round_up(T& to,

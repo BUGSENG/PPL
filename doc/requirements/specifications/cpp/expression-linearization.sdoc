@@ -1,0 +1,691 @@
+[DOCUMENT]
+TITLE: C++ target-adapted floating expression linearization
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000991
+TITLE: Target-adapted floating expression evaluation
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a well-formed floating-point expression and sound composite abstract
+store, ``linearize()`` shall return true only with a linear form enclosing
+every modeled expression value consistent with the entry inputs, including
+the analyzed operations' rounding error. Target nodes and the oracle shall
+meet [LINK: PPL-SPEC-000984], [LINK: PPL-SPEC-000986] and
+[LINK: PPL-SPEC-000987]. Each stored affine binding shall already enclose
+the corresponding coordinate in that same modeled state. Correlations shall
+use consistent coordinate identities.
+
+``C`` shall have a supported native floating-point boundary type and sound
+interval operations under its initialized arithmetic/FPU prerequisites.
+Modeled metadata shall not itself establish numerical format support. The
+selected relative/absolute-error helpers shall support every format for
+which the operation needs an error bound. Allocation, callback and selected
+arithmetic operations shall satisfy their documented preconditions.
+
+On false return, the output shall not establish a complete enclosure; no
+preservation of its prior value shall be promised. Documented callback,
+resource and unsupported-operation exceptions may propagate. Output owners
+shall remain safely destructible and reusable after such failure. Analysis
+shall use input entry values even when ``result`` designates a store binding;
+only the designated output may then change, and other input bindings and
+target nodes shall remain unchanged. No node or oracle ownership shall be
+acquired.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool linearize(
+     const Concrete_Expression<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+A successful result is a numerical enclosure promise for the original modeled state, rather than a claim about real arithmetic alone.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact rational modeled arithmetic and independently rounded binary32 samples, retained input snapshots, refusal/recovery, supported native boundary profiles and entry-value alias histories; compare every successful affine enclosure at explicit valuations.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, Theorem 1 and the discussion of failed linearization (PDF page index 7, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000992
+TITLE: Floating constant linearization
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a floating-constant node, ``linearize()`` shall query the oracle for
+that constant. Refusal shall return false. Success shall replace ``result``
+with a dimension-zero form whose constant is the returned interval and whose
+homogeneous coefficients are zero. This leaf shall add no operation-rounding
+error beyond the oracle's enclosure. A valid unbounded oracle interval shall
+remain an admitted constant result; true at this leaf shall not by itself
+certify finite coefficients. The common prerequisites and failure/lifetime
+rules of [LINK: PPL-SPEC-000991] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool linearize(
+     const Concrete_Expression<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+Constant interpretation belongs to the oracle; constructing its affine enclosure must not reinterpret it as an additional arithmetic operation.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact and non-dyadic rational payloads, dimension replacement, unbounded constant intervals, oracle refusal and recovery, without introducing coordinate queries.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, constant and variable linearization rules (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000993
+TITLE: Unary and unsupported operator dispatch
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For unary ``UPLUS``, ``linearize()`` shall return the operand's
+linearization without an additional rounding term. For ``UMINUS``, it shall
+propagate operand refusal; on success it shall negate every coefficient
+interval, preserving the operand form's dimension. Unary ``BNOT`` shall
+report unsupported evaluation by throwing ``std::runtime_error``.
+
+Binary ``REM``, ``BAND``, ``BOR``, ``BXOR``, ``LSHIFT`` and ``RSHIFT`` shall
+return false without claiming a result. ``ADD``, ``SUB``, ``MUL`` and ``DIV``
+shall dispatch to their matching helper contracts. Unknown kind/operator
+codes inconsistent with the target protocol shall be outside the admitted
+interface. The common prerequisites and failure/lifetime rules of
+[LINK: PPL-SPEC-000991] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool linearize(
+     const Concrete_Expression<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+Expression syntax must distinguish supported arithmetic, exact sign changes and explicit unsupported outcomes.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both unary signs on constant and symbolic forms, nested refusal, every named unsupported binary operator and the unary exception, with independent child-query counters and preserved inputs.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, interval linear forms and coefficient-wise arithmetic (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000994
+TITLE: Rounding-aware addition linearization
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_linearize()`` shall require an ``ADD`` node and linearize both
+operands in the same entry store. When either operand refuses, it shall
+return false. Let :math:`L_1,L_2` be their forms, :math:`R_f` the selected
+format's relative-error form from [LINK: PPL-SPEC-000941], and :math:`A_f`
+the interval returned by ``compute_absolute_error<C>(f)``. The output shall
+soundly enclose the coefficient-wise combination
+:math:`L_1+L_2+R_f(L_1)+R_f(L_2)+A_f`, retaining symbolic coordinate terms.
+It shall return false if the resulting coefficients are unbounded, and true
+otherwise. [LINK: PPL-SPEC-000991] shall govern runtime, entry-value,
+exception and ownership semantics.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool add_linearize(
+     const Binary_Operator<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+Addition requires both operand-sensitive relative error and an absolute error allowance while retaining useful affine dependence.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact rational affine coefficients and independently rounded binary32 sums at explicit valuations, including half-ulp ties, cancellation, unequal dimensions and operand refusal; distinguish removal of each error component.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, addition linearization and relative-error definitions (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000995
+TITLE: Rounding-aware subtraction linearization
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``sub_linearize()`` shall require a ``SUB`` node and linearize both
+operands in the same entry store. Operand refusal shall return false.
+Using :math:`L_1,L_2,R_f,A_f` as in [LINK: PPL-SPEC-000994], the output
+shall soundly enclose
+:math:`L_1-L_2+R_f(L_1)+R_f(L_2)+A_f`, using coefficient-wise interval
+operations and preserving the operands' coordinate identities. It shall
+return false if any resulting coefficient is unbounded, and true otherwise.
+[LINK: PPL-SPEC-000991] shall govern common prerequisites and failure effects.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool sub_linearize(
+     const Binary_Operator<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+Subtraction must preserve cancellation relationships while accounting for both operands in its rounding bound.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independently rounded subtraction samples, cancellation and nontrivial signs, different symbolic dimensions and refusal at either operand; compare rational coefficient bounds and input snapshots.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, subtraction linearization and relative-error definitions (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000996
+TITLE: Interval-scalar multiplication linearization
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``mul_linearize()`` shall require a ``MUL`` node, obtain both operand
+forms and intervalize both through the oracle. Failure of any required
+linearization or coordinate query shall return false. It shall select a
+bounded intervalized operand for scalar multiplication; if neither operand
+has a bounded interval enclosure it shall return false. Width estimates may
+choose either bounded operand and shall not promise optimal precision.
+
+If :math:`I_1` is selected, the result shall soundly enclose
+:math:`I_1 L_2+I_1 R_f(L_2)+A_f`; if :math:`I_2` is selected it shall
+soundly enclose :math:`I_2 L_1+I_2 R_f(L_1)+A_f`. Scalar multiplication
+shall preserve the other operand's symbolic coordinates. It shall return
+false for an unbounded result coefficient, and true otherwise. Common
+notation and prerequisites shall follow [LINK: PPL-SPEC-000994] and
+[LINK: PPL-SPEC-000991].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool mul_linearize(
+     const Binary_Operator<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+One operand is enclosed as a scalar interval so that the remaining affine dependence can be retained without introducing nonlinear terms.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent rational products and binary32 rounding, opposite width choices, signed intervals, ties, one/two unbounded enclosures and refusal at each required query; ensure the unselected symbolic dependence remains represented.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, multiplication and intervalization rules (PDF page indices 6–7, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000997
+TITLE: Nonzero interval-divisor linearization
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``div_linearize()`` shall require a ``DIV`` node and first obtain the
+denominator's linear form and oracle-based interval enclosure. Required
+query refusal shall return false. If the closed hull of the denominator
+interval reaches zero it shall return false, including a zero endpoint
+excluded by openness. Thus a successful division shall not rely on an
+unproved nonzero denominator. A one-sided unbounded denominator whose
+closed hull excludes zero shall remain admitted when the selected interval
+arithmetic supports it.
+
+It shall then linearize the numerator, propagating refusal. For numerator
+form :math:`L_1` and denominator enclosure :math:`I_2`, it shall soundly
+enclose :math:`L_1/I_2+R_f(L_1)/I_2+A_f`, retaining numerator coordinates.
+An unbounded result coefficient shall return false; a bounded result shall
+return true. Common prerequisites and notation shall follow
+[LINK: PPL-SPEC-000991] and [LINK: PPL-SPEC-000994].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool div_linearize(
+     const Binary_Operator<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+Division requires established separation from zero before applying a reciprocal scalar enclosure and its rounding allowance.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check positive/negative and one-sided unbounded denominators, interior/closed/open-endpoint zero exclusions, denominator-first refusal and successful retry; compare exact rational quotient and independently rounded binary32 samples.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, division and intervalization rules (PDF page indices 6–7, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000998
+TITLE: Floating and integer cast linearization
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``cast_linearize()`` shall require a floating-result cast node. For a
+floating argument it shall linearize that argument, propagating refusal.
+When the destination format contains every finite value representable by
+the source format, it shall retain the resulting form without adding cast
+error. Exact constant forms zero and one shall also require no added cast
+error. Otherwise it shall add the destination format's relative and absolute
+error enclosures.
+
+For an integer argument it shall obtain a sound interval through
+``get_integer_expr_value()``, returning false on refusal, and construct a
+constant form. If the analyzer boundary format lacks some finite values
+of the destination format, its existing outward interval enclosure shall
+suffice without a further cast-error term; exact zero and one shall also
+remain unchanged. Other integer casts shall add destination-format relative
+and absolute error enclosures. Value-set comparisons shall use
+``is_less_precise_than()`` rather than a total rank on formats.
+
+Where cast error is added, unbounded resulting coefficients shall return
+false and bounded coefficients true. Common numerical and entry-value rules
+shall follow [LINK: PPL-SPEC-000991]; unsupported selected error helpers
+may report their documented exceptions.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool cast_linearize(
+     const Cast_Operator<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+Cast reasoning depends on both modeled representability and the analyzer interval enclosure; metadata identities alone do not form a total precision order.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check widening/narrowing floating casts, exact zero/one, modeled128-bit integers without native128 arithmetic, integer-query refusal, nonrepresentable integer values and native analyzer/destination format relationships using rational rounding oracles.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, floating-point cast linearization rule (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000999
+TITLE: Reference association and symbolic-store lookup
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an approximable reference, ``linearize()`` shall obtain its possible
+coordinate identities from the oracle. Refusal or an empty association set
+shall return false. For a single associated coordinate, an existing store
+binding shall be copied into the result; an unbounded copied form shall
+return false. If that key is absent, the result shall be the exact unit
+variable form for that coordinate, with dimension equal to its index plus
+one. This symbolic fallback shall not require a numerical coordinate query.
+
+For multiple possible coordinates it shall query every required coordinate
+interval and return false on refusal. Otherwise it shall form their interval
+hull as a dimension-zero constant form, returning true exactly when its
+coefficient is bounded. It shall not arbitrarily select one possible
+identity or combine alternatives as a conjunction. Coordinate validity,
+entry-value copying and common lifetime/numerical rules shall follow
+[LINK: PPL-SPEC-000987] and [LINK: PPL-SPEC-000991].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename Target, typename C>
+   bool linearize(
+     const Concrete_Expression<Target>& expression,
+     const FP_Oracle<Target, C>& oracle,
+     const std::map<dimension_type, Linear_Form<C>>& store,
+     Linear_Form<C>& result);
+<<<
+RATIONALE: >>>
+A known identity permits affine substitution; several possible identities require a conservative numerical union.
+The cited conference publication supplies the original interval-linearization
+model and its soundness result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check absent/present single keys, independent copies, high valid indices, unbounded stored forms, multiple coordinate hulls, empty/refused sets and failure at first/middle/last value query followed by recovery.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, Linear Form Propagation (PDF page index 7, zero-based).
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``src/Float_defs.hh``;
+``src/Float_inlines.hh``; ``src/Float_templates.hh``;
+``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
+``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+

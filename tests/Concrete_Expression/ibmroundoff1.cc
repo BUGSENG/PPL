@@ -170,6 +170,9 @@ bool specification_oracle() {
     && hfp_round(power16(-65), 14) == power16(-65);
 }
 
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000997 Checks concrete IBM_SINGLE rounding against independent hexadecimal quantization. */
 bool short_arithmetic() {
   return arithmetic<float_ibm_single>(6, true)
     && arithmetic<float_ibm_single>(6, false);

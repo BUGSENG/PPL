@@ -1,0 +1,225 @@
+[DOCUMENT]
+TITLE: C++ box textual interfaces and memory accounting
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-000969
+TITLE: Human-readable box presentation
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Insertion shall write ``false`` for an empty box and ``true`` for a universe box. Otherwise, it shall visit every ambient coordinate in increasing index order and write the active variable name, the literal separator ``" in "``, and that coordinate's interval presentation. Consecutive coordinates shall be separated by ``", "``. Unrestricted factors of a non-universe product shall also be shown. Zero-dimensional empty and universe shall retain their respective words. Successful insertion shall return the supplied stream reference without adding a newline or explicitly flushing it.
+
+Variable names shall follow the active formatter and its live-callback prerequisites in [LINK: PPL-SPEC-000017] and [LINK: PPL-SPEC-000018]. Interval presentation shall follow [LINK: PPL-SPEC-000725], including stream formatting and locale. The display shall not encode a separate ambient-dimension header. ``print()`` shall deliver the same display to the current ``std::cerr`` without appending a newline.
+
+The represented box value shall remain unchanged; logically const emptiness/universe queries may refresh status. Stream failures shall retain the supplied stream's state and exception-mask behavior. Exceptions escaping the selected formatter, endpoint or stream operations shall propagate with partial output retained; their internal stream handling shall follow the applicable exception mask. Rendering callbacks shall not invalidate or mutate the box or coordinate storage being visited.
+
+The validity, numerical, synchronization and runtime prerequisites of [LINK: PPL-SPEC-000951] shall apply. The selected interval profile shall provide the required codec, output or memory operations. Borrowed objects and streams shall remain live throughout the call.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   namespace IO_Operators {
+     template <typename ITV>
+     std::ostream& operator<<(std::ostream& s, const Box<ITV>& box);
+   }
+   // Member of Box<ITV>:
+   void print() const;
+<<<
+RATIONALE: >>>
+A readable list of coordinate factors must preserve order and use the configured coordinate names.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact words and coordinate order using independent literal intervals, default/custom variable formatters, unrestricted factors, zero-dimensional cases and lazy emptiness. Verify stream identity, no newline, print redirection, source values and partial failure/exception behavior.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/globals_defs.hh``; ``tests/boxtextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000970
+TITLE: Reloadable box record export
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Under compatible machine-output formatting and endpoint serialization prerequisites, ``ascii_dump(s)`` shall emit the box status record, the label ``space_dim``, the ambient dimension and a newline, followed by exactly one serialized interval record per coordinate in increasing index order. The status protocol shall follow [LINK: PPL-SPEC-000675]; interval records shall follow [LINK: PPL-SPEC-000727]. The record shall retain enough information to reload the same ambient dimension and mathematical Cartesian value with [LINK: PPL-SPEC-000971].
+
+For a box whose status already certifies emptiness, endpoint storage may be inactive. Export shall emit a valid canonical universe interval for each such coordinate without interpreting inactive endpoint payloads. The certified empty status shall preserve the empty Cartesian meaning independently of those replacement records. For other valid status states, coordinate export shall retain the interval serialization's metadata and inactive-payload rules. Export shall preserve the source mathematical value and shall not require first querying its emptiness.
+
+``ascii_dump()`` shall deliver the same record to the current ``std::cerr``. Output shall require sufficient stream resources, compatible numeric formatting/locale and the selected endpoint codec's prerequisites. Stream/endpoint/resource failures shall retain their own state and exception behavior, with no output rollback. The record shall not imply cross-version or different-policy format compatibility.
+
+The validity, numerical, synchronization and runtime prerequisites of [LINK: PPL-SPEC-000951] shall apply. The selected interval profile shall provide the required codec, output or memory operations. Borrowed objects and streams shall remain live throughout the call.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   // Members of Box<ITV>:
+   void ascii_dump(std::ostream& s) const;
+   void ascii_dump() const;
+<<<
+RATIONALE: >>>
+Machine records must preserve dimension and empty-set meaning without reading inactive coordinate payloads.
+<<<
+VERIFICATION_CRITERIA: >>>
+Round-trip independently modeled empty/universe, zero-dimensional and mixed-factor boxes in classified and unclassified states. Inspect label/count/order and canonical inactive-factor records. Check concatenated records, source preservation, stderr delivery and failing output streams, including native endpoint profiles with inactive storage.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/globals_defs.hh``; ``tests/boxtextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000971
+TITLE: Compatible box record loading and failure state
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a complete valid record produced under [LINK: PPL-SPEC-000970] with compatible status, interval policy, endpoint arithmetic, dimension limits, numeric formatting and locale, ``ascii_load(s)`` shall return ``true`` and replace the destination by the recorded ambient dimension and mathematical Cartesian value. It shall consume one box record, permitting a following record or suffix to remain in the stream. A previously different destination dimension or value shall not affect a successful result.
+
+Status-field parsing and its outcomes shall follow [LINK: PPL-SPEC-000675]. A missing or incorrect ``space_dim`` label, missing dimension, or a rejected/truncated coordinate interval record shall return ``false`` when stream extraction returns normally. Coordinate loading shall follow [LINK: PPL-SPEC-000728]. Stream exception masks and selected endpoint/resource exceptions shall retain their own propagation rules. A complete admissible dimension shall fit the selected box profile and available resources; the loader shall not promise a resource bound for untrusted dimension claims.
+
+Failure may have replaced status and some coordinate records or discarded the previous coordinate sequence. A false return or exception shall not promise rollback or a complete valid mathematical box value. The object shall retain safely destructible owned resources and may be replaced by assignment from a valid box; callers shall establish a valid replacement before mathematical queries or other operations requiring a valid box. Input already consumed shall not be restored. Successful loading shall not transfer ownership of the input stream.
+
+The validity, numerical, synchronization and runtime prerequisites of [LINK: PPL-SPEC-000951] shall apply. The selected interval profile shall provide the required codec, output or memory operations. Borrowed objects and streams shall remain live throughout the call.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   // Member of Box<ITV>:
+   bool ascii_load(std::istream& s);
+<<<
+RATIONALE: >>>
+Reloadable records need a precise success contract and an explicit partial-update failure state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Load independently generated compatible records into different prior dimensions, check exact mathematical values and repeated/concatenated loading. Exercise incorrect/truncated status, header and endpoint fields, prefixes and exception-enabled streams. Reassign valid values after every failed load before querying; check resource cleanup and successful reuse.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/globals_defs.hh``; ``tests/boxtextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-000972
+TITLE: Owned box memory accounting
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``external_memory_in_bytes()`` shall report the sum of the owned coordinate sequence's allocated slot storage and the external memory reported by every live interval element. If ``K`` coordinate slots are allocated and ``n`` elements are live, slot storage shall contribute ``K * sizeof(ITV)``; each live element's external storage shall be counted once, including elements in a logically empty box. Inactive logical factors shall not cause owned allocated storage to disappear from the accounting.
+
+``total_memory_in_bytes()`` shall report ``sizeof(Box<ITV>)`` plus that external count. Object/slot sizes shall be those of the selected build and interval profile. The result shall exclude allocator bookkeeping and independently owned library temporaries or other objects. Successful calls shall require each selected interval's memory query to be well-formed and the sum to fit ``memory_size_type``. The queries shall preserve the represented value, ambient dimension and owned storage.
+
+The validity, numerical, synchronization and runtime prerequisites of [LINK: PPL-SPEC-000951] shall apply. The selected interval profile shall provide the required codec, output or memory operations. Borrowed objects and streams shall remain live throughout the call.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   // Members of Box<ITV>:
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+Memory reports describe retained owned storage, which can exceed the storage needed for the current mathematical value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check total/external identity, no endpoint-owned storage for native scalar factors, interval-owned GMP limb storage, retained capacity after dimension removal, copies, empty storage and swaps. Compare independent owned-allocation observations and per-element codec/accounting prerequisites without treating allocator metadata as object storage.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``src/globals_defs.hh``; ``tests/boxtextspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+

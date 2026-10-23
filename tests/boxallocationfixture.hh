@@ -1,0 +1,76 @@
+/* Executable-owned allocation-size observations for box accounting.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+
+#ifndef PPL_boxallocationfixture_hh
+#define PPL_boxallocationfixture_hh 1
+#include <cstdlib>
+#include <new>
+namespace Box_Allocation {
+struct Entry { void* address; std::size_t bytes; };
+static Entry entries[1024] = {};
+static bool enabled = false;
+static bool exhausted = false;
+static long fail_after = -1;
+inline void record(void* p, std::size_t bytes) {
+  if (!enabled) return;
+  for (auto& e : entries) if (e.address == nullptr) {
+    e = {p, bytes}; return;
+  }
+  exhausted = true;
+}
+inline void forget(void* p) {
+  for (auto& e : entries) if (e.address == p) { e = {}; return; }
+}
+inline std::size_t live_bytes() {
+  std::size_t result = 0;
+  for (const auto& e : entries) if (e.address != nullptr) result += e.bytes;
+  return result;
+}
+struct Observe {
+  Observe() { enabled = true; }
+  ~Observe() { enabled = false; }
+};
+}
+void* operator new(std::size_t n) {
+  if(Box_Allocation::enabled && Box_Allocation::fail_after>=0
+      && Box_Allocation::fail_after--==0) {
+    Box_Allocation::fail_after=-1;throw std::bad_alloc();
+  }
+  void* p = std::malloc(n ? n : 1);
+  if (!p) throw std::bad_alloc();
+  Box_Allocation::record(p, n);
+  return p;
+}
+#if defined(__GNUC__)
+__attribute__((__noinline__))
+#endif
+void operator delete(void* p) noexcept {
+  if (p) Box_Allocation::forget(p);
+  std::free(p);
+}
+void* operator new[](std::size_t n) { return ::operator new(n); }
+void operator delete[](void* p) noexcept { ::operator delete(p); }
+#if __cplusplus >= 201402L
+void operator delete(void* p, std::size_t) noexcept { ::operator delete(p); }
+void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
+#endif
+#endif

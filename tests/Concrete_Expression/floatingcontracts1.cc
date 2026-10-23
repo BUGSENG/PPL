@@ -251,6 +251,8 @@ bool multiplication_apis() {
   return fpu_get_rounding_direction() == rounding;
 }
 
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000996 */
 bool multiplication_contracts() {
   typedef FP_Interval::boundary_type Boundary;
   typedef Interval<Boundary, Closed_Interval_Info> Finite_Interval;
@@ -986,56 +988,78 @@ binary_missing_information_recovery(Concrete_Expression_BOP operation,
     && oracle.delegate.store == snapshot && symbolic.empty();
 }
 
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000994 */
 bool
 sum_missing_left_information_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::ADD,
                                               0, false);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000994 */
 bool
 sum_missing_right_information_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::ADD,
                                               1, false);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000995 */
 bool
 difference_missing_left_information_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::SUB,
                                               0, false);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000995 */
 bool
 difference_missing_right_information_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::SUB,
                                               1, false);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000996 */
 bool
 product_missing_left_information_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::MUL,
                                               0, false);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000996 */
 bool
 product_missing_right_information_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::MUL,
                                               1, false);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000997 */
 bool
 division_missing_numerator_information_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::DIV,
                                               0, false);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000997 */
 bool
 division_missing_denominator_information_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::DIV,
                                               1, false);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000996 */
 bool
 product_missing_first_interval_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::MUL,
                                               0, true);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000996 */
 bool
 product_missing_second_interval_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::MUL,
                                               1, true);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000997 */
 bool
 division_missing_denominator_interval_recovery() {
   return binary_missing_information_recovery(Binary_Operator<C_Expr>::DIV,
@@ -1066,10 +1090,14 @@ unary_missing_information_recovery(Concrete_Expression_UOP operation) {
   }
   return oracle.delegate.store == snapshot && symbolic.empty();
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993 */
 bool
 unary_plus_missing_information_recovery() {
   return unary_missing_information_recovery(Unary_Operator<C_Expr>::UPLUS);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993 */
 bool
 unary_minus_missing_information_recovery() {
   return unary_missing_information_recovery(Unary_Operator<C_Expr>::UMINUS);
@@ -1105,19 +1133,27 @@ every_policy_arithmetic(Concrete_Expression_BOP operation) {
     && policy_arithmetic_enclosures<Interval<Boundary, Tracked_Interval_Info>>(
       operation);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000994 */
 bool
 sum_interval_policy_enclosures() {
   return every_policy_arithmetic(Binary_Operator<C_Expr>::ADD);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000995 */
 bool
 difference_interval_policy_enclosures() {
   return every_policy_arithmetic(Binary_Operator<C_Expr>::SUB);
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000997 */
 bool
 division_interval_policy_enclosures() {
   return every_policy_arithmetic(Binary_Operator<C_Expr>::DIV);
 }
 
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000996 */
 bool
 product_interval_policy_enclosures() {
   return every_policy_arithmetic(Binary_Operator<C_Expr>::MUL);
@@ -1148,6 +1184,8 @@ policy_cast_enclosures() {
   return oracle.delegate.store == snapshot && symbolic.empty()
     && fpu_get_rounding_direction() == rounding;
 }
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000998 */
 bool
 cast_interval_policy_enclosures() {
   typedef FP_Interval::boundary_type Boundary;
@@ -1158,6 +1196,8 @@ cast_interval_policy_enclosures() {
     && policy_cast_enclosures<Interval<Boundary, Tracked_Interval_Info>>();
 }
 
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000999 */
 bool
 reference_partial_hull_failure_recovery() {
   const Concrete_Expression_Type type
@@ -1179,6 +1219,8 @@ reference_partial_hull_failure_recovery() {
     && oracle.delegate.store == snapshot && symbolic.empty();
 }
 
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000996 */
 bool
 product_unbounded_information_recovery() {
   const Concrete_Expression_Type type
@@ -1200,6 +1242,8 @@ product_unbounded_information_recovery() {
     && oracle.delegate.store == bounded && symbolic.empty();
 }
 
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000997 */
 bool
 division_unbounded_sign_separated_denominators() {
   const Concrete_Expression_Type type

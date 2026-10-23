@@ -80,7 +80,9 @@ bool operator!=(const Box<ITV>& x, const Box<ITV>& y);
 namespace IO_Operators {
 
 //! Output operator.
-/*! \relates Parma_Polyhedra_Library::Box */
+/*! \relates Parma_Polyhedra_Library::Box
+  @satisfies PPL-SPEC-000969
+*/
 template <typename ITV>
 std::ostream& operator<<(std::ostream& s, const Box<ITV>& box);
 
@@ -1804,9 +1806,11 @@ public:
   Congruence_System minimized_congruences() const;
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  //! @satisfies PPL-SPEC-000972
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  //! @satisfies PPL-SPEC-000972
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -1818,6 +1822,15 @@ public:
   */
   int32_t hash_code() const;
 
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-000970
+  */
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-000970
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-000969
+  */
   PPL_OUTPUT_DECLARATIONS
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -1825,7 +1838,9 @@ public:
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  */
+
+  @satisfies PPL-SPEC-000971
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   bool ascii_load(std::istream& s);
 

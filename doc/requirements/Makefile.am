@@ -141,6 +141,9 @@ specifications/cpp/concrete-expressions.sdoc \
 specifications/cpp/expression-stores.sdoc \
 specifications/cpp/checked-special-factories.sdoc \
 specifications/cpp/numeric-inexact-selection.sdoc \
+specifications/cpp/box-text-memory.sdoc \
+specifications/cpp/expression-linearization.sdoc \
+specifications/cpp/coefficient-quotient-conversion.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

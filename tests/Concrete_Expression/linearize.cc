@@ -83,6 +83,7 @@ Concrete_Expression_Type FP_Type =
 typedef Integer_Interval Int_Interval;
 
 // Tests division by zero.
+/*! @verifies PPL-SPEC-000997 */
 bool
 linearization_rejects_division_by_zero() {
   Floating_Point_Constant<C_Expr> num("3", 2);
@@ -98,6 +99,7 @@ linearization_rejects_division_by_zero() {
 }
 
 // Tests multiplication by zero.
+/*! @verifies PPL-SPEC-000996 */
 bool
 linearization_multiplies_by_known_zero() {
   Test_Oracle oracle(FP_Interval_Abstract_Store(2));
@@ -124,6 +126,7 @@ linearization_multiplies_by_known_zero() {
 }
 
 // Tests linearization of variables in a given linear form abstract store.
+/*! @verifies PPL-SPEC-000999 */
 bool
 variable_linearization_uses_linear_form_store() {
   FP_Linear_Form_Abstract_Store store;
@@ -142,6 +145,7 @@ variable_linearization_uses_linear_form_store() {
 }
 
 // Tests linearization of A + B.
+/*! @verifies PPL-SPEC-000994 */
 bool
 addition_linearization_includes_rounding_error() {
   FP_Interval tmp(0);
@@ -174,6 +178,7 @@ addition_linearization_includes_rounding_error() {
 }
 
 // Tests the linearization of A - B.
+/*! @verifies PPL-SPEC-000995 */
 bool
 subtraction_linearization_includes_rounding_error() {
   FP_Interval tmp(0);
@@ -207,6 +212,7 @@ subtraction_linearization_includes_rounding_error() {
 }
 
 // Tests linearization of A * B where A in [0, 1] and B in [2, 2].
+/*! @verifies PPL-SPEC-000996 */
 bool
 multiplication_linearization_uses_singleton_factor() {
   FP_Interval tmp(0);
@@ -236,6 +242,7 @@ multiplication_linearization_uses_singleton_factor() {
 }
 
 // Tests the linearization of A / B where A = [0, 1] and B = [2, 2].
+/*! @verifies PPL-SPEC-000997 */
 bool
 division_linearization_uses_singleton_divisor() {
   FP_Interval tmp(0);
@@ -265,6 +272,7 @@ division_linearization_uses_singleton_divisor() {
 }
 
 // Tests linearization of cast expressions.
+/*! @verifies PPL-SPEC-000998 */
 bool
 cast_linearization_bounds_integer_rounding() {
   Int_Interval i(mpz_class(123456789));
@@ -301,6 +309,7 @@ cast_linearization_bounds_integer_rounding() {
   Tests linearization of an approximable reference having more than
   one associated index.
 */
+/*! @verifies PPL-SPEC-000999 */
 bool
 reference_linearization_joins_possible_dimensions() {
   Test_Oracle oracle(FP_Interval_Abstract_Store(4));
@@ -364,6 +373,8 @@ const_oracle_queries() {
 }
 
 // A caller-owned map need not contain only forms with bounded coefficients.
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000999 */
 bool
 caller_store_unbounded_forms() {
   const Variable A(0);
@@ -507,6 +518,7 @@ linear_form_store_helpers() {
 }
 
 // The caller owns the oracle across a real borrowed-interface operation.
+/*! @verifies PPL-SPEC-000991 */
 bool
 oracle_borrowed_lifetime() {
   bool destroyed = false;
@@ -528,6 +540,8 @@ oracle_borrowed_lifetime() {
 
 
 // Unary signs preserve literal values without adding a rounding error.
+/*! @verifies PPL-SPEC-000992
+    @verifies PPL-SPEC-000993 */
 bool
 unary_constant_signs() {
   const Floating_Point_Constant<C_Expr> half("0.5", 4);
@@ -549,6 +563,7 @@ unary_constant_signs() {
 }
 
 // Negating a stored form changes each interval coefficient and constant.
+/*! @verifies PPL-SPEC-000993 */
 bool
 unary_stored_affine_forms() {
   const Variable A(0), B(1);
@@ -584,6 +599,7 @@ unary_stored_affine_forms() {
 }
 
 // Same-format and widening casts of exact dyadics retain the literal form.
+/*! @verifies PPL-SPEC-000998 */
 bool
 same_and_wider_floating_casts() {
   const Concrete_Expression_Type single
@@ -611,6 +627,7 @@ same_and_wider_floating_casts() {
 }
 
 // The two documented definitely safe narrowing constants are exact.
+/*! @verifies PPL-SPEC-000998 */
 bool
 narrowing_zero_and_one() {
   const Concrete_Expression_Type single
@@ -635,6 +652,7 @@ narrowing_zero_and_one() {
 // 1+2^-24 is the binary64 midpoint of adjacent binary32 numbers 1 and
 // 1+2^-23. The approximation must contain both directed rounding results;
 // it need not be the narrowest possible enclosure.
+/*! @verifies PPL-SPEC-000998 Checks independent directed binary32 neighbors of a midpoint. */
 bool
 narrowing_adjacent_binary32_enclosure() {
   Floating_Point_Constant<C_Expr> midpoint("1.000000059604644775390625", 27);
@@ -688,6 +706,7 @@ public:
 
 // Missing reference information fails cleanly, without a result-payload
 // promise. Available independent dimensions contribute their interval hull.
+/*! @verifies PPL-SPEC-000999 */
 bool
 reference_information_and_hull() {
   Selective_Oracle oracle;
@@ -813,6 +832,7 @@ signed_integer_type() {
     SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS);
 }
 
+/*! @verifies PPL-SPEC-000998 */
 bool
 integer_cast_rounding_lattice() {
   const Concrete_Expression_Type destination
@@ -843,6 +863,7 @@ integer_cast_rounding_lattice() {
   return store.empty();
 }
 
+/*! @verifies PPL-SPEC-000998 */
 bool
 integer_interval_cast_rounding_lattice() {
   const Concrete_Expression_Type destination
@@ -868,6 +889,7 @@ integer_interval_cast_rounding_lattice() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000998 */
 bool
 integer_cast_reference_without_float_dimensions() {
   const Concrete_Expression_Type destination
@@ -909,6 +931,7 @@ dyadic_decimal(const mpq_class& value) {
   return text;
 }
 
+/*! @verifies PPL-SPEC-000998 */
 bool
 signed_dyadic_narrowing_neighbors() {
   const std::array<mpq_class, 7> magnitudes
@@ -964,6 +987,7 @@ public:
   bool integer_available = true;
 };
 
+/*! @verifies PPL-SPEC-000998 */
 bool
 cast_oracle_unavailable_and_recovery() {
   const Integer_Constant<C_Expr> integer(signed_integer_type(),
@@ -994,6 +1018,8 @@ cast_oracle_unavailable_and_recovery() {
     && result.inhomogeneous_term().contains(FP_Interval(1.5));
 }
 
+/*! @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000998 */
 bool
 nested_cast_of_stored_affine_history() {
   const Variable A(0), B(1);
@@ -1126,6 +1152,7 @@ division_interval_oracle_case(const FP_Interval& denominator,
   return true;
 }
 
+/*! @verifies PPL-SPEC-000997 */
 bool
 division_rejects_zero_in_bounded_and_unbounded_oracle_intervals() {
   FP_Interval lower_halfline(0), upper_halfline(0), crossing(-1);
@@ -1142,6 +1169,7 @@ division_rejects_zero_in_bounded_and_unbounded_oracle_intervals() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000997 */
 bool
 division_by_positive_unbounded_oracle_intervals_encloses_exact_samples() {
   FP_Interval denominator(1);
@@ -1154,6 +1182,7 @@ division_by_positive_unbounded_oracle_intervals_encloses_exact_samples() {
                                       mpq_class(3, 4), mpq_class(3, 64)});
 }
 
+/*! @verifies PPL-SPEC-000997 */
 bool
 division_by_negative_unbounded_oracle_intervals_encloses_exact_samples() {
   FP_Interval denominator(-1);
@@ -1165,6 +1194,7 @@ division_by_negative_unbounded_oracle_intervals_encloses_exact_samples() {
                                       mpq_class(-3, 4), mpq_class(-3, 64)});
 }
 
+/*! @verifies PPL-SPEC-000997 */
 bool
 division_by_finite_oracle_bands_preserves_both_signs() {
   FP_Interval positive(1), negative(-2);
@@ -1178,6 +1208,7 @@ division_by_finite_oracle_bands_preserves_both_signs() {
                                      {-3, -2, mpq_class(-3, 2)});
 }
 
+/*! @verifies PPL-SPEC-000997 */
 bool
 division_oracle_recovers_after_unavailable_and_zero_containing_values() {
   FP_Interval positive(1);

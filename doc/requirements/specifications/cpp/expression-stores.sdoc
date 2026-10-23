@@ -42,9 +42,14 @@ Public header: ``<ppl.hh>``; names belong to
 <<<
 RATIONALE: >>>
 Invalidating all possibly dependent expressions prevents a changed program variable from leaving a stale symbolic relationship.
+The cited conference publication supplies the original flat symbolic-store
+propagation model.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare retained keys and literal coefficients for no dependency, consecutive dependencies, uncertain intervals, empty stores and coordinates beyond stored dimensions.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, Linear Form Propagation (PDF page index 7, zero-based).
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;
@@ -104,9 +109,14 @@ Public header: ``<ppl.hh>``; names belong to
 <<<
 RATIONALE: >>>
 Assignment records the new expression and then conservatively removes relationships that cannot remain valid when the coordinate changes.
+The cited conference publication supplies the original flat symbolic-store
+propagation model.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check insertion/replacement, independent inputs, same-store borrowed donors that are removed during invalidation, same-target aliasing and self-dependent assignments; compare all remaining mappings to independent entry-value snapshots.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, Linear Form Propagation (PDF page index 7, zero-based).
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;
@@ -166,9 +176,14 @@ Public header: ``<ppl.hh>``; names belong to
 <<<
 RATIONALE: >>>
 Only a symbolic relationship established on both alternatives can survive their conservative join.
+The cited conference publication supplies the original flat symbolic-store
+propagation model.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare independent literal mappings for equal and unequal common bindings, missing right keys, right-only keys, explicit zero tails, empty operands and self-aliasing; retain an independent right snapshot.
+<<<
+BIBLIOGRAPHY: >>>
+Mine04 | Section 5, Linear Form Propagation (PDF page index 7, zero-based).
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;

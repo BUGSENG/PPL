@@ -72,12 +72,77 @@ bool installed_expression_interfaces(){
   Store other={{0,F{I(7)}},{1,F{I(9)}},{8,F{I(7)}}};PPL::upper_bound_assign(store,other);
   return store.size()==1&&store.at(0)==F(I(7))&&other.size()==3;
 }
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#if PPL_SUPPORTED_DOUBLE
+using Native_Number=double;
+#elif PPL_SUPPORTED_FLOAT
+using Native_Number=float;
+#else
+using Native_Number=long double;
+#endif
+struct Native_Policy:public PPL::Rational_Interval_Info_Policy{static constexpr bool store_special=false;};
+using NI=PPL::Interval<Native_Number,PPL::Interval_Info_Bitset<unsigned int,Native_Policy>>;
+using NF=PPL::Linear_Form<NI>;
+class Native_Oracle final:public PPL::FP_Oracle<Target,NI>{
+public:
+  bool get_interval(PPL::dimension_type id,NI&out)const override{if(id>1)return false;out=NI(id==0?1:2);return true;}
+  bool get_fp_constant_value(const PPL::Floating_Point_Constant<Target>&x,NI&out)const override{out=NI(x.value.lower());out.join_assign(x.value.upper());return true;}
+  bool get_integer_expr_value(const PPL::Concrete_Expression<Target>&x,NI&out)const override{if(!x.template is<PPL::Integer_Constant>())return false;out=NI(x.template as<PPL::Integer_Constant>()->value);return true;}
+  bool get_associated_dimensions(const PPL::Approximable_Reference<Target>&x,std::set<PPL::dimension_type>&out)const override{out=x.dimensions;return true;}
+};
+bool value_at_one_two(const NF& form,long numerator,long denominator=1){
+  NI value=form.inhomogeneous_term();value+=form.coefficient(PPL::Variable(0));
+  NI second=form.coefficient(PPL::Variable(1));second*=NI(2);value+=second;
+  return value.contains(mpq_class(numerator,denominator));
+}
+/*! @verifies PPL-SPEC-000991 Uses the installed target-adapted numerical interface.
+    @verifies PPL-SPEC-000992 Copies an oracle-interpreted constant leaf.
+    @verifies PPL-SPEC-000993 Checks unary signs and explicit unsupported dispatch.
+    @verifies PPL-SPEC-000994 Calls addition through the helper and general dispatcher.
+    @verifies PPL-SPEC-000995 Calls the public subtraction helper.
+    @verifies PPL-SPEC-000996 Calls the public multiplication helper.
+    @verifies PPL-SPEC-000997 Calls the public division helper.
+    @verifies PPL-SPEC-000998 Casts modeled 128-bit integer and floating nodes.
+    @verifies PPL-SPEC-000999 Exercises symbolic references and a multiple-identity hull.
+*/
+bool installed_numerical_expression_interfaces(){
+  const auto type=PPL::Concrete_Expression_Type::floating_point(PPL::IEEE754_SINGLE);
+  const PPL::Floating_Point_Constant<Target> constant(type,I(2));
+  const PPL::Approximable_Reference<Target> x(type,{0}),y(type,{1}),either(type,{0,1});
+  const std::map<PPL::dimension_type,NF> store;Native_Oracle oracle;NF out;
+  if(!PPL::linearize(constant,oracle,store,out)||out.space_dimension()!=0||out.inhomogeneous_term()!=NI(2))return false;
+  const PPL::Unary_Operator<Target> negative(type,PPL::Unary_Operator<Target>::UMINUS,&x);
+  if(!PPL::linearize(negative,oracle,store,out)||!value_at_one_two(out,-1))return false;
+  const PPL::Binary_Operator<Target> sum(type,PPL::Binary_Operator<Target>::ADD,&x,&y);
+  if(!PPL::add_linearize(sum,oracle,store,out)||!value_at_one_two(out,3))return false;
+  NF dispatched;if(!PPL::linearize(sum,oracle,store,dispatched)||dispatched!=out)return false;
+  const PPL::Binary_Operator<Target> difference(type,PPL::Binary_Operator<Target>::SUB,&x,&y);
+  if(!PPL::sub_linearize(difference,oracle,store,out)||!value_at_one_two(out,-1))return false;
+  const PPL::Binary_Operator<Target> product(type,PPL::Binary_Operator<Target>::MUL,&x,&y);
+  if(!PPL::mul_linearize(product,oracle,store,out)||!value_at_one_two(out,2))return false;
+  const PPL::Binary_Operator<Target> quotient(type,PPL::Binary_Operator<Target>::DIV,&x,&y);
+  if(!PPL::div_linearize(quotient,oracle,store,out)||!value_at_one_two(out,1,2))return false;
+  const PPL::Binary_Operator<Target> remainder(type,PPL::Binary_Operator<Target>::REM,&x,&y);
+  if(PPL::linearize(remainder,oracle,store,out))return false;
+  const PPL::Integer_Constant<Target> integer(PPL::Concrete_Expression_Type::bounded_integer(PPL::BITS_128,PPL::UNSIGNED,PPL::OVERFLOW_IMPOSSIBLE),mpz_class(16777217));
+  const PPL::Cast_Operator<Target> integer_cast(type,&integer);
+  if(!PPL::cast_linearize(integer_cast,oracle,store,out)||!value_at_one_two(out,16777216))return false;
+  const PPL::Cast_Operator<Target> widening(PPL::Concrete_Expression_Type::floating_point(PPL::IEEE754_QUAD),&constant);
+  if(!PPL::linearize(widening,oracle,store,out)||out!=NF(NI(2)))return false;
+  return PPL::linearize(either,oracle,store,out)&&out.space_dimension()==0
+    &&out.inhomogeneous_term().lower()==1&&out.inhomogeneous_term().upper()==2;
+}
+#endif
 }
 int main(){
 #ifdef PPL_EXPRESSION_MANUAL_INITIALIZATION
   PPL::initialize();
 #endif
-  const bool passed=installed_expression_interfaces();
+  bool passed=installed_expression_interfaces();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  passed=passed&&installed_numerical_expression_interfaces();
+#endif
 #ifdef PPL_EXPRESSION_MANUAL_INITIALIZATION
   PPL::finalize();
 #endif
