@@ -777,6 +777,11 @@ bool context_residual_probe() {
 }
 
 template <class T> bool weighted_residual_for_type() {
+  const std::vector<Linear> cover_left{{{1, -1}, 3, 1}, {{1, 1}, 1, 1}};
+  const std::vector<Linear> cover_right{{{1, -1}, 3, 1}, {{-1, -1}, 0, 1}};
+  if (!pair_case<T>(2, cover_left, cover_right, EXACT_JOIN) ||
+      !pair_case<T>(2, cover_right, cover_left, EXACT_JOIN))
+    return false;
   const std::vector<Linear> tiny_left{{{1, 0}, 0, 1}, {{1, -1}, 0, 1}};
   const std::vector<Linear> tiny_right{{{1, 0}, 0, 1}, {{0, 1}, 1, 1}};
   if (!pair_case<T>(2, tiny_left, tiny_right, EXACT_JOIN) ||
@@ -901,6 +906,57 @@ bool dimension_type_states() {
         }
   return true;
 }
+#if PPL_GMP_INTEGERS &&                                                        \
+    (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+template <class T> bool native_affine_context_for_type() {
+  mpz_class h = 1;
+  h <<= std::numeric_limits<T>::digits + 2;
+  Variable x(0), y(1), z(2);
+  Octagonal_Shape<T> actual(3);
+  actual.add_constraint(x - y == -1);
+  actual.add_constraint(y - z == 0);
+  Octagonal_Shape<T> context(3);
+  context.add_constraint(z >= -h - 1);
+  const auto entry =
+      M::conjunction<mpq_class>(3, {{{1, -1, 0}, 1, 0}, {{0, 1, -1}, 0, 0}});
+  const mpq_class bound = C::upper_bound<T>(mpq_class(2 * (h + 1))) / 2;
+  const auto other = M::from_rows(3, {{{0, 0, -1}, bound, false}});
+  if (!M::matches(actual, entry) || !M::matches(context, other))
+    return false;
+  const bool returned = actual.simplify_using_context_assign(context);
+  const auto result = M::observe(actual);
+  const auto target = M::intersection(entry, other);
+  return actual.OK() && actual.space_dimension() == 3 &&
+         M::matches(context, other) &&
+         M::same(M::intersection(result, other), target) &&
+         M::minimum_constraint_count(result) <=
+             M::minimum_constraint_count(entry) &&
+         (returned || target.empty);
+}
+#endif
+bool native_affine_contexts() {
+#if PPL_GMP_INTEGERS &&                                                        \
+    (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+  Rounding_Scope rounding;
+#if PPL_SUPPORTED_FLOAT
+  if (!native_affine_context_for_type<float>() ||
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!native_affine_context_for_type<double>() ||
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!native_affine_context_for_type<long double>() ||
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+    return false;
+#endif
+#endif
+  return true;
+}
+
 /*! @verifies PPL-SPEC-001168
     @verifies PPL-SPEC-001170
     @verifies PPL-SPEC-001171
@@ -914,7 +970,7 @@ bool dimension_type_states() {
 bool consolidated_type_states() {
   return dimension_type_states() && dimension_residual_probe() &&
          context_residual_probe() && weighted_residual_probe() &&
-         integer_residual_probe();
+         integer_residual_probe() && native_affine_contexts();
 }
 
 } // namespace
