@@ -5138,9 +5138,6 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
                     "Octagonal_Shape<T>::refine_with_linear_form_inequality:"
                     " T not a floating point type.");
 
-    //We assume that the analyzer will not try to apply an unreachable filter.
-    PPL_ASSERT(!marked_empty());
-
     // Dimension-compatibility checks.
     // The dimensions of `left' and `right' should not be greater than the
     // dimension of `*this'.
@@ -5154,6 +5151,9 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
     if (space_dim < right_space_dim) {
       throw_dimension_incompatible(
           "refine_with_linear_form_inequality(left, right)", "right", right);
+    }
+    if (marked_empty()) {
+      return;
     }
   // Number of non-zero coefficients in `left': will be set to
   // 0, 1, or 2, the latter value meaning any value greater than 1.

@@ -593,6 +593,140 @@ bool right_unbounded_donor() {
 #endif
   return okay;
 }
+template <typename T>
+bool native_filter_entry_case(unsigned n, bool empty, bool basic,
+                              Relation_Symbol relation, unsigned oversized,
+                              bool positive = false) {
+  using F = Linear_Form<I<T>>;
+  std::vector<V::Linear> input;
+  if (n != 0)
+    input = {{{1}, positive ? -1 : 2, 1}, {{-1}, 3, 1}};
+  BD_Shape<T> value =
+      empty ? BD_Shape<T>(n, EMPTY) : BD_Shape<T>(V::constraints(n, input));
+  const auto before = O::observe(value);
+  const F left = oversized == 1 ? F(Variable(n))
+                 : n != 0       ? F(Variable(0))
+                                : F(I<T>(T(0)));
+  const F right = oversized == 2 ? F(Variable(n)) : F(I<T>(T(0)));
+  const F saved_left(left), saved_right(right);
+  const unsigned expected_error =
+      !basic && (relation == static_cast<Relation_Symbol>(0) ||
+                 relation == static_cast<Relation_Symbol>(7))
+          ? 2U
+      : oversized ? 1U
+                  : 0U;
+  unsigned error = 0;
+  try {
+    if (basic)
+      value.refine_with_linear_form_inequality(left, right);
+    else
+      value.generalized_refine_with_linear_form_inequality(left, right,
+                                                           relation);
+  } catch (const std::invalid_argument&) {
+    error = 1;
+  } catch (const std::runtime_error&) {
+    error = 2;
+  }
+  if (error != expected_error || !value.OK() || value.space_dimension() != n ||
+      left.space_dimension() != saved_left.space_dimension() ||
+      right.space_dimension() != saved_right.space_dimension() ||
+      left != saved_left || right != saved_right ||
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+    return false;
+  const auto actual = O::observe(value);
+  if (error || empty || (!basic && relation == NOT_EQUAL))
+    return O::equal(n, actual, before);
+  if (!basic && (relation == LESS_THAN || relation == GREATER_THAN)) {
+    auto l = O::zero(n), r = O::zero(n);
+    if (n != 0)
+      l.coefficients[0] = O::point(1);
+    return C::subset(n, actual, before) &&
+           O::contains(n, actual, O::guard(n, before, l, r, relation));
+  }
+  auto expected = before;
+  if (basic || relation == LESS_OR_EQUAL || relation == EQUAL)
+    expected.push_back({{mpq_class(1)}, 0, false});
+  if (!basic && (relation == GREATER_OR_EQUAL || relation == EQUAL))
+    expected.push_back({{mpq_class(-1)}, 0, false});
+  return O::equal(n, actual, expected);
+}
+template <typename T> bool native_filter_entries_type() {
+  const Relation_Symbol named[]{EQUAL,        LESS_THAN,        LESS_OR_EQUAL,
+                                GREATER_THAN, GREATER_OR_EQUAL, NOT_EQUAL};
+  for (bool empty : {false, true}) {
+    if (!native_filter_entry_case<T>(1, empty, true, LESS_OR_EQUAL, 0))
+      return false;
+    for (auto relation : named)
+      if (!native_filter_entry_case<T>(1, empty, false, relation, 0))
+        return false;
+    for (unsigned n : {0U, 1U})
+      for (unsigned side : {1U, 2U}) {
+        if (!native_filter_entry_case<T>(n, empty, true, LESS_OR_EQUAL, side))
+          return false;
+        for (auto relation : named)
+          if (!native_filter_entry_case<T>(n, empty, false, relation, side))
+            return false;
+      }
+  }
+  if (!native_filter_entry_case<T>(0, true, true, LESS_OR_EQUAL, 0))
+    return false;
+  for (auto relation : named)
+    if (!native_filter_entry_case<T>(0, true, false, relation, 0))
+      return false;
+  // The first orientation x <= 0 makes [1,3] mathematically empty;
+  // the reversed orientation must preserve that empty represented set.
+  return native_filter_entry_case<T>(1, false, true, LESS_OR_EQUAL, 0, true) &&
+         native_filter_entry_case<T>(1, false, false, EQUAL, 0, true);
+}
+/*! @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001134 Checks empty/basic/generalized entries, both
+    dimension errors before empty exits, disequality identity and literal cuts. */
+bool native_filter_entry_conditions() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  Floating_Environment environment;
+#if PPL_SUPPORTED_FLOAT
+  okay = native_filter_entries_type<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = native_filter_entries_type<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = native_filter_entries_type<long double>() && okay;
+#endif
+  okay = fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+#endif
+  return okay;
+}
+template <typename T> bool native_unnamed_relations_type() {
+  for (unsigned n : {0U, 1U})
+    for (bool empty : {false, true})
+      for (auto relation :
+           {static_cast<Relation_Symbol>(0), static_cast<Relation_Symbol>(7)})
+        if (!native_filter_entry_case<T>(n, empty, false, relation, 0))
+          return false;
+  return true;
+}
+/*! @verifies PPL-SPEC-001134 Checks runtime rejection of the two unnamed
+    language-admissible relation values, with source and receiver preserved. */
+bool native_unnamed_relation_rejection() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  Floating_Environment environment;
+#if PPL_SUPPORTED_FLOAT
+  okay = native_unnamed_relations_type<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = native_unnamed_relations_type<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = native_unnamed_relations_type<long double>() && okay;
+#endif
+  okay = fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+#endif
+  return okay;
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(bounded_interval_filters);
@@ -604,4 +738,6 @@ DO_TEST(sparse_and_inexact_filters);
 DO_TEST(empty_coefficient_choices);
 DO_TEST(exact_generalized_unit_cuts);
 DO_TEST(right_unbounded_donor);
+DO_TEST(native_filter_entry_conditions);
+DO_TEST(native_unnamed_relation_rejection);
 END_MAIN
