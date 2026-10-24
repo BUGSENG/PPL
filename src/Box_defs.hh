@@ -1555,6 +1555,8 @@ public:
 
     \param cs
     The system of constraints used to improve the widened box.
+    Strict inequalities are supported; the selected interval policy may
+    outwardly relax their endpoint representation.
 
     \param tp
     An optional pointer to an unsigned variable storing the number of
@@ -1562,8 +1564,7 @@ public:
     \ref Widening_with_Tokens "widening with tokens" delay technique).
 
     \exception std::invalid_argument
-    Thrown if \p *this, \p y and \p cs are dimension-incompatible or
-    if \p cs contains a strict inequality.
+    Thrown if \p *this, \p y and \p cs are dimension-incompatible.
     @satisfies PPL-SPEC-001036
   */
   void limited_CC76_extrapolation_assign(const Box& y,

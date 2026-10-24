@@ -4196,6 +4196,9 @@ typename Enable_If<Is_Same<T, Box<ITV> >::value
                    void>::type
 Box<ITV>::CC76_widening_assign(const T& y,
                                const Iterator first, const Iterator last) {
+  if (space_dimension() != y.space_dimension()) {
+    throw_dimension_incompatible("CC76_widening_assign(y, first, last)", y);
+  }
   if (y.is_empty()) {
     return;
   }
@@ -4212,6 +4215,9 @@ typename Enable_If<Is_Same<T, Box<ITV> >::value
                    && Is_Same_Or_Derived<Interval_Base, ITV>::value,
                    void>::type
 Box<ITV>::CC76_widening_assign(const T& y, unsigned* const tp) {
+  if (space_dimension() != y.space_dimension()) {
+    throw_dimension_incompatible("CC76_widening_assign(y, tp)", y);
+  }
   static PPL_TLS typename ITV::boundary_type stop_points[] = {
     typename ITV::boundary_type(-2),
     typename ITV::boundary_type(-1),
@@ -4295,11 +4301,11 @@ Box<ITV>::limited_CC76_extrapolation_assign(const Box& y,
   PPL_EXPECT_HEAVY(copy_contains(*this, y));
 
   // If `*this' is empty, since `*this' contains `y', `y' is empty too.
-  if (marked_empty()) {
+  if (status.test_empty_up_to_date() ? status.test_empty() : check_empty()) {
     return;
   }
   // If `y' is empty, we return.
-  if (y.marked_empty()) {
+  if (y.status.test_empty_up_to_date() ? y.status.test_empty() : y.check_empty()) {
     return;
   }
   // Build a limiting box using all the constraints in cs
