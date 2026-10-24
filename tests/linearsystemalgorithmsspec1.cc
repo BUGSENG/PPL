@@ -584,6 +584,97 @@ bool empty_systems_admit_new_axes() {
          zero_dimensional_rows_admit_new_axes<Generator>();
 }
 
+struct Equality_Case {
+  dimension_type dimension;
+  std::vector<Linear_Expression> rows;
+};
+
+std::vector<Equality_Case> constant_pivot_cases() {
+  const Variable x(0), y(1);
+  return {
+      {0, {Linear_Expression(1)}},
+      {0, {Linear_Expression(1), Linear_Expression(0), Linear_Expression(2)}},
+      {1, {Linear_Expression(x), x - 1, x - 2}},
+      {2, {x + y - 1, 2 * x + 2 * y - 1, x - y, 2 * x - 2 * y}},
+      {2, {Linear_Expression(x), x - 1, x - 2, Linear_Expression(y), y - 1}}};
+}
+
+Linear_System<Constraint> equality_case(const Equality_Case& model,
+                                        Topology topology,
+                                        Representation storage) {
+  Linear_System<Constraint> system(topology, model.dimension, storage);
+  for (const Linear_Expression& expression : model.rows)
+    system.insert(with_topology(expression == 0, topology, storage));
+  system.set_sorted(false);
+  return system;
+}
+
+/*! @verifies PPL-SPEC-000425 Checks constant augmented pivots, independent
+    rational rank and span, dependent zero tails and common metadata. */
+bool constant_pivots_preserve_augmented_rank() {
+  for (Representation storage : {DENSE, SPARSE})
+    for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED})
+      for (const Equality_Case& model : constant_pivot_cases()) {
+        auto system = equality_case(model, topology, storage);
+        const dimension_type count = system.num_rows();
+        const Matrix input = leading_vectors(system, count);
+        const Matrix independent = rref(input);
+        const dimension_type rank = system.gauss(count);
+        if (!system.OK() || rank != independent.size() ||
+            system.num_rows() != count || system.num_pending_rows() != 0 ||
+            system.space_dimension() != model.dimension ||
+            system.topology() != topology ||
+            system.representation() != storage ||
+            rref(leading_vectors(system, rank)) != independent)
+          return false;
+        std::size_t previous = model.dimension + 2;
+        for (dimension_type i = 0; i < rank; ++i) {
+          const Vector row = stored_vector(system[i]);
+          std::size_t pivot = row.size();
+          while (pivot != 0 && row[pivot - 1] == 0)
+            --pivot;
+          if (pivot == 0 || pivot >= previous)
+            return false;
+          previous = pivot;
+        }
+        for (dimension_type i = rank; i < count; ++i)
+          for (const Q& value : stored_vector(system[i]))
+            if (value != 0)
+              return false;
+      }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000427 Checks inconsistent equality conjunctions through
+    simplify, mixed inequalities, repeated calls and independent row quotients. */
+bool simplification_retains_inconsistent_equalities() {
+  for (Representation storage : {DENSE, SPARSE})
+    for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED})
+      for (const Equality_Case& model : constant_pivot_cases())
+        for (bool mixed : {false, true}) {
+          auto system = equality_case(model, topology, storage);
+          if (mixed && model.dimension != 0) {
+            const Constraint inequality = topology == NECESSARILY_CLOSED
+                                              ? Constraint(Variable(0) >= -2)
+                                              : Constraint(Variable(0) > -2);
+            system.insert(inequality);
+          }
+          const Linear_System<Constraint> before(system);
+          const Matrix basis = constraint_equalities(before);
+          for (unsigned repetition = 0; repetition != 2; ++repetition) {
+            system.simplify();
+            if (!system.OK() || system.num_pending_rows() != 0 ||
+                system.space_dimension() != model.dimension ||
+                system.topology() != topology ||
+                system.representation() != storage ||
+                !constraint_relations_agree(before, system) ||
+                rref(leading_vectors(system, basis.size())) != basis)
+              return false;
+          }
+        }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -593,4 +684,6 @@ BEGIN_MAIN
   DO_TEST(paired_sort_retains_saturation_associations);
   DO_TEST(new_axes_preserve_old_rows_and_processing_state);
   DO_TEST(empty_systems_admit_new_axes);
+  DO_TEST(constant_pivots_preserve_augmented_rank);
+  DO_TEST(simplification_retains_inconsistent_equalities);
 END_MAIN

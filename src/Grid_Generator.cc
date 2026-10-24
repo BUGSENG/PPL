@@ -163,11 +163,16 @@ PPL::Grid_Generator::swap_space_dimensions(const Variable v1,
   PPL_ASSERT(OK());
 }
 
+/*! Retains coordinate-removal line-span normalization.
+    @satisfies PPL-SPEC-000227 Removes selected coordinates without changing kind.
+    @satisfies PPL-SPEC-000232 Preserves canonical line signs for equivalence.
+*/
 bool
 PPL::Grid_Generator::remove_space_dimensions(const Variables_Set& vars) {
   PPL_ASSERT(vars.space_dimension() <= space_dimension());
 
   expr.remove_space_dimensions(vars);
+  sign_normalize();
 
   PPL_ASSERT(OK());
   return true;

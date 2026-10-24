@@ -79,11 +79,21 @@ Sparse_Row::combine_needs_first(const Sparse_Row& y,
   }
 }
 
+/*! Applies the second-dependent callback to operand entry values.
+    @satisfies PPL-SPEC-000297 Supports self operands without invalidating traversal.
+*/
 template <typename Func1, typename Func2>
 void
 Sparse_Row::combine_needs_second(const Sparse_Row& y,
                                  const Func1& g,
                                  const Func2& /* h */) {
+  if (this == &y) {
+    for (iterator i = begin(), i_end = end(); i != i_end; ++i) {
+      g(*i, *i);
+    }
+    return;
+  }
+
   iterator i = begin();
   for (const_iterator j = y.begin(), j_end = y.end(); j != j_end; ++j) {
     i = insert(i, j.index());

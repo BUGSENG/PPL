@@ -562,6 +562,9 @@ Linear_System<Row>::sort_and_remove_with_sat(Bit_Matrix& sat) {
   PPL_ASSERT(OK());
 }
 
+/*! \brief Computes augmented row rank, including ordinary constant pivots.
+    @satisfies PPL-SPEC-000425
+*/
 template <typename Row>
 dimension_type
 Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
@@ -603,7 +606,7 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
       // equalities following it, so that all the elements on the j-th
       // column in these rows become 0.
       for (dimension_type k = i + 1; k < n_lines_or_equalities; ++k) {
-        if (rows[k].expr.get(Variable(j - 1)) != 0) {
+        if (rows[k].expr.get(j) != 0) {
           rows[k].linear_combine(rows[rank], j);
           changed = true;
         }
@@ -622,6 +625,10 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
   return rank;
 }
 
+/*! \brief Substitutes nonconstant pivots while retaining contradictory
+    constant equality rows during simplification.
+    @satisfies PPL-SPEC-000427
+*/
 template <typename Row>
 void
 Linear_System<Row>
@@ -653,8 +660,9 @@ Linear_System<Row>
     // `j' will be the index of such a element.
     Row& row_k = rows[k];
     const dimension_type j = row_k.expr.last_nonzero();
-    // TODO: Check this.
-    PPL_ASSERT(j != 0);
+    if (j == 0) {
+      continue;
+    }
 
     // Go through the equalities above `row_k'.
     for (dimension_type i = k; i-- > 0; ) {

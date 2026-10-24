@@ -249,6 +249,91 @@ bool node_validity_hooks_and_exceptions() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-000645 Checks delayed raw-node destruction after edits
+    and after the surviving ring's lifetime, without changing other nodes.
+    @verifies PPL-SPEC-000648 Checks every list removal position, precise
+    successors, stable survivors and delayed caller-owned cleanup. */
+bool detached_nodes_survive_later_chain_edits() {
+  {
+    Node anchor(0), first(1), last(3), inserted(4);
+    std::unique_ptr<Node> removed(new Node(2));
+    anchor.insert_before(first);
+    first.insert_after(*removed);
+    removed->insert_after(last);
+    if (removed->erase() != &last)
+      return false;
+    first.insert_after(inserted);
+    const unsigned destroyed = Node::destroyed;
+    removed.reset();
+    if (Node::destroyed != destroyed + 1 ||
+        ++Position(&first) != Position(&inserted) ||
+        ++Position(&inserted) != Position(&last) ||
+        --Position(&last) != Position(&inserted))
+      return false;
+  }
+  for (unsigned count = 1; count != 6; ++count)
+    for (unsigned chosen = 0; chosen != count; ++chosen) {
+      const unsigned alive = Node::alive;
+      bool good = true;
+      {
+        List list;
+        std::vector<Node*> expected;
+        std::vector<List::iterator> positions;
+        for (unsigned i = 0; i != count; ++i) {
+          auto* node = new Node(static_cast<int>(i));
+          expected.push_back(node);
+          list.push_back(*node);
+          auto at = list.end();
+          --at;
+          positions.push_back(at);
+        }
+        const auto end = list.end();
+        auto selected = positions[chosen];
+        Node* const following =
+            chosen + 1 == count ? nullptr : expected[chosen + 1];
+        std::unique_ptr<Node> removed(&*selected);
+        const unsigned destroyed = Node::destroyed;
+        auto next = list.erase(selected);
+        expected.erase(expected.begin() + chosen);
+        if (Node::destroyed != destroyed || list.end() != end ||
+            !order(list, expected) ||
+            (following ? next == end || &*next != following : next != end))
+          return false;
+        auto* inserted = new Node(17);
+        list.insert(next, *inserted);
+        expected.insert(expected.begin() + chosen, inserted);
+        removed.reset();
+        good = Node::destroyed == destroyed + 1 && list.end() == end &&
+               order(list, expected);
+        for (unsigned i = 0; i != count; ++i)
+          if (i != chosen && &*positions[i] != expected[i])
+            good = false;
+        delete inserted;
+      }
+      if (!good || Node::alive != alive)
+        return false;
+    }
+  const unsigned alive = Node::alive;
+  std::unique_ptr<Node> detached;
+  {
+    List owner;
+    owner.push_back(*new Node(1));
+    owner.push_back(*new Node(2));
+    owner.push_back(*new Node(3));
+    auto middle = owner.begin();
+    ++middle;
+    detached.reset(&*middle);
+    auto next = owner.erase(middle);
+    owner.insert(next, *new Node(4));
+    if (owner.begin()->value != 1 || Node::alive != alive + 4)
+      return false;
+  }
+  if (Node::alive != alive + 1)
+    return false;
+  detached.reset();
+  return Node::alive == alive;
+}
+
 } // namespace
 
 int main() {
@@ -257,7 +342,8 @@ int main() {
     {"raw_link_ownership_and_positions",raw_link_ownership_and_positions},
     {"owning_insertion_orders_and_destruction",owning_insertion_orders_and_destruction},
     {"erasure_successors_reinsertion_and_reuse",erasure_successors_reinsertion_and_reuse},
-    {"node_validity_hooks_and_exceptions",node_validity_hooks_and_exceptions}
+    {"node_validity_hooks_and_exceptions",node_validity_hooks_and_exceptions},
+    {"detached_nodes_survive_later_chain_edits",detached_nodes_survive_later_chain_edits}
   };
   for(const auto& test:cases)
     if(!test.run()) {std::cerr<<test.name<<" failed\n";return 1;}

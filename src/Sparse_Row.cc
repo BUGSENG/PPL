@@ -832,6 +832,9 @@ PPL::operator!=(const Sparse_Row& x, const Dense_Row& y) {
   return !(x == y);
 }
 
+/*! Combines all target coordinates, including a shorter donor's zero tail.
+    @satisfies PPL-SPEC-000298 Scales stored target entries beyond the donor.
+*/
 void
 PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference coeff1,
@@ -859,6 +862,13 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
       if (*itr == 0) {
         itr = x.reset(itr);
       }
+    }
+  }
+
+  if (x.size() > y.size() && coeff1 != 1) {
+    for (Sparse_Row::iterator i = x.lower_bound(y.size()), i_end = x.end();
+         i != i_end; ++i) {
+      (*i) *= coeff1;
     }
   }
 }

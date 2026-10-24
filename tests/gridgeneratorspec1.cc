@@ -526,6 +526,46 @@ bool grid_reload_rejects_kind_field_mismatches() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000227 Checks removed coordinates retain line spans and
+    signed point/parameter values, including none and all removals.
+    @verifies PPL-SPEC-000232 Checks transformed lines compare equivalent to
+    independently constructed directions after the leading sign changes. */
+bool grid_removed_coordinates_preserve_line_equivalence() {
+  const Coordinates coordinates{1, -2, 0, 3};
+  const std::vector<std::vector<unsigned>> removals{
+      {}, {0}, {1}, {0, 1}, {0, 1, 2, 3}};
+  for (Representation storage : representations) {
+    for (Grid_Generator::Type kind : kinds) {
+      const Grid_Generator source = generator(kind, coordinates, 2, storage);
+      const Grid_Generator saved(source);
+      for (const auto& removed : removals) {
+        Variables_Set vars;
+        for (unsigned index : removed)
+          vars.insert(Variable(index));
+        Coordinates retained;
+        for (unsigned index = 0; index != coordinates.size(); ++index)
+          if (std::find(removed.begin(), removed.end(), index) == removed.end())
+            retained.push_back(coordinates[index]);
+        Grid_Generator result(source);
+        if (!result.remove_space_dimensions(vars) ||
+            !matches_geometry(result, kind, retained, 2) ||
+            result.representation() != storage || !same_fields(source, saved))
+          return false;
+        if (kind == Grid_Generator::LINE &&
+            std::all_of(retained.begin(), retained.end(),
+                        [](int coefficient) { return coefficient == 0; }))
+          continue;
+        const Grid_Generator expected =
+            generator(kind, retained, 2, storage == DENSE ? SPARSE : DENSE);
+        if (!result.is_equivalent_to(expected) ||
+            !expected.is_equivalent_to(result))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -539,4 +579,5 @@ BEGIN_MAIN
   DO_TEST(grid_generator_output_and_diagnostics);
   DO_TEST(divisor_replacement_rejects_lines);
   DO_TEST(grid_reload_rejects_kind_field_mismatches);
+  DO_TEST(grid_removed_coordinates_preserve_line_equivalence);
 END_MAIN

@@ -570,6 +570,80 @@ bool sparse_reload_rejects_keys_outside_extent() {
          trailing == "trailing";
 }
 
+/*! @verifies PPL-SPEC-000298 Checks dense self combinations use entry values.
+    @verifies PPL-SPEC-000299 Checks self windows and untouched outer entries. */
+bool dense_self_combinations_preserve_entry_values() {
+  const Values entry{5, 0, -2, 3};
+  for (const auto& factors : std::array<std::pair<long, long>, 7>{
+           {{2, 1}, {2, -1}, {2, 3}, {-2, 3}, {1, 1}, {1, -1}, {1, 3}}}) {
+    const Coefficient first(factors.first), second(factors.second);
+    Dense_Row whole = row_from<Dense_Row>(entry);
+    whole.linear_combine(whole, first, second);
+    if (!matches(whole, combination(entry, entry, factors.first, factors.second,
+                                    0, entry.size())))
+      return false;
+    for (const auto& window :
+         std::array<std::pair<dimension_type, dimension_type>, 3>{
+             {{0, 4}, {1, 3}, {2, 2}}}) {
+      Dense_Row result = row_from<Dense_Row>(entry);
+      linear_combine(result, result, first, second, window.first,
+                     window.second);
+      if (!matches(result,
+                   combination(entry, entry, factors.first, factors.second,
+                               window.first, window.second)))
+        return false;
+    }
+  }
+  Dense_Row empty;
+  empty.linear_combine(empty, Coefficient(2), Coefficient(3));
+  return matches(empty, {});
+}
+
+/*! @verifies PPL-SPEC-000298 Checks shorter dense donors have a zero tail,
+    while stored sparse target entries in that tail are still scaled. */
+bool mixed_short_donors_scale_sparse_tails() {
+  const Values entry{1, 0, -2, 7, 0};
+  for (const Values& donor : {Values{}, Values{2, 3}, Values{2, 3, 0, -1, 0}}) {
+    const Dense_Row source = row_from<Dense_Row>(donor);
+    for (long factor : {1, 2, -2}) {
+      Sparse_Row result = row_from<Sparse_Row>(entry);
+      result.insert(4, Coefficient(0));
+      linear_combine(result, source, Coefficient(factor), Coefficient(3));
+      if (!matches(result,
+                   combination(entry, donor, factor, 3, 0, entry.size())) ||
+          !matches(source, donor))
+        return false;
+    }
+  }
+  Sparse_Row empty;
+  const Dense_Row donor;
+  linear_combine(empty, donor, Coefficient(2), Coefficient(3));
+  return matches(empty, {}) && matches(donor, {});
+}
+
+/*! @verifies PPL-SPEC-000297 Checks self cancellation visits every initial
+    sparse entry without depending on whether result zeroes remain stored. */
+bool sparse_second_callbacks_preserve_self_entries() {
+  for (const Values& entry : {Values{}, Values{0, 1, 0, 0, 2}, Values{3}}) {
+    Sparse_Row result = row_from<Sparse_Row>(entry);
+    if (!entry.empty())
+      result.insert(0, Coefficient(entry[0]));
+    result.combine_needs_second(result, Difference(), Copy_Negated());
+    if (!matches(result, Values(entry.size(), 0)))
+      return false;
+    result = row_from<Sparse_Row>(entry);
+    result.combine_needs_second(result, Sum(), Copy());
+    if (!matches(result, combination(entry, entry, 1, 1, 0, entry.size())))
+      return false;
+  }
+  const Values left{1, 0, 2, 0}, right{0, 3, 2, -1};
+  Sparse_Row result = row_from<Sparse_Row>(left);
+  const Sparse_Row source = row_from<Sparse_Row>(right);
+  result.combine_needs_second(source, Difference(), Copy_Negated());
+  return matches(result, combination(left, right, 1, -1, 0, left.size())) &&
+         matches(source, right);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -586,4 +660,7 @@ BEGIN_MAIN
   DO_TEST(equality_and_ascii_round_trips);
   DO_TEST(invariants_and_memory_accounting);
   DO_TEST(sparse_reload_rejects_keys_outside_extent);
+  DO_TEST(dense_self_combinations_preserve_entry_values);
+  DO_TEST(mixed_short_donors_scale_sparse_tails);
+  DO_TEST(sparse_second_callbacks_preserve_self_entries);
 END_MAIN

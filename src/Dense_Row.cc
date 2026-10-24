@@ -414,6 +414,10 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
   x.linear_combine(y, coeff1, coeff2, 0, x.size());
 }
 
+/*! Combines a coefficient window from operand entry values.
+    @satisfies PPL-SPEC-000298 Handles whole-row calls delegated to this window.
+    @satisfies PPL-SPEC-000299 Preserves values outside the selected window.
+*/
 void
 PPL::Dense_Row::linear_combine(const Dense_Row& y,
                                Coefficient_traits::const_reference coeff1,
@@ -457,6 +461,21 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
       Coefficient_traits::const_reference y_i = y[i];
       if (y_i != 0) {
         add_mul_assign(x_i, y_i, coeff2);
+      }
+    }
+    return;
+  }
+
+  if (this == &y) {
+    if (start == end) {
+      return;
+    }
+    PPL_DIRTY_TEMP_COEFFICIENT(original);
+    for (dimension_type i = start; i < end; ++i) {
+      original = x[i];
+      x[i] *= coeff1;
+      if (original != 0) {
+        add_mul_assign(x[i], original, coeff2);
       }
     }
     return;
