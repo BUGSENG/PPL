@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "Coefficient_defs.hh"
 #include "math_utilities_defs.hh"
+#include "floatingtestoracle.hh"
 #include <array>
 #include <cfenv>
 #include <cmath>
@@ -140,7 +141,7 @@ template <typename T> bool result_matches(T& to,const mpq_class& q) {
     if(std::isnan(result))return false;
     if(std::isinf(result))return result>0&&q>exact_float(std::numeric_limits<R>::max());
     if(exact_float(result)<q)return false;
-    const R previous=std::nextafter(result,-std::numeric_limits<R>::infinity());
+    const R previous=Floating_Test_Oracle::neighbor(result,-std::numeric_limits<R>::infinity());
     return std::isinf(previous)||exact_float(previous)<q;
   }
 }

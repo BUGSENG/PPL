@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 #include "Checked_Number_defs.hh"
+#include "floatingtestoracle.hh"
 #include <array>
 #include <cfenv>
 #include <cmath>
@@ -127,7 +128,7 @@ exact_type() {
   const T maximum = std::numeric_limits<T>::max();
   const T normal = std::numeric_limits<T>::min();
   const T subnormal = std::numeric_limits<T>::denorm_min();
-  const T one_successor = std::nextafter(T(1), T(2));
+  const T one_successor = Floating_Test_Oracle::neighbor(T(1), T(2));
   const T integer_limit = std::ldexp(T(1), std::numeric_limits<T>::digits);
   const T values[] = {T(0), T(1), T(-1), T(0.375), T(-0.375), maximum,
     -maximum, normal, -normal, subnormal, -subnormal, one_successor,
@@ -179,11 +180,11 @@ normal_bounds_type() {
   const T maximum = std::numeric_limits<T>::max();
   const T integer_limit = std::ldexp(T(1), std::numeric_limits<T>::digits);
   const T pairs[][2] = {
-    {std::nextafter(T(1), T(0)), T(1)},
-    {T(1), std::nextafter(T(1), T(2))},
-    {std::nextafter(T(2), T(0)), T(2)},
-    {integer_limit, std::nextafter(integer_limit, maximum)},
-    {std::nextafter(maximum, T(0)), maximum}
+    {Floating_Test_Oracle::neighbor(T(1), T(0)), T(1)},
+    {T(1), Floating_Test_Oracle::neighbor(T(1), T(2))},
+    {Floating_Test_Oracle::neighbor(T(2), T(0)), T(2)},
+    {integer_limit, Floating_Test_Oracle::neighbor(integer_limit, maximum)},
+    {Floating_Test_Oracle::neighbor(maximum, T(0)), maximum}
   };
   for (const auto& pair : pairs) {
     if (!between(pair[0], pair[1]) || !between(-pair[1], -pair[0]))
@@ -197,8 +198,8 @@ bool
 subnormal_bounds_type() {
   const T subnormal = std::numeric_limits<T>::denorm_min();
   const T normal = std::numeric_limits<T>::min();
-  const T subnormal_next = std::nextafter(subnormal, normal);
-  const T subnormal_last = std::nextafter(normal, T(0));
+  const T subnormal_next = Floating_Test_Oracle::neighbor(subnormal, normal);
+  const T subnormal_last = Floating_Test_Oracle::neighbor(normal, T(0));
   return between(T(0), subnormal) && between(-subnormal, T(0))
     && between(subnormal, subnormal_next)
     && between(-subnormal_next, -subnormal)

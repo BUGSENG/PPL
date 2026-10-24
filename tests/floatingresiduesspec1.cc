@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 #include "Checked_Number_defs.hh"
+#include "floatingtestoracle.hh"
 #include <array>
 #include <cfenv>
 #include <climits>
@@ -145,10 +146,10 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
     mode = source < 0 ? FE_UPWARD : FE_DOWNWARD;
   const F infinity = std::numeric_limits<F>::infinity();
   if (mode == FE_DOWNWARD)
-    return result < source && above(std::nextafter(output, infinity), source);
+    return result < source && above(Floating_Test_Oracle::neighbor(output, infinity), source);
   if (mode == FE_UPWARD)
-    return result > source && below(std::nextafter(output, -infinity), source);
-  const F neighbor = std::nextafter(output, result < source ? infinity : -infinity);
+    return result > source && below(Floating_Test_Oracle::neighbor(output, -infinity), source);
+  const F neighbor = Floating_Test_Oracle::neighbor(output, result < source ? infinity : -infinity);
   if (std::isinf(neighbor)) {
     const int power = std::numeric_limits<F>::max_exponent
                     - std::numeric_limits<F>::digits - 1;
@@ -361,15 +362,15 @@ quotient_sources() {
   const F normal = std::numeric_limits<F>::min();
   return {{F(0), F(2)}, {F(-0.0), F(2)}, {F(0), F(-2)}, {F(-0.0), F(-2)},
     {F(7), F(2)}, {F(-7), F(2)}, {F(7), F(-2)}, {F(-7), F(-2)},
-    {std::nextafter(F(4), F(0)), F(2)},
-    {std::nextafter(F(-4), F(0)), F(2)}, {F(1), F(1)}, {F(-1), F(-1)},
+    {Floating_Test_Oracle::neighbor(F(4), F(0)), F(2)},
+    {Floating_Test_Oracle::neighbor(F(-4), F(0)), F(2)}, {F(1), F(1)}, {F(-1), F(-1)},
     {limit, F(3)}, {-limit, F(3)}, {limit * F(4), F(3)},
     {-limit * F(4), F(3)}, {limit * F(8), F(3)}, {-limit * F(8), F(3)},
     {limit * F(3) + F(8), F(3)}, {maximum, F(1)},
-    {maximum, std::nextafter(F(1), F(2))},
+    {maximum, Floating_Test_Oracle::neighbor(F(1), F(2))},
     {small, normal}, {-small, normal}, {normal, small},
-    {F(1), std::nextafter(F(1), F(2))},
-    {F(1), std::nextafter(F(1), F(0))}};
+    {F(1), Floating_Test_Oracle::neighbor(F(1), F(2))},
+    {F(1), Floating_Test_Oracle::neighbor(F(1), F(0))}};
 }
 
 template <typename F>
@@ -533,8 +534,8 @@ finite_residues(unsigned operation) {
     const F power = std::ldexp(F(1), exponent);
     const F half = power / F(2);
     const F sources[] = {F(0), F(-0.0), power, -power, half, -half,
-      std::nextafter(half, F(0)), std::nextafter(-half, F(0)),
-      std::nextafter(half, power), std::nextafter(-half, -power),
+      Floating_Test_Oracle::neighbor(half, F(0)), Floating_Test_Oracle::neighbor(-half, F(0)),
+      Floating_Test_Oracle::neighbor(half, power), Floating_Test_Oracle::neighbor(-half, -power),
       F(7.75), F(-7.75), F(1.5), F(-1.5),
       std::numeric_limits<F>::denorm_min(), -std::numeric_limits<F>::denorm_min(),
       std::numeric_limits<F>::max(), std::numeric_limits<F>::lowest()};
