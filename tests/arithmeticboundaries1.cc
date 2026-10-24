@@ -438,7 +438,7 @@ gmp_integer_conversion_cells(unsigned family) {
               minimum-(mpz_class(1) << (std::numeric_limits<T>::digits+1))};
   }
   else {
-    inputs = {maximum+1, maximum+2,
+    inputs = {maximum+1, maximum+2, maximum+3,
               maximum+(mpz_class(1) << (std::numeric_limits<T>::digits+1))};
   }
   for (const mpz_class& input : inputs) {
@@ -544,6 +544,44 @@ bool
 positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity() {
   return unsigned_gmp_integer_conversion_family<true, false, 2>()
     && unsigned_gmp_integer_conversion_family<true, true, 2>();
+}
+
+template <typename T>
+bool
+transparent_unsigned_gmp_endpoints() {
+  using Number = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
+  using Source = Checked_Number<mpz_class, Extended_Number_Policy>;
+  const mpz_class maximum = exact_integer(std::numeric_limits<T>::max());
+  for (const mpz_class& input : {mpz_class(0), mpz_class(1), mpz_class(17),
+                                mpz_class(maximum-1), maximum}) {
+    Source checked_source;
+    if (assign_r(checked_source, input, ROUND_NOT_NEEDED) != V_EQ)
+      return false;
+    for (bool wrapped : {false, true}) {
+      for (Rounding_Dir direction : {ROUND_DOWN | ROUND_STRICT_RELATION,
+                                     ROUND_UP | ROUND_STRICT_RELATION}) {
+        Number result;
+        const Result status = wrapped
+          ? assign_r(result, checked_source, direction)
+          : assign_r(result, input, direction);
+        if (status != V_EQ || exact_integer(result.raw_value()) != input
+            || checked_source.raw_value() != input
+            || assign_r(result, T(7), ROUND_NOT_NEEDED) != V_EQ
+            || result.raw_value() != T(7))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+bool
+transparent_unsigned_gmp_sources_preserve_every_native_endpoint() {
+  return transparent_unsigned_gmp_endpoints<unsigned char>()
+    && transparent_unsigned_gmp_endpoints<unsigned short>()
+    && transparent_unsigned_gmp_endpoints<unsigned int>()
+    && transparent_unsigned_gmp_endpoints<unsigned long>()
+    && transparent_unsigned_gmp_endpoints<unsigned long long>();
 }
 
 } // namespace
@@ -979,6 +1017,7 @@ BEGIN_MAIN
   DO_TEST(positive_gmp_overflow_selects_extended_signed_bounds_or_infinity);
   DO_TEST(negative_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
   DO_TEST(positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
+  DO_TEST(transparent_unsigned_gmp_sources_preserve_every_native_endpoint);
   DO_TEST(transparent_signed_add_multiply_preserves_exact_accumulator_aliases);
   DO_TEST(transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases);
   DO_TEST(transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases);
