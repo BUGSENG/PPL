@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_Float_templates_hh
 #define PPL_Float_templates_hh 1
 
+#include "Rounding_Dir_defs.hh"
 #include "Variable_defs.hh"
 #include "Linear_Form_defs.hh"
 #include <array>
@@ -32,6 +33,78 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
+/*! \brief Returns an interval enclosing the signed radix-power radius.
+
+  \param base The integer radix \f$b\f$, which shall be at least two.
+  \param exponent The signed exponent \f$e\f$ of the radix power.
+
+  For a negative exponent, the reciprocal of the base is enclosed first,
+  avoiding an overflowing positive power as an intermediate value.
+  Exponentiation by squaring encloses the positive power; reflection and
+  an interval hull then enclose both signs.
+
+  The computation temporarily selects the PPL upward rounding direction
+  when necessary, restoring the caller's direction on return or exception.
+
+  \return An interval enclosing \f$[-b^e,b^e]\f$. The narrowest representable
+  enclosure is not promised. The interval type's outward arithmetic,
+  initialization and range prerequisites shall apply.
+
+  @satisfies PPL-SPEC-001010 Encloses the custom-radix relative-error unit.
+  @satisfies PPL-SPEC-001012 Encloses the custom-radix absolute-error radius.
+*/
+template <typename FP_Interval_Type>
+FP_Interval_Type
+radix_power_error_interval(unsigned base, int exponent) {
+#if PPL_CAN_CONTROL_FPU
+  struct Rounding_Guard {
+    const fpu_rounding_direction_type saved;
+    const bool changed;
+    Rounding_Guard()
+      : saved(fpu_get_rounding_direction()),
+        changed(saved != round_fpu_dir(ROUND_UP)) {
+      if (changed) {
+        fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
+      }
+    }
+    ~Rounding_Guard() {
+      if (changed) {
+        fpu_set_rounding_direction(saved);
+      }
+    }
+  } rounding_guard;
+#endif
+  FP_Interval_Type power(1);
+  FP_Interval_Type factor(base);
+  unsigned long n = exponent < 0
+    ? 0UL - static_cast<unsigned long>(exponent)
+    : static_cast<unsigned long>(exponent);
+  if (exponent < 0) {
+    factor.div_assign(power, factor);
+  }
+  while (n != 0) {
+    if ((n & 1) != 0) {
+      power *= factor;
+    }
+    n >>= 1;
+    if (n != 0) {
+      factor *= factor;
+    }
+  }
+  FP_Interval_Type negative(power);
+  negative.neg_assign(power);
+  power.join_assign(negative);
+  return power;
+}
+
+/*! \brief Returns a symmetric enclosure of an absolute-error radix power.
+
+  The radius encloses \f$\mathrm{base}^{\mathrm{exponent}}\f$, increased when
+  necessary to the boundary type's smallest positive subnormal. The interval
+  arithmetic's initialization, FPU direction and range prerequisites apply.
+
+  @satisfies PPL-SPEC-001012 Encloses the descriptor absolute-error radius.
+*/
 template <typename FP_Interval_Type>
 FP_Interval_Type
 absolute_error_interval(unsigned base, int exponent) {
@@ -43,9 +116,12 @@ absolute_error_interval(unsigned base, int exponent) {
                        static_cast<int>(msb_position(base))*exponent);
   }
   else {
-    // Other custom descriptor radices retain the legacy pow computation.
-    omega = std::pow(static_cast<Boundary>(base),
-                     static_cast<Boundary>(exponent));
+    FP_Interval_Type result
+      = radix_power_error_interval<FP_Interval_Type>(base, exponent);
+    const Boundary minimum = std::numeric_limits<Boundary>::denorm_min();
+    result.join_assign(-minimum);
+    result.join_assign(minimum);
+    return result;
   }
   omega = std::max(omega, std::numeric_limits<Boundary>::denorm_min());
   // Construct the bounded result directly: build(constraint, constraint)

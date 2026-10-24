@@ -34,6 +34,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Box_templates.hh"
 #include <algorithm>
 #include <array>
+#include <cfenv>
+#include <climits>
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -55,6 +57,27 @@ mpq_class binary32(const mpq_class&x){
 struct Native_Policy:public Rational_Interval_Info_Policy{static constexpr bool store_special=false;};
 struct Three_Field_Single {static constexpr unsigned BASE=2,MANTISSA_BITS=23;static constexpr int EXPONENT_BIAS=127;};
 struct Three_Field_Decimal {static constexpr unsigned BASE=10,MANTISSA_BITS=1;static constexpr int EXPONENT_BIAS=0;};
+template <unsigned Base, unsigned Precision, int Bias>
+struct Custom_Radix_Format {
+  static constexpr unsigned BASE = Base, MANTISSA_BITS = Precision;
+  static constexpr int EXPONENT_BIAS = Bias;
+};
+
+mpq_class exact_radix_power(unsigned base, int exponent) {
+  mpz_class magnitude(1);
+  const unsigned count = exponent < 0 ? unsigned(-exponent) : unsigned(exponent);
+  for (unsigned i = 0; i != count; ++i)
+    magnitude *= base;
+  mpq_class result;
+  if (exponent < 0)
+    result.get_den() = magnitude;
+  else
+    result.get_num() = magnitude;
+  if (exponent < 0)
+    result.get_num() = 1;
+  return result;
+}
+
 struct Trace {std::array<unsigned,64> order{};unsigned used=0,live=0,deleted=0;void call(unsigned id){if(used<order.size())order[used++]=id;}void reset(){used=0;}};
 template<typename N>struct Model{
   using I=Interval<N,Interval_Info_Bitset<unsigned int,Native_Policy>>;
@@ -546,8 +569,139 @@ template<typename N>struct Model{
     }
     return true;
   }
+  static bool signed_radius_contains(const I& value, const mpq_class& radius) {
+    return value.OK() && finite_contains(value, -radius)
+      && finite_contains(value, radius)
+      && (exact(value.lower()) != -radius || !value.lower_is_open())
+      && (exact(value.upper()) != radius || !value.upper_is_open());
+  }
+
+  /*! @verifies PPL-SPEC-001010
+      @verifies PPL-SPEC-001012 */
+  static bool custom_radix_power_intervals() {
+    const int hardware = std::fegetround();
+    const mpq_class minimum(exact(std::numeric_limits<N>::denorm_min()));
+    for (unsigned base : {3U, 5U, 6U, 7U, 10U, 12U, 31U}) {
+      for (int exponent : {0, 1, 2, 3, 5, 7, -1, -2, -3, -5, -7, -13}) {
+        const mpq_class radius(exact_radix_power(base, exponent));
+        const I result = Implementation::radix_power_error_interval<I>
+          (base, exponent);
+        const I absolute = Implementation::absolute_error_interval<I>
+          (base, exponent);
+        if (!signed_radius_contains(result, radius)
+            || !signed_radius_contains(absolute, std::max(radius, minimum))
+            || std::fegetround() != hardware)
+          return false;
+      }
+      // base^INT_MIN is positive and below the smallest native subnormal:
+      // base >= 2 and INT_MIN < min_exponent - digits.
+      if (INT_MIN >= std::numeric_limits<N>::min_exponent
+                     - std::numeric_limits<N>::digits)
+        return false;
+      const I tiny = Implementation::radix_power_error_interval<I>(base, INT_MIN);
+      const I absolute = Implementation::absolute_error_interval<I>(base, INT_MIN);
+      if (tiny.is_empty() || !tiny.is_bounded()
+          || exact(tiny.lower()) > -minimum || exact(tiny.upper()) < minimum
+          || !signed_radius_contains(absolute, minimum)
+          || std::fegetround() != hardware)
+        return false;
+    }
+    return true;
+  }
+
+  template <typename Format>
+  static bool custom_error_form(const mpq_class& unit,
+                                const mpq_class& absolute_radius) {
+    using E = Floating_Point_Expression<I, Format>;
+    using Row = std::array<std::pair<int, int>, 5>;
+    const auto check = [&unit](const Row& row, unsigned dimension) {
+      F source(interval(N(row[0].first), N(row[0].second)));
+      for (unsigned i = 0; i != dimension; ++i) {
+        F term{Variable(i)};
+        term *= interval(N(row[i + 1].first), N(row[i + 1].second));
+        source += term;
+      }
+      const F saved(source);
+      const auto matches = [&row, dimension, &unit](const F& result) {
+        if (!result.OK() || result.space_dimension() != dimension)
+          return false;
+        for (unsigned i = 0; i <= dimension; ++i) {
+          const int a = row[i].first < 0 ? -row[i].first : row[i].first;
+          const int b = row[i].second < 0 ? -row[i].second : row[i].second;
+          const mpq_class radius(std::max(a, b) * unit);
+          const I& coefficient = i == 0 ? result.inhomogeneous_term()
+                                       : result.coefficient(Variable(i - 1));
+          if (!signed_radius_contains(coefficient, radius))
+            return false;
+        }
+        return true;
+      };
+      F distinct{Variable(6)};
+      distinct += I(19);
+      E::relative_error(source, distinct);
+      if (source != saved || !matches(distinct))
+        return false;
+      F aliased(source);
+      E::relative_error(aliased, aliased);
+      return source == saved && matches(aliased);
+    };
+    const mpq_class expected_absolute = std::max(absolute_radius,
+      exact(std::numeric_limits<N>::denorm_min()));
+    const I absolute(E::absolute_error);
+    return signed_radius_contains(absolute, expected_absolute)
+      && check(Row{{{-3, 5}, {-4, -1}, {0, 0}, {2, 7}, {0, 0}}}, 4)
+      && check(Row{{{2, 2}, {-3, -3}, {4, 4}, {0, 0}, {0, 0}}}, 4)
+      && check(Row{{{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}}, 3)
+      && check(Row{{{-4, 2}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}}, 0)
+      && check(Row{{{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}}, 0)
+      && E::absolute_error == absolute;
+  }
+
+  /*! @verifies PPL-SPEC-001010
+      @verifies PPL-SPEC-001012 */
+  static bool custom_radix_error_forms() {
+    return custom_error_form<Custom_Radix_Format<10, 2, 1>>
+             (mpq_class(1, 100), mpq_class(1, 100))
+      && custom_error_form<Custom_Radix_Format<3, 3, 1>>
+           (mpq_class(1, 27), mpq_class(1, 27))
+      && custom_error_form<Custom_Radix_Format<6, 2, 0>>
+           (mpq_class(1, 36), mpq_class(1, 6))
+      && custom_error_form<Custom_Radix_Format<5, 1, 0>>
+           (mpq_class(1, 5), mpq_class(1))
+      && custom_error_form<Custom_Radix_Format<7, 2, INT_MAX>>
+           (mpq_class(1, 49), exact(std::numeric_limits<N>::denorm_min()));
+  }
+
+  template <typename Format>
+  static bool exact_named_error(const mpq_class& unit,
+                                const mpq_class& absolute_radius) {
+    using E = Floating_Point_Expression<I, Format>;
+    F error;
+    E::relative_error(F(I(1)), error);
+    const I& relative = error.inhomogeneous_term();
+    const mpq_class absolute = std::max(absolute_radius,
+      exact(std::numeric_limits<N>::denorm_min()));
+    return signed_radius_contains(relative, unit)
+      && signed_radius_contains(E::absolute_error, absolute)
+      && exact(relative.lower()) == -unit && exact(relative.upper()) == unit
+      && exact(E::absolute_error.lower()) == -absolute
+      && exact(E::absolute_error.upper()) == absolute;
+  }
+
+  /*! @verifies PPL-SPEC-001010
+      @verifies PPL-SPEC-001012 */
+  static bool named_error_values_unchanged() {
+    return exact_named_error<float_ieee754_half>(pow2(-10), pow2(-24))
+      && exact_named_error<float_ieee754_single>(pow2(-23), pow2(-149))
+      && exact_named_error<float_ieee754_double>(pow2(-52), pow2(-1074))
+      && exact_named_error<float_ieee754_quad>(pow2(-112), pow2(-16494))
+      && exact_named_error<float_intel_double_extended>(pow2(-63), pow2(-16445))
+      && exact_named_error<float_ibm_single>(pow2(-20), pow2(-260))
+      && exact_named_error<float_ibm_double>(pow2(-52), pow2(-260));
+  }
+
   static bool run(){
-    const std::array<std::pair<const char*,bool(*)()>,17>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"aliased sums",[](){return store_alias_images(false);}},{"aliased differences",[](){return store_alias_images(true);}},{"aliased callbacks",store_alias_callback_failures},{"borrowed assignment",borrowed_assignment_donors},{"aliased parent contexts",store_alias_parent_contexts},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}}}};
+    const std::array<std::pair<const char*,bool(*)()>,20>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"aliased sums",[](){return store_alias_images(false);}},{"aliased differences",[](){return store_alias_images(true);}},{"aliased callbacks",store_alias_callback_failures},{"borrowed assignment",borrowed_assignment_donors},{"aliased parent contexts",store_alias_parent_contexts},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}},{"custom radix powers",custom_radix_power_intervals},{"custom radix forms",custom_radix_error_forms},{"named errors unchanged",named_error_values_unchanged}}};
     for(const auto&group:groups)if(!group.second()){std::cerr<<sizeof(N)<<"-byte native profile: "<<group.first<<" failed\n";return false;}return true;
   }
 };

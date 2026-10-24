@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_OWNED_EXPRESSION_MANUAL_INITIALIZATION 1
 #endif
 #include <ppl.hh>
+#include <cfenv>
 #include <iostream>
 namespace PPL=Parma_Polyhedra_Library;
 namespace {
@@ -88,6 +89,44 @@ bool installed_owned_interfaces(){
   store.emplace(1,form);x.linear_form_assign(Form(I(9)),store);if(store.size()!=1||store.at(0)!=Form(I(9)))return false;
   Base*owned=new Sum(new Constant(2,2),new Constant(3,3));const bool result=owned->linearize(box,store,out)&&contains(out,5);delete owned;return result;
 }
+struct Installed_Custom_Decimal {
+  static constexpr unsigned BASE = 10, MANTISSA_BITS = 2;
+  static constexpr int EXPONENT_BIAS = 1;
+};
+struct Installed_Custom_Ternary {
+  static constexpr unsigned BASE = 3, MANTISSA_BITS = 1;
+  static constexpr int EXPONENT_BIAS = 1;
+};
+
+template <typename Format>
+bool installed_custom_error(const mpq_class& radius) {
+  using Custom = PPL::Floating_Point_Expression<I, Format>;
+  const auto encloses = [&radius](const I& value) {
+    if (value.is_empty() || !value.is_bounded())
+      return false;
+    mpq_class lower, upper;
+    PPL::assign_r(lower, value.lower(), PPL::ROUND_NOT_NEEDED);
+    PPL::assign_r(upper, value.upper(), PPL::ROUND_NOT_NEEDED);
+    return lower <= -radius && upper >= radius;
+  };
+  const int hardware = std::fegetround();
+  const I saved_absolute(Custom::absolute_error);
+  Form source(I(1)), separate(PPL::Variable(3));
+  Custom::relative_error(source, separate);
+  if (!encloses(separate.inhomogeneous_term()) || source != Form(I(1)))
+    return false;
+  Custom::relative_error(source, source);
+  return encloses(source.inhomogeneous_term()) && encloses(saved_absolute)
+    && Custom::absolute_error == saved_absolute && std::fegetround() == hardware;
+}
+
+/*! @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012 */
+bool installed_custom_radix_errors() {
+  return installed_custom_error<Installed_Custom_Decimal>(mpq_class(1, 100))
+    && installed_custom_error<Installed_Custom_Ternary>(mpq_class(1, 3));
+}
+
 #endif
 }
 int main(){
@@ -97,6 +136,7 @@ int main(){
   bool passed=installed_format_relation();
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   passed=installed_owned_interfaces()&&passed;
+  passed=installed_custom_radix_errors()&&passed;
 #endif
 #ifdef PPL_OWNED_EXPRESSION_MANUAL_INITIALIZATION
   PPL::finalize();
