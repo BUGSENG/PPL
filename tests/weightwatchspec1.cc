@@ -206,7 +206,8 @@ bool checkpoints_observe_current_requests_after_weight_hooks() {
     @verifies PPL-SPEC-000870 Checks nested assertion scopes suppress weight-expression side effects and both notification mechanisms, including exception unwinding.
 */
 bool assertion_scopes_suppress_instrumentation_and_abandonment() {
-#ifndef NDEBUG
+  // ppl_header.hh restores caller NDEBUG; use the configured library assertion API.
+#ifndef PPL_NDEBUG
   Request request(2);
   State state;used=0;publish=nullptr;clear_request=fail_hook=false;
   abandon_expensive_computations=&request;
@@ -232,7 +233,7 @@ bool assertion_scopes_suppress_instrumentation_and_abandonment() {
   return used==2&&events[0]==1&&events[1]==2&&request.calls==1;
 #else
   return true;
-#endif
+#endif // !defined(PPL_NDEBUG)
 }
 } // namespace
 BEGIN_MAIN
