@@ -339,8 +339,11 @@ template<bool Open>bool strict_policy_conversions() {
   return transform_profiles<mpq_class,SI,mpq_class,M>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+struct Native_Strict_Update_Policy : Policy<false,false,false> {
+  static constexpr bool check_inexact=true;
+};
 template<typename F>bool observable_strict_conversion_type() {
-  using SI=Strict_Update_Info<false>;
+  using SI=Interval_Info_Bitset<unsigned,Native_Strict_Update_Policy>;
   for(auto source_side:{NB::LOWER,NB::UPPER})for(bool complement:{false,true}) {
     const long long source=1;C from;from.clear();const auto source_flags=flags(from);
     const auto side=complement?opposite(source_side):source_side;
@@ -385,12 +388,336 @@ bool strict_policy_and_metadata_complement() {
   return observable_strict_conversion_probe();
 }
 
+template <class I> I entry_metadata(NB::Boundary_Type side, bool open) {
+  if constexpr (!std::is_default_constructible<I>::value) {
+    return I(open);
+  } else {
+    I info;
+    info.clear();
+    info.set_boundary_property(side, NB::OPEN, open);
+    info.set_boundary_property(opposite(side), NB::OPEN, true);
+    info.set_boundary_property(opposite(side), NB::SPECIAL, true);
+    info.set_interval_property(CARDINALITY_IS, true);
+    info.set_interval_property(CARDINALITY_0, false);
+    info.set_interval_property(CARDINALITY_1, true);
+    return info;
+  }
+}
+
+template <class T, class I> bool shared_entry_extrema_type() {
+  static_assert(!I::store_special || !std::numeric_limits<T>::has_infinity);
+  for (auto side : {NB::LOWER, NB::UPPER})
+    for (bool maximum : {false, true})
+      for (bool open : {false, true}) {
+        if (open && !I::store_open)
+          continue;
+        for (int offset : {-4, 0})
+          for (unsigned choice : {0U, 1U, 2U}) {
+            int old_value = maximum ? 1 : 2;
+            int source_value = maximum ? 2 : 1;
+            if (choice == 1)
+              std::swap(old_value, source_value);
+            if (choice == 2)
+              source_value = old_value;
+            T output, source;
+            assign_r(output, old_value + offset, ROUND_NOT_NEEDED);
+            assign_r(source, source_value + offset, ROUND_NOT_NEEDED);
+            I shared = entry_metadata<I>(side, open);
+            const I entry(shared);
+            const std::string saved_source = scalar_record(source);
+            const bool wins = choice == 0;
+            const mpq_class expected =
+                (wins ? source_value : old_value) + offset;
+            const Result result =
+                maximum
+                    ? NB::max_assign(side, output, shared, side, source, shared)
+                    : NB::min_assign(side, output, shared, side, source,
+                                     shared);
+            if (result != V_EQ || finite_value(output) != expected ||
+                shared.get_boundary_property(side, NB::OPEN) != open ||
+                flags(shared) != flags(entry) ||
+                scalar_record(source) != saved_source)
+              return false;
+            T control;
+            assign_r(control, old_value + offset, ROUND_NOT_NEEDED);
+            I to_info(entry), from_info(entry);
+            const Result copied = maximum
+                                      ? NB::max_assign(side, control, to_info,
+                                                       side, source, from_info)
+                                      : NB::min_assign(side, control, to_info,
+                                                       side, source, from_info);
+            if (copied != result || finite_value(control) != expected ||
+                flags(to_info) != flags(shared) ||
+                flags(from_info) != flags(entry))
+              return false;
+          }
+        T self;
+        assign_r(self, -2, ROUND_NOT_NEEDED);
+        I info = entry_metadata<I>(side, open);
+        const I before(info);
+        const Result result =
+            maximum ? NB::max_assign(side, self, info, side, self, info)
+                    : NB::min_assign(side, self, info, side, self, info);
+        if (result != V_EQ || finite_value(self) != -2 ||
+            flags(info) != flags(before))
+          return false;
+        T other;
+        assign_r(other, maximum ? -3 : -1, ROUND_NOT_NEEDED);
+        I comparison_info(info);
+        comparison_info.clear_boundary_properties(opposite(side));
+        const Result unchanged =
+            maximum ? NB::max_assign(side, self, info, opposite(side), other,
+                                     comparison_info)
+                    : NB::min_assign(side, self, info, opposite(side), other,
+                                     comparison_info);
+        if (unchanged != V_EQ || finite_value(self) != -2 ||
+            flags(info) != flags(before))
+          return false;
+      }
+  return true;
+}
+
+template <class T> bool scalar_alias_with_independent_metadata() {
+  for (auto side : {NB::LOWER, NB::UPPER})
+    for (bool maximum : {false, true}) {
+      const bool source_open = maximum == (side == NB::LOWER);
+      M source_info = entry_metadata<M>(side, source_open);
+      M target_info = entry_metadata<M>(side, !source_open);
+      const M source_before(source_info), target_before(target_info);
+      T value;
+      assign_r(value, 1, ROUND_NOT_NEEDED);
+      const Result result = maximum ? NB::max_assign(side, value, target_info,
+                                                     side, value, source_info)
+                                    : NB::min_assign(side, value, target_info,
+                                                     side, value, source_info);
+      if (result != V_EQ || finite_value(value) != 1 ||
+          target_info.get_boundary_property(side, NB::OPEN) != source_open ||
+          !unrelated(target_info, target_before, side) ||
+          flags(source_info) != flags(source_before))
+        return false;
+    }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001085 Checks selected, unchanged and self updates
+    with shared entry information and literal finite cuts for all supplied
+    information families, preserving opposite-side and interval properties. */
+bool shared_metadata_extrema_preserve_entry_properties() {
+  using Null = Interval_Info_Null<Rational_Interval_Info_Policy>;
+  using Null_Open = Interval_Info_Null_Open<Rational_Interval_Info_Policy>;
+  using Small = Checked_Number<signed char, Check_Overflow_Policy<signed char>>;
+  return shared_entry_extrema_type<mpq_class, Rational_Interval_Info>() &&
+         shared_entry_extrema_type<mpz_class, Integer_Interval_Info>() &&
+         shared_entry_extrema_type<int, M>() &&
+         shared_entry_extrema_type<Small, M>() &&
+         shared_entry_extrema_type<Q, E>() &&
+         shared_entry_extrema_type<mpq_class, Null>() &&
+         shared_entry_extrema_type<mpq_class, Null_Open>() &&
+         scalar_alias_with_independent_metadata<mpq_class>();
+}
+
+template <class T, class I>
+Cut metadata_cut(NB::Boundary_Type side, const T& value, const I& info) {
+  Cut cut = observe(side, value, info);
+  if (cut.infinity == (side == NB::LOWER ? -1 : 1) && !I::may_contain_infinity)
+    cut.rank = open_rank(side);
+  return cut;
+}
+
+template <class T, class SI, class TI> bool special_natural_transforms_type() {
+  static_assert(SI::store_special && TI::store_special);
+  static_assert(!std::numeric_limits<T>::has_infinity);
+  for (auto side : {NB::LOWER, NB::UPPER})
+    for (bool stored_open : {false, true})
+      for (bool negate : {false, true})
+        for (bool shrink : {false, true})
+          for (bool alias : {false, true}) {
+            if (negate && shrink)
+              continue;
+            const bool actual_open =
+                !SI::may_contain_infinity || (SI::store_open && stored_open);
+            const bool requested_open = actual_open || shrink;
+            if (!requested_open && !TI::may_contain_infinity)
+              continue;
+            SI from = entry_metadata<SI>(side, stored_open);
+            from.set_boundary_property(side, NB::SPECIAL, true);
+            const auto to_side = negate ? opposite(side) : side;
+            TI separate = entry_metadata<TI>(to_side, false);
+            separate.clear_boundary_properties(to_side);
+            T source, output;
+            assign_r(source, 42, ROUND_NOT_NEEDED);
+            assign_r(output, -17, ROUND_NOT_NEEDED);
+            TI* destination = &separate;
+            if constexpr (std::is_same<SI, TI>::value) {
+              if (alias) {
+                if (negate)
+                  from.clear_boundary_properties(to_side);
+                destination = &from;
+              }
+            } else if (alias) {
+              continue;
+            }
+            const SI source_entry(from);
+            const TI target_entry(*destination);
+            const std::string source_value = scalar_record(source);
+            T& target = alias ? source : output;
+            const Result result =
+                negate ? NB::neg_assign(to_side, target, *destination, side,
+                                        source, from)
+                       : NB::assign(to_side, target, *destination, side, source,
+                                    from, shrink);
+            const Cut expected{to_side == NB::LOWER ? -1 : 1, 0,
+                               requested_open ? open_rank(to_side) : 0};
+            if (result != V_EQ ||
+                compare(metadata_cut(to_side, target, *destination),
+                        expected) != 0 ||
+                !unrelated(*destination, target_entry, to_side) ||
+                (!alias && (flags(from) != flags(source_entry) ||
+                            scalar_record(source) != source_value)))
+              return false;
+            if (alias && negate &&
+                (from.get_boundary_property(side, NB::OPEN) !=
+                     source_entry.get_boundary_property(side, NB::OPEN) ||
+                 from.get_boundary_property(side, NB::SPECIAL) !=
+                     source_entry.get_boundary_property(side, NB::SPECIAL)))
+              return false;
+          }
+  return true;
+}
+
+template <class SI> bool special_complement_membership_type() {
+  for (auto side : {NB::LOWER, NB::UPPER})
+    for (bool stored_open : {false, true}) {
+      const bool actual_open =
+          !SI::may_contain_infinity || (SI::store_open && stored_open);
+      // A closed natural infinity would require an unsupported empty cut.
+      if (!actual_open)
+        continue;
+      SI from = entry_metadata<SI>(side, stored_open);
+      from.set_boundary_property(side, NB::SPECIAL, true);
+      const SI entry(from);
+      const mpq_class source(42);
+      Q output;
+      assign_r(output, -17, ROUND_NOT_NEEDED);
+      E to = entry_metadata<E>(opposite(side), false);
+      to.clear_boundary_properties(opposite(side));
+      const E target_entry(to);
+      const Result result =
+          NB::complement(opposite(side), output, to, side, source, from);
+      const Cut expected{side == NB::LOWER ? -1 : 1, 0, 0};
+      if (!result_representable(result) ||
+          compare(observe(opposite(side), output, to), expected) != 0 ||
+          !unrelated(to, target_entry, opposite(side)) ||
+          flags(from) != flags(entry) || source != 42)
+        return false;
+    }
+  return true;
+}
+
+template <class T, class I> bool numerical_infinity_membership_type() {
+  static_assert(!I::store_special && std::numeric_limits<T>::has_infinity);
+  for (auto side : {NB::LOWER, NB::UPPER})
+    for (bool stored_open : {false, true})
+      for (bool negate : {false, true}) {
+        I from = entry_metadata<I>(side, stored_open);
+        const I entry(from);
+        const bool open =
+            !I::may_contain_infinity || (I::store_open && stored_open);
+        T source;
+        if (side == NB::LOWER)
+          assign_r(source, MINUS_INFINITY, ROUND_NOT_NEEDED);
+        else
+          assign_r(source, PLUS_INFINITY, ROUND_NOT_NEEDED);
+        const std::string source_value = scalar_record(source);
+        const auto to_side = negate ? opposite(side) : side;
+        T output;
+        assign_r(output, -17, ROUND_NOT_NEEDED);
+        E to = entry_metadata<E>(to_side, false);
+        to.clear_boundary_properties(to_side);
+        const E target_entry(to);
+        const Result result =
+            negate ? NB::neg_assign(to_side, output, to, side, source, from)
+                   : NB::assign(to_side, output, to, side, source, from);
+        const Cut expected{to_side == NB::LOWER ? -1 : 1, 0,
+                           open ? open_rank(to_side) : 0};
+        if (!result_representable(result) ||
+            compare(observe(to_side, output, to), expected) != 0 ||
+            !unrelated(to, target_entry, to_side) ||
+            flags(from) != flags(entry) ||
+            scalar_record(source) != source_value)
+          return false;
+      }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001083
+    @verifies PPL-SPEC-001084 Checks carrier exclusion and stored membership
+    independently for metadata infinities, cross-information conversion,
+    in-place inversion and admitted reverse-infinity complements. */
+bool special_infinity_transforms_preserve_membership() {
+  using Null = Interval_Info_Null<Policy<false, false, true>>;
+  using Null_Open = Interval_Info_Null_Open<Policy<false, true, true>>;
+  return special_natural_transforms_type<mpq_class, ME, ME>() &&
+         special_natural_transforms_type<mpq_class, M, ME>() &&
+         special_natural_transforms_type<mpz_class, Integer_Interval_Info,
+                                         M>() &&
+         special_natural_transforms_type<int, ME, ME>() &&
+         special_complement_membership_type<ME>() &&
+         special_complement_membership_type<M>() &&
+         special_complement_membership_type<Integer_Interval_Info>() &&
+         numerical_infinity_membership_type<Q, E>() &&
+         numerical_infinity_membership_type<Q, Null>() &&
+         numerical_infinity_membership_type<Q, Null_Open>();
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <class T> bool native_metadata_updates_type() {
+  using NI = Info<false, true, true>;
+  return shared_entry_extrema_type<T, NI>() &&
+         numerical_infinity_membership_type<T, NI>();
+}
+#endif
+
+/*! @verifies PPL-SPEC-001083
+    @verifies PPL-SPEC-001084
+    @verifies PPL-SPEC-001085 Checks supported native payloads under a saved
+    upward caller environment, preserving infinity membership and entry cuts. */
+bool guarded_native_metadata_updates() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if (std::feholdexcept(&saved) != 0)
+    return false;
+  if (std::fesetround(FE_UPWARD) != 0) {
+    std::fesetenv(&saved);
+    return false;
+  }
+#if PPL_SUPPORTED_FLOAT
+  okay = native_metadata_updates_type<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = native_metadata_updates_type<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = native_metadata_updates_type<long double>() && okay;
+#endif
+  if (std::fegetround() != FE_UPWARD)
+    okay = false;
+  if (std::fesetenv(&saved) != 0)
+    okay = false;
+#endif
+  return okay;
+}
 }
 int main(){const bool outcomes[]={normalized_numerical_results(),outward_assignment_and_infinity_encoding(),
   complementary_and_additively_inverted_cuts(),composed_properties_and_scalar_aliases(),
-  independent_extrema_and_admitted_aliases(),floating_conversions_and_environment(),strict_policy_and_metadata_complement()};
+  independent_extrema_and_admitted_aliases(),floating_conversions_and_environment(),strict_policy_and_metadata_complement(),
+  shared_metadata_extrema_preserve_entry_properties(),special_infinity_transforms_preserve_membership(),
+  guarded_native_metadata_updates()};
   const char*names[]={"normalized_numerical_results","outward_assignment_and_infinity_encoding",
     "complementary_and_additively_inverted_cuts","composed_properties_and_scalar_aliases",
-    "independent_extrema_and_admitted_aliases","floating_conversions_and_environment","strict_policy_and_metadata_complement"};
-  bool ok=true;for(unsigned i=0;i!=7;++i)if(!outcomes[i]){std::cerr<<names[i]<<" failed\n";ok=false;}return ok?0:1;
+    "independent_extrema_and_admitted_aliases","floating_conversions_and_environment","strict_policy_and_metadata_complement",
+    "shared_metadata_extrema_preserve_entry_properties","special_infinity_transforms_preserve_membership",
+    "guarded_native_metadata_updates"};
+  bool ok=true;for(unsigned i=0;i!=10;++i)if(!outcomes[i]){std::cerr<<names[i]<<" failed\n";ok=false;}return ok?0:1;
 }
