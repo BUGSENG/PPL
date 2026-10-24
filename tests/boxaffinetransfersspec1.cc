@@ -263,6 +263,264 @@ bool floating_affine_images(){
 #endif
   return result;
 }
+using Receiver_Interval = Interval<Coefficient, Integer_Interval_Info>;
+using Receiver_Box = Box<Receiver_Interval>;
+struct Borrowed_Bound_Case {
+  Product entry;
+  unsigned donor;
+  bool upper;
+  int denominator;
+  Linear lower, upper_expression;
+  Product expected;
+};
+bool borrowed_bound_cases(const std::vector<Borrowed_Bound_Case>& cases,
+                          bool backward) {
+  for (const auto& c : cases) {
+    if (!same(bounded_image(c.entry, 0, c.lower, c.upper_expression,
+                            c.denominator, backward),
+              c.expected))
+      return false;
+    for (Representation representation : {DENSE, SPARSE}) {
+      Receiver_Box actual(box(c.entry)), control(box(c.entry));
+      const Coefficient& borrowed =
+          c.upper ? actual.get_interval(Variable(c.donor)).upper()
+                  : actual.get_interval(Variable(c.donor)).lower();
+      const Coefficient copied(borrowed);
+      if (copied != c.denominator)
+        return false;
+      const Linear_Expression lower(expression(c.lower), representation);
+      const Linear_Expression upper(expression(c.upper_expression),
+                                    representation);
+      const std::string saved_lower = record(lower),
+                        saved_upper = record(upper);
+      if (backward) {
+        actual.bounded_affine_preimage(Variable(0), lower, upper, borrowed);
+        control.bounded_affine_preimage(Variable(0), lower, upper, copied);
+      } else {
+        actual.bounded_affine_image(Variable(0), lower, upper, borrowed);
+        control.bounded_affine_image(Variable(0), lower, upper, copied);
+      }
+      if (!actual.OK() || !control.OK() ||
+          actual.space_dimension() != c.entry.axes.size() ||
+          !subset(c.expected, observe(actual)) ||
+          !subset(c.expected, observe(control)) ||
+          !same(observe(actual), observe(control)) ||
+          !subset(observe(actual).axes[1], c.entry.axes[1]) ||
+          record(lower) != saved_lower || record(upper) != saved_upper ||
+          copied != c.denominator)
+        return false;
+    }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001027 */
+bool receiver_borrowed_image_denominators() {
+  const Axis frame = bounded(7, 9);
+  std::vector<Borrowed_Bound_Case> cases;
+  for (bool upper : {false, true})
+    for (int sign : {-1, 1}) {
+      const Axis target = sign > 0
+                              ? (upper ? bounded(1, 2) : bounded(2, 3))
+                              : (upper ? bounded(-3, -2) : bounded(-2, -1));
+      cases.push_back(
+          {{{target, frame}, false},
+           0,
+           upper,
+           2 * sign,
+           {{0, 0}, sign > 0 ? -8 : -4, 0},
+           {{0, 0}, sign > 0 ? -4 : -8, 0},
+           {{sign > 0 ? bounded(-4, -2) : bounded(2, 4), frame}, false}});
+    }
+  cases.push_back({{{bounded(0, 1), bounded(2, 10)}, false},
+                   1,
+                   false,
+                   2,
+                   {{0, 0}, 0, 0},
+                   {{0, 1}, -3, 0},
+                   {{bounded(0, q(7, 2)), bounded(3, 10)}, false}});
+  cases.push_back({{{bounded(0, 1), bounded(-10, -2)}, false},
+                   1,
+                   true,
+                   -2,
+                   {{0, 0}, 0, 0},
+                   {{0, 1}, 3, 0},
+                   {{bounded(0, q(7, 2)), bounded(-10, -3)}, false}});
+  cases.push_back({{{bounded(2, 3), bounded(2, 10)}, false},
+                   1,
+                   false,
+                   2,
+                   {{1, 0}, 0, 0},
+                   {{1, 1}, -3, 0},
+                   {{bounded(1, 5), bounded(3, 10)}, false}});
+  cases.push_back({{{bounded(2, 3), bounded(2, 10)}, false},
+                   1,
+                   false,
+                   2,
+                   {{1, 0}, 0, 0},
+                   {{0, 1}, -1, 0},
+                   {{bounded(1, q(9, 2)), bounded(3, 10)}, false}});
+  cases.push_back({{{bounded(-8, -4), ray(2, true, false)}, false},
+                   1,
+                   false,
+                   2,
+                   {{1, 0}, 0, 0},
+                   {{1, 1}, -3, 0},
+                   {{ray(-4, true, false), ray(3, true, false)}, false}});
+  cases.push_back({{{bounded(4, 8), ray(-2, false, false)}, false},
+                   1,
+                   true,
+                   -2,
+                   {{1, 0}, 0, 0},
+                   {{1, 1}, 3, 0},
+                   {{ray(-4, true, false), ray(-3, false, false)}, false}});
+  cases.push_back({{{bounded(-3, -2), bounded(-10, -2)}, false},
+                   1,
+                   true,
+                   -2,
+                   {{1, 0}, 0, 0},
+                   {{0, 1}, 1, 0},
+                   {{bounded(1, q(9, 2)), bounded(-10, -3)}, false}});
+  cases.push_back({{{bounded(-3, -2), bounded(-10, -2)}, false},
+                   1,
+                   true,
+                   -2,
+                   {{1, 0}, 0, 0},
+                   {{1, 1}, 3, 0},
+                   {{bounded(1, 5), bounded(-10, -3)}, false}});
+  cases.push_back({{{bounded(-8, -4), ray(2, false, false)}, false},
+                   1,
+                   true,
+                   2,
+                   {{1, 1}, 3, 0},
+                   {{1, 0}, 0, 0},
+                   {{ray(-2, false, false), ray(-3, false, false)}, false}});
+  cases.push_back({{{bounded(4, 8), ray(-2, true, false)}, false},
+                   1,
+                   false,
+                   -2,
+                   {{1, 1}, -3, 0},
+                   {{1, 0}, 0, 0},
+                   {{ray(-2, false, false), ray(3, true, false)}, false}});
+  return borrowed_bound_cases(cases, false);
+}
+/*! @verifies PPL-SPEC-001028 */
+bool receiver_borrowed_preimage_denominators() {
+  const Axis frame = bounded(7, 9);
+  const std::vector<Borrowed_Bound_Case> cases = {
+      {{{bounded(2, 3), frame}, false},
+       0,
+       false,
+       2,
+       {{1, 0}, 8, 0},
+       {{2, 0}, 12, 0},
+       {{bounded(-4, -2), frame}, false}},
+      {{{bounded(1, 2), frame}, false},
+       0,
+       true,
+       2,
+       {{1, 0}, 6, 0},
+       {{2, 0}, 10, 0},
+       {{bounded(-4, -2), frame}, false}},
+      {{{bounded(-2, -1), frame}, false},
+       0,
+       false,
+       -2,
+       {{-2, 0}, 10, 0},
+       {{-1, 0}, 6, 0},
+       {{bounded(2, 4), frame}, false}},
+      {{{bounded(-3, -2), frame}, false},
+       0,
+       true,
+       -2,
+       {{-2, 0}, 12, 0},
+       {{-1, 0}, 8, 0},
+       {{bounded(2, 4), frame}, false}},
+      {{{bounded(2, 2), bounded(2, 10)}, false},
+       1,
+       false,
+       2,
+       {{0, 0}, 0, 0},
+       {{0, 1}, -3, 0},
+       {{Axis{}, bounded(7, 10)}, false}},
+      {{{bounded(2, 2), bounded(-10, -2)}, false},
+       1,
+       true,
+       -2,
+       {{0, 0}, 0, 0},
+       {{0, 1}, 3, 0},
+       {{Axis{}, bounded(-10, -7)}, false}}};
+  if (!borrowed_bound_cases(cases, true))
+    return false;
+  Receiver_Box universe(2);
+  Coefficient negative(-2);
+#if PPL_COEFFICIENT_BITS > 0
+  mpz_class minimum = 1;
+  minimum <<= PPL_COEFFICIENT_BITS - 1;
+  minimum = -minimum;
+  assign_r(negative, minimum, ROUND_NOT_NEEDED);
+#endif
+  universe.set_interval(Variable(1), Receiver_Interval(negative));
+  const Coefficient& borrowed = universe.get_interval(Variable(1)).lower();
+  const Coefficient saved(borrowed);
+  universe.bounded_affine_preimage(Variable(0), Linear_Expression(0),
+                                   Linear_Expression(0), borrowed);
+  return universe.OK() && !universe.is_empty() &&
+         universe.get_interval(Variable(0)).is_universe() &&
+         universe.get_interval(Variable(1)).lower() == saved &&
+         universe.get_interval(Variable(1)).upper() == saved;
+}
+/*! @verifies PPL-SPEC-001027
+    @verifies PPL-SPEC-001028 */
+bool borrowed_denominator_entry_guards() {
+  const Variable target(0), other(1);
+  for (bool backward : {false, true})
+    for (bool empty_input : {false, true})
+      for (unsigned error = 0; error < 3; ++error) {
+        Receiver_Box result(2);
+        Receiver_Interval factor(Coefficient(error == 0 ? 0 : 2));
+        factor.join_assign(Coefficient(3));
+        result.set_interval(target, factor);
+        const Coefficient& borrowed = result.get_interval(target).lower();
+        Linear_Expression lower(0), upper(4);
+        if (error == 2)
+          upper.set_space_dimension(3);
+        const std::string saved_lower = record(lower),
+                          saved_upper = record(upper);
+        if (empty_input)
+          result.set_interval(other, Receiver_Interval(EMPTY));
+        bool rejected = false;
+        try {
+          if (backward)
+            result.bounded_affine_preimage(error == 1 ? Variable(2) : target,
+                                           lower, upper, borrowed);
+          else
+            result.bounded_affine_image(error == 1 ? Variable(2) : target,
+                                        lower, upper, borrowed);
+        } catch (const std::invalid_argument&) {
+          rejected = true;
+        }
+        const Product expected{{bounded(error == 0 ? 0 : 2, 3), Axis{}},
+                               empty_input};
+        if (!rejected || !result.OK() || !same(observe(result), expected) ||
+            record(lower) != saved_lower || record(upper) != saved_upper)
+          return false;
+      }
+  for (bool backward : {false, true}) {
+    Receiver_Box result(2);
+    result.set_interval(target, Receiver_Interval(Coefficient(2)));
+    const Coefficient& borrowed = result.get_interval(target).lower();
+    result.set_interval(other, Receiver_Interval(EMPTY));
+    if (backward)
+      result.bounded_affine_preimage(target, Linear_Expression(0),
+                                     Linear_Expression(4), borrowed);
+    else
+      result.bounded_affine_image(target, Linear_Expression(0),
+                                  Linear_Expression(4), borrowed);
+    if (!result.OK() || !result.is_empty() || result.space_dimension() != 2)
+      return false;
+  }
+  return true;
+}
 }
 BEGIN_MAIN
   DO_TEST(oracle_controls);
@@ -279,4 +537,7 @@ BEGIN_MAIN
   DO_TEST(invalid_arguments);
   DO_TEST(integral_endpoint_profiles);
   DO_TEST(floating_affine_images);
+  DO_TEST(receiver_borrowed_image_denominators);
+  DO_TEST(receiver_borrowed_preimage_denominators);
+  DO_TEST(borrowed_denominator_entry_guards);
 END_MAIN

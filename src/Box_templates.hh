@@ -3334,8 +3334,10 @@ Box<ITV>
   if (is_empty()) {
     return;
   }
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator_copy);
+  denominator_copy = denominator;
   // Add the constraint implied by the `lb_expr' and `ub_expr'.
-  if (denominator > 0) {
+  if (denominator_copy > 0) {
     refine_with_constraint(lb_expr <= ub_expr);
   }
   else {
@@ -3348,12 +3350,12 @@ Box<ITV>
     generalized_affine_image(var,
                              LESS_OR_EQUAL,
                              ub_expr,
-                             denominator);
-    if (denominator > 0) {
-      refine_with_constraint(lb_expr <= denominator*var);
+                             denominator_copy);
+    if (denominator_copy > 0) {
+      refine_with_constraint(lb_expr <= denominator_copy*var);
     }
     else {
-      refine_with_constraint(denominator*var <= lb_expr);
+      refine_with_constraint(denominator_copy*var <= lb_expr);
     }
   }
   else if (ub_expr.coefficient(var) == 0) {
@@ -3361,12 +3363,12 @@ Box<ITV>
     generalized_affine_image(var,
                              GREATER_OR_EQUAL,
                              lb_expr,
-                             denominator);
-    if (denominator > 0) {
-      refine_with_constraint(denominator*var <= ub_expr);
+                             denominator_copy);
+    if (denominator_copy > 0) {
+      refine_with_constraint(denominator_copy*var <= ub_expr);
     }
     else {
-      refine_with_constraint(ub_expr <= denominator*var);
+      refine_with_constraint(ub_expr <= denominator_copy*var);
     }
   }
   else {
@@ -3374,9 +3376,9 @@ Box<ITV>
     // that give coordinate bounds after division.  A negative denominator
     // reverses which numerator is maximized or minimized.
     const Linear_Expression& max_expr
-      = denominator > 0 ? ub_expr : lb_expr;
+      = denominator_copy > 0 ? ub_expr : lb_expr;
     const Linear_Expression& min_expr
-      = denominator > 0 ? lb_expr : ub_expr;
+      = denominator_copy > 0 ? lb_expr : ub_expr;
     PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
     PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
     bool max_included;
@@ -3389,7 +3391,7 @@ Box<ITV>
         // Both selected numerator extrema are finite.  Dividing their
         // minimum by a negative denominator gives the upper bound
         // instead of the lower bound.
-        min_denom *= denominator;
+        min_denom *= denominator_copy;
         PPL_DIRTY_TEMP(mpq_class, q1);
         PPL_DIRTY_TEMP(mpq_class, q2);
         assign_r(q1.get_num(), min_numer, ROUND_NOT_NEEDED);
@@ -3397,12 +3399,12 @@ Box<ITV>
         q1.canonicalize();
         // Divide the maximum of `max_expr'.  Unattained extrema give
         // strict bounds after division, with either denominator sign.
-        max_denom *= denominator;
+        max_denom *= denominator_copy;
         assign_r(q2.get_num(), max_numer, ROUND_NOT_NEEDED);
         assign_r(q2.get_den(), max_denom, ROUND_NOT_NEEDED);
         q2.canonicalize();
 
-        if (denominator > 0) {
+        if (denominator_copy > 0) {
           Relation_Symbol gr = min_included ? GREATER_OR_EQUAL : GREATER_THAN;
           Relation_Symbol lr = max_included ? LESS_OR_EQUAL : LESS_THAN;
           seq_v.build(i_constraint(gr, q1), i_constraint(lr, q2));
@@ -3418,11 +3420,11 @@ Box<ITV>
         // an upper bound for a positive denominator and a lower bound
         // for a negative denominator.
         PPL_DIRTY_TEMP(mpq_class, q);
-        max_denom *= denominator;
+        max_denom *= denominator_copy;
         assign_r(q.get_num(), max_numer, ROUND_NOT_NEEDED);
         assign_r(q.get_den(), max_denom, ROUND_NOT_NEEDED);
         q.canonicalize();
-        Relation_Symbol rel = (denominator > 0)
+        Relation_Symbol rel = (denominator_copy > 0)
           ? (max_included ? LESS_OR_EQUAL : LESS_THAN)
           : (max_included ? GREATER_OR_EQUAL : GREATER_THAN);
         seq_v.build(i_constraint(rel, q));
@@ -3432,13 +3434,13 @@ Box<ITV>
         // Only `min_expr' has a finite extremum.  Its quotient gives
         // a lower bound for a positive denominator and an upper bound
         // for a negative denominator.
-        min_denom *= denominator;
+        min_denom *= denominator_copy;
         PPL_DIRTY_TEMP(mpq_class, q);
         assign_r(q.get_num(), min_numer, ROUND_NOT_NEEDED);
         assign_r(q.get_den(), min_denom, ROUND_NOT_NEEDED);
         q.canonicalize();
 
-        Relation_Symbol rel = (denominator > 0)
+        Relation_Symbol rel = (denominator_copy > 0)
           ? (min_included ? GREATER_OR_EQUAL : GREATER_THAN)
           : (min_included ? LESS_OR_EQUAL : LESS_THAN);
         seq_v.build(i_constraint(rel, q));
@@ -3491,6 +3493,8 @@ Box<ITV>
   }
 
   const bool negative_denom = (denominator < 0);
+  PPL_DIRTY_TEMP_COEFFICIENT(pos_denominator);
+  pos_denominator = denominator;
   const Coefficient& lb_var_coeff = lb_expr.coefficient(var);
   const Coefficient& ub_var_coeff = ub_expr.coefficient(var);
 
@@ -3509,8 +3513,6 @@ Box<ITV>
   if (!seq_var.is_universe()) {
     // We want to work with a positive denominator,
     // so the sign and its (unsigned) value are separated.
-    PPL_DIRTY_TEMP_COEFFICIENT(pos_denominator);
-    pos_denominator = denominator;
     if (negative_denom) {
       neg_assign(pos_denominator, pos_denominator);
     }
@@ -3647,7 +3649,7 @@ Box<ITV>
   // If the implied constraint between `ub_expr and `lb_expr' is
   // dependent on `var', then impose on the new box.
   if (lb_var_coeff != ub_var_coeff) {
-    if (denominator > 0) {
+    if (!negative_denom) {
       refine_with_constraint(lb_expr <= ub_expr);
     }
     else {
