@@ -870,7 +870,7 @@ div_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
 /*! @satisfies PPL-SPEC-000508 Centers the exact finite native dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
-smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
+smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<From_Policy>(x)) {
     return assign_special<To_Policy>(to, VC_NAN, ROUND_IGNORE);
   }
@@ -882,10 +882,14 @@ smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   rem_float<To_Policy, From_Policy, Float_2exp>(to, x, m, ROUND_IGNORE);
   Type m2 = m / 2;
   if (to < -m2) {
-    return add_float<To_Policy, From_Policy, Float_2exp>(to, to, m, dir);
+    // Both operands have magnitudes within a factor of two.
+    // Sterbenz cancellation is exact under every hardware direction.
+    to += m;
+    return V_EQ;
   }
   else if (to >= m2) {
-    return sub_float<To_Policy, From_Policy, Float_2exp>(to, to, m, dir);
+    to -= m;
+    return V_EQ;
   }
   return V_EQ;
 }

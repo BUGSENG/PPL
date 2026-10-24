@@ -173,14 +173,12 @@ finite source value :math:`a` and an admitted exponent :math:`e`; let
 zero, its native sign shall equal the source's sign. In particular the
 positive half-modulus shall map to the negative half-modulus.
 
-Let :math:`r=a-\operatorname{trunc}(a/m)m`. When
-:math:`-m/2\le r<m/2`, the result shall be ``V_EQ`` for every valid request.
-Otherwise, relation precision shall follow the native addition/subtraction
-protocol in [LINK: PPL-SPEC-000484], with an exact mathematical result:
-ordinary downward/upward requests may report ``V_GE``/``V_LE``, delegated
-requests may report ``V_LGE``, and strict requests shall report equality when
-inexact information is available. Admitted exactness requests shall preserve
-the exact value and follow that protocol's exactness rules.
+The result shall be ``V_EQ`` for every valid rounding request, including
+ordinary, strict and exactness requests. This exact relation shall not depend
+on native inexact-information availability or preexisting exception flags.
+The truncating remainder is exact, and either centering correction subtracts
+two representable magnitudes within a factor of two. Thus cancellation is
+exact and no rounded arithmetic protocol or inexact-status query is needed.
 
 No particular hardware direction shall be required for these exact
 calculations. The operation shall preserve the hardware direction. Native

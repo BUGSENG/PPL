@@ -31,6 +31,14 @@ site: http://bugseng.com/products/ppl/ . */
 #include <type_traits>
 #include <vector>
 
+#if PPL_CAN_CONTROL_FPU && defined(__i386__) && defined(__GNUC__)
+#ifdef PPL_FPMATH_MAY_USE_SSE
+namespace Parma_Polyhedra_Library {
+extern PPL_TLS bool have_sse_unit;
+} // namespace Parma_Polyhedra_Library
+#endif // defined(PPL_FPMATH_MAY_USE_SSE)
+#endif // PPL_CAN_CONTROL_FPU && defined(__i386__) && defined(__GNUC__)
+
 using namespace Parma_Polyhedra_Library;
 
 namespace {
@@ -49,6 +57,34 @@ private:
 };
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+struct Floating_Control_State {
+  int mode;
+  unsigned x87;
+  unsigned mxcsr;
+};
+
+Floating_Control_State
+floating_control_state() {
+  Floating_Control_State result{std::fegetround(), 0, 0};
+  // On IA-32 fegetround can miss MXCSR-only changes.  Exception status flags
+  // remain unspecified: compare the x87 control word and MXCSR control bits.
+#if PPL_CAN_CONTROL_FPU && defined(__i386__) && defined(__GNUC__)
+  result.x87 = fpu_get_control();
+#ifdef PPL_FPMATH_MAY_USE_SSE
+  if (have_sse_unit)
+    result.mxcsr = sse_get_control() & ~0x3fU;
+#endif // defined(PPL_FPMATH_MAY_USE_SSE)
+#endif // PPL_CAN_CONTROL_FPU && defined(__i386__) && defined(__GNUC__)
+  return result;
+}
+
+bool
+same_control(const Floating_Control_State& before) {
+  const Floating_Control_State after(floating_control_state());
+  return before.mode == after.mode && before.x87 == after.x87
+    && before.mxcsr == after.mxcsr;
+}
 
 template <typename F>
 mpq_class
@@ -448,7 +484,10 @@ template <typename Number, typename F>
 bool
 residue_result(const Number& output, F entry, const mpq_class& exact,
                unsigned exponent, unsigned operation, Rounding_Dir direction,
-               int hardware, Result status, bool information) {
+               const Floating_Control_State& control, Result status,
+               bool information) {
+  if (!same_control(control))
+    return false;
   const F value = stored(output);
   const mpq_class modulus(mpz_class(1) << exponent);
   const mpq_class initial(exact_native(entry)
@@ -456,10 +495,10 @@ residue_result(const Number& output, F entry, const mpq_class& exact,
   const bool adjusted = operation == 0
     ? initial < -modulus / 2 || initial >= modulus / 2 : initial < 0;
   const bool negative = exact == 0 ? std::signbit(entry) : exact < 0;
-  return rounded_value(value, exact, direction, hardware, negative)
-    && status == residue_status(direction, exact_native(value) == exact,
-                                 adjusted, information)
-    && std::fegetround() == hardware;
+  return rounded_value(value, exact, direction, control.mode, negative)
+    && status == (operation == 0 ? V_EQ
+        : residue_status(direction, exact_native(value) == exact,
+                         adjusted, information));
 }
 
 template <typename To, typename From, typename F>
@@ -471,18 +510,18 @@ residue_forms(F entry, unsigned exponent, unsigned operation,
   To output;
   put(source, entry);
   put(output, F(7));
-  const int hardware = std::fegetround();
   const bool information = inexact_information_available();
+  const Floating_Control_State control(floating_control_state());
   const Result status = residue(operation, output, source, exponent, direction);
   if (!residue_result(output, entry, exact, exponent, operation, direction,
-                       hardware, status, information) || !preserved(source, entry))
+                       control, status, information) || !preserved(source, entry))
     return false;
   if constexpr (std::is_same<To, From>::value) {
     To alias;
     put(alias, entry);
     const Result result = residue(operation, alias, alias, exponent, direction);
     if (!residue_result(alias, entry, exact, exponent, operation, direction,
-                         hardware, result, information))
+                         control, result, information))
       return false;
   }
   if constexpr (Is_Checked<To>::value && !Is_Checked<From>::value) {
@@ -491,7 +530,7 @@ residue_forms(F entry, unsigned exponent, unsigned operation,
     const Result result = residue(operation, alias, alias.raw_value(), exponent,
                                    direction);
     if (!residue_result(alias, entry, exact, exponent, operation, direction,
-                         hardware, result, information))
+                         control, result, information))
       return false;
   }
   if constexpr (!Is_Checked<To>::value && Is_Checked<From>::value) {
@@ -500,11 +539,11 @@ residue_forms(F entry, unsigned exponent, unsigned operation,
     const Result result = residue(operation, alias.raw_value(), alias, exponent,
                                    direction);
     if (!residue_result(alias, entry, exact, exponent, operation, direction,
-                         hardware, result, information))
+                         control, result, information))
       return false;
   }
   put(output, F(13));
-  return preserved(source, entry) && std::fegetround() == hardware;
+  return preserved(source, entry) && same_control(control);
 }
 
 template <typename F>
@@ -536,7 +575,7 @@ finite_residues(unsigned operation) {
     const F sources[] = {F(0), F(-0.0), power, -power, half, -half,
       Floating_Test_Oracle::neighbor(half, F(0)), Floating_Test_Oracle::neighbor(-half, F(0)),
       Floating_Test_Oracle::neighbor(half, power), Floating_Test_Oracle::neighbor(-half, -power),
-      F(7.75), F(-7.75), F(1.5), F(-1.5),
+      F(7.75), F(-7.75), F(1.5), F(-1.5), F(0.75), F(-0.75),
       std::numeric_limits<F>::denorm_min(), -std::numeric_limits<F>::denorm_min(),
       std::numeric_limits<F>::max(), std::numeric_limits<F>::lowest()};
     for (F entry : sources) {
@@ -558,12 +597,18 @@ finite_residues(unsigned operation) {
         }
       }
     }
-    for (F entry : {F(0), F(-0.0), power, -power})
+    const std::array<F, 8> exact_sources{{
+      F(0), F(-0.0), power, -power, half, -half,
+      half + half / F(2), -half - half / F(2)
+    }};
+    const unsigned exact_source_count = operation == 0 ? 8 : 4;
+    for (unsigned i = 0; i != exact_source_count; ++i)
       for (Rounding_Dir direction : {ROUND_NOT_NEEDED,
                                    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION})
         if (!both_forms<F>([&]<typename To>() {
           return both_forms<F>([&]<typename From>() {
-            return residue_forms<To, From>(entry, exponent, operation, direction);
+            return residue_forms<To, From>(exact_sources[i], exponent, operation,
+                                            direction);
           });
         }))
           return false;
@@ -577,15 +622,15 @@ all_formats(Function function) {
 #if PPL_SUPPORTED_FLOAT
   if (!function.template operator()<float>())
     return false;
-#endif
+#endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
   if (!function.template operator()<double>())
     return false;
-#endif
+#endif // PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
   if (!function.template operator()<long double>())
     return false;
-#endif
+#endif // PPL_SUPPORTED_LONG_DOUBLE
   return true;
 }
 
@@ -639,7 +684,8 @@ bool truncating_remainders() {
 }
 
 /*! @verifies PPL-SPEC-000508 Checks centered dyadic residues at both interval
-    endpoints, exponent limits, exact cancellation, signed zeros and aliases. */
+    endpoints, exponent limits, exact cancellation, signed zeros, aliases and
+    preservation of the hardware control state. */
 bool centered_residues() {
   return all_modes([]<typename F>() { return finite_residues<F>(0); });
 }
@@ -650,7 +696,7 @@ bool nonnegative_residues() {
   return all_modes([]<typename F>() { return finite_residues<F>(1); });
 }
 
-#endif
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
 struct Test { const char* name; bool (*function)(); };
 
@@ -683,5 +729,5 @@ int main() {
     }
   }
   return all_succeeded ? 0 : 1;
-#endif
+#endif // !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE && !PPL_SUPPORTED_LONG_DOUBLE
 }
