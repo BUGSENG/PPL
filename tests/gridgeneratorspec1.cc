@@ -438,6 +438,54 @@ grid_generator_output_and_diagnostics() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000230 Checks line rejection without changing public
+    fields, and positive point/parameter divisor replacement and aliases. */
+bool divisor_replacement_rejects_lines() {
+  for (Representation storage : representations) {
+    for (const Coordinates& coordinates :
+         {Coordinates{1}, Coordinates{0, 1, -2, 0}, Coordinates{-2, 3}}) {
+      Grid_Generator line =
+          generator(Grid_Generator::LINE, coordinates, 1, storage);
+      Coordinates stored(line.space_dimension());
+      for (dimension_type i = 0; i < line.space_dimension(); ++i)
+        stored[i] = int(integer_value(line.coefficient(Variable(i))).get_si());
+      for (int divisor : {1, 2, 7}) {
+        bool rejected = false;
+        try {
+          line.set_divisor(Coefficient(divisor));
+        } catch (const std::invalid_argument&) {
+          rejected = true;
+        }
+        if (!rejected || !line.OK() || !line.is_line() ||
+            line.representation() != storage ||
+            line.space_dimension() != stored.size())
+          return false;
+        for (dimension_type i = 0; i < line.space_dimension(); ++i)
+          if (line.coefficient(Variable(i)) != stored[i])
+            return false;
+      }
+    }
+    for (Grid_Generator::Type kind :
+         {Grid_Generator::POINT, Grid_Generator::PARAMETER}) {
+      const Coordinates coordinates{3, 0, -2};
+      Grid_Generator value = generator(kind, coordinates, 2, storage);
+      value.set_divisor(Coefficient(7));
+      if (!matches_geometry(value, kind, coordinates, 7) ||
+          value.representation() != storage)
+        return false;
+      for (dimension_type i = 0; i < coordinates.size(); ++i)
+        if (value.coefficient(Variable(i)) != coordinates[i])
+          return false;
+      value.set_divisor(value.coefficient(Variable(0)));
+      value.set_divisor(value.divisor());
+      if (!matches_geometry(value, kind, coordinates, 3) ||
+          value.representation() != storage)
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -449,4 +497,5 @@ BEGIN_MAIN
   DO_TEST(grid_generator_system_values_and_iterators);
   DO_TEST(reloadable_grid_generators_and_systems);
   DO_TEST(grid_generator_output_and_diagnostics);
+  DO_TEST(divisor_replacement_rejects_lines);
 END_MAIN

@@ -589,6 +589,83 @@ congruence_output_and_diagnostics() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000144 Checks explicitly selected moduli, rational
+    divisibility, source fields, borrowed positive inputs and inequality rejection. */
+bool equality_conversion_with_explicit_modulus() {
+  for (Representation storage : representations) {
+    for (const Terms& terms :
+         {Terms{0, 1}, Terms{-3, 2, 0, -1}, Terms{1, 0, 0}}) {
+      const Constraint source(expression(terms, storage) == 0, storage);
+      Terms stored(source.space_dimension() + 1);
+      stored[0] = int(integer_value(source.inhomogeneous_term()).get_si());
+      for (dimension_type i = 0; i < source.space_dimension(); ++i)
+        stored[i + 1] =
+            int(integer_value(source.coefficient(Variable(i))).get_si());
+      const auto source_unchanged = [&] {
+        if (!source.OK() || source.representation() != storage ||
+            source.space_dimension() + 1 != stored.size() ||
+            source.inhomogeneous_term() != stored[0] || !source.is_equality())
+          return false;
+        for (dimension_type i = 0; i < source.space_dimension(); ++i)
+          if (source.coefficient(Variable(i)) != stored[i + 1])
+            return false;
+        return true;
+      };
+      for (int modulus : {0, 1, 2, 5}) {
+        const Coefficient selected(modulus);
+        const Congruence actual = source / selected;
+        if (!matches_fields(actual, stored, modulus) ||
+            !matches_truth(actual, stored, modulus) ||
+            actual.representation() != Congruence::default_representation ||
+            selected != modulus || !source_unchanged())
+          return false;
+      }
+      for (dimension_type i = 0; i < source.space_dimension(); ++i)
+        if (stored[i + 1] > 0) {
+          const Congruence actual = source / source.coefficient(Variable(i));
+          if (!matches_fields(actual, stored, stored[i + 1]) ||
+              !matches_truth(actual, stored, stored[i + 1]) ||
+              !source_unchanged())
+            return false;
+          break;
+        }
+#ifdef PPL_GMP_INTEGERS
+      Coefficient large(1);
+      large <<= 137;
+      const Congruence actual = source / large;
+      if (!actual.OK() || actual.modulus() != large ||
+          actual.space_dimension() != source.space_dimension() ||
+          actual.inhomogeneous_term() != source.inhomogeneous_term() ||
+          !source_unchanged())
+        return false;
+      for (dimension_type i = 0; i < source.space_dimension(); ++i)
+        if (actual.coefficient(Variable(i)) != source.coefficient(Variable(i)))
+          return false;
+#endif
+    }
+    const Variable x(0);
+    for (const Constraint& row : {x >= 0, x > 0}) {
+      const Constraint source(row, storage);
+      const Coefficient constant(source.inhomogeneous_term());
+      const Coefficient coefficient(source.coefficient(x));
+      for (int modulus : {0, 2}) {
+        bool rejected = false;
+        try {
+          (void)(source / Coefficient(modulus));
+        } catch (const std::invalid_argument&) {
+          rejected = true;
+        }
+        if (!rejected || !source.OK() || source.representation() != storage ||
+            source.space_dimension() != 1 ||
+            source.inhomogeneous_term() != constant ||
+            source.coefficient(x) != coefficient)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -603,4 +680,5 @@ BEGIN_MAIN
   DO_TEST(reloadable_congruences_and_systems);
   DO_TEST(congruence_output_and_diagnostics);
   DO_TEST(failed_expression_stops_congruence_reload);
+  DO_TEST(equality_conversion_with_explicit_modulus);
 END_MAIN

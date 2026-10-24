@@ -4879,6 +4879,9 @@ BD_Shape<T>::affine_image(const Variable var,
   PPL_ASSERT(OK());
 }
 
+/*! \brief Applies the affine image defined by the interval linear form.
+    @satisfies PPL-SPEC-001119
+*/
 template <typename T>
 template <typename Interval_Info>
 void
@@ -4908,25 +4911,42 @@ BD_Shape<T>::affine_form_image(const Variable var,
   if (marked_empty()) {
     return;
   }
+  typedef Interval<T, Interval_Info> FP_Interval_Type;
+  const FP_Interval_Type& b = lf.inhomogeneous_term();
+  if constexpr (Interval_Info::may_be_empty) {
+    if (b.is_empty()) {
+      set_empty();
+      return;
+    }
+  }
   // Number of non-zero coefficients in `lf': will be set to
   // 0, 1, or 2, the latter value meaning any value greater than 1.
   dimension_type t = 0;
   // Index of the last non-zero coefficient in `lf', if any.
   dimension_type w_id = 0;
-  // Get information about the number of non-zero coefficients in `lf'.
+  // Check admitted empty factors while classifying the form.
   for (dimension_type i = lf_space_dim; i-- > 0; ) {
-    if (lf.coefficient(Variable(i)) != 0) {
+    const FP_Interval_Type& coefficient = lf.coefficient(Variable(i));
+    if constexpr (Interval_Info::may_be_empty) {
+      if (coefficient.is_empty()) {
+        set_empty();
+        return;
+      }
+      if (t == 2) {
+        continue;
+      }
+    }
+    if (coefficient != 0) {
       if (t++ == 1) {
-        break;
+        if constexpr (!Interval_Info::may_be_empty) {
+          break;
+        }
       }
       else {
         w_id = i + 1;
       }
     }
   }
-  typedef Interval<T, Interval_Info> FP_Interval_Type;
-
-  const FP_Interval_Type& b = lf.inhomogeneous_term();
 
   // Now we know the form of `lf':
   // - If t == 0, then lf == b, with `b' a constant;

@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 #include "Checked_Number_defs.hh"
+#include "WRD_coefficient_types_defs.hh"
 #include <algorithm>
 #include <array>
 #include <cfenv>
@@ -347,6 +348,59 @@ bool gmp_nan_markers() {
     && unbounded_nan<Checked_Number<mpq_class, Marker_Policy<mpq_class, true, false>>>();
 }
 
+template <typename Number> bool supported_nan_result_type() {
+  using Info = Number_Info<Number>;
+  using Raw = typename Info::Type;
+  static_assert(Info::nan);
+  std::vector<int> initial_classes{0, 3};
+  if constexpr (Info::infinity) {
+    initial_classes.push_back(1);
+    initial_classes.push_back(2);
+  }
+  for (Rounding_Dir direction : exact_requests) {
+    if (round_not_needed(direction))
+      continue;
+    for (int initial : initial_classes) {
+      Number output;
+      unbounded_initial(output, initial);
+      const Result result = assign_r(output, NOT_A_NUMBER, direction);
+      const bool stored = is_not_a_number(output);
+      bool representation = true;
+      if constexpr (std::is_same_v<Raw, mpq_class>)
+        representation = output.raw_value().get_num() == 0 &&
+                         output.raw_value().get_den() == 0;
+      const bool correct = result == V_NAN && result_class(result) == VC_NAN &&
+                           result_relation(result) == VR_EMPTY &&
+                           result_representable(result) && stored &&
+                           representation;
+      Info::value(output) = Raw(7);
+      if (!correct || Info::value(output) != 7)
+        return false;
+    }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-000845 Checks supported rational/integer NaN storage
+    from every admitted prior class without policy-handler dispatch.
+    @verifies PPL-SPEC-000121 Checks the empty relation/class and truthful
+    representability of the successfully stored supported NaN. */
+bool supported_gmp_nan_is_representable() {
+  return supported_nan_result_type<Checked_Number<
+             mpq_class, Marker_Policy<mpq_class, false, true>>>() &&
+         supported_nan_result_type<Checked_Number<
+             mpq_class, Marker_Policy<mpq_class, true, true>>>() &&
+         supported_nan_result_type<Checked_Number<
+             mpz_class, Marker_Policy<mpz_class, false, true>>>() &&
+         supported_nan_result_type<
+             Checked_Number<mpz_class, Marker_Policy<mpz_class, true, true>>>() &&
+         supported_nan_result_type<
+             Checked_Number<mpq_class, Extended_Number_Policy>>() &&
+         supported_nan_result_type<
+             Checked_Number<mpq_class, WRD_Extended_Number_Policy>>() &&
+         supported_nan_result_type<
+             Checked_Number<mpq_class, Debug_WRD_Extended_Number_Policy>>();
+}
+
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -354,7 +408,9 @@ struct Test { const char* name; bool (*function)(); };
 int main() {
   const Test tests[] = {{"marker_types", marker_types}, {"native_markers", native_markers},
                         {"gmp_infinity_markers", gmp_infinity_markers},
-                        {"gmp_nan_markers", gmp_nan_markers}};
+                        {"gmp_nan_markers", gmp_nan_markers},
+                        {"supported_gmp_nan_is_representable",
+                         supported_gmp_nan_is_representable}};
   const int original = std::fegetround();
   bool passed = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {

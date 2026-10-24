@@ -225,9 +225,14 @@ Grid_Generator::is_parameter_or_point() const {
   return is_ray_or_point_or_inequality();
 }
 
+/*! \brief Replaces a point or parameter divisor, rejecting lines.
+    @satisfies PPL-SPEC-000230
+*/
 inline void
 Grid_Generator::set_divisor(Coefficient_traits::const_reference d) {
-  PPL_ASSERT(!is_line());
+  if (is_line()) {
+    throw_invalid_argument("set_divisor(d)", "*this is a line");
+  }
   if (is_line_or_parameter()) {
     expr.set_coefficient(Variable(space_dimension()), d);
   }

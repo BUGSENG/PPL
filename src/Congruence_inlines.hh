@@ -155,11 +155,14 @@ Congruence::operator=(const Congruence& y) {
   return *this;
 }
 
-/*! \relates Congruence */
+/*! \relates Congruence
+    \brief Creates a congruence with the equality expression and supplied modulus.
+    The supplied modulus is nonnegative.
+*/
 inline Congruence
 operator/(const Constraint& c, Coefficient_traits::const_reference m) {
   Congruence ret(c);
-  ret /= m;
+  ret.set_modulus(m);
   return ret;
 }
 

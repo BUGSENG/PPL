@@ -655,6 +655,10 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! \brief Replaces the selected range by a scaled linear combination,
+    preserving sparse storage without explicit zero entries.
+    @satisfies PPL-SPEC-000079
+*/
 template <typename Row>
 template <typename Row2>
 void
@@ -689,6 +693,13 @@ Linear_Expression_Impl<Row>
       typename Row2::const_iterator j_last = y.row.lower_bound(end);
 
       while (i != i_end && i.index() < end && j != j_last) {
+        if constexpr (std::is_same_v<Row, Sparse_Row>
+                      && std::is_same_v<Row2, Dense_Row>) {
+          if (*j == 0) {
+            ++j;
+            continue;
+          }
+        }
         if (i.index() < j.index()) {
           i = row.reset(i);
           continue;
@@ -710,6 +721,13 @@ Linear_Expression_Impl<Row>
         i = row.reset(i);
       }
       while (j != j_last) {
+        if constexpr (std::is_same_v<Row, Sparse_Row>
+                      && std::is_same_v<Row2, Dense_Row>) {
+          if (*j == 0) {
+            ++j;
+            continue;
+          }
+        }
         i = row.insert(i, j.index(), *j);
         (*i) *= c2;
         // No need to increment i here.

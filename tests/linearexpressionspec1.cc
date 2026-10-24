@@ -647,6 +647,47 @@ invariant_and_memory_queries() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000079 Checks zero target factors against literal
+    dense zero coefficients, compact sparse invariants and owned source values. */
+bool zero_target_factor_filters_dense_zeros() {
+  const std::pair<Terms, Terms> cases[]{
+      {{0}, {0}},
+      {{5, 0, 4, 0, 3, 9}, {0, 2, 0, 0, -1, 0}},
+      {{0, 0, 0, 0, 0, 0}, {0, 2, 0, 0, -1, 0}},
+      {{5, 0, 4, 0, 3, 9, 0, 7}, {0, 2, 0, 0, -1, 0}},
+      {{5, 4}, {0, 2, 0, 0, -1, 0}},
+      {{3, 1, 0, 8}, {0, 0, 0, 0}}};
+  for (const auto& input : cases)
+    for (int factor : {-2, 2}) {
+      Linear_Expression target = expression(input.first, SPARSE);
+      const Linear_Expression source = expression(input.second, DENSE);
+      const Coefficient zero(0), scale(factor);
+      target.linear_combine_lax(source, zero, scale);
+      if (!matches(target, combine(input.first, 0, input.second, factor)) ||
+          target.representation() != SPARSE || !matches(source, input.second) ||
+          source.representation() != DENSE)
+        return false;
+    }
+  const Terms target_terms{5, 0, 4, 0, 3, 9}, source_terms{0, 2, 0, 0, -1, 0};
+  for (auto target_representation : representations)
+    for (auto source_representation : representations) {
+      if (target_representation == SPARSE && source_representation == DENSE)
+        continue;
+      Linear_Expression target =
+          expression(target_terms, target_representation);
+      const Linear_Expression source =
+          expression(source_terms, source_representation);
+      const Coefficient zero(0), scale(2);
+      target.linear_combine_lax(source, zero, scale);
+      if (!matches(target, combine(target_terms, 0, source_terms, 2)) ||
+          target.representation() != target_representation ||
+          !matches(source, source_terms) ||
+          source.representation() != source_representation)
+        return false;
+    }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -663,4 +704,5 @@ BEGIN_MAIN
   DO_TEST(reloadable_affine_coefficients);
   DO_TEST(readable_affine_output);
   DO_TEST(invariant_and_memory_queries);
+  DO_TEST(zero_target_factor_filters_dense_zeros);
 END_MAIN

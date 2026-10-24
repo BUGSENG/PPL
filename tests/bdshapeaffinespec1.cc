@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "bdshapeaffineoracle.hh"
 #include <array>
+#include <cfenv>
 #include <cstdint>
 #include <functional>
 namespace {
@@ -532,6 +533,188 @@ bool cached_infinite_and_strict_paths() {
 #endif
   return okay&&distinct_unbounded_refine_paths();
 }
+struct Affine_Choice_Band {
+  int lower, upper;
+  bool empty;
+};
+
+template <typename T, typename Info>
+bool interval_choice_product(unsigned which, bool empty_receiver = false) {
+  using I = Interval<T, Info>;
+  using F = Linear_Form<I>;
+  const dimension_type ambient = which == 9 ? 6 : 3;
+  const dimension_type dimension = which == 8 || which == 18    ? 0
+                                   : which == 12 || which == 14 ? 4
+                                                                : ambient;
+  const dimension_type target = which == 11 || which == 13 ? ambient : 0;
+  empty_receiver = empty_receiver || which == 10 || which == 17;
+  Affine_Choice_Band constant{0, 0, false};
+  std::vector<Affine_Choice_Band> coefficients(dimension, {0, 0, false});
+  if (which == 0 || which == 18)
+    constant = {2, 2, false};
+  if (which == 1) {
+    constant = {1, 1, false};
+    coefficients[0] = {1, 1, false};
+  }
+  if (which == 2 || which == 3) {
+    coefficients[0] = which == 3 ? Affine_Choice_Band{-1, 2, false}
+                                 : Affine_Choice_Band{1, 1, false};
+    coefficients[1] = {1, 1, false};
+  }
+  if (which == 4 || which == 8 || which == 10 || which == 11 || which == 12)
+    constant.empty = true;
+  if (which == 4)
+    coefficients[0] = {1, 1, false};
+  if (which == 5 || which == 9) {
+    coefficients[0].empty = true;
+    coefficients[dimension - 1] = coefficients[dimension - 2] = {1, 1, false};
+  }
+  if (which == 6) {
+    coefficients[1].empty = true;
+    coefficients[0] = {1, 1, false};
+  }
+  if (which == 7)
+    coefficients[2].empty = true;
+  if (which == 15 || which == 16)
+    coefficients[0] = {which == 15 ? -1 : 2, which == 15 ? -1 : 2, false};
+  const auto interval = [](const Affine_Choice_Band& band) {
+    I value(T(band.lower));
+    if constexpr (Info::may_be_empty) {
+      if (band.empty)
+        value.assign(EMPTY);
+      else
+        value.join_assign(T(band.upper));
+    } else {
+      value.join_assign(T(band.upper));
+    }
+    return value;
+  };
+  const I constant_factor = interval(constant);
+  std::vector<I> factors;
+  std::ostringstream text;
+  text << dimension << '\n';
+  constant_factor.ascii_dump(text);
+  for (const auto& band : coefficients) {
+    factors.push_back(interval(band));
+    factors.back().ascii_dump(text);
+  }
+  F form;
+  std::istringstream input(text.str());
+  if (!form.ascii_load(input) || !form.OK() ||
+      form.space_dimension() != dimension || !constant_factor.is_bounded())
+    return false;
+  bool product_empty = constant.empty;
+  for (dimension_type i = 0; i < dimension; ++i) {
+    if (!factors[i].is_bounded())
+      return false;
+    product_empty = product_empty || coefficients[i].empty;
+  }
+  BD_Shape<T> value(ambient, empty_receiver ? EMPTY : UNIVERSE);
+  C_Polyhedron entry(ambient, empty_receiver ? EMPTY : UNIVERSE);
+  if (!empty_receiver)
+    for (dimension_type i = 0; i < ambient; ++i) {
+      value.add_constraint(Variable(i) == int(i + 1));
+      entry.add_constraint(Variable(i) == int(i + 1));
+    }
+  bool rejected = false;
+  try {
+    value.affine_form_image(Variable(target), form);
+  } catch (const std::invalid_argument&) {
+    rejected = true;
+  }
+  const bool should_reject = target >= ambient || dimension > ambient;
+  if (rejected != should_reject || !value.OK() ||
+      value.space_dimension() != ambient || !form.OK() ||
+      form.space_dimension() != dimension ||
+      form.inhomogeneous_term() != constant_factor)
+    return false;
+  for (dimension_type i = 0; i < dimension; ++i)
+    if (form.coefficient(Variable(i)) != factors[i])
+      return false;
+  if (should_reject) {
+    if (C_Polyhedron(value.constraints()) != entry)
+      return false;
+  } else if (empty_receiver || product_empty) {
+    if (!value.is_empty())
+      return false;
+  } else {
+    int lower = constant.lower, upper = constant.upper;
+    for (dimension_type i = 0; i < dimension; ++i) {
+      lower += coefficients[i].lower * int(i + 1);
+      upper += coefficients[i].upper * int(i + 1);
+    }
+    C_Polyhedron required(ambient), frame(ambient);
+    for (dimension_type i = 1; i < ambient; ++i) {
+      required.add_constraint(Variable(i) == int(i + 1));
+      frame.add_constraint(Variable(i) == int(i + 1));
+    }
+    required.add_constraint(Variable(0) >= lower);
+    required.add_constraint(Variable(0) <= upper);
+    const C_Polyhedron actual(value.constraints());
+    if (!actual.contains(required) || !frame.contains(actual))
+      return false;
+  }
+  return fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
+}
+
+template <typename T, typename Info> bool interval_choice_products_type() {
+  const std::vector<unsigned> cases =
+      Info::may_be_empty
+          ? std::vector<unsigned>{0,  1,  2,  3,  4,  5,  6,  7,  8, 9,
+                                  10, 11, 12, 13, 14, 15, 16, 17, 18}
+          : std::vector<unsigned>{0, 1, 2, 3, 13, 14, 15, 16, 17, 18};
+  for (unsigned which : cases)
+    if (!interval_choice_product<T, Info>(which))
+      return false;
+  for (unsigned which : {11U, 12U, 13U, 14U}) {
+    if (!Info::may_be_empty && which < 13)
+      continue;
+    if (!interval_choice_product<T, Info>(which, true))
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001119 Checks empty independent coefficient products,
+    bounded nonempty and NoEMPTY controls, dimension validation, unchanged
+    coefficient sources and preserved native rounding direction. */
+bool empty_interval_affine_choice_products() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  using Noempty_Info =
+      Interval_Info_Bitset<unsigned int,
+                           Floating_Real_Closed_Interval_Info_Policy>;
+  std::fenv_t saved;
+  if (std::feholdexcept(&saved) != 0)
+    return false;
+  fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
+  try {
+#if PPL_SUPPORTED_FLOAT
+    okay = interval_choice_products_type<float,
+                                         Floating_Real_Open_Interval_Info>() &&
+           interval_choice_products_type<float, Noempty_Info>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    okay = interval_choice_products_type<double,
+                                         Floating_Real_Open_Interval_Info>() &&
+           interval_choice_products_type<double, Noempty_Info>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    okay = interval_choice_products_type<long double,
+                                         Floating_Real_Open_Interval_Info>() &&
+           interval_choice_products_type<long double, Noempty_Info>() && okay;
+#endif
+    okay = fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+  } catch (...) {
+    std::fesetenv(&saved);
+    throw;
+  }
+  if (std::fesetenv(&saved) != 0)
+    return false;
+#endif
+  return okay;
+}
+
 }
 BEGIN_MAIN
  DO_TEST(rational_affine_transfers);
@@ -542,4 +725,5 @@ BEGIN_MAIN
  DO_TEST(invalid_affine_arguments);
  DO_TEST(interval_affine_images);
  DO_TEST(cached_infinite_and_strict_paths);
+ DO_TEST(empty_interval_affine_choice_products);
 END_MAIN

@@ -235,6 +235,65 @@ bool assertion_scopes_suppress_instrumentation_and_abandonment() {
   return true;
 #endif // !defined(PPL_NDEBUG)
 }
+/*! @verifies PPL-SPEC-000867
+    @verifies PPL-SPEC-000868 Checks unparenthesized expression arguments as
+    values, exact modular additions and nested assertion-scope suppression. */
+bool product_instrumentation_uses_argument_values() {
+#if PPL_PROFILE_ADD_WEIGHT
+  return true;
+#else
+  State state;
+  used = 0;
+  Traits::check_function = notification;
+  for (Weight initial : {0ULL, 7ULL, maximum - 2}) {
+    const auto expected = [&](unsigned increment) {
+      return Traits::weight == native_modulo(integer(initial) + increment) &&
+             used == 0 && Traits::check_function == notification;
+    };
+    Traits::weight = initial;
+    WEIGHT_ADD_MUL(2, 3);
+    if (!expected(6))
+      return false;
+    Traits::weight = initial;
+    WEIGHT_ADD_MUL(2 + 3, 5);
+    if (!expected(25))
+      return false;
+    Traits::weight = initial;
+    WEIGHT_ADD_MUL(5, 2 + 3);
+    if (!expected(25))
+      return false;
+    Traits::weight = initial;
+    WEIGHT_ADD_MUL(2 + 3, 4 + 5);
+    if (!expected(45))
+      return false;
+    Traits::weight = initial;
+    WEIGHT_ADD_MUL(2 + 3, 0);
+    if (!expected(0))
+      return false;
+    Traits::weight = initial;
+    WEIGHT_ADD_MUL(1 << 2, 3);
+    if (!expected(12))
+      return false;
+  }
+#ifndef PPL_NDEBUG
+  Traits::weight = 19;
+  {
+    In_Assert outer;
+    WEIGHT_ADD_MUL(2 + 3, 4 + 5);
+    {
+      In_Assert inner;
+      WEIGHT_ADD_MUL(1 << 2, 3);
+    }
+    if (!In_Assert::asserting() || Traits::weight != 19 || used != 0)
+      return false;
+  }
+  if (In_Assert::asserting() || Traits::weight != 19 || used != 0)
+    return false;
+#endif // !defined(PPL_NDEBUG)
+  return Traits::check_function == notification;
+#endif
+}
+
 } // namespace
 BEGIN_MAIN
   DO_TEST(scaled_deltas_match_arbitrary_precision_shifts);
@@ -243,4 +302,5 @@ BEGIN_MAIN
   DO_TEST(instrumentation_adds_weights_without_dispatch);
   DO_TEST(checkpoints_observe_current_requests_after_weight_hooks);
   DO_TEST(assertion_scopes_suppress_instrumentation_and_abandonment);
+  DO_TEST(product_instrumentation_uses_argument_values);
 END_MAIN

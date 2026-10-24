@@ -101,7 +101,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define WEIGHT_ADD_MUL(delta, factor)                   \
   do {                                                  \
     if (!In_Assert::asserting()) {                      \
-      Weightwatch_Traits::weight += delta * factor;     \
+      Weightwatch_Traits::weight += (delta) * (factor); \
     }                                                   \
   } while (false)
 
