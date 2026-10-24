@@ -29,13 +29,13 @@ dnl Since SWI-Prolog 5.9.9, by default and on all systems, the
 dnl interpreter is called `swipl' and `plld' is called `swipl-ld'
 
 AC_PATH_PROG(swi_prolog, swipl$EXEEXT)
-if test -z $swi_prolog
+if test -z "$swi_prolog"
 then
   AC_PATH_PROG(swi_prolog, swi-prolog$EXEEXT)
-  if test -z $swi_prolog
+  if test -z "$swi_prolog"
   then
     AC_PATH_PROG(swi_prolog, pl$EXEEXT)
-    if test -z $swi_prolog
+    if test -z "$swi_prolog"
     then
       AC_PATH_PROG(swi_prolog, plcon$EXEEXT)
     fi
@@ -62,7 +62,7 @@ then
   dnl Additional version checks could be inserted here, if necessary.
 
   AC_PATH_PROG(swi_prolog_ld, swipl-ld$EXEEXT)
-  if test -z $swi_prolog_ld
+  if test -z "$swi_prolog_ld"
   then
     AC_PATH_PROG(swi_prolog_ld, plld$EXEEXT)
   fi
