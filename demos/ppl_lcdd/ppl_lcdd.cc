@@ -183,7 +183,11 @@ struct option long_options[] = {
 void
 usage(const char* const program) {
   static const char* const usage_string
+#if MULTI_THREADED
+    = "Usage: %s [OPTION]... [FILE]...\n"
+#else // !MULTI_THREADED
     = "Usage: %s [OPTION]... [FILE]\n"
+#endif // MULTI_THREADED
     "Reads an H-representation (resp., a V-representation) of a polyhedron\n"
     "and generates a V-representation (resp., an H-representation) of\n"
     "the same polyhedron.\n\n"
@@ -196,9 +200,10 @@ usage(const char* const program) {
 #if MULTI_THREADED
     "  -oPATH, --output=PATH   writes output files into directory PATH\n"
     "                          (named inputs default to current directory)\n"
-#else
+    "                          (stdin uses PATH/stdin.out, or stdout without -o)\n"
+#else // !MULTI_THREADED
     "  -oPATH, --output=PATH   appends output to PATH\n"
-#endif
+#endif // MULTI_THREADED
     "  -t, --timings           prints timings to stderr\n"
     "  -v, --verbose           produces lots of output\n"
 #if defined(USE_PPL)
@@ -1341,11 +1346,13 @@ convert(const char* name_in) try {
   // Set up the input and output streams.
   set_input(name_in);
 #if MULTI_THREADED
-  std::string name_out = build_output_name(output_path, name_in);
-  set_output(name_out.c_str());
-#else
+  const bool to_stdout = name_in == nullptr && output_path == nullptr;
+  const std::string name_out = to_stdout ? std::string()
+    : build_output_name(output_path, name_in ? name_in : "stdin");
+  set_output(to_stdout ? nullptr : name_out.c_str());
+#else // !MULTI_THREADED
   set_output(output_path);
-#endif
+#endif // MULTI_THREADED
 
   POLYHEDRON_TYPE ph;
   const Representation rep = read_polyhedron(input(), ph);

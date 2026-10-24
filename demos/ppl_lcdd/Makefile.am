@@ -54,7 +54,7 @@ $(top_builddir)/src/libppl.la \
 $(top_builddir)/utils/libppl_utils.a \
 @extra_libraries@
 
-TESTS = check_named_output
+TESTS = check_named_output check_stdin_output
 
 TESTS_ENVIRONMENT = \
 PPL_LCDD="$(abs_builddir)/ppl_lcdd$(EXEEXT)" \
@@ -83,6 +83,7 @@ polylib_lcdd: polylib_lcdd.o $(top_builddir)/utils/libppl_utils.a
 
 EXTRA_DIST = \
 check_named_output \
+check_stdin_output \
 check_examples \
 check_examples_harness \
 expected_mpz \
