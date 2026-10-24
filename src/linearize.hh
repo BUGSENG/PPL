@@ -115,24 +115,28 @@ add_linearize(const Binary_Operator<Target>& bop_expr,
 
   typedef Linear_Form<FP_Interval_Type> FP_Linear_Form;
 
-  if (!linearize(*(bop_expr.left_hand_side()), oracle, lf_store, result)) {
+  FP_Linear_Form linearized_first_operand;
+  if (!linearize(*(bop_expr.left_hand_side()), oracle, lf_store,
+                 linearized_first_operand)) {
     return false;
   }
 
   Floating_Point_Format analyzed_format =
     bop_expr.type().floating_point_format();
-  FP_Linear_Form rel_error;
-  result.relative_error(analyzed_format, rel_error);
-  result += rel_error;
   FP_Linear_Form linearized_second_operand;
+  linearized_first_operand.relative_error(analyzed_format,
+                                          linearized_second_operand);
+  linearized_first_operand += linearized_second_operand;
   if (!linearize(*(bop_expr.right_hand_side()), oracle, lf_store,
                  linearized_second_operand)) {
     return false;
   }
 
+  result.m_swap(linearized_first_operand);
   result += linearized_second_operand;
-  linearized_second_operand.relative_error(analyzed_format, rel_error);
-  result += rel_error;
+  linearized_second_operand.relative_error(analyzed_format,
+                                           linearized_first_operand);
+  result += linearized_first_operand;
   FP_Interval_Type absolute_error =
                    compute_absolute_error<FP_Interval_Type>(analyzed_format);
   result += absolute_error;
@@ -229,24 +233,28 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
 
   typedef Linear_Form<FP_Interval_Type> FP_Linear_Form;
 
-  if (!linearize(*(bop_expr.left_hand_side()), oracle, lf_store, result)) {
+  FP_Linear_Form linearized_first_operand;
+  if (!linearize(*(bop_expr.left_hand_side()), oracle, lf_store,
+                 linearized_first_operand)) {
     return false;
   }
 
   Floating_Point_Format analyzed_format =
     bop_expr.type().floating_point_format();
-  FP_Linear_Form rel_error;
-  result.relative_error(analyzed_format, rel_error);
-  result += rel_error;
   FP_Linear_Form linearized_second_operand;
+  linearized_first_operand.relative_error(analyzed_format,
+                                          linearized_second_operand);
+  linearized_first_operand += linearized_second_operand;
   if (!linearize(*(bop_expr.right_hand_side()), oracle, lf_store,
                  linearized_second_operand)) {
     return false;
   }
 
+  result.m_swap(linearized_first_operand);
   result -= linearized_second_operand;
-  linearized_second_operand.relative_error(analyzed_format, rel_error);
-  result += rel_error;
+  linearized_second_operand.relative_error(analyzed_format,
+                                           linearized_first_operand);
+  result += linearized_first_operand;
   FP_Interval_Type absolute_error =
                    compute_absolute_error<FP_Interval_Type>(analyzed_format);
   result += absolute_error;

@@ -30,20 +30,22 @@ bool Difference_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::linearize(const FP_Interval_Abstract_Store& int_store,
             const FP_Linear_Form_Abstract_Store& lf_store,
             FP_Linear_Form& result) const {
-  if (!first_operand->linearize(int_store, lf_store, result)) {
+  FP_Linear_Form linearized_first_operand;
+  if (!first_operand->linearize(int_store, lf_store,
+                               linearized_first_operand)) {
     return false;
   }
-  FP_Linear_Form rel_error;
-  this->relative_error(result, rel_error);
-  result += rel_error;
   FP_Linear_Form linearized_second_operand;
+  this->relative_error(linearized_first_operand, linearized_second_operand);
+  linearized_first_operand += linearized_second_operand;
   if (!second_operand->linearize(int_store, lf_store,
                       linearized_second_operand)) {
     return false;
   }
+  result.m_swap(linearized_first_operand);
   result -= linearized_second_operand;
-  this->relative_error(linearized_second_operand, rel_error);
-  result += rel_error;
+  this->relative_error(linearized_second_operand, linearized_first_operand);
+  result += linearized_first_operand;
   result += this->absolute_error;
   return !this->overflows(result);
 }

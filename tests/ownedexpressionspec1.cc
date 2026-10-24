@@ -325,8 +325,229 @@ template<typename N>struct Model{
         && check(Row{{{0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}}, 0)
         && check(Row{{{-5, -2}, {-5, -2}, {-2, 3}, {0, 0}, {0, 0}}}, 2);
   }
+  /*! @verifies PPL-SPEC-001000
+      @verifies PPL-SPEC-001005
+      @verifies PPL-SPEC-001006 */
+  static bool store_alias_images(bool subtract) {
+    F first_value = affine(2, 2, 3), second_value = affine(2, -1, 5);
+    const Store entry = {{0, first_value}, {1, second_value}, {3, F(I(11))}};
+    Box_Type intervals(4);
+    intervals.set_interval(Variable(0), interval(-1, 6));
+    intervals.set_interval(Variable(1), interval(N(3.5), 7));
+    intervals.set_interval(Variable(2), interval(-2, N(1.5)));
+    intervals.set_interval(Variable(3), I(11));
+    const Box_Type saved_intervals(intervals);
+    for (unsigned scenario = 0; scenario != 6; ++scenario) {
+      B* left;
+      B* right;
+      switch (scenario) {
+      case 0: left = new Reference(0); right = new Constant(3, 3); break;
+      case 1: left = new Constant(3, 3); right = new Reference(0); break;
+      case 2: left = new Reference(0); right = new Reference(0); break;
+      case 3: left = new Reference(0); right = new Reference(1); break;
+      case 4:
+        left = new Sum(new Constant(3, 3), new Reference(0));
+        right = new Reference(0);
+        break;
+      default:
+        left = new Reference(0);
+        right = new Difference(new Reference(1), new Constant(3, 3));
+        break;
+      }
+      std::unique_ptr<B> expression;
+      if (subtract)
+        expression.reset(new Difference(left, right));
+      else
+        expression.reset(new Sum(left, right));
+      const auto matches = [&](const F& out) {
+        if (!out.OK() || out.space_dimension() != 3)
+          return false;
+        for (const mpq_class& z : {mpq_class(-2), mpq_class(1), mpq_class(3, 2)}) {
+          const mpq_class a = 2 * z + 3, b = 5 - z;
+          mpq_class l, r;
+          switch (scenario) {
+          case 0: l = a; r = 3; break;
+          case 1: l = 3; r = a; break;
+          case 2: l = a; r = a; break;
+          case 3: l = a; r = b; break;
+          case 4: l = binary32(3 + a); r = a; break;
+          default: l = a; r = binary32(b - 3); break;
+          }
+          const mpq_class value = subtract ? mpq_class(l - r) : mpq_class(l + r);
+          if (!encloses(out, {{a, b, z}}, binary32(value)))
+            return false;
+        }
+        return true;
+      };
+      Store distinct_store(entry);
+      F distinct{Variable(6)};
+      distinct += I(19);
+      if (!expression->linearize(intervals, distinct_store, distinct)
+          || !matches(distinct) || distinct_store != entry)
+        return false;
+      Store aliased_store(entry);
+      const dimension_type output = scenario == 3 ? 1 : 0;
+      if (!expression->linearize(intervals, aliased_store, aliased_store.at(output))
+          || !matches(aliased_store.at(output)) || aliased_store.size() != entry.size())
+        return false;
+      for (const auto& binding : entry)
+        if (binding.first != output && aliased_store.at(binding.first) != binding.second)
+          return false;
+      if (intervals != saved_intervals)
+        return false;
+    }
+    return true;
+  }
+
+  /*! @verifies PPL-SPEC-001000
+      @verifies PPL-SPEC-001005
+      @verifies PPL-SPEC-001006 */
+  static bool store_alias_callback_failures() {
+    class Callback_Leaf final : public B {
+    public:
+      Trace& trace;
+      unsigned id;
+      bool succeeds = true, throws = false;
+      Callback_Leaf(Trace& events, unsigned event) : trace(events), id(event) {}
+      bool linearize(const Box_Type&, const Store& store, F& out) const override {
+        trace.call(id);
+        if (throws)
+          throw std::runtime_error("aliased owning callback");
+        if (!succeeds)
+          return false;
+        out = id == 1 ? F(I(3)) : store.at(0);
+        return true;
+      }
+    };
+    const Store entry = {{0, F(I(7))}, {1, F(I(13))}};
+    Box_Type intervals(2);
+    intervals.set_interval(Variable(0), I(7));
+    intervals.set_interval(Variable(1), I(13));
+    for (bool subtract : {false, true})
+      for (unsigned refused : {1U, 2U})
+        for (bool throwing : {false, true}) {
+          Trace trace;
+          auto* left = new Callback_Leaf(trace, 1);
+          auto* right = new Callback_Leaf(trace, 2);
+          std::unique_ptr<B> expression;
+          if (subtract)
+            expression.reset(new Difference(left, right));
+          else
+            expression.reset(new Sum(left, right));
+          auto* failed = refused == 1 ? left : right;
+          failed->succeeds = false;
+          failed->throws = throwing;
+          Store store(entry);
+          bool success = false, caught = false;
+          try { success = expression->linearize(intervals, store, store.at(0)); }
+          catch (const std::runtime_error&) { caught = true; }
+          if (success || caught != throwing || trace.used != refused
+              || trace.order[0] != 1 || (refused == 2 && trace.order[1] != 2)
+              || store.size() != entry.size() || store.at(1) != entry.at(1))
+            return false;
+          store = entry;
+          failed->succeeds = true;
+          failed->throws = false;
+          trace.reset();
+          if (!expression->linearize(intervals, store, store.at(0))
+              || trace.used != 2 || trace.order[0] != 1 || trace.order[1] != 2
+              || store.at(1) != entry.at(1)
+              || !encloses(store.at(0), {{7, 13, 0}}, subtract ? -4 : 10))
+            return false;
+        }
+    return true;
+  }
+
+  /*! @verifies PPL-SPEC-001015 */
+  static bool borrowed_assignment_donors() {
+    const Reference target(0);
+    F zeros{Variable(0)};
+    zeros *= I(0);
+    zeros += I(9);
+    F uncertain{Variable(0)};
+    uncertain *= interval(-1, 1);
+    uncertain += I(4);
+    const Store bindings = {{1, affine(0, 1, 2)}, {2, affine(2, -2, 5)},
+                            {3, zeros}, {4, uncertain}, {5, F(I(13))}};
+    const F independent = affine(2, 3, 1);
+    const F independent_saved(independent);
+    for (bool present : {false, true})
+      for (unsigned donor_kind = 0; donor_kind != 3; ++donor_kind) {
+        Store store(bindings);
+        if (present)
+          store.emplace(0, affine(0, 2, -1));
+        const F& donor = donor_kind == 0 ? store.at(1)
+                          : donor_kind == 1 ? store.at(2) : independent;
+        const F expected_value(donor);
+        Store expected(bindings);
+        expected.erase(1);
+        expected.erase(4);
+        expected.emplace(0, expected_value);
+        target.linear_form_assign(donor, store);
+        if (store != expected || independent != independent_saved)
+          return false;
+        for (const auto& binding : store)
+          if (!binding.second.OK())
+            return false;
+      }
+    for (int coefficient : {0, 2}) {
+      Store store(bindings);
+      store.emplace(0, affine(0, coefficient, 3));
+      const F saved(store.at(0));
+      Store expected(bindings);
+      expected.erase(1);
+      expected.erase(4);
+      expected.emplace(0, saved);
+      target.linear_form_assign(store.at(0), store);
+      if (store != expected || store.at(0) != saved)
+        return false;
+    }
+    return true;
+  }
+  /*! @verifies PPL-SPEC-001000
+      @verifies PPL-SPEC-001005
+      @verifies PPL-SPEC-001006 */
+  static bool store_alias_parent_contexts() {
+    const Store entry = {{0, F(I(7))}, {1, F(I(13))}};
+    Box_Type intervals(2);
+    intervals.set_interval(Variable(0), I(7));
+    intervals.set_interval(Variable(1), I(13));
+    const Box_Type saved_intervals(intervals);
+    const std::array<int, 4> expected = {20, -2, 10, 4};
+    for (unsigned scenario = 0; scenario != expected.size(); ++scenario) {
+      std::unique_ptr<B> expression;
+      switch (scenario) {
+      case 0:
+        expression.reset(new Product(new Sum(new Constant(3, 3), new Reference(0)),
+                                     new Constant(2, 2)));
+        break;
+      case 1:
+        expression.reset(new Quotient(new Difference(new Constant(3, 3), new Reference(0)),
+                                      new Constant(2, 2)));
+        break;
+      case 2:
+        expression.reset(new Cast(new Sum(new Constant(3, 3), new Reference(0))));
+        break;
+      default:
+        expression.reset(new Opposite(new Difference(new Constant(3, 3), new Reference(0))));
+        break;
+      }
+      for (bool alias : {false, true}) {
+        Store store(entry);
+        F distinct(I(19));
+        F& output = alias ? store.at(0) : distinct;
+        if (!expression->linearize(intervals, store, output)
+            || !output.OK() || output.space_dimension() != 0
+            || !encloses(output, {{7, 13, 0}}, expected[scenario])
+            || store.at(1) != entry.at(1) || (!alias && store != entry)
+            || intervals != saved_intervals)
+          return false;
+      }
+    }
+    return true;
+  }
   static bool run(){
-    const std::array<std::pair<const char*,bool(*)()>,12>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}}}};
+    const std::array<std::pair<const char*,bool(*)()>,17>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"aliased sums",[](){return store_alias_images(false);}},{"aliased differences",[](){return store_alias_images(true);}},{"aliased callbacks",store_alias_callback_failures},{"borrowed assignment",borrowed_assignment_donors},{"aliased parent contexts",store_alias_parent_contexts},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}}}};
     for(const auto&group:groups)if(!group.second()){std::cerr<<sizeof(N)<<"-byte native profile: "<<group.first<<" failed\n";return false;}return true;
   }
 };

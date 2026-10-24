@@ -211,11 +211,194 @@ template<typename Number>struct Model{
     }
     return store.empty();
   }
+  /*! @verifies PPL-SPEC-000991
+      @verifies PPL-SPEC-000994
+      @verifies PPL-SPEC-000995 */
+  static bool store_alias_images(bool subtract) {
+    const Reference first(single, {0}), second(single, {1});
+    const Constant three(single, Rational_Interval(3));
+    const auto op = subtract ? Binary::SUB : Binary::ADD;
+    const Binary left(single, op, &first, &three);
+    const Binary right(single, op, &three, &first);
+    const Binary both(single, op, &first, &first);
+    const Binary paired(single, op, &first, &second);
+    const Binary inner_left(single, Binary::ADD, &three, &first);
+    const Binary nested_left(single, op, &inner_left, &first);
+    const Binary inner_right(single, Binary::SUB, &second, &three);
+    const Binary nested_right(single, op, &first, &inner_right);
+    const std::array<const Binary*, 6> expressions = {
+        &left, &right, &both, &paired, &nested_left, &nested_right};
+    F first_value{Variable(2)};
+    first_value *= I(2);
+    first_value += I(3);
+    F second_value{Variable(2)};
+    second_value.negate();
+    second_value += I(5);
+    const Store entry = {{0, first_value}, {1, second_value}, {3, F(I(11))}};
+    for (unsigned scenario = 0; scenario != expressions.size(); ++scenario)
+      for (bool direct : {false, true}) {
+        Oracle oracle;
+        oracle.coordinates = {{0, I(-1)}, {1, I(mpq_class(7, 2))},
+                              {2, I(-2)}, {3, I(11)}};
+        oracle.coordinates[0].join_assign(6);
+        oracle.coordinates[1].join_assign(7);
+        oracle.coordinates[2].join_assign(mpq_class(3, 2));
+        const auto evaluate = [&](const Store& store, F& out) {
+          return direct ? (subtract ? sub_linearize(*expressions[scenario], oracle, store, out)
+                                    : add_linearize(*expressions[scenario], oracle, store, out))
+                        : linearize(*expressions[scenario], oracle, store, out);
+        };
+        const auto matches = [&](const F& out) {
+          if (!out.OK() || out.space_dimension() != 3)
+            return false;
+          for (const mpq_class& z : {mpq_class(-2), mpq_class(1), mpq_class(3, 2)}) {
+            const mpq_class a = 2 * z + 3, b = 5 - z;
+            mpq_class l, r;
+            switch (scenario) {
+            case 0: l = a; r = 3; break;
+            case 1: l = 3; r = a; break;
+            case 2: l = a; r = a; break;
+            case 3: l = a; r = b; break;
+            case 4: l = binary32(3 + a); r = a; break;
+            default: l = a; r = binary32(b - 3); break;
+            }
+            const mpq_class value = subtract ? mpq_class(l - r) : mpq_class(l + r);
+            if (!encloses(out, {{a, b, z}}, binary32(value)))
+              return false;
+          }
+          return true;
+        };
+        Store distinct_store(entry);
+        F distinct{Variable(6)};
+        distinct += I(19);
+        if (!evaluate(distinct_store, distinct) || !matches(distinct)
+            || distinct_store != entry)
+          return false;
+        Store aliased_store(entry);
+        const dimension_type output = scenario == 3 ? 1 : 0;
+        if (!evaluate(aliased_store, aliased_store.at(output))
+            || !matches(aliased_store.at(output)) || aliased_store.size() != entry.size())
+          return false;
+        for (const auto& binding : entry)
+          if (binding.first != output && aliased_store.at(binding.first) != binding.second)
+            return false;
+      }
+    return first.dimensions == std::set<dimension_type>{0}
+        && second.dimensions == std::set<dimension_type>{1}
+        && three.value == Rational_Interval(3);
+  }
+
+  /*! @verifies PPL-SPEC-000991
+      @verifies PPL-SPEC-000994
+      @verifies PPL-SPEC-000995 */
+  static bool store_alias_refusal_and_callback_order() {
+    class Recording_Oracle final : public FP_Oracle<Target, I> {
+    public:
+      mutable std::array<unsigned, 2> order{};
+      mutable unsigned used = 0;
+      unsigned refused = 0;
+      bool throwing = false;
+      bool accept(unsigned id) const {
+        if (used < order.size())
+          order[used] = id;
+        ++used;
+        if (id == refused && throwing)
+          throw std::runtime_error("aliased expression callback");
+        return id != refused;
+      }
+      bool get_interval(dimension_type, I&) const override { return false; }
+      bool get_integer_expr_value(const Base&, I&) const override { return false; }
+      bool get_fp_constant_value(const Constant&, I& out) const override {
+        if (!accept(1))
+          return false;
+        out = I(3);
+        return true;
+      }
+      bool get_associated_dimensions(const Reference& x,
+                                    std::set<dimension_type>& out) const override {
+        if (!accept(2))
+          return false;
+        out = x.dimensions;
+        return true;
+      }
+    };
+    const Constant three(single, Rational_Interval(3));
+    const Reference seven(single, {0});
+    const Store entry = {{0, F(I(7))}, {1, F(I(13))}};
+    for (bool subtract : {false, true})
+      for (bool direct : {false, true})
+        for (unsigned refused : {1U, 2U})
+          for (bool throwing : {false, true}) {
+            Recording_Oracle oracle;
+            oracle.refused = refused;
+            oracle.throwing = throwing;
+            const Binary expression(single, subtract ? Binary::SUB : Binary::ADD,
+                                    &three, &seven);
+            const auto evaluate = [&](Store& store) {
+              return direct ? (subtract ? sub_linearize(expression, oracle, store, store.at(0))
+                                        : add_linearize(expression, oracle, store, store.at(0)))
+                            : linearize(expression, oracle, store, store.at(0));
+            };
+            Store store(entry);
+            bool success = false, caught = false;
+            try { success = evaluate(store); }
+            catch (const std::runtime_error&) { caught = true; }
+            if (success || caught != throwing || oracle.used != refused
+                || oracle.order[0] != 1 || (refused == 2 && oracle.order[1] != 2)
+                || store.size() != entry.size() || store.at(1) != entry.at(1))
+              return false;
+            // The failed output need not preserve its value. Replace the store
+            // completely before reuse, then require the successful enclosure.
+            store = entry;
+            oracle.refused = 0;
+            oracle.throwing = false;
+            oracle.used = 0;
+            if (!evaluate(store) || oracle.used != 2 || oracle.order[0] != 1
+                || oracle.order[1] != 2 || store.at(1) != entry.at(1)
+                || !encloses(store.at(0), {{7, 13, 0}}, subtract ? -4 : 10))
+              return false;
+          }
+    return true;
+  }
+  /*! @verifies PPL-SPEC-000991
+      @verifies PPL-SPEC-000994
+      @verifies PPL-SPEC-000995 */
+  static bool store_alias_parent_contexts() {
+    const Constant three(single, Rational_Interval(3)), two(single, Rational_Interval(2));
+    const Reference seven(single, {0});
+    const Binary sum(single, Binary::ADD, &three, &seven);
+    const Binary difference(single, Binary::SUB, &three, &seven);
+    const Binary product(single, Binary::MUL, &sum, &two);
+    const Binary quotient(single, Binary::DIV, &difference, &two);
+    const Cast cast(wide, &sum);
+    const Unary opposite(single, Unary::UMINUS, &difference);
+    const std::array<const Base*, 4> expressions = {&product, &quotient, &cast, &opposite};
+    const std::array<int, 4> expected = {20, -2, 10, 4};
+    const Store entry = {{0, F(I(7))}, {1, F(I(13))}};
+    for (unsigned scenario = 0; scenario != expressions.size(); ++scenario)
+      for (bool alias : {false, true}) {
+        Oracle oracle;
+        oracle.coordinates = {{0, I(7)}, {1, I(13)}};
+        Store store(entry);
+        F distinct(I(19));
+        F& output = alias ? store.at(0) : distinct;
+        if (!linearize(*expressions[scenario], oracle, store, output)
+            || !output.OK() || output.space_dimension() != 0
+            || !encloses(output, {{7, 13, 0}}, expected[scenario])
+            || store.at(1) != entry.at(1) || (!alias && store != entry))
+          return false;
+      }
+    return true;
+  }
   static bool run(){
     struct Test{const char*name;bool(*run)();};
     const Test tests[]={{"constants",constants},{"unary",unary_and_unsupported},
       {"sum/difference",sums_and_differences},{"multiplication",multiplication},
-      {"division",division},{"casts",casts},{"references",references},{"overflow",finite_overflow_refuses}};
+      {"division",division},{"casts",casts},{"references",references},{"overflow",finite_overflow_refuses},
+      {"aliased sums",[](){return store_alias_images(false);}},
+      {"aliased differences",[](){return store_alias_images(true);}},
+      {"aliased refusals",store_alias_refusal_and_callback_order},
+      {"aliased parent contexts",store_alias_parent_contexts}};
     for(const auto&test:tests)if(!test.run()){std::cerr<<test.name<<" failed for "<<sizeof(Number)<<"-byte boundary\n";return false;}
     return true;
   }
