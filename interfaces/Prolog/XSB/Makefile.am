@@ -180,14 +180,15 @@ $(NO_UNDEFINED_FLAG) \
 
 pkgdata_DATA = ppl_xsb.xwam
 
+# Keep long option strings out of XSB's quoted-input reader.
 ppl_xsb.xwam: ppl_xsb.H ppl_xsb.cc libppl_xsb.la Makefile
 	rm -f $@ ppl_xsb.so ppl_xsb.dylib ppl_xsb.dll
 	cp -f ppl_xsb.cc ppl_xsb.c
+	printf '%s\n' "$(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -fPIC" >ppl_xsb_cc.rsp
+	printf '%s\n' "$(AM_LDFLAGS) $(LDFLAGS) -L.libs -lppl_xsb -L$(top_builddir)/src/.libs -lppl @extra_libraries@ $(LIBS)" >ppl_xsb_ld.rsp
 	echo "catch((consult(ppl_xsb," \
-	  "[cc('$(CXX)'), cc_opts('$(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) " \
-	    "$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -fPIC'), " \
-	    "ld_opts('$(AM_LDFLAGS) $(LDFLAGS) -L.libs -lppl_xsb " \
-	    "-L$(top_builddir)/src/.libs -lppl @extra_libraries@ $(LIBS)')]) " \
+	  "[cc('$(CXX)'), cc_opts('@ppl_xsb_cc.rsp'), " \
+	    "ld_opts('@ppl_xsb_ld.rsp')]) " \
 	    "-> halt(0); halt(1)), Error, (writeln(Error), halt(1)))." \
 		| $(LIBTOOL) --mode=execute \
 			-dlopen ../../../src/libppl.la \
@@ -292,6 +293,8 @@ ppl_xsb.H \
 ppl_xsb.hh \
 ppl_xsb.cc \
 ppl_xsb.c \
+ppl_xsb_cc.rsp \
+ppl_xsb_ld.rsp \
 xsb_prolog_generated_test.P
 
 MOSTLYCLEANFILES = \
