@@ -3599,6 +3599,10 @@ BD_Shape<T>::get_limiting_shape(const Constraint_System& cs,
     dimension_type j = 0;
     // Constraints that are not bounded differences are ignored.
     if (BD_Shape_Helpers::extract_bounded_difference(c, num_vars, i, j, coeff)) {
+      // Constant constraints contribute no selected bound.
+      if (num_vars == 0) {
+        continue;
+      }
       // Select the cell to be modified for the "<=" part of the constraint,
       // and set `coeff' to the absolute value of itself.
       const bool negative = (coeff < 0);
