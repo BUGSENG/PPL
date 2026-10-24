@@ -448,11 +448,11 @@ rational_neighbor_case(const mpq_class& entry, Rounding_Dir direction) {
     correct = actual == entry;
   else if (upward)
     correct = actual >= entry
-      && exact_native(std::nextafter(value,
+      && exact_native(Floating_Test_Oracle::neighbor(value,
            -std::numeric_limits<F>::infinity())) < entry;
   else
     correct = actual <= entry
-      && exact_native(std::nextafter(value,
+      && exact_native(Floating_Test_Oracle::neighbor(value,
            std::numeric_limits<F>::infinity())) > entry;
   const Result expected = actual == entry ? V_EQ : actual < entry ? V_GT : V_LT;
   return correct && status == expected && result_class(status) == VC_NORMAL
@@ -467,7 +467,8 @@ rational_neighbor_forms() {
   const F step = std::numeric_limits<F>::denorm_min();
   const F normal = std::numeric_limits<F>::min();
   const F controls[] = {F(0), step, F(2) * step, F(7) * step,
-    std::nextafter(normal, F(0)), normal, std::nextafter(normal, F(1)),
+    Floating_Test_Oracle::neighbor(normal, F(0)), normal,
+    Floating_Test_Oracle::neighbor(normal, F(1)),
     F(0.375), F(1), F(7)};
   const std::size_t rounded_count = values.size();
   for (F value : controls)
