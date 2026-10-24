@@ -86,7 +86,26 @@ template <typename T>auto bytes(T& x,Kind kind) {
     append_limbs(mpq_denref(storage(x).get_mpq_t()));
   }
   else { (void)kind;(void)append_limbs; }
+#if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED && defined(__i386__)
+  // The i386 x87 object has ten value bytes followed by inactive padding.
+  if constexpr(std::is_same_v<R,long double> && sizeof(R)>10)
+    result.resize(10);
+#endif // PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED && defined(__i386__)
   return result;
+}
+bool x87_snapshots_preserve_value_bits_and_ignore_padding() {
+#if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED && defined(__i386__)
+  long double first=1,second=1;
+  auto* representation=reinterpret_cast<unsigned char*>(&second);
+  for(std::size_t i=10;i<sizeof(second);++i)
+    representation[i]=static_cast<unsigned char>(i);
+  if(bytes(first,POSITIVE)!=bytes(second,POSITIVE))return false;
+  // A changed significand bit must still be detected.
+  representation[0]^=1;
+  return bytes(first,POSITIVE)!=bytes(second,POSITIVE);
+#else // PPL_CXX_LONG_DOUBLE_BINARY_FORMAT != PPL_FLOAT_INTEL_DOUBLE_EXTENDED || !defined(__i386__)
+  return true;
+#endif // PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED && defined(__i386__)
 }
 int sign(int value){return(value>0)-(value<0);}
 template <typename X,typename Y>bool query(X& x,Kind a,Y& y,Kind b) {
@@ -190,7 +209,8 @@ bool floating_ordering() {
 }
 int main() {
   std::fenv_t original;if(std::fegetenv(&original)!=0)return 1;bool passed=true;
-  const std::array<bool(*)(),3> groups{{native_ordering,gmp_ordering,floating_ordering}};
+  const std::array<bool(*)(),4> groups{{native_ordering,gmp_ordering,floating_ordering,
+    x87_snapshots_preserve_value_bits_and_ignore_padding}};
   for(int mode:{FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
     if(std::fesetround(mode)!=0)return 1;
     for(unsigned n=0;n<groups.size();++n)if(!groups[n]()) {
