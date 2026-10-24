@@ -31,11 +31,15 @@ bin_PROGRAMS = ppl_lcdd
 
 if THREAD_SAFE
 
+PPL_LCDD_MODE = directory
+
 PPL_LCDD_MULTITHREADED_SOURCES = \
 Thread_Pool_defs.hh \
 Thread_Pool_templates.hh
 
 else !THREAD_SAFE
+
+PPL_LCDD_MODE = file
 
 PPL_LCDD_MULTITHREADED_SOURCES =
 
@@ -49,6 +53,14 @@ ppl_lcdd_LDADD = \
 $(top_builddir)/src/libppl.la \
 $(top_builddir)/utils/libppl_utils.a \
 @extra_libraries@
+
+TESTS = check_named_output
+
+TESTS_ENVIRONMENT = \
+PPL_LCDD="$(abs_builddir)/ppl_lcdd$(EXEEXT)" \
+PPL_LCDD_MODE="$(PPL_LCDD_MODE)" \
+PPL_LCDD_SRCDIR="$(abs_srcdir)" \
+CONFIG_SHELL="$(SHELL)"
 
 dist_man_MANS = \
 ppl_lcdd.1
@@ -69,6 +81,7 @@ polylib_lcdd: polylib_lcdd.o $(top_builddir)/utils/libppl_utils.a
 	    -lpolylibgmp -lgmpxx -lgmp $(top_builddir)/utils/libppl_utils.a
 
 EXTRA_DIST = \
+check_named_output \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \

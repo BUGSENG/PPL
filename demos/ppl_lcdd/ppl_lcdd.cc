@@ -195,6 +195,7 @@ usage(const char* const program) {
     "  -h, --help              prints this help text to stdout\n"
 #if MULTI_THREADED
     "  -oPATH, --output=PATH   writes output files into directory PATH\n"
+    "                          (named inputs default to current directory)\n"
 #else
     "  -oPATH, --output=PATH   appends output to PATH\n"
 #endif
@@ -1310,7 +1311,7 @@ build_output_name(const char* path_out, const char* name_in) {
     basename = basename.substr(pos + 1, basename.length());
   }
   basename += ".out";
-  std::string res = path_out;
+  std::string res = path_out ? path_out : "";
   if (res.empty())
     res += "./";
   else if (res.back() != '/')
