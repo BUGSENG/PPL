@@ -482,6 +482,108 @@ new_axes_preserve_old_rows_and_processing_state() {
   return new_axis_oracles<Constraint>()&&new_axis_oracles<Generator>();
 }
 
+template <typename Row> bool empty_system_new_axis_type() {
+  for (Representation storage : {DENSE, SPARSE})
+    for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED})
+      for (dimension_type old_dimension :
+           {dimension_type(0), dimension_type(1), dimension_type(3)})
+        for (dimension_type added :
+             {dimension_type(1), dimension_type(2), dimension_type(3)})
+          for (bool certificate : {false, true}) {
+            Linear_System<Row> system(topology, old_dimension, storage);
+            system.set_sorted(certificate);
+            system.add_universe_rows_and_space_dimensions(added);
+            if (!system.OK() || system.num_rows() != added ||
+                system.space_dimension() != old_dimension + added ||
+                system.first_pending_row() != added ||
+                system.num_pending_rows() != 0 ||
+                system.topology() != topology ||
+                system.representation() != storage)
+              return false;
+            std::set<dimension_type> axes;
+            for (const Row& row : system) {
+              if (!row.OK() || row.space_dimension() != old_dimension + added ||
+                  row.representation() != storage)
+                return false;
+              if constexpr (std::is_same<Row, Constraint>::value) {
+                if (!row.is_equality() || row.inhomogeneous_term() != 0)
+                  return false;
+              } else if (!row.is_line()) {
+                return false;
+              }
+              dimension_type nonzero = 0;
+              for (dimension_type j = 0; j < system.space_dimension(); ++j) {
+                const auto& coefficient = row.coefficient(Variable(j));
+                if (j < old_dimension && coefficient != 0)
+                  return false;
+                if (coefficient != 0) {
+                  if (coefficient != 1)
+                    return false;
+                  axes.insert(j);
+                  ++nonzero;
+                }
+              }
+              if (nonzero != 1)
+                return false;
+            }
+            if (axes.size() != added)
+              return false;
+          }
+  return true;
+}
+
+template <typename Row> bool zero_dimensional_rows_admit_new_axes() {
+  for (Representation storage : {DENSE, SPARSE})
+    for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED})
+      for (dimension_type added : {dimension_type(1), dimension_type(2)})
+        for (bool certificate : {false, true}) {
+          Row row = [&]() -> Row {
+            if constexpr (std::is_same<Row, Constraint>::value)
+              return Linear_Expression(1) >= 0;
+            else
+              return point(Linear_Expression(0), 1, storage);
+          }();
+          if (topology == NOT_NECESSARILY_CLOSED) {
+            Linear_System<Row> layout(NECESSARILY_CLOSED, storage);
+            layout.insert(row);
+            layout.set_not_necessarily_closed();
+            row = layout[0];
+          }
+          Linear_System<Row> system(topology, storage);
+          system.insert(row);
+          system.set_sorted(certificate);
+          const Vector old = stored_vector(system[0]);
+          system.add_universe_rows_and_space_dimensions(added);
+          if (!system.OK() || system.space_dimension() != added ||
+              system.num_rows() != 1 + added ||
+              system.first_pending_row() != 1 + added ||
+              system.topology() != topology ||
+              system.representation() != storage)
+            return false;
+          const Row& retained = system[added];
+          Vector expected = old;
+          expected.resize(1 + added, Q(0));
+          if (stored_vector(retained) != expected ||
+              retained.type() != row.type())
+            return false;
+          if constexpr (std::is_same<Row, Generator>::value)
+            if (retained.divisor() != row.divisor())
+              return false;
+        }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000429 Checks initially empty systems at zero and
+    positive dimensions, distinct positive unit axes, both topologies/storage
+    choices, processed boundaries, zero-dimensional retained rows and
+    truthful sorting certificates. */
+bool empty_systems_admit_new_axes() {
+  return empty_system_new_axis_type<Constraint>() &&
+         empty_system_new_axis_type<Generator>() &&
+         zero_dimensional_rows_admit_new_axes<Constraint>() &&
+         zero_dimensional_rows_admit_new_axes<Generator>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -490,4 +592,5 @@ BEGIN_MAIN
   DO_TEST(simplification_preserves_exact_relations);
   DO_TEST(paired_sort_retains_saturation_associations);
   DO_TEST(new_axes_preserve_old_rows_and_processing_state);
+  DO_TEST(empty_systems_admit_new_axes);
 END_MAIN

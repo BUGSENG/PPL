@@ -626,6 +626,134 @@ allocation_failure_and_memory_accounting() {
     &&accounting_and_failure_states<Grid_Generator>();
 }
 
+bool replace_serialized_field(std::string& text, const std::string& before,
+                              const std::string& after) {
+  const auto offset = text.find(before);
+  if (offset == std::string::npos)
+    return false;
+  text.replace(offset, before.size(), after);
+  return true;
+}
+
+template <typename System> std::string serialized_system(const System& system) {
+  std::ostringstream output;
+  system.ascii_dump(output);
+  return output.str();
+}
+
+template <typename Row>
+bool consistent_system_reload(const std::string& text, const Labels& sequence,
+                              dimension_type boundary, Topology topology,
+                              Representation storage, dimension_type dimension,
+                              bool certificate) {
+  auto target = system_from<Row>({6}, 0, storage == DENSE ? SPARSE : DENSE);
+  std::istringstream input(text + " tail");
+  if (!target.ascii_load(input) ||
+      !matches(target, sequence, boundary, topology, storage, dimension) ||
+      target.is_sorted() != certificate)
+    return false;
+  std::string tail;
+  return (input >> tail) && tail == "tail";
+}
+
+template <typename Row> bool inconsistent_system_reload(std::string text) {
+  auto target = system_from<Row>({6}, 0, SPARSE);
+  std::istringstream input(text);
+  return !target.ascii_load(input);
+}
+
+template <typename Row> bool system_reload_metadata_type() {
+  const Labels order = ordered<Row>({1, 2, 3});
+  for (Representation storage : {DENSE, SPARSE})
+    for (Topology topology : topologies<Row>()) {
+      for (dimension_type boundary = 0; boundary <= 3; ++boundary) {
+        Labels sequence = order;
+        if (boundary < 3)
+          std::swap(sequence[boundary == 2 ? 1 : 0], sequence[2]);
+        for (bool certificate : {false, true}) {
+          auto source = system_from<Row>(sequence, boundary, storage, topology);
+          source.set_space_dimension(3);
+          source.set_sorted(certificate);
+          const std::string text = serialized_system(source);
+          if (!consistent_system_reload<Row>(text, sequence, boundary, topology,
+                                             storage, 3, certificate) ||
+              !matches(source, sequence, boundary, topology, storage, 3))
+            return false;
+        }
+      }
+      for (dimension_type dimension : {dimension_type(0), dimension_type(3)})
+        for (bool certificate : {false, true}) {
+          Linear_System<Row> source(topology, dimension, storage);
+          source.set_sorted(certificate);
+          if (!consistent_system_reload<Row>(serialized_system(source), {}, 0,
+                                             topology, storage, dimension,
+                                             certificate))
+            return false;
+        }
+      auto source = system_from<Row>(order, 3, storage, topology);
+      source.set_space_dimension(3);
+      source.set_sorted(true);
+      const std::string valid = serialized_system(source);
+      const std::pair<std::string, std::string> wrong_fields[]{
+          {"index_first_pending 3", "index_first_pending 4"},
+          {"3 x 3", "3 x 2"},
+          {"3 x 3", "3 x 4"},
+          {topology == NECESSARILY_CLOSED ? "topology NECESSARILY_CLOSED"
+                                          : "topology NOT_NECESSARILY_CLOSED",
+           topology == NECESSARILY_CLOSED ? "topology NOT_NECESSARILY_CLOSED"
+                                          : "topology NECESSARILY_CLOSED"}};
+      for (const auto& fields : wrong_fields) {
+        std::string text = valid;
+        if (!replace_serialized_field(text, fields.first, fields.second) ||
+            !inconsistent_system_reload<Row>(text))
+          return false;
+      }
+      auto empty = Linear_System<Row>(topology, dimension_type(3), storage);
+      std::string text = serialized_system(empty);
+      if (!replace_serialized_field(text, "index_first_pending 0",
+                                    "index_first_pending 1") ||
+          !inconsistent_system_reload<Row>(text))
+        return false;
+      const Labels inverted{order[2], order[0], order[1]};
+      for (dimension_type boundary = 0; boundary <= 3; ++boundary) {
+        auto unordered =
+            system_from<Row>(inverted, boundary, storage, topology);
+        unordered.set_space_dimension(3);
+        unordered.set_sorted(false);
+        text = serialized_system(unordered);
+        if (!replace_serialized_field(text, "(not_sorted)", "(sorted)"))
+          return false;
+        if (boundary < 2) {
+          if (!consistent_system_reload<Row>(text, inverted, boundary, topology,
+                                             storage, 3, true))
+            return false;
+        } else if (!inconsistent_system_reload<Row>(text)) {
+          return false;
+        }
+      }
+      std::ostringstream truncated;
+      truncated << "topology "
+                << (topology == NECESSARILY_CLOSED ? "NECESSARILY_CLOSED"
+                                                   : "NOT_NECESSARILY_CLOSED")
+                << "\n2 x 3 ";
+      Parma_Polyhedra_Library::ascii_dump(truncated, storage);
+      truncated << " (not_sorted)\nindex_first_pending 2\n";
+      source[0].ascii_dump(truncated);
+      if (!inconsistent_system_reload<Row>(truncated.str()))
+        return false;
+    }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000423 Checks incompatible metadata and false sorted
+    prefix claims, empty/all-pending reloads, unordered pending tails, source
+    fields and successful trailing-input preservation across row types. */
+bool ascii_reload_validates_common_metadata() {
+  return system_reload_metadata_type<Constraint>() &&
+         system_reload_metadata_type<Generator>() &&
+         system_reload_metadata_type<Grid_Generator>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -639,4 +767,5 @@ BEGIN_MAIN
   DO_TEST(sorting_pending_cleanup_and_merging);
   DO_TEST(equality_ascii_metadata_and_clear);
   DO_TEST(allocation_failure_and_memory_accounting);
+  DO_TEST(ascii_reload_validates_common_metadata);
 END_MAIN

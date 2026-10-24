@@ -136,6 +136,11 @@ Linear_System<Row>::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(Row, Linear_System<Row>)
 
+/*! \brief Loads common row metadata, validating the pending boundary,
+    row topology/dimensions and any claimed sorted nonpending prefix.
+    Failure may retain already loaded metadata and rows.
+    @satisfies PPL-SPEC-000423
+*/
 template <typename Row>
 bool
 Linear_System<Row>::ascii_load(std::istream& s) {
@@ -188,16 +193,21 @@ Linear_System<Row>::ascii_load(std::istream& s) {
   if (!(s >> str) || str != "index_first_pending") {
     return false;
   }
-  if (!(s >> index)) {
+  if (!(s >> index) || index > nrows) {
     return false;
   }
 
   Row row;
   for (dimension_type i = 0; i < nrows; ++i) {
-    if (!row.ascii_load(s)) {
+    if (!row.ascii_load(s)
+        || row.topology() != t
+        || row.space_dimension() != space_dims) {
       return false;
     }
     insert(row, Recycle_Input());
+    if (sortedness && i < index && !sorted) {
+      return false;
+    }
   }
   index_first_pending = index;
   sorted = sortedness;
@@ -763,6 +773,10 @@ Linear_System<Row>::simplify() {
   PPL_ASSERT(OK());
 }
 
+/*! \brief Adds processed unit-axis rows and dimensions, admitting an
+    initially empty system and retaining truthful sorting metadata.
+    @satisfies PPL-SPEC-000429
+*/
 template <typename Row>
 void
 Linear_System<Row>
@@ -801,9 +815,8 @@ Linear_System<Row>
     }
     ++c;
   }
-  // If the old system was empty, the last row added is either
-  // a positivity constraint or a point.
-  if (was_sorted) {
+  // Compare the boundary between the new rows and pre-existing rows.
+  if (was_sorted && old_n_rows != 0) {
     sorted = (compare(rows[n-1], rows[n]) <= 0);
   }
 

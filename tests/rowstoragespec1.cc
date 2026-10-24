@@ -541,6 +541,35 @@ invariants_and_memory_accounting() {
     &&matches(d,expected)&&matches(s,expected);
 }
 
+/*! @verifies PPL-SPEC-000302 Checks sparse key bounds, zero extents and
+    stored-zero/last-key controls without requiring failed-load rollback. */
+bool sparse_reload_rejects_keys_outside_extent() {
+  for (const char* record :
+       {"size 1 elements 1 [ 1 ]= 7", "size 1 elements 1 [ 2 ]= 7",
+        "size 0 elements 1 [ 0 ]= 7", "size 2 elements 2 [ 0 ]= -3 [ 2 ]= 7"}) {
+    Sparse_Row target = row_from<Sparse_Row>({2, 0, -1});
+    std::istringstream input(record);
+    if (target.ascii_load(input))
+      return false;
+  }
+  for (dimension_type dimension : {dimension_type(0), dimension_type(3)}) {
+    Sparse_Row target = row_from<Sparse_Row>({2, 0, -1});
+    std::istringstream input("size " + std::to_string(dimension) +
+                             " elements 0 trailing");
+    std::string trailing;
+    if (!target.ascii_load(input) || !matches(target, Values(dimension, 0)) ||
+        target.num_stored_elements() != 0 || !(input >> trailing) ||
+        trailing != "trailing")
+      return false;
+  }
+  Sparse_Row target = row_from<Sparse_Row>({2, 0, -1});
+  std::istringstream input("size 3 elements 2 [ 0 ]= 0 [ 2 ]= -3 trailing");
+  std::string trailing;
+  return target.ascii_load(input) && matches(target, {0, 0, -3}) &&
+         target.num_stored_elements() == 2 && (input >> trailing) &&
+         trailing == "trailing";
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -556,4 +585,5 @@ BEGIN_MAIN
   DO_TEST(linear_combinations_match_independent_vectors);
   DO_TEST(equality_and_ascii_round_trips);
   DO_TEST(invariants_and_memory_accounting);
+  DO_TEST(sparse_reload_rejects_keys_outside_extent);
 END_MAIN

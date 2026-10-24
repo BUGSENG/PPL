@@ -104,6 +104,12 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
+if HAVE_PERL
+TESTS += git2cl1.pl
+TEST_EXTENSIONS = .pl
+PL_LOG_COMPILER = $(PERL)
+PL_LOG_DRIVER = $(LOG_DRIVER)
+endif
 fpu1_SOURCES = fpu1.cc
 fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 
@@ -383,7 +389,7 @@ Random_Number_Generator_defs.hh \
 Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
-EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver \
+EXTRA_DIST = valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \

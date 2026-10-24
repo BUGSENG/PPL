@@ -91,9 +91,15 @@ Generator_System::space_dimension() const {
   return sys.space_dimension();
 }
 
+/*! \brief Changes generator coordinates while maintaining truthful certificates.
+    @satisfies PPL-SPEC-000198
+*/
 inline void
 Generator_System::set_space_dimension(const dimension_type space_dim) {
   const dimension_type old_space_dim = space_dimension();
+  if (space_dim < old_space_dim) {
+    sys.set_sorted(false);
+  }
   sys.set_space_dimension_no_ok(space_dim);
 
   if (space_dim < old_space_dim) {

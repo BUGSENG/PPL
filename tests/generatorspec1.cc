@@ -751,6 +751,49 @@ bool generator_directed_distances_preserve_sources() {
   return good && rounding.unchanged();
 }
 
+/*! @verifies PPL-SPEC-000198 Checks projected mixed point/closure-point
+    systems retain truthful certificates and their exact coordinate image. */
+bool generator_dimension_shrink_preserves_valid_systems() {
+  const Variable x(0);
+  for (Representation storage : representations) {
+    const Generator_System original = open_segment(storage);
+    std::ostringstream output;
+    original.ascii_dump(output);
+    if (output.str().find("(sorted)") == std::string::npos)
+      return false;
+    for (dimension_type dimension :
+         {dimension_type(0), dimension_type(1), dimension_type(3)}) {
+      Generator_System changed(storage);
+      std::istringstream input(output.str());
+      if (!changed.ascii_load(input))
+        return false;
+      changed.set_space_dimension(dimension);
+      if (!changed.OK() || changed.space_dimension() != dimension ||
+          changed.representation() != storage || changed.empty())
+        return false;
+      for (const Generator& g : changed)
+        if (!g.OK() || g.space_dimension() != dimension)
+          return false;
+      NNC_Polyhedron expected(dimension, UNIVERSE);
+      if (dimension != 0) {
+        expected.add_constraint(x > 0);
+        expected.add_constraint(x < 2);
+        for (dimension_type i = 1; i < dimension; ++i)
+          expected.add_constraint(Variable(i) == 0);
+      }
+      const NNC_Polyhedron actual(changed);
+      if (actual != expected || !interval_membership(original, true))
+        return false;
+    }
+    Generator_System empty(storage);
+    empty.set_space_dimension(2);
+    empty.set_space_dimension(0);
+    if (!empty.OK() || !empty.empty() || empty.space_dimension() != 0)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -765,4 +808,5 @@ BEGIN_MAIN
   DO_TEST(generator_output_and_diagnostics);
   DO_TEST(failed_expression_stops_generator_reload);
   DO_TEST(generator_directed_distances_preserve_sources);
+  DO_TEST(generator_dimension_shrink_preserves_valid_systems);
 END_MAIN

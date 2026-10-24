@@ -680,6 +680,9 @@ PPL::Sparse_Row::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Sparse_Row)
 
+/*! \brief Reloads sparse entries whose keys lie within the declared extent.
+    @satisfies PPL-SPEC-000302
+*/
 bool
 PPL::Sparse_Row::ascii_load(std::istream& s) {
   std::string str;
@@ -707,6 +710,9 @@ PPL::Sparse_Row::ascii_load(std::istream& s) {
       return false;
     }
     if (!(s >> current_key)) {
+      return false;
+    }
+    if (current_key >= size_) {
       return false;
     }
     if (!(s >> str) || str != "]=") {

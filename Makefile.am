@@ -79,6 +79,7 @@ README.solaris \
 patches/gmp-6.3.0-relocation.patch \
 STANDARDS \
 devtools/coverage \
+devtools/git2cl \
 devtools/check_coverage
 
 DISTCLEANFILES = \

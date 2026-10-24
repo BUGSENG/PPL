@@ -145,6 +145,9 @@ Matrix<Row>::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(Row, Matrix<Row>)
 
+/*! \brief Reloads a matrix with the declared width for every row.
+    @satisfies PPL-SPEC-000374
+*/
 template <typename Row>
 bool
 Matrix<Row>::ascii_load(std::istream& s) {
@@ -169,7 +172,8 @@ Matrix<Row>::ascii_load(std::istream& s) {
   resize(new_num_rows, new_num_cols);
 
   for (dimension_type row = 0; row < new_num_rows; ++row) {
-    if (!rows[row].ascii_load(s)) {
+    if (!rows[row].ascii_load(s)
+        || rows[row].size() != new_num_cols) {
       return false;
     }
   }

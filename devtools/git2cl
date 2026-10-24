@@ -323,6 +323,11 @@ while (my $_l = <$fh>) {
 	$_s =~ s/^    //g;
         if ($_s =~ m/^Merge branch/)
         {
+            # Regression: tests/git2cl1.pl exercises skipped-entry cleanup.
+            @date = ();
+            $author = "";
+            @files = ();
+            $comment = "";
             $state=0;
             next;
         }

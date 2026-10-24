@@ -213,6 +213,9 @@ PPL::Grid_Generator::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS(Grid_Generator)
 
+/*! \brief Reloads a grid generator with consistent point and parameter fields.
+    @satisfies PPL-SPEC-000233
+*/
 bool
 PPL::Grid_Generator::ascii_load(std::istream& s) {
 
@@ -229,6 +232,9 @@ PPL::Grid_Generator::ascii_load(std::istream& s) {
     set_is_line();
   }
   else if (str == "P" || str == "Q") {
+    if ((str == "P") != is_point()) {
+      return false;
+    }
     set_is_parameter_or_point();
   }
   else {

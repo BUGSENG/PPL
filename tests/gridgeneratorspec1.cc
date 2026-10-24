@@ -486,6 +486,46 @@ bool divisor_replacement_rejects_lines() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000233 Checks point/parameter tokens agree with loaded
+    fields, across destination kinds and storage, before valid replacement. */
+bool grid_reload_rejects_kind_field_mismatches() {
+  for (Representation storage : representations) {
+    for (Grid_Generator::Type kind :
+         {Grid_Generator::POINT, Grid_Generator::PARAMETER}) {
+      const Grid_Generator source =
+          generator(kind, Coordinates{2, -1}, 2, storage);
+      const Grid_Generator saved(source);
+      std::ostringstream output;
+      source.ascii_dump(output);
+      std::string mismatched = output.str();
+      const std::size_t token = mismatched.find_last_not_of(" \t\r\n");
+      const char correct = kind == Grid_Generator::POINT ? 'P' : 'Q';
+      if (token == std::string::npos || mismatched[token] != correct)
+        return false;
+      mismatched[token] = correct == 'P' ? 'Q' : 'P';
+      for (Representation target_storage : representations) {
+        for (Grid_Generator::Type old_kind : kinds) {
+          Grid_Generator target =
+              generator(old_kind, Coordinates{1, -2}, 3, target_storage);
+          std::istringstream invalid(mismatched);
+          if (target.ascii_load(invalid))
+            return false;
+          std::istringstream replacement(output.str() + " trailing");
+          std::string trailing;
+          if (!target.ascii_load(replacement) || !target.OK() ||
+              !same_fields(target, source) ||
+              target.representation() != target_storage ||
+              !matches_geometry(target, kind, Coordinates{2, -1}, 2) ||
+              !(replacement >> trailing) || trailing != "trailing" ||
+              !same_fields(source, saved))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -498,4 +538,5 @@ BEGIN_MAIN
   DO_TEST(reloadable_grid_generators_and_systems);
   DO_TEST(grid_generator_output_and_diagnostics);
   DO_TEST(divisor_replacement_rejects_lines);
+  DO_TEST(grid_reload_rejects_kind_field_mismatches);
 END_MAIN

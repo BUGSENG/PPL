@@ -450,6 +450,59 @@ backing_allocation_failure_preserves_source() {
   return backing_allocation_failures<Dense_Row>() && backing_allocation_failures<Sparse_Row>();
 }
 
+template <typename Row> bool matrix_reload_width_type() {
+  std::vector<std::string> invalid;
+  std::vector<std::string> valid;
+  if constexpr (std::is_same_v<Row, Dense_Row>) {
+    invalid = {"1 x 2 size 1 7",
+               "1 x 2 size 3 7 0 0",
+               "2 x 2 size 2 7 0 size 1 -3",
+               "2 x 2 size 2 7 0 size 3 0 -3 0",
+               "1 x 0 size 1 7",
+               "1 x 2 size 2 7"};
+    valid = {"0 x 2 trailing", "2 x 0 size 0 size 0 trailing",
+             "2 x 2 size 2 7 0 size 2 0 -3 trailing"};
+  } else {
+    invalid = {"1 x 2 size 1 elements 1 [ 0 ]= 7",
+               "1 x 2 size 3 elements 1 [ 0 ]= 7",
+               "2 x 2 size 2 elements 1 [ 0 ]= 7 size 1 elements 1 [ 0 ]= -3",
+               "2 x 2 size 2 elements 1 [ 0 ]= 7 size 3 elements 1 [ 1 ]= -3",
+               "1 x 0 size 1 elements 1 [ 0 ]= 7",
+               "1 x 2 size 2 elements 1 [ 1 ]="};
+    valid = {"0 x 2 trailing",
+             "2 x 0 size 0 elements 0 size 0 elements 0 trailing",
+             "2 x 2 size 2 elements 1 [ 0 ]= 7 size 2 elements 1 [ 1 ]= -3 "
+             "trailing"};
+  }
+  for (const std::string& record : invalid) {
+    Matrix<Row> target(2, 3);
+    std::istringstream input(record);
+    if (target.ascii_load(input))
+      return false;
+  }
+  for (unsigned i = 0; i != valid.size(); ++i) {
+    Matrix<Row> target(3, 1);
+    std::istringstream input(valid[i]);
+    Array expected(i == 0 ? 0 : 2, i == 1 ? 0 : 2);
+    if (i == 2) {
+      expected.rows[0][0] = 7;
+      expected.rows[1][1] = -3;
+    }
+    std::string trailing;
+    if (!target.ascii_load(input) || !matches(target, expected) ||
+        !(input >> trailing) || trailing != "trailing")
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000374 Checks each row width agrees with the header,
+    including later mismatches, zero extents and child-load failure. */
+bool matrix_reload_rejects_inconsistent_widths() {
+  return matrix_reload_width_type<Dense_Row>() &&
+         matrix_reload_width_type<Sparse_Row>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -461,4 +514,5 @@ BEGIN_MAIN
   DO_TEST(row_views_invariants_and_memory);
   DO_TEST(equality_ascii_replacement_and_retry);
   DO_TEST(backing_allocation_failure_preserves_source);
+  DO_TEST(matrix_reload_rejects_inconsistent_widths);
 END_MAIN
