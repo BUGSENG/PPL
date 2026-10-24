@@ -42,7 +42,7 @@ bool single_family(bool backward,bool generalized){
       for(Relation_Symbol rel:relations){
         if(!generalized&&rel!=EQUAL)continue;
         const Linear_Expression expr=expression(e);const Coefficient denominator(divisor);const Coefficient saved_denominator=denominator;const std::string saved=record(expr);
-        Rational_Box result=box(entry,classified);const Product expected=single(entry,k,e,divisor,rel,backward);
+        Rational_Box result=box(entry,classified);const Product expected=Box_Affine_Oracle::single(entry,k,e,divisor,rel,backward);
         if(generalized){if(backward)result.generalized_affine_preimage(Variable(k),rel,expr,denominator);else result.generalized_affine_image(Variable(k),rel,expr,denominator);}
         else{if(backward)result.affine_preimage(Variable(k),expr,denominator);else result.affine_image(Variable(k),expr,denominator);}
         if(generalized&&rel==EQUAL){Rational_Box ordinary=box(entry,classified);if(backward)ordinary.affine_preimage(Variable(k),expr,denominator);else ordinary.affine_image(Variable(k),expr,denominator);if(result!=ordinary)return false;}
@@ -99,10 +99,10 @@ bool bounded_preimages(){return bounded_family(true);}
     @verifies PPL-SPEC-001028 Checks the independent model against literal ranges and concrete predecessor/successor witnesses. */
 bool oracle_controls(){
   const Product entry{{bounded(-1,2),bounded(3,5)},false};const Linear e{{2,-3},2,0};
-  if(!same(single(entry,0,e,3,EQUAL,false),Product{{bounded(-5,-1),bounded(3,5)},false})
-      ||!same(single(entry,0,e,3,EQUAL,true),Product{{bounded(2,q(19,2)),bounded(3,5)},false}))return false;
+  if(!same(Box_Affine_Oracle::single(entry,0,e,3,EQUAL,false),Product{{bounded(-5,-1),bounded(3,5)},false})
+      ||!same(Box_Affine_Oracle::single(entry,0,e,3,EQUAL,true),Product{{bounded(2,q(19,2)),bounded(3,5)},false}))return false;
   const Product target{{bounded(1,2),bounded(0,1)},false};const Linear other{{0,2},1,0};
-  if(!same(single(target,0,other,1,EQUAL,true),Product{{Axis{},bounded(0,q(1,2))},false}))return false;
+  if(!same(Box_Affine_Oracle::single(target,0,other,1,EQUAL,true),Product{{Axis{},bounded(0,q(1,2))},false}))return false;
   const Linear lower{{0,0},-4,0},upper{{0,0},-8,0};
   if(!same(bounded_image(entry,0,lower,upper,-2,false),Product{{bounded(2,4),bounded(3,5)},false})
       ||!empty(bounded_image(entry,0,upper,lower,-2,false)))return false;
@@ -127,7 +127,7 @@ bool defaults_representations_and_borrowing(){
       Rational_Box a=box(entry),b=box(entry);if(backward){a.affine_preimage(Variable(0),expr);b.affine_preimage(Variable(0),expr,Coefficient(1));}else{a.affine_image(Variable(0),expr);b.affine_image(Variable(0),expr,Coefficient(1));}
       if(a!=b)return false;
       Rational_Box alias=box(entry);if(backward)alias.affine_preimage(Variable(0),expr,borrowed);else alias.affine_image(Variable(0),expr,borrowed);
-      if(!valid_result(alias,single(entry,0,data,-2,EQUAL,backward),true))return false;
+      if(!valid_result(alias,Box_Affine_Oracle::single(entry,0,data,-2,EQUAL,backward),true))return false;
       for(Relation_Symbol rel:relations){a=box(entry);b=box(entry);if(backward){a.generalized_affine_preimage(Variable(0),rel,expr);b.generalized_affine_preimage(Variable(0),rel,expr,Coefficient(1));}else{a.generalized_affine_image(Variable(0),rel,expr);b.generalized_affine_image(Variable(0),rel,expr,Coefficient(1));}if(a!=b)return false;}
       const Linear_Expression lower=expr-2,upper=expr+3;a=box(entry);b=box(entry);if(backward){a.bounded_affine_preimage(Variable(0),lower,upper);b.bounded_affine_preimage(Variable(0),lower,upper,Coefficient(1));}else{a.bounded_affine_image(Variable(0),lower,upper);b.bounded_affine_image(Variable(0),lower,upper,Coefficient(1));}if(a!=b)return false;
     }
@@ -191,9 +191,9 @@ bool integral_endpoint_profiles(){
   const Product entry{{bounded(-1,2),bounded(1,3)},false};const Linear data{{3,-2},1,0};
   const Linear_Expression expr=expression(data);
   Box<Integer_Interval> image(box(entry));image.affine_image(Variable(0),expr,2);
-  if(!image.OK()||!subset(single(entry,0,data,2,EQUAL,false),observe(image)))return false;
+  if(!image.OK()||!subset(Box_Affine_Oracle::single(entry,0,data,2,EQUAL,false),observe(image)))return false;
   Box<Integer_Interval> preimage(box(entry));preimage.affine_preimage(Variable(0),expr,-2);
-  return preimage.OK()&&subset(single(entry,0,data,-2,EQUAL,true),observe(preimage));
+  return preimage.OK()&&subset(Box_Affine_Oracle::single(entry,0,data,-2,EQUAL,true),observe(preimage));
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 struct Rounding_Scope{
