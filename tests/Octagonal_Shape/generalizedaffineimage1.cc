@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <initializer_list>
+#include <limits>
 
 namespace {
 
@@ -1406,6 +1407,331 @@ bool nonrational_lower_images_preserve_prior_donor_zero_precision() {
   return ok;
 }
 
+#ifdef PPL_GMP_INTEGERS
+// Keep these large-denominator controls independent of the configured test
+// scalar. Bounded Coefficient configurations cannot represent their inputs.
+// The oracle consists only of unchanged donor cuts and a rational post-state
+// inequality; it never invokes an affine transfer on a reference domain.
+template <typename Raw>
+bool
+check_denominator_image(const char* type_name, dimension_type target_id,
+                        int lower, int upper,
+                        const Coefficient& coefficient,
+                        const Coefficient& denominator,
+                        Relation_Symbol relation) {
+  const Variable A(target_id), B(1-target_id);
+  Constraint_System input;
+  input.insert(A == 7);
+  input.insert(B >= lower);
+  input.insert(B <= upper);
+  Coefficient divisor(denominator), normalized_coefficient(coefficient);
+  if (divisor < 0) {
+    neg_assign(divisor);
+    neg_assign(normalized_coefficient);
+  }
+  C_Polyhedron frame(2);
+  frame.add_constraint(B >= lower);
+  frame.add_constraint(B <= upper);
+  C_Polyhedron exact(frame);
+  exact.add_constraint(relation == LESS_OR_EQUAL
+                       ? divisor*A <= normalized_coefficient*B
+                       : divisor*A >= normalized_coefficient*B);
+  const bool upper_endpoint = (relation == LESS_OR_EQUAL)
+    == (normalized_coefficient > 0);
+  C_Polyhedron endpoint(exact);
+  endpoint.add_constraint(B == (upper_endpoint ? upper : lower));
+  endpoint.add_constraint(divisor*A == normalized_coefficient*B);
+
+  Octagonal_Shape<Raw> actual(input);
+  const Linear_Expression expression(coefficient*B);
+  actual.generalized_affine_image(A, relation, expression, denominator);
+  const bool bounded = relation == LESS_OR_EQUAL
+    ? actual.bounds_from_above(A) : actual.bounds_from_below(A);
+  const C_Polyhedron represented(actual.constraints());
+  const bool sound = represented.contains(exact);
+  const bool retains_endpoint = represented.contains(endpoint);
+  const bool preserves_frame = frame.contains(represented);
+  const bool ok = !endpoint.is_empty() && sound && retains_endpoint
+    && preserves_frame && bounded && actual.OK();
+  if (!ok) {
+    nout << "denominator image: type=" << type_name << " target=" << target_id
+         << " donor=[" << lower << ',' << upper << "] coefficient="
+         << coefficient << " denominator=" << denominator
+         << " relation=" << relation << " sound=" << sound
+         << " endpoint=" << retains_endpoint << " frame=" << preserves_frame
+         << " bounded=" << bounded << '\n';
+    print_constraints(actual, "Actual directed-denominator image");
+    print_constraints(exact, "Independent rational image");
+    print_constraints(endpoint, "Required exact rational endpoint");
+  }
+  return ok;
+}
+
+template <typename Raw>
+bool
+finite_denominator_matrix(const char* type_name, unsigned precision) {
+  Coefficient power(1);
+  power <<= precision;
+  struct Donor_Range {
+    int lower;
+    int upper;
+  };
+  const Donor_Range negative{-2, -1}, zero{0, 0}, positive{1, 2};
+  unsigned cases = 0;
+  // At 2^p+1 the divisor needs rounding, while the power-of-two numerator
+  // stays exact. Cross both relations, signs, axes and finite donor signs.
+  for (int denominator_sign : {-1, 1}) {
+    for (int coefficient_sign : {-1, 1}) {
+      for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+        for (dimension_type target : {dimension_type(0), dimension_type(1)}) {
+          for (const Donor_Range& state : {negative, zero, positive}) {
+            ++cases;
+            if (!check_denominator_image<Raw>(type_name, target,
+                  state.lower, state.upper, coefficient_sign*power,
+                  denominator_sign*(power+1), relation)) return false;
+          }
+        }
+      }
+    }
+  }
+  // Neighboring exactly representable, unit-ratio and inexact divisors
+  // provide boundary controls without repeating the entire sign matrix.
+  for (int offset : {-1, 0, 3}) {
+    for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+      for (dimension_type target : {dimension_type(0), dimension_type(1)}) {
+        const Donor_Range& state = offset < 0 ? negative
+          : offset == 0 ? zero : positive;
+        const int coefficient_sign = target == 0 ? -1 : 1;
+        const int denominator_sign = offset == 0 ? -1 : 1;
+        ++cases;
+        if (!check_denominator_image<Raw>(type_name, target,
+              state.lower, state.upper, coefficient_sign*power,
+              denominator_sign*(power+offset), relation)) return false;
+      }
+    }
+  }
+  nout << "finite denominator controls: type=" << type_name
+       << " cases=" << cases << '\n';
+  return true;
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename Raw>
+bool
+overflow_denominator_matrix(const char* type_name) {
+  Coefficient power(1);
+  power <<= std::numeric_limits<Raw>::digits + 1;
+  unsigned cases = 0;
+  // The first exponent is still finite; the next crosses the native range.
+  // The exact power-of-two numerator cannot suffer coefficient rounding.
+  for (int offset : {-1, 0}) {
+    Coefficient divisor(1);
+    divisor <<= std::numeric_limits<Raw>::max_exponent + offset;
+    ++divisor;
+    for (int denominator_sign : {-1, 1}) {
+      for (int coefficient_sign : {-1, 1}) {
+        for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+          for (dimension_type target : {dimension_type(0), dimension_type(1)}) {
+            const int value = target == 1 ? 0
+              : relation == LESS_OR_EQUAL ? -1 : 1;
+            ++cases;
+            if (!check_denominator_image<Raw>(type_name, target, value, value,
+                  coefficient_sign*power, denominator_sign*divisor, relation))
+              return false;
+          }
+        }
+      }
+    }
+  }
+  Coefficient far_divisor(1);
+  far_divisor <<= std::numeric_limits<Raw>::max_exponent + 8;
+  ++far_divisor;
+  ++cases;
+  if (!check_denominator_image<Raw>(type_name, 0, 1, 1, power, far_divisor,
+                                    GREATER_OR_EQUAL)) return false;
+  nout << "range-crossing denominator controls: type=" << type_name
+       << " cases=" << cases << '\n';
+  return true;
+}
+
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+template <typename Raw>
+bool
+signed_integral_denominator_matrix(const char* type_name) {
+  Coefficient native_max;
+  assign_r(native_max, (std::numeric_limits<Raw>::max)(), ROUND_NOT_NEEDED);
+  const Coefficient divisors[] = {Coefficient(2), native_max-1, native_max+1};
+  unsigned cases = 0;
+  for (const Coefficient& divisor : divisors) {
+    for (int denominator_sign : {-1, 1}) {
+      for (int coefficient_sign : {-1, 1}) {
+        for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+          for (int value : {-1, 1}) {
+            const dimension_type target = coefficient_sign > 0 ? 0 : 1;
+            ++cases;
+            if (!check_denominator_image<Raw>(type_name, target, value, value,
+                  Coefficient(coefficient_sign), denominator_sign*divisor,
+                  relation)) return false;
+          }
+        }
+      }
+    }
+  }
+  for (dimension_type target : {dimension_type(0), dimension_type(1)}) {
+    for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+      ++cases;
+      if (!check_denominator_image<Raw>(type_name, target, 0, 0, Coefficient(1),
+                                       -(native_max+1), relation)) return false;
+    }
+  }
+  nout << "signed integral denominator controls: type=" << type_name
+       << " cases=" << cases << '\n';
+  return true;
+}
+
+template <typename Raw>
+bool
+unbounded_donor_denominator_matrix(const char* type_name, unsigned precision) {
+  Coefficient power(1);
+  power <<= precision + 1;
+  const Coefficient divisor = power + 1;
+  unsigned cases = 0;
+  for (dimension_type target : {dimension_type(0), dimension_type(2)}) {
+    const Variable A(target), B((target+1)%3), C((target+2)%3);
+    const int value = target == 0 ? -1 : 1;
+    for (int unit_sign : {-1, 1}) {
+      for (int denominator_sign : {-1, 1}) {
+        for (int coefficient_sign : {-1, 1}) {
+          for (Relation_Symbol relation : {LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
+            for (bool self : {false, true}) {
+              const Coefficient denominator = denominator_sign*divisor;
+              const Linear_Expression expression(unit_sign*denominator*B
+                + denominator_sign*coefficient_sign*power*(self ? A : C));
+              const Coefficient rest
+                = coefficient_sign*power*(self ? 7 : value);
+              Constraint_System input;
+              input.insert(A == 7);
+              input.insert(C == value);
+              C_Polyhedron frame(3);
+              frame.add_constraint(C == value);
+              C_Polyhedron exact(frame);
+              exact.add_constraint(relation == LESS_OR_EQUAL
+                ? divisor*(A-unit_sign*B) <= rest
+                : divisor*(A-unit_sign*B) >= rest);
+              C_Polyhedron endpoint(exact);
+              endpoint.add_constraint(B == 0);
+              endpoint.add_constraint(divisor*(A-unit_sign*B) == rest);
+              Octagonal_Shape<Raw> actual(3);
+              actual.add_constraints(input);
+              actual.generalized_affine_image(A, relation, expression,
+                                             denominator);
+              const bool bounded = relation == LESS_OR_EQUAL
+                ? actual.bounds_from_above(A-unit_sign*B)
+                : actual.bounds_from_below(A-unit_sign*B);
+              const C_Polyhedron represented(actual.constraints());
+              ++cases;
+              if (!actual.OK() || endpoint.is_empty() || !bounded
+                  || !represented.contains(exact)
+                  || !represented.contains(endpoint)
+                  || !frame.contains(represented)) {
+                nout << "unbounded donor denominator: type=" << type_name
+                     << " target=" << target << " relation=" << relation
+                     << " donor coefficient=" << unit_sign
+                     << " self=" << self << " denominator=" << denominator
+                     << " rest=" << rest << '\n';
+                print_constraints(actual, "Actual unbounded-donor image");
+                print_constraints(exact, "Independent rational relation");
+                print_constraints(endpoint,
+                                  "Required rational relation endpoint");
+                return false;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  nout << "unbounded donor denominator controls: type=" << type_name
+       << " cases=" << cases << '\n';
+  return true;
+}
+
+#if PPL_SUPPORTED_FLOAT
+bool
+float_denominator_rounding_preserves_exact_image_endpoints() {
+  return finite_denominator_matrix<float>("float",
+                                          std::numeric_limits<float>::digits)
+    && overflow_denominator_matrix<float>("float");
+}
+#endif // PPL_SUPPORTED_FLOAT
+
+#if PPL_SUPPORTED_DOUBLE
+bool
+double_denominator_rounding_preserves_exact_image_endpoints() {
+  return finite_denominator_matrix<double>("double",
+                                           std::numeric_limits<double>::digits)
+    && overflow_denominator_matrix<double>("double");
+}
+
+bool
+small_positive_fraction_below_one_keeps_its_rational_endpoint() {
+  Coefficient numerator(1);
+  numerator <<= std::numeric_limits<double>::digits + 1;
+  return check_denominator_image<double>("double witness", 0, 1, 1, numerator,
+                                        numerator+1, GREATER_OR_EQUAL);
+}
+#endif // PPL_SUPPORTED_DOUBLE
+
+#if PPL_SUPPORTED_LONG_DOUBLE
+bool
+long_double_denominator_rounding_preserves_exact_image_endpoints() {
+  return finite_denominator_matrix<long double>("long double",
+           std::numeric_limits<long double>::digits)
+    && overflow_denominator_matrix<long double>("long double");
+}
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+
+bool
+exact_rational_denominators_retain_their_required_endpoints() {
+  return finite_denominator_matrix<mpq_class>("mpq_class", 53);
+}
+
+bool
+exact_integer_denominators_retain_their_required_endpoints() {
+  return finite_denominator_matrix<mpz_class>("mpz_class", 53);
+}
+
+bool
+narrow_signed_denominators_round_within_their_finite_range() {
+  return signed_integral_denominator_matrix<signed char>("signed char");
+}
+
+bool
+wide_signed_denominators_round_within_their_finite_range() {
+  return signed_integral_denominator_matrix<long long>("long long");
+}
+
+bool
+one_free_donor_retains_relations_from_finite_and_self_residuals() {
+  bool ok = unbounded_donor_denominator_matrix<mpq_class>("mpq_class", 53)
+    && unbounded_donor_denominator_matrix<mpz_class>("mpz_class", 53);
+#if PPL_SUPPORTED_FLOAT
+  ok = unbounded_donor_denominator_matrix<float>("float",
+         std::numeric_limits<float>::digits) && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = unbounded_donor_denominator_matrix<double>("double",
+         std::numeric_limits<double>::digits) && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = unbounded_donor_denominator_matrix<long double>("long double",
+         std::numeric_limits<long double>::digits) && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+#endif // defined(PPL_GMP_INTEGERS)
+
 } // namespace
 
 BEGIN_MAIN
@@ -1464,4 +1790,21 @@ BEGIN_MAIN
   DO_TEST(positive_self_lower_images_preserve_bounded_old_coordinate_supports);
   DO_TEST(negative_self_lower_images_preserve_bounded_old_coordinate_supports);
   DO_TEST(nonrational_lower_images_preserve_prior_donor_zero_precision);
+#ifdef PPL_GMP_INTEGERS
+#if PPL_SUPPORTED_FLOAT
+  DO_TEST(float_denominator_rounding_preserves_exact_image_endpoints);
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  DO_TEST(double_denominator_rounding_preserves_exact_image_endpoints);
+  DO_TEST(small_positive_fraction_below_one_keeps_its_rational_endpoint);
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(long_double_denominator_rounding_preserves_exact_image_endpoints);
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  DO_TEST(exact_rational_denominators_retain_their_required_endpoints);
+  DO_TEST(exact_integer_denominators_retain_their_required_endpoints);
+  DO_TEST(narrow_signed_denominators_round_within_their_finite_range);
+  DO_TEST(wide_signed_denominators_round_within_their_finite_range);
+  DO_TEST(one_free_donor_retains_relations_from_finite_and_self_residuals);
+#endif // defined(PPL_GMP_INTEGERS)
 END_MAIN

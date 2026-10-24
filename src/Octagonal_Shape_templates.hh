@@ -8184,15 +8184,19 @@ Octagonal_Shape<T>
 
       // Divide by the (sign corrected) denominator (if needed).
       if (sc_denom != 1) {
-        // Before computing the quotient, the denominator should be
-        // approximated towards zero. Since `sc_denom' is known to be
-        // positive, this amounts to rounding downwards, which is
-        // achieved as usual by rounding upwards
-        // `minus_sc_denom' and negating again the result.
-        PPL_DIRTY_TEMP(N, down_sc_denom);
-        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
-        div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
+        // An upper quotient bound needs a denominator rounded up if
+        // the numerator is negative, and down otherwise. Preserve the
+        // existing upward-only operations when rounding down.
+        PPL_DIRTY_TEMP(N, approx_sc_denom);
+        if (!std::numeric_limits<coefficient_type_base>::is_bounded
+            || sum >= 0) {
+          assign_r(approx_sc_denom, minus_sc_denom, ROUND_UP);
+          neg_assign_r(approx_sc_denom, approx_sc_denom, ROUND_UP);
+        }
+        else {
+          assign_r(approx_sc_denom, sc_denom, ROUND_UP);
+        }
+        div_assign_r(sum, sum, approx_sc_denom, ROUND_UP);
       }
 
       if (pinf_count == 0) {
@@ -8287,15 +8291,19 @@ Octagonal_Shape<T>
 
       // Divide by the (sign corrected) denominator (if needed).
       if (sc_denom != 1) {
-        // Before computing the quotient, the denominator should be
-        // approximated towards zero. Since `sc_denom' is known to be
-        // positive, this amounts to rounding downwards, which is
-        // achieved as usual by rounding upwards
-        // `minus_sc_denom' and negating again the result.
-        PPL_DIRTY_TEMP(N, down_sc_denom);
-        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
-        div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
+        // An upper quotient bound needs a denominator rounded up if
+        // the numerator is negative, and down otherwise. Preserve the
+        // existing upward-only operations when rounding down.
+        PPL_DIRTY_TEMP(N, approx_sc_denom);
+        if (!std::numeric_limits<coefficient_type_base>::is_bounded
+            || sum >= 0) {
+          assign_r(approx_sc_denom, minus_sc_denom, ROUND_UP);
+          neg_assign_r(approx_sc_denom, approx_sc_denom, ROUND_UP);
+        }
+        else {
+          assign_r(approx_sc_denom, sc_denom, ROUND_UP);
+        }
+        div_assign_r(sum, sum, approx_sc_denom, ROUND_UP);
       }
 
       if (pinf_count == 0) {
