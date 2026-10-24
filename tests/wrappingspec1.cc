@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "wrappingoracle.hh"
 #include <cfenv>
+#include <memory>
 namespace {
 using namespace Wrapping_Oracle;
 /*! @verifies PPL-SPEC-001041
@@ -206,6 +207,254 @@ bool finite_range_and_checked_information() {
   }
   return true;
 }
+bool entry_refinement_result(
+    const Axis& actual, const Axis& entry, const Axis& refinement,
+    Bounded_Integer_Type_Representation representation) {
+  const Axis expected = integer_image(entry, refinement, representation);
+  return subset(expected, actual) && subset(actual, refinement);
+}
+template <typename I> bool wrapping_alias_profile() {
+  std::vector<Axis> entries = {
+      bounded(257, 257),         bounded(-257, -257),
+      bounded(0, 256),           bounded(0, 3),
+      bounded(0, 3, true, true), Axis{},
+      ray(257, true, false),     ray(-257, false, false)};
+  if constexpr (I::info_type::may_be_empty) {
+    entries.push_back(bounded(254, 257));
+    entries.push_back(bounded(126, 130));
+  }
+  for (auto r : {UNSIGNED, SIGNED_2_COMPLEMENT})
+    for (const Axis& entry : entries) {
+      if (I::info_type::store_open ||
+          (!entry.lower_open && !entry.upper_open) || entry.lower_infinite ||
+          entry.upper_infinite) {
+        I self = interval<I>(entry);
+        const Axis before = axis(self);
+        const Axis expected = integer_image(before, before, r);
+        if (I::info_type::may_be_empty || !empty(expected)) {
+          I control = interval<I>(entry);
+          const I copied_refinement = interval<I>(entry);
+          self.wrap_assign(BITS_8, r, self);
+          control.wrap_assign(BITS_8, r, copied_refinement);
+          if (!self.OK() || !control.OK() ||
+              !entry_refinement_result(axis(self), before, before, r) ||
+              !same(Product{{axis(self)}, false},
+                    Product{{axis(control)}, false}) ||
+              !same(Product{{axis(copied_refinement)}, false},
+                    Product{{before}, false}))
+            return false;
+        }
+      }
+      for (bool upper : {false, true}) {
+        I value = interval<I>(entry);
+        const Axis before = axis(value);
+        if (upper ? before.upper_infinite : before.lower_infinite)
+          continue;
+        const auto& borrowed = upper ? value.upper() : value.lower();
+        const typename I::boundary_type copied(borrowed);
+        const mpq_class boundary = upper ? before.upper : before.lower;
+        const Axis refinement = bounded(boundary, boundary);
+        if (!I::info_type::may_be_empty &&
+            empty(integer_image(before, refinement, r)))
+          continue;
+        I control = interval<I>(entry);
+        value.wrap_assign(BITS_8, r, borrowed);
+        control.wrap_assign(BITS_8, r, copied);
+        mpq_class saved;
+        assign_r(saved, copied, ROUND_NOT_NEEDED);
+        if (!value.OK() || !control.OK() || saved != boundary ||
+            !entry_refinement_result(axis(value), before, refinement, r) ||
+            !same(Product{{axis(value)}, false},
+                  Product{{axis(control)}, false}))
+          return false;
+      }
+    }
+  for (auto r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    I value(0);
+    value.join_assign(3);
+    value.wrap_assign(BITS_8, r, 1);
+    if (!value.OK() || !value.is_singleton() || !value.contains(1))
+      return false;
+  }
+  if constexpr (I::info_type::may_be_empty) {
+    for (auto r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+      I self(0);
+      self.assign(EMPTY);
+      if (!(self.wrap_assign(BITS_8, r, self) & I_EMPTY) || !self.is_empty())
+        return false;
+      const I refinement(1);
+      I empty_value(0);
+      empty_value.assign(EMPTY);
+      if (!(empty_value.wrap_assign(BITS_8, r, refinement) & I_EMPTY) ||
+          !empty_value.is_empty() || !refinement.contains(1))
+        return false;
+      if (!(empty_value.wrap_assign(BITS_8, r, 1) & I_EMPTY) ||
+          !empty_value.is_empty())
+        return false;
+      if (!(empty_value.wrap_assign(BITS_8, r, refinement.lower()) & I_EMPTY) ||
+          !empty_value.is_empty())
+        return false;
+    }
+  }
+  return true;
+}
+struct Nonempty_Wrap_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool may_be_empty = false;
+};
+using Nonempty_Wrap_Info = Interval_Info_Bitset<unsigned, Nonempty_Wrap_Policy>;
+using Checked_Wrap_Number =
+    Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
+using Checked_Wrap_Interval =
+    Interval<Checked_Wrap_Number, Rational_Interval_Info>;
+/*! @verifies PPL-SPEC-001042 */
+bool entry_refinement_aliases() {
+  bool okay = wrapping_alias_profile<Rational_Interval>() &&
+              wrapping_alias_profile<Integer_Interval>() &&
+              wrapping_alias_profile<Interval<int, Integer_Interval_Info>>() &&
+              wrapping_alias_profile<
+                  Interval<mpq_class, Exact_Checked_Interval_Info>>() &&
+              wrapping_alias_profile<Interval<int, Rational_Interval_Info>>() &&
+              wrapping_alias_profile<Checked_Wrap_Interval>() &&
+              wrapping_alias_profile<Interval<mpq_class, Nonempty_Wrap_Info>>();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if (std::fegetenv(&saved) != 0 || std::fesetround(FE_UPWARD) != 0)
+    return false;
+  try {
+#if PPL_SUPPORTED_FLOAT
+    okay = wrapping_alias_profile<
+               Interval<float, Floating_Real_Open_Interval_Info>>() &&
+           okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    okay = wrapping_alias_profile<
+               Interval<double, Floating_Real_Open_Interval_Info>>() &&
+           okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    okay = wrapping_alias_profile<
+               Interval<long double, Floating_Real_Open_Interval_Info>>() &&
+           okay;
+#endif
+  } catch (...) {
+    std::fesetenv(&saved);
+    throw;
+  }
+  okay = std::fegetround() == FE_UPWARD && okay;
+  okay = std::fesetenv(&saved) == 0 && okay;
+#endif
+  return okay;
+}
+struct Wrapping_Prefix {
+  virtual ~Wrapping_Prefix() = default;
+  unsigned marker = 71;
+};
+struct Derived_Wrapping_Interval : Wrapping_Prefix, Rational_Interval {
+  explicit Derived_Wrapping_Interval(int value) : Rational_Interval(value) {
+  }
+  Derived_Wrapping_Interval* operator&() {
+    return nullptr;
+  }
+  const Derived_Wrapping_Interval* operator&() const {
+    return nullptr;
+  }
+  bool OK() const {
+    return Rational_Interval::OK();
+  }
+};
+/*! @verifies PPL-SPEC-001042 */
+bool derived_and_distinct_refinements() {
+  for (auto r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Derived_Wrapping_Interval derived(257);
+    Rational_Interval& base = derived;
+    if (static_cast<const void*>(std::addressof(derived)) ==
+        static_cast<const void*>(std::addressof(base)))
+      return false;
+    base.wrap_assign(BITS_8, r, derived);
+    if (!base.OK() || !base.is_empty() || derived.marker != 71)
+      return false;
+    const Derived_Wrapping_Interval refinement(257);
+    Rational_Interval value(257);
+    value.wrap_assign(BITS_8, r, refinement);
+    if (!value.is_empty() || refinement.lower() != 257 ||
+        refinement.upper() != 257 || refinement.marker != 71)
+      return false;
+    Derived_Wrapping_Interval empty(0);
+    empty.assign(EMPTY);
+    Rational_Interval& empty_base = empty;
+    if (!(empty_base.wrap_assign(BITS_8, r, empty) & I_EMPTY) ||
+        !empty_base.is_empty() || empty.marker != 71)
+      return false;
+    if (!(empty_base.wrap_assign(BITS_8, r, refinement) & I_EMPTY) ||
+        !empty_base.is_empty())
+      return false;
+    const Integer_Interval other_refinement(3);
+    for (const Axis& entry : std::vector<Axis>{
+             bounded(257, 257), bounded(0, 256), Axis{}, bounded(1, 0)}) {
+      Rational_Interval result = interval<Rational_Interval>(entry);
+      result.wrap_assign(BITS_8, r, other_refinement);
+      if (!result.OK() ||
+          !entry_refinement_result(axis(result), entry, bounded(3, 3), r) ||
+          other_refinement.lower() != 3 || other_refinement.upper() != 3)
+        return false;
+    }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001042 */
+bool borrowed_refinement_subobjects() {
+  Axis unbounded;
+  unbounded.lower_infinite = false;
+  unbounded.lower = q(1, 2);
+  unbounded.lower_open = false;
+  for (auto r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    Rational_Interval empty_value(0);
+    empty_value.assign(EMPTY);
+    const mpz_class independent_refinement(2);
+    if (!(empty_value.wrap_assign(BITS_8, r, independent_refinement) & I_EMPTY) ||
+        !empty_value.is_empty())
+      return false;
+    for (bool upper : {false, true}) {
+      Rational_Interval value(257);
+      const mpz_class& borrowed =
+          upper ? value.upper().get_num() : value.lower().get_num();
+      const mpz_class copied(borrowed);
+      Rational_Interval control(257);
+      value.wrap_assign(BITS_8, r, borrowed);
+      control.wrap_assign(BITS_8, r, copied);
+      if (!value.OK() || !value.is_empty() || !control.is_empty() ||
+          copied != 257)
+        return false;
+      Checked_Wrap_Interval checked(257), checked_control(257);
+      const int& raw =
+          upper ? checked.upper().raw_value() : checked.lower().raw_value();
+      const int raw_copy = raw;
+      checked.wrap_assign(BITS_8, r, raw);
+      checked_control.wrap_assign(BITS_8, r, raw_copy);
+      if (!checked.OK() || !checked.is_empty() || !checked_control.is_empty() ||
+          raw_copy != 257)
+        return false;
+    }
+    for (const Axis& entry :
+         std::vector<Axis>{unbounded, bounded(q(1, 2), q(1025, 2))})
+      for (bool upper : {false, true}) {
+        if (upper && entry.upper_infinite)
+          continue;
+        Rational_Interval value = interval<Rational_Interval>(entry),
+                          control = interval<Rational_Interval>(entry);
+        const mpz_class& borrowed =
+            upper ? value.upper().get_den() : value.lower().get_den();
+        const mpz_class copied(borrowed);
+        value.wrap_assign(BITS_8, r, borrowed);
+        control.wrap_assign(BITS_8, r, copied);
+        if (!value.OK() || !value.is_singleton() || value.lower() != 2 ||
+            !control.is_singleton() || control.lower() != 2 || copied != 2 ||
+            !entry_refinement_result(axis(value), entry, bounded(2, 2), r))
+          return false;
+      }
+  }
+  return true;
+}
 } // namespace
 BEGIN_MAIN
   DO_TEST(all_width_residues);
@@ -215,4 +464,7 @@ BEGIN_MAIN
   DO_TEST(box_overflow_and_guards);
   DO_TEST(wide_limits_flags_and_validation);
   DO_TEST(finite_range_and_checked_information);
+  DO_TEST(entry_refinement_aliases);
+  DO_TEST(derived_and_distinct_refinements);
+  DO_TEST(borrowed_refinement_subobjects);
 END_MAIN

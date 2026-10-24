@@ -48,6 +48,37 @@ bool numerical_wrapping() {
   distinct.wrap_assign(PPL::BITS_8,PPL::UNSIGNED,refinement);
   return distinct.is_empty()&&refinement.lower()==257;
 }
+/*! @verifies PPL-SPEC-001042 */
+bool installed_entry_refinements() {
+  for (auto representation : {PPL::UNSIGNED, PPL::SIGNED_2_COMPLEMENT}) {
+    PPL::Rational_Interval self(257);
+    self.wrap_assign(PPL::BITS_8, representation, self);
+    if (!self.OK() || !self.is_empty())
+      return false;
+    for (bool upper : {false, true}) {
+      PPL::Rational_Interval value(257), control(257);
+      const mpq_class& borrowed = upper ? value.upper() : value.lower();
+      const mpq_class copied(borrowed);
+      value.wrap_assign(PPL::BITS_8, representation, borrowed);
+      control.wrap_assign(PPL::BITS_8, representation, copied);
+      if (!value.OK() || !value.is_empty() || !control.is_empty() ||
+          copied != 257)
+        return false;
+    }
+    PPL::Rational_Interval unbounded(mpq_class(1, 2));
+    unbounded.upper_extend();
+    const mpz_class& denominator = unbounded.lower().get_den();
+    const mpz_class copied_denominator(denominator);
+    PPL::Rational_Interval control(unbounded);
+    unbounded.wrap_assign(PPL::BITS_8, representation, denominator);
+    control.wrap_assign(PPL::BITS_8, representation, copied_denominator);
+    if (!unbounded.OK() || !unbounded.is_singleton() ||
+        unbounded.lower() != 2 || !control.is_singleton() ||
+        control.lower() != 2 || copied_denominator != 2)
+      return false;
+  }
+  return true;
+}
 /*! @verifies PPL-SPEC-001043 */
 bool guarded_wrapping() {
   const PPL::Variable x(0),y(1);PPL::Rational_Box value(2);
@@ -59,7 +90,7 @@ bool guarded_wrapping() {
 }
 }
 int main() {
-  if(!numerical_wrapping())return 1;
+  if(!numerical_wrapping()||!installed_entry_refinements())return 1;
 #ifdef PPL_WRAPPING_MANUAL_INITIALIZATION
   PPL::Init context;
 #endif
