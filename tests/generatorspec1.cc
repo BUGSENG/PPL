@@ -20,6 +20,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <algorithm>
+#include <cfenv>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -495,6 +497,260 @@ generator_output_and_diagnostics() {
   return true;
 }
 
+class Generator_Metric_Rounding {
+public:
+  Generator_Metric_Rounding() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    saved = std::fegetround();
+    ready = saved != -1 && std::fesetround(FE_UPWARD) == 0;
+#endif
+  }
+  ~Generator_Metric_Rounding() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    if (saved != -1)
+      std::fesetround(saved);
+#endif
+  }
+  bool valid() const {
+    return ready;
+  }
+  bool unchanged() const {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    return std::fegetround() == FE_UPWARD;
+#else
+    return true;
+#endif
+  }
+
+private:
+  bool ready = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  int saved = -1;
+#endif
+};
+
+using Generator_Metric_Number =
+    Checked_Number<mpq_class, Extended_Number_Policy>;
+using Generator_Metric_Coordinates = std::vector<mpq_class>;
+
+template <typename Work>
+bool supplied_generator_metric(unsigned metric, Generator_Metric_Number& result,
+                               const Generator& x, const Generator& y,
+                               Rounding_Dir direction) {
+  Work running, first, second;
+  if (metric == 0)
+    return rectilinear_distance_assign(result, x, y, direction, running, first,
+                                       second);
+  if (metric == 1)
+    return euclidean_distance_assign(result, x, y, direction, running, first,
+                                     second);
+  return l_infinity_distance_assign(result, x, y, direction, running, first,
+                                    second);
+}
+
+template <typename Raw>
+bool generator_metric(unsigned metric, unsigned form,
+                      Generator_Metric_Number& result, const Generator& x,
+                      const Generator& y, Rounding_Dir direction) {
+  if (form == 0)
+    return supplied_generator_metric<Raw>(metric, result, x, y, direction);
+  if (form == 1)
+    return supplied_generator_metric<
+        Checked_Number<Raw, Extended_Number_Policy>>(metric, result, x, y,
+                                                     direction);
+  if (form == 2) {
+    if (metric == 0)
+      return rectilinear_distance_assign<Raw, mpq_class>(result, x, y,
+                                                         direction);
+    if (metric == 1)
+      return euclidean_distance_assign<Raw, mpq_class>(result, x, y, direction);
+    return l_infinity_distance_assign<Raw, mpq_class>(result, x, y, direction);
+  }
+  if (metric == 0)
+    return rectilinear_distance_assign(result, x, y, direction);
+  if (metric == 1)
+    return euclidean_distance_assign(result, x, y, direction);
+  return l_infinity_distance_assign(result, x, y, direction);
+}
+
+bool generator_metric_geometry(const Generator& value,
+                               const Generator_Metric_Coordinates& model) {
+  if (value.is_line_or_ray() || value.space_dimension() != model.size() ||
+      !value.OK())
+    return false;
+  mpq_class divisor;
+  if (assign_r(divisor, value.divisor(), ROUND_NOT_NEEDED) != V_EQ)
+    return false;
+  for (dimension_type i = 0; i != model.size(); ++i) {
+    mpq_class numerator;
+    if (assign_r(numerator, value.coefficient(Variable(i)), ROUND_NOT_NEEDED) !=
+            V_EQ ||
+        numerator / divisor != model[i])
+      return false;
+  }
+  return true;
+}
+
+// Compare L2 through exact squared inequalities, without an approximate root.
+bool generator_metric_bound(unsigned metric,
+                            const Generator_Metric_Number& result,
+                            const Generator_Metric_Coordinates& x,
+                            const Generator_Metric_Coordinates& y,
+                            Rounding_Dir direction) {
+  if (is_not_a_number(result))
+    return false;
+  if (is_plus_infinity(result))
+    return round_up(direction);
+  if (is_minus_infinity(result))
+    return false;
+  mpq_class sum = 0, squares = 0, maximum = 0;
+  for (unsigned i = 0; i != x.size(); ++i) {
+    mpq_class difference = x[i] - y[i];
+    if (difference < 0)
+      difference = -difference;
+    sum += difference;
+    squares += difference * difference;
+    if (difference > maximum)
+      maximum = difference;
+  }
+  const mpq_class value = result.raw_value();
+  if (metric == 1) {
+    if (round_down(direction))
+      return value >= 0 && value * value <= squares;
+    return value >= 0 && value * value >= squares;
+  }
+  const mpq_class exact = metric == 0 ? sum : maximum;
+  return value >= 0 &&
+         (round_down(direction) ? value <= exact : value >= exact);
+}
+
+template <typename Raw>
+bool generator_metric_pair(const Generator& x, const Generator& y,
+                           const Generator_Metric_Coordinates& left,
+                           const Generator_Metric_Coordinates& right) {
+  if (left.size() != right.size() || !generator_metric_geometry(x, left) ||
+      !generator_metric_geometry(y, right))
+    return false;
+  const Generator saved_x(x), saved_y(y);
+  for (Rounding_Dir direction :
+       {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+        ROUND_UP | ROUND_STRICT_RELATION}) {
+    for (unsigned metric = 0; metric != 3; ++metric) {
+      for (unsigned form = 0; form != 4; ++form) {
+        Generator_Metric_Number forward, backward, self;
+        if (!generator_metric<Raw>(metric, form, forward, x, y, direction) ||
+            !generator_metric_bound(metric, forward, left, right, direction) ||
+            !generator_metric<Raw>(metric, form, backward, y, x, direction) ||
+            !generator_metric_bound(metric, backward, right, left, direction) ||
+            !generator_metric<Raw>(metric, form, self, x, x, direction) ||
+            !generator_metric_bound(metric, self, left, left, direction) ||
+            !x.OK() || !y.OK() || !x.is_equal_to(saved_x) ||
+            !y.is_equal_to(saved_y) ||
+            x.representation() != saved_x.representation() ||
+            y.representation() != saved_y.representation())
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Raw> bool generator_metric_catalog() {
+  const Variable x(0), y(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    const Generator a = point(x - 2 * y, 3, representation);
+    const Generator b = closure_point(x - 2 * y, 3, representation);
+    const Generator c = point(-x + y, 3, representation);
+    const Generator negative = point(-x - 5 * y, 3, representation);
+    const Generator integral_x = point(3 * x + 0 * y, 1, representation);
+    const Generator integral_y =
+        closure_point(0 * x + 4 * y, 1, representation);
+    const Generator_Metric_Coordinates first = {mpq_class(1, 3),
+                                                mpq_class(-2, 3)};
+    const Generator_Metric_Coordinates second = {mpq_class(-1, 3),
+                                                 mpq_class(1, 3)};
+    const Generator_Metric_Coordinates below = {mpq_class(-1, 3),
+                                                mpq_class(-5, 3)};
+    if (!generator_metric_pair<Raw>(a, b, first, first) ||
+        !generator_metric_pair<Raw>(a, c, first, second) ||
+        !generator_metric_pair<Raw>(negative, negative, below, below) ||
+        !generator_metric_pair<Raw>(integral_x, integral_y, {3, 0}, {0, 4}))
+      return false;
+    const Generator zero = point(representation);
+    const Generator closure_zero = closure_point(representation);
+    if (!generator_metric_pair<Raw>(zero, closure_zero, {}, {}))
+      return false;
+    const Generator incompatible[] = {ray(x, representation),
+                                      line(x, representation),
+                                      point(x, 3, representation)};
+    for (const Generator& other : incompatible) {
+      const Generator saved(other);
+      for (unsigned metric = 0; metric != 3; ++metric) {
+        for (unsigned form = 0; form != 4; ++form) {
+          Generator_Metric_Number result;
+          if (generator_metric<Raw>(metric, form, result, a, other,
+                                    ROUND_DOWN) ||
+              !other.OK() || !other.is_equal_to(saved) ||
+              !generator_metric<Raw>(metric, form, result, zero, closure_zero,
+                                     ROUND_DOWN) ||
+              result != 0)
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+template <typename Float> bool native_generator_metric_catalog() {
+  bool good = generator_metric_catalog<Float>();
+#ifdef PPL_GMP_INTEGERS
+  if constexpr (std::numeric_limits<Float>::radix == 2) {
+    mpz_class denominator = 1;
+    mpz_mul_2exp(denominator.get_mpz_t(), denominator.get_mpz_t(),
+                 std::numeric_limits<Float>::digits + 2);
+    const Variable x(0);
+    const Generator farther =
+        point(Coefficient(denominator + 2) * x, Coefficient(denominator));
+    const Generator nearer =
+        point(Coefficient(denominator + 1) * x, Coefficient(denominator));
+    const Generator farther_negative =
+        point(-Coefficient(denominator + 2) * x, Coefficient(denominator));
+    const Generator nearer_negative =
+        point(-Coefficient(denominator + 1) * x, Coefficient(denominator));
+    mpq_class first(denominator + 2, denominator);
+    mpq_class second(denominator + 1, denominator);
+    first.canonicalize();
+    second.canonicalize();
+    good = generator_metric_pair<Float>(farther, nearer, {first}, {second}) &&
+           generator_metric_pair<Float>(farther_negative, nearer_negative,
+                                        {-first}, {-second}) &&
+           good;
+  }
+#endif
+  return good;
+}
+
+/*! Checks directed point-coordinate norms, source frames and metric rejection. */
+bool generator_directed_distances_preserve_sources() {
+  Generator_Metric_Rounding rounding;
+  if (!rounding.valid())
+    return false;
+  bool good = generator_metric_catalog<mpq_class>() &&
+              generator_metric_catalog<mpz_class>() &&
+              generator_metric_catalog<int>();
+#if PPL_SUPPORTED_FLOAT
+  good = native_generator_metric_catalog<float>() && good;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  good = native_generator_metric_catalog<double>() && good;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = native_generator_metric_catalog<long double>() && good;
+#endif
+  return good && rounding.unchanged();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -508,4 +764,5 @@ BEGIN_MAIN
   DO_TEST(reloadable_generators_and_systems);
   DO_TEST(generator_output_and_diagnostics);
   DO_TEST(failed_expression_stops_generator_reload);
+  DO_TEST(generator_directed_distances_preserve_sources);
 END_MAIN

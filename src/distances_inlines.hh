@@ -23,8 +23,59 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_distances_inlines_hh 1
 
 #include "Result_defs.hh"
+#include "Checked_Number_types.hh"
+#include "meta_programming.hh"
+#include "C_Integer.hh"
 
 namespace Parma_Polyhedra_Library {
+
+//! Identifies the scalar storage type used by distance arithmetic.
+template <typename T>
+struct Distance_Scalar_Type {
+  typedef T type;
+};
+
+//! Identifies the storage type of a checked distance scalar.
+template <typename T, typename Policy>
+struct Distance_Scalar_Type<Checked_Number<T, Policy> > {
+  typedef T type;
+};
+
+/*! \brief Identifies finite component differences needing a downward clamp.
+
+  Recognized sources are supported native integers, supported native floating
+  types, GMP integers and rationals, and their Checked_Number wrappers.
+  A source and scratch of the same actual type require no conversion, and
+  subtraction of ordered finite values preserves nonnegativity under the
+  selected arithmetic and range prerequisites.  Merely sharing an underlying
+  bounded storage type across different policies does not establish this.
+
+  Conversion to GMP rational scratch is exact for each recognized finite
+  source.  Conversion to GMP integer scratch is exact for integral sources.
+  Subtraction in either GMP scratch type is unbounded and exact.
+  Other combinations, including unrecognized source types, retain the clamp.
+
+  This property concerns component differences only; norm accumulation,
+  square root and final result conversion retain their existing arithmetic
+  and rounding requirements.
+
+  @satisfies PPL-SPEC-000770
+  @satisfies PPL-SPEC-000799
+  @satisfies PPL-SPEC-001055
+*/
+template <typename From, typename Temp>
+struct Distance_Difference_Needs_Clamp
+  : public Bool<
+      !(Is_Native<typename Distance_Scalar_Type<From>::type>::value
+        && (Is_Same<From, Temp>::value
+            || Is_Same<typename Distance_Scalar_Type<Temp>::type,
+                       mpq_class>::value
+            || (Is_Same<typename Distance_Scalar_Type<Temp>::type,
+                        mpz_class>::value
+                && (C_Integer<typename Distance_Scalar_Type<From>::type>::value
+                    || Is_Same<typename Distance_Scalar_Type<From>::type,
+                               mpz_class>::value))))> {
+};
 
 // A struct to work around the lack of partial specialization
 // of function templates in C++.

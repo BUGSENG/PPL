@@ -236,6 +236,95 @@ bool floating_profiles_and_inexact_conversions() {
 #endif
   return ok;
 }
+template <typename Work> bool directed_box_components_type() {
+  using W = Checked_Number<Work, Extended_Number_Policy>;
+  for (int sign : {-1, 1})
+    for (unsigned separation : {0U, 1U, 2U}) {
+      const mpq_class a = q(sign, 3);
+      const mpq_class b = separation == 0 ? a
+          : separation == 1 ? q(4 * sign, 11) : q(10 * sign, 3);
+      const Product px{{bounded(a, a)}, false};
+      const Product py{{bounded(b, b)}, false};
+      const Rational_Box x = box(px), y = box(py);
+      const Norms expected = norms(px, py);
+      for (bool same_owner : {false, true}) {
+        if (same_owner && separation != 0)
+          continue;
+        const Rational_Box& right = same_owner ? x : y;
+        for (unsigned metric = 0; metric != 3; ++metric)
+          for (Rounding_Dir dir : directions)
+            for (unsigned form = 0; form != 4; ++form) {
+              W result;
+              bool defined;
+              if (form == 0)
+                defined = default_distance(metric, result, x, right, dir);
+              else if (form == 1)
+                defined = explicit_distance<Work>(metric, result, x, right, dir);
+              else if (form == 2) {
+                Work u, v, w;
+                Work* scratch[] = {&u, &v, &w};
+                scratch[metric] = &result.raw_value();
+                defined = workspace_distance(metric, result, x, right, dir,
+                                             *scratch[0], *scratch[1], *scratch[2]);
+              } else {
+                W u, v, w;
+                W* scratch[] = {&u, &v, &w};
+                scratch[metric] = &result;
+                defined = workspace_distance(metric, result, x, right, dir,
+                                             *scratch[0], *scratch[1], *scratch[2]);
+              }
+              if (!defined || !result_bound(result, expected, metric, dir))
+                return false;
+              mpq_class observed;
+              assign_r(observed, result, ROUND_NOT_NEEDED);
+              if (observed < 0)
+                return false;
+            }
+      }
+      if (!x.OK() || !y.OK() || !same(observe(x), px) || !same(observe(y), py))
+        return false;
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055 */
+bool downward_component_conversion_bounds() {
+  Precision_Guard precision;
+  set_irrational_precision(48);
+  static_assert(Distance_Difference_Needs_Clamp<mpq_class, mpz_class>::value);
+  static_assert(!Distance_Difference_Needs_Clamp<mpq_class, Q>::value);
+  static_assert(!Distance_Difference_Needs_Clamp<mpz_class, mpz_class>::value);
+  bool okay = directed_box_components_type<mpz_class>() &&
+              directed_box_components_type<mpq_class>();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if (std::feholdexcept(&saved) != 0)
+    return false;
+  if (std::fesetround(FE_UPWARD) != 0) {
+    std::fesetenv(&saved);
+    return false;
+  }
+  try {
+#if PPL_SUPPORTED_FLOAT
+    okay = directed_box_components_type<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    okay = directed_box_components_type<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    okay = directed_box_components_type<long double>() && okay;
+#endif
+  } catch (...) {
+    std::fesetenv(&saved);
+    throw;
+  }
+  okay = std::fegetround() == FE_UPWARD && okay;
+  okay = std::fesetenv(&saved) == 0 && okay;
+#endif
+  return okay;
+}
 } // namespace
 BEGIN_MAIN
   DO_TEST(rational_endpoint_norms);
@@ -244,4 +333,5 @@ BEGIN_MAIN
   DO_TEST(exact_geometric_distinctions_and_precision);
   DO_TEST(integral_profiles_and_results);
   DO_TEST(floating_profiles_and_inexact_conversions);
+  DO_TEST(downward_component_conversion_bounds);
 END_MAIN

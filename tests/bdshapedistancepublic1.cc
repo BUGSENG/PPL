@@ -282,6 +282,140 @@ bool native_exact_histories() {
   return true;
 #endif
 }
+template <typename Work>
+bool directed_component_call(unsigned metric, unsigned form,
+    PPL::Checked_Number<Work, PPL::Extended_Number_Policy>& result,
+    const PPL::BD_Shape<mpq_class>& x, const PPL::BD_Shape<mpq_class>& y, PPL::Rounding_Dir dir) {
+  if (form == 0) {
+    if (metric == 0)
+      return PPL::rectilinear_distance_assign(result, x, y, dir);
+    if (metric == 1)
+      return PPL::euclidean_distance_assign(result, x, y, dir);
+    return PPL::l_infinity_distance_assign(result, x, y, dir);
+  }
+  if (form == 1) {
+    if (metric == 0)
+      return PPL::rectilinear_distance_assign<Work, Work, mpq_class>(result, x, y, dir);
+    if (metric == 1)
+      return PPL::euclidean_distance_assign<Work, Work, mpq_class>(result, x, y, dir);
+    return PPL::l_infinity_distance_assign<Work, Work, mpq_class>(result, x, y, dir);
+  }
+  if (form == 2) {
+    Work a, b, c;
+    Work* scratch[] = {&a, &b, &c};
+    scratch[metric] = &result.raw_value();
+    if (metric == 0)
+      return PPL::rectilinear_distance_assign(result, x, y, dir,
+                    *scratch[0], *scratch[1], *scratch[2]);
+    if (metric == 1)
+      return PPL::euclidean_distance_assign(result, x, y, dir,
+                    *scratch[0], *scratch[1], *scratch[2]);
+    return PPL::l_infinity_distance_assign(result, x, y, dir,
+                    *scratch[0], *scratch[1], *scratch[2]);
+  }
+  using W = PPL::Checked_Number<Work, PPL::Extended_Number_Policy>;
+  W a, b, c;
+  W* scratch[] = {&a, &b, &c};
+  scratch[metric] = &result;
+  if (metric == 0)
+    return PPL::rectilinear_distance_assign(result, x, y, dir,
+                  *scratch[0], *scratch[1], *scratch[2]);
+  if (metric == 1)
+    return PPL::euclidean_distance_assign(result, x, y, dir,
+                  *scratch[0], *scratch[1], *scratch[2]);
+  return PPL::l_infinity_distance_assign(result, x, y, dir,
+                  *scratch[0], *scratch[1], *scratch[2]);
+}
+template <typename Work> bool public_directed_components_type() {
+  const PPL::Rounding_Dir requests[] = {
+      PPL::ROUND_DOWN, PPL::ROUND_UP,
+      PPL::ROUND_DOWN | PPL::ROUND_STRICT_RELATION,
+      PPL::ROUND_UP | PPL::ROUND_STRICT_RELATION};
+  for (int sign : {-1, 1})
+    for (unsigned separation : {0U, 1U, 2U}) {
+      const mpq_class a(sign, 3);
+      const mpq_class b = separation == 0 ? a
+          : separation == 1 ? mpq_class(4 * sign, 11) : mpq_class(10 * sign, 3);
+      PPL::BD_Shape<mpq_class> x(1), y(1);
+      x.add_constraint(3 * PPL::Variable(0) == sign);
+      y.add_constraint((separation == 1 ? 11 : 3) * PPL::Variable(0) ==
+                       (separation == 0 ? sign : separation == 1 ? 4 * sign : 10 * sign));
+      const PPL::BD_Shape<mpq_class> saved_x(x), saved_y(y);
+      mpq_class delta = a - b;
+      if (delta < 0)
+        delta = -delta;
+      for (bool same_owner : {false, true}) {
+        if (same_owner && separation != 0)
+          continue;
+        const PPL::BD_Shape<mpq_class>& right = same_owner ? x : y;
+        for (unsigned metric = 0; metric != 3; ++metric)
+          for (auto dir : requests)
+            for (unsigned form = 0; form != 4; ++form) {
+              PPL::Checked_Number<Work, PPL::Extended_Number_Policy> result;
+              if (!directed_component_call(metric, form, result, x, right, dir) ||
+                  PPL::is_not_a_number(result) || PPL::is_plus_infinity(result) ||
+                  PPL::is_minus_infinity(result))
+                return false;
+              mpq_class observed;
+              PPL::assign_r(observed, result, PPL::ROUND_NOT_NEEDED);
+              if (observed < 0)
+                return false;
+              if (metric == 1) {
+                const mpq_class squared = 2 * delta * delta;
+                if (PPL::round_up(dir) ? observed * observed < squared
+                                       : observed * observed > squared)
+                  return false;
+              } else {
+                const mpq_class exact = (metric == 0 ? 2 : 1) * delta;
+                if (PPL::round_up(dir) ? observed < exact : observed > exact)
+                  return false;
+              }
+            }
+      }
+      if (!x.OK() || !y.OK() || x != saved_x || y != saved_y)
+        return false;
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001142
+    @verifies PPL-SPEC-001143
+    @verifies PPL-SPEC-001144
+    @verifies PPL-SPEC-001145 */
+bool installed_downward_component_bounds() {
+  struct Precision_State {
+    unsigned saved = PPL::irrational_precision();
+    ~Precision_State() { PPL::set_irrational_precision(saved); }
+  } precision;
+  PPL::set_irrational_precision(48);
+  bool okay = public_directed_components_type<mpz_class>() &&
+              public_directed_components_type<mpq_class>();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if (std::feholdexcept(&saved) != 0)
+    return false;
+  if (std::fesetround(FE_UPWARD) != 0) {
+    std::fesetenv(&saved);
+    return false;
+  }
+  try {
+#if PPL_SUPPORTED_FLOAT
+    okay = public_directed_components_type<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    okay = public_directed_components_type<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    okay = public_directed_components_type<long double>() && okay;
+#endif
+  } catch (...) {
+    std::fesetenv(&saved);
+    throw;
+  }
+  okay = std::fegetround() == FE_UPWARD && okay;
+  okay = std::fesetenv(&saved) == 0 && okay;
+#endif
+  return okay;
+}
 } // namespace
 int main() {
   Initialization initialization;
@@ -289,7 +423,7 @@ int main() {
   try {
     result = literal_nine_forms() && full_relational_tuple() &&
              boundary_and_mismatch_histories() && workspace_aliases() &&
-             native_exact_histories();
+             native_exact_histories() && installed_downward_component_bounds();
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
   }

@@ -630,6 +630,11 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
       maybe_assign(tmp2p, tmp2, x_coord, inverse(dir));
     }
     sub_assign_r(tmp1, *tmp1p, *tmp2p, dir);
+    if constexpr (Distance_Difference_Needs_Clamp<mpq_class, Temp>::value) {
+      if (round_down(dir) && sgn(tmp1) < 0) {
+        assign_r(tmp1, 0, ROUND_NOT_NEEDED);
+      }
+    }
     PPL_ASSERT(sgn(tmp1) >= 0);
     Specialization::combine(tmp0, tmp1, dir);
   }
