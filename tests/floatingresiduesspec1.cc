@@ -541,7 +541,8 @@ finite_residues(unsigned operation) {
       std::numeric_limits<F>::max(), std::numeric_limits<F>::lowest()};
     for (F entry : sources) {
       for (Rounding_Dir direction : requests) {
-        if (operation != 0 && hardware != FE_UPWARD && !round_ignore(direction))
+        if (operation != 0 && hardware != FE_UPWARD
+            && (!round_ignore(direction) || round_strict_relation(direction)))
           continue;
         if (!both_forms<F>([&]<typename To>() {
           return both_forms<F>([&]<typename From>() {
