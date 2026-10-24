@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <exception>
 #include <iostream>
 #include <limits>
+#include <vector>
 
 using namespace Parma_Polyhedra_Library;
 
@@ -404,6 +405,130 @@ range_outcomes() {
   });
 }
 
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+template <typename F>
+std::vector<mpq_class>
+interior_rationals() {
+  const int precision = std::numeric_limits<F>::digits;
+  const int scale = precision - std::numeric_limits<F>::min_exponent;
+  const mpq_class step(fraction(1, mpz_class(mpz_class(1) << scale)));
+  const mpq_class normal(exact_native(std::numeric_limits<F>::min()));
+  std::vector<mpq_class> values{step / 3, step / 2, 2 * step / 3,
+    3 * step / 2, 7 * step / 3, normal - 4 * step / 3,
+    normal - step / 2, normal - step / 3, normal + step / 3,
+    normal + step / 2, normal + 2 * step / 3, mpq_class(1, 3)};
+  for (int exponent : {scale - 9, scale - 1, scale + 1}) {
+    const mpz_class power(mpz_class(1) << exponent);
+    for (int offset : {-1, 0, 1})
+      for (int numerator : {1, 7, 64})
+        values.push_back(fraction(numerator, mpz_class(power + offset)));
+  }
+  return values;
+}
+
+template <typename F, typename To, typename From>
+bool
+rational_neighbor_case(const mpq_class& entry, Rounding_Dir direction) {
+  From source;
+  Native_Checked_To_Wrapper<From>::raw_value(source) = entry;
+  To output;
+  Native_Checked_To_Wrapper<To>::raw_value(output) = F(7);
+  const int hardware = std::fegetround();
+  const Result status = assign_r(output, source, direction);
+  const F value = Native_Checked_From_Wrapper<To>::raw_value(output);
+  if (!std::isfinite(value))
+    return false;
+  const mpq_class actual(exact_native(value));
+  const bool upward = round_up(direction)
+    || (round_ignore(direction) && entry < 0);
+  bool correct;
+  if (round_not_needed(direction))
+    correct = actual == entry;
+  else if (upward)
+    correct = actual >= entry
+      && exact_native(std::nextafter(value,
+           -std::numeric_limits<F>::infinity())) < entry;
+  else
+    correct = actual <= entry
+      && exact_native(std::nextafter(value,
+           std::numeric_limits<F>::infinity())) > entry;
+  const Result expected = actual == entry ? V_EQ : actual < entry ? V_GT : V_LT;
+  return correct && status == expected && result_class(status) == VC_NORMAL
+    && result_representable(status) && std::fegetround() == hardware
+    && Native_Checked_From_Wrapper<From>::raw_value(source) == entry;
+}
+
+template <typename F, typename To, typename From>
+bool
+rational_neighbor_forms() {
+  std::vector<mpq_class> values(interior_rationals<F>());
+  const F step = std::numeric_limits<F>::denorm_min();
+  const F normal = std::numeric_limits<F>::min();
+  const F controls[] = {F(0), step, F(2) * step, F(7) * step,
+    std::nextafter(normal, F(0)), normal, std::nextafter(normal, F(1)),
+    F(0.375), F(1), F(7)};
+  const std::size_t rounded_count = values.size();
+  for (F value : controls)
+    values.push_back(exact_native(value));
+  for (std::size_t i = 0; i != values.size(); ++i) {
+    for (int sign : {-1, 1}) {
+      const mpq_class source(sign * values[i]);
+      for (Rounding_Dir direction : range_directions) {
+        if (!rational_neighbor_case<F, To, From>(source, direction)) {
+          std::cerr << "rational neighbour: precision "
+                    << std::numeric_limits<F>::digits << ", case " << i
+                    << ", sign " << sign << ", direction "
+                    << static_cast<unsigned>(direction) << '\n';
+          return false;
+        }
+      }
+      if (i >= rounded_count)
+        for (Rounding_Dir direction : {ROUND_NOT_NEEDED,
+               ROUND_NOT_NEEDED | ROUND_STRICT_RELATION})
+          if (!rational_neighbor_case<F, To, From>(source, direction))
+            return false;
+    }
+  }
+  return true;
+}
+
+template <typename F>
+bool
+rational_neighbor_type() {
+  using To = Checked_Number<F, Check_Overflow_Policy<F>>;
+  using From = Checked_Number<mpq_class, Check_Overflow_Policy<mpq_class>>;
+  return rational_neighbor_forms<F, F, mpq_class>()
+    && rational_neighbor_forms<F, To, mpq_class>()
+    && rational_neighbor_forms<F, F, From>()
+    && rational_neighbor_forms<F, To, From>();
+}
+
+#endif
+
+/*! @verifies PPL-SPEC-000203 Checks non-dyadic interior subnormal bounds,
+    both signs, adjacent finite values and raw/checked storage combinations.
+    @verifies PPL-SPEC-000204 Checks definite conversion relations, exact-only
+    requests and hardware-independent toward-zero delegation. */
+bool
+interior_subnormal_neighbors() {
+  return in_hardware_modes([] {
+#if PPL_SUPPORTED_FLOAT
+    if (!rational_neighbor_type<float>())
+      return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    if (!rational_neighbor_type<double>())
+      return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    if (!rational_neighbor_type<long double>())
+      return false;
+#endif
+    return true;
+  });
+}
+
 struct Test {
   const char* name;
   bool (*function)();
@@ -422,6 +547,7 @@ main() {
     {"normal_bounds", normal_bounds},
     {"subnormal_bounds", subnormal_bounds},
     {"range_outcomes", range_outcomes},
+    {"interior_subnormal_neighbors", interior_subnormal_neighbors},
   };
   bool all_succeeded = true;
   for (const Test& test : tests) {
