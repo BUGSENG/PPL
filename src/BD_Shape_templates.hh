@@ -1023,6 +1023,15 @@ BD_Shape<T>::contains(const BD_Shape& y) const {
   return true;
 }
 
+/*! \brief Returns whether the represented real sets are disjoint.
+
+  Opposing bounds provide a quick sufficient test. Otherwise, feasibility of
+  the combined difference graph is certified by a native potential or decided
+  by exact rational negative-cycle detection. The graph is read without
+  copying either matrix.
+
+  @satisfies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 BD_Shape<T>::is_disjoint_from(const BD_Shape& y) const {
@@ -1041,12 +1050,8 @@ BD_Shape<T>::is_disjoint_from(const BD_Shape& y) const {
   if (y.marked_empty()) {
     return true;
   }
-  // Two BDSs are disjoint when their intersection is empty.
-  // That is if and only if there exists at least a bounded difference
-  // such that the upper bound of the bounded difference in the first
-  // BD_Shape is strictly less than the lower bound of
-  // the corresponding bounded difference in the second BD_Shape
-  // or vice versa.
+  // Opposing bounds can prove disjointness directly. Other inconsistent
+  // cycles can alternate between bounds from the two shapes.
   // For example: let be
   // in `*this':    -a_j_i <= v_j - v_i <= a_i_j;
   // and in `y':    -b_j_i <= v_j - v_i <= b_i_j;
@@ -1064,7 +1069,20 @@ BD_Shape<T>::is_disjoint_from(const BD_Shape& y) const {
     }
   }
 
-  return false;
+  if (space_dim == 0) {
+    return false;
+  }
+  using namespace Implementation::Shape_Congruence_Queries;
+  const auto get_bound = [&](dimension_type i, dimension_type j) -> const N& {
+    const N& x_bound = dbm[i][j];
+    const N& y_bound = y.dbm[i][j];
+    return x_bound < y_bound ? x_bound : y_bound;
+  };
+  const dimension_type size = space_dim + 1;
+  if (has_feasible_potential<N>(size, get_bound)) {
+    return false;
+  }
+  return !exact_feasible_potential(size, get_bound).feasible;
 }
 
 template <typename T>

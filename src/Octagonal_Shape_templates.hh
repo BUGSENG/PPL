@@ -2262,8 +2262,14 @@ Octagonal_Shape<T>::contains(const Octagonal_Shape& y) const {
   return true;
 }
 
-/*!
-    @satisfies PPL-SPEC-001156
+/*! \brief Returns whether the represented real sets are disjoint.
+
+  Opposing signed bounds provide a quick sufficient test. Otherwise, a native
+  potential or exact rational negative-cycle detection decides feasibility of
+  the combined coherent graph. Feasibility concerns real coordinates,
+  including half-integral points when bounds are integral.
+
+  @satisfies PPL-SPEC-001156
 */
 template <typename T>
 bool
@@ -2283,12 +2289,8 @@ Octagonal_Shape<T>::is_disjoint_from(const Octagonal_Shape& y) const {
     return true;
   }
 
-  // Two Octagonal_Shapes are disjoint if and only if their
-  // intersection is empty, i.e., if and only if there exists a
-  // variable such that the upper bound of the constraint on that
-  // variable in the first Octagonal_Shape is strictly less than the
-  // lower bound of the corresponding constraint in the second
-  // Octagonal_Shape or vice versa.
+  // Opposing signed bounds can prove disjointness directly. Other
+  // inconsistent cycles can use bounds from both octagons.
 
   const dimension_type n_rows = matrix.num_rows();
 
@@ -2320,7 +2322,19 @@ Octagonal_Shape<T>::is_disjoint_from(const Octagonal_Shape& y) const {
       }
     }
   }
-  return false;
+  if (space_dim == 0) {
+    return false;
+  }
+  using namespace Implementation::Shape_Congruence_Queries;
+  const auto get_bound = [&](dimension_type i, dimension_type j) -> const N& {
+    const N& x_bound = matrix_at(i, j);
+    const N& y_bound = y.matrix_at(i, j);
+    return x_bound < y_bound ? x_bound : y_bound;
+  };
+  if (has_feasible_potential<N>(n_rows, get_bound)) {
+    return false;
+  }
+  return !exact_feasible_potential(n_rows, get_bound).feasible;
 }
 
 /*!

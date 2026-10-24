@@ -69,9 +69,17 @@ bounded_relation(const Coefficient& min_numer, const Coefficient& min_denom,
   return Poly_Con_Relation::strictly_intersects();
 }
 
-// A native potential can certify feasibility without exact graph traversal.
-// The directed subtraction proves every exact difference is below its bound;
-// rounding or overflow can only make this sufficient certificate fail.
+/*! \brief Certifies feasibility of the supplied real difference graph.
+
+  The getter supplies finite native edge bounds or positive infinity for an
+  absent edge; diagonal entries denote zero-length paths. A native potential
+  is accepted only when outward-directed subtraction proves every required
+  difference satisfies its bound. A false result is inconclusive: rounding
+  or overflow can prevent this sufficient certificate from succeeding.
+
+  @satisfies PPL-SPEC-001066
+  @satisfies PPL-SPEC-001156
+*/
 template <typename N, typename Get_Bound>
 bool
 has_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
@@ -232,6 +240,17 @@ struct Exact_Feasibility {
   bool feasible;
 };
 
+/*! \brief Decides feasibility of the supplied real difference graph.
+
+  Finite native bounds are converted exactly to rationals; positive-infinite
+  and diagonal entries are ignored. Bellman-Ford relaxation starts from a
+  super-source reaching every node, so a negative cycle in any component
+  proves infeasibility. Otherwise, the returned potential satisfies all
+  finite edges. This decision does not impose integer-coordinate feasibility.
+
+  @satisfies PPL-SPEC-001066
+  @satisfies PPL-SPEC-001156
+*/
 template <typename Get_Bound>
 Exact_Feasibility
 exact_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
