@@ -5161,6 +5161,10 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
     PPL_DIRTY_TEMP(N, tmp);
     assign_r(tmp, 1, ROUND_UP);
     add_assign_r(tmp, tmp, y.matrix_at(i, j), ROUND_UP);
+    // Retain the upward coefficient-width bound before exact negation.
+    if constexpr (std::is_floating_point<T>::value) {
+      tmp.raw_value() = Checked::materialize_native_value(tmp.raw_value());
+    }
     // If a stricter opposite bound is not representable, keep x empty.
     if (is_plus_infinity(tmp)) {
       return false;

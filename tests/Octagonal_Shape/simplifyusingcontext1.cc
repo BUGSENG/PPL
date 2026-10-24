@@ -496,6 +496,57 @@ finite_extrema_limit_representable_empty_input_separators() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001176 */
+bool
+precision_boundary_empty_input_separators_preserve_exact_meet() {
+  typedef TOctagonal_Shape::coefficient_type_base Raw;
+  if constexpr (!std::is_floating_point<Raw>::value) {
+    // These native-width boundaries complement the exact-type controls above.
+    return true;
+  }
+  else {
+    mpq_class scale = 1;
+    for (int bit = 0; bit < std::numeric_limits<Raw>::digits; ++bit)
+      scale *= 2;
+    if (std::numeric_limits<Coefficient>::is_bounded
+        && scale + 1 > std::numeric_limits<Coefficient>::max()) {
+      nout << "precision boundary unavailable in bounded Coefficient type\n";
+      return true;
+    }
+    const Variable A(0);
+    const Variable B(1);
+    // Just below, at, and above the point where adding one can require
+    // native rounding. Check both bound signs and both constraint directions.
+    for (int offset : {-1, 0, 1}) {
+      for (int sign : {-1, 1}) {
+        const mpq_class exact_bound = sign*(scale + offset);
+        Coefficient bound;
+        assign_r(bound, exact_bound, ROUND_NOT_NEEDED);
+        for (int direction : {-1, 1}) {
+          for (unsigned form = 0; form < 3; ++form) {
+            const dimension_type dim = form == 0 ? 1 : 2;
+            TOctagonal_Shape context(dim);
+            if (form == 0)
+              context.add_constraint(2*direction*A <= bound);
+            else if (form == 1)
+              context.add_constraint(direction*(A - B) <= bound);
+            else
+              context.add_constraint(direction*(A + B) <= bound);
+            nout << "precision separator: offset=" << offset
+                 << ", sign=" << sign << ", direction=" << direction
+                 << ", form=" << form << "\n";
+            if (context.is_empty() || !context.OK()
+                || !check_context_simplification(TOctagonal_Shape(dim, EMPTY),
+                                                 context))
+              return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+}
+
 /*!
     @verifies PPL-SPEC-001176
 */
@@ -713,6 +764,7 @@ BEGIN_MAIN
   DO_TEST(degenerate_self_alias_contexts_preserve_meet);
   DO_TEST(empty_input_finds_unary_difference_or_sum_separator);
   DO_TEST(finite_extrema_limit_representable_empty_input_separators);
+  DO_TEST(precision_boundary_empty_input_separators_preserve_exact_meet);
   DO_TEST(unsigned_bounds_cannot_represent_negative_separator);
   DO_TEST(universe_context_retains_signed_coherent_facets);
   DO_TEST(universe_context_retains_both_equality_directions);
