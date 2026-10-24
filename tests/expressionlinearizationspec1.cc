@@ -390,6 +390,195 @@ template<typename Number>struct Model{
       }
     return true;
   }
+  static I unbounded_interval(unsigned kind) {
+    I value(UNIVERSE);
+    if (kind == 1)
+      value.build(i_constraint(GREATER_OR_EQUAL, 2));
+    else if (kind == 2)
+      value.build(i_constraint(LESS_OR_EQUAL, -2));
+    return value;
+  }
+  static Rational_Interval unbounded_literal(unsigned kind) {
+    Rational_Interval value(UNIVERSE);
+    if (kind == 1)
+      value.build(i_constraint(GREATER_OR_EQUAL, 2));
+    else if (kind == 2)
+      value.build(i_constraint(LESS_OR_EQUAL, -2));
+    return value;
+  }
+
+  /*! @verifies PPL-SPEC-000991
+      @verifies PPL-SPEC-000994
+      @verifies PPL-SPEC-000995
+      @verifies PPL-SPEC-000997
+      @verifies PPL-SPEC-000998 */
+  static bool unbounded_rounded_parent_refusals() {
+    const Reference three(single, {0});
+    const Store entry = {{0, F(I(3))}, {1, F(I(13))}};
+    for (unsigned kind = 0; kind != 3; ++kind)
+      for (unsigned operation = 0; operation != 4; ++operation)
+        for (unsigned side = 0; side != (operation < 2 ? 2U : 1U); ++side)
+          for (bool direct : {false, true})
+            for (bool alias : {false, true}) {
+              Constant bad(operation == 3 ? wide : single,
+                           unbounded_literal(kind));
+              const Rational_Interval literal(bad.value);
+              const auto code = operation == 0 ? Binary::ADD
+                              : operation == 1 ? Binary::SUB : Binary::DIV;
+              const Binary binary(single, code,
+                side == 0 ? static_cast<const Base*>(&bad) : &three,
+                side == 0 ? static_cast<const Base*>(&three) : &bad);
+              const Cast cast(single, &bad);
+              Oracle oracle;
+              oracle.special_constant = &bad;
+              oracle.special_value = unbounded_interval(kind);
+              Store store(entry);
+              F separate{Variable(5)};
+              separate += I(19);
+              const auto evaluate = [&]() {
+                F& output = alias ? store.at(0) : separate;
+                if (!direct)
+                  return operation == 3 ? linearize(cast, oracle, store, output)
+                                        : linearize(binary, oracle, store, output);
+                switch (operation) {
+                case 0: return add_linearize(binary, oracle, store, output);
+                case 1: return sub_linearize(binary, oracle, store, output);
+                case 2: return div_linearize(binary, oracle, store, output);
+                default: return cast_linearize(cast, oracle, store, output);
+                }
+              };
+              if (evaluate() || bad.value != literal
+                  || store.at(1) != entry.at(1) || (!alias && store != entry))
+                return false;
+              // Replace the failed output before retry; it need not roll back.
+              store = entry;
+              separate = F(I(19));
+              bad.value = Rational_Interval(6);
+              oracle.special_value = I(6);
+              if (!evaluate() || store.at(1) != entry.at(1)
+                  || (!alias && store != entry))
+                return false;
+              const int expected = operation == 0 ? 9
+                                 : operation == 1 ? (side == 0 ? 3 : -3)
+                                 : operation == 2 ? 2 : 6;
+              if (!encloses(alias ? store.at(0) : separate,
+                            {{3, 13, 0}}, expected))
+                return false;
+            }
+    return true;
+  }
+
+  /*! @verifies PPL-SPEC-000991
+      @verifies PPL-SPEC-000996 */
+  static bool zero_times_unbounded_values() {
+    const Store entry = {{0, F(I(7))}, {1, F(I(13))}};
+    for (unsigned kind = 0; kind != 3; ++kind)
+      for (int scalar : {-2, 0, 3})
+        for (bool reverse : {false, true})
+          for (bool direct : {false, true})
+            for (bool alias : {false, true}) {
+              const Constant bad(single, unbounded_literal(kind));
+              const Constant finite(single, Rational_Interval(scalar));
+              const Binary product(single, Binary::MUL,
+                reverse ? &bad : &finite, reverse ? &finite : &bad);
+              Oracle oracle;
+              oracle.special_constant = &bad;
+              oracle.special_value = unbounded_interval(kind);
+              Store store(entry);
+              F separate{Variable(5)};
+              const auto evaluate = [&]() {
+                F& output = alias ? store.at(0) : separate;
+                return direct ? mul_linearize(product, oracle, store, output)
+                              : linearize(product, oracle, store, output);
+              };
+              const bool succeeded = evaluate();
+              if (succeeded != (scalar == 0) || store.at(1) != entry.at(1)
+                  || (!alias && store != entry)
+                  || bad.value != unbounded_literal(kind)
+                  || finite.value != Rational_Interval(scalar))
+                return false;
+              if (succeeded) {
+                const F& output = alias ? store.at(0) : separate;
+                if (!output.OK() || output.space_dimension() != 0
+                    || !absolute_error_present(output)
+                    || !encloses(output, {{0, 0, 0}}, 0))
+                  return false;
+              }
+            }
+    // Bounded coefficients over an unbounded coordinate remain admissible;
+    // this is the ordinary symbolic path, not an unbounded stored form.
+    const Reference symbolic(single, {2});
+    const Constant zero(single, Rational_Interval(0));
+    for (unsigned kind = 0; kind != 3; ++kind)
+      for (bool reverse : {false, true})
+        for (bool direct : {false, true}) {
+          Oracle oracle;
+          oracle.coordinates = {{0, I(13)}, {1, I(1)},
+                                {2, unbounded_interval(kind)}};
+          Store store = {{2, F(Variable(2))}, {0, F(I(13))}};
+          const Store saved(store);
+          const Binary product(single, Binary::MUL,
+            reverse ? static_cast<const Base*>(&symbolic) : &zero,
+            reverse ? static_cast<const Base*>(&zero) : &symbolic);
+          F& output = store.at(2);
+          if (!(direct ? mul_linearize(product, oracle, store, output)
+                       : linearize(product, oracle, store, output))
+              || !output.OK() || output.space_dimension() != 3
+              || !absolute_error_present(output)
+              || store.at(0) != saved.at(0))
+            return false;
+          for (unsigned i = 0; i != 3; ++i)
+            if (output.coefficient(Variable(i)) != 0)
+              return false;
+        }
+    return true;
+  }
+
+  /*! @verifies PPL-SPEC-000991
+      @verifies PPL-SPEC-000997
+      @verifies PPL-SPEC-000998 */
+  static bool unbounded_divisors_and_no_error_casts() {
+    const Constant one(single, Rational_Interval(1));
+    const Store store;
+    for (unsigned kind : {1U, 2U}) {
+      const Constant ray(single, unbounded_literal(kind));
+      Oracle oracle;
+      oracle.special_constant = &ray;
+      oracle.special_value = unbounded_interval(kind);
+      const Binary quotient(single, Binary::DIV, &one, &ray);
+      for (bool direct : {false, true}) {
+        F output;
+        if (!(direct ? div_linearize(quotient, oracle, store, output)
+                     : linearize(quotient, oracle, store, output)))
+          return false;
+        for (int denominator : {2, 4, 16})
+          if (!encloses(output, {{0, 0, 0}},
+                        mpq_class(kind == 1 ? 1 : -1, denominator)))
+            return false;
+      }
+    }
+    for (unsigned kind = 0; kind != 3; ++kind) {
+      const Constant bad(single, unbounded_literal(kind));
+      Oracle oracle;
+      oracle.special_constant = &bad;
+      oracle.special_value = unbounded_interval(kind);
+      const I saved(oracle.special_value);
+      for (const auto type : {single, wide}) {
+        const Cast cast(type, &bad);
+        for (bool direct : {false, true}) {
+          F output;
+          if (!(direct ? cast_linearize(cast, oracle, store, output)
+                       : linearize(cast, oracle, store, output))
+              || output.space_dimension() != 0
+              || output.inhomogeneous_term() != saved
+              || bad.value != unbounded_literal(kind))
+            return false;
+        }
+      }
+    }
+    return true;
+  }
+
   static bool run(){
     struct Test{const char*name;bool(*run)();};
     const Test tests[]={{"constants",constants},{"unary",unary_and_unsupported},
@@ -398,7 +587,10 @@ template<typename Number>struct Model{
       {"aliased sums",[](){return store_alias_images(false);}},
       {"aliased differences",[](){return store_alias_images(true);}},
       {"aliased refusals",store_alias_refusal_and_callback_order},
-      {"aliased parent contexts",store_alias_parent_contexts}};
+      {"aliased parent contexts",store_alias_parent_contexts},
+      {"unbounded rounded parents",unbounded_rounded_parent_refusals},
+      {"zero times unbounded",zero_times_unbounded_values},
+      {"unbounded divisors/casts",unbounded_divisors_and_no_error_casts}};
     for(const auto&test:tests)if(!test.run()){std::cerr<<test.name<<" failed for "<<sizeof(Number)<<"-byte boundary\n";return false;}
     return true;
   }

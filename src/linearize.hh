@@ -38,6 +38,10 @@ namespace Parma_Polyhedra_Library {
   Makes \p result become the linearization of \p bop_expr in the given
   composite abstract store.
 
+  A child form with an unbounded coefficient causes refusal before its
+  relative error is constructed. Evaluation may stop at that refusal;
+  an unbounded interval remains an admitted constant leaf result.
+
   \tparam Target
   A type template parameter specifying the instantiation of
   Concrete_Expression to be used.
@@ -121,6 +125,10 @@ add_linearize(const Binary_Operator<Target>& bop_expr,
     return false;
   }
 
+  if (linearized_first_operand.overflows()) {
+    return false;
+  }
+
   Floating_Point_Format analyzed_format =
     bop_expr.type().floating_point_format();
   FP_Linear_Form linearized_second_operand;
@@ -129,6 +137,10 @@ add_linearize(const Binary_Operator<Target>& bop_expr,
   linearized_first_operand += linearized_second_operand;
   if (!linearize(*(bop_expr.right_hand_side()), oracle, lf_store,
                  linearized_second_operand)) {
+    return false;
+  }
+
+  if (linearized_second_operand.overflows()) {
     return false;
   }
 
@@ -150,6 +162,10 @@ add_linearize(const Binary_Operator<Target>& bop_expr,
 
   Makes \p result become the linearization of \p bop_expr in the given
   composite abstract store.
+
+  A child form with an unbounded coefficient causes refusal before its
+  relative error is constructed. Evaluation may stop at that refusal;
+  an unbounded interval remains an admitted constant leaf result.
 
   \tparam Target
   A type template parameter specifying the instantiation of
@@ -239,6 +255,10 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
     return false;
   }
 
+  if (linearized_first_operand.overflows()) {
+    return false;
+  }
+
   Floating_Point_Format analyzed_format =
     bop_expr.type().floating_point_format();
   FP_Linear_Form linearized_second_operand;
@@ -247,6 +267,10 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
   linearized_first_operand += linearized_second_operand;
   if (!linearize(*(bop_expr.right_hand_side()), oracle, lf_store,
                  linearized_second_operand)) {
+    return false;
+  }
+
+  if (linearized_second_operand.overflows()) {
     return false;
   }
 
@@ -268,6 +292,13 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
 
   Makes \p result become the linearization of \p bop_expr in the given
   composite abstract store.
+
+  The following relative-error formulas apply when the retained symbolic
+  form has bounded coefficients. An unbounded retained coefficient causes
+  refusal unless the selected scalar is exactly zero. In that case, the
+  result is a dimension-zero form containing the absolute-error interval,
+  without constructing relative error. Unbounded intervalized values with
+  bounded coefficient forms remain admitted by the scalar-selection rule.
 
   \tparam Target
   A type template parameter specifying the instantiation of
@@ -420,6 +451,23 @@ mul_linearize(const Binary_Operator<Target>& bop_expr,
     return false;
   }
 
+  const FP_Linear_Form& rounded_operand = intervalize_first
+    ? linearized_second_operand : linearized_first_operand;
+  if (rounded_operand.overflows()) {
+    const FP_Interval_Type& scalar = intervalize_first
+      ? intervalized_first_operand : intervalized_second_operand;
+    if (scalar != 0) {
+      return false;
+    }
+    FP_Linear_Form zero(FP_Interval_Type(0));
+    result.m_swap(zero);
+    const FP_Interval_Type absolute_error
+      = compute_absolute_error<FP_Interval_Type>
+          (bop_expr.type().floating_point_format());
+    result += absolute_error;
+    return !result.overflows();
+  }
+
   // Here we do the actual computation.
   // For optimizing, we store the relative error directly into result.
   Floating_Point_Format analyzed_format =
@@ -450,6 +498,12 @@ mul_linearize(const Binary_Operator<Target>& bop_expr,
 
   Makes \p result become the linearization of \p bop_expr in the given
   composite abstract store.
+
+  After denominator validation, an unbounded numerator coefficient causes
+  refusal before relative error is constructed. A sign-separated unbounded
+  denominator remains admitted when the selected interval division supports
+  it; boundedness is required of the numerator coefficients, not of that
+  denominator interval.
 
   \tparam Target
   A type template parameter specifying the instantiation of
@@ -573,6 +627,10 @@ div_linearize(const Binary_Operator<Target>& bop_expr,
 
   Floating_Point_Format analyzed_format =
     bop_expr.type().floating_point_format();
+  if (result.overflows()) {
+    return false;
+  }
+
   FP_Linear_Form rel_error;
   result.relative_error(analyzed_format, rel_error);
   result /= intervalized_second_operand;
@@ -591,6 +649,10 @@ div_linearize(const Binary_Operator<Target>& bop_expr,
 
   Makes \p result become the linearization of \p cast_expr in the given
   composite abstract store.
+
+  When cast error is needed, an unbounded coefficient causes refusal before
+  relative error is constructed. Error-free widening and exact constant
+  cases retain their existing result without this extra restriction.
 
   \tparam Target
   A type template parameter specifying the instantiation of
@@ -665,6 +727,10 @@ cast_linearize(const Cast_Operator<Target>& cast_expr,
       */
       return true;
     }
+  }
+
+  if (result.overflows()) {
+    return false;
   }
 
   FP_Linear_Form rel_error;

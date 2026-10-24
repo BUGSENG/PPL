@@ -25,6 +25,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! \brief Linearizes the ordered children with bounded relative errors.
+
+  A child form with an unbounded coefficient causes refusal before its
+  relative error is constructed. The second child need not be evaluated
+  after a first-child refusal. Bounded child forms retain the coefficient
+  difference and both relative-error terms plus absolute error.
+*/
 template <typename FP_Interval_Type, typename FP_Format>
 bool Difference_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::linearize(const FP_Interval_Abstract_Store& int_store,
@@ -35,11 +42,17 @@ bool Difference_Floating_Point_Expression<FP_Interval_Type, FP_Format>
                                linearized_first_operand)) {
     return false;
   }
+  if (this->overflows(linearized_first_operand)) {
+    return false;
+  }
   FP_Linear_Form linearized_second_operand;
   this->relative_error(linearized_first_operand, linearized_second_operand);
   linearized_first_operand += linearized_second_operand;
   if (!second_operand->linearize(int_store, lf_store,
                       linearized_second_operand)) {
+    return false;
+  }
+  if (this->overflows(linearized_second_operand)) {
     return false;
   }
   result.m_swap(linearized_first_operand);

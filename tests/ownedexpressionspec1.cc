@@ -700,8 +700,179 @@ template<typename N>struct Model{
       && exact_named_error<float_ibm_double>(pow2(-52), pow2(-260));
   }
 
+  static I unbounded_interval(unsigned kind) {
+    I value(UNIVERSE);
+    if (kind == 1)
+      value.build(i_constraint(GREATER_OR_EQUAL, 2));
+    else if (kind == 2)
+      value.build(i_constraint(LESS_OR_EQUAL, -2));
+    return value;
+  }
+  static F unbounded_form(unsigned kind, unsigned shape) {
+    const I value(unbounded_interval(kind));
+    if (shape == 2) {
+      F result{Variable(2)};
+      result *= value;
+      return result;
+    }
+    F result(value);
+    if (shape == 1)
+      result += F(Variable(2));
+    return result;
+  }
+
+  /*! @verifies PPL-SPEC-001000
+      @verifies PPL-SPEC-001004
+      @verifies PPL-SPEC-001005
+      @verifies PPL-SPEC-001006
+      @verifies PPL-SPEC-001008 */
+  static bool unbounded_rounded_parent_refusals() {
+    Box_Type intervals(3);
+    intervals.set_interval(Variable(0), I(7));
+    intervals.set_interval(Variable(1), I(13));
+    intervals.set_interval(Variable(2), I(1));
+    const Store entry = {{0, F(I(7))}, {1, F(I(13))}};
+    for (unsigned kind = 0; kind != 3; ++kind)
+      for (unsigned shape = 0; shape != 3; ++shape)
+        for (unsigned operation = 0; operation != 4; ++operation)
+          for (unsigned side = 0; side != (operation < 2 ? 2U : 1U); ++side)
+            for (bool alias : {false, true}) {
+              Trace trace;
+              const F bad(unbounded_form(kind, shape));
+              auto* first = new Leaf(side == 0 ? bad : F(I(3)), trace, 1);
+              Leaf* second = operation == 3 ? nullptr
+                : new Leaf(side == 0 ? F(I(3)) : bad, trace, 2);
+              std::unique_ptr<B> expression;
+              switch (operation) {
+              case 0: expression.reset(new Sum(first, second)); break;
+              case 1: expression.reset(new Difference(first, second)); break;
+              case 2: expression.reset(new Quotient(first, second)); break;
+              default: expression.reset(new Cast(first)); break;
+              }
+              const F first_before(first->value);
+              const F second_before(second ? second->value : F(I(0)));
+              Store store(entry);
+              F separate{Variable(5)};
+              const auto evaluate = [&]() {
+                return expression->linearize(intervals, store,
+                  alias ? store.at(0) : separate);
+              };
+              if (evaluate() || first->value != first_before
+                  || (second && second->value != second_before)
+                  || store.at(1) != entry.at(1) || (!alias && store != entry))
+                return false;
+              store = entry;
+              separate = F(I(19));
+              first->value = F(I(6));
+              if (second)
+                second->value = F(I(3));
+              const int expected = operation == 0 ? 9 : operation == 1 ? 3
+                                 : operation == 2 ? 2 : 6;
+              if (!evaluate() || !encloses(alias ? store.at(0) : separate,
+                                           {{7, 13, 1}}, expected)
+                  || store.at(1) != entry.at(1) || (!alias && store != entry))
+                return false;
+              const unsigned children = second ? 2U : 1U;
+              expression.reset();
+              if (trace.live != 0 || trace.deleted != children)
+                return false;
+            }
+    return true;
+  }
+
+  /*! @verifies PPL-SPEC-001000
+      @verifies PPL-SPEC-001007
+      @verifies PPL-SPEC-001012 */
+  static bool zero_times_unbounded_values() {
+    Box_Type intervals(3);
+    intervals.set_interval(Variable(0), I(7));
+    intervals.set_interval(Variable(1), I(13));
+    intervals.set_interval(Variable(2), I(1));
+    const Store entry = {{0, F(I(7))}, {1, F(I(13))}};
+    for (unsigned kind = 0; kind != 3; ++kind)
+      for (unsigned shape = 0; shape != 3; ++shape)
+        for (int scalar : {-2, 0, 3})
+          for (bool reverse : {false, true})
+            for (bool alias : {false, true}) {
+              Trace trace;
+              const F bad(unbounded_form(kind, shape));
+              auto* first = new Leaf(reverse ? bad : F(I(scalar)), trace, 1);
+              auto* second = new Leaf(reverse ? F(I(scalar)) : bad, trace, 2);
+              Product product(first, second);
+              const F first_before(first->value), second_before(second->value);
+              Store store(entry);
+              F separate{Variable(5)};
+              const auto evaluate = [&]() {
+                return product.linearize(intervals, store,
+                  alias ? store.at(0) : separate);
+              };
+              const bool succeeded = evaluate();
+              if (succeeded != (scalar == 0) || first->value != first_before
+                  || second->value != second_before
+                  || store.at(1) != entry.at(1) || (!alias && store != entry))
+                return false;
+              if (!succeeded)
+                continue;
+              const F& output = alias ? store.at(0) : separate;
+              if (!output.OK() || output.space_dimension() != bad.space_dimension()
+                  || !error_present(output) || !encloses(output, {{7, 13, 1}}, 0))
+                return false;
+              for (unsigned i = 0; i != output.space_dimension(); ++i)
+                if (output.coefficient(Variable(i)) != 0)
+                  return false;
+              for (auto* failed : {first, second}) {
+                store = entry;
+                separate = F(I(19));
+                failed->succeeds = false;
+                if (evaluate())
+                  return false;
+                failed->succeeds = true;
+              }
+            }
+    // A sound caller override may be unbounded; refusal must remain safe.
+    Trace trace;
+    Product product(new Leaf(F(I(0)), trace, 1),
+                    new Leaf(unbounded_form(0, 1), trace, 2));
+    Store store;
+    F output;
+    const I saved_error(B::absolute_error);
+    bool refused;
+    B::absolute_error = I(UNIVERSE);
+    try { refused = !product.linearize(intervals, store, output); }
+    catch (...) { B::absolute_error = saved_error; throw; }
+    B::absolute_error = saved_error;
+    output = F(I(19));
+    return refused && product.linearize(intervals, store, output)
+      && !B::overflows(output) && error_present(output)
+      && B::absolute_error == saved_error;
+  }
+
+  /*! @verifies PPL-SPEC-001000
+      @verifies PPL-SPEC-001008 */
+  static bool unbounded_divisor_values() {
+    Box_Type intervals(0);
+    const Store store;
+    for (unsigned kind : {1U, 2U}) {
+      Trace trace;
+      auto* numerator = new Leaf(F(I(1)), trace, 1);
+      auto* denominator = new Leaf(F(unbounded_interval(kind)), trace, 2);
+      Quotient quotient(numerator, denominator);
+      const F saved_numerator(numerator->value), saved_denominator(denominator->value);
+      F output;
+      if (!quotient.linearize(intervals, store, output)
+          || numerator->value != saved_numerator
+          || denominator->value != saved_denominator)
+        return false;
+      for (int divisor : {2, 4, 16})
+        if (!encloses(output, {{0, 0, 0}},
+                      mpq_class(kind == 1 ? 1 : -1, divisor)))
+          return false;
+    }
+    return true;
+  }
+
   static bool run(){
-    const std::array<std::pair<const char*,bool(*)()>,20>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"aliased sums",[](){return store_alias_images(false);}},{"aliased differences",[](){return store_alias_images(true);}},{"aliased callbacks",store_alias_callback_failures},{"borrowed assignment",borrowed_assignment_donors},{"aliased parent contexts",store_alias_parent_contexts},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}},{"custom radix powers",custom_radix_power_intervals},{"custom radix forms",custom_radix_error_forms},{"named errors unchanged",named_error_values_unchanged}}};
+    const std::array<std::pair<const char*,bool(*)()>,23>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"aliased sums",[](){return store_alias_images(false);}},{"aliased differences",[](){return store_alias_images(true);}},{"aliased callbacks",store_alias_callback_failures},{"borrowed assignment",borrowed_assignment_donors},{"aliased parent contexts",store_alias_parent_contexts},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}},{"custom radix powers",custom_radix_power_intervals},{"custom radix forms",custom_radix_error_forms},{"named errors unchanged",named_error_values_unchanged},{"unbounded rounded parents",unbounded_rounded_parent_refusals},{"zero times unbounded",zero_times_unbounded_values},{"unbounded divisors",unbounded_divisor_values}}};
     for(const auto&group:groups)if(!group.second()){std::cerr<<sizeof(N)<<"-byte native profile: "<<group.first<<" failed\n";return false;}return true;
   }
 };

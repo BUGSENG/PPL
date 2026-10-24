@@ -25,6 +25,12 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! \brief Divides a numerator after validating its divisor.
+
+  Denominator validation precedes numerator evaluation. An unbounded
+  numerator coefficient causes refusal before relative error is constructed;
+  supported sign-separated unbounded denominator intervals remain admitted.
+*/
 template <typename FP_Interval_Type, typename FP_Format>
 bool Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::linearize(const FP_Interval_Abstract_Store& int_store,
@@ -46,6 +52,9 @@ bool Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>
   }
 
   if (!first_operand->linearize(int_store, lf_store, result)) {
+    return false;
+  }
+  if (this->overflows(result)) {
     return false;
   }
   FP_Linear_Form rel_error;
