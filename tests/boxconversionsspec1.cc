@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "boxconversionoracle.hh"
 #include "boxallocationfixture.hh"
+#include "polyhedroncachefixture.hh"
 #include <limits>
 namespace {
 using namespace Box_Conversion_Oracle;
@@ -378,6 +379,74 @@ bool fresh_optimization_allocation_cleanup() {
   }
   return true;
 }
+NNC_Polyhedron allocation_cache_source(unsigned history) {
+  const Variable x(0);
+  NNC_Polyhedron source(
+      constraints(2, {{{1, 1}, -1, 2}, {{-1, 0}, 3, 1}, {{0, -1}, 2, 1}}));
+  if (history == 0)
+    return source;
+  (void)source.minimized_constraints();
+  (void)source.minimized_generators();
+  Partial_Function permutation;
+  permutation.insert(0, 1);
+  permutation.insert(1, 0);
+  source.map_space_dimensions(permutation);
+  if (history >= 2)
+    source.add_constraint(x <= (history == 2 ? 2 : 1));
+  return source;
+}
+
+bool generator_cache_allocation_frontier(unsigned history) {
+  std::vector<Linear> rows =
+      history == 0 ? std::vector<Linear>{{{1, 1}, -1, 2},
+                                         {{-1, 0}, 3, 1},
+                                         {{0, -1}, 2, 1}}
+                   : std::vector<Linear>{
+                         {{1, 1}, -1, 2}, {{0, -1}, 3, 1}, {{-1, 0}, 2, 1}};
+  if (history >= 2)
+    rows.push_back({{-1, 0}, history == 2 ? 2 : 1, 1});
+  const Product expected = projection(2, rows);
+  const auto make = [history] { return allocation_cache_source(history); };
+  const auto operation = [](const NNC_Polyhedron& source, const NNC_Polyhedron&,
+                            std::optional<B>& result) {
+    result.emplace(source, ANY_COMPLEXITY);
+  };
+  const auto check = [&expected](const std::optional<B>& result) {
+    return result && matches(*result, expected);
+  };
+  const char* const names[] = {
+      "fresh generator cache", "permuted generator cache",
+      "duplicate pending constraint cache", "pending constraint conversion"};
+  return Polyhedron_Cache_Fixture::frontier<std::optional<B>>(
+      names[history], make, operation, check);
+}
+
+/*! @verifies PPL-SPEC-001049 Checks complete allocation frontiers of fresh,
+    permuted and duplicate-pending source caches, preserving source geometry
+    and validity and permitting a successful subsequent conversion. */
+bool generator_cache_allocation_source_preservation() {
+  for (unsigned history = 0; history < 3; ++history)
+    if (!generator_cache_allocation_frontier(history))
+      return false;
+  return true;
+}
+/*! @verifies PPL-SPEC-001049 Checks a nonredundant pending constraint,
+    preserving source geometry and validity through successful conversions. */
+bool pending_constraint_cache_conversion_preserves_source() {
+  const auto make = [] { return allocation_cache_source(3); };
+  const Product expected =
+      projection(2, {{{1, 1}, -1, 2}, {{0, -1}, 3, 1}, {{-1, 0}, 1, 1}});
+  const auto operation = [](const NNC_Polyhedron& source, const NNC_Polyhedron&,
+                            std::optional<B>& result) {
+    result.emplace(source, ANY_COMPLEXITY);
+  };
+  const auto check = [&expected](const std::optional<B>& result) {
+    return result && matches(*result, expected);
+  };
+  const auto trial = Polyhedron_Cache_Fixture::trial<std::optional<B>>(
+      make, operation, check, false, 0);
+  return trial.completed && trial.valid;
+}
 }
 BEGIN_MAIN
 DO_TEST(constraint_conjunctions);
@@ -394,4 +463,6 @@ DO_TEST(native_outward_profiles);
 DO_TEST(constructor_allocation_cleanup);
 DO_TEST(dimension_guards_and_pending_generator_history);
 DO_TEST(fresh_optimization_allocation_cleanup);
+DO_TEST(generator_cache_allocation_source_preservation);
+DO_TEST(pending_constraint_cache_conversion_preserves_source);
 END_MAIN

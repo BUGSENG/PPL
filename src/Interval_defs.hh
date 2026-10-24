@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "intervals_defs.hh"
 #include "Interval_Info_defs.hh"
 #include <iosfwd>
+#include <memory>
 
 namespace Parma_Polyhedra_Library {
 
@@ -510,44 +511,19 @@ public:
     if (is_empty()) {
       return I_EMPTY;
     }
-    if (lower_is_boundary_infinity() || upper_is_boundary_infinity()) {
-      return assign(refinement);
+    if constexpr (Is_Singleton<From>::value) {
+      PPL_DIRTY_TEMP(From, refinement_copy);
+      refinement_copy = refinement;
+      return wrap_assign_stable(w, r, refinement_copy);
     }
-    PPL_DIRTY_TEMP(Boundary, u);
-    Result result = sub_2exp_assign_r(u, upper(), w, ROUND_UP);
-    if (result_overflow(result) == 0 && u >= lower()) {
-      return assign(refinement);
+    else if constexpr (Is_Same_Or_Derived<Interval, From>::value) {
+      if (this == std::addressof(static_cast<const Interval&>(refinement))) {
+        PPL_DIRTY_TEMP(Interval, refinement_copy);
+        refinement_copy.assign(static_cast<const Interval&>(refinement));
+        return wrap_assign_stable(w, r, refinement_copy);
+      }
     }
-    info().clear();
-    switch (r) {
-    case UNSIGNED:
-      umod_2exp_assign(LOWER, lower(), info(),
-                       LOWER, lower(), info(), w);
-      umod_2exp_assign(UPPER, upper(), info(),
-                       UPPER, upper(), info(), w);
-      break;
-    case SIGNED_2_COMPLEMENT:
-      smod_2exp_assign(LOWER, lower(), info(),
-                       LOWER, lower(), info(), w);
-      smod_2exp_assign(UPPER, upper(), info(),
-                       UPPER, upper(), info(), w);
-      break;
-    default:
-      PPL_UNREACHABLE;
-      break;
-    }
-    if (le(LOWER, lower(), info(), UPPER, upper(), info())) {
-      return intersect_assign(refinement);
-    }
-    PPL_DIRTY_TEMP(Interval, tmp);
-    tmp.info().clear();
-    Boundary_NS::assign(LOWER, tmp.lower(), tmp.info(),
-                        LOWER, lower(), info());
-    set_unbounded(UPPER, tmp.upper(), tmp.info());
-    tmp.intersect_assign(refinement);
-    lower_extend();
-    intersect_assign(refinement);
-    return join_assign(tmp);
+    return wrap_assign_stable(w, r, refinement);
   }
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
@@ -870,6 +846,70 @@ public:
   CC76_widening_assign(const From& y, Iterator first, Iterator last);
 
 private:
+  /*! \brief Wraps a nonempty interval using a stable refinement.
+
+    \param w
+    The modeled integer width admitted by the public wrapping operation.
+
+    \param r
+    The modeled signed or unsigned representation.
+
+    \param refinement
+    A valid interval or singleton that remains unchanged while this receiver
+    is modified. The public wrapper supplies an independent snapshot when
+    the refinement can borrow receiver storage.
+
+    Computes the modular image and clips it to the refinement,
+    returning the operation's interval result flags. The public operation's
+    numerical, policy, initialization and resource conditions apply.
+
+    @satisfies PPL-SPEC-001042
+  */
+  template <typename From>
+  typename Enable_If<Is_Singleton<From>::value || Is_Interval<From>::value, I_Result>::type
+  wrap_assign_stable(Bounded_Integer_Type_Width w,
+                     Bounded_Integer_Type_Representation r,
+                     const From& refinement) {
+    if (lower_is_boundary_infinity() || upper_is_boundary_infinity()) {
+      return assign(refinement);
+    }
+    PPL_DIRTY_TEMP(Boundary, u);
+    Result result = sub_2exp_assign_r(u, upper(), w, ROUND_UP);
+    if (result_overflow(result) == 0 && u >= lower()) {
+      return assign(refinement);
+    }
+    info().clear();
+    switch (r) {
+    case UNSIGNED:
+      umod_2exp_assign(LOWER, lower(), info(),
+                       LOWER, lower(), info(), w);
+      umod_2exp_assign(UPPER, upper(), info(),
+                       UPPER, upper(), info(), w);
+      break;
+    case SIGNED_2_COMPLEMENT:
+      smod_2exp_assign(LOWER, lower(), info(),
+                       LOWER, lower(), info(), w);
+      smod_2exp_assign(UPPER, upper(), info(),
+                       UPPER, upper(), info(), w);
+      break;
+    default:
+      PPL_UNREACHABLE;
+      break;
+    }
+    if (le(LOWER, lower(), info(), UPPER, upper(), info())) {
+      return intersect_assign(refinement);
+    }
+    PPL_DIRTY_TEMP(Interval, tmp);
+    tmp.info().clear();
+    Boundary_NS::assign(LOWER, tmp.lower(), tmp.info(),
+                        LOWER, lower(), info());
+    set_unbounded(UPPER, tmp.upper(), tmp.info());
+    tmp.intersect_assign(refinement);
+    lower_extend();
+    intersect_assign(refinement);
+    return join_assign(tmp);
+  }
+
   Boundary lower_;
   Boundary upper_;
 };

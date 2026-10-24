@@ -575,6 +575,170 @@ bool rounded_profile_exports_and_relations() {
   return congruence_endpoint_and_cached_bound_relations()&&okay;
 }
 
+
+template <typename T>
+bool combined_graph_case(unsigned n, const std::vector<Linear>& left,
+                         const std::vector<Linear>& right) {
+  const BD_Shape<T> x(constraints(n, left)), y(constraints(n, right));
+  auto conjunction = left;
+  conjunction.insert(conjunction.end(), right.begin(), right.end());
+  const bool expected = !feasible(n, conjunction);
+  return x.is_disjoint_from(y) == expected &&
+         y.is_disjoint_from(x) == expected && !x.is_disjoint_from(x) &&
+         matches(x, n, left) && matches(y, n, right);
+}
+template <typename T> bool combined_graph_profile() {
+  if (!combined_graph_case<T>(3, {{{-1, 0, 0}, 0, 1}, {{0, 1, -1}, 0, 1}},
+                              {{{0, 0, 1}, 0, 1}, {{1, -1, 0}, -1, 1}}) ||
+      !combined_graph_case<T>(3, {{{-1, 0, 0}, 0, 1}, {{0, 1, -1}, 0, 1}},
+                              {{{0, 0, 1}, 0, 1}, {{1, -1, 0}, 0, 1}}) ||
+      !combined_graph_case<T>(3, {{{-1, 0, 0}, 0, 1}, {{1, -1, 0}, -1, 1}},
+                              {{{0, 1, -1}, -1, 1}}) ||
+      !combined_graph_case<T>(
+          4, {{{1, -1, 0, 0}, 0, 1}, {{0, 0, 1, -1}, 0, 1}},
+          {{{0, 1, -1, 0}, 0, 1}, {{-1, 0, 0, 1}, -1, 1}}) ||
+      !combined_graph_case<T>(1, {{{-1}, 0, 1}}, {{{1}, -1, 1}}) ||
+      !combined_graph_case<T>(1, {{{1}, -1, 1}}, {{{-1}, 2, 1}}) ||
+      !combined_graph_case<T>(2, {{{-1, 0}, 2, 1}}, {{{0, 1}, 1, 1}}))
+    return false;
+  for (unsigned n : {0U, 1U, 3U})
+    for (Degenerate_Element left : {EMPTY, UNIVERSE})
+      for (Degenerate_Element right : {EMPTY, UNIVERSE}) {
+        const BD_Shape<T> x(n, left), y(n, right);
+        const bool expected = left == EMPTY || right == EMPTY;
+        if (x.is_disjoint_from(y) != expected ||
+            y.is_disjoint_from(x) != expected || !x.OK() || !y.OK() ||
+            x.space_dimension() != n || y.space_dimension() != n ||
+            x.is_empty() != (left == EMPTY) || y.is_empty() != (right == EMPTY))
+          return false;
+      }
+  for (Degenerate_Element left : {EMPTY, UNIVERSE})
+    for (Degenerate_Element right : {EMPTY, UNIVERSE}) {
+      const BD_Shape<T> x(0, left), y(2, right);
+      for (bool reverse : {false, true}) {
+        bool rejected = false;
+        try {
+          (void)(reverse ? y.is_disjoint_from(x) : x.is_disjoint_from(y));
+        } catch (const std::invalid_argument&) {
+          rejected = true;
+        }
+        if (!rejected || !x.OK() || !y.OK() || x.space_dimension() != 0 ||
+            y.space_dimension() != 2 || x.is_empty() != (left == EMPTY) ||
+            y.is_empty() != (right == EMPTY))
+          return false;
+      }
+    }
+
+  return true;
+}
+/*! @verifies PPL-SPEC-001066 Checks alternating combined cycles, independently
+    feasible intersections, dimension rejection and empty/zero boundaries. */
+bool combined_graph_disjointness() {
+  return combined_graph_profile<mpq_class>() &&
+         combined_graph_profile<mpz_class>() &&
+         combined_graph_profile<std::int8_t>();
+}
+#if defined(PPL_GMP_INTEGERS) &&                                               \
+    (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+template <typename F> bool cancellation_disjointness_profile() {
+  const Variable a(0), b(1), c(2);
+  Coefficient h(1);
+  h <<= std::numeric_limits<F>::digits + 2;
+  for (int sign : {-1, 1}) {
+    Constraint_System left;
+    left.set_space_dimension(3);
+    left.insert(sign * a <= h);
+    left.insert(sign * (b - a) <= 1);
+    left.insert(sign * (c - b) <= -h);
+    for (int bound : {1, 2}) {
+      Constraint_System right;
+      right.set_space_dimension(3);
+      right.insert(sign * c >= bound);
+      const BD_Shape<F> x(left), y(right);
+      const bool expected = bound == 2;
+      if (x.is_disjoint_from(y) != expected ||
+          y.is_disjoint_from(x) != expected || !x.OK() || !y.OK() ||
+          x.space_dimension() != 3 || y.space_dimension() != 3 ||
+          C_Polyhedron(x.constraints()) != C_Polyhedron(left) ||
+          C_Polyhedron(y.constraints()) != C_Polyhedron(right))
+        return false;
+    }
+  }
+  return true;
+}
+#endif
+/*! @verifies PPL-SPEC-001066 Checks exact finite graph intersections despite
+    rounded cancellation, with source geometry and caller rounding preserved. */
+bool native_combined_graph_disjointness() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  Rounding_Scope rounding;
+#if PPL_SUPPORTED_FLOAT
+  okay = combined_graph_profile<float>() && okay;
+#ifdef PPL_GMP_INTEGERS
+  okay = cancellation_disjointness_profile<float>() && okay;
+#endif
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = combined_graph_profile<double>() && okay;
+#ifdef PPL_GMP_INTEGERS
+  okay = cancellation_disjointness_profile<double>() && okay;
+#endif
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = combined_graph_profile<long double>() && okay;
+#ifdef PPL_GMP_INTEGERS
+  okay = cancellation_disjointness_profile<long double>() && okay;
+#endif
+#endif
+  okay = fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+#endif
+  return okay;
+}
+/*! @verifies PPL-SPEC-001066 Checks local feasibility-workspace allocation
+    failures, source-value preservation and subsequent successful queries. */
+bool disjointness_workspace_failures() {
+  const std::vector<Linear> left{{{-1, 0, 0}, 0, 1}, {{0, 1, -1}, 0, 1}};
+  for (int gap : {0, 1}) {
+    const std::vector<Linear> right{{{0, 0, 1}, 0, 1}, {{1, -1, 0}, -gap, 1}};
+    const B x(constraints(3, left)), y(constraints(3, right));
+    if (x.is_empty() || y.is_empty() || x.is_disjoint_from(y) != (gap == 1))
+      return false;
+    for (bool reverse : {false, true}) {
+      bool terminal = false, observed_injection = false;
+      for (long position = 0; position < 64; ++position) {
+        bool completed = false, actual = false, injected = false;
+        {
+          Box_Allocation::Observe observation;
+          Box_Allocation::fail_after = position;
+          try {
+            actual = reverse ? y.is_disjoint_from(x) : x.is_disjoint_from(y);
+            completed = true;
+          } catch (const std::bad_alloc&) {
+          }
+          injected = Box_Allocation::fail_after < 0;
+          Box_Allocation::fail_after = -1;
+          observed_injection = observed_injection || injected;
+          if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0)
+            return false;
+        }
+        if (!matches(x, 3, left) || !matches(y, 3, right) ||
+            (completed && actual != (gap == 1)) || (!completed && !injected))
+          return false;
+        if (completed && !injected) {
+          terminal = true;
+          break;
+        }
+      }
+      if (!terminal || !observed_injection ||
+          (reverse ? y.is_disjoint_from(x) : x.is_disjoint_from(y)) !=
+              (gap == 1))
+        return false;
+    }
+  }
+  return true;
+}
+
 }
 BEGIN_MAIN
 DO_TEST(oracle_controls);
@@ -594,4 +758,7 @@ DO_TEST(bounded_integer_profiles);
 DO_TEST(native_floating_profiles);
 DO_TEST(allocation_cleanup_and_retry);
 DO_TEST(rounded_profile_exports_and_relations);
+DO_TEST(combined_graph_disjointness);
+DO_TEST(native_combined_graph_disjointness);
+DO_TEST(disjointness_workspace_failures);
 END_MAIN

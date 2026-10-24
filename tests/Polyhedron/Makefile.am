@@ -778,3 +778,10 @@ limitedwideningfunctors1_SOURCES = limitedwideningfunctors1.cc
 
 ORIGINAL_TESTS += pendingpositiveflow1
 pendingpositiveflow1_SOURCES = pendingpositiveflow1.cc
+
+if ENABLE_STATIC
+ORIGINAL_TESTS += cacheordering1
+cacheordering1_SOURCES = cacheordering1.cc ../polyhedroncachefixture.hh \
+  ../boxallocationfixture.hh
+cacheordering1_LDFLAGS = -static
+endif ENABLE_STATIC

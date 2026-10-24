@@ -1118,7 +1118,7 @@ wrappingspec1_SOURCES = wrappingspec1.cc wrappingoracle.hh \
   boxqueryoracle.hh boxrefinementoracle.hh
 wrappingspec1_LDADD = $(float1_LDADD)
 boxconversionsspec1_SOURCES = boxconversionsspec1.cc boxconversionoracle.hh \
-  boxrefinementoracle.hh boxallocationfixture.hh
+  boxrefinementoracle.hh boxallocationfixture.hh polyhedroncachefixture.hh
 boxconversionsspec1_LDADD = $(float1_LDADD)
 
 TESTS += boxdistancesspec1

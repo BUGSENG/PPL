@@ -50,6 +50,58 @@ bool installed_affine_transfers(){
   result=input();result.bounded_affine_preimage(a,Linear_Expression(-4),Linear_Expression(-8),-2);
   return result.OK()&&result.get_interval(a).is_universe()&&result.get_interval(b)==interval(3,5);
 }
+/*! @verifies PPL-SPEC-001027
+    @verifies PPL-SPEC-001028 */
+bool installed_receiver_borrowed_denominators() {
+  using I = Interval<Coefficient, Integer_Interval_Info>;
+  using B = Box<I>;
+  const Variable x(0), y(1);
+  auto factor = [](int lower, int upper) {
+    I result{Coefficient(lower)};
+    result.join_assign(Coefficient(upper));
+    return result;
+  };
+  for (int sign : {-1, 1}) {
+    B image(1);
+    image.set_interval(x, sign > 0 ? factor(2, 3) : factor(-3, -2));
+    const Coefficient& image_denominator = sign > 0
+                                               ? image.get_interval(x).lower()
+                                               : image.get_interval(x).upper();
+    const Coefficient image_copy(image_denominator);
+    B control(image);
+    const Linear_Expression lower(sign > 0 ? -8 : -4),
+        upper(sign > 0 ? -4 : -8);
+    image.bounded_affine_image(x, lower, upper, image_denominator);
+    control.bounded_affine_image(x, lower, upper, image_copy);
+    if (!image.OK() || image != control ||
+        image.get_interval(x) != (sign > 0 ? factor(-4, -2) : factor(2, 4)))
+      return false;
+    B preimage(2);
+    preimage.set_interval(x, I(Coefficient(2)));
+    preimage.set_interval(y, sign > 0 ? factor(2, 10) : factor(-10, -2));
+    const Coefficient& preimage_denominator =
+        sign > 0 ? preimage.get_interval(y).lower()
+                 : preimage.get_interval(y).upper();
+    const Coefficient preimage_copy(preimage_denominator);
+    B preimage_control(preimage);
+    const Linear_Expression frame = y + (sign > 0 ? -3 : 3);
+    preimage.bounded_affine_preimage(x, Linear_Expression(0), frame,
+                                     preimage_denominator);
+    preimage_control.bounded_affine_preimage(x, Linear_Expression(0), frame,
+                                             preimage_copy);
+    const I& result = preimage.get_interval(y);
+    if (!preimage.OK() || preimage != preimage_control ||
+        !preimage.get_interval(x).is_universe() ||
+        result.lower_is_boundary_infinity() ||
+        result.upper_is_boundary_infinity() ||
+        !result.contains(Coefficient(sign > 0 ? 7 : -10)) ||
+        !result.contains(Coefficient(sign > 0 ? 10 : -7)) ||
+        result.lower() < Coefficient(sign > 0 ? 2 : -10) ||
+        result.upper() > Coefficient(sign > 0 ? 10 : -2))
+      return false;
+  }
+  return true;
+}
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 #if PPL_SUPPORTED_DOUBLE
 using Number=double;
@@ -71,7 +123,7 @@ int main(){
 #ifdef PPL_BOX_AFFINE_MANUAL_INITIALIZATION
   initialize();
 #endif
-  bool result=installed_affine_transfers();
+  bool result=installed_affine_transfers()&&installed_receiver_borrowed_denominators();
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   result=installed_interval_form_transfer()&&result;
 #endif

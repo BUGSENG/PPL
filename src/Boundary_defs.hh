@@ -345,7 +345,16 @@ is_boundary_infinity_closed(const Boundary_Type type, const T& x, const Info& in
     && is_boundary_infinity(type, x, info);
 }
 
-/*! @satisfies PPL-SPEC-001078 */
+/*! \brief Reports whether a natural infinite endpoint excludes infinity.
+
+  Infinity is excluded when the carrier omits it or the selected side stores
+  an OPEN property.  This query uses only metadata and does not read an
+  inactive scalar payload.
+
+  @satisfies PPL-SPEC-001078
+  @satisfies PPL-SPEC-001083
+  @satisfies PPL-SPEC-001084
+*/
 template <typename Info>
 inline bool
 boundary_infinity_is_open(const Boundary_Type type, const Info& info) {
@@ -551,7 +560,14 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
   }
 }
 
-/*! @satisfies PPL-SPEC-001084 */
+/*! \brief Forms an opposite-side cut with reversed endpoint inclusion.
+
+  A metadata-special source uses both its carrier policy and stored openness
+  to determine inclusion.  The resulting infinity and membership must be
+  representable by the receiving profile.
+
+  @satisfies PPL-SPEC-001084
+*/
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 complement(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -559,7 +575,7 @@ complement(const Boundary_Type to_type, To& to, To_Info& to_info,
   PPL_ASSERT(to_type != type);
   bool should_shrink;
   if (info.get_boundary_property(type, SPECIAL)) {
-    should_shrink = !special_is_open(type, x, info);
+    should_shrink = !boundary_infinity_is_open(type, info);
     if (type == LOWER) {
       return set_minus_infinity(to_type, to, to_info, should_shrink);
     }
@@ -573,7 +589,14 @@ complement(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-/*! @satisfies PPL-SPEC-001083 */
+/*! \brief Converts a source cut to the same receiving side.
+
+  A metadata-special source retains its infinity-membership distinction.
+  A true \p should_shrink additionally requests an open result.  Destination
+  properties must be clear or compatible with the requested cut.
+
+  @satisfies PPL-SPEC-001083
+*/
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -581,7 +604,7 @@ assign(const Boundary_Type to_type, To& to, To_Info& to_info,
        bool should_shrink = false) {
   PPL_ASSERT(to_type == type);
   if (info.get_boundary_property(type, SPECIAL)) {
-    should_shrink = (should_shrink || special_is_open(type, x, info));
+    should_shrink = (should_shrink || boundary_infinity_is_open(type, info));
     return set_boundary_infinity(to_type, to, to_info, should_shrink);
   }
   should_shrink = (should_shrink || normal_is_open(type, x, info));
@@ -591,14 +614,22 @@ assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-/*! @satisfies PPL-SPEC-001085 */
+/*! \brief Replaces the receiving cut when the source cut is smaller.
+
+  The source information type must support independent value copying.  The
+  selected source metadata is copied before clearing destination properties,
+  preserving its entry meaning when the information objects overlap.
+
+  @satisfies PPL-SPEC-001085
+*/
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
            const Boundary_Type type, const T& x, const Info& info) {
   if (lt(type, x, info, to_type, to, to_info)) {
+    const Info source_info(info);
     to_info.clear_boundary_properties(to_type);
-    return assign(to_type, to, to_info, type, x, info);
+    return assign(to_type, to, to_info, type, x, source_info);
   }
   return V_EQ;
 }
@@ -617,14 +648,22 @@ min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
 }
 
-/*! @satisfies PPL-SPEC-001085 */
+/*! \brief Replaces the receiving cut when the source cut is larger.
+
+  The source information type must support independent value copying.  The
+  selected source metadata is copied before clearing destination properties,
+  preserving its entry meaning when the information objects overlap.
+
+  @satisfies PPL-SPEC-001085
+*/
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
            const Boundary_Type type, const T& x, const Info& info) {
   if (gt(type, x, info, to_type, to, to_info)) {
+    const Info source_info(info);
     to_info.clear_boundary_properties(to_type);
-    return assign(to_type, to, to_info, type, x, info);
+    return assign(to_type, to, to_info, type, x, source_info);
   }
   return V_EQ;
 }
@@ -643,7 +682,14 @@ max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
 }
 
-/*! @satisfies PPL-SPEC-001084 */
+/*! \brief Negates a source cut onto the opposite side.
+
+  Endpoint inclusion is preserved, including the stored openness of a
+  metadata-special source.  The resulting infinity and membership must be
+  representable by the receiving profile.
+
+  @satisfies PPL-SPEC-001084
+*/
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 neg_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -651,7 +697,7 @@ neg_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   PPL_ASSERT(to_type != type);
   bool should_shrink;
   if (info.get_boundary_property(type, SPECIAL)) {
-    should_shrink = special_is_open(type, x, info);
+    should_shrink = boundary_infinity_is_open(type, info);
     return set_boundary_infinity(to_type, to, to_info, should_shrink);
   }
   should_shrink = normal_is_open(type, x, info);

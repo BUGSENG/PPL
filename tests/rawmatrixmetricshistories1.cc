@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "OR_Matrix_inlines.hh"
 #include "OR_Matrix_templates.hh"
 #include <array>
+#include <cfenv>
 #include <sstream>
 #include <limits>
 #include <string>
@@ -594,6 +595,265 @@ bool or_matrix_equality_distinguishes_dimensions_and_changed_cells() {
   return true;
 }
 
+// Each comparison uses exact rational norms of the entry-value tuples.
+// Squared inequalities avoid an approximate square-root oracle.
+class Matrix_Metric_Rounding {
+public:
+  Matrix_Metric_Rounding() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    saved = std::fegetround();
+    ready = saved != -1 && std::fesetround(FE_UPWARD) == 0;
+#endif
+  }
+  ~Matrix_Metric_Rounding() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    if (saved != -1)
+      std::fesetround(saved);
+#endif
+  }
+  bool valid() const {
+    return ready;
+  }
+  bool unchanged() const {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    return std::fegetround() == FE_UPWARD;
+#else
+    return true;
+#endif
+  }
+
+private:
+  bool ready = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  int saved = -1;
+#endif
+};
+
+template <typename T>
+T& metric_cell(DB_Matrix<T>& matrix, dimension_type index) {
+  return matrix[index / 2][index % 2];
+}
+
+template <typename T>
+T& metric_cell(OR_Matrix<T>& matrix, dimension_type index) {
+  return *(matrix.element_begin() + index);
+}
+
+template <typename Work, typename Matrix>
+bool rounded_matrix_metric(unsigned metric, Number& result, const Matrix& x,
+                           const Matrix& y, Rounding_Dir direction,
+                           Work& running, Work& first, Work& second) {
+  if (metric == 0)
+    return rectilinear_distance_assign(result, x, y, direction, running, first,
+                                       second);
+  if (metric == 1)
+    return euclidean_distance_assign(result, x, y, direction, running, first,
+                                     second);
+  return l_infinity_distance_assign(result, x, y, direction, running, first,
+                                    second);
+}
+
+bool matrix_metric_bound(unsigned metric, const Number& result,
+                         const std::array<mpq_class, 2>& x,
+                         const std::array<mpq_class, 2>& y,
+                         Rounding_Dir direction) {
+  if (is_not_a_number(result))
+    return false;
+  if (is_plus_infinity(result))
+    return round_up(direction);
+  if (is_minus_infinity(result))
+    return false;
+  mpq_class sum = 0, squares = 0, maximum = 0;
+  for (unsigned i = 0; i != 2; ++i) {
+    mpq_class difference = x[i] - y[i];
+    if (difference < 0)
+      difference = -difference;
+    sum += difference;
+    squares += difference * difference;
+    if (difference > maximum)
+      maximum = difference;
+  }
+  const mpq_class value = result.raw_value();
+  if (metric == 1) {
+    if (round_down(direction))
+      return value >= 0 && value * value <= squares;
+    return value >= 0 && value * value >= squares;
+  }
+  const mpq_class exact = metric == 0 ? sum : maximum;
+  return value >= 0 &&
+         (round_down(direction) ? value <= exact : value >= exact);
+}
+
+template <typename Matrix, typename Work>
+bool rounded_matrix_pair(const std::array<mpq_class, 2>& left,
+                         const std::array<mpq_class, 2>& right) {
+  Matrix x(2), y(2);
+  for (dimension_type i = 0; i != 2; ++i) {
+    if (!result_representable(
+            assign_r(metric_cell(x, i), left[i], ROUND_NOT_NEEDED)) ||
+        !result_representable(
+            assign_r(metric_cell(y, i), right[i], ROUND_NOT_NEEDED)) ||
+        !equal(metric_cell(x, i), left[i]) ||
+        !equal(metric_cell(y, i), right[i]))
+      return false;
+  }
+  const Matrix saved_x(x), saved_y(y);
+  for (Rounding_Dir direction :
+       {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+        ROUND_UP | ROUND_STRICT_RELATION}) {
+    for (unsigned metric = 0; metric != 3; ++metric) {
+      Work running, first, second;
+      Number forward, backward, self;
+      if (!rounded_matrix_metric(metric, forward, x, y, direction, running,
+                                 first, second) ||
+          !matrix_metric_bound(metric, forward, left, right, direction) ||
+          !rounded_matrix_metric(metric, backward, y, x, direction, running,
+                                 first, second) ||
+          !matrix_metric_bound(metric, backward, right, left, direction) ||
+          !rounded_matrix_metric(metric, self, x, x, direction, running, first,
+                                 second) ||
+          !matrix_metric_bound(metric, self, left, left, direction) ||
+          !x.OK() || !y.OK() || x != saved_x || y != saved_y)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename Matrix, typename Work> bool rounded_matrix_catalog() {
+  return rounded_matrix_pair<Matrix, Work>(
+             {{mpq_class(1, 3), mpq_class(-2, 3)}},
+             {{mpq_class(1, 3), mpq_class(-2, 3)}}) &&
+         rounded_matrix_pair<Matrix, Work>(
+             {{mpq_class(-1, 3), mpq_class(-5, 3)}},
+             {{mpq_class(-1, 3), mpq_class(-5, 3)}}) &&
+         rounded_matrix_pair<Matrix, Work>(
+             {{mpq_class(1, 3), mpq_class(-2, 3)}},
+             {{mpq_class(-1, 3), mpq_class(1, 3)}}) &&
+         rounded_matrix_pair<Matrix, Work>({{0, 0}}, {{3, 4}}) &&
+         rounded_matrix_pair<Matrix, Work>({{-4, -3}}, {{0, 0}});
+}
+
+template <typename Matrix, typename Work> bool rounded_matrix_boundaries() {
+  Matrix x(1), y(2), empty(0);
+  const Matrix saved_x(x), saved_y(y);
+  for (Rounding_Dir direction :
+       {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+        ROUND_UP | ROUND_STRICT_RELATION}) {
+    for (unsigned metric = 0; metric != 3; ++metric) {
+      Work running, first, second;
+      assign_r(running, 17, ROUND_NOT_NEEDED);
+      assign_r(first, -19, ROUND_NOT_NEEDED);
+      assign_r(second, 23, ROUND_NOT_NEEDED);
+      Number result(31, ROUND_NOT_NEEDED);
+      if (rounded_matrix_metric(metric, result, x, y, direction, running, first,
+                                second) ||
+          result != 31 || !equal(running, 17) || !equal(first, -19) ||
+          !equal(second, 23) ||
+          !rounded_matrix_metric(metric, result, empty, empty, direction,
+                                 running, first, second) ||
+          result != 0 || x != saved_x || y != saved_y)
+        return false;
+    }
+  }
+  Matrix shared(2), finite(2);
+  assign_r(metric_cell(finite, 0), 1, ROUND_NOT_NEEDED);
+  const Matrix saved_shared(shared), saved_finite(finite);
+  for (unsigned metric = 0; metric != 3; ++metric) {
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
+      Work running, first, second;
+      Number result;
+      if (!rounded_matrix_metric(metric, result, shared, shared, direction,
+                                 running, first, second) ||
+          result != 0 ||
+          !rounded_matrix_metric(metric, result, shared, finite, direction,
+                                 running, first, second) ||
+          !is_plus_infinity(result))
+        return false;
+    }
+  }
+  return x.OK() && y.OK() && empty.OK() && shared.OK() && finite.OK() &&
+         shared == saved_shared && finite == saved_finite;
+}
+
+template <template <typename> class Matrix, typename Float>
+bool native_matrix_differences() {
+  bool good =
+      rounded_matrix_catalog<Matrix<Number>, Float>() &&
+      rounded_matrix_catalog<Matrix<Number>,
+                             Checked_Number<Float, Extended_Number_Policy>>() &&
+      rounded_matrix_pair<Matrix<Checked_Number<Float, Extended_Number_Policy>>,
+                          Checked_Number<Float, Extended_Number_Policy>>(
+          {{-4, 0}}, {{0, 3}});
+  if constexpr (std::numeric_limits<Float>::radix == 2) {
+    mpz_class denominator = 1;
+    mpz_mul_2exp(denominator.get_mpz_t(), denominator.get_mpz_t(),
+                 std::numeric_limits<Float>::digits + 2);
+    mpq_class farther(denominator + 2, denominator);
+    mpq_class nearer(denominator + 1, denominator);
+    farther.canonicalize();
+    nearer.canonicalize();
+    good = rounded_matrix_pair<Matrix<Number>, Float>({{farther, -farther}},
+                                                      {{nearer, -nearer}}) &&
+           good;
+  }
+  return good;
+}
+
+template <template <typename> class Matrix> bool directed_matrix_profiles() {
+  using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
+  using Bounded = Checked_Number<int, Extended_Number_Policy>;
+  static_assert(!Distance_Difference_Needs_Clamp<Number, Number>::value);
+  static_assert(!Distance_Difference_Needs_Clamp<Integer, mpz_class>::value);
+  static_assert(!Distance_Difference_Needs_Clamp<Bounded, Bounded>::value);
+  static_assert(Distance_Difference_Needs_Clamp<Number, mpz_class>::value);
+  static_assert(Distance_Difference_Needs_Clamp<Number, int>::value);
+  static_assert(Distance_Difference_Needs_Clamp<Bounded, int>::value);
+  bool good =
+      rounded_matrix_catalog<Matrix<Number>, mpq_class>() &&
+      rounded_matrix_catalog<Matrix<Number>, Number>() &&
+      rounded_matrix_catalog<Matrix<Number>, mpz_class>() &&
+      rounded_matrix_catalog<Matrix<Number>, Integer>() &&
+      rounded_matrix_catalog<Matrix<Number>, int>() &&
+      rounded_matrix_catalog<Matrix<Number>, Bounded>() &&
+      rounded_matrix_pair<Matrix<Integer>, mpz_class>({{0, -4}}, {{3, 0}}) &&
+      rounded_matrix_pair<Matrix<Integer>, Integer>({{0, -4}}, {{3, 0}}) &&
+      rounded_matrix_pair<Matrix<Bounded>, Bounded>({{0, -4}}, {{3, 0}}) &&
+      rounded_matrix_boundaries<Matrix<Number>, mpz_class>();
+#if PPL_SUPPORTED_FLOAT
+  good = native_matrix_differences<Matrix, float>() && good;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  good = native_matrix_differences<Matrix, double>() && good;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = native_matrix_differences<Matrix, long double>() && good;
+#endif
+  return good;
+}
+
+/*! @verifies PPL-SPEC-000767 Checks exact tuple sums under inexact workspaces.
+    @verifies PPL-SPEC-000768 Checks squared directed Euclidean inequalities.
+    @verifies PPL-SPEC-000769 Checks exact tuple maximum bounds.
+    @verifies PPL-SPEC-000770 Checks source frames, dimensions and scratch kinds.
+*/
+bool db_directed_metric_components_preserve_bounds() {
+  Matrix_Metric_Rounding rounding;
+  return rounding.valid() && directed_matrix_profiles<DB_Matrix>() &&
+         rounding.unchanged();
+}
+
+/*! @verifies PPL-SPEC-000796 Checks exact physical-entry sums with rounding.
+    @verifies PPL-SPEC-000797 Checks squared directed Euclidean inequalities.
+    @verifies PPL-SPEC-000798 Checks exact physical-entry maximum bounds.
+    @verifies PPL-SPEC-000799 Checks source frames, dimensions and scratch kinds.
+*/
+bool or_directed_metric_components_preserve_bounds() {
+  Matrix_Metric_Rounding rounding;
+  return rounding.valid() && directed_matrix_profiles<OR_Matrix>() &&
+         rounding.unchanged();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -619,4 +879,6 @@ BEGIN_MAIN
   DO_TEST(or_matrix_accepts_positive_infinity_at_every_rational_cell);
   DO_TEST(or_matrix_accepts_exact_fractional_payloads_and_preserves_framing);
   DO_TEST(or_matrix_equality_distinguishes_dimensions_and_changed_cells);
+  DO_TEST(db_directed_metric_components_preserve_bounds);
+  DO_TEST(or_directed_metric_components_preserve_bounds);
 END_MAIN

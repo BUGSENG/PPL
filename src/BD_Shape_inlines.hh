@@ -36,6 +36,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <iostream>
 #include <algorithm>
+#include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
 
@@ -977,10 +978,24 @@ BD_Shape<T>::generalized_refine_with_linear_form_inequality(
   case GREATER_OR_EQUAL:
     refine_with_linear_form_inequality(right, left);
     break;
-  case NOT_EQUAL:
+  case NOT_EQUAL: {
+    const dimension_type space_dim = space_dimension();
+    if (space_dim < left.space_dimension()) {
+      throw_dimension_incompatible(
+          "generalized_refine_with_linear_form_inequality(left, right, relsym)",
+          "left", left);
+    }
+    if (space_dim < right.space_dimension()) {
+      throw_dimension_incompatible(
+          "generalized_refine_with_linear_form_inequality(left, right, relsym)",
+          "right", right);
+    }
     break;
+  }
   default:
-    PPL_UNREACHABLE;
+    throw std::runtime_error(
+        "BD_Shape::generalized_refine_with_linear_form_inequality: "
+        "invalid relation symbol");
   }
 }
 

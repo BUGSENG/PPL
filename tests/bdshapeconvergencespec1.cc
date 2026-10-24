@@ -699,6 +699,131 @@ bool limiting_selection_histories() {
   return custom_limits<mpq_class>(rectangle, {{{-1, -2}, 12, 1}});
 }
 
+template <typename T>
+bool dimensioned_constant_limit_case(const Pair& pair,
+                                     unsigned stored_dimension, unsigned kind,
+                                     bool mixed, int budget) {
+  const Linear constant{std::vector<int>(stored_dimension), kind < 2 ? -1 : 0,
+                        kind % 2 == 0 ? 1U : 0U};
+  Rows supplied{constant};
+  Constraint_System cs = V::constraints(stored_dimension, supplied);
+  unsigned stored_rows = 0;
+  for (const auto& c : cs) {
+    if (c.space_dimension() != stored_dimension)
+      return false;
+    ++stored_rows;
+  }
+  if (stored_rows != (kind < 2 ? 1U : 0U))
+    return false;
+  if (mixed) {
+    const bool constant_last = kind % 2 != 0;
+    if (constant_last) {
+      cs.clear();
+      cs.set_space_dimension(stored_dimension);
+    }
+    const Rows other{{{-1, 0}, 5, 1},
+                     {{0, -1}, 4, 1},
+                     {{-1, 0}, 2, 1},
+                     {{1, 0}, 0, 0},
+                     {{1, 2}, 9, 1}};
+    for (const auto& row : other) {
+      cs.insert(V::constraint(row));
+      supplied.push_back(row);
+    }
+    if (constant_last)
+      cs.insert(V::constraint(constant));
+  }
+  const unsigned limits_dimension = cs.space_dimension();
+  const auto limits_before = C::observe(cs);
+  const Hull current = O::conjunction<T>(pair.dimension, pair.current),
+             previous = O::conjunction<T>(pair.dimension, pair.previous);
+  if (!W::included(previous, current))
+    return false;
+  for (unsigned operation : {3U, 5U}) {
+    const auto base =
+        base_model<T>(operation, current, previous, W::default_stops());
+    if (!base)
+      return false;
+    const auto delayed =
+        W::delay(current, *base, unsigned(budget < 0 ? 0 : budget));
+    Hull expected = delayed.value;
+    if (pair.dimension != 0 && !current.empty && !previous.empty)
+      expected =
+          O::intersection(expected, W::limiting_shape<T>(current, supplied));
+    BD_Shape<T> value = shape<T>(pair.dimension, pair.current);
+    const BD_Shape<T> donor = shape<T>(pair.dimension, pair.previous);
+    unsigned tokens = unsigned(budget < 0 ? 0 : budget);
+    apply(operation, value, donor, cs, W::default_stops(),
+          budget < 0 ? nullptr : &tokens);
+    if (!value.OK() || value.space_dimension() != pair.dimension ||
+        !C::matches(value, expected) || !C::matches(donor, previous) ||
+        !W::included(current, expected) ||
+        cs.space_dimension() != limits_dimension ||
+        !C::subset(limits_dimension, limits_before, C::observe(cs)) ||
+        !C::subset(limits_dimension, C::observe(cs), limits_before) ||
+        (budget >= 0 && tokens != delayed.tokens))
+      return false;
+  }
+  return true;
+}
+template <typename T> bool dimensioned_constant_limits_profile() {
+  const Pair rectangle{
+      2,
+      {{{1, 0}, 0, 1}, {{-1, 0}, 1, 1}, {{0, 1}, 0, 1}, {{0, -1}, 1, 1}},
+      {{{1, 0}, 0, 1}, {{-1, 0}, 3, 1}, {{0, 1}, 0, 1}, {{0, -1}, 3, 1}}};
+  for (unsigned kind = 0; kind != 4; ++kind)
+    for (int budget : {-1, 0, 2}) {
+      if (!dimensioned_constant_limit_case<T>(rectangle, 0, kind, false,
+                                              budget) ||
+          !dimensioned_constant_limit_case<T>(rectangle, 2, kind, false,
+                                              budget) ||
+          !dimensioned_constant_limit_case<T>(rectangle, 2, kind, true, budget))
+        return false;
+    }
+  const Rows empty2{{{0, 0}, -1, 1}}, empty0{{{}, -1, 1}};
+  const Pair boundaries[]{{0, {}, {}},
+                          {0, empty0, empty0},
+                          {0, empty0, {}},
+                          {2, empty2, empty2},
+                          {2, empty2, rectangle.current}};
+  for (const auto& pair : boundaries)
+    for (unsigned kind : {0U, 1U})
+      for (int budget : {0, 2})
+        if (!dimensioned_constant_limit_case<T>(pair, pair.dimension, kind,
+                                                false, budget))
+          return false;
+  return true;
+}
+/*! @verifies PPL-SPEC-001123
+    @verifies PPL-SPEC-001125 Checks stored constant limits, mixed selected and
+    ignored rows, token decisions, source values and zero/empty boundaries. */
+bool dimensioned_constant_limits() {
+  return dimensioned_constant_limits_profile<mpq_class>() &&
+         dimensioned_constant_limits_profile<mpz_class>() &&
+         dimensioned_constant_limits_profile<std::int8_t>() &&
+         dimensioned_constant_limits_profile<int>();
+}
+/*! @verifies PPL-SPEC-001123
+    @verifies PPL-SPEC-001125 Checks small exact constant/mixed-limit histories
+    in supported native profiles while preserving caller rounding direction. */
+bool native_dimensioned_constant_limits() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  Rounding_Scope rounding;
+#if PPL_SUPPORTED_FLOAT
+  okay = dimensioned_constant_limits_profile<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = dimensioned_constant_limits_profile<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = dimensioned_constant_limits_profile<long double>() && okay;
+#endif
+  okay = fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+#endif
+  return okay;
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(transition_oracle_controls);
@@ -718,4 +843,6 @@ DO_TEST(ascending_iteration_histories);
 DO_TEST(descending_iteration_histories);
 DO_TEST(empty_and_affine_histories);
 DO_TEST(limiting_selection_histories);
+DO_TEST(dimensioned_constant_limits);
+DO_TEST(native_dimensioned_constant_limits);
 END_MAIN

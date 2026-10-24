@@ -968,6 +968,12 @@ PPL::Polyhedron::update_sat_g() const {
   x.set_sat_g_up_to_date();
 }
 
+/*! \brief Sorts constraints while retaining a synchronized paired cache.
+
+  Before paired sorting, marks the opposite saturation cache out of date.
+  A sorting exception may therefore invalidate a cache without changing the
+  represented polyhedron, but does not leave that cache marked synchronized.
+*/
 void
 PPL::Polyhedron::obtain_sorted_constraints() const {
   PPL_ASSERT(constraints_are_up_to_date());
@@ -976,16 +982,16 @@ PPL::Polyhedron::obtain_sorted_constraints() const {
   if (!x.con_sys.is_sorted()) {
     if (x.sat_g_is_up_to_date()) {
       // Sorting constraints keeping `sat_g' consistent.
-      x.con_sys.sort_and_remove_with_sat(x.sat_g);
-      // `sat_c' is not up-to-date anymore.
+      // Invalidate `sat_c' before a comparison can throw.
       x.clear_sat_c_up_to_date();
+      x.con_sys.sort_and_remove_with_sat(x.sat_g);
     }
     else if (x.sat_c_is_up_to_date()) {
       // Using `sat_c' to obtain `sat_g', then it is like previous case.
       x.sat_g.transpose_assign(x.sat_c);
-      x.con_sys.sort_and_remove_with_sat(x.sat_g);
       x.set_sat_g_up_to_date();
       x.clear_sat_c_up_to_date();
+      x.con_sys.sort_and_remove_with_sat(x.sat_g);
     }
     else {
       // If neither `sat_g' nor `sat_c' are up-to-date,
@@ -997,6 +1003,14 @@ PPL::Polyhedron::obtain_sorted_constraints() const {
   PPL_ASSERT(con_sys.check_sorted());
 }
 
+/*! \brief Sorts generators while retaining a synchronized paired cache.
+
+  Before paired sorting, marks the opposite saturation cache out of date.
+  A sorting exception may therefore invalidate a cache without changing the
+  represented polyhedron, but does not leave that cache marked synchronized.
+
+  @satisfies PPL-SPEC-001049
+*/
 void
 PPL::Polyhedron::obtain_sorted_generators() const {
   PPL_ASSERT(generators_are_up_to_date());
@@ -1005,16 +1019,16 @@ PPL::Polyhedron::obtain_sorted_generators() const {
   if (!x.gen_sys.is_sorted()) {
     if (x.sat_c_is_up_to_date()) {
       // Sorting generators keeping 'sat_c' consistent.
-      x.gen_sys.sort_and_remove_with_sat(x.sat_c);
-      // `sat_g' is not up-to-date anymore.
+      // Invalidate `sat_g' before a comparison can throw.
       x.clear_sat_g_up_to_date();
+      x.gen_sys.sort_and_remove_with_sat(x.sat_c);
     }
     else if (x.sat_g_is_up_to_date()) {
       // Obtaining `sat_c' from `sat_g' and proceeding like previous case.
       x.sat_c.transpose_assign(x.sat_g);
-      x.gen_sys.sort_and_remove_with_sat(x.sat_c);
       x.set_sat_c_up_to_date();
       x.clear_sat_g_up_to_date();
+      x.gen_sys.sort_and_remove_with_sat(x.sat_c);
     }
     else {
       // If neither `sat_g' nor `sat_c' are up-to-date, we just sort
@@ -1026,6 +1040,14 @@ PPL::Polyhedron::obtain_sorted_generators() const {
   PPL_ASSERT(gen_sys.check_sorted());
 }
 
+/*! \brief Sorts constraints and obtains their current saturation matrix.
+
+  The generator-oriented saturation matrix remains paired with the rows while
+  sorting; the constraint-oriented cache is marked out of date first.  The
+  latter is published as current only after its transpose completes.
+
+  @satisfies PPL-SPEC-001049
+*/
 void
 PPL::Polyhedron::obtain_sorted_constraints_with_sat_c() const {
   PPL_ASSERT(constraints_are_up_to_date());
@@ -1051,6 +1073,7 @@ PPL::Polyhedron::obtain_sorted_constraints_with_sat_c() const {
       x.set_sat_g_up_to_date();
     }
     // ... and sort it together with constraints.
+    x.clear_sat_c_up_to_date();
     x.con_sys.sort_and_remove_with_sat(x.sat_g);
   }
   // Obtaining sat_c from sat_g.
@@ -1062,6 +1085,12 @@ PPL::Polyhedron::obtain_sorted_constraints_with_sat_c() const {
   PPL_ASSERT(con_sys.check_sorted());
 }
 
+/*! \brief Sorts generators and obtains their current saturation matrix.
+
+  The constraint-oriented saturation matrix remains paired with the rows while
+  sorting; the generator-oriented cache is marked out of date first.  The
+  latter is published as current only after its transpose completes.
+*/
 void
 PPL::Polyhedron::obtain_sorted_generators_with_sat_g() const {
   PPL_ASSERT(generators_are_up_to_date());
@@ -1087,6 +1116,7 @@ PPL::Polyhedron::obtain_sorted_generators_with_sat_g() const {
       x.set_sat_c_up_to_date();
     }
     // ... and sort it together with generators.
+    x.clear_sat_g_up_to_date();
     x.gen_sys.sort_and_remove_with_sat(x.sat_c);
   }
   // Obtaining sat_g from sat_c.

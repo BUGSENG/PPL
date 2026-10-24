@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "bdshapedistanceoracle.hh"
 #include <array>
 #include <cstdint>
+#include <cfenv>
 namespace {
 namespace D = BD_Shape_Distance_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
@@ -417,6 +418,104 @@ bool native_profiles_and_inexact_conversions() {
 #endif
   return ok;
 }
+template <typename Work> bool directed_bd_components_type() {
+  using W = Checked_Number<Work, Extended_Number_Policy>;
+  for (int sign : {-1, 1})
+    for (unsigned separation : {0U, 1U, 2U}) {
+      const mpq_class a = mpq_class(sign, 3);
+      const mpq_class b = separation == 0 ? a
+          : separation == 1 ? mpq_class(4 * sign, 11) : mpq_class(10 * sign, 3);
+      const auto x = shape<mpq_class>({1, {{{3}, -sign, 0}}});
+      const auto y = separation == 0 ? x
+          : separation == 1 ? shape<mpq_class>({1, {{{11}, -4 * sign, 0}}})
+                            : shape<mpq_class>({1, {{{3}, -10 * sign, 0}}});
+      const auto before_x = D::observe(x), before_y = D::observe(y);
+      mpq_class delta = a - b;
+      if (delta < 0)
+        delta = -delta;
+      D::Norms expected;
+      expected.sum = 2 * delta;
+      expected.squares = 2 * delta * delta;
+      expected.maximum = delta;
+      for (bool same_owner : {false, true}) {
+        if (same_owner && separation != 0)
+          continue;
+        const BD_Shape<mpq_class>& right = same_owner ? x : y;
+        for (unsigned metric = 0; metric != 3; ++metric)
+          for (Rounding_Dir dir : directions)
+            for (unsigned form = 0; form != 4; ++form) {
+              W result;
+              bool defined;
+              if (form == 0)
+                defined = basic(metric, result, x, right, dir);
+              else if (form == 1)
+                defined = explicit_temp<Work>(metric, result, x, right, dir);
+              else if (form == 2) {
+                Work u, v, w;
+                Work* scratch[] = {&u, &v, &w};
+                scratch[metric] = &result.raw_value();
+                defined = workspace(metric, result, x, right, dir,
+                                             *scratch[0], *scratch[1], *scratch[2]);
+              } else {
+                W u, v, w;
+                W* scratch[] = {&u, &v, &w};
+                scratch[metric] = &result;
+                defined = workspace(metric, result, x, right, dir,
+                                             *scratch[0], *scratch[1], *scratch[2]);
+              }
+              if (!defined || !D::result_bound(result, expected, metric, dir))
+                return false;
+              mpq_class observed;
+              assign_r(observed, result, ROUND_NOT_NEEDED);
+              if (observed < 0)
+                return false;
+            }
+      }
+      if (!x.OK() || !y.OK() || !D::same_set(before_x, D::observe(x)) ||
+          !D::same_set(before_y, D::observe(y)))
+        return false;
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001142
+    @verifies PPL-SPEC-001143
+    @verifies PPL-SPEC-001144
+    @verifies PPL-SPEC-001145 */
+bool downward_component_conversion_bounds() {
+  Precision_Guard precision;
+  set_irrational_precision(48);
+  static_assert(Distance_Difference_Needs_Clamp<mpq_class, mpz_class>::value);
+  static_assert(!Distance_Difference_Needs_Clamp<mpq_class, Q>::value);
+  static_assert(!Distance_Difference_Needs_Clamp<mpz_class, mpz_class>::value);
+  bool okay = directed_bd_components_type<mpz_class>() &&
+              directed_bd_components_type<mpq_class>();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if (std::feholdexcept(&saved) != 0)
+    return false;
+  if (std::fesetround(FE_UPWARD) != 0) {
+    std::fesetenv(&saved);
+    return false;
+  }
+  try {
+#if PPL_SUPPORTED_FLOAT
+    okay = directed_bd_components_type<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    okay = directed_bd_components_type<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    okay = directed_bd_components_type<long double>() && okay;
+#endif
+  } catch (...) {
+    std::fesetenv(&saved);
+    throw;
+  }
+  okay = std::fegetround() == FE_UPWARD && okay;
+  okay = std::fesetenv(&saved) == 0 && okay;
+#endif
+  return okay;
+}
 } // namespace
 BEGIN_MAIN
 DO_TEST(rational_support_norms);
@@ -426,4 +525,5 @@ DO_TEST(dimension_mismatch_preserves_outputs);
 DO_TEST(exceptional_boundary_requests);
 DO_TEST(integral_bound_profiles);
 DO_TEST(native_profiles_and_inexact_conversions);
+  DO_TEST(downward_component_conversion_bounds);
 END_MAIN
