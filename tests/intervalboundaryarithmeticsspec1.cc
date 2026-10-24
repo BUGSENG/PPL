@@ -288,9 +288,11 @@ template<typename F>bool inexact_floating_candidates() {
     if(r==V_NAN||!finite_result_holds(r,actual,expected)||!encloses(actual,expected,side)
         ||!unrelated(info,entry,side))return false;
   }
+  // 8-epsilon/4 lies strictly between 8 and its immediate predecessor,
+  // even for formats whose precision exceeds the admitted modulus exponent.
   for(auto side:{NB::LOWER,NB::UPPER}) {
-    const auto source=make<F,I>(Cut{0,mpq_class(-3,2),0},side);F output;I info;initialize_target(output,info,side);
-    const unsigned exponent=std::numeric_limits<F>::digits+4;
+    const auto source=make<F,I>(Cut{0,mpq_class(-epsilon/4),0},side);F output;I info;initialize_target(output,info,side);
+    const unsigned exponent=3;
     const Cut expected{0,residue(source.cut.value,exponent,false),0};
     const Result r=NB::umod_2exp_assign(side,output,info,side,source.value,source.info,exponent);
     const Cut actual=observe(side,output,info);
