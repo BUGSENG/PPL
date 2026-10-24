@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "assertions.hh"
 #include <iomanip>
 #include <limits>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -76,7 +77,18 @@ checked_finite_sum_less(const N* const* left, const N* const* right,
   if constexpr (Left_Count == 2 && Right_Count == 2) {
     // A single identical monotone rounding map preserves strict order
     // whenever its images differ.  Equal images need a separate check.
-    if (lhs != rhs) {
+    using Raw = std::remove_cvref_t<decltype
+      (Native_Checked_From_Wrapper<N>::raw_value(lhs))>;
+    if constexpr (Checked::native_value_needs_materialization<Raw>) {
+      const Raw canonical_lhs = Checked::materialize_native_value
+        (Native_Checked_From_Wrapper<N>::raw_value(lhs));
+      const Raw canonical_rhs = Checked::materialize_native_value
+        (Native_Checked_From_Wrapper<N>::raw_value(rhs));
+      if (canonical_lhs != canonical_rhs) {
+        return canonical_lhs < canonical_rhs;
+      }
+    }
+    else if (lhs != rhs) {
       return lhs < rhs;
     }
   }
