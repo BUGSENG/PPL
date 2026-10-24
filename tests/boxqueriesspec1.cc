@@ -343,6 +343,106 @@ bool finite_native_endpoints() {
 #endif
   return ok;
 }
+/*! @verifies PPL-SPEC-001032 */
+bool unattained_witness_coordinates() {
+  const std::vector<Product> inputs{
+      Product{{bounded(0, 1, true, true)}, false},
+      Product{{bounded(q(-1, 2), q(3, 2), false, true)}, false},
+      Product{
+          {bounded(q(1, 3), q(5, 3), true, true), bounded(2, 4, true, true)},
+          false},
+      Product{
+          {bounded(0, 1, true, true), ray(1, true, true), ray(-1, false, true)},
+          false},
+      Product{{bounded(-1, 1, false, true), bounded(1, 2, true, false),
+               bounded(3, 5, true, true)},
+              false}};
+  unsigned checked = 0;
+  for (const Product& input : inputs) {
+    const Rational_Box value = box(input);
+    for (const Linear& e : objectives(input.axes.size())) {
+      const Range range = objective_range(input, e);
+      const Linear_Expression expr = expression(e);
+      const std::string saved = record(expr);
+      for (bool upper : {false, true}) {
+        const Axis& a = range.values;
+        if (range.empty || (upper ? (a.upper_infinite || !a.upper_open)
+                                  : (a.lower_infinite || !a.lower_open)))
+          continue;
+        const mpq_class endpoint = upper ? a.upper : a.lower;
+        for (bool initially_closed : {false, true}) {
+          Coefficient numerator(17), denominator(19);
+          bool included = true;
+          Generator g(initially_closed ? closure_point(Variable(0), 3)
+                                       : point(Variable(0), 3));
+          const bool success =
+              upper ? value.maximize(expr, numerator, denominator, included, g)
+                    : value.minimize(expr, numerator, denominator, included, g);
+          if (!success || included || !g.OK() ||
+              !canonical_fraction(numerator, denominator, endpoint) ||
+              !witness(g, input, e, endpoint, false) || !value.OK() ||
+              !same(observe(value), input) || record(expr) != saved)
+            return false;
+          ++checked;
+        }
+      }
+    }
+  }
+  bool native_ok = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  auto native = []<typename N>() {
+    using I = Interval<N, Floating_Real_Open_Interval_Info>;
+    I factor(N(-1));
+    factor.join_assign(N(1));
+    factor.info().set_boundary_property(LOWER, OPEN, true);
+    Box<I> value(1);
+    value.set_interval(Variable(0), factor);
+    const Product input{{bounded(-1, 1, true, false)}, false};
+    for (int sign : {-1, 1}) {
+      const Linear model{{sign}, 0, 0};
+      const Linear_Expression expr = expression(model);
+      const std::string saved = record(expr);
+      for (bool upper : {false, true}) {
+        Coefficient n(17), d(19);
+        bool included = false;
+        Generator g(point());
+        const bool success = upper ? value.maximize(expr, n, d, included, g)
+                                   : value.minimize(expr, n, d, included, g);
+        const bool expected_included = (sign > 0) == upper;
+        const mpq_class endpoint(upper ? 1 : -1);
+        if (!success || included != expected_included || !g.OK() ||
+            !canonical_fraction(n, d, endpoint) ||
+            !witness(g, input, model, endpoint, expected_included) ||
+            !value.OK() || !same(observe(value), input) ||
+            record(expr) != saved)
+          return false;
+      }
+    }
+    return true;
+  };
+  std::fenv_t saved;
+  if (std::fegetenv(&saved) != 0)
+    return false;
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(mode) != 0) {
+      native_ok = false;
+      break;
+    }
+#if PPL_SUPPORTED_FLOAT
+    native_ok = native.template operator()<float>() && native_ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    native_ok = native.template operator()<double>() && native_ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    native_ok = native.template operator()<long double>() && native_ok;
+#endif
+    native_ok = std::fegetround() == mode && native_ok;
+  }
+  native_ok = std::fesetenv(&saved) == 0 && native_ok;
+#endif
+  return checked != 0 && native_ok;
+}
 } // namespace
 BEGIN_MAIN
   DO_TEST(coordinate_boundaries);
@@ -353,4 +453,5 @@ BEGIN_MAIN
   DO_TEST(dimension_validation);
   DO_TEST(allocation_failure_recovery);
   DO_TEST(finite_native_endpoints);
+  DO_TEST(unattained_witness_coordinates);
 END_MAIN

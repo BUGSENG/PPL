@@ -1273,6 +1273,13 @@ Box<ITV>::max_min(const Linear_Expression& expr,
   return true;
 }
 
+/*! \brief Computes an extremum and a generator witnessing it.
+
+  On success, assigns a point when the optimum is attained and a closure
+  point otherwise.
+
+  @satisfies PPL-SPEC-001032
+*/
 template <typename ITV>
 bool
 Box<ITV>::max_min(const Linear_Expression& expr,
@@ -1359,7 +1366,8 @@ Box<ITV>::max_min(const Linear_Expression& expr,
     g_expr += numer * Variable(i);
     g_divisor = lcm;
   }
-  g = Generator::point(g_expr, g_divisor);
+  g = included ? Generator::point(g_expr, g_divisor)
+               : Generator::closure_point(g_expr, g_divisor);
   return true;
 }
 

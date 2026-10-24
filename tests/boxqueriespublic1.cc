@@ -63,11 +63,54 @@ bool initialized_queries() {
   return value.frequency(PPL::Linear_Expression(x),fn,fd,n,d)
     &&fn==0&&fd==1&&n==1&&d==2&&value.OK();
 }
+/*! @verifies PPL-SPEC-001032 */
+bool installed_open_extremum_witnesses() {
+  const PPL::Variable x(0), y(1);
+  PPL::Rational_Box value(2);
+  PPL::Rational_Interval first, second;
+  first.build(PPL::i_constraint(PPL::GREATER_THAN, 0),
+              PPL::i_constraint(PPL::LESS_THAN, 1));
+  second.build(PPL::i_constraint(PPL::GREATER_THAN, 2),
+               PPL::i_constraint(PPL::LESS_THAN, 4));
+  value.set_interval(x, first);
+  value.set_interval(y, second);
+  const PPL::Rational_Box saved(value);
+  PPL::Generator g(PPL::point());
+  for (int sign : {-1, 1}) {
+    const int constant = sign < 0 ? 2 : 0;
+    const PPL::Linear_Expression objective(sign * x + constant);
+    for (bool upper : {false, true}) {
+      PPL::Coefficient n(17), d(19);
+      bool attained = true;
+      const bool success = upper ? value.maximize(objective, n, d, attained, g)
+                                 : value.minimize(objective, n, d, attained, g);
+      const int expected = sign > 0 ? (upper ? 1 : 0) : (upper ? 2 : 1);
+      if (!success || attained || n != expected || d != 1 ||
+          !g.is_closure_point() || !g.OK() || g.space_dimension() != 2 ||
+          g.divisor() <= 0)
+        return false;
+      const PPL::Coefficient gx(g.coefficient(x)), gy(g.coefficient(y));
+      const PPL::Coefficient divisor(g.divisor());
+      if (gx < 0 || gx > divisor || gy < 2 * divisor || gy > 4 * divisor ||
+          sign * gx + constant * divisor != expected * divisor)
+        return false;
+    }
+  }
+  PPL::Coefficient n(17), d(19);
+  bool attained = false;
+  if (!value.maximize(PPL::Linear_Expression(3), n, d, attained, g) ||
+      !attained || n != 3 || d != 1 || !g.is_point() || !g.OK() ||
+      g.space_dimension() != 2 || g.divisor() <= 0)
+    return false;
+  const PPL::Coefficient gx(g.coefficient(x)), gy(g.coefficient(y));
+  return gx > 0 && gx < g.divisor() && gy > 2 * g.divisor() &&
+         gy < 4 * g.divisor() && value == saved && value.OK();
+}
 }
 int main() {
   if(!coordinate_fraction())return 1;
 #ifdef PPL_BOX_QUERY_MANUAL_INITIALIZATION
   PPL::Init initialized;
 #endif
-  return initialized_queries()?0:1;
+  return initialized_queries() && installed_open_extremum_witnesses() ? 0 : 1;
 }
