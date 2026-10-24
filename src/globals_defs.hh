@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_globals_defs_hh 1
 
 #include "globals_types.hh"
+#include "Handler_types.hh"
 #include "C_Integer.hh"
 #include "meta_programming.hh"
 #include "Slow_Copy.hh"
@@ -237,9 +238,17 @@ struct Weightwatch_Traits {
     the reaching of thresholds.
 
     This pointer is shared by all threads. It can be null if no
-    thresholds are set.
+    thresholds are set. Ordinary writes must be externally serialized with
+    PPL activity in other threads. In a thread-safe build the field is a proxy:
+    assignment and conversion preserve function-pointer use while updating
+    the checkpoint dispatcher. It does not provide a function-pointer lvalue
+    or mixed-binary compatibility with the former raw field type.
   */
+#ifdef PPL_THREAD_SAFE
+  static Implementation::Watchdog::Checkpoint_Hook check_function;
+#else // !defined(PPL_THREAD_SAFE)
   static void (*check_function)(void);
+#endif // !defined(PPL_THREAD_SAFE)
 };
 
 

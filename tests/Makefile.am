@@ -69,6 +69,7 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   dbmatrixspec1 ormatrixspec1 dbrowswaplegacy1 scalarasciispec1 scalarorderingspec1 intervalconversionspec1 \
   numericlimitsspec1 ormatrixoperationsspec1 pendinglistspec1 handlerspec1 timespec1 timedeathlegacy1 intervalvaluesspec1 intervalintegerspec1 nativeintegerarithmeticspec1 nativeintegerunaryspec1 \
   intervalsetsspec1 intervalrefinementspec1 nativeintegerdyadicspec1 nativeintegerfunctionspec1 thresholdwatcherspec1 thresholdwatcherlegacy1 weightwatchspec1 weightwatchlegacy1 \
+  atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy check_noisy_driver
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
@@ -100,6 +101,7 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   dbmatrixspec1 ormatrixspec1 dbrowswaplegacy1 scalarasciispec1 scalarorderingspec1 intervalconversionspec1 \
   numericlimitsspec1 ormatrixoperationsspec1 pendinglistspec1 handlerspec1 timespec1 timedeathlegacy1 intervalvaluesspec1 intervalintegerspec1 nativeintegerarithmeticspec1 nativeintegerunaryspec1 \
   intervalsetsspec1 intervalrefinementspec1 nativeintegerdyadicspec1 nativeintegerfunctionspec1 thresholdwatcherspec1 thresholdwatcherlegacy1 weightwatchspec1 weightwatchlegacy1 \
+  atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 fpu1_SOURCES = fpu1.cc
@@ -269,6 +271,8 @@ weightwatchspec1_SOURCES = weightwatchspec1.cc
 weightwatchspec1_LDADD = $(float1_LDADD)
 weightwatchlegacy1_SOURCES = weightwatchlegacy1.cc
 weightwatchlegacy1_LDADD = $(float1_LDADD)
+atomicwatchdogspec1_SOURCES = atomicwatchdogspec1.cc
+atomicwatchdogspec1_LDADD = $(float1_LDADD)
 bitrowspec1_SOURCES = bitrowspec1.cc
 bitrowspec1_LDADD = $(fpu1_LDADD)
 gridgeneratorbranches1_SOURCES = gridgeneratorbranches1.cc

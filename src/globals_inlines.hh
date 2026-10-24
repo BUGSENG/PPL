@@ -86,9 +86,23 @@ maybe_abandon() {
     return;
   }
 #endif
+#ifdef PPL_THREAD_SAFE
+  using Checkpoint_Hook = Implementation::Watchdog::Checkpoint_Hook;
+  if (const auto f = Checkpoint_Hook::load()) {
+    f();
+  }
+  if constexpr (!Checkpoint_Hook::use_fast_path) {
+    // Without admitted signal-safe atomics, the TLS hook drains first and
+    // the original deterministic function remains a separate ordinary poll.
+    if (const Checkpoint_Hook::Function f = Weightwatch_Traits::check_function) {
+      f();
+    }
+  }
+#else // !defined(PPL_THREAD_SAFE)
   if (Weightwatch_Traits::check_function != nullptr) {
     Weightwatch_Traits::check_function();
   }
+#endif // !defined(PPL_THREAD_SAFE)
   if (const Throwable* const p = abandon_expensive_computations) {
     p->throw_me();
   }

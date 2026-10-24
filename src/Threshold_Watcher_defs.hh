@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Handler_types.hh"
 #include "Pending_List_defs.hh"
 #include <cassert>
+#ifdef PPL_THREAD_SAFE
+#include <atomic>
+#endif // defined(PPL_THREAD_SAFE)
 
 /*! \brief
   A class of watchdogs controlling the exceeding of a threshold.
@@ -61,6 +64,19 @@ public:
   Threshold_Watcher(const typename Traits::Delta& delta,
                     const Flag_Base* volatile& holder,
                     Flag& flag);
+
+#ifdef PPL_THREAD_SAFE
+  /*! Borrows a compatible flag and atomic holder. On expiry, synchronous
+      publication fills only a null holder; existing requests win without
+      priority or dynamic-type inspection. Holder and flag lifetimes must
+      cover the watcher and any later reader of a published flag. Cancel
+      before clearing/releasing the binding. Shared-queue exclusivity and
+      owning-thread requirements are unchanged. */
+  template <typename Flag_Base, typename Flag>
+  Threshold_Watcher(const typename Traits::Delta& delta,
+                    std::atomic<const Flag_Base*>& holder,
+                    Flag& flag);
+#endif // defined(PPL_THREAD_SAFE)
 
   /*! @satisfies PPL-SPEC-000853
       @satisfies PPL-SPEC-000854

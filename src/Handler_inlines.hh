@@ -42,6 +42,36 @@ Handler_Flag<Flag_Base, Flag>::act() const {
   }
 }
 
+#ifdef PPL_THREAD_SAFE
+template <typename Flag_Base>
+Handler_Atomic_Flag<Flag_Base>
+::Handler_Atomic_Flag(std::atomic<const Flag_Base*>& holder,
+                       const Flag_Base& flag)
+  : h(holder), f(&flag) {
+}
+
+template <typename Flag_Base>
+void Handler_Atomic_Flag<Flag_Base>::act() const {
+  const Flag_Base* empty = nullptr;
+  h.compare_exchange_strong(empty, f, std::memory_order_release,
+                            std::memory_order_relaxed);
+}
+
+template <typename Flag_Base>
+Handler_Atomic_Timeout_Flag<Flag_Base>
+::Handler_Atomic_Timeout_Flag(std::atomic<const Flag_Base*>& holder,
+                               const Flag_Base& flag)
+  : h(holder), f(&flag) {
+}
+
+template <typename Flag_Base>
+void Handler_Atomic_Timeout_Flag<Flag_Base>::publish() const noexcept {
+  const Flag_Base* empty = nullptr;
+  h.compare_exchange_strong(empty, f, std::memory_order_release,
+                            std::memory_order_relaxed);
+}
+#endif // defined(PPL_THREAD_SAFE)
+
 inline
 Handler_Function::Handler_Function(void (* const function)())
   : f(function) {

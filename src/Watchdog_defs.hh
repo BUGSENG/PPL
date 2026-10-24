@@ -29,6 +29,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cassert>
 #include <csignal>
 #include <functional>
+#ifdef PPL_THREAD_SAFE
+#include <atomic>
+#endif // defined(PPL_THREAD_SAFE)
 
 #ifdef PPL_HAVE_SYS_TIME_H
 # include <sys/time.h>
@@ -55,7 +58,7 @@ struct Watchdog_Traits {
 /*! \brief
   A watchdog timer.
 
-  When watchdog timers are supported, both constructors require a positive
+  When watchdog timers are supported, all constructors require a positive
   number of centiseconds and throw std::invalid_argument if the supplied
   duration is not positive. Otherwise, construction throws std::logic_error.
   Construction can also throw if allocation or a timer system call fails.
@@ -119,6 +122,37 @@ public:
     @satisfies PPL-SPEC-000878 Registers a borrowed flag binding with duration validation and failed-construction cleanup. */
   template <typename Flag_Base, typename Flag>
   Watchdog(long csecs, const Flag_Base* volatile& holder, Flag& flag);
+
+#ifdef PPL_THREAD_SAFE
+  /*! \brief Borrows an atomic holder and compatible flag, without owning either.
+
+    Expiration records a notification in non-TLS handler storage. The next
+    ordinary maybe_abandon() checkpoint in the constructing thread attempts
+    to install the flag only if the holder is null. No existing request is
+    dereferenced, replaced or compared by priority. Among multiple eligible
+    atomic watchdogs at one checkpoint, the most recently constructed binding
+    is tried first. A checkpoint drains these before deterministic thresholds.
+
+    The holder and flag must remain alive through destruction. Once published,
+    the flag must additionally outlive every reader that might use its pointer.
+    Construction, ordinary checkpoints and destruction must all run in the
+    single thread that owns every watchdog and receives the selected timer
+    signal. Every other thread must keep that signal blocked and must not
+    own or drain atomic watchdog bindings. Cancellation unregisters the binding
+    and can discard an unconsumed notification; it does not clear a published
+    request. Cancel first, then clear the holder before releasing its flag.
+    No TLS object or borrowed holder is accessed by the signal action. Where
+    bool and function-pointer atomics are always lock-free, a shared atomic
+    dispatch gate avoids an extra poll at unexpired checkpoints. Otherwise
+    an ordinary per-thread hook checks an aggregate pending bit at every
+    checkpoint and scans bindings only after notification. Its signal action
+    writes only the non-TLS sig_atomic_t bits.
+    Both lock-free and non-lock-free borrowed holders are supported because
+    publication is ordinary code.
+  */
+  template <typename Flag_Base, typename Flag>
+  Watchdog(long csecs, std::atomic<const Flag_Base*>& holder, Flag& flag);
+#endif // defined(PPL_THREAD_SAFE)
 
   /*! \brief
     Constructor: if not reset, the watchdog will trigger after \p csecs

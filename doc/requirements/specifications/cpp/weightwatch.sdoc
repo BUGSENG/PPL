@@ -23,6 +23,25 @@ that counter/reference shall belong to the calling thread and shall not
 be used after that thread exits or from another thread. The checking
 slot shall be shared and initially null, retaining the watcher-owned
 protocol in [LINK: PPL-SPEC-000856] and its exclusive-use conditions.
+
+In a thread-safe build, the checking slot shall be a function-pointer
+proxy: assignment, conversion to ``void (*)()``, invocation and independent
+copied snapshots shall retain their ordinary meanings. Assigning a local
+snapshot shall not change the shared slot. Direct field-address/type-trait
+compatibility with the former raw pointer is not required; clients shall
+be rebuilt with matching library headers. Library and clients shall agree
+on the bool/function-pointer atomic capability selection; a compatible
+C++ ABI alone shall not permit mixing the two dispatcher modes. Ordinary
+hook writes retain the exclusive-use conditions above.
+
+At an owner checkpoint that selects pending atomic-watchdog work, that
+work shall be published before checking computational thresholds. A
+notification arriving after the checkpoint's dispatch snapshot may be
+processed at the next checkpoint. With always-lock-free notification and
+function-pointer atomics, unexpired timers shall not install an extra
+checkpoint callback. Otherwise, ordinary owner code shall use a deferred
+per-thread hook; the signal action shall not access thread-local objects
+or call a potentially locking atomic operation.
 <<<
 INTERFACE: >>>
 Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.
@@ -36,19 +55,24 @@ Computational-weight watchers retain [LINK: PPL-SPEC-000862].
      using Delta = unsigned long long;
      static const Threshold& get();
      static Threshold weight; // Thread-local in a thread-safe build.
+   #ifdef PPL_THREAD_SAFE
+     static Implementation::Watchdog::Checkpoint_Hook check_function;
+   #else // !defined(PPL_THREAD_SAFE)
      static void (*check_function)();
+   #endif // !defined(PPL_THREAD_SAFE)
    };
 <<<
 RATIONALE: >>>
 A stable current-state reference and a shared event hook have different lifetime and synchronization requirements.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check exact types, reference identity and serial updates; inspect initial/thread-local declarations and check the single-owner queue protocol.
+Check configured slot types, reference identity, serial updates and copied hook snapshots; inspect initial/thread-local declarations and the single-owner queue protocol. Exercise both admitted function-pointer dispatch and a coherently rebuilt deferred fallback, including cancellation, wrong-thread checkpoints and real timer delivery.
 <<<
 SOURCE: >>>
 ``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
 ``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
-``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``.
+``tests/weightwatchlegacy1.cc``; ``tests/atomicwatchdogspec1.cc``;
+``tests/Polyhedron/weightwatch1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

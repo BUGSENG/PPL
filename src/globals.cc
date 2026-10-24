@@ -34,7 +34,11 @@ PPL_TLS abandon_type abandon_expensive_computations(nullptr);
 // Initialize Weightwatch_Traits static data members.
 PPL_TLS constinit Weightwatch_Traits::Threshold Weightwatch_Traits::weight = 0;
 // FIXME: current implementation is not thread-safe.
+#ifdef PPL_THREAD_SAFE
+constinit Implementation::Watchdog::Checkpoint_Hook Weightwatch_Traits::check_function;
+#else // !defined(PPL_THREAD_SAFE)
 void (*Weightwatch_Traits::check_function)(void) = nullptr;
+#endif // !defined(PPL_THREAD_SAFE)
 
 #ifndef NDEBUG
 

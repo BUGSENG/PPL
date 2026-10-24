@@ -49,6 +49,30 @@ Threshold_Watcher<Traits>
   handler_owner.release();
 }
 
+#ifdef PPL_THREAD_SAFE
+template <typename Traits>
+template <typename Flag_Base, typename Flag>
+Threshold_Watcher<Traits>
+::Threshold_Watcher(const typename Traits::Delta& delta,
+                    std::atomic<const Flag_Base*>& holder,
+                    Flag& flag)
+  : expired(false),
+    handler(*new
+            Implementation::Watchdog::Handler_Atomic_Flag<Flag_Base>(holder,
+                                                                    flag)) {
+  std::unique_ptr<const TW_Handler> handler_owner(&handler);
+  typename Traits::Threshold threshold;
+  Traits::from_delta(threshold, delta);
+  if (!Traits::less_than(Traits::get(), threshold)) {
+    throw std::invalid_argument("Threshold_Watcher constructor called with a"
+                                " threshold already reached");
+  }
+  pending_position = add_threshold(threshold, handler, expired);
+  handler_owner.release();
+}
+
+#endif // defined(PPL_THREAD_SAFE)
+
 template <typename Traits>
 inline
 Threshold_Watcher<Traits>

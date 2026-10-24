@@ -23,6 +23,10 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_Handler_defs_hh 1
 
 #include "Handler_types.hh"
+#ifdef PPL_THREAD_SAFE
+#include <atomic>
+#include <csignal>
+#endif // defined(PPL_THREAD_SAFE)
 
 //! Abstract base class for handlers of the watchdog events.
 /*! @satisfies PPL-SPEC-000815 Provides const action dispatch and virtual destruction.
@@ -84,6 +88,56 @@ private:
   const Flag_Base* volatile& h;
   Flag& f;
 };
+
+#ifdef PPL_THREAD_SAFE
+// Atomic publication happens synchronously, never from a signal handler.
+// Existing requests win; neither their dynamic type nor priority is inspected.
+template <typename Flag_Base>
+class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Atomic_Flag
+  : public Handler {
+public:
+  Handler_Atomic_Flag(std::atomic<const Flag_Base*>& holder,
+                      const Flag_Base& flag);
+  void act() const override;
+private:
+  std::atomic<const Flag_Base*>& h;
+  const Flag_Base* const f;
+};
+
+// The watchdog allocates these bindings, so their notification fields do not
+// have thread storage duration. Only act() runs in signal context; the hook,
+// intrusive links and publication are used solely by ordinary owner code.
+class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Atomic_Timeout
+  : public Handler {
+public:
+  void act() const override;
+  static void check() noexcept;
+protected:
+  Handler_Atomic_Timeout();
+  ~Handler_Atomic_Timeout() override;
+  virtual void publish() const noexcept = 0;
+private:
+  mutable volatile std::sig_atomic_t notification_pending;
+  Handler_Atomic_Timeout* next;
+  Handler_Atomic_Timeout** previous;
+  static PPL_TLS constinit Handler_Atomic_Timeout* first;
+  // Used only by the portable path, with the single signal/ordinary owner.
+  // Other threads return on first == nullptr before reading this summary.
+  static volatile std::sig_atomic_t fallback_pending;
+};
+
+template <typename Flag_Base>
+class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Atomic_Timeout_Flag
+  : public Handler_Atomic_Timeout {
+public:
+  Handler_Atomic_Timeout_Flag(std::atomic<const Flag_Base*>& holder,
+                              const Flag_Base& flag);
+private:
+  void publish() const noexcept override;
+  std::atomic<const Flag_Base*>& h;
+  const Flag_Base* const f;
+};
+#endif // defined(PPL_THREAD_SAFE)
 
 //! A kind of Handler calling a given function.
 /*! @satisfies PPL-SPEC-000818 Stores a nonowning function target binding.

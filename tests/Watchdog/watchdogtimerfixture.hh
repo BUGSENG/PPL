@@ -277,5 +277,14 @@ fire() {
 #include "../../src/Time.cc"
 #undef Parma_Polyhedra_Library
 
-#endif // Timer and signal facilities available.
-#endif // PPL_TEST_WATCHDOG_TIMER_FIXTURE_HH
+#ifdef PPL_THREAD_SAFE
+namespace Watchdog_Test_Library {
+// Handler.cc uses the shared hook, but this isolated fixture does not link
+// globals.cc or the main library's separately named global objects.
+constinit Implementation::Watchdog::Checkpoint_Hook
+Weightwatch_Traits::check_function;
+} // namespace Watchdog_Test_Library
+#endif // defined(PPL_THREAD_SAFE)
+
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+#endif // !defined(PPL_TEST_WATCHDOG_TIMER_FIXTURE_HH)

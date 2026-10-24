@@ -20,11 +20,14 @@ site: http://bugseng.com/products/ppl/ . */
 
 #ifdef PPL_NO_AUTOMATIC_INITIALIZATION
 #define PPL_THRESHOLD_MANUAL_INITIALIZATION 1
-#endif
+#endif // defined(PPL_NO_AUTOMATIC_INITIALIZATION)
 #include <ppl.hh>
 #include <stdexcept>
 #include <type_traits>
 #include <iostream>
+#ifdef PPL_THREAD_SAFE
+#include <atomic>
+#endif // defined(PPL_THREAD_SAFE)
 namespace PPL=Parma_Polyhedra_Library;
 namespace {
 struct Traits {
@@ -47,6 +50,37 @@ struct Request:PPL::Throwable {
   mutable unsigned calls=0;
   void throw_me()const override{++calls;throw 29;}
 };
+#ifdef PPL_THREAD_SAFE
+/*! @verifies PPL-SPEC-000852 Instantiates the installed atomic-holder overload
+    and checks null-only synchronous publication without priority queries.
+*/
+bool installed_atomic_threshold_interface() {
+  const Traits::Threshold saved_current=Traits::current;
+  struct Restore_Current {
+    Traits::Threshold saved;
+    ~Restore_Current() { Traits::current=saved; }
+  } restore{saved_current};
+  struct Atomic_Flag {} flag,existing;
+  std::atomic<const Atomic_Flag*> holder(nullptr);
+  for(bool occupied:{false,true}) {
+    Traits::current=0;
+    holder.store(occupied?&existing:nullptr);
+    {
+      PPL::Threshold_Watcher<Traits> watcher(Traits::Delta(1),holder,flag);
+      auto hook=Traits::check_function;
+      if(!hook)return false;
+      hook();
+      if(holder.load()!=(occupied?&existing:nullptr))return false;
+      Traits::current=1;
+      hook();
+      if(holder.load()!=(occupied?&existing:&flag)
+         ||Traits::check_function!=nullptr)return false;
+    }
+  }
+  return Traits::check_function==nullptr;
+}
+#endif // defined(PPL_THREAD_SAFE)
+
 /*! @verifies PPL-SPEC-000851 Checks traits through the installed header.
     @verifies PPL-SPEC-000852 Checks the flag constructor and borrowed holder.
     @verifies PPL-SPEC-000853 Checks the callback constructor.
@@ -104,11 +138,14 @@ bool installed_threshold_interface() {
 int main(){
 #ifdef PPL_THRESHOLD_MANUAL_INITIALIZATION
   PPL::initialize();
-#endif
-  const bool result=installed_threshold_interface();
+#endif // defined(PPL_THRESHOLD_MANUAL_INITIALIZATION)
+  bool result=installed_threshold_interface();
+#ifdef PPL_THREAD_SAFE
+  result=installed_atomic_threshold_interface()&&result;
+#endif // defined(PPL_THREAD_SAFE)
 #ifdef PPL_THRESHOLD_MANUAL_INITIALIZATION
   PPL::finalize();
-#endif
+#endif // defined(PPL_THRESHOLD_MANUAL_INITIALIZATION)
   if(!result)std::cerr<<"Installed threshold watcher interface failed.\n";
   return result?0:1;
 }

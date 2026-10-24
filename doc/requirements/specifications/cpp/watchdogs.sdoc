@@ -20,7 +20,7 @@ provides the required ``setitimer``, ``sigaction`` and
 retain the library/class initialization and exclusive signal-ownership
 protocols of [LINK: PPL-SPEC-000881], [LINK: PPL-SPEC-000888] and
 [LINK: PPL-SPEC-000889]. If any required operation is unavailable,
-both construction forms shall throw ``std::logic_error`` and shall
+all construction forms shall throw ``std::logic_error`` and shall
 neither publish a notification nor modify the supplied flag holder,
 regardless of the supplied duration. Construction may also report a
 resource failure while creating its exception object.
@@ -71,8 +71,8 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-On an available, correctly initialized platform, successful flag-form
-construction shall own one handler bound to the supplied holder/flag
+On an available, correctly initialized platform, successful volatile
+flag-form construction shall own one handler bound to the supplied holder/flag
 under [LINK: PPL-SPEC-000816] and [LINK: PPL-SPEC-000817], register
 one pending event for its admitted duration, and leave those external
 notification objects borrowed. Registration shall neither install the
@@ -80,6 +80,26 @@ flag nor query its priority as a notification. At expiration, priority
 selection shall use the then-current holder and flag. The flag's priority
 operation shall satisfy [LINK: PPL-SPEC-000881]. Failure shall retain
 [LINK: PPL-SPEC-000878].
+
+In a thread-safe build an additional overload shall borrow an atomic
+pointer holder and compatible flag. Expiration shall only record a
+notification in non-thread-local handler storage. At a subsequent ordinary
+checkpoint in the constructing thread, release compare-and-exchange
+shall install the flag only when the holder is null. No existing request
+shall be dereferenced, replaced, or compared by priority. Among multiple
+eligible atomic watchdogs the most recently constructed binding shall
+be tried first. Selected pending atomic notifications shall precede
+computational-threshold checks, retaining the snapshot rule in
+[LINK: PPL-SPEC-000863]. This publication need not use a lock-free borrowed
+holder because it takes place outside signal context.
+
+Construction, checkpoints and destruction shall use the single watchdog
+owner/signal-receiving thread. Holder and flag shall remain alive through
+destruction; a published flag shall additionally outlive its readers.
+Cancellation may discard an unconsumed notification and shall not clear
+an already published request. The caller shall cancel before clearing
+the holder or releasing its flag. A failed construction shall leave no
+notification binding or pending event behind.
 <<<
 INTERFACE: >>>
 Public C++ header: ``ppl.hh``; defining source header: ``Watchdog_defs.hh``.
@@ -92,6 +112,11 @@ members exist only when the required timer/signal operations are available;
 
    template <typename Flag_Base, typename Flag>
    Watchdog(long centiseconds, const Flag_Base* volatile& holder, Flag& flag);
+
+   // Thread-safe builds only.
+   template <typename Flag_Base, typename Flag>
+   Watchdog(long centiseconds, std::atomic<const Flag_Base*>& holder,
+            Flag& flag);
 <<<
 RATIONALE: >>>
 Flag registration and later signal-context notification require separate ownership and execution rules.
@@ -105,7 +130,7 @@ SOURCE: >>>
 ``tests/Watchdog/watchdog2.cc``; ``tests/Watchdog/watchdogtimerfixture.hh``;
 ``tests/Watchdog/watchdoglifecyclespec1.cc``;
 ``tests/Watchdog/watchdogunavailablespec1.cc``;
-``tests/watchdogpublic1.cc``.
+``tests/watchdogpublic1.cc``; ``tests/atomicwatchdogspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -584,8 +609,10 @@ One thread shall own all watchdog operations and receive the selected
 signal; every other thread shall keep it blocked. These restrictions
 shall also apply to a thread-safe PPL build, and clients shall not
 independently replace/use the owned timer or signal while the facility
-owns them. Callbacks, including flag priority queries, shall use only
-operations valid in asynchronous signal context. They shall not throw,
+owns them. Callbacks and priority queries of the function/volatile-flag
+forms shall use only operations valid in asynchronous signal context.
+The atomic-holder form shall instead record a non-TLS notification in
+signal context and defer holder publication to ordinary owner code. They shall not throw,
 construct/destroy watchdogs or reenter their queue. Signal resolution,
 delivery delays and arbitrary prolonged masked operations shall not imply
 a hard elapsed-time guarantee.
