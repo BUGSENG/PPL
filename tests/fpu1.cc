@@ -23,6 +23,12 @@ site: http://bugseng.com/products/ppl/ . */
 #include "fpu_defs.hh"
 #include <iostream>
 
+#if defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+namespace Parma_Polyhedra_Library {
+extern PPL_TLS bool have_sse_unit;
+}
+#endif // defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+
 #ifdef PPL_HAVE_FENV_H
 #include <fenv.h>
 #endif // defined(PPL_HAVE_FENV_H)
@@ -96,6 +102,33 @@ saved_rounding_control_restores_the_default_upward_direction() {
   }
   return true;
 }
+
+#if defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+
+bool
+sse_rounding_restore_preserves_every_arithmetic_status_combination() {
+  if (!have_sse_unit)
+    return true;
+  const int original_x87 = fpu_get_control();
+  const unsigned original_sse = sse_get_control();
+  bool correct = true;
+  // Seed each combination directly, with traps masked. No arithmetic is
+  // needed to raise flags, including the denormal-operand status bit.
+  for (unsigned flags = 0; flags != 64; ++flags) {
+    sse_set_control(PPL_SSE_CONTROL_DEFAULT_BASE
+                    | (PPL_FPU_DOWNWARD << 3) | flags);
+    fpu_restore_rounding_direction(
+      static_cast<fpu_rounding_control_word_type>(0));
+    const unsigned actual = sse_get_control();
+    correct = (actual & 0x3fU) == flags
+      && (actual & ~0x3fU) == PPL_SSE_CONTROL_DEFAULT && correct;
+  }
+  sse_set_control(original_sse);
+  fpu_set_control(original_x87);
+  return correct;
+}
+
+#endif // defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
 
 #if defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
 
@@ -261,6 +294,10 @@ main() {
   bool inexact = true;
   bool reset = true;
   bool masks = true;
+  bool sse_status = true;
+#if defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+  sse_status = sse_rounding_restore_preserves_every_arithmetic_status_combination();
+#endif // defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
 #if defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
   nested = nested_rounding_changes_restore_both_saved_directions();
 #endif // defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
@@ -273,12 +310,14 @@ main() {
   masks = sparc_inexact_status_is_independent_of_the_trap_enable();
 #endif // defined(PPL_fpu_sparc_inlines_hh)
 #endif // defined(PPL_TEST_FENV_INEXACT)
-  if (gradual && set_get && save_restore && nested && inexact && reset && masks)
+  if (gradual && set_get && save_restore && nested && inexact && reset && masks
+      && sse_status)
     return 0;
   std::cerr << "FPU tests: gradual=" << gradual << ", set/get=" << set_get
             << ", save/restore=" << save_restore
             << ", nested=" << nested << ", inexact=" << inexact
-            << ", reset=" << reset << ", masks=" << masks << std::endl;
+            << ", reset=" << reset << ", masks=" << masks
+            << ", SSE status=" << sse_status << std::endl;
   return 1;
 }
 

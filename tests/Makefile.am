@@ -372,6 +372,7 @@ libppl_tests.a \
 
 noinst_HEADERS = \
 fpu_gradual_underflow.hh \
+floatingtestoracle.hh \
 ppl_test.hh \
 throw_on_allocation.hh \
 Random_Number_Generator_defs.hh \

@@ -19,7 +19,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "floatingtestoracle.hh"
 
+#include <cfenv>
 #include <cmath>
 #include <limits>
 #include <utility>
@@ -62,6 +64,62 @@ mpq_class literal_native_value(T value) {
   return exact;
 }
 
+// Check the shared oracle against exact dyadics, without PPL conversion or
+// another nextafter call supplying the expected boundary.
+template <typename T>
+bool analytic_boundary_neighbors() {
+  const T maximum=std::numeric_limits<T>::max();
+  const T minimum=std::numeric_limits<T>::min();
+  const T infinity=std::numeric_limits<T>::infinity();
+  const int precision=std::numeric_limits<T>::digits;
+  const int largest_exponent=std::numeric_limits<T>::max_exponent;
+  const T positive=Floating_Test_Oracle::neighbor(maximum,infinity);
+  const T negative=Floating_Test_Oracle::neighbor(-maximum,-infinity);
+  if(!std::isinf(positive)||std::signbit(positive)
+      ||!std::isinf(negative)||!std::signbit(negative))return false;
+  const mpq_class quantum=dyadic(largest_exponent-precision);
+  const mpq_class previous=dyadic(largest_exponent)-2*quantum;
+  if(literal_native_value(Floating_Test_Oracle::neighbor(maximum,T(0)))!=previous
+      ||literal_native_value(Floating_Test_Oracle::neighbor(-maximum,T(0)))!=-previous)
+    return false;
+  if constexpr(std::numeric_limits<T>::has_denorm==std::denorm_present) {
+    const int smallest_exponent=std::numeric_limits<T>::min_exponent;
+    const mpq_class last_subnormal=dyadic(smallest_exponent-1)
+      -dyadic(smallest_exponent-precision);
+    if(literal_native_value(Floating_Test_Oracle::neighbor(minimum,T(0)))!=last_subnormal
+        ||literal_native_value(Floating_Test_Oracle::neighbor(-minimum,T(0)))!=-last_subnormal)
+      return false;
+  }
+  return literal_native_value(Floating_Test_Oracle::neighbor(T(1),T(2)))
+      ==mpq_class(1)+dyadic(1-precision)
+    &&literal_native_value(Floating_Test_Oracle::neighbor(T(1),T(0)))
+      ==mpq_class(1)-dyadic(-precision);
+}
+
+bool analytic_boundary_neighbors_are_rounding_independent() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if(std::feholdexcept(&saved)!=0)return false;
+  bool ok=true;
+  for(int mode:{FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
+    if(std::fesetround(mode)!=0){ok=false;break;}
+#if PPL_SUPPORTED_FLOAT
+    ok=analytic_boundary_neighbors<float>()&&ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+    ok=analytic_boundary_neighbors<double>()&&ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+    ok=analytic_boundary_neighbors<long double>()&&ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+    ok=std::fegetround()==mode&&ok;
+  }
+  return std::fesetenv(&saved)==0&&ok;
+#else // !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE && !PPL_SUPPORTED_LONG_DOUBLE
+  return true;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+}
+
 template <typename T>
 struct Literal_Case {
   T value;
@@ -86,7 +144,7 @@ std::vector<Literal_Case<T>> conversion_cases(unsigned family) {
   }
   else if (family == 2 || family == 3) {
     const T significand = family == 2
-      ? std::nextafter(T(1), T(2)) : std::nextafter(T(2), T(1));
+      ? Floating_Test_Oracle::neighbor(T(1), T(2)) : Floating_Test_Oracle::neighbor(T(2), T(1));
     const mpq_class literal = family == 2
       ? mpq_class(mpq_class(1)+dyadic(1-precision))
       : mpq_class(mpq_class(2)-dyadic(1-precision));
@@ -103,7 +161,7 @@ std::vector<Literal_Case<T>> conversion_cases(unsigned family) {
       const mpq_class quantum
         = dyadic(std::numeric_limits<T>::min_exponent-precision);
       append_signed(cases, std::numeric_limits<T>::denorm_min(), quantum);
-      append_signed(cases, std::nextafter(minimum, T(0)),
+      append_signed(cases, Floating_Test_Oracle::neighbor(minimum, T(0)),
                      literal_minimum-quantum);
     }
   }
@@ -112,7 +170,7 @@ std::vector<Literal_Case<T>> conversion_cases(unsigned family) {
     const mpq_class quantum = dyadic(exponent-precision);
     const mpq_class maximum = dyadic(exponent)-quantum;
     append_signed(cases, std::numeric_limits<T>::max(), maximum);
-    append_signed(cases, std::nextafter(std::numeric_limits<T>::max(), T(0)),
+    append_signed(cases, Floating_Test_Oracle::neighbor(std::numeric_limits<T>::max(), T(0)),
                    maximum-quantum);
   }
   return cases;
@@ -212,9 +270,9 @@ bool check_strict_binary(unsigned family, T x_value, T y_value,
   if (truth != VR_EQ) {
     const T infinity = std::numeric_limits<T>::infinity();
     const mpq_class predecessor
-      = literal_native_value(std::nextafter(computed, -infinity));
+      = literal_native_value(Floating_Test_Oracle::neighbor(computed, -infinity));
     const mpq_class successor
-      = literal_native_value(std::nextafter(computed, infinity));
+      = literal_native_value(Floating_Test_Oracle::neighbor(computed, infinity));
     if (!(predecessor < exact && exact < successor))
       return false;
   }
@@ -251,9 +309,9 @@ bool delegated_strict_family(unsigned family) {
 #endif // PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
       if (truth != VR_EQ) {
         const T infinity = std::numeric_limits<T>::infinity();
-        const mpq_class lo = literal_native_value(std::nextafter(computed,
+        const mpq_class lo = literal_native_value(Floating_Test_Oracle::neighbor(computed,
                                                                  -infinity));
-        const mpq_class hi = literal_native_value(std::nextafter(computed,
+        const mpq_class hi = literal_native_value(Floating_Test_Oracle::neighbor(computed,
                                                                  infinity));
         if (!(lo*lo < exact_source && exact_source < hi*hi))
           return false;
@@ -274,7 +332,7 @@ bool delegated_strict_family(unsigned family) {
       ok = check_strict_binary(family, s*T(3), T(5)) && ok;
     }
     else if (family == 9) {
-      const T neighbor = std::nextafter(T(1), T(2));
+      const T neighbor = Floating_Test_Oracle::neighbor(T(1), T(2));
       ok = check_strict_binary(family, s*neighbor, neighbor) && ok;
       ok = check_strict_binary(family, s*T(3), T(5)) && ok;
     }
@@ -329,6 +387,7 @@ bool delegated_strict_subnormal_scaling() { return all_enabled_formats(12); }
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(analytic_boundary_neighbors_are_rounding_independent);
   DO_TEST(native_zero_and_power_rationals);
   DO_TEST(native_sparse_significand_rationals);
   DO_TEST(native_dense_significand_rationals);

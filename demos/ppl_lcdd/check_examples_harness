@@ -1,0 +1,114 @@
+#!/bin/sh
+# Exercise the actual lcdd example harness with positive and negative tools.
+# Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+#
+# This file is part of the Parma Polyhedra Library (PPL).
+# The PPL is free software; you can redistribute it and/or modify it under
+# the terms of the GNU Affero General Public License as published by the Free
+# Software Foundation; version 3 of the License only. The PPL is distributed WITHOUT ANY WARRANTY; without
+# even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+# PURPOSE. See the GNU Affero General Public License for more details.
+# You should have received a copy of the GNU Affero General Public License along
+# with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
+
+set -eu
+LC_ALL=C
+export LC_ALL
+
+workdir=$(pwd)/"check example harness.$$"
+(umask 077 && mkdir "$workdir") || exit 1
+trap 'rm -rf "$workdir"' 0
+trap 'exit 1' 1 2 3 15
+mkdir "$workdir/input files"
+printf 'first\r\n' >"$workdir/input files/first example.ext"
+printf 'second\n' >"$workdir/input files/skip-more.ine"
+printf 'excluded\n' >"$workdir/input files/skip.ine"
+printf 'skip.ine\n' >"$workdir/tough examples"
+# configure selects only md5sum and its optional -t argument.
+set -f
+set -- $PPL_LCDD_TEXT_MD5SUM
+: >"$workdir/expected digests"
+for file in 'first example.ext' 'skip-more.ine'; do
+  tr -d '\015' <"$workdir/input files/$file" >"$workdir/normalized"
+  "$@" <"$workdir/normalized" >"$workdir/digest"
+  printf '%s  ' "$file" >>"$workdir/expected digests"
+  cat "$workdir/digest" >>"$workdir/expected digests"
+done
+cat >"$workdir/mock producer" <<'EOF'
+#!/bin/sh
+set -eu
+input=$1
+case $LCDD_MOCK_CASE in
+  missing) exit 0 ;;
+  partial)
+    if test "$LCDD_MOCK_MODE" = directory; then
+      echo partial >"${input##*/}.out"
+    else
+      echo partial
+    fi
+    exit 23 ;;
+  default-route-mismatch) cat "$input" >wrong-name.out; exit 0 ;;
+esac
+if test "$LCDD_MOCK_MODE" = directory; then
+  if test "$LCDD_MOCK_CASE" = wrong; then
+    echo wrong >"${input##*/}.out"
+  else
+    cat "$input" >"${input##*/}.out"
+  fi
+else
+  if test "$LCDD_MOCK_CASE" = wrong; then echo wrong; else cat "$input"; fi
+fi
+case $LCDD_MOCK_CASE in
+  after-output) exit 23 ;;
+  unexpected-stdout) echo unexpected ;;
+esac
+EOF
+chmod +x "$workdir/mock producer"
+check () {
+  expectation=$1
+  shift
+  if "${CONFIG_SHELL-/bin/sh}" "$PPL_LCDD_SRCDIR/check_examples" \
+      "$workdir/mock producer" "$LCDD_MOCK_MODE" "$workdir/input files" \
+      "$workdir/expected digests" "$workdir/obtained digests" \
+      "$workdir/tough examples" "$@" >"$workdir/diagnostics" 2>&1; then
+    status=0
+  else
+    status=$?
+  fi
+  case $expectation in
+    pass) test "$status" -eq 0 && return ;;
+    fail) test "$status" -ne 0 && return ;;
+    23) test "$status" -eq 23 && return ;;
+  esac
+  echo "$LCDD_MOCK_MODE/$LCDD_MOCK_CASE: expected $expectation, exit $status" >&2
+  cat "$workdir/diagnostics" >&2
+  exit 1
+}
+for LCDD_MOCK_MODE in file directory; do
+  export LCDD_MOCK_MODE
+  LCDD_MOCK_CASE=good; export LCDD_MOCK_CASE
+  check pass "$@"
+  LCDD_MOCK_CASE=partial; check 23 "$@"
+  LCDD_MOCK_CASE=after-output; check 23 "$@"
+  for LCDD_MOCK_CASE in wrong missing unexpected-stdout default-route-mismatch; do
+    check fail "$@"
+  done
+done
+# The actual digest command's failure must remain visible too.
+cat >"$workdir/failing digest" <<'EOF'
+#!/bin/sh
+exit 29
+EOF
+chmod +x "$workdir/failing digest"
+LCDD_MOCK_CASE=good
+if "${CONFIG_SHELL-/bin/sh}" "$PPL_LCDD_SRCDIR/check_examples" \
+    "$workdir/mock producer" directory "$workdir/input files" \
+    "$workdir/expected digests" "$workdir/obtained digests" \
+    "$workdir/tough examples" "$workdir/failing digest" \
+    >"$workdir/diagnostics" 2>&1; then status=0; else status=$?; fi
+if test "$status" -ne 29; then
+  cat "$workdir/diagnostics" >&2
+  echo "Digest failure: expected exit 29, got $status." >&2
+  exit 1
+fi
+echo 'Example output routing, digests and failure statuses passed.'

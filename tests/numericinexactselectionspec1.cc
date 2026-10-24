@@ -46,7 +46,8 @@ template <typename T>
 bool unrelated_case() {
   if (!trait_case<T, false>()) return false;
   const int direction = std::fegetround();
-  for (int flags : {0, FE_INEXACT, FE_INEXACT | FE_INVALID}) {
+  const int exception_sets[] = {0, FE_INEXACT, FE_INEXACT | FE_INVALID};
+  for (int flags : exception_sets) {
     if (std::feclearexcept(FE_ALL_EXCEPT) != 0 || std::feraiseexcept(flags) != 0) return false;
     const int before = std::fetestexcept(FE_ALL_EXCEPT);
     if (maybe_check_fpu_inexact<T>() != 0 || std::fetestexcept(FE_ALL_EXCEPT) != before)

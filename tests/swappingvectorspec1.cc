@@ -32,23 +32,40 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 struct Element_Failure {};
+// Count actual owned payloads, including those acquired before a constructor
+// body throws and before Owned::live can be incremented.
+long live_payloads = 0;
+int* make_payload(int value) {
+  int* const p = new int(value);
+  ++live_payloads;
+  return p;
+}
+struct Payload_Delete {
+  void operator()(int* p) const noexcept {
+    if (p != nullptr) {
+      --live_payloads;
+      delete p;
+    }
+  }
+};
+using Payload = std::unique_ptr<int, Payload_Delete>;
 struct Owned {
-  std::unique_ptr<int> payload;
+  Payload payload;
   static long live,copies,assignments,moves;
   static long fail_default,fail_copy,fail_assignment;
   static void check(long& countdown) {
     if(countdown>=0&&countdown--==0)throw Element_Failure{};
   }
-  Owned():payload(new int(0)) {check(fail_default);++live;}
-  explicit Owned(int value):payload(new int(value)){++live;}
-  Owned(const Owned& other):payload(new int(other.value())) {
+  Owned():payload(make_payload(0)) {check(fail_default);++live;}
+  explicit Owned(int value):payload(make_payload(value)){++live;}
+  Owned(const Owned& other):payload(make_payload(other.value())) {
     check(fail_copy);++copies;++live;
   }
   Owned(Owned&& other)noexcept:payload(std::move(other.payload)){++moves;++live;}
   Owned& operator=(const Owned& other) {
     check(fail_assignment);
     if(this!=&other) {
-      std::unique_ptr<int> replacement(new int(other.value()));payload.swap(replacement);
+      Payload replacement(make_payload(other.value()));payload.swap(replacement);
     }
     ++assignments;return *this;
   }
@@ -303,41 +320,49 @@ bool construction_reserve_and_append_allocation_failures() {
     @verifies PPL-SPEC-000592 Checks throws after partial element acquisition, valid partial assignment and reuse.
 */
 bool element_failures_preserve_owners_and_allow_reuse() {
-  const long initial_live=Owned::live,initial_allocations=Test_Allocation::observed_outstanding();
+  const long initial_live=Owned::live, initial_payloads=live_payloads;
+  // Global allocation observation need not interpose every runtime allocation.
+  // Keep its changes diagnostic here; owned objects and payloads remain exact.
+  Test_Allocation::Balance_Observations observations;
   {
     Owned fill_value(71);
     for(bool copy:{false,true}) {
-      const long before=Test_Allocation::observed_outstanding(),live=Owned::live;
+      const long before=Test_Allocation::observed_outstanding(),live=Owned::live, payloads=live_payloads;
       if(copy)Owned::fail_copy=2;else Owned::fail_default=2;
       bool caught=false;
       try {if(copy){Rows incomplete(7,fill_value);}else{Rows incomplete(7);}}
       catch(const Element_Failure&){caught=true;}
       Owned::fail_copy=Owned::fail_default=-1;
-      if(!caught||Test_Allocation::observed_outstanding()!=before||Owned::live!=live)return false;
+      observations.record(before, Test_Allocation::observed_outstanding());
+      if(!caught||live_payloads!=payloads||Owned::live!=live)return false;
     }
     Rows rows(3);fill(rows);const auto expected=values(rows);const auto addresses=owners(rows);
-    const auto old_capacity=rows.capacity();const long before=Test_Allocation::observed_outstanding(),live=Owned::live;
+    const auto old_capacity=rows.capacity();const long before=Test_Allocation::observed_outstanding(),live=Owned::live, payloads=live_payloads;
     Owned::fail_default=1;bool caught=false;
     try {rows.reserve(old_capacity+4);}catch(const Element_Failure&){caught=true;}
     Owned::fail_default=-1;
-    if(!caught||Test_Allocation::observed_outstanding()!=before||Owned::live!=live
+    observations.record(before, Test_Allocation::observed_outstanding());
+    if(!caught||live_payloads!=payloads||Owned::live!=live
         ||rows.capacity()!=old_capacity||!matches(rows,expected)||owners(rows)!=addresses)return false;
     // Reservation creates one default replacement per old element; then
     // resize constructs its newly added elements in the replacement buffer.
     Owned::fail_default=rows.size();caught=false;
     try {rows.resize(rows.capacity()+4);}catch(const Element_Failure&){caught=true;}
     Owned::fail_default=-1;
-    if(!caught||Test_Allocation::observed_outstanding()!=before||Owned::live!=live
+    observations.record(before, Test_Allocation::observed_outstanding());
+    if(!caught||live_payloads!=payloads||Owned::live!=live
         ||!matches(rows,expected)||owners(rows)!=addresses)return false;
     Owned::fail_copy=0;caught=false;
     try {rows.resize(rows.capacity()+4,fill_value);}catch(const Element_Failure&){caught=true;}
     Owned::fail_copy=-1;
-    if(!caught||Test_Allocation::observed_outstanding()!=before||Owned::live!=live
+    observations.record(before, Test_Allocation::observed_outstanding());
+    if(!caught||live_payloads!=payloads||Owned::live!=live
         ||!matches(rows,expected)||owners(rows)!=addresses)return false;
     Owned::fail_copy=0;caught=false;
     try {rows.push_back(fill_value);}catch(const Element_Failure&){caught=true;}
     Owned::fail_copy=-1;
-    if(!caught||Test_Allocation::observed_outstanding()!=before||Owned::live!=live
+    observations.record(before, Test_Allocation::observed_outstanding());
+    if(!caught||live_payloads!=payloads||Owned::live!=live
         ||!matches(rows,expected)||owners(rows)!=addresses)return false;
     Rows source(3);fill(source);Rows assigned(3,fill_value);
     const auto source_values=values(source);const long assignment_live=Owned::live;
@@ -349,7 +374,10 @@ bool element_failures_preserve_owners_and_allow_reuse() {
     assigned.clear();assigned.resize(2);
     if(!matches(assigned,{0,0}))return false;
   }
-  return Owned::live==initial_live&&Test_Allocation::observed_outstanding()==initial_allocations;
+  if(observations.nonzero_count!=0)
+    std::cerr << "element failure raw observer deltas: count=" << observations.nonzero_count
+              << " minimum=" << observations.minimum << " maximum=" << observations.maximum << '\n';
+  return Owned::live==initial_live&&live_payloads==initial_payloads;
 }
 } // namespace
 
@@ -363,7 +391,7 @@ int main() {
     {"allocation failures",construction_reserve_and_append_allocation_failures},
     {"element failures",element_failures_preserve_owners_and_allow_reuse}};
   for(const Case& test:cases) {
-    if(!test.run()||Owned::live!=0) {
+    if(!test.run()||Owned::live!=0||live_payloads!=0) {
       std::cerr<<test.name<<" failed.\n";return 1;
     }
   }

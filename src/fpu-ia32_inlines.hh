@@ -180,7 +180,7 @@ fpu_restore_rounding_direction(fpu_rounding_control_word_type) {
 #ifdef PPL_FPMATH_MAY_USE_SSE
   extern PPL_TLS bool have_sse_unit;
   if (have_sse_unit) {
-    sse_set_control(PPL_SSE_CONTROL_DEFAULT);
+    sse_set_control((sse_get_control() & 0x3fU) | PPL_SSE_CONTROL_DEFAULT);
   }
 #endif
 }

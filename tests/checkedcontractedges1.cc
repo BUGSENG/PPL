@@ -1430,6 +1430,86 @@ bool three_term_sum_order_matches_exact_original_addends() {
   return exact_checked_sum_order_widths<3, 3>();
 }
 
+
+// Each source is exactly representable.  A cached sum may already have been
+// stored while the other sum is still evaluated in an x87 register.
+template <typename Raw>
+bool floating_two_term_sum_order_for() {
+  using Number = Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>;
+  using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
+  mpz_class c(1), denominator(1), h(1);
+  mpz_mul_2exp(c.get_mpz_t(), c.get_mpz_t(),
+               std::numeric_limits<Raw>::digits);
+  mpz_mul_2exp(denominator.get_mpz_t(), denominator.get_mpz_t(),
+               std::numeric_limits<Raw>::digits - 2);
+  mpz_mul_2exp(h.get_mpz_t(), h.get_mpz_t(),
+               std::numeric_limits<Raw>::max_exponent - 1);
+  const std::array<std::array<mpq_class, 4>, 4> cases = {{
+    {{mpq_class(c - 1), mpq_class(13, 4) + mpq_class(1, denominator),
+       mpq_class(c), mpq_class(13, 4)}},
+    {{mpq_class(h), mpq_class(h), mpq_class(h), mpq_class(h)*mpq_class(3, 2)}},
+    {{mpq_class(1), mpq_class(2), mpq_class(2), mpq_class(2)}},
+    {{mpq_class(c), mpq_class(13, 4), mpq_class(c), mpq_class(13, 4)}}
+  }};
+  for (const auto& cell : cases) {
+    for (int sign : {-1, 1}) {
+      for (bool reverse : {false, true}) {
+        Number left[2], right[2];
+        mpq_class exact_left(0), exact_right(0);
+        for (unsigned i = 0; i != 2; ++i) {
+          const mpq_class a = sign*cell[(reverse ? 2 : 0) + i];
+          const mpq_class b = sign*cell[(reverse ? 0 : 2) + i];
+          if (assign_r(left[i], a, ROUND_NOT_NEEDED) != V_EQ
+              || assign_r(right[i], b, ROUND_NOT_NEEDED) != V_EQ)
+            return false;
+          exact_left += a;
+          exact_right += b;
+        }
+        const Number* const lp[] = {&left[0], &left[1]};
+        const Number* const rp[] = {&right[0], &right[1]};
+        Number cached;
+        const bool exact = Implementation::checked_sum_assign<2>
+          (cached, lp, ROUND_UP);
+        PPL_CC_FLUSH(cached);
+        const bool direct_result
+          = Implementation::checked_sum_less<2, 2>(lp, rp);
+        const bool cached_result
+          = Implementation::checked_sum_less<2, 2>(lp, rp, cached, exact);
+        if (direct_result != (exact_left < exact_right)
+            || cached_result != (exact_left < exact_right)) {
+          nout << "sum-order width=" << std::numeric_limits<Raw>::digits
+               << " sign=" << sign << " reverse=" << reverse << '\n';
+          return false;
+        }
+        // Both helper overloads leave all original addends untouched.
+        for (unsigned i = 0; i != 2; ++i) {
+          Q a, b;
+          assign_r(a, left[i], ROUND_NOT_NEEDED);
+          assign_r(b, right[i], ROUND_NOT_NEEDED);
+          if (a.raw_value() != sign*cell[(reverse ? 2 : 0) + i]
+              || b.raw_value() != sign*cell[(reverse ? 0 : 2) + i])
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+bool floating_two_term_sums_compare_exact_original_addends() {
+  bool ok = true;
+#if PPL_SUPPORTED_FLOAT
+  ok = floating_two_term_sum_order_for<float>() && ok;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  ok = floating_two_term_sum_order_for<double>() && ok;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = floating_two_term_sum_order_for<long double>() && ok;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1471,6 +1551,7 @@ BEGIN_MAIN
   DO_TEST(checked_three_term_comparisons_use_originals_after_prefix_overflow);
   DO_TEST(directed_checked_sums_match_sequential_saturation_and_keep_sources);
   DO_TEST(two_term_sum_order_matches_exact_original_addends);
+  DO_TEST(floating_two_term_sums_compare_exact_original_addends);
   DO_TEST(mixed_arity_sum_order_matches_exact_original_addends);
   DO_TEST(three_term_sum_order_matches_exact_original_addends);
 END_MAIN

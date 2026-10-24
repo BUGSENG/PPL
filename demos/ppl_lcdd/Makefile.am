@@ -31,11 +31,15 @@ bin_PROGRAMS = ppl_lcdd
 
 if THREAD_SAFE
 
+PPL_LCDD_MODE = directory
+
 PPL_LCDD_MULTITHREADED_SOURCES = \
 Thread_Pool_defs.hh \
 Thread_Pool_templates.hh
 
 else !THREAD_SAFE
+
+PPL_LCDD_MODE = file
 
 PPL_LCDD_MULTITHREADED_SOURCES =
 
@@ -49,6 +53,15 @@ ppl_lcdd_LDADD = \
 $(top_builddir)/src/libppl.la \
 $(top_builddir)/utils/libppl_utils.a \
 @extra_libraries@
+
+TESTS = check_named_output check_stdin_output
+
+TESTS_ENVIRONMENT = \
+PPL_LCDD="$(abs_builddir)/ppl_lcdd$(EXEEXT)" \
+PPL_LCDD_MODE="$(PPL_LCDD_MODE)" \
+PPL_LCDD_SRCDIR="$(abs_srcdir)" \
+PPL_LCDD_TEXT_MD5SUM="$(TEXT_MD5SUM)" \
+CONFIG_SHELL="$(SHELL)"
 
 dist_man_MANS = \
 ppl_lcdd.1
@@ -69,6 +82,10 @@ polylib_lcdd: polylib_lcdd.o $(top_builddir)/utils/libppl_utils.a
 	    -lpolylibgmp -lgmpxx -lgmp $(top_builddir)/utils/libppl_utils.a
 
 EXTRA_DIST = \
+check_named_output \
+check_stdin_output \
+check_examples \
+check_examples_harness \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \
@@ -81,6 +98,8 @@ expected_int64 \
 expected_int64_a
 
 if HAVE_MD5SUM
+
+TESTS += check_examples_harness
 
 COEFFICIENT_MNEMONIC = @coefficient_mnemonic@
 
@@ -122,19 +141,12 @@ mit90-86.ine \
 $(TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED)
 
 check-local: ppl_lcdd$(EXEEXT)
-	echo $(TOUGH_EXAMPLES) >tough_examples
-	echo $(ECHO_N) "$(ECHO_C)" >obtained
-	export LC_ALL=C; \
-	for path in $(srcdir)/examples/*.ext $(srcdir)/examples/*.ine; \
-	do \
-	  file=`basename $$path`; \
-	  $(FGREP) $$file tough_examples >/dev/null 2>&1 && continue; \
-	  echo $(ECHO_N) $$file " $(ECHO_C)" >>obtained; \
-	  echo ppl_lcdd$(EXEEXT) $$path; \
-	  ./ppl_lcdd$(EXEEXT) $$path | tr -d '\015' | $(TEXT_MD5SUM) \
-            >>obtained; \
-	done
-	diff obtained $(srcdir)/$(EXPECTED)
+	printf '%s\n' $(TOUGH_EXAMPLES) >tough_examples
+	$(SHELL) "$(srcdir)/check_examples" \
+	  "$(abs_builddir)/ppl_lcdd$(EXEEXT)" "$(PPL_LCDD_MODE)" \
+	  "$(abs_srcdir)/examples" "$(abs_srcdir)/$(EXPECTED)" \
+	  "$(abs_builddir)/obtained" "$(abs_builddir)/tough_examples" \
+	  $(TEXT_MD5SUM)
 
 MOSTLYCLEANFILES = \
 tough_examples \

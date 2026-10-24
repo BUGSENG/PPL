@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 #include "Checked_Number_defs.hh"
+#include "floatingtestoracle.hh"
 #include <array>
 #include <cfenv>
 #include <climits>
@@ -157,10 +158,10 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
     mode = source < 0 ? FE_UPWARD : FE_DOWNWARD;
   const F infinity = std::numeric_limits<F>::infinity();
   if (mode == FE_DOWNWARD)
-    return result < source && above(std::nextafter(output, infinity), source);
+    return result < source && above(Floating_Test_Oracle::neighbor(output, infinity), source);
   if (mode == FE_UPWARD)
-    return result > source && below(std::nextafter(output, -infinity), source);
-  const F neighbor = std::nextafter(output, result < source ? infinity : -infinity);
+    return result > source && below(Floating_Test_Oracle::neighbor(output, -infinity), source);
+  const F neighbor = Floating_Test_Oracle::neighbor(output, result < source ? infinity : -infinity);
   if (std::isinf(neighbor)) {
     const int power = std::numeric_limits<F>::max_exponent
                     - std::numeric_limits<F>::digits - 1;
@@ -344,8 +345,8 @@ floating_values() {
           std::numeric_limits<F>::denorm_min(),
           -std::numeric_limits<F>::denorm_min(),
           std::numeric_limits<F>::min(), -std::numeric_limits<F>::min(),
-          std::nextafter(F(1), F(0)), std::nextafter(F(1), F(2)),
-          std::nextafter(boundary, F(0)), boundary, -boundary,
+          Floating_Test_Oracle::neighbor(F(1), F(0)), Floating_Test_Oracle::neighbor(F(1), F(2)),
+          Floating_Test_Oracle::neighbor(boundary, F(0)), boundary, -boundary,
           std::numeric_limits<F>::max(), std::numeric_limits<F>::lowest()};
 }
 
