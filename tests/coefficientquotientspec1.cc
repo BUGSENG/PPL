@@ -226,6 +226,78 @@ bool coefficient_fits(const mpz_class& value) {
     &&value<=integer_value(std::numeric_limits<R>::max());
 #endif
 }
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+
+template <typename F>
+std::vector<mpq_class>
+subnormal_quotients() {
+  const int scale = std::numeric_limits<F>::digits
+                    - std::numeric_limits<F>::min_exponent;
+  const mpq_class step(fraction(1, mpz_class(mpz_class(1) << scale)));
+  const mpq_class normal(exact_float(std::numeric_limits<F>::min()));
+  std::vector<mpq_class> values{0, step / 3, step / 2, 2 * step / 3,
+    step, 3 * step / 2, 2 * step, 7 * step, normal - step,
+    normal - step / 3, normal, normal + step / 3, mpq_class(3, 8),
+    mpq_class(1, 3), 1, 7};
+  for (int exponent : {scale - 9, scale - 1, scale + 1}) {
+    const mpz_class power(mpz_class(1) << exponent);
+    for (int offset : {-1, 0, 1})
+      for (int numerator : {1, 7, 64})
+        values.push_back(fraction(numerator, mpz_class(power + offset)));
+  }
+  return values;
+}
+
+template <typename T>
+bool
+subnormal_quotient_type() {
+  using F = typename Scalar<T>::Raw;
+  const auto values = subnormal_quotients<F>();
+  for (std::size_t i = 0; i != values.size(); ++i) {
+    const mpz_class& numerator = values[i].get_num();
+    const mpz_class& denominator = values[i].get_den();
+    for (int numerator_sign : {-1, 1})
+      for (int denominator_sign : {-1, 1}) {
+        const mpz_class a(numerator_sign * numerator);
+        const mpz_class b(denominator_sign * denominator);
+        if (coefficient_fits(a) && coefficient_fits(b)
+            && !scalar_case<T>(a, b)) {
+          std::cerr << "subnormal quotient: precision "
+                    << std::numeric_limits<F>::digits << ", case " << i
+                    << ", signs " << numerator_sign << ','
+                    << denominator_sign << '\n';
+          return false;
+        }
+      }
+  }
+  return true;
+}
+
+#endif
+
+/*! @verifies PPL-SPEC-000918 Checks exact-rational adjacent upper bounds for
+    interior subnormal ratios, signed coefficient pairs and boundary controls. */
+bool
+interior_subnormal_quotients() {
+  bool passed = true;
+#if PPL_SUPPORTED_FLOAT
+  passed = subnormal_quotient_type<float>()
+    && subnormal_quotient_type<Checked_Number<float, No_Handler<float>>>()
+    && passed;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  passed = subnormal_quotient_type<double>()
+    && subnormal_quotient_type<Checked_Number<double, No_Handler<double>>>()
+    && passed;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  passed = subnormal_quotient_type<long double>()
+    && subnormal_quotient_type<Checked_Number<long double,
+         No_Handler<long double>>>() && passed;
+#endif
+  return passed;
+}
+
 /*! @verifies PPL-SPEC-000918 Checks both configured destination/source aliases, identical sources and all-same exact entry snapshots. */
 bool coefficient_aliases() {
   const auto corpus=values();
@@ -247,8 +319,8 @@ bool coefficient_aliases() {
 }
 int main() {
   std::fenv_t original;if(std::fegetenv(&original)!=0)return 1;
-  const std::array<bool(*)(),4> groups{{native_integer_destinations,gmp_destinations,
-    floating_destinations,coefficient_aliases}};bool passed=true;
+  const std::array<bool(*)(),5> groups{{native_integer_destinations,gmp_destinations,
+    floating_destinations,coefficient_aliases,interior_subnormal_quotients}};bool passed=true;
   for(int direction:{FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO}) {
     if(std::fesetround(direction)!=0)return 1;
     for(std::size_t n=0;n<groups.size();++n)if(!groups[n]()) {

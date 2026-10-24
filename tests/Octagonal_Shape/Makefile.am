@@ -21,6 +21,8 @@
 
 AUTOMAKE_OPTIONS = serial-tests
 
+EXTRA_DIST = dimensionlimits1.cc
+
 if VALGRIND_TESTS_ENABLED
 
 CHECKER = \

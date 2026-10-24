@@ -464,6 +464,9 @@ public:
 
     \param kind
     Specifies whether the universe or the empty OS has to be built.
+
+    \exception std::length_error
+    Thrown if \p num_dimensions exceeds the maximum allowed space dimension.
   */
   explicit Octagonal_Shape(dimension_type num_dimensions = 0,
                            Degenerate_Element kind = UNIVERSE);
@@ -478,6 +481,10 @@ public:
   //! Builds a conservative, upward approximation of \p y.
   /*!
     The complexity argument is ignored.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p y exceeds the maximum
+    allowed space dimension.
   */
   template <typename U>
   explicit Octagonal_Shape(const Octagonal_Shape<U>& y,
@@ -489,6 +496,10 @@ public:
 
     \param cs
     A system of octagonal constraints.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p cs exceeds the maximum
+    allowed space dimension.
 
     \exception std::invalid_argument
     Thrown if \p cs contains a constraint which is not optimally supported
@@ -502,6 +513,10 @@ public:
 
     \param cgs
     A system of congruences.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p cgs exceeds the maximum
+    allowed space dimension.
 
     \exception std::invalid_argument
     Thrown if \p cgs contains a congruence which is not optimally supported
@@ -522,6 +537,10 @@ public:
     are not expressible in the OS domain. Bounds are rounded outwards
     when the coefficient type cannot represent them exactly.
 
+    \exception std::length_error
+    Thrown if the space dimension of \p gs exceeds the maximum
+    allowed space dimension.
+
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
   */
@@ -533,6 +552,10 @@ public:
     does not exceed the one specified by \p complexity.  If
     \p complexity is \p ANY_COMPLEXITY, then the OS built is the
     smallest one containing \p ph.
+
+    \exception std::length_error
+    Thrown if the space dimension of \p ph exceeds the maximum
+    allowed space dimension.
   */
   explicit Octagonal_Shape(const Polyhedron& ph,
                            Complexity_Class complexity = ANY_COMPLEXITY);
@@ -2002,6 +2025,10 @@ private:
 
   template <typename U> friend class Parma_Polyhedra_Library::Octagonal_Shape;
   template <typename Interval> friend class Parma_Polyhedra_Library::Box;
+
+  //! Rejects an excessive dimension before constructing matrix storage.
+  static dimension_type checked_space_dimension(dimension_type dimension,
+                                                const char* method);
 
   //! The matrix that represents the octagonal shape.
   OR_Matrix<N> matrix;

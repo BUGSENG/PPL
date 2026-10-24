@@ -218,10 +218,11 @@ STATEMENT: >>>
 ``limited_CC76_extrapolation_assign(y,cs,tp)`` shall require the previous
 argument's entry set :math:`Y` to be contained in the receiver's entry set
 :math:`X`. The boxes shall have equal ambient dimensions, and the constraint
-system's dimension shall not exceed them. Strict inequalities in the supplied
-system shall throw ``std::invalid_argument``, including on empty or
-zero-dimensional operands. Dimension and strictness errors shall be rejected
-before receiver or token modification.
+system's dimension shall not exceed them. Dimension errors shall throw
+``std::invalid_argument`` before receiver or token modification, including on
+empty or zero-dimensional operands. Strict inequalities in the limiting
+system shall be admitted under the selected interval policy; their endpoint
+representation shall retain the outward-conversion rules below.
 
 For nonempty positive-dimensional inputs, limiting constraints shall be
 selected from the entry receiver. A nontrivial constraint concerning only one
@@ -250,7 +251,8 @@ With a fixed finite limiting system, fixed profile and dimension, exact
 admitted comparisons/conversions and a finite token budget without
 replenishment, the prescribed ascending recurrence shall stabilize. Selected
 bounds can only be lost as the receiver grows; each coordinate can visit only
-the finite threshold/limiting boundary set and its unbounded extents.
+the finite threshold/limiting boundary set, including open/closed membership,
+and its unbounded extents.
 Arbitrarily changing limiting systems shall have no general finite-convergence
 guarantee.
 
@@ -276,12 +278,15 @@ widening while preserving both input sets.
 VERIFICATION_CRITERIA: >>>
 Independently select satisfied unary constraints from exact entry products,
 construct their coordinate enclosure and intersect it with the independently
-modeled delayed widening. Include equalities, scaled rows, ignored
-relational/constant constraints, violated limits, repeated limits, inexact
-endpoint conversions and token changes. Check fixed-limit ascending
-recurrences and the finite candidate-bound argument. Check input preservation,
-aliasing, classified/lazy empty states, zero dimensions and rejection of
-dimension or strictness errors before mutation.
+modeled delayed widening. Include equalities, strict and non-strict bounds,
+scaled rows, ignored relational/constant constraints, violated limits,
+repeated limits, inexact endpoint conversions and token changes. Check
+fixed-limit ascending recurrences and the finite candidate-bound argument.
+Check input preservation, aliasing, classified/lazy empty states, zero
+dimensions and rejection of dimension errors before mutation. Create lazy
+empty factors without querying or copying the box before the call. Check
+strict bounds on empty and zero-dimensional inputs without changing the
+represented set or counter.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHRZ05SCP | Section 7, fixed finite limiting constraints and convergence caveat (PDF page index 30, zero-based).

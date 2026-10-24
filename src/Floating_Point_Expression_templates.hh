@@ -33,13 +33,27 @@ void
 Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::relative_error(const FP_Linear_Form& lf, FP_Linear_Form& result) {
 
+  if (&lf == &result) {
+    FP_Linear_Form error;
+    relative_error(lf, error);
+    result.m_swap(error);
+    return;
+  }
+
   FP_Interval_Type error_propagator;
-  const boundary_type lb = static_cast<boundary_type>(
-    -pow(FP_Format::BASE,
-         static_cast<boundary_type>(Implementation::Floating_Point_Error_Parameters
-                                   <FP_Format>::RELATIVE_EXPONENT)));
-  error_propagator.build(i_constraint(GREATER_OR_EQUAL, lb),
-                         i_constraint(LESS_OR_EQUAL, -lb));
+  if ((FP_Format::BASE & (FP_Format::BASE - 1)) == 0) {
+    const boundary_type lb = static_cast<boundary_type>(
+      -pow(FP_Format::BASE,
+           static_cast<boundary_type>(Implementation::Floating_Point_Error_Parameters
+                                     <FP_Format>::RELATIVE_EXPONENT)));
+    error_propagator.build(i_constraint(GREATER_OR_EQUAL, lb),
+                           i_constraint(LESS_OR_EQUAL, -lb));
+  }
+  else {
+    error_propagator = Implementation::radix_power_error_interval<FP_Interval_Type>
+      (FP_Format::BASE, Implementation::Floating_Point_Error_Parameters
+                       <FP_Format>::RELATIVE_EXPONENT);
+  }
 
   // Handle the inhomogeneous term.
   const FP_Interval_Type* current_term = &lf.inhomogeneous_term();

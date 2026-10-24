@@ -1273,6 +1273,13 @@ Box<ITV>::max_min(const Linear_Expression& expr,
   return true;
 }
 
+/*! \brief Computes an extremum and a generator witnessing it.
+
+  On success, assigns a point when the optimum is attained and a closure
+  point otherwise.
+
+  @satisfies PPL-SPEC-001032
+*/
 template <typename ITV>
 bool
 Box<ITV>::max_min(const Linear_Expression& expr,
@@ -1359,7 +1366,8 @@ Box<ITV>::max_min(const Linear_Expression& expr,
     g_expr += numer * Variable(i);
     g_divisor = lcm;
   }
-  g = Generator::point(g_expr, g_divisor);
+  g = included ? Generator::point(g_expr, g_divisor)
+               : Generator::closure_point(g_expr, g_divisor);
   return true;
 }
 
@@ -2358,6 +2366,15 @@ Box<ITV>::remove_higher_space_dimensions(const dimension_type new_dimension) {
   if (new_dimension == space_dim) {
     PPL_ASSERT(OK());
     return;
+  }
+
+  if (!status.test_empty_up_to_date()) {
+    for (dimension_type i = new_dimension; i < space_dim; ++i) {
+      if (seq[i].is_empty()) {
+        set_empty();
+        break;
+      }
+    }
   }
 
   seq.resize(new_dimension);
@@ -4179,6 +4196,9 @@ typename Enable_If<Is_Same<T, Box<ITV> >::value
                    void>::type
 Box<ITV>::CC76_widening_assign(const T& y,
                                const Iterator first, const Iterator last) {
+  if (space_dimension() != y.space_dimension()) {
+    throw_dimension_incompatible("CC76_widening_assign(y, first, last)", y);
+  }
   if (y.is_empty()) {
     return;
   }
@@ -4195,6 +4215,9 @@ typename Enable_If<Is_Same<T, Box<ITV> >::value
                    && Is_Same_Or_Derived<Interval_Base, ITV>::value,
                    void>::type
 Box<ITV>::CC76_widening_assign(const T& y, unsigned* const tp) {
+  if (space_dimension() != y.space_dimension()) {
+    throw_dimension_incompatible("CC76_widening_assign(y, tp)", y);
+  }
   static PPL_TLS typename ITV::boundary_type stop_points[] = {
     typename ITV::boundary_type(-2),
     typename ITV::boundary_type(-1),
@@ -4278,11 +4301,11 @@ Box<ITV>::limited_CC76_extrapolation_assign(const Box& y,
   PPL_EXPECT_HEAVY(copy_contains(*this, y));
 
   // If `*this' is empty, since `*this' contains `y', `y' is empty too.
-  if (marked_empty()) {
+  if (status.test_empty_up_to_date() ? status.test_empty() : check_empty()) {
     return;
   }
   // If `y' is empty, we return.
-  if (y.marked_empty()) {
+  if (y.status.test_empty_up_to_date() ? y.status.test_empty() : y.check_empty()) {
     return;
   }
   // Build a limiting box using all the constraints in cs

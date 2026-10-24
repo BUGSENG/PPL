@@ -500,7 +500,9 @@ inline bool
 Generator::ascii_load(std::istream& s) {
   std::string str;
 
-  expr.ascii_load(s);
+  if (!expr.ascii_load(s)) {
+    return false;
+  }
 
   if (!(s >> str)) {
     return false;

@@ -157,7 +157,8 @@ SOURCE: >>>
 ``tests/boxsetoracle.hh``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapevaluespublic1.cc``;
 ``tests/BD_Shape/fromspacedim1.cc``;
-``tests/BD_Shape/maxspacedim1.cc``.
+``tests/BD_Shape/maxspacedim1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -233,7 +234,8 @@ SOURCE: >>>
 ``src/BD_Shape_templates.hh``; ``tests/bdshapevaluesspec1.cc``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/boxallocationfixture.hh``;
-``tests/bdshapevaluespublic1.cc``.
+``tests/bdshapevaluespublic1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -283,6 +285,10 @@ propagate through their declared channels. Failure during construction shall
 release resources owned by the incomplete shape. Failure of a mutating
 operation shall retain the ownership needed for safe destruction; a general
 rollback guarantee shall not be inferred.
+
+A source dimension above the destination profile's ``max_space_dimension()``
+shall throw ``std::length_error`` before source normalization or allocation of
+the corresponding target matrix storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; excerpts for ``BD_Shape<T>`` and related free
@@ -309,7 +315,8 @@ SOURCE: >>>
 ``src/BD_Shape_templates.hh``; ``tests/bdshapevaluesspec1.cc``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/boxallocationfixture.hh``;
-``tests/bdshapevaluespublic1.cc``.
+``tests/bdshapevaluespublic1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -434,6 +441,10 @@ propagate through their declared channels. Failure during construction shall
 release resources owned by the incomplete shape. Failure of a mutating
 operation shall retain the ownership needed for safe destruction; a general
 rollback guarantee shall not be inferred.
+
+A source dimension above the destination profile's ``max_space_dimension()``
+shall throw ``std::length_error`` before source normalization or allocation of
+the corresponding target matrix storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; excerpts for ``BD_Shape<T>`` and related free
@@ -459,7 +470,8 @@ SOURCE: >>>
 ``src/BD_Shape_templates.hh``; ``tests/bdshapevaluesspec1.cc``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/boxallocationfixture.hh``;
-``tests/bdshapevaluespublic1.cc``.
+``tests/bdshapevaluespublic1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -518,6 +530,10 @@ propagate through their declared channels. Failure during construction shall
 release resources owned by the incomplete shape. Failure of a mutating
 operation shall retain the ownership needed for safe destruction; a general
 rollback guarantee shall not be inferred.
+
+A source dimension above the destination profile's ``max_space_dimension()``
+shall throw ``std::length_error`` before source normalization or allocation of
+the corresponding target matrix storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; excerpts for ``BD_Shape<T>`` and related free
@@ -543,7 +559,8 @@ SOURCE: >>>
 ``src/BD_Shape_templates.hh``; ``tests/bdshapevaluesspec1.cc``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/boxallocationfixture.hh``;
-``tests/bdshapevaluespublic1.cc``.
+``tests/bdshapevaluespublic1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

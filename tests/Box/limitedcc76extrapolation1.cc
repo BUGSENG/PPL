@@ -276,6 +276,7 @@ reject_limit_system_outside_space() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001036 */
 bool
 strict_satisfied_limit_preserves_open_endpoint() {
   Variable x(0);

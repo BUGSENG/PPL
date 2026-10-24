@@ -1177,6 +1177,11 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
   }
   else {
     --exponent;
+    if (exponent < Float<T>::Binary::EXPONENT_MIN) {
+      // Discard the guard bit from the denormal significand as well.
+      inexact = (inexact || mpz_odd_p(mantissa));
+      mpz_tdiv_q_2exp(mantissa, mantissa, 1);
+    }
   }
   if (exponent > Float<T>::Binary::EXPONENT_MAX) {
     mpz_clear(mantissa);

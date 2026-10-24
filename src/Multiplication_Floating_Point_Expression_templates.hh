@@ -25,6 +25,14 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! \brief Scales a retained symbolic form and encloses rounding error.
+
+  An unbounded retained coefficient causes refusal unless the selected
+  bounded scalar is exactly zero. That case produces the retained dimension,
+  zero homogeneous coefficients and the absolute-error constant without
+  constructing relative error. Bounded coefficient forms remain admitted
+  even when their intervalized values are unbounded.
+*/
 template <typename FP_Interval_Type, typename FP_Format>
 bool Multiplication_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::linearize(const FP_Interval_Abstract_Store& int_store,
@@ -65,6 +73,24 @@ bool Multiplication_Floating_Point_Expression<FP_Interval_Type, FP_Format>
         (intervalized_first_operand, intervalized_second_operand,
          intervalize_first)) {
     return false;
+  }
+
+  const FP_Linear_Form& rounded_operand = intervalize_first
+    ? linearized_second_operand : linearized_first_operand;
+  if (this->overflows(rounded_operand)) {
+    const FP_Interval_Type& scalar = intervalize_first
+      ? intervalized_first_operand : intervalized_second_operand;
+    if (scalar != 0) {
+      return false;
+    }
+    const dimension_type dimension = rounded_operand.space_dimension();
+    FP_Linear_Form zero = dimension == 0
+      ? FP_Linear_Form(FP_Interval_Type(0))
+      : operator-<FP_Interval_Type>(Variable(dimension - 1),
+                                   Variable(dimension - 1));
+    result.m_swap(zero);
+    result += this->absolute_error;
+    return !this->overflows(result);
   }
 
   // Here we do the actual computation.

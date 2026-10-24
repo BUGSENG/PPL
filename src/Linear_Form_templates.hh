@@ -334,9 +334,10 @@ operator-=(Linear_Form<C>& f, const Variable v) {
 template <typename C>
 Linear_Form<C>&
 operator*=(Linear_Form<C>& f, const C& n) {
+  const C scalar(n);
   dimension_type f_size = f.size();
   for (dimension_type i = f_size; i-- > 0; ) {
-    f[i] *= n;
+    f[i] *= scalar;
   }
   return f;
 }
@@ -345,9 +346,10 @@ operator*=(Linear_Form<C>& f, const C& n) {
 template <typename C>
 Linear_Form<C>&
 operator/=(Linear_Form<C>& f, const C& n) {
+  const C scalar(n);
   dimension_type f_size = f.size();
   for (dimension_type i = f_size; i-- > 0; ) {
-    f[i] /= n;
+    f[i] /= scalar;
   }
   return f;
 }
@@ -424,6 +426,13 @@ void
 Linear_Form<C>::relative_error(
                 const Floating_Point_Format analyzed_format,
                 Linear_Form& result) const {
+  if (this == &result) {
+    Linear_Form temporary;
+    relative_error(analyzed_format, temporary);
+    result.m_swap(temporary);
+    return;
+  }
+
   typedef typename C::boundary_type analyzer_format;
 
   // Get the necessary information on the analyzed's format.
@@ -452,6 +461,12 @@ Linear_Form<C>::relative_error(
       f_base = float_ibm_single::BASE;
       f_relative_exponent
         = Implementation::Floating_Point_Error_Parameters<float_ibm_single>
+          ::RELATIVE_EXPONENT;
+      break;
+    case IBM_DOUBLE:
+      f_base = float_ibm_double::BASE;
+      f_relative_exponent
+        = Implementation::Floating_Point_Error_Parameters<float_ibm_double>
           ::RELATIVE_EXPONENT;
       break;
     case IEEE754_QUAD:

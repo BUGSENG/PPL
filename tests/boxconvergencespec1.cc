@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "boxconvergenceoracle.hh"
 #include <array>
 #include <list>
+#include <cfenv>
 namespace {
 using namespace Box_Convergence_Oracle;
 using B=Rational_Box;
@@ -307,6 +308,255 @@ bool asymmetric_limiting_systems() {
   actual.limited_CC76_extrapolation_assign(source,one_sided);
   return matches(actual,Product{{bounded(-1,4)},false})&&matches(source,integral_previous);
 }
+template <typename N> struct Unread_Threshold_Iterator {
+  using iterator_category = std::bidirectional_iterator_tag;
+  using value_type = N;
+  using difference_type = std::ptrdiff_t;
+  using pointer = const N*;
+  using reference = const N&;
+  pointer position;
+  unsigned* visits;
+  void accessed() const {
+    ++*visits;
+    throw std::runtime_error("dimension rejection accessed thresholds");
+  }
+  reference operator*() const {
+    accessed();
+    return *position;
+  }
+  Unread_Threshold_Iterator& operator++() {
+    accessed();
+    return *this;
+  }
+  Unread_Threshold_Iterator operator++(int) {
+    auto old = *this;
+    ++*this;
+    return old;
+  }
+  Unread_Threshold_Iterator& operator--() {
+    accessed();
+    return *this;
+  }
+  Unread_Threshold_Iterator operator--(int) {
+    auto old = *this;
+    --*this;
+    return old;
+  }
+  friend bool operator==(const Unread_Threshold_Iterator& a,
+                         const Unread_Threshold_Iterator& b) {
+    a.accessed();
+    return a.position == b.position;
+  }
+  friend bool operator!=(const Unread_Threshold_Iterator& a,
+                         const Unread_Threshold_Iterator& b) {
+    return !(a == b);
+  }
+};
+// States: stale nonempty, fresh lazy empty, classified empty, inactive empty,
+// and classified nonempty. Empty factors are installed last.
+template <typename I>
+void install_convergence_state(Box<I>& result, unsigned state) {
+  if (state == 3)
+    return;
+  for (dimension_type i = 0; i < result.space_dimension(); ++i)
+    result.set_interval(Variable(i), interval<I>(bounded(-2, 2)));
+  if ((state == 1 || state == 2) && result.space_dimension() != 0)
+    result.set_interval(Variable(result.space_dimension() - 1), I(EMPTY));
+  if (state == 2 || state == 4)
+    (void)result.is_empty();
+}
+Degenerate_Element convergence_kind(unsigned n, unsigned state) {
+  return state == 3 || (n == 0 && (state == 1 || state == 2)) ? EMPTY
+                                                              : UNIVERSE;
+}
+Product convergence_entry(unsigned n, unsigned state) {
+  return {std::vector<Axis>(n, bounded(-2, 2)), state >= 1 && state <= 3};
+}
+template <typename I> bool widening_dimension_profile() {
+  const unsigned states[][2] = {{0, 0}, {1, 1}, {2, 2}, {3, 3},
+                                {4, 4}, {0, 3}, {3, 0}};
+  for (unsigned n : {0U, 1U, 2U})
+    for (unsigned m : {0U, 1U, 2U})
+      if (n != m)
+        for (const auto& state : states)
+          for (unsigned operation = 0; operation < 3; ++operation)
+            for (unsigned token_mode = 0;
+                 token_mode < (operation == 0 ? 1U : 3U); ++token_mode) {
+              Box<I> result(n, convergence_kind(n, state[0]));
+              Box<I> source(m, convergence_kind(m, state[1]));
+              install_convergence_state(result, state[0]);
+              install_convergence_state(source, state[1]);
+              unsigned tokens = token_mode == 1 ? 0U : 3U, visits = 0;
+              unsigned* pointer = token_mode == 0 ? nullptr : &tokens;
+              typename I::boundary_type thresholds[] = {
+                  typename I::boundary_type(-4), typename I::boundary_type(4)};
+              using Iterator =
+                  Unread_Threshold_Iterator<typename I::boundary_type>;
+              bool rejected = false;
+              try {
+                if (operation == 0)
+                  result.CC76_widening_assign(
+                      source, Iterator{thresholds, &visits},
+                      Iterator{thresholds + 2, &visits});
+                else if (operation == 1)
+                  result.CC76_widening_assign(source, pointer);
+                else
+                  result.widening_assign(source, pointer);
+              } catch (const std::invalid_argument&) {
+                rejected = true;
+              }
+              if (!rejected || visits != 0 ||
+                  tokens != (token_mode == 1 ? 0U : 3U) ||
+                  !matches(result, convergence_entry(n, state[0])) ||
+                  !matches(source, convergence_entry(m, state[1])))
+                return false;
+            }
+  return true;
+}
+template <typename I> bool limited_empty_profile() {
+  for (unsigned n : {1U, 2U}) {
+    Constraint_System cs;
+    cs.set_space_dimension(n);
+    cs.insert(Variable(n - 1) >= 1);
+    cs.insert(Variable(n - 1) <= 0);
+    cs.insert(Variable(n - 1) >= -1);
+    const std::string saved = record(cs);
+    for (unsigned left : {1U, 2U, 3U, 0U, 4U})
+      for (unsigned right : {1U, 2U, 3U})
+        for (unsigned token_mode = 0; token_mode < 3; ++token_mode) {
+          Box<I> result(n, convergence_kind(n, left));
+          Box<I> source(n, convergence_kind(n, right));
+          unsigned tokens = token_mode == 1 ? 0U : 3U;
+          unsigned* pointer = token_mode == 0 ? nullptr : &tokens;
+          install_convergence_state(result, left);
+          install_convergence_state(source, right);
+          result.limited_CC76_extrapolation_assign(source, cs, pointer);
+          if (tokens != (token_mode == 1 ? 0U : 3U) || record(cs) != saved ||
+              !matches(result, convergence_entry(n, left)) ||
+              !matches(source, convergence_entry(n, right)))
+            return false;
+        }
+    for (unsigned state : {1U, 2U, 3U})
+      for (unsigned budget : {0U, 3U}) {
+        Box<I> result(n, convergence_kind(n, state));
+        unsigned tokens = budget;
+        install_convergence_state(result, state);
+        result.limited_CC76_extrapolation_assign(result, cs, &tokens);
+        if (tokens != budget || !matches(result, convergence_entry(n, state)) ||
+            record(cs) != saved)
+          return false;
+      }
+  }
+  return true;
+}
+template <typename I> bool strict_limit_profile() {
+  const bool open = !I::is_always_topologically_closed();
+  for (bool saturated : {false, true}) {
+    if (saturated && !open)
+      continue;
+    const Product current{
+        {saturated ? bounded(-5, 5, true, true) : bounded(-4, 4)}, false};
+    const Product previous{{bounded(-1, 1)}, false};
+    Constraint_System cs;
+    cs.insert(Variable(0) > -5);
+    cs.insert(Variable(0) < 5);
+    cs.insert(Variable(0) < 3);
+    cs.insert(Linear_Expression(1) > 0);
+    cs.insert(Linear_Expression(-1) > 0);
+    const std::string saved = record(cs);
+    for (bool classified : {false, true})
+      for (unsigned token_mode = 0; token_mode < 3; ++token_mode) {
+        Box<I> result = box<I>(current, classified);
+        const Box<I> source = box<I>(previous, classified);
+        unsigned tokens = token_mode == 2 ? 3U : 0U;
+        const Product expected =
+            token_mode == 2 ? current
+                            : Product{{bounded(-5, 5, open, open)}, false};
+        result.limited_CC76_extrapolation_assign(
+            source, cs, token_mode == 0 ? nullptr : &tokens);
+        if (tokens != (token_mode == 2 ? 2U : 0U) ||
+            !matches(result, expected) || !matches(source, previous) ||
+            record(cs) != saved)
+          return false;
+      }
+  }
+  for (unsigned n : {0U, 1U})
+    for (Degenerate_Element kind : {UNIVERSE, EMPTY}) {
+      if (n != 0 && kind != EMPTY)
+        continue;
+      Constraint_System cs;
+      cs.set_space_dimension(n);
+      cs.insert(Linear_Expression(-1) > 0);
+      if (n) {
+        cs.insert(Variable(0) > 1);
+        cs.insert(Variable(0) < 0);
+      }
+      const std::string saved = record(cs);
+      Box<I> result(n, kind);
+      const Box<I> source(n, kind);
+      unsigned tokens = 3;
+      result.limited_CC76_extrapolation_assign(source, cs, &tokens);
+      if (tokens != 3 || result.space_dimension() != n ||
+          result.is_empty() != (kind == EMPTY) || !result.OK() ||
+          !source.OK() || source.is_empty() != (kind == EMPTY) ||
+          record(cs) != saved)
+        return false;
+    }
+  return true;
+}
+template <typename Check> bool convergence_profiles(Check check) {
+  bool okay = check.template operator()<Rational_Interval>();
+  okay = check.template operator()<Integer_Interval>() && okay;
+  okay =
+      check.template operator()<Interval<int, Integer_Interval_Info>>() && okay;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if (std::fegetenv(&saved) != 0)
+    return false;
+  if (std::fesetround(FE_UPWARD) != 0)
+    return false;
+  try {
+#if PPL_SUPPORTED_FLOAT
+    okay = check.template
+           operator()<Interval<float, Floating_Real_Open_Interval_Info>>() &&
+           okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    okay = check.template
+           operator()<Interval<double, Floating_Real_Open_Interval_Info>>() &&
+           okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    okay =
+        check.template
+        operator()<Interval<long double, Floating_Real_Open_Interval_Info>>() &&
+        okay;
+#endif
+  } catch (...) {
+    std::fesetenv(&saved);
+    throw;
+  }
+  okay = std::fegetround() == FE_UPWARD && okay;
+  okay = std::fesetenv(&saved) == 0 && okay;
+#endif
+  return okay;
+}
+/*! @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035 */
+bool widening_entry_dimensions() {
+  return convergence_profiles(
+      []<typename I>() { return widening_dimension_profile<I>(); });
+}
+/*! @verifies PPL-SPEC-001036 */
+bool fresh_limited_empty_inputs() {
+  return convergence_profiles(
+      []<typename I>() { return limited_empty_profile<I>(); });
+}
+/*! @verifies PPL-SPEC-001036 */
+bool strict_limiting_boundaries() {
+  return convergence_profiles(
+      []<typename I>() { return strict_limit_profile<I>(); });
+}
 }
 BEGIN_MAIN
 DO_TEST(oracle_controls);
@@ -324,4 +574,7 @@ DO_TEST(limited_histories);
 DO_TEST(descending_histories);
 DO_TEST(native_boundary_profiles);
 DO_TEST(asymmetric_limiting_systems);
+DO_TEST(widening_entry_dimensions);
+DO_TEST(fresh_limited_empty_inputs);
+DO_TEST(strict_limiting_boundaries);
 END_MAIN

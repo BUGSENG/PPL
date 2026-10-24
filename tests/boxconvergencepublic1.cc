@@ -60,12 +60,69 @@ bool installed_convergence() {
   return result.OK()&&result.get_interval(x)==interval(-3,3)
     &&previous.get_interval(x)==interval(-1,1);
 }
+/*! @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+    @verifies PPL-SPEC-001036 */
+bool installed_convergence_entry_contracts() {
+  const std::list<mpq_class> thresholds = {-4, 0, 4};
+  for (unsigned n : {0U, 1U})
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      Rational_Box result(n, kind);
+      const Rational_Box source(1 - n, kind);
+      const Rational_Box saved(result), saved_source(source);
+      unsigned tokens = 3;
+      unsigned rejected = 0;
+      try {
+        result.CC76_widening_assign(source, thresholds.begin(),
+                                    thresholds.end());
+      } catch (const std::invalid_argument&) {
+        ++rejected;
+      }
+      try {
+        result.CC76_widening_assign(source, &tokens);
+      } catch (const std::invalid_argument&) {
+        ++rejected;
+      }
+      try {
+        result.widening_assign(source, &tokens);
+      } catch (const std::invalid_argument&) {
+        ++rejected;
+      }
+      if (rejected != 3 || tokens != 3 || result != saved ||
+          source != saved_source || !result.OK() || !source.OK())
+        return false;
+    }
+  const Variable x(0);
+  Constraint_System contradictory;
+  contradictory.insert(x >= 1);
+  contradictory.insert(x <= 0);
+  contradictory.insert(x >= -1);
+  Rational_Box lazy(1);
+  unsigned tokens = 3;
+  lazy.set_interval(x, Rational_Interval(EMPTY));
+  lazy.limited_CC76_extrapolation_assign(lazy, contradictory, &tokens);
+  if (tokens != 3 || !lazy.is_empty() || lazy.space_dimension() != 1 ||
+      !lazy.OK())
+    return false;
+  Rational_Box current = box(-4, 4);
+  const Rational_Box previous = box(-1, 1);
+  Constraint_System strict;
+  strict.insert(x > -5);
+  strict.insert(x < 5);
+  strict.insert(x < 3);
+  strict.insert(Linear_Expression(-1) > 0);
+  current.limited_CC76_extrapolation_assign(previous, strict);
+  Rational_Interval expected;
+  expected.build(i_constraint(GREATER_THAN, -5), i_constraint(LESS_THAN, 5));
+  return current.get_interval(x) == expected && current.OK() &&
+         previous.get_interval(x) == interval(-1, 1);
+}
 }
 int main() {
 #ifdef PPL_BOX_CONVERGENCE_MANUAL_INITIALIZATION
   initialize();
 #endif
-  const bool result=installed_convergence();
+  const bool result=installed_convergence()&&installed_convergence_entry_contracts();
 #ifdef PPL_BOX_CONVERGENCE_MANUAL_INITIALIZATION
   finalize();
 #endif

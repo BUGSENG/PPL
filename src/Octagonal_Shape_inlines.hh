@@ -61,6 +61,27 @@ Octagonal_Shape<T>::max_space_dimension() {
   return OR_Matrix<N>::max_num_rows()/2;
 }
 
+/*!
+    @satisfies PPL-SPEC-001147
+    @satisfies PPL-SPEC-001149
+    @satisfies PPL-SPEC-001151
+    @satisfies PPL-SPEC-001152
+    @satisfies PPL-SPEC-001162
+    @satisfies PPL-SPEC-001163
+    @satisfies PPL-SPEC-001164
+    @satisfies PPL-SPEC-001165
+    @satisfies PPL-SPEC-001166
+*/
+template <typename T>
+inline dimension_type
+Octagonal_Shape<T>::checked_space_dimension(const dimension_type dimension,
+                                            const char* method) {
+  return check_space_dimension_overflow(dimension, max_space_dimension(),
+                                        "PPL::Octagonal_Shape::", method,
+                                        "space dimension exceeds the "
+                                        "maximum allowed space dimension");
+}
+
 template <typename T>
 inline bool
 Octagonal_Shape<T>::marked_zero_dim_univ() const {
@@ -110,7 +131,8 @@ template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const dimension_type num_dimensions,
                                     const Degenerate_Element kind)
-  : matrix(num_dimensions), space_dim(num_dimensions), status() {
+  : matrix(checked_space_dimension(num_dimensions, "Octagonal_Shape(n, k)")),
+    space_dim(num_dimensions), status() {
   if (kind == EMPTY) {
     set_empty();
   }
@@ -140,7 +162,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y,
                                     Complexity_Class)
   // For maximum precision, enforce shortest-path closure
   // before copying the DB matrix.
-  : matrix((y.strong_closure_assign(), y.matrix)),
+  : matrix((checked_space_dimension(y.space_dimension(), "Octagonal_Shape(y)"),
+            y.strong_closure_assign(), y.matrix)),
     space_dim(y.space_dim),
     status() {
   // TODO: handle flags properly, possibly taking special cases into account.
@@ -158,7 +181,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y,
 template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Constraint_System& cs)
-  : matrix(cs.space_dimension()),
+  : matrix(checked_space_dimension(cs.space_dimension(), "Octagonal_Shape(cs)")),
     space_dim(cs.space_dimension()),
     status() {
   if (cs.space_dimension() > 0) {
@@ -174,7 +197,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Constraint_System& cs)
 template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Congruence_System& cgs)
-  : matrix(cgs.space_dimension()),
+  : matrix(checked_space_dimension(cgs.space_dimension(),
+                                   "Octagonal_Shape(cgs)")),
     space_dim(cgs.space_dimension()),
     status() {
   if (cgs.space_dimension() > 0) {
@@ -190,7 +214,8 @@ template <typename Interval>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Box<Interval>& box,
                                     Complexity_Class)
-  : matrix(box.space_dimension()),
+  : matrix(checked_space_dimension(box.space_dimension(),
+                                   "Octagonal_Shape(box)")),
     space_dim(box.space_dimension()),
     status() {
   // Check for emptiness for maximum precision.
@@ -209,7 +234,8 @@ template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Grid& grid,
                                     Complexity_Class)
-  : matrix(grid.space_dimension()),
+  : matrix(checked_space_dimension(grid.space_dimension(),
+                                   "Octagonal_Shape(grid)")),
     space_dim(grid.space_dimension()),
     status() {
   if (grid.space_dimension() > 0) {
@@ -226,7 +252,7 @@ template <typename U>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const BD_Shape<U>& bd,
                                     Complexity_Class)
-  : matrix(bd.space_dimension()),
+  : matrix(checked_space_dimension(bd.space_dimension(), "Octagonal_Shape(bd)")),
     space_dim(bd.space_dimension()),
     status() {
   // Check for emptiness for maximum precision.

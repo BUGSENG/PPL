@@ -417,6 +417,38 @@ reloadable_generators_and_systems() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000192 Checks expression rejection before generator
+    kind/topology parsing and complete replacement after failures. */
+bool
+failed_expression_stops_generator_reload() {
+  for (Representation r : representations) {
+    for (const char* prefix : {"nonsense", "size 0"}) {
+      Generator target = generator(Generator::POINT, Coordinates{1}, 2, r);
+      std::istringstream input(std::string(prefix) + " P (C) trailing");
+      if (target.ascii_load(input)) return false;
+      std::string kind, topology, trailing;
+      if (!(input >> kind >> topology >> trailing) || kind != "P"
+          || topology != "(C)" || trailing != "trailing") return false;
+      std::istringstream good("size 2 2 1 P (C)");
+      if (!target.ascii_load(good) || target.representation() != r
+          || !matches_geometry(target, Generator::POINT, Coordinates{1}, 2))
+        return false;
+    }
+    for (const char* invalid : {"size 2 bad 1 P (C)",
+                                "size 2 2 1 P broken"}) {
+      Generator target(r);
+      std::istringstream input(invalid);
+      if (target.ascii_load(input)) return false;
+      // Failure can leave partial fields. Inspect only after full replacement.
+      std::istringstream good("size 2 2 1 P (C)");
+      if (!target.ascii_load(good) || target.representation() != r
+          || !matches_geometry(target, Generator::POINT, Coordinates{1}, 2))
+        return false;
+    }
+  }
+  return true;
+}
+
 void
 indexed_formatter(std::ostream& stream, Variable variable) { stream << 'v' << variable.id(); }
 class Coordinate_Formatter {
@@ -475,4 +507,5 @@ BEGIN_MAIN
   DO_TEST(generator_system_values_and_iterators);
   DO_TEST(reloadable_generators_and_systems);
   DO_TEST(generator_output_and_diagnostics);
+  DO_TEST(failed_expression_stops_generator_reload);
 END_MAIN

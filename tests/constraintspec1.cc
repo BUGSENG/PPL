@@ -577,6 +577,37 @@ reloadable_constraints_and_systems() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000111 Checks expression rejection before suffix parsing
+    and complete replacement after early and later failures. */
+bool
+failed_expression_stops_constraint_reload() {
+  for (Representation r : representations) {
+    for (const char* prefix : {"nonsense", "size 0"}) {
+      Constraint target(relation(expression(Terms{-1, 1}, r), GE,
+                                 Linear_Expression(Coefficient(0))), r);
+      std::istringstream input(std::string(prefix) + " = (C) trailing");
+      if (target.ascii_load(input)) return false;
+      std::string kind, topology, trailing;
+      if (!(input >> kind >> topology >> trailing) || kind != "="
+          || topology != "(C)" || trailing != "trailing") return false;
+      std::istringstream good("size 2 -1 1 >= (C)");
+      if (!target.ascii_load(good) || target.representation() != r
+          || !matches(target, Terms{-1, 1}, GE)) return false;
+    }
+    for (const char* invalid : {"size 2 bad 1 = (C)",
+                                "size 2 -1 1 = broken"}) {
+      Constraint target(r);
+      std::istringstream input(invalid);
+      if (target.ascii_load(input)) return false;
+      // Failure can leave partial fields. Inspect only after full replacement.
+      std::istringstream good("size 2 -1 1 >= (C)");
+      if (!target.ascii_load(good) || target.representation() != r
+          || !matches(target, Terms{-1, 1}, GE)) return false;
+    }
+  }
+  return true;
+}
+
 void
 indexed_formatter(std::ostream& stream, Variable v) { stream << 'v' << v.id(); }
 
@@ -643,4 +674,5 @@ BEGIN_MAIN
   DO_TEST(constraint_system_values_and_iterators);
   DO_TEST(reloadable_constraints_and_systems);
   DO_TEST(constraint_output_and_storage_queries);
+  DO_TEST(failed_expression_stops_constraint_reload);
 END_MAIN

@@ -63,11 +63,49 @@ bool independent_thread_errors(){
   }
   return result;
 }
+struct Thread_Custom_Ternary {
+  static constexpr unsigned BASE = 3, MANTISSA_BITS = 1;
+  static constexpr int EXPONENT_BIAS = 1;
+};
+
+/*! @verifies PPL-SPEC-001012 */
+bool custom_radix_thread_first_use() {
+  using Decimal = Floating_Point_Expression<I, Thread_Custom_Ternary>;
+  const auto encloses = [](const I& value) {
+    if (value.is_empty() || !value.is_bounded())
+      return false;
+    mpq_class lower, upper;
+    assign_r(lower, value.lower(), ROUND_NOT_NEEDED);
+    assign_r(upper, value.upper(), ROUND_NOT_NEEDED);
+    return lower <= mpq_class(-1, 3) && upper >= mpq_class(1, 3);
+  };
+  const I original(Decimal::absolute_error);
+  const I* const main_address = &Decimal::absolute_error;
+  if (!encloses(original))
+    return false;
+  for (unsigned repetition = 0; repetition != 2; ++repetition) {
+    bool worker_ok = false;
+    std::thread worker([&]() {
+      Thread_Init lifetime;
+      I& first = Decimal::absolute_error;
+      if (&first == main_address || !encloses(first))
+        return;
+      first.join_assign(Number(9));
+      worker_ok = &Decimal::absolute_error == &first && first != original;
+    });
+    worker.join();
+    if (!worker_ok || Decimal::absolute_error != original)
+      return false;
+  }
+  return true;
+}
+
 #endif
 }
 int main(){
 #if defined(PPL_THREAD_SAFE) && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
-  Init lifetime;const bool result=independent_thread_errors();
+  Init lifetime;const bool result=independent_thread_errors()
+    &&custom_radix_thread_first_use();
   if(!result)std::cerr<<"Independent floating-error thread state failed.\n";return result?0:1;
 #else
   return 77;

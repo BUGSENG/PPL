@@ -771,6 +771,8 @@ retaining destination storage.
 
 Malformed or truncated expressions, missing/invalid modulus tokens, negative
 moduli and structurally invalid coefficient counts shall return ``false``.
+If expression loading fails, ``ascii_load(s)`` shall return ``false``
+without reading the modulus marker or value.
 Trailing input shall remain available. A failed load may modify the target;
 it shall remain destructible and admit complete valid replacement. No rollback
 or cross-version wire-format stability is promised. Allocation and configured
@@ -787,7 +789,7 @@ RATIONALE: >>>
 Expression syntax and modulus both need validation before a loaded object can be interpreted as a congruence.
 <<<
 VERIFICATION_CRITERIA: >>>
-Round-trip equality/proper, constant, gapped and trailing-zero forms across storage choices. Check exact coefficient/modulus preservation, rational meaning and trailing input; reject malformed/truncated expressions, negative modulus and invalid counts, and replace destinations after failures.
+Round-trip equality/proper, constant, gapped and trailing-zero forms across storage choices. Check exact coefficient/modulus preservation, rational meaning and trailing input; reject malformed/truncated expressions, negative modulus and invalid counts, and replace destinations after failures. Reject invalid expression prefixes followed by otherwise valid modulus suffixes, checking that those suffixes remain unread.
 <<<
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;

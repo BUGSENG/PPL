@@ -329,5 +329,7 @@ negativeselfpreimage1_SOURCES = negativeselfpreimage1.cc
 check_PROGRAMS += dimensioncontracts1
 dimensioncontracts1_SOURCES = dimensioncontracts1.cc
 
+EXTRA_DIST = dimensionlimits1.cc
+
 check_PROGRAMS += closedhistorycontexts1
 closedhistorycontexts1_SOURCES = closedhistorycontexts1.cc

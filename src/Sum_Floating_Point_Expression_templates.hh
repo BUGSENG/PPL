@@ -25,25 +25,40 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! \brief Linearizes the ordered children with bounded relative errors.
+
+  A child form with an unbounded coefficient causes refusal before its
+  relative error is constructed. The second child need not be evaluated
+  after a first-child refusal. Bounded child forms retain the coefficient
+  sum and both relative-error terms plus absolute error.
+*/
 template <typename FP_Interval_Type, typename FP_Format>
 bool Sum_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::linearize(const FP_Interval_Abstract_Store& int_store,
             const FP_Linear_Form_Abstract_Store& lf_store,
             FP_Linear_Form& result) const {
-  if (!first_operand->linearize(int_store, lf_store, result)) {
+  FP_Linear_Form linearized_first_operand;
+  if (!first_operand->linearize(int_store, lf_store,
+                               linearized_first_operand)) {
     return false;
   }
-  FP_Linear_Form rel_error;
-  this->relative_error(result, rel_error);
-  result += rel_error;
+  if (this->overflows(linearized_first_operand)) {
+    return false;
+  }
   FP_Linear_Form linearized_second_operand;
+  this->relative_error(linearized_first_operand, linearized_second_operand);
+  linearized_first_operand += linearized_second_operand;
   if (!second_operand->linearize(int_store, lf_store,
                                 linearized_second_operand)) {
     return false;
   }
+  if (this->overflows(linearized_second_operand)) {
+    return false;
+  }
+  result.m_swap(linearized_first_operand);
   result += linearized_second_operand;
-  this->relative_error(linearized_second_operand, rel_error);
-  result += rel_error;
+  this->relative_error(linearized_second_operand, linearized_first_operand);
+  result += linearized_first_operand;
   result += this->absolute_error;
   return !this->overflows(result);
 }

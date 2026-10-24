@@ -240,7 +240,10 @@ VISIBILITY: Public
 STATEMENT: >>>
 ``add_linearize()`` shall require an ``ADD`` node and linearize both
 operands in the same entry store. When either operand refuses, it shall
-return false. Let :math:`L_1,L_2` be their forms, :math:`R_f` the selected
+return false. A successful child form with an unbounded coefficient shall
+also cause refusal before its relative-error form is constructed; later
+children need not be evaluated after this refusal. Let :math:`L_1,L_2` be
+their forms, :math:`R_f` the selected
 format's relative-error form from [LINK: PPL-SPEC-000941], and :math:`A_f`
 the interval returned by ``compute_absolute_error<C>(f)``. The output shall
 soundly enclose the coefficient-wise combination
@@ -263,9 +266,16 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Addition requires both operand-sensitive relative error and an absolute error allowance while retaining useful affine dependence.
+
+A rounded parent needs finite coefficient magnitudes even when a constant leaf
+can soundly represent an unbounded value.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare exact rational affine coefficients and independently rounded binary32 sums at explicit valuations, including half-ulp ties, cancellation, unequal dimensions and operand refusal; distinguish removal of each error component.
+
+Check unbounded constant leaves in either child position, refusal before
+relative-error construction, first-child short-circuiting and successful
+bounded recovery. Keep source/store entry-value and alias controls.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, addition linearization and relative-error definitions (PDF page index 6, zero-based).
@@ -309,7 +319,10 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 ``sub_linearize()`` shall require a ``SUB`` node and linearize both
-operands in the same entry store. Operand refusal shall return false.
+operands in the same entry store. Operand refusal shall return false. A
+successful child form with an unbounded coefficient shall also cause refusal
+before its relative-error form is constructed; later children need not be
+evaluated after this refusal.
 Using :math:`L_1,L_2,R_f,A_f` as in [LINK: PPL-SPEC-000994], the output
 shall soundly enclose
 :math:`L_1-L_2+R_f(L_1)+R_f(L_2)+A_f`, using coefficient-wise interval
@@ -331,9 +344,16 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Subtraction must preserve cancellation relationships while accounting for both operands in its rounding bound.
+
+Finite coefficient magnitudes make the two relative-error components
+well-defined; an admitted unbounded leaf can therefore cause parent refusal.
 <<<
 VERIFICATION_CRITERIA: >>>
 Use independently rounded subtraction samples, cancellation and nontrivial signs, different symbolic dimensions and refusal at either operand; compare rational coefficient bounds and input snapshots.
+
+Check unbounded constant leaves on both sides, first-child short-circuiting,
+safe refusal and bounded recovery without changing operand signs or input
+entry values.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, subtraction linearization and relative-error definitions (PDF page index 6, zero-based).
@@ -380,10 +400,15 @@ STATEMENT: >>>
 forms and intervalize both through the oracle. Failure of any required
 linearization or coordinate query shall return false. It shall select a
 bounded intervalized operand for scalar multiplication; if neither operand
-has a bounded interval enclosure it shall return false. Width estimates may
-choose either bounded operand and shall not promise optimal precision.
+has a bounded interval enclosure it shall return false. If the retained
+form has an unbounded coefficient, an exactly zero selected scalar shall
+yield a dimension-zero form containing the absolute-error interval without
+constructing relative error; a nonzero selected scalar shall cause refusal.
+Width estimates may choose either bounded operand and shall not promise
+optimal precision.
 
-If :math:`I_1` is selected, the result shall soundly enclose
+For a bounded retained form, if :math:`I_1` is selected, the result shall
+soundly enclose
 :math:`I_1 L_2+I_1 R_f(L_2)+A_f`; if :math:`I_2` is selected it shall
 soundly enclose :math:`I_2 L_1+I_2 R_f(L_1)+A_f`. Scalar multiplication
 shall preserve the other operand's symbolic coordinates. It shall return
@@ -405,9 +430,18 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 One operand is enclosed as a scalar interval so that the remaining affine dependence can be retained without introducing nonlinear terms.
+
+An exact zero scalar annihilates every real coefficient without requiring a
+finite magnitude for the retained form. A nonzero scalar still requires finite
+retained coefficients for relative-error construction.
 <<<
 VERIFICATION_CRITERIA: >>>
 Use independent rational products and binary32 rounding, opposite width choices, signed intervals, ties, one/two unbounded enclosures and refusal at each required query; ensure the unselected symbolic dependence remains represented.
+
+Check an unbounded constant times exact zero in both selected orientations,
+requiring only the absolute-error constant and dimension zero. Nonzero
+bounded scalars with unbounded retained coefficients shall refuse. Retain
+successful unbounded oracle values with bounded coefficient forms.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, multiplication and intervalization rules (PDF page indices 6–7, zero-based).
@@ -459,8 +493,10 @@ unproved nonzero denominator. A one-sided unbounded denominator whose
 closed hull excludes zero shall remain admitted when the selected interval
 arithmetic supports it.
 
-It shall then linearize the numerator, propagating refusal. For numerator
-form :math:`L_1` and denominator enclosure :math:`I_2`, it shall soundly
+It shall then linearize the numerator, propagating refusal. An unbounded
+numerator coefficient shall cause refusal before its relative-error form
+is constructed. For numerator form :math:`L_1` and denominator enclosure
+:math:`I_2`, it shall soundly
 enclose :math:`L_1/I_2+R_f(L_1)/I_2+A_f`, retaining numerator coordinates.
 An unbounded result coefficient shall return false; a bounded result shall
 return true. Common prerequisites and notation shall follow
@@ -480,9 +516,16 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Division requires established separation from zero before applying a reciprocal scalar enclosure and its rounding allowance.
+
+A sign-separated unbounded divisor can have a bounded reciprocal, while
+relative rounding of the numerator requires finite coefficient magnitudes.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check positive/negative and one-sided unbounded denominators, interior/closed/open-endpoint zero exclusions, denominator-first refusal and successful retry; compare exact rational quotient and independently rounded binary32 samples.
+
+Check unbounded numerator refusal after denominator validation, preserving
+denominator-first queries. Retain bounded numerator controls with positive and
+negative sign-separated unbounded denominator intervals.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, division and intervalization rules (PDF page indices 6–7, zero-based).
@@ -542,8 +585,10 @@ remain unchanged. Other integer casts shall add destination-format relative
 and absolute error enclosures. Value-set comparisons shall use
 ``is_less_precise_than()`` rather than a total rank on formats.
 
-Where cast error is added, unbounded resulting coefficients shall return
-false and bounded coefficients true. Common numerical and entry-value rules
+Where cast error is added, an unbounded input coefficient shall cause
+refusal before its relative-error form is constructed. Unbounded resulting
+coefficients shall return false and bounded coefficients true. Common
+numerical and entry-value rules
 shall follow [LINK: PPL-SPEC-000991]; unsupported selected error helpers
 may report their documented exceptions.
 <<<
@@ -561,9 +606,16 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 <<<
 RATIONALE: >>>
 Cast reasoning depends on both modeled representability and the analyzer interval enclosure; metadata identities alone do not form a total precision order.
+
+Only casts that construct rounding error require finite coefficient
+magnitudes; an error-free cast can retain an admitted unbounded enclosure.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check widening/narrowing floating casts, exact zero/one, modeled128-bit integers without native128 arithmetic, integer-query refusal, nonrepresentable integer values and native analyzer/destination format relationships using rational rounding oracles.
+
+Distinguish unbounded input refusal in an error-adding cast from an error-free
+widening cast that retains the same enclosure. Include integer oracle input
+and bounded successful recovery.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, floating-point cast linearization rule (PDF page index 6, zero-based).

@@ -49,7 +49,9 @@ namespace Parma_Polyhedra_Library {
 template <typename T>
 Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
                                     const Complexity_Class complexity)
-  : matrix(0), space_dim(0), status() {
+  : matrix((static_cast<void>(checked_space_dimension(
+              ph.space_dimension(), "Octagonal_Shape(ph)")), 0)),
+    space_dim(0), status() {
   const dimension_type num_dimensions = ph.space_dimension();
 
   if (ph.marked_empty()) {
@@ -217,7 +219,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
 /*! @satisfies PPL-SPEC-001162 */
 template <typename T>
 Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
-  : matrix(gs.space_dimension()),
+  : matrix(checked_space_dimension(gs.space_dimension(), "Octagonal_Shape(gs)")),
     space_dim(gs.space_dimension()),
     status() {
   const Generator_System::const_iterator gs_begin = gs.begin();
@@ -2166,6 +2168,11 @@ Octagonal_Shape<T>::minimized_congruences() const {
 template <typename T>
 void
 Octagonal_Shape<T>::concatenate_assign(const Octagonal_Shape& y) {
+  check_space_dimension_overflow(y.space_dim, max_space_dimension() - space_dim,
+                                 "PPL::Octagonal_Shape::",
+                                 "concatenate_assign(y)",
+                                 "concatenation exceeds the maximum "
+                                 "allowed space dimension");
   // If `y' is an empty 0-dim space octagon, let `*this' become empty.
   // If `y' is an universal 0-dim space octagon, we simply return.
   if (y.space_dim == 0) {
@@ -5385,6 +5392,11 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
 template <typename T>
 void
 Octagonal_Shape<T>::add_space_dimensions_and_embed(dimension_type m) {
+  check_space_dimension_overflow(m, max_space_dimension() - space_dim,
+                                 "PPL::Octagonal_Shape::",
+                                 "add_space_dimensions_and_embed(m)",
+                                 "adding m new space dimensions exceeds "
+                                 "the maximum allowed space dimension");
   // Adding no dimensions is a no-op.
   if (m == 0) {
     return;
@@ -5409,6 +5421,11 @@ Octagonal_Shape<T>::add_space_dimensions_and_embed(dimension_type m) {
 template <typename T>
 void
 Octagonal_Shape<T>::add_space_dimensions_and_project(dimension_type m) {
+  check_space_dimension_overflow(m, max_space_dimension() - space_dim,
+                                 "PPL::Octagonal_Shape::",
+                                 "add_space_dimensions_and_project(m)",
+                                 "adding m new space dimensions exceeds "
+                                 "the maximum allowed space dimension");
   // Adding no dimensions is a no-op.
   if (m == 0) {
     return;

@@ -176,7 +176,8 @@ SOURCE: >>>
 ``tests/octagonalshapevaluespublic1.cc``;
 ``tests/Octagonal_Shape/fromspacedim1.cc``;
 ``tests/Octagonal_Shape/maxspacedim1.cc``;
-``tests/octagonalshapevaluesfailure1.cc``.
+``tests/octagonalshapevaluesfailure1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -261,7 +262,8 @@ SOURCE: >>>
 ``tests/octagonalshapevaluespublic1.cc``;
 ``tests/Octagonal_Shape/fromoctagonalshape1.cc``;
 ``tests/octagonalshapevaluesfailure1.cc``;
-``tests/Octagonal_Shape/congruences1.cc``.
+``tests/Octagonal_Shape/congruences1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -312,6 +314,10 @@ prerequisites in [LINK: PPL-SPEC-001146] shall apply. Logically const
 normalization may update caches while preserving the represented set and
 ambient dimension. Supported numerical or allocation failures may propagate
 through their declared channels; temporary resources shall be released.
+
+A source dimension above the destination profile's ``max_space_dimension()``
+shall throw ``std::length_error`` before source normalization or allocation of
+the corresponding target matrix storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; excerpts for ``Octagonal_Shape<T>`` and related
@@ -350,7 +356,8 @@ SOURCE: >>>
 ``tests/boxallocationfixture.hh``;
 ``tests/octagonalshapevaluespublic1.cc``;
 ``tests/Octagonal_Shape/fromoctagonalshape1.cc``;
-``tests/octagonalshapevaluesfailure1.cc``.
+``tests/octagonalshapevaluesfailure1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -488,6 +495,10 @@ prerequisites in [LINK: PPL-SPEC-001146] shall apply. Logically const
 normalization may update caches while preserving the represented set and
 ambient dimension. Supported numerical or allocation failures may propagate
 through their declared channels; temporary resources shall be released.
+
+A source dimension above the destination profile's ``max_space_dimension()``
+shall throw ``std::length_error`` before source normalization or allocation of
+the corresponding target matrix storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; excerpts for ``Octagonal_Shape<T>`` and related
@@ -529,7 +540,8 @@ SOURCE: >>>
 ``tests/Octagonal_Shape/constraints1.cc``;
 ``tests/octagonalshapevaluesfailure1.cc``;
 ``tests/Octagonal_Shape/congruences1.cc``;
-``tests/Octagonal_Shape/fromgrid1.cc``.
+``tests/Octagonal_Shape/fromgrid1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -585,6 +597,10 @@ prerequisites in [LINK: PPL-SPEC-001146] shall apply. Logically const
 normalization may update caches while preserving the represented set and
 ambient dimension. Supported numerical or allocation failures may propagate
 through their declared channels; temporary resources shall be released.
+
+A source dimension above the destination profile's ``max_space_dimension()``
+shall throw ``std::length_error`` before source normalization or allocation of
+the corresponding target matrix storage.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; excerpts for ``Octagonal_Shape<T>`` and related
@@ -620,7 +636,8 @@ SOURCE: >>>
 ``tests/boxallocationfixture.hh``;
 ``tests/octagonalshapevaluespublic1.cc``;
 ``tests/Octagonal_Shape/congruences1.cc``;
-``tests/octagonalshapevaluesfailure1.cc``.
+``tests/octagonalshapevaluesfailure1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

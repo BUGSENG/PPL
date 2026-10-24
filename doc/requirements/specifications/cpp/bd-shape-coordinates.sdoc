@@ -34,6 +34,9 @@ runtime, numerical-intermediate, FPU, resource and synchronization conditions
 of [LINK: PPL-SPEC-001056] shall apply. Underlying allocation and numerical
 failures may propagate; no additional rollback guarantee shall be inferred.
 Storage acquired by discarded temporaries shall be released.
+
+A rejected dimension request shall preserve the represented entry set and
+ambient dimension.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; members of
@@ -56,7 +59,8 @@ SOURCE: >>>
 ``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
-``tests/BD_Shape/addspacedims1.cc``.
+``tests/BD_Shape/addspacedims1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -106,6 +110,9 @@ runtime, numerical-intermediate, FPU, resource and synchronization conditions
 of [LINK: PPL-SPEC-001056] shall apply. Underlying allocation and numerical
 failures may propagate; no additional rollback guarantee shall be inferred.
 Storage acquired by discarded temporaries shall be released.
+
+A rejected dimension request shall preserve the represented entry set and
+ambient dimension.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; members of
@@ -128,7 +135,8 @@ SOURCE: >>>
 ``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
-``tests/BD_Shape/addspacedims1.cc``.
+``tests/BD_Shape/addspacedims1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -203,7 +211,8 @@ SOURCE: >>>
 ``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
-``tests/BD_Shape/concatenate1.cc``.
+``tests/BD_Shape/concatenate1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -478,7 +487,8 @@ SOURCE: >>>
 ``tests/bdshapecoordinateallocationsspec1.cc``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
-``tests/BD_Shape/expandspacedim1.cc``; ``tests/BD_Shape/dimensioncontracts1.cc``.
+``tests/BD_Shape/expandspacedim1.cc``; ``tests/BD_Shape/dimensioncontracts1.cc``;
+``tests/BD_Shape/dimensionlimits1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

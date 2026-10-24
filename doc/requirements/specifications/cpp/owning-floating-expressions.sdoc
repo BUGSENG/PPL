@@ -355,7 +355,9 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 The cast node shall own its child and model rounding to its ``Format``.
-It shall propagate child refusal. On success, it shall add the relative
+It shall propagate child refusal and refuse a child form with an unbounded
+coefficient before constructing relative error. After these checks, it
+shall add the relative
 error of the child's form and the selected absolute-error interval, then
 return true exactly when all resulting coefficients are bounded. This
 explicit rounding node shall apply those terms even for zero or a
@@ -379,9 +381,16 @@ templates.
 <<<
 RATIONALE: >>>
 An explicit rounding node needs its own error model even when another interface could prove a particular conversion exact.
+
+An explicit rounding node needs finite child coefficient magnitudes for its
+relative-error term, even though an unbounded constant is a valid leaf.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check a zero child exposes absolute error, nonzero and symbolic children expose relative error, exact rational rounding samples, overflow, refusal/retry and owned destruction.
+
+Check safe refusal for an unbounded child, then bounded successful
+replacement. Keep zero and representable-constant controls that still receive
+explicit cast error.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, rounding-error and cast rules (PDF page index 6, zero-based).
@@ -430,7 +439,10 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 The node shall own both ordered children. It shall linearize the first
-child before the second, propagating refusal. With successful child forms
+child before the second, propagating refusal. An unbounded child coefficient
+shall also cause refusal before relative error is constructed; the second
+child need not be evaluated after a first-child refusal. With successful
+bounded child forms
 :math:`L_1` and :math:`L_2`, it shall enclose the coefficient-wise form
 :math:`L_1+L_2+R(L_1)+R(L_2)+A`, where ``R`` is the relative-error
 helper and ``A`` is the selected absolute-error interval. It shall return
@@ -454,9 +466,16 @@ templates.
 <<<
 RATIONALE: >>>
 Both operand magnitudes contribute to a conservative rounding enclosure, including cancellation.
+
+The leaf and rounded-parent protocols have different finite-magnitude
+requirements; refusal prevents construction of an undefined relative error.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare coefficient signs and error radii, independent binary32 tie/cancellation samples, ordered child refusals, overflow and destruction.
+
+Check unbounded children in both positions, first-child short-circuiting,
+source preservation and bounded recovery, including nested and borrowed
+store-output histories.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, addition/subtraction rules (PDF page index 6, zero-based).
@@ -506,7 +525,10 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 The node shall own both ordered children. It shall linearize the first
-child before the second, propagating refusal. With successful child forms
+child before the second, propagating refusal. An unbounded child coefficient
+shall also cause refusal before relative error is constructed; the second
+child need not be evaluated after a first-child refusal. With successful
+bounded child forms
 :math:`L_1` and :math:`L_2`, it shall enclose the coefficient-wise form
 :math:`L_1-L_2+R(L_1)+R(L_2)+A`, where ``R`` is the relative-error
 helper and ``A`` is the selected absolute-error interval. It shall return
@@ -530,9 +552,16 @@ templates.
 <<<
 RATIONALE: >>>
 Both operand magnitudes contribute to a conservative rounding enclosure, including cancellation.
+
+The leaf and rounded-parent protocols have different finite-magnitude
+requirements; refusal prevents construction of an undefined relative error.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare coefficient signs and error radii, independent binary32 tie/cancellation samples, ordered child refusals, overflow and destruction.
+
+Check unbounded children in both positions, first-child short-circuiting,
+source preservation and bounded recovery, including nested and borrowed
+store-output histories.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, addition/subtraction rules (PDF page index 6, zero-based).
@@ -581,9 +610,14 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 The product node shall own both ordered children, linearize them in order
-and intervalize both forms in the supplied box. Child refusal or the
-absence of a bounded scalar selection shall return false. With a bounded
-selected operand interval ``J`` and the other form ``L``, a successful
+and intervalize both forms in the supplied box. If the retained form has an
+unbounded coefficient, an exactly zero selected scalar shall yield a
+same-dimension zero form plus the absolute-error interval without
+constructing relative error; a nonzero selected scalar shall cause refusal.
+Child refusal or the absence of a bounded scalar selection shall return
+false. With a bounded
+selected operand interval ``J`` and a bounded retained form ``L``, a
+successful
 result shall enclose ``J * (L + R(L)) + A``, retaining the other form's
 symbolic coordinates. The bounded-width selection shall admit either
 orientation and one unbounded operand when the other provides a bounded
@@ -608,9 +642,17 @@ templates.
 <<<
 RATIONALE: >>>
 Intervalizing one operand bounds the product while retaining useful dependencies from the other.
+
+A selected exact zero gives a zero symbolic product without finite retained
+coefficient magnitudes; only the absolute-error term remains.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check both selected orientations, one/two unbounded operand enclosures, exact rational product rounding, child refusals, finite overflow and owner destruction.
+
+Check an unbounded retained constant or homogeneous coefficient times exact
+zero in both selected orientations, including dimension zero and trailing
+coordinates. Require the selected absolute-error constant and zero homogeneous
+coefficients. Check nonzero-scalar refusal and bounded recovery.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, multiplication and intervalization rules (PDF page indices 6–7, zero-based).
@@ -665,7 +707,9 @@ or a closed endpoint hull containing zero shall return false before
 linearizing the numerator; an open zero endpoint shall not evade that
 conservative rejection. Sign-separated positive or negative unbounded
 intervals shall be admitted when the selected interval division supports
-them. After successful numerator linearization ``L`` and divisor enclosure
+them. After successful numerator linearization, an unbounded numerator
+coefficient shall cause refusal before relative error is constructed. For
+accepted numerator form ``L`` and divisor enclosure
 ``J``, the output shall enclose ``L/J + R(L)/J + A``. Numerator refusal or
 unbounded final coefficients shall return false. The numerical, entry-value and lifetime prerequisites of [LINK: PPL-SPEC-001000] shall apply.
 <<<
@@ -687,9 +731,16 @@ templates.
 <<<
 RATIONALE: >>>
 Testing the complete divisor enclosure before the numerator prevents an unsupported quotient from being accepted.
+
+Admitting an unbounded nonzero divisor does not remove the finite coefficient
+requirement of the numerator relative-error computation.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check denominator-first counters, numerator refusal, zero-crossing and open-zero hulls, both sign-separated rays, exact rational quotient rounding, overflow and destruction.
+
+Check unbounded numerator refusal after denominator validation, retaining
+closed-zero rejection, sign-separated unbounded denominator controls, source
+entry values and bounded successful recovery.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, division and intervalization rules (PDF page indices 6–7, zero-based).

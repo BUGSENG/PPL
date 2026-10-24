@@ -700,7 +700,9 @@ coefficients, divisor and public dimension while retaining destination storage.
 Malformed/truncated expression, kind or topology fields, missing required
 coefficient slots, invalid directional zero vectors, nonpositive point
 divisors and inconsistent kind/topology combinations shall return ``false``
-rather than be accepted as valid generators. Trailing input shall remain
+rather than be accepted as valid generators. If expression loading fails,
+``ascii_load(s)`` shall return ``false`` without reading the kind or topology
+suffix. Trailing input shall remain
 available. Failure may modify the target but shall leave it destructible and
 replaceable by a complete valid load. No rollback or cross-version format
 stability is promised; allocation and numerical exceptions may propagate.
@@ -716,7 +718,7 @@ RATIONALE: >>>
 A reloaded generator needs valid rational scaling, nonzero directional data and correct topological kind, in addition to syntactically complete input.
 <<<
 VERIFICATION_CRITERIA: >>>
-Round-trip all kinds, rational points, gaps and trailing dimensions across destination storage. Compare independent geometric values and exact fields; reject malformed/truncated fields, missing slots, zero directions and invalid divisors/kinds, then exercise complete replacement.
+Round-trip all kinds, rational points, gaps and trailing dimensions across destination storage. Compare independent geometric values and exact fields; reject malformed/truncated fields, missing slots, zero directions and invalid divisors/kinds, then exercise complete replacement. Reject invalid expression prefixes followed by otherwise valid kind/topology suffixes, checking that those suffixes remain unread.
 <<<
 SOURCE: >>>
 ``src/Generator_defs.hh``; ``src/Generator_inlines.hh``; ``src/Generator.cc``;
