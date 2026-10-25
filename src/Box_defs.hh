@@ -50,6 +50,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+namespace Implementation {
+namespace Shape_Conversion_Support {
+template <typename Interval>
+class Box_Support;
+} // namespace Shape_Conversion_Support
+} // namespace Implementation
+
 struct Interval_Base;
 
 //! Swaps \p x with \p y.
@@ -1938,6 +1945,9 @@ public:
 
 private:
   friend struct Box_Status_Test_Access;
+
+  // Exact conversion support reads intervals after the caller checks emptiness.
+  friend class Implementation::Shape_Conversion_Support::Box_Support<ITV>;
 
   template <typename Other_ITV>
   friend class Parma_Polyhedra_Library::Box;

@@ -1379,3 +1379,29 @@ mipconstructorownership1_SOURCES = \
 mipconstructorownership1_LDADD = $(fpu1_LDADD)
 mipconstructorownership1_LDFLAGS = -static
 endif ENABLE_STATIC
+
+TESTS += bdshapesemanticqueries1 octagonalshapesemanticqueries1 \
+  bdshapesupportconversion1 octagonalshapesupportconversion1 \
+  bdshapeaffinecachereduction1 bdshapeaffineunboundedproducts1
+check_PROGRAMS += bdshapesemanticqueries1 octagonalshapesemanticqueries1 \
+  bdshapesupportconversion1 octagonalshapesupportconversion1 \
+  bdshapeaffinecachereduction1 bdshapeaffineunboundedproducts1
+
+bdshapesemanticqueries1_SOURCES = BD_Shape/semanticqueries1.cc
+bdshapesemanticqueries1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+bdshapesemanticqueries1_LDADD = $(float1_LDADD)
+octagonalshapesemanticqueries1_SOURCES = Octagonal_Shape/semanticqueries1.cc
+octagonalshapesemanticqueries1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+octagonalshapesemanticqueries1_LDADD = $(float1_LDADD)
+bdshapesupportconversion1_SOURCES = BD_Shape/supportconversion1.cc
+bdshapesupportconversion1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+bdshapesupportconversion1_LDADD = $(float1_LDADD)
+octagonalshapesupportconversion1_SOURCES = Octagonal_Shape/supportconversion1.cc
+octagonalshapesupportconversion1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+octagonalshapesupportconversion1_LDADD = $(float1_LDADD)
+bdshapeaffinecachereduction1_SOURCES = BD_Shape/affinecachereduction1.cc
+bdshapeaffinecachereduction1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+bdshapeaffinecachereduction1_LDADD = $(float1_LDADD)
+bdshapeaffineunboundedproducts1_SOURCES = BD_Shape/affineunboundedproducts1.cc
+bdshapeaffineunboundedproducts1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+bdshapeaffineunboundedproducts1_LDADD = $(float1_LDADD)

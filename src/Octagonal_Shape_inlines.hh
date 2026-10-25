@@ -26,6 +26,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Constraint_System_inlines.hh"
 #include "C_Polyhedron_defs.hh"
 #include "Grid_defs.hh"
+#include "Shape_Conversion_Support.hh"
+#include "Shape_Congruence_Queries.hh"
 #include "BD_Shape_defs.hh"
 #include "Poly_Con_Relation_defs.hh"
 #include "Poly_Gen_Relation_defs.hh"
@@ -223,9 +225,22 @@ Octagonal_Shape<T>::Octagonal_Shape(const Box<Interval>& box,
     set_empty();
   }
   else if (box.space_dimension() > 0) {
-    // A (non zero-dim) universe OS is strongly closed.
-    set_strongly_closed();
-    refine_with_constraints(box.constraints());
+    using namespace Implementation::Shape_Conversion_Support;
+    if constexpr (Lossless_Embedding
+                    <T, typename Interval::boundary_type>::value) {
+      // Exact doubled unary entries embed the source box without loss.
+      set_strongly_closed();
+      refine_with_constraints(box.constraints());
+    }
+    else {
+      const Box_Support<Interval> support(box);
+      if (!support.has_finite_bound()) {
+        set_strongly_closed();
+        return;
+      }
+      assign_octagonal_bounds(matrix, space_dim, support);
+      set_strongly_closed();
+    }
   }
 }
 
@@ -238,12 +253,22 @@ Octagonal_Shape<T>::Octagonal_Shape(const Grid& grid,
                                    "Octagonal_Shape(grid)")),
     space_dim(grid.space_dimension()),
     status() {
-  if (grid.space_dimension() > 0) {
-    // A (non zero-dim) universe OS is strongly closed.
+  if (grid.is_empty()) {
+    set_empty();
+  }
+  else if (space_dim > 0) {
+    // Full affine dimension makes every nonzero normal unbounded. This
+    // query reuses either available minimized source representation.
+    if (grid.affine_dimension() == space_dim) {
+      set_strongly_closed();
+      return;
+    }
+    const Implementation::Shape_Conversion_Support::Grid_Affine_Support
+      support(grid);
+    Implementation::Shape_Conversion_Support
+      ::assign_octagonal_bounds(matrix, space_dim, support);
     set_strongly_closed();
   }
-  // Taking minimized congruences ensures maximum precision.
-  refine_with_congruences(grid.minimized_congruences());
 }
 
 /*! @satisfies PPL-SPEC-001166 */
@@ -255,14 +280,137 @@ Octagonal_Shape<T>::Octagonal_Shape(const BD_Shape<U>& bd,
   : matrix(checked_space_dimension(bd.space_dimension(), "Octagonal_Shape(bd)")),
     space_dim(bd.space_dimension()),
     status() {
-  // Check for emptiness for maximum precision.
-  if (bd.is_empty()) {
-    set_empty();
+  using namespace Implementation::Shape_Conversion_Support;
+  if constexpr (Lossless_Embedding<T, U>::value) {
+    // Exact target bounds preserve the source representation itself.
+    if (bd.is_empty()) {
+      set_empty();
+    }
+    else if (bd.space_dimension() > 0) {
+      set_strongly_closed();
+      refine_with_constraints(bd.constraints());
+    }
   }
-  else if (bd.space_dimension() > 0) {
-    // A (non zero-dim) universe OS is strongly closed.
-    set_strongly_closed();
-    refine_with_constraints(bd.constraints());
+  else {
+    if (bd.marked_empty()) {
+      set_empty();
+      return;
+    }
+    if (space_dim == 0) {
+      return;
+    }
+    if (bd.is_universe()) {
+      set_strongly_closed();
+      return;
+    }
+    using namespace Implementation::Shape_Congruence_Queries;
+    const auto get_bound = [&](dimension_type i, dimension_type j)
+      -> const typename BD_Shape<U>::N& { return bd.dbm[i][j]; };
+    constexpr bool exact_source
+      = std::numeric_limits<U>::is_exact
+        && !std::numeric_limits<U>::is_bounded;
+    if constexpr (exact_source) {
+      bd.shortest_path_closure_assign();
+      if (bd.marked_empty()) {
+        set_empty();
+        return;
+      }
+      // Closed exact source rows already are exact support values. Their
+      // own unbounded type also evaluates doubling and sums without loss.
+      using Source_Number = typename BD_Shape<U>::N;
+      PPL_DIRTY_TEMP(Source_Number, exact);
+      for (dimension_type i = 0; i < space_dim; ++i) {
+        if (!is_plus_infinity(get_bound(0, i + 1))) {
+          mul_2exp_assign_r(exact, get_bound(0, i + 1), 1, ROUND_NOT_NEEDED);
+          assign_r(matrix[2 * i + 1][2 * i], exact, ROUND_UP);
+        }
+        if (!is_plus_infinity(get_bound(i + 1, 0))) {
+          mul_2exp_assign_r(exact, get_bound(i + 1, 0), 1, ROUND_NOT_NEEDED);
+          assign_r(matrix[2 * i][2 * i + 1], exact, ROUND_UP);
+        }
+        for (dimension_type j = 0; j < i; ++j) {
+          if (!is_plus_infinity(get_bound(i + 1, j + 1))) {
+            assign_r(matrix[2 * i][2 * j], get_bound(i + 1, j + 1), ROUND_UP);
+          }
+          if (!is_plus_infinity(get_bound(j + 1, i + 1))) {
+            assign_r(matrix[2 * i + 1][2 * j + 1],
+                     get_bound(j + 1, i + 1), ROUND_UP);
+          }
+          if (!is_plus_infinity(get_bound(0, i + 1))
+              && !is_plus_infinity(get_bound(0, j + 1))) {
+            add_assign_r(exact, get_bound(0, i + 1), get_bound(0, j + 1),
+                         ROUND_NOT_NEEDED);
+            assign_r(matrix[2 * i + 1][2 * j], exact, ROUND_UP);
+          }
+          if (!is_plus_infinity(get_bound(i + 1, 0))
+              && !is_plus_infinity(get_bound(j + 1, 0))) {
+            add_assign_r(exact, get_bound(i + 1, 0), get_bound(j + 1, 0),
+                         ROUND_NOT_NEEDED);
+            assign_r(matrix[2 * i][2 * j + 1], exact, ROUND_UP);
+          }
+        }
+      }
+      set_strongly_closed();
+    }
+    else {
+      const dimension_type size = space_dim + 1;
+      // The existing feasibility certificate tries native potentials first.
+      // Native closure is unnecessary: exact rows operate on the stored graph.
+      typename BD_Shape<U>::Affine_Hull_Analysis analysis;
+      if (!bd.compute_feasible_potential(analysis)) {
+        set_empty();
+        return;
+      }
+      const std::vector<mpq_class> potential
+        = exact_potential_from_analysis(analysis);
+      PPL_DIRTY_TEMP(mpq_class, weight);
+      PPL_DIRTY_TEMP(mpq_class, candidate);
+      const auto exact_row = [&](dimension_type source) {
+        return exact_shortest_paths(size, get_bound, potential, source,
+                                    weight, candidate);
+      };
+      const Exact_Distances upper = exact_row(0);
+      std::vector<mpq_class> minus_lower(space_dim);
+      std::vector<bool> finite_lower(space_dim, false);
+      PPL_DIRTY_TEMP(mpq_class, exact);
+      for (dimension_type i = 0; i < space_dim; ++i) {
+        const Exact_Distances row = exact_row(i + 1);
+        if (upper.reached[i + 1]) {
+          exact = 2 * upper.value[i + 1];
+          assign_r(matrix[2 * i + 1][2 * i], exact, ROUND_UP);
+        }
+        if (row.reached[0]) {
+          finite_lower[i] = true;
+          minus_lower[i] = row.value[0];
+          exact = 2 * minus_lower[i];
+          assign_r(matrix[2 * i][2 * i + 1], exact, ROUND_UP);
+        }
+        for (dimension_type j = 0; j < space_dim; ++j) {
+          if (i != j && row.reached[j + 1]) {
+            if (i > j) {
+              assign_r(matrix[2 * i][2 * j], row.value[j + 1], ROUND_UP);
+            }
+            else {
+              assign_r(matrix[2 * j + 1][2 * i + 1],
+                       row.value[j + 1], ROUND_UP);
+            }
+          }
+        }
+      }
+      for (dimension_type i = 0; i < space_dim; ++i) {
+        for (dimension_type j = 0; j < i; ++j) {
+          if (upper.reached[i + 1] && upper.reached[j + 1]) {
+            exact = upper.value[i + 1] + upper.value[j + 1];
+            assign_r(matrix[2 * i + 1][2 * j], exact, ROUND_UP);
+          }
+          if (finite_lower[i] && finite_lower[j]) {
+            exact = minus_lower[i] + minus_lower[j];
+            assign_r(matrix[2 * i][2 * j + 1], exact, ROUND_UP);
+          }
+        }
+      }
+      set_strongly_closed();
+    }
   }
 }
 

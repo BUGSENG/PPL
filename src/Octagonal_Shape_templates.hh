@@ -2789,7 +2789,32 @@ Octagonal_Shape<T>::bounds(const Linear_Expression& expr,
     // Select the cell to be checked.
     typename OR_Matrix<N>::const_row_iterator i_iter = matrix.row_begin() + i;
     typename OR_Matrix<N>::const_row_reference_type m_i = *i_iter;
-    return !is_plus_infinity(m_i[j]);
+    if constexpr (std::numeric_limits<coefficient_type_base>::is_exact
+                  && !std::numeric_limits<coefficient_type_base>::is_bounded) {
+      return !is_plus_infinity(m_i[j]);
+    }
+    else {
+      if (!is_plus_infinity(m_i[j])) {
+        return true;
+      }
+      using namespace Implementation::Shape_Congruence_Queries;
+      const dimension_type size = 2*space_dim;
+      const auto get_bound = [&](dimension_type row,
+                                 dimension_type column) -> const N& {
+        return matrix_at(row, column);
+      };
+      std::vector<bool> reached;
+      std::vector<dimension_type> pending;
+      if (finite_reachability(size, get_bound, i, j, reached, pending)) {
+        return true;
+      }
+      // The failed first traversal left all its reachable flags available.
+      const bool unary_path = reached[i ^ 1];
+      // Strong closure has already certified nonemptiness, including the
+      // exact feasibility repair for rounded or bounded native profiles.
+      return unary_path
+        && finite_reachability(size, get_bound, j ^ 1, j, reached, pending);
+    }
   }
   else {
     // `c' is not an octagonal constraint: use the MIP solver.
@@ -3449,6 +3474,37 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
     }
 
     // In all other cases `*this' intersects `c'.
+    if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                  || std::numeric_limits<coefficient_type_base>::is_bounded
+                  || std::numeric_limits<coefficient_type_base>::is_integer) {
+      using namespace Implementation::Shape_Congruence_Queries;
+      const auto get_bound = [&](dimension_type row,
+                                 dimension_type column) -> const N& {
+        return matrix_at(row, column);
+      };
+      // Extraction identifies the negative side of c's affine expression.
+      // Reverse its nodes to recover the original expression's endpoints.
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_exact
+                    && !std::numeric_limits<coefficient_type_base>::is_bounded) {
+        // Doubled unary bounds are exact and unchanged by strengthening.
+        if (num_vars == 1) {
+          return Poly_Con_Relation::strictly_intersects();
+        }
+        return cached_integer_octagonal_constraint_relation(
+          get_bound, i, j, d, false, !is_plus_infinity(m_ci_cj),
+          q_x, q_y, d1, c_denom, c.is_equality(), c.is_strict_inequality());
+      }
+      else {
+        const auto relate = [&](const mpq_class* lower, const mpq_class* upper) {
+          return constraint_endpoint_relation(lower, upper, c.is_equality(),
+                                                c.is_strict_inequality());
+        };
+        return graph_endpoint_relation<true>(2*space_dim, get_bound, num_vars,
+                                               j, i, coeff,
+                                               c.inhomogeneous_term(), relate,
+                                               q_x, q_y, d, d1, c_denom);
+      }
+    }
     return Poly_Con_Relation::strictly_intersects();
   }
 
@@ -3499,7 +3555,38 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
     return Poly_Con_Relation::is_included();
   }
   // In all other cases `*this' intersects `c'.
-  return Poly_Con_Relation::strictly_intersects();
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                  || std::numeric_limits<coefficient_type_base>::is_bounded
+                  || std::numeric_limits<coefficient_type_base>::is_integer) {
+      using namespace Implementation::Shape_Congruence_Queries;
+      const auto get_bound = [&](dimension_type row,
+                                 dimension_type column) -> const N& {
+        return matrix_at(row, column);
+      };
+      // Extraction identifies the negative side of c's affine expression.
+      // Reverse its nodes to recover the original expression's endpoints.
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_exact
+                    && !std::numeric_limits<coefficient_type_base>::is_bounded) {
+        // Doubled unary bounds are exact and unchanged by strengthening.
+        if (num_vars == 1) {
+          return Poly_Con_Relation::strictly_intersects();
+        }
+        return cached_integer_octagonal_constraint_relation(
+          get_bound, i, j, d, true, !is_plus_infinity(m_ci_cj),
+          q_x, q_y, d1, c_denom, c.is_equality(), c.is_strict_inequality());
+      }
+      else {
+        const auto relate = [&](const mpq_class* lower, const mpq_class* upper) {
+          return constraint_endpoint_relation(lower, upper, c.is_equality(),
+                                                c.is_strict_inequality());
+        };
+        return graph_endpoint_relation<true>(2*space_dim, get_bound, num_vars,
+                                               j, i, coeff,
+                                               c.inhomogeneous_term(), relate,
+                                               q_x, q_y, d, d1, c_denom);
+      }
+    }
+    return Poly_Con_Relation::strictly_intersects();
 }
 
 /*!
