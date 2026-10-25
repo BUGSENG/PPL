@@ -30,9 +30,31 @@ namespace std {
 
 using namespace Parma_Polyhedra_Library;
 
+/*! \brief Defines a checked native-format factory without policy conversion.
+
+    \param name
+    Name of the numeric_limits factory being defined.
+    \param value
+    The corresponding underlying native factory value, admitted by the
+    checked policy. In particular, requested special values must be enabled.
+
+    The checked object is default constructed, then receives the native
+    representation directly. This consults no rounding default, invokes no
+    result handler and preserves the native finite/special representation,
+    including signaling NaN where supported. The returned object owns its
+    value; copying/returning it has the existing checked-copy prerequisites.
+    This helper performs no arithmetic and requires no library initialization
+    or FPU direction setup. The macro is local to this header. */
+#define PPL_CHECKED_LIMITS_FACTORY(name, value) \
+    /*! @satisfies PPL-SPEC-000578 Returns an admitted native factory value as a checked object. */ static Type name() {                       \
+      Type result;                             \
+      result.raw_value() = (value);             \
+      return result;                           \
+    }
+
 #define PPL_SPECIALIZE_LIMITS_INT(T)                                    \
   /*! \brief Partial specialization of std::numeric_limits.             \
-      @satisfies PPL-SPEC-000577 Exposes checked integer finite limits. */ \
+      @satisfies PPL-SPEC-000577 Exposes checked integer finite limits and typed factories. */ \
   template <typename Policy>                                            \
   class numeric_limits<Checked_Number<PPL_U(T), Policy> >              \
     : public numeric_limits<PPL_U(T)> {                                 \
@@ -54,6 +76,11 @@ using namespace Parma_Polyhedra_Library;
       v.raw_value() = Checked::Extended_Int<Policy, PPL_U(T)>::max;     \
       return v;                                                         \
     }                                                                   \
+                                                                        \
+    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ static Type lowest() { return min(); }                              \
+    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ static Type epsilon() { return Type(); }                            \
+    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ static Type round_error() { return Type(); }                        \
+    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ static Type denorm_min() { return Type(); }                         \
                                                                         \
     static Type infinity() {                                            \
       Type v;                                                           \
@@ -88,10 +115,20 @@ PPL_SPECIALIZE_LIMITS_INT(unsigned long long)
 
 #define PPL_SPECIALIZE_LIMITS_FLOAT(T)                                  \
   /*! \brief Partial specialization of std::numeric_limits.             \
-      @satisfies PPL-SPEC-000578 Exposes checked floating format limits. */ \
+      @satisfies PPL-SPEC-000578 Exposes checked floating format limits and typed factories. */ \
   template <typename Policy>                                            \
   struct numeric_limits<Checked_Number<PPL_U(T), Policy> >              \
     : public numeric_limits<PPL_U(T)> {                                 \
+    typedef Checked_Number<PPL_U(T), Policy> Type;                       \
+    PPL_CHECKED_LIMITS_FACTORY(min, numeric_limits<PPL_U(T)>::min())      \
+    PPL_CHECKED_LIMITS_FACTORY(max, numeric_limits<PPL_U(T)>::max())      \
+    PPL_CHECKED_LIMITS_FACTORY(lowest, numeric_limits<PPL_U(T)>::lowest()) \
+    PPL_CHECKED_LIMITS_FACTORY(epsilon, numeric_limits<PPL_U(T)>::epsilon()) \
+    PPL_CHECKED_LIMITS_FACTORY(round_error, numeric_limits<PPL_U(T)>::round_error()) \
+    PPL_CHECKED_LIMITS_FACTORY(denorm_min, numeric_limits<PPL_U(T)>::denorm_min()) \
+    PPL_CHECKED_LIMITS_FACTORY(infinity, numeric_limits<PPL_U(T)>::infinity()) \
+    PPL_CHECKED_LIMITS_FACTORY(quiet_NaN, numeric_limits<PPL_U(T)>::quiet_NaN()) \
+    PPL_CHECKED_LIMITS_FACTORY(signaling_NaN, numeric_limits<PPL_U(T)>::signaling_NaN()) \
 };
 
 #if PPL_SUPPORTED_FLOAT
@@ -110,7 +147,7 @@ PPL_SPECIALIZE_LIMITS_FLOAT(long double)
 //! Partial specialization of std::numeric_limits.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000579 Exposes checked unbounded scalar metadata
-    and enabled extended-value factories. */
+    typed zero placeholders and enabled extended-value factories. */
 template <typename Policy>
 class
 numeric_limits<Checked_Number<mpz_class, Policy> >
@@ -121,6 +158,13 @@ private:
 public:
   static const bool has_infinity = Policy::has_infinity;
   static const bool has_quiet_NaN =  Policy::has_nan;
+
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type min() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type max() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type lowest() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type epsilon() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type round_error() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type denorm_min() { return Type(); }
 
   static Type infinity() {
     Type v;
@@ -140,7 +184,7 @@ public:
 //! Partial specialization of std::numeric_limits.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000579 Exposes checked unbounded scalar metadata
-    and enabled extended-value factories. */
+    typed zero placeholders and enabled extended-value factories. */
 template <typename Policy>
 class
 numeric_limits<Checked_Number<mpq_class, Policy> >
@@ -151,6 +195,13 @@ private:
 public:
   static const bool has_infinity = Policy::has_infinity;
   static const bool has_quiet_NaN =  Policy::has_nan;
+
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type min() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type max() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type lowest() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type epsilon() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type round_error() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type denorm_min() { return Type(); }
 
   static Type infinity() {
     Type v;
@@ -165,6 +216,8 @@ public:
     return v;
   }
 };
+
+#undef PPL_CHECKED_LIMITS_FACTORY
 
 } // namespace std
 

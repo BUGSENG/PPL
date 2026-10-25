@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "assertions.hh"
 #include "checked_defs.hh"
 #include <algorithm>
+#include <limits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -452,29 +453,43 @@ OR_Matrix<T>::m_swap(OR_Matrix& y) {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns the integer square root of \p x.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000800 Computes the integer floor square root for capacity arithmetic.
+/*! \brief Returns the integer floor square root across dimension_type.
+
+  The digit-pair update keeps its intermediate values within the input type.
+
+  @satisfies PPL-SPEC-000800
 */
 inline dimension_type
 isqrt(dimension_type x) {
   dimension_type r = 0;
-  const dimension_type FIRST_BIT_MASK = 0x40000000U;
+  const dimension_type FIRST_BIT_MASK
+    = dimension_type(1)
+      << (2*((std::numeric_limits<dimension_type>::digits - 1)/2));
   for (dimension_type t = FIRST_BIT_MASK; t != 0; t >>= 2) {
     const dimension_type s = r + t;
     if (s <= x) {
       x -= s;
-      r = s + t;
+      r = (r >> 1) + t;
     }
-    r >>= 1;
+    else {
+      r >>= 1;
+    }
   }
   return r;
 }
 
+/*! \brief Reports an even row bound safe for storage and row-index arithmetic.
+    @satisfies PPL-SPEC-000772
+*/
 template <typename T>
 inline dimension_type
 OR_Matrix<T>::max_num_rows() {
   // Compute the maximum number of rows that are contained in a DB_Row
   // that allocates a pseudo-triangular matrix.
-  const dimension_type k = isqrt(2*DB_Row<T>::max_size() + 1);
+  const dimension_type capacity
+    = std::min(DB_Row<T>::max_size(),
+               (std::numeric_limits<dimension_type>::max() - 1)/2);
+  const dimension_type k = isqrt(2*capacity + 1);
   return (k - 1) - (k - 1) % 2;
 }
 

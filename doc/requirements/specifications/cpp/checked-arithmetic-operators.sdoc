@@ -442,3 +442,89 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001195
+TITLE: Checked postfix increment and decrement entry snapshots
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a finite admitted entry value of ``N = Checked_Number<T, Policy>``,
+postfix ``++`` and ``--`` shall first obtain an independently owned
+same-type snapshot of that entry value. The snapshot shall preserve the
+finite value, including a native floating zero's sign, with the copying
+meaning of [LINK: PPL-SPEC-000556].
+
+The numerical update shall apply ``add_assign_r`` or ``sub_assign_r``,
+respectively, to the entry receiver and mathematical one, using
+``Policy::ROUND_DEFAULT_OPERATOR``. The operation shall deliver its
+numerical ``Result`` exactly once to ``Policy::handle_result``. If the
+handler returns and construction of the returned value completes, the
+operator shall return the owned entry snapshot. Subsequent modification
+or destruction of either object shall not change or invalidate the other.
+Obtaining and returning the snapshot shall require no constructor rounding
+default and shall invoke no policy conversion handler.
+
+The scalar families, policy capabilities, admitted directions, arithmetic
+and range meanings, resource and synchronization conditions, and numerical
+backend/FPU prerequisites shall follow [LINK: PPL-SPEC-000903] and the
+corresponding prefix update in [LINK: PPL-SPEC-000906]. Canonical rational
+entry storage shall have a positive denominator. Handler acceptance of an
+unsupported numerical outcome shall not promise a represented receiver
+answer; an unspecified receiver payload shall not be inspected before
+valid reuse.
+
+If construction of the entry snapshot fails, the receiver's entry value
+shall be preserved. An arithmetic or handler exception shall propagate,
+leaving the receiver live and reusable; its entry value need not be
+preserved. A failure while constructing the returned value after the
+numerical update shall not require receiver rollback. Hardware direction
+and exception-status effects shall follow the underlying arithmetic
+operation; the snapshot itself shall require no additional FPU setup or
+library initialization.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of an admitted
+``Parma_Polyhedra_Library::Checked_Number<T, Policy>``:
+
+.. code-block:: cpp
+
+   Checked_Number operator++(int);
+   Checked_Number operator--(int);
+<<<
+RATIONALE: >>>
+Postfix operators return an earlier value while updating the receiver.
+An owned checked copy preserves that value without introducing an unrelated
+scalar-conversion policy decision after the update.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check the exact return type, entry snapshot and updated receiver against
+literal increment/decrement values for each admitted scalar family.
+Modify and destroy independent snapshot/receiver objects and check their
+ownership, including native floating signed zero and large GMP values.
+Use policies with an operator default and handler but no constructor
+default or implicit conversion permission. Record exactly one arithmetic
+result and no conversion-handler call. Exercise accepted and throwing
+arithmetic handlers, valid receiver reuse after failure, admitted range
+boundaries and saved native hardware conditions. Distinguish failure of
+the initial snapshot from failure after the update; impose no general
+receiver rollback guarantee.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/checkedarithmeticoperatorsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cfenv>
 #include <iostream>
 #include <limits>
+#include <sstream>
 #include <utility>
 using namespace Parma_Polyhedra_Library;
 namespace {
@@ -183,6 +184,85 @@ bool native_integer_hulls() {
   return std::fegetround()==FE_UPWARD;
 }
 #endif
+template <typename I>
+bool integer_decision_keeps_record(const I& value, bool expected) {
+  std::ostringstream before, after;
+  value.ascii_dump(before);
+  const bool result = value.contains_integer_point();
+  value.ascii_dump(after);
+  return result == expected && before.str() == after.str();
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename F, typename B> bool extended_integer_decisions_for_type() {
+  using I = Interval<B, Interval_Info_Bitset<unsigned, Extended_Info_Policy>>;
+  for (F sign : {F(-1), F(1)}) {
+    I point(EMPTY);
+    assign_r(point.lower(), sign * std::numeric_limits<F>::infinity(),
+             ROUND_NOT_NEEDED);
+    assign_r(point.upper(), sign * std::numeric_limits<F>::infinity(),
+             ROUND_NOT_NEEDED);
+    if (!point.OK() || !point.is_singleton() ||
+        !integer_decision_keeps_record(point, false))
+      return false;
+  }
+  I empty(EMPTY), universe(UNIVERSE), lower(UNIVERSE), upper(UNIVERSE);
+  lower.add_constraint(i_constraint(GREATER_THAN, F(1) / F(2)));
+  upper.add_constraint(i_constraint(LESS_THAN, -F(1) / F(2)));
+  I zero(F(0)), half(F(1) / F(2));
+  return integer_decision_keeps_record(empty, false) &&
+         integer_decision_keeps_record(universe, true) &&
+         integer_decision_keeps_record(lower, true) &&
+         integer_decision_keeps_record(upper, true) &&
+         integer_decision_keeps_record(zero, true) &&
+         integer_decision_keeps_record(half, false);
+}
+
+template <typename F> bool extended_integer_decisions() {
+  return extended_integer_decisions_for_type<F, F>() &&
+         extended_integer_decisions_for_type<
+             F, Checked_Number<F, Extended_Scalar_Policy>>();
+}
+#endif
+
+/*! @verifies PPL-SPEC-000709 Checks signed extended-infinity singleton rejection,
+    ordinary unbounded controls and preserved boundary/metadata records. */
+bool infinity_only_singletons_have_no_integer_point() {
+  const Rational_Interval empty(EMPTY), universe(UNIVERSE), zero(0),
+      half(quarter(2));
+  if (!integer_decision_keeps_record(empty, false) ||
+      !integer_decision_keeps_record(universe, true) ||
+      !integer_decision_keeps_record(zero, true) ||
+      !integer_decision_keeps_record(half, false))
+    return false;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  const int incoming = std::fegetround();
+  struct Restore {
+    int mode;
+    ~Restore() {
+      std::fesetround(mode);
+    }
+  } restore{incoming};
+  if (incoming == -1 || std::fesetround(FE_UPWARD) != 0)
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!extended_integer_decisions<float>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!extended_integer_decisions<double>())
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!extended_integer_decisions<long double>())
+    return false;
+#endif
+  return std::fegetround() == FE_UPWARD;
+#else
+  return true;
+#endif
+}
+
 } // namespace
 int main() {
 #define RUN_CASE(name) do {if(!name()){std::cerr<<#name<<" failed\n";return 1;}} while(false)
@@ -191,6 +271,7 @@ int main() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   RUN_CASE(native_integer_hulls);
 #endif
+  RUN_CASE(infinity_only_singletons_have_no_integer_point);
 #undef RUN_CASE
   return 0;
 }

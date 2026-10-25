@@ -50,10 +50,12 @@ Weightwatch_Traits::get() {
   return weight;
 }
 
-/*! @satisfies PPL-SPEC-000866 Implements the circular comparison used by computational-weight watchers. */
+/*! \brief Strictly compares computational weights in their circular window.
+    @satisfies PPL-SPEC-000866 */
 inline bool
 Weightwatch_Traits::less_than(const Threshold& a, const Threshold& b) {
-  return b - a < (1ULL << (sizeof_to_bits(sizeof(Threshold)) - 1));
+  return a != b
+    && b - a < (1ULL << (sizeof_to_bits(sizeof(Threshold)) - 1));
 }
 
 /*! @satisfies PPL-SPEC-000864 Rejects unrepresentable nonzero scaling and accepts zero at every scale. */

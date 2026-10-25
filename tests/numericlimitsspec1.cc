@@ -308,6 +308,157 @@ bool unbounded_limits() {
   return unbounded_type<mpz_class>() && unbounded_type<mpq_class>();
 }
 
+template <typename Number> constexpr bool six_checked_factory_types() {
+  using L = std::numeric_limits<Number>;
+  return std::is_same_v<decltype(L::min()), Number> &&
+         std::is_same_v<decltype(L::max()), Number> &&
+         std::is_same_v<decltype(L::lowest()), Number> &&
+         std::is_same_v<decltype(L::epsilon()), Number> &&
+         std::is_same_v<decltype(L::round_error()), Number> &&
+         std::is_same_v<decltype(L::denorm_min()), Number>;
+}
+
+template <typename I, bool Infinity, bool Nan>
+bool typed_integer_factory_configuration() {
+  using N = Checked_Number<I, Limit_Policy<I, Infinity, Nan>>;
+  using L = std::numeric_limits<N>;
+  static_assert(six_checked_factory_types<N>());
+  mpz_class lower = integer_value(std::numeric_limits<I>::min());
+  if constexpr (std::numeric_limits<I>::is_signed)
+    lower += unsigned(Infinity) + unsigned(Nan);
+  const N lowest = L::lowest();
+  if (integer_value(lowest.raw_value()) != lower ||
+      lowest.raw_value() != L::min().raw_value())
+    return false;
+  N epsilon = L::epsilon(), error = L::round_error(), denorm = L::denorm_min();
+  if (epsilon.raw_value() != I(0) || error.raw_value() != I(0) ||
+      denorm.raw_value() != I(0))
+    return false;
+  N independent = epsilon;
+  independent.raw_value() = I(7);
+  return epsilon.raw_value() == I(0) && independent.raw_value() == I(7);
+}
+
+template <typename I> bool typed_integer_factory_type() {
+  return typed_integer_factory_configuration<I, false, false>() &&
+         typed_integer_factory_configuration<I, true, false>() &&
+         typed_integer_factory_configuration<I, false, true>() &&
+         typed_integer_factory_configuration<I, true, true>();
+}
+
+/*! @verifies PPL-SPEC-000577 Checks all six finite factory result types,
+    reserved finite lowest values and typed independent zero placeholders. */
+bool typed_integer_factories() {
+  return typed_integer_factory_type<char>() &&
+         typed_integer_factory_type<signed char>() &&
+         typed_integer_factory_type<unsigned char>() &&
+         typed_integer_factory_type<short>() &&
+         typed_integer_factory_type<unsigned short>() &&
+         typed_integer_factory_type<int>() &&
+         typed_integer_factory_type<unsigned int>() &&
+         typed_integer_factory_type<long>() &&
+         typed_integer_factory_type<unsigned long>() &&
+         typed_integer_factory_type<long long>() &&
+         typed_integer_factory_type<unsigned long long>();
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename F, typename Policy>
+constexpr bool nine_checked_factory_types() {
+  using N = Checked_Number<F, Policy>;
+  using L = std::numeric_limits<N>;
+  return six_checked_factory_types<N>() &&
+         std::is_same_v<decltype(L::infinity()), N> &&
+         std::is_same_v<decltype(L::quiet_NaN()), N> &&
+         std::is_same_v<decltype(L::signaling_NaN()), N>;
+}
+
+template <typename F> bool typed_floating_factory_type() {
+  static_assert(
+      nine_checked_factory_types<F, Checked_Number_Transparent_Policy<F>>());
+  static_assert(nine_checked_factory_types<F, Check_Overflow_Policy<F>>());
+  static_assert(nine_checked_factory_types<F, Extended_Number_Policy>());
+  using Policy = Limit_Policy<F, true, true>;
+  static_assert(nine_checked_factory_types<F, Policy>());
+  using N = Checked_Number<F, Policy>;
+  using L = std::numeric_limits<N>;
+  using Native = std::numeric_limits<F>;
+  const N values[] = {L::min(),     L::max(),         L::lowest(),
+                      L::epsilon(), L::round_error(), L::denorm_min()};
+  const F expected[] = {Native::min(),         Native::max(),
+                        Native::lowest(),      Native::epsilon(),
+                        Native::round_error(), Native::denorm_min()};
+  for (unsigned i = 0; i != 6; ++i)
+    if (!same_finite(values[i].raw_value(), expected[i]))
+      return false;
+  N changed = values[0];
+  changed.raw_value() = F(-0.0);
+  if (!same_finite(values[0].raw_value(), Native::min()) ||
+      !std::signbit(changed.raw_value()))
+    return false;
+  if constexpr (Native::has_infinity)
+    if (!is_plus_infinity(L::infinity()))
+      return false;
+  if constexpr (Native::has_quiet_NaN)
+    if (!is_not_a_number(L::quiet_NaN()))
+      return false;
+  if constexpr (Native::has_signaling_NaN)
+    if (!signaling_kind(L::signaling_NaN().raw_value(), true))
+      return false;
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000578 Checks nine checked return types with policies
+    lacking conversion defaults, native payloads and signaling behavior. */
+bool typed_floating_factories() {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT
+  good = typed_floating_factory_type<float>() && good;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  good = typed_floating_factory_type<double>() && good;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = typed_floating_factory_type<long double>() && good;
+#endif
+  return good;
+}
+#endif
+
+template <typename T, bool Infinity, bool Nan>
+bool typed_unbounded_factory_configuration() {
+  using N = Checked_Number<T, Limit_Policy<T, Infinity, Nan>>;
+  using L = std::numeric_limits<N>;
+  static_assert(six_checked_factory_types<N>());
+  const N values[] = {L::min(),     L::max(),         L::lowest(),
+                      L::epsilon(), L::round_error(), L::denorm_min()};
+  for (const N &value : values)
+    if (value.raw_value() != 0)
+      return false;
+  mpz_class large(1);
+  large <<= 257;
+  large += 3;
+  N copy = values[0];
+  if constexpr (std::is_same_v<T, mpz_class>)
+    copy.raw_value() = large;
+  else
+    copy.raw_value() = mpq_class(large, 17);
+  return values[0].raw_value() == 0 && copy.raw_value() != 0;
+}
+
+template <typename T> bool typed_unbounded_factory_type() {
+  return typed_unbounded_factory_configuration<T, false, false>() &&
+         typed_unbounded_factory_configuration<T, true, false>() &&
+         typed_unbounded_factory_configuration<T, false, true>() &&
+         typed_unbounded_factory_configuration<T, true, true>();
+}
+
+/*! @verifies PPL-SPEC-000579 Checks six checked zero factories, no conversion
+    policy requirements and independently owned GMP placeholder storage. */
+bool typed_unbounded_factories() {
+  return typed_unbounded_factory_type<mpz_class>() &&
+         typed_unbounded_factory_type<mpq_class>();
+}
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -319,6 +470,11 @@ int main() {
     {"floating_limits", floating_limits},
 #endif
     {"unbounded_limits", unbounded_limits},
+    {"typed_integer_factories", typed_integer_factories},
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    {"typed_floating_factories", typed_floating_factories},
+#endif
+    {"typed_unbounded_factories", typed_unbounded_factories},
   };
   const int original = std::fegetround();
   bool passed = true;

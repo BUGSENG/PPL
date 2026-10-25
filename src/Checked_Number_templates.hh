@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "assertions.hh"
 #include <iomanip>
+#include <istream>
 #include <limits>
 #include <type_traits>
 
@@ -153,10 +154,18 @@ checked_sum_less(const N* const* left, const N* const* right) {
 
 } // namespace Implementation
 
+/*! \brief Writes raw character scalars as numeric tokens after integral
+    promotion. Other exact and byte-authoritative floating formats retain
+    their existing representations and stream prerequisites. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
 ascii_dump(std::ostream& s, const T& t) {
-  if (std::numeric_limits<T>::is_exact) {
+  if constexpr (std::is_same<T, char>::value
+                || std::is_same<T, signed char>::value
+                || std::is_same<T, unsigned char>::value) {
+    s << +t;
+  }
+  else if (std::numeric_limits<T>::is_exact) {
     // An exact data type: pretty printer is accurate.
     s << t;
   }
@@ -175,10 +184,47 @@ ascii_dump(std::ostream& s, const T& t) {
   }
 }
 
+/*! \brief Reads raw character values through a sufficiently wide integer
+    and rejects values outside the destination range before assignment.
+
+    Signed parsing is used whenever it covers the character value range.
+    A wider unsigned parser rejects a leading minus before extraction, so
+    unsigned formatted-input wraparound cannot manufacture an in-range
+    character. Ordinary stream flags and exception handling apply; no
+    general destination or stream rollback is promised on failure. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 ascii_load(std::istream& s, T& t) {
-  if (std::numeric_limits<T>::is_exact) {
+  if constexpr (std::is_same<T, char>::value
+                || std::is_same<T, signed char>::value
+                || std::is_same<T, unsigned char>::value) {
+    using Wide = typename std::conditional
+      <(std::numeric_limits<T>::digits
+        <= std::numeric_limits<long long>::digits),
+       long long, unsigned long long>::type;
+    if constexpr (!std::numeric_limits<Wide>::is_signed) {
+      std::istream::sentry guard(s);
+      if (!guard) {
+        return false;
+      }
+      if (s.peek() == '-') {
+        s.setstate(std::ios::failbit);
+        return false;
+      }
+    }
+    Wide value;
+    if (!(s >> value)) {
+      return false;
+    }
+    if (value < static_cast<Wide>(std::numeric_limits<T>::min())
+        || value > static_cast<Wide>(std::numeric_limits<T>::max())) {
+      s.setstate(std::ios::failbit);
+      return false;
+    }
+    t = static_cast<T>(value);
+    return true;
+  }
+  else if (std::numeric_limits<T>::is_exact) {
     // An exact data type: input from pretty printed version is accurate.
     s >> t;
     return !s.fail();

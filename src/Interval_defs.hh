@@ -234,10 +234,18 @@ public:
     return !lower_is_boundary_infinity() && !upper_is_boundary_infinity();
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief Checks carrier extent and membership of admitted endpoint values.
+      @satisfies PPL-SPEC-000703 */
   bool is_universe() const {
     PPL_ASSERT(OK());
-    return lower_is_domain_inf() && upper_is_domain_sup();
+    if constexpr (!Info::store_open
+                  || (!Info::may_contain_infinity
+                      && (Info::store_special
+                          || std::numeric_limits<Boundary>::has_infinity))) {
+      return lower_is_domain_inf() && upper_is_domain_sup();
+    }
+    return lower_is_domain_inf() && upper_is_domain_sup()
+      && !lower_is_open() && !upper_is_open();
   }
 
   /*! @satisfies PPL-SPEC-000720 Enlarges the lower endpoint to the carrier extent. */
@@ -449,13 +457,17 @@ public:
     }
   }
 
-  /*! @satisfies PPL-SPEC-000709 Decides integer-point existence from admitted interval bounds. */
+  /*! \brief Decides integer-point existence, excluding infinity-only singletons.
+      @satisfies PPL-SPEC-000709 */
   bool contains_integer_point() const {
     PPL_ASSERT(OK());
     if (is_empty()) {
       return false;
     }
     if (!is_bounded()) {
+      if constexpr (Info::may_contain_infinity) {
+        return !is_singleton();
+      }
       return true;
     }
     Boundary l;

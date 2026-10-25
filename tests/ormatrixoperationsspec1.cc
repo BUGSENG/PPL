@@ -448,6 +448,111 @@ bool retained_capacity_reports_owned_matrix_storage() {
   return Box_Allocation::live_bytes() == 0 && !Box_Allocation::exhausted;
 }
 
+mpz_class dimension_integer(dimension_type value) {
+  mpz_class result;
+  mpz_import(result.get_mpz_t(), 1, 1, sizeof(value), 0, 0, &value);
+  return result;
+}
+
+dimension_type dimension_native(const mpz_class& value) {
+  dimension_type result = 0;
+  std::size_t count = 0;
+  mpz_export(&result, &count, 1, sizeof(result), 0, 0, value.get_mpz_t());
+  return result;
+}
+
+bool root_matches_exact_integer(const mpz_class& value) {
+  const mpz_class maximum =
+      dimension_integer(std::numeric_limits<dimension_type>::max());
+  if (value < 0 || value > maximum)
+    return true;
+  mpz_class expected;
+  mpz_sqrt(expected.get_mpz_t(), value.get_mpz_t());
+  const dimension_type input = dimension_native(value);
+  const mpz_class actual =
+      dimension_integer(Parma_Polyhedra_Library::isqrt(input));
+  return actual == expected && actual * actual <= value &&
+         (actual + 1) * (actual + 1) > value;
+}
+
+/*! @verifies PPL-SPEC-000800 Checks full-width square roots against independent
+    arbitrary-precision roots and square inequalities without allocating rows. */
+bool full_width_integer_roots_match_exact_squares() {
+  for (dimension_type value = 0; value != 513; ++value)
+    if (!root_matches_exact_integer(dimension_integer(value)))
+      return false;
+  const unsigned digits = std::numeric_limits<dimension_type>::digits;
+  for (unsigned bit = 0; bit != digits; ++bit) {
+    const mpz_class power = mpz_class(1) << bit;
+    for (int neighbor : {-1, 0, 1})
+      if (!root_matches_exact_integer(power + neighbor) ||
+          !root_matches_exact_integer(power * power + neighbor))
+        return false;
+  }
+  const mpz_class maximum =
+      dimension_integer(std::numeric_limits<dimension_type>::max());
+  mpz_class last_root;
+  mpz_sqrt(last_root.get_mpz_t(), maximum.get_mpz_t());
+  for (int neighbor : {-1, 0, 1})
+    if (!root_matches_exact_integer(last_root * last_root + neighbor) ||
+        !root_matches_exact_integer(maximum + neighbor))
+      return false;
+  return true;
+}
+
+template <typename Scalar> bool supported_matrix_bound_fits_storage() {
+  const dimension_type rows = OR_Matrix<Scalar>::max_num_rows();
+  const mpz_class n = dimension_integer(rows);
+  const mpz_class capacity = dimension_integer(DB_Row<Scalar>::max_size());
+  const mpz_class maximum =
+      dimension_integer(std::numeric_limits<dimension_type>::max());
+  return rows >= 2 && rows % 2 == 0 && n * (n + 2) <= 2 * capacity &&
+         (n + 1) * (n + 1) <= maximum;
+}
+
+/*! @verifies PPL-SPEC-000772 Checks supported row bounds against independent
+    storage-count and endpoint-index inequalities, including one-byte storage. */
+bool supported_row_bounds_fit_capacity_and_indexing() {
+  using Signed_Byte = Checked_Number<signed char, Extended_Number_Policy>;
+  using Unsigned_Byte = Checked_Number<unsigned char, Extended_Number_Policy>;
+  static_assert(sizeof(Signed_Byte) == 1 && sizeof(Unsigned_Byte) == 1);
+#ifndef PPL_NDEBUG
+  using Policy = Debug_WRD_Extended_Number_Policy;
+#else
+  using Policy = WRD_Extended_Number_Policy;
+#endif
+  bool good =
+      supported_matrix_bound_fits_storage<Signed_Byte>() &&
+      supported_matrix_bound_fits_storage<Unsigned_Byte>() &&
+      supported_matrix_bound_fits_storage<Number>() &&
+      supported_matrix_bound_fits_storage<
+          Checked_Number<mpz_class, Extended_Number_Policy>>() &&
+      supported_matrix_bound_fits_storage<
+          Checked_Number<signed char, Policy>>() &&
+      supported_matrix_bound_fits_storage<Checked_Number<short, Policy>>() &&
+      supported_matrix_bound_fits_storage<Checked_Number<int, Policy>>() &&
+      supported_matrix_bound_fits_storage<
+          Checked_Number<long long, Policy>>() &&
+      supported_matrix_bound_fits_storage<
+          Checked_Number<mpz_class, Policy>>() &&
+      supported_matrix_bound_fits_storage<Checked_Number<mpq_class, Policy>>();
+#if PPL_SUPPORTED_FLOAT
+  good = supported_matrix_bound_fits_storage<Checked_Number<float, Policy>>() &&
+         good;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  good =
+      supported_matrix_bound_fits_storage<Checked_Number<double, Policy>>() &&
+      good;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = supported_matrix_bound_fits_storage<
+             Checked_Number<long double, Policy>>() &&
+         good;
+#endif
+  return good;
+}
+
 } // namespace
 BEGIN_MAIN
   DO_TEST(value_records_presentation_and_native_boundaries);
@@ -456,4 +561,6 @@ BEGIN_MAIN
   DO_TEST(native_directed_workspaces);
   DO_TEST(tight_storage_accounting_and_coefficient_checks);
   DO_TEST(retained_capacity_reports_owned_matrix_storage);
+  DO_TEST(full_width_integer_roots_match_exact_squares);
+  DO_TEST(supported_row_bounds_fit_capacity_and_indexing);
 END_MAIN

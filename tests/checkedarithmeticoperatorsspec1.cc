@@ -498,6 +498,153 @@ bool floating_operators() {
   return passed;
 }
 
+template <typename T, Rounding_Dir Direction> bool postfix_snapshot_type() {
+  using P = Operator_Policy<T, Direction>;
+  using N = Checked_Number<T, P>;
+  static_assert(std::is_same_v<decltype(std::declval<N &>()++), N>);
+  static_assert(std::is_same_v<decltype(std::declval<N &>()--), N>);
+  for (bool decrement : {false, true}) {
+    N receiver;
+    receiver.raw_value() = T(7);
+    P::reset();
+    N entry = decrement ? receiver-- : receiver++;
+    if (entry.raw_value() != T(7) ||
+        receiver.raw_value() != T(decrement ? 6 : 8) ||
+        P::results.size() != 1 ||
+        !result_matches<T>(P::results[0], V_EQ, Direction))
+      return false;
+    entry.raw_value() = T(19);
+    if (receiver.raw_value() != T(decrement ? 6 : 8))
+      return false;
+    receiver.raw_value() = T(23);
+    if (entry.raw_value() != T(19))
+      return false;
+    P::reset(1);
+    bool caught = false;
+    try {
+      [[maybe_unused]] N failed = decrement ? receiver-- : receiver++;
+    } catch (const Handler_Error &) {
+      caught = true;
+    }
+    if (!caught || P::results.size() != 1)
+      return false;
+    // Failed arithmetic receivers are explicitly replaced before observation.
+    receiver.raw_value() = T(7);
+    P::reset();
+    N recovered = decrement ? receiver-- : receiver++;
+    if (recovered.raw_value() != T(7) ||
+        receiver.raw_value() != T(decrement ? 6 : 8) || P::results.size() != 1)
+      return false;
+  }
+  N retained;
+  {
+    N receiver;
+    receiver.raw_value() = T(7);
+    P::reset();
+    retained = receiver++;
+    if (P::results.size() != 1)
+      return false;
+  }
+  if (retained.raw_value() != T(7))
+    return false;
+  if constexpr (std::is_floating_point_v<T>) {
+    N zero;
+    zero.raw_value() = T(-0.0);
+    P::reset();
+    const N old = zero++;
+    if (old.raw_value() != T(0) || !std::signbit(old.raw_value()) ||
+        zero.raw_value() != T(1) || P::results.size() != 1)
+      return false;
+  }
+  if constexpr (std::is_same_v<T, mpz_class> || std::is_same_v<T, mpq_class>) {
+    mpz_class large(1);
+    large <<= 257;
+    large += 3;
+    const T before = [&] {
+      if constexpr (std::is_same_v<T, mpz_class>)
+        return T(large);
+      else
+        return T(large, 17);
+    }();
+    N receiver;
+    receiver.raw_value() = before;
+    P::reset();
+    N old = receiver++;
+    if (old.raw_value() != before || receiver.raw_value() != before + 1 ||
+        P::results.size() != 1)
+      return false;
+    receiver.raw_value() = T(0);
+    if (old.raw_value() != before)
+      return false;
+  }
+  P::reset();
+  return true;
+}
+
+template <typename I> bool postfix_range_type() {
+  using P = Operator_Policy<I, ROUND_UP>;
+  using N = Checked_Number<I, P>;
+  for (bool decrement : {false, true}) {
+    const I boundary = decrement ? std::numeric_limits<I>::min()
+                                 : std::numeric_limits<I>::max();
+    N receiver;
+    receiver.raw_value() = boundary;
+    P::reset();
+    const N old = decrement ? receiver-- : receiver++;
+    if (old.raw_value() != boundary || P::results.size() != 1 ||
+        !result_overflow(P::results[0]))
+      return false;
+    // Handler acceptance does not make an unsupported payload inspectable.
+    receiver.raw_value() = I(7);
+    if (receiver.raw_value() != I(7))
+      return false;
+  }
+  P::reset();
+  return true;
+}
+
+template <typename T> bool postfix_exact_storage_type() {
+  return postfix_snapshot_type<T, ROUND_UP>() &&
+         postfix_snapshot_type<T, ROUND_DOWN>();
+}
+
+/*! @verifies PPL-SPEC-001195 Checks owned entry values, operator-only policy
+    dispatch, handler failures and valid reuse across exact scalar families. */
+bool postfix_exact_snapshots() {
+  return postfix_exact_storage_type<char>() &&
+         postfix_exact_storage_type<signed char>() &&
+         postfix_exact_storage_type<unsigned char>() &&
+         postfix_exact_storage_type<short>() &&
+         postfix_exact_storage_type<unsigned short>() &&
+         postfix_exact_storage_type<int>() &&
+         postfix_exact_storage_type<unsigned int>() &&
+         postfix_exact_storage_type<long>() &&
+         postfix_exact_storage_type<unsigned long>() &&
+         postfix_exact_storage_type<long long>() &&
+         postfix_exact_storage_type<unsigned long long>() &&
+         postfix_exact_storage_type<mpz_class>() &&
+         postfix_exact_storage_type<mpq_class>() && postfix_range_type<int>() &&
+         postfix_range_type<unsigned char>();
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*! @verifies PPL-SPEC-001195 Checks native postfix entry snapshots, signed
+    zero, one arithmetic callback and failure reuse with upward hardware mode.
+ */
+bool postfix_floating_snapshots() {
+  bool good = true;
+#if PPL_SUPPORTED_FLOAT
+  good = postfix_exact_storage_type<float>() && good;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  good = postfix_exact_storage_type<double>() && good;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = postfix_exact_storage_type<long double>() && good;
+#endif
+  return good;
+}
+#endif
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -507,7 +654,8 @@ int main() {
   bool passed = true;
   const Test integral[] = {{"native_operators", native_operators},
                           {"gmp_operators", gmp_operators},
-                          {"range_outcomes", range_outcomes}};
+                          {"range_outcomes", range_outcomes},
+                          {"postfix_exact_snapshots", postfix_exact_snapshots}};
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
     if (std::fesetround(mode) != 0) return 1;
     for (const Test& test : integral) {
@@ -526,6 +674,11 @@ int main() {
   if (!floating_operators() || std::fegetround() != FE_UPWARD) {
     std::cerr << "floating_operators failed\n"; passed = false;
   }
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  if (!postfix_floating_snapshots() || std::fegetround() != FE_UPWARD) {
+    std::cerr << "postfix_floating_snapshots failed\n"; passed = false;
+  }
+#endif
   if (std::fesetround(original) != 0) return 1;
   return passed ? 0 : 1;
 }

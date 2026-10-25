@@ -501,6 +501,109 @@ bool stream_failures() {
     && checked.raw_value() == 17;
 }
 
+template <typename C> std::string character_decimal(C value) {
+  if constexpr (std::numeric_limits<C>::is_signed)
+    return std::to_string(static_cast<long long>(value));
+  else
+    return std::to_string(static_cast<unsigned long long>(value));
+}
+
+template <typename C> bool character_numeric_frames_type() {
+  for (C value :
+       {C(0), C(9), C(10), C(11), C(12), C(13), C(32), C(65),
+        std::numeric_limits<C>::min(), std::numeric_limits<C>::max()}) {
+    C destination = C(7);
+    std::stringstream frame;
+    frame.imbue(std::locale::classic());
+    ascii_dump(frame, value);
+    frame << " NEXT";
+    if (frame.str() != character_decimal(value) + " NEXT" ||
+        !ascii_load(frame, destination) || destination != value)
+      return false;
+    std::string next;
+    if (!(frame >> next) || next != "NEXT")
+      return false;
+  }
+  const C space = C(32), letter = C(65);
+  std::stringstream sequence;
+  ascii_dump(sequence, space);
+  sequence << ' ';
+  ascii_dump(sequence, letter);
+  C first = C(7), second = C(7);
+  return ascii_load(sequence, first) && ascii_load(sequence, second) &&
+         first == space && second == letter && space == C(32) &&
+         letter == C(65);
+}
+
+/*! @verifies PPL-SPEC-000571 Checks raw character numeric tokens, endpoints,
+    whitespace-valued scalars and successive framed records. */
+bool raw_character_numeric_frames() {
+  return character_numeric_frames_type<char>() &&
+         character_numeric_frames_type<signed char>() &&
+         character_numeric_frames_type<unsigned char>();
+}
+
+template <typename C> bool character_input_failures_type() {
+  const mpz_class lower(character_decimal(std::numeric_limits<C>::min()));
+  const mpz_class upper(character_decimal(std::numeric_limits<C>::max()));
+  for (const std::string &token :
+       {mpz_class(lower - 1).get_str(), mpz_class(upper + 1).get_str(),
+        std::string("-18446744073709551615"),
+        std::string("18446744073709551616"), std::string("nonsense"),
+        std::string()}) {
+    for (bool exceptions : {false, true}) {
+      C destination = C(7);
+      std::istringstream input(token);
+      if (exceptions)
+        input.exceptions(std::ios::failbit | std::ios::badbit);
+      bool caught = false, accepted = false;
+      try {
+        accepted = ascii_load(input, destination);
+      } catch (const std::ios_base::failure &) {
+        caught = true;
+      }
+      if (accepted || caught != exceptions || !input.fail())
+        return false;
+      input.exceptions(std::ios::goodbit);
+      input.clear();
+      input.str("65 NEXT");
+      destination = C(0);
+      std::string next;
+      if (!ascii_load(input, destination) || destination != C(65) ||
+          !(input >> next) || next != "NEXT")
+        return false;
+    }
+  }
+  for (const char *text : {"65 NEXT", " 65 NEXT"}) {
+    C destination = C(0);
+    std::istringstream input(text);
+    input >> std::noskipws;
+    const bool accepted = ascii_load(input, destination);
+    if (text[0] == ' ') {
+      if (accepted || !input.fail())
+        return false;
+    } else if (!accepted || destination != C(65) || input.peek() != ' ')
+      return false;
+  }
+  // Compatible nondecimal flags retain ordinary formatted stream behavior.
+  std::stringstream hex;
+  hex << std::hex;
+  ascii_dump(hex, C(65));
+  if (hex.str() != "41")
+    return false;
+  hex >> std::hex;
+  C restored = C(0);
+  return ascii_load(hex, restored) && restored == C(65);
+}
+
+/*! @verifies PPL-SPEC-000571
+    @verifies PPL-SPEC-000574 Checks character parse/range failures, huge
+    unsigned-negative tokens, stream masks and explicit reset/retry. */
+bool raw_character_input_failures() {
+  return character_input_failures_type<char>() &&
+         character_input_failures_type<signed char>() &&
+         character_input_failures_type<unsigned char>();
+}
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -515,6 +618,8 @@ int main() {
     {"floating_stream_failures", floating_stream_failures},
 #endif
     {"stream_failures", stream_failures},
+    {"raw_character_numeric_frames", raw_character_numeric_frames},
+    {"raw_character_input_failures", raw_character_input_failures},
   };
   const int original = std::fegetround();
   bool passed = true;

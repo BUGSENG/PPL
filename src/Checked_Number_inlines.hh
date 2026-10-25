@@ -481,10 +481,12 @@ Checked_Number<T, Policy>::f() { \
                             Policy::ROUND_DEFAULT_OPERATOR)); \
   return *this; \
 } \
+/*! \brief Returns an owned entry snapshot and dispatches the numerical update once. \
+    @satisfies PPL-SPEC-001195 Requires no constructor rounding default or conversion handler. */ \
 template <typename T, typename Policy> \
 inline Checked_Number<T, Policy> \
 Checked_Number<T, Policy>::f(int) {\
-  T r = v;\
+  Checked_Number r(*this);\
   Policy::handle_result((fun)(*this, *this, T(1),             \
                             Policy::ROUND_DEFAULT_OPERATOR)); \
   return r;\

@@ -378,6 +378,115 @@ bool open_upper_view_and_nonempty_policy() {
     && !outer.is_disjoint_from(inner) && inner.contains(0)
     && inner.is_disjoint_from(3) && outer!=inner && outer==outer;
 }
+struct Carrier_Open_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool store_special = false;
+};
+struct Carrier_Nonempty_Policy : Carrier_Open_Policy {
+  static constexpr bool may_be_empty = false;
+};
+
+template <typename I>
+bool universe_query_keeps_record(const I& value, bool expected) {
+  std::ostringstream before, after;
+  value.ascii_dump(before);
+  const bool result = value.is_universe();
+  value.ascii_dump(after);
+  return result == expected && before.str() == after.str();
+}
+
+template <typename B, typename Policy> bool finite_carrier_extent_membership() {
+  using I = Interval<B, Interval_Info_Bitset<unsigned, Policy>>;
+  for (bool lower_open : {false, true})
+    for (bool upper_open : {false, true}) {
+      I value(UNIVERSE);
+      if (lower_open)
+        value.remove_inf();
+      if (upper_open)
+        value.remove_sup();
+      if (!value.OK() ||
+          !universe_query_keeps_record(value, !lower_open && !upper_open) ||
+          value.contains(std::numeric_limits<B>::min()) == lower_open ||
+          value.contains(std::numeric_limits<B>::max()) == upper_open ||
+          value.lower() != std::numeric_limits<B>::min() ||
+          value.upper() != std::numeric_limits<B>::max())
+        return false;
+    }
+  return true;
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename F> bool floating_carrier_extent_membership() {
+  using Ordinary =
+      Interval<F, Interval_Info_Bitset<unsigned, Carrier_Open_Policy>>;
+  using Extended = Interval<F, Interval_Info_Bitset<unsigned, Extended_Policy>>;
+  for (bool lower_open : {false, true})
+    for (bool upper_open : {false, true}) {
+      Ordinary ordinary(UNIVERSE);
+      Extended extended(UNIVERSE);
+      if (lower_open) {
+        ordinary.remove_inf();
+        extended.remove_inf();
+      }
+      if (upper_open) {
+        ordinary.remove_sup();
+        extended.remove_sup();
+      }
+      if (!universe_query_keeps_record(ordinary, true) ||
+          !universe_query_keeps_record(extended, !lower_open && !upper_open) ||
+          extended.contains(-std::numeric_limits<F>::infinity()) ==
+              lower_open ||
+          extended.contains(std::numeric_limits<F>::infinity()) == upper_open)
+        return false;
+    }
+  return true;
+}
+#endif
+
+/*! @verifies PPL-SPEC-000703 Checks carrier extrema membership for finite open
+    domains, admitted infinities, ordinary unbounded and closed-only policies. */
+bool universe_requires_every_carrier_extent_member() {
+  if (!finite_carrier_extent_membership<int, Carrier_Open_Policy>() ||
+      !finite_carrier_extent_membership<unsigned int, Carrier_Open_Policy>() ||
+      !finite_carrier_extent_membership<signed char, Carrier_Open_Policy>() ||
+      !finite_carrier_extent_membership<int, Carrier_Nonempty_Policy>())
+    return false;
+  const Rational_Interval rational(UNIVERSE);
+  const Integer_Interval integer(UNIVERSE);
+  const Closed closed(UNIVERSE);
+  const Nonempty nonempty(UNIVERSE);
+  if (!universe_query_keeps_record(rational, true) ||
+      !universe_query_keeps_record(integer, true) ||
+      !universe_query_keeps_record(closed, true) ||
+      !universe_query_keeps_record(nonempty, true))
+    return false;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  const int incoming = std::fegetround();
+  struct Restore {
+    int mode;
+    ~Restore() {
+      std::fesetround(mode);
+    }
+  } restore{incoming};
+  if (incoming == -1 || std::fesetround(FE_UPWARD) != 0)
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!floating_carrier_extent_membership<float>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!floating_carrier_extent_membership<double>())
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!floating_carrier_extent_membership<long double>())
+    return false;
+#endif
+  return std::fegetround() == FE_UPWARD;
+#else
+  return true;
+#endif
+}
+
 } // namespace
 int main() {
 #define RUN_CASE(name) do { if(!name()) {std::cerr<<#name<<" failed\n";return 1;} } while(false)
@@ -394,6 +503,7 @@ int main() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   RUN_CASE(extended_infinity_values);
 #endif
+  RUN_CASE(universe_requires_every_carrier_extent_member);
 #undef RUN_CASE
   return 0;
 }

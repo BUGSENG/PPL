@@ -1893,6 +1893,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
    MARKDOWN_SUPPORT = YES
    EXPAND_ONLY_PREDEF = YES
    EXPAND_AS_DEFINED = PPL_SPECIALIZE_LIMITS_INT PPL_SPECIALIZE_LIMITS_FLOAT \
+                       PPL_CHECKED_LIMITS_FACTORY \
                        PPL_OUTPUT_DECLARATIONS PPL_OUTPUT_DEFINITIONS \
                        PPL_OUTPUT_TEMPLATE_DEFINITIONS \
                        PPL_DECLARE_FUNC1_A PPL_DECLARE_FUNC1_B \

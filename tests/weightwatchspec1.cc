@@ -294,6 +294,69 @@ bool product_instrumentation_uses_argument_values() {
 #endif
 }
 
+/*! @verifies PPL-SPEC-000866 Checks equal weights and modular half-window
+    boundaries against an independent arbitrary-precision strict-distance oracle. */
+bool equal_weight_order_is_strict() {
+  State state;
+  const Weight half = Weight(1) << (bits - 1);
+  for (Weight a : {0ULL, 1ULL, 7ULL, half - 1, half, maximum - 1, maximum})
+    for (Weight distance : {0ULL, 1ULL, half - 1, half, half + 1, maximum}) {
+      const Weight b = native_modulo(integer(a) + integer(distance));
+      const mpz_class d = (integer(b) - integer(a) + modulus()) % modulus();
+      const bool expected = d > 0 && d < integer(half);
+      if (Traits::less_than(a, b) != expected || Traits::less_than(a, a) ||
+          Traits::weight != 0 || Traits::check_function != nullptr)
+        return false;
+    }
+  return true;
+}
+
+void first_equal_deadline() {
+  event(11);
+}
+void second_equal_deadline() {
+  event(12);
+}
+
+/*! @verifies PPL-SPEC-000866 Checks zero-delay refusal, equal-deadline
+    multiplicity and exact-deadline dispatch within an admitted circular window. */
+bool equal_deadlines_expire_at_the_reached_weight() {
+  State state;
+  for (Weight start : {Weight(0), maximum - 1}) {
+    Traits::weight = start;
+    used = 0;
+    bool rejected = false;
+    try {
+      Threshold_Watcher<Traits> invalid(Delta(0), first_equal_deadline);
+    } catch (const std::invalid_argument&) {
+      rejected = true;
+    }
+    if (!rejected || Traits::check_function != nullptr || used != 0)
+      return false;
+    {
+      Threshold_Watcher<Traits> first(Delta(3), first_equal_deadline);
+      Threshold_Watcher<Traits> second(Delta(3), second_equal_deadline);
+      Traits::weight = native_modulo(integer(start) + 2);
+      maybe_abandon();
+      if (used != 0 || Traits::check_function == nullptr)
+        return false;
+      Traits::weight = native_modulo(integer(start) + 3);
+      maybe_abandon();
+      if (used != 2 || Traits::check_function != nullptr ||
+          !((events[0] == 11 && events[1] == 12) ||
+            (events[0] == 12 && events[1] == 11)))
+        return false;
+      maybe_abandon();
+      if (used != 2)
+        return false;
+    }
+    if (Traits::weight != native_modulo(integer(start) + 3) ||
+        Traits::check_function != nullptr)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 BEGIN_MAIN
   DO_TEST(scaled_deltas_match_arbitrary_precision_shifts);
@@ -303,4 +366,6 @@ BEGIN_MAIN
   DO_TEST(checkpoints_observe_current_requests_after_weight_hooks);
   DO_TEST(assertion_scopes_suppress_instrumentation_and_abandonment);
   DO_TEST(product_instrumentation_uses_argument_values);
+  DO_TEST(equal_weight_order_is_strict);
+  DO_TEST(equal_deadlines_expire_at_the_reached_weight);
 END_MAIN
