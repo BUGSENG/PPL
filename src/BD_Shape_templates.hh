@@ -4324,13 +4324,19 @@ BD_Shape<T>::refine(const Variable var,
       // In the following, shortest-path closure will be definitely lost.
       reset_shortest_path_closed();
 
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
 
       // Exploit the upper approximation, if possible.
       if (pinf_count <= 1) {
@@ -4417,13 +4423,19 @@ BD_Shape<T>::refine(const Variable var,
 
     // Divide by the (sign corrected) denominator (if needed).
     if (sc_denom != 1) {
-      // Before computing the quotient, the denominator should be
-      // approximated towards zero. Since `sc_denom' is known to be
-      // positive, this amounts to rounding downwards, which is achieved
-      // by rounding upwards `minus_sc - denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
     }
 
@@ -4477,13 +4489,19 @@ BD_Shape<T>::refine(const Variable var,
 
     // Divide by the (sign corrected) denominator (if needed).
     if (sc_denom != 1) {
-      // Before computing the quotient, the denominator should be
-      // approximated towards zero. Since `sc_denom' is known to be positive,
-      // this amounts to rounding downwards, which is achieved by rounding
-      // upwards `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
     }
 
@@ -4846,13 +4864,19 @@ BD_Shape<T>::affine_image(const Variable var,
   if (pos_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(pos_sum, pos_sum, down_sc_denom, ROUND_UP);
     }
     // Add the upper bound constraint, if meaningful.
@@ -4873,13 +4897,19 @@ BD_Shape<T>::affine_image(const Variable var,
   if (neg_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(neg_sum, neg_sum, down_sc_denom, ROUND_UP);
     }
     // Add the lower bound constraint, if meaningful.
@@ -6162,13 +6192,19 @@ BD_Shape<T>
   if (pos_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(pos_sum, pos_sum, down_sc_denom, ROUND_UP);
     }
     // Add the upper bound constraint, if meaningful.
@@ -6571,13 +6607,19 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
 
     // Divide by the (sign corrected) denominator (if needed).
     if (sc_denom != 1) {
-      // Before computing the quotient, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
     }
 
@@ -6643,13 +6685,19 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
 
     // Divide by the (sign corrected) denominator (if needed).
     if (sc_denom != 1) {
-      // Before computing the quotient, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
     }
 

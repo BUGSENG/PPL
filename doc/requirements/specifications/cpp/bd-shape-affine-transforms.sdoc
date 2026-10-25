@@ -71,6 +71,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
 ``src/BD_Shape_templates.hh``;
@@ -179,6 +180,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
 ``src/BD_Shape_templates.hh``;
@@ -285,6 +287,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
 ``src/BD_Shape_templates.hh``;
@@ -391,6 +394,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
 ``src/BD_Shape_templates.hh``;
@@ -498,6 +502,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
 ``src/BD_Shape_templates.hh``;
@@ -603,6 +608,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
 ``src/BD_Shape_templates.hh``;
@@ -709,6 +715,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
 ``src/BD_Shape_templates.hh``;
@@ -812,6 +819,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
 ``src/BD_Shape_templates.hh``;

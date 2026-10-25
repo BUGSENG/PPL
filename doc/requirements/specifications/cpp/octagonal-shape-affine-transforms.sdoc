@@ -72,6 +72,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_templates.hh``;
@@ -175,6 +176,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_templates.hh``;
@@ -277,6 +279,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_templates.hh``;
@@ -380,6 +383,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_templates.hh``;
@@ -484,6 +488,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_templates.hh``;
@@ -585,6 +590,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_templates.hh``;
@@ -687,6 +693,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_templates.hh``;
@@ -787,6 +794,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_templates.hh``;

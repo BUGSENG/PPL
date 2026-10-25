@@ -338,6 +338,144 @@ bool ignored_limiting_rows() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001217
+    @verifies PPL-SPEC-001219 Checks that tautological and inconsistent
+    constant limits contribute no facet, including dimensioned systems. */
+template<typename T>
+bool constant_limiting_rows() {
+  for (unsigned method = 0; method != 2; ++method)
+    for (unsigned n : {0U, 1U, 2U})
+      for (bool empty : {false, true})
+        for (int truth : {-1, 1}) {
+          const unsigned dimension_cases = n == 0 ? 1 : 2;
+          for (unsigned k = 0; k != dimension_cases; ++k) {
+            Octagonal_Shape<T> actual(n, empty ? EMPTY : UNIVERSE);
+            Octagonal_Shape<T> old(n, empty ? EMPTY : UNIVERSE);
+            Halfspaces expected, previous;
+            if (empty) {
+              expected.push_back({std::vector<mpq_class>(n), -1, false});
+              previous = expected;
+            }
+            else if (n != 0) {
+              const Variable x(0);
+              actual.add_constraint(x >= 0);
+              actual.add_constraint(x <= 2);
+              old.add_constraint(x >= 0);
+              old.add_constraint(x <= 1);
+              std::vector<int> positive(n), negative(n);
+              positive[0] = 1;
+              negative[0] = -1;
+              // The stable lower bound is retained. The growing upper
+              // bound exceeds every default CC76 stopping point.
+              expected = rows(n, {{positive, 0, 1}});
+              previous = rows(n, {{positive, 0, 1}, {negative, 1, 1}});
+            }
+            Constraint_System limits;
+            limits.insert(Linear_Expression(truth) >= 0);
+            limits.set_space_dimension(k == 0 ? 0 : n);
+            const auto saved_limits = V::record(limits);
+            if (method == 0)
+              actual.limited_BHMZ05_extrapolation_assign(old, limits);
+            else
+              actual.limited_CC76_extrapolation_assign(old, limits);
+            if (!O::matches(actual, n, expected)
+                || !O::matches(old, n, previous)
+                || V::record(limits) != saved_limits)
+              return false;
+          }
+        }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001217
+    @verifies PPL-SPEC-001219 Checks duplicate and reordered limiting
+    inequalities, including distinct inequalities with one rounded bound. */
+template<typename T>
+bool repeated_limiting_rows() {
+  const Variable x(0), y(1);
+  for (unsigned method = 0; method != 2; ++method)
+    for (unsigned ordering = 0; ordering != 7; ++ordering) {
+      Octagonal_Shape<T> actual(2), old(2);
+      actual.add_constraint(x == 0);
+      old.add_constraint(x == 0);
+      if (method == 0) {
+        actual.add_constraint(y >= 2);
+        actual.add_constraint(y <= 3);
+        old.add_constraint(2 * y >= 5);
+        old.add_constraint(y <= 3);
+      }
+      else {
+        actual.add_constraint(y >= 3);
+        actual.add_constraint(y <= 4);
+        old.add_constraint(y == 4);
+      }
+      const int bound = method == 0 ? 5 : 7;
+      const Constraint limit = 2 * x + 2 * y <= bound;
+      const Constraint weaker = 2 * x + 2 * y <= bound + 2;
+      const Constraint stronger = 4 * x + 4 * y <= 2 * bound - 1;
+      Constraint_System limits;
+      if (ordering == 3)
+        limits.insert(weaker);
+      if (ordering == 5)
+        limits.insert(stronger);
+      limits.insert(limit);
+      if (ordering == 1 || ordering == 6)
+        limits.insert(limit);
+      if (ordering == 2)
+        limits.insert(weaker);
+      if (ordering == 4 || ordering == 6)
+        limits.insert(stronger);
+      const auto saved_limits = V::record(limits);
+      if (method == 0)
+        actual.limited_BHMZ05_extrapolation_assign(old, limits);
+      else
+        actual.limited_CC76_extrapolation_assign(old, limits);
+      // BHMZ05 loses the unstable lower bound and retains y<=3. CC76
+      // sends the binary lower bound -3 to stop -2, retaining 2<=y<=4.
+      // Rational and native floating profiles reject the tight fractional
+      // limits; integral profiles round them to the retained upper bound.
+      const auto expected = method == 0
+        ? rows(2, {{{1, 0}, 0, 0}, {{0, -1}, 3, 1}})
+        : rows(2, {{{1, 0}, 0, 0}, {{0, -1}, 4, 1}, {{0, 1}, -2, 1}});
+      const auto previous = method == 0
+        ? rows(2, {{{1, 0}, 0, 0}, {{0, 2}, -5, 1}, {{0, -1}, 3, 1}})
+        : rows(2, {{{1, 0}, 0, 0}, {{0, 1}, -4, 0}});
+      if (!O::matches(actual, 2, expected)
+          || !O::matches(old, 2, previous)
+          || V::record(limits) != saved_limits)
+        return false;
+    }
+  return true;
+}
+
+template<typename T>
+bool limiting_rows_profile(bool constants) {
+  return constants ? constant_limiting_rows<T>() : repeated_limiting_rows<T>();
+}
+bool limiting_rows_profiles(bool constants) {
+  bool okay = limiting_rows_profile<mpq_class>(constants)
+    && limiting_rows_profile<mpz_class>(constants)
+    && limiting_rows_profile<std::int8_t>(constants)
+    && limiting_rows_profile<std::int32_t>(constants)
+    && limiting_rows_profile<std::int64_t>(constants);
+#if PPL_SUPPORTED_FLOAT
+  okay = limiting_rows_profile<float>(constants) && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = limiting_rows_profile<double>(constants) && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = limiting_rows_profile<long double>(constants) && okay;
+#endif
+  return okay;
+}
+bool constant_limits_all_profiles() {
+  return limiting_rows_profiles(true);
+}
+bool repeated_limits_all_profiles() {
+  return limiting_rows_profiles(false);
+}
+
 template<typename T>
 void apply(unsigned method, Octagonal_Shape<T>& current,
            const Octagonal_Shape<T>& previous,
@@ -536,6 +674,8 @@ BEGIN_MAIN
   DO_TEST(limited_models);
   DO_TEST(narrowing_models);
   DO_TEST(ignored_limiting_rows);
+  DO_TEST(repeated_limits_all_profiles);
+  DO_TEST(constant_limits_all_profiles);
   DO_TEST(identity_empty_and_delay);
   DO_TEST(invalid_arguments_all_profiles);
   DO_TEST(coefficient_profiles);

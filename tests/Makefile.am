@@ -1483,3 +1483,11 @@ endif ENABLE_STATIC
 
 EXTRA_DIST += boxstatepublic1.cc octagonalshapeaffinepublic1.cc \
   octagonalshapeconvergencepublic1.cc
+
+TESTS += shapeunsignedaffinespec1
+check_PROGRAMS += shapeunsignedaffinespec1
+shapeunsignedaffinespec1_SOURCES = \
+  shapeunsignedaffinespec1.cc bdshapeaffineoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh \
+  bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+shapeunsignedaffinespec1_LDADD = $(float1_LDADD)
