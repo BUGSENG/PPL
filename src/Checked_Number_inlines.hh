@@ -766,12 +766,17 @@ inline void                                                             \
 PPL_DEFINE_ASSIGN_2EXP(mul_2exp_assign, mul_2exp_assign_r)
 PPL_DEFINE_ASSIGN_2EXP(div_2exp_assign, div_2exp_assign_r)
 
+/*! Delivers an exact quotient or range report to the policy handler. */
 template <typename T, typename Policy>
 inline void
 exact_div_assign(Checked_Number<T, Policy>& x,
                  const Checked_Number<T, Policy>& y,
                  const Checked_Number<T, Policy>& z) {
-  Policy::handle_result(div_assign_r(x, y, z, ROUND_NOT_NEEDED));
+  const Result result = Checked::div_ext<Policy, Policy, Policy>
+    (x.raw_value(), y.raw_value(), z.raw_value(),
+     rounding_dir(ROUND_NOT_NEEDED));
+  PPL_ASSERT(result_overflow(result) != 0 || result_relation(result) == VR_EQ);
+  Policy::handle_result(result);
 }
 
 // Returns the scalar sign without policy-handler dispatch.

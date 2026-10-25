@@ -530,6 +530,130 @@ finite_range_results() {
   return all_modes([]<typename F>() { return range_operations<F>(); });
 }
 
+template <typename To, typename Left, typename Right, typename F>
+bool classified_overflow_arithmetic(unsigned operation, bool negative,
+                                    Rounding_Dir direction) {
+  const F maximum = std::numeric_limits<F>::max();
+  const F x = negative ? -maximum : maximum;
+  const F y = operation < 2    ? (operation == 0 ? x : -x)
+              : operation == 2 ? F(2)
+                               : F(0.5);
+  const mpq_class exact(
+      arithmetic_oracle(exact_native(x), exact_native(y), operation));
+  if ((exact < 0 ? -exact : exact) <= exact_native(maximum))
+    return false;
+  Left left;
+  Right right;
+  To output;
+  put(left, x);
+  put(right, y);
+  put(output, F(7));
+  const bool information = inexact_information_available();
+  const bool infinite =
+      negative ? round_down(direction) : !round_down(direction);
+  Result relation = round_strict_relation(direction) && information
+                        ? round_down(direction) ? V_GT
+                          : round_up(direction) ? V_LT
+                                                : V_NE
+                    : round_down(direction) ? V_GE
+                    : round_up(direction)   ? V_LE
+                                            : V_LGE;
+  const Result expected =
+      relation | static_cast<Result>(infinite ? negative ? VC_MINUS_INFINITY
+                                                         : VC_PLUS_INFINITY
+                                              : VC_NORMAL);
+  const auto correct = [&](const auto& value, Result status) {
+    const F actual = stored(value);
+    return status == expected && result_representable(status) &&
+           (infinite ? std::isinf(actual) && std::signbit(actual) == negative
+                     : actual == x);
+  };
+  if (!correct(output, arithmetic(operation, output, left, right, direction)) ||
+      !preserved(left, x) || !preserved(right, y))
+    return false;
+  if constexpr (std::is_same<To, Left>::value) {
+    To alias;
+    put(alias, x);
+    if (!correct(alias,
+                 arithmetic(operation, alias, alias, right, direction)) ||
+        !preserved(right, y))
+      return false;
+  }
+  if constexpr (std::is_same<To, Right>::value) {
+    To alias;
+    put(alias, y);
+    if (!correct(alias, arithmetic(operation, alias, left, alias, direction)) ||
+        !preserved(left, x))
+      return false;
+  }
+  put(output, F(7));
+  return stored(output) == F(7);
+}
+/*! @verifies PPL-SPEC-000484 Checks actual signed infinity classes and finite
+    inward endpoints for every binary operation, source form and receiver alias. */
+bool actual_classes_of_native_binary_range_results() {
+  const Environment_Guard saved;
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0)
+    return false;
+  return all_formats([]<typename F>() {
+           return all_forms<F>(
+               []<typename To, typename Left, typename Right>() {
+                 for (unsigned operation = 0; operation != 4; ++operation)
+                   for (bool negative : {false, true})
+                     for (Rounding_Dir direction :
+                          {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                           ROUND_DOWN | ROUND_STRICT_RELATION,
+                           ROUND_UP | ROUND_STRICT_RELATION,
+                           ROUND_IGNORE | ROUND_STRICT_RELATION})
+                       if (!classified_overflow_arithmetic<To, Left, Right, F>(
+                               operation, negative, direction))
+                         return false;
+                 return true;
+               });
+         }) &&
+         std::fegetround() == FE_UPWARD;
+}
+/*! @verifies PPL-SPEC-000484 Checks strict and release-lazy exact binary
+    results under their exact finite precondition, without FPU flag dependence,
+    while preserving every operand and its selected native value. */
+bool strict_no_rounding_native_binary_results() {
+  const Environment_Guard saved;
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0)
+    return false;
+  return all_formats([]<typename F>() {
+           return all_forms<F>(
+               []<typename To, typename Left, typename Right>() {
+                 Left left;
+                 Right right;
+                 To output;
+                 put(left, F(2));
+                 put(right, F(2));
+                 for (unsigned operation = 0; operation != 4; ++operation) {
+                   put(output, F(7));
+                   const mpq_class exact(arithmetic_oracle(
+                       mpq_class(2), mpq_class(2), operation));
+                   if (arithmetic(operation, output, left, right,
+                                  ROUND_NOT_NEEDED | ROUND_STRICT_RELATION) !=
+                           V_EQ ||
+                       exact_native(stored(output)) != exact ||
+                       !preserved(left, F(2)) || !preserved(right, F(2)))
+                     return false;
+#ifdef NDEBUG
+                   put(output, F(7));
+                   if (arithmetic(operation, output, left, right,
+                                  ROUND_NOT_NEEDED) != V_LGE ||
+                       exact_native(stored(output)) != exact ||
+                       !preserved(left, F(2)) || !preserved(right, F(2)))
+                     return false;
+#endif
+                 }
+                 return true;
+               });
+         }) &&
+         std::fegetround() == FE_UPWARD;
+}
+
+
 #endif
 
 struct Test {
@@ -551,7 +675,10 @@ main() {
     {"multiplication", multiplication},
     {"division", division},
     {"finite_range_results", finite_range_results},
-  };
+
+    {"actual_classes_of_native_binary_range_results", actual_classes_of_native_binary_range_results},
+    {"strict_no_rounding_native_binary_results", strict_no_rounding_native_binary_results},
+};
   bool all_succeeded = true;
   for (const Test& test : tests) {
     bool succeeded = false;

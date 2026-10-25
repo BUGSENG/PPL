@@ -388,6 +388,76 @@ bool modular_residues() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000513 Checks strict delegated ceiling division and
+    exactness requests with independent signs, operand aliases and borrowed cells. */
+bool strict_delegated_unbounded_division() {
+  for (long x : {-8L, -7L, 0L, 7L, 8L})
+    for (long y : {-3L, -2L, 2L, 3L}) {
+      const mpz_class numerator(x), denominator(y);
+      const Division divided(long_division(numerator, denominator));
+      mpz_class ceiling(divided.quotient);
+      if (divided.remainder != 0 && ((x < 0) == (y < 0)))
+        ++ceiling;
+      for (Rounding_Dir direction :
+           {ROUND_IGNORE, ROUND_IGNORE | ROUND_STRICT_RELATION,
+            ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}) {
+        if (round_not_needed(direction) && divided.remainder != 0)
+          continue;
+        const Result status = !round_strict_relation(direction) ? V_LE
+                              : divided.remainder == 0          ? V_EQ
+                                                                : V_LT;
+        if (!binary_cases(
+                numerator, denominator, ceiling, status,
+                [&](mpz_class& to, const mpz_class& a, const mpz_class& b) {
+                  return div_assign_r(to, a, b, direction);
+                }))
+          return false;
+      }
+    }
+  for (bool denominator_alias : {false, true}) {
+    mpq_class owner = denominator_alias ? mpq_class(8, 5) : mpq_class(7, 2);
+    owner.canonicalize();
+    mpz_class& destination =
+        denominator_alias ? owner.get_den() : owner.get_num();
+    const Result status =
+        div_assign_r(destination, owner.get_num(), owner.get_den(),
+                     ROUND_IGNORE | ROUND_STRICT_RELATION);
+    const bool good =
+        status == V_LT && destination == (denominator_alias ? 2 : 4);
+    owner.canonicalize();
+    if (!good)
+      return false;
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-000515 Checks strict truncating dyadic division against
+    exact integer residuals, including in-place negative and divisible inputs. */
+bool strict_delegated_unbounded_power_division() {
+  for (long x : {-8L, -7L, 0L, 7L, 8L})
+    for (unsigned exponent : {0U, 1U, 3U, 65U}) {
+      const mpz_class source(x), denominator(mpz_class(1) << exponent);
+      const Division divided(long_division(source, denominator));
+      for (Rounding_Dir direction :
+           {ROUND_IGNORE, ROUND_IGNORE | ROUND_STRICT_RELATION,
+            ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}) {
+        if (round_not_needed(direction) && divided.remainder != 0)
+          continue;
+        const Result status = !round_strict_relation(direction) ? V_LGE
+                              : divided.remainder == 0          ? V_EQ
+                              : x < 0                           ? V_LT
+                                                                : V_GT;
+        if (!unary_cases(source, divided.quotient, status,
+                         [&](mpz_class& to, const mpz_class& from) {
+                           return div_2exp_assign_r(to, from, exponent,
+                                                    direction);
+                         }))
+          return false;
+      }
+    }
+  return true;
+}
+
+
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -403,7 +473,10 @@ int main() {
     {"truncated_division", truncated_division},
     {"powers_of_two", powers_of_two},
     {"modular_residues", modular_residues},
-  };
+
+    {"strict_delegated_unbounded_division", strict_delegated_unbounded_division},
+    {"strict_delegated_unbounded_power_division", strict_delegated_unbounded_power_division},
+};
   bool all_succeeded = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
     if (std::fesetround(mode) != 0)

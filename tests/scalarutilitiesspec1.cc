@@ -285,6 +285,106 @@ bool extended_masks() {
   return true;
 }
 
+template <typename N> bool finite_inverse_entry_type() {
+  using Info = Number_Info<N>;
+  using I = typename Info::Raw;
+  std::vector<I> values{I(0), I(1), I(2), I(7), std::numeric_limits<I>::max()};
+  if constexpr (std::numeric_limits<I>::is_signed) {
+    values.push_back(std::numeric_limits<I>::min());
+    values.push_back(I(-1));
+    values.push_back(I(-2));
+    values.push_back(I(-7));
+    values.push_back(I(-std::numeric_limits<I>::max()));
+  }
+  for (I a : values) {
+    for (I b : values) {
+      N x, y;
+      Info::raw(x) = a;
+      Info::raw(y) = b;
+      const mpz_class sum(integer(a) + integer(b));
+      if (is_additive_inverse(x, y) != (sum == 0) || Info::raw(x) != a ||
+          Info::raw(y) != b)
+        return false;
+      if (is_additive_inverse(y, x) != (sum == 0) || Info::raw(x) != a ||
+          Info::raw(y) != b)
+        return false;
+    }
+    N x;
+    Info::raw(x) = a;
+    if (is_additive_inverse(x, x) != (a == I(0)) || Info::raw(x) != a)
+      return false;
+  }
+  return true;
+}
+
+template <typename I> bool inverse_endpoint_type() {
+  return finite_inverse_entry_type<I>() &&
+         finite_inverse_entry_type<Checked_Number<I, No_Handler_Policy<I>>>() &&
+         finite_inverse_entry_type<
+             Checked_Number<I, No_Handler_Policy<I, false>>>() &&
+         finite_inverse_entry_type<
+             Checked_Number<I, Checked_Number_Transparent_Policy<I>>>();
+}
+
+/*! @verifies PPL-SPEC-000914 Checks mathematical zero sums at signed minima
+    and unsigned positive endpoints without requiring a representable negation.
+ */
+bool bounded_inverse_endpoints() {
+  return inverse_endpoint_type<char>() &&
+         inverse_endpoint_type<signed char>() &&
+         inverse_endpoint_type<unsigned char>() &&
+         inverse_endpoint_type<short>() &&
+         inverse_endpoint_type<unsigned short>() &&
+         inverse_endpoint_type<int>() &&
+         inverse_endpoint_type<unsigned int>() &&
+         inverse_endpoint_type<long>() &&
+         inverse_endpoint_type<unsigned long>() &&
+         inverse_endpoint_type<long long>() &&
+         inverse_endpoint_type<unsigned long long>();
+}
+
+template <bool Infinity, bool Nan>
+struct Inverse_Special_Policy : Check_Overflow_Policy<int> {
+  static constexpr bool has_infinity = Infinity, has_nan = Nan;
+};
+
+template <bool Infinity, bool Nan> bool inverse_special_type() {
+  using P = Inverse_Special_Policy<Infinity, Nan>;
+  using N = Checked_Number<int, P>;
+  const int minimum = Checked::Extended_Int<P, int>::min;
+  const int maximum = Checked::Extended_Int<P, int>::max;
+  for (int a : {0, 1, -1, minimum, maximum}) {
+    for (int b : {0, 1, -1, minimum, maximum}) {
+      N x, y;
+      x.raw_value() = a;
+      y.raw_value() = b;
+      const mpz_class sum(integer(a) + integer(b));
+      if (is_additive_inverse(x, y) != (sum == 0) || x.raw_value() != a ||
+          y.raw_value() != b)
+        return false;
+    }
+  }
+  if constexpr (Infinity) {
+    N infinity, finite;
+    infinity.raw_value() = std::numeric_limits<int>::max();
+    finite.raw_value() = Nan ? -maximum : -std::numeric_limits<int>::max();
+    if (is_additive_inverse(infinity, finite) ||
+        is_additive_inverse(finite, infinity))
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000914 Checks finite inverse relations under reserved
+    endpoint policies. Infinity-versus-finite cases separately check retained
+    backend compatibility and receive no finite-contract outcome credit.
+ */
+bool special_policy_inverse_controls() {
+  return inverse_special_type<true, false>() &&
+         inverse_special_type<false, true>() &&
+         inverse_special_type<true, true>();
+}
+
 } // namespace
 
 int main() {
@@ -292,7 +392,8 @@ int main() {
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
     if (std::fesetround(mode) != 0) return 1;
     if (!native_utilities() || !gmp_utilities() || !raw_floating_selection()
-        || !extended_masks() || std::fegetround() != mode) {
+        || !extended_masks() || !bounded_inverse_endpoints()
+        || !special_policy_inverse_controls() || std::fegetround() != mode) {
       std::cerr << "scalar utilities failed in hardware mode " << mode << '\n'; passed = false;
     }
   }

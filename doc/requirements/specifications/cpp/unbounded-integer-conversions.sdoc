@@ -332,3 +332,111 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001196
+TITLE: Finite native floating-point placement construction of an unbounded integer
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP, SCALAR_MPZ, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The source type ``F`` shall be ``float`` or ``double`` with its corresponding
+``PPL_SUPPORTED_FLOAT`` or ``PPL_SUPPORTED_DOUBLE`` nonzero. The source shall
+be a live finite value with exact represented binary value :math:`a`.
+The selected source and destination policies shall admit these finite values
+and provide the capabilities used by the native-to-``mpz_class`` conversion.
+No policy rounding default or result handler shall be required.
+
+The destination reference shall designate writable storage of at least
+``sizeof(mpz_class)`` bytes, correctly aligned for ``mpz_class``, with no live ``mpz_class`` occupying it.
+The storage shall be available for placement construction without ending an
+object lifetime that the caller must preserve. The source shall not overlap
+that storage. Before
+placement construction begins the destination glvalue shall be used only in
+ways permitted for storage outside an object's lifetime; it shall not be read
+as a live ``mpz_class``. On normal return exactly one live ``mpz_class`` shall
+occupy the storage. Its caller shall arrange exactly one destruction of that
+object before releasing or reusing the storage.
+
+``ROUND_DOWN`` shall construct :math:`\lfloor a\rfloor` and ``ROUND_UP``
+shall construct :math:`\lceil a\rceil`. These requests shall return ``V_EQ``
+for an integral source, otherwise ``V_GT`` downward or ``V_LT`` upward,
+with or without ``ROUND_STRICT_RELATION``.
+``ROUND_IGNORE`` shall construct :math:`\operatorname{trunc}(a)` and return
+``V_LGE`` without the strict flag. With that flag it shall return ``V_EQ``
+for an integral source, ``V_GT`` for a positive nonintegral source, and
+``V_LT`` for a negative nonintegral source.
+
+A raw kernel ``ROUND_NOT_NEEDED`` request shall require an integral source,
+construct its exact integer value and return ``V_LGE`` without the strict
+flag or ``V_EQ`` with it. A caller-translated ``ROUND_CHECK`` exactness
+request shall retain that integral-source precondition and return ``V_EQ``.
+The public numerical ``construct`` adapter shall perform the direction and
+exactness-check translation in [LINK: PPL-SPEC-000127] before invoking this
+kernel. The kernel shall return ``Result`` without policy-handler dispatch.
+
+A directed request on a nonintegral source shall require upward hardware
+rounding. Integral sources and delegated truncation shall require no
+particular current direction. Every call shall preserve the current hardware
+rounding direction. Floating-point exceptions shall be nontrapping; accrued
+exception flags shall be unspecified. Available GMP resources shall be
+required, without a fixed-width integer limit. No library/thread
+initialization owner, coefficient-constant stage or shared temporary pool
+shall be required. Callers shall synchronize storage use against concurrent
+access. Resource failure shall not be a successful result; no universal
+object-lifetime or storage-rollback guarantee shall be imposed after an
+abnormal exit.
+<<<
+INTERFACE: >>>
+Internal header: ``src/checked_mpz_inlines.hh``; namespace
+``Parma_Polyhedra_Library::Checked``; admitted ``F`` and policy types above:
+
+.. code-block:: cpp
+
+   template <typename To_Policy, typename From_Policy, typename F>
+   Result construct_mpz_float(mpz_class& to, const F& from,
+                              Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Placement construction begins an integer object's lifetime, whereas assignment
+requires an already live object. The numerical result and its relation must
+remain consistent with the requested rounding and exactness conventions
+without introducing a policy-handler decision.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use correctly aligned raw storage and the admitted public numerical
+``construct`` route or the internal kernel. After a successful construction,
+obtain the live object using the applicable C++ lifetime rules, compare it
+with an independent exact rational oracle, and destroy it exactly once.
+Check both source formats, both signs, zeros, nonintegral dyadic values,
+subnormals, finite maxima and exact integral values. Exercise all admitted
+directions and strict flags, including raw kernel exactness and the public
+adapter's debug/release translation. Check unchanged source values and
+hardware direction, definite strict relations, lazy unflagged relations,
+zero handler calls, and independence from the configured coefficient width.
+Do not inspect an unconstructed object or infer a general failure rollback.
+<<<
+SOURCE: >>>
+``src/checked_mpz_inlines.hh``; ``src/checked_ext_inlines.hh``;
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``tests/unboundedintegerconversionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -444,6 +444,142 @@ bool floating_functions() {
   return passed;
 }
 
+template <typename I> bool checked_exact_range_type() {
+  if constexpr (!std::numeric_limits<I>::is_signed) {
+    return true;
+  } else {
+    using P = Recording_Policy<I>;
+    using N = Checked_Number<I, P>;
+    const I minimum = std::numeric_limits<I>::min();
+    for (unsigned alias = 0; alias != 3; ++alias) {
+      for (bool throwing : {false, true}) {
+        N output, numerator, denominator;
+        output.raw_value() = I(19);
+        numerator.raw_value() = minimum;
+        denominator.raw_value() = I(-1);
+        N &result = alias == 1 ? numerator : alias == 2 ? denominator : output;
+        P::reset(throwing);
+        bool caught = false;
+        try {
+          exact_div_assign(result, numerator, denominator);
+        } catch (const Handler_Error &) {
+          caught = true;
+        }
+        if (caught != throwing || P::results.size() != 1 ||
+            result_overflow(P::results.front()) != 1 ||
+            (alias != 1 && numerator.raw_value() != minimum) ||
+            (alias != 2 && denominator.raw_value() != I(-1)))
+          return false;
+        result.raw_value() = I(6);
+        numerator.raw_value() = I(6);
+        denominator.raw_value() = I(3);
+        P::reset();
+        exact_div_assign(result, numerator, denominator);
+        if (result.raw_value() != I(2) || P::results.size() != 1 ||
+            result_overflow(P::results.front()) != 0)
+          return false;
+      }
+    }
+    P::reset();
+    return true;
+  }
+}
+
+/*! @verifies PPL-SPEC-000908 Checks that exact quotient range failures
+    reach the handler once, including aliases and throwing-handler reuse. */
+bool exact_division_range_dispatch() {
+  return checked_exact_range_type<char>() &&
+         checked_exact_range_type<signed char>() &&
+         checked_exact_range_type<short>() && checked_exact_range_type<int>() &&
+         checked_exact_range_type<long>() &&
+         checked_exact_range_type<long long>();
+}
+
+template <typename I, Rounding_Dir Direction>
+bool named_positive_product_overflow_type() {
+  if constexpr (!std::numeric_limits<I>::is_signed) {
+    return true;
+  } else {
+    using P = Function_Policy<I, Direction>;
+    using N = Checked_Number<I, P>;
+    const I maximum = std::numeric_limits<I>::max();
+    mpz_class bound(1);
+    mpz_mul_2exp(bound.get_mpz_t(), bound.get_mpz_t(),
+                 std::numeric_limits<I>::digits);
+    --bound;
+    const mpz_class product(bound * bound);
+    if (product <= bound)
+      return false;
+    for (I entry : {I(0), I(-1)}) {
+      const mpz_class exact(mpz_class(entry == I(0) ? 0 : -1) - product);
+      if (exact >= -bound - 1)
+        return false;
+      for (bool throwing : {false, true}) {
+        N output, left, right;
+        output.raw_value() = entry;
+        left.raw_value() = maximum;
+        right.raw_value() = maximum;
+        const auto accepted_result = [&](Result result) {
+          if (result == V_UNKNOWN_POS_OVERFLOW ||
+              result == (V_UNKNOWN_POS_OVERFLOW | V_UNREPRESENTABLE))
+            return true;
+          if constexpr (Direction == ROUND_UP)
+            return result == V_LT_INF &&
+                   output.raw_value() == std::numeric_limits<I>::min();
+          else
+            return result == (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE);
+        };
+        P::reset(throwing);
+        P::observe = [&] {
+          return P::results.size() == 1 &&
+                 accepted_result(P::results.front());
+        };
+        bool caught = false;
+        try {
+          sub_mul_assign(output, left, right);
+        } catch (const Handler_Error&) {
+          caught = true;
+        }
+        if (caught != throwing || P::results.size() != 1 || !P::observed ||
+            !accepted_result(P::results.front()) ||
+            left.raw_value() != maximum || right.raw_value() != maximum)
+          return false;
+        output.raw_value() = I(6);
+        left.raw_value() = I(2);
+        right.raw_value() = I(2);
+        P::reset();
+        P::observe = [&] { return output.raw_value() == I(2); };
+        sub_mul_assign(output, left, right);
+        if (P::results != std::vector<Result>{V_EQ} || !P::observed ||
+            output.raw_value() != I(2) || left.raw_value() != I(2) ||
+            right.raw_value() != I(2))
+          return false;
+      }
+    }
+    P::reset();
+    return true;
+  }
+}
+
+/*! @verifies PPL-SPEC-000910 Checks one named default-direction handler
+    dispatch for intermediate product failure and surviving destination reuse.
+    @verifies PPL-SPEC-000842 Checks truthful range or intermediate-product
+    outcomes for zero and negative entry destinations against unbounded bounds. */
+bool named_positive_product_overflow_dispatch() {
+  return named_positive_product_overflow_type<char, ROUND_UP>() &&
+         named_positive_product_overflow_type<char, ROUND_DOWN>() &&
+         named_positive_product_overflow_type<signed char, ROUND_UP>() &&
+         named_positive_product_overflow_type<signed char, ROUND_DOWN>() &&
+         named_positive_product_overflow_type<short, ROUND_UP>() &&
+         named_positive_product_overflow_type<short, ROUND_DOWN>() &&
+         named_positive_product_overflow_type<int, ROUND_UP>() &&
+         named_positive_product_overflow_type<int, ROUND_DOWN>() &&
+         named_positive_product_overflow_type<long, ROUND_UP>() &&
+         named_positive_product_overflow_type<long, ROUND_DOWN>() &&
+         named_positive_product_overflow_type<long long, ROUND_UP>() &&
+         named_positive_product_overflow_type<long long, ROUND_DOWN>();
+}
+
 } // namespace
 
 int main() {
@@ -451,7 +587,9 @@ int main() {
   set_irrational_precision(2); bool passed = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
     if (std::fesetround(mode) != 0) return 1;
-    if (!native_functions() || !gmp_functions() || irrational_precision() != 2
+    if (!native_functions() || !gmp_functions() || !exact_division_range_dispatch()
+        || !named_positive_product_overflow_dispatch()
+        || irrational_precision() != 2
         || std::fegetround() != mode) {
       std::cerr << "integral/GMP named functions failed in hardware mode " << mode << '\n';
       passed = false;

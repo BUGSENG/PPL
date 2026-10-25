@@ -603,15 +603,35 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
     assign_r(min, static_cast<To>(Extended_Int<To_Policy, To>::min), ROUND_UP);
     assign_r(max, static_cast<To>(Extended_Int<To_Policy, To>::max), ROUND_DOWN);
   }
-  if (CHECK_P(To_Policy::check_overflow, from < min)) {
-    return set_neg_overflow_int<To_Policy>(to, dir);
-  }
-  if (CHECK_P(To_Policy::check_overflow, from > max)) {
-    return set_pos_overflow_int<To_Policy>(to, dir);
+  if (from < min || from > max) {
+    // Validate the requested integer before narrowing, including inward
+    // rounding of a source just beyond a finite integral endpoint.
+    const From rounded = round_down(dir) ? std::floor(from)
+                         : round_up(dir) ? std::ceil(from) : std::trunc(from);
+    if (CHECK_P(To_Policy::check_overflow, rounded < min)) {
+      return set_neg_overflow_int<To_Policy>(to, dir);
+    }
+    if (CHECK_P(To_Policy::check_overflow, rounded > max)) {
+      return set_pos_overflow_int<To_Policy>(to, dir);
+    }
+    to = static_cast<To>(rounded);
+    if (round_not_requested(dir) && !round_strict_relation(dir)) {
+      return V_LGE;
+    }
+    return from == rounded ? V_EQ : (from < rounded ? V_LT : V_GT);
   }
   if (round_not_requested(dir)) {
     to = static_cast<To>(from);
-    return V_LGE;
+    if (!round_strict_relation(dir)) {
+      return V_LGE;
+    }
+    if (round_not_needed(dir)) {
+      return V_EQ;
+    }
+    // Truncating a native value produces an exactly representable integer
+    // in its source format, so this conversion recovers the assigned value.
+    const From i_from = static_cast<From>(to);
+    return from == i_from ? V_EQ : (from < i_from ? V_LT : V_GT);
   }
   From i_from = std::rint(from);
   to = static_cast<To>(i_from);
@@ -799,12 +819,15 @@ assign_int_mpq(To& to, const mpq_class& from, Rounding_Dir dir) {
   PPL_DIRTY_TEMP(mpz_class, q);
   mpz_ptr q_z = q.get_mpz_t();
   if (round_not_requested(dir)) {
+    const int sign = round_strict_relation(dir) && from.get_den() != 1
+                       ? ::sgn(from) : 0;
     mpz_tdiv_q(q_z, n, d);
     Result r = assign<To_Policy, void>(to, q, dir);
     if (r != V_EQ) {
       return r;
     }
-    return V_LGE;
+    return !round_strict_relation(dir) ? V_LGE
+           : sign == 0 ? V_EQ : (sign < 0 ? V_LT : V_GT);
   }
   mpz_t rem;
   int sign;
@@ -884,6 +907,10 @@ struct Larger;
 //   - avoid division where possible (larger type variant for mul)
 //   - use larger type variant for types smaller than architecture bit size
 
+/*! Selects native plain-character arithmetic intermediates.
+    @satisfies PPL-SPEC-000831 Supplies the multiplication carrier for plain char.
+    @satisfies PPL-SPEC-000834 Supports its directed multiplication range reports.
+    @satisfies PPL-SPEC-000841 Supports the final multiplication of native LCM. */
 template <>
 struct Larger<char> {
   const_bool_nodef(use_for_neg, true);
@@ -893,7 +920,11 @@ struct Larger<char> {
   typedef int_fast16_t type_for_neg;
   typedef int_fast16_t type_for_add;
   typedef int_fast16_t type_for_sub;
+#if PPL_CXX_PLAIN_CHAR_IS_SIGNED
   typedef int_fast16_t type_for_mul;
+#else
+  typedef uint_fast16_t type_for_mul;
+#endif
 };
 
 template <>
@@ -1253,7 +1284,12 @@ div_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
   to = x / y;
   if (round_not_requested(dir)) {
-    return V_LGE;
+    if (!round_strict_relation(dir)) {
+      return V_LGE;
+    }
+    if (round_not_needed(dir)) {
+      return V_EQ;
+    }
   }
   if (y == -1) {
     return V_EQ;
@@ -1281,7 +1317,12 @@ div_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
   to = x / y;
   if (round_not_requested(dir)) {
-    return V_GE;
+    if (!round_strict_relation(dir)) {
+      return V_GE;
+    }
+    if (round_not_needed(dir)) {
+      return V_EQ;
+    }
   }
   Type m = x % y;
   if (m == 0) {
@@ -1351,7 +1392,12 @@ div_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     to = 0;
     if (round_not_requested(dir)) {
-      return V_GE;
+      if (!round_strict_relation(dir)) {
+        return V_GE;
+      }
+      if (round_not_needed(dir)) {
+        return V_EQ;
+      }
     }
     if (x == 0) {
       return V_EQ;
@@ -1360,7 +1406,12 @@ div_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   }
   to = x >> exp;
   if (round_not_requested(dir)) {
-    return V_GE;
+    if (!round_strict_relation(dir)) {
+      return V_GE;
+    }
+    if (round_not_needed(dir)) {
+      return V_EQ;
+    }
   }
   if (x & ((Type(1) << exp) - 1)) {
     return round_gt_int_no_overflow<To_Policy>(to, dir);
@@ -1379,7 +1430,12 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     if (exp >= sizeof_to_bits(sizeof(Type))) {
       to = 0;
       if (round_not_requested(dir)) {
-        return V_LE;
+        if (!round_strict_relation(dir)) {
+          return V_LE;
+        }
+        if (round_not_needed(dir)) {
+          return V_EQ;
+        }
       }
       return round_lt_int_no_overflow<To_Policy>(to, dir);
     }
@@ -1388,7 +1444,12 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     ux = static_cast<UType>(-ux);
     to = ~Type(~-(ux >> exp));
     if (round_not_requested(dir)) {
-      return V_LE;
+      if (!round_strict_relation(dir)) {
+        return V_LE;
+      }
+      if (round_not_needed(dir)) {
+        return V_EQ;
+      }
     }
     if (ux & ((UType(1) << exp) -1)) {
       return round_lt_int_no_overflow<To_Policy>(to, dir);
@@ -1399,7 +1460,12 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     if (exp >= sizeof_to_bits(sizeof(Type)) - 1) {
       to = 0;
       if (round_not_requested(dir)) {
-        return V_GE;
+        if (!round_strict_relation(dir)) {
+          return V_GE;
+        }
+        if (round_not_needed(dir)) {
+          return V_EQ;
+        }
       }
       if (x == 0) {
         return V_EQ;
@@ -1408,7 +1474,12 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     }
     to = x >> exp;
     if (round_not_requested(dir)) {
-      return V_GE;
+      if (!round_strict_relation(dir)) {
+        return V_GE;
+      }
+      if (round_not_needed(dir)) {
+        return V_EQ;
+      }
     }
     if (x & ((Type(1) << exp) - 1)) {
       return round_gt_int_no_overflow<To_Policy>(to, dir);
@@ -1669,7 +1740,12 @@ sqrt_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
   Type rem;
   isqrt_rem(to, rem, from);
   if (round_not_requested(dir)) {
-    return V_GE;
+    if (!round_strict_relation(dir)) {
+      return V_GE;
+    }
+    if (round_not_needed(dir)) {
+      return V_EQ;
+    }
   }
   if (rem == 0) {
     return V_EQ;
@@ -1735,7 +1811,8 @@ sub_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     }
     return assign_nan<To_Policy>(to, V_UNKNOWN_NEG_OVERFLOW);
   case 1:
-    if (to <= 0) {
+    // At zero, negating a positive overflowing product may equal signed MIN.
+    if (to < 0) {
       return set_neg_overflow_int<To_Policy>(to, dir);
     }
     return assign_nan<To_Policy>(to, V_UNKNOWN_POS_OVERFLOW);

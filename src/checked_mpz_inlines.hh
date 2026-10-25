@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_checked_mpz_inlines_hh 1
 
 #include "C_Integer.hh"
+#include <cmath>
 #include <sstream>
 
 namespace Parma_Polyhedra_Library {
@@ -210,6 +211,9 @@ PPL_SPECIALIZE_CONSTRUCT(construct_mpz_base, mpz_class, unsigned short)
 PPL_SPECIALIZE_CONSTRUCT(construct_mpz_base, mpz_class, unsigned int)
 PPL_SPECIALIZE_CONSTRUCT(construct_mpz_base, mpz_class, unsigned long)
 
+/*! Begins an unbounded integer lifetime in unconstructed storage.
+    @satisfies PPL-SPEC-001196 Constructs finite native floating-point
+    integer bounds and reports their rounding relation without a handler. */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 construct_mpz_float(mpz_class& to, const From& from, Rounding_Dir dir) {
@@ -224,7 +228,14 @@ construct_mpz_float(mpz_class& to, const From& from, Rounding_Dir dir) {
   }
   if (round_not_requested(dir)) {
     new(&to) mpz_class(from);
-    return V_LGE;
+    if (!round_strict_relation(dir)) {
+      return V_LGE;
+    }
+    if (round_not_needed(dir)) {
+      return V_EQ;
+    }
+    const From truncated = std::trunc(from);
+    return from == truncated ? V_EQ : (from < truncated ? V_LT : V_GT);
   }
   From n = rint(from);
   new(&to) mpz_class(n);
@@ -311,7 +322,14 @@ assign_mpz_float(mpz_class& to, const From from, Rounding_Dir dir) {
   }
   if (round_not_requested(dir)) {
     to = from;
-    return V_LGE;
+    if (!round_strict_relation(dir)) {
+      return V_LGE;
+    }
+    if (round_not_needed(dir)) {
+      return V_EQ;
+    }
+    const From truncated = std::trunc(from);
+    return from == truncated ? V_EQ : (from < truncated ? V_LT : V_GT);
   }
   From i_from = rint(from);
   to = i_from;
@@ -371,11 +389,14 @@ inline Result
 assign_mpz_mpq(mpz_class& to, const mpq_class& from, Rounding_Dir dir) {
   if (round_not_needed(dir)) {
     to = from.get_num();
-    return V_LGE;
+    return round_strict_relation(dir) ? V_EQ : V_LGE;
   }
   if (round_ignore(dir)) {
+    const int sign = round_strict_relation(dir) && from.get_den() != 1
+                       ? ::sgn(from) : 0;
     to = from;
-    return V_LGE;
+    return !round_strict_relation(dir) ? V_LGE
+           : sign == 0 ? V_EQ : (sign < 0 ? V_LT : V_GT);
   }
   const mpz_srcptr n = from.get_num().get_mpz_t();
   const mpz_srcptr d = from.get_den().get_mpz_t();
@@ -459,11 +480,16 @@ div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
   const mpz_srcptr d = y.get_mpz_t();
   if (round_not_needed(dir)) {
     mpz_divexact(to.get_mpz_t(), n, d);
-    return V_LGE;
+    return round_strict_relation(dir) ? V_EQ : V_LGE;
   }
   if (round_ignore(dir)) {
-    mpz_cdiv_q(to.get_mpz_t(), n, d);
-    return V_LE;
+    if (!round_strict_relation(dir)) {
+      mpz_cdiv_q(to.get_mpz_t(), n, d);
+      return V_LE;
+    }
+    mpz_class remainder;
+    mpz_cdiv_qr(to.get_mpz_t(), remainder.get_mpz_t(), n, d);
+    return remainder == 0 ? V_EQ : V_LT;
   }
   // Compute exactness before writing: the destination may alias either
   // operand, and the directed quotient may itself divide the divisor.
@@ -563,8 +589,11 @@ div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
              Rounding_Dir dir) {
   const mpz_srcptr n = x.get_mpz_t();
   if (round_not_requested(dir)) {
-    mpz_tdiv_q_2exp(to.get_mpz_t(), x.get_mpz_t(), exp);
-    return V_LGE;
+    const int sign = round_strict_relation(dir) && !round_not_needed(dir)
+                     && mpz_divisible_2exp_p(n, exp) == 0 ? ::sgn(x) : 0;
+    mpz_tdiv_q_2exp(to.get_mpz_t(), n, exp);
+    return !round_strict_relation(dir) ? V_LGE
+           : sign == 0 ? V_EQ : (sign < 0 ? V_LT : V_GT);
   }
   const bool strict_relation = round_strict_relation(dir);
   const bool exact
@@ -689,9 +718,10 @@ sqrt_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir dir) {
   if (CHECK_P(To_Policy::check_sqrt_neg, from < 0)) {
     return assign_nan<To_Policy>(to, V_SQRT_NEG);
   }
-  if (round_not_requested(dir)) {
+  if (round_not_requested(dir)
+      && (!round_strict_relation(dir) || round_not_needed(dir))) {
     to = sqrt(from);
-    return V_GE;
+    return round_strict_relation(dir) ? V_EQ : V_GE;
   }
   PPL_DIRTY_TEMP(mpz_class, r);
   mpz_sqrtrem(to.get_mpz_t(), r.get_mpz_t(), from.get_mpz_t());

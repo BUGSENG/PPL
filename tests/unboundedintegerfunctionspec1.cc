@@ -236,6 +236,35 @@ bool integer_square_roots() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000519 Checks strict delegated integer roots and exact
+    no-rounding-needed inputs using independent squared bounds and aliases. */
+bool strict_delegated_unbounded_square_roots() {
+  for (const mpz_class& input :
+       {mpz_class(0), mpz_class(1), mpz_class(8), mpz_class(9), mpz_class(10),
+        mpz_class("100000000000000000000000000000003")}) {
+    const mpz_class root(floor_root(input));
+    const bool exact = root * root == input;
+    if (root * root > input || (root + 1) * (root + 1) <= input)
+      return false;
+    for (Rounding_Dir direction :
+         {ROUND_IGNORE, ROUND_IGNORE | ROUND_STRICT_RELATION,
+          ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}) {
+      if (round_not_needed(direction) && !exact)
+        continue;
+      const Result status = !round_strict_relation(direction) ? V_GE
+                            : exact                           ? V_EQ
+                                                              : V_GT;
+      if (!unary_cases(input, root, status,
+                       [&](mpz_class& to, const mpz_class& from) {
+                         return sqrt_assign_r(to, from, direction);
+                       }))
+        return false;
+    }
+  }
+  return true;
+}
+
+
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -248,7 +277,9 @@ int main() {
     {"common_divisors_and_multiples", common_divisors_and_multiples},
     {"bezout_coefficients", bezout_coefficients},
     {"integer_square_roots", integer_square_roots},
-  };
+
+    {"strict_delegated_unbounded_square_roots", strict_delegated_unbounded_square_roots},
+};
   bool all_succeeded = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
     if (std::fesetround(mode) != 0)

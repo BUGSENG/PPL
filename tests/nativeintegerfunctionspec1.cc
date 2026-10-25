@@ -137,9 +137,10 @@ const std::array<Rounding_Dir, 8> exact_requests = {
   strict(ROUND_DOWN), strict(ROUND_UP), strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)
 };
 
-const std::array<Rounding_Dir, 6> root_requests = {
+const std::array<Rounding_Dir, 8> root_requests = {
   ROUND_DOWN, ROUND_UP, strict(ROUND_DOWN), strict(ROUND_UP),
-  ROUND_IGNORE, ROUND_NOT_NEEDED
+  ROUND_IGNORE, ROUND_NOT_NEEDED,
+  strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)
 };
 
 template <typename To, typename X, typename Y>
@@ -411,12 +412,67 @@ bool mixed_storage_forms() {
 
 struct Test { const char* name; bool (*function)(); };
 
+template <typename Number> bool plain_character_product_type() {
+  using Info = Number_Info<Number>;
+  const auto [lower, upper] = bounds<Number>();
+  (void)lower;
+  std::vector<std::pair<char, char>> pairs{{char(5), char(7)},
+                                           {char(0), char(7)}};
+  if constexpr (!std::numeric_limits<char>::is_signed) {
+    const char maximum = from_nonnegative<char>(upper);
+    pairs.emplace_back(maximum, maximum);
+    pairs.emplace_back(char(maximum - char(1)), maximum);
+  }
+  for (const auto [a, b] : pairs) {
+    for (bool multiple : {false, true}) {
+      mpz_class expected;
+      const mpz_class first(integer(a)), second(integer(b));
+      if (multiple)
+        mpz_lcm(expected.get_mpz_t(), first.get_mpz_t(), second.get_mpz_t());
+      else
+        expected = first * second;
+      if constexpr (!Info::overflow) {
+        if (expected > upper)
+          continue;
+      }
+      for (Rounding_Dir direction :
+           {ROUND_DOWN, ROUND_UP, strict(ROUND_DOWN), strict(ROUND_UP)}) {
+        for (unsigned alias = 0; alias != 3; ++alias) {
+          Number x, y, output;
+          Info::value(x) = a;
+          Info::value(y) = b;
+          Info::value(output) = char(11);
+          Number &to = alias == 1 ? x : alias == 2 ? y : output;
+          const Result code = multiple ? lcm_assign_r(to, x, y, direction)
+                                       : mul_assign_r(to, x, y, direction);
+          if ((alias != 1 && Info::value(x) != a) ||
+              (alias != 2 && Info::value(y) != b) ||
+              !matches(Operation::Lcm, to, code, {expected, true, 0},
+                       direction))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000831
+    @verifies PPL-SPEC-000834
+    @verifies PPL-SPEC-000841 Checks plain-character products and lcm against
+    unbounded integer results, destination limits, aliases and source frames. */
+bool plain_character_product_ranges() {
+  return storage_forms<char>(
+      []<typename Number>() { return plain_character_product_type<Number>(); });
+}
+
 } // namespace
 
 int main() {
   const Test tests[] = {{"native_square_roots", native_square_roots},
                         {"native_gcd_and_lcm", native_gcd_and_lcm},
-                        {"mixed_storage_forms", mixed_storage_forms}};
+                        {"mixed_storage_forms", mixed_storage_forms},
+                        {"plain_character_product_ranges", plain_character_product_ranges}};
   const int original = std::fegetround();
   bool passed = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {

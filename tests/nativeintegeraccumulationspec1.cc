@@ -400,12 +400,105 @@ bool mixed_storage_forms() {
 
 struct Test { const char* name; bool (*function)(); };
 
+template <typename Number> bool cancellation_boundary_type() {
+  using Info = Number_Info<Number>;
+  using I = typename Info::Type;
+  if constexpr (!Info::overflow) {
+    return true;
+  } else {
+    const auto [lower, upper] = bounds<Number>();
+    const I x = static_cast<I>(
+        std::numeric_limits<I>::max() -
+        (std::numeric_limits<I>::is_signed
+             ? unsigned(Info::infinity)
+             : 2 * unsigned(Info::infinity) + unsigned(Info::nan)));
+    std::vector<std::pair<I, I>> factors{{x, x}};
+    if constexpr (std::numeric_limits<I>::is_signed) {
+      if constexpr (!Info::infinity && !Info::nan) {
+        factors.emplace_back(std::numeric_limits<I>::min(), I(-1));
+        factors.emplace_back(I(std::numeric_limits<I>::min() / I(2)), I(-2));
+      }
+    }
+    for (const auto [a, b] : factors) {
+      const mpz_class product(integer(a) * integer(b));
+      if (product <= upper)
+        continue;
+      for (I entry : {I(0), I(1)}) {
+        for (Rounding_Dir direction :
+             {ROUND_DOWN, ROUND_UP, strict(ROUND_DOWN), strict(ROUND_UP),
+              ROUND_IGNORE, strict(ROUND_IGNORE)}) {
+          Number source1, source2, output;
+          Info::value(source1) = a;
+          Info::value(source2) = b;
+          Info::value(output) = entry;
+          const mpz_class expected(integer(entry) - product);
+          const Result code =
+              sub_mul_assign_r(output, source1, source2, direction);
+          if (Info::value(source1) != a || Info::value(source2) != b ||
+              !answer(output, code, product, expected, direction))
+            return false;
+        }
+      }
+      if constexpr (std::numeric_limits<I>::is_signed) {
+        Number output;
+        Info::value(output) = I(-1);
+        const Result code = sub_mul_assign_r(output, a, b, ROUND_UP);
+        if (!answer(output, code, product, mpz_class(-1 - product), ROUND_UP))
+          return false;
+      }
+    }
+    return true;
+  }
+}
+
+template <typename I, bool Infinity, bool Nan>
+bool mixed_negative_product_destination() {
+  if constexpr (!std::numeric_limits<I>::is_signed) {
+    return true;
+  } else {
+    using N = Checked_Number<I, Arithmetic_Policy<I, Infinity, Nan>>;
+    const I upper =
+        static_cast<I>(std::numeric_limits<I>::max() - unsigned(Infinity));
+    const Operation operation = Operation::SubtractProduct;
+    return mixed_case<I, I, I>(operation, I(-1), upper, upper) &&
+           mixed_case<I, N, I>(operation, I(-1), upper, upper) &&
+           mixed_case<I, I, N>(operation, I(-1), upper, upper) &&
+           mixed_case<I, N, N>(operation, I(-1), upper, upper) &&
+           mixed_case<N, I, I>(operation, I(-1), upper, upper) &&
+           mixed_case<N, N, I>(operation, I(-1), upper, upper) &&
+           mixed_case<N, I, N>(operation, I(-1), upper, upper) &&
+           mixed_case<N, N, N>(operation, I(-1), upper, upper);
+  }
+}
+
+template <typename I> bool mixed_negative_product_type() {
+  return mixed_negative_product_destination<I, false, false>() &&
+         mixed_negative_product_destination<I, true, false>() &&
+         mixed_negative_product_destination<I, false, true>() &&
+         mixed_negative_product_destination<I, true, true>();
+}
+
+/*! @verifies PPL-SPEC-000842 Checks zero-destination cancellation at the
+    asymmetric minimum, truthful intermediate reports and reusable results. */
+bool zero_destination_product_ranges() {
+  return integer_types([]<typename Number>() {
+           return cancellation_boundary_type<Number>();
+         }) &&
+         mixed_negative_product_type<char>() &&
+         mixed_negative_product_type<signed char>() &&
+         mixed_negative_product_type<short>() &&
+         mixed_negative_product_type<int>() &&
+         mixed_negative_product_type<long>() &&
+         mixed_negative_product_type<long long>();
+}
+
 } // namespace
 
 int main() {
   const Test tests[] = {{"finite_products", finite_products},
                         {"intermediate_products", intermediate_products},
-                        {"mixed_storage_forms", mixed_storage_forms}};
+                        {"mixed_storage_forms", mixed_storage_forms},
+                        {"zero_destination_product_ranges", zero_destination_product_ranges}};
   const int original = std::fegetround();
   bool passed = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
