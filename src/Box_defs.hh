@@ -860,7 +860,7 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this satisfies
     all its invariants.
-  */
+  @satisfies PPL-SPEC-001220 */
   bool OK() const;
 
   //@} Member Functions that Do Not Modify the Box
@@ -1994,7 +1994,7 @@ private:
   bool marked_empty() const;
 
 public:
-  //! Causes the box to become empty, i.e., to represent the empty set.
+  //! Assigns empty, retaining dimension. @satisfies PPL-SPEC-001221
   void set_empty();
 
 private:

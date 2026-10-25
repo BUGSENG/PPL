@@ -174,6 +174,9 @@ specifications/cpp/octagonal-shape-values.sdoc \
 specifications/cpp/octagonal-shape-conversions.sdoc \
 specifications/cpp/octagonal-shape-refinement.sdoc \
 specifications/cpp/octagonal-shape-set-operations.sdoc \
+specifications/cpp/octagonal-shape-coordinates.sdoc \
+specifications/cpp/octagonal-shape-affine-transforms.sdoc \
+specifications/cpp/octagonal-shape-convergence.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

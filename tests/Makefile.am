@@ -1427,3 +1427,59 @@ endif ENABLE_STATIC
 
 TESTS += requirementslinks1
 EXTRA_DIST += requirementslinks1
+
+TESTS += octagonalshapecoordinatesspec1
+check_PROGRAMS += octagonalshapecoordinatesspec1
+octagonalshapecoordinatesspec1_SOURCES = octagonalshapecoordinatesspec1.cc \
+  octagonalshapecoordinateoracle.hh octagonalshapeoperationoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh \
+  bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapecoordinatesspec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapecoordinateallocationsspec1
+check_PROGRAMS += octagonalshapecoordinateallocationsspec1
+octagonalshapecoordinateallocationsspec1_SOURCES = \
+  octagonalshapecoordinateallocationsspec1.cc octagonalshapecoordinateoracle.hh \
+  octagonalshapeoperationoracle.hh octagonalshapevalueoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+octagonalshapecoordinateallocationsspec1_LDADD = $(float1_LDADD)
+octagonalshapecoordinateallocationsspec1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+EXTRA_DIST += octagonalshapecoordinatespublic1.cc
+
+TESTS += octagonalshapeaffinespec1
+check_PROGRAMS += octagonalshapeaffinespec1
+octagonalshapeaffinespec1_SOURCES = octagonalshapeaffinespec1.cc bdshapeaffineoracle.hh octagonalshapeconversionoracle.hh octagonalshapevalueoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapeaffinespec1_LDADD = $(float1_LDADD)
+
+TESTS += octagonalshapeconvergencespec1
+check_PROGRAMS += octagonalshapeconvergencespec1
+octagonalshapeconvergencespec1_SOURCES = octagonalshapeconvergencespec1.cc  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapeconvergencespec1_LDADD = $(float1_LDADD)
+
+TESTS += boxpublicstatespec1
+check_PROGRAMS += boxpublicstatespec1
+boxpublicstatespec1_SOURCES = boxpublicstatespec1.cc
+boxpublicstatespec1_LDADD = $(fpu1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapeaffineallocationsspec1
+check_PROGRAMS += octagonalshapeaffineallocationsspec1
+octagonalshapeaffineallocationsspec1_SOURCES = octagonalshapeaffineallocationsspec1.cc bdshapeaffineoracle.hh octagonalshapeconversionoracle.hh octagonalshapevalueoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+octagonalshapeaffineallocationsspec1_LDADD = $(float1_LDADD)
+octagonalshapeaffineallocationsspec1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+if ENABLE_STATIC
+TESTS += octagonalshapeconvergenceallocationsspec1
+check_PROGRAMS += octagonalshapeconvergenceallocationsspec1
+octagonalshapeconvergenceallocationsspec1_SOURCES = octagonalshapeconvergenceallocationsspec1.cc  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+octagonalshapeconvergenceallocationsspec1_LDADD = $(float1_LDADD)
+octagonalshapeconvergenceallocationsspec1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+EXTRA_DIST += boxstatepublic1.cc octagonalshapeaffinepublic1.cc \
+  octagonalshapeconvergencepublic1.cc

@@ -1176,7 +1176,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
-  */
+  @satisfies PPL-SPEC-001205 */
   void unconstrain(Variable var);
 
   /*! \brief
@@ -1190,7 +1190,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
-  */
+  @satisfies PPL-SPEC-001205 */
   void unconstrain(const Variables_Set& vars);
 
   //! Assigns to \p *this the intersection of \p *this and \p y.
@@ -1304,7 +1304,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p denominator is zero or if \p expr and \p *this
     are dimension-incompatible or if \p var is not a dimension of \p *this.
-  */
+  @satisfies PPL-SPEC-001206 */
   void affine_image(Variable var,
                     const Linear_Expression& expr,
                     Coefficient_traits::const_reference  denominator
@@ -1360,7 +1360,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p denominator is zero or if \p expr and \p *this
     are dimension-incompatible or if \p var is not a dimension of \p *this.
-  */
+  @satisfies PPL-SPEC-001207 */
   void affine_preimage(Variable var,
                        const Linear_Expression& expr,
                        Coefficient_traits::const_reference denominator
@@ -1389,7 +1389,7 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this
     are dimension-incompatible or if \p var is not a dimension of \p *this
     or if \p relsym is a strict relation symbol.
-  */
+  @satisfies PPL-SPEC-001208 */
   void generalized_affine_image(Variable var,
                                 Relation_Symbol relsym,
                                 const Linear_Expression& expr,
@@ -1414,7 +1414,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p relsym is a strict relation symbol.
-  */
+  @satisfies PPL-SPEC-001210 */
   void generalized_affine_image(const Linear_Expression& lhs,
                                 Relation_Symbol relsym,
                                 const Linear_Expression& rhs);
@@ -1444,7 +1444,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
-  */
+  @satisfies PPL-SPEC-001212 */
   void bounded_affine_image(Variable var,
                             const Linear_Expression& lb_expr,
                             const Linear_Expression& ub_expr,
@@ -1474,7 +1474,7 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this
     are dimension-incompatible or if \p var is not a dimension
     of \p *this or if \p relsym is a strict relation symbol.
-  */
+  @satisfies PPL-SPEC-001209 */
   void generalized_affine_preimage(Variable var,
                                    Relation_Symbol relsym,
                                    const Linear_Expression& expr,
@@ -1499,7 +1499,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p relsym is a strict relation symbol.
-  */
+  @satisfies PPL-SPEC-001211 */
   void generalized_affine_preimage(const Linear_Expression& lhs,
                                    Relation_Symbol relsym,
                                    const Linear_Expression& rhs);
@@ -1529,7 +1529,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
-  */
+  @satisfies PPL-SPEC-001213 */
   void bounded_affine_preimage(Variable var,
                                const Linear_Expression& lb_expr,
                                const Linear_Expression& ub_expr,
@@ -1649,7 +1649,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
+  @satisfies PPL-SPEC-001214 */
   void CC76_extrapolation_assign(const Octagonal_Shape& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -1672,7 +1672,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
+  @satisfies PPL-SPEC-001215 */
   template <typename Iterator>
   void CC76_extrapolation_assign(const Octagonal_Shape& y,
                                  Iterator first, Iterator last,
@@ -1692,10 +1692,10 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
+  @satisfies PPL-SPEC-001216 */
   void BHMZ05_widening_assign(const Octagonal_Shape& y, unsigned* tp = nullptr);
 
-  //! Same as BHMZ05_widening_assign(y, tp).
+  //! Same as BHMZ05_widening_assign(y, tp). @satisfies PPL-SPEC-001216
   void widening_assign(const Octagonal_Shape& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -1717,7 +1717,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are dimension-incompatible or
     if there is in \p cs a strict inequality.
-  */
+  @satisfies PPL-SPEC-001217 */
   void limited_BHMZ05_extrapolation_assign(const Octagonal_Shape& y,
                                            const Constraint_System& cs,
                                            unsigned* tp = nullptr);
@@ -1731,7 +1731,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
+  @satisfies PPL-SPEC-001218 */
   void CC76_narrowing_assign(const Octagonal_Shape& y);
 
   /*! \brief
@@ -1753,7 +1753,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are dimension-incompatible or
     if \p cs contains a strict inequality.
-  */
+  @satisfies PPL-SPEC-001219 */
   void limited_CC76_extrapolation_assign(const Octagonal_Shape& y,
                                          const Constraint_System& cs,
                                          unsigned* tp = nullptr);
@@ -1780,7 +1780,7 @@ public:
         (x, y)^\transpose \in \cO
       \,\bigr\}.
     \f]
-  */
+  @satisfies PPL-SPEC-001198 */
   void add_space_dimensions_and_embed(dimension_type m);
 
   /*! \brief
@@ -1803,7 +1803,7 @@ public:
         (x, y)^\transpose \in \cO
       \,\bigr\}.
     \f]
-  */
+  @satisfies PPL-SPEC-001199 */
   void add_space_dimensions_and_project(dimension_type m);
 
   /*! \brief
@@ -1824,7 +1824,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the Variable
     objects contained in \p vars.
-  */
+  @satisfies PPL-SPEC-001200 */
   void remove_space_dimensions(const Variables_Set& vars);
 
   /*! \brief
@@ -1834,7 +1834,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p new_dimension is greater than the space dimension
     of \p *this.
-  */
+  @satisfies PPL-SPEC-001201 */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
   /*! \brief
@@ -1876,7 +1876,7 @@ public:
     The result is undefined if \p pfunc does not encode a partial
     function with the properties described in the
     \ref Mapping_the_Dimensions_of_the_Vector_Space "specification of the mapping operator".
-  */
+  @satisfies PPL-SPEC-001202 */
   template <typename Partial_Function>
   void map_space_dimensions(const Partial_Function& pfunc);
 
@@ -1900,7 +1900,7 @@ public:
     then the \f$k\f$-th space dimension is
     \ref expand_space_dimension "expanded" to \p m new space dimensions
     \f$n\f$, \f$n+1\f$, \f$\dots\f$, \f$n+m-1\f$.
-  */
+  @satisfies PPL-SPEC-001203 */
   void expand_space_dimension(Variable var, dimension_type m);
 
   //! Folds the space dimensions in \p vars into \p dest.
@@ -1925,7 +1925,7 @@ public:
     of \p vars, then the space dimensions corresponding to
     variables in \p vars are \ref fold_space_dimensions "folded"
     into the \f$k\f$-th space dimension.
-  */
+  @satisfies PPL-SPEC-001204 */
   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
 
   //! Applies to \p dest the interval constraints embedded in \p *this.
@@ -2226,7 +2226,7 @@ private:
   /*! \brief
     Adds to \p limiting_octagon the octagonal differences in \p cs
     that are satisfied by \p *this.
-  */
+  @satisfies PPL-SPEC-001217 @satisfies PPL-SPEC-001219 */
   void get_limiting_octagon(const Constraint_System& cs,
                             Octagonal_Shape& limiting_octagon) const;
   //! Certify that native unary bounds imply every stored binary bound.
@@ -2320,7 +2320,7 @@ private:
   */
   bool native_strict_reduction_certificate(std::vector<Bit_Row>& mask) const;
 
-  //! Removes the redundant constraints from \c this->matrix.
+  //! Removes the redundant constraints from \c this->matrix. @satisfies PPL-SPEC-001216
   void strong_reduction_assign() const;
 
   /*! \brief
