@@ -144,7 +144,7 @@ RELATIONS:
 
 [SW_SPEC]
 UID: PPL-SPEC-000323
-TITLE: Finite native floating-point integrality and quiet-NaN rejection
+TITLE: Native floating-point extended integrality and quiet-NaN rejection
 STATUS: DRAFT
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
@@ -152,11 +152,15 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-For an admitted raw or checked source type in [LINK: PPL-SPEC-000321]
-whose stored value is finite or a quiet NaN, ``is_integer(x)`` shall return
-true exactly when the source is finite and its represented binary value is
-an integer. It shall return false for a quiet NaN. Either signed zero shall
-be integral. Every finite representable value with zero fractional part
+For an admitted raw or checked source type in [LINK: PPL-SPEC-000321],
+``is_integer(x)`` shall return true exactly when the source's represented
+binary value is a finite integer or an admitted signed infinity. It shall
+return false for a quiet NaN. Either signed zero shall be integral.
+This is membership in the extended integral domain
+:math:`\mathbb{Z} \cup \{-\infty,+\infty\}`; infinity shall not thereby
+be identified with a member of :math:`\mathbb{Z}`. A caller requiring
+ordinary integer membership shall additionally exclude both infinities.
+Every finite representable value with zero fractional part
 shall be integral even when its magnitude exceeds every configured bounded
 coefficient range.
 
@@ -174,13 +178,17 @@ Public header: ``<ppl.hh>``; effective template instantiation for admitted
    bool is_integer(const T& x);
 <<<
 RATIONALE: >>>
-Integrality is a property of the exact represented value rather than a chosen
-rounding direction or coefficient width.
+Finite integrality is a property of the exact represented value rather than
+a chosen rounding direction or coefficient width. Accepting the admitted
+infinities gives the predicate the same extended-domain convention across
+the numerical backends; a separate finiteness check distinguishes ordinary
+integer membership.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare finite sources with independent significand/power-of-two rational
 oracles. Include both zeros, signed proper fractions, halves, subnormals,
-precision boundaries and finite maxima, plus quiet NaNs. Require identical
+precision boundaries and finite maxima, both admitted signed infinities and
+quiet NaNs. Require identical
 answers under every hardware direction for raw and checked values, preserving
 source and direction.
 <<<

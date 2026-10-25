@@ -45,12 +45,13 @@ rounding_dir(const Rounding_Dir dir) {
   return dir;
 }
 
-/*! @satisfies PPL-SPEC-000127 Preserves result codes under the exactness precondition. */
+/*! @satisfies PPL-SPEC-000127 Preserves result codes and diagnoses
+    reported relations that contradict the caller's exactness precondition. */
 inline Result
 check_result(const Result r, const Rounding_Dir dir) {
   if (dir == ROUND_NOT_NEEDED) {
 #ifdef DEBUG_ROUND_NOT_NEEDED
-    PPL_ASSERT(result_relation(r) == VR_EQ);
+    PPL_ASSERT((result_relation(r) & VR_EQ) != 0);
 #endif
     return r;
   }

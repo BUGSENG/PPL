@@ -75,7 +75,8 @@ Compare all ordinary relations and ordered pairs of finite constraints with inde
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
-``tests/intervalconstructionspec1.cc``.
+``tests/intervalconstructionspec1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -194,7 +195,11 @@ the selected scalar cannot store a cutoff exactly.
 For either constrained overload, ``V_LGE`` shall perform the corresponding
 unconstrained extension without reading a cutoff; ``V_NAN`` shall preserve
 the receiver without reading a cutoff. Those unused cutoff values need
-not be initialized or bound. Other relations shall lie outside these
+not be initialized or bound. The ignored ``V_NAN`` overload shall also
+admit an empty valid receiver and preserve it. It shall return
+``I_ANY | I_EXACT | I_UNCHANGED`` without certifying nonemptiness.
+The other admitted constrained operations shall require a nonempty receiver.
+Other relations shall lie outside these
 endpoint-extension overloads' admitted protocol. Separate cutoff sources
 shall remain unchanged. Endpoint metadata shall preserve unbounded extent
 meaning independently of an inactive payload.
@@ -228,14 +233,15 @@ Public header: ``<ppl.hh>``; members of
                       I_Result>::type upper_extend(const C& c);
 <<<
 RATIONALE: >>>
-Endpoint extension must enlarge one side without disturbing the other, including equal-limit membership and metadata-based unbounded extents.
+Endpoint extension must enlarge one side without disturbing the other. Ignoring a descriptor preserves the represented set, including an empty set, without establishing that set's shape.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check each admitted finite relation against independent minimum/maximum endpoint formulas, including already unbounded sides, inward/no-op cutoffs, equal open/closed limits and both signs. Check unchanged opposite endpoints, empty-result exclusion prerequisites, source preservation and unconstrained/no-op relations with unreadable cutoffs.
+Check each admitted finite relation against independent minimum/maximum endpoint formulas, including already unbounded sides, inward/no-op cutoffs, equal open/closed limits and both signs. Check unchanged opposite endpoints, nonempty-receiver prerequisites for active extensions, source preservation and unconstrained/no-op relations with unreadable cutoffs. Check ignored descriptors on empty, singleton, proper and universe receivers; verify exact/unchanged claims and defer uncertain emptiness to the actual representation.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_templates.hh``;
-``tests/intervalconstructionspec1.cc``.
+``tests/intervalconstructionspec1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

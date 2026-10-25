@@ -97,7 +97,9 @@ is_pinf_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_PINF(is_pinf_mpq, mpq_class)
 
-/*! @satisfies PPL-SPEC-000099 Classifies finite canonical rational integrality. */
+/*! @satisfies PPL-SPEC-000099 Classifies finite canonical rational integrality.
+    @satisfies PPL-SPEC-000847 Recognizes admitted signed infinities and
+    excludes admitted NaNs from extended rational integrality. */
 template <typename Policy>
 inline bool
 is_int_mpq(const mpq_class& v) {

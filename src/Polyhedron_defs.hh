@@ -2573,9 +2573,21 @@ private:
   //! \name Minimization-Related Static Member Functions
   //@{
 
+  /*! \brief Retains authoritative constraints after a failed dual conversion.
+
+    Interrupted source-row rewrites shall already have been restored, or the
+    surviving rows shall retain an equivalent conjunction. All retained rows
+    become nonpending; sortedness, minimality and incomplete dual descriptions
+    are invalidated. Recovery neither allocates nor invokes invariant checks.
+
+    @satisfies PPL-SPEC-001049
+  */
+  void recover_from_constraint_conversion_failure() noexcept;
+
   //! Builds and simplifies constraints from generators (or vice versa).
   // Detailed Doxygen comment to be found in file minimize.cc.
-  template <typename Source_Linear_System, typename Dest_Linear_System>
+  template <bool preserve_on_failure = false,
+            typename Source_Linear_System, typename Dest_Linear_System>
   static bool minimize(bool con_to_gen,
                        Source_Linear_System& source,
                        Dest_Linear_System& dest,
@@ -2606,7 +2618,7 @@ private:
     <CODE>conversion()</CODE>.
   */
   // Detailed Doxygen comment to be found in file simplify.cc.
-  template <typename Linear_System1>
+  template <typename Linear_System1, bool preserve_on_failure = false>
   static dimension_type simplify(Linear_System1& sys, Bit_Matrix& sat);
 
   //@} // Minimization-Related Static Member Functions

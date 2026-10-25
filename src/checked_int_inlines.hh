@@ -307,6 +307,8 @@ PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned int)
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned long)
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned long long)
 
+/*! @satisfies PPL-SPEC-000846 Recognizes integral native payloads and
+    admitted signed infinities, excluding admitted NaNs. */
 template <typename Policy, typename Type>
 inline bool
 is_int_int(const Type v) {

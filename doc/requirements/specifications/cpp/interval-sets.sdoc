@@ -72,11 +72,12 @@ RATIONALE: >>>
 Assignment must distinguish mathematical set preservation from outward endpoint conversion when source and destination policies differ.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check empty, universe, finite singleton, all finite endpoint topologies, rays and self-assignment. Compare exact same-profile results with an independent real-set model. Check inexact rational-to-integer enclosure, separate-source preservation and admitted included-infinity assignments.
+Check empty, universe, finite singleton, all finite endpoint topologies, rays and self-assignment. Compare exact same-profile results with an independent real-set model. Check inexact rational-to-integer enclosure, separate-source preservation and admitted included-infinity assignments. For scalar two, self-assignment, copied intervals, both included infinities and rounded conversions, check every returned definite claim against the independently known resulting set and entry-to-result change.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalsetsspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalsetsspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -147,11 +148,12 @@ RATIONALE: >>>
 The interval join is the least enclosing interval when representable; it need not equal a disconnected union.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare the hull of literal endpoint-and-open-cell unions against both overloads, with empty, universe, disjoint, nested and touching sets, every endpoint topology, rays and each receiver alias. Check source preservation and mixed scalar operands. Check directed enclosure when endpoint conversion is inexact.
+Check disconnected unions with exact endpoints without inferring exactness of the literal union. Check returned claims for changed results, receiver aliases and empty-source no-ops. Compare the hull of literal endpoint-and-open-cell unions against both overloads, with empty, universe, disjoint, nested and touching sets, every endpoint topology, rays and each receiver alias. Check source preservation and mixed scalar operands. Check directed enclosure when endpoint conversion is inexact.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalsetsspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalsetsspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -367,11 +369,12 @@ RATIONALE: >>>
 A literal difference can be disconnected. Its interval abstraction must preserve surviving values and use complementary membership at a newly exposed limit.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare both overloads with the hull of literal endpoint-and-cell difference. Include empty operands, containment, equality, disjointness, left/right truncation, interior holes, all touching topologies, rays, universe, singleton removal and each receiver alias. Check distinct sources remain unchanged and mixed-policy results enclose surviving values.
+Compare both overloads with the hull of literal endpoint-and-cell difference. Include empty operands, containment, equality, disjointness, left/right truncation, interior holes, all touching topologies, rays, universe, singleton removal and each receiver alias. Check distinct sources remain unchanged and mixed-policy results enclose surviving values. Check returned shape, exactness and change claims for interior holes, removed-all cases and no-op differences against the literal difference and receiving entry set.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalsetsspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalsetsspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -178,7 +178,8 @@ specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \
-doxygen_test_filter.py
+doxygen_test_filter.py repair_doxygen_requirements_html.py \
+test_requirement_links.py
 
 if HAVE_STRICTDOC
 requirements_html_index = $(abs_builddir)/export/html/index.html

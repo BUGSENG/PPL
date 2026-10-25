@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Bit_Matrix_defs.hh"
 #include "Polyhedron_defs.hh"
 #include <stdexcept>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -63,8 +64,9 @@ namespace Parma_Polyhedra_Library {
   and \p dest is the system of generators.
   This will simplify the description of the function; the dual case is
   similar.
-*/
-template <typename Source_Linear_System, typename Dest_Linear_System>
+  @satisfies PPL-SPEC-001049 Carries enabled constraint-source recovery through conversion. */
+template <bool preserve_on_failure,
+          typename Source_Linear_System, typename Dest_Linear_System>
 bool
 Polyhedron::minimize(const bool con_to_gen,
                      Source_Linear_System& source,
@@ -208,7 +210,7 @@ Polyhedron::minimize(const bool con_to_gen,
     // indexed by constraints (the rows of `source'), we have to
     // transpose it to obtain the saturation matrix needed by simplify().
     sat.transpose_assign(tmp_sat);
-    simplify(source, sat);
+    simplify<Source_Linear_System, preserve_on_failure>(source, sat);
     return false;
   }
 }
@@ -249,7 +251,7 @@ Polyhedron::minimize(const bool con_to_gen,
   generators. In this case \p source contains generators and \p dest
   is the system of constraints corresponding to the non-pending part
   of \p source.
-*/
+  @satisfies PPL-SPEC-001049 Protects authoritative constraint simplification during incremental conversion. */
 template <typename Source_Linear_System, typename Dest_Linear_System>
 bool
 Polyhedron::add_and_minimize(const bool con_to_gen,
@@ -327,7 +329,11 @@ Polyhedron::add_and_minimize(const bool con_to_gen,
     // indexed by constraints (the rows of `source'), we have to
     // transpose it to obtain the saturation matrix needed by `simplify()'.
     sat.transpose();
-    simplify(source, sat);
+    // Constraint integration preserves its authoritative conjunction if an
+    // equality rewrite fails. The dual generator specialization is unchanged.
+    simplify<Source_Linear_System,
+             std::is_same<Source_Linear_System, Constraint_System>::value>
+      (source, sat);
     // Transposing back.
     sat.transpose();
     return false;

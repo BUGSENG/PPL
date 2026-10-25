@@ -36,6 +36,12 @@ const auto platform_down = static_cast<Parma_Polyhedra_Library::
 #include <iostream>
 #include <stdexcept>
 #include <type_traits>
+#if !defined(NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+#include <cerrno>
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 using namespace Parma_Polyhedra_Library;
 
@@ -271,7 +277,8 @@ platform_rounding_encodings() {
 #endif
 
 /*! @verifies PPL-SPEC-000127 Checks exact-request translation in both
-    assertion modes and unchanged result codes under valid checker use. */
+    assertion modes, equality-containing weak relations and unchanged codes
+    under valid checker use. */
 bool
 internal_exactness_checks() {
   for (const Direction& item : base_directions) {
@@ -286,15 +293,93 @@ internal_exactness_checks() {
       if (rounding_dir(direction) != expected)
         return false;
       for (const Outcome& outcome : outcomes) {
-        if (direction == ROUND_NOT_NEEDED && outcome.relation != VR_EQ)
-          continue;
-        if (check_result(outcome.value, direction) != outcome.value
-            || check_result(outcome.value | V_UNREPRESENTABLE, direction)
-               != (outcome.value | V_UNREPRESENTABLE))
+        if (direction == ROUND_NOT_NEEDED) {
+          if ((outcome.relation & VR_EQ) == 0)
+            continue;
+          if (check_result(outcome.value, direction) != outcome.value)
+            return false;
+        }
+        else if (check_result(outcome.value, direction) != outcome.value
+                 || check_result(outcome.value | V_UNREPRESENTABLE, direction)
+                    != (outcome.value | V_UNREPRESENTABLE))
           return false;
       }
     }
   }
+  return true;
+}
+
+#if !defined(NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+template <typename Function>
+bool
+assertion_rejected(Function function) {
+  const pid_t child = fork();
+  if (child == -1)
+    return false;
+  if (child == 0) {
+    close(STDERR_FILENO);
+    try {
+      function();
+    }
+    catch (...) {
+      _exit(2);
+    }
+    _exit(0);
+  }
+  int status = 0;
+  pid_t waited;
+  do {
+    waited = waitpid(child, &status, 0);
+  } while (waited == -1 && errno == EINTR);
+  return waited == child && WIFSIGNALED(status)
+    && WTERMSIG(status) == SIGABRT;
+}
+
+template <typename F>
+bool
+inexact_division_rejected() {
+  // A nonzero dyadic cannot equal 1/3, so the exactness premise is false.
+  // First require a strict reported relation: unavailable status is unknown.
+  volatile F numerator = F(1), denominator = F(3);
+  Checked_Number<F, Check_Overflow_Policy<F>> observed;
+  const Result status = div_assign_r(observed, F(numerator), F(denominator),
+                                    ROUND_CHECK);
+  if ((result_relation(status) & VR_EQ) != 0) {
+#if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
+    return false;
+#else
+    return true;
+#endif
+  }
+  return assertion_rejected([&] {
+    Checked_Number<F, Check_Overflow_Policy<F>> value;
+    (void)div_assign_r(value, F(numerator), F(denominator), ROUND_NOT_NEEDED);
+  });
+}
+#endif
+
+/*! @verifies PPL-SPEC-000127 Requires the debug checker to reject every
+    relation excluding equality and observable inexact native division. */
+bool
+contradictory_exactness_diagnostics() {
+#if !defined(NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+  for (Result result : {V_EMPTY, V_LT, V_GT, V_NE}) {
+    if (!assertion_rejected([=] { (void)check_result(result, ROUND_NOT_NEEDED); }))
+      return false;
+  }
+#if PPL_SUPPORTED_FLOAT
+  if (!inexact_division_rejected<float>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!inexact_division_rejected<double>())
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!inexact_division_rejected<long double>())
+    return false;
+#endif
+#endif
   return true;
 }
 
@@ -350,6 +435,7 @@ main() {
     {"platform_rounding_encodings", platform_rounding_encodings},
 #endif
     {"internal_exactness_checks", internal_exactness_checks},
+    {"contradictory_exactness_diagnostics", contradictory_exactness_diagnostics},
     {"exception_dispatch", exception_dispatch},
   };
   bool all_succeeded = true;

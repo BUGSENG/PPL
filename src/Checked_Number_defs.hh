@@ -614,7 +614,12 @@ typename Enable_If<Is_Native_Or_Checked<T>::value, int>::type
 infinity_sign(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000323 Recognizes finite native floating-point integrality. */
+    Returns whether the value belongs to the extended integral domain:
+    finite integers and admitted signed infinities are accepted; NaN is rejected.
+    Finite integer membership additionally requires excluding both infinities.
+    @satisfies PPL-SPEC-000323 Classifies native floating-point extended integrality.
+    @satisfies PPL-SPEC-000846 Classifies native integer extended integrality.
+    @satisfies PPL-SPEC-000847 Classifies GMP integer and rational extended integrality. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_integer(const T& x);

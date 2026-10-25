@@ -55,11 +55,12 @@ RATIONALE: >>>
 Additive inversion reverses endpoint order and membership while remaining safe when the receiver is the source.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare all finite rational endpoint orders/topologies and scalar values with the independent negated endpoint model. Include empty, source/receiver aliasing, rays, universe, same-family integer endpoints and supported directed conversion.
+Check returned logical shape and definite status claims against the independently calculated image and receiver entry set, including exact operations and receiving aliases. Compare all finite rational endpoint orders/topologies and scalar values with the independent negated endpoint model. Include empty, source/receiver aliasing, rays, universe, same-family integer endpoints and supported directed conversion.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -138,11 +139,12 @@ RATIONALE: >>>
 Addition and subtraction use different endpoint pairings; subtraction must preserve the source entry endpoints under either operand alias.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare exact rational endpoint/cell models with every finite topology and endpoint order, both operand orders, scalar forms, empty cases and each receiver alias. Check ordinary rays/universe and same-family integral arithmetic and directed integral division.
+Check returned logical shape and definite status claims against the independently calculated image and receiver entry set, including exact operations and receiving aliases. Compare exact rational endpoint/cell models with every finite topology and endpoint order, both operand orders, scalar forms, empty cases and each receiver alias. Check ordinary rays/universe and same-family integral arithmetic and directed integral division.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -216,11 +218,12 @@ RATIONALE: >>>
 Multiplication needs sign-sensitive extrema and zero-attainment rules in addition to numerical endpoint products.
 <<<
 VERIFICATION_CRITERIA: >>>
-Independently evaluate all four exact finite endpoint products and tied/zero attainment for every source topology/sign combination. Include both operand orders, scalar forms, empty and zero singletons, each receiver alias and the dedicated ordinary unbounded-zero/ray regressions.
+Check returned logical shape and definite status claims against the independently calculated image and receiver entry set, including exact operations and receiving aliases. Independently evaluate all four exact finite endpoint products and tied/zero attainment for every source topology/sign combination. Include both operand orders, scalar forms, empty and zero singletons, each receiver alias and the dedicated ordinary unbounded-zero/ray regressions.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -257,6 +260,9 @@ specified conservative interval abstraction, including when a tighter
 interval image could be representable. A divisor with only one nonzero
 sign, possibly with zero as an endpoint, shall retain every defined
 quotient; zero-denominator pairs shall not become mathematical results.
+The negative-and-positive divisor branch shall return
+``I_UNIVERSE | I_SINGULARITIES``. It shall not infer exactness of the
+quotient image from exact assignment of the universe representation.
 
 For finite nonempty operands whose divisor has finite endpoints strictly
 on one side of zero, exact admitted endpoint operations and supported
@@ -296,14 +302,15 @@ in ``Parma_Polyhedra_Library``:
                      I_Result>::type div_assign(const From1& x,const From2& y);
 <<<
 RATIONALE: >>>
-Excluding undefined zero-denominator pairs differs from choosing a conservative universe for a divisor that crosses zero.
+Excluding undefined zero-denominator pairs differs from choosing a conservative universe. A zero numerator has only zero defined quotients, while a numerator and divisor both crossing zero can have every real quotient, so the same conservative branch cannot uniformly certify either exactness or inexactness.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare four-corner rational quotient extrema and tied/zero attainment for all finite topologies with a divisor bounded away from zero. Check empty/zero divisors, negative/positive divisor signs, strict crossing with a zero numerator, one-sided zero limits, scalar forms and each receiver alias. Check directed integral quotient enclosures.
+Compare four-corner rational quotient extrema and tied/zero attainment for all finite topologies with a divisor bounded away from zero. Check empty/zero divisors, negative/positive divisor signs, strict crossing with a zero numerator, one-sided zero limits, scalar forms and each receiver alias. Check directed integral quotient enclosures. Check result claims for zero, one-sided and crossing numerators over a divisor crossing zero, including both exact and inexact universe images and each receiver alias. Distinguish zero-only and empty divisors from the crossing singularity branch.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalarithmeticspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -242,7 +242,7 @@ is_pinf_float(const T v) {
 
 
 /*! @satisfies PPL-SPEC-000323 Recognizes finite integral native values
-    and rejects quiet NaNs. */
+    and both signed infinities, and rejects quiet NaNs. */
 template <typename Policy, typename T>
 inline bool
 is_int_float(const T v) {

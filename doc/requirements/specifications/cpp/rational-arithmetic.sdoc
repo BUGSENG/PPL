@@ -565,6 +565,8 @@ is one. ``is_not_a_number(x)``, ``is_minus_infinity(x)`` and
 return ``bool`` and shall preserve the operands. They shall not give a
 finite rational value an infinity merely because an associated bounded
 coefficient profile cannot hold its numerator or denominator.
+The admitted GMP special representations and their extended-integrality
+classification shall follow [LINK: PPL-SPEC-000847].
 
 Canonical inputs, synchronization and resource prerequisites
 shall follow [LINK: PPL-SPEC-000091].

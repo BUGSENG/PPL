@@ -646,7 +646,7 @@ bool interval_unbounded_quantifiers() {
 // Private generic-policy checks. Native infinity payloads are used only with
 // store_special=false and a destination policy explicitly admitting infinity.
 struct Private_Extended_Closed_Policy : Native_Closed_Policy {
-  static constexpr bool may_contain_infinity = true;
+  [[maybe_unused]] static constexpr bool may_contain_infinity = true;
 };
 template <typename Info_Policy>
 bool private_infinity_policy() {
@@ -908,7 +908,7 @@ bool extended_interval_arithmetic_case(unsigned group) {
   return true;
 }
 
-bool extended_interval_arithmetic(unsigned group) {
+bool extended_interval_arithmetic([[maybe_unused]] unsigned group) {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = extended_interval_arithmetic_case<float, Extended_Open_Policy>(group)
@@ -1786,7 +1786,7 @@ bool complement_floating_lane(unsigned group) {
   return complement_native_infinity_matrix<F>();
 }
 
-bool complement_supported_floating_lane(unsigned group) {
+bool complement_supported_floating_lane([[maybe_unused]] unsigned group) {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = complement_floating_lane<float>(group) && ok;
@@ -2113,7 +2113,7 @@ bool boundary_native_lane(unsigned group) {
   return false;
 }
 
-bool boundary_supported_native_lane(unsigned group) {
+bool boundary_supported_native_lane([[maybe_unused]] unsigned group) {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = boundary_native_lane<float>(group) && ok;

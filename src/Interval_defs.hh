@@ -35,11 +35,19 @@ namespace Parma_Polyhedra_Library {
 
 enum Ternary { T_YES, T_NO, T_MAYBE };
 
+/*! \brief Returns conservative logical flags for two endpoint outcomes.
+
+  Numerical endpoint outcomes alone do not establish an interval shape,
+  equality to the receiver's preceding set, or exactness of a set operation.
+  The arguments retain their numerical-result meaning and are not interpreted
+  as logical interval flags.
+
+  \return I_ANY, without an exactness, change or singularity claim.
+  @satisfies PPL-SPEC-000681
+*/
 inline I_Result
-combine(Result l, Result u) {
-  const unsigned res
-    = static_cast<unsigned>(l) | (static_cast<unsigned>(u) << 6);
-  return static_cast<I_Result>(res);
+combine(Result, Result) {
+  return I_ANY;
 }
 
 struct Interval_Base {
@@ -742,15 +750,6 @@ public:
                       && (Is_Singleton<From2>::value
                           || Is_Interval<From2>::value)), I_Result>::type
   difference_assign(const From1& x, const From2& y);
-
-  /*! \brief
-    Assigns to \p *this the largest interval contained in the set-theoretic
-    difference of \p *this and \p x.
-  */
-  template <typename From>
-  typename Enable_If<Is_Singleton<From>::value
-                     || Is_Interval<From>::value, I_Result>::type
-  lower_approximation_difference_assign(const From& x);
 
   /*! \brief
     Assigns to \p *this a \ref Meet_Preserving_Simplification

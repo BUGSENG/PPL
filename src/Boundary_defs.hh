@@ -362,7 +362,9 @@ boundary_infinity_is_open(const Boundary_Type type, const Info& info) {
     || info.get_boundary_property(type, OPEN);
 }
 
-/*! @satisfies PPL-SPEC-001080 */
+/*! Returns the sign of the endpoint value, independently of openness.
+    A metadata-encoded infinity has its side's sign without inspecting x.
+    @satisfies PPL-SPEC-001080 */
 template <typename T, typename Info>
 inline int
 sgn_b(const Boundary_Type type, const T& x, const Info& info) {
@@ -373,18 +375,6 @@ sgn_b(const Boundary_Type type, const T& x, const Info& info) {
     // The following Parma_Polyhedra_Library:: qualification is to work
     // around a bug of GCC 4.0.x.
     return Parma_Polyhedra_Library::sgn(x);
-  }
-}
-
-template <typename T, typename Info>
-inline int
-sgn(const Boundary_Type type, const T& x, const Info& info) {
-  int sign = sgn_b(type, x, info);
-  if (x == 0 && info.get_boundary_property(type, OPEN)) {
-    return (type == LOWER) ? -1 : 1;
-  }
-  else {
-    return sign;
   }
 }
 

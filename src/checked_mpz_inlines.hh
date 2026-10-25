@@ -137,6 +137,8 @@ is_pinf_mpz(const mpz_class& v) {
 
 PPL_SPECIALIZE_IS_PINF(is_pinf_mpz, mpz_class)
 
+/*! @satisfies PPL-SPEC-000847 Recognizes finite GMP integers and admitted
+    signed infinities, excluding admitted NaNs. */
 template <typename Policy>
 inline bool
 is_int_mpz(const mpz_class& v) {

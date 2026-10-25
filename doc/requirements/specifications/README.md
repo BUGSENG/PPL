@@ -1883,6 +1883,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
    ```text
    TAGFILES = /path/to/requirements.tag=/path/to/strictdoc/html
    GENERATE_REQUIREMENTS = YES
+   GENERATE_XML = YES
    EXTRACT_ANON_NSPACES = YES
    EXTRACT_STATIC = YES
    EXTRACT_PRIVATE = YES
@@ -1938,6 +1939,24 @@ from the annotations. Requirement definitions remain in StrictDoc.
    `FP_FAST_FMA*` to the selected native accumulation path; inspect both the
    fast fused and fallback variants when publishing those contracts. Then run
    Doxygen.
+
+5. Publish the requirement links using the exact symbol identifiers in
+   Doxygen's XML output:
+
+   ```sh
+   python3 /path/to/source/doc/requirements/repair_doxygen_requirements_html.py \
+     /path/to/doxygen/output \
+     --output /path/to/doxygen/output/html/requirements.html
+   ```
+
+   Doxygen can resolve equally named functions, including overloads and test
+   entry points, to the wrong HTML destination, or leave an association as
+   plain text. This step uses the ordered XML associations, checks each exact
+   entity's forward requirement link and its HTML destination, then corrects
+   the requirement relation links. It preserves the original page as
+   `requirements.native.html`. Other HTML pages, source listings and XML
+   remain unchanged. A failed validation stops publication before replacing
+   the page. Run this step once on fresh Doxygen output.
 
 Keep `PPL_NATIVE_FLOAT_INLINE_DEFINITIONS` outside `ENABLED_SECTIONS`.
 Extract the native `Float<long double>` declarations and retain its inline

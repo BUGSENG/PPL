@@ -423,12 +423,19 @@ including one carrying a strict-relation flag, it shall return that value
 unchanged.
 
 ``check_result(r, dir)`` shall return ``r`` unchanged. When ``dir`` is exactly
-``ROUND_NOT_NEEDED``, valid use shall require ``result_relation(r)`` to be
-``VR_EQ``; an assertion-enabled build shall check that precondition. The
-checker shall not translate numerical result codes into exceptions or repair
-an inexact result. For other supported direction values no exact-relation
-precondition shall be imposed by this checker. Both functions shall require
-no initialized library state and shall not change hardware rounding state.
+``ROUND_NOT_NEEDED``, the caller shall independently guarantee that the
+requested numerical result is exact and representable. An assertion-enabled
+build shall reject a reported relation excluding equality: ``VR_EMPTY``,
+``VR_LT``, ``VR_GT`` or ``VR_NE``. It shall accept ``VR_EQ``, ``VR_LE``,
+``VR_GE`` or ``VR_LGE`` as compatible with that precondition, preserving
+the original code. Acceptance of a weak relation shall not establish
+exactness: a backend without usable inexact-status reporting may return a
+relation containing equality and strict alternatives even for an exact
+result. A build defining ``NDEBUG`` shall impose no diagnostic check.
+The checker shall not translate numerical result codes into exceptions or
+repair an inexact result. For other supported direction values no
+exact-relation check shall be imposed by this checker. Both functions shall
+require no initialized library state and shall not change hardware rounding state.
 <<<
 INTERFACE: >>>
 Internal inline interfaces in ``Checked_Number_inlines.hh`` within PPL:
@@ -440,13 +447,28 @@ Internal inline interfaces in ``Checked_Number_inlines.hh`` within PPL:
 
 <<<
 RATIONALE: >>>
-An internal diagnostic check can strengthen observation of an exactness precondition without changing valid numerical results. It does not replace overflow-policy handling.
+A reported relation is a set of possible comparisons between the exact and
+computed results. A set containing equality is compatible with an exactness
+precondition even when the backend cannot establish equality alone. The
+diagnostic rejects contradictory information without replacing the caller's
+exactness and representability guarantees or overflow-policy handling.
 <<<
 VERIFICATION_CRITERIA: >>>
-Enumerate every supported direction and both build modes; check request translation against the documented truth table. Pass all exact-relation normal and special codes for the no-rounding-needed case, and every named result for other directions; require bit-for-bit result preservation. Do not execute assertion-precondition violations in successful-use tests.
+Enumerate every supported direction and both build modes; check request
+translation against the documented truth table. Check all equality-containing
+relations, including exact infinity codes, for bit-for-bit preservation under
+the no-rounding-needed request, and every named result for other directions.
+In isolated assertion-enabled child processes require rejection of every
+relation excluding equality and of a known inexact native operation when
+precise inexact status is available. With only inexact-status reporting
+disabled, retain admitted native floating-point formats and FPU control,
+check exact integer and narrowing conversions and preserve their weak
+backend statuses. Successful numerical-use tests shall satisfy the caller's
+exactness and representability preconditions.
 <<<
 SOURCE: >>>
-``src/Checked_Number_inlines.hh``; ``tests/numericprotocols1.cc``.
+``src/Checked_Number_inlines.hh``; ``tests/numericprotocols1.cc``;
+``tests/numericexactnessnostatus1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -1405,3 +1405,25 @@ bdshapeaffinecachereduction1_LDADD = $(float1_LDADD)
 bdshapeaffineunboundedproducts1_SOURCES = BD_Shape/affineunboundedproducts1.cc
 bdshapeaffineunboundedproducts1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
 bdshapeaffineunboundedproducts1_LDADD = $(float1_LDADD)
+
+TESTS += numericexactnessnostatus1
+check_PROGRAMS += numericexactnessnostatus1
+numericexactnessnostatus1_SOURCES = numericexactnessnostatus1.cc
+numericexactnessnostatus1_LDADD = $(fpu1_LDADD)
+
+TESTS += intervalresultsspec1
+check_PROGRAMS += intervalresultsspec1
+intervalresultsspec1_SOURCES = intervalresultsspec1.cc
+intervalresultsspec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += polyhedronconstraintconversionfailure1
+check_PROGRAMS += polyhedronconstraintconversionfailure1
+polyhedronconstraintconversionfailure1_SOURCES = \
+  polyhedronconstraintconversionfailure1.cc throw_on_allocation.hh
+polyhedronconstraintconversionfailure1_LDADD = $(float1_LDADD)
+polyhedronconstraintconversionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+TESTS += requirementslinks1
+EXTRA_DIST += requirementslinks1

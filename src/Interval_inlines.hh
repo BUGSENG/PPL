@@ -1144,7 +1144,8 @@ Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
     }
   }
   else {
-    return static_cast<I_Result>(assign(UNIVERSE) | I_SINGULARITIES);
+    assign(UNIVERSE);
+    return I_UNIVERSE | I_SINGULARITIES;
   }
   assign_or_swap(lower(), to_lower);
   assign_or_swap(info(), to_info);

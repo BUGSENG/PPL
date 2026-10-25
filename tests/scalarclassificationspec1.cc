@@ -107,11 +107,14 @@ bool equals_integer(I actual, const mpz_class& expected) {
 struct Expected { bool nan; int infinity; int sign; };
 
 template <typename Number>
-bool queries(const Number& source, Expected expected) {
+bool queries(const Number& source, Expected expected, bool finite_integral = true) {
   if (is_not_a_number(source) != expected.nan
       || is_minus_infinity(source) != (expected.infinity < 0)
       || is_plus_infinity(source) != (expected.infinity > 0)
-      || infinity_sign(source) != expected.infinity) return false;
+      || infinity_sign(source) != expected.infinity
+      || is_integer(source)
+           != (!expected.nan && (expected.infinity != 0 || finite_integral)))
+    return false;
   if constexpr (Number_Info<Number>::checked) {
     for (bool nan : {false, true})
       for (bool inf : {false, true})
@@ -183,7 +186,9 @@ bool unbounded_queries(Number& source, Expected expected) {
   if constexpr (std::is_same_v<T, mpq_class>) {
     const mpz_class numerator(Info::value(source).get_num());
     const mpz_class denominator(Info::value(source).get_den());
-    return queries(source, expected)
+    const bool finite_integral = expected.nan || expected.infinity != 0
+      || denominator == 1;
+    return queries(source, expected, finite_integral)
       && Info::value(source).get_num() == numerator
       && Info::value(source).get_den() == denominator;
   }
@@ -261,7 +266,8 @@ bool integer_types(Function function) {
 
 /*! @verifies PPL-SPEC-000846 Checks every eight-bit payload and larger
     native boundaries against independent policy/representation oracles,
-    every selective/default classification and unchanged sources. */
+    every selective/default classification, extended integrality and
+    unchanged sources. */
 bool native_classification() {
   return integer_types([]<typename Number>() { return native_number<Number>(); });
 }
@@ -272,8 +278,8 @@ bool unbounded_type() {
 }
 
 /*! @verifies PPL-SPEC-000847 Checks finite and admitted special GMP values,
-    all selective/default requests, raw/checked predicates, source
-    representation preservation and absence of handler calls. */
+    all selective/default requests, extended integrality, raw/checked
+    predicates, source representation preservation and absence of handler calls. */
 bool gmp_classification() {
   return unbounded_type<mpz_class>() && unbounded_type<mpq_class>();
 }

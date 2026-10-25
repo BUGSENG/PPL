@@ -26,6 +26,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Polyhedron_defs.hh"
 #include <cstddef>
 #include <limits>
+#include <optional>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -76,10 +78,60 @@ namespace Parma_Polyhedra_Library {
     = 0,
   \f]
   where \f$\lambda_1, \lambda_2\f$ can be any real number.
-*/
-template <typename Linear_System1>
+  @satisfies PPL-SPEC-001049 Preserves source constraints across interrupted equality rewrites when enabled. */
+template <typename Linear_System1, bool preserve_on_failure>
 dimension_type
 Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
+  /*! \brief Preserves the authoritative conjunction before equality rewrites.
+
+    A checkpoint is taken only when the existing equality discovery first
+    reaches a possible coefficient rewrite. Exceptional exit restores row
+    ownership and metadata without allocating or invoking invariant checks.
+    Completed inequality deletions preserve the conjunction individually and
+    need no checkpoint. The normal exit releases the retained original rows.
+
+    @satisfies PPL-SPEC-001049
+  */
+  struct Constraint_Checkpoint {
+    Linear_System1* target = nullptr;
+    std::optional<Linear_System1> saved;
+
+    /*! \brief Retains the unmodified row system before its first rewrite.
+        The supplied system is authoritative and nonpending.
+    */
+    void preserve(Linear_System1& source) {
+      saved.emplace(source);
+      target = &source;
+    }
+
+    //! Releases recovery after the simplified system has been completed.
+    void release() noexcept {
+      target = nullptr;
+    }
+
+    /*! \brief Restores the saved conjunction on an exceptional exit.
+
+      Row-vector swap exchanges ownership only. All remaining writes copy
+      scalar metadata; the discarded partial rows remain safely destructible.
+    */
+    ~Constraint_Checkpoint() noexcept {
+      if (target != nullptr) {
+        auto& current = target->sys;
+        auto& original = saved->sys;
+        current.rows.m_swap(original.rows);
+        current.space_dimension_ = original.space_dimension_;
+        current.row_topology = original.row_topology;
+        current.index_first_pending = original.index_first_pending;
+        current.sorted = original.sorted;
+        current.representation_ = original.representation_;
+      }
+    }
+  };
+  struct No_Checkpoint {};
+  [[maybe_unused]] std::conditional_t<preserve_on_failure,
+                                      Constraint_Checkpoint, No_Checkpoint>
+    checkpoint;
+
   dimension_type num_rows = sys.num_rows();
   const dimension_type num_cols_sat = sat.num_columns();
 
@@ -108,11 +160,22 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
 
   bool sys_sorted = sys.is_sorted();
 
+  if constexpr (preserve_on_failure) {
+    if (num_lines_or_equalities != 0) {
+      checkpoint.preserve(sys);
+    }
+  }
+
   // Computing the number of saturators for each inequality,
   // possibly identifying and swapping those that happen to be
   // equalities (see Proposition above).
   for (dimension_type i = num_lines_or_equalities; i < num_rows; ++i) {
     if (sat[i].empty()) {
+      if constexpr (preserve_on_failure) {
+        if (num_lines_or_equalities == 0) {
+          checkpoint.preserve(sys);
+        }
+      }
       // The constraint `sys_rows[i]' is saturated by all the generators.
       // Thus, either it is already an equality or it can be transformed
       // to an equality (see Proposition above).
@@ -335,6 +398,9 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
   // The returned value is the number of irredundant equalities i.e.,
   // the rank of the sub-system of `sys' containing only equalities.
   // (See the Introduction for definition of lineality space dimension.)
+  if constexpr (preserve_on_failure) {
+    checkpoint.release();
+  }
   return num_lines_or_equalities;
 }
 
