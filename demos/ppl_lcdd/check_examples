@@ -32,7 +32,7 @@ workdir=$(pwd)/"check lcdd examples.$$"
 trap 'rm -rf "$workdir"' 0
 trap 'exit 1' 1 2 3 15
 : >"$obtained"
-processed=no
+: >"$workdir/selected names"
 for path in "$examples"/*.ext "$examples"/*.ine; do
   test -f "$path" || continue
   file=${path##*/}
@@ -41,7 +41,23 @@ for path in "$examples"/*.ext "$examples"/*.ine; do
     if test "$file" = "$excluded"; then skip=yes; break; fi
   done <"$tough"
   test "$skip" = no || continue
-  processed=yes
+  printf '%s\n' "$file" >>"$workdir/selected names"
+done
+if test ! -s "$workdir/selected names"; then
+  echo 'No lcdd examples were checked.' >&2
+  exit 1
+fi
+# Check the reference set before starting potentially expensive conversions.
+# Strip only the digest suffix, preserving spaces within example names.
+sed 's/  [^ ][^ ]*  -$//' "$expected" >"$workdir/reference names"
+if ! cmp "$workdir/reference names" "$workdir/selected names" \
+    >/dev/null 2>&1; then
+  echo 'Example selection does not match reference names.' >&2
+  diff "$workdir/reference names" "$workdir/selected names" >&2 || :
+  exit 1
+fi
+while IFS= read -r file; do
+  path="$examples/$file"
   case_dir="$workdir/case"
   mkdir "$case_dir"
   echo "ppl_lcdd $path"
@@ -75,9 +91,5 @@ for path in "$examples"/*.ext "$examples"/*.ine; do
   printf '%s  ' "$file" >>"$obtained"
   cat "$case_dir/digest" >>"$obtained"
   rm -rf "$case_dir"
-done
-if test "$processed" = no; then
-  echo 'No lcdd examples were checked.' >&2
-  exit 1
-fi
+done <"$workdir/selected names"
 cmp "$obtained" "$expected"

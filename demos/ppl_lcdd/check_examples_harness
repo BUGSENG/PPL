@@ -38,6 +38,9 @@ cat >"$workdir/mock producer" <<'EOF'
 #!/bin/sh
 set -eu
 input=$1
+if test -n "${LCDD_MOCK_MARKER-}"; then
+  : >"$LCDD_MOCK_MARKER"
+fi
 case $LCDD_MOCK_CASE in
   missing) exit 0 ;;
   partial)
@@ -84,9 +87,32 @@ check () {
   cat "$workdir/diagnostics" >&2
   exit 1
 }
+check_reference_mismatch () {
+  check fail "$@"
+  if test -e "$LCDD_MOCK_MARKER"; then
+    echo 'Producer ran before the reference mismatch was rejected.' >&2
+    exit 1
+  fi
+  grep 'Example selection does not match reference names.' \
+    "$workdir/diagnostics" >/dev/null
+}
+cp "$workdir/expected digests" "$workdir/original references"
 for LCDD_MOCK_MODE in file directory; do
   export LCDD_MOCK_MODE
   LCDD_MOCK_CASE=good; export LCDD_MOCK_CASE
+  LCDD_MOCK_MARKER="$workdir/producer invoked"; export LCDD_MOCK_MARKER
+  # Missing, extra and reordered references must fail before any conversion.
+  sed '$d' "$workdir/original references" >"$workdir/expected digests"
+  check_reference_mismatch "$@"
+  cp "$workdir/original references" "$workdir/expected digests"
+  printf 'absent.ext  00000000000000000000000000000000  -\n' \
+    >>"$workdir/expected digests"
+  check_reference_mismatch "$@"
+  sed -n '2p' "$workdir/original references" >"$workdir/expected digests"
+  sed -n '1p' "$workdir/original references" >>"$workdir/expected digests"
+  check_reference_mismatch "$@"
+  cp "$workdir/original references" "$workdir/expected digests"
+  unset LCDD_MOCK_MARKER
   check pass "$@"
   LCDD_MOCK_CASE=partial; check 23 "$@"
   LCDD_MOCK_CASE=after-output; check 23 "$@"
