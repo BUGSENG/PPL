@@ -194,6 +194,38 @@ GMP with it, select that toolchain and GMP installation together:
     --with-cxx=/path/to/toolchain/bin/c++ \
     --with-gmp=/path/to/gmp
 
+PowerPC64 ELFv2 Exception Runtime
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Some LLVM libunwind implementations fail to restore nonvolatile vector
+registers when resuming after a C++ exception.  This can corrupt live C++
+values, including during recovery from an allocation failure.  The compiler
+version and library filename alone do not identify an affected runtime.
+See LLVM issue 231806:
+
+  https://github.com/llvm/llvm-project/issues/231806
+
+Use a corrected exception runtime or a compatible GNU unwinder.  On the
+affected FreeBSD configuration, selecting the GNU unwinder installed by
+the GCC 15 port allowed the failing PPL tests to pass without changing
+their executables or the base libc++ and libcxxrt libraries.  For example,
+for an uninstalled shared build with GMP in /usr/local:
+
+  ppl_build=/absolute/path/to/ppl-build
+  ppl_run_libs="/usr/local/lib/gcc15:$ppl_build/src/.libs:/usr/local/lib"
+  env LD_LIBRARY_PATH="$ppl_run_libs" gmake -C "$ppl_build" check
+
+Verify the selected libraries using the same environment:
+
+  env LD_LIBRARY_PATH="$ppl_run_libs" \
+    ldd "$ppl_build/tests/.libs/bdshapeaffineallocationsspec1"
+
+The output should select libppl from the matching build and libgcc_s.so.1
+from /usr/local/lib/gcc15.  Adjust the paths for the installed compiler,
+PPL build and GMP libraries.  This selection applies only to the command
+and its children; affected client applications also need a working
+exception runtime.  Keep the exception and allocation-failure tests enabled.
+
 Intel LLVM C/C++ Compilers
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
