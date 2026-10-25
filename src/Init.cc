@@ -137,7 +137,7 @@ namespace {
 
 int
 ppl_test_rounding() {
-  if ((*ppl_setround_function_p)(FE_DOWNWARD) != 0) {
+  if ((*PPL::Implementation::ppl_setround_function_p)(FE_DOWNWARD) != 0) {
     return 255;
   }
 
@@ -148,7 +148,7 @@ ppl_test_rounding() {
   pd[0] = pd1 / d2;
   pl[0] = pl1 / l2;
 
-  if ((*ppl_setround_function_p)(FE_UPWARD) != 0) {
+  if ((*PPL::Implementation::ppl_setround_function_p)(FE_UPWARD) != 0) {
     return 255;
   }
 
@@ -159,7 +159,7 @@ ppl_test_rounding() {
   pd[1] = pd1 / d2;
   pl[1] = pl1 / l2;
 
-  return (*ppl_check_function_p)();
+  return (*PPL::Implementation::ppl_check_function_p)();
 }
 
 } // namespace

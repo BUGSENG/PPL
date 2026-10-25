@@ -368,7 +368,10 @@ swi_coefficient_conversion_legacy_SOURCES = swi_coefficient_conversion1.cc
 swi_coefficient_conversion_legacy_CPPFLAGS = $(AM_CPPFLAGS) -DPLVERSION=50799
 swi_coefficient_conversion_legacy_LDADD = $(float1_LDADD)
 
-check_LIBRARIES = libppl_tests.a
+# Compile the optional startup verifier without changing runtime test setup.
+check_LIBRARIES = libppl_tests.a libppl_arm_startup_lookup.a
+
+libppl_arm_startup_lookup_a_SOURCES = armstartuplookup1.cc
 
 libppl_tests_a_SOURCES = \
 files.hh \
