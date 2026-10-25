@@ -560,6 +560,42 @@ bool strict_no_rounding_native_accumulation_results() {
 }
 
 
+/*! @verifies PPL-SPEC-000523 Checks complete-expression relations for
+    inexact intermediate products at admitted upward hardware entry. */
+bool configured_accumulation_relations_at_upward_entry() {
+  const Environment_Guard saved;
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0) {
+    return false;
+  }
+  return all_formats([]<typename F>() {
+           const F neighbor = std::nextafter(F(1), F(2));
+           const F step = neighbor - F(1);
+           const F cancellation = -(step * step);
+           for (unsigned operation = 0; operation != 2; ++operation) {
+             const Triple<F> witness{cancellation, neighbor,
+                                     operation == 0 ? neighbor : -neighbor};
+             const Triple<F> exact{F(3), F(2), F(2)};
+             for (Rounding_Dir direction :
+                  {ROUND_DOWN | ROUND_STRICT_RELATION,
+                   ROUND_UP | ROUND_STRICT_RELATION,
+                   ROUND_IGNORE | ROUND_STRICT_RELATION}) {
+               if (!all_forms<F>(
+                       [&]<typename To, typename Left, typename Right>() {
+                         return accumulation_forms<To, Left, Right>(
+                                    witness, operation, direction) &&
+                                accumulation_forms<To, Left, Right>(
+                                    exact, operation, direction);
+                       })) {
+                 return false;
+               }
+             }
+           }
+           return true;
+         }) &&
+         std::fegetround() == FE_UPWARD;
+}
+
+
 #endif
 
 struct Test { const char* name; bool (*function)(); };
@@ -578,6 +614,7 @@ int main() {
 
     {"actual_classes_of_native_accumulation_range_results", actual_classes_of_native_accumulation_range_results},
     {"strict_no_rounding_native_accumulation_results", strict_no_rounding_native_accumulation_results},
+    {"configured_accumulation_relations_at_upward_entry", configured_accumulation_relations_at_upward_entry},
 };
   bool all_succeeded = true;
   for (const Test& test : tests) {

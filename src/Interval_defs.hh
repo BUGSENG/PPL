@@ -494,21 +494,25 @@ public:
     if (is_empty()) {
       return;
     }
-    if (lower_is_open() && !lower_is_boundary_infinity()) {
-      add_assign_r(lower(), lower(), Boundary(1), ROUND_DOWN);
-      floor_assign_r(lower(), lower(), ROUND_DOWN);
-      info().set_boundary_property(LOWER, OPEN, false);
+    if (!lower_is_boundary_infinity()) {
+      if (lower_is_open()) {
+        add_assign_r(lower(), lower(), Boundary(1), ROUND_DOWN);
+        floor_assign_r(lower(), lower(), ROUND_DOWN);
+        info().set_boundary_property(LOWER, OPEN, false);
+      }
+      else {
+        ceil_assign_r(lower(), lower(), ROUND_DOWN);
+      }
     }
-    else {
-      ceil_assign_r(lower(), lower(), ROUND_DOWN);
-    }
-    if (upper_is_open() && !upper_is_boundary_infinity()) {
-      sub_assign_r(upper(), upper(), Boundary(1), ROUND_UP);
-      ceil_assign_r(upper(), upper(), ROUND_UP);
-      info().set_boundary_property(UPPER, OPEN, false);
-    }
-    else {
-      floor_assign_r(upper(), upper(), ROUND_UP);
+    if (!upper_is_boundary_infinity()) {
+      if (upper_is_open()) {
+        sub_assign_r(upper(), upper(), Boundary(1), ROUND_UP);
+        ceil_assign_r(upper(), upper(), ROUND_UP);
+        info().set_boundary_property(UPPER, OPEN, false);
+      }
+      else {
+        floor_assign_r(upper(), upper(), ROUND_UP);
+      }
     }
   }
 
@@ -922,8 +926,8 @@ private:
     return join_assign(tmp);
   }
 
-  Boundary lower_;
-  Boundary upper_;
+  Boundary lower_{};
+  Boundary upper_{};
 };
 
 //! Swaps \p x with \p y.

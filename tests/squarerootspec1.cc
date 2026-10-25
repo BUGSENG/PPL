@@ -496,6 +496,100 @@ struct Test {
   bool (*function)();
 };
 
+bool rational_root_request_profile(bool exactness) {
+  const Precision_Guard precision_saved;
+  const Environment_Guard environment_saved;
+  if (!environment_saved.valid())
+    return false;
+  const mpq_class sources[] = {
+      mpq_class(0), mpq_class(1), mpq_class(2), mpq_class(4),
+      fraction(5, 2), fraction(15, 4), fraction(10, 39), fraction(39, 10),
+      fraction(1, 2), fraction(1, 4), fraction(1, 9), fraction(4, 9),
+      fraction(9, 4), fraction(16, 25), fraction(25, 16)};
+  for (int hardware : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(hardware) != 0)
+      continue;
+    for (unsigned precision : {0U, 1U, 4U, 16U}) {
+      set_irrational_precision(precision);
+      const mpz_class scale(mpz_class(1) << precision);
+      for (const mpq_class& source : sources) {
+        const mpq_class entry(source);
+        const mpq_class lower(root_bound(entry, precision, false));
+        const mpq_class upper(root_bound(entry, precision, true));
+        if (lower > upper || lower * lower > entry || upper * upper < entry)
+          return false;
+        for (Rounding_Dir direction : directions) {
+          if (round_not_needed(direction) != exactness ||
+              (exactness && lower != upper))
+            continue;
+          for (bool in_place : {false, true}) {
+            mpq_class donor(entry), output(in_place ? entry : mpq_class(7, 13));
+            const Result status = in_place
+                ? sqrt_assign_r(output, output, direction)
+                : sqrt_assign_r(output, donor, direction);
+            if (!canonical(output) || output < 0 || donor != entry ||
+                !valid_root_relation(entry, output, status) ||
+                (output.get_num() > scale && output.get_den() > scale) ||
+                irrational_precision() != precision ||
+                std::fegetround() != hardware)
+              return false;
+            if (source == 0) {
+              if (output != 0 || status != V_EQ)
+                return false;
+            } else if (exactness) {
+              if (output != lower || output * output != entry)
+                return false;
+#ifdef NDEBUG
+              if (status != V_EQ && status != V_LGE)
+                return false;
+#else
+              if (status != V_EQ)
+                return false;
+#endif
+              if (round_strict_relation(direction) && status != V_EQ)
+                return false;
+            } else {
+              if (round_ignore(direction)) {
+                if (output != lower && output != upper)
+                  return false;
+              } else if (output != (round_up(direction) ? upper : lower)) {
+                return false;
+              }
+              if (round_strict_relation(direction)) {
+                const mpq_class square(output * output);
+                const Result expected = square == entry ? V_EQ
+                                        : square < entry ? V_GT : V_LT;
+                if (status != expected)
+                  return false;
+              } else if (!round_ignore(direction) &&
+                         status != (round_up(direction) ? V_LE : V_GE)) {
+                return false;
+              }
+            }
+            output = 13;
+            if (donor != entry)
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000502 Checks delegated and directed rational root
+    relations from independent squared grid bounds on both sides of one,
+    with entry aliases, canonical values and hardware/precision frames. */
+bool delegated_rational_root_relations() {
+  return rational_root_request_profile(false);
+}
+
+/*! @verifies PPL-SPEC-000502 Checks exact roots on the selected direct and
+    reciprocal grids under bare and strict no-rounding-needed requests. */
+bool selected_grid_exact_root_requests() {
+  return rational_root_request_profile(true);
+}
+
 } // namespace
 
 int
@@ -505,6 +599,8 @@ main() {
 #endif
   const Test tests[] = {
     {"rational_square_roots", rational_square_roots},
+    {"delegated_rational_root_relations", delegated_rational_root_relations},
+    {"selected_grid_exact_root_requests", selected_grid_exact_root_requests},
     {"precision_selection", precision_selection},
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     {"native_square_roots", native_square_roots},

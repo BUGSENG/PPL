@@ -79,15 +79,39 @@ Swapping_Vector<T>::reserve(dimension_type new_capacity) {
 template <typename T>
 inline void
 Swapping_Vector<T>::resize(dimension_type new_size) {
-  reserve(new_size);
-  impl.resize(new_size);
+  const dimension_type old_size = impl.size();
+  try {
+    reserve(new_size);
+    impl.resize(new_size);
+  }
+  catch (...) {
+    while (impl.size() > old_size) {
+      impl.pop_back();
+    }
+    throw;
+  }
 }
 
 template <typename T>
 inline void
 Swapping_Vector<T>::resize(dimension_type new_size, const T& x) {
-  reserve(new_size);
-  impl.resize(new_size, x);
+  const dimension_type old_size = impl.size();
+  try {
+    if (new_size > impl.capacity()) {
+      const T entry_value(x);
+      reserve(new_size);
+      impl.resize(new_size, entry_value);
+    }
+    else {
+      impl.resize(new_size, x);
+    }
+  }
+  catch (...) {
+    while (impl.size() > old_size) {
+      impl.pop_back();
+    }
+    throw;
+  }
 }
 
 template <typename T>
@@ -142,8 +166,14 @@ Swapping_Vector<T>::back() const {
 template <typename T>
 inline void
 Swapping_Vector<T>::push_back(const T& x) {
-  reserve(size() + 1);
-  impl.push_back(x);
+  if (impl.size() == impl.capacity()) {
+    const T entry_value(x);
+    reserve(size() + 1);
+    impl.push_back(entry_value);
+  }
+  else {
+    impl.push_back(x);
+  }
 }
 
 template <typename T>

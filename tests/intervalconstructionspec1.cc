@@ -24,6 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Rational_Interval.hh"
 #include "Integer_Interval.hh"
 #include <array>
+#include <cfenv>
+#include <cstdint>
 #include <iostream>
 #include <vector>
 using namespace Parma_Polyhedra_Library;
@@ -262,6 +264,95 @@ bool endpoint_extension() {
   value.upper_extend(Unread_Constraint(V_LGE));
   return value.is_universe();
 }
+struct Payload_Policy : Checked_Number_Transparent_Policy<int32_t> {
+  [[maybe_unused]] static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
+};
+
+template <typename I>
+bool payload_bounds(const I& value, int lower, int upper) {
+  return value.OK() && !value.is_empty() &&
+         !value.lower_is_boundary_infinity() &&
+         !value.upper_is_boundary_infinity() && value.lower() == lower &&
+         value.upper() == upper && !value.lower_is_open() &&
+         !value.upper_is_open();
+}
+
+template <typename B>
+struct Payload_Info_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool store_special = !std::numeric_limits<B>::has_infinity;
+};
+
+template <typename B> bool inactive_payload_type() {
+  using I = Interval<B, Interval_Info_Bitset<unsigned, Payload_Info_Policy<B>>>;
+  I universe(UNIVERSE), empty(EMPTY);
+  I universe_copy(universe), empty_copy(empty);
+  if (!universe_copy.OK() || !universe_copy.is_universe() || !empty_copy.OK() ||
+      !empty_copy.is_empty())
+    return false;
+  I finite(UNIVERSE);
+  finite.add_constraint(i_constraint(GREATER_OR_EQUAL, 1));
+  finite.add_constraint(i_constraint(LESS_OR_EQUAL, 4));
+  universe.m_swap(finite);
+  if (!payload_bounds(universe, 1, 4) || !finite.OK() || !finite.is_universe())
+    return false;
+  empty_copy.m_swap(universe_copy);
+  if (!empty_copy.OK() || !empty_copy.is_universe() || !universe_copy.OK() ||
+      !universe_copy.is_empty())
+    return false;
+  finite.add_constraint(i_constraint(GREATER_OR_EQUAL, 2));
+  finite.add_constraint(i_constraint(LESS_OR_EQUAL, 3));
+  if (!payload_bounds(finite, 2, 3))
+    return false;
+  I lower(UNIVERSE);
+  lower.add_constraint(i_constraint(GREATER_OR_EQUAL, 2));
+  I lower_copy(lower);
+  if (!lower_copy.OK() || lower_copy.is_empty() ||
+      lower_copy.lower_is_boundary_infinity() || lower_copy.lower() != 2 ||
+      !lower_copy.upper_is_boundary_infinity())
+    return false;
+  lower_copy.add_constraint(i_constraint(LESS_OR_EQUAL, 1));
+  if (!lower_copy.OK() || !lower_copy.is_empty() || !lower.OK() ||
+      lower.lower() != 2 || !lower.upper_is_boundary_infinity())
+    return false;
+  I singleton(UNIVERSE);
+  singleton.add_constraint(i_constraint(EQUAL, 0));
+  return payload_bounds(singleton, 0, 0);
+}
+
+/*! @verifies PPL-SPEC-000701 Checks initialized interval copies and activation
+    of finite bounds after empty, universe and ray construction.
+    @verifies PPL-SPEC-000706 Checks swaps of independent interval values with
+    inactive and active endpoint payloads. */
+bool inactive_payload_copy_swap_and_activation() {
+  const int incoming = std::fegetround();
+  struct Restore {
+    int mode;
+    ~Restore() {
+      std::fesetround(mode);
+    }
+  } restore{incoming};
+  if (incoming == -1 || std::fesetround(FE_UPWARD) != 0 ||
+      !inactive_payload_type<char>() || !inactive_payload_type<int>() ||
+      !inactive_payload_type<mpz_class>() ||
+      !inactive_payload_type<mpq_class>() ||
+      !inactive_payload_type<Checked_Number<int32_t, Payload_Policy>>())
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!inactive_payload_type<float>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!inactive_payload_type<double>())
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!inactive_payload_type<long double>())
+    return false;
+#endif
+  return std::fegetround() == FE_UPWARD;
+}
+
 }
 int main() {
   try {
@@ -269,6 +360,7 @@ int main() {
     if(!constraint_refinement()){std::cerr<<"constraint refinement failed\n";return 1;}
     if(!endpoint_extension()){std::cerr<<"endpoint extension failed\n";return 1;}
     if(!outward_integer_cutoffs()){std::cerr<<"outward integer cutoffs failed\n";return 1;}
+    if(!inactive_payload_copy_swap_and_activation()){std::cerr<<"inactive payload copy/swap failed\n";return 1;}
   }
   catch(...){std::cerr<<"unexpected constraint cutoff evaluation or numerical exception\n";return 1;}
   return 0;

@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Rational_Interval.hh"
 #include "Integer_Interval.hh"
 #include <limits>
+#include <memory>
 #include <array>
 #include <iostream>
 #include <vector>
@@ -320,9 +321,214 @@ bool extended_quantifiers() {
   return true;
 }
 #endif
+struct Shared_Refinement_Info : Rational_Interval_Info {
+  Shared_Refinement_Info() = default;
+  static inline unsigned copies = 0;
+  Shared_Refinement_Info(const Shared_Refinement_Info& x)
+      : Rational_Interval_Info(x) {
+    ++copies;
+  }
+  Shared_Refinement_Info& operator=(const Shared_Refinement_Info&) = default;
+  Shared_Refinement_Info* operator&() {
+    return nullptr;
+  }
+  const Shared_Refinement_Info* operator&() const {
+    return nullptr;
+  }
+};
+using Tracked_Interval = Interval<mpq_class, Shared_Refinement_Info>;
+struct Refinement_Padding {
+  virtual ~Refinement_Padding() = default;
+  int value = 23;
+};
+struct Derived_Refinement : Refinement_Padding, Tracked_Interval {
+  Derived_Refinement() : Tracked_Interval(UNIVERSE) {
+  }
+};
+[[maybe_unused]] bool f_OK(const Derived_Refinement& value) {
+  return static_cast<const Tracked_Interval&>(value).OK();
+}
+
+template <typename B>
+struct Shared_Info_Refinement : Interval<B, Shared_Refinement_Info> {
+  using Base = Interval<B, Shared_Refinement_Info>;
+  Shared_Refinement_Info& external;
+  explicit Shared_Info_Refinement(Shared_Refinement_Info& info)
+      : Base(UNIVERSE), external(info) {
+  }
+};
+template <typename B> bool f_OK(const Shared_Info_Refinement<B>& value) {
+  return static_cast<const typename Shared_Info_Refinement<B>::Base&>(value)
+      .OK();
+}
+template <typename B>
+const Shared_Refinement_Info& f_info(const Shared_Info_Refinement<B>& value) {
+  return value.external;
+}
+
+struct Prvalue_Info_Refinement : Tracked_Interval {
+  Prvalue_Info_Refinement() : Tracked_Interval(UNIVERSE) {
+  }
+};
+[[maybe_unused]] bool f_OK(const Prvalue_Info_Refinement& value) {
+  return static_cast<const Tracked_Interval&>(value).OK();
+}
+Shared_Refinement_Info f_info(const Prvalue_Info_Refinement& value) {
+  return value.info();
+}
+
+template <typename To, typename From>
+bool shared_metadata_finite_refinement(Relation_Symbol relation, bool shared) {
+  using I = Interval<To, Shared_Refinement_Info>;
+  I receiver(UNIVERSE);
+  receiver.add_constraint(i_constraint(GREATER_OR_EQUAL, 1));
+  receiver.add_constraint(i_constraint(LESS_OR_EQUAL, 4));
+  Shared_Refinement_Info separate_info(receiver.info());
+  Shared_Info_Refinement<From> witness(shared ? receiver.info() : separate_info);
+  witness.add_constraint(i_constraint(GREATER_OR_EQUAL, 2));
+  witness.add_constraint(i_constraint(LESS_OR_EQUAL, 3));
+  Shared_Refinement_Info::copies = 0;
+  receiver.refine_existential(relation, witness);
+  if (Shared_Refinement_Info::copies != 0 || !receiver.OK() ||
+      receiver.is_empty() || receiver.lower_is_boundary_infinity() ||
+      receiver.upper_is_boundary_infinity() || witness.lower() != 2 ||
+      witness.upper() != 3)
+    return false;
+  return relation == LESS_THAN
+             ? receiver.lower() == 1 && receiver.upper() == 3 &&
+                   !receiver.lower_is_open() && receiver.upper_is_open()
+             : receiver.lower() == 2 && receiver.upper() == 4 &&
+                   receiver.lower_is_open() && !receiver.upper_is_open();
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename F> bool extended_strict_self_refinement() {
+  const F infinity = std::numeric_limits<F>::infinity();
+  const std::array<Extended_Model<F>, 8> values{{
+      {-infinity, infinity, false, false, false},
+      {-infinity, infinity, true, true, false},
+      {-infinity, F(2), true, false, false},
+      {F(1), infinity, false, true, false},
+      {-infinity, -infinity, false, false, false},
+      {infinity, infinity, false, false, false},
+      {F(1), F(2), false, false, false},
+      {F(0), F(0), false, false, true}}};
+  for (const auto& original : values) {
+    for (Relation_Symbol relation : {LESS_THAN, GREATER_THAN}) {
+      auto actual = ext_interval(original);
+      auto expected = original;
+      if (expected.lo == expected.hi)
+        expected.empty = true;
+      else if (relation == LESS_THAN)
+        expected.open_hi = true;
+      else
+        expected.open_lo = true;
+      actual.refine_existential(relation, actual);
+      if (!actual.OK() || actual.is_empty() != expected.empty)
+        return false;
+      if (!expected.empty &&
+          (actual.lower() != expected.lo || actual.upper() != expected.hi ||
+           actual.lower_is_open() != expected.open_lo ||
+           actual.upper_is_open() != expected.open_hi))
+        return false;
+    }
+  }
+  return true;
+}
+#endif
+
+/*! @verifies PPL-SPEC-000716 Checks strict existential self-refinement against
+    independent real predicates, including finite, empty and unbounded values. */
+bool strict_self_refinement_uses_entry_metadata() {
+  for (const Model& original : models()) {
+    for (unsigned r : {0U, 2U}) {
+      Rational_Interval self = interval(original);
+      Rational_Interval distinct = interval(original);
+      const Rational_Interval witness = interval(original);
+      self.refine_existential(relations[r], self);
+      distinct.refine_existential(relations[r], witness);
+      const Model expected = refined(original, original, r, false);
+      if (!matches(self, expected) || !matches(distinct, expected) ||
+          !matches(witness, original))
+        return false;
+    }
+  }
+#if PPL_SUPPORTED_FLOAT
+  if (!extended_strict_self_refinement<float>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!extended_strict_self_refinement<double>())
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!extended_strict_self_refinement<long double>())
+    return false;
+#endif
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000716 Checks strict refinement with shared metadata,
+    adjusted interval bases, overloaded address operators and value adapters. */
+bool strict_refinement_shared_metadata_adapters() {
+  for (Relation_Symbol relation : {LESS_THAN, GREATER_THAN}) {
+    Tracked_Interval self(UNIVERSE);
+    self.lower() = 7;
+    self.upper() = 9;
+    Shared_Refinement_Info::copies = 0;
+    self.refine_existential(relation, self);
+    if (Shared_Refinement_Info::copies != 0 || !self.OK() ||
+        !self.is_universe())
+      return false;
+    Derived_Refinement derived;
+    derived.lower() = 7;
+    derived.upper() = 9;
+    Tracked_Interval& base = derived;
+    Shared_Refinement_Info::copies = 0;
+    base.refine_existential(relation, derived);
+    if (Shared_Refinement_Info::copies != 0 || !base.OK() ||
+        !base.is_universe() || derived.value != 23)
+      return false;
+    Tracked_Interval distinct(UNIVERSE), separate(UNIVERSE);
+    Shared_Refinement_Info::copies = 0;
+    distinct.refine_existential(relation, separate);
+    if (Shared_Refinement_Info::copies != 0 || !distinct.OK() ||
+        !distinct.is_universe() || !separate.OK() || !separate.is_universe())
+      return false;
+    Tracked_Interval distinct_base(UNIVERSE);
+    Shared_Refinement_Info::copies = 0;
+    distinct_base.refine_existential(relation, derived);
+    if (Shared_Refinement_Info::copies != 0 || !distinct_base.OK() ||
+        !distinct_base.is_universe() || !base.OK() || !base.is_universe() ||
+        derived.value != 23)
+      return false;
+    for (bool shared : {false, true}) {
+      if (!shared_metadata_finite_refinement<mpq_class, int>(relation, shared) ||
+          !shared_metadata_finite_refinement<int, mpq_class>(relation, shared) ||
+          !shared_metadata_finite_refinement<char, mpq_class>(relation, shared))
+        return false;
+    }
+    Prvalue_Info_Refinement source;
+    source.lower() = 7;
+    source.upper() = 9;
+    Tracked_Interval target(UNIVERSE);
+    target.lower() = 3;
+    target.upper() = 4;
+    Shared_Refinement_Info::copies = 0;
+    target.refine_existential(relation, source);
+    if (!target.OK() ||
+        !target.is_universe() || !source.OK() || !source.is_universe() ||
+        source.lower() != 7 || source.upper() != 9)
+      return false;
+  }
+  return true;
+}
+
 }
 int main() {
   if(!existential_refinement()) return 1;
+  if(!strict_self_refinement_uses_entry_metadata()){std::cerr<<"strict self-refinement failed\n";return 1;}
+  if(!strict_refinement_shared_metadata_adapters()){std::cerr<<"shared metadata refinement failed\n";return 1;}
   if(!universal_refinement()) return 1;
   if(!mixed_integer_receivers()){std::cerr<<"mixed integer receivers failed\n";return 1;}
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE

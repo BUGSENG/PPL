@@ -471,9 +471,13 @@ Interval<To_Boundary, To_Info>
       if (lt(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x))) {
         return combine(V_EQ, V_EQ);
       }
-      info().clear_boundary_properties(UPPER);
+      const auto& source_info = f_info(x);
+      if (static_cast<const void*>(std::addressof(info()))
+          != static_cast<const void*>(std::addressof(source_info))) {
+        info().clear_boundary_properties(UPPER);
+      }
       Boundary_NS::assign(UPPER, upper(), info(),
-                          UPPER, f_upper(x), f_info(x), true);
+                          UPPER, f_upper(x), source_info, true);
       return I_ANY;
     }
   case LESS_OR_EQUAL:
@@ -491,9 +495,13 @@ Interval<To_Boundary, To_Info>
       if (gt(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x))) {
         return combine(V_EQ, V_EQ);
       }
-      info().clear_boundary_properties(LOWER);
+      const auto& source_info = f_info(x);
+      if (static_cast<const void*>(std::addressof(info()))
+          != static_cast<const void*>(std::addressof(source_info))) {
+        info().clear_boundary_properties(LOWER);
+      }
       Boundary_NS::assign(LOWER, lower(), info(),
-                          LOWER, f_lower(x), f_info(x), true);
+                          LOWER, f_lower(x), source_info, true);
       return I_ANY;
     }
   case GREATER_OR_EQUAL:
