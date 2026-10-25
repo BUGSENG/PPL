@@ -108,6 +108,7 @@ if ASSERTIONS_ENABLED
 TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED = \
 ccc6.ext \
 ccp6.ext \
+cp6.ext \
 cut32_16.ext \
 cyclic16-10.ext \
 reg600-5_m.ext \
