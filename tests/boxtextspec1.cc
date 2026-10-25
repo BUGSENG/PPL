@@ -410,14 +410,70 @@ bool rational_memory_accounting() {
   }
   return !Box_Allocation::exhausted&&Box_Allocation::live_bytes()==0;
 }
+/*! @verifies PPL-SPEC-000971 Checks contradictory status is propagated as a
+    rejected box record and valid assignment restores a usable value. */
+bool contradictory_status_rejects_box_records() {
+  const Core_Box source = box<Rational_Interval>(products[3]);
+  std::ostringstream output;
+  source.ascii_dump(output);
+  const std::string record = output.str();
+  const std::size_t payload = record.find("space_dim");
+  if (payload == std::string::npos)
+    return false;
+  for (const Product& prior : products) {
+    Core_Box receiver = box<Rational_Interval>(prior);
+    std::istringstream input("+EUP +EM +UN " + record.substr(payload));
+    std::ostringstream diagnostic;
+    bool accepted;
+    {
+      struct Restore {
+        std::streambuf* previous;
+        ~Restore() {
+          std::cerr.rdbuf(previous);
+        }
+      } restore{std::cerr.rdbuf(diagnostic.rdbuf())};
+      accepted = receiver.ascii_load(input);
+    }
+    if (accepted)
+      return false;
+    receiver = source;
+    if (!matches(receiver, products[3]) || !matches(source, products[3]))
+      return false;
+  }
+  const Native_Box native_source = box<Native_Interval>(products[3]);
+  std::ostringstream native_record;
+  native_source.ascii_dump(native_record);
+  Native_Box native_receiver(1, EMPTY);
+  std::istringstream invalid("+EUP +EM +UN NEXT");
+  std::ostringstream diagnostic;
+  bool accepted;
+  {
+    struct Restore {
+      std::streambuf* previous;
+      ~Restore() {
+        std::cerr.rdbuf(previous);
+      }
+    } restore{std::cerr.rdbuf(diagnostic.rdbuf())};
+    accepted = native_receiver.ascii_load(invalid);
+  }
+  std::string next;
+  if (accepted || !(invalid >> next) || next != "NEXT")
+    return false;
+  std::istringstream replacement(native_record.str());
+  return native_receiver.ascii_load(replacement) &&
+         matches(native_receiver, products[3]) &&
+         matches(native_source, products[3]);
+}
+
 }
 int main() {
   Formatter_Guard restore;
   Variable::set_output_function(Variable::default_output_function);
-  const std::array<bool(*)(),10> groups{{readable_presentation,presentation_failures,
+  const std::array<bool(*)(),11> groups{{readable_presentation,presentation_failures,
     machine_roundtrips,native_inactive_records,machine_rejections_and_reuse,
     machine_output_failures,machine_allocation_failure,native_memory_accounting,rational_memory_accounting,
-    [](){return Box_Allocation::live_bytes()==0&&!Box_Allocation::enabled;}}};
+    [](){return Box_Allocation::live_bytes()==0&&!Box_Allocation::enabled;},
+    contradictory_status_rejects_box_records}};
   for(std::size_t n=0;n<groups.size();++n)if(!groups[n]()) {
     std::cerr<<"box text/memory group "<<n+1<<" failed\n";return 1;
   }

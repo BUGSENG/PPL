@@ -666,6 +666,115 @@ bool equality_conversion_with_explicit_modulus() {
   return true;
 }
 
+bool congruence_fields_unchanged(const Congruence& value,
+                                 const Congruence& saved) {
+  if (value.space_dimension() != saved.space_dimension() ||
+      value.representation() != saved.representation() ||
+      value.modulus() != saved.modulus() ||
+      value.inhomogeneous_term() != saved.inhomogeneous_term())
+    return false;
+  for (dimension_type i = 0; i != value.space_dimension(); ++i)
+    if (value.coefficient(Variable(i)) != saved.coefficient(Variable(i)))
+      return false;
+  return true;
+}
+
+bool congruence_comparison_pair(const Congruence& left, const Congruence& right,
+                                bool expected) {
+  const Congruence saved_left(left), saved_right(right);
+  return (left == right) == expected && (right == left) == expected &&
+         (left != right) != expected &&
+         congruence_fields_unchanged(left, saved_left) &&
+         congruence_fields_unchanged(right, saved_right);
+}
+
+/*! @verifies PPL-SPEC-000151 Checks constant rational truth across zero and
+    positive moduli, residues, dimensions and storage without changing sources. */
+bool constant_congruence_equivalence_uses_truth() {
+  const std::vector<std::pair<int, int>> models{
+      {0, 0}, {1, 0}, {-1, 0}, {0, 2}, {2, 2}, {1, 2}, {-1, 3}, {3, 3}};
+  for (Representation storage : representations)
+    for (dimension_type dimension : {dimension_type(0), dimension_type(2)})
+      for (const auto& left_model : models) {
+        Terms left_terms(dimension + 1, 0);
+        left_terms[0] = left_model.first;
+        const Congruence left =
+            congruence(left_terms, left_model.second, storage);
+        for (const auto& right_model : models) {
+          Terms right_terms(dimension + 1, 0);
+          right_terms[0] = right_model.first;
+          const Congruence right =
+              congruence(right_terms, right_model.second,
+                         storage == DENSE ? SPARSE : DENSE);
+          const bool expected =
+              truth(mpq_class(left_model.first), left_model.second) ==
+              truth(mpq_class(right_model.first), right_model.second);
+          if (!congruence_comparison_pair(left, right, expected))
+            return false;
+        }
+        const Congruence larger(left, dimension + 1);
+        if (!congruence_comparison_pair(left, larger, false))
+          return false;
+        if (dimension != 0) {
+          Terms nonconstant(dimension + 1, 0);
+          nonconstant[1] = 1;
+          if (!congruence_comparison_pair(
+                  left, congruence(nonconstant, 2, storage), false))
+            return false;
+        }
+      }
+  for (Representation storage : representations) {
+    const Congruence first = congruence(Terms{1, 2, 0}, 3, storage);
+    const Congruence scaled = congruence(Terms{2, 4, 0}, 6, storage);
+    const Congruence opposite = congruence(Terms{-1, -2, 0}, 3, storage);
+    const Congruence different = congruence(Terms{1, 2, 0}, 2, storage);
+    if (!congruence_comparison_pair(first, scaled, true) ||
+        !congruence_comparison_pair(first, opposite, true) ||
+        !congruence_comparison_pair(first, different, false))
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000157 Checks ambient dimensions even without rows,
+    semantic row pairs, retained row counts and ordered descriptor equality. */
+bool congruence_system_identity_retains_dimension() {
+  const Variable x(0), y(1);
+  for (Representation storage : representations) {
+    const Representation other = storage == DENSE ? SPARSE : DENSE;
+    for (dimension_type dimension : {dimension_type(0), dimension_type(2)}) {
+      const Congruence_System first(dimension, storage), same(dimension, other);
+      const Congruence_System larger(dimension + 1, other);
+      if (first != same || same != first || !first.is_equal_to(same) ||
+          first == larger || larger == first || first.is_equal_to(larger) ||
+          first.space_dimension() != dimension ||
+          first.representation() != storage)
+        return false;
+    }
+    Congruence_System first(dimension_type(2), storage);
+    Congruence_System same(dimension_type(2), other);
+    first.insert(congruence(Terms{0, 0, 0}, 0, storage));
+    same.insert(congruence(Terms{2, 0, 0}, 2, other));
+    if (first != same || !first.is_equal_to(same))
+      return false;
+    const Congruence_System empty(dimension_type(2), other);
+    if (first == empty || empty == first)
+      return false;
+    first.clear();
+    same.clear();
+    first.insert((x %= 0) / 2);
+    first.insert((y %= 0) / 3);
+    same.insert((y %= 0) / 3);
+    same.insert((x %= 0) / 2);
+    const Congruence_System saved_first(first), saved_same(same);
+    if (first == same || same == first || !first.is_equal_to(saved_first) ||
+        !same.is_equal_to(saved_same) || first.representation() != storage ||
+        same.representation() != other)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -681,4 +790,6 @@ BEGIN_MAIN
   DO_TEST(congruence_output_and_diagnostics);
   DO_TEST(failed_expression_stops_congruence_reload);
   DO_TEST(equality_conversion_with_explicit_modulus);
+  DO_TEST(constant_congruence_equivalence_uses_truth);
+  DO_TEST(congruence_system_identity_retains_dimension);
 END_MAIN

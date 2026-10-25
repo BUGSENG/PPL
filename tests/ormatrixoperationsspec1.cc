@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "boxallocationfixture.hh"
 #include "OR_Matrix_defs.hh"
 #include <array>
 #include <sstream>
@@ -291,6 +292,12 @@ public:
   Validated(const Plus_Infinity& value,Rounding_Dir dir):Base(value,dir){}
   bool OK() const { return valid&&Base::OK(); }
 };
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+Result assign_r(Validated& target, const Plus_Infinity& value, Rounding_Dir dir) {
+  return assign_r(static_cast<Checked_Number<int,Extended_Number_Policy>&>(target),
+                  value,dir);
+}
+#endif
 
 /*! @verifies PPL-SPEC-000794 Checks tight backing allocation and live-payload accounting plus wrapper size and lower bounds after capacity changes.
     @verifies PPL-SPEC-000795 Checks every stored diagnostic coordinate and recovery before ordinary access.
@@ -299,14 +306,31 @@ bool tight_storage_accounting_and_coefficient_checks() {
   for(dimension_type n=0;n!=5;++n) {
     Matrix m(n);
     const dimension_type count=2*n*(n+1);
+#if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
     DB_Row<Number> witness(count,count);
-    if(m.external_memory_in_bytes()!=witness.external_memory_in_bytes(count)
+#else
+    const dimension_type actual_capacity=count==0?1:count;
+    DB_Row<Number> witness(count,actual_capacity);
+#endif
+    if(m.external_memory_in_bytes()!=witness.external_memory_in_bytes(
+#if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+          count
+#else
+          actual_capacity
+#endif
+          )
         ||m.total_memory_in_bytes()!=sizeof(m)+m.external_memory_in_bytes())return false;
     if(n) {
       mpz_class big(1);big<<=1537;
       assign_r(cell(m,0),big,ROUND_NOT_NEEDED);
       assign_r(witness[0],big,ROUND_NOT_NEEDED);
-      if(m.external_memory_in_bytes()!=witness.external_memory_in_bytes(count))return false;
+      if(m.external_memory_in_bytes()!=witness.external_memory_in_bytes(
+#if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+          count
+#else
+          actual_capacity
+#endif
+          ))return false;
       const Matrix copy(m);
       memory_size_type visible=0;
       for(auto i=copy.element_begin(),end=copy.element_end();i!=end;++i)
@@ -340,6 +364,90 @@ bool tight_storage_accounting_and_coefficient_checks() {
   }
   return true;
 }
+memory_size_type actual_matrix_payload(const Matrix& matrix) {
+  memory_size_type result = 0;
+  for (auto i = matrix.element_begin(), end = matrix.element_end(); i != end;
+       ++i) {
+    const mpq_class& raw = i->raw_value();
+    result += memory_size_type(raw.get_num_mpz_t()[0]._mp_alloc +
+                               raw.get_den_mpz_t()[0]._mp_alloc) *
+              sizeof(mp_limb_t);
+  }
+  return result;
+}
+
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+memory_size_type scalar_matrix_payload(const Number& value) {
+  const mpq_class& raw = value.raw_value();
+  return memory_size_type(raw.get_num_mpz_t()[0]._mp_alloc +
+                          raw.get_den_mpz_t()[0]._mp_alloc) *
+         sizeof(mp_limb_t);
+}
+
+#endif
+
+/*! @verifies PPL-SPEC-000794 Checks observed backing bytes through copies,
+    retained capacity, shrinkage and zero-dimensional physical-tail storage. */
+bool retained_capacity_reports_owned_matrix_storage() {
+  if (Box_Allocation::live_bytes() != 0 || Box_Allocation::exhausted)
+    return false;
+  mpz_class numerator(1);
+  numerator <<= 1025;
+  const mpq_class large(numerator, 17);
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  const Number default_element;
+#endif
+  {
+    Box_Allocation::Observe observe;
+    Matrix source(2);
+    source.element_begin()->raw_value() = large;
+    const memory_size_type source_backing = Box_Allocation::live_bytes();
+    if (source.external_memory_in_bytes() !=
+        source_backing + actual_matrix_payload(source))
+      return false;
+    Matrix copy(source);
+    const memory_size_type copy_backing =
+        Box_Allocation::live_bytes() - source_backing;
+    if (copy.external_memory_in_bytes() !=
+            copy_backing + actual_matrix_payload(copy) ||
+        copy.total_memory_in_bytes() !=
+            sizeof(copy) + copy.external_memory_in_bytes())
+      return false;
+    copy.shrink(1);
+    if (Box_Allocation::live_bytes() != source_backing + copy_backing ||
+        copy.external_memory_in_bytes() !=
+            copy_backing + actual_matrix_payload(copy))
+      return false;
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+    const memory_size_type first_payload =
+        scalar_matrix_payload(*copy.element_begin());
+#endif
+    copy.shrink(0);
+    const memory_size_type shrunk = copy_backing
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+                                    + first_payload
+#endif
+        ;
+    if (copy.external_memory_in_bytes() != shrunk ||
+        Box_Allocation::live_bytes() != source_backing + copy_backing ||
+        source.element_begin()->raw_value() != large)
+      return false;
+    Matrix empty(0);
+    const memory_size_type empty_backing =
+        Box_Allocation::live_bytes() - source_backing - copy_backing;
+    const memory_size_type empty_expected =
+        empty_backing
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+        + scalar_matrix_payload(default_element)
+#endif
+        ;
+    if (empty.external_memory_in_bytes() != empty_expected ||
+        empty.total_memory_in_bytes() != sizeof(empty) + empty_expected)
+      return false;
+  }
+  return Box_Allocation::live_bytes() == 0 && !Box_Allocation::exhausted;
+}
+
 } // namespace
 BEGIN_MAIN
   DO_TEST(value_records_presentation_and_native_boundaries);
@@ -347,4 +455,5 @@ BEGIN_MAIN
   DO_TEST(all_physical_metric_coordinates_aliases_and_boundaries);
   DO_TEST(native_directed_workspaces);
   DO_TEST(tight_storage_accounting_and_coefficient_checks);
+  DO_TEST(retained_capacity_reports_owned_matrix_storage);
 END_MAIN

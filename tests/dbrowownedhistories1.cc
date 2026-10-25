@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "DB_Row_defs.hh"
 #include <initializer_list>
+#include <type_traits>
 #include <vector>
 
 namespace {
@@ -323,6 +324,85 @@ explicit_ppl_iter_swap_exchanges_owned_rows_and_known_capacities() {
     && rows[1].total_memory_in_bytes(3) == first_bytes;
 }
 
+template <typename Raw>
+memory_size_type scalar_owned_payload(const Raw& value) {
+  if constexpr (std::is_same<Raw, mpz_class>::value)
+    return memory_size_type(value.get_mpz_t()[0]._mp_alloc) * sizeof(mp_limb_t);
+  else if constexpr (std::is_same<Raw, mpq_class>::value)
+    return memory_size_type(value.get_num_mpz_t()[0]._mp_alloc +
+                            value.get_den_mpz_t()[0]._mp_alloc) *
+           sizeof(mp_limb_t);
+  else {
+    (void)value;
+    return 0;
+  }
+}
+
+template <typename Raw> bool physical_first_payload_case() {
+  using Number = Checked_Number<Raw, Extended_Number_Policy>;
+  using Row = DB_Row<Number>;
+  using Impl = typename DB_Row_Impl_Handler<Number>::Impl;
+  for (dimension_type capacity :
+       {dimension_type(1), dimension_type(3), dimension_type(7)}) {
+    Row row(1, capacity);
+    if constexpr (std::is_same<Raw, mpz_class>::value) {
+      mpz_class value(1);
+      value <<= 513;
+      value += 17;
+      row[0].raw_value() = value;
+    } else if constexpr (std::is_same<Raw, mpq_class>::value) {
+      mpz_class numerator(1);
+      numerator <<= 513;
+      mpq_class value(numerator, 17);
+      value.canonicalize();
+      row[0].raw_value() = value;
+    } else {
+      assign_r(row[0], 17, ROUND_NOT_NEEDED);
+    }
+    const memory_size_type payload = scalar_owned_payload(row[0].raw_value());
+    const memory_size_type backing = sizeof(Impl) + capacity * sizeof(Number)
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+                                     - sizeof(Number)
+#endif
+        ;
+    if (row.external_memory_in_bytes(capacity) != backing + payload ||
+        row.total_memory_in_bytes(capacity) != sizeof(Row) + backing + payload)
+      return false;
+    row.shrink(0);
+    const memory_size_type expected = backing
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+                                      + payload
+#endif
+        ;
+    if (row.size() != 0 || !row.OK(0, capacity) ||
+        row.external_memory_in_bytes(capacity) != expected ||
+        row.total_memory_in_bytes(capacity) != sizeof(Row) + expected)
+      return false;
+    row.expand_within_capacity(1);
+    if (!is_plus_infinity(row[0]))
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000658 Checks exact backing and GMP limb counts after
+    shrink-to-zero under both configured physical-tail lifetimes. */
+bool shrunk_rows_count_physically_live_payload() {
+  bool good = physical_first_payload_case<mpz_class>() &&
+              physical_first_payload_case<mpq_class>() &&
+              physical_first_payload_case<int>();
+#if PPL_SUPPORTED_FLOAT
+  good = physical_first_payload_case<float>() && good;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  good = physical_first_payload_case<double>() && good;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  good = physical_first_payload_case<long double>() && good;
+#endif
+  return good;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -334,4 +414,5 @@ BEGIN_MAIN
   DO_TEST(native_empty_copies_regrow_without_affecting_other_owners);
   DO_TEST(explicit_row_capacity_accounts_for_storage_and_live_coefficients);
   DO_TEST(explicit_ppl_iter_swap_exchanges_owned_rows_and_known_capacities);
+  DO_TEST(shrunk_rows_count_physically_live_payload);
 END_MAIN

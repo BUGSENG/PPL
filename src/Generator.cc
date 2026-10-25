@@ -252,6 +252,9 @@ PPL::compare(const Generator& x, const Generator& y) {
   return cmp(x.epsilon_coefficient(), y.epsilon_coefficient());
 }
 
+/*! Compares public generator coordinates independently of hidden topology.
+    @satisfies PPL-SPEC-000191 Retains point divisors while ignoring epsilon.
+*/
 bool
 PPL::Generator::is_equivalent_to(const Generator& y) const {
   const Generator& x = *this;
@@ -267,11 +270,9 @@ PPL::Generator::is_equivalent_to(const Generator& y) const {
 
   if (x_type == POINT
       && !(x.is_necessarily_closed() && y.is_necessarily_closed())) {
-    // Due to the presence of epsilon-coefficients, syntactically
-    // different points may actually encode the same generator.
-    // First, drop the epsilon-coefficient ...
-    Linear_Expression x_expr(x.expression());
-    Linear_Expression y_expr(y.expression());
+    // Drop only the epsilon-coefficient, retaining point divisors.
+    Linear_Expression x_expr(x.expr, x_space_dim);
+    Linear_Expression y_expr(y.expr, x_space_dim);
     // ... second, re-normalize ...
     x_expr.normalize();
     y_expr.normalize();
@@ -279,9 +280,8 @@ PPL::Generator::is_equivalent_to(const Generator& y) const {
     return x_expr.is_equal_to(y_expr);
   }
 
-  // Here the epsilon-coefficient, if present, is zero.
-  // It is sufficient to check for syntactic equality.
-  return x.expr.is_equal_to(y.expr);
+  // Ignore the zero epsilon-coefficient, if present.
+  return x.expr.is_equal_to(y.expr, 0, x_space_dim + 1);
 }
 
 bool

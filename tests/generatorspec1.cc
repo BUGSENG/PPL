@@ -794,6 +794,86 @@ bool generator_dimension_shrink_preserves_valid_systems() {
   return true;
 }
 
+Generator promoted_comparison_generator(const Generator& source) {
+  Generator_System carrier(source.representation());
+  carrier.insert(source);
+  carrier.insert(generator(Generator::CLOSURE_POINT,
+                           Coordinates(source.space_dimension(), 0), 1,
+                           source.representation()));
+  for (const Generator& row : carrier)
+    if (row.type() == source.type())
+      return row;
+  throw std::logic_error("Missing promoted comparison generator.");
+}
+
+bool generator_comparison_pair(const Generator& left, const Generator& right,
+                               bool expected) {
+  const Generator saved_left(left), saved_right(right);
+  return left.is_equivalent_to(right) == expected &&
+         right.is_equivalent_to(left) == expected &&
+         (left == right) == expected && (left != right) != expected &&
+         left.is_equal_to(saved_left) && right.is_equal_to(saved_right) &&
+         left.representation() == saved_left.representation() &&
+         right.representation() == saved_right.representation();
+}
+
+/*! @verifies PPL-SPEC-000191 Checks rational divisors and signed directions
+    across closed/NNC topology, storage, kinds and declared dimensions. */
+bool generator_equivalence_retains_public_divisors() {
+  const Coordinates coordinates{2, 0, -3};
+  for (Representation storage : representations) {
+    const Representation other = storage == DENSE ? SPARSE : DENSE;
+    for (Generator::Type kind :
+         {Generator::POINT, Generator::RAY, Generator::LINE}) {
+      const Generator first = generator(kind, coordinates, 2, storage);
+      const Generator same = promoted_comparison_generator(
+          generator(kind, Coordinates{4, 0, -6}, 4, other));
+      const Generator opposite = promoted_comparison_generator(
+          generator(kind, Coordinates{-2, 0, 3}, 2, other));
+      const Generator shifted = promoted_comparison_generator(
+          generator(kind, Coordinates{2, 1, -3}, 2, other));
+      if (!matches_geometry(first, kind, coordinates, 2) ||
+          !matches_geometry(same, kind, Coordinates{4, 0, -6}, 4) ||
+          !matches_geometry(opposite, kind, Coordinates{-2, 0, 3}, 2) ||
+          !generator_comparison_pair(first, same, true) ||
+          !generator_comparison_pair(first, opposite,
+                                     kind == Generator::LINE) ||
+          !generator_comparison_pair(first, shifted, false))
+        return false;
+      const Generator larger(same, dimension_type(4));
+      if (!generator_comparison_pair(first, larger, false))
+        return false;
+    }
+    const Generator first =
+        generator(Generator::POINT, coordinates, 2, storage);
+    const Generator different = promoted_comparison_generator(
+        generator(Generator::POINT, Coordinates{4, 0, -6}, 3, other));
+    if (!matches_geometry(different, Generator::POINT, Coordinates{4, 0, -6},
+                          3) ||
+        !generator_comparison_pair(first, different, false))
+      return false;
+    const Generator nnc_first = promoted_comparison_generator(first);
+    const Generator nnc_different = promoted_comparison_generator(
+        generator(Generator::POINT, coordinates, 3, other));
+    if (!generator_comparison_pair(nnc_first, nnc_different, false))
+      return false;
+    const Generator closure =
+        generator(Generator::CLOSURE_POINT, coordinates, 2, other);
+    if (!generator_comparison_pair(first, closure, false) ||
+        !generator_comparison_pair(closure,
+                                   generator(Generator::CLOSURE_POINT,
+                                             Coordinates{4, 0, -6}, 4, storage),
+                                   true))
+      return false;
+    const Generator origin =
+        generator(Generator::POINT, Coordinates{}, 3, storage);
+    if (!generator_comparison_pair(origin,
+                                   promoted_comparison_generator(origin), true))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -809,4 +889,5 @@ BEGIN_MAIN
   DO_TEST(failed_expression_stops_generator_reload);
   DO_TEST(generator_directed_distances_preserve_sources);
   DO_TEST(generator_dimension_shrink_preserves_valid_systems);
+  DO_TEST(generator_equivalence_retains_public_divisors);
 END_MAIN

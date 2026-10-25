@@ -425,10 +425,13 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Congruence_System& cgs) {
   }
 }
 
-/*! \relates Parma_Polyhedra_Library::Congruence_System */
+/*! \relates Parma_Polyhedra_Library::Congruence_System
+    Compares declared dimension and ordered rows.
+*/
 bool
 PPL::operator==(const Congruence_System& x, const Congruence_System& y) {
-  if (x.num_rows() != y.num_rows()) {
+  if (x.space_dimension() != y.space_dimension()
+      || x.num_rows() != y.num_rows()) {
     return false;
   }
   for (dimension_type i = x.num_rows(); i-- > 0; ) {

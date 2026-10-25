@@ -661,6 +661,109 @@ constraint_output_and_storage_queries() {
   return true;
 }
 
+Constraint comparison_topology(Constraint row, bool nnc,
+                               Representation storage) {
+  row.set_representation(storage);
+  if (nnc && !row.is_strict_inequality()) {
+    Linear_System<Constraint> carrier(NECESSARILY_CLOSED, storage);
+    carrier.insert(row);
+    carrier.set_not_necessarily_closed();
+    return carrier[0];
+  }
+  return row;
+}
+
+bool constraint_comparison_pair(const Constraint& left, const Constraint& right,
+                                bool expected) {
+  const Constraint saved_left(left), saved_right(right);
+  const bool result = left.is_equivalent_to(right) == expected &&
+                      right.is_equivalent_to(left) == expected &&
+                      (left == right) == expected &&
+                      (left != right) != expected;
+  return result && left.is_equal_to(saved_left) &&
+         right.is_equal_to(saved_right) &&
+         left.representation() == saved_left.representation() &&
+         right.representation() == saved_right.representation();
+}
+
+/*! @verifies PPL-SPEC-000109 Checks same-dimensional constant satisfying sets
+    across relation kinds, closed/NNC rows, storage and both query orders. */
+bool constant_constraint_equivalence_uses_truth() {
+  for (Representation storage : representations)
+    for (dimension_type dimension : {dimension_type(0), dimension_type(2)})
+      for (Relation left_kind : {EQ, GE, GT})
+        for (int left_constant : {-1, 0, 1}) {
+          Terms left_terms(dimension + 1, 0);
+          left_terms[0] = left_constant;
+          const Constraint left = comparison_topology(
+              relation(expression(left_terms), left_kind, Linear_Expression(0)),
+              false, storage);
+          if (satisfied(left, Point(dimension, mpq_class(0))) !=
+              truth(mpq_class(left_constant), left_kind))
+            return false;
+          for (Relation right_kind : {EQ, GE, GT})
+            for (int right_constant : {-1, 0, 1}) {
+              Terms right_terms(dimension + 1, 0);
+              right_terms[0] = right_constant;
+              const Constraint right = comparison_topology(
+                  relation(expression(right_terms), right_kind,
+                           Linear_Expression(0)),
+                  true, storage == DENSE ? SPARSE : DENSE);
+              const bool expected =
+                  truth(mpq_class(left_constant), left_kind) ==
+                  truth(mpq_class(right_constant), right_kind);
+              if (satisfied(right, Point(dimension, mpq_class(0))) !=
+                      truth(mpq_class(right_constant), right_kind) ||
+                  !constraint_comparison_pair(left, right, expected))
+                return false;
+            }
+          const Constraint larger(left, dimension + 1);
+          if (!constraint_comparison_pair(left, larger, false))
+            return false;
+          if (dimension != 0) {
+            Terms nonconstant(dimension + 1, 0);
+            nonconstant[1] = 1;
+            const Constraint cut = comparison_topology(
+                expression(nonconstant) >= 0, true, storage);
+            if (!constraint_comparison_pair(left, cut, false))
+              return false;
+          }
+        }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000109 Checks ordinary coefficients and affine boundaries
+    survive hidden-topology differences without conflating strictness. */
+bool constraint_equivalence_ignores_zero_epsilon() {
+  for (Representation storage : representations)
+    for (Relation kind : {EQ, GE, GT}) {
+      const Constraint first = comparison_topology(
+          relation(expression(Terms{-2, 2, 0}), kind, Linear_Expression(0)),
+          false, storage);
+      const Constraint scaled = comparison_topology(
+          relation(expression(Terms{-4, 4, 0}), kind, Linear_Expression(0)),
+          true, storage == DENSE ? SPARSE : DENSE);
+      const Constraint shifted = comparison_topology(
+          relation(expression(Terms{-3, 2, 0}), kind, Linear_Expression(0)),
+          true, storage);
+      const Constraint opposite = comparison_topology(
+          relation(expression(Terms{2, -2, 0}), kind, Linear_Expression(0)),
+          true, storage);
+      if (!matches(first, Terms{-2, 2, 0}, kind) ||
+          !matches(scaled, Terms{-4, 4, 0}, kind) ||
+          !matches(shifted, Terms{-3, 2, 0}, kind) ||
+          !constraint_comparison_pair(first, scaled, true) ||
+          !constraint_comparison_pair(first, shifted, false) ||
+          !constraint_comparison_pair(first, opposite, kind == EQ))
+        return false;
+    }
+  const Constraint closed = expression(Terms{-1, 1}) >= 0;
+  const Constraint open = expression(Terms{-1, 1}) > 0;
+  return !satisfied(open, Point{mpq_class(1)}) &&
+         satisfied(closed, Point{mpq_class(1)}) &&
+         constraint_comparison_pair(closed, open, false);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -675,4 +778,6 @@ BEGIN_MAIN
   DO_TEST(reloadable_constraints_and_systems);
   DO_TEST(constraint_output_and_storage_queries);
   DO_TEST(failed_expression_stops_constraint_reload);
+  DO_TEST(constant_constraint_equivalence_uses_truth);
+  DO_TEST(constraint_equivalence_ignores_zero_epsilon);
 END_MAIN

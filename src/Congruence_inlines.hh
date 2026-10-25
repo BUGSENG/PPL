@@ -177,11 +177,17 @@ Congruence::operator/=(Coefficient_traits::const_reference k) {
   return *this;
 }
 
-/*! \relates Congruence */
+/*! \relates Congruence
+    Compares constant truth before normalized rows.
+*/
 inline bool
 operator==(const Congruence& x, const Congruence& y) {
   if (x.space_dimension() != y.space_dimension()) {
     return false;
+  }
+  if (x.expr.all_homogeneous_terms_are_zero()) {
+    return y.expr.all_homogeneous_terms_are_zero()
+      && x.is_tautological() == y.is_tautological();
   }
   Congruence x_temp(x);
   Congruence y_temp(y);

@@ -183,6 +183,9 @@ Box<ITV>::Status::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(ITV, Box<ITV>::Status)
 
+/*! \brief Loads status fields and rejects completed contradictory claims.
+    @satisfies PPL-SPEC-000675
+*/
 template <typename ITV>
 bool
 Box<ITV>::Status::ascii_load(std::istream& s) {
@@ -218,9 +221,7 @@ Box<ITV>::Status::ascii_load(std::istream& s) {
     reset_universe();
   }
 
-  // Check invariants.
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 } // namespace Parma_Polyhedra_Library

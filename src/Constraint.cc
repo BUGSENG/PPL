@@ -203,6 +203,9 @@ PPL::compare(const Constraint& x, const Constraint& y) {
   return compare(x.expr, y.expr);
 }
 
+/*! Compares represented affine relations independently of hidden topology.
+    @satisfies PPL-SPEC-000109 Compares constant truth and ordinary coefficients.
+*/
 bool
 PPL::Constraint::is_equivalent_to(const Constraint& y) const {
   const Constraint& x = *this;
@@ -211,15 +214,14 @@ PPL::Constraint::is_equivalent_to(const Constraint& y) const {
     return false;
   }
 
+  if (x.expr.all_zeroes(1, x_space_dim + 1)) {
+    return y.expr.all_zeroes(1, x_space_dim + 1)
+      && x.is_tautological() == y.is_tautological();
+  }
+
   const Type x_type = x.type();
   if (x_type != y.type()) {
-    // Check for special cases.
-    if (x.is_tautological()) {
-      return y.is_tautological();
-    }
-    else {
-      return x.is_inconsistent() && y.is_inconsistent();
-    }
+    return false;
   }
 
   if (x_type == STRICT_INEQUALITY) {
@@ -236,10 +238,8 @@ PPL::Constraint::is_equivalent_to(const Constraint& y) const {
     return x_expr.is_equal_to(y_expr);
   }
 
-  // `x' and 'y' are of the same type and they are not strict inequalities;
-  // thus, the epsilon-coefficient, if present, is zero.
-  // It is sufficient to check for syntactic equality.
-  return x.expr.is_equal_to(y.expr);
+  // Ignore the zero epsilon-coefficient, if present.
+  return x.expr.is_equal_to(y.expr, 0, x_space_dim + 1);
 }
 
 bool

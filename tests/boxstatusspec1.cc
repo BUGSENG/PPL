@@ -290,6 +290,36 @@ struct Box_Status_Test_Access {
     return true;
   }
 
+/*! @verifies PPL-SPEC-000675 Checks completed contradictory fields return
+      false with committed claims, retained framing and consistent replacement. */
+static bool completed_contradictions_are_rejected() {
+  for (unsigned entry = 0; entry != 8; ++entry) {
+    Status receiver = state(entry);
+    std::istringstream input(representation(7) + "NEXT");
+    std::ostringstream diagnostic;
+    bool accepted;
+    {
+      struct Restore {
+        std::streambuf* prior;
+        ~Restore() {
+          std::cerr.rdbuf(prior);
+        }
+      } restore{std::cerr.rdbuf(diagnostic.rdbuf())};
+      accepted = receiver.ascii_load(input);
+    }
+    std::string next;
+    if (accepted || bits(receiver) != 7 || !(input >> next) || next != "NEXT")
+      return false;
+    for (unsigned replacement = 0; replacement != 7; ++replacement) {
+      std::istringstream valid(representation(replacement));
+      if (!receiver.ascii_load(valid) || !receiver.OK() ||
+          bits(receiver) != replacement)
+        return false;
+    }
+  }
+  return true;
+}
+
 };
 
 } // namespace Parma_Polyhedra_Library
@@ -311,6 +341,7 @@ int main() {
   RUN_CASE(Access::text_partial_failure);
   RUN_CASE(Access::field_reader);
   RUN_CASE(Access::stream_states);
+  RUN_CASE(Access::completed_contradictions_are_rejected);
 #undef RUN_CASE
   return 0;
 }

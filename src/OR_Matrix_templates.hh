@@ -26,10 +26,19 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! \brief Counts retained backing capacity and live coefficient payload.
+    @satisfies PPL-SPEC-000794
+*/
 template <typename T>
 memory_size_type
 OR_Matrix<T>::external_memory_in_bytes() const{
-  return vec.external_memory_in_bytes();
+  return vec.external_memory_in_bytes(
+#if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+      vec_capacity
+#else
+      std::max(vec_capacity, dimension_type(1))
+#endif
+  );
 }
 
 template <typename T>

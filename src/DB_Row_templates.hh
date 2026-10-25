@@ -116,9 +116,18 @@ DB_Row_Impl_Handler<T>::Impl::copy_construct_coefficients(const Impl& y) {
 #endif // PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
 }
 
+/*! \brief Counts external payload of every physically live coefficient,
+    including the fallback first object at logical size zero.
+    @satisfies PPL-SPEC-000658
+*/
 template <typename T>
 memory_size_type
 DB_Row_Impl_Handler<T>::Impl::external_memory_in_bytes() const {
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+  if (size() == 0) {
+    return Parma_Polyhedra_Library::external_memory_in_bytes(vec_[0]);
+  }
+#endif
   memory_size_type n = 0;
   for (dimension_type i = size(); i-- > 0; ) {
     n += Parma_Polyhedra_Library::external_memory_in_bytes(vec_[i]);
