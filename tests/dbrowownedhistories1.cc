@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "DB_Row_defs.hh"
 #include <initializer_list>
+#include <stdexcept>
 #include <type_traits>
 #include <vector>
 
@@ -403,6 +404,94 @@ bool shrunk_rows_count_physically_live_payload() {
   return good;
 }
 
+template <typename T>
+struct Upward_Construction_Policy : Extended_Number_Policy {
+  inline static unsigned calls = 0;
+  inline static bool reject = false;
+  static void handle_result(Result) {
+    ++calls;
+    if (reject)
+      throw std::runtime_error("row construction handler");
+  }
+};
+
+template <typename To>
+bool upward_checked_row_type() {
+  using Source_Policy = Upward_Construction_Policy<mpq_class>;
+  using To_Policy = Upward_Construction_Policy<To>;
+  using Source_Number = Checked_Number<mpq_class, Source_Policy>;
+  using To_Number = Checked_Number<To, To_Policy>;
+  struct Restore {
+    ~Restore() { Source_Policy::reject = To_Policy::reject = false; }
+  } restore;
+  for (dimension_type count : {dimension_type(0), dimension_type(1),
+                               dimension_type(4)}) {
+    DB_Row<To_Number> destination;
+    {
+      Source_Policy::reject = To_Policy::reject = false;
+      DB_Row<Source_Number> source(count, count + 2);
+      const mpq_class values[] = {mpq_class(1, 3), mpq_class(2, 3),
+                                  mpq_class(-3, 2)};
+      for (dimension_type i = 0; i < count; ++i) {
+        if (i == 3)
+          assign_r(source[i], PLUS_INFINITY, ROUND_IGNORE);
+        else
+          source[i].raw_value() = values[i];
+      }
+      Source_Policy::calls = To_Policy::calls = 0;
+      Source_Policy::reject = To_Policy::reject = true;
+      destination.construct_upward_approximation(source, count + 3);
+      if (destination.size() != count || Source_Policy::calls != 0
+          || To_Policy::calls != 0 || source.size() != count)
+        return false;
+      for (dimension_type i = 0; i < count; ++i) {
+        if (i == 3) {
+          if (!is_plus_infinity(source[i])
+              || !is_plus_infinity(destination[i]))
+            return false;
+        }
+        else {
+          const To expected = [&] {
+            if constexpr (std::is_same_v<To, mpq_class>)
+              return To(values[i]);
+            else
+              return To(i == 2 ? -1 : 1);
+          }();
+          if (source[i].raw_value() != values[i]
+              || destination[i].raw_value() != expected)
+            return false;
+        }
+      }
+      if (count)
+        source[0].raw_value() = 71;
+    }
+    if (count) {
+      if constexpr (std::is_same_v<To, mpq_class>) {
+        if (destination[0].raw_value() != mpq_class(1, 3))
+          return false;
+      }
+      else if (destination[0].raw_value() != To(1)) {
+        return false;
+      }
+      assign_r(destination[0], 7, ROUND_NOT_NEEDED);
+      if (destination[0].raw_value() != To(7))
+        return false;
+    }
+    if (Source_Policy::calls != 0 || To_Policy::calls != 0)
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001197 Checks complete checked coefficients through
+    upward row conversion, including empty and singleton extents, finite and
+    special sources, independent owned payload, replacement and destruction. */
+bool upward_rows_construct_complete_checked_coefficients() {
+  return upward_checked_row_type<int>()
+    && upward_checked_row_type<mpz_class>()
+    && upward_checked_row_type<mpq_class>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -415,4 +504,5 @@ BEGIN_MAIN
   DO_TEST(explicit_row_capacity_accounts_for_storage_and_live_coefficients);
   DO_TEST(explicit_ppl_iter_swap_exchanges_owned_rows_and_known_capacities);
   DO_TEST(shrunk_rows_count_physically_live_payload);
+  DO_TEST(upward_rows_construct_complete_checked_coefficients);
 END_MAIN

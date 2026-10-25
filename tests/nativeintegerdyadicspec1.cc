@@ -436,6 +436,52 @@ bool mixed_storage_forms() {
     && check.template operator()<unsigned long long>();
 }
 
+template <typename I, bool Infinity, bool Nan>
+bool residue_destination_policy() {
+  using Destination = Checked_Number<I, Dyadic_Policy<I, Infinity, Nan>>;
+  using Source = Checked_Number<I, Checked_Number_Transparent_Policy<I>>;
+  constexpr unsigned width = std::numeric_limits<std::make_unsigned_t<I>>::digits;
+  for (unsigned exponent : {0U, 1U, width - 1, width, width + 1}) {
+    for (Operation operation : {Operation::Centered, Operation::Nonnegative}) {
+      for (Rounding_Dir direction : exact_requests) {
+        for (I literal : corpus<I>()) {
+          if (!cross_case<Destination, Source>(operation, literal, exponent,
+                                               direction)) {
+            std::cerr << __PRETTY_FUNCTION__ << " operation=" << int(operation)
+                      << " value=" << integer(literal)
+                      << " exponent=" << exponent
+                      << " dir=" << unsigned(direction) << '\n';
+            return false;
+          }
+        }
+        for (I literal : corpus<Destination>()) {
+          if (!value_case<Destination>(operation, literal, exponent, direction))
+            return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000839 Checks finite residues that collide with
+    destination-reserved endpoint encodings, including transparent sources,
+    same-object outputs, all admitted directions and every native carrier. */
+bool residue_reserved_endpoints() {
+  const auto check = []<typename I>() {
+    return residue_destination_policy<I, false, false>()
+      && residue_destination_policy<I, true, false>()
+      && residue_destination_policy<I, false, true>()
+      && residue_destination_policy<I, true, true>();
+  };
+  return check.template operator()<char>() && check.template operator()<signed char>()
+    && check.template operator()<unsigned char>() && check.template operator()<short>()
+    && check.template operator()<unsigned short>() && check.template operator()<int>()
+    && check.template operator()<unsigned int>() && check.template operator()<long>()
+    && check.template operator()<unsigned long>() && check.template operator()<long long>()
+    && check.template operator()<unsigned long long>();
+}
+
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -445,7 +491,8 @@ int main() {
                         {"integer_dyadic_division", integer_dyadic_division},
                         {"integer_centered_residues", integer_centered_residues},
                         {"integer_nonnegative_residues", integer_nonnegative_residues},
-                        {"mixed_storage_forms", mixed_storage_forms}};
+                        {"mixed_storage_forms", mixed_storage_forms},
+                        {"residue_reserved_endpoints", residue_reserved_endpoints}};
   const int original = std::fegetround();
   bool passed = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {

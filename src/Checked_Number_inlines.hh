@@ -25,6 +25,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "globals_defs.hh"
 #include <stdexcept>
 #include <sstream>
+#include <memory>
+#include <new>
 
 namespace Parma_Polyhedra_Library {
 
@@ -201,6 +203,98 @@ Checked_Number<T, Policy>::Checked_Number(const From&, typename Enable_If<Is_Spe
                                      dir));
 }
 
+/*! \brief Converts into the initialized scalar member during construction.
+
+  \param x       A live admitted source or a typed special marker.
+  \param dir     An admitted rounding request with its existing prerequisites.
+  \param result  Receives the checked conversion status on normal completion.
+
+  @satisfies PPL-SPEC-001197 Uses one request translation and one result check
+  without a policy handler or constructor rounding default. Scalar member
+  initialization precedes conversion access; successful constructor completion
+  establishes the complete-wrapper lifetime. If conversion throws, an already
+  initialized class scalar is destroyed by ordinary constructor unwinding.
+  An unrepresentable status promises no otherwise undefined numerical payload.
+*/
+template <typename T, typename Policy>
+template <typename From>
+inline
+Checked_Number<T, Policy>::Checked_Number(Construct_Tag, const From& x,
+                                         Rounding_Dir dir, Result& result) {
+  if constexpr (Is_Special<From>::value) {
+    result = check_result(Checked::assign_special<Policy>
+                          (v, From::vclass, rounding_dir(dir)), dir);
+  }
+  else {
+    result = check_result(Checked::assign_ext<Policy,
+                           typename Native_Checked_From_Wrapper<From>::Policy>
+                          (v, Native_Checked_From_Wrapper<From>::raw_value(x),
+                           rounding_dir(dir)), dir);
+  }
+}
+
+/*! \brief Retains the selected raw native/GMP construction backend.
+
+  This primary adapter is used for admitted raw destinations. The checked
+  specialization below performs complete-wrapper placement construction.
+*/
+template <typename To>
+struct Checked_Number_Construct {
+  /*! \brief Constructs a raw scalar and returns its checked result.
+
+    \param to   Suitably aligned unconstructed raw scalar storage.
+    \param x    A live admitted numerical source or a typed special marker.
+    \param dir  The admitted conversion rounding request.
+    \return The selected raw backend status after one public result check.
+
+    The scalar backend's lifetime, conversion and resource prerequisites apply.
+  */
+  template <typename From>
+  static Result apply(To& to, const From& x, Rounding_Dir dir) {
+    if constexpr (Is_Special<From>::value) {
+      return check_result(Checked::construct_special<
+                            typename Native_Checked_To_Wrapper<To>::Policy>
+                           (Native_Checked_To_Wrapper<To>::raw_value(to),
+                            From::vclass, rounding_dir(dir)), dir);
+    }
+    else {
+      return check_result(Checked::construct_ext<
+                            typename Native_Checked_To_Wrapper<To>::Policy,
+                            typename Native_Checked_From_Wrapper<From>::Policy>
+                           (Native_Checked_To_Wrapper<To>::raw_value(to),
+                            Native_Checked_From_Wrapper<From>::raw_value(x),
+                            rounding_dir(dir)), dir);
+    }
+  }
+};
+
+/*! \brief Provides exact-type access to private complete-wrapper construction. */
+template <typename T, typename Policy>
+struct Checked_Number_Construct<Checked_Number<T, Policy>> {
+  /*! \brief Placement-constructs the exact complete checked destination.
+
+    \param to   Suitably aligned storage with no live destination wrapper.
+    \param x    A live non-overlapping numerical source or typed marker.
+    \param dir  The admitted conversion request and existing prerequisites.
+    \return The result returned through the private constructor's output.
+
+    @satisfies PPL-SPEC-001197 Obtains only the destination storage address
+    before placement construction. The private constructor accesses its scalar
+    only after member initialization, without a policy handler or new default.
+    Successful completion establishes the complete-wrapper lifetime; constructor
+    failure supplies no complete destination for the caller to destroy.
+  */
+  template <typename From>
+  static Result apply(Checked_Number<T, Policy>& to, const From& x,
+                      Rounding_Dir dir) {
+    Result result;
+    ::new (static_cast<void*>(std::addressof(to)))
+      Checked_Number<T, Policy>
+        (typename Checked_Number<T, Policy>::Construct_Tag{}, x, dir, result);
+    return result;
+  }
+};
+
 template <typename To, typename From>
 inline typename Enable_If<Is_Native_Or_Checked<To>::value
                           && Is_Special<From>::value, Result>::type
@@ -212,14 +306,22 @@ assign_r(To& to, const From&, const Rounding_Dir dir) {
                       dir);
 }
 
+/*! \brief Constructs an admitted scalar destination from a typed marker.
+
+  \param to   Suitably aligned unconstructed destination storage.
+  \param x    A supported typed special marker.
+  \param dir  The admitted marker-conversion request.
+  \return The checked special-assignment result for a checked wrapper, or the
+          existing special-construction result for a raw scalar.
+
+  @satisfies PPL-SPEC-001197 Checked destinations are placement-constructed as
+  complete wrappers without a conversion handler or rounding default. Raw
+  destinations retain their own construction contract and prerequisites.
+*/
 template <typename To, typename From>
 inline typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
-construct(To& to, const From&, Rounding_Dir dir) {
-  return check_result(Checked::construct_special<typename Native_Checked_To_Wrapper<To>
-                      ::Policy>(Native_Checked_To_Wrapper<To>::raw_value(to),
-                                From::vclass,
-                                rounding_dir(dir)),
-                      dir);
+construct(To& to, const From& x, Rounding_Dir dir) {
+  return Checked_Number_Construct<To>::apply(to, x, dir);
 }
 
 template <typename T>
@@ -370,7 +472,26 @@ inline typename Enable_If<Is_Native_Or_Checked<To>::value               \
                            rounding_dir(dir)), dir);                    \
 }
 
-PPL_DEFINE_FUNC1_A(construct, construct_ext)
+/*! \brief Constructs an admitted scalar destination from a numerical source.
+
+  \param to   Suitably aligned unconstructed destination storage.
+  \param x    A live initialized source not overlapping that storage.
+  \param dir  The admitted checked conversion request.
+  \return The selected conversion result after the existing request/result
+          adaptation, without invoking a policy handler.
+
+  @satisfies PPL-SPEC-001197 Checked destinations begin complete-wrapper
+  construction through the private no-handler entry. Raw native/GMP destinations
+  retain their original backend. Deduced and explicit two-template calls use the
+  same dispatch; the selected scalar and policy prerequisites still apply.
+*/
+template <typename To, typename From>
+inline typename Enable_If<Is_Native_Or_Checked<To>::value
+                          && Is_Native_Or_Checked<From>::value, Result>::type
+construct(To& to, const From& x, Rounding_Dir dir) {
+  return Checked_Number_Construct<To>::apply(to, x, dir);
+}
+
 PPL_DEFINE_FUNC1_A(assign_r, assign_ext)
 PPL_DEFINE_FUNC1_A(floor_assign_r, floor_ext)
 PPL_DEFINE_FUNC1_A(ceil_assign_r, ceil_ext)

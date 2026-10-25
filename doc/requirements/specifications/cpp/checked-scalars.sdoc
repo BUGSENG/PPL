@@ -354,3 +354,102 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001197
+TITLE: Complete checked-wrapper placement construction without a handler
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an admitted call to the result-returning free ``construct`` function with
+``To = Checked_Number<T, Policy>``, the destination shall denote suitably
+aligned storage sufficient for that complete wrapper, with no live complete
+wrapper occupying it. ``T`` shall be an admitted native integer, configured
+native floating format, ``mpz_class`` or ``mpq_class``. A numerical source
+shall be live and initialized; a typed special marker shall have its existing
+marker meaning. Source storage shall not overlap the unconstructed destination.
+The selected source/destination policies, scalar conversion and rounding request
+shall satisfy their existing numerical, representation, resource, initialization,
+FPU and synchronization prerequisites.
+
+On normal return, a complete destination wrapper and its owned scalar shall
+have begun their lifetimes. The wrapper shall admit destruction and subsequent
+supported assignment. The represented result and returned ``Result`` shall
+have the selected checked conversion or typed-special assignment meaning.
+A failure or unrepresentable result shall not promise a numerical payload
+that its result and policy do not otherwise define. The source shall be
+preserved. The free function shall apply its existing exactness-request
+translation and result check once, without invoking a policy result handler
+or requiring a constructor rounding default. Both deduced calls and calls
+that explicitly specify ``To`` and ``From`` shall have this meaning.
+
+If conversion throws after an owned class scalar has been initialized, ordinary
+constructor unwinding shall destroy that scalar. No complete destination
+wrapper is returned from the failed construction. This rule shall not imply
+an allocation rollback guarantee for the containing row or a live wrapper
+that the caller must destroy after a failed constructor. Raw native/GMP
+construction routes and ordinary public wrapper constructors shall retain
+their existing contracts; in particular, this no-handler function shall not
+replace the result handling of an ordinary converting constructor.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; free functions in PPL, with the admitted destination
+restriction above. Existing enable conditions and overload selection remain.
+
+.. code-block:: cpp
+
+   template <typename To, typename From>
+   Result construct(To& destination, const From& source, Rounding_Dir dir);
+
+Internal private tagged construction and its checked-destination access helper
+implement the complete-object lifetime. They are not additional public
+constructors or new conversion-policy defaults.
+<<<
+RATIONALE: >>>
+A raw scalar subobject construction does not itself start the enclosing
+non-implicit-lifetime checked wrapper. Constructing the complete wrapper
+centrally permits all free construction callers, including upward DB-row
+conversion, to use the intended wrapper type. A private no-handler entry
+keeps result-returning construction distinct from an ordinary converting
+constructor and gives initialized class members language-provided cleanup.
+<<<
+VERIFICATION_CRITERIA: >>>
+1. Exercise numerical and typed-special free construction in aligned raw
+wrapper storage, both with deduction and explicit two-template arguments,
+using policies without rounding defaults or an available result handler.
+Check the returned relation/class, source preservation, supported replacement
+and destruction. Include native, MPZ and canonical MPQ scalar families.
+2. Inspect the complete wrapper placement-new and the private constructor's
+live member access, one request translation and one result check. Verify that
+no destination member function is called before complete wrapper construction
+and that initialized class scalar cleanup is supplied on constructor failure.
+3. Check upward row conversion with fresh coherent normal and fallback storage
+profiles, preserving numerical values and sources without an extra conversion
+handler. Check raw-native and raw-GMP construction results and their independent
+replacement and destruction behavior under their existing contracts.
+<<<
+SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
+``src/DB_Row_templates.hh``; ``tests/checkedscalarsspec1.cc``;
+``tests/dbrowownedhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000003
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000004
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

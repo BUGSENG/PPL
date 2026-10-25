@@ -164,6 +164,14 @@ template <typename T>
 struct Is_Native_Or_Checked
   : public Bool<Is_Native<T>::value || Is_Checked<T>::value> { };
 
+/*! \brief Dispatches raw-scalar and complete checked-wrapper construction.
+
+  The checked specialization is a narrow friend of its exact wrapper type.
+  No instance or per-object state is needed by this compile-time adapter.
+*/
+template <typename To>
+struct Checked_Number_Construct;
+
 //! A wrapper for numeric types implementing a given policy.
 /*! \ingroup PPL_CXX_interface
   The wrapper and related functions implement an interface which is common
@@ -546,6 +554,23 @@ public:
   //@} // Increment and Decrement Operators
 
 private:
+  friend struct Checked_Number_Construct<Checked_Number<T, Policy>>;
+  struct Construct_Tag {};
+
+  /*! \brief Initializes owned scalar storage and converts without a handler.
+
+    The source \p x is a live admitted source or a typed special marker.
+    The request \p dir selects the conversion rounding mode.
+    The output \p result receives the checked status on completion.
+
+    No constructor rounding default or result handler is required. The scalar
+    member is initialized before conversion accesses it during construction.
+    See the definition for its complete-wrapper construction contract.
+  */
+  template <typename From>
+  Checked_Number(Construct_Tag, const From& x, Rounding_Dir dir,
+                 Result& result);
+
   //! The underlying numeric value.
   T v;
 };

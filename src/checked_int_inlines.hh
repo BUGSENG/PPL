@@ -1647,8 +1647,9 @@ smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
     to = 0;
     return V_EQ;
   }
+  Type residue;
   if (exp > sizeof_to_bits(sizeof(Type))) {
-    to = x;
+    residue = x;
   }
   else {
     Type v = (exp == sizeof_to_bits(sizeof(Type)) ? x : (x & ((Type(1) << exp) - 1)));
@@ -1656,43 +1657,48 @@ smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
       return set_neg_overflow_int<To_Policy>(to, dir);
     }
     else {
-      to = v;
+      residue = v;
     }
   }
-  return V_EQ;
+  return assign<To_Policy, Checked_Number_Transparent_Policy<Type>>
+    (to, residue, dir);
 }
 
 /*! @satisfies PPL-SPEC-000839 Computes a native integer dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
-                     Rounding_Dir) {
+                     Rounding_Dir dir) {
   if (exp == 0) {
     to = 0;
     return V_EQ;
   }
+  Type residue;
   if (exp >= sizeof_to_bits(sizeof(Type))) {
-    to = x;
+    residue = x;
   }
   else {
     Type m = Type(1) << (exp - 1);
-    to = (x & (m - 1)) - (x & m);
+    residue = (x & (m - 1)) - (x & m);
   }
-  return V_EQ;
+  return assign<To_Policy, Checked_Number_Transparent_Policy<Type>>
+    (to, residue, dir);
 }
 
 /*! @satisfies PPL-SPEC-000839 Computes a native integer dyadic residue. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 umod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
-                       Rounding_Dir) {
+                       Rounding_Dir dir) {
+  Type residue;
   if (exp >= sizeof_to_bits(sizeof(Type))) {
-    to = x;
+    residue = x;
   }
   else {
-    to = x & ((Type(1) << exp) - 1);
+    residue = x & ((Type(1) << exp) - 1);
   }
-  return V_EQ;
+  return assign<To_Policy, Checked_Number_Transparent_Policy<Type>>
+    (to, residue, dir);
 }
 
 /*! @satisfies PPL-SPEC-000839 Computes a native integer dyadic residue. */
@@ -1700,20 +1706,22 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 umod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                      Rounding_Dir dir) {
+  Type residue;
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     if (x < 0) {
       return set_pos_overflow_int<To_Policy>(to, dir);
     }
-    to = x;
+    residue = x;
   }
   else {
     // Build the mask unsigned: exp may select the sign bit of Type.
     typedef typename C_Integer<Type>::other_type UType;
     const UType mask = static_cast<UType>((UType(1) << exp) - 1);
-    // exp is smaller than the width of Type, so the result is representable.
-    to = static_cast<Type>(static_cast<UType>(x) & mask);
+    // The residue fits Type; assignment also checks policy-reserved encodings.
+    residue = static_cast<Type>(static_cast<UType>(x) & mask);
   }
-  return V_EQ;
+  return assign<To_Policy, Checked_Number_Transparent_Policy<Type>>
+    (to, residue, dir);
 }
 
 /*! @satisfies PPL-SPEC-000840 Computes the native integer square root and rounding outcome. */

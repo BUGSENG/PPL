@@ -1370,3 +1370,12 @@ octagonalshapedimensionlimits1_SOURCES = Octagonal_Shape/dimensionlimits1.cc
 octagonalshapedimensionlimits1_LDADD = $(fpu1_LDADD)
 octagonalshapedimensionlimits1_LDFLAGS = -static
 endif ENABLE_STATIC
+
+if ENABLE_STATIC
+TESTS += mipconstructorownership1
+check_PROGRAMS += mipconstructorownership1
+mipconstructorownership1_SOURCES = \
+  MIP_Problem/constructorownership1.cc boxallocationfixture.hh
+mipconstructorownership1_LDADD = $(fpu1_LDADD)
+mipconstructorownership1_LDFLAGS = -static
+endif ENABLE_STATIC

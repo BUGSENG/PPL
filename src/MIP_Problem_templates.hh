@@ -96,6 +96,7 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
       }
       add_constraint_helper(*i);
     }
+    PPL_ASSERT(OK());
   } catch (...) {
     // Delete the allocated constraints, to avoid memory leaks.
 
@@ -107,7 +108,6 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
 
     throw;
   }
-  PPL_ASSERT(OK());
 }
 
 template <typename In>
@@ -168,6 +168,7 @@ MIP_Problem::MIP_Problem(dimension_type dim,
       }
       add_constraint_helper(*i);
     }
+    PPL_ASSERT(OK());
   } catch (...) {
     // Delete the allocated constraints, to avoid memory leaks.
 
@@ -179,7 +180,6 @@ MIP_Problem::MIP_Problem(dimension_type dim,
 
     throw;
   }
-  PPL_ASSERT(OK());
 }
 
 } // namespace Parma_Polyhedra_Library

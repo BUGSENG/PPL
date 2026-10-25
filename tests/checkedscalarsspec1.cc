@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <new>
 #include <sstream>
 #include <stdexcept>
 #include <type_traits>
@@ -433,6 +434,266 @@ bool memory_queries() {
   return scalar_types([]<typename T>() { return memory_type<T>(); });
 }
 
+inline Rounding_Dir placement_strict(Rounding_Dir direction) {
+  return static_cast<Rounding_Dir>(static_cast<unsigned>(direction)
+                                 | static_cast<unsigned>(ROUND_STRICT_RELATION));
+}
+
+inline bool placement_exact_result(Result result, Rounding_Dir direction) {
+  return direction == ROUND_NOT_NEEDED
+    ? result_class(result) == VC_NORMAL
+      && (static_cast<unsigned>(result_relation(result))
+          & static_cast<unsigned>(VR_EQ)) != 0
+    : result == V_EQ;
+}
+
+template <typename T>
+struct Placement_Policy : Extended_Number_Policy {
+  static void handle_result(Result) = delete;
+};
+
+template <typename Number>
+class Placement_Slot {
+  alignas(Number) unsigned char storage_[sizeof(Number)];
+  bool live_ = false;
+public:
+  Placement_Slot() = default;
+  Placement_Slot(const Placement_Slot&) = delete;
+  Placement_Slot& operator=(const Placement_Slot&) = delete;
+  ~Placement_Slot() {
+    if (live_)
+      value().~Number();
+  }
+  Number& storage() {
+    return *reinterpret_cast<Number*>(storage_);
+  }
+  Number& value() {
+    return *std::launder(reinterpret_cast<Number*>(storage_));
+  }
+  template <typename From>
+  Result initialize(const From& source, Rounding_Dir dir, bool explicit_types) {
+    const Result result = explicit_types
+      ? construct<Number, From>(storage(), source, dir)
+      : construct(storage(), source, dir);
+    live_ = true;
+    return result;
+  }
+};
+
+template <typename T>
+bool placement_exact_type() {
+  using Number = Checked_Number<T, Placement_Policy<T>>;
+  for (Rounding_Dir direction : {ROUND_NOT_NEEDED,
+                                  placement_strict(ROUND_NOT_NEEDED)}) {
+    for (bool explicit_types : {false, true}) {
+      const int source = 7;
+      Placement_Slot<Number> raw_source;
+      if (!placement_exact_result(raw_source.initialize(source, direction,
+                                                      explicit_types), direction)
+          || raw_source.value().raw_value() != T(7) || source != 7)
+        return false;
+      assign_r(raw_source.value(), 2, ROUND_NOT_NEEDED);
+      if (raw_source.value().raw_value() != T(2))
+        return false;
+      Number checked_source;
+      checked_source.raw_value() = T(7);
+      Placement_Slot<Number> wrapped_source;
+      if (!placement_exact_result(wrapped_source.initialize(checked_source, direction,
+                                                          explicit_types), direction)
+          || wrapped_source.value().raw_value() != T(7)
+          || checked_source.raw_value() != T(7))
+        return false;
+      checked_source.raw_value() = T(3);
+      if (wrapped_source.value().raw_value() != T(7))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T>
+bool placement_owned_value(const T& literal) {
+  using Number = Checked_Number<T, Placement_Policy<T>>;
+  for (Rounding_Dir direction : {ROUND_NOT_NEEDED,
+                                  placement_strict(ROUND_NOT_NEEDED)}) {
+    for (bool explicit_types : {false, true}) {
+      Placement_Slot<Number> destination;
+      {
+        Number source;
+        source.raw_value() = literal;
+        if (!placement_exact_result(destination.initialize(source, direction,
+                                                         explicit_types), direction) || source.raw_value() != literal)
+          return false;
+        source.raw_value() = T(1);
+      }
+      if (destination.value().raw_value() != literal)
+        return false;
+      assign_r(destination.value(), 2, ROUND_NOT_NEEDED);
+      if (destination.value().raw_value() != T(2))
+        return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001197 Checks deduced and explicit complete-wrapper
+    construction, exact results, independent GMP ownership, replacement and
+    destruction with policies lacking handlers and rounding defaults. */
+bool free_construction_owns_complete_checked_values() {
+  if (!scalar_types([]<typename T>() { return placement_exact_type<T>(); }))
+    return false;
+  const mpz_class huge((mpz_class(1) << 4096) + 17);
+  mpq_class fraction(huge, (mpz_class(1) << 2048) + 19);
+  fraction.canonicalize();
+  return placement_owned_value(huge) && placement_owned_value(fraction);
+}
+
+template <typename To, typename From>
+bool placement_fractional_pair() {
+  using Number = Checked_Number<To, Placement_Policy<To>>;
+  const From exact_source = From(7);
+  for (Rounding_Dir direction : {ROUND_NOT_NEEDED,
+                                  placement_strict(ROUND_NOT_NEEDED)}) {
+    for (bool explicit_types : {false, true}) {
+      Placement_Slot<Number> destination;
+      if (!placement_exact_result(destination.initialize(exact_source, direction,
+                                                         explicit_types), direction)
+          || destination.value().raw_value() != To(7)
+          || exact_source != From(7))
+        return false;
+    }
+  }
+  const From source = From(13) / From(2);
+  for (Rounding_Dir base : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+    for (bool explicit_types : {false, true}) {
+      Placement_Slot<Number> destination;
+      const Result result = destination.initialize(source,
+                                                    placement_strict(base),
+                                                    explicit_types);
+      if constexpr (std::is_integral_v<To>
+                    || std::is_same_v<To, mpz_class>) {
+        const To expected = base == ROUND_UP ? To(7) : To(6);
+        const Result relation = base == ROUND_UP ? V_LT : V_GT;
+        if (destination.value().raw_value() != expected || result != relation)
+          return false;
+      }
+      else {
+        if (destination.value().raw_value() != fractional_value<To>(13, 2)
+            || result != V_EQ)
+          return false;
+      }
+      if (source != From(13) / From(2))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename From>
+bool placement_fractional_source() {
+  return scalar_types([]<typename To>() {
+    return placement_fractional_pair<To, From>();
+  });
+}
+
+/*! @verifies PPL-SPEC-001197 Checks exact and inexact finite conversion
+    relations under directed and strict-lazy requests with preserved sources
+    and caller rounding state. */
+bool free_construction_preserves_checked_conversion_results() {
+  const int incoming = std::fegetround();
+  struct Restore {
+    int mode;
+    ~Restore() { std::fesetround(mode); }
+  } restore{incoming};
+  if (incoming == -1 || std::fesetround(FE_UPWARD) != 0)
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!placement_fractional_source<float>()) return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!placement_fractional_source<double>()) return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!placement_fractional_source<long double>()) return false;
+#endif
+  return std::fegetround() == FE_UPWARD;
+}
+
+template <typename T, typename Marker>
+bool placement_special_type(const Marker& marker, Result_Class kind) {
+  using Number = Checked_Number<T, Placement_Policy<T>>;
+  for (bool explicit_types : {false, true}) {
+    Placement_Slot<Number> destination;
+    const Result result = destination.initialize(marker, ROUND_IGNORE,
+                                                  explicit_types);
+    if (result_class(result) != kind)
+      return false;
+    if (!(kind == VC_NAN ? is_not_a_number(destination.value())
+          : kind == VC_PLUS_INFINITY ? is_plus_infinity(destination.value())
+          : is_minus_infinity(destination.value())))
+      return false;
+    assign_r(destination.value(), 3, ROUND_NOT_NEEDED);
+    if (destination.value().raw_value() != T(3))
+      return false;
+  }
+  return true;
+}
+
+struct Placement_No_Special_Policy : Check_Overflow_Policy<int> {
+  static void handle_result(Result) = delete;
+};
+
+/*! @verifies PPL-SPEC-001197 Checks typed-special complete construction with
+    deduction and explicit arguments, supported replacement and destruction,
+    without reading an unrepresentable numerical payload. */
+bool free_special_construction_respects_result_payload_admission() {
+  if (!scalar_types([]<typename T>() {
+        return placement_special_type<T>(PLUS_INFINITY, VC_PLUS_INFINITY)
+          && placement_special_type<T>(MINUS_INFINITY, VC_MINUS_INFINITY)
+          && placement_special_type<T>(NOT_A_NUMBER, VC_NAN);
+      }))
+    return false;
+  using Number = Checked_Number<int, Placement_No_Special_Policy>;
+  for (bool explicit_types : {false, true}) {
+    Placement_Slot<Number> destination;
+    const Result result = destination.initialize(NOT_A_NUMBER, ROUND_IGNORE,
+                                                  explicit_types);
+    if (!(static_cast<unsigned>(result)
+          & static_cast<unsigned>(V_UNREPRESENTABLE)))
+      return false;
+    assign_r(destination.value(), 5, ROUND_NOT_NEEDED);
+    if (destination.value().raw_value() != 5)
+      return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool placement_raw_type() {
+  for (Rounding_Dir direction : {ROUND_NOT_NEEDED,
+                                  placement_strict(ROUND_NOT_NEEDED)}) {
+    for (bool explicit_types : {false, true}) {
+      Placement_Slot<T> destination;
+      const int source = 7;
+      if (!placement_exact_result(destination.initialize(source, direction,
+                                                        explicit_types), direction)
+          || destination.value() != T(7) || source != 7)
+        return false;
+      assign_r(destination.value(), 2, ROUND_NOT_NEEDED);
+      if (destination.value() != T(2))
+        return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001197 Checks the retained raw-native/GMP dispatch
+    alongside complete-wrapper construction with independent replacement
+    and normal scalar destruction. */
+bool free_construction_retains_raw_scalar_routes() {
+  return scalar_types([]<typename T>() { return placement_raw_type<T>(); });
+}
+
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -444,6 +705,10 @@ int main() {
     {"storage_references", storage_references},
     {"value_swaps", value_swaps},
     {"memory_queries", memory_queries},
+    {"free_complete_values", free_construction_owns_complete_checked_values},
+    {"free_conversion_results", free_construction_preserves_checked_conversion_results},
+    {"free_special_values", free_special_construction_respects_result_payload_admission},
+    {"free_raw_routes", free_construction_retains_raw_scalar_routes},
   };
   const int original = std::fegetround();
   bool passed = true;

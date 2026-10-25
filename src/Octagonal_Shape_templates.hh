@@ -2165,6 +2165,9 @@ Octagonal_Shape<T>::minimized_congruences() const {
   return cgs;
 }
 
+/*! \brief Concatenates entry Cartesian values in operand order.
+    @satisfies PPL-SPEC-001181
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::concatenate_assign(const Octagonal_Shape& y) {
@@ -2186,6 +2189,12 @@ Octagonal_Shape<T>::concatenate_assign(const Octagonal_Shape& y) {
   // to adjust the dimension of the vector space.
   if (space_dim == 0 && marked_empty()) {
     add_space_dimensions_and_embed(y.space_dim);
+    return;
+  }
+
+  if (y.marked_empty()) {
+    add_space_dimensions_and_embed(y.space_dim);
+    set_empty();
     return;
   }
 

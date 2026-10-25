@@ -708,3 +708,80 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001181
+TITLE: Ordered Cartesian concatenation of octagonal values
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``concatenate_assign(other)`` shall replace an entry value
+:math:`X\subseteq\mathbb{R}^n` with exactly :math:`X\times
+Y\subseteq\mathbb{R}^{n+m}`, where :math:`Y\subseteq\mathbb{R}^m` is
+``other``'s entry value. The first :math:`n` coordinates shall belong to
+:math:`X`, followed by :math:`Y`'s coordinates in their original order.
+Cross-block consequences shall follow from Cartesian independence, rather
+than identifying coordinates with equal indices in the two operands.
+
+An empty operand shall give empty in dimension :math:`n+m`. Zero-dimensional
+universe shall be an identity on either side; zero-dimensional empty shall be
+an annihilator while retaining the sum dimension. Self concatenation shall
+use two independent copies of the entry value. A requested sum dimension
+above ``max_space_dimension()`` shall throw ``std::length_error``.
+
+The supported profiles, real carrier, runtime initialization, numerical range
+and rounding, FPU, resource and synchronization prerequisites of [LINK:
+PPL-SPEC-001146] shall apply. A distinct ``other`` shall retain its
+represented entry value; logically const cache normalization may change its
+storage. Underlying allocation and numerical failures may propagate; no
+additional rollback guarantee shall be inferred. Storage acquired by
+discarded temporaries shall be released.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   void concatenate_assign(const Octagonal_Shape& other);
+<<<
+RATIONALE: >>>
+Concatenation composes independently chosen valuations in a fixed coordinate
+order, including when the two source references coincide.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare disjointly lifted operand halfspaces, mixed dimensions, both
+zero-dimensional values, all empty positions, coupled operands, cross-block
+supports, repeated composition and self concatenation. Check a distinct right
+operand remains equivalent to its entry value and verify the dimension limit.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``;
+``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/Octagonal_Shape/concatenate1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
