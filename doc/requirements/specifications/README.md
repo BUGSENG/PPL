@@ -1920,6 +1920,18 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001218 | Octagonal narrowing and descending operand order |
 | PPL-SPEC-001219 | Limited threshold octagonal extrapolation |
 
+## C++ octagonal evolution and integer restrictions
+
+[C++ octagonal evolution and integer restrictions](cpp/octagonal-shape-evolution-and-integer-restrictions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001222 | Octagonal time evolution by nonnegative rates |
+| PPL-SPEC-001223 | Integer-point restriction on every octagonal coordinate |
+| PPL-SPEC-001224 | Selected-coordinate integer restriction of octagonal values |
+| PPL-SPEC-001225 | Bounded-integer wrapping and guarded evolution of octagonal shapes |
+| PPL-SPEC-001226 | Topological closure identity for octagonal values |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

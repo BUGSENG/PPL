@@ -44,7 +44,7 @@ struct Wrap_Dim_Translations {
 };
 
 typedef std::vector<Wrap_Dim_Translations> Wrap_Translations;
-
+/*! Wraps translated coordinates independently. @satisfies PPL-SPEC-001225 */
 template <typename PSET>
 void
 wrap_assign_ind(PSET& pointset,
@@ -112,7 +112,7 @@ wrap_assign_ind(PSET& pointset,
     pointset.m_swap(hull);
   }
 }
-
+/*! Combines jointly translated and guarded slices. @satisfies PPL-SPEC-001225 */
 template <typename PSET>
 void
 wrap_assign_col(PSET& dest,
@@ -160,7 +160,7 @@ wrap_assign_col(PSET& dest,
     }
   }
 }
-
+/*! Applies bounded-integer wrapping and overflow modes. @satisfies PPL-SPEC-001225 */
 template <typename PSET>
 void
 wrap_assign(PSET& pointset,

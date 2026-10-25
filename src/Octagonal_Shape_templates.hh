@@ -10034,7 +10034,7 @@ Octagonal_Shape<T>
   PPL_ASSERT(OK());
   return true;
 }
-
+/*! @satisfies PPL-SPEC-001223 */
 template <typename T>
 void
 Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
@@ -10071,7 +10071,7 @@ Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
 
   PPL_ASSERT(OK());
 }
-
+/*! @satisfies PPL-SPEC-001224 */
 template <typename T>
 void
 Octagonal_Shape<T>

@@ -1,0 +1,555 @@
+[DOCUMENT]
+TITLE: C++ octagonal evolution and integer restrictions
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001222
+TITLE: Octagonal time evolution by nonnegative rates
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Let :math:`X` be the receiver's entry set and :math:`Y` the rate argument's
+entry set, of the same ambient dimension :math:`n`. ``time_elapse_assign``
+shall replace the receiver by the least octagonal enclosure in the
+selected target profile of
+
+.. math::
+
+   E(X,Y)=\{p+\lambda q\mid p\in X,\ q\in Y,\ \lambda\geq0\}.
+
+The abstraction and outward profile conversion shall have the meaning and
+arithmetic prerequisites of [LINK: PPL-SPEC-001163] for ``ANY_COMPLEXITY``.
+Primitive bounds shall follow the signed supports and unary doubling of
+[LINK: PPL-SPEC-001162]. The carrier shall remain
+real even when the stored bounds are integers. A nonempty zero-dimensional
+pair shall remain the nonempty zero-dimensional value. Either empty operand
+shall make the result empty: a rate witness is required even at zero elapsed
+time. These meanings shall not depend on whether emptiness was already
+classified.
+
+For nonempty operands under exact rational arithmetic, each signed normal
+:math:`v\in\{\pm2e_i,\;\pm e_i\pm e_j\ (i<j)\}` with finite entry support
+:math:`\sup_{p\in X}v\cdot p` shall retain that bound precisely when
+:math:`\sup_{q\in Y}v\cdot q\leq0`; a positive or unbounded rate support
+shall make that result direction unbounded. Already unbounded state supports
+shall remain unbounded. Different coordinates shall share the same elapsed
+time; their correlations may be lost only by the stated octagonal
+abstraction.
+
+Self-aliasing shall use both entry values. A distinct rate shape shall remain
+unchanged. Unequal operand dimensions shall throw ``std::invalid_argument``
+before changing the represented receiver or rate value.
+
+The rate argument shall remain live and valid. A distinct rate argument
+shall preserve its represented value, and result storage shall remain
+independent of its lifetime.
+
+The supported-profile, initialization, rounding, range, lifetime and
+synchronization prerequisites of [LINK: PPL-SPEC-001146] shall apply.
+
+Underlying numerical, allocation or cooperative-abandonment failures may
+propagate. Owned temporary resources shall be released; surviving objects
+shall retain valid ownership and remain safely destructible. No general
+receiver rollback guarantee shall be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void time_elapse_assign(const Octagonal_Shape& y);
+<<<
+RATIONALE: >>>
+A rate set controls directions of unbounded evolution; zero elapsed time
+preserves states only when a rate witness exists. Primitive support bounds
+distinguish rate direction from independent coordinate translation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently project exact rational state and rate supports and derive each
+retained or infinite result bound. Cross-check a homogenized common-time model
+on correlated examples. Exercise all rate signs, zero rates, lines, rays,
+fractional states, empty and lazy-empty operands, dimension zero,
+self-aliases, cache histories, profile conversions, source preservation and
+dimension rejection. Inject allocation failures in a separate executable.
+<<<
+BIBLIOGRAPHY: >>>
+HalbwachsPR97 | Sections 4.3.1–4.3.2, time-elapse operator; PDF page indices 19–20 (zero-based).
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``; ``tests/octagonalshapeevolutionspec1.cc``;
+``tests/octagonalshapeevolutionoracle.hh``; ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeevolutionoracle.hh``; ``tests/octagonalshapeevolutionfailure1.cc``;
+``tests/boxallocationfixture.hh``; ``tests/bdshapeconvergenceoracle.hh``;
+``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/wrappingoracle.hh``;
+``tests/boxqueryoracle.hh``; ``tests/octagonalshapeevolutionpublic1.cc``;
+``src/Polyhedron_public.cc``; ``tests/Octagonal_Shape/timeelapse1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000423
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001223
+TITLE: Integer-point restriction on every octagonal coordinate
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For the receiver's entry set :math:`X\subseteq\mathbb{R}^n`,
+``drop_some_non_integer_points(complexity)`` shall produce an
+octagonal set :math:`R` satisfying
+
+.. math::
+
+   X\cap\mathbb{Z}^n\subseteq R\subseteq X.
+
+The ambient dimension shall be preserved. An empty receiver shall remain
+empty, including an unclassified inconsistent system. Zero-dimensional
+empty and nonempty values shall retain their distinct meanings. Selected
+complexity classes shall bound permitted algorithmic work without changing
+which integer points must be preserved.
+
+The result may retain noninteger points. No least-integer-hull, strict
+precision improvement or removal of every fractional point shall be
+required. Integer storage of bounds shall not change the represented real
+carrier. Integral octagonal bounds shall not imply an integral polyhedron: doubled
+unary bounds and signed binary relations may retain half-integral points.
+An identity result shall be admitted even for an integral-bound profile
+whose entry set has no integer points; tight integer closure shall not be
+required by this interface.
+
+Any evaluated scalar floor, conversion and bound adjustment shall satisfy
+the selected arithmetic profile's numerical and range prerequisites.
+
+The supported-profile, initialization, rounding, range, lifetime and
+synchronization prerequisites of [LINK: PPL-SPEC-001146] shall apply.
+
+Underlying numerical, allocation or cooperative-abandonment failures may
+propagate. Owned temporary resources shall be released; surviving objects
+shall retain valid ownership and remain safely destructible. No general
+receiver rollback guarantee shall be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void drop_some_non_integer_points(
+       Complexity_Class complexity = ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+Integer restriction may improve a real convex abstraction while preserving
+every integer solution. Integral stored bounds can still admit half-integral
+real points, so this interface need not compute tight integer closure.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate all integer candidates in independently bounded rational examples
+and verify their preservation; independently verify result inclusion in the
+entry halfspaces. Include fractional fixed points, negative and nonadjacent
+differences, affine equality fibers, unbounded integral rays, cache histories,
+zero dimensions, all supported complexity choices and admitted exact/inexact
+profiles. Do not treat an identity result as a failure without a stronger
+stated guarantee.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 4 and 6, especially Definitions 12–13 and the tightening rule (7); rational and integer octagonal semantics, PDF page indices 8 and 17 (zero-based).
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``; ``tests/octagonalshapeevolutionspec1.cc``;
+``tests/octagonalshapeevolutionoracle.hh``; ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeevolutionoracle.hh``; ``tests/octagonalshapeevolutionfailure1.cc``;
+``tests/boxallocationfixture.hh``; ``tests/bdshapeconvergenceoracle.hh``;
+``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/wrappingoracle.hh``;
+``tests/boxqueryoracle.hh``; ``tests/octagonalshapeevolutionpublic1.cc``;
+``tests/Octagonal_Shape/dropsomenonintegerpoints1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000064
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000427
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001224
+TITLE: Selected-coordinate integer restriction of octagonal values
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Let :math:`S` be the coordinates named by ``vars`` and :math:`X` the
+receiver's entry set. ``drop_some_non_integer_points(vars,complexity)`` shall
+produce an octagonal set :math:`R` with the same ambient dimension
+such that
+
+.. math::
+
+   \{p\in X\mid p_i\in\mathbb{Z}\text{ for every }i\in S\}
+       \subseteq R\subseteq X.
+
+Unselected coordinates shall retain their real interpretation. Their bounds
+may tighten through relations with selected coordinates; their fractional
+values shall not be discarded solely for being noninteger. An empty
+selection shall preserve the entry set. Empty, lazy-empty and
+zero-dimensional meanings shall be preserved. The global overload of
+[LINK: PPL-SPEC-001223] shall have the meaning of selecting every coordinate.
+All admitted complexity choices shall retain this preservation obligation;
+no least-hull or mandatory strict improvement shall be inferred.
+
+Every selected coordinate shall be within the receiver dimension. An excess
+coordinate shall throw ``std::invalid_argument`` before represented-set
+modification, including for empty receivers and integral-bound profiles.
+The valid-use conditions of [LINK: PPL-SPEC-000021] shall govern the selection.
+
+Any evaluated scalar floor, conversion and bound adjustment shall satisfy
+the selected arithmetic profile's numerical and range prerequisites. The
+selection shall remain live, valid and unchanged throughout the call.
+
+The supported-profile, initialization, rounding, range, lifetime and
+synchronization prerequisites of [LINK: PPL-SPEC-001146] shall apply.
+
+Underlying numerical, allocation or cooperative-abandonment failures may
+propagate. Owned temporary resources shall be released; surviving objects
+shall retain valid ownership and remain safely destructible. No general
+receiver rollback guarantee shall be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void drop_some_non_integer_points(
+       const Variables_Set& vars,
+       Complexity_Class complexity = ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+Mixed integer and real modeling requires preserving whole real fibers above
+selected integer coordinates. Relational propagation may tighten an unselected
+coordinate without making it integral.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently enumerate selected integer assignments in bounded examples,
+retain exact rational free-coordinate slices and prove each slice is contained
+in the result by elimination. Check result inclusion in the entry set
+separately. Cover empty/full/nonadjacent selections, fractional unselected
+frames, one-coordinate versus joint restriction, translated equalities,
+unbounded slices, repeated histories, dimension rejection and preserved
+selection ownership.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 4 and 6, especially Definitions 12–13 and the tightening rule (7); rational and integer octagonal semantics, PDF page indices 8 and 17 (zero-based).
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``; ``tests/octagonalshapeevolutionspec1.cc``;
+``tests/octagonalshapeevolutionoracle.hh``; ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeevolutionoracle.hh``; ``tests/octagonalshapeevolutionfailure1.cc``;
+``tests/boxallocationfixture.hh``; ``tests/bdshapeconvergenceoracle.hh``;
+``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/wrappingoracle.hh``;
+``tests/boxqueryoracle.hh``; ``tests/octagonalshapeevolutionpublic1.cc``;
+``tests/Octagonal_Shape/dropsomenonintegerpoints1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000064
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000427
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001225
+TITLE: Bounded-integer wrapping and guarded evolution of octagonal shapes
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``wrap_assign`` shall interpret widths, representations and overflow modes
+under [LINK: PPL-SPEC-001041]. For the receiver's entry set :math:`X` and
+selected coordinate set :math:`S`, the result shall conservatively contain
+every concrete selected-integer outcome, filtered by a supplied guard on the
+resulting coordinates. Unselected coordinates of each concrete outcome shall
+retain their entry values. The returned set shall remain a
+octagonal abstraction; relational implications, modular disjunctions
+and guard precision may be approximated.
+
+For ``OVERFLOW_WRAPS``, each selected integer shall be reduced to its signed
+or unsigned residue. ``OVERFLOW_IMPOSSIBLE`` shall preserve every transition
+whose selected input integers are within the modeled machine range and may
+discard overflowing transitions. ``OVERFLOW_UNDEFINED`` shall permit every
+modeled bounded-integer result after an overflowing arithmetic result;
+no particular residue shall be selected as its required meaning. Result
+bounds shall retain the profile's outward-conversion conditions. This
+arithmetic-result interpretation shall not claim to model other effects of
+language undefined behavior.
+
+The selection and any nonnull guard shall satisfy their documented
+coordinate-dependency admission: the guard may use general or strict linear
+rows, but shall depend only on selected coordinates and its ambient dimension
+shall not exceed ``vars.space_dimension()``. Each selected coordinate shall be
+within the receiver dimension. Violating these dimension bounds shall throw
+``std::invalid_argument`` before represented-set modification, including
+empty receivers and selections. Nonzero guard coefficients outside the
+selection shall be outside this contract's admitted inputs. A supplied guard
+shall use the valid descriptor context of [LINK: PPL-SPEC-000101] and
+[LINK: PPL-SPEC-000114].
+
+With an empty selection and null guard the receiver's represented set shall
+be unchanged. With a supplied dimension-compatible constant guard it shall
+perform conservative refinement; a false constant shall make the result
+empty. Empty receivers shall remain empty. Fractional input points on
+selected coordinates may be discarded, and fractional points may remain
+inside the result. A lower ``complexity_threshold`` or
+``wrap_individually=true`` may permit less precision, but shall not permit
+loss of any required concrete outcome. No universal least-hull, progress or
+monotonic-precision guarantee between different parameter choices shall be
+inferred.
+
+Only named width, representation and overflow enumerators shall be admitted.
+Modeled 128-bit widths shall not require a native 128-bit scalar or a
+128-bit configured coefficient. Actual intermediate machine-limit, quadrant,
+translation, conversion and descriptor arithmetic shall satisfy the selected
+backend's supported range and numerical prerequisites. In particular, a
+modeled width alone shall not establish that configured ``Coefficient`` can
+compute every intermediate power of two or translation. Variables shall use
+[LINK: PPL-SPEC-000021]'s valid-use conditions.
+
+The selection and any supplied guard shall remain live, valid and
+unchanged throughout the call. Their independent storage shall remain owned
+by the caller.
+
+The supported-profile, initialization, rounding, range, lifetime and
+synchronization prerequisites of [LINK: PPL-SPEC-001146] shall apply.
+
+Underlying numerical, allocation or cooperative-abandonment failures may
+propagate. Owned temporary resources shall be released; surviving objects
+shall retain valid ownership and remain safely destructible. No general
+receiver rollback guarantee shall be inferred.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void wrap_assign(const Variables_Set& vars,
+                    Bounded_Integer_Type_Width w,
+                    Bounded_Integer_Type_Representation r,
+                    Bounded_Integer_Type_Overflow o,
+                    const Constraint_System* cs_p = nullptr,
+                    unsigned complexity_threshold = 16,
+                    bool wrap_individually = true);
+<<<
+RATIONALE: >>>
+Wrapping interprets equivalence classes of machine integers while a relational
+abstraction preserves only representable consequences. Guard refinement must
+concern translated values and must remain sound when precision limits force a
+coarser result. The wrapping-specific source supplies machine-integer residue
+and guard semantics beyond the journal paper's octagonal representation results.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently enumerate selected integer input slices and derive residues with
+unbounded division and nonnegative remainders. For overflow uncertainty
+enumerate admitted machine values in small widths and use analytic
+machine-range models at larger widths. Apply guards to resulting slices, then
+check inclusion by rational elimination. Cover signed/unsigned, all three
+overflow choices, all modeled widths including 128 with capable arithmetic,
+fractional free frames, unbounded inputs, null/strict/constant/relational
+guards, sparse padded dependencies, both precision flags, several thresholds,
+ownership and early dimension rejection. Keep generic delegated checks
+distinct from octagon-specific interface checks.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Sections 4 and 7, octagonal representation and outward arithmetic, PDF page indices 8 and 20–23 (zero-based).
+SimonK07 | Sections 2.2 and 5.1–5.4, bounded interpretations, explicit wrapping and guard precision; PDF page indices 2 and 7–10 (zero-based).
+<<<
+SOURCE: >>>
+``src/wrap_assign.hh``;
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``; ``tests/octagonalshapeevolutionspec1.cc``;
+``tests/octagonalshapeevolutionoracle.hh``; ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeevolutionoracle.hh``; ``tests/octagonalshapeevolutionfailure1.cc``;
+``tests/boxallocationfixture.hh``; ``tests/bdshapeconvergenceoracle.hh``;
+``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/wrappingoracle.hh``;
+``tests/boxqueryoracle.hh``; ``tests/octagonalshapeevolutionpublic1.cc``;
+``src/wrap_assign.hh``; ``tests/Octagonal_Shape/wrap1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000062
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000428
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001226
+TITLE: Topological closure identity for octagonal values
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``topological_closure_assign`` shall preserve the represented set and ambient
+dimension of every valid octagonal value. These values are already
+topologically closed under [LINK: PPL-SPEC-001146], including lower-dimensional
+sets, unbounded sets, universe and empty values in every supported dimension.
+The operation shall preserve the owned representation and cache state.
+It shall not run strong closure, tight integer closure, allocation or
+numerical arithmetic, nor invoke cooperative-abandonment callbacks.
+
+An unclassified inconsistent representation shall continue to denote empty;
+forcing an emptiness query shall not be a precondition for this identity.
+Storage ownership and validity shall be preserved. No additional numerical
+rounding setup or library initialization beyond the valid object's existing
+context shall be required; the caller's FPU rounding direction shall remain
+unchanged.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member excerpts for ``Octagonal_Shape<T>`` in
+``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void topological_closure_assign();
+<<<
+RATIONALE: >>>
+Topological closure is a semantic operation on represented points. Closed
+signed unary and binary inequalities already express a closed set, independently of whether
+their graph representation has been normalized.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact independent halfspace denotations before and after repeated
+calls on empty/lazy-empty/universe, affine, bounded and unbounded models.
+Check dimensions, source lifetime/ownership, numerical profiles and caller-FPU
+preservation without requiring graph-cache changes.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Section 4, rational octagonal graphs and shapes defined by non-strict signed inequalities; PDF page index 8 (zero-based).
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``; ``tests/octagonalshapeevolutionspec1.cc``;
+``tests/octagonalshapeevolutionoracle.hh``; ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapeevolutionoracle.hh``; ``tests/octagonalshapeevolutionfailure1.cc``;
+``tests/boxallocationfixture.hh``; ``tests/bdshapeconvergenceoracle.hh``;
+``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
+``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
+``tests/boxsetoracle.hh``; ``tests/wrappingoracle.hh``;
+``tests/boxqueryoracle.hh``; ``tests/octagonalshapeevolutionpublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000425
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

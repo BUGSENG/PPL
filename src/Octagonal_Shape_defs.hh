@@ -1542,7 +1542,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
+  @satisfies PPL-SPEC-001222 */
   void time_elapse_assign(const Octagonal_Shape& y);
 
   /*! \brief
@@ -1590,7 +1590,7 @@ public:
     Thrown if <CODE>*cs_p</CODE> is dimension-incompatible with
     \p vars, or if \p *this is dimension-incompatible \p vars or with
     <CODE>*cs_p</CODE>.
-  */
+  @satisfies PPL-SPEC-001225 */
   void wrap_assign(const Variables_Set& vars,
                    Bounded_Integer_Type_Width w,
                    Bounded_Integer_Type_Representation r,
@@ -1609,7 +1609,7 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
-  */
+  @satisfies PPL-SPEC-001223 */
   void drop_some_non_integer_points(Complexity_Class complexity
                                     = ANY_COMPLEXITY);
 
@@ -1627,12 +1627,12 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
-  */
+  @satisfies PPL-SPEC-001224 */
   void drop_some_non_integer_points(const Variables_Set& vars,
                                     Complexity_Class complexity
                                     = ANY_COMPLEXITY);
 
-  //! Assigns to \p *this its topological closure.
+  /*! Assigns to \p *this its topological closure. @satisfies PPL-SPEC-001226 */
   void topological_closure_assign();
 
   /*! \brief

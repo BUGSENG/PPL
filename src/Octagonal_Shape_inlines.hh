@@ -555,7 +555,7 @@ inline bool
 Octagonal_Shape<T>::is_topologically_closed() const {
   return true;
 }
-
+/*! @satisfies PPL-SPEC-001226 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::topological_closure_assign() {
@@ -854,7 +854,7 @@ Octagonal_Shape<T>
   space_dim = new_dimension;
   PPL_ASSERT(OK());
 }
-
+/*! @satisfies PPL-SPEC-001225 */
 template <typename T>
 void
 Octagonal_Shape<T>::wrap_assign(const Variables_Set& vars,
@@ -893,7 +893,7 @@ Octagonal_Shape<T>::CC76_extrapolation_assign(const Octagonal_Shape& y,
                             + sizeof(stop_points)/sizeof(stop_points[0]),
                             tp);
 }
-
+/*! @satisfies PPL-SPEC-001222 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
@@ -1189,7 +1189,7 @@ inline int32_t
 Octagonal_Shape<T>::hash_code() const {
   return hash_code_from_dimension(space_dimension());
 }
-
+/*! @satisfies PPL-SPEC-001223 @satisfies PPL-SPEC-001224 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::drop_some_non_integer_points_helper(N& elem) {

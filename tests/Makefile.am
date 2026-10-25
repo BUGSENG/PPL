@@ -440,6 +440,7 @@ installcheck-local:
 	    bdshapeaffine bdshapeaffine-manual \
 	    bdshapeconvergence bdshapeconvergence-manual \
 	    bdshapeevolution bdshapeevolution-manual \
+	    octagonalshapeevolution octagonalshapeevolution-manual \
 	    bdshapefiltertext bdshapefiltertext-manual \
 	    bdshapedistance bdshapedistance-manual \
 	    octagonalshapevalues octagonalshapevalues-manual \
@@ -526,6 +527,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapeevolution) ppl_client_source=bdshapeevolutionpublic1.cc ;; \
 	    bdshapeevolution-manual) ppl_client_source=bdshapeevolutionpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeevolution) ppl_client_source=octagonalshapeevolutionpublic1.cc ;; \
+	    octagonalshapeevolution-manual) ppl_client_source=octagonalshapeevolutionpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapefiltertext) ppl_client_source=bdshapefiltertextpublic1.cc ;; \
 	    bdshapefiltertext-manual) ppl_client_source=bdshapefiltertextpublic1.cc; \
@@ -1491,3 +1495,33 @@ shapeunsignedaffinespec1_SOURCES = \
   octagonalshapevalueoracle.hh bdshapeconversionoracle.hh \
   bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
 shapeunsignedaffinespec1_LDADD = $(float1_LDADD)
+
+EXTRA_DIST += octagonalshapeevolutionpublic1.cc
+CLEANFILES += octagonalshapeevolution-installed$(EXEEXT) \
+  octagonalshapeevolution-manual-installed$(EXEEXT)
+
+TESTS += octagonalshapeevolutionspec1
+check_PROGRAMS += octagonalshapeevolutionspec1
+octagonalshapeevolutionspec1_SOURCES = \
+  octagonalshapeevolutionspec1.cc octagonalshapeevolutionoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeevolutionoracle.hh \
+  bdshapeconvergenceoracle.hh bdshapeoperationoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxqueryoracle.hh boxrefinementoracle.hh \
+  boxsetoracle.hh wrappingoracle.hh
+octagonalshapeevolutionspec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapeevolutionfailure1
+check_PROGRAMS += octagonalshapeevolutionfailure1
+octagonalshapeevolutionfailure1_SOURCES = \
+  octagonalshapeevolutionfailure1.cc octagonalshapeevolutionoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeevolutionoracle.hh \
+  bdshapeconvergenceoracle.hh bdshapeoperationoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxqueryoracle.hh boxrefinementoracle.hh \
+  boxsetoracle.hh wrappingoracle.hh \
+  boxallocationfixture.hh
+octagonalshapeevolutionfailure1_LDADD = $(float1_LDADD)
+octagonalshapeevolutionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
