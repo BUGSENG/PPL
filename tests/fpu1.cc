@@ -72,6 +72,43 @@ private:
   fpu_rounding_direction_type original;
 };
 
+template <typename T>
+bool
+native_division_respects_both_rounding_directions() {
+  Rounding_Guard guard;
+  volatile T negative = -13, positive = 13, denominator = 17;
+  fpu_set_rounding_direction(
+    static_cast<fpu_rounding_direction_type>(PPL_FPU_DOWNWARD));
+  volatile T negative_down = negative / denominator;
+  volatile T positive_down = positive / denominator;
+  fpu_set_rounding_direction(
+    static_cast<fpu_rounding_direction_type>(PPL_FPU_UPWARD));
+  volatile T negative_up = negative / denominator;
+  volatile T positive_up = positive / denominator;
+  // 13/17 has no finite binary expansion. Both directions must differ,
+  // and sign reversal exchanges the lower and upper endpoints.
+  return negative_down < negative_up && positive_down < positive_up
+    && -negative_down == positive_up && -negative_up == positive_down;
+}
+
+bool
+supported_native_divisions_respect_both_rounding_directions() {
+  bool correct = true;
+#if PPL_SUPPORTED_FLOAT
+  correct = native_division_respects_both_rounding_directions<float>()
+    && correct;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  correct = native_division_respects_both_rounding_directions<double>()
+    && correct;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  correct = native_division_respects_both_rounding_directions<long double>()
+    && correct;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
+  return correct;
+}
+
 bool
 set_and_get_every_supported_rounding_direction() {
   Rounding_Guard guard;
@@ -226,9 +263,27 @@ reset_inexact_preserves_other_exceptions_and_rounding() {
   for (const int mode : rounding_modes) {
     fpu_set_rounding_direction(static_cast<fpu_rounding_direction_type>(mode));
     const bool cleared = feclearexcept(FE_ALL_EXCEPT) == 0;
-    volatile double dividend = 1;
-    volatile double divisor = 2;
-    volatile double quotient = dividend / divisor;
+#if PPL_SUPPORTED_DOUBLE
+    typedef double Type;
+#elif PPL_SUPPORTED_FLOAT
+    typedef float Type;
+#elif PPL_SUPPORTED_LONG_DOUBLE
+    typedef long double Type;
+#else // !(PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_LONG_DOUBLE)
+    // With no supported payload type, exercise the exception API directly.
+    const bool raised = feraiseexcept(FE_DIVBYZERO | FE_INEXACT) == 0;
+    fpu_reset_inexact();
+    const bool reset = fpu_check_inexact() == 0
+      && (fetestexcept(FE_INEXACT) & FE_INEXACT) == 0
+      && (fetestexcept(FE_DIVBYZERO) & FE_DIVBYZERO) != 0
+      && static_cast<int>(fpu_get_rounding_direction()) == mode;
+    correct = correct && cleared && raised && reset;
+    continue;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    volatile Type dividend = 1;
+    volatile Type divisor = 2;
+    volatile Type quotient = dividend / divisor;
     (void)quotient;
     // 1/2 has an exact finite binary representation in every rounding mode.
     const bool exact = fpu_check_inexact() == 0
@@ -247,6 +302,7 @@ reset_inexact_preserves_other_exceptions_and_rounding() {
       && (fetestexcept(FE_DIVBYZERO) & FE_DIVBYZERO) != 0
       && static_cast<int>(fpu_get_rounding_direction()) == mode;
     correct = correct && cleared && exact && inexact && raised && reset;
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   }
   return guard.restore() && correct;
 }
@@ -289,6 +345,8 @@ main() {
   const bool gradual = check_supported_gradual_underflow();
   fpu_initialize_control_functions();
   const bool set_get = set_and_get_every_supported_rounding_direction();
+  const bool arithmetic
+    = supported_native_divisions_respect_both_rounding_directions();
   const bool save_restore = saved_rounding_control_restores_the_default_upward_direction();
   bool nested = true;
   bool inexact = true;
@@ -310,10 +368,11 @@ main() {
   masks = sparc_inexact_status_is_independent_of_the_trap_enable();
 #endif // defined(PPL_fpu_sparc_inlines_hh)
 #endif // defined(PPL_TEST_FENV_INEXACT)
-  if (gradual && set_get && save_restore && nested && inexact && reset && masks
+  if (gradual && set_get && arithmetic && save_restore && nested && inexact && reset && masks
       && sse_status)
     return 0;
   std::cerr << "FPU tests: gradual=" << gradual << ", set/get=" << set_get
+            << ", directed arithmetic=" << arithmetic
             << ", save/restore=" << save_restore
             << ", nested=" << nested << ", inexact=" << inexact
             << ", reset=" << reset << ", masks=" << masks

@@ -84,7 +84,7 @@ main() {
 
 AC_MSG_RESULT($ac_cxx_float_binary_format)
 
-if test x"$ac_cxx_float_binary_format" = x"unknown" || test $ac_cv_can_control_fpu = 0
+if test x"$ac_cxx_float_binary_format" = x"unknown" || test $ac_cv_float_can_control_fpu = 0
 then
   ac_supported_float=0
 else

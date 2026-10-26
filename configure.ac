@@ -857,6 +857,9 @@ then
   AC_CHECK_FPU_CONTROL
 else
   ac_cv_can_control_fpu=0
+  ac_cv_float_can_control_fpu=0
+  ac_cv_double_can_control_fpu=0
+  ac_cv_long_double_can_control_fpu=0
 fi
 AM_CONDITIONAL(CAN_CONTROL_FPU, test $ac_cv_can_control_fpu = 1)
 AC_DEFINE_UNQUOTED(PPL_CAN_CONTROL_FPU, $ac_cv_can_control_fpu,

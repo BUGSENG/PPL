@@ -56,7 +56,8 @@ main() {
 
 #include <fenv.h>
 
-#if !defined(FE_INEXACT)
+#if !defined(FE_INEXACT) \
+  || !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 
 int
 main() {
@@ -76,6 +77,7 @@ struct A {
 
 int main() {
   for (unsigned i = 0; i < sizeof(a)/sizeof(a[0]); ++i) {
+#if PPL_SUPPORTED_FLOAT
     {
       volatile float x = a[i].dividend;
       volatile float y = a[i].divisor;
@@ -84,6 +86,8 @@ int main() {
       if ((fetestexcept(FE_INEXACT) != 0) != a[i].inexact)
         return 1;
     }
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
     {
       volatile double x = a[i].dividend;
       volatile double y = a[i].divisor;
@@ -92,6 +96,8 @@ int main() {
       if ((fetestexcept(FE_INEXACT) != 0) != a[i].inexact)
         return 1;
     }
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
     {
       volatile long double x = a[i].dividend;
       volatile long double y = a[i].divisor;
@@ -100,6 +106,7 @@ int main() {
       if ((fetestexcept(FE_INEXACT) != 0) != a[i].inexact)
         return 1;
     }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
   }
   return 0;
 }

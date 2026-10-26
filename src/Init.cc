@@ -83,35 +83,53 @@ ppl_set_GMP_memory_allocation_functions(void);
 
 namespace {
 
+#if PPL_SUPPORTED_FLOAT
 const float nf1 = -3.0F;
 const float pf1 = 3.0F;
 const float f2 = 5.0F;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
 const double nd1 = -7.0;
 const double pd1 = 7.0;
 const double d2 = 11.0;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
 const long double nl1 = -13.0L;
 const long double pl1 = 13.0L;
 const long double l2 = 17.0L;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
 
+#if PPL_SUPPORTED_FLOAT
 PPL_TLS float nf[2];
 PPL_TLS float pf[2];
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
 PPL_TLS double nd[2];
 PPL_TLS double pd[2];
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
 PPL_TLS long double nl[2];
 PPL_TLS long double pl[2];
+#endif // PPL_SUPPORTED_LONG_DOUBLE
 
 int
 ppl_check_function() {
   int r = 0;
+#if PPL_SUPPORTED_FLOAT
   if (nf[0] == nf[1] || pf[0] == pf[1] || -nf[0] != pf[1] || -nf[1] != pf[0]) {
     r |= 1;
   }
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
   if (nd[0] == nd[1] || pd[0] == pd[1] || -nd[0] != pd[1] || -nd[1] != pd[0]) {
     r |= 2;
   }
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
   if (nl[0] == nl[1] || pl[0] == pl[1] || -nl[0] != pl[1] || -nl[1] != pl[0]) {
     r |= 4;
   }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
   return r;
 }
 
@@ -141,23 +159,35 @@ ppl_test_rounding() {
     return 255;
   }
 
+#if PPL_SUPPORTED_FLOAT
   nf[0] = nf1 / f2;
-  nd[0] = nd1 / d2;
-  nl[0] = nl1 / l2;
   pf[0] = pf1 / f2;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  nd[0] = nd1 / d2;
   pd[0] = pd1 / d2;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  nl[0] = nl1 / l2;
   pl[0] = pl1 / l2;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
 
   if ((*PPL::Implementation::ppl_setround_function_p)(FE_UPWARD) != 0) {
     return 255;
   }
 
+#if PPL_SUPPORTED_FLOAT
   nf[1] = nf1 / f2;
-  nd[1] = nd1 / d2;
-  nl[1] = nl1 / l2;
   pf[1] = pf1 / f2;
+#endif // PPL_SUPPORTED_FLOAT
+#if PPL_SUPPORTED_DOUBLE
+  nd[1] = nd1 / d2;
   pd[1] = pd1 / d2;
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  nl[1] = nl1 / l2;
   pl[1] = pl1 / l2;
+#endif // PPL_SUPPORTED_LONG_DOUBLE
 
   return (*PPL::Implementation::ppl_check_function_p)();
 }
