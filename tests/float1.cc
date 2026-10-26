@@ -138,7 +138,7 @@ check_native_transfer(T value, bool nan, Result classification,
       (assigned.raw_value(), value, ROUND_IGNORE);
   bool converted;
   if (nan) {
-    converted = result == (V_NAN | V_UNREPRESENTABLE) && is_not_a_number(assigned)
+    converted = result == V_NAN && is_not_a_number(assigned)
       && assigned.classify() == V_NAN;
   }
   else if (classification == V_EQ_MINUS_INFINITY
