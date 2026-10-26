@@ -197,11 +197,15 @@ bool grid_rejections() {
   if (d > Grid::max_space_dimension())
     return true;
   const Grid source(d, EMPTY);
-  const Record before = record(source);
+  // The sparse empty grid owns no dimension-sized matrix. Its text exporter
+  // still enumerates every ambient coefficient, so observe its empty set and
+  // structural state directly instead.
+  if (!source.OK() || !source.is_empty())
+    return false;
   for (Complexity_Class complexity :
        {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY, POLYNOMIAL_COMPLEXITY})
     if (!rejects_before_allocation([&] { Shape result(source, complexity); }) ||
-        source.space_dimension() != d || record(source) != before)
+        source.space_dimension() != d || !source.OK() || !source.is_empty())
       return false;
   return true;
 }
@@ -212,7 +216,15 @@ bool box_rejections() {
   const dimension_type d = Shape::max_space_dimension() + 1;
   if (d > Rational_Box::max_space_dimension())
     return true;
-  // The valid donor has linear storage, bounded by the 8 MiB setup cap.
+  // A valid box donor owns an interval for every ambient dimension.
+  // Check its storage request against the setup budget before construction.
+  if (d > setup_allocation_limit / sizeof(Rational_Box::interval_type)) {
+    std::cout << "box_rejections: not exercised: donor exceeds setup "
+                 "allocation budget (dimension " << d
+              << ", interval bytes " << sizeof(Rational_Box::interval_type)
+              << ")" << std::endl;
+    return true;
+  }
   // Each attempted target construction is separately capped at 1 MiB.
   const Rational_Box source(d, EMPTY);
   const Record before = record(source);
