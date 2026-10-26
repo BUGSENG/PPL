@@ -356,6 +356,7 @@ bool operator!=(const Grid& x, const Grid& y);
   For the same reason, the operator \p remove_space_dimensions
   is not idempotent: removing twice the same non-empty set of dimensions
   is never the same as removing them just once.
+  @satisfies PPL-SPEC-001241
 */
 
 class Parma_Polyhedra_Library::Grid {
@@ -432,7 +433,9 @@ public:
     The system of constraints defining the grid.
 
     \exception std::invalid_argument
-    Thrown if the constraint system \p cs contains inequality constraints.
+    Thrown if \p cs has positive space dimension and contains inequality
+    constraints. In zero dimensions, constant constraints are evaluated
+    directly, yielding the zero-dimensional universe or empty grid.
 
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space
@@ -453,7 +456,9 @@ public:
     from the other constructors.
 
     \exception std::invalid_argument
-    Thrown if the constraint system \p cs contains inequality constraints.
+    Thrown if \p cs has positive space dimension and contains inequality
+    constraints. In zero dimensions, constant constraints are evaluated
+    directly, yielding the zero-dimensional universe or empty grid.
 
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space

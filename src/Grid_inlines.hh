@@ -105,6 +105,7 @@ Grid::clear_generators_up_to_date() {
   // Can get rid of gen_sys here.
 }
 
+/*! @satisfies PPL-SPEC-001242 */
 inline dimension_type
 Grid::max_space_dimension() {
   // One dimension is reserved to have a value of type dimension_type
@@ -116,6 +117,7 @@ Grid::max_space_dimension() {
                   );
 }
 
+/*! @satisfies PPL-SPEC-001242 */
 inline
 Grid::Grid(dimension_type num_dimensions,
            const Degenerate_Element kind)
@@ -130,6 +132,7 @@ Grid::Grid(dimension_type num_dimensions,
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001245 */
 inline
 Grid::Grid(const Congruence_System& cgs)
   : con_sys(check_space_dimension_overflow(cgs.space_dimension(),
@@ -144,6 +147,7 @@ Grid::Grid(const Congruence_System& cgs)
   construct(cgs_copy);
 }
 
+/*! @satisfies PPL-SPEC-001245 */
 inline
 Grid::Grid(Congruence_System& cgs, Recycle_Input)
   : con_sys(check_space_dimension_overflow(cgs.space_dimension(),
@@ -157,6 +161,7 @@ Grid::Grid(Congruence_System& cgs, Recycle_Input)
   construct(cgs);
 }
 
+/*! @satisfies PPL-SPEC-001246 */
 inline
 Grid::Grid(const Grid_Generator_System& ggs)
   : con_sys(check_space_dimension_overflow(ggs.space_dimension(),
@@ -171,6 +176,7 @@ Grid::Grid(const Grid_Generator_System& ggs)
   construct(ggs_copy);
 }
 
+/*! @satisfies PPL-SPEC-001246 */
 inline
 Grid::Grid(Grid_Generator_System& ggs, Recycle_Input)
   : con_sys(check_space_dimension_overflow(ggs.space_dimension(),
@@ -214,10 +220,12 @@ Grid::Grid(const Octagonal_Shape<U>& os, Complexity_Class)
   construct(cgs);
 }
 
+/*! @satisfies PPL-SPEC-001243 */
 inline
 Grid::~Grid() {
 }
 
+/*! @satisfies PPL-SPEC-001248 */
 inline dimension_type
 Grid::space_dimension() const {
   return space_dim;
@@ -243,6 +251,7 @@ Grid::minimized_constraints() const {
   return Constraint_System(minimized_congruences());
 }
 
+/*! @satisfies PPL-SPEC-001244 */
 inline void
 Grid::m_swap(Grid& y) {
   using std::swap;
@@ -289,11 +298,13 @@ Grid::refine_with_congruences(const Congruence_System& cgs) {
   add_congruences(cgs);
 }
 
+/*! @satisfies PPL-SPEC-001247 */
 inline bool
 Grid::can_recycle_constraint_systems() {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001245 */
 inline bool
 Grid::can_recycle_congruence_systems() {
   return true;
@@ -376,6 +387,7 @@ Grid::topological_closure_assign() {
 }
 
 /*! \relates Grid */
+/*! @satisfies PPL-SPEC-001244 */
 inline void
 swap(Grid& x, Grid& y) {
   x.m_swap(y);

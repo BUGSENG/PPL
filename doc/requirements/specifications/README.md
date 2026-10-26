@@ -1981,6 +1981,23 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001238 | Generalized interval-linear-form comparisons |
 | PPL-SPEC-001239 | Refinement of a floating interval abstract store |
 
+## C++ rational-grid values and foundational queries
+
+[C++ rational-grid values and foundational queries](cpp/grid-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001241 | Rational-grid values, coefficient profile and valid use |
+| PPL-SPEC-001242 | Dimensioned empty and universe grid construction |
+| PPL-SPEC-001243 | Owned grid copying, assignment and destruction |
+| PPL-SPEC-001244 | Whole grid value exchange |
+| PPL-SPEC-001245 | Exact grid construction from congruence systems |
+| PPL-SPEC-001246 | Exact grid construction from generator systems |
+| PPL-SPEC-001247 | Grid construction from equality constraint systems |
+| PPL-SPEC-001248 | Ambient and affine grid dimensions |
+| PPL-SPEC-001249 | Exact foundational grid classification |
+| PPL-SPEC-001250 | Borrowed congruence and generator views of grid values |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

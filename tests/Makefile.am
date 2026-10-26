@@ -1613,3 +1613,20 @@ octagonalshapeintervalformfailure1_SOURCES = \
 octagonalshapeintervalformfailure1_LDADD = $(float1_LDADD)
 octagonalshapeintervalformfailure1_LDFLAGS = -static
 endif ENABLE_STATIC
+
+TESTS += gridvaluesspec1 gridvaluespublic1
+check_PROGRAMS += gridvaluesspec1 gridvaluespublic1
+gridvaluesspec1_SOURCES = gridvaluesspec1.cc gridvalueoracle.hh
+gridvaluesspec1_LDADD = $(float1_LDADD)
+gridvaluespublic1_SOURCES = gridvaluespublic1.cc
+gridvaluespublic1_LDADD = $(fpu1_LDADD)
+
+if ENABLE_STATIC
+TESTS += gridvaluesfailure1
+check_PROGRAMS += gridvaluesfailure1
+gridvaluesfailure1_SOURCES = gridvaluesfailure1.cc gridvalueoracle.hh boxallocationfixture.hh
+gridvaluesfailure1_LDADD = $(float1_LDADD)
+gridvaluesfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+CLEANFILES += gridvalues-installed$(EXEEXT) gridvalues-manual-installed$(EXEEXT)

@@ -46,6 +46,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/*! @satisfies PPL-SPEC-001241
+    @satisfies PPL-SPEC-001242 */
 void
 PPL::Grid::construct(dimension_type num_dimensions,
                      const Degenerate_Element kind) {
@@ -97,6 +99,7 @@ PPL::Grid::construct(dimension_type num_dimensions,
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001245 */
 void
 PPL::Grid::construct(Congruence_System& cgs) {
   // Protecting against space dimension overflow is up to the caller.
@@ -135,6 +138,7 @@ PPL::Grid::construct(Congruence_System& cgs) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001246 */
 void
 PPL::Grid::construct(Grid_Generator_System& ggs) {
   // Protecting against space dimension overflow is up to the caller.

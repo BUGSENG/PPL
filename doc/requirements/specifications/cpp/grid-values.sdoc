@@ -1,0 +1,802 @@
+[DOCUMENT]
+TITLE: C++ rational-grid values and foundational queries
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001241
+TITLE: Rational-grid values, coefficient profile and valid use
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Grid`` shall represent the solutions in :math:`\mathbb R^n` of a finite
+system of rational linear congruences. For integer coefficients after common
+denominator scaling, a row :math:`a\cdot x\equiv_m b` shall mean
+:math:`a\cdot x-b\in m\mathbb Z` when :math:`m>0`, and
+:math:`a\cdot x=b` when :math:`m=0`. Empty and universe shall be distinct in
+every supported ambient dimension. Coordinates absent from all restrictions
+shall remain free. The coordinate carrier shall remain real, including when
+all stored coefficients are integral.
+
+A nonempty rational generator description shall denote
+:math:`p+\sum_i z_iq_i+\sum_j t_j\ell_j`, with rational supporting point
+:math:`p`, rational parameter directions :math:`q_i`, rational line directions
+:math:`\ell_j`, :math:`z_i\in\mathbb Z` and :math:`t_j\in\mathbb R`.
+Additional supporting points shall contribute their displacements from
+:math:`p` as integer parameter directions. Generator insertion order shall
+not affect this mathematical meaning.
+
+``coefficient_type`` shall be the configured ``Coefficient``. Objects and
+supplied descriptors shall be live and valid. Coordinate identities and
+reserved dimension indications shall follow [LINK: PPL-SPEC-000011]. Library
+and descriptor initialization in [LINK: PPL-SPEC-000031] and
+[LINK: PPL-SPEC-000033] shall apply. Every coefficient operation, including
+intermediate calculations, shall meet the selected arithmetic profile's
+range and resource prerequisites. Exact guarantees shall apply when these
+preconditions hold; bounded coefficient storage shall not silently turn the
+grid into an integer-coordinate domain.
+
+Independent objects shall own independent values. Mutation, destruction and
+operations that may update caches shall be externally synchronized against
+other uses of the same object. Failed construction shall release the
+resources acquired by the incomplete object. Failure of an operation on an
+existing object shall preserve ownership sufficient for safe destruction;
+rollback or permission for further queries shall require a stronger
+operation-specific guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   class Grid {
+   public:
+     typedef Coefficient coefficient_type;
+   };
+<<<
+RATIONALE: >>>
+Congruences describe periodic restrictions over real coordinates. Integer
+parameters, real line directions and ordinary affine equalities have different
+meanings. The cited grid-domain paper supplies these definitions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent literal congruences and rational point/parameter/line
+models. Include fractional offsets, continuous directions, discrete periodic
+sets, multiple supporting points, redundant generators, order permutations,
+free coordinates and empty/universe in zero dimensions. Inspect configured
+coefficient admission, initialization and failure ownership.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, Definition 1 and The Generator Representation (PDF page indices 6–7, zero-based).
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_nonpublic.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000042
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001242
+TITLE: Dimensioned empty and universe grid construction
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Grid(n,kind)`` shall construct the selected ``EMPTY`` or ``UNIVERSE``
+value in ambient dimension ``n``. Default construction shall produce the
+zero-dimensional universe. Zero-dimensional universe shall contain the unique
+empty tuple; zero-dimensional empty shall contain none.
+
+``max_space_dimension()`` shall report the structural limit for ``Grid`` in
+the selected configuration. Requests above that limit, including the reserved
+dimension indication, shall throw ``std::length_error`` before allocating
+storage for the requested dimension. The limit shall not promise that actual
+resources suffice for every smaller request. Failed construction shall
+release resources acquired by the incomplete object.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   explicit Grid(dimension_type n=0, Degenerate_Element kind=UNIVERSE);
+   static dimension_type max_space_dimension();
+<<<
+RATIONALE: >>>
+Distinguished grid values require an ambient dimension even when there are
+no points. Structural dimension validation precedes extent-dependent storage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check defaults, both distinguished values in zero and positive dimensions,
+structural bounds and oversized/reserved requests for both kinds. Inject
+allocation failures into admitted construction and check incomplete-object
+cleanup.
+<<<
+SOURCE: >>>
+``src/Grid_inlines.hh``; ``src/Grid_nonpublic.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001243
+TITLE: Owned grid copying, assignment and destruction
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Copy construction shall produce an independent grid with the source's
+represented set and ambient dimension. The three declared complexity values
+shall not alter ordinary copying. Assignment shall replace the receiver's
+represented set and dimension with the source's, return a reference to the
+receiver, and support different dimensions and self-assignment. Mutation or
+destruction of either independent value shall not change the other value.
+
+Destruction shall release owned resources exactly once. Failed copy
+construction shall release resources acquired by the incomplete object.
+Failed assignment shall preserve ownership needed for safe destruction;
+rollback to the receiver's entry value shall not be required.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   Grid(const Grid& source, Complexity_Class complexity=ANY_COMPLEXITY);
+   Grid& operator=(const Grid& source);
+   ~Grid();
+<<<
+RATIONALE: >>>
+Value semantics must be independent of whether congruences, generators or
+both cached descriptions are current.
+<<<
+VERIFICATION_CRITERIA: >>>
+Cross empty, universe, fractional singleton, periodic and continuous grids
+with different dimensions, self-assignment and all complexity values. Copy
+before and after each representation is minimized, mutate each object
+independently, destroy sources, and inject allocation failures without
+assuming failed-assignment rollback.
+<<<
+SOURCE: >>>
+``src/Grid_public.cc``; ``src/Grid_inlines.hh``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000312
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001244
+TITLE: Whole grid value exchange
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``x.m_swap(y)`` and ``swap(x,y)`` shall exchange the represented grids,
+ambient dimensions and owned representation state. They shall support self
+exchange and grids of different dimensions. Subsequent independent mutation
+shall affect only its selected object. Exchange shall not require grid
+normalization, coefficient arithmetic or new allocation.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   void m_swap(Grid& other);
+   void swap(Grid& left, Grid& right);
+<<<
+RATIONALE: >>>
+Exchanging ownership can preserve whole values without rebuilding either
+dual description.
+<<<
+VERIFICATION_CRITERIA: >>>
+Cross different dimensions, distinguished values and cold/minimized cache
+histories. Check both forms and self exchange, independent mutation and the
+absence of allocations while exchange runs.
+<<<
+SOURCE: >>>
+``src/Grid_inlines.hh``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001245
+TITLE: Exact grid construction from congruence systems
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Construction from a valid ``Congruence_System`` shall inherit its ambient
+dimension and denote exactly the simultaneous solutions of its rows.
+Equalities, proper congruences, redundant rows, tautologies and inconsistent
+systems shall retain their congruence meanings. A system without restrictions
+shall describe universe in its ambient dimension. Zero-dimensional systems
+shall give universe or empty according to their constant conditions.
+
+``can_recycle_congruence_systems()`` shall return true.
+
+The const-reference form shall preserve its source. The ``Recycle_Input``
+form may consume source storage; after successful or exceptional return the
+source shall require no operation other than destruction. Both forms shall
+reject a source dimension above ``max_space_dimension()`` with
+``std::length_error`` before dimension-dependent storage allocation.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   static bool can_recycle_congruence_systems();
+   explicit Grid(const Congruence_System& source);
+   Grid(Congruence_System& source, Recycle_Input);
+<<<
+RATIONALE: >>>
+Congruence input is an exact defining description, including periodicity
+that cannot be recovered from an affine hull alone.
+<<<
+VERIFICATION_CRITERIA: >>>
+Evaluate literal congruences independently on rational witnesses. Cross
+copied and recycled systems, inconsistent nontrivial pairs, zero-dimensional
+constants, fractional residue classes, redundant rows and ambient free
+coordinates. Check source preservation for copying and destruction-only
+cleanup for recycling, including injected failures.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, Definition 1 (PDF page index 6, zero-based).
+<<<
+SOURCE: >>>
+``src/Grid_inlines.hh``; ``src/Grid_nonpublic.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluesfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000042
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001246
+TITLE: Exact grid construction from generator systems
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Construction from a valid ``Grid_Generator_System`` shall inherit its
+ambient dimension and denote its point, integer-parameter and real-line
+combinations in [LINK: PPL-SPEC-001241]. An empty system shall construct an
+empty grid. A nonempty system without a supporting point shall throw
+``std::invalid_argument``. A supporting point in zero dimensions shall
+construct zero-dimensional universe. Generator insertion order, redundant
+points and equivalent simultaneous rescaling of generator numerators and
+divisors shall not change the represented set.
+
+The const-reference form shall preserve its source. The ``Recycle_Input``
+form may consume source storage; after successful or exceptional return the
+source shall require no operation other than destruction. A source dimension
+above ``max_space_dimension()`` shall throw ``std::length_error`` before
+allocating dimension-dependent grid storage.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   explicit Grid(const Grid_Generator_System& source);
+   Grid(Grid_Generator_System& source, Recycle_Input);
+<<<
+RATIONALE: >>>
+A supporting point fixes the affine offset; parameters and lines supply
+different displacement sets. A collection of directions without a supporting
+point is not an admitted nonempty constructor input.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal rational point/parameter/line models, repeated and different
+supporting points, unequal divisors, both constructor forms, free directions,
+empty and zero-dimensional inputs. Reject line-only and parameter-only
+systems. Permute generator order and check the value before normalization as
+well as after each minimized view.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, The Generator Representation and Definition 3 (PDF page index 7, zero-based).
+<<<
+SOURCE: >>>
+``src/Grid_inlines.hh``; ``src/Grid_nonpublic.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluesfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000042
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001247
+TITLE: Grid construction from equality constraint systems
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For positive ambient dimension, construction from a ``Constraint_System``
+shall accept equality rows and denote exactly their common affine subspace.
+An empty system shall describe universe in its ambient dimension. An
+inequality row shall throw ``std::invalid_argument`` in positive dimension.
+
+In zero dimensions, constant conditions shall instead be evaluated directly:
+a system whose rows are all satisfied shall construct universe, and any
+inconsistent row shall construct empty, including an inconsistent constant
+inequality. Both forms shall inherit the source's ambient dimension.
+
+``can_recycle_constraint_systems()`` shall return true.
+
+The const-reference form shall preserve its source. ``Recycle_Input`` shall
+permit source consumption; after successful or exceptional return the source
+shall require no operation other than destruction. Oversized source dimensions
+shall throw ``std::length_error`` before dimension-dependent grid storage.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   static bool can_recycle_constraint_systems();
+   explicit Grid(const Constraint_System& source);
+   Grid(Constraint_System& source, Recycle_Input);
+<<<
+RATIONALE: >>>
+Affine equalities are grid congruences with zero modulus. Positive-dimensional
+inequality systems require a separate conversion policy, while
+zero-dimensional constraints are constant truth conditions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check copied and recycled equality systems against independent affine
+solutions, inconsistent equalities and free coordinates. Check rejection of
+positive-dimensional strict/nonstrict inequalities. Enumerate constant
+zero-dimensional truth/falsity conditions, and inject constructor failures
+while respecting recycled-source destruction-only use.
+<<<
+SOURCE: >>>
+``src/Grid_public.cc``; ``src/Grid_inlines.hh``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluesfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001248
+TITLE: Ambient and affine grid dimensions
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``space_dimension()`` shall report the ambient dimension without changing
+the represented grid. ``affine_dimension()`` shall return zero for empty and
+zero-dimensional grids; otherwise it shall return the dimension of the least
+affine subspace containing the grid. For a nonempty generator description this
+shall equal the rational rank of its line directions, parameter directions
+and supporting-point differences.
+
+The answer shall be independent of the current dual representation, redundant
+input rows, generator order and prior normalization.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   dimension_type space_dimension() const;
+   dimension_type affine_dimension() const;
+<<<
+RATIONALE: >>>
+A periodic full-rank grid is affinely full-dimensional even though it is
+discrete. Ambient dimension remains meaningful for empty sets.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent exact rational elimination on literal direction vectors and
+point differences. Include singleton, lower-dimensional periodic and
+continuous values, full-rank discrete grids, empty/universe, redundant
+systems, both input descriptions and alternate normalization histories.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, generator representation and minimal forms (PDF page indices 7–8, zero-based).
+<<<
+SOURCE: >>>
+``src/Grid_inlines.hh``; ``src/Grid_public.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000042
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000431
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001249
+TITLE: Exact foundational grid classification
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The following queries shall make exact decisions on admitted grid values:
+
+* ``is_empty()`` shall return true exactly for the empty represented set.
+* ``is_universe()`` shall return true exactly for all of the ambient real
+  coordinate space.
+* ``is_bounded()`` shall return true exactly for empty or singleton grids.
+* ``is_discrete()`` shall return true exactly when every represented point is
+  isolated; empty shall be discrete. In a nonempty rational generator
+  description this is equivalent to the absence of nonzero line directions.
+* ``is_topologically_closed()`` shall return true for every rational grid.
+* ``contains_integer_point()`` shall return true exactly when the grid
+  intersects :math:`\mathbb Z^n`; zero-dimensional universe shall contain the
+  integer empty tuple and zero-dimensional empty shall contain none.
+* ``constrains(v)`` shall return true exactly when independently varying
+  coordinate ``v`` can leave the grid. Empty shall constrain every in-range
+  coordinate. An out-of-range coordinate shall throw ``std::invalid_argument``
+  before an empty/universe shortcut.
+
+Answers shall not depend on generator insertion order or whether the current
+congruence/generator descriptions have been normalized. A periodic restriction
+shall not be mistaken for an interval bound or a continuous free coordinate.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   bool is_empty() const;
+   bool is_universe() const;
+   bool is_bounded() const;
+   bool is_discrete() const;
+   bool is_topologically_closed() const;
+   bool contains_integer_point() const;
+   bool constrains(Variable coordinate) const;
+<<<
+RATIONALE: >>>
+Nonzero parameter directions give unbounded integer displacements; nonzero
+line directions give arbitrarily small real displacements. A finite
+intersection of linear congruence solution sets is closed. These are different
+properties from whether an integer-coordinate point exists.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independently described rational singletons, periodic lattices,
+continuous lines and affine subspaces, fractional offsets excluding all
+integer points, inconsistent systems and all zero-dimensional cases. Cross
+constructor forms, redundant descriptions, all generator permutations and
+normalization orders. Check coordinate independence using literal line spans
+and validate out-of-range arguments even for empty and universe.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid and generator definitions (PDF page indices 6–7, zero-based).
+<<<
+SOURCE: >>>
+``src/Grid_public.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000042
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000431
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001250
+TITLE: Borrowed congruence and generator views of grid values
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``congruences()`` and ``grid_generators()`` shall return valid descriptions
+of the receiver's exact represented grid in the same ambient dimension.
+If the required description is stale, it shall be computed without changing
+the grid's mathematical meaning.
+
+``minimized_congruences()`` and ``minimized_grid_generators()`` shall additionally
+supply the corresponding minimized triangular representations. Required
+administrative integrality rows may remain in congruence storage. These
+interfaces shall not promise a unique physical row order or byte-identical
+records across equivalent descriptions.
+
+Returned references shall borrow receiver-owned storage. Their use shall
+require the receiver to remain live and no intervening operation capable of
+replacing or normalizing the borrowed representation. Iterators and row
+references shall obey the same condition. An independently copied returned
+system shall remain independent of later receiver mutation or destruction.
+Empty and zero-dimensional values shall retain their exact distinguished
+meanings in both descriptions.
+
+The lifetime, initialization, arithmetic and synchronization prerequisites in
+[LINK: PPL-SPEC-001241] shall apply. A logically const operation may update
+cached representations while preserving the represented grid and ambient
+dimension. Supported arithmetic and allocation failures may propagate through
+their declared channels; surviving ownership shall permit safe destruction,
+without a general rollback guarantee.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
+in ``Parma_Polyhedra_Library``:
+
+.. code-block:: cpp
+
+   const Congruence_System& congruences() const;
+   const Congruence_System& minimized_congruences() const;
+   const Grid_Generator_System& grid_generators() const;
+   const Grid_Generator_System& minimized_grid_generators() const;
+<<<
+RATIONALE: >>>
+Clients need exact dual views while ownership and normalization invalidate
+physical observations independently of mathematical value.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exported congruences with literal rational membership conditions and
+generated points/directions. Alternate the four accessors after each input
+form and verify dimensions, value preservation and admissible minimal forms.
+Copy borrowed systems, mutate or destroy the owner, and check the copied
+systems independently. Exercise empty, redundant and inconsistent inputs.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, Definitions 2–3, Propositions 1–3 and Double Description (PDF page indices 7–8, zero-based).
+<<<
+SOURCE: >>>
+``src/Grid_public.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000042
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

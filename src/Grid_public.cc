@@ -33,6 +33,7 @@ namespace PPL = Parma_Polyhedra_Library;
 // TODO: In the Grid constructors adapt and use the given system if it
 //       is modifiable, instead of using a copy.
 
+/*! @satisfies PPL-SPEC-001243 */
 PPL::Grid::Grid(const Grid& y, Complexity_Class)
   : con_sys(),
     gen_sys(),
@@ -44,7 +45,7 @@ PPL::Grid::Grid(const Grid& y, Complexity_Class)
     gen_sys = y.gen_sys;
   }
   else {
-    if (y.congruences_are_up_to_date()) {
+    if (y.congruences_are_up_to_date() || y.marked_empty()) {
       con_sys = y.con_sys;
     }
     else {
@@ -59,6 +60,7 @@ PPL::Grid::Grid(const Grid& y, Complexity_Class)
   }
 }
 
+/*! @satisfies PPL-SPEC-001247 */
 PPL::Grid::Grid(const Constraint_System& cs)
   : con_sys(check_space_dimension_overflow(cs.space_dimension(),
                                            max_space_dimension(),
@@ -102,6 +104,7 @@ PPL::Grid::Grid(const Constraint_System& cs)
   construct(cgs);
 }
 
+/*! @satisfies PPL-SPEC-001247 */
 PPL::Grid::Grid(Constraint_System& cs, Recycle_Input)
   : con_sys(check_space_dimension_overflow(cs.space_dimension(),
                                            max_space_dimension(),
@@ -245,6 +248,7 @@ PPL::Grid::Grid(const Polyhedron& ph,
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001243 */
 PPL::Grid&
 PPL::Grid::operator=(const Grid& y) {
   space_dim = y.space_dim;
@@ -267,6 +271,7 @@ PPL::Grid::operator=(const Grid& y) {
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001248 */
 PPL::dimension_type
 PPL::Grid::affine_dimension() const {
   if (space_dim == 0 || is_empty()) {
@@ -294,6 +299,7 @@ PPL::Grid::affine_dimension() const {
   return d;
 }
 
+/*! @satisfies PPL-SPEC-001250 */
 const PPL::Congruence_System&
 PPL::Grid::congruences() const {
   if (marked_empty()) {
@@ -313,6 +319,7 @@ PPL::Grid::congruences() const {
   return con_sys;
 }
 
+/*! @satisfies PPL-SPEC-001250 */
 const PPL::Congruence_System&
 PPL::Grid::minimized_congruences() const {
   if (congruences_are_up_to_date() && !congruences_are_minimized()) {
@@ -328,6 +335,7 @@ PPL::Grid::minimized_congruences() const {
   return congruences();
 }
 
+/*! @satisfies PPL-SPEC-001250 */
 const PPL::Grid_Generator_System&
 PPL::Grid::grid_generators() const {
   if (space_dim == 0) {
@@ -350,6 +358,7 @@ PPL::Grid::grid_generators() const {
   return gen_sys;
 }
 
+/*! @satisfies PPL-SPEC-001250 */
 const PPL::Grid_Generator_System&
 PPL::Grid::minimized_grid_generators() const {
   if (space_dim == 0) {
@@ -758,6 +767,7 @@ PPL::Grid::relation_with(const Constraint& c) const {
   return Poly_Con_Relation::is_disjoint();
 }
 
+/*! @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_empty() const {
   if (marked_empty()) {
@@ -785,6 +795,7 @@ PPL::Grid::is_empty() const {
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_universe() const {
   if (marked_empty()) {
@@ -807,25 +818,19 @@ PPL::Grid::is_universe() const {
     return con_sys.num_rows() == 1 && con_sys[0].is_tautological();
   }
 
-  // Test con_sys's inclusion in a universe generator system.
-
-  // The zero dimension cases are handled above.
-  for (dimension_type i = space_dim; i-- > 0; ) {
-    Linear_Expression expr;
-    expr.set_space_dimension(space_dim);
-    expr += Variable(i);
-    if (!con_sys.satisfies_all_congruences(grid_line(expr))) {
+  // Universe requires every defining congruence to be tautological.
+  for (dimension_type row = con_sys.num_rows(); row-- > 0; ) {
+    const Congruence& cg = con_sys[row];
+    if (!cg.expr.all_homogeneous_terms_are_zero()
+        || (cg.is_equality() ? cg.inhomogeneous_term() != 0
+            : cg.inhomogeneous_term() % cg.modulus() != 0)) {
       return false;
     }
   }
-#ifndef NDEBUG
-  Linear_Expression expr;
-  expr.set_space_dimension(space_dim);
-  PPL_ASSERT(con_sys.satisfies_all_congruences(grid_point(expr)));
-#endif
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_bounded() const {
   // A zero-dimensional or empty grid is bounded.
@@ -852,6 +857,7 @@ PPL::Grid::is_bounded() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_discrete() const {
   // A zero-dimensional or empty grid is discrete.
@@ -861,7 +867,7 @@ PPL::Grid::is_discrete() const {
     return true;
   }
   // Search for lines in the generator system.
-  for (dimension_type row = gen_sys.num_rows(); row-- > 1; ) {
+  for (dimension_type row = gen_sys.num_rows(); row-- > 0; ) {
     if (gen_sys[row].is_line()) {
       return false;
     }
@@ -872,11 +878,13 @@ PPL::Grid::is_discrete() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_topologically_closed() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::contains_integer_point() const {
   // Empty grids have no points.
@@ -902,6 +910,7 @@ PPL::Grid::contains_integer_point() const {
   return !gr.is_empty();
 }
 
+/*! @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::constrains(const Variable var) const {
   // `var' should be one of the dimensions of the grid.
