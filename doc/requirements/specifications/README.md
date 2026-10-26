@@ -1962,6 +1962,14 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001234 | Human-readable octagonal presentation |
 | PPL-SPEC-001235 | Owned octagonal memory accounting |
 
+## C++ octagonal unary export
+
+[C++ octagonal unary export](cpp/octagonal-shape-interval-export.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001240 | Export of octagonal unary constraints through a destination protocol |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

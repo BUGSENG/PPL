@@ -98,6 +98,7 @@ public:
   bool restrict_lower(dimension_type, const Other&) = delete;
 };
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 has_bound(const Captured_Destination& dest, dimension_type variable,
           bool is_lower, const mpq_class& expected) {
@@ -117,6 +118,7 @@ has_bound(const Captured_Destination& dest, dimension_type variable,
   return matches == 1;
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 export_finite_unary_bounds_without_touching_extra_destination_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -134,6 +136,7 @@ export_finite_unary_bounds_without_touching_extra_destination_coordinates() {
     && has_bound(dest, 1, false, 4) && has_bound(dest, 2, true, -2);
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 export_half_integer_bounds_outward_for_integral_coefficients() {
   const Variable A(0), B(1), C(2);
@@ -159,6 +162,7 @@ export_half_integer_bounds_outward_for_integral_coefficients() {
     && has_bound(dest, 2, false, integral ? mpq_class(0) : mpq_class(-1, 2));
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 export_universe_without_sending_infinite_bounds() {
   for (dimension_type dim : {0, 3}) {
@@ -175,6 +179,7 @@ export_universe_without_sending_infinite_bounds() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 export_empty_with_exactly_one_empty_notification() {
   for (dimension_type dim : {0, 3}) {
@@ -189,6 +194,7 @@ export_empty_with_exactly_one_empty_notification() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 export_detects_a_negative_cycle_before_sending_bounds() {
   const Variable A(0), B(1);
@@ -203,6 +209,7 @@ export_detects_a_negative_cycle_before_sending_bounds() {
     && dest.empty_notifications == 1 && dest.bounds.empty();
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 rejected_upper_bound_stops_export_before_the_matching_lower_bound() {
   const Variable A(0), B(1);
@@ -219,6 +226,7 @@ rejected_upper_bound_stops_export_before_the_matching_lower_bound() {
     && dest.bounds.size() == 1 && has_bound(dest, 1, false, 4);
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 rejected_lower_bound_stops_export_before_remaining_coordinates() {
   const Variable A(0), B(1);
@@ -234,6 +242,7 @@ rejected_lower_bound_stops_export_before_remaining_coordinates() {
     && has_bound(dest, 1, false, 4) && has_bound(dest, 1, true, -2);
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 export_rejects_a_smaller_destination_before_notifications() {
   for (Degenerate_Element kind : {UNIVERSE, EMPTY}) {
@@ -254,6 +263,7 @@ export_rejects_a_smaller_destination_before_notifications() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001240 */
 bool
 export_computes_implied_unary_bounds_by_closure() {
   const Variable A(0), B(1);

@@ -194,10 +194,15 @@ bool printed_constraint(C_Polyhedron& parsed, const std::string& text) {
   while (words >> token) {
     if (token == "=" || token == "<=" || token == ">=") { relation = token; break; }
     if (token == "+" || token == "-") { sign = token == "+" ? 1 : -1; continue; }
+    int term_sign = 1;
+    if (!token.empty() && (token[0] == '-' || token[0] == '+')) {
+      term_sign = token[0] == '-' ? -1 : 1;
+      token.erase(0, 1);
+    }
     int multiplier = 1;
     if (token.size() == 3 && token.substr(0, 2) == "2*") { multiplier = 2; token.erase(0, 2); }
     if (token.size() != 1 || token[0] < 'A' || token[0] > 'C') return false;
-    lhs += sign * multiplier * Variable(static_cast<dimension_type>(token[0] - 'A'));
+    lhs += sign * term_sign * multiplier * Variable(static_cast<dimension_type>(token[0] - 'A'));
     sign = 1;
   }
   std::string bound, extra;
@@ -318,6 +323,45 @@ bool unsigned_upper_forms() {
   out << value;
   return out.str() == "A <= 1, A - B <= 2, A + B <= 3" && record(value) == before;
 }
+template <typename T> bool unsigned_lower_profile() {
+  for (int weight : {2, 3, 0, 1, 12}) {
+    const std::string number = std::to_string(weight);
+    if (!literal<T>(1, conjunction({-2*a <= weight}), "-2*A <= " + number)
+        || !literal<T>(2, conjunction({-a-b <= weight}), "-A - B <= " + number)
+        || !literal<T>(1, conjunction({-2*a <= weight, a <= 2}),
+                        "-2*A <= " + number + ", A <= 2")
+        || !literal<T>(2, conjunction({-a-b <= weight, a+b <= 4}),
+                        "-A - B <= " + number + ", A + B <= 4")
+        || !literal<T>(3, conjunction({c <= 1, -a-b <= weight}),
+                        "C <= 1, -A - B <= " + number)
+        || !literal<T>(2, conjunction({a <= 1, -2*b <= weight}),
+                        "A <= 1, -2*B <= " + number))
+      return false;
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001234 Checks zero, even and odd unsigned lower-side
+ * weights as exact signed unary/sum normals in every native unsigned width. */
+bool unsigned_signed_normals() {
+  Formatter_Guard restore;
+  Variable::set_output_function(Variable::default_output_function);
+  bool okay = unsigned_lower_profile<unsigned char>()
+    && unsigned_lower_profile<unsigned short>()
+    && unsigned_lower_profile<unsigned int>()
+    && unsigned_lower_profile<unsigned long>()
+    && unsigned_lower_profile<unsigned long long>();
+  if constexpr (!std::numeric_limits<char>::is_signed)
+    okay = unsigned_lower_profile<char>() && okay;
+  Octagonal_Shape<unsigned char> value(2);
+  value.add_constraint(-2*a <= 3);
+  value.add_constraint(-a-b <= 2);
+  const auto before = record(value);
+  Variable::set_output_function(coordinate_formatter);
+  std::ostringstream named;
+  named << value;
+  return okay && named.str() == "-2*axis_0 <= 3, -axis_0 - axis_1 <= 2"
+    && record(value) == before;
+}
 /*! @verifies PPL-SPEC-001234
  * @verifies PPL-SPEC-001227 Checks formatter callbacks, stream identity,
  * stderr forwarding and absence of insertion-added newline or flush. */
@@ -408,6 +452,33 @@ bool numeric_stream_state() {
   const auto locale = localized.getloc();
   localized << large;
   if (localized.str() != "A <= 4_096" || localized.getloc() != locale || record(large) != old) return false;
+#endif
+  Octagonal_Shape<unsigned int> lower(2);
+  lower.add_constraint(-2*a <= 12);
+  lower.add_constraint(-a-b <= 12);
+  const auto old_lower = record(lower);
+  std::ostringstream unsigned_hex;
+  unsigned_hex << std::hex << std::showbase << std::showpos;
+  const auto unsigned_flags = unsigned_hex.flags();
+  unsigned_hex << lower;
+  if (unsigned_hex.str() != "-2*A <= 0xc, -A - B <= 0xc"
+      || unsigned_hex.flags() != unsigned_flags || record(lower) != old_lower)
+    return false;
+  Octagonal_Shape<unsigned int> zero(1);
+  zero.add_constraint(a >= 0);
+  std::ostringstream positive_zero;
+  positive_zero << std::showpos << zero;
+  if (positive_zero.str() != "-2*A <= 0") return false;
+#if PPL_GMP_INTEGERS
+  Octagonal_Shape<unsigned int> grouped(1);
+  grouped.add_constraint(-2*a <= 4096);
+  const auto grouped_record = record(grouped);
+  std::ostringstream grouped_out;
+  grouped_out.imbue(std::locale(std::locale::classic(), new Grouped_Numbers));
+  const auto grouped_locale = grouped_out.getloc();
+  grouped_out << grouped;
+  if (grouped_out.str() != "-2*A <= 4_096" || grouped_out.getloc() != grouped_locale
+      || record(grouped) != grouped_record) return false;
 #endif
   return true;
 }
@@ -539,7 +610,11 @@ template <typename T> bool invariant_allocation_profile() {
   }
   const long frontiers = budget - Box_Allocation::fail_after;
   Box_Allocation::fail_after = -1;
-  if (frontiers <= 0 || frontiers >= budget || record(value) != before) return false;
+  if (record(value) != before) return false;
+  if constexpr (std::numeric_limits<T>::is_bounded) {
+    return frontiers == 0 && Box_Allocation::live_bytes() == 0;
+  }
+  if (frontiers <= 0 || frontiers >= budget) return false;
   for (long failure = 0; failure < frontiers; ++failure) {
     bool caught = false;
     {
@@ -553,8 +628,9 @@ template <typename T> bool invariant_allocation_profile() {
   }
   return !Box_Allocation::exhausted;
 }
-/*! @verifies PPL-SPEC-001229 Checks temporary matrix-copy allocation failures
- * at every observed frontier without changing the const source receiver. */
+/*! @verifies PPL-SPEC-001229 Checks allocation-free bounded validation and
+ * exact unbounded matrix-copy failures at every observed frontier, preserving
+ * the const source receiver. */
 bool invariant_allocation_failures() {
   return invariant_allocation_profile<std::int32_t>()
     && invariant_allocation_profile<mpq_class>() && invariant_allocation_profile<mpz_class>();
@@ -622,6 +698,7 @@ bool native_profiles() {
 BEGIN_MAIN
 DO_TEST(readable_relations);
 DO_TEST(unsigned_upper_forms);
+DO_TEST(unsigned_signed_normals);
 DO_TEST(framing_and_callbacks);
 DO_TEST(numeric_stream_state);
 DO_TEST(output_failures);

@@ -468,6 +468,12 @@ roundtrip_signed_fractional_singletons() {
     // Integral coefficient types cannot represent the fractional fixtures.
     if (std::numeric_limits<N>::is_integer && example.denominator != 1)
       continue;
+    if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+      const mpz_class limit = (mpz_class(1)
+        << std::numeric_limits<Coefficient>::digits) - 1;
+      if (mpz_class(example.denominator) > limit)
+        continue;
+    }
     const Coefficient numerator(example.numerator);
     const Coefficient denominator(example.denominator);
     Constraint_System input;
@@ -491,9 +497,23 @@ roundtrip_signed_fractional_singletons() {
 }
 
 
+TOctagonal_Shape
+shape_with_record_status(unsigned state, int coordinate) {
+  TOctagonal_Shape value(2, state == 1 ? EMPTY : UNIVERSE);
+  if (state != 1) {
+    value.add_constraint(Variable(0) == coordinate);
+    value.add_constraint(Variable(1) == 0);
+    if (state == 2)
+      static_cast<void>(value.is_empty());
+  }
+  return value;
+}
+
 // Derive each malformed prefix from a complete dump written by the public
-// API. A failed receiver is only destroyed. The independently specified sets
-// are checked with fresh receivers, so no post-failure guarantee is assumed.
+// API. A failed receiver is replaced as a whole before any geometric use;
+// no unchanged-state or invariant guarantee is assumed for a partial record.
+/*! @verifies PPL-SPEC-001228 Checks status-word rejection from every valid
+    entry status, then whole-object restoration before any geometric reuse. */
 bool
 octagonal_status_records_reject_each_missing_or_malformed_required_word() {
   const std::array<const char*, 3> names = {{"ZE", "EM", "SC"}};
@@ -540,12 +560,22 @@ octagonal_status_records_reject_each_missing_or_malformed_required_word() {
           malformed.replace(position + 1, word.size() - 1, "UNKNOWN_FIELD");
         else
           malformed.replace(position + word.size(), 0, "_SUFFIX");
-        TOctagonal_Shape rejected;
-        std::istringstream input(malformed);
-        if (rejected.ascii_load(input)) {
-          nout << "scenario=" << scenario << " field=" << name
-               << " damage=" << damage << '\n';
-          return false;
+        for (unsigned old_state = 0; old_state != 3; ++old_state) {
+          TOctagonal_Shape rejected = shape_with_record_status(old_state, -2);
+          std::istringstream input(malformed);
+          if (rejected.ascii_load(input)) {
+            nout << "scenario=" << scenario << " field=" << name
+                 << " damage=" << damage << " old_state=" << old_state << '\n';
+            return false;
+          }
+          rejected = TOctagonal_Shape(0, UNIVERSE);
+          if (!rejected.OK() || rejected.space_dimension() != 0
+              || rejected.is_empty())
+            return false;
+          std::istringstream restored(complete);
+          if (!rejected.ascii_load(restored) || !rejected.OK()
+              || C_Polyhedron(rejected.constraints()) != expected)
+            return false;
         }
       }
     }
@@ -568,6 +598,51 @@ in_memory_record(const TOctagonal_Shape& value) {
   std::ostringstream output;
   value.ascii_dump(output);
   return output.str();
+}
+
+/*! Complete producer records replace every valid receiver status, including
+    a closed nonempty source loaded into an empty receiver.
+    @verifies PPL-SPEC-001228
+*/
+bool
+octagonal_records_replace_all_valid_entry_statuses() {
+  const Variable A(0), B(1);
+  for (unsigned new_state = 0; new_state != 3; ++new_state) {
+    const TOctagonal_Shape source = shape_with_record_status(new_state, 7);
+    const std::string complete = in_memory_record(source);
+    std::istringstream words(complete);
+    std::string header, ze, em, sc;
+    dimension_type dimension;
+    if (!(words >> header >> dimension >> ze >> em >> sc)
+        || header != "space_dim" || dimension != 2
+        || ze != (new_state == 0 ? "+ZE" : "-ZE")
+        || em != (new_state == 1 ? "+EM" : "-EM")
+        || sc != (new_state == 2 ? "+SC" : "-SC")) {
+      nout << "producer state=" << new_state << " words=" << ze << ' '
+           << em << ' ' << sc << '\n';
+      return false;
+    }
+    C_Polyhedron expected(2, new_state == 1 ? EMPTY : UNIVERSE);
+    if (new_state != 1) {
+      expected.add_constraint(A == 7);
+      expected.add_constraint(B == 0);
+    }
+    for (unsigned old_state = 0; old_state != 3; ++old_state) {
+      TOctagonal_Shape value = shape_with_record_status(old_state, -2);
+      std::istringstream input(complete + " FRAME_END");
+      std::string frame;
+      if (!value.ascii_load(input) || in_memory_record(value) != complete
+          || !value.OK() || !(input >> frame) || frame != "FRAME_END"
+          || value.space_dimension() != 2
+          || C_Polyhedron(value.constraints()) != expected
+          || in_memory_record(source) != complete) {
+        nout << "replacement old_state=" << old_state
+             << " new_state=" << new_state << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 std::string
@@ -676,7 +751,7 @@ octagonal_matching_dimension_records_roundtrip() {
           expected.add_constraint(B == 0);
         }
         if (scenario == 3)
-          static_cast<void>(original.minimized_constraints());
+          static_cast<void>(original.is_empty());
       }
       const std::string complete = in_memory_record(original);
       TOctagonal_Shape loaded;
@@ -695,6 +770,7 @@ octagonal_matching_dimension_records_roundtrip() {
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(octagonal_records_replace_all_valid_entry_statuses);
   DO_TEST(octagonal_records_reject_each_inconsistent_ambient_dimension);
   DO_TEST(octagonal_rejected_dimension_records_allow_complete_replacement);
   DO_TEST(octagonal_matching_dimension_records_roundtrip);

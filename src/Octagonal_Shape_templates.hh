@@ -42,8 +42,29 @@ site: http://bugseng.com/products/ppl/ . */
 #include <sstream>
 #include <stdexcept>
 #include <algorithm>
+#include <numeric>
 
 namespace Parma_Polyhedra_Library {
+
+namespace Implementation {
+namespace Octagonal_Shapes {
+
+/*! Assigns the upward average of two finite bounded integral bounds.
+    The exact average lies between the operands. Ordering the larger operand
+    first makes integer midpoint round upward without an overflowing sum.
+    @satisfies PPL-SPEC-001146
+*/
+template <typename Number>
+inline void
+finite_upward_average_assign(Number& to, const Number& a, const Number& b) {
+  const auto& av = raw_value(a);
+  const auto& bv = raw_value(b);
+  raw_value(to) = av < bv ? std::midpoint(bv, av) : std::midpoint(av, bv);
+}
+
+} // namespace Octagonal_Shapes
+} // namespace Implementation
+
 
 /*! @satisfies PPL-SPEC-001163 */
 template <typename T>
@@ -2691,8 +2712,14 @@ Octagonal_Shape<T>::is_strong_coherent() const {
             && !is_plus_infinity(m_cj_j)) {
           // Compute (m_i_ci + m_cj_j)/2 into `semi_sum',
           // rounding the result towards plus infinity.
-          add_assign_r(semi_sum, m_i_ci, m_cj_j, ROUND_UP);
-          div_2exp_assign_r(semi_sum, semi_sum, 1, ROUND_UP);
+          if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                        && std::numeric_limits<coefficient_type_base>::is_bounded) {
+            finite_upward_average_assign(semi_sum, m_i_ci, m_cj_j);
+          }
+          else {
+            add_assign_r(semi_sum, m_i_ci, m_cj_j, ROUND_UP);
+            div_2exp_assign_r(semi_sum, semi_sum, 1, ROUND_UP);
+          }
           if (m_i[j] > semi_sum) {
             return false;
           }
@@ -4089,8 +4116,14 @@ Octagonal_Shape<T>::strong_coherence_assign() {
           const auto x_cj = matrix[coherent_index(j)];
           const N& x_cj_j = x_cj[j];
           if (!is_plus_infinity(x_cj_j)) {
-            add_assign_r(semi_sum, x_i_ci, x_cj_j, ROUND_UP);
-            div_2exp_assign_r(semi_sum, semi_sum, 1, ROUND_UP);
+            if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                          && std::numeric_limits<coefficient_type_base>::is_bounded) {
+              finite_upward_average_assign(semi_sum, x_i_ci, x_cj_j);
+            }
+            else {
+              add_assign_r(semi_sum, x_i_ci, x_cj_j, ROUND_UP);
+              div_2exp_assign_r(semi_sum, semi_sum, 1, ROUND_UP);
+            }
             min_assign(x_i[j], semi_sum);
           }
         }
@@ -10144,6 +10177,7 @@ Octagonal_Shape<T>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001240 */
 template <typename T>
 template <typename U>
 void
@@ -10184,6 +10218,13 @@ Octagonal_Shape<T>
     const auto lower_row = matrix[ii];
     const N& twice_lb = lower_row[cii];
     if (!is_plus_infinity(twice_lb)) {
+      if constexpr (std::numeric_limits<T>::is_integer
+                    && std::numeric_limits<T>::is_bounded
+                    && !std::numeric_limits<T>::is_signed) {
+        if (twice_lb != 0) {
+          continue;
+        }
+      }
       assign_r(lb, twice_lb, ROUND_NOT_NEEDED);
       neg_assign_r(lb, lb, ROUND_NOT_NEEDED);
       div_2exp_assign_r(lb, lb, 1, ROUND_DOWN);
@@ -10262,16 +10303,23 @@ IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
         else {
           s << ", ";
         }
-        neg_assign_r(negation, c_i_ii, ROUND_NOT_NEEDED);
-        // If the value bound can NOT be divided by 2 exactly,
-        // then we output the constraint `2*v_i >= negation'.
-        if (div_2exp_assign_r(half, negation, 1,
-                              ROUND_UP | ROUND_STRICT_RELATION)
-            == V_EQ) {
-          s << v_i << " >= " << half;
+        if constexpr (std::numeric_limits<T>::is_integer
+                      && std::numeric_limits<T>::is_bounded
+                      && !std::numeric_limits<T>::is_signed) {
+          s << "-2*" << v_i << " <= " << c_i_ii;
         }
         else {
-          s << "2*" << v_i << " >= " << negation;
+          neg_assign_r(negation, c_i_ii, ROUND_NOT_NEEDED);
+          // If the value bound can NOT be divided by 2 exactly,
+          // then we output the constraint `2*v_i >= negation'.
+          if (div_2exp_assign_r(half, negation, 1,
+                                ROUND_UP | ROUND_STRICT_RELATION)
+              == V_EQ) {
+            s << v_i << " >= " << half;
+          }
+          else {
+            s << "2*" << v_i << " >= " << negation;
+          }
         }
       }
       if (!is_plus_infinity(c_ii_i)) {
@@ -10384,8 +10432,15 @@ IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
           else {
             s << ", ";
           }
-          neg_assign_r(negation, c_i_jj, ROUND_DOWN);
-          s << v_j << " + " << v_i << " >= " << negation;
+          if constexpr (std::numeric_limits<T>::is_integer
+                        && std::numeric_limits<T>::is_bounded
+                        && !std::numeric_limits<T>::is_signed) {
+            s << "-" << v_j << " - " << v_i << " <= " << c_i_jj;
+          }
+          else {
+            neg_assign_r(negation, c_i_jj, ROUND_DOWN);
+            s << v_j << " + " << v_i << " >= " << negation;
+          }
         }
         if (!is_plus_infinity(c_ii_j)) {
           if (first) {
@@ -10529,8 +10584,10 @@ Octagonal_Shape<T>::OK() const {
   // base is exact (since otherwise strong closure is approximated).
   if (std::numeric_limits<coefficient_type_base>::is_exact) {
 
-    // Check whether the closure information is legal.
-    if (marked_strongly_closed()) {
+    // Saturating closure need not be idempotent; retain the native
+    // strong-coherence check below for bounded exact bases.
+    if (!std::numeric_limits<coefficient_type_base>::is_bounded
+        && marked_strongly_closed()) {
       Octagonal_Shape x = *this;
       x.reset_strongly_closed();
       x.strong_closure_assign();

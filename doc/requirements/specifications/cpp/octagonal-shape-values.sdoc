@@ -88,7 +88,8 @@ SOURCE: >>>
 ``tests/boxsetoracle.hh``;
 ``tests/boxallocationfixture.hh``;
 ``tests/octagonalshapevaluespublic1.cc``;
-``tests/octagonalshapevaluesfailure1.cc``.
+``tests/octagonalshapevaluesfailure1.cc``;
+``tests/octagonalshapesaturationspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -937,7 +938,8 @@ SOURCE: >>>
 ``tests/Octagonal_Shape/discrete1.cc``;
 ``tests/Octagonal_Shape/bounded1.cc``;
 ``tests/Octagonal_Shape/containsintegerpoint1.cc``;
-``tests/Octagonal_Shape/constrains1.cc``.
+``tests/Octagonal_Shape/constrains1.cc``;
+``tests/octagonalshapesaturationspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1033,7 +1035,8 @@ SOURCE: >>>
 ``tests/octagonalshapevaluespublic1.cc``;
 ``tests/Octagonal_Shape/contains1.cc``;
 ``tests/Octagonal_Shape/disjoint1.cc``;
-``tests/Octagonal_Shape/congruences1.cc``.
+``tests/Octagonal_Shape/congruences1.cc``;
+``tests/octagonalshapesaturationspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

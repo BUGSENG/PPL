@@ -446,6 +446,7 @@ installcheck-local:
 	    octagonalshapeevolution octagonalshapeevolution-manual \
 	    octagonalshapedistance octagonalshapedistance-manual \
 	    octagonalshapetextmemory octagonalshapetextmemory-manual \
+	    octagonalshapeintervalexport octagonalshapeintervalexport-manual \
 	    bdshapefiltertext bdshapefiltertext-manual \
 	    bdshapedistance bdshapedistance-manual \
 	    octagonalshapevalues octagonalshapevalues-manual \
@@ -541,6 +542,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    octagonalshapetextmemory) ppl_client_source=octagonalshapetextmemorypublic1.cc ;; \
 	    octagonalshapetextmemory-manual) ppl_client_source=octagonalshapetextmemorypublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeintervalexport) ppl_client_source=octagonalshapeintervalexportpublic1.cc ;; \
+	    octagonalshapeintervalexport-manual) ppl_client_source=octagonalshapeintervalexportpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapefiltertext) ppl_client_source=bdshapefiltertextpublic1.cc ;; \
 	    bdshapefiltertext-manual) ppl_client_source=bdshapefiltertextpublic1.cc; \
@@ -1567,3 +1571,17 @@ octagonalshapetextmemoryspec1_SOURCES = \
 octagonalshapetextmemoryspec1_LDADD = $(float1_LDADD)
 octagonalshapetextmemoryspec1_LDFLAGS = -static
 endif ENABLE_STATIC
+
+EXTRA_DIST += octagonalshapeintervalexportpublic1.cc
+CLEANFILES += octagonalshapeintervalexport-installed$(EXEEXT) \
+  octagonalshapeintervalexport-manual-installed$(EXEEXT)
+
+TESTS += octagonalshapesaturationspec1 octagonalshapeintervalexportspec1
+check_PROGRAMS += octagonalshapesaturationspec1 octagonalshapeintervalexportspec1
+octagonalshapesaturationspec1_SOURCES = \
+  octagonalshapesaturationspec1.cc octagonalshapevalueoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapesaturationspec1_LDADD = $(float1_LDADD)
+octagonalshapeintervalexportspec1_SOURCES = octagonalshapeintervalexportspec1.cc
+octagonalshapeintervalexportspec1_LDADD = $(float1_LDADD)

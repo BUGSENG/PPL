@@ -1958,7 +1958,7 @@ public:
     \endcode
     restricts the object by applying the upper bound \p ub to the space
     dimension \p dim and returns <CODE>false</CODE> if and only if the
-    object becomes empty.
+    object becomes empty. @satisfies PPL-SPEC-001240
   */
   template <typename U>
   void export_interval_constraints(U& dest) const;

@@ -153,7 +153,8 @@ SOURCE: >>>
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapedistancepublic1.cc``;
 ``tests/shapemetricboundaries1.cc``; ``tests/octagonalshapedistancefailure1.cc``;
-``tests/boxallocationfixture.hh``.
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapesaturationspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -257,7 +258,8 @@ SOURCE: >>>
 ``tests/octagonalshapedistanceoracle.hh``; ``tests/octagonalshapevalueoracle.hh``; ``tests/bdshapedistanceoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapedistancepublic1.cc``;
-``tests/shapemetricboundaries1.cc``.
+``tests/shapemetricboundaries1.cc``;
+``tests/octagonalshapesaturationspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -83,10 +83,44 @@ bool public_text_and_memory() {
     }
   return true;
 }
+/*! @verifies PPL-SPEC-001228 Checks replacement of an empty receiver by a
+ * closed nonempty producer record, its geometric witness and following frame. */
+bool public_closed_record_replacement() {
+  const Variable x(0), y(1);
+  Shape source(2);
+  source.add_constraint(x == 7);
+  source.add_constraint(y == 0);
+  if (source.is_empty()) return false;
+  const auto before = record(source);
+  Shape receiver(2, EMPTY);
+  std::istringstream input(before + " NEXT");
+  std::string suffix;
+  return receiver.ascii_load(input) && receiver.OK() && !receiver.is_empty()
+    && receiver == source && receiver.relation_with(point(7*x))
+         .implies(Poly_Gen_Relation::subsumes())
+    && (input >> suffix) && suffix == "NEXT" && record(source) == before;
+}
+/*! @verifies PPL-SPEC-001234 Checks installed unsigned signed-normal output
+ * without a negative native scalar, preserving the original stored record. */
+bool public_unsigned_readable_output() {
+  const Variable x(0), y(1);
+  Octagonal_Shape<unsigned int> value(2);
+  value.add_constraint(-2*x <= 3);
+  value.add_constraint(-x-y <= 2);
+  std::ostringstream saved;
+  value.ascii_dump(saved);
+  std::ostringstream text;
+  text << value;
+  std::ostringstream after;
+  value.ascii_dump(after);
+  return text.str() == "-2*A <= 3, -A - B <= 2" && after.str() == saved.str()
+    && value.OK();
+}
 }
 int main() {
 #ifdef PPL_OCTAGONAL_TEXT_MANUAL_INITIALIZATION
   Init runtime;
 #endif
-  return public_text_and_memory() ? 0 : 1;
+  return public_text_and_memory() && public_closed_record_replacement()
+    && public_unsigned_readable_output() ? 0 : 1;
 }

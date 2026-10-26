@@ -86,7 +86,8 @@ SOURCE: >>>
 ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeaffineoracle.hh``;
 ``tests/octagonalshapeconversionoracle.hh``;
-``tests/octagonalshapevalueoracle.hh``.
+``tests/octagonalshapevalueoracle.hh``;
+``tests/octagonalshapesaturationspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

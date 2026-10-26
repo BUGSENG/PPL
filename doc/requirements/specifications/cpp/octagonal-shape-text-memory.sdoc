@@ -245,14 +245,16 @@ shall require no coefficient-geometry checks. A positive-dimensional
 nonempty representation shall reject a stored negative-infinite bound or
 a diagonal entry other than positive infinity.
 
-For a coefficient base whose numeric traits declare exact arithmetic,
-certified strong closure shall be checked against matrix recomputation and
-the native strong-coherence inequalities. The selected extended arithmetic,
-including its rounding and saturation, shall retain the prerequisites of
-[LINK: PPL-SPEC-001146]. Floating coefficient bases shall not be required to
-pass an exact fixed-point or exact strong-coherence test merely because
-their rounded closure is certified. Passing the applicable checks shall
-return ``true``.
+For an unbounded coefficient base whose numeric traits declare exact
+arithmetic, certified strong closure shall be checked against matrix
+recomputation. For every exact coefficient base, including bounded integer
+storage, certified strong closure shall satisfy the native strong-coherence
+inequalities. The selected extended arithmetic, including its rounding and
+saturation, shall retain the prerequisites of [LINK: PPL-SPEC-001146].
+Bounded saturating closure shall not be required to pass an exact fixed-point
+test. Floating coefficient bases shall not be required to pass an exact
+fixed-point or exact strong-coherence test merely because their rounded
+closure is certified. Passing the applicable checks shall return ``true``.
 
 The query shall preserve the receiver's represented set, ambient dimension,
 stored status, matrix and ownership. It may copy matrices and recompute
@@ -279,16 +281,23 @@ RATIONALE: >>>
 The matrix and ambient space must agree even when geometry is inactive.
 Native representation checks remain separate from mathematical property
 queries and from unsupported inspection of broken object ownership.
+Saturation can allow a further safe closure pass to tighten a stored bound;
+this does not make the preceding rounded representation invalid. Native
+strong coherence and exact unbounded fixed points therefore need separate
+checks.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check true on ordinary public histories across admitted profiles. Use safely
 owned fixture representations for dimension disagreement, incompatible
-status conditions, forbidden bounds, non-infinite diagonals and incorrect
-exact-profile closure certification. Verify both dimension mismatches for
-empty and zero-dimensional representations. Restore complete valid ownership
-before ordinary reuse. Observe receiver preservation, selected diagnostics
-and permitted temporary-allocation failures without requiring exact
-floating-point closure idempotence.
+status conditions, forbidden bounds, non-infinite diagonals, incorrect
+unbounded-exact closure certification and violated native strong coherence
+for exact bases. Check bounded saturating histories whose safe subsequent
+closure pass can tighten a bound without treating non-idempotence alone as
+an invariant failure. Verify both dimension mismatches for empty and
+zero-dimensional representations. Restore complete valid ownership before
+ordinary reuse. Observe receiver preservation, selected diagnostics and
+permitted temporary-allocation failures without requiring bounded saturating
+or floating-point closure idempotence.
 <<<
 SOURCE: >>>
 ``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_templates.hh``;
@@ -298,7 +307,8 @@ SOURCE: >>>
 ``tests/Octagonal_Shape/ascii_dump_load1.cc``;
 ``tests/Octagonal_Shape/empty1.cc``;
 ``tests/octagonalshapetextmemoryspec1.cc``;
-``tests/octagonalshapetextmemorypublic1.cc``.
+``tests/octagonalshapetextmemorypublic1.cc``;
+``tests/octagonalshapesaturationspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
