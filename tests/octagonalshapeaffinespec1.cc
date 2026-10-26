@@ -789,6 +789,365 @@ bool unaffected_self_translations() {
   return okay;
 }
 
+template <typename T>
+bool bounded_transfer_result(const Octagonal_Shape<T>& value,
+                             const C_Polyhedron& expected,
+                             const C_Polyhedron& frame, bool exact=false) {
+  const C_Polyhedron actual(value.constraints());
+  return value.OK() && actual.contains(expected) && frame.contains(actual)
+    && (!exact || actual==expected);
+}
+
+template <typename T>
+void bound_image(Octagonal_Shape<T>& value, unsigned operation,
+                 const Linear_Expression& expression, const Coefficient& denominator) {
+  const Variable target(0);
+  switch (operation) {
+  case 0: value.affine_image(target,expression,denominator); break;
+  case 1: value.bounded_affine_image(target,expression,expression,denominator); break;
+  case 2: value.generalized_affine_image(target,LESS_OR_EQUAL,expression,denominator); break;
+  default: value.generalized_affine_image(target,GREATER_OR_EQUAL,expression,denominator); break;
+  }
+}
+
+template <typename T> bool coefficient_image_group(unsigned group) {
+  const Variable a(0),b(1),c(2);
+  const unsigned precision=std::numeric_limits<T>::is_exact
+    ? (std::numeric_limits<T>::is_bounded?std::numeric_limits<T>::digits:53)
+    : std::numeric_limits<T>::digits;
+  const unsigned exponent=group==2 || group==3?20000:precision+1;
+  if (!coefficient_bits(exponent+3))
+    return true;
+  const Coefficient scale=group==4?Coefficient(3):coefficient_power(exponent);
+  const Coefficient magnitude=group==4?Coefficient(2):Coefficient(scale+1);
+  const auto donors=group==2?std::vector<int>{0}:std::vector<int>{-1,1};
+  for (unsigned operation=0;operation!=4;++operation)
+    for (int sign : {-1,1})
+      for (int donor : donors)
+        for (int denominator_sign : {-1,1})
+          for (unsigned history=0;history!=3;++history) {
+            const Coefficient coefficient=sign*(group==1?scale:magnitude);
+            const Coefficient denominator=denominator_sign*
+              ((group==2 || group==3)?Coefficient(1):Coefficient(group==1?scale+1:scale));
+            Octagonal_Shape<T> value(3);
+            value.add_constraint(a==donor);
+            value.add_constraint(b==donor);
+            C_Polyhedron frame(3);
+            frame.add_constraint(b==donor);
+            if (history!=2) {
+              value.add_constraint(c==1);
+              frame.add_constraint(c==1);
+            }
+            Linear_Expression expression=coefficient*(history==1?a:b);
+            Linear_Expression numerator(Coefficient(coefficient*donor));
+            if (history==2) {
+              expression+=denominator*c;
+              numerator+=denominator*c;
+            }
+            C_Polyhedron expected(frame);
+            if (operation<2)
+              expected.add_constraint(denominator*a==numerator);
+            else if ((operation==2)==(denominator_sign>0))
+              expected.add_constraint(denominator*a<=numerator);
+            else
+              expected.add_constraint(denominator*a>=numerator);
+            const auto saved=expression;
+            bound_image(value,operation,expression,denominator);
+            if (!bounded_transfer_result(value,expected,frame,group==2)
+                || !expression.is_equal_to(saved))
+              return false;
+          }
+  return true;
+}
+
+template <typename T> bool coefficient_cache_profile() {
+  const Variable a(0),b(1);
+  const unsigned precision=std::numeric_limits<T>::is_exact?53:std::numeric_limits<T>::digits;
+  if (!coefficient_bits(precision+4))
+    return true;
+  for (unsigned which=0;which!=6;++which) {
+    const Coefficient coefficient=which==3?Coefficient(2):Coefficient(coefficient_power(precision+1)+1);
+    Octagonal_Shape<T> seed(2);
+    seed.add_constraint(a==0);
+    C_Polyhedron expected(2);
+    if (which==0 || which==2) {
+      seed.add_constraint(b>=-1);
+      expected.add_constraint(b>=-1);
+      seed.add_constraint(b<=int(which==0));
+      expected.add_constraint(b<=int(which==0));
+    }
+    else if (which==1) {
+      seed.add_constraint(b>=1);
+      expected.add_constraint(b>=1);
+    }
+    else {
+      const int point=which==5?-1:1;
+      seed.add_constraint(b==point);
+      expected.add_constraint(b==point);
+    }
+    expected.add_constraint(a==coefficient*b);
+    for (unsigned operation : {0U,1U}) {
+      auto value=seed;
+      bound_image(value,operation,coefficient*b,Coefficient(1));
+      if (!value.OK() || !C_Polyhedron(value.constraints()).contains(expected))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T> bool coefficient_preimage_profile(unsigned precision) {
+  if (!coefficient_bits(precision+4))
+    return true;
+  const Variable a(0),b(1),c(2);
+  const Coefficient scale=coefficient_power(precision+1),magnitude=scale+1;
+  for (auto relation : {LESS_OR_EQUAL,GREATER_OR_EQUAL})
+    for (int sign : {-1,1})
+      for (int donor : {-1,1})
+        for (int denominator_sign : {-1,1}) {
+          const Coefficient post=sign*donor*denominator_sign
+            +(relation==LESS_OR_EQUAL?-1:1);
+          Octagonal_Shape<T> value(3);
+          value.add_constraint(scale*a==post);
+          value.add_constraint(b==donor);
+          value.add_constraint(c==1);
+          C_Polyhedron expected(3);
+          expected.add_constraint(b==donor);
+          expected.add_constraint(c==1);
+          const Linear_Expression expression=sign*magnitude*b-sign*donor*scale;
+          value.generalized_affine_preimage(a,relation,expression,denominator_sign*scale);
+          if (!value.OK() || !C_Polyhedron(value.constraints()).contains(expected))
+            return false;
+        }
+  // Coefficient 2 is exact and its donor is zero: only denominator rounding
+  // distinguishes this necessary relation from the infeasible old bound.
+  for (auto relation : {LESS_OR_EQUAL,GREATER_OR_EQUAL})
+    for (int denominator_sign : {-1,1}) {
+      const int side=relation==LESS_OR_EQUAL?-1:1;
+      Octagonal_Shape<T> value(2);
+      value.add_constraint(scale*a==side*(scale/2-1));
+      value.add_constraint(b==0);
+      C_Polyhedron expected(2);
+      expected.add_constraint(b==0);
+      const Linear_Expression expression=denominator_sign*(side*(scale/2)+2*b);
+      value.generalized_affine_preimage(a,relation,expression,denominator_sign*(scale+3));
+      if (!value.OK() || !C_Polyhedron(value.constraints()).contains(expected))
+        return false;
+    }
+  for (int denominator_sign : {-1,1}) {
+    const Coefficient denominator=denominator_sign*scale;
+    Octagonal_Shape<T> upper(2);
+    upper.add_constraint(scale*a==-2);
+    upper.add_constraint(b==1);
+    upper.bounded_affine_preimage(a,Linear_Expression(-denominator_sign*scale),
+      denominator_sign*(-magnitude*b+scale),denominator);
+    C_Polyhedron expected(2);
+    expected.add_constraint(b==1);
+    if (!upper.OK() || !C_Polyhedron(upper.constraints()).contains(expected))
+      return false;
+    Octagonal_Shape<T> lower(2);
+    lower.add_constraint(scale*a==2);
+    lower.add_constraint(b==1);
+    lower.bounded_affine_preimage(a,denominator_sign*(magnitude*b-scale),
+                                  denominator*a,denominator);
+    expected.add_constraint(scale*a>=2);
+    if (!lower.OK() || !C_Polyhedron(lower.constraints()).contains(expected))
+      return false;
+  }
+  return true;
+}
+
+template <typename T> bool overflowing_preimage_profile() {
+  if (!coefficient_bits(20002))
+    return true;
+  const Variable a(0),b(1);
+  const Coefficient huge=coefficient_power(20000);
+  for (auto relation : {LESS_OR_EQUAL,GREATER_OR_EQUAL})
+    for (int sign : {-1,1})
+      for (int donor : {-1,0,1})
+        for (int denominator_sign : {-1,1}) {
+          Octagonal_Shape<T> value(2);
+          value.add_constraint(a==0);
+          value.add_constraint(b==donor);
+          const int value_sign=sign*donor*denominator_sign;
+          const bool feasible=relation==LESS_OR_EQUAL?value_sign>=0:value_sign<=0;
+          C_Polyhedron expected(2,feasible?UNIVERSE:EMPTY);
+          if (feasible)
+            expected.add_constraint(b==donor);
+          value.generalized_affine_preimage(a,relation,sign*huge*b,Coefficient(denominator_sign));
+          if (!value.OK() || !C_Polyhedron(value.constraints()).contains(expected)
+              || (donor==0 && C_Polyhedron(value.constraints())!=expected))
+            return false;
+        }
+  for (int sign : {-1,1}) {
+    const Coefficient denominator=sign;
+    const Linear_Expression expression=sign*huge*b;
+    Octagonal_Shape<T> upper(2);
+    upper.add_constraint(a==0);
+    upper.add_constraint(b==0);
+    upper.bounded_affine_preimage(a,Linear_Expression(-sign),expression,denominator);
+    C_Polyhedron expected(2);
+    expected.add_constraint(b==0);
+    if (!upper.OK() || !C_Polyhedron(upper.constraints()).contains(expected))
+      return false;
+    Octagonal_Shape<T> lower(2);
+    lower.add_constraint(a==0);
+    lower.add_constraint(b==0);
+    lower.bounded_affine_preimage(a,expression,denominator*a,denominator);
+    expected.add_constraint(a>=0);
+    if (!lower.OK() || !C_Polyhedron(lower.constraints()).contains(expected))
+      return false;
+    for (unsigned operation=0;operation!=4;++operation) {
+      Linear_Expression borrowed=huge*b+sign;
+      const Coefficient& divisor=borrowed.inhomogeneous_term();
+      const auto saved=borrowed;
+      Octagonal_Shape<T> value(2);
+      value.add_constraint(a==0);
+      value.add_constraint(b==0);
+      C_Polyhedron wanted(2);
+      wanted.add_constraint(b==0);
+      if (operation<2) wanted.add_constraint(a==1);
+      else if (operation==2) wanted.add_constraint(a<=1);
+      else wanted.add_constraint(a>=1);
+      bound_image(value,operation,borrowed,divisor);
+      if (!value.OK() || !C_Polyhedron(value.constraints()).contains(wanted)
+          || !borrowed.is_equal_to(saved) || divisor!=sign)
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T> bool coefficient_bound_profile() {
+  for (unsigned group=0;group!=5;++group)
+    if (!coefficient_image_group<T>(group))
+      return false;
+  return overflowing_preimage_profile<T>();
+}
+/*! @verifies PPL-SPEC-001206
+    @verifies PPL-SPEC-001208
+    @verifies PPL-SPEC-001209
+    @verifies PPL-SPEC-001212
+    @verifies PPL-SPEC-001213 Checks bounded-integer overflow, zero products,
+    borrowed divisors and exact-unbounded controls against literal relations. */
+bool coefficient_bounds_and_bounded_integer_overflow() {
+  return coefficient_bound_profile<std::int8_t>()
+    && coefficient_bound_profile<std::int16_t>()
+    && coefficient_bound_profile<std::int32_t>()
+    && coefficient_bound_profile<std::int64_t>()
+    && coefficient_bound_profile<mpq_class>()
+    && coefficient_bound_profile<mpz_class>()
+    && coefficient_preimage_profile<mpq_class>(53)
+    && coefficient_cache_profile<mpq_class>();
+}
+
+/*! @verifies PPL-SPEC-001206
+    @verifies PPL-SPEC-001208
+    @verifies PPL-SPEC-001209
+    @verifies PPL-SPEC-001212
+    @verifies PPL-SPEC-001213 Checks both coefficient and denominator
+    rounding, conversion reuse and finite-only deduction preconditions. */
+bool native_coefficient_and_denominator_bounds() {
+  bool okay=true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  const auto saved=fpu_save_rounding_direction(round_fpu_dir(ROUND_UP));
+#if PPL_SUPPORTED_FLOAT
+  okay=coefficient_bound_profile<float>() && coefficient_cache_profile<float>()
+    && coefficient_preimage_profile<float>(std::numeric_limits<float>::digits) && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay=coefficient_bound_profile<double>() && coefficient_cache_profile<double>()
+    && coefficient_preimage_profile<double>(std::numeric_limits<double>::digits) && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay=coefficient_bound_profile<long double>() && coefficient_cache_profile<long double>()
+    && coefficient_preimage_profile<long double>(std::numeric_limits<long double>::digits) && okay;
+#endif
+  okay=fpu_get_rounding_direction()==round_fpu_dir(ROUND_UP)&&okay;
+  fpu_restore_rounding_direction(saved);
+#endif
+  return okay;
+}
+
+template <typename T> bool unsigned_coefficient_profile() {
+  if (!coefficient_bits(20002))
+    return true;
+  const Variable a(0),b(1);
+  const Coefficient huge=coefficient_power(20000);
+  for (unsigned operation=0;operation!=4;++operation)
+    for (int sign : {-1,1})
+      for (int denominator_sign : {-1,1}) {
+        Octagonal_Shape<T> value(2);
+        value.add_constraint(a==0);
+        value.add_constraint(b>=0);
+        value.add_constraint(b<=1);
+        C_Polyhedron frame(2);
+        frame.add_constraint(b>=0);
+        frame.add_constraint(b<=1);
+        C_Polyhedron expected(frame);
+        if (operation<2)
+          expected.add_constraint(denominator_sign*a==sign*huge*b);
+        else if ((operation==2)==(denominator_sign>0))
+          expected.add_constraint(denominator_sign*a<=sign*huge*b);
+        else
+          expected.add_constraint(denominator_sign*a>=sign*huge*b);
+        bound_image(value,operation,sign*huge*b,Coefficient(denominator_sign));
+        if (!bounded_transfer_result(value,expected,frame))
+          return false;
+      }
+  for (auto relation : {LESS_OR_EQUAL,GREATER_OR_EQUAL})
+    for (int sign : {-1,1})
+      for (int denominator_sign : {-1,1}) {
+        Octagonal_Shape<T> value(2);
+        value.add_constraint(a==0);
+        value.add_constraint(b>=0);
+        value.add_constraint(b<=1);
+        C_Polyhedron frame(2);
+        frame.add_constraint(b>=0);
+        frame.add_constraint(b<=1);
+        C_Polyhedron expected(frame);
+        const bool whole_interval=relation==LESS_OR_EQUAL
+          ?sign*denominator_sign>0:sign*denominator_sign<0;
+        if (!whole_interval)
+          expected.add_constraint(b==0);
+        value.generalized_affine_preimage(a,relation,sign*huge*b,
+                                          Coefficient(denominator_sign));
+        if (!bounded_transfer_result(value,expected,frame))
+          return false;
+      }
+  for (int sign : {-1,1}) {
+    Octagonal_Shape<T> upper(2);
+    upper.add_constraint(a==0);
+    upper.add_constraint(b==0);
+    C_Polyhedron expected(2);
+    expected.add_constraint(b==0);
+    upper.bounded_affine_preimage(a,Linear_Expression(-sign),sign*huge*b,
+                                  Coefficient(sign));
+    if (!upper.OK() || !C_Polyhedron(upper.constraints()).contains(expected))
+      return false;
+    Octagonal_Shape<T> lower(2);
+    lower.add_constraint(a==0);
+    lower.add_constraint(b==0);
+    lower.bounded_affine_preimage(a,sign*huge*b,sign*a,Coefficient(sign));
+    expected.add_constraint(a>=0);
+    if (!lower.OK() || !C_Polyhedron(lower.constraints()).contains(expected))
+      return false;
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001206
+    @verifies PPL-SPEC-001208
+    @verifies PPL-SPEC-001209
+    @verifies PPL-SPEC-001212
+    @verifies PPL-SPEC-001213 Checks unsigned overflow and zero-endpoint
+    contributions over represented real intervals. */
+bool unsigned_coefficient_bounds() {
+  return unsigned_coefficient_profile<std::uint8_t>()
+    && unsigned_coefficient_profile<std::uint16_t>()
+    && unsigned_coefficient_profile<std::uint32_t>()
+    && unsigned_coefficient_profile<std::uint64_t>();
+}
+
 }
 BEGIN_MAIN
   DO_TEST(rational_affine_transfers);
@@ -806,4 +1165,7 @@ BEGIN_MAIN
   DO_TEST(self_affine_identity_and_reflection);
   DO_TEST(unsigned_self_translations);
   DO_TEST(unaffected_self_translations);
+  DO_TEST(coefficient_bounds_and_bounded_integer_overflow);
+  DO_TEST(native_coefficient_and_denominator_bounds);
+  DO_TEST(unsigned_coefficient_bounds);
 END_MAIN

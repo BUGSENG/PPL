@@ -735,6 +735,12 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     is a bounded OS.
+
+    \exception std::bad_alloc
+    Thrown if temporary graph workspace cannot be allocated when finite
+    unary bounds do not settle boundedness.
+
+    @satisfies PPL-SPEC-001155
   */
   bool is_bounded() const;
 
@@ -2155,6 +2161,13 @@ private:
 
     Current affine-preimage callers pass only non-strict inequalities:
     equality is handled by affine_preimage() before reaching this helper.
+
+    Positive coefficient magnitudes and the positive denominator are
+    approximated in directions selected by the signed endpoint and numerator.
+    An infinite outward sum supplies no finite relational deduction.
+
+    @satisfies PPL-SPEC-001209
+    @satisfies PPL-SPEC-001213
   */
   void refine(Variable var,
               Relation_Symbol relsym,

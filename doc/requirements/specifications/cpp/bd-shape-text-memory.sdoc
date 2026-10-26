@@ -24,8 +24,11 @@ shall be displayed as non-strict inequalities. Positive-infinite sides
 shall not be displayed. Consecutive constraints shall be separated by
 ``", "`` and no ambient-dimension header shall be inserted.
 
-A unary equality shall use ``variable = value``; an upper or lower unary
-bound shall use ``variable <= value`` or ``variable >= value``. Difference
+A unary equality shall use ``variable = value``; an upper unary bound shall
+use ``variable <= value``. A lower unary bound shall use
+``variable >= value`` for signed or unbounded coefficients. For unsigned
+integer coefficients it shall use ``-variable <= value``, retaining the
+stored nonnegative constant without numerical negation. Difference
 constraints shall use the orientation giving the selected nonnegative
 constant where available, retaining the corresponding relation and value.
 Variable names shall follow the active formatter and its live-callback
@@ -65,7 +68,7 @@ RATIONALE: >>>
 A readable constraint list must retain relation directions, variable identities and mathematical values while remaining distinct from a reloadable record.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check literal ordered strings for universe/empty, unary and difference equalities, both inequality orientations/signs, infinite sides, zero constants, custom formatters and source/cache histories. Verify stream identity, no newline, stderr forwarding, locale/formatting, failed output buffers and throwing formatters.
+Check literal ordered strings for universe/empty, unary and difference equalities, both inequality orientations/signs, unsigned lower bounds including zero, infinite sides, zero constants, custom formatters and source/cache histories. Independently check that displayed unsigned inequalities denote the source set. Verify stream identity, no newline, stderr forwarding, locale/formatting, failed output buffers and throwing formatters.
 <<<
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``;

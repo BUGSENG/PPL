@@ -2441,7 +2441,101 @@ Octagonal_Shape<T>::is_bounded() const {
     return true;
   }
 
-  // A bounded octagon never can contains trivial constraints.
+  if constexpr (std::numeric_limits<coefficient_type_base>::is_bounded) {
+    const dimension_type size = matrix.num_rows();
+    for (dimension_type i = 0; i < size; ++i) {
+      if (!is_plus_infinity(matrix[i][i ^ 1])) {
+        continue;
+      }
+      bool has_successor = false;
+      for (dimension_type j = 0; j < size; ++j) {
+        if (i != j && j != (i ^ 1)
+            && !is_plus_infinity(matrix_at(i, j))) {
+          has_successor = true;
+          break;
+        }
+      }
+      if (!has_successor) {
+        // An isolated signed node cannot reach its opposite.
+        return false;
+      }
+      // Finite unary bounds already prove boundedness. Otherwise, the
+      // recession graph is bounded exactly when each signed coordinate
+      // shares a strongly connected component with its opposite.
+      // Normalization above has already certified nonemptiness.
+      struct State {
+        dimension_type number, low, next, parent, stack_entry;
+        bool active;
+      };
+      // The stack_entry fields provide an independent stack in the same
+      // allocation; no bound values or adjacency lists are copied.
+      std::vector<State> work(size, {size, size, 0, size, 0, false});
+      dimension_type next_number = 0;
+      dimension_type stack_size = 0;
+      for (dimension_type start = 0; start < size; ++start) {
+        if (work[start].number != size) {
+          continue;
+        }
+        dimension_type current = start;
+        work[start].number = work[start].low = next_number++;
+        work[start].active = true;
+        work[stack_size++].stack_entry = start;
+        while (current != size) {
+          State& state = work[current];
+          dimension_type child = size;
+          while (state.next < size) {
+            const dimension_type target = state.next++;
+            if (target == current
+                || is_plus_infinity(matrix_at(current, target))) {
+              continue;
+            }
+            if (work[target].number == size) {
+              child = target;
+              break;
+            }
+            if (work[target].active && state.low > work[target].number) {
+              state.low = work[target].number;
+            }
+          }
+          if (child != size) {
+            State& descendant = work[child];
+            descendant.parent = current;
+            descendant.number = descendant.low = next_number++;
+            descendant.active = true;
+            work[stack_size++].stack_entry = child;
+            current = child;
+            continue;
+          }
+          const dimension_type parent = state.parent;
+          if (state.low == state.number) {
+            dimension_type begin = stack_size;
+            dimension_type member;
+            do {
+              member = work[--begin].stack_entry;
+              work[member].active = false;
+              // Once emitted, low identifies the completed component.
+              work[member].low = state.number;
+            } while (member != current);
+            for (dimension_type k = begin; k < stack_size; ++k) {
+              const State& opposite = work[work[k].stack_entry ^ 1];
+              if (opposite.active || opposite.low != state.number) {
+                return false;
+              }
+            }
+            stack_size = begin;
+          }
+          if (parent != size && work[parent].low > state.low) {
+            work[parent].low = state.low;
+          }
+          current = parent;
+        }
+      }
+      return true;
+    }
+    return true;
+  }
+
+  // With unbounded arithmetic, closure exposes every finite bound.
   for (typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin(),
          matrix_row_end = matrix.row_end(); i != matrix_row_end; ++i) {
     typename OR_Matrix<N>::const_row_reference_type x_i = *i;
@@ -6946,25 +7040,52 @@ Octagonal_Shape<T>::refine(const Variable var,
             pinf_index = id;
             continue;
           }
-          if (sign_i > 0) {
-            assign_r(coeff_i, sc_i, ROUND_UP);
+          if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                        || std::numeric_limits<coefficient_type_base>::is_bounded) {
+            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
+            // Keep the exact zero product before a coefficient can overflow.
+            if (approx_i == 0) {
+              continue;
+            }
+            // A negative selected endpoint reverses coefficient rounding.
+            const Rounding_Dir coefficient_rounding
+              = std::numeric_limits<coefficient_type_base>::is_signed
+                && approx_i < 0 ? ROUND_DOWN : ROUND_UP;
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, coefficient_rounding);
+            }
+            else {
+              neg_assign(minus_sc_i, sc_i);
+              assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+            }
           }
           else {
-            neg_assign(minus_sc_i, sc_i);
-            assign_r(coeff_i, minus_sc_i, ROUND_UP);
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, ROUND_UP);
+            }
+            else {
+              neg_assign(minus_sc_i, sc_i);
+              assign_r(coeff_i, minus_sc_i, ROUND_UP);
+            }
+            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
           }
-          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
           add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
         }
         // Divide by the (sign corrected) denominator (if needed).
         if (sc_denom != 1) {
-          // Approximate the positive denominator downwards before division.
-          // Unsigned integer bounds use direct downward conversion. Other
-          // profiles round its negative upwards and negate the result,
-          // preserving their existing rounding operations.
+          // For nonnegative numerators, bound the positive denominator
+          // downwards; unsigned integer storage uses direct conversion.
           PPL_DIRTY_TEMP(N, down_sc_denom);
-          if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
-                        && !std::numeric_limits<coefficient_type_base>::is_signed) {
+          // A negative numerator needs an upper positive denominator.
+          if (std::numeric_limits<coefficient_type_base>::is_signed
+              && (!std::numeric_limits<coefficient_type_base>::is_exact
+                  || std::numeric_limits<coefficient_type_base>::is_bounded)
+              && sum < 0) {
+            assign_r(down_sc_denom, sc_denom, ROUND_UP);
+          }
+          else if constexpr (
+              std::numeric_limits<coefficient_type_base>::is_integer
+              && !std::numeric_limits<coefficient_type_base>::is_signed) {
             assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
           }
           else {
@@ -6974,7 +7095,10 @@ Octagonal_Shape<T>::refine(const Variable var,
           div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
         }
 
-        if (pinf_count == 0) {
+        if (pinf_count == 0
+            && ((std::numeric_limits<coefficient_type_base>::is_exact
+                 && !std::numeric_limits<coefficient_type_base>::is_bounded)
+                || !is_plus_infinity(sum))) {
           // Add the constraint `v <= sum'.
           PPL_DIRTY_TEMP(N, double_sum);
           mul_2exp_assign_r(double_sum, sum, 1, ROUND_UP);
@@ -7044,27 +7168,53 @@ Octagonal_Shape<T>::refine(const Variable var,
             pinf_index = id;
             continue;
           }
-          if (sign_i > 0) {
-            assign_r(coeff_i, sc_i, ROUND_UP);
+          if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                        || std::numeric_limits<coefficient_type_base>::is_bounded) {
+            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
+            // Keep the exact zero product before a coefficient can overflow.
+            if (approx_i == 0) {
+              continue;
+            }
+            // A negative selected endpoint reverses coefficient rounding.
+            const Rounding_Dir coefficient_rounding
+              = std::numeric_limits<coefficient_type_base>::is_signed
+                && approx_i < 0 ? ROUND_DOWN : ROUND_UP;
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, coefficient_rounding);
+            }
+            else {
+              neg_assign(minus_sc_i, sc_i);
+              assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+            }
           }
           else {
-            neg_assign(minus_sc_i, sc_i);
-            assign_r(coeff_i, minus_sc_i, ROUND_UP);
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, ROUND_UP);
+            }
+            else {
+              neg_assign(minus_sc_i, sc_i);
+              assign_r(coeff_i, minus_sc_i, ROUND_UP);
+            }
+            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
           }
-          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
           add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
         }
 
         // Divide by the (sign corrected) denominator (if needed).
         if (sc_denom != 1) {
-          // Approximate the positive denominator downwards before division.
-          // Unsigned integer bounds cannot encode its negative, so they
-          // use direct downward conversion. Other coefficient profiles
-          // round its negative upwards and negate the result, preserving
-          // their existing rounding operations.
+          // For nonnegative numerators, bound the positive denominator
+          // downwards; unsigned integer storage uses direct conversion.
           PPL_DIRTY_TEMP(N, down_sc_denom);
-          if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
-                        && !std::numeric_limits<coefficient_type_base>::is_signed) {
+          // A negative numerator needs an upper positive denominator.
+          if (std::numeric_limits<coefficient_type_base>::is_signed
+              && (!std::numeric_limits<coefficient_type_base>::is_exact
+                  || std::numeric_limits<coefficient_type_base>::is_bounded)
+              && sum < 0) {
+            assign_r(down_sc_denom, sc_denom, ROUND_UP);
+          }
+          else if constexpr (
+              std::numeric_limits<coefficient_type_base>::is_integer
+              && !std::numeric_limits<coefficient_type_base>::is_signed) {
             assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
           }
           else {
@@ -7074,14 +7224,18 @@ Octagonal_Shape<T>::refine(const Variable var,
           div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
         }
 
-        if (pinf_count == 0) {
+        if (pinf_count == 0
+            && ((std::numeric_limits<coefficient_type_base>::is_exact
+                 && !std::numeric_limits<coefficient_type_base>::is_bounded)
+                || !is_plus_infinity(sum))) {
           // Add the constraint `v >= -neg_sum', i.e., `-v <= neg_sum'.
           PPL_DIRTY_TEMP(N, double_sum);
           mul_2exp_assign_r(double_sum, sum, 1, ROUND_UP);
           add_octagonal_constraint(n_var, n_var + 1, double_sum);
           // Deduce constraints of the form `-v +/- u', where `u != v'.
-          deduce_minus_v_pm_u_bounds(var_id, pinf_index, sc_expr, sc_denom,
-                                     sum);
+          // No unbounded donor index exists when pinf_count is zero.
+          deduce_minus_v_pm_u_bounds(var_id, dimension_type(0),
+                                     sc_expr, sc_denom, sum);
         }
         else if (pinf_count == 1) {
           dimension_type pinf_ind = 2*pinf_index;
@@ -7359,6 +7513,62 @@ Octagonal_Shape<T>::affine_image(const Variable var,
     ++m_iter;
     const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
     const int sign_i = sgn(sc_i);
+    if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                  || std::numeric_limits<coefficient_type_base>::is_bounded) {
+      if (sign_i == 0) {
+        continue;
+      }
+      // Convert only for a nonzero selected endpoint, rounding the
+      // magnitude in the direction that gives an upper product bound.
+      // Reuse the conversion when both products need the same direction.
+      Rounding_Dir coeff_dir = ROUND_NOT_NEEDED;
+      bool coeff_exact = false;
+      if (pos_pinf_count <= 1) {
+        const N& double_up = sign_i > 0 ? m_ci[n_i] : m_i[n_i + 1];
+        if (!is_plus_infinity(double_up)) {
+          div_2exp_assign_r(half, double_up, 1, ROUND_UP);
+          if (half != 0) {
+            if (sign_i < 0) {
+              neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+            }
+            coeff_dir
+              = std::numeric_limits<coefficient_type_base>::is_signed
+                && half < 0 ? ROUND_DOWN : ROUND_UP;
+            const Result r
+              = assign_r(coeff_i, sign_i > 0 ? sc_i : minus_sc_i, coeff_dir);
+            coeff_exact = result_relation(r) == VR_EQ;
+            add_mul_assign_r(pos_sum, coeff_i, half, ROUND_UP);
+          }
+        }
+        else {
+          ++pos_pinf_count;
+          pos_pinf_index = id;
+        }
+      }
+      if (neg_pinf_count <= 1) {
+        const N& double_up = sign_i > 0 ? m_i[n_i + 1] : m_ci[n_i];
+        if (!is_plus_infinity(double_up)) {
+          div_2exp_assign_r(half, double_up, 1, ROUND_UP);
+          if (half != 0) {
+            const Rounding_Dir dir
+              = std::numeric_limits<coefficient_type_base>::is_signed
+                && half < 0 ? ROUND_DOWN : ROUND_UP;
+            if (coeff_dir != dir && !coeff_exact) {
+              if (coeff_dir == ROUND_NOT_NEEDED && sign_i < 0) {
+                neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+              }
+              assign_r(coeff_i, sign_i > 0 ? sc_i : minus_sc_i, dir);
+            }
+            add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
+          }
+        }
+        else {
+          ++neg_pinf_count;
+          neg_pinf_index = id;
+        }
+      }
+      continue;
+    }
     if (sign_i > 0) {
       assign_r(coeff_i, sc_i, ROUND_UP);
       // Approximating `sc_expr'.
@@ -7435,14 +7645,18 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   if (pos_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Approximate the positive denominator downwards before division.
-      // Unsigned integer bounds use direct downward conversion. Other
-      // profiles round its negative upwards and negate the result,
-      // preserving their existing rounding operations.
+      // A negative upper numerator needs an upward denominator; a
+      // nonnegative one needs a downward denominator. Unsigned profiles
+      // convert the positive denominator directly.
       PPL_DIRTY_TEMP(N, down_sc_denom);
       if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
                     && !std::numeric_limits<coefficient_type_base>::is_signed) {
         assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                         || std::numeric_limits<coefficient_type_base>::is_bounded) {
+        assign_r(down_sc_denom, sc_denom,
+                 pos_sum < 0 ? ROUND_UP : ROUND_DOWN);
       }
       else {
         assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
@@ -7452,12 +7666,17 @@ Octagonal_Shape<T>::affine_image(const Variable var,
     }
     // Add the upper bound constraint, if meaningful.
     if (pos_pinf_count == 0) {
-      // Add the constraint `v <= pos_sum'.
-      PPL_DIRTY_TEMP(N, double_pos_sum);
-      mul_2exp_assign_r(double_pos_sum, pos_sum, 1, ROUND_UP);
-      matrix[n_var + 1][n_var] = double_pos_sum;
-      // Deduce constraints of the form `v +/- u', where `u != v'.
-      deduce_v_pm_u_bounds(var_id, w_id, sc_expr, sc_denom, pos_sum);
+      // Infinite outward sums carry no finite bound for these deductions.
+      if ((std::numeric_limits<coefficient_type_base>::is_exact
+           && !std::numeric_limits<coefficient_type_base>::is_bounded)
+          || !is_plus_infinity(pos_sum)) {
+        // Add the constraint `v <= pos_sum'.
+        PPL_DIRTY_TEMP(N, double_pos_sum);
+        mul_2exp_assign_r(double_pos_sum, pos_sum, 1, ROUND_UP);
+        matrix[n_var + 1][n_var] = double_pos_sum;
+        // Deduce constraints of the form `v +/- u', where `u != v'.
+        deduce_v_pm_u_bounds(var_id, w_id, sc_expr, sc_denom, pos_sum);
+      }
     }
     else {
       // Here `pos_pinf_count == 1'.
@@ -7491,14 +7710,18 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   if (neg_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Approximate the positive denominator downwards before division.
-      // Unsigned integer bounds use direct downward conversion. Other
-      // profiles round its negative upwards and negate the result,
-      // preserving their existing rounding operations.
+      // A negative upper numerator needs an upward denominator; a
+      // nonnegative one needs a downward denominator. Unsigned profiles
+      // convert the positive denominator directly.
       PPL_DIRTY_TEMP(N, down_sc_denom);
       if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
                     && !std::numeric_limits<coefficient_type_base>::is_signed) {
         assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                         || std::numeric_limits<coefficient_type_base>::is_bounded) {
+        assign_r(down_sc_denom, sc_denom,
+                 neg_sum < 0 ? ROUND_UP : ROUND_DOWN);
       }
       else {
         assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
@@ -7508,12 +7731,17 @@ Octagonal_Shape<T>::affine_image(const Variable var,
     }
     // Add the lower bound constraint, if meaningful.
     if (neg_pinf_count == 0) {
-      // Add the constraint `v >= -neg_sum', i.e., `-v <= neg_sum'.
-      PPL_DIRTY_TEMP(N, double_neg_sum);
-      mul_2exp_assign_r(double_neg_sum, neg_sum, 1, ROUND_UP);
-      matrix[n_var][n_var + 1] = double_neg_sum;
-      // Deduce constraints of the form `-v +/- u', where `u != v'.
-      deduce_minus_v_pm_u_bounds(var_id, w_id, sc_expr, sc_denom, neg_sum);
+      // Infinite outward sums carry no finite bound for these deductions.
+      if ((std::numeric_limits<coefficient_type_base>::is_exact
+           && !std::numeric_limits<coefficient_type_base>::is_bounded)
+          || !is_plus_infinity(neg_sum)) {
+        // Add the constraint `v >= -neg_sum', i.e., `-v <= neg_sum'.
+        PPL_DIRTY_TEMP(N, double_neg_sum);
+        mul_2exp_assign_r(double_neg_sum, neg_sum, 1, ROUND_UP);
+        matrix[n_var][n_var + 1] = double_neg_sum;
+        // Deduce constraints of the form `-v +/- u', where `u != v'.
+        deduce_minus_v_pm_u_bounds(var_id, w_id, sc_expr, sc_denom, neg_sum);
+      }
     }
     else {
       // Here `neg_pinf_count == 1'.
@@ -8393,14 +8621,35 @@ Octagonal_Shape<T>
           pinf_index = id;
           continue;
         }
-        if (sign_i > 0) {
-          assign_r(coeff_i, sc_i, ROUND_UP);
+        if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
+          // Keep the exact zero product before a coefficient can overflow.
+          if (approx_i == 0) {
+            continue;
+          }
+          // A negative selected endpoint reverses coefficient rounding.
+          const Rounding_Dir coefficient_rounding
+            = std::numeric_limits<coefficient_type_base>::is_signed
+              && approx_i < 0 ? ROUND_DOWN : ROUND_UP;
+          if (sign_i > 0) {
+            assign_r(coeff_i, sc_i, coefficient_rounding);
+          }
+          else {
+            neg_assign(minus_sc_i, sc_i);
+            assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+          }
         }
         else {
-          neg_assign(minus_sc_i, sc_i);
-          assign_r(coeff_i, minus_sc_i, ROUND_UP);
+          if (sign_i > 0) {
+            assign_r(coeff_i, sc_i, ROUND_UP);
+          }
+          else {
+            neg_assign(minus_sc_i, sc_i);
+            assign_r(coeff_i, minus_sc_i, ROUND_UP);
+          }
+          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
         }
-        div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
         add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
       }
       // Remove all constraints on `v'.
@@ -8435,7 +8684,10 @@ Octagonal_Shape<T>
         div_assign_r(sum, sum, approx_sc_denom, ROUND_UP);
       }
 
-      if (pinf_count == 0) {
+      if (pinf_count == 0
+          && ((std::numeric_limits<coefficient_type_base>::is_exact
+               && !std::numeric_limits<coefficient_type_base>::is_bounded)
+              || !is_plus_infinity(sum))) {
         // Add the constraint `v <= pos_sum'.
         PPL_DIRTY_TEMP(N, double_sum);
         mul_2exp_assign_r(double_sum, sum, 1, ROUND_UP);
@@ -8505,14 +8757,35 @@ Octagonal_Shape<T>
           pinf_index = id;
           continue;
         }
-        if (sign_i > 0) {
-          assign_r(coeff_i, sc_i, ROUND_UP);
+        if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
+          // Keep the exact zero product before a coefficient can overflow.
+          if (approx_i == 0) {
+            continue;
+          }
+          // A negative selected endpoint reverses coefficient rounding.
+          const Rounding_Dir coefficient_rounding
+            = std::numeric_limits<coefficient_type_base>::is_signed
+              && approx_i < 0 ? ROUND_DOWN : ROUND_UP;
+          if (sign_i > 0) {
+            assign_r(coeff_i, sc_i, coefficient_rounding);
+          }
+          else {
+            neg_assign(minus_sc_i, sc_i);
+            assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+          }
         }
         else {
-          neg_assign(minus_sc_i, sc_i);
-          assign_r(coeff_i, minus_sc_i, ROUND_UP);
+          if (sign_i > 0) {
+            assign_r(coeff_i, sc_i, ROUND_UP);
+          }
+          else {
+            neg_assign(minus_sc_i, sc_i);
+            assign_r(coeff_i, minus_sc_i, ROUND_UP);
+          }
+          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
         }
-        div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
         add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
       }
 
@@ -8548,7 +8821,10 @@ Octagonal_Shape<T>
         div_assign_r(sum, sum, approx_sc_denom, ROUND_UP);
       }
 
-      if (pinf_count == 0) {
+      if (pinf_count == 0
+          && ((std::numeric_limits<coefficient_type_base>::is_exact
+               && !std::numeric_limits<coefficient_type_base>::is_bounded)
+              || !is_plus_infinity(sum))) {
         // Add the constraint `v >= -neg_sum', i.e., `-v <= neg_sum'.
         PPL_DIRTY_TEMP(N, double_sum);
         mul_2exp_assign_r(double_sum, sum, 1, ROUND_UP);
@@ -9002,6 +9278,30 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
     ++m_iter;
     const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
     const int sign_i = sgn(sc_i);
+    if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                  || std::numeric_limits<coefficient_type_base>::is_bounded) {
+      if (sign_i != 0 && neg_pinf_count <= 1) {
+        const N& double_up = sign_i > 0 ? m_i[n_i + 1] : m_ci[n_i];
+        if (!is_plus_infinity(double_up)) {
+          div_2exp_assign_r(half, double_up, 1, ROUND_UP);
+          if (half != 0) {
+            if (sign_i < 0) {
+              neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+            }
+            const Rounding_Dir dir
+              = std::numeric_limits<coefficient_type_base>::is_signed
+                && half < 0 ? ROUND_DOWN : ROUND_UP;
+            assign_r(coeff_i, sign_i > 0 ? sc_i : minus_sc_i, dir);
+            add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
+          }
+        }
+        else {
+          ++neg_pinf_count;
+          neg_pinf_index = id;
+        }
+      }
+      continue;
+    }
     if (sign_i > 0) {
       assign_r(coeff_i, sc_i, ROUND_UP);
       // Approximating `-sc_expr'.
@@ -9055,14 +9355,18 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   if (neg_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Approximate the positive denominator downwards before division.
-      // Unsigned integer bounds use direct downward conversion. Other
-      // profiles round its negative upwards and negate the result,
-      // preserving their existing rounding operations.
+      // A negative upper numerator needs an upward denominator; a
+      // nonnegative one needs a downward denominator. Unsigned profiles
+      // convert the positive denominator directly.
       PPL_DIRTY_TEMP(N, down_sc_denom);
       if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
                     && !std::numeric_limits<coefficient_type_base>::is_signed) {
         assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                         || std::numeric_limits<coefficient_type_base>::is_bounded) {
+        assign_r(down_sc_denom, sc_denom,
+                 neg_sum < 0 ? ROUND_UP : ROUND_DOWN);
       }
       else {
         assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
@@ -9072,12 +9376,17 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
     }
     // Add the lower bound constraint, if meaningful.
     if (neg_pinf_count == 0) {
-      // Add the constraint `v >= -neg_sum', i.e., `-v <= neg_sum'.
-      PPL_DIRTY_TEMP(N, double_neg_sum);
-      mul_2exp_assign_r(double_neg_sum, neg_sum, 1, ROUND_UP);
-      matrix[n_var][n_var + 1] = double_neg_sum;
-      // Deduce constraints of the form `-v +/- u', where `u != v'.
-      deduce_minus_v_pm_u_bounds(var_id, w_id, sc_expr, sc_denom, neg_sum);
+      // Infinite outward sums carry no finite bound for these deductions.
+      if ((std::numeric_limits<coefficient_type_base>::is_exact
+           && !std::numeric_limits<coefficient_type_base>::is_bounded)
+          || !is_plus_infinity(neg_sum)) {
+        // Add the constraint `v >= -neg_sum', i.e., `-v <= neg_sum'.
+        PPL_DIRTY_TEMP(N, double_neg_sum);
+        mul_2exp_assign_r(double_neg_sum, neg_sum, 1, ROUND_UP);
+        matrix[n_var][n_var + 1] = double_neg_sum;
+        // Deduce constraints of the form `-v +/- u', where `u != v'.
+        deduce_minus_v_pm_u_bounds(var_id, w_id, sc_expr, sc_denom, neg_sum);
+      }
     }
     else
       // Here `neg_pinf_count == 1'.

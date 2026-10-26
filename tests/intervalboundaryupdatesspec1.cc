@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Interval_inlines.hh"
 #include "intervalboundaryupdateoracle.hh"
 #include <cfenv>
+#include <cmath>
 #include <iostream>
 using namespace Parma_Polyhedra_Library;
 namespace NB=Parma_Polyhedra_Library::Boundary_NS;
@@ -62,31 +63,79 @@ bool normalized_numerical_results() {
       if(NB::adjust_boundary(side,value,info,open,overflow)!=wanted
           ||value!=payload||flags(info)!=flags(expected))return false;
     }
-    for(bool strict:{false,true})for(bool unrepresentable:{false,true}) {
+    for(unsigned kind=0;kind!=3;++kind)for(bool unrepresentable:{false,true}) {
+      const bool strict=kind==2;
       mpq_class value=42;M info;initialize_target(value,info,side);info.set_boundary_property(side,NB::OPEN,existing);
       M expected=info;expected.set_boundary_property(side,NB::SPECIAL,true);
       expected.set_boundary_property(side,NB::OPEN,existing||open||strict);
       Result input=side==NB::LOWER?(strict?V_GT_MINUS_INFINITY:V_EQ_MINUS_INFINITY)
                                 :(strict?V_LT_PLUS_INFINITY:V_EQ_PLUS_INFINITY);
+      if(kind==1)input=static_cast<Result>(
+        (side==NB::LOWER?unsigned(V_GE):unsigned(V_LE))
+        |(side==NB::LOWER?unsigned(VC_MINUS_INFINITY):unsigned(VC_PLUS_INFINITY)));
       if(unrepresentable)input=input|V_UNREPRESENTABLE;
       const std::string payload=scalar_record(value);
       if(NB::adjust_boundary(side,value,info,open,input)!=V_EQ
           ||scalar_record(value)!=payload||flags(info)!=flags(expected))return false;
     }
-    for(bool reverse:{false,true})for(bool strict:{false,true}) {
-      if(reverse&&strict)continue;Q value;E info;initialize_target(value,info,side);
+    for(bool reverse:{false,true})for(unsigned kind=0;kind!=3;++kind) {
+      if(reverse&&kind!=0)continue;
+      const bool strict=kind==2;
+      Q value;E info;initialize_target(value,info,side);
       const int sign=(side==NB::LOWER?-1:1)*(reverse?-1:1);
       if(sign<0)assign_r(value,MINUS_INFINITY,ROUND_NOT_NEEDED);else assign_r(value,PLUS_INFINITY,ROUND_NOT_NEEDED);
       info.set_boundary_property(side,NB::OPEN,existing);E expected=info;
       expected.set_boundary_property(side,NB::OPEN,existing||open||strict);
-      const Result input=sign<0?(strict?V_GT_MINUS_INFINITY:V_EQ_MINUS_INFINITY)
-                              :(strict?V_LT_PLUS_INFINITY:V_EQ_PLUS_INFINITY);
+      const Result input=kind==1?static_cast<Result>(
+        (side==NB::LOWER?unsigned(V_GE):unsigned(V_LE))
+        |(side==NB::LOWER?unsigned(VC_MINUS_INFINITY):unsigned(VC_PLUS_INFINITY)))
+        :(sign<0?(strict?V_GT_MINUS_INFINITY:V_EQ_MINUS_INFINITY)
+                 :(strict?V_LT_PLUS_INFINITY:V_EQ_PLUS_INFINITY));
       const std::string payload=scalar_record(value);
       if(NB::adjust_boundary(side,value,info,open,input)!=input
           ||scalar_record(value)!=payload||flags(info)!=flags(expected))return false;
     }
   }
   return true;
+}
+template <typename T> bool native_weak_overflow() {
+  const T maximum=std::numeric_limits<T>::max();
+  for(auto side:{NB::LOWER,NB::UPPER}) {
+    T value;
+    const Result result=side==NB::LOWER
+      ?sub_assign_r(value,-maximum,T(1),ROUND_DOWN)
+      :add_assign_r(value,maximum,T(1),ROUND_UP);
+    const Result expected=static_cast<Result>(
+      (side==NB::LOWER?unsigned(V_GE):unsigned(V_LE))
+      |(side==NB::LOWER?unsigned(VC_MINUS_INFINITY):unsigned(VC_PLUS_INFINITY)));
+    E info;info.clear();
+    const auto before=flags(info);
+    if(result!=expected || NB::adjust_boundary(side,value,info,false,result)!=expected
+        || flags(info)!=before || !std::isinf(value))return false;
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001082 Checks weak natural infinities produced by
+    genuine native overflow without changing the floating environment. */
+bool weak_overflow_normalization() {
+  bool okay=true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if(std::feholdexcept(&saved)!=0)return false;
+  if(std::fesetround(FE_UPWARD)!=0){std::fesetenv(&saved);return false;}
+#if PPL_SUPPORTED_FLOAT
+  okay=native_weak_overflow<float>()&&okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay=native_weak_overflow<double>()&&okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay=native_weak_overflow<long double>()&&okay;
+#endif
+  okay=std::fegetround()==FE_UPWARD&&okay;
+  okay=std::fesetenv(&saved)==0&&okay;
+#endif
+  return okay;
 }
 template<typename To,typename TI,typename From,typename FI>
 bool assignment_case(const Boundary<From,FI>&source,bool shrink) {
@@ -713,11 +762,11 @@ int main(){const bool outcomes[]={normalized_numerical_results(),outward_assignm
   complementary_and_additively_inverted_cuts(),composed_properties_and_scalar_aliases(),
   independent_extrema_and_admitted_aliases(),floating_conversions_and_environment(),strict_policy_and_metadata_complement(),
   shared_metadata_extrema_preserve_entry_properties(),special_infinity_transforms_preserve_membership(),
-  guarded_native_metadata_updates()};
+  guarded_native_metadata_updates(),weak_overflow_normalization()};
   const char*names[]={"normalized_numerical_results","outward_assignment_and_infinity_encoding",
     "complementary_and_additively_inverted_cuts","composed_properties_and_scalar_aliases",
     "independent_extrema_and_admitted_aliases","floating_conversions_and_environment","strict_policy_and_metadata_complement",
     "shared_metadata_extrema_preserve_entry_properties","special_infinity_transforms_preserve_membership",
-    "guarded_native_metadata_updates"};
-  bool ok=true;for(unsigned i=0;i!=10;++i)if(!outcomes[i]){std::cerr<<names[i]<<" failed\n";ok=false;}return ok?0:1;
+    "guarded_native_metadata_updates","weak_overflow_normalization"};
+  bool ok=true;for(unsigned i=0;i!=11;++i)if(!outcomes[i]){std::cerr<<names[i]<<" failed\n";ok=false;}return ok?0:1;
 }

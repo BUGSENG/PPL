@@ -516,7 +516,6 @@ struct Product_Cases {
     }
     // Both original forms are finite; the implementation's derived form
     // may contain infinity. Zero source values still contribute exactly 0.
-    if constexpr (Info::may_be_empty)
       for (int sign : {-1,1})
         for (bool bd_domain : {false,true}) {
         I coefficient(sign < 0 ? -std::numeric_limits<T>::max()
@@ -542,7 +541,8 @@ struct Product_Cases {
   }
 };
 /*! @verifies PPL-SPEC-001236
-    @verifies PPL-SPEC-001119 */
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001082 */
 bool unbounded_and_derived_infinite_products() { return native_profiles(Product_Cases()); }
 
 struct Derived_Guards {

@@ -479,11 +479,12 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
                 bool open, Result r) {
   r = result_relation_class(r);
   if (type == LOWER) {
-    switch (r) {
+    switch (static_cast<unsigned>(r)) {
     case V_GT_MINUS_INFINITY:
       open = true;
       FALLTHROUGH;
       // Fall through.
+    case static_cast<Result>(V_GE | static_cast<unsigned>(VC_MINUS_INFINITY)):
     case V_EQ_MINUS_INFINITY:
       if (open) {
         info.set_boundary_property(type, OPEN);
@@ -514,11 +515,12 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
     }
   }
   else {
-    switch (r) {
+    switch (static_cast<unsigned>(r)) {
     case V_LT_PLUS_INFINITY:
       open = true;
       FALLTHROUGH;
       // Fall through.
+    case static_cast<Result>(V_LE | static_cast<unsigned>(VC_PLUS_INFINITY)):
     case V_EQ_PLUS_INFINITY:
       if (open) {
         info.set_boundary_property(type, OPEN);

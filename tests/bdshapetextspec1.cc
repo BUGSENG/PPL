@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "bdshapefiltersoracle.hh"
 #include <array>
 #include <cstdint>
+#include <iomanip>
 #include <locale>
 #include <optional>
 #include <sstream>
@@ -31,7 +32,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 #include <type_traits>
 #include <vector>
-#if !defined(NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
 #include <cerrno>
 #include <csignal>
 #include <sys/wait.h>
@@ -350,6 +351,101 @@ bool readable_literals() {
   const auto flags = hex.flags();
   hex << native;
   return hex.str() == "A >= 0xa, A <= 0xf" && hex.flags() == flags;
+}
+
+class Bracketed_Number : public std::num_put<char> {
+  iter_type do_put(iter_type out, std::ios_base& stream, char fill,
+                   long value) const override {
+    *out++='[';
+    out=std::num_put<char>::do_put(out,stream,fill,value);
+    *out++=']';
+    return out;
+  }
+  iter_type do_put(iter_type out, std::ios_base& stream, char fill,
+                   unsigned long value) const override {
+    *out++='[';
+    out=std::num_put<char>::do_put(out,stream,fill,value);
+    *out++=']';
+    return out;
+  }
+  iter_type do_put(iter_type out, std::ios_base& stream, char fill,
+                   long long value) const override {
+    *out++='[';
+    out=std::num_put<char>::do_put(out,stream,fill,value);
+    *out++=']';
+    return out;
+  }
+  iter_type do_put(iter_type out, std::ios_base& stream, char fill,
+                   unsigned long long value) const override {
+    *out++='[';
+    out=std::num_put<char>::do_put(out,stream,fill,value);
+    *out++=']';
+    return out;
+  }
+};
+
+template <typename T> bool lower_bound_output_profile() {
+  const Variable a(0);
+  constexpr bool unsigned_form=std::numeric_limits<T>::is_integer
+    && !std::numeric_limits<T>::is_signed;
+  for (int weight : {0,1,2,3,17})
+    for (unsigned style=0; style!=4; ++style) {
+      BD_Shape<T> value(1);
+      value.add_constraint(a>=-weight);
+      C_Polyhedron expected(1);
+      expected.add_constraint(a>=-weight);
+      if (value.is_empty() || C_Polyhedron(value.constraints())!=expected)
+        return false;
+      const auto before=record(value);
+      std::ostringstream output, number;
+      if (style==1) {
+        output<<std::showpos;
+        number<<std::showpos;
+      }
+      if (style==2) {
+        output<<std::hex<<std::showbase;
+        number<<std::hex<<std::showbase;
+      }
+      if (style==3) {
+        const std::locale locale(std::locale::classic(),new Bracketed_Number);
+        output.imbue(locale);
+        number.imbue(locale);
+      }
+      if constexpr (unsigned_form && sizeof(T)==1)
+        number<<weight;
+      else if constexpr (unsigned_form)
+        number<<T(weight);
+      else
+        number<<T(-weight);
+      const auto flags=output.flags();
+      const auto locale=output.getloc();
+      const std::string literal=(unsigned_form?"-A <= ":"A >= ")+number.str();
+      if (&(output<<value)!=&output || output.str()!=literal
+          || output.flags()!=flags || output.getloc()!=locale
+          || record(value)!=before || !value.OK()
+          || C_Polyhedron(value.constraints())!=expected)
+        return false;
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001137 Checks unsigned lower-bound orientation,
+    exact literal values, signed controls, locales and source preservation. */
+bool unsigned_lower_bound_output() {
+  Formatter_Guard restore;
+  Variable::set_output_function(Variable::default_output_function);
+  if (!lower_bound_output_profile<std::uint8_t>()
+      || !lower_bound_output_profile<std::uint16_t>()
+      || !lower_bound_output_profile<std::uint32_t>()
+      || !lower_bound_output_profile<std::uint64_t>()
+      || !lower_bound_output_profile<std::int32_t>()
+      || !lower_bound_output_profile<mpq_class>())
+    return false;
+  Variable::set_output_function(coordinate_formatter);
+  BD_Shape<std::uint32_t> value(1);
+  value.add_constraint(Variable(0)>=-1);
+  std::ostringstream output;
+  output<<value;
+  return output.str()=="-axis_0 <= 1" && value.OK();
 }
 
 /*! @verifies PPL-SPEC-001137
@@ -925,7 +1021,7 @@ bool local_record_structure_rejections() {
 /*! @verifies PPL-SPEC-001139 Checks optional debug cache diagnostics in child
  * processes; arbitrary semantic cache text has no release rejection promise. */
 bool debug_cache_record_diagnostics() {
-#if !defined(NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
   const Model model{2, {{{1, 0}, -1, 0}, {{0, 1}, 0, 1}}};
   const auto source = shape<mpq_class>(model, 2);
   Parsed_Record parsed;
@@ -983,6 +1079,7 @@ bool debug_cache_record_diagnostics() {
 
 BEGIN_MAIN
 DO_TEST(readable_literals);
+DO_TEST(unsigned_lower_bound_output);
 DO_TEST(output_failures_and_wrappers);
 DO_TEST(record_framing);
 DO_TEST(compatible_roundtrips);

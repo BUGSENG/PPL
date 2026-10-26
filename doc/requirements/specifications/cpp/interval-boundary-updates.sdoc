@@ -27,8 +27,11 @@ exact relation shall preserve the explicit ``open`` request. The resulting
 ``OPEN`` property shall include both that required openness and its entry
 value. Finite classification shall not itself introduce ``SPECIAL``.
 
-An exact natural-infinity classification shall require the explicit open
-request when true. ``V_GT_MINUS_INFINITY`` on ``LOWER`` and
+An exact or weak natural-infinity classification shall preserve the explicit
+open request. The admitted weak classes shall be
+``V_GE | VC_MINUS_INFINITY`` on ``LOWER`` and
+``V_LE | VC_PLUS_INFINITY`` on ``UPPER``.
+``V_GT_MINUS_INFINITY`` on ``LOWER`` and
 ``V_LT_PLUS_INFINITY`` on ``UPPER`` shall additionally require openness.
 When the receiving policy stores special endpoints, these natural infinities
 shall be encoded by ``SPECIAL`` and the returned value shall be ``V_EQ``.
@@ -63,7 +66,7 @@ RATIONALE: >>>
 Converting numerical relation information into endpoint exclusion and infinity metadata keeps outward scalar bounds meaningful without overwriting independent interval claims.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check all admitted lower/upper finite and infinity relation classes using compatible payload states, both explicit openness requests and both entry OPEN values. Independently predict selected property changes, unchanged payloads/opposite/cache properties and normalized return values. Include genuine scalar conversion histories and metadata re-encoding of infinity.
+Check all admitted lower/upper finite and infinity relation classes using compatible payload states, both explicit openness requests and both entry OPEN values. Independently predict selected property changes, unchanged payloads/opposite/cache properties and normalized return values. Include genuine scalar conversion histories, weak natural-infinity results from native overflow, closed-policy affine-form consumers and metadata re-encoding of infinity.
 <<<
 SOURCE: >>>
 ``src/Boundary_defs.hh``; ``tests/intervalboundaryupdatesspec1.cc``;

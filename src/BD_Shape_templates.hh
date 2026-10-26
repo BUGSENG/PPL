@@ -8276,9 +8276,15 @@ IO_Operators::operator<<(std::ostream& s, const BD_Shape<T>& bds) {
               }
               if (i == 0) {
                 // We have got a constraint with only one variable.
-                s << Variable(j - 1);
-                neg_assign_r(v, c_j_i, ROUND_DOWN);
-                s << " >= " << v;
+                if constexpr (std::numeric_limits<T>::is_integer
+                              && !std::numeric_limits<T>::is_signed) {
+                  s << "-" << Variable(j - 1) << " <= " << c_j_i;
+                }
+                else {
+                  s << Variable(j - 1);
+                  neg_assign_r(v, c_j_i, ROUND_DOWN);
+                  s << " >= " << v;
+                }
               }
               else {
                 // We have got a constraint with two variables.

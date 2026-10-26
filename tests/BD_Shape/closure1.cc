@@ -20,7 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "bdshapedistanceoracle.hh"
 #include <array>
+#include <type_traits>
 
 namespace {
 
@@ -353,6 +355,61 @@ hawaii_graph_closure_contains_rational_reference() {
   return true;
 }
 
+// Freeze the actual base-format fixture before exact rational reconstruction.
+template <typename Base, typename Number>
+void
+fixture_stored_rational(mpq_class& output, const Number& input) {
+  if constexpr (std::is_floating_point<Base>::value) {
+    const volatile Base stored_value = input.raw_value();
+    const Base reloaded_value = stored_value;
+    assign_r(output, reloaded_value, ROUND_NOT_NEEDED);
+  }
+  else
+    assign_r(output, input, ROUND_NOT_NEEDED);
+}
+
+// Compare stored rows independently of semantic containment. Every newly
+// derived row must preserve the literal concrete polyhedron.
+C_Polyhedron
+fixture_table_polyhedron(const BD_Shape_Distance_Oracle::Table& table) {
+  Constraint_System rows;
+  rows.set_space_dimension(table.dimension);
+  const unsigned size = table.dimension + 1;
+  for (unsigned i = 0; i < size; ++i)
+    for (unsigned j = 0; j < size; ++j) {
+      const auto& bound = table.entries[i * size + j];
+      if (!bound)
+        continue;
+      Linear_Expression normal;
+      if (j) normal += Variable(j - 1);
+      if (i) normal -= Variable(i - 1);
+      rows.insert(bound->get_den() * normal <= bound->get_num());
+    }
+  return C_Polyhedron(rows);
+}
+
+bool
+fixture_rows_tighten(const BD_Shape_Distance_Oracle::Table& first,
+                     const BD_Shape_Distance_Oracle::Table& next,
+                     bool strict) {
+  if (first.dimension != next.dimension || first.marked_empty
+      || next.marked_empty || first.entries.size() != next.entries.size())
+    return false;
+  unsigned changes = 0;
+  for (unsigned i = 0; i < first.entries.size(); ++i) {
+    if (first.entries[i]
+        && (!next.entries[i] || *next.entries[i] > *first.entries[i]))
+      return false;
+    changes += first.entries[i] != next.entries[i];
+  }
+  nout << "stored row decreases = " << changes << '\n';
+  return (changes != 0) == strict
+    && fixture_table_polyhedron(first) == fixture_table_polyhedron(next);
+}
+
+/*! @verifies PPL-SPEC-001056 Checks non-idempotent rounded closure through
+    stored-row improvements without changing the represented real set.
+    @verifies PPL-SPEC-001066 Checks semantic containment in both directions. */
 bool
 rounded_floyd_closure_can_tighten_on_second_pass() {
   // This test shows that the Floyd-Warshall algorithm does not compute
@@ -373,8 +430,8 @@ rounded_floyd_closure_can_tighten_on_second_pass() {
   nout << "1/3 = " << f_1_3 << "\n";
 
   mpq_class q_1_2, q_1_3;
-  assign_r(q_1_2, f_1_2, ROUND_NOT_NEEDED);
-  assign_r(q_1_3, f_1_3, ROUND_NOT_NEEDED);
+  fixture_stored_rational<typename BDS::coefficient_type_base>(q_1_2, f_1_2);
+  fixture_stored_rational<typename BDS::coefficient_type_base>(q_1_3, f_1_3);
 
   nout << "\n*** Corresponding mpq_class values ***\n";
   nout << "up(1/2) = " << q_1_2 << "\n";
@@ -405,6 +462,7 @@ rounded_floyd_closure_can_tighten_on_second_pass() {
 
   // Force application of Floyd-Warshall.
   bds1.is_empty();
+  const auto rows1 = BD_Shape_Distance_Oracle::observe(bds1);
 
   print_constraints(bds1.constraints(), "*** AFTER FIRST Floyd-Warshall ***");
   nout << "\n";
@@ -413,6 +471,7 @@ rounded_floyd_closure_can_tighten_on_second_pass() {
   // and then force again application of Floyd-Warshall.
   BDS bds2(bds1.constraints());
   bds2.is_empty();
+  const auto rows2 = BD_Shape_Distance_Oracle::observe(bds2);
 
   print_constraints(bds2.constraints(), "*** AFTER SECOND Floyd-Warshall ***");
 
@@ -431,11 +490,13 @@ rounded_floyd_closure_can_tighten_on_second_pass() {
   nout << " bds1_contains_bds2 = " <<  bds1_contains_bds2 << endl;
   nout << " bds2_contains_bds1 = " <<  bds2_contains_bds1 << endl;
 
-  return bds1_contains_bds2
-    && ((bds2_contains_bds1 && !imprecise_coefficients)
-        || (!bds2_contains_bds1 && imprecise_coefficients));
+  return bds1_contains_bds2 && bds2_contains_bds1
+    && fixture_rows_tighten(rows1, rows2, imprecise_coefficients);
 }
 
+/*! @verifies PPL-SPEC-001056 Checks three rounded closure passes using
+    base-format fixtures and independently reconstructed literal row sets.
+    @verifies PPL-SPEC-001066 Checks semantic containment in both directions. */
 bool
 rounded_floyd_closure_can_tighten_on_third_pass() {
 
@@ -469,10 +530,10 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
     nout << "1/7 = " << f_1_7 << "\n";
 
     mpq_class q_1_2, q_1_3, q_1_5, q_1_7;
-    assign_r(q_1_2, f_1_2, ROUND_NOT_NEEDED);
-    assign_r(q_1_3, f_1_3, ROUND_NOT_NEEDED);
-    assign_r(q_1_5, f_1_5, ROUND_NOT_NEEDED);
-    assign_r(q_1_7, f_1_7, ROUND_NOT_NEEDED);
+    fixture_stored_rational<typename BDS::coefficient_type_base>(q_1_2, f_1_2);
+    fixture_stored_rational<typename BDS::coefficient_type_base>(q_1_3, f_1_3);
+    fixture_stored_rational<typename BDS::coefficient_type_base>(q_1_5, f_1_5);
+    fixture_stored_rational<typename BDS::coefficient_type_base>(q_1_7, f_1_7);
 
     nout << "\n*** Corresponding mpq_class values ***\n";
     nout << "1/2 = " << q_1_2 << "\n";
@@ -523,6 +584,7 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
 
     // Force application of Floyd-Warshall.
     bds1.is_empty();
+    const auto rows1 = BD_Shape_Distance_Oracle::observe(bds1);
 
     print_constraints(bds1.constraints(),
                       "*** AFTER FIRST Floyd-Warshall ***");
@@ -532,6 +594,7 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
     // and then force again application of Floyd-Warshall.
     BDS bds2(bds1.constraints());
     bds2.is_empty();
+    const auto rows2 = BD_Shape_Distance_Oracle::observe(bds2);
 
     print_constraints(bds2.constraints(),
                       "*** AFTER SECOND Floyd-Warshall ***");
@@ -541,6 +604,7 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
     // and then force once again application of Floyd-Warshall.
     BDS bds3(bds2.constraints());
     bds3.is_empty();
+    const auto rows3 = BD_Shape_Distance_Oracle::observe(bds3);
 
     print_constraints(bds2.constraints(),
                       "*** AFTER THIRD Floyd-Warshall ***");
@@ -564,9 +628,8 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
     nout << " bds1_contains_bds2 = " <<  bds1_contains_bds2 << endl;
     nout << " bds2_contains_bds1 = " <<  bds2_contains_bds1 << endl;
 
-    bool ok = (bds1_contains_bds2
-               && ((bds2_contains_bds1 && !imprecise_coefficients_12)
-                   || (!bds2_contains_bds1 && imprecise_coefficients_12)));
+    bool ok = bds1_contains_bds2 && bds2_contains_bds1
+      && fixture_rows_tighten(rows1, rows2, imprecise_coefficients_12);
 
     bool imprecise_coefficients_23
       = !coefficients_exact && coefficients_digits <= 24;
@@ -577,9 +640,8 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
     nout << " bds2_contains_bds3 = " <<  bds2_contains_bds3 << endl;
     nout << " bds3_contains_bds2 = " <<  bds3_contains_bds2 << endl;
 
-    ok &= (bds2_contains_bds3
-           && ((bds3_contains_bds2 && !imprecise_coefficients_23)
-               || (!bds3_contains_bds2 && imprecise_coefficients_23)));
+    ok &= bds2_contains_bds3 && bds3_contains_bds2
+      && fixture_rows_tighten(rows2, rows3, imprecise_coefficients_23);
     return ok;
 
   }

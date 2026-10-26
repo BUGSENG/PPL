@@ -1227,6 +1227,192 @@ bool disjointness_workspace_failures() {
   return true;
 }
 
+template <typename T>
+bool boundedness_case(Octagonal_Shape<T> value,
+                      const C_Polyhedron& expected, bool bounded) {
+  if (C_Polyhedron(value.constraints())!=expected
+      || expected.is_bounded()!=bounded)
+    return false;
+  (void)value.is_empty();
+  const auto before=C::record(value);
+  return value.is_bounded()==bounded && value.OK()
+    && C::record(value)==before
+    && C_Polyhedron(value.constraints())==expected;
+}
+
+template <typename T> bool boundedness_graph_profile(const Coefficient& high,
+                                                     const Coefficient& low) {
+  const Variable x(0),y(1);
+  Octagonal_Shape<T> component(2);
+  component.add_constraint(y==0);
+  component.add_constraint(x>=low);
+  component.add_constraint(x+y<=high);
+  component.add_constraint(x-y<=high);
+  C_Polyhedron expected(2);
+  expected.add_constraint(y==0);
+  expected.add_constraint(x>=low);
+  expected.add_constraint(x<=high);
+  if (!boundedness_case(component,expected,true))
+    return false;
+
+  auto disconnected=component;
+  disconnected.concatenate_assign(component);
+  auto product=expected;
+  product.concatenate_assign(expected);
+  if (!boundedness_case(disconnected,product,true))
+    return false;
+
+  auto cylinder=component;
+  cylinder.add_space_dimensions_and_embed(1);
+  auto free_expected=expected;
+  free_expected.add_space_dimensions_and_embed(1);
+  if (!boundedness_case(cylinder,free_expected,false))
+    return false;
+
+  Octagonal_Shape<T> ray(2);
+  ray.add_constraint(x==y);
+  ray.add_constraint(x>=0);
+  C_Polyhedron ray_expected(2);
+  ray_expected.add_constraint(x==y);
+  ray_expected.add_constraint(x>=0);
+  if (!boundedness_case(ray,ray_expected,false)
+      || !boundedness_case(Octagonal_Shape<T>(2),C_Polyhedron(2),false)
+      || !boundedness_case(Octagonal_Shape<T>(0),C_Polyhedron(0),true)
+      || !boundedness_case(Octagonal_Shape<T>(2,EMPTY),C_Polyhedron(2,EMPTY),true))
+    return false;
+
+  Octagonal_Shape<T> box(2);
+  box.add_constraint(x>=0);
+  box.add_constraint(x<=1);
+  box.add_constraint(y>=0);
+  box.add_constraint(y<=1);
+  C_Polyhedron box_expected(2);
+  box_expected.add_constraint(x>=0);
+  box_expected.add_constraint(x<=1);
+  box_expected.add_constraint(y>=0);
+  box_expected.add_constraint(y<=1);
+  return boundedness_case(box,box_expected,true);
+}
+
+template <typename T> bool boundedness_integer_profile() {
+  constexpr unsigned exponent=std::numeric_limits<T>::digits-1;
+  if constexpr (std::numeric_limits<Coefficient>::is_bounded)
+    if (exponent>=unsigned(std::numeric_limits<Coefficient>::digits))
+      return true;
+  Coefficient high=1;
+  mul_2exp_assign(high,high,exponent);
+  const Coefficient low=std::numeric_limits<T>::is_signed?Coefficient(high-1):Coefficient(0);
+  return boundedness_graph_profile<T>(high,low);
+}
+
+/*! @verifies PPL-SPEC-001155 Checks bounded real sets whose doubled unary
+    bounds overflow, disconnected components, free axes and unbounded rays.
+    @verifies PPL-SPEC-001146 */
+bool boundedness_from_finite_constraint_graphs() {
+  bool okay=boundedness_integer_profile<std::int8_t>()
+    && boundedness_integer_profile<std::uint8_t>()
+    && boundedness_integer_profile<std::int16_t>()
+    && boundedness_integer_profile<std::uint16_t>()
+    && boundedness_integer_profile<std::int32_t>()
+    && boundedness_integer_profile<std::uint32_t>()
+    && boundedness_integer_profile<std::int64_t>()
+    && boundedness_integer_profile<std::uint64_t>()
+    && boundedness_graph_profile<mpq_class>(64,50)
+    && boundedness_graph_profile<mpz_class>(64,50);
+  const Variable x(0),y(1);
+  Octagonal_Shape<std::int8_t> actual(2);
+  actual.add_constraint(y==0);
+  actual.add_constraint(x>=50);
+  actual.add_constraint(x+y<=64);
+  actual.add_constraint(x-y<=64);
+  C_Polyhedron expected(2);
+  expected.add_constraint(y==0);
+  expected.add_constraint(x>=50);
+  expected.add_constraint(x<=64);
+  okay=boundedness_case(actual,expected,true)&&okay;
+
+  Octagonal_Shape<std::int8_t> empty_cycle(7);
+  const int weights[]={100,100,100,-100,-100,-101};
+  for (unsigned i=0;i!=6;++i)
+    empty_cycle.add_constraint(Variable((i+1)%6)-Variable(i)<=weights[i]);
+  return boundedness_case(empty_cycle,C_Polyhedron(7,EMPTY),true)&&okay;
+}
+
+template <typename T> bool boundedness_native_profile() {
+  constexpr unsigned exponent=std::numeric_limits<T>::max_exponent-1;
+  if constexpr (std::numeric_limits<Coefficient>::is_bounded)
+    if (exponent>=unsigned(std::numeric_limits<Coefficient>::digits))
+      return true;
+  Coefficient high=1;
+  mul_2exp_assign(high,high,exponent);
+  return boundedness_graph_profile<T>(high,0);
+}
+/*! @verifies PPL-SPEC-001155 Checks native floating range saturation and
+    preserves the caller's rounding mode. */
+bool boundedness_with_native_exponent_limits() {
+  bool okay=true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  const auto saved=fpu_save_rounding_direction(round_fpu_dir(ROUND_UP));
+#if PPL_SUPPORTED_FLOAT
+  okay=boundedness_native_profile<float>()&&okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay=boundedness_native_profile<double>()&&okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay=boundedness_native_profile<long double>()&&okay;
+#endif
+  okay=fpu_get_rounding_direction()==round_fpu_dir(ROUND_UP)&&okay;
+  fpu_restore_rounding_direction(saved);
+#endif
+  return okay;
+}
+
+/*! @verifies PPL-SPEC-001155 Checks graph-workspace allocation failure,
+    single-allocation completion, preserved source and successful retry. */
+bool boundedness_workspace_failures() {
+  const Variable x(0),y(1);
+  for (bool bounded : {false,true}) {
+    Octagonal_Shape<std::int8_t> value(2);
+    if (bounded) {
+      value.add_constraint(y==0);
+      value.add_constraint(x>=50);
+      value.add_constraint(x+y<=64);
+      value.add_constraint(x-y<=64);
+    }
+    else {
+      value.add_constraint(x==y);
+      value.add_constraint(x>=0);
+    }
+    (void)value.is_empty();
+    const auto before=C::record(value);
+    bool caught=false;
+    {
+      Box_Allocation::Observe observe;
+      Box_Allocation::fail_after=0;
+      try { (void)value.is_bounded(); }
+      catch (const std::bad_alloc&) { caught=true; }
+      Box_Allocation::fail_after=-1;
+    }
+    if (!caught || C::record(value)!=before || !value.OK()
+        || Box_Allocation::exhausted || Box_Allocation::live_bytes()!=0)
+      return false;
+    bool answer=false;
+    long remaining;
+    {
+      Box_Allocation::Observe observe;
+      Box_Allocation::fail_after=1;
+      answer=value.is_bounded();
+      remaining=Box_Allocation::fail_after;
+      Box_Allocation::fail_after=-1;
+    }
+    if (answer!=bounded || remaining!=0 || C::record(value)!=before
+        || Box_Allocation::exhausted || Box_Allocation::live_bytes()!=0)
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(oracle_controls);
@@ -1249,4 +1435,7 @@ DO_TEST(additional_profile_queries);
 DO_TEST(combined_graph_disjointness);
 DO_TEST(native_combined_graph_disjointness);
 DO_TEST(disjointness_workspace_failures);
+DO_TEST(boundedness_from_finite_constraint_graphs);
+DO_TEST(boundedness_with_native_exponent_limits);
+DO_TEST(boundedness_workspace_failures);
 END_MAIN
