@@ -2517,7 +2517,7 @@ private:
                       const dimension_type& right_w_id,
                       const Linear_Form<Interval<T, Interval_Info> >& left,
                       const Linear_Form<Interval<T, Interval_Info> >& right);
-
+  /*! @satisfies PPL-SPEC-001119 @satisfies PPL-SPEC-001133 */
   template <typename Interval_Info>
   void linear_form_upper_bound(const Linear_Form<Interval<T, Interval_Info> >&
                                lf,

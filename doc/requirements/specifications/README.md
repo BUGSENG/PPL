@@ -1970,6 +1970,17 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | --- | --- |
 | PPL-SPEC-001240 | Export of octagonal unary constraints through a destination protocol |
 
+## C++ octagonal interval-form transfers and refinement
+
+[C++ octagonal interval-form transfers and refinement](cpp/octagonal-shape-interval-forms.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001236 | Native interval-affine image |
+| PPL-SPEC-001237 | Conservative interval-linear-form inequality refinement |
+| PPL-SPEC-001238 | Generalized interval-linear-form comparisons |
+| PPL-SPEC-001239 | Refinement of a floating interval abstract store |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

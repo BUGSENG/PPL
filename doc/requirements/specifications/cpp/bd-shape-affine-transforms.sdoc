@@ -946,7 +946,9 @@ SOURCE: >>>
 ``src/Linear_Form_inlines.hh``;
 ``src/Interval_defs.hh``;
 ``tests/BD_Shape/affinecachereduction1.cc``;
-``tests/BD_Shape/affineunboundedproducts1.cc``.
+``tests/BD_Shape/affineunboundedproducts1.cc``;
+``tests/octagonalshapeintervalformspec1.cc``;
+``tests/octagonalshapeintervalformpublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

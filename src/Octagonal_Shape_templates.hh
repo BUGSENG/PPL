@@ -559,7 +559,7 @@ Octagonal_Shape<T>::add_congruence(const Congruence& cg) {
   Constraint c(cg);
   add_constraint(c);
 }
-
+/*! @satisfies PPL-SPEC-001237 */
 template <typename T>
 template <typename Interval_Info>
 void
@@ -571,9 +571,6 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
   PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
                      "Octagonal_Shape<T>::refine_with_linear_form_inequality:"
                      " T not a floating point type.");
-
-  // We assume that the analyzer will not try to apply an unreachable filter.
-  PPL_ASSERT(!marked_empty());
 
   // Dimension-compatibility checks.
   // The dimensions of `left' and `right' should not be greater than the
@@ -589,6 +586,16 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
     throw_dimension_incompatible(
           "refine_with_linear_form_inequality(left, right)", "right", right);
   }
+  if (marked_empty()) {
+    return;
+  }
+  typedef Interval<T, Interval_Info> FP_Interval_Type;
+  if constexpr (Interval_Info::may_be_empty) {
+    if (left.inhomogeneous_term().is_empty()
+        || right.inhomogeneous_term().is_empty()) {
+      return;
+    }
+  }
   // Number of non-zero coefficients in `left': will be set to
   // 0, 1, or 2, the latter value meaning any value greater than 1.
   dimension_type left_t = 0;
@@ -602,8 +609,21 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
 
   // Get information about the number of non-zero coefficients in `left'.
   for (dimension_type i = left_space_dim; i-- > 0; ) {
-    if (left.coefficient(Variable(i)) != 0) {
+    const FP_Interval_Type& coefficient = left.coefficient(Variable(i));
+    if (coefficient != 0) {
+      if constexpr (Interval_Info::may_be_empty) {
+        if (coefficient.is_empty()) {
+          return;
+        }
+      }
       if (left_t++ == 1) {
+        if constexpr (Interval_Info::may_be_empty) {
+          while (i != 0) {
+            if (left.coefficient(Variable(--i)).is_empty()) {
+              return;
+            }
+          }
+        }
         break;
       }
       else {
@@ -614,8 +634,21 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
 
   // Get information about the number of non-zero coefficients in `right'.
   for (dimension_type i = right_space_dim; i-- > 0; ) {
-    if (right.coefficient(Variable(i)) != 0) {
+    const FP_Interval_Type& coefficient = right.coefficient(Variable(i));
+    if (coefficient != 0) {
+      if constexpr (Interval_Info::may_be_empty) {
+        if (coefficient.is_empty()) {
+          return;
+        }
+      }
       if (right_t++ == 1) {
+        if constexpr (Interval_Info::may_be_empty) {
+          while (i != 0) {
+            if (right.coefficient(Variable(--i)).is_empty()) {
+              return;
+            }
+          }
+        }
         break;
       }
       else {
@@ -626,7 +659,6 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
 
   typedef typename OR_Matrix<N>::row_iterator row_iterator;
   typedef typename OR_Matrix<N>::row_reference_type row_reference;
-  typedef Interval<T, Interval_Info> FP_Interval_Type;
 
   // FIXME: there is plenty of duplicate code in the following lines. We could
   // shorten it at the expense of a bit of efficiency.
@@ -7516,7 +7548,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   incremental_strong_closure_assign(var);
   PPL_ASSERT(OK());
 }
-
+/*! @satisfies PPL-SPEC-001236 */
 template <typename T>
 template <typename Interval_Info>
 void
@@ -7547,6 +7579,14 @@ Octagonal_Shape<T>::affine_form_image(const Variable var,
     return;
   }
 
+  typedef Interval<T, Interval_Info> FP_Interval_Type;
+  if constexpr (Interval_Info::may_be_empty) {
+    if (lf.inhomogeneous_term().is_empty()) {
+      set_empty();
+      return;
+    }
+  }
+
   // Number of non-zero coefficients in `lf': will be set to
   // 0, 1, or 2, the latter value meaning any value greater than 1.
   dimension_type t = 0;
@@ -7555,8 +7595,23 @@ Octagonal_Shape<T>::affine_form_image(const Variable var,
 
   // Get information about the number of non-zero coefficients in `lf'.
   for (dimension_type i = lf_space_dim; i-- > 0; ) {
-    if (lf.coefficient(Variable(i)) != 0) {
+    const FP_Interval_Type& coefficient = lf.coefficient(Variable(i));
+    if (coefficient != 0) {
+      if constexpr (Interval_Info::may_be_empty) {
+        if (coefficient.is_empty()) {
+          set_empty();
+          return;
+        }
+      }
       if (t++ == 1) {
+        if constexpr (Interval_Info::may_be_empty) {
+          while (i != 0) {
+            if (lf.coefficient(Variable(--i)).is_empty()) {
+              set_empty();
+              return;
+            }
+          }
+        }
         break;
       }
       else {
@@ -7567,7 +7622,6 @@ Octagonal_Shape<T>::affine_form_image(const Variable var,
 
   typedef typename OR_Matrix<N>::row_iterator row_iterator;
   typedef typename OR_Matrix<N>::row_reference_type row_reference;
-  typedef Interval<T, Interval_Info> FP_Interval_Type;
   using std::swap;
 
   const dimension_type n_var = 2*var_id;
@@ -7760,7 +7814,7 @@ Octagonal_Shape<T>::affine_form_image(const Variable var,
 
   PPL_ASSERT(OK());
 }
-
+/*! @satisfies PPL-SPEC-001236 @satisfies PPL-SPEC-001237 */
 template <typename T>
 template <typename Interval_Info>
 void
@@ -7813,25 +7867,38 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
         add_assign_r(result, result, negator, ROUND_UP);
       }
       else {
-        // Next addend will be the maximum of four quantities.
+        // A zero endpoint contributes zero, including when the other
+        // factor is an unbounded endpoint of a derived interval form.
+        const bool var_ub_nonzero = (curr_var_ub != 0);
+        const bool var_lb_nonzero = (curr_minus_var_ub != 0);
+        const bool coeff_ub_nonzero = (curr_ub != 0);
+        const bool coeff_lb_nonzero = (curr_lb != 0);
         assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
         assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
-                         ROUND_UP);
-        add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
-                         ROUND_UP);
+        if (var_ub_nonzero && coeff_ub_nonzero) {
+          add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
+                           ROUND_UP);
+        }
+        if (var_ub_nonzero && coeff_lb_nonzero) {
+          add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
+                           ROUND_UP);
+        }
         assign_r(first_comparison_term, std::max(first_comparison_term,
                                                  second_comparison_term),
                  ROUND_NOT_NEEDED);
         assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
-                         ROUND_UP);
+        if (var_lb_nonzero && coeff_ub_nonzero) {
+          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
+                           ROUND_UP);
+        }
         assign_r(first_comparison_term, std::max(first_comparison_term,
                                                  second_comparison_term),
                  ROUND_NOT_NEEDED);
         assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
-                         ROUND_UP);
+        if (var_lb_nonzero && coeff_lb_nonzero) {
+          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
+                           ROUND_UP);
+        }
         assign_r(first_comparison_term, std::max(first_comparison_term,
                                                  second_comparison_term),
                  ROUND_NOT_NEEDED);

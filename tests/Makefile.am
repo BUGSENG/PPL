@@ -447,6 +447,7 @@ installcheck-local:
 	    octagonalshapedistance octagonalshapedistance-manual \
 	    octagonalshapetextmemory octagonalshapetextmemory-manual \
 	    octagonalshapeintervalexport octagonalshapeintervalexport-manual \
+	    octagonalshapeintervalform octagonalshapeintervalform-manual \
 	    bdshapefiltertext bdshapefiltertext-manual \
 	    bdshapedistance bdshapedistance-manual \
 	    octagonalshapevalues octagonalshapevalues-manual \
@@ -545,6 +546,9 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    octagonalshapeintervalexport) ppl_client_source=octagonalshapeintervalexportpublic1.cc ;; \
 	    octagonalshapeintervalexport-manual) ppl_client_source=octagonalshapeintervalexportpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeintervalform) ppl_client_source=octagonalshapeintervalformpublic1.cc ;; \
+	    octagonalshapeintervalform-manual) ppl_client_source=octagonalshapeintervalformpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapefiltertext) ppl_client_source=bdshapefiltertextpublic1.cc ;; \
 	    bdshapefiltertext-manual) ppl_client_source=bdshapefiltertextpublic1.cc; \
@@ -1585,3 +1589,27 @@ octagonalshapesaturationspec1_SOURCES = \
 octagonalshapesaturationspec1_LDADD = $(float1_LDADD)
 octagonalshapeintervalexportspec1_SOURCES = octagonalshapeintervalexportspec1.cc
 octagonalshapeintervalexportspec1_LDADD = $(float1_LDADD)
+
+EXTRA_DIST += octagonalshapeintervalformpublic1.cc
+CLEANFILES += octagonalshapeintervalform-installed$(EXEEXT) \
+  octagonalshapeintervalform-manual-installed$(EXEEXT)
+
+TESTS += octagonalshapeintervalformspec1
+check_PROGRAMS += octagonalshapeintervalformspec1
+octagonalshapeintervalformspec1_SOURCES = \
+  octagonalshapeintervalformspec1.cc bdshapefiltersoracle.hh \
+  bdshapeaffineoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  octagonalshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapeintervalformspec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapeintervalformfailure1
+check_PROGRAMS += octagonalshapeintervalformfailure1
+octagonalshapeintervalformfailure1_SOURCES = \
+  octagonalshapeintervalformfailure1.cc bdshapefiltersoracle.hh \
+  bdshapeaffineoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  octagonalshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh \
+  boxallocationfixture.hh
+octagonalshapeintervalformfailure1_LDADD = $(float1_LDADD)
+octagonalshapeintervalformfailure1_LDFLAGS = -static
+endif ENABLE_STATIC

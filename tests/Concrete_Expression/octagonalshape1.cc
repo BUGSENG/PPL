@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Tests space_dimensions and trivial cases.
+/*! @verifies PPL-SPEC-001236 */
 bool
 octagonal_affine_form_image_dimension_and_empty_cases() {
   Variable A(0);
@@ -59,6 +60,7 @@ octagonal_affine_form_image_dimension_and_empty_cases() {
 }
 
 // Tests affine_form_image(A, [-2, 1]).
+/*! @verifies PPL-SPEC-001236 */
 bool
 octagonal_assign_interval_constant() {
   Variable A(0);
@@ -87,6 +89,7 @@ octagonal_assign_interval_constant() {
 
 
 // Tests affine_form_image(A, [-1, -1]*A + [0.5, 2]).
+/*! @verifies PPL-SPEC-001236 */
 bool octagonal_negate_self_with_positive_interval_offset() {
   Variable A(0);
   Variable B(1);
@@ -117,6 +120,7 @@ bool octagonal_negate_self_with_positive_interval_offset() {
 
 
 // Tests affine_form_image(B, [1, 1]*B + [-1.5, 3.5]).
+/*! @verifies PPL-SPEC-001236 */
 bool octagonal_translate_self_with_mixed_interval_offset() {
   Variable A(0);
   Variable B(1);
@@ -145,6 +149,7 @@ bool octagonal_translate_self_with_mixed_interval_offset() {
 }
 
 // Tests affine_form_image(A, [1, 1]*B + [-2, 0.5]).
+/*! @verifies PPL-SPEC-001236 */
 bool octagonal_copy_other_coordinate_with_interval_offset() {
   Variable A(0);
   Variable B(1);
@@ -174,6 +179,7 @@ bool octagonal_copy_other_coordinate_with_interval_offset() {
 }
 
 // Tests affine_form_image(B, [1, 1]*A + [-3, 1]).
+/*! @verifies PPL-SPEC-001236 */
 bool octagonal_copy_first_coordinate_into_second() {
   Variable A(0);
   Variable B(1);
@@ -203,6 +209,7 @@ bool octagonal_copy_first_coordinate_into_second() {
 }
 
 // Tests affine_form_image(B, [-1, -1]*A + [0, 4]).
+/*! @verifies PPL-SPEC-001236 */
 bool octagonal_negate_first_coordinate_into_second() {
   Variable A(0);
   Variable B(1);
@@ -232,6 +239,7 @@ bool octagonal_negate_first_coordinate_into_second() {
 }
 
 // Tests affine_form_image(A, [-1, -1]*B + [0, 2]).
+/*! @verifies PPL-SPEC-001236 */
 bool octagonal_negate_second_coordinate_into_first() {
   Variable A(0);
   Variable B(1);
@@ -261,6 +269,7 @@ bool octagonal_negate_second_coordinate_into_first() {
 }
 
 // Tests affine_form_image(B, [-0.5, 0.5]*A).
+/*! @verifies PPL-SPEC-001236 */
 bool octagonal_assign_zero_crossing_interval_coefficient() {
   Variable A(0);
   Variable B(1);
@@ -290,6 +299,7 @@ bool octagonal_assign_zero_crossing_interval_coefficient() {
 
 // Tests affine_form_image(A, i + i0*A + i1*B) where
 // i = [0, 2], i0 = [1, 1] and i1 = [1, 2].
+/*! @verifies PPL-SPEC-001236 */
 bool octagonal_assign_sum_with_uncertain_positive_coefficient() {
 
   Variable A(0);

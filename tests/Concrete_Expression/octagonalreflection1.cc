@@ -44,6 +44,7 @@ void add_reflection_input(Domain& input, dimension_type target,
   }
 }
 
+/*! @verifies PPL-SPEC-001236 */
 bool reflection(dimension_type target, bool close_first) {
   const Variable changed(target);
   FP_Octagonal_Shape result(4);

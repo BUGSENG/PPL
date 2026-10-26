@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Tests trivial cases.
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_linear_form_refinement_dimension_and_empty_cases() {
   Variable A(0);
@@ -64,6 +65,7 @@ octagonal_linear_form_refinement_dimension_and_empty_cases() {
 }
 
 // Tests [-1, 2] <= [-4, -1] + A and [-4, -1] + A <= [-1, 2].
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_shifted_coordinate_against_interval() {
   Variable A(0);
@@ -102,6 +104,7 @@ octagonal_refine_shifted_coordinate_against_interval() {
 }
 
 // Tests [3.5, 6] <= [-2.5, 0] - A and [-2.5, 0] - A <= [3.5, 6].
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_negated_coordinate_against_positive_interval() {
   Variable A(0);
@@ -140,6 +143,7 @@ octagonal_refine_negated_coordinate_against_positive_interval() {
 }
 
 // Tests [-0.5, 1] + A <= [2.5, 5] + B and [2.5, 5] + B <= [-0.5, 1] + A.
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_difference_with_interval_offsets() {
   Variable A(0);
@@ -179,6 +183,7 @@ octagonal_refine_difference_with_interval_offsets() {
 }
 
 // Tests [1, 3] + A <= [4, 4] - B and [4, 4] - B <= [1, 3] + A.
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_coordinate_sum_via_opposite_sign_forms() {
   Variable A(0);
@@ -217,6 +222,7 @@ octagonal_refine_coordinate_sum_via_opposite_sign_forms() {
 }
 
 // Tests [1, 4] - A <= [-2, -2] + B and [-2, -2] + B <= [1, 4] - A.
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_negated_sum_via_mixed_sign_forms() {
   Variable A(0);
@@ -255,6 +261,7 @@ octagonal_refine_negated_sum_via_mixed_sign_forms() {
 }
 
 // Tests [-3, -0.5] - A <= [-2, -1] - B and [-2, -1] - B <= [-3, -0.5] - A.
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_reversed_difference_with_negative_offsets() {
   Variable A(0);
@@ -294,6 +301,7 @@ octagonal_refine_reversed_difference_with_negative_offsets() {
 }
 
 // Tests [1, 3] * B <= [-1.5, 0] * A.
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_uncertain_scaled_coordinates() {
   Variable A(0);
@@ -324,6 +332,7 @@ octagonal_refine_uncertain_scaled_coordinates() {
 
 // Tests [0.25, 0.5] * A + [-2, -1] * B <= [-7, -2]
 // and   [-7, -2] <= [0.25, 0.5] * A + [-2, -1] * B.
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_fractional_combination_against_negative_interval() {
   Variable A(0);
@@ -366,6 +375,7 @@ octagonal_refine_fractional_combination_against_negative_interval() {
 }
 
 // Tests [-5, -1] * A <= [2, 3] * B + [0.5, 1].
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_negative_coefficient_interval_against_positive_term() {
   Variable A(0);
@@ -404,6 +414,7 @@ octagonal_refine_negative_coefficient_interval_against_positive_term() {
 }
 
 // Tests Octagonal_Shape<T>::refine_fp_interval_abstract_store.
+/*! @verifies PPL-SPEC-001239 */
 bool
 octagonal_refine_interval_store_from_unary_bounds() {
   Variable A(0);
@@ -448,6 +459,7 @@ octagonal_refine_interval_store_from_unary_bounds() {
 }
 
 // Sparse middle coordinates with singleton and non-singleton coefficients.
+/*! @verifies PPL-SPEC-001237 */
 bool
 check_sparse_interval_refinement(bool interval_coefficient) {
   const Variable A(0);
@@ -508,6 +520,7 @@ sparse_interval_refinement() {
 }
 
 // A constant left form and sparse interval coefficients on the right.
+/*! @verifies PPL-SPEC-001237 */
 bool
 right_sparse_interval_refinement() {
   const Variable A(0);
@@ -557,6 +570,7 @@ right_sparse_interval_refinement() {
 }
 
 // Sparse interval coefficients on both sides of the relation.
+/*! @verifies PPL-SPEC-001237 */
 bool
 mixed_sparse_interval_refinement() {
   const Variable A(0);
@@ -608,6 +622,7 @@ mixed_sparse_interval_refinement() {
     && left == saved_left && right == saved_right;
 }
 
+/*! @verifies PPL-SPEC-001237 */
 bool
 check_sign_dispatch_refinement(const C_Polyhedron& box,
                               const C_Polyhedron& expected,
@@ -718,6 +733,8 @@ same_octagonal_supports(const C_Polyhedron& exact,
   return true;
 }
 
+/*! @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238 */
 bool
 check_literal_octagonal_filter(const C_Polyhedron& domain,
                                const C_Polyhedron& literal,
@@ -1000,6 +1017,7 @@ quadrant_general_filters() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001237 */
 bool
 staged_sparse_refinements() {
   const Variable A(0);
@@ -1153,6 +1171,7 @@ unit_filter_form(Variable axis, int sign, int offset_twice) {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001237 */
 bool
 check_signed_unit_filter(const C_Polyhedron& domain,
                            const FP_Linear_Form& left,
@@ -1258,6 +1277,7 @@ negative_interval_coefficient_coordinate_quadrants() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001237 */
 bool
 alternating_unit_filter_strip_history() {
   const Variable A(0), D(3);
@@ -1297,6 +1317,7 @@ alternating_unit_filter_strip_history() {
 
 // The two endpoints satisfy A!=0. Every state in [-1,1] is their convex
 // combination, so the least closed convex/octagonal hull is unchanged.
+/*! @verifies PPL-SPEC-001238 */
 bool
 generalized_disequality_has_the_literal_closed_segment_hull() {
   const Variable A(0);
@@ -1473,6 +1494,7 @@ dispatch_fraction(const Coefficient& numerator, const Coefficient& denominator) 
   return result;
 }
 
+/*! @verifies PPL-SPEC-001239 */
 bool
 dispatch_queries_match_literal_supports(const FP_Octagonal_Shape& shape,
                                        const Dispatch_Pieces& pieces) {
@@ -1517,6 +1539,7 @@ dispatch_queries_match_literal_supports(const FP_Octagonal_Shape& shape,
   return shape.OK() && intervals.OK();
 }
 
+/*! @verifies PPL-SPEC-001237 */
 bool
 dispatch_check_filter(Dispatch_Interval left_coefficient,
                       Dispatch_Interval right_coefficient,
@@ -1609,6 +1632,7 @@ interval_linear_filter_dispatch_matrix() {
   return checked == 200 && excluded_empty == 0;
 }
 
+/*! @verifies PPL-SPEC-001236 */
 bool
 affine_form_assignment_dispatch_matrix() {
   const Dispatch_Interval coefficients[]
@@ -1660,6 +1684,8 @@ affine_form_assignment_dispatch_matrix() {
   return checked == 512;
 }
 
+/*! @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237 */
 bool
 sequential_linear_filters_assignments_and_store_queries() {
   const Dispatch_Interval intervals[] = {{-1, 0}, {0, 1}, {-1, 1}};
@@ -1717,6 +1743,7 @@ sequential_linear_filters_assignments_and_store_queries() {
 // Half-strips, a line-times-segment and a quadrant carry literal recession
 // generators. Transforming each endpoint/ray with each coefficient endpoint
 // gives exact affine images before the domain's representational approximation.
+/*! @verifies PPL-SPEC-001236 */
 bool
 unbounded_unit_assignments_preserve_literal_recession_geometry() {
   const Dispatch_Interval constants[]
@@ -1794,6 +1821,7 @@ unbounded_unit_assignments_preserve_literal_recession_geometry() {
   return checked == 96;
 }
 
+/*! @verifies PPL-SPEC-001237 */
 bool
 octagonal_refine_negated_coordinate_against_positive_interval_2d() {
   Variable A(0);

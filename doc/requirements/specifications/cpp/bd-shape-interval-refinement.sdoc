@@ -98,6 +98,7 @@ SOURCE: >>>
 ``doc/definitions.dox``;
 ``tests/bdshapefiltertextpublic1.cc``;
 ``tests/bdshapefiltersspec1.cc``; ``tests/bdshapefiltersfailure1.cc``;
+``tests/octagonalshapeintervalformspec1.cc``;
 ``tests/bdshapefiltersoracle.hh``;
 ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeaffineoracle.hh``;
@@ -211,6 +212,7 @@ SOURCE: >>>
 ``doc/definitions.dox``;
 ``tests/bdshapefiltertextpublic1.cc``;
 ``tests/bdshapefiltersspec1.cc``; ``tests/bdshapefiltersfailure1.cc``;
+``tests/octagonalshapeintervalformspec1.cc``;
 ``tests/bdshapefiltersoracle.hh``;
 ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeaffineoracle.hh``;

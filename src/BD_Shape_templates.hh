@@ -5671,9 +5671,9 @@ BD_Shape<T>
 
 /*! \brief Computes an outward upper bound for an interval linear form on the shape.
 
-    Finite variable endpoints retain the four-product evaluation. Unbounded
-    endpoints are handled symbolically; a finite product supremum is taken
-    from the opposite endpoint without replacing a negative bound by zero.
+    Unbounded source directions use the opposite finite endpoint when needed.
+    Zero endpoint products contribute zero, including with an infinite derived
+    coefficient; negative finite suprema retain their sign.
 
     @satisfies PPL-SPEC-001119
     @satisfies PPL-SPEC-001133
@@ -5738,10 +5738,12 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
           // lower endpoint supplies the supremum, which can be negative.
           assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
           assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          add_mul_assign_r(first_comparison_term, curr_minus_var_ub, curr_ub,
-                           ROUND_UP);
-          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
-                           ROUND_UP);
+          if (curr_minus_var_ub != 0) {
+            add_mul_assign_r(first_comparison_term, curr_minus_var_ub, curr_ub,
+                             ROUND_UP);
+            add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
+                             ROUND_UP);
+          }
           assign_r(first_comparison_term, std::max(first_comparison_term,
                                                    second_comparison_term),
                    ROUND_NOT_NEEDED);
@@ -5755,34 +5757,43 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
           // upper endpoint supplies the supremum, which can be negative.
           assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
           assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
-                           ROUND_UP);
-          add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
-                           ROUND_UP);
+          if (curr_var_ub != 0) {
+            add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
+                             ROUND_UP);
+            add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
+                             ROUND_UP);
+          }
           assign_r(first_comparison_term, std::max(first_comparison_term,
                                                    second_comparison_term),
                    ROUND_NOT_NEEDED);
         }
         else {
-          // Preserve the finite four-product calculation and its order.
+          // Preserve the four-corner order while omitting zero products.
+          const bool lower_nonzero = (curr_minus_var_ub != 0);
           assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
           assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
-                           ROUND_UP);
-          add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
-                           ROUND_UP);
+          if (curr_var_ub != 0) {
+            add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
+                             ROUND_UP);
+            add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
+                             ROUND_UP);
+          }
           assign_r(first_comparison_term, std::max(first_comparison_term,
                                                    second_comparison_term),
                    ROUND_NOT_NEEDED);
           assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
-                           ROUND_UP);
+          if (lower_nonzero) {
+            add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
+                             ROUND_UP);
+          }
           assign_r(first_comparison_term, std::max(first_comparison_term,
                                                    second_comparison_term),
                    ROUND_NOT_NEEDED);
           assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
-                           ROUND_UP);
+          if (lower_nonzero) {
+            add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
+                             ROUND_UP);
+          }
           assign_r(first_comparison_term, std::max(first_comparison_term,
                                                    second_comparison_term),
                    ROUND_NOT_NEEDED);

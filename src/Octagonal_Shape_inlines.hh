@@ -920,7 +920,7 @@ Octagonal_Shape<T>::strictly_contains(const Octagonal_Shape& y) const {
   const Octagonal_Shape<T>& x = *this;
   return x.contains(y) && !y.contains(x);
 }
-
+/*! @satisfies PPL-SPEC-001238 */
 template <typename T>
 template <typename Interval_Info>
 inline void
@@ -942,14 +942,26 @@ Octagonal_Shape<T>::generalized_refine_with_linear_form_inequality(
   case GREATER_OR_EQUAL:
     refine_with_linear_form_inequality(right, left);
     break;
-  case NOT_EQUAL:
-    break;
-  default:
-    PPL_UNREACHABLE;
+  case NOT_EQUAL: {
+    if (space_dim < left.space_dimension()) {
+      throw_dimension_incompatible(
+          "generalized_refine_with_linear_form_inequality(left, right, relsym)",
+          "left", left);
+    }
+    if (space_dim < right.space_dimension()) {
+      throw_dimension_incompatible(
+          "generalized_refine_with_linear_form_inequality(left, right, relsym)",
+          "right", right);
+    }
     break;
   }
+  default:
+    throw std::runtime_error(
+        "Octagonal_Shape::generalized_refine_with_linear_form_inequality: "
+        "invalid relation symbol");
+  }
 }
-
+/*! @satisfies PPL-SPEC-001239 */
 template <typename T>
 template <typename Interval_Info>
 inline void
