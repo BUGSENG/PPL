@@ -20,7 +20,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 #include "Checked_Number_defs.hh"
+#include <algorithm>
 #include <array>
+#include <cfloat>
 #include <cfenv>
 #include <climits>
 #include <cmath>
@@ -52,6 +54,8 @@ private:
 template <typename F>
 mpq_class
 exact_native(F source) {
+  const volatile F stored_source = source;
+  source = stored_source;
   if (source == F(0))
     return mpq_class(0);
   const bool negative = source < 0;
@@ -92,7 +96,9 @@ put(Number& output, Raw source) {
 template <typename Number>
 auto
 stored(const Number& source) {
-  return Native_Checked_From_Wrapper<Number>::raw_value(source);
+  using F = std::remove_cvref_t<decltype(Native_Checked_From_Wrapper<Number>::raw_value(source))>;
+  const volatile F value = Native_Checked_From_Wrapper<Number>::raw_value(source);
+  return value;
 }
 
 template <typename Number, typename Raw>
@@ -216,6 +222,169 @@ bool zero_sign(const Triple<F>& source, const mpq_class& exact,
   return evaluation == FE_DOWNWARD;
 }
 
+// Exact dyadic oracle for native accumulation evaluation and storage formats.
+// All calculations here use GMP rationals and integers, never native FMA.
+struct Model_Format {
+  int precision;
+  int minimum_exponent;
+  int maximum_exponent;
+};
+
+struct Model_Value {
+  mpq_class value;
+  bool negative;
+  bool infinite;
+};
+
+mpq_class model_power(int exponent) {
+  if (exponent >= 0)
+    return mpq_class(mpz_class(1) << exponent);
+  return mpq_class(1, mpz_class(1) << -exponent);
+}
+
+Model_Value model_round(const mpq_class& exact, Model_Format format,
+                        int mode, bool zero_negative) {
+  if (exact == 0)
+    return {mpq_class(0), zero_negative, false};
+  const bool negative = exact < 0;
+  const mpq_class magnitude(negative ? -exact : exact);
+  const mpq_class maximum((mpz_class(1) << format.precision) - 1);
+  const mpq_class last(maximum * model_power(format.maximum_exponent
+                                            - format.precision));
+  if (magnitude > last) {
+    const bool infinity = mode == FE_TONEAREST
+      ? magnitude >= last + model_power(format.maximum_exponent
+                                          - format.precision - 1)
+      : mode == (negative ? FE_DOWNWARD : FE_UPWARD);
+    return {infinity ? mpq_class(0) : mpq_class(negative ? -last : last),
+            negative, infinity};
+  }
+  int exponent = static_cast<int>(mpz_sizeinbase(magnitude.get_num_mpz_t(), 2))
+               - static_cast<int>(mpz_sizeinbase(magnitude.get_den_mpz_t(), 2));
+  if (magnitude < model_power(exponent))
+    --exponent;
+  const int quantum_exponent = std::max(exponent - format.precision + 1,
+                                       format.minimum_exponent - format.precision);
+  const mpq_class scaled(magnitude / model_power(quantum_exponent));
+  mpz_class whole, remainder;
+  mpz_fdiv_qr(whole.get_mpz_t(), remainder.get_mpz_t(),
+              scaled.get_num_mpz_t(), scaled.get_den_mpz_t());
+  const bool outward = mode == (negative ? FE_DOWNWARD : FE_UPWARD);
+  const mpz_class twice(2 * remainder);
+  if (remainder != 0 && (outward
+      || (mode == FE_TONEAREST
+          && (twice > scaled.get_den()
+              || (twice == scaled.get_den() && mpz_odd_p(whole.get_mpz_t()))))))
+    ++whole;
+  const mpq_class rounded(whole * model_power(quantum_exponent));
+  return {negative ? mpq_class(-rounded) : rounded, negative, false};
+}
+
+Model_Value model_store(const Model_Value& value, Model_Format format, int mode) {
+  return value.infinite ? value
+    : model_round(value.value, format, mode, value.negative);
+}
+
+Model_Value model_staged(const mpq_class& accumulator, bool accumulator_negative,
+                         const mpq_class& product, bool product_negative,
+                         Model_Format storage, Model_Format evaluation,
+                         int mode, bool spill_product) {
+  Model_Value p = model_round(product, evaluation, mode, product_negative);
+  if (spill_product)
+    p = model_store(p, storage, mode);
+  if (p.infinite)
+    return p;
+  const mpq_class sum(accumulator + p.value);
+  const bool negative = sum != 0 ? sum < 0
+    : accumulator == 0 && p.value == 0 && accumulator_negative == p.negative
+      ? p.negative : mode == FE_DOWNWARD;
+  return model_store(model_round(sum, evaluation, mode, negative), storage, mode);
+}
+
+template <typename F>
+[[maybe_unused]] Model_Format model_storage_format() {
+  return {std::numeric_limits<F>::digits, std::numeric_limits<F>::min_exponent,
+          std::numeric_limits<F>::max_exponent};
+}
+
+template <typename F>
+[[maybe_unused]] bool model_matches(F value, const Model_Value& expected) {
+  if (expected.infinite)
+    return std::isinf(value) && std::signbit(value) == expected.negative;
+  return std::isfinite(value) && exact_native(value) == expected.value
+    && (value != F(0) || std::signbit(value) == expected.negative);
+}
+
+template <typename F>
+bool configured_excess_precision_value([[maybe_unused]] F value,
+                                      [[maybe_unused]] const Triple<F>& source,
+                                      [[maybe_unused]] unsigned operation,
+                                      [[maybe_unused]] Rounding_Dir direction,
+                                      [[maybe_unused]] int hardware) {
+#if defined(__i386__) && defined(PPL_FPMATH_MAY_USE_387) \
+  && PPL_SUPPORTED_LONG_DOUBLE
+  if (FLT_EVAL_METHOD != 2 || std::numeric_limits<long double>::digits != 64
+      || std::numeric_limits<long double>::min_exponent != -16381
+      || std::numeric_limits<long double>::max_exponent != 16384
+      || (fpu_get_control() & 0x300) != 0x300)
+    return false;
+  const mpq_class accumulator(exact_native(source.accumulator));
+  const mpq_class product(exact_native(source.left) * exact_native(source.right)
+                           * (operation == 0 ? 1 : -1));
+  const bool product_negative = (std::signbit(source.left)
+                                != std::signbit(source.right)) != (operation != 0);
+  const int evaluation = round_down(direction) ? FE_DOWNWARD
+    : round_up(direction) ? FE_UPWARD : hardware;
+  for (bool spill : {false, true})
+    if (model_matches(value, model_staged(accumulator,
+          std::signbit(source.accumulator), product, product_negative,
+          model_storage_format<F>(), {64, -16381, 16384}, evaluation, spill)))
+      return true;
+#endif
+  return false;
+}
+
+
+/*! @verifies PPL-SPEC-000523 Checks exact specified rounding paths, product
+    spills and signed-zero rules with independent literal dyadic separators. */
+bool configured_evaluation_model_regressions() {
+  const Model_Format binary64{53, -1021, 1024};
+  const Model_Format extended{64, -16381, 16384};
+  const mpq_class a(1 + model_power(-52));
+  const mpq_class product(a*a);
+  const mpq_class exact(product - 1);
+  const Model_Value wide = model_staged(-1, true, product, false,
+                                        binary64, extended, FE_UPWARD, false);
+  const Model_Value fused = model_round(exact, binary64, FE_UPWARD, false);
+  const Model_Value narrow = model_staged(-1, true, product, false,
+                                          binary64, binary64, FE_UPWARD, false);
+  if (wide.infinite || fused.infinite || narrow.infinite
+      || wide.value != model_power(-51) + model_power(-63)
+      || fused.value != model_power(-51) + model_power(-103)
+      || narrow.value != 3*model_power(-52)
+      || !(wide.value > exact && fused.value > exact && narrow.value > exact))
+    return false;
+  // Check an independently known nearest-even spill separator. Both source
+  // factors producing -9/64 are representable in the small storage format.
+  const Model_Format small{3, -2, 4};
+  const Model_Format wider{5, -5, 6};
+  const Model_Value retained = model_staged(mpq_class(1,32), false,
+    mpq_class(-9,64), true, small, wider, FE_TONEAREST, false);
+  const Model_Value spilled = model_staged(mpq_class(1,32), false,
+    mpq_class(-9,64), true, small, wider, FE_TONEAREST, true);
+  if (retained.infinite || spilled.infinite
+      || retained.value != mpq_class(-1,8)
+      || spilled.value != mpq_class(-3,32))
+    return false;
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    const Model_Value zero = model_staged(0, false, 0, true, binary64,
+                                           extended, mode, false);
+    if (zero.infinite || zero.value != 0 || zero.negative != (mode == FE_DOWNWARD))
+      return false;
+  }
+  return true;
+}
+
 template <typename F>
 bool correct_value(F value, const Triple<F>& source, unsigned operation,
                    Rounding_Dir direction, int hardware) {
@@ -232,8 +401,10 @@ bool correct_value(F value, const Triple<F>& source, unsigned operation,
     return false;
   const F product = std::fma(source.left, right,
                              std::copysign(F(0), product_negative ? F(-1) : F(1)));
-  if (std::fesetround(hardware) != 0 || !std::isfinite(product))
+  if (std::fesetround(hardware) != 0)
     return false;
+  if (!std::isfinite(product))
+    return configured_excess_precision_value(value, source, operation, direction, hardware);
   const mpq_class product_exact(exact_native(source.left) * exact_native(right));
   if (!rounded_value(product, product_exact, direction, hardware, product_negative))
     return false;
@@ -246,7 +417,8 @@ bool correct_value(F value, const Triple<F>& source, unsigned operation,
     negative = std::signbit(product);
   else
     negative = evaluation == FE_DOWNWARD;
-  return fused_correct || rounded_value(value, staged, direction, hardware, negative);
+  return fused_correct || rounded_value(value, staged, direction, hardware, negative)
+    || configured_excess_precision_value(value, source, operation, direction, hardware);
 }
 
 template <typename Number, typename F>
@@ -609,6 +781,7 @@ int main() {
 #else
   fpu_initialize_control_functions();
   const Test tests[] = {
+    {"configured_evaluation_model_regressions", configured_evaluation_model_regressions},
     {"product_addition", product_addition},
     {"product_subtraction", product_subtraction},
 

@@ -131,11 +131,32 @@ For each supported native format, when the matching fast-FMA path is enabled
 by the configured ``PPL_HAVE_DECL_FMA*`` capability, native ``FP_FAST_FMA*``
 macro and platform support, a product accumulation shall use one final rounding
 of the exact complete expression. Otherwise, evaluation may use either a
-single contracted operation or a product rounded in ``F`` followed by an
-addition rounded in ``F``. Subtraction shall use the corresponding negated
-product. The evaluation direction at each rounded step shall be downward
-for ``ROUND_DOWN`` and upward for ``ROUND_UP``. Consequently, a two-step
-bound need not be the closest native bound on the complete expression.
+single contracted operation rounded in the destination format ``F``, or
+separate product and addition operations in the configured native evaluation
+format ``E``. ``E`` shall contain the values of ``F`` and shall be established
+from the supported compiler/backend settings and floating-point control
+state. It may equal ``F``. For an x87 evaluation path with a 64-bit
+significand precision control, ``E`` is the binary extended format with
+64 significand bits and the x87 exponent range. An intermediate product may
+be narrowed to ``F`` for storage and then reloaded exactly into ``E``.
+The final result shall be narrowed to ``F``.
+
+Let :math:`r_T^d` denote rounding to format :math:`T` in direction :math:`d`.
+For exact finite entry values :math:`z`, :math:`a` and :math:`b`, a separate
+addition-of-product path shall therefore produce one of
+
+:math:`r_F^d(r_E^d(z+r_E^d(ab)))` or
+:math:`r_F^d(r_E^d(z+r_F^d(r_E^d(ab))))`.
+
+Only paths enabled by the configured compiler/backend and control state
+shall be admitted. Subtraction shall replace :math:`ab` by :math:`-ab`
+before any product rounding. For directed requests, every arithmetic step
+and narrowing store shall preserve the requested bound: downward for
+``ROUND_DOWN`` and upward for ``ROUND_UP``. An implementation may equivalently
+negate an upward bound to obtain a downward bound, provided that rounding
+occurs before the final negation. Consequently, separate evaluation need
+not produce the closest ``F`` bound on the complete expression. No other
+conservative value shall be admitted solely because it bounds that expression.
 
 ``ROUND_IGNORE`` shall use the caller's hardware direction at each step.
 ``ROUND_NOT_NEEDED`` shall require every rounded step of the selected
@@ -165,8 +186,9 @@ use the exclusive-or of the factor signs, inverted for subtraction. At a
 final addition, two zero summands of the same sign shall retain that sign;
 opposite signs or exact cancellation of nonzero summands shall produce
 negative zero only for downward evaluation. A nonzero exact value of a
-rounded step that underflows to zero shall retain its sign. In a two-step
-evaluation, these addition rules shall use the rounded product, including
+rounded step that underflows to zero shall retain its sign. In a separate
+evaluation, these addition rules shall use the evaluated and, if stored,
+narrowed product, including
 its zero sign, rather than the exact complete-expression sign.
 <<<
 INTERFACE: >>>
@@ -181,10 +203,10 @@ same-format ``To``, ``Left`` and ``Right`` types:
                            Rounding_Dir dir);
 <<<
 RATIONALE: >>>
-Native multiply/add fusion is configuration dependent. Conservative complete-expression bounds remain meaningful across both paths, while sticky intermediate inexactness cannot always decide whether the final value equals that expression.
+Native multiply/add fusion, intermediate evaluation width and product storage are configuration dependent. Specifying their exact rounding paths preserves the permitted native implementation while excluding arbitrary conservative answers. Monotonicity of addition and directed rounding preserves the requested bound through each arithmetic and storage step; intermediate inexactness alone does not establish a strict comparison in every delegated mode.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check exact dyadic complete-expression and staged-rounding oracles under fused and supported nonfused paths. Include a representable complete result with an inexact intermediate, both directed bounds and caller-mode delegation, nearest-even ties, signed zero, underflow/overflow, exactness preconditions and truth of every returned relation. Assess all raw/checked instantiations and hardware preservation.
+Check exact dyadic complete-expression and format-rounding oracles under fused and supported nonfused paths. Establish evaluation format and control precision independently of the observed result. Cover both retained and storage-narrowed products, directed bounds, caller-mode delegation, nearest-even double-rounding separators, signed zero at every step, subnormal/overflow boundaries, exactness preconditions and truth of every returned relation. Include cancellation separating the extended, fused-F and staged-F results, and reject conservative values outside the specified paths. Capture native oracle inputs and outputs at their storage width. Assess all raw/checked instantiations, aliases and hardware preservation.
 <<<
 SOURCE: >>>
 ``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
