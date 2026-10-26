@@ -456,20 +456,20 @@ congruence_widening_keeps_shared_difference_equality() {
 
   Grid gr1(2);
   gr1.add_congruence((A %= 0) / 2);
-  gr1.add_congruence((A - B == 0) / 6);
+  gr1.add_congruence(Congruence(A - B == 0));
 
   print_congruences(gr1, "*** gr1 ***");
 
   Grid gr2(2);
   gr2.add_congruence(A %= 0);
-  gr2.add_congruence((A - B == 0) / 3);
+  gr2.add_congruence(Congruence(A - B == 0));
 
   print_congruences(gr2, "*** gr2 ***");
 
   gr2.congruence_widening_assign(gr1);
 
   Grid known_gr(2);
-  known_gr.add_congruence((A - B == 0) / 3);
+  known_gr.add_congruence(Congruence(A - B == 0));
 
   bool ok = (gr2 == known_gr);
 
