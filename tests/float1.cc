@@ -311,16 +311,20 @@ check_native_narrowing(double source, float lower, float upper,
         const float expected = sign > 0
           ? (direction == ROUND_DOWN ? lower : upper)
           : -(direction == ROUND_DOWN ? upper : lower);
-        const Result expected_relation = strict
+        const Result_Class expected_class = !std::isinf(expected)
+          ? VC_NORMAL : std::signbit(expected)
+            ? VC_MINUS_INFINITY : VC_PLUS_INFINITY;
+        const Result expected_result = static_cast<Result>((strict
           ? (exact ? V_EQ : direction == ROUND_UP ? V_LT : V_GT)
-          : (direction == ROUND_UP ? V_LE : V_GE);
+          : (direction == ROUND_UP ? V_LE : V_GE))
+          | static_cast<Result>(expected_class));
         const auto saved = fpu_get_rounding_direction();
         float actual = 0;
         const Result result = assign_r(actual, sign*source, dir);
         const bool restored = fpu_get_rounding_direction() == saved;
         ok = equal(actual, expected)
           && std::signbit(actual) == std::signbit(expected)
-          && result == expected_relation && restored && ok;
+          && result == expected_result && restored && ok;
         nout << "native narrowing: " << sign*source << ", direction "
              << dir << ", result " << actual << ", relation " << result
              << ", restored " << restored << endl;
