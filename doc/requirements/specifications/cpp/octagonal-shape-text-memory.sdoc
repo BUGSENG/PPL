@@ -78,7 +78,9 @@ SOURCE: >>>
 ``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_templates.hh``;
 ``src/globals_defs.hh``;
 ``tests/Octagonal_Shape/ascii_dump_load1.cc``;
-``tests/Octagonal_Shape/empty1.cc``.
+``tests/Octagonal_Shape/empty1.cc``;
+``tests/octagonalshapetextmemoryspec1.cc``;
+``tests/octagonalshapetextmemorypublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -193,7 +195,9 @@ SOURCE: >>>
 ``src/Og_Status_idefs.hh``; ``src/Og_Status_inlines.hh``;
 ``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_templates.hh``;
 ``tests/Octagonal_Shape/ascii_dump_load1.cc``;
-``tests/Octagonal_Shape/empty1.cc``.
+``tests/Octagonal_Shape/empty1.cc``;
+``tests/octagonalshapetextmemoryspec1.cc``;
+``tests/octagonalshapetextmemorypublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -292,7 +296,9 @@ SOURCE: >>>
 ``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_templates.hh``;
 ``src/DB_Row_templates.hh``;
 ``tests/Octagonal_Shape/ascii_dump_load1.cc``;
-``tests/Octagonal_Shape/empty1.cc``.
+``tests/Octagonal_Shape/empty1.cc``;
+``tests/octagonalshapetextmemoryspec1.cc``;
+``tests/octagonalshapetextmemorypublic1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

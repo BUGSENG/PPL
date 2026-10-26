@@ -1942,6 +1942,26 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001228 | Compatible octagonal record loading and failure state |
 | PPL-SPEC-001229 | Octagonal representation invariant query |
 
+## C++ octagonal bound-table distances
+
+[C++ octagonal bound-table distances](cpp/octagonal-shape-distances.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001230 | Octagonal distance normalization, boundaries and workspaces |
+| PPL-SPEC-001231 | Rectilinear distance of octagonal closed-bound tables |
+| PPL-SPEC-001232 | Euclidean distance of octagonal closed-bound tables |
+| PPL-SPEC-001233 | Maximum-coordinate distance of octagonal closed-bound tables |
+
+## C++ octagonal readable presentation and owned storage
+
+[C++ octagonal readable presentation and owned storage](cpp/octagonal-shape-display-memory.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001234 | Human-readable octagonal presentation |
+| PPL-SPEC-001235 | Owned octagonal memory accounting |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

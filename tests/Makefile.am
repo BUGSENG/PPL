@@ -441,6 +441,8 @@ installcheck-local:
 	    bdshapeconvergence bdshapeconvergence-manual \
 	    bdshapeevolution bdshapeevolution-manual \
 	    octagonalshapeevolution octagonalshapeevolution-manual \
+	    octagonalshapedistance octagonalshapedistance-manual \
+	    octagonalshapetextmemory octagonalshapetextmemory-manual \
 	    bdshapefiltertext bdshapefiltertext-manual \
 	    bdshapedistance bdshapedistance-manual \
 	    octagonalshapevalues octagonalshapevalues-manual \
@@ -530,6 +532,12 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    octagonalshapeevolution) ppl_client_source=octagonalshapeevolutionpublic1.cc ;; \
 	    octagonalshapeevolution-manual) ppl_client_source=octagonalshapeevolutionpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapedistance) ppl_client_source=octagonalshapedistancepublic1.cc ;; \
+	    octagonalshapedistance-manual) ppl_client_source=octagonalshapedistancepublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapetextmemory) ppl_client_source=octagonalshapetextmemorypublic1.cc ;; \
+	    octagonalshapetextmemory-manual) ppl_client_source=octagonalshapetextmemorypublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapefiltertext) ppl_client_source=bdshapefiltertextpublic1.cc ;; \
 	    bdshapefiltertext-manual) ppl_client_source=bdshapefiltertextpublic1.cc; \
@@ -1524,4 +1532,35 @@ octagonalshapeevolutionfailure1_SOURCES = \
   boxallocationfixture.hh
 octagonalshapeevolutionfailure1_LDADD = $(float1_LDADD)
 octagonalshapeevolutionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+EXTRA_DIST += octagonalshapedistancepublic1.cc octagonalshapetextmemorypublic1.cc
+CLEANFILES += octagonalshapedistance-installed$(EXEEXT) \
+  octagonalshapedistance-manual-installed$(EXEEXT) \
+  octagonalshapetextmemory-installed$(EXEEXT) \
+  octagonalshapetextmemory-manual-installed$(EXEEXT)
+
+TESTS += octagonalshapedistancespec1
+check_PROGRAMS += octagonalshapedistancespec1
+octagonalshapedistancespec1_SOURCES = \
+  octagonalshapedistancespec1.cc octagonalshapedistanceoracle.hh \
+  octagonalshapevalueoracle.hh bdshapedistanceoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapedistancespec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapedistancefailure1 octagonalshapetextmemoryspec1
+check_PROGRAMS += octagonalshapedistancefailure1 octagonalshapetextmemoryspec1
+octagonalshapedistancefailure1_SOURCES = \
+  octagonalshapedistancefailure1.cc octagonalshapedistanceoracle.hh \
+  octagonalshapevalueoracle.hh bdshapedistanceoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxallocationfixture.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapedistancefailure1_LDADD = $(float1_LDADD)
+octagonalshapedistancefailure1_LDFLAGS = -static
+octagonalshapetextmemoryspec1_SOURCES = \
+  octagonalshapetextmemoryspec1.cc boxallocationfixture.hh
+octagonalshapetextmemoryspec1_LDADD = $(float1_LDADD)
+octagonalshapetextmemoryspec1_LDFLAGS = -static
 endif ENABLE_STATIC

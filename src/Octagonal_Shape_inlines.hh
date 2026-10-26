@@ -967,7 +967,7 @@ refine_fp_interval_abstract_store(
 
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001231 */
 template <typename Temp, typename To, typename T>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1012,7 +1012,7 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                      tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001231 */
 template <typename Temp, typename To, typename T>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1026,7 +1026,7 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return rectilinear_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001231 */
 template <typename To, typename T>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1036,7 +1036,7 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return rectilinear_distance_assign<To, To, T>(r, x, y, dir);
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001232 */
 template <typename Temp, typename To, typename T>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1082,7 +1082,7 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                    tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001232 */
 template <typename Temp, typename To, typename T>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1096,7 +1096,7 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return euclidean_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001232 */
 template <typename To, typename T>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1106,7 +1106,7 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return euclidean_distance_assign<To, To, T>(r, x, y, dir);
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001233 */
 template <typename Temp, typename To, typename T>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1151,7 +1151,7 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                     tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001233 */
 template <typename Temp, typename To, typename T>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1165,7 +1165,7 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return l_infinity_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape */
+/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001233 */
 template <typename To, typename T>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

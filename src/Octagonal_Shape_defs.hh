@@ -1973,10 +1973,10 @@ public:
                           Box< Interval<T, Interval_Info> >& store) const;
 
   //@} // Member Functions that May Modify the Dimension of the Vector Space
-
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-001234 */
   /*! @fn void ascii_dump() const
-      @satisfies PPL-SPEC-001227
-  */
+      @satisfies PPL-SPEC-001227 */
   /*! @fn void ascii_dump(std::ostream& s) const
       @satisfies PPL-SPEC-001227
   */
@@ -1990,10 +1990,10 @@ public:
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*! Returns the total owned-memory estimate. @satisfies PPL-SPEC-001235 */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
+  /*! Returns the external owned-memory estimate. @satisfies PPL-SPEC-001235 */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief

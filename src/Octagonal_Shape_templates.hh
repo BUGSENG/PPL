@@ -10196,7 +10196,7 @@ Octagonal_Shape<T>
 
 }
 
-/*! \relates Parma_Polyhedra_Library::Octagonal_Shape */
+/*! \relates Parma_Polyhedra_Library::Octagonal_Shape @satisfies PPL-SPEC-001234 */
 template <typename T>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {

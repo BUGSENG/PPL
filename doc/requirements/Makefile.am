@@ -179,6 +179,8 @@ specifications/cpp/octagonal-shape-affine-transforms.sdoc \
 specifications/cpp/octagonal-shape-convergence.sdoc \
 specifications/cpp/octagonal-shape-evolution-and-integer-restrictions.sdoc \
 specifications/cpp/octagonal-shape-text-memory.sdoc \
+specifications/cpp/octagonal-shape-distances.sdoc \
+specifications/cpp/octagonal-shape-display-memory.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 
