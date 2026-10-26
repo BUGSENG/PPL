@@ -38,7 +38,7 @@ Interval<Boundary, Info>::lower_extend(const C& c) {
   case V_LGE:
     return lower_extend();
   case V_NAN:
-    return I_NOT_EMPTY | I_EXACT | I_UNCHANGED;
+    return I_ANY | I_EXACT | I_UNCHANGED;
   case V_GT:
     open = true;
     break;
@@ -65,7 +65,7 @@ Interval<Boundary, Info>::upper_extend(const C& c) {
   case V_LGE:
     return upper_extend();
   case V_NAN:
-    return I_NOT_EMPTY | I_EXACT | I_UNCHANGED;
+    return I_ANY | I_EXACT | I_UNCHANGED;
   case V_LT:
     open = true;
     break;

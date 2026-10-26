@@ -730,6 +730,15 @@ PPL::Polyhedron::set_empty() {
   sat_g.clear();
 }
 
+void
+PPL::Polyhedron::recover_from_constraint_conversion_failure() noexcept {
+  con_sys.sys.index_first_pending = con_sys.sys.rows.size();
+  con_sys.sys.sorted = false;
+  clear_pending_constraints();
+  clear_constraints_minimized();
+  clear_generators_up_to_date();
+}
+
 bool
 PPL::Polyhedron::process_pending_constraints() const {
   PPL_ASSERT(space_dim > 0 && !marked_empty());
@@ -755,7 +764,18 @@ PPL::Polyhedron::process_pending_constraints() const {
     return true;
   }
 
-  const bool empty = add_and_minimize(true, x.con_sys, x.gen_sys, x.sat_c);
+  bool empty;
+  try {
+    empty = add_and_minimize(true, x.con_sys, x.gen_sys, x.sat_c);
+  }
+  catch (...) {
+    // Conversion changes no source coefficients and removes only proved
+    // redundancies; protected simplification restores any interrupted rewrite.
+    // Retain their conjunction without a partially computed dual description.
+    // Raw metadata writes avoid allocating invariant checks during recovery.
+    x.recover_from_constraint_conversion_failure();
+    throw;
+  }
   PPL_ASSERT(x.con_sys.num_pending_rows() == 0);
 
   if (empty) {
@@ -882,7 +902,14 @@ PPL::Polyhedron::update_generators() const {
   Polyhedron& x = const_cast<Polyhedron&>(*this);
   // If the system of constraints is not consistent the
   // polyhedron is empty.
-  const bool empty = minimize(true, x.con_sys, x.gen_sys, x.sat_g);
+  bool empty;
+  try {
+    empty = minimize<true>(true, x.con_sys, x.gen_sys, x.sat_g);
+  }
+  catch (...) {
+    x.recover_from_constraint_conversion_failure();
+    throw;
+  }
   if (empty) {
     x.set_empty();
   }

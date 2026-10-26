@@ -188,9 +188,8 @@ template <typename F>
 bool
 integrality_type() {
   for (const Cell<F>& cell : cells<F>()) {
-    if (cell.special == -1 || cell.special == 1)
-      continue;
-    const bool expected = cell.special != 2 && integral_oracle(cell.value);
+    const bool expected = cell.special == -1 || cell.special == 1
+      || (cell.special != 2 && integral_oracle(cell.value));
     if (!integrality_number<F>(cell, expected)
         || !integrality_number<Checked_Number<F,
              Check_Overflow_Policy<F>>>(cell, expected)
@@ -306,9 +305,10 @@ selective_classification() {
 }
 
 /*! @verifies PPL-SPEC-000323 Checks finite integrality with an independent
-    integer-significand oracle and quiet-NaN rejection in every hardware mode. */
+    integer-significand oracle, admitted signed infinities and quiet-NaN
+    rejection in every hardware mode. */
 bool
-finite_integrality() {
+extended_integrality() {
   return all_modes([]<typename F>() { return integrality_type<F>(); });
 }
 
@@ -337,7 +337,7 @@ main() {
   const Test tests[] = {
     {"special_predicates", special_predicates},
     {"selective_classification", selective_classification},
-    {"finite_integrality", finite_integrality},
+    {"extended_integrality", extended_integrality},
     {"typed_special_assignment", typed_special_assignment},
   };
   bool all_succeeded = true;

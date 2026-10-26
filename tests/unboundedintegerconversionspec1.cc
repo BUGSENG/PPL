@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cfenv>
 #include <cmath>
 #include <exception>
+#include <new>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -383,6 +384,181 @@ lazy_floating_values() {
 
 #endif
 
+/*! @verifies PPL-SPEC-000263 Checks definite strict truncation, exactness
+    premises, unchanged lazy results and independent canonical rational sources. */
+bool strict_rational_truncation_into_unbounded_storage() {
+  for (const mpq_class& source :
+       {fraction(-7, 3), fraction(-1, 3), fraction(0, 1), fraction(1, 3),
+        fraction(7, 3), fraction(3, 1)}) {
+    const mpq_class old(source);
+    const mpz_class expected(truncated(source));
+    const Result definite = source == expected  ? V_EQ
+                            : source < expected ? V_LT
+                                                : V_GT;
+    for (Rounding_Dir direction :
+         {ROUND_IGNORE, ROUND_IGNORE | ROUND_STRICT_RELATION,
+          ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}) {
+      if (round_not_needed(direction) && source.get_den() != 1)
+        continue;
+      mpz_class result(11);
+      const Result status = round_strict_relation(direction) ? definite : V_LGE;
+      if (assign_r(result, source, direction) != status || result != expected ||
+          source != old || assign_r(result, mpq_class(3), ROUND_UP) != V_LE ||
+          result != 3 || source != old)
+        return false;
+    }
+  }
+  return true;
+}
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+struct Strict_Construction_Policy : Check_Overflow_Policy<mpz_class> {
+  static inline unsigned calls = 0;
+  static inline Result last = V_EMPTY;
+  static void handle_result(Result result) {
+    ++calls;
+    last = result;
+  }
+};
+template <typename F> bool strict_floating_mpz_type() {
+  for (F source :
+       {F(0), -F(0), F(3), F(-3), F(0.25), F(-0.25), F(3.75), F(-3.75)}) {
+    const F old = source;
+    const mpz_class expected(static_cast<int>(source));
+    const Result definite = source == static_cast<F>(expected.get_si())  ? V_EQ
+                            : source < static_cast<F>(expected.get_si()) ? V_LT
+                                                                         : V_GT;
+    for (Rounding_Dir direction :
+         {ROUND_IGNORE, ROUND_IGNORE | ROUND_STRICT_RELATION,
+          ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}) {
+      if (round_not_needed(direction) && definite != V_EQ)
+        continue;
+      mpz_class output(11);
+      const Result status = round_strict_relation(direction) ? definite : V_LGE;
+      if (assign_r(output, source, direction) != status || output != expected ||
+          source != old || std::signbit(source) != std::signbit(old))
+        return false;
+      Strict_Construction_Policy::calls = 0;
+      Checked_Number<mpz_class, Strict_Construction_Policy> constructed(
+          source, direction);
+      if (constructed.raw_value() != expected ||
+          Strict_Construction_Policy::calls != 1 ||
+          Strict_Construction_Policy::last != status || source != old)
+        return false;
+    }
+#ifdef NDEBUG
+    if (definite == V_EQ) {
+      Strict_Construction_Policy::calls = 0;
+      Checked_Number<mpz_class, Strict_Construction_Policy> constructed(
+          source, ROUND_NOT_NEEDED);
+      if (constructed.raw_value() != expected ||
+          Strict_Construction_Policy::calls != 1 ||
+          Strict_Construction_Policy::last != V_LGE || source != old ||
+          std::signbit(source) != std::signbit(old))
+        return false;
+    }
+#endif
+  }
+  return true;
+}
+#endif
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*! @verifies PPL-SPEC-000265 Checks strict native truncation and integral
+    no-rounding-needed results without changing unflagged lazy conversion.
+    @verifies PPL-SPEC-000557 Checks explicit floating converting construction
+    stores the same integer and delivers the selected relation exactly once. */
+bool strict_floating_truncation_and_construction() {
+  Rounding_State saved;
+  if (std::fesetround(FE_UPWARD) != 0)
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!strict_floating_mpz_type<float>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!strict_floating_mpz_type<double>())
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!strict_floating_mpz_type<long double>())
+    return false;
+#endif
+  return std::fegetround() == FE_UPWARD;
+}
+
+#endif
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+struct Placement_No_Handler_Policy
+    : Checked_Number_Transparent_Policy<mpz_class> {
+  static void handle_result(Result) = delete;
+};
+template <typename F> bool placement_mpz_type() {
+  for (F source : floating_sources<F>()) {
+    const F old = source;
+    const mpq_class value(exact_native(source));
+    for (Rounding_Dir direction : directions) {
+      if (round_not_needed(direction) && value.get_den() != 1)
+        continue;
+      const mpz_class expected = round_down(direction) ? bound(value, false)
+                                 : round_up(direction) ? bound(value, true)
+                                                       : truncated(value);
+      const Result definite = value == expected  ? V_EQ
+                              : value < expected ? V_LT
+                                                 : V_GT;
+      for (bool public_adapter : {false, true}) {
+        Result status = definite;
+        if (round_not_requested(direction) &&
+            !round_strict_relation(direction)) {
+          status = V_LGE;
+#ifndef NDEBUG
+          if (public_adapter && round_not_needed(direction))
+            status = V_EQ;
+#endif
+        }
+        alignas(mpz_class) unsigned char bytes[sizeof(mpz_class)];
+        mpz_class* storage = reinterpret_cast<mpz_class*>(bytes);
+        const Result result =
+            public_adapter
+                ? construct(*storage, source, direction)
+                : Checked::construct_mpz_float<
+                      Placement_No_Handler_Policy,
+                      typename Native_Checked_From_Wrapper<F>::Policy>(
+                      *storage, source, direction);
+        mpz_class* live = std::launder(storage);
+        struct Destroy {
+          mpz_class* object;
+          ~Destroy() {
+            object->~mpz_class();
+          }
+        } destroy{live};
+        if (result != status || *live != expected || source != old ||
+            std::signbit(source) != std::signbit(old))
+          return false;
+      }
+    }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001196 Checks finite float/double placement conversion
+    directly and through its public adapter in aligned raw storage, raw and
+    translated exactness results, source frames and one destruction after success. */
+bool native_mpz_placement_construction_relations() {
+  Rounding_State saved;
+  if (std::fesetround(FE_UPWARD) != 0)
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!placement_mpz_type<float>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!placement_mpz_type<double>())
+    return false;
+#endif
+  return std::fegetround() == FE_UPWARD;
+}
+#endif
+
+
 struct Test {
   const char* name;
   bool (*function)();
@@ -400,7 +576,15 @@ main() {
     {"directed_floating_values", directed_floating_values},
     {"lazy_floating_values", lazy_floating_values},
 #endif
-  };
+
+    {"strict_rational_truncation_into_unbounded_storage", strict_rational_truncation_into_unbounded_storage},
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+    {"strict_floating_truncation_and_construction", strict_floating_truncation_and_construction},
+#endif
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+    {"native_mpz_placement_construction_relations", native_mpz_placement_construction_relations},
+#endif
+};
   bool all_succeeded = true;
   for (const Test& test : tests) {
     bool succeeded = false;

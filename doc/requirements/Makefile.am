@@ -174,11 +174,19 @@ specifications/cpp/octagonal-shape-values.sdoc \
 specifications/cpp/octagonal-shape-conversions.sdoc \
 specifications/cpp/octagonal-shape-refinement.sdoc \
 specifications/cpp/octagonal-shape-set-operations.sdoc \
+specifications/cpp/octagonal-shape-coordinates.sdoc \
+specifications/cpp/octagonal-shape-affine-transforms.sdoc \
+specifications/cpp/octagonal-shape-convergence.sdoc \
+specifications/cpp/octagonal-shape-evolution-and-integer-restrictions.sdoc \
+specifications/cpp/octagonal-shape-text-memory.sdoc \
+specifications/cpp/octagonal-shape-distances.sdoc \
+specifications/cpp/octagonal-shape-display-memory.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \
-doxygen_test_filter.py
+doxygen_test_filter.py repair_doxygen_requirements_html.py \
+test_requirement_links.py
 
 if HAVE_STRICTDOC
 requirements_html_index = $(abs_builddir)/export/html/index.html

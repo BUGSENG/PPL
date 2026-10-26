@@ -90,7 +90,7 @@ check_PROGRAMS = \
 $(TESTS) \
 $(BUGS)
 
-EXTRA_DIST =
+EXTRA_DIST = constructorownership1.cc
 
 MOSTLYCLEANFILES = \
 ascii_dump_load1.dat

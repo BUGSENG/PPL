@@ -605,6 +605,150 @@ finite_range_endpoints() {
   });
 }
 
+/*! @verifies PPL-SPEC-000342 Checks strict exactness requests for exactly
+    representable native integral sources in every raw/checked format pair.
+    @verifies PPL-SPEC-000345 Checks strict no-rounding-needed narrowing retains
+    exact values and source frames independently of FPU inexact availability. */
+bool strict_no_rounding_native_format_relations() {
+  const Environment_Guard saved;
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0)
+    return false;
+  if (!all_formats([]<typename F>() {
+        return all_integer_sources<F>([]<typename To_F, typename I>() {
+          return all_forms<To_F, I>([]<typename To, typename From>() {
+            From source;
+            To output;
+            put(source, I(3));
+            put(output, To_F(7));
+            return assign_r(output, source,
+                            ROUND_NOT_NEEDED | ROUND_STRICT_RELATION) == V_EQ &&
+                   stored(output) == To_F(3) && preserved(source, I(3));
+          });
+        });
+      }))
+    return false;
+  return all_floating_pairs([]<typename To_F, typename From_F>() {
+           return all_forms<To_F, From_F>([]<typename To, typename From>() {
+             From source;
+             To output;
+             put(source, From_F(3));
+             put(output, To_F(7));
+             return assign_r(output, source,
+                             ROUND_NOT_NEEDED | ROUND_STRICT_RELATION) ==
+                        V_EQ &&
+                    stored(output) == To_F(3) && preserved(source, From_F(3));
+           });
+         }) &&
+         std::fegetround() == FE_UPWARD;
+}
+template <typename F, typename Source>
+bool adjacent_extended_conversion(const Source& source, bool negative) {
+  const int hardware = std::fegetround();
+  const Source old(source);
+  for (Rounding_Dir direction :
+       {negative ? ROUND_DOWN : ROUND_UP,
+        (negative ? ROUND_DOWN : ROUND_UP) | ROUND_STRICT_RELATION}) {
+    F native = F(7);
+    Checked_Number<F, Check_Overflow_Policy<F>> checked;
+    checked.raw_value() = F(7);
+    const Result expected = negative ? V_GT_MINUS_INFINITY : V_LT_PLUS_INFINITY;
+    if (assign_r(native, source, direction) != expected ||
+        assign_r(checked, source, direction) != expected ||
+        !std::isinf(native) || std::signbit(native) != negative ||
+        !std::isinf(checked.raw_value()) ||
+        std::signbit(checked.raw_value()) != negative || source != old ||
+        std::fegetround() != hardware)
+      return false;
+    if (assign_r(native, Source(3), ROUND_UP) != V_EQ || native != F(3) ||
+        assign_r(checked, Source(3), ROUND_UP) != V_EQ ||
+        checked.raw_value() != F(3))
+      return false;
+  }
+  return source == old && std::fegetround() == hardware;
+}
+/*! @verifies PPL-SPEC-000202 Checks finite adjusted rational bounds with an
+    independent neighboring-value inequality in each configured format.
+    @verifies PPL-SPEC-000205 Checks adjacent finite-range MPZ and MPQ
+    conversion steps carry their actual signed infinity classes and allow reuse. */
+bool adjacent_exact_sources_retain_infinite_result_class() {
+  const Environment_Guard saved;
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0)
+    return false;
+  return all_formats([]<typename F>() {
+           const mpq_class maximum(exact_native(std::numeric_limits<F>::max()));
+           for (bool negative : {false, true}) {
+             mpz_class integer(maximum.get_num() + 1);
+             mpq_class rational(maximum + mpq_class(1, 3));
+             if (negative) {
+               integer = -integer;
+               rational = -rational;
+             }
+             if (!adjacent_extended_conversion<F>(integer, negative) ||
+                 !adjacent_extended_conversion<F>(rational, negative))
+               return false;
+           }
+           for (bool negative : {false, true}) {
+             const mpq_class source =
+                 negative ? mpq_class(-1, 3) : mpq_class(1, 3);
+             F output = F(7);
+             const Rounding_Dir direction = negative ? ROUND_DOWN : ROUND_UP;
+             const Result expected = negative ? V_GT : V_LT;
+             if (assign_r(output, source, direction) != expected ||
+                 !std::isfinite(output))
+               return false;
+             const mpq_class value(exact_native(output));
+             const F neighbor = Floating_Test_Oracle::neighbor(
+                 output, negative ? std::numeric_limits<F>::infinity()
+                                  : -std::numeric_limits<F>::infinity());
+             if (negative
+                     ? !(value < source && exact_native(neighbor) >= source)
+                     : !(value > source && exact_native(neighbor) <= source))
+               return false;
+           }
+           return true;
+         }) &&
+         std::fegetround() == FE_UPWARD;
+}
+/*! @verifies PPL-SPEC-000346 Checks finite native narrowing overflows report
+    the stored signed infinity class while preserving sources and hardware mode. */
+bool native_narrowing_retains_infinite_result_class() {
+  const Environment_Guard saved;
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0)
+    return false;
+  return all_floating_pairs([]<typename To_F, typename From_F>() {
+           if constexpr (sizeof(From_F) > sizeof(To_F) &&
+                         std::numeric_limits<From_F>::max_exponent >
+                             std::numeric_limits<To_F>::max_exponent) {
+             return all_forms<To_F, From_F>([]<typename To, typename From>() {
+               for (bool negative : {false, true}) {
+                 const From_F magnitude =
+                     static_cast<From_F>(std::numeric_limits<To_F>::max()) *
+                     From_F(2);
+                 const From_F entry = negative ? -magnitude : magnitude;
+                 From source;
+                 To output;
+                 put(source, entry);
+                 put(output, To_F(7));
+                 const Rounding_Dir direction =
+                     negative ? ROUND_DOWN : ROUND_UP;
+                 const Result result = assign_r(output, source, direction);
+                 if (result_class(result) !=
+                         (negative ? VC_MINUS_INFINITY : VC_PLUS_INFINITY) ||
+                     result_relation(result) != (negative ? VR_GE : VR_LE) ||
+                     !std::isinf(stored(output)) ||
+                     std::signbit(stored(output)) != negative ||
+                     !preserved(source, entry))
+                   return false;
+               }
+               return true;
+             });
+           }
+           return true;
+         }) &&
+         std::fegetround() == FE_UPWARD;
+}
+
+
 #endif
 
 struct Test {
@@ -628,7 +772,11 @@ main() {
     {"narrowing_directed_values", narrowing_directed_values},
     {"narrowing_delegated_values", narrowing_delegated_values},
     {"finite_range_endpoints", finite_range_endpoints},
-  };
+
+    {"strict_no_rounding_native_format_relations", strict_no_rounding_native_format_relations},
+    {"adjacent_exact_sources_retain_infinite_result_class", adjacent_exact_sources_retain_infinite_result_class},
+    {"native_narrowing_retains_infinite_result_class", native_narrowing_retains_infinite_result_class},
+};
   bool all_succeeded = true;
   for (const Test& test : tests) {
     bool succeeded = false;

@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Integer_Interval.hh"
 #include "checked_numeric_limits.hh"
 #include <cfenv>
+#include <cstdint>
 #include <iostream>
 #include <limits>
 #include <sstream>
@@ -263,6 +264,114 @@ bool infinity_only_singletons_have_no_integer_point() {
 #endif
 }
 
+struct Inactive_Integer_Policy : Checked_Number_Transparent_Policy<int32_t> {
+  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
+};
+
+template <typename B>
+struct Normalize_Info_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool store_special = !std::numeric_limits<B>::has_infinity;
+};
+
+template <typename B, typename Info =
+          Interval_Info_Bitset<unsigned, Normalize_Info_Policy<B>>>
+bool normalize_inactive_type() {
+  using I = Interval<B, Info>;
+  I universe(UNIVERSE), empty(EMPTY);
+  universe.drop_some_non_integer_points();
+  empty.drop_some_non_integer_points();
+  if (!universe.OK() || !universe.is_universe() || !empty.OK() ||
+      !empty.is_empty())
+    return false;
+  for (bool open : {false, true}) {
+    if (open && !Info::store_open)
+      continue;
+    I lower(UNIVERSE), upper(UNIVERSE), finite(UNIVERSE);
+    lower.add_constraint(
+        i_constraint(open ? GREATER_THAN : GREATER_OR_EQUAL, 1));
+    upper.add_constraint(i_constraint(open ? LESS_THAN : LESS_OR_EQUAL, 4));
+    finite.add_constraint(
+        i_constraint(open ? GREATER_THAN : GREATER_OR_EQUAL, 1));
+    finite.add_constraint(i_constraint(open ? LESS_THAN : LESS_OR_EQUAL, 4));
+    lower.drop_some_non_integer_points();
+    upper.drop_some_non_integer_points();
+    finite.drop_some_non_integer_points();
+    const int first = open ? 2 : 1, last = open ? 3 : 4;
+    if (!lower.OK() || lower.is_empty() || lower.lower_is_boundary_infinity() ||
+        lower.lower() != first || lower.lower_is_open() ||
+        !lower.upper_is_boundary_infinity() || !upper.OK() ||
+        upper.is_empty() || !upper.lower_is_boundary_infinity() ||
+        upper.upper_is_boundary_infinity() || upper.upper() != last ||
+        upper.upper_is_open() || !finite.OK() || finite.is_empty() ||
+        finite.lower_is_boundary_infinity() ||
+        finite.upper_is_boundary_infinity() || finite.lower() != first ||
+        finite.upper() != last || finite.lower_is_open() ||
+        finite.upper_is_open())
+      return false;
+    const I saved_lower(lower), saved_upper(upper), saved_finite(finite);
+    lower.drop_some_non_integer_points();
+    upper.drop_some_non_integer_points();
+    finite.drop_some_non_integer_points();
+    if (lower != saved_lower || upper != saved_upper || finite != saved_finite)
+      return false;
+  }
+  universe.add_constraint(i_constraint(GREATER_OR_EQUAL, 2));
+  universe.add_constraint(i_constraint(LESS_OR_EQUAL, 3));
+  universe.drop_some_non_integer_points();
+  return universe.OK() && !universe.is_empty() &&
+         !universe.lower_is_boundary_infinity() &&
+         !universe.upper_is_boundary_infinity() && universe.lower() == 2 &&
+         universe.upper() == 3 && !universe.lower_is_open() &&
+         !universe.upper_is_open();
+}
+
+/*! @verifies PPL-SPEC-000710 Checks integer normalization of empty, universe,
+    rays and finite values without replacing unbounded sides by finite cuts. */
+bool inactive_endpoints_stay_unbounded_during_integer_hulls() {
+  const int incoming = std::fegetround();
+  struct Restore {
+    int mode;
+    ~Restore() {
+      std::fesetround(mode);
+    }
+  } restore{incoming};
+  if (incoming == -1 || std::fesetround(FE_UPWARD) != 0 ||
+      !normalize_inactive_type<char>() || !normalize_inactive_type<int>() ||
+      !normalize_inactive_type<mpz_class>() ||
+      !normalize_inactive_type<mpq_class>() ||
+      !normalize_inactive_type<mpz_class, Integer_Interval::info_type>() ||
+      !normalize_inactive_type<mpq_class, Closed::info_type>() ||
+      !normalize_inactive_type<
+          Checked_Number<int32_t, Inactive_Integer_Policy>>())
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!normalize_inactive_type<float>() ||
+      !normalize_inactive_type<float,
+          Interval_Info_Bitset<unsigned, Native_Open_Policy>>() ||
+      !normalize_inactive_type<Checked_Number<float, Extended_Scalar_Policy>,
+          Interval_Info_Bitset<unsigned, Extended_Info_Policy>>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!normalize_inactive_type<double>() ||
+      !normalize_inactive_type<double,
+          Interval_Info_Bitset<unsigned, Native_Open_Policy>>() ||
+      !normalize_inactive_type<Checked_Number<double, Extended_Scalar_Policy>,
+          Interval_Info_Bitset<unsigned, Extended_Info_Policy>>())
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!normalize_inactive_type<long double>() ||
+      !normalize_inactive_type<long double,
+          Interval_Info_Bitset<unsigned, Native_Open_Policy>>() ||
+      !normalize_inactive_type<Checked_Number<long double, Extended_Scalar_Policy>,
+          Interval_Info_Bitset<unsigned, Extended_Info_Policy>>())
+    return false;
+#endif
+  return std::fegetround() == FE_UPWARD;
+}
+
 } // namespace
 int main() {
 #define RUN_CASE(name) do {if(!name()){std::cerr<<#name<<" failed\n";return 1;}} while(false)
@@ -272,6 +381,7 @@ int main() {
   RUN_CASE(native_integer_hulls);
 #endif
   RUN_CASE(infinity_only_singletons_have_no_integer_point);
+  RUN_CASE(inactive_endpoints_stay_unbounded_during_integer_hulls);
 #undef RUN_CASE
   return 0;
 }

@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Constraint_System_inlines.hh"
 #include "C_Polyhedron_defs.hh"
 #include "Grid_defs.hh"
+#include "Shape_Conversion_Support.hh"
 #include "Octagonal_Shape_defs.hh"
 #include "Poly_Con_Relation_defs.hh"
 #include "Poly_Gen_Relation_defs.hh"
@@ -332,9 +333,22 @@ BD_Shape<T>::BD_Shape(const Box<Interval>& box,
     set_empty();
   }
   else if (box.space_dimension() > 0) {
-    // A (non zero-dim) universe BDS is shortest-path closed.
-    set_shortest_path_closed();
-    refine_with_constraints(box.constraints());
+    using namespace Implementation::Shape_Conversion_Support;
+    if constexpr (Lossless_BD_Embedding
+                    <T, typename Interval::boundary_type>::value) {
+      // Unary bounds embed the source box without loss.
+      set_shortest_path_closed();
+      refine_with_constraints(box.constraints());
+    }
+    else {
+      const Box_Support<Interval> support(box);
+      if (!support.has_finite_bound()) {
+        set_shortest_path_closed();
+        return;
+      }
+      assign_bd_bounds(dbm, box.space_dimension(), support);
+      set_shortest_path_closed();
+    }
   }
 }
 
@@ -345,12 +359,22 @@ BD_Shape<T>::BD_Shape(const Grid& grid,
   : dbm(checked_space_dimension(grid.space_dimension(),
                                  "BD_Shape(grid, cmpl)") + 1),
     status(), redundancy_dbm() {
-  if (grid.space_dimension() > 0) {
-    // A (non zero-dim) universe BDS is shortest-path closed.
+  if (grid.is_empty()) {
+    set_empty();
+  }
+  else if (grid.space_dimension() > 0) {
+    // Full affine dimension makes every nonzero normal unbounded. This
+    // query reuses either available minimized source representation.
+    if (grid.affine_dimension() == grid.space_dimension()) {
+      set_shortest_path_closed();
+      return;
+    }
+    const Implementation::Shape_Conversion_Support::Grid_Affine_Support
+      support(grid);
+    Implementation::Shape_Conversion_Support
+      ::assign_bd_bounds(dbm, grid.space_dimension(), support);
     set_shortest_path_closed();
   }
-  // Taking minimized congruences ensures maximum precision.
-  refine_with_congruences(grid.minimized_congruences());
 }
 
 template <typename T>
@@ -508,9 +532,51 @@ operator==(const BD_Shape<T>& x, const BD_Shape<T>& y) {
   if (y.marked_empty()) {
     return false;
   }
-  // Check for syntactic equivalence of the two (shortest-path closed)
-  // systems of bounded differences.
-  return x.dbm == y.dbm;
+  if constexpr (!std::numeric_limits<typename BD_Shape<T>::coefficient_type_base>
+                   ::is_exact
+                || std::numeric_limits<typename BD_Shape<T>::coefficient_type_base>
+                   ::is_bounded) {
+    // Native-identical matrices prove equality without exact workspace.
+    // Continue only at the first difference, preserving the checked prefix.
+    using namespace Implementation::Shape_Congruence_Queries;
+    const dimension_type size = x_space_dim + 1;
+    for (dimension_type i = size; i-- > 0; ) {
+      for (dimension_type j = size; j-- > 0; ) {
+        if (x.dbm[i][j] == y.dbm[i][j]) {
+          continue;
+        }
+        const auto x_bound = [&](dimension_type row, dimension_type column)
+            -> const typename BD_Shape<T>::N& {
+          return x.dbm[row][column];
+        };
+        const auto y_bound = [&](dimension_type row, dimension_type column)
+            -> const typename BD_Shape<T>::N& {
+          return y.dbm[row][column];
+        };
+        const auto x_potential = [&]() {
+          typename BD_Shape<T>::Affine_Hull_Analysis analysis;
+          const bool feasible = x.compute_feasible_potential(analysis);
+          PPL_ASSERT(feasible);
+          (void) feasible;
+          return exact_potential_from_analysis(analysis);
+        };
+        const auto y_potential = [&]() {
+          typename BD_Shape<T>::Affine_Hull_Analysis analysis;
+          const bool feasible = y.compute_feasible_potential(analysis);
+          PPL_ASSERT(feasible);
+          (void) feasible;
+          return exact_potential_from_analysis(analysis);
+        };
+        return graph_equal_from(size, x_bound, y_bound,
+                                 x_potential, y_potential, i, j);
+      }
+    }
+    return true;
+  }
+  else {
+    // Exact unbounded profiles retain canonical matrix comparison.
+    return x.dbm == y.dbm;
+  }
 }
 
 /*! \relates BD_Shape

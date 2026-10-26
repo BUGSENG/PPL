@@ -1016,6 +1016,29 @@ BD_Shape<T>::contains(const BD_Shape& y) const {
     const DB_Row<N>& y_dbm_i = y.dbm[i];
     for (dimension_type j = x_space_dim + 1; j-- > 0; ) {
       if (x_dbm_i[j] < y_dbm_i[j]) {
+        if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                      || std::numeric_limits<coefficient_type_base>::is_bounded) {
+          const auto outer = [&](dimension_type row,
+                                  dimension_type column) -> const N& {
+            return x.dbm[row][column];
+          };
+          const auto inner = [&](dimension_type row,
+                                  dimension_type column) -> const N& {
+            return y.dbm[row][column];
+          };
+          const auto make_potential = [&]() {
+            Affine_Hull_Analysis analysis;
+            const bool feasible = y.compute_feasible_potential(analysis);
+            // Closure has already certified exact nonemptiness.
+            PPL_ASSERT(feasible);
+            (void) feasible;
+            return Implementation::Shape_Congruence_Queries
+              ::exact_potential_from_analysis(analysis);
+          };
+          return Implementation::Shape_Congruence_Queries
+            ::graph_contains_from(x_space_dim + 1, outer, inner,
+                                   make_potential, i, j);
+        }
         return false;
       }
     }
@@ -4301,13 +4324,19 @@ BD_Shape<T>::refine(const Variable var,
       // In the following, shortest-path closure will be definitely lost.
       reset_shortest_path_closed();
 
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
 
       // Exploit the upper approximation, if possible.
       if (pinf_count <= 1) {
@@ -4394,13 +4423,19 @@ BD_Shape<T>::refine(const Variable var,
 
     // Divide by the (sign corrected) denominator (if needed).
     if (sc_denom != 1) {
-      // Before computing the quotient, the denominator should be
-      // approximated towards zero. Since `sc_denom' is known to be
-      // positive, this amounts to rounding downwards, which is achieved
-      // by rounding upwards `minus_sc - denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
     }
 
@@ -4454,13 +4489,19 @@ BD_Shape<T>::refine(const Variable var,
 
     // Divide by the (sign corrected) denominator (if needed).
     if (sc_denom != 1) {
-      // Before computing the quotient, the denominator should be
-      // approximated towards zero. Since `sc_denom' is known to be positive,
-      // this amounts to rounding downwards, which is achieved by rounding
-      // upwards `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
     }
 
@@ -4823,13 +4864,19 @@ BD_Shape<T>::affine_image(const Variable var,
   if (pos_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(pos_sum, pos_sum, down_sc_denom, ROUND_UP);
     }
     // Add the upper bound constraint, if meaningful.
@@ -4850,13 +4897,19 @@ BD_Shape<T>::affine_image(const Variable var,
   if (neg_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(neg_sum, neg_sum, down_sc_denom, ROUND_UP);
     }
     // Add the lower bound constraint, if meaningful.
@@ -5001,6 +5054,10 @@ BD_Shape<T>
 // case 2: var = (+/-1) * w + [-b_mlb, b_ub], where `w' can be `var'
 // or another variable.
 /*! \brief Propagates a unit-coefficient interval-affine assignment.
+
+    A nonidentity positive self translation invalidates reduction before
+    changing the incident bounds, while preserving shortest-path closure.
+
     @satisfies PPL-SPEC-001119
 */
 template <typename T>
@@ -5030,6 +5087,7 @@ void BD_Shape<T>
         return;
       }
       else {
+        reset_shortest_path_reduced();
         // Translate all the constraints on `var' by adding the value
         // `b_ub' or subtracting the value `b_mlb'.
         DB_Row<N>& dbm_v = dbm[var_id];
@@ -5039,7 +5097,7 @@ void BD_Shape<T>
           N& dbm_iv = dbm[i][var_id];
           add_assign_r(dbm_iv, dbm_iv, b_ub, ROUND_UP);
         }
-        // Both shortest-path closure and reduction are preserved.
+        // Shortest-path closure is preserved.
       }
     }
     else {
@@ -5612,6 +5670,11 @@ BD_Shape<T>
 }
 
 /*! \brief Computes an outward upper bound for an interval linear form on the shape.
+
+    Finite variable endpoints retain the four-product evaluation. Unbounded
+    endpoints are handled symbolically; a finite product supremum is taken
+    from the opposite endpoint without replacing a negative bound by zero.
+
     @satisfies PPL-SPEC-001119
     @satisfies PPL-SPEC-001133
 */
@@ -5665,28 +5728,65 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
         add_assign_r(result, result, negator, ROUND_UP);
       }
       else {
-        // Next addend will be the maximum of four quantities.
-        assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
-        assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
-                         ROUND_UP);
-        add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
-                         ROUND_UP);
-        assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                 second_comparison_term),
-                 ROUND_NOT_NEEDED);
-        assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
-                         ROUND_UP);
-        assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                 second_comparison_term),
-                 ROUND_NOT_NEEDED);
-        assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
-                         ROUND_UP);
-        assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                 second_comparison_term),
-                 ROUND_NOT_NEEDED);
+        // Handle absent variable bounds without multiplying by infinity.
+        if (is_plus_infinity(curr_var_ub)) {
+          if (curr_ub > 0 || is_minus_infinity(curr_minus_var_ub)) {
+            assign_r(result, PLUS_INFINITY, ROUND_NOT_NEEDED);
+            return;
+          }
+          // The nonzero coefficient interval is nonpositive. The finite
+          // lower endpoint supplies the supremum, which can be negative.
+          assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
+          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+          add_mul_assign_r(first_comparison_term, curr_minus_var_ub, curr_ub,
+                           ROUND_UP);
+          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
+                           ROUND_UP);
+          assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                   second_comparison_term),
+                   ROUND_NOT_NEEDED);
+        }
+        else if (is_minus_infinity(curr_minus_var_ub)) {
+          if (curr_lb < 0) {
+            assign_r(result, PLUS_INFINITY, ROUND_NOT_NEEDED);
+            return;
+          }
+          // The nonzero coefficient interval is nonnegative. The finite
+          // upper endpoint supplies the supremum, which can be negative.
+          assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
+          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+          add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
+                           ROUND_UP);
+          add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
+                           ROUND_UP);
+          assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                   second_comparison_term),
+                   ROUND_NOT_NEEDED);
+        }
+        else {
+          // Preserve the finite four-product calculation and its order.
+          assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
+          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+          add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
+                           ROUND_UP);
+          add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
+                           ROUND_UP);
+          assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                   second_comparison_term),
+                   ROUND_NOT_NEEDED);
+          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
+                           ROUND_UP);
+          assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                   second_comparison_term),
+                   ROUND_NOT_NEEDED);
+          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
+                           ROUND_UP);
+          assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                   second_comparison_term),
+                   ROUND_NOT_NEEDED);
+        }
 
         add_assign_r(result, result, first_comparison_term, ROUND_UP);
       }
@@ -6092,13 +6192,19 @@ BD_Shape<T>
   if (pos_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(pos_sum, pos_sum, down_sc_denom, ROUND_UP);
     }
     // Add the upper bound constraint, if meaningful.
@@ -6501,13 +6607,19 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
 
     // Divide by the (sign corrected) denominator (if needed).
     if (sc_denom != 1) {
-      // Before computing the quotient, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
     }
 
@@ -6573,13 +6685,19 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
 
     // Divide by the (sign corrected) denominator (if needed).
     if (sc_denom != 1) {
-      // Before computing the quotient, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
     }
 
@@ -6607,6 +6725,13 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
   PPL_ASSERT(OK());
 }
 
+/*! \brief Applies a generalized affine image with an expression left-hand side.
+
+    Forgetting multiple left-hand coordinates invalidates reduction before
+    any matrix bound is changed.
+
+    @satisfies PPL-SPEC-001115
+*/
 template <typename T>
 void
 BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
@@ -6704,6 +6829,7 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
   }
   else {
     // Here `lhs' is of the general form, having at least two variables.
+    reset_shortest_path_reduced();
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
     for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
@@ -8227,6 +8353,12 @@ BD_Shape<T>::ascii_load(std::istream& s) {
   if (!redundancy_dbm.ascii_load(s)) {
     return false;
   }
+  if (dbm.num_rows() == 0
+      || (marked_shortest_path_reduced()
+          && (redundancy_dbm.num_rows() != dbm.num_rows()
+              || redundancy_dbm.num_columns() != dbm.num_rows()))) {
+    return false;
+  }
   // Reduction is cached data: legacy rounded masks used stronger closure
   // assumptions than the current native-edge invariant.
   if (!std::numeric_limits<coefficient_type_base>::is_exact
@@ -8241,6 +8373,7 @@ BD_Shape<T>::ascii_load(std::istream& s) {
     }
   }
 
+  PPL_ASSERT_HEAVY(OK());
   return true;
 }
 

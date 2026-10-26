@@ -562,9 +562,142 @@ octagonal_status_records_reject_each_missing_or_malformed_required_word() {
   return true;
 }
 
+
+std::string
+in_memory_record(const TOctagonal_Shape& value) {
+  std::ostringstream output;
+  value.ascii_dump(output);
+  return output.str();
+}
+
+std::string
+record_with_outer_dimension(const std::string& complete,
+                            dimension_type inner, dimension_type outer) {
+  const std::string prefix = "space_dim " + std::to_string(inner);
+  if (complete.compare(0, prefix.size(), prefix) != 0)
+    throw std::logic_error("Unexpected octagonal record header.");
+  std::string malformed(complete);
+  malformed.replace(0, prefix.size(), "space_dim " + std::to_string(outer));
+  return malformed;
+}
+
+/*! Complete records with conflicting ambient dimensions are rejected, and
+    their complete but inconsistent metadata fails the invariant check.
+    @verifies PPL-SPEC-001228
+    @verifies PPL-SPEC-001229
+*/
+bool
+octagonal_records_reject_each_inconsistent_ambient_dimension() {
+  for (dimension_type inner : {0U, 1U, 2U})
+    for (dimension_type outer : {0U, 1U, 2U}) {
+      if (inner == outer)
+        continue;
+      for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+        const TOctagonal_Shape source(inner, kind);
+        const std::string complete = in_memory_record(source);
+        const std::string malformed
+          = record_with_outer_dimension(complete, inner, outer);
+        // Only inspection and destruction follow this failed load. No
+        // geometric operation relies on the partially replaced receiver.
+        TOctagonal_Shape rejected(2);
+        std::istringstream input(malformed);
+        if (rejected.ascii_load(input) || rejected.OK()
+            || in_memory_record(source) != complete)
+          return false;
+      }
+    }
+  return true;
+}
+
+/*! Whole-object replacement restores a rejected receiver before value use.
+    @verifies PPL-SPEC-001228
+    @verifies PPL-SPEC-001229
+*/
+bool
+octagonal_rejected_dimension_records_allow_complete_replacement() {
+  const Variable A(0), B(1);
+  Constraint_System cs;
+  cs.insert(A >= -1);
+  cs.insert(A <= 2);
+  cs.insert(B == 0);
+  const TOctagonal_Shape final_value(cs);
+  const std::string final_record = in_memory_record(final_value);
+  const C_Polyhedron expected(cs);
+  const TOctagonal_Shape zero(0, UNIVERSE);
+  for (dimension_type inner : {0U, 1U, 2U})
+    for (dimension_type outer : {0U, 1U, 2U}) {
+      if (inner == outer)
+        continue;
+      for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+        const TOctagonal_Shape source(inner, kind);
+        const std::string malformed = record_with_outer_dimension(
+          in_memory_record(source), inner, outer);
+        TOctagonal_Shape replaced(2);
+        std::istringstream input(malformed);
+        if (replaced.ascii_load(input) || replaced.OK())
+          return false;
+        replaced = zero;
+        if (!replaced.OK() || replaced.space_dimension() != 0
+            || replaced.is_empty())
+          return false;
+        std::istringstream final_input(final_record);
+        if (!replaced.ascii_load(final_input) || !replaced.OK()
+            || replaced.space_dimension() != 2
+            || C_Polyhedron(replaced.constraints()) != expected)
+          return false;
+      }
+    }
+  return true;
+}
+
+/*! Empty, universal, cold and closed records preserve their real sets and
+    leave the following stream frame available to the caller.
+    @verifies PPL-SPEC-001227
+    @verifies PPL-SPEC-001228
+    @verifies PPL-SPEC-001229
+*/
+bool
+octagonal_matching_dimension_records_roundtrip() {
+  const Variable A(0), B(1);
+  for (dimension_type dimension : {0U, 1U, 2U})
+    for (unsigned scenario = 0; scenario != 4; ++scenario) {
+      if (dimension == 0 && scenario >= 2)
+        continue;
+      const Degenerate_Element kind = scenario == 0 ? EMPTY : UNIVERSE;
+      TOctagonal_Shape original(dimension, kind);
+      C_Polyhedron expected(dimension, kind);
+      if (scenario >= 2) {
+        original.add_constraint(A >= -1);
+        original.add_constraint(A <= 2);
+        expected.add_constraint(A >= -1);
+        expected.add_constraint(A <= 2);
+        if (dimension == 2) {
+          original.add_constraint(B == 0);
+          expected.add_constraint(B == 0);
+        }
+        if (scenario == 3)
+          static_cast<void>(original.minimized_constraints());
+      }
+      const std::string complete = in_memory_record(original);
+      TOctagonal_Shape loaded;
+      std::istringstream input(complete + " FRAME_END");
+      std::string frame;
+      if (!loaded.ascii_load(input) || !(input >> frame)
+          || frame != "FRAME_END" || !loaded.OK()
+          || loaded.space_dimension() != dimension
+          || C_Polyhedron(loaded.constraints()) != expected
+          || in_memory_record(original) != complete)
+        return false;
+    }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(octagonal_records_reject_each_inconsistent_ambient_dimension);
+  DO_TEST(octagonal_rejected_dimension_records_allow_complete_replacement);
+  DO_TEST(octagonal_matching_dimension_records_roundtrip);
   DO_TEST(private_octagonal_status_checker_enforces_empty_exclusivity);
   DO_TEST(octagonal_status_records_reject_each_missing_or_malformed_required_word);
   DO_TEST(roundtrip_difference_octagon_dump);

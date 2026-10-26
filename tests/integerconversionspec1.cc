@@ -483,6 +483,52 @@ checked_rational_range_outcomes() {
     && rational_range_type<unsigned long long>();
 }
 
+template <typename T> bool strict_rational_type() {
+  for (const mpq_class& source :
+       {fraction(-7, 3), fraction(-1, 3), fraction(0, 1), fraction(1, 3),
+        fraction(7, 3), fraction(3, 1)}) {
+    const mpq_class old(source);
+    const mpz_class expected(source.get_num() / source.get_den());
+    if (!fits<T>(expected))
+      continue;
+    const Result status = source == expected  ? V_EQ
+                          : source < expected ? V_LT
+                                              : V_GT;
+    for (Rounding_Dir direction : {ROUND_IGNORE | ROUND_STRICT_RELATION,
+                                   ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}) {
+      if (round_not_needed(direction) && source.get_den() != 1)
+        continue;
+      T native = T(11);
+      Checked_Integer<T> checked;
+      checked.raw_value() = T(11);
+      if (assign_r(native, source, direction) != status ||
+          exact(native) != expected ||
+          assign_r(checked, source, direction) != status ||
+          exact(checked.raw_value()) != expected || source != old)
+        return false;
+      if (assign_r(native, mpq_class(3), ROUND_UP) != V_EQ || native != T(3) ||
+          assign_r(checked, mpq_class(3), ROUND_UP) != V_EQ ||
+          checked.raw_value() != T(3))
+        return false;
+    }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-000164 Checks strict delegated rational truncation and
+    valid exactness requests for every native and checked integral destination. */
+bool strict_rational_truncation_preserves_definite_relations() {
+  return strict_rational_type<char>() && strict_rational_type<signed char>() &&
+         strict_rational_type<unsigned char>() &&
+         strict_rational_type<short>() &&
+         strict_rational_type<unsigned short>() &&
+         strict_rational_type<int>() && strict_rational_type<unsigned int>() &&
+         strict_rational_type<long>() &&
+         strict_rational_type<unsigned long>() &&
+         strict_rational_type<long long>() &&
+         strict_rational_type<unsigned long long>();
+}
+
+
 struct Test {
   const char* name;
   bool (*function)();
@@ -499,7 +545,9 @@ main() {
     {"lazy_rational_values", lazy_rational_values},
     {"checked_integral_range_outcomes", checked_integral_range_outcomes},
     {"checked_rational_range_outcomes", checked_rational_range_outcomes},
-  };
+
+    {"strict_rational_truncation_preserves_definite_relations", strict_rational_truncation_preserves_definite_relations},
+};
   bool all_succeeded = true;
   for (const Test& test : tests) {
     bool succeeded = false;

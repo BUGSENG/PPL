@@ -908,7 +908,8 @@ SOURCE: >>>
 ``tests/bdshapevaluespublic1.cc``;
 ``tests/BD_Shape/contains1.cc``;
 ``tests/BD_Shape/disjoint1.cc``;
-``tests/BD_Shape/equality1.cc``.
+``tests/BD_Shape/equality1.cc``;
+``tests/BD_Shape/semanticqueries1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1068,7 +1069,8 @@ SOURCE: >>>
 ``tests/BD_Shape/relations1.cc``;
 ``tests/BD_Shape/relations2.cc``;
 ``tests/BD_Shape/relations3.cc``;
-``tests/BD_Shape/relations4.cc``.
+``tests/BD_Shape/relations4.cc``;
+``tests/BD_Shape/semanticqueries1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

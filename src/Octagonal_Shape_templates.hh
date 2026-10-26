@@ -2165,6 +2165,9 @@ Octagonal_Shape<T>::minimized_congruences() const {
   return cgs;
 }
 
+/*! \brief Concatenates entry Cartesian values in operand order.
+    @satisfies PPL-SPEC-001181
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::concatenate_assign(const Octagonal_Shape& y) {
@@ -2186,6 +2189,12 @@ Octagonal_Shape<T>::concatenate_assign(const Octagonal_Shape& y) {
   // to adjust the dimension of the vector space.
   if (space_dim == 0 && marked_empty()) {
     add_space_dimensions_and_embed(y.space_dim);
+    return;
+  }
+
+  if (y.marked_empty()) {
+    add_space_dimensions_and_embed(y.space_dim);
+    set_empty();
     return;
   }
 
@@ -2780,7 +2789,32 @@ Octagonal_Shape<T>::bounds(const Linear_Expression& expr,
     // Select the cell to be checked.
     typename OR_Matrix<N>::const_row_iterator i_iter = matrix.row_begin() + i;
     typename OR_Matrix<N>::const_row_reference_type m_i = *i_iter;
-    return !is_plus_infinity(m_i[j]);
+    if constexpr (std::numeric_limits<coefficient_type_base>::is_exact
+                  && !std::numeric_limits<coefficient_type_base>::is_bounded) {
+      return !is_plus_infinity(m_i[j]);
+    }
+    else {
+      if (!is_plus_infinity(m_i[j])) {
+        return true;
+      }
+      using namespace Implementation::Shape_Congruence_Queries;
+      const dimension_type size = 2*space_dim;
+      const auto get_bound = [&](dimension_type row,
+                                 dimension_type column) -> const N& {
+        return matrix_at(row, column);
+      };
+      std::vector<bool> reached;
+      std::vector<dimension_type> pending;
+      if (finite_reachability(size, get_bound, i, j, reached, pending)) {
+        return true;
+      }
+      // The failed first traversal left all its reachable flags available.
+      const bool unary_path = reached[i ^ 1];
+      // Strong closure has already certified nonemptiness, including the
+      // exact feasibility repair for rounded or bounded native profiles.
+      return unary_path
+        && finite_reachability(size, get_bound, j ^ 1, j, reached, pending);
+    }
   }
   else {
     // `c' is not an octagonal constraint: use the MIP solver.
@@ -3440,6 +3474,37 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
     }
 
     // In all other cases `*this' intersects `c'.
+    if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                  || std::numeric_limits<coefficient_type_base>::is_bounded
+                  || std::numeric_limits<coefficient_type_base>::is_integer) {
+      using namespace Implementation::Shape_Congruence_Queries;
+      const auto get_bound = [&](dimension_type row,
+                                 dimension_type column) -> const N& {
+        return matrix_at(row, column);
+      };
+      // Extraction identifies the negative side of c's affine expression.
+      // Reverse its nodes to recover the original expression's endpoints.
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_exact
+                    && !std::numeric_limits<coefficient_type_base>::is_bounded) {
+        // Doubled unary bounds are exact and unchanged by strengthening.
+        if (num_vars == 1) {
+          return Poly_Con_Relation::strictly_intersects();
+        }
+        return cached_integer_octagonal_constraint_relation(
+          get_bound, i, j, d, false, !is_plus_infinity(m_ci_cj),
+          q_x, q_y, d1, c_denom, c.is_equality(), c.is_strict_inequality());
+      }
+      else {
+        const auto relate = [&](const mpq_class* lower, const mpq_class* upper) {
+          return constraint_endpoint_relation(lower, upper, c.is_equality(),
+                                                c.is_strict_inequality());
+        };
+        return graph_endpoint_relation<true>(2*space_dim, get_bound, num_vars,
+                                               j, i, coeff,
+                                               c.inhomogeneous_term(), relate,
+                                               q_x, q_y, d, d1, c_denom);
+      }
+    }
     return Poly_Con_Relation::strictly_intersects();
   }
 
@@ -3490,7 +3555,38 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
     return Poly_Con_Relation::is_included();
   }
   // In all other cases `*this' intersects `c'.
-  return Poly_Con_Relation::strictly_intersects();
+  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                  || std::numeric_limits<coefficient_type_base>::is_bounded
+                  || std::numeric_limits<coefficient_type_base>::is_integer) {
+      using namespace Implementation::Shape_Congruence_Queries;
+      const auto get_bound = [&](dimension_type row,
+                                 dimension_type column) -> const N& {
+        return matrix_at(row, column);
+      };
+      // Extraction identifies the negative side of c's affine expression.
+      // Reverse its nodes to recover the original expression's endpoints.
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_exact
+                    && !std::numeric_limits<coefficient_type_base>::is_bounded) {
+        // Doubled unary bounds are exact and unchanged by strengthening.
+        if (num_vars == 1) {
+          return Poly_Con_Relation::strictly_intersects();
+        }
+        return cached_integer_octagonal_constraint_relation(
+          get_bound, i, j, d, true, !is_plus_infinity(m_ci_cj),
+          q_x, q_y, d1, c_denom, c.is_equality(), c.is_strict_inequality());
+      }
+      else {
+        const auto relate = [&](const mpq_class* lower, const mpq_class* upper) {
+          return constraint_endpoint_relation(lower, upper, c.is_equality(),
+                                                c.is_strict_inequality());
+        };
+        return graph_endpoint_relation<true>(2*space_dim, get_bound, num_vars,
+                                               j, i, coeff,
+                                               c.inhomogeneous_term(), relate,
+                                               q_x, q_y, d, d1, c_denom);
+      }
+    }
+    return Poly_Con_Relation::strictly_intersects();
 }
 
 /*!
@@ -5773,7 +5869,7 @@ Octagonal_Shape<T>
     // Constraints that are not octagonal differences are ignored.
     if (!Octagonal_Shape_Helper
       ::extract_octagonal_difference(c, cs_space_dim, num_vars, i, j,
-                                     coeff, term)) {
+                                     coeff, term) || num_vars == 0) {
       continue;
     }
 
@@ -5799,29 +5895,6 @@ Octagonal_Shape<T>
         if (lo_m_i_j > d) {
           lo_m_i_j = d;
           is_oct_changed = true;
-        }
-        else {
-          // Select the right row of the cell.
-          if (i % 2 == 0) {
-            ++i_iter;
-            ++lo_iter;
-          }
-          else {
-            --i_iter;
-            --lo_iter;
-          }
-          Row_reference m_ci = *i_iter;
-          row_reference lo_m_ci = *lo_iter;
-          // Select the right column of the cell.
-          using namespace Implementation::Octagonal_Shapes;
-          dimension_type cj = coherent_index(j);
-          N& lo_m_ci_cj = lo_m_ci[cj];
-          neg_assign(term);
-          div_round_up(d, term, coeff);
-          if (m_ci[cj] <= d && lo_m_ci_cj > d) {
-            lo_m_ci_cj = d;
-            is_oct_changed = true;
-          }
         }
       }
     }
@@ -6654,14 +6727,20 @@ Octagonal_Shape<T>::refine(const Variable var,
         if (pinf_count <= 1) {
           // Compute quotient (if needed).
           if (sc_denom != 1) {
-            // Before computing quotients, the denominator should be
-            // approximated towards zero. Since `sc_denom' is known to be
-            // positive, this amounts to rounding downwards, which is
-            // achieved as usual by rounding upwards `minus_sc_denom'
-            // and negating again the result.
+            // Approximate the positive denominator downwards before division.
+            // Unsigned integer bounds cannot encode its negative, so they
+            // use direct downward conversion. Other coefficient profiles
+            // round its negative upwards and negate the result, preserving
+            // their existing rounding operations.
             PPL_DIRTY_TEMP(N, down_sc_denom);
-            assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-            neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+            if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                          && !std::numeric_limits<coefficient_type_base>::is_signed) {
+              assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+            }
+            else {
+              assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+              neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+            }
             div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
           }
           // Add the upper bound constraint, if meaningful.
@@ -6706,14 +6785,20 @@ Octagonal_Shape<T>::refine(const Variable var,
         if (neg_pinf_count <= 1) {
           // Compute quotient (if needed).
           if (sc_denom != 1) {
-            // Before computing quotients, the denominator should be
-            // approximated towards zero. Since `sc_denom' is known to be
-            // positive, this amounts to rounding downwards, which is
-            // achieved as usual by rounding upwards `minus_sc_denom'
-            // and negating again the result.
+            // Approximate the positive denominator downwards before division.
+            // Unsigned integer bounds cannot encode its negative, so they
+            // use direct downward conversion. Other coefficient profiles
+            // round its negative upwards and negate the result, preserving
+            // their existing rounding operations.
             PPL_DIRTY_TEMP(N, down_sc_denom);
-            assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-            neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+            if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                          && !std::numeric_limits<coefficient_type_base>::is_signed) {
+              assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+            }
+            else {
+              assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+              neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+            }
             div_assign_r(neg_sum, neg_sum, down_sc_denom, ROUND_UP);
           }
           // Add the lower bound constraint, if meaningful.
@@ -6808,13 +6893,19 @@ Octagonal_Shape<T>::refine(const Variable var,
         }
         // Divide by the (sign corrected) denominator (if needed).
         if (sc_denom != 1) {
-          // Before computing the quotient, the denominator should be
-          // approximated towards zero. Since `sc_denom' is known to be
-          // positive, this amounts to rounding downwards, which is achieved
-          // by rounding upwards `minus_sc-denom' and negating again the result.
+          // Approximate the positive denominator downwards before division.
+          // Unsigned integer bounds use direct downward conversion. Other
+          // profiles round its negative upwards and negate the result,
+          // preserving their existing rounding operations.
           PPL_DIRTY_TEMP(N, down_sc_denom);
-          assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-          neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+          if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                        && !std::numeric_limits<coefficient_type_base>::is_signed) {
+            assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+          }
+          else {
+            assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+            neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+          }
           div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
         }
 
@@ -6901,14 +6992,20 @@ Octagonal_Shape<T>::refine(const Variable var,
 
         // Divide by the (sign corrected) denominator (if needed).
         if (sc_denom != 1) {
-          // Before computing the quotient, the denominator should be
-          // approximated towards zero. Since `sc_denom' is known to be
-          // positive, this amounts to rounding downwards, which is
-          // achieved by rounding upwards `minus_sc_denom' and
-          // negating again the result.
+          // Approximate the positive denominator downwards before division.
+          // Unsigned integer bounds cannot encode its negative, so they
+          // use direct downward conversion. Other coefficient profiles
+          // round its negative upwards and negate the result, preserving
+          // their existing rounding operations.
           PPL_DIRTY_TEMP(N, down_sc_denom);
-          assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-          neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+          if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                        && !std::numeric_limits<coefficient_type_base>::is_signed) {
+            assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+          }
+          else {
+            assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+            neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+          }
           div_assign_r(sum, sum, down_sc_denom, ROUND_UP);
         }
 
@@ -7056,6 +7153,13 @@ Octagonal_Shape<T>::affine_image(const Variable var,
         if (sign_symmetry) {
           swap(d, minus_d);
         }
+        if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                      && std::numeric_limits<coefficient_type_base>::is_bounded
+                      && std::numeric_limits<coefficient_type_base>::is_signed) {
+          if (b != 0) {
+            reset_strongly_closed();
+          }
+        }
         const row_iterator m_begin = matrix.row_begin();
         const row_iterator m_end = matrix.row_end();
         row_iterator m_iter = m_begin + n_var;
@@ -7093,7 +7197,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
         if (sign_symmetry) {
           swap(m_cv_v, m_v_cv);
         }
-        // Note: strong closure is preserved.
+        // Signed bounded-integer translation can expose saturated bounds.
       }
       else {
         // Here `w != var', so that `expr' is of the form
@@ -7266,13 +7370,19 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   if (pos_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(pos_sum, pos_sum, down_sc_denom, ROUND_UP);
     }
     // Add the upper bound constraint, if meaningful.
@@ -7316,13 +7426,19 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   if (neg_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(neg_sum, neg_sum, down_sc_denom, ROUND_UP);
     }
     // Add the lower bound constraint, if meaningful.
@@ -8198,14 +8314,20 @@ Octagonal_Shape<T>
 
       // Divide by the (sign corrected) denominator (if needed).
       if (sc_denom != 1) {
-        // An upper quotient bound needs a denominator rounded up if
-        // the numerator is negative, and down otherwise. Preserve the
-        // existing upward-only operations when rounding down.
+        // An upper quotient bound rounds its denominator up for negative numerators.
+        // Otherwise unsigned integer bounds use direct downward conversion;
+        // other profiles preserve the existing upward-only rounding operations.
         PPL_DIRTY_TEMP(N, approx_sc_denom);
         if (!std::numeric_limits<coefficient_type_base>::is_bounded
             || sum >= 0) {
-          assign_r(approx_sc_denom, minus_sc_denom, ROUND_UP);
-          neg_assign_r(approx_sc_denom, approx_sc_denom, ROUND_UP);
+          if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                        && !std::numeric_limits<coefficient_type_base>::is_signed) {
+            assign_r(approx_sc_denom, sc_denom, ROUND_DOWN);
+          }
+          else {
+            assign_r(approx_sc_denom, minus_sc_denom, ROUND_UP);
+            neg_assign_r(approx_sc_denom, approx_sc_denom, ROUND_UP);
+          }
         }
         else {
           assign_r(approx_sc_denom, sc_denom, ROUND_UP);
@@ -8305,14 +8427,20 @@ Octagonal_Shape<T>
 
       // Divide by the (sign corrected) denominator (if needed).
       if (sc_denom != 1) {
-        // An upper quotient bound needs a denominator rounded up if
-        // the numerator is negative, and down otherwise. Preserve the
-        // existing upward-only operations when rounding down.
+        // An upper quotient bound rounds its denominator up for negative numerators.
+        // Otherwise unsigned integer bounds use direct downward conversion;
+        // other profiles preserve the existing upward-only rounding operations.
         PPL_DIRTY_TEMP(N, approx_sc_denom);
         if (!std::numeric_limits<coefficient_type_base>::is_bounded
             || sum >= 0) {
-          assign_r(approx_sc_denom, minus_sc_denom, ROUND_UP);
-          neg_assign_r(approx_sc_denom, approx_sc_denom, ROUND_UP);
+          if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                        && !std::numeric_limits<coefficient_type_base>::is_signed) {
+            assign_r(approx_sc_denom, sc_denom, ROUND_DOWN);
+          }
+          else {
+            assign_r(approx_sc_denom, minus_sc_denom, ROUND_UP);
+            neg_assign_r(approx_sc_denom, approx_sc_denom, ROUND_UP);
+          }
         }
         else {
           assign_r(approx_sc_denom, sc_denom, ROUND_UP);
@@ -8827,13 +8955,19 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   if (neg_pinf_count <= 1) {
     // Compute quotient (if needed).
     if (sc_denom != 1) {
-      // Before computing quotients, the denominator should be approximated
-      // towards zero. Since `sc_denom' is known to be positive, this amounts to
-      // rounding downwards, which is achieved as usual by rounding upwards
-      // `minus_sc_denom' and negating again the result.
+      // Approximate the positive denominator downwards before division.
+      // Unsigned integer bounds use direct downward conversion. Other
+      // profiles round its negative upwards and negate the result,
+      // preserving their existing rounding operations.
       PPL_DIRTY_TEMP(N, down_sc_denom);
-      assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
-      neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                    && !std::numeric_limits<coefficient_type_base>::is_signed) {
+        assign_r(down_sc_denom, sc_denom, ROUND_DOWN);
+      }
+      else {
+        assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
+        neg_assign_r(down_sc_denom, down_sc_denom, ROUND_UP);
+      }
       div_assign_r(neg_sum, neg_sum, down_sc_denom, ROUND_UP);
     }
     // Add the lower bound constraint, if meaningful.
@@ -9907,7 +10041,7 @@ Octagonal_Shape<T>
   PPL_ASSERT(OK());
   return true;
 }
-
+/*! @satisfies PPL-SPEC-001223 */
 template <typename T>
 void
 Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
@@ -9944,7 +10078,7 @@ Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
 
   PPL_ASSERT(OK());
 }
-
+/*! @satisfies PPL-SPEC-001224 */
 template <typename T>
 void
 Octagonal_Shape<T>
@@ -10062,7 +10196,7 @@ Octagonal_Shape<T>
 
 }
 
-/*! \relates Parma_Polyhedra_Library::Octagonal_Shape */
+/*! \relates Parma_Polyhedra_Library::Octagonal_Shape @satisfies PPL-SPEC-001234 */
 template <typename T>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
@@ -10302,6 +10436,10 @@ Octagonal_Shape<T>::ascii_load(std::istream& s) {
     return false;
   }
 
+  if (matrix.space_dimension() != space_dim) {
+    return false;
+  }
+
   if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
                 || std::numeric_limits<coefficient_type_base>::is_bounded) {
     if (marked_strongly_closed() && !marked_empty()) {
@@ -10335,6 +10473,10 @@ Octagonal_Shape<T>::OK() const {
 
   // Check whether the status information is legal.
   if (!status.OK()) {
+    return false;
+  }
+
+  if (matrix.space_dimension() != space_dim) {
     return false;
   }
 

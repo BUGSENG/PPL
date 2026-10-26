@@ -240,24 +240,24 @@ struct Exact_Feasibility {
   bool feasible;
 };
 
-/*! \brief Decides feasibility of the supplied real difference graph.
+/*! \brief Relaxes an exact zero-initialized potential using borrowed scratch.
 
-  Finite native bounds are converted exactly to rationals; positive-infinite
-  and diagonal entries are ignored. Bellman-Ford relaxation starts from a
-  super-source reaching every node, so a negative cycle in any component
-  proves infeasibility. Otherwise, the returned potential satisfies all
-  finite edges. This decision does not impose integer-coordinate feasibility.
+  \param size       Number of graph nodes.
+  \param get_bound  Getter for native finite bounds or positive infinity.
+  \param potential Zero-initialized exact vector with size entries.
+  \param weight     Exclusive rational scratch for converted edge weights.
+  \param candidate  Distinct exclusive rational scratch for path sums.
+  \return Whether the graph is feasible; on true potential is feasible.
 
   @satisfies PPL-SPEC-001066
   @satisfies PPL-SPEC-001156
+  @satisfies PPL-SPEC-001157
 */
 template <typename Get_Bound>
-Exact_Feasibility
-exact_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
-  Exact_Feasibility result = {std::vector<mpq_class>(size), false};
-  std::vector<mpq_class>& potential = result.potential;
-  PPL_DIRTY_TEMP(mpq_class, weight);
-  PPL_DIRTY_TEMP(mpq_class, candidate);
+bool
+relax_exact_feasible_potential(dimension_type size, const Get_Bound& get_bound,
+                              std::vector<mpq_class>& potential,
+                              mpq_class& weight, mpq_class& candidate) {
   const auto get_edge = [&](dimension_type i, dimension_type j) {
     if (i == j || is_plus_infinity(get_bound(i, j))) {
       return false;
@@ -284,29 +284,127 @@ exact_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
       break;
     }
   }
-  // Starting with zero potentials adds a super-source reaching every node.
-  // An improvement on the size-th full pass proves a negative cycle.
-  result.feasible = !changed;
+  return !changed;
+}
+
+/*! \brief Decides feasibility of the supplied real difference graph.
+
+  Finite native bounds are converted exactly to rationals; positive-infinite
+  and diagonal entries are ignored. Bellman-Ford relaxation starts from a
+  super-source reaching every node, so a negative cycle in any component
+  proves infeasibility. Otherwise, the returned potential satisfies all
+  finite edges. This decision does not impose integer-coordinate feasibility.
+
+  @satisfies PPL-SPEC-001066
+  @satisfies PPL-SPEC-001156
+*/
+template <typename Get_Bound>
+Exact_Feasibility
+exact_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
+  Exact_Feasibility result = {std::vector<mpq_class>(size), false};
+  PPL_DIRTY_TEMP(mpq_class, weight);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
+  result.feasible = relax_exact_feasible_potential(
+    size, get_bound, result.potential, weight, candidate);
   return result;
 }
 
-template <bool octagonal, typename Get_Bound>
-Poly_Con_Relation
-graph_relation(dimension_type size, const Get_Bound& get_bound,
-               dimension_type num_vars, dimension_type from, dimension_type to,
-               const Coefficient& magnitude, const Coefficient& constant,
-               const Coefficient& modulus) {
-  Exact_Feasibility feasibility = exact_feasible_potential(size, get_bound);
-  if (!feasibility.feasible) {
-    return empty_relation();
-  }
-  const std::vector<mpq_class>& potential = feasibility.potential;
-  if (num_vars == 0) {
-    return constant_relation(constant, modulus);
-  }
+/*! \brief Decides exact graph feasibility without acquiring scratch holders.
 
-  PPL_DIRTY_TEMP(mpq_class, weight);
-  PPL_DIRTY_TEMP(mpq_class, candidate);
+  \param size       Number of graph nodes.
+  \param get_bound  Getter for native finite bounds or positive infinity.
+  \param weight     Exclusive rational scratch for converted edge weights.
+  \param candidate  Distinct exclusive rational scratch for path sums.
+  \return Feasibility and, when feasible, an exact potential.
+
+  @satisfies PPL-SPEC-001157
+*/
+template <typename Get_Bound>
+Exact_Feasibility
+exact_feasible_potential(dimension_type size, const Get_Bound& get_bound,
+                        mpq_class& weight, mpq_class& candidate) {
+  Exact_Feasibility result = {std::vector<mpq_class>(size), false};
+  result.feasible = relax_exact_feasible_potential(
+    size, get_bound, result.potential, weight, candidate);
+  return result;
+}
+
+/*! \brief Finds a finite-edge path using reusable caller workspace.
+
+  \param size       Number of graph nodes.
+  \param get_bound  Getter for native edge bounds.
+  \param source     The starting node, smaller than size.
+  \param target     The requested destination, smaller than size.
+  \param reached    Caller-owned flags, assigned once and reused on each call.
+  \param pending    Caller-owned node queue, cleared while retaining capacity.
+  \return Whether target is reachable from source by finite difference edges.
+
+  Discovery of target returns immediately. On false, reached contains every
+  node reachable from source; callers may inspect these flags before another
+  traversal resets them. Only finiteness is inspected: no bound arithmetic
+  or GMP conversion is required. Dense traversal takes O(size^2) inspections
+  and O(size) space. A second same-sized traversal reuses both vector buffers.
+
+  @satisfies PPL-SPEC-001160
+*/
+template <typename Get_Bound>
+bool
+finite_reachability(dimension_type size, const Get_Bound& get_bound,
+                   dimension_type source, dimension_type target,
+                   std::vector<bool>& reached,
+                   std::vector<dimension_type>& pending) {
+  reached.assign(size, false);
+  pending.clear();
+  pending.reserve(size);
+  reached[source] = true;
+  if (source == target) {
+    return true;
+  }
+  pending.push_back(source);
+  for (dimension_type next = 0; next < pending.size(); ++next) {
+    const dimension_type from = pending[next];
+    for (dimension_type to = 0; to < size; ++to) {
+      if (!reached[to] && !is_plus_infinity(get_bound(from, to))) {
+        reached[to] = true;
+        if (to == target) {
+          return true;
+        }
+        pending.push_back(to);
+      }
+    }
+  }
+  return false;
+}
+
+struct Exact_Distances {
+  std::vector<mpq_class> value;
+  std::vector<bool> reached;
+};
+
+/*! \brief Computes one exact shortest-path row from a feasible graph.
+
+  \param size       Number of graph nodes.
+  \param get_bound  Getter for native bounds; positive infinity omits an edge.
+  \param potential A feasible exact potential for every finite edge.
+  \param source     The source node, smaller than size.
+  \param weight     Exclusive rational scratch, leased by the whole query.
+  \param candidate  Distinct exclusive rational scratch for relaxations.
+  \return Exact distances and separate reachability flags.
+
+  Reduced weights are nonnegative, so dense Dijkstra needs O(size^2) exact
+  arithmetic operations and O(size) auxiliary storage. Native bounds are read
+  without constructing a rational matrix.
+
+  @satisfies PPL-SPEC-001066
+  @satisfies PPL-SPEC-001157
+  @satisfies PPL-SPEC-001166
+*/
+template <typename Get_Bound>
+Exact_Distances
+exact_shortest_paths(dimension_type size, const Get_Bound& get_bound,
+                      const std::vector<mpq_class>& potential,
+                      dimension_type source,
+                      mpq_class& weight, mpq_class& candidate) {
   const auto get_edge = [&](dimension_type i, dimension_type j) {
     if (i == j || is_plus_infinity(get_bound(i, j))) {
       return false;
@@ -314,49 +412,244 @@ graph_relation(dimension_type size, const Get_Bound& get_bound,
     assign_r(weight, get_bound(i, j), ROUND_NOT_NEEDED);
     return true;
   };
+  Exact_Distances row;
+  row.value.resize(size);
+  row.reached.assign(size, false);
+  std::vector<mpq_class> key(size);
+  std::vector<bool> settled(size, false);
+  row.reached[source] = true;
+  key[source] = -potential[source];
+  for (dimension_type step = 0; step < size; ++step) {
+    dimension_type best = size;
+    for (dimension_type v = 0; v < size; ++v) {
+      if (row.reached[v] && !settled[v]
+          && (best == size || key[v] < key[best])) {
+        best = v;
+      }
+    }
+    if (best == size) {
+      break;
+    }
+    settled[best] = true;
+    for (dimension_type target = 0; target < size; ++target) {
+      if (settled[target] || !get_edge(best, target)) {
+        continue;
+      }
+      candidate = row.value[best] + weight;
+      if (!row.reached[target] || candidate < row.value[target]) {
+        row.reached[target] = true;
+        row.value[target] = candidate;
+        // Feasible potentials make reduced edge weights nonnegative.
+        // key=d-h orders them without reweighting every visited edge.
+        key[target] = candidate - potential[target];
+      }
+    }
+  }
+  return row;
+}
 
-  struct Distances {
-    std::vector<mpq_class> value;
-    std::vector<bool> reached;
-  };
-  const auto shortest_paths = [&](dimension_type source) -> Distances {
-    Distances row;
-    row.value.resize(size);
-    row.reached.assign(size, false);
-    std::vector<mpq_class> key(size);
-    std::vector<bool> settled(size, false);
-    row.reached[source] = true;
-    key[source] = -potential[source];
-    for (dimension_type step = 0; step < size; ++step) {
-      dimension_type best = size;
-      for (dimension_type v = 0; v < size; ++v) {
-        if (row.reached[v] && !settled[v]
-            && (best == size || key[v] < key[best])) {
-          best = v;
+/*! \brief Exports an already certified feasible potential exactly.
+
+  \param analysis Successful native-or-exact feasible-potential analysis.
+  \return Exact potential values, taking ownership of existing exact storage
+          when native certification needed exact arithmetic.
+
+  A certified native potential needs one exact conversion per node. An exact
+  potential is moved without copying its rational entries.
+
+  @satisfies PPL-SPEC-001066
+  @satisfies PPL-SPEC-001166
+*/
+template <typename Analysis>
+std::vector<mpq_class>
+exact_potential_from_analysis(Analysis& analysis) {
+  if (!analysis.native_potential) {
+    return std::move(analysis.exact_potential);
+  }
+  std::vector<mpq_class> potential(analysis.potential.size());
+  for (dimension_type i = 0; i < potential.size(); ++i) {
+    assign_r(potential[i], analysis.potential[i], ROUND_NOT_NEEDED);
+  }
+  return potential;
+}
+
+/*! \brief Completes a difference-graph containment test at its first failure.
+
+  \param size           Common number of graph nodes.
+  \param outer_bound    Getter for the containing graph's native bounds.
+  \param inner_bound    Getter for the contained graph's native bounds.
+  \param make_potential Lazily supplies the inner graph's exact potential.
+  \param first_row      First row not proved by native comparisons.
+  \param first_column   First cell not proved in that row.
+  \return Whether every inner valuation satisfies every outer bound.
+
+  Both shapes have been closed and certified nonempty. Cells preceding the
+  supplied cell in descending matrix order have already proved containment.
+  They are not scanned again. Only a row needing exact implication is built;
+  a single row and one pair of rational scratch holders are live per query.
+
+  @satisfies PPL-SPEC-001066
+*/
+template <typename Get_Outer, typename Get_Inner, typename Get_Potential>
+bool
+graph_contains_from(dimension_type size, const Get_Outer& outer_bound,
+                    const Get_Inner& inner_bound,
+                    const Get_Potential& make_potential,
+                    dimension_type first_row, dimension_type first_column) {
+  const std::vector<mpq_class> potential = make_potential();
+  PPL_DIRTY_TEMP(mpq_class, bound);
+  PPL_DIRTY_TEMP(mpq_class, weight);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
+  for (dimension_type i = first_row + 1; i-- > 0; ) {
+    Exact_Distances paths;
+    bool have_paths = false;
+    const dimension_type columns = i == first_row ? first_column + 1 : size;
+    for (dimension_type j = columns; j-- > 0; ) {
+      if (i == j || !(outer_bound(i, j) < inner_bound(i, j))) {
+        continue;
+      }
+      if (!have_paths) {
+        paths = exact_shortest_paths(size, inner_bound, potential, i,
+                                     weight, candidate);
+        have_paths = true;
+      }
+      if (!paths.reached[j]) {
+        return false;
+      }
+      assign_r(bound, outer_bound(i, j), ROUND_NOT_NEEDED);
+      if (paths.value[j] > bound) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! \brief Completes semantic equality at the first unequal native cell.
+
+  \param size             Common number of graph nodes.
+  \param x_bound          Getter for the first closed, nonempty graph.
+  \param y_bound          Getter for the second closed, nonempty graph.
+  \param make_x_potential Lazily supplies an exact potential for x.
+  \param make_y_potential Lazily supplies an exact potential for y.
+  \param first_row        First row with an unequal native cell.
+  \param first_column     First unequal cell in that row.
+  \return Whether both real difference graphs denote the same set.
+
+  Equal native cells prove both implications immediately. A differing cell
+  needs only the direction with the weaker stored bound; exact potentials
+  and rows are computed on demand. Already equal matrix prefixes are not
+  scanned again. Two potentials and at most one row per graph are retained.
+
+  @satisfies PPL-SPEC-001066
+*/
+template <typename Get_X, typename Get_Y, typename Get_X_Potential,
+          typename Get_Y_Potential>
+bool
+graph_equal_from(dimension_type size, const Get_X& x_bound,
+                 const Get_Y& y_bound,
+                 const Get_X_Potential& make_x_potential,
+                 const Get_Y_Potential& make_y_potential,
+                 dimension_type first_row, dimension_type first_column) {
+  std::vector<mpq_class> x_potential;
+  std::vector<mpq_class> y_potential;
+  bool have_x_potential = false;
+  bool have_y_potential = false;
+  PPL_DIRTY_TEMP(mpq_class, bound);
+  PPL_DIRTY_TEMP(mpq_class, weight);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
+  for (dimension_type i = first_row + 1; i-- > 0; ) {
+    Exact_Distances x_paths;
+    Exact_Distances y_paths;
+    bool have_x_paths = false;
+    bool have_y_paths = false;
+    const dimension_type columns = i == first_row ? first_column + 1 : size;
+    for (dimension_type j = columns; j-- > 0; ) {
+      if (x_bound(i, j) == y_bound(i, j)) {
+        continue;
+      }
+      if (x_bound(i, j) < y_bound(i, j)) {
+        if (!have_y_potential) {
+          y_potential = make_y_potential();
+          have_y_potential = true;
+        }
+        if (!have_y_paths) {
+          y_paths = exact_shortest_paths(size, y_bound, y_potential, i,
+                                         weight, candidate);
+          have_y_paths = true;
+        }
+        if (!y_paths.reached[j]) {
+          return false;
+        }
+        assign_r(bound, x_bound(i, j), ROUND_NOT_NEEDED);
+        if (y_paths.value[j] > bound) {
+          return false;
         }
       }
-      if (best == size) {
-        break;
-      }
-      settled[best] = true;
-      for (dimension_type target = 0; target < size; ++target) {
-        if (settled[target] || !get_edge(best, target)) {
-          continue;
+      else {
+        if (!have_x_potential) {
+          x_potential = make_x_potential();
+          have_x_potential = true;
         }
-        candidate = row.value[best] + weight;
-        if (!row.reached[target] || candidate < row.value[target]) {
-          row.reached[target] = true;
-          row.value[target] = candidate;
-          // Feasible potentials make reduced edge weights nonnegative.
-          // key=d-h orders them without reweighting every visited edge.
-          key[target] = candidate - potential[target];
+        if (!have_x_paths) {
+          x_paths = exact_shortest_paths(size, x_bound, x_potential, i,
+                                         weight, candidate);
+          have_x_paths = true;
+        }
+        if (!x_paths.reached[j]) {
+          return false;
+        }
+        assign_r(bound, y_bound(i, j), ROUND_NOT_NEEDED);
+        if (x_paths.value[j] > bound) {
+          return false;
         }
       }
     }
-    return row;
-  };
+  }
+  return true;
+}
+
+/*! \brief Classifies exact affine endpoints of a real difference graph.
+
+  \tparam stop_at_unbounded Return through relate as soon as an end is unbounded.
+  \param size       Graph dimension.
+  \param get_bound  Getter for coherent native bounds.
+  \param potential Feasible exact potential for the native graph.
+  \param num_vars   One or two objective variables.
+  \param from       Start node for the positive objective direction.
+  \param to         End node for the positive objective direction.
+  \param magnitude  Nonnegative objective scale.
+  \param constant   Objective's additive constant.
+  \param relate     Classifies exact endpoints, using null for unbounded ends.
+  \param weight     Exclusive scratch for edge weights.
+  \param candidate  Distinct scratch for path sums and later half-sums.
+  \param lower      Distinct scratch for the lower endpoint.
+  \param upper      Distinct scratch for the upper endpoint.
+  \param scaling    Distinct scaling scratch, unused and null when stopping at an unbounded end.
+  \return The empty-set relation or the endpoint classifier's exact flags.
+
+  The supplied potential certifies feasibility. With stop_at_unbounded, an
+  unbounded first direction returns before evaluating the second. Scaling
+  scratch is then acquired only after both finite endpoints are found.
+  Octagonal strong bounds include the exact
+  half-sum alternative, so stored integral carriers retain real half-integral
+  endpoints. At most four shortest-path rows are retained: O(size) space and
+  O(size^3) rational operations in the worst case.
+
+  @satisfies PPL-SPEC-001157
+*/
+template <bool octagonal, bool stop_at_unbounded = false,
+          typename Get_Bound, typename Relate>
+Poly_Con_Relation
+graph_endpoint_relation_from_potential(
+  dimension_type size, const Get_Bound& get_bound,
+  const std::vector<mpq_class>& potential,
+  dimension_type num_vars, dimension_type from, dimension_type to,
+  const Coefficient& magnitude, const Coefficient& constant,
+  const Relate& relate, mpq_class& weight, mpq_class& candidate,
+  mpq_class& lower, mpq_class& upper, mpq_class* scaling) {
   std::vector<dimension_type> sources;
-  std::vector<Distances> rows;
+  std::vector<Exact_Distances> rows;
   const dimension_type max_sources = octagonal ? 4 : 2;
   sources.reserve(max_sources);
   rows.reserve(max_sources);
@@ -368,25 +661,26 @@ graph_relation(dimension_type size, const Get_Bound& get_bound,
     }
     PPL_ASSERT(sources.size() < max_sources);
     sources.push_back(source);
-    rows.push_back(shortest_paths(source));
+    rows.push_back(exact_shortest_paths(size, get_bound, potential, source,
+                                        weight, candidate));
     return static_cast<dimension_type>(sources.size() - 1);
   };
   const auto upper_bound = [&](dimension_type i, dimension_type j,
                                mpq_class& out) {
     const dimension_type direct_index = row_index(i);
     const dimension_type other_index = octagonal ? row_index(j ^ 1) : 0;
-    const Distances& direct = rows[direct_index];
+    const Exact_Distances& direct = rows[direct_index];
     bool finite = direct.reached[j];
     if (finite) {
       out = direct.value[j];
     }
     if (octagonal) {
-      const Distances& other = rows[other_index];
+      const Exact_Distances& other = rows[other_index];
       if (direct.reached[i ^ 1] && other.reached[j]) {
-        PPL_DIRTY_TEMP(mpq_class, half);
-        half = (direct.value[i ^ 1] + other.value[j]) / 2;
-        if (!finite || half < out) {
-          out = half;
+        // Dijkstra has finished using candidate before this half-sum.
+        candidate = (direct.value[i ^ 1] + other.value[j]) / 2;
+        if (!finite || candidate < out) {
+          out = candidate;
         }
         finite = true;
       }
@@ -397,30 +691,296 @@ graph_relation(dimension_type size, const Get_Bound& get_bound,
   // Both directions need at most the four sources i,j,ci,cj (two if unary).
   // Thus storage is O(size), Bellman-Ford is O(size^3) in the worst case,
   // and each of the at most four Dijkstra traversals is O(size^2).
+  const bool upper_finite = upper_bound(from, to, upper);
+  if constexpr (stop_at_unbounded) {
+    if (!upper_finite) {
+      return relate(nullptr, nullptr);
+    }
+  }
+  const bool lower_finite = upper_bound(to, from, lower);
+  if constexpr (stop_at_unbounded) {
+    if (!lower_finite) {
+      return relate(nullptr, nullptr);
+    }
+  }
+  if constexpr (stop_at_unbounded) {
+    PPL_DIRTY_TEMP(mpq_class, factor);
+    assign_r(factor, magnitude, ROUND_NOT_NEEDED);
+    upper *= factor;
+    factor = -factor;
+    lower *= factor;
+    if (octagonal && num_vars == 1) {
+      upper /= 2;
+      lower /= 2;
+    }
+    assign_r(factor, constant, ROUND_NOT_NEEDED);
+    upper += factor;
+    lower += factor;
+  }
+  else {
+    mpq_class& factor = *scaling;
+    assign_r(factor, magnitude, ROUND_NOT_NEEDED);
+    if (upper_finite) {
+      upper *= factor;
+      if (octagonal && num_vars == 1) {
+        upper /= 2;
+      }
+    }
+    if (lower_finite) {
+      lower *= -factor;
+      if (octagonal && num_vars == 1) {
+        lower /= 2;
+      }
+    }
+    assign_r(factor, constant, ROUND_NOT_NEEDED);
+    if (upper_finite) {
+      upper += factor;
+    }
+    if (lower_finite) {
+      lower += factor;
+    }
+  }
+  return relate(lower_finite ? &lower : nullptr,
+                 upper_finite ? &upper : nullptr);
+}
+
+/*! \brief Classifies graph endpoints with query-owned exact scratch.
+
+  \param size       Graph dimension.
+  \param get_bound  Getter for coherent native bounds.
+  \param num_vars   Zero, one or two objective variables.
+  \param from       Start node for the positive objective direction.
+  \param to         End node for the positive objective direction.
+  \param magnitude  Nonnegative objective scale.
+  \param constant   Objective's additive constant.
+  \param relate     Endpoint classifier; null denotes an unbounded end.
+  \return The exact graph relation.
+
+  Feasibility and constant-objective exits precede scratch acquisition.
+  Proper congruence calls stop at the first unbounded endpoint, before the
+  fifth scratch holder is acquired. Shortest-path rows and half-sums reuse
+  the query scratch instead of leasing further temporaries.
+
+  @satisfies PPL-SPEC-001068
+  @satisfies PPL-SPEC-001158
+*/
+template <bool octagonal, bool stop_at_unbounded = false,
+          typename Get_Bound, typename Relate>
+Poly_Con_Relation
+graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
+                        dimension_type num_vars,
+                        dimension_type from, dimension_type to,
+                        const Coefficient& magnitude,
+                        const Coefficient& constant, const Relate& relate) {
+  Exact_Feasibility feasibility = exact_feasible_potential(size, get_bound);
+  if (!feasibility.feasible) {
+    return empty_relation();
+  }
+  if (num_vars == 0) {
+    const mpq_class value(constant);
+    return relate(&value, &value);
+  }
+  PPL_DIRTY_TEMP(mpq_class, weight);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
   PPL_DIRTY_TEMP(mpq_class, lower);
   PPL_DIRTY_TEMP(mpq_class, upper);
-  if (!upper_bound(from, to, upper) || !upper_bound(to, from, lower)) {
-    return Poly_Con_Relation::strictly_intersects();
+  if constexpr (stop_at_unbounded) {
+    return graph_endpoint_relation_from_potential<octagonal, true>(
+      size, get_bound, feasibility.potential, num_vars, from, to,
+      magnitude, constant, relate, weight, candidate, lower, upper, nullptr);
   }
-  PPL_DIRTY_TEMP(mpq_class, factor);
-  assign_r(factor, magnitude, ROUND_NOT_NEEDED);
-  upper *= factor;
-  factor = -factor;
-  lower *= factor;
-  if (octagonal && num_vars == 1) {
-    upper /= 2;
-    lower /= 2;
+  else {
+    PPL_DIRTY_TEMP(mpq_class, factor);
+    return graph_endpoint_relation_from_potential<octagonal, false>(
+      size, get_bound, feasibility.potential, num_vars, from, to,
+      magnitude, constant, relate, weight, candidate, lower, upper, &factor);
   }
-  assign_r(factor, constant, ROUND_NOT_NEEDED);
-  upper += factor;
-  lower += factor;
-  PPL_DIRTY_TEMP_COEFFICIENT(min_numer);
-  PPL_DIRTY_TEMP_COEFFICIENT(min_denom);
-  PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
-  PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
-  numer_denom(lower, min_numer, min_denom);
-  numer_denom(upper, max_numer, max_denom);
-  return bounded_relation(min_numer, min_denom, max_numer, max_denom, modulus);
+}
+
+/*! \brief Classifies graph endpoints with five exclusive caller scratch values.
+
+  \param size       Graph dimension.
+  \param get_bound  Getter for coherent native bounds.
+  \param num_vars   Zero, one or two objective variables.
+  \param from       Positive-direction source node.
+  \param to         Positive-direction target node.
+  \param magnitude  Nonnegative objective scale.
+  \param constant   Objective's additive constant.
+  \param relate     Endpoint classifier; null denotes an unbounded end.
+  \param weight     Scratch for edge weights.
+  \param candidate  Scratch for path sums and, afterwards, half-sums.
+  \param lower      Scratch for the lower endpoint.
+  \param upper      Scratch for the upper endpoint.
+  \param factor     Scratch for affine scaling.
+  \return The exact graph relation without acquiring scratch holders.
+
+  All five scratch values must be distinct. Feasibility and shortest paths
+  share the same borrowed pair; no temporary pool lease is introduced.
+
+  @satisfies PPL-SPEC-001157
+*/
+template <bool octagonal, bool stop_at_unbounded = false,
+          typename Get_Bound, typename Relate>
+Poly_Con_Relation
+graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
+                        dimension_type num_vars,
+                        dimension_type from, dimension_type to,
+                        const Coefficient& magnitude,
+                        const Coefficient& constant, const Relate& relate,
+                        mpq_class& weight, mpq_class& candidate,
+                        mpq_class& lower, mpq_class& upper, mpq_class& factor) {
+  Exact_Feasibility feasibility
+    = exact_feasible_potential(size, get_bound, weight, candidate);
+  if (!feasibility.feasible) {
+    return empty_relation();
+  }
+  if (num_vars == 0) {
+    assign_r(lower, constant, ROUND_NOT_NEEDED);
+    return relate(&lower, &lower);
+  }
+  return graph_endpoint_relation_from_potential<octagonal, stop_at_unbounded>(
+    size, get_bound, feasibility.potential, num_vars, from, to,
+    magnitude, constant, relate, weight, candidate, lower, upper, &factor);
+}
+
+/*! \brief Classifies a proper congruence from exact graph extrema.
+
+  \param size       Number of graph nodes.
+  \param get_bound  Getter for finite native bounds or positive infinity.
+  \param num_vars   Zero, one or two objective variables.
+  \param from       Positive-direction source node.
+  \param to         Positive-direction target node.
+  \param magnitude  Nonnegative objective scale.
+  \param constant   Affine additive constant.
+  \param modulus    Strictly positive congruence modulus.
+  \return The exact relation to the proper congruence.
+
+  A nonempty unbounded real affine image intersects and excludes congruent
+  values. Finite attained endpoints use the existing rational classifier.
+
+  @satisfies PPL-SPEC-001068
+  @satisfies PPL-SPEC-001158
+*/
+template <bool octagonal, typename Get_Bound>
+Poly_Con_Relation
+graph_relation(dimension_type size, const Get_Bound& get_bound,
+               dimension_type num_vars, dimension_type from, dimension_type to,
+               const Coefficient& magnitude, const Coefficient& constant,
+               const Coefficient& modulus) {
+  const auto relate = [&](const mpq_class* lower, const mpq_class* upper) {
+    if (!lower || !upper) {
+      return Poly_Con_Relation::strictly_intersects();
+    }
+    PPL_DIRTY_TEMP_COEFFICIENT(min_numer);
+    PPL_DIRTY_TEMP_COEFFICIENT(min_denom);
+    PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
+    PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
+    numer_denom(*lower, min_numer, min_denom);
+    numer_denom(*upper, max_numer, max_denom);
+    return bounded_relation(min_numer, min_denom, max_numer, max_denom, modulus);
+  };
+  return graph_endpoint_relation<octagonal, true>(size, get_bound, num_vars, from, to,
+                                             magnitude, constant, relate);
+}
+
+/*! \brief Classifies a linear constraint from exact closed-set endpoints.
+
+  \param lower     Exact minimum, or null if unbounded below.
+  \param upper     Exact maximum, or null if unbounded above.
+  \param equality  Whether the constraint is an equality to zero.
+  \param strict    Whether the inequality excludes zero.
+  \return Complete disjoint, included, saturation or intersection flags.
+
+  The affine expression is the constraint's nonnegative side. Finite extrema
+  of a nonempty closed difference shape are attained. Empty shapes must be
+  handled before this classifier is called.
+
+  @satisfies PPL-SPEC-001157
+*/
+inline Poly_Con_Relation
+constraint_endpoint_relation(const mpq_class* lower, const mpq_class* upper,
+                              bool equality, bool strict) {
+  if (lower && upper && *lower == 0 && *upper == 0) {
+    return Poly_Con_Relation::saturates()
+      && (strict ? Poly_Con_Relation::is_disjoint()
+                 : Poly_Con_Relation::is_included());
+  }
+  if (equality) {
+    return (lower && *lower > 0) || (upper && *upper < 0)
+      ? Poly_Con_Relation::is_disjoint()
+      : Poly_Con_Relation::strictly_intersects();
+  }
+  if (lower && (strict ? *lower > 0 : *lower >= 0)) {
+    return Poly_Con_Relation::is_included();
+  }
+  if (upper && (strict ? *upper <= 0 : *upper < 0)) {
+    return Poly_Con_Relation::is_disjoint();
+  }
+  return Poly_Con_Relation::strictly_intersects();
+}
+
+/*! \brief Refines cached integer octagonal extrema before classification.
+
+  \param get_bound     Getter for an exactly triangle-closed native cache.
+  \param from          Source of the normalized negative affine side.
+  \param to            Target of the normalized negative affine side.
+  \param threshold     Already computed normalized constraint threshold.
+  \param upper_finite  Whether upper holds the exact native direct bound.
+  \param lower_finite  Whether lower holds the opposite native direct bound.
+  \param upper         Borrowed direct bound, overwritten by affine minimum.
+  \param lower         Borrowed opposite bound, overwritten by affine maximum.
+  \param first         Distinct exclusive rational scratch.
+  \param second        Distinct exclusive rational scratch.
+  \param equality      Whether the constraint is an equality to zero.
+  \param strict        Whether the inequality excludes zero.
+  \return The exact relation over real-valued coordinates.
+
+  Exact unbounded integer arithmetic preserves triangle closure: taking the
+  ceiling of exact strong bounds preserves each triangle inequality. Native
+  rows already are exact shortest-path rows. Refine their direct bounds with
+  (d(i,ci)+d(cj,j))/2 without integer rounding. Classification uses threshold
+  minus the normalized negative affine side, a positive multiple of the
+  constraint expression, including its doubled unary encoding. Existing
+  direct-bound conversions and threshold arithmetic are reused. A constant
+  number of rational operations and four borrowed scratch values suffice;
+  no path vector, potential or additional temporary holder is constructed.
+
+  @satisfies PPL-SPEC-001157
+*/
+template <typename Get_Bound>
+Poly_Con_Relation
+cached_integer_octagonal_constraint_relation(
+  const Get_Bound& get_bound, dimension_type from, dimension_type to,
+  const mpq_class& threshold, bool upper_finite, bool lower_finite,
+  mpq_class& upper, mpq_class& lower, mpq_class& first, mpq_class& second,
+  bool equality, bool strict) {
+  const auto refine_endpoint = [&](dimension_type i, dimension_type j,
+                                    bool finite, mpq_class& out) {
+    const auto& left = get_bound(i, i ^ 1);
+    const auto& right = get_bound(j ^ 1, j);
+    if (!is_plus_infinity(left) && !is_plus_infinity(right)) {
+      assign_r(first, left, ROUND_NOT_NEEDED);
+      assign_r(second, right, ROUND_NOT_NEEDED);
+      first += second;
+      first /= 2;
+      if (!finite || first < out) {
+        out = first;
+      }
+      finite = true;
+    }
+    return finite;
+  };
+  upper_finite = refine_endpoint(from, to, upper_finite, upper);
+  lower_finite = refine_endpoint(to, from, lower_finite, lower);
+  if (upper_finite) {
+    upper = threshold - upper;
+  }
+  if (lower_finite) {
+    lower += threshold;
+  }
+  return constraint_endpoint_relation(upper_finite ? &upper : nullptr,
+                                        lower_finite ? &lower : nullptr,
+                                        equality, strict);
 }
 
 } // namespace Shape_Congruence_Queries

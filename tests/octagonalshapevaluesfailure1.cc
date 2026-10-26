@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #if defined(__unix__) || defined(__APPLE__)
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -204,6 +205,94 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
   return !left && WIFEXITED(status) && WEXITSTATUS(status) == 0 && record.valid;
 }
 #endif
+[[maybe_unused]] Record witness_operation(unsigned form, bool observe,
+                                         long position) {
+  const unsigned n = form == 0 ? 1 : 2;
+  std::vector<O::Linear> rows{{std::vector<int>(n), -1, 0}};
+  rows[0].a[0] = 2;
+  if (n == 2)
+    rows.push_back({{0, 1}, 0, 0});
+  const auto expected = O::V::halfspaces(n, rows);
+  const auto cs = O::constraints(n, rows);
+  const B source(cs);
+  if (source.is_empty())
+    throw std::logic_error("Unexpected empty optimizing source.");
+  Linear_Expression objective{Variable(0)};
+  if (n == 2)
+    objective += Variable(1);
+  const Linear_Expression saved_objective(objective);
+  Coefficient numerator(17), denominator(19);
+  bool attained = false, found = false;
+  Generator witness = point();
+  Record record{};
+  const auto start = std::chrono::steady_clock::now();
+  {
+    std::optional<Box_Allocation::Observe> observation;
+    if (observe)
+      observation.emplace();
+    Box_Allocation::fail_after = observe ? position : -1;
+    try {
+      found = source.maximize(objective, numerator, denominator, attained,
+                              witness);
+      record.completed = true;
+    } catch (const std::bad_alloc&) {
+    }
+    record.injected = observe && Box_Allocation::fail_after < 0;
+    if (observe && record.completed && !record.injected)
+      record.sites = position - Box_Allocation::fail_after;
+    Box_Allocation::fail_after = -1;
+  }
+  record.microseconds = std::chrono::duration_cast<std::chrono::microseconds>(
+                            std::chrono::steady_clock::now() - start).count();
+  record.valid = source.OK() && O::matches(source, n, expected) &&
+                 objective.is_equal_to(saved_objective);
+  if (record.completed) {
+    record.valid = record.valid && found && attained && denominator > 0 &&
+                   O::rational(numerator, denominator) == mpq_class(1, 2) &&
+                   witness.is_point() && witness.space_dimension() == n;
+    if (record.valid) {
+      for (unsigned i = 0; i < n; ++i)
+        record.valid = record.valid &&
+            O::rational(witness.coefficient(Variable(i)), witness.divisor()) ==
+                (i == 0 ? mpq_class(1, 2) : mpq_class(0));
+    }
+  }
+  record.retained = Box_Allocation::live_bytes();
+  return record;
+}
+
+/*! @verifies PPL-SPEC-001160 Checks measured optimizing-witness allocation
+    frontiers, exact singleton coordinates and values on completion, source
+    preservation and owned-resource cleanup after shared pools are destroyed. */
+[[maybe_unused]] bool optimizing_witness_constructor_failure_frontiers(
+    const char* executable) {
+#if defined(__unix__) || defined(__APPLE__)
+  const long limit = std::numeric_limits<long>::max();
+  for (unsigned form = 0; form != 2; ++form) {
+    for (bool warm : {false, true}) {
+      Record measured{};
+      if (!child(executable, 1, form, warm, limit, measured) ||
+          !measured.completed || measured.injected || measured.sites >= limit)
+        return false;
+      std::fprintf(stderr, "witness%u warm%u sites%ld\n", form,
+                   unsigned(warm), measured.sites);
+      for (long position = 0; position <= measured.sites; ++position) {
+        Record attempt{};
+        if (!child(executable, 1, form, warm, position, attempt) ||
+            (position < measured.sites && !attempt.injected) ||
+            (position == measured.sites &&
+             (!attempt.completed || attempt.injected)))
+          return false;
+      }
+    }
+  }
+  return true;
+#else
+  (void)executable;
+  return false;
+#endif
+}
+
 } // namespace
 /*! @verifies PPL-SPEC-001146
     @verifies PPL-SPEC-001147
@@ -224,15 +313,21 @@ int main(int argc, char** argv) {
     if (std::atexit(check_process_pool_cleanup) != 0)
       return 2;
     initialize();
+    const unsigned family = unsigned(std::strtoul(argv[2], nullptr, 10));
+    const auto selected_operation = [family](unsigned form, bool observe,
+                                             long position) {
+      return family == 1 ? witness_operation(form, observe, position)
+                         : operation(form, observe, position);
+    };
     const unsigned form = unsigned(std::strtoul(argv[3], nullptr, 10));
     const bool warm = std::strtoul(argv[4], nullptr, 10) != 0;
     const long position = std::strtol(argv[5], nullptr, 10);
     if (warm) {
-      const auto prior = operation(form, false, 0);
+      const auto prior = selected_operation(form, false, 0);
       if (!prior.valid || !prior.completed)
         return 6;
     }
-    const auto record = operation(form, true, position);
+    const auto record = selected_operation(form, true, position);
     finalize();
     const int fd = int(std::strtol(argv[6], nullptr, 10));
     return write_record(fd, record) && record.valid ? 0 : 3;
@@ -260,6 +355,8 @@ int main(int argc, char** argv) {
           return 5;
       }
     }
+  if (!optimizing_witness_constructor_failure_frontiers(argv[0]))
+    return 7;
   return 0;
 #endif
 }

@@ -28,6 +28,12 @@ for their admitted signed infinities. ``infinity_sign(x)`` shall return
 for finite values and NaN. A representation reserved only by another
 policy shall not be interpreted as special under the source's own policy.
 
+``is_integer(x)`` shall return true for every finite native integer and each
+admitted signed infinity, and false for an admitted NaN. It shall recognize
+membership in the extended integral domain
+:math:`\mathbb{Z} \cup \{-\infty,+\infty\}`. Ordinary membership in
+:math:`\mathbb{Z}` shall additionally require excluding both infinities.
+
 For a checked source, ``classify(nan, inf, sign)`` shall apply these rules
 in order:
 
@@ -61,6 +67,7 @@ Public header: ``<ppl.hh>``; effective query instantiations in
    bool is_minus_infinity(const N& x);
    bool is_plus_infinity(const N& x);
    int infinity_sign(const N& x);
+   bool is_integer(const N& x);
 
 For an admitted ``Checked_Number`` source, the member interface shall be:
 
@@ -72,7 +79,8 @@ For an admitted ``Checked_Number`` source, the member interface shall be:
 RATIONALE: >>>
 A native bit pattern can denote a finite endpoint under one policy and a
 special value under another. Classification must honor the selected policy
-and the requested information.
+and the requested information. Extended integrality includes admitted
+infinities while distinguishing NaN from integer values.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check all eleven storage types and reserved-value policy combinations,
@@ -80,6 +88,7 @@ including every eight-bit payload and larger finite/reserved boundaries.
 Use independent literal policy/representation oracles, all eight Boolean
 classification requests, default arguments and raw/checked predicates.
 Check negative infinity in unsigned storage, NaN request precedence,
+extended integrality of finite values and admitted infinities, NaN rejection,
 source preservation and hardware independence without initialization.
 <<<
 SOURCE: >>>
@@ -122,6 +131,13 @@ for their admitted signed infinities. ``infinity_sign(x)`` shall return
 for finite values and NaN. A representation reserved only by another
 policy shall not be interpreted as special under the source's own policy.
 
+``is_integer(x)`` shall return true for every finite ``mpz_class`` value,
+for a finite canonical ``mpq_class`` exactly when its denominator is one,
+and for each admitted signed infinity. It shall return false for an admitted
+NaN. It shall recognize the extended integral domain
+:math:`\mathbb{Z} \cup \{-\infty,+\infty\}`; ordinary membership in
+:math:`\mathbb{Z}` shall additionally require excluding both infinities.
+
 For a checked source, ``classify(nan, inf, sign)`` shall apply these rules
 in order:
 
@@ -161,6 +177,7 @@ Public header: ``<ppl.hh>``; effective query instantiations in
    bool is_minus_infinity(const N& x);
    bool is_plus_infinity(const N& x);
    int infinity_sign(const N& x);
+   bool is_integer(const N& x);
 
 For an admitted ``Checked_Number`` source, the member interface shall be:
 
@@ -172,15 +189,18 @@ For an admitted ``Checked_Number`` source, the member interface shall be:
 RATIONALE: >>>
 GMP finite values and PPL special representations have separate numerical
 domains. Selective classification gives clients the requested sign or class
-without treating an unbounded magnitude as an overflow sentinel.
+without treating an unbounded magnitude as an overflow sentinel. The shared
+extended-integrality convention separates the accepted infinities from NaN
+without confusing ordinary integer membership with extended membership.
 <<<
 VERIFICATION_CRITERIA: >>>
 For both GMP types, check zero, both finite signs, large magnitudes and
 admitted NaN/infinities under every policy combination. Include canonical
 proper fractions and very small nonzero rationals. Check all Boolean
 classification requests, default arguments, raw/checked predicates,
-source representation preservation, no handler calls and hardware
-independence without initialization.
+extended integrality and ordinary finiteness distinctions, source
+representation preservation, no handler calls and hardware independence
+without initialization.
 <<<
 SOURCE: >>>
 ``src/checked_mpz_inlines.hh``; ``src/checked_mpq_inlines.hh``;

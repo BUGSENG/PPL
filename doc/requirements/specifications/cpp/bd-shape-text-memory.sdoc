@@ -233,13 +233,22 @@ remains available after permitted separating whitespace.
 
 Status-word rejection, a truncated or rejected bound matrix, or a truncated
 or rejected redundancy matrix shall return ``false`` when the component
-extractions return normally. Numerical payload rejection shall retain
+extractions return normally. A zero-row bound matrix shall be rejected.
+When reduction certification is present, its matrix shall have the same row
+and column counts as the bound matrix. Inconsistent serialized status
+conditions shall be rejected. Numerical payload rejection shall retain
 [LINK: PPL-SPEC-000762]. Stream masks, numerical policy and recoverable
-resource exceptions shall retain their own propagation channels. Successful
-records shall satisfy the representation and selected-cache invariants
-needed for subsequent valid use; an accepted parse shall not install an
-inconsistent or non-indexable matrix/status combination as a successful
-shape.
+resource exceptions shall retain their own propagation channels.
+
+The successful restoration guarantee assumes a complete valid
+dump-compatible record. Parsing and the stated local checks shall not
+promise exhaustive semantic
+certification of arbitrary syntactically complete text. In particular, an
+assertion-disabled successful parse need not certify every bound or cached
+closure/reduction assertion. Additional representation and cache checks may
+run as debug invariant assertions; their failure need not use the
+``false``-return channel. Semantic queries or further shape operations shall
+require a valid complete representation.
 
 Rounded or bounded coefficient profiles may discard serialized reduction
 certification and recheck a serialized closed feasibility cache, preserving
@@ -269,10 +278,22 @@ and destination capabilities.
    bool ascii_load(std::istream& stream);
 <<<
 RATIONALE: >>>
-Successful reload must establish the recorded value independently of prior receiver state, while partial input failure has an explicitly weaker guarantee.
+A compatible valid dump establishes the recorded value independently of
+prior receiver state. Local rejection checks protect basic representation
+structure without requiring general cache recomputation on every assertion-disabled
+load. Debug invariant diagnostics and partial input failure retain their
+separate failure channels.
 <<<
 VERIFICATION_CRITERIA: >>>
-Load producer records into receivers of different dimensions, empty/nonempty and cache states; check exact independent set/dimension equality and suffix framing. Exercise each truncated/malformed status and component boundary, forbidden/inexact numeric values, safe structurally inconsistent records, configured stream exceptions and allocation frontiers. Reassign after failed loads before semantic queries; verify destruction and reuse.
+Load valid producer records into receivers of different dimensions,
+empty/nonempty and cache states; check exact independent set/dimension
+equality and suffix framing. Exercise each truncated/malformed status and
+component boundary, zero-row bound matrices, mismatched certified reduction
+dimensions, forbidden/inexact numeric values, configured stream exceptions
+and allocation frontiers. Check arbitrary semantic cache inconsistencies
+separately as debug invariant diagnostics, without requiring their rejection
+as a release parse guarantee. Reassign after failed loads before semantic
+queries; verify destruction and reuse.
 <<<
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``;

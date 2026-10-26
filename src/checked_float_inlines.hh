@@ -242,7 +242,7 @@ is_pinf_float(const T v) {
 
 
 /*! @satisfies PPL-SPEC-000323 Recognizes finite integral native values
-    and rejects quiet NaNs. */
+    and both signed infinities, and rejects quiet NaNs. */
 template <typename Policy, typename T>
 inline bool
 is_int_float(const T v) {
@@ -319,7 +319,7 @@ inline Result
 round_lt_float(To& to, Rounding_Dir dir) {
   if (round_down(dir)) {
     pred_float(to);
-    return V_GT;
+    return Float<To>(to).u.binary.inf_sign() < 0 ? V_GT_MINUS_INFINITY : V_GT;
   }
   return V_LT;
 }
@@ -333,7 +333,7 @@ inline Result
 round_gt_float(To& to, Rounding_Dir dir) {
   if (round_up(dir)) {
     succ_float(to);
-    return V_LT;
+    return Float<To>(to).u.binary.inf_sign() > 0 ? V_LT_PLUS_INFINITY : V_LT;
   }
   return V_GT;
 }
@@ -373,6 +373,9 @@ prepare_inexact(Rounding_Dir dir) {
 template <typename Policy>
 inline Result
 result_relation(Rounding_Dir dir) {
+  if (round_not_needed(dir) && round_strict_relation(dir)) {
+    return V_EQ;
+  }
   if (Policy::check_fpu_inexact
       && !round_not_needed(dir) && round_strict_relation(dir)) {
     switch (fpu_check_inexact()) {
@@ -403,6 +406,20 @@ result_relation(Rounding_Dir dir) {
       return V_LGE;
     }
   }
+}
+
+/*! Combines the selected native relation with the computed value's class.
+    @satisfies PPL-SPEC-000346 Classifies native narrowing range results.
+    @satisfies PPL-SPEC-000484 Classifies finite-source binary arithmetic results.
+    @satisfies PPL-SPEC-000523 Classifies finite-source accumulation results. */
+template <typename Policy, typename T>
+inline Result
+result_relation(const T& value, Rounding_Dir dir) {
+  const Result relation = result_relation<Policy>(dir);
+  const int infinity_sign = Float<T>(value).u.binary.inf_sign();
+  return relation | static_cast<Result>(infinity_sign < 0 ? VC_MINUS_INFINITY
+                                       : infinity_sign > 0 ? VC_PLUS_INFINITY
+                                       : VC_NORMAL);
 }
 
 /*! @satisfies PPL-SPEC-000343 Assigns a finite native value exactly to a
@@ -444,7 +461,7 @@ assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
     limit_precision(to);
     fpu_restore_rounding_direction(old);
   }
-  return result_relation<To_Policy>(dir);
+  return result_relation<To_Policy>(to, dir);
 }
 
 /*! @satisfies PPL-SPEC-000343 Selects native exact format assignment.
@@ -572,7 +589,7 @@ add_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<To_Policy>(to)) {
     return V_NAN;
   }
-  return result_relation<To_Policy>(dir);
+  return result_relation<To_Policy>(to, dir);
 }
 
 /*! @satisfies PPL-SPEC-000481 Computes the rounded difference of finite native values.
@@ -606,7 +623,7 @@ sub_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<To_Policy>(to)) {
     return V_NAN;
   }
-  return result_relation<To_Policy>(dir);
+  return result_relation<To_Policy>(to, dir);
 }
 
 /*! @satisfies PPL-SPEC-000482 Computes the rounded finite native product.
@@ -642,7 +659,7 @@ mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<To_Policy>(to)) {
     return V_NAN;
   }
-  return result_relation<To_Policy>(dir);
+  return result_relation<To_Policy>(to, dir);
 }
 
 /*! @satisfies PPL-SPEC-000483 Computes finite native division by a nonzero value.
@@ -679,7 +696,7 @@ div_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<To_Policy>(to)) {
     return V_NAN;
   }
-  return result_relation<To_Policy>(dir);
+  return result_relation<To_Policy>(to, dir);
 }
 
 template <typename From>
@@ -1268,7 +1285,7 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<To_Policy>(to)) {
     return V_NAN;
   }
-  return result_relation<To_Policy>(dir);
+  return result_relation<To_Policy>(to, dir);
 }
 
 /*! @satisfies PPL-SPEC-000522 Bounds the complete native accumulated difference.
@@ -1318,7 +1335,7 @@ sub_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<To_Policy>(to)) {
     return V_NAN;
   }
-  return result_relation<To_Policy>(dir);
+  return result_relation<To_Policy>(to, dir);
 }
 
 /*! @satisfies PPL-SPEC-000506 Extracts an exact rational native quotient operand. */

@@ -1,0 +1,783 @@
+[DOCUMENT]
+TITLE: C++ octagonal coordinate transformations
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001198
+TITLE: Unrestricted octagonal coordinate extension
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For entry set :math:`X\subseteq\mathbb{R}^n`,
+``add_space_dimensions_and_embed(m)`` shall produce exactly
+:math:`X\times\mathbb{R}^m` in dimension :math:`n+m`. Original coordinates
+shall retain their indices and relationships. New coordinates, in positions
+:math:`n,\ldots,n+m-1`, shall be unrestricted. Empty input shall remain
+empty in the larger space. The zero-dimensional universe shall extend to the
+universe. Adding zero coordinates shall preserve the value.
+
+A final dimension exceeding ``max_space_dimension()`` shall throw
+``std::length_error`` before attempting the corresponding matrix allocation.
+The check shall reject a count whose mathematical sum with the current
+dimension exceeds the range of ``dimension_type``; arithmetic wraparound
+shall not turn an excessive request into a smaller successful extension.
+Rejected dimension requests shall preserve the entry set and dimension.
+
+The ordered product with an independently represented second set is specified
+by [LINK: PPL-SPEC-001181].
+
+The supported coefficient profiles, real-set interpretation, initialization,
+numerical-intermediate, native floating-point runtime and synchronization
+conditions of [LINK: PPL-SPEC-001146] shall apply. Supplied coordinate objects
+shall satisfy their own valid-use contracts. Declared numerical, allocation
+and cooperative-abandonment exceptions may propagate. Temporary resources
+acquired by the operation shall be released on exceptional return; the
+receiver shall remain safely destructible, but preservation of its entry
+represented set shall not be inferred unless stated above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   void add_space_dimensions_and_embed(dimension_type m);
+<<<
+RATIONALE: >>>
+Unrestricted extension adjoins free axes while preserving every original relationship.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with an independent halfspace lift whose new coefficients are zero. Include empty, universe and zero-dimensional values, coupled original axes, zero/one/multiple new axes, cached and uncached descriptions, unchanged indices and overflow-sized requests.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/octagonalshapecoordinatesspec1.cc``;
+``tests/octagonalshapecoordinatespublic1.cc``;
+``tests/octagonalshapecoordinateallocationsspec1.cc``;
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapecoordinateoracle.hh``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
+``tests/Octagonal_Shape/addspacedims1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000418
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001199
+TITLE: Zero-fixed octagonal coordinate extension
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For entry set :math:`X\subseteq\mathbb{R}^n`,
+``add_space_dimensions_and_project(m)`` shall produce exactly
+:math:`X\times\{0\}^m` in dimension :math:`n+m`. Original coordinates shall
+retain their indices and relationships. Every new coordinate, in positions
+:math:`n,\ldots,n+m-1`, shall equal zero. Empty input shall remain empty in
+the larger space. The zero-dimensional universe shall extend to the origin.
+Adding zero coordinates shall preserve the value.
+
+A final dimension exceeding ``max_space_dimension()`` shall throw
+``std::length_error`` before attempting the corresponding matrix allocation,
+including a mathematical sum outside the range of ``dimension_type``.
+Rejected dimension requests shall preserve the entry set and dimension.
+Unrestricted extension is specified separately by [LINK: PPL-SPEC-001198].
+
+The supported coefficient profiles, real-set interpretation, initialization,
+numerical-intermediate, native floating-point runtime and synchronization
+conditions of [LINK: PPL-SPEC-001146] shall apply. Supplied coordinate objects
+shall satisfy their own valid-use contracts. Declared numerical, allocation
+and cooperative-abandonment exceptions may propagate. Temporary resources
+acquired by the operation shall be released on exceptional return; the
+receiver shall remain safely destructible, but preservation of its entry
+represented set shall not be inferred unless stated above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   void add_space_dimensions_and_project(dimension_type m);
+<<<
+RATIONALE: >>>
+Extension at zero fixes all new coordinate values and therefore differs from adjoining free axes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Add independent positive and negative zero halfspaces for every new axis and compare complete real sets. Include correlated original axes, empty/universe, zero-dimensional inputs, zero/one/multiple new axes, representation histories and excessive counts without allocating the requested matrix.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/octagonalshapecoordinatesspec1.cc``;
+``tests/octagonalshapecoordinatespublic1.cc``;
+``tests/octagonalshapecoordinateallocationsspec1.cc``;
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapecoordinateoracle.hh``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
+``tests/Octagonal_Shape/addspacedims1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000418
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001200
+TITLE: Existential removal of selected octagonal coordinates
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For entry set :math:`X\subseteq\mathbb{R}^n` and selected entry indices
+:math:`S`, ``remove_space_dimensions(vars)`` shall existentially eliminate
+those coordinates. If :math:`i_0<\cdots<i_{m-1}` are the indices outside
+:math:`S`, the concrete result shall be
+
+.. math::
+
+   \{(x_{i_0},\ldots,x_{i_{m-1}})\mid x\in X\}\subseteq\mathbb{R}^m.
+
+Survivors shall be compacted in that ascending order. Removing no coordinates
+shall preserve the value. Removing a constrained coordinate shall retain
+relationships implied between surviving coordinates, subject to the stated
+numerical precision.
+
+With exact computational arithmetic, including exact halving where needed,
+the result shall equal that projection. For rounded profiles the result shall
+contain it; closure and bound rounding may yield a less precise enclosure.
+Integral bound storage shall retain its real-set interpretation, including
+half-integral points. Empty input shall remain empty in the resulting ambient
+dimension; a nonempty set projected onto no coordinates shall become the
+zero-dimensional universe.
+
+Every selected index shall be inside the entry space. An out-of-space
+selection shall throw ``std::invalid_argument`` before changing the represented
+set or dimension, including for empty input. The ``Variables_Set`` argument
+shall remain unchanged.
+
+The supported coefficient profiles, real-set interpretation, initialization,
+numerical-intermediate, native floating-point runtime and synchronization
+conditions of [LINK: PPL-SPEC-001146] shall apply. Supplied coordinate objects
+shall satisfy their own valid-use contracts. Declared numerical, allocation
+and cooperative-abandonment exceptions may propagate. Temporary resources
+acquired by the operation shall be released on exceptional return; the
+receiver shall remain safely destructible, but preservation of its entry
+represented set shall not be inferred unless stated above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   void remove_space_dimensions(const Variables_Set& vars);
+<<<
+RATIONALE: >>>
+Existential projection preserves feasible surviving valuations and cannot be implemented by discarding all clauses mentioning an eliminated coordinate.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently eliminate selected columns from rational halfspaces and compact survivors. Check all/none/nonadjacent selections, retained relations through removed coordinates, signed sums and differences, equalities, half-integral real points, lazy contradictions, empty/universe, cache histories, selection preservation and invalid indices. Require equality for exact arithmetic and containment for rounded profiles.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/octagonalshapecoordinatesspec1.cc``;
+``tests/octagonalshapecoordinatespublic1.cc``;
+``tests/octagonalshapecoordinateallocationsspec1.cc``;
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapecoordinateoracle.hh``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
+``tests/Octagonal_Shape/removespacedims1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001201
+TITLE: Existential removal of trailing octagonal coordinates
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For entry set :math:`X\subseteq\mathbb{R}^n`,
+``remove_higher_space_dimensions(k)`` shall remove indices
+:math:`k,\ldots,n-1` and retain the prefix in its original order. Its concrete
+result shall be
+:math:`\{(x_0,\ldots,x_{k-1})\mid x\in X\}\subseteq\mathbb{R}^k`.
+Calling it with :math:`k=n` shall preserve the value.
+
+With exact computational arithmetic, including exact halving where needed,
+the result shall equal that projection. For rounded profiles the result shall
+contain it; closure and bound rounding may yield a less precise enclosure.
+Integral bound storage shall retain its real-set interpretation, including
+half-integral points. Empty input shall remain empty in the resulting ambient
+dimension; a nonempty set projected onto no coordinates shall become the
+zero-dimensional universe.
+
+The requested prefix length shall satisfy :math:`k\leq n`. A larger value
+shall throw ``std::invalid_argument`` before changing the represented set or
+dimension, including for empty or zero-dimensional input. Selected-coordinate
+removal is specified by [LINK: PPL-SPEC-001200].
+
+The supported coefficient profiles, real-set interpretation, initialization,
+numerical-intermediate, native floating-point runtime and synchronization
+conditions of [LINK: PPL-SPEC-001146] shall apply. Supplied coordinate objects
+shall satisfy their own valid-use contracts. Declared numerical, allocation
+and cooperative-abandonment exceptions may propagate. Temporary resources
+acquired by the operation shall be released on exceptional return; the
+receiver shall remain safely destructible, but preservation of its entry
+represented set shall not be inferred unless stated above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   void remove_higher_space_dimensions(dimension_type k);
+<<<
+RATIONALE: >>>
+Prefix projection retains implied constraints between lower-index coordinates while removing only the declared suffix.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently project raw rational halfspaces onto every prefix, including zero and the full entry length. Check signed constraints mediated by removed axes, half-integral values, empty/lazy-empty and universe, representation histories, repeated projections and invalid prefix lengths. Check exact equality and rounded containment according to the contract.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/octagonalshapecoordinatesspec1.cc``;
+``tests/octagonalshapecoordinatespublic1.cc``;
+``tests/octagonalshapecoordinateallocationsspec1.cc``;
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapecoordinateoracle.hh``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
+``tests/Octagonal_Shape/removespacedims1.cc``;
+``tests/Octagonal_Shape/addspacedims1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001202
+TITLE: Injective partial remapping of octagonal coordinates
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``map_space_dimensions(mapping)`` shall existentially discard entry
+coordinates outside the mapping domain and place each retained coordinate
+:math:`i` at target index :math:`f(i)`. For a positive-dimensional receiver,
+the admitted mapping shall be a partial injection from
+:math:`\{0,\ldots,n-1\}` with image exactly :math:`\{0,\ldots,m-1\}` for
+some :math:`m\leq n`. The concrete result shall be
+
+.. math::
+
+   \{(x_{f^{-1}(0)},\ldots,x_{f^{-1}(m-1)})\mid x\in X\}.
+
+The result shall have dimension :math:`m`. An empty mapping shall project to
+the zero-dimensional value. A permutation shall retain all renamed
+relationships; an identity mapping shall preserve the value. The exactness,
+rounded enclosure and empty-set guarantees of [LINK: PPL-SPEC-001200] shall
+apply to the projection part.
+
+The mapping type shall supply logically const ``has_empty_codomain()``,
+``max_in_codomain()`` and ``maps(i,j)`` queries with the meanings of [LINK:
+PPL-SPEC-000004], [LINK: PPL-SPEC-000005] and [LINK: PPL-SPEC-000006].
+Queries shall describe one stable mapping throughout the call. A
+zero-dimensional receiver shall remain unchanged without querying the
+mapping. Otherwise ``has_empty_codomain()`` shall be queried first; when it
+returns ``true``, neither remaining query shall be called. For a nonempty
+image the maximum query shall precede individual mapping queries. No fixed
+count or order of ``maps`` queries shall be required. The mapping's value
+shall remain unchanged apart from effects explicitly permitted by its query
+contract.
+
+Violating injectivity, source bounds, the contiguous-image condition or query
+consistency shall be outside admitted use. In particular, output-index holes
+shall not denote newly introduced free coordinates. Exceptions from mapping
+queries shall propagate; no rollback of the receiver shall be inferred after
+such an exception.
+
+The supported coefficient profiles, real-set interpretation, initialization,
+numerical-intermediate, native floating-point runtime and synchronization
+conditions of [LINK: PPL-SPEC-001146] shall apply. Supplied coordinate objects
+shall satisfy their own valid-use contracts. Declared numerical, allocation
+and cooperative-abandonment exceptions may propagate. Temporary resources
+acquired by the operation shall be released on exceptional return; the
+receiver shall remain safely destructible, but preservation of its entry
+represented set shall not be inferred unless stated above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   template <typename Partial_Function>
+   void map_space_dimensions(const Partial_Function& mapping);
+<<<
+RATIONALE: >>>
+Projection and a one-to-one coordinate relabeling preserve coordinate identity; a contiguous output image makes the resulting ambient dimension unambiguous.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent projection followed by column permutation for every valid partial injection on small dimensions, including sparse domains, reversed and cyclic orders, all/none retention, correlated halfspaces and cache histories. Check the query protocol with a recording mapping, no queries for zero dimensions and no maximum/maps query for an empty image. Inject query exceptions and verify propagation, temporary cleanup and safe replacement/retry. Review invalid-map preconditions without invoking undefined mappings.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/octagonalshapecoordinatesspec1.cc``;
+``tests/octagonalshapecoordinatespublic1.cc``;
+``tests/octagonalshapecoordinateallocationsspec1.cc``;
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapecoordinateoracle.hh``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
+``tests/Octagonal_Shape/mapspacedims1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000419
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000141
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001203
+TITLE: Octagonal coordinate expansion by independent fibers
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an existing entry coordinate :math:`v<n`,
+``expand_space_dimension(var,m)`` shall append coordinates in positions
+:math:`n,\ldots,n+m-1`, retaining the original coordinate positions. Let
+:math:`X\subseteq\mathbb{R}^n` be the entry set and let
+:math:`u[v\leftarrow a]` denote replacing coordinate :math:`v` of the
+old-coordinate prefix of :math:`u` by :math:`a`. The declared octagonal result
+shall be the independent-fiber relation
+
+.. math::
+
+   \left\{u\in\mathbb{R}^{n+m}\ \mid
+   (u_0,\ldots,u_{n-1})\in X\ \land
+   \bigwedge_{j=n}^{n+m-1}u[v\leftarrow u_j]\in X\right\}.
+
+Each replica shall reproduce the selected coordinate's restrictions against
+retained original coordinates. Equality with the original coordinate or
+between replicas shall hold only when implied by those restrictions. The
+result shall contain the generic common-replica expansion relation in [LINK:
+PPL-LLR-000444]. The displayed relation is itself octagonal. Exact copying of
+admitted entry bounds shall preserve it; delegated computational rounding
+shall retain the numerical guarantees of [LINK: PPL-SPEC-001146].
+
+Empty input shall remain empty. Zero replicas shall preserve the value after
+validating ``var``. An out-of-space variable shall throw
+``std::invalid_argument``, including for empty input or zero replicas. A final
+dimension above ``max_space_dimension()`` shall throw ``std::length_error``,
+including a count whose mathematical sum with the current dimension would
+exceed ``dimension_type``. These rejected requests shall preserve the entry
+set and dimension.
+
+The supported coefficient profiles, real-set interpretation, initialization,
+numerical-intermediate, native floating-point runtime and synchronization
+conditions of [LINK: PPL-SPEC-001146] shall apply. Supplied coordinate objects
+shall satisfy their own valid-use contracts. Declared numerical, allocation
+and cooperative-abandonment exceptions may propagate. Temporary resources
+acquired by the operation shall be released on exceptional return; the
+receiver shall remain safely destructible, but preservation of its entry
+represented set shall not be inferred unless stated above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   void expand_space_dimension(Variable var, dimension_type m);
+<<<
+RATIONALE: >>>
+Independent fibers retain relationships with other coordinates while allowing distinct admissible values for the original coordinate and each replica.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently substitute each new coordinate for the selected axis in source halfspaces, conjoin with the lifted entry set and compare all real constraints. Check multiple replicas taking different values, unary limits, signed correlations with retained axes, forced equalities, empty/universe, cache histories, zero replicas and invalid/oversized requests.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
+GopanDMDRS04 | Sections 4.2-4.5, background on summarized-dimension expansion and folding.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/octagonalshapecoordinatesspec1.cc``;
+``tests/octagonalshapecoordinatespublic1.cc``;
+``tests/octagonalshapecoordinateallocationsspec1.cc``;
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapecoordinateoracle.hh``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
+``tests/Octagonal_Shape/expandspacedim1.cc``;
+``tests/Octagonal_Shape/dimensionlimits1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000418
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001204
+TITLE: Alternative-coordinate folding of octagonal values
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``fold_space_dimensions(vars,dest)`` shall combine the alternatives obtained
+by retaining the entry destination value or choosing the value of any entry
+coordinate in ``vars`` for that destination, then existentially remove every
+folded coordinate. Surviving indices, including the destination's resulting
+index, shall be compacted in ascending original order. Other surviving
+coordinates shall retain their entry meanings within each alternative.
+
+With exact computational arithmetic, including exact halving where needed,
+the result shall be the least closed octagonal enclosure of the union of
+those alternatives: each signed unary or binary bound shall be its supremum
+over that union. The union may be nonconvex. Rounded profiles shall produce a
+sound enclosure with the numerical guarantees of [LINK: PPL-SPEC-001146];
+they need not produce the least octagonal enclosure. Empty input shall remain
+empty in the reduced ambient dimension. Empty ``vars`` shall preserve the
+value after checking the destination.
+
+The destination and every folded coordinate shall belong to the entry space,
+and the destination shall not be in ``vars``. An invalid coordinate or a
+selection containing the destination shall throw ``std::invalid_argument``
+before changing the entry set or dimension. This validation shall also apply
+to empty input. The ``Variables_Set`` selection shall remain unchanged.
+
+The supported coefficient profiles, real-set interpretation, initialization,
+numerical-intermediate, native floating-point runtime and synchronization
+conditions of [LINK: PPL-SPEC-001146] shall apply. Supplied coordinate objects
+shall satisfy their own valid-use contracts. Declared numerical, allocation
+and cooperative-abandonment exceptions may propagate. Temporary resources
+acquired by the operation shall be released on exceptional return; the
+receiver shall remain safely destructible, but preservation of its entry
+represented set shall not be inferred unless stated above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
+<<<
+RATIONALE: >>>
+Folding summarizes alternative source values at one retained coordinate and then projects away the folded axes; a closed convex enclosure can fill gaps between alternatives.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently project each possible destination-substitution alternative and take the maximum rational support for every signed octagonal normal. Include destination positions before, between and after folded axes, multiple folds, coupled coordinates, disjoint interval alternatives, empty/universe, zero selections, representation histories, rounded profiles and invalid selections. Check the selection is unchanged.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
+GopanDMDRS04 | Sections 4.2-4.5, background on summarized-dimension expansion and folding.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/octagonalshapecoordinatesspec1.cc``;
+``tests/octagonalshapecoordinatespublic1.cc``;
+``tests/octagonalshapecoordinateallocationsspec1.cc``;
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapecoordinateoracle.hh``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
+``tests/Octagonal_Shape/foldspacedims1.cc``;
+``tests/Octagonal_Shape/expandspacedim1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001205
+TITLE: Dimension-preserving forgetting of octagonal coordinates
+STATUS: DRAFT
+COMPONENT: OCTAGONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For entry set :math:`X\subseteq\mathbb{R}^n` and selected indices
+:math:`S`, ``unconstrain(vars)`` shall retain ambient dimension :math:`n` and
+have concrete result
+
+.. math::
+
+   \{y\in\mathbb{R}^n\mid
+      \exists x\in X\;\forall i\notin S:\ y_i=x_i\}.
+
+``unconstrain(var)`` shall have the same meaning for the singleton selection
+containing ``var``. Retained coordinates shall keep their original indices;
+selected coordinates shall be free. Relationships implied between retained
+coordinates shall be preserved with the declared projection precision.
+
+With exact computational arithmetic, including exact halving where needed,
+the result shall equal this cylindrification. Rounded profiles shall contain
+it and may be less precise through closure and bound rounding. Empty input
+shall remain empty; forgetting every coordinate of a nonempty input shall
+produce the universe in the same ambient dimension. Forgetting no coordinates
+shall preserve the value, including in zero dimensions. Integer storage
+shall still describe real points, including half-integral points.
+
+Every selected coordinate shall belong to the entry space. An out-of-space
+variable or selection shall throw ``std::invalid_argument`` before changing
+the represented set or ambient dimension, including for empty input. The
+``Variables_Set`` argument shall remain unchanged. Coordinate removal, which
+also changes dimension, is specified by [LINK: PPL-SPEC-001200].
+
+The supported coefficient profiles, real-set interpretation, initialization,
+numerical-intermediate, native floating-point runtime and synchronization
+conditions of [LINK: PPL-SPEC-001146] shall apply. Supplied coordinate objects
+shall satisfy their own valid-use contracts. Declared numerical, allocation
+and cooperative-abandonment exceptions may propagate. Temporary resources
+acquired by the operation shall be released on exceptional return; the
+receiver shall remain safely destructible, but preservation of its entry
+represented set shall not be inferred unless stated above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; members of
+``Parma_Polyhedra_Library::Octagonal_Shape<T>``:
+
+.. code-block:: cpp
+
+   void unconstrain(Variable var);
+   void unconstrain(const Variables_Set& vars);
+<<<
+RATIONALE: >>>
+Forgetting eliminates selected values existentially and then restores free positions, preserving the identities of all retained coordinates.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently eliminate selected columns and restore unconstrained columns at their original indices. Check both overloads, all/none/single/nonadjacent selections, retained signed relations mediated by forgotten axes, half-integral points, empty/lazy-empty, universe, zero dimensions, cache histories, unchanged selections and invalid dimensions. Require equality only under the exact-arithmetic guarantee and containment otherwise.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
+<<<
+SOURCE: >>>
+``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
+``src/Octagonal_Shape_templates.hh``;
+``tests/octagonalshapecoordinatesspec1.cc``;
+``tests/octagonalshapecoordinatespublic1.cc``;
+``tests/octagonalshapecoordinateallocationsspec1.cc``;
+``tests/boxallocationfixture.hh``;
+``tests/octagonalshapecoordinateoracle.hh``;
+``tests/octagonalshapeoperationoracle.hh``;
+``tests/octagonalshapevalueoracle.hh``;
+``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
+``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
+``tests/Octagonal_Shape/unconstrain1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000443
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

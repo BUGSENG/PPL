@@ -296,13 +296,15 @@ source independence and output affine dimension. Use rational source intervals
 and supported target profiles.
 <<<
 SOURCE: >>>
+``src/Shape_Conversion_Support.hh``;
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
 ``src/BD_Shape_templates.hh``; ``tests/bdshapeconversionsspec1.cc``;
 ``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
 ``tests/boxallocationfixture.hh``; ``tests/bdshapeconversionspublic1.cc``;
 ``tests/BD_Shape/frombox1.cc``;
-``tests/BD_Shape/dimensionlimits1.cc``.
+``tests/BD_Shape/dimensionlimits1.cc``;
+``tests/BD_Shape/supportconversion1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -408,13 +410,15 @@ BagnaraHZ08SCP | Section 2.4, equation (1) and parameter representation (PDF pag
 BagnaraDHMZ07 | Section 3, The Generator Representation (PDF page index 7, zero-based).
 <<<
 SOURCE: >>>
+``src/Shape_Conversion_Support.hh``;
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
 ``src/BD_Shape_templates.hh``; ``tests/bdshapeconversionsspec1.cc``;
 ``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
 ``tests/boxallocationfixture.hh``; ``tests/bdshapeconversionspublic1.cc``;
 ``tests/BD_Shape/fromgrid1.cc``;
-``tests/BD_Shape/dimensionlimits1.cc``.
+``tests/BD_Shape/dimensionlimits1.cc``;
+``tests/BD_Shape/supportconversion1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

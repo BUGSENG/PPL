@@ -573,12 +573,13 @@ RATIONALE: >>>
 A logical result can carry a definite shape or defer the decision to the represented endpoints. Explicit shape claims and scalar endpoint results are different protocols.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check definite empty/nonempty shape records, uncertain alternative sets, status-only records and combined status flags on empty, finite nonempty and universe intervals, preserving the receiver and comparing deferred answers with independent set emptiness.
+Check definite empty/nonempty shape records, uncertain alternative sets, status-only records and combined status flags on empty, finite nonempty and universe intervals, preserving the receiver and comparing deferred answers with independent set emptiness. Check all nine-bit input words and uncertain records produced by scalar assignment and ignored endpoint-extension descriptors on empty and nonempty receivers.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
 ``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
-``tests/intervalvaluesspec1.cc``.
+``tests/intervalvaluesspec1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

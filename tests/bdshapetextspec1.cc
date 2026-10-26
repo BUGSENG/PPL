@@ -31,6 +31,12 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 #include <type_traits>
 #include <vector>
+#if !defined(NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+#include <cerrno>
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 namespace Parma_Polyhedra_Library {
 struct BD_Shape_Status_Test_Access {
@@ -787,6 +793,192 @@ bool additional_presentation_and_invariant_states() {
   }
   return okay;
 }
+std::string compose_record(const Parsed_Record& value) {
+  std::ostringstream out;
+  for (const auto& word : value.status)
+    out << word << ' ';
+  out << '\n' << value.matrix_size << '\n';
+  for (unsigned i = 0; i < value.matrix_size; ++i) {
+    for (unsigned j = 0; j < value.matrix_size; ++j)
+      out << value.bounds[i * value.matrix_size + j] << ' ';
+    out << '\n';
+  }
+  out << '\n' << value.mask_rows << " x " << value.mask_columns << '\n';
+  for (unsigned i = 0; i < value.mask_rows; ++i) {
+    for (unsigned j = 0; j < value.mask_columns; ++j)
+      out << value.mask[i * value.mask_columns + j] << ' ';
+    out << '\n';
+  }
+  return out.str();
+}
+
+template <typename T> bool replacement_record_profile() {
+  const std::vector<Model> inputs{
+      {0, {}, false},
+      {0, {}, true},
+      {2, {}, false},
+      {2, {}, true},
+      {2, {{{1, 0}, -1, 0}, {{0, 1}, 0, 1}}, false}};
+  for (const auto& model : inputs)
+    for (unsigned history : {0U, 1U, 2U}) {
+      auto source = shape<T>(model, history);
+      const auto text = record(source);
+      for (unsigned prior : {0U, 1U, 2U, 3U, 4U}) {
+        BD_Shape<T> value(prior < 2 ? 0 : 3,
+                          prior == 1 || prior == 2 ? EMPTY : UNIVERSE);
+        if (prior >= 3) {
+          value.add_constraint(Variable(0) <= 9);
+          if (prior == 4)
+            (void)value.minimized_constraints();
+        }
+        std::istringstream in(text + text + " NEXT");
+        if (!value.ascii_load(in) || !matches(value, model) ||
+            !value.ascii_load(in) || !matches(value, model))
+          return false;
+        std::string suffix;
+        if (!(in >> suffix) || suffix != "NEXT" || !matches(source, model))
+          return false;
+      }
+    }
+  return true;
+}
+
+template <typename T> bool local_record_rejection_profile() {
+  const Model model{2, {{{1, 0}, -1, 0}, {{0, 1}, 0, 1}}};
+  const auto source = shape<T>(model, 2);
+  const auto good = record(source);
+  Parsed_Record parsed;
+  if (!parse_record(good, parsed))
+    return false;
+  std::vector<std::string> rejected{"+ZE -EM -SPC -SPR\n0\n0 x 0\n"};
+  for (auto dimensions :
+       {std::pair<unsigned, unsigned>{0, 0}, {2, 3}, {3, 2}}) {
+    auto bad = parsed;
+    bad.status = {{"-ZE", "-EM", "+SPC", "+SPR"}};
+    bad.mask_rows = dimensions.first;
+    bad.mask_columns = dimensions.second;
+    bad.mask.assign(bad.mask_rows * bad.mask_columns, 0);
+    rejected.push_back(compose_record(bad));
+  }
+  const std::vector<std::array<std::string, 4>> invalid_statuses{
+      {{"+ZE", "-EM", "+SPC", "-SPR"}},
+      {{"-ZE", "-EM", "-SPC", "-SPR"}},
+      {{"-ZE", "+EM", "+SPC", "-SPR"}},
+      {{"-ZE", "-EM", "-SPC", "+SPR"}}};
+  for (const auto& status : invalid_statuses) {
+    auto bad = parsed;
+    bad.status = status;
+    rejected.push_back(compose_record(bad));
+  }
+  for (const auto& text : rejected) {
+    BD_Shape<T> value(3, EMPTY);
+    std::istringstream in(text + " NEXT");
+    if (value.ascii_load(in))
+      return false;
+    value = source;
+    if (!matches(value, model))
+      return false;
+    std::istringstream replacement(good + " NEXT");
+    std::string suffix;
+    if (!value.ascii_load(replacement) || !matches(value, model) ||
+        !(replacement >> suffix) || suffix != "NEXT")
+      return false;
+  }
+  return matches(source, model);
+}
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename T> bool native_replacement_record_profile() {
+  Rounding_Scope rounding;
+  return replacement_record_profile<T>() &&
+         local_record_rejection_profile<T>() &&
+         fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
+}
+#endif
+/*! @verifies PPL-SPEC-001139 Checks complete status replacement across
+ * zero/positive dimensions, empty/nonempty receivers and cache histories. */
+bool replacement_status_across_prior_values() {
+  return replacement_record_profile<mpq_class>() &&
+         replacement_record_profile<mpz_class>() &&
+         replacement_record_profile<std::int32_t>();
+}
+
+/*! @verifies PPL-SPEC-001139 Checks local status, zero-row and certified-mask
+ * dimensions, with complete valid replacement before postfailure queries. */
+bool local_record_structure_rejections() {
+  std::ostringstream diagnostics;
+  Cerr_Guard redirect(diagnostics.rdbuf());
+  bool okay = local_record_rejection_profile<mpq_class>() &&
+              local_record_rejection_profile<mpz_class>() &&
+              local_record_rejection_profile<std::int32_t>();
+#if PPL_SUPPORTED_FLOAT
+  okay = native_replacement_record_profile<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = native_replacement_record_profile<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = native_replacement_record_profile<long double>() && okay;
+#endif
+  return okay;
+}
+
+/*! @verifies PPL-SPEC-001139 Checks optional debug cache diagnostics in child
+ * processes; arbitrary semantic cache text has no release rejection promise. */
+bool debug_cache_record_diagnostics() {
+#if !defined(NDEBUG) && (defined(__unix__) || defined(__APPLE__))
+  const Model model{2, {{{1, 0}, -1, 0}, {{0, 1}, 0, 1}}};
+  const auto source = shape<mpq_class>(model, 2);
+  Parsed_Record parsed;
+  if (!parse_record(record(source), parsed))
+    return false;
+  std::vector<std::string> rejected;
+  auto diagonal = parsed;
+  diagonal.bounds[0] = "0";
+  rejected.push_back(compose_record(diagonal));
+  auto unclosed = shape<mpq_class>(model);
+  Parsed_Record stale;
+  if (!parse_record(record(unclosed), stale))
+    return false;
+  stale.status = {{"-ZE", "-EM", "+SPC", "-SPR"}};
+  rejected.push_back(compose_record(stale));
+  auto reduced = parsed;
+  bool changed = false;
+  for (unsigned i = 0; i < reduced.mask_rows && !changed; ++i)
+    for (unsigned j = 0; j < reduced.mask_columns && !changed; ++j)
+      if (i != j && reduced.mask[i * reduced.mask_columns + j] == 0) {
+        reduced.mask[i * reduced.mask_columns + j] = 1;
+        changed = true;
+      }
+  if (!changed)
+    return false;
+  rejected.push_back(compose_record(reduced));
+  for (const auto& text : rejected) {
+    const pid_t child = fork();
+    if (child == -1)
+      return false;
+    if (child == 0) {
+      std::ostringstream diagnostics;
+      Cerr_Guard redirect(diagnostics.rdbuf());
+      BD_Shape<mpq_class> value(0);
+      std::istringstream in(text);
+      try {
+        (void)value.ascii_load(in);
+      } catch (...) {
+        _exit(2);
+      }
+      _exit(0);
+    }
+    int status = 0;
+    pid_t waited;
+    do {
+      waited = waitpid(child, &status, 0);
+    } while (waited == -1 && errno == EINTR);
+    if (waited != child || !WIFSIGNALED(status) || WTERMSIG(status) != SIGABRT)
+      return false;
+  }
+#endif
+  return true;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -800,4 +992,7 @@ DO_TEST(owned_memory);
 DO_TEST(owned_invariant_checks);
 DO_TEST(native_records_and_invariants);
 DO_TEST(additional_presentation_and_invariant_states);
+DO_TEST(replacement_status_across_prior_values);
+DO_TEST(local_record_structure_rejections);
+DO_TEST(debug_cache_record_diagnostics);
 END_MAIN

@@ -131,6 +131,84 @@ f_is_singleton(const T& x) {
 
 } // namespace Interval_NS
 
+/*! \brief Wraps a nonempty interval using a stable refinement.
+
+  \param w
+  The modeled integer width admitted by the public wrapping operation.
+
+  \param r
+  The modeled signed or unsigned representation.
+
+  \param refinement
+  A valid interval or singleton that remains unchanged while this receiver
+  is modified. The public wrapper supplies an independent snapshot when
+  the refinement can borrow receiver storage.
+
+  Computes the modular image and clips it to the refinement,
+  returning the operation's interval result flags. The public operation's
+  numerical, policy, initialization and resource conditions apply.
+
+  @satisfies PPL-SPEC-001042
+*/
+template <typename Boundary, typename Info>
+template <typename From>
+inline typename Enable_If<Is_Singleton<From>::value
+                          || Is_Interval<From>::value, I_Result>::type
+Interval<Boundary, Info>::wrap_assign_stable(
+    Bounded_Integer_Type_Width w, Bounded_Integer_Type_Representation r,
+    const From& refinement) {
+  if (lower_is_boundary_infinity() || upper_is_boundary_infinity()) {
+    return assign(refinement);
+  }
+  PPL_DIRTY_TEMP(Boundary, u);
+  Result result = sub_2exp_assign_r(u, upper(), w, ROUND_UP);
+  if (result_overflow(result) == 0 && u >= lower()) {
+    return assign(refinement);
+  }
+  info().clear();
+  switch (r) {
+  case UNSIGNED:
+    umod_2exp_assign(LOWER, lower(), info(),
+                     LOWER, lower(), info(), w);
+    umod_2exp_assign(UPPER, upper(), info(),
+                     UPPER, upper(), info(), w);
+    break;
+  case SIGNED_2_COMPLEMENT:
+    smod_2exp_assign(LOWER, lower(), info(),
+                     LOWER, lower(), info(), w);
+    smod_2exp_assign(UPPER, upper(), info(),
+                     UPPER, upper(), info(), w);
+    break;
+  default:
+    PPL_UNREACHABLE;
+    break;
+  }
+  if (le(LOWER, lower(), info(), UPPER, upper(), info())) {
+    return intersect_assign(refinement);
+  }
+  if constexpr (!Info::may_be_empty) {
+    if (gt(LOWER, lower(), info(),
+           UPPER, f_upper(refinement), f_info(refinement))) {
+      lower_extend();
+      return intersect_assign(refinement);
+    }
+    if (lt(UPPER, upper(), info(),
+           LOWER, f_lower(refinement), f_info(refinement))) {
+      upper_extend();
+      return intersect_assign(refinement);
+    }
+  }
+  PPL_DIRTY_TEMP(Interval, tmp);
+  tmp.info().clear();
+  Boundary_NS::assign(LOWER, tmp.lower(), tmp.info(),
+                      LOWER, lower(), info());
+  set_unbounded(UPPER, tmp.upper(), tmp.info());
+  tmp.intersect_assign(refinement);
+  lower_extend();
+  intersect_assign(refinement);
+  return join_assign(tmp);
+}
+
 template <typename T>
 inline typename Enable_If<Is_Singleton<T>::value
                           || Is_Interval<T>::value, bool>::type
@@ -471,9 +549,13 @@ Interval<To_Boundary, To_Info>
       if (lt(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x))) {
         return combine(V_EQ, V_EQ);
       }
-      info().clear_boundary_properties(UPPER);
+      const auto& source_info = f_info(x);
+      if (static_cast<const void*>(std::addressof(info()))
+          != static_cast<const void*>(std::addressof(source_info))) {
+        info().clear_boundary_properties(UPPER);
+      }
       Boundary_NS::assign(UPPER, upper(), info(),
-                          UPPER, f_upper(x), f_info(x), true);
+                          UPPER, f_upper(x), source_info, true);
       return I_ANY;
     }
   case LESS_OR_EQUAL:
@@ -491,9 +573,13 @@ Interval<To_Boundary, To_Info>
       if (gt(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x))) {
         return combine(V_EQ, V_EQ);
       }
-      info().clear_boundary_properties(LOWER);
+      const auto& source_info = f_info(x);
+      if (static_cast<const void*>(std::addressof(info()))
+          != static_cast<const void*>(std::addressof(source_info))) {
+        info().clear_boundary_properties(LOWER);
+      }
       Boundary_NS::assign(LOWER, lower(), info(),
-                          LOWER, f_lower(x), f_info(x), true);
+                          LOWER, f_lower(x), source_info, true);
       return I_ANY;
     }
   case GREATER_OR_EQUAL:
@@ -1058,7 +1144,8 @@ Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
     }
   }
   else {
-    return static_cast<I_Result>(assign(UNIVERSE) | I_SINGULARITIES);
+    assign(UNIVERSE);
+    return I_UNIVERSE | I_SINGULARITIES;
   }
   assign_or_swap(lower(), to_lower);
   assign_or_swap(info(), to_info);

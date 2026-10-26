@@ -443,6 +443,9 @@ installcheck-local:
 	    bdshapeaffine bdshapeaffine-manual \
 	    bdshapeconvergence bdshapeconvergence-manual \
 	    bdshapeevolution bdshapeevolution-manual \
+	    octagonalshapeevolution octagonalshapeevolution-manual \
+	    octagonalshapedistance octagonalshapedistance-manual \
+	    octagonalshapetextmemory octagonalshapetextmemory-manual \
 	    bdshapefiltertext bdshapefiltertext-manual \
 	    bdshapedistance bdshapedistance-manual \
 	    octagonalshapevalues octagonalshapevalues-manual \
@@ -529,6 +532,15 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapeevolution) ppl_client_source=bdshapeevolutionpublic1.cc ;; \
 	    bdshapeevolution-manual) ppl_client_source=bdshapeevolutionpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeevolution) ppl_client_source=octagonalshapeevolutionpublic1.cc ;; \
+	    octagonalshapeevolution-manual) ppl_client_source=octagonalshapeevolutionpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapedistance) ppl_client_source=octagonalshapedistancepublic1.cc ;; \
+	    octagonalshapedistance-manual) ppl_client_source=octagonalshapedistancepublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapetextmemory) ppl_client_source=octagonalshapetextmemorypublic1.cc ;; \
+	    octagonalshapetextmemory-manual) ppl_client_source=octagonalshapetextmemorypublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapefiltertext) ppl_client_source=bdshapefiltertextpublic1.cc ;; \
 	    bdshapefiltertext-manual) ppl_client_source=bdshapefiltertextpublic1.cc; \
@@ -1372,4 +1384,186 @@ bdshapedimensionlimits1_LDFLAGS = -static
 octagonalshapedimensionlimits1_SOURCES = Octagonal_Shape/dimensionlimits1.cc
 octagonalshapedimensionlimits1_LDADD = $(fpu1_LDADD)
 octagonalshapedimensionlimits1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+if ENABLE_STATIC
+TESTS += mipconstructorownership1
+check_PROGRAMS += mipconstructorownership1
+mipconstructorownership1_SOURCES = \
+  MIP_Problem/constructorownership1.cc boxallocationfixture.hh
+mipconstructorownership1_LDADD = $(fpu1_LDADD)
+mipconstructorownership1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+TESTS += bdshapesemanticqueries1 octagonalshapesemanticqueries1 \
+  bdshapesupportconversion1 octagonalshapesupportconversion1 \
+  bdshapeaffinecachereduction1 bdshapeaffineunboundedproducts1
+check_PROGRAMS += bdshapesemanticqueries1 octagonalshapesemanticqueries1 \
+  bdshapesupportconversion1 octagonalshapesupportconversion1 \
+  bdshapeaffinecachereduction1 bdshapeaffineunboundedproducts1
+
+bdshapesemanticqueries1_SOURCES = BD_Shape/semanticqueries1.cc
+bdshapesemanticqueries1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+bdshapesemanticqueries1_LDADD = $(float1_LDADD)
+octagonalshapesemanticqueries1_SOURCES = Octagonal_Shape/semanticqueries1.cc
+octagonalshapesemanticqueries1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+octagonalshapesemanticqueries1_LDADD = $(float1_LDADD)
+bdshapesupportconversion1_SOURCES = BD_Shape/supportconversion1.cc
+bdshapesupportconversion1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+bdshapesupportconversion1_LDADD = $(float1_LDADD)
+octagonalshapesupportconversion1_SOURCES = Octagonal_Shape/supportconversion1.cc
+octagonalshapesupportconversion1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+octagonalshapesupportconversion1_LDADD = $(float1_LDADD)
+bdshapeaffinecachereduction1_SOURCES = BD_Shape/affinecachereduction1.cc
+bdshapeaffinecachereduction1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+bdshapeaffinecachereduction1_LDADD = $(float1_LDADD)
+bdshapeaffineunboundedproducts1_SOURCES = BD_Shape/affineunboundedproducts1.cc
+bdshapeaffineunboundedproducts1_CPPFLAGS = $(AM_CPPFLAGS) -I$(srcdir) -I$(top_srcdir)/utils
+bdshapeaffineunboundedproducts1_LDADD = $(float1_LDADD)
+
+TESTS += numericexactnessnostatus1
+check_PROGRAMS += numericexactnessnostatus1
+numericexactnessnostatus1_SOURCES = numericexactnessnostatus1.cc
+numericexactnessnostatus1_LDADD = $(fpu1_LDADD)
+
+TESTS += intervalresultsspec1
+check_PROGRAMS += intervalresultsspec1
+intervalresultsspec1_SOURCES = intervalresultsspec1.cc
+intervalresultsspec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += polyhedronconstraintconversionfailure1
+check_PROGRAMS += polyhedronconstraintconversionfailure1
+polyhedronconstraintconversionfailure1_SOURCES = \
+  polyhedronconstraintconversionfailure1.cc throw_on_allocation.hh
+polyhedronconstraintconversionfailure1_LDADD = $(float1_LDADD)
+polyhedronconstraintconversionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+TESTS += requirementslinks1
+EXTRA_DIST += requirementslinks1
+
+TESTS += octagonalshapecoordinatesspec1
+check_PROGRAMS += octagonalshapecoordinatesspec1
+octagonalshapecoordinatesspec1_SOURCES = octagonalshapecoordinatesspec1.cc \
+  octagonalshapecoordinateoracle.hh octagonalshapeoperationoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh \
+  bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapecoordinatesspec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapecoordinateallocationsspec1
+check_PROGRAMS += octagonalshapecoordinateallocationsspec1
+octagonalshapecoordinateallocationsspec1_SOURCES = \
+  octagonalshapecoordinateallocationsspec1.cc octagonalshapecoordinateoracle.hh \
+  octagonalshapeoperationoracle.hh octagonalshapevalueoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+octagonalshapecoordinateallocationsspec1_LDADD = $(float1_LDADD)
+octagonalshapecoordinateallocationsspec1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+EXTRA_DIST += octagonalshapecoordinatespublic1.cc
+
+TESTS += octagonalshapeaffinespec1
+check_PROGRAMS += octagonalshapeaffinespec1
+octagonalshapeaffinespec1_SOURCES = octagonalshapeaffinespec1.cc bdshapeaffineoracle.hh octagonalshapeconversionoracle.hh octagonalshapevalueoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapeaffinespec1_LDADD = $(float1_LDADD)
+
+TESTS += octagonalshapeconvergencespec1
+check_PROGRAMS += octagonalshapeconvergencespec1
+octagonalshapeconvergencespec1_SOURCES = octagonalshapeconvergencespec1.cc  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapeconvergencespec1_LDADD = $(float1_LDADD)
+
+TESTS += boxpublicstatespec1
+check_PROGRAMS += boxpublicstatespec1
+boxpublicstatespec1_SOURCES = boxpublicstatespec1.cc
+boxpublicstatespec1_LDADD = $(fpu1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapeaffineallocationsspec1
+check_PROGRAMS += octagonalshapeaffineallocationsspec1
+octagonalshapeaffineallocationsspec1_SOURCES = octagonalshapeaffineallocationsspec1.cc bdshapeaffineoracle.hh octagonalshapeconversionoracle.hh octagonalshapevalueoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+octagonalshapeaffineallocationsspec1_LDADD = $(float1_LDADD)
+octagonalshapeaffineallocationsspec1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+if ENABLE_STATIC
+TESTS += octagonalshapeconvergenceallocationsspec1
+check_PROGRAMS += octagonalshapeconvergenceallocationsspec1
+octagonalshapeconvergenceallocationsspec1_SOURCES = octagonalshapeconvergenceallocationsspec1.cc  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh boxallocationfixture.hh
+octagonalshapeconvergenceallocationsspec1_LDADD = $(float1_LDADD)
+octagonalshapeconvergenceallocationsspec1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+EXTRA_DIST += boxstatepublic1.cc octagonalshapeaffinepublic1.cc \
+  octagonalshapeconvergencepublic1.cc
+
+TESTS += shapeunsignedaffinespec1
+check_PROGRAMS += shapeunsignedaffinespec1
+shapeunsignedaffinespec1_SOURCES = \
+  shapeunsignedaffinespec1.cc bdshapeaffineoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeconversionoracle.hh \
+  bdshapevalueoracle.hh boxrefinementoracle.hh boxsetoracle.hh
+shapeunsignedaffinespec1_LDADD = $(float1_LDADD)
+
+EXTRA_DIST += octagonalshapeevolutionpublic1.cc
+CLEANFILES += octagonalshapeevolution-installed$(EXEEXT) \
+  octagonalshapeevolution-manual-installed$(EXEEXT)
+
+TESTS += octagonalshapeevolutionspec1
+check_PROGRAMS += octagonalshapeevolutionspec1
+octagonalshapeevolutionspec1_SOURCES = \
+  octagonalshapeevolutionspec1.cc octagonalshapeevolutionoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeevolutionoracle.hh \
+  bdshapeconvergenceoracle.hh bdshapeoperationoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxqueryoracle.hh boxrefinementoracle.hh \
+  boxsetoracle.hh wrappingoracle.hh
+octagonalshapeevolutionspec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapeevolutionfailure1
+check_PROGRAMS += octagonalshapeevolutionfailure1
+octagonalshapeevolutionfailure1_SOURCES = \
+  octagonalshapeevolutionfailure1.cc octagonalshapeevolutionoracle.hh \
+  octagonalshapevalueoracle.hh bdshapeevolutionoracle.hh \
+  bdshapeconvergenceoracle.hh bdshapeoperationoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxqueryoracle.hh boxrefinementoracle.hh \
+  boxsetoracle.hh wrappingoracle.hh \
+  boxallocationfixture.hh
+octagonalshapeevolutionfailure1_LDADD = $(float1_LDADD)
+octagonalshapeevolutionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+EXTRA_DIST += octagonalshapedistancepublic1.cc octagonalshapetextmemorypublic1.cc
+CLEANFILES += octagonalshapedistance-installed$(EXEEXT) \
+  octagonalshapedistance-manual-installed$(EXEEXT) \
+  octagonalshapetextmemory-installed$(EXEEXT) \
+  octagonalshapetextmemory-manual-installed$(EXEEXT)
+
+TESTS += octagonalshapedistancespec1
+check_PROGRAMS += octagonalshapedistancespec1
+octagonalshapedistancespec1_SOURCES = \
+  octagonalshapedistancespec1.cc octagonalshapedistanceoracle.hh \
+  octagonalshapevalueoracle.hh bdshapedistanceoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapedistancespec1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += octagonalshapedistancefailure1 octagonalshapetextmemoryspec1
+check_PROGRAMS += octagonalshapedistancefailure1 octagonalshapetextmemoryspec1
+octagonalshapedistancefailure1_SOURCES = \
+  octagonalshapedistancefailure1.cc octagonalshapedistanceoracle.hh \
+  octagonalshapevalueoracle.hh bdshapedistanceoracle.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh \
+  boxallocationfixture.hh boxrefinementoracle.hh boxsetoracle.hh
+octagonalshapedistancefailure1_LDADD = $(float1_LDADD)
+octagonalshapedistancefailure1_LDFLAGS = -static
+octagonalshapetextmemoryspec1_SOURCES = \
+  octagonalshapetextmemoryspec1.cc boxallocationfixture.hh
+octagonalshapetextmemoryspec1_LDADD = $(float1_LDADD)
+octagonalshapetextmemoryspec1_LDFLAGS = -static
 endif ENABLE_STATIC

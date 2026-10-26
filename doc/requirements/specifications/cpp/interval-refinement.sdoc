@@ -83,7 +83,8 @@ representation is unavailable.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalrefinementspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalrefinementspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -180,7 +181,8 @@ representation is unavailable.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
-``tests/intervalrefinementspec1.cc``; ``tests/Box/intervalcontracts1.cc``.
+``tests/intervalrefinementspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

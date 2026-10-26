@@ -35,9 +35,15 @@ For bit sets :math:`A,B` within these nine positions, ``a | b`` shall encode
 shall encode :math:`A\setminus B`. These operators shall not reconcile
 logically conflicting claims or mutate their operands. They shall require
 no numerical or library initialization.
+
+``combine(lower, upper)`` shall accept numerical endpoint ``Result`` values
+and return ``I_ANY`` with no definite status claim. Numerical endpoint
+outcomes alone shall not establish interval shape, set-operation exactness
+or entry-to-result change. In particular, numerical ``V_EQ`` outcomes shall
+not be reinterpreted as logical ``I_EMPTY`` or ``I_CHANGED`` bits.
 <<<
 INTERFACE: >>>
-Internal helper header: ``intervals_defs.hh``. Names belong to
+Internal helper headers: ``intervals_defs.hh`` and ``Interval_defs.hh``. Names belong to
 ``Parma_Polyhedra_Library``; member signatures apply to the selected holder/constraint.
 
 .. code-block:: cpp
@@ -54,16 +60,18 @@ Internal helper header: ``intervals_defs.hh``. Names belong to
    I_Result operator|(I_Result a, I_Result b);
    I_Result operator&(I_Result a, I_Result b);
    I_Result operator-(I_Result a, I_Result b);
+   I_Result combine(Result lower, Result upper);
 <<<
 RATIONALE: >>>
-Shape alternatives and definite status claims occupy separate fields; composition must preserve their literal set-of-bits meaning.
+Shape alternatives and definite status claims occupy separate fields. Numerical endpoint equality does not establish the exactness of a disconnected union or difference, and does not compare an operation result with the receiving entry set.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check every named encoding and every pair of nine-bit sets against independent Boolean-vector union, intersection and difference oracles.
+Check every named encoding and every pair of nine-bit sets against independent Boolean-vector union, intersection and difference oracles. Check numerical result pairs, including rounded, overflow, exceptional and both infinity outcomes, produce only unknown logical shape possibilities. Check the resulting records through actual scalar assignment and logical emptiness consumers.
 <<<
 SOURCE: >>>
-``src/intervals_defs.hh``; ``tests/intervalcutoffspec1.cc``;
-``tests/Box/interval1.cc``.
+``src/intervals_defs.hh``; ``src/Interval_defs.hh``; ``tests/intervalcutoffspec1.cc``;
+``tests/Box/interval1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -347,6 +347,99 @@ range_values() {
   }) && std::fegetround() == FE_UPWARD;
 }
 
+template <typename T, typename F> bool strict_lazy_floating_integral_type() {
+  for (F source : {F(0), -F(0), F(3), F(-3), F(0.25), F(-0.25)}) {
+    const mpq_class exact(exact_native(source));
+    const mpz_class expected(rounded_integer(exact, ROUND_IGNORE));
+    if (!fits<T>(expected))
+      continue;
+    const Result definite = exact == expected  ? V_EQ
+                            : exact < expected ? V_LT
+                                               : V_GT;
+    for (Rounding_Dir direction :
+         {ROUND_IGNORE, ROUND_IGNORE | ROUND_STRICT_RELATION,
+          ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}) {
+      if (round_not_needed(direction) && definite != V_EQ)
+        continue;
+      if (!conversion<T>(source, direction,
+                         round_strict_relation(direction) ? definite : V_LGE,
+                         expected))
+        return false;
+    }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-000243 Checks strict delegated native truncation, valid
+    exactness requests, source frames, destination reuse and retained lazy results. */
+bool strict_lazy_native_integral_relations() {
+  Rounding_State saved;
+  if (std::fesetround(FE_UPWARD) != 0)
+    return false;
+  return all_source_types([]<typename T, typename F>() {
+           return strict_lazy_floating_integral_type<T, F>();
+         }) &&
+         std::fegetround() == FE_UPWARD;
+}
+template <typename T, typename F> bool adjacent_requested_integral_type() {
+  if constexpr (std::numeric_limits<F>::digits >
+                std::numeric_limits<T>::digits + 2) {
+    const F lower = static_cast<F>(std::numeric_limits<T>::min());
+    const F upper = static_cast<F>(std::numeric_limits<T>::max());
+    for (bool strict : {false, true}) {
+      const Rounding_Dir down =
+          strict ? ROUND_DOWN | ROUND_STRICT_RELATION : ROUND_DOWN;
+      const Rounding_Dir up =
+          strict ? ROUND_UP | ROUND_STRICT_RELATION : ROUND_UP;
+      if (!conversion<T>(lower - F(0.25), up, V_LT,
+                         exact_integer(std::numeric_limits<T>::min())) ||
+          !conversion<T>(upper + F(0.25), down, V_GT,
+                         exact_integer(std::numeric_limits<T>::max())) ||
+          !conversion<T>(lower - F(1.25), up, V_LT_INF,
+                         exact_integer(std::numeric_limits<T>::min())) ||
+          !conversion<T>(upper + F(1.25), down, V_GT_SUP,
+                         exact_integer(std::numeric_limits<T>::max())))
+        return false;
+    }
+    if constexpr (std::numeric_limits<T>::is_signed) {
+      for (Rounding_Dir direction :
+           {ROUND_IGNORE, ROUND_IGNORE | ROUND_STRICT_RELATION}) {
+        const bool strict = round_strict_relation(direction);
+        if (!conversion<T>(lower - F(0.25), direction,
+                           strict ? V_LT : V_LGE,
+                           exact_integer(std::numeric_limits<T>::min())) ||
+            !conversion<T>(upper + F(0.25), direction,
+                           strict ? V_GT : V_LGE,
+                           exact_integer(std::numeric_limits<T>::max())))
+          return false;
+      }
+    }
+  }
+  if constexpr (!std::numeric_limits<T>::is_signed) {
+    for (Rounding_Dir direction :
+         {ROUND_UP, ROUND_UP | ROUND_STRICT_RELATION}) {
+      if (!conversion<T>(-F(0.25), direction, V_LT, mpz_class(0)))
+        return false;
+    }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-000242 Checks selected inward integers at fractional
+    source values outside finite signed and unsigned endpoints.
+    @verifies PPL-SPEC-000243 Checks delegated inward truncation at signed
+    fractional endpoints with retained weak or definite strict relations.
+    @verifies PPL-SPEC-000244 Checks genuinely out-of-range selected integers
+    retain their existing range status and allow a later valid replacement. */
+bool requested_integer_controls_endpoint_classification() {
+  Rounding_State saved;
+  if (std::fesetround(FE_UPWARD) != 0)
+    return false;
+  return all_source_types([]<typename T, typename F>() {
+           return adjacent_requested_integral_type<T, F>();
+         }) &&
+         std::fegetround() == FE_UPWARD;
+}
+
+
 struct Test {
   const char* name;
   bool (*function)();
@@ -365,7 +458,10 @@ main() {
     {"directed_values", directed_values},
     {"lazy_values", lazy_values},
     {"range_values", range_values},
-  };
+
+    {"strict_lazy_native_integral_relations", strict_lazy_native_integral_relations},
+    {"requested_integer_controls_endpoint_classification", requested_integer_controls_endpoint_classification},
+};
   bool all_succeeded = true;
   for (const Test& test : tests) {
     bool succeeded = false;

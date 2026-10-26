@@ -223,3 +223,81 @@ RELATIONS:
   VALUE: PPL-LLR-000442
   ROLE: Specifies
 
+[SW_SPEC]
+UID: PPL-SPEC-001220
+TITLE: Box representation invariant query
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a live, well-owned and safely indexable box whose selected interval
+operations are admitted, ``OK()`` shall check the following representation
+conditions. If a current nonempty cache claim is present, the coordinate
+product shall have no empty factor. Unless the box is certified empty,
+every coordinate factor shall pass its selected interval ``OK()`` query.
+A violation of a checked condition shall return ``false``; passing these
+checks shall return ``true``. Zero-dimensional empty and universe shall
+both pass. Certified empty boxes may retain inactive coordinate storage;
+its interval validity shall not be a condition of this query.
+
+The receiver's mathematical value, dimension, owned coordinate storage and
+cached claims shall remain unchanged. The query may copy the box and query
+interval emptiness on that temporary. Allocation or interval-operation
+exceptions may propagate; discarded query temporaries shall release their
+owned storage. Debug builds may emit a diagnostic for an inconsistent
+nonempty claim; exact diagnostic wording shall not be part of the result.
+
+The interval admission and synchronization conditions of
+[LINK: PPL-SPEC-000951] shall apply to the operations used by the query.
+Diagnostic use may inspect safely owned but inconsistent cache claims or
+safely queryable invalid factors. It shall not inspect arbitrary damaged
+pointers, broken lifetimes or non-indexable fabricated storage. A true
+result shall not certify arbitrary client preconditions, minimum storage,
+or that the box is nonempty.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::Box<ITV>``:
+
+.. code-block:: cpp
+
+   bool OK() const;
+<<<
+RATIONALE: >>>
+The Cartesian product is empty exactly when a factor is empty. A cached
+nonempty claim must agree with that fact. Factors of an explicitly empty
+box are inactive and need not describe an independent product.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check valid empty, universe, bounded and lazily classified products in
+zero and positive dimensions, retaining value, cache and storage snapshots.
+Use the existing narrow status-access fixture to present a safely owned
+empty factor with a contradictory nonempty cache; require a false result.
+Use a well-formed diagnostic interval profile to require false when an
+active factor rejects its own invariant check, and true when the same
+factor is inactive in a certified empty box. Include successful direct
+public-header calls without automatic or explicit PPL initialization.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxpublicstatespec1.cc``; ``tests/boxstatepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

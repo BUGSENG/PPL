@@ -328,7 +328,7 @@ bool floating_interfaces() {
       || value != F(4)
       || PPL::rem_assign_r(value, F(7), F(2), PPL::ROUND_IGNORE) != PPL::V_EQ
       || value != F(1)
-      || PPL::smod_2exp_assign_r(value, F(7), 2, PPL::ROUND_IGNORE) != PPL::V_LGE
+      || PPL::smod_2exp_assign_r(value, F(7), 2, PPL::ROUND_IGNORE) != PPL::V_EQ
       || value != F(-1)
       || PPL::umod_2exp_assign_r(value, F(7), 2, PPL::ROUND_IGNORE) != PPL::V_EQ
       || value != F(3))

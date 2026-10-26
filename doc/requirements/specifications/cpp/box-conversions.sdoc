@@ -536,8 +536,9 @@ coordinate storage shall have the independent ownership specified in
 conditions in [LINK: PPL-SPEC-000954].
 
 Sources shall remain live, valid and synchronized throughout construction.
-Their represented values shall remain unchanged; logically const normalization
-may update their caches. The selected source-domain arithmetic and the target
+On success and when construction throws, a source shall retain a valid
+representation of its unchanged value; logically const normalization may
+update its caches. The selected source-domain arithmetic and the target
 interval operations shall meet their range, resource, rounding and policy
 prerequisites. The numerical and runtime prerequisites in
 [LINK: PPL-SPEC-000951], and descriptor initialization in
@@ -565,13 +566,24 @@ elimination. Require the least open box for ANY, exact finite extrema with
 optional endpoint closure for nonempty SIMPLEX inputs, and sound containment
 for POLYNOMIAL inputs. Include correlated systems, closed-relaxation-only
 feasibility, cache/representation histories, all complexity values, source
-preservation and target profile conversion.
+preservation and target profile conversion. Sweep each measured C++ allocation
+failure position during pending-constraint integration and fresh
+constraint-backed minimization, including existing and discovered affine
+equalities, dense and sparse representations, and closed and NNC sources.
+Check source validity before retrying, unchanged geometry against the entry
+conjunction, and a successful retry against independently derived exact
+coordinate bounds.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
 ``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
 ``tests/boxconversionspublic1.cc``;
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_nonpublic.cc``;
+``src/Polyhedron_minimize_templates.hh``;
+``src/Polyhedron_simplify_templates.hh``;
+``tests/polyhedronconstraintconversionfailure1.cc``;
+``tests/throw_on_allocation.hh``;
 ``tests/Box/frompolyhedron1.cc``; ``tests/Box/frompolyhedron2.cc``.
 <<<
 RELATIONS:

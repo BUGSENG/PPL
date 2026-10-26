@@ -455,6 +455,141 @@ bool borrowed_refinement_subobjects() {
   }
   return true;
 }
+template <typename B> struct Split_Wrap_Policy : Rational_Interval_Info_Policy {
+  static constexpr bool may_be_empty = false;
+  static constexpr bool store_special = !std::numeric_limits<B>::has_infinity;
+};
+template <typename B>
+using Split_Wrap_Interval =
+    Interval<B, Interval_Info_Bitset<unsigned, Split_Wrap_Policy<B>>>;
+
+template <typename I>
+bool split_refinement_case(const Axis& entry, const Axis& target,
+                           Bounded_Integer_Type_Representation r, bool self) {
+  I value = interval<I>(entry);
+  const I refinement = interval<I>(target);
+  const Axis actual_entry = axis(value), actual_target = axis(refinement);
+  const Axis required = integer_image(actual_entry, actual_target, r);
+  if constexpr (!I::info_type::may_be_empty) {
+    if (empty(required))
+      return true;
+  }
+  if (self)
+    value.wrap_assign(BITS_8, r, value);
+  else
+    value.wrap_assign(BITS_8, r, refinement);
+  const Axis actual = axis(value);
+  if (!value.OK() || !subset(required, actual) ||
+      !subset(actual, actual_target) ||
+      !same(Product{{axis(refinement)}, false},
+            Product{{actual_target}, false}))
+    return false;
+  const Axis machine = machine_range(BITS_8, r);
+  const bool least =
+      !actual_entry.lower_open && !actual_entry.upper_open &&
+      !actual_target.lower_open && !actual_target.upper_open &&
+      !actual_target.lower_infinite && !actual_target.upper_infinite &&
+      actual_entry.lower.get_den() == 1 && actual_entry.upper.get_den() == 1 &&
+      actual_target.lower.get_den() == 1 &&
+      actual_target.upper.get_den() == 1 && subset(actual_target, machine);
+  return !least || same(Product{{actual}, empty(actual)},
+                        Product{{required}, empty(required)});
+}
+
+template <typename I> bool split_refinement_profile() {
+  using B = typename I::boundary_type;
+  for (auto r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    const int low = r == UNSIGNED ? 0 : -128;
+    const int high = r == UNSIGNED ? 255 : 127;
+    for (int p : {r == UNSIGNED ? 256 : 128, r == UNSIGNED ? 0 : -128})
+      for (bool fraction : {false, true}) {
+        if (fraction && std::numeric_limits<B>::is_integer)
+          continue;
+        const mpq_class lo = fraction ? q(2 * p - 1, 2) : mpq_class(p - 2);
+        const mpq_class hi = fraction ? q(2 * p + 3, 2) : mpq_class(p + 1);
+        for (bool open_low : {false, true})
+          for (bool open_high : {false, true}) {
+            const Axis entry = bounded(lo, hi, open_low, open_high);
+            const std::vector<Axis> targets{bounded(low, high),
+                                            bounded(high - 2, high + 2),
+                                            bounded(low - 2, low + 2),
+                                            bounded(low + 2, high - 2),
+                                            Axis{},
+                                            ray(low + 2, false, false),
+                                            ray(high - 2, true, false),
+                                            bounded(low + 1, high - 1)};
+            for (Axis target : targets)
+              for (bool target_open_low : {false, true})
+                for (bool target_open_high : {false, true}) {
+                  if ((target.lower_infinite && target_open_low) ||
+                      (target.upper_infinite && target_open_high))
+                    continue;
+                  target.lower_open = target_open_low;
+                  target.upper_open = target_open_high;
+                  if (!split_refinement_case<I>(entry, target, r, false))
+                    return false;
+                }
+            if (!split_refinement_case<I>(entry, entry, r, true))
+              return false;
+          }
+      }
+    for (int cutoff : {low, high}) {
+      I value = interval<I>(
+          bounded(r == UNSIGNED ? 254 : 126, r == UNSIGNED ? 257 : 129));
+      const B scalar(cutoff);
+      value.wrap_assign(BITS_8, r, scalar);
+      if (!value.OK() || !value.is_singleton() ||
+          !contains(axis(value), mpq_class(cutoff)))
+        return false;
+      mpq_class saved;
+      assign_r(saved, scalar, ROUND_NOT_NEEDED);
+      if (saved != cutoff)
+        return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001042 Checks split images with one or both surviving
+ * arms, open and unbounded refinements, scalar refinements and self aliases.
+ * Nonempty-only policies use cases with a nonempty retained integer image. */
+bool nonempty_split_refinements() {
+  bool okay =
+      split_refinement_profile<Interval<mpq_class, Nonempty_Wrap_Info>>() &&
+      split_refinement_profile<Split_Wrap_Interval<int>>() &&
+      split_refinement_profile<Rational_Interval>();
+  for (auto r : {UNSIGNED, SIGNED_2_COMPLEMENT})
+    for (int cutoff : {r == UNSIGNED ? 0 : -128,
+                       r == UNSIGNED ? 255 : 127}) {
+      auto value = interval<Interval<mpq_class, Nonempty_Wrap_Info>>(
+          bounded(r == UNSIGNED ? 254 : 126, r == UNSIGNED ? 257 : 129));
+      value.wrap_assign(BITS_8, r, cutoff);
+      okay = value.OK() && value.is_singleton() && value.lower() == cutoff &&
+             okay;
+    }
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  std::fenv_t saved;
+  if (std::fegetenv(&saved) != 0 || std::fesetround(FE_UPWARD) != 0)
+    return false;
+  try {
+#if PPL_SUPPORTED_FLOAT
+    okay = split_refinement_profile<Split_Wrap_Interval<float>>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    okay = split_refinement_profile<Split_Wrap_Interval<double>>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    okay = split_refinement_profile<Split_Wrap_Interval<long double>>() && okay;
+#endif
+    okay = std::fegetround() == FE_UPWARD && okay;
+  } catch (...) {
+    std::fesetenv(&saved);
+    throw;
+  }
+  okay = std::fesetenv(&saved) == 0 && okay;
+#endif
+  return okay;
+}
 } // namespace
 BEGIN_MAIN
   DO_TEST(all_width_residues);
@@ -467,4 +602,5 @@ BEGIN_MAIN
   DO_TEST(entry_refinement_aliases);
   DO_TEST(derived_and_distinct_refinements);
   DO_TEST(borrowed_refinement_subobjects);
+  DO_TEST(nonempty_split_refinements);
 END_MAIN

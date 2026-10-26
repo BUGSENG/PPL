@@ -236,44 +236,39 @@ bool
 BD_Shape<T>::Status::ascii_load(std::istream& s) {
   using namespace Implementation::BD_Shapes;
   PPL_UNINITIALIZED(bool, positive);
+  flags_t new_flags = ZERO_DIM_UNIV;
 
   if (!get_field(s, zero_dim_univ, positive)) {
     return false;
   }
-  if (positive) {
-    set_zero_dim_univ();
-  }
+  const bool zero_dim_univ_field = positive;
 
   if (!get_field(s, empty, positive)) {
     return false;
   }
   if (positive) {
-    set_empty();
+    new_flags |= EMPTY;
   }
 
   if (!get_field(s, sp_closed, positive)) {
     return false;
   }
   if (positive) {
-    set_shortest_path_closed();
-  }
-  else {
-    reset_shortest_path_closed();
+    new_flags |= SHORTEST_PATH_CLOSED;
   }
 
   if (!get_field(s, sp_reduced, positive)) {
     return false;
   }
   if (positive) {
-    set_shortest_path_reduced();
-  }
-  else {
-    reset_shortest_path_reduced();
+    new_flags |= SHORTEST_PATH_REDUCED;
   }
 
-  // Check invariants.
-  PPL_ASSERT(OK());
-  return true;
+  if (zero_dim_univ_field != (new_flags == ZERO_DIM_UNIV)) {
+    return false;
+  }
+  flags = new_flags;
+  return OK();
 }
 
 } // namespace Parma_Polyhedra_Library

@@ -356,6 +356,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Section 4, signed-variable and doubled-unary encoding (PDF page index 9, zero-based).
 <<<
 SOURCE: >>>
+``src/Shape_Conversion_Support.hh``;
 ``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
 ``src/Octagonal_Shape_templates.hh``;
 ``tests/octagonalshapeconversionsspec1.cc``;
@@ -366,7 +367,8 @@ SOURCE: >>>
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
 ``src/Box_defs.hh``; ``tests/Octagonal_Shape/frombox1.cc``;
-``tests/Octagonal_Shape/dimensionlimits1.cc``.
+``tests/Octagonal_Shape/dimensionlimits1.cc``;
+``tests/Octagonal_Shape/supportconversion1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -489,6 +491,7 @@ BagnaraDHMZ07 | Section 3, The Generator Representation, real lines, integer par
 BagnaraHZ09FMSD | Section 4, octagonal signed normal family (PDF page index 9, zero-based).
 <<<
 SOURCE: >>>
+``src/Shape_Conversion_Support.hh``;
 ``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_inlines.hh``;
 ``src/Octagonal_Shape_templates.hh``;
 ``tests/octagonalshapeconversionsspec1.cc``;
@@ -499,7 +502,8 @@ SOURCE: >>>
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
 ``src/Grid_defs.hh``; ``tests/Octagonal_Shape/fromgrid1.cc``;
-``tests/Octagonal_Shape/dimensionlimits1.cc``.
+``tests/Octagonal_Shape/dimensionlimits1.cc``;
+``tests/Octagonal_Shape/supportconversion1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -628,7 +632,8 @@ SOURCE: >>>
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
 ``src/BD_Shape_defs.hh``; ``tests/Octagonal_Shape/frombdshape1.cc``;
-``tests/Octagonal_Shape/dimensionlimits1.cc``.
+``tests/Octagonal_Shape/dimensionlimits1.cc``;
+``tests/Octagonal_Shape/supportconversion1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

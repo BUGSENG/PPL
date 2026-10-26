@@ -109,6 +109,7 @@ SOURCE: >>>
 ``src/Linear_Form_defs.hh``;
 ``src/Linear_Form_inlines.hh``;
 ``src/Interval_defs.hh``;
+``tests/BD_Shape/affineunboundedproducts1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

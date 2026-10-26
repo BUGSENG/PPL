@@ -655,3 +655,75 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000432
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001221
+TITLE: Explicit empty box assignment
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``set_empty()`` shall replace the receiver's entry set
+:math:`X\subseteq\mathbb R^n` by :math:`\varnothing\subseteq\mathbb R^n`.
+It shall preserve the ambient dimension and shall be idempotent, including
+in dimension zero. Subsequent empty-aware queries and coordinate access
+shall observe the empty value under [LINK: PPL-SPEC-000957] and
+[LINK: PPL-SPEC-000959].
+
+The operation shall retain the owned coordinate storage and the stored
+interval objects. Those factors shall become inactive; it shall not need
+to assign an empty value to each factor or query their numerical payloads.
+Borrowed references to retained factors shall retain their storage lifetime,
+but shall not independently denote the current box's factors while the box
+is empty. Independent copies shall remain unchanged.
+
+The receiver shall have safely owned coordinate storage and externally
+synchronized access. The operation shall require no numerical arithmetic,
+no additional PPL initialization, no allocation and no interval-profile
+callback, and shall not change hardware rounding state.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of
+``Parma_Polyhedra_Library::Box<ITV>``:
+
+.. code-block:: cpp
+
+   void set_empty();
+<<<
+RATIONALE: >>>
+Emptiness annihilates a Cartesian product without requiring every retained
+factor to be rewritten. The ambient dimension and owned storage are
+independent of the represented set becoming empty.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero and positive dimensions, empty/universe and finite factor
+histories, repeated calls and independent copies. Observe empty-aware factor
+access and retained factor addresses/capacities through the existing narrow
+fixture. A diagnostic interval profile whose callbacks reject use shall
+confirm that explicit empty assignment does not inspect or rewrite inactive
+factors. Check direct public-header use without initialization and unchanged
+hardware rounding state in an initialized runtime.
+<<<
+SOURCE: >>>
+``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
+``tests/boxpublicstatespec1.cc``; ``tests/boxstatepublic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000022
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000312
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

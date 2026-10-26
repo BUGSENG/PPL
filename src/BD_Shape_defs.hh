@@ -2165,6 +2165,7 @@ private:
   friend struct BD_Shape_Status_Test_Access;
 
   template <typename U> friend class Parma_Polyhedra_Library::BD_Shape;
+  template <typename U> friend class Parma_Polyhedra_Library::Octagonal_Shape;
   template <typename Interval> friend class Parma_Polyhedra_Library::Box;
 
   //! Checks a dimension before allocating storage or normalizing a source.

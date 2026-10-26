@@ -400,6 +400,165 @@ bool mixed_storage_forms() {
     && check.template operator()<unsigned long long>();
 }
 
+template <typename Number> bool strict_native_quotient_number() {
+  using Info = Number_Info<Number>;
+  using I = typename Info::Type;
+  std::vector<I> values{I(0), I(6), I(7), I(8)};
+  if constexpr (std::numeric_limits<I>::is_signed)
+    values.push_back(I(-7));
+  for (I x : values)
+    for (I y : {I(2), I(3)}) {
+      for (Rounding_Dir direction :
+           {ROUND_IGNORE, ROUND_NOT_NEEDED, strict(ROUND_IGNORE),
+            strict(ROUND_NOT_NEEDED)}) {
+        if (round_not_needed(direction) && integer(x) % integer(y) != 0)
+          continue;
+        if (!value_case<Number>(Operation::Divide, x, y, direction))
+          return false;
+        if constexpr (Is_Checked<Number>::value) {
+          if (!cross_case<Number, I, I>(Operation::Divide, x, y, direction) ||
+              !cross_case<Number, I, Number>(Operation::Divide, x, y,
+                                             direction) ||
+              !cross_case<Number, Number, I>(Operation::Divide, x, y,
+                                             direction) ||
+              !cross_case<I, Number, Number>(Operation::Divide, x, y,
+                                             direction) ||
+              !cross_case<I, Number, I>(Operation::Divide, x, y, direction) ||
+              !cross_case<I, I, Number>(Operation::Divide, x, y, direction))
+            return false;
+        }
+      }
+    }
+  return true;
+}
+template <typename Number> bool strict_native_power_and_root_number() {
+  using Info = Number_Info<Number>;
+  using I = typename Info::Type;
+  std::vector<I> values{I(0), I(1), I(7), I(8), I(9)};
+  if constexpr (std::numeric_limits<I>::is_signed)
+    values.push_back(I(-7));
+  for (I x : values)
+    for (unsigned exponent :
+         {0U, 1U,
+          unsigned(std::numeric_limits<std::make_unsigned_t<I>>::digits),
+          unsigned(std::numeric_limits<std::make_unsigned_t<I>>::digits + 1)}) {
+      const mpz_class source(integer(x)), denominator(mpz_class(1) << exponent);
+      const mpz_class expected(source / denominator);
+      const mpz_class residual(source - expected * denominator);
+      const Result definite = residual == 0 ? V_EQ : residual < 0 ? V_LT : V_GT;
+      for (Rounding_Dir direction :
+           {ROUND_IGNORE, ROUND_NOT_NEEDED, strict(ROUND_IGNORE),
+            strict(ROUND_NOT_NEEDED)}) {
+        if (round_not_needed(direction) && residual != 0)
+          continue;
+        Result status = definite;
+        if (!round_strict_relation(direction)) {
+          status = source < 0 ? V_LE : V_GE;
+#ifndef NDEBUG
+          if (round_not_needed(direction))
+            status = V_EQ;
+#endif
+        }
+        Number output, input;
+        Info::value(input) = x;
+        Info::value(output) = I(11);
+        if (div_2exp_assign_r(output, input, exponent, direction) != status ||
+            integer(Info::value(output)) != expected || Info::value(input) != x)
+          return false;
+        if (div_2exp_assign_r(input, input, exponent, direction) != status ||
+            integer(Info::value(input)) != expected)
+          return false;
+      }
+    }
+  for (I x : {I(0), I(1), I(8), I(9)}) {
+    unsigned expected = 0;
+    while (mpz_class(expected + 1) * (expected + 1) <= integer(x))
+      ++expected;
+    const bool exact = mpz_class(expected) * expected == integer(x);
+    for (Rounding_Dir direction :
+         {ROUND_IGNORE, ROUND_NOT_NEEDED, strict(ROUND_IGNORE),
+          strict(ROUND_NOT_NEEDED)}) {
+      if (round_not_needed(direction) && !exact)
+        continue;
+      Result status = exact ? V_EQ : V_GT;
+      if (!round_strict_relation(direction)) {
+        status = V_GE;
+#ifndef NDEBUG
+        if (round_not_needed(direction))
+          status = V_EQ;
+#endif
+      }
+      Number output, input;
+      Info::value(input) = x;
+      Info::value(output) = I(11);
+      if (sqrt_assign_r(output, input, direction) != status ||
+          integer(Info::value(output)) != expected || Info::value(input) != x ||
+          sqrt_assign_r(input, input, direction) != status ||
+          integer(Info::value(input)) != expected)
+        return false;
+    }
+  }
+  return true;
+}
+template <typename Function> bool strict_all_native_forms(Function function) {
+  const auto type = [&]<typename I>() {
+    return function.template operator()<I>() &&
+           function.template operator()<
+               Checked_Number<I, Arithmetic_Policy<I, false, false>>>() &&
+           function.template
+           operator()<Checked_Number<I, Arithmetic_Policy<I, true, false>>>() &&
+           function.template
+           operator()<Checked_Number<I, Arithmetic_Policy<I, false, true>>>() &&
+           function.template
+           operator()<Checked_Number<I, Arithmetic_Policy<I, true, true>>>();
+  };
+  return type.template operator()<char>() &&
+         type.template operator()<signed char>() &&
+         type.template operator()<unsigned char>() &&
+         type.template operator()<short>() &&
+         type.template operator()<unsigned short>() &&
+         type.template operator()<int>() &&
+         type.template operator()<unsigned int>() &&
+         type.template operator()<long>() &&
+         type.template operator()<unsigned long>() &&
+         type.template operator()<long long>() &&
+         type.template operator()<unsigned long long>();
+}
+/*! @verifies PPL-SPEC-000832 Checks strict delegated quotients and valid
+    exactness requests against signed residuals for native and checked policies. */
+bool strict_delegated_native_quotients() {
+  const auto existing_policies = []<typename I>() {
+    return strict_native_quotient_number<
+               Checked_Number<I, Check_Overflow_Policy<I>>>() &&
+           strict_native_quotient_number<
+               Checked_Number<I, Checked_Number_Transparent_Policy<I>>>();
+  };
+  return strict_all_native_forms([]<typename Number>() {
+           return strict_native_quotient_number<Number>();
+         }) &&
+         existing_policies.template operator()<char>() &&
+         existing_policies.template operator()<signed char>() &&
+         existing_policies.template operator()<unsigned char>() &&
+         existing_policies.template operator()<short>() &&
+         existing_policies.template operator()<unsigned short>() &&
+         existing_policies.template operator()<int>() &&
+         existing_policies.template operator()<unsigned int>() &&
+         existing_policies.template operator()<long>() &&
+         existing_policies.template operator()<unsigned long>() &&
+         existing_policies.template operator()<long long>() &&
+         existing_policies.template operator()<unsigned long long>();
+}
+/*! @verifies PPL-SPEC-000838 Checks strict dyadic truncation and exactness
+    across zero, both signs, exponent boundaries and receiver/source aliases.
+    @verifies PPL-SPEC-000840 Checks strict integer roots against exact squared
+    inequalities and admits no-rounding-needed only for perfect squares. */
+bool strict_delegated_native_powers_and_roots() {
+  return strict_all_native_forms([]<typename Number>() {
+    return strict_native_power_and_root_number<Number>();
+  });
+}
+
+
 struct Test { const char* name; bool (*function)(); };
 
 } // namespace
@@ -407,7 +566,10 @@ struct Test { const char* name; bool (*function)(); };
 int main() {
   const Test tests[] = {{"native_arithmetic", native_arithmetic},
                         {"native_division", native_division},
-                        {"mixed_storage_forms", mixed_storage_forms}};
+                        {"mixed_storage_forms", mixed_storage_forms},
+    {"strict_delegated_native_quotients", strict_delegated_native_quotients},
+    {"strict_delegated_native_powers_and_roots", strict_delegated_native_powers_and_roots},
+};
   const int original = std::fegetround();
   bool passed = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {

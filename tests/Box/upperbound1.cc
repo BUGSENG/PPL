@@ -732,8 +732,6 @@ bool difference_distinct_source_case(const Difference_Interval_Model& x_model,
     result.assign(mpq_class(37));
   else if (seed == 3)
     result = difference_model_interval<ITV>(difference_finite_model(-20, 20, true, true));
-  // The legacy packed boundary-return convention is deliberately not
-  // interpreted as the independent I_Result/check_empty flag protocol.
   result.difference_assign(x, y);
   if (!difference_matches_model(result, expected) || x != saved_x || y != saved_y) {
     nout << "two-source difference: x=" << x << ", y=" << y

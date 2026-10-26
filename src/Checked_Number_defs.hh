@@ -164,6 +164,14 @@ template <typename T>
 struct Is_Native_Or_Checked
   : public Bool<Is_Native<T>::value || Is_Checked<T>::value> { };
 
+/*! \brief Dispatches raw-scalar and complete checked-wrapper construction.
+
+  The checked specialization is a narrow friend of its exact wrapper type.
+  No instance or per-object state is needed by this compile-time adapter.
+*/
+template <typename To>
+struct Checked_Number_Construct;
+
 //! A wrapper for numeric types implementing a given policy.
 /*! \ingroup PPL_CXX_interface
   The wrapper and related functions implement an interface which is common
@@ -546,6 +554,23 @@ public:
   //@} // Increment and Decrement Operators
 
 private:
+  friend struct Checked_Number_Construct<Checked_Number<T, Policy>>;
+  struct Construct_Tag {};
+
+  /*! \brief Initializes owned scalar storage and converts without a handler.
+
+    The source \p x is a live admitted source or a typed special marker.
+    The request \p dir selects the conversion rounding mode.
+    The output \p result receives the checked status on completion.
+
+    No constructor rounding default or result handler is required. The scalar
+    member is initialized before conversion accesses it during construction.
+    See the definition for its complete-wrapper construction contract.
+  */
+  template <typename From>
+  Checked_Number(Construct_Tag, const From& x, Rounding_Dir dir,
+                 Result& result);
+
   //! The underlying numeric value.
   T v;
 };
@@ -589,7 +614,12 @@ typename Enable_If<Is_Native_Or_Checked<T>::value, int>::type
 infinity_sign(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000323 Recognizes finite native floating-point integrality. */
+    Returns whether the value belongs to the extended integral domain:
+    finite integers and admitted signed infinities are accepted; NaN is rejected.
+    Finite integer membership additionally requires excluding both infinities.
+    @satisfies PPL-SPEC-000323 Classifies native floating-point extended integrality.
+    @satisfies PPL-SPEC-000846 Classifies native integer extended integrality.
+    @satisfies PPL-SPEC-000847 Classifies GMP integer and rational extended integrality. */
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_integer(const T& x);

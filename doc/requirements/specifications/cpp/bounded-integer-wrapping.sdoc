@@ -158,7 +158,7 @@ RATIONALE: >>>
 A refinement can clip a modular image without making the modular image itself convex; entry-value aliases and truthful aggregate result claims remain independent obligations.
 <<<
 VERIFICATION_CRITERIA: >>>
-Enumerate concrete wrapped integers in bounded translated intervals using
+Check returned logical shape and entry-to-result change claims on full-period assignment, split/join and intersection paths, including unchanged copied refinements, receiving aliases, borrowed scalars, empty inputs and signed residues. Enumerate concrete wrapped integers in bounded translated intervals using
 an independent quotient/remainder oracle. Include all endpoint topologies,
 fractions, one/full/multiple periods, sign discontinuities, empty/ray/universe
 inputs and arbitrary refinements inside, partly outside and disjoint from
@@ -174,7 +174,8 @@ SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Boundary_defs.hh``;
 
 ``tests/wrappingspec1.cc``; ``tests/wrappingoracle.hh``;
-``tests/wrappingpublic1.cc``.
+``tests/wrappingpublic1.cc``;
+``tests/intervalresultsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

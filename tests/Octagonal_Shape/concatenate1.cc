@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cfenv>
+#include <cstdint>
+#include <utility>
 
 namespace {
 
@@ -267,6 +270,147 @@ concatenation_preserves_distinct_unary_and_difference_bounds() {
   return ok;
 }
 
+template <class Shape>
+bool empty_product_profile() {
+  for (const auto dimensions : {std::pair<unsigned, unsigned>{0, 1}, {1, 1},
+                                {1, 2}, {2, 1}}) {
+    for (bool left_empty : {false, true}) {
+      Shape left(dimensions.first, left_empty ? EMPTY : UNIVERSE);
+      if (!left_empty && dimensions.first != 0)
+        left.add_constraint(2*Variable(0) == 1);
+      const Shape right(dimensions.second, EMPTY), saved_right(right);
+      left.concatenate_assign(right);
+      if (!left.OK() || left.space_dimension() !=
+                            dimensions.first + dimensions.second ||
+          !left.is_empty() || !right.OK() || right != saved_right)
+        return false;
+    }
+  }
+  for (unsigned dimension : {0U, 1U, 2U}) {
+    Shape empty(dimension, EMPTY);
+    empty.concatenate_assign(empty);
+    if (!empty.OK() || empty.space_dimension() != 2*dimension ||
+        !empty.is_empty())
+      return false;
+  }
+  for (bool right_empty : {false, true}) {
+    Shape left(1, UNIVERSE);
+    left.add_constraint(2*Variable(0) == 1);
+    const Shape saved_left(left), right(0, right_empty ? EMPTY : UNIVERSE);
+    left.concatenate_assign(right);
+    if (!left.OK() || left.space_dimension() != 1 ||
+        (right_empty ? !left.is_empty() : left != saved_left) ||
+        right.space_dimension() != 0 || right.is_empty() != right_empty)
+      return false;
+  }
+  Shape left(0, EMPTY), right(2, UNIVERSE);
+  right.add_constraint(Variable(0)-Variable(1) <= 1);
+  const Shape saved_right(right);
+  left.concatenate_assign(right);
+  return left.OK() && left.space_dimension() == 2 && left.is_empty() &&
+         right.OK() && right == saved_right;
+}
+
+template <class Shape>
+bool independent_product_profile() {
+  Shape left(2, UNIVERSE), right(1, UNIVERSE);
+  left.add_constraint(Variable(0)-Variable(1) <= 1);
+  left.add_constraint(Variable(1) >= -1);
+  left.add_constraint(Variable(0) <= 2);
+  right.add_constraint(2*Variable(0) == 1);
+  const Shape saved_left(left), saved_right(right);
+  C_Polyhedron expected(3, UNIVERSE);
+  expected.add_constraint(Variable(0)-Variable(1) <= 1);
+  expected.add_constraint(Variable(1) >= -1);
+  expected.add_constraint(Variable(0) <= 2);
+  expected.add_constraint(2*Variable(2) == 1);
+  left.concatenate_assign(right);
+  if (!left.OK() || left.space_dimension() != 3 || right != saved_right ||
+      C_Polyhedron(left.constraints()) != expected)
+    return false;
+  Shape third(1, UNIVERSE);
+  third.add_constraint(Variable(0) == -1);
+  left.concatenate_assign(third);
+  expected.add_space_dimensions_and_embed(1);
+  expected.add_constraint(Variable(3) == -1);
+  if (!left.OK() || left.space_dimension() != 4 ||
+      C_Polyhedron(left.constraints()) != expected ||
+      third.space_dimension() != 1 ||
+      C_Polyhedron(third.constraints()) !=
+          C_Polyhedron(Constraint_System(Variable(0) == -1)))
+    return false;
+  Shape self(saved_left);
+  self.concatenate_assign(self);
+  C_Polyhedron expected_self(4, UNIVERSE);
+  for (unsigned offset : {0U, 2U}) {
+    expected_self.add_constraint(Variable(offset)-Variable(offset+1) <= 1);
+    expected_self.add_constraint(Variable(offset+1) >= -1);
+    expected_self.add_constraint(Variable(offset) <= 2);
+  }
+  if (!self.OK() || self.space_dimension() != 4 ||
+      C_Polyhedron(self.constraints()) != expected_self)
+    return false;
+  Shape zero(0, UNIVERSE);
+  zero.concatenate_assign(saved_left);
+  return zero.OK() && zero.space_dimension() == 2 && zero == saved_left &&
+         saved_right.OK() && right == saved_right;
+}
+
+template <bool Empty> bool product_profiles() {
+  const auto check = []<class Shape>() {
+    if constexpr (Empty)
+      return empty_product_profile<Shape>();
+    else
+      return independent_product_profile<Shape>();
+  };
+  if (!check.template operator()<TOctagonal_Shape>() ||
+      !check.template operator()<Octagonal_Shape<mpq_class>>() ||
+      !check.template operator()<Octagonal_Shape<mpz_class>>() ||
+      !check.template operator()<Octagonal_Shape<int>>() ||
+      !check.template operator()<Octagonal_Shape<std::int8_t>>())
+    return false;
+#if PPL_SUPPORTED_FLOAT
+  if (!check.template operator()<Octagonal_Shape<float>>())
+    return false;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!check.template operator()<Octagonal_Shape<double>>())
+    return false;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!check.template operator()<Octagonal_Shape<long double>>())
+    return false;
+#endif
+  return true;
+}
+
+template <bool Empty> bool product_environment() {
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  const int incoming = std::fegetround();
+  struct Restore {
+    int mode;
+    ~Restore() { std::fesetround(mode); }
+  } restore{incoming};
+  if (incoming == -1 || std::fesetround(FE_UPWARD) != 0)
+    return false;
+  return product_profiles<Empty>() && std::fegetround() == FE_UPWARD;
+#else
+  return product_profiles<Empty>();
+#endif
+}
+
+/*! @verifies PPL-SPEC-001181 Checks empty Cartesian factors in positive and
+    zero dimensions, both source positions, self aliases and source values. */
+bool cartesian_empty_operands_keep_sum_dimension() {
+  return product_environment<true>();
+}
+
+/*! @verifies PPL-SPEC-001181 Checks independent ordered coordinate blocks,
+    half-integral real factors, repeated products, self products and identities. */
+bool cartesian_products_keep_independent_coordinate_blocks() {
+  return product_environment<false>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -278,4 +422,6 @@ BEGIN_MAIN
   DO_TEST(zero_dimensional_universe_is_a_left_concatenation_identity);
   DO_TEST(concatenating_two_zero_dimensional_empty_octagons_is_empty);
   DO_TEST(concatenation_preserves_distinct_unary_and_difference_bounds);
+  DO_TEST(cartesian_empty_operands_keep_sum_dimension);
+  DO_TEST(cartesian_products_keep_independent_coordinate_blocks);
 END_MAIN

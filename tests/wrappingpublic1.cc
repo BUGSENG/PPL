@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_WRAPPING_MANUAL_INITIALIZATION 1
 #endif
 #include <ppl.hh>
+#include <algorithm>
 namespace PPL=Parma_Polyhedra_Library;
 namespace {
 /*! @verifies PPL-SPEC-001041
@@ -79,6 +80,71 @@ bool installed_entry_refinements() {
   }
   return true;
 }
+struct Nonempty_Public_Wrap_Policy : PPL::Rational_Interval_Info_Policy {
+  static constexpr bool may_be_empty = false;
+};
+using Nonempty_Public_Wrap_Info =
+    PPL::Interval_Info_Bitset<unsigned, Nonempty_Public_Wrap_Policy>;
+
+template <typename B> bool installed_split_profile() {
+  using I = PPL::Interval<B, Nonempty_Public_Wrap_Info>;
+  for (auto r : {PPL::UNSIGNED, PPL::SIGNED_2_COMPLEMENT}) {
+    const int low = r == PPL::UNSIGNED ? 0 : -128;
+    const int high = r == PPL::UNSIGNED ? 255 : 127;
+    const int first = r == PPL::UNSIGNED ? 254 : 126;
+    const int last = first + 3;
+    const int limits[][2] = {{low, high},        {high - 2, high},
+                             {low, low + 2},     {high - 2, high + 2},
+                             {low - 2, low + 2}, {first, last}};
+    for (const auto& pair : limits) {
+      I value(first);
+      value.join_assign(last);
+      const I refinement = [&] {
+        I result(pair[0]);
+        result.join_assign(pair[1]);
+        return result;
+      }();
+      bool retained = false;
+      int minimum = high, maximum = low;
+      for (int z = first; z <= last; ++z) {
+        int wrapped = z % 256;
+        if (wrapped < 0)
+          wrapped += 256;
+        if (r == PPL::SIGNED_2_COMPLEMENT && wrapped >= 128)
+          wrapped -= 256;
+        if (wrapped >= pair[0] && wrapped <= pair[1]) {
+          minimum = retained ? std::min(minimum, wrapped) : wrapped;
+          maximum = retained ? std::max(maximum, wrapped) : wrapped;
+          retained = true;
+        }
+      }
+      if (!retained)
+        return false;
+      const bool self = pair[0] == first && pair[1] == last;
+      if (self)
+        value.wrap_assign(PPL::BITS_8, r, value);
+      else
+        value.wrap_assign(PPL::BITS_8, r, refinement);
+      if (!value.OK() || value.is_empty() ||
+          value.lower_is_boundary_infinity() ||
+          value.upper_is_boundary_infinity() || value.lower() < pair[0] ||
+          value.upper() > pair[1] || !value.contains(minimum) ||
+          !value.contains(maximum) || refinement.lower() != pair[0] ||
+          refinement.upper() != pair[1])
+        return false;
+      if (pair[0] >= low && pair[1] <= high &&
+          (value.lower() != minimum || value.upper() != maximum ||
+           value.lower_is_open() || value.upper_is_open()))
+        return false;
+    }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001042 Checks nonempty-policy split refinements through
+ * the installed interface, including direct self-refinement before Init. */
+bool installed_nonempty_split_refinements() {
+  return installed_split_profile<mpq_class>() && installed_split_profile<int>();
+}
 /*! @verifies PPL-SPEC-001043 */
 bool guarded_wrapping() {
   const PPL::Variable x(0),y(1);PPL::Rational_Box value(2);
@@ -90,7 +156,8 @@ bool guarded_wrapping() {
 }
 }
 int main() {
-  if(!numerical_wrapping()||!installed_entry_refinements())return 1;
+  if(!numerical_wrapping()||!installed_entry_refinements()
+      ||!installed_nonempty_split_refinements())return 1;
 #ifdef PPL_WRAPPING_MANUAL_INITIALIZATION
   PPL::Init context;
 #endif

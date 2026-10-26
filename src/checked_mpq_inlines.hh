@@ -97,7 +97,9 @@ is_pinf_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_PINF(is_pinf_mpq, mpq_class)
 
-/*! @satisfies PPL-SPEC-000099 Classifies finite canonical rational integrality. */
+/*! @satisfies PPL-SPEC-000099 Classifies finite canonical rational integrality.
+    @satisfies PPL-SPEC-000847 Recognizes admitted signed infinities and
+    excludes admitted NaNs from extended rational integrality. */
 template <typename Policy>
 inline bool
 is_int_mpq(const mpq_class& v) {
@@ -522,7 +524,7 @@ sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
   const mpz_class& from_b = gt1 ? from.get_den() : from.get_num();
   mpz_class& to_a = gt1 ? to.get_num() : to.get_den();
   mpz_class& to_b = gt1 ? to.get_den() : to.get_num();
-  Rounding_Dir rdir = gt1 ? dir : inverse(dir);
+  Rounding_Dir rdir = gt1 || round_not_needed(dir) ? dir : inverse(dir);
   mul_2exp<To_Policy, From_Policy>(to_a, from_a,
                                    2*irrational_precision, ROUND_IGNORE);
   Result r_div
@@ -532,9 +534,20 @@ sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
   mul_2exp<To_Policy, To_Policy>(to_b, to_b,
                                  irrational_precision, ROUND_IGNORE);
   to.canonicalize();
-  const Result result = (r_div != V_EQ) ? r_div : r_sqrt;
+  Result result;
+  if (round_ignore(dir)) {
+    if (!round_strict_relation(dir)) {
+      return V_LGE;
+    }
+    // A non-square ceiling quotient has the same lower root as the exact
+    // quotient; an exact square instead retains the division relation.
+    result = r_sqrt == V_EQ ? r_div : V_GT;
+  }
+  else {
+    result = (r_div != V_EQ) ? r_div : r_sqrt;
+  }
   // Taking a reciprocal reverses the relation to the exact square root.
-  if (!gt1 && !round_ignore(dir)) {
+  if (!gt1) {
     switch (result) {
     case V_LT: return V_GT;
     case V_GT: return V_LT;

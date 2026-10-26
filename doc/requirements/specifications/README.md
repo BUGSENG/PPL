@@ -303,6 +303,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000263 | Delegated and exactness rational conversion to an unbounded integer |
 | PPL-SPEC-000264 | Directed finite native floating-point conversion to mpz storage |
 | PPL-SPEC-000265 | Delegated finite floating-point conversion and exactness into mpz storage |
+| PPL-SPEC-001196 | Finite native floating-point placement construction of an unbounded integer |
 
 ## Internal C++ coefficient rows
 
@@ -772,6 +773,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000558 | Checked scalar storage references and value conversion |
 | PPL-SPEC-000559 | Checked scalar value swap |
 | PPL-SPEC-000560 | Checked scalar memory-size inspection |
+| PPL-SPEC-001197 | Complete checked-wrapper placement construction without a handler |
 
 ## Internal square bound-matrix interfaces
 
@@ -1317,6 +1319,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000904 | Same-policy checked binary arithmetic values |
 | PPL-SPEC-000905 | Mixed operand conversion before checked arithmetic |
 | PPL-SPEC-000906 | Checked unary signs and prefix increment or decrement |
+| PPL-SPEC-001195 | Checked postfix increment and decrement entry snapshots |
 
 ## C++ interval linear forms
 
@@ -1362,6 +1365,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000958 | Explicit coordinate factor replacement |
 | PPL-SPEC-000959 | Exact ordinary box classification |
 | PPL-SPEC-000960 | Box set relations, dimension-sensitive equality and compatible hashes |
+| PPL-SPEC-001221 | Explicit empty box assignment |
 
 ## C++ checked scalar named functions
 
@@ -1451,6 +1455,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000970 | Reloadable box record export |
 | PPL-SPEC-000971 | Compatible box record loading and failure state |
 | PPL-SPEC-000972 | Owned box memory accounting |
+| PPL-SPEC-001220 | Box representation invariant query |
 
 ## C++ target-adapted floating expression linearization
 
@@ -1870,6 +1875,92 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001174 | Exact integer-point unions of octagonal values |
 | PPL-SPEC-001175 | Least closed octagonal abstraction of subtraction |
 | PPL-SPEC-001176 | Meet-preserving octagonal simplification in a context |
+| PPL-SPEC-001181 | Ordered Cartesian concatenation of octagonal values |
+
+## C++ octagonal coordinate transformations
+
+[C++ octagonal coordinate transformations](cpp/octagonal-shape-coordinates.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001198 | Unrestricted octagonal coordinate extension |
+| PPL-SPEC-001199 | Zero-fixed octagonal coordinate extension |
+| PPL-SPEC-001200 | Existential removal of selected octagonal coordinates |
+| PPL-SPEC-001201 | Existential removal of trailing octagonal coordinates |
+| PPL-SPEC-001202 | Injective partial remapping of octagonal coordinates |
+| PPL-SPEC-001203 | Octagonal coordinate expansion by independent fibers |
+| PPL-SPEC-001204 | Alternative-coordinate folding of octagonal values |
+| PPL-SPEC-001205 | Dimension-preserving forgetting of octagonal coordinates |
+
+## C++ octagonal affine transfers
+
+[C++ octagonal affine transfers](cpp/octagonal-shape-affine-transforms.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001206 | Rational affine image of one coordinate |
+| PPL-SPEC-001207 | Rational affine preimage of one coordinate |
+| PPL-SPEC-001208 | Single-coordinate generalized affine image |
+| PPL-SPEC-001209 | Single-coordinate generalized affine preimage |
+| PPL-SPEC-001210 | Expression-left generalized affine image |
+| PPL-SPEC-001211 | Expression-left generalized affine preimage |
+| PPL-SPEC-001212 | Single-coordinate bounded affine image |
+| PPL-SPEC-001213 | Single-coordinate bounded affine preimage |
+
+## C++ octagonal convergence operators
+
+[C++ octagonal convergence operators](cpp/octagonal-shape-convergence.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001214 | Default octagonal stop points |
+| PPL-SPEC-001215 | Threshold octagonal extrapolation and precision-sensitive tokens |
+| PPL-SPEC-001216 | Semantic octagonal widening and default widening alias |
+| PPL-SPEC-001217 | Limited semantic octagonal extrapolation |
+| PPL-SPEC-001218 | Octagonal narrowing and descending operand order |
+| PPL-SPEC-001219 | Limited threshold octagonal extrapolation |
+
+## C++ octagonal evolution and integer restrictions
+
+[C++ octagonal evolution and integer restrictions](cpp/octagonal-shape-evolution-and-integer-restrictions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001222 | Octagonal time evolution by nonnegative rates |
+| PPL-SPEC-001223 | Integer-point restriction on every octagonal coordinate |
+| PPL-SPEC-001224 | Selected-coordinate integer restriction of octagonal values |
+| PPL-SPEC-001225 | Bounded-integer wrapping and guarded evolution of octagonal shapes |
+| PPL-SPEC-001226 | Topological closure identity for octagonal values |
+
+## C++ octagonal records and representation invariants
+
+[C++ octagonal records and representation invariants](cpp/octagonal-shape-text-memory.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001227 | Reloadable octagonal record export |
+| PPL-SPEC-001228 | Compatible octagonal record loading and failure state |
+| PPL-SPEC-001229 | Octagonal representation invariant query |
+
+## C++ octagonal bound-table distances
+
+[C++ octagonal bound-table distances](cpp/octagonal-shape-distances.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001230 | Octagonal distance normalization, boundaries and workspaces |
+| PPL-SPEC-001231 | Rectilinear distance of octagonal closed-bound tables |
+| PPL-SPEC-001232 | Euclidean distance of octagonal closed-bound tables |
+| PPL-SPEC-001233 | Maximum-coordinate distance of octagonal closed-bound tables |
+
+## C++ octagonal readable presentation and owned storage
+
+[C++ octagonal readable presentation and owned storage](cpp/octagonal-shape-display-memory.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001234 | Human-readable octagonal presentation |
+| PPL-SPEC-001235 | Owned octagonal memory accounting |
 
 ## Doxygen publication
 
@@ -1883,6 +1974,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
    ```text
    TAGFILES = /path/to/requirements.tag=/path/to/strictdoc/html
    GENERATE_REQUIREMENTS = YES
+   GENERATE_XML = YES
    EXTRACT_ANON_NSPACES = YES
    EXTRACT_STATIC = YES
    EXTRACT_PRIVATE = YES
@@ -1938,6 +2030,24 @@ from the annotations. Requirement definitions remain in StrictDoc.
    `FP_FAST_FMA*` to the selected native accumulation path; inspect both the
    fast fused and fallback variants when publishing those contracts. Then run
    Doxygen.
+
+5. Publish the requirement links using the exact symbol identifiers in
+   Doxygen's XML output:
+
+   ```sh
+   python3 /path/to/source/doc/requirements/repair_doxygen_requirements_html.py \
+     /path/to/doxygen/output \
+     --output /path/to/doxygen/output/html/requirements.html
+   ```
+
+   Doxygen can resolve equally named functions, including overloads and test
+   entry points, to the wrong HTML destination, or leave an association as
+   plain text. This step uses the ordered XML associations, checks each exact
+   entity's forward requirement link and its HTML destination, then corrects
+   the requirement relation links. It preserves the original page as
+   `requirements.native.html`. Other HTML pages, source listings and XML
+   remain unchanged. A failed validation stops publication before replacing
+   the page. Run this step once on fresh Doxygen output.
 
 Keep `PPL_NATIVE_FLOAT_INLINE_DEFINITIONS` outside `ENABLED_SECTIONS`.
 Extract the native `Float<long double>` declarations and retain its inline
