@@ -25,6 +25,17 @@ site: http://bugseng.com/products/ppl/ . */
 #include "initialization_rounding_failure.hh"
 #include <stdexcept>
 
+// Compile the optional startup verifier inside this Init replacement when
+// its C99 backend is available. Respect an explicit user setting.
+#if PPL_CAN_CONTROL_FPU && defined(PPL_fpu_c99_inlines_hh) \
+  && defined(PPL_HAVE_FENV_H) && !defined(PPL_ARM_CAN_CONTROL_FPU)
+#include <fenv.h>
+#if defined(FE_DOWNWARD) && defined(FE_UPWARD)
+#define PPL_ARM_CAN_CONTROL_FPU 1
+#endif // defined(FE_DOWNWARD) && defined(FE_UPWARD)
+#endif // PPL_CAN_CONTROL_FPU && defined(PPL_fpu_c99_inlines_hh)
+       // && defined(PPL_HAVE_FENV_H) && !defined(PPL_ARM_CAN_CONTROL_FPU)
+
 #if PPL_CAN_CONTROL_FPU
 namespace Parma_Polyhedra_Library {
 namespace Initialization_Test {

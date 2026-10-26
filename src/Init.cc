@@ -86,17 +86,17 @@ namespace {
 #if PPL_SUPPORTED_FLOAT
 const float nf1 = -3.0F;
 const float pf1 = 3.0F;
-const float f2 = 5.0F;
+const volatile float f2 = 5.0F;
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
 const double nd1 = -7.0;
 const double pd1 = 7.0;
-const double d2 = 11.0;
+const volatile double d2 = 11.0;
 #endif // PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
 const long double nl1 = -13.0L;
 const long double pl1 = 13.0L;
-const long double l2 = 17.0L;
+const volatile long double l2 = 17.0L;
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
 #if PPL_SUPPORTED_FLOAT
