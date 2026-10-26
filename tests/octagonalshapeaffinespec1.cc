@@ -439,6 +439,356 @@ bool unbounded_affine_paths_all_profiles() {
   return okay;
 }
 
+bool coefficient_bits(unsigned bits) {
+  return !std::numeric_limits<Coefficient>::is_bounded
+    || unsigned(std::numeric_limits<Coefficient>::digits) >= bits;
+}
+Coefficient coefficient_power(unsigned exponent) {
+  Coefficient value = 1;
+  mul_2exp_assign(value, value, exponent);
+  return value;
+}
+template <typename T> bool closed_cache(const Octagonal_Shape<T>& value) {
+  std::istringstream input(record(value));
+  std::string word;
+  dimension_type dimension;
+  if (!(input >> word >> dimension) || word != "space_dim")
+    return false;
+  for (unsigned i = 0; i != 3; ++i) {
+    if (!(input >> word))
+      return false;
+    if (word == "+SC")
+      return true;
+  }
+  return false;
+}
+template <typename T>
+bool raw_point(const Octagonal_Shape<T>& value,
+               const std::vector<mpq_class>& point) {
+  const auto observed = Q::observe(value);
+  return observed.dimension == point.size() && !observed.marked_empty
+    && Q::member(observed.rows, point);
+}
+template <typename T>
+void self_affine(Octagonal_Shape<T>& value, unsigned operation,
+                 const Coefficient& offset, int sign = 1,
+                 const Coefficient& denominator = Coefficient_one()) {
+  const Variable x(0);
+  const Linear_Expression forward = sign * denominator * x + offset;
+  // The inverse substitution gives sign*x+offset/denominator as well.
+  const Linear_Expression inverse = sign * denominator * x - sign * offset;
+  switch (operation) {
+  case 0: value.affine_image(x, forward, denominator); break;
+  case 1: value.affine_preimage(x, inverse, denominator); break;
+  case 2:
+    value.generalized_affine_image(x, EQUAL, forward, denominator); break;
+  case 3:
+    value.generalized_affine_preimage(x, EQUAL, inverse, denominator); break;
+  case 4:
+    value.generalized_affine_image(denominator * x, EQUAL, forward); break;
+  default:
+    value.generalized_affine_preimage(denominator * x, EQUAL, inverse); break;
+  }
+}
+template <typename F> bool signed_integer_profiles(F exercise) {
+  bool okay = exercise.template operator()<signed char>()
+    && exercise.template operator()<short>()
+    && exercise.template operator()<int>()
+    && exercise.template operator()<long>()
+    && exercise.template operator()<long long>();
+  if constexpr (std::numeric_limits<char>::is_signed)
+    okay = exercise.template operator()<char>() && okay;
+  return okay;
+}
+template <typename T> bool point_self_translation() {
+  constexpr unsigned digits = std::numeric_limits<T>::digits;
+  if (!coefficient_bits(digits + 2))
+    return true;
+  const Variable x(0), y(1);
+  const Coefficient offset = coefficient_power(digits + 1);
+  const mpq_class image = C::integer(offset) - 1;
+  for (unsigned operation = 0; operation != 6; ++operation)
+    for (bool closed : {false, true}) {
+      Octagonal_Shape<T> value(2);
+      value.add_constraint(x == -1);
+      value.add_constraint(y == 0);
+      if (closed)
+        (void)value.is_empty();
+      self_affine(value, operation, offset);
+      if (!value.OK() || !raw_point(value, {image, 0}))
+        return false;
+      (void)value.is_empty();
+      if (!value.OK() || !closed_cache(value)
+          || !raw_point(value, {image, 0}))
+        return false;
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001206
+    @verifies PPL-SPEC-001207
+    @verifies PPL-SPEC-001208
+    @verifies PPL-SPEC-001209
+    @verifies PPL-SPEC-001210
+    @verifies PPL-SPEC-001211 Checks signed bounded translations of a point
+   beyond the native finite range with an independent rational image witness. */
+bool signed_bounded_point_overflow() {
+  return signed_integer_profiles([]<typename T>() {
+    return point_self_translation<T>();
+  });
+}
+template <typename T> bool recover_unary_bound() {
+  constexpr unsigned digits = std::numeric_limits<T>::digits;
+  if (!coefficient_bits(digits))
+    return true;
+  const Variable x(0), y(1);
+  const Coefficient half = coefficient_power(digits - 1);
+  const mpq_class expected = C::integer(half) - 1;
+  for (unsigned operation = 0; operation != 6; ++operation)
+    for (bool closed : {false, true}) {
+      Octagonal_Shape<T> value(2);
+      value.add_constraint(x + y <= half);
+      value.add_constraint(x - y <= half);
+      if (closed)
+        (void)value.is_empty();
+      self_affine(value, operation, Coefficient(-1));
+      if (!value.OK() || !raw_point(value, {expected, 0}))
+        return false;
+      Coefficient numerator, denominator;
+      bool attained = false;
+      if (!value.maximize(x, numerator, denominator, attained) || !attained
+          || C::integer(numerator) != expected * C::integer(denominator)
+          || !value.OK())
+        return false;
+      // The shifted binary bound contradicts this representable guard.
+      value.add_constraint(x + y >= half);
+      if (!value.is_empty() || !value.OK())
+        return false;
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001206
+    @verifies PPL-SPEC-001207
+    @verifies PPL-SPEC-001208
+    @verifies PPL-SPEC-001209
+    @verifies PPL-SPEC-001210
+    @verifies PPL-SPEC-001211 Checks recovery of a finite unary supremum from
+   two translated binary bounds, attainment and contradictory refinement. */
+bool signed_bounded_hidden_positive() {
+  return signed_integer_profiles([]<typename T>() {
+    return recover_unary_bound<T>();
+  });
+}
+template <typename T> bool finite_negative_translation() {
+  constexpr unsigned digits = std::numeric_limits<T>::digits;
+  if (!coefficient_bits(digits))
+    return true;
+  const Variable x(0), y(1);
+  const Coefficient scale = coefficient_power(digits - 7);
+  const Coefficient offset = 25 * scale;
+  const mpq_class unit = C::integer(scale);
+  for (unsigned operation = 0; operation != 6; ++operation)
+    for (bool closed : {false, true}) {
+      Octagonal_Shape<T> value(2);
+      value.add_constraint(x >= -63 * scale);
+      value.add_constraint(x <= -50 * scale);
+      value.add_constraint(y >= -63 * scale);
+      value.add_constraint(y <= -50 * scale);
+      value.add_constraint(x + y <= -87 * scale);
+      value.add_constraint(-x - y <= 126 * scale);
+      value.add_constraint(x - y <= 13 * scale);
+      value.add_constraint(y - x <= 13 * scale);
+      if (closed)
+        (void)value.is_empty();
+      self_affine(value, operation, offset);
+      if (!value.OK() || !raw_point(value, {-25 * unit, -50 * unit}))
+        return false;
+      (void)value.is_empty();
+      if (!value.OK() || !closed_cache(value)
+          || !raw_point(value, {-25 * unit, -50 * unit}))
+        return false;
+    }
+  return true;
+}
+/*! @verifies PPL-SPEC-001206
+    @verifies PPL-SPEC-001207
+    @verifies PPL-SPEC-001208
+    @verifies PPL-SPEC-001209
+    @verifies PPL-SPEC-001210
+    @verifies PPL-SPEC-001211 Checks finite translated bounds after earlier
+   negative saturation using scaled rational point witnesses. */
+bool signed_bounded_hidden_negative() {
+  return signed_integer_profiles([]<typename T>() {
+    return finite_negative_translation<T>();
+  });
+}
+template <typename T> bool identity_reflection_profile() {
+  const Variable x(0), y(1);
+  for (unsigned operation = 0; operation != 6; ++operation) {
+    Octagonal_Shape<T> value(2);
+    value.add_constraint(x + y <= 2);
+    value.add_constraint(x - y <= 2);
+    (void)value.is_empty();
+    const auto before = record(value);
+    self_affine(value, operation, Coefficient(0));
+    if (!value.OK() || record(value) != before)
+      return false;
+    self_affine(value, operation, Coefficient(0), -1);
+    if (!value.OK() || !closed_cache(value) || !raw_point(value, {-2, 0}))
+      return false;
+    self_affine(value, operation, Coefficient(1));
+    if (!value.OK() || !raw_point(value, {-1, 0}))
+      return false;
+    (void)value.is_empty();
+    if (!value.OK() || !closed_cache(value) || !raw_point(value, {-1, 0}))
+      return false;
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001206
+    @verifies PPL-SPEC-001207
+    @verifies PPL-SPEC-001208
+    @verifies PPL-SPEC-001209
+    @verifies PPL-SPEC-001210
+    @verifies PPL-SPEC-001211 Checks literal identity and closed zero-offset
+   reflections, followed by a representable unit translation. */
+bool self_affine_identity_and_reflection() {
+  return signed_integer_profiles([]<typename T>() {
+    return identity_reflection_profile<T>();
+  });
+}
+template <typename T> bool unsigned_self_profile() {
+  const Variable x(0), y(1);
+  for (int sign : {-1, 1})
+    for (int shift : {-1, 0, 1})
+      for (int denominator : {1, 2}) {
+        Octagonal_Shape<T> value(2);
+        value.add_constraint(x == 0);
+        value.add_constraint(y == 0);
+        (void)value.is_empty();
+        self_affine(value, 0, Coefficient(shift), sign,
+                    Coefficient(denominator));
+        if (!value.OK() || !closed_cache(value)
+            || !raw_point(value, {mpq_class(shift, denominator), 0}))
+          return false;
+      }
+  constexpr unsigned digits = std::numeric_limits<T>::digits;
+  if (!coefficient_bits(digits))
+    return true;
+  Coefficient upper = coefficient_power(digits - 1);
+  upper += upper - 4;
+  const Coefficient half = upper / 2, quarter = upper / 4;
+  const std::vector<Coefficient> shifts{
+    0, 1, -1, half, -half, upper + 1, -upper - 1};
+  for (unsigned family = 0; family != 6; ++family) {
+    Octagonal_Shape<T> initial(2);
+    switch (family) {
+    case 0: break;
+    case 1:
+      initial.add_constraint(x >= -1); initial.add_constraint(x <= 1);
+      initial.add_constraint(y >= -1); initial.add_constraint(y <= 1); break;
+    case 2:
+      initial.add_constraint(x + y <= half);
+      initial.add_constraint(x - y <= half); break;
+    case 3:
+      initial.add_constraint(x >= -quarter);
+      initial.add_constraint(x <= quarter);
+      initial.add_constraint(y >= -quarter);
+      initial.add_constraint(y <= quarter); break;
+    case 4:
+      initial.add_constraint(x + y <= half + 1);
+      initial.add_constraint(x - y <= half + 1); break;
+    default:
+      initial.add_constraint(2 * x <= 3);
+      initial.add_constraint(y <= 1); break;
+    }
+    (void)initial.is_empty();
+    if (!initial.OK() || !closed_cache(initial) || !raw_point(initial, {0, 0}))
+      return false;
+    for (int sign : {-1, 1})
+      for (const auto& shift : shifts)
+        for (int denominator : {1, 2}) {
+          auto value = initial;
+          self_affine(value, 0, shift, sign, Coefficient(denominator));
+          const mpq_class image(C::integer(shift), mpz_class(denominator));
+          if (!value.OK() || !closed_cache(value) || !raw_point(value, {image, 0}))
+            return false;
+        }
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001206 Checks unsigned native near-limit saturation,
+   partial unboundedness and fractional shifts while retaining valid caches. */
+bool unsigned_self_translations() {
+  bool okay = unsigned_self_profile<unsigned char>()
+    && unsigned_self_profile<unsigned short>()
+    && unsigned_self_profile<unsigned int>()
+    && unsigned_self_profile<unsigned long>()
+    && unsigned_self_profile<unsigned long long>();
+  if constexpr (!std::numeric_limits<char>::is_signed)
+    okay = unsigned_self_profile<char>() && okay;
+  return okay;
+}
+template <typename T> bool exact_or_native_self_profile() {
+  const Variable x(0), y(1);
+  Octagonal_Shape<T> value(2);
+  value.add_constraint(x + y <= 5);
+  (void)value.is_empty();
+  self_affine(value, 0, Coefficient(1), 1, Coefficient(2));
+  if (!value.OK() || !closed_cache(value)
+      || !raw_point(value, {mpq_class(11, 2), 0}))
+    return false;
+  if (coefficient_bits(9)) {
+    Octagonal_Shape<T> singleton(2);
+    singleton.add_constraint(x == -1);
+    singleton.add_constraint(y == 0);
+    self_affine(singleton, 0, Coefficient(256));
+    if (!singleton.OK() || !closed_cache(singleton)
+        || !raw_point(singleton, {255, 0}))
+      return false;
+  }
+  return true;
+}
+template <typename T> bool wide_exact_self_profile() {
+  const Variable x(0), y(1);
+  for (unsigned width : {8U, 16U, 32U, 64U, 128U}) {
+    if (!coefficient_bits(width + 1))
+      continue;
+    const Coefficient offset = coefficient_power(width);
+    Octagonal_Shape<T> value(2);
+    value.add_constraint(x == -1);
+    value.add_constraint(y == 0);
+    self_affine(value, 0, offset);
+    if (!value.OK() || !closed_cache(value)
+        || !raw_point(value, {mpq_class(C::integer(offset) - 1), 0}))
+      return false;
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001206 Checks exact unbounded and supported native-FP
+   cache preservation, fractional offsets and capable 128-bit-sized constants. */
+bool unaffected_self_translations() {
+  bool okay = exact_or_native_self_profile<mpq_class>()
+    && exact_or_native_self_profile<mpz_class>()
+    && wide_exact_self_profile<mpq_class>()
+    && wide_exact_self_profile<mpz_class>();
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  const auto saved = fpu_save_rounding_direction(round_fpu_dir(ROUND_UP));
+#if PPL_SUPPORTED_FLOAT
+  okay = exact_or_native_self_profile<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = exact_or_native_self_profile<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = exact_or_native_self_profile<long double>() && okay;
+#endif
+  const bool direction = fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
+  fpu_restore_rounding_direction(saved);
+  okay = direction && okay;
+#endif
+  return okay;
+}
+
 }
 BEGIN_MAIN
   DO_TEST(rational_affine_transfers);
@@ -450,4 +800,10 @@ BEGIN_MAIN
   DO_TEST(polyhedral_oracle_controls);
   DO_TEST(signed_sum_and_half_integral_paths);
   DO_TEST(unbounded_affine_paths_all_profiles);
+  DO_TEST(signed_bounded_point_overflow);
+  DO_TEST(signed_bounded_hidden_positive);
+  DO_TEST(signed_bounded_hidden_negative);
+  DO_TEST(self_affine_identity_and_reflection);
+  DO_TEST(unsigned_self_translations);
+  DO_TEST(unaffected_self_translations);
 END_MAIN

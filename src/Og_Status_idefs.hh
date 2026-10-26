@@ -62,20 +62,20 @@ public:
   void set_strongly_closed();
   //@}
 
-  //! Checks if all the invariants are satisfied.
+  /*! Checks status-condition compatibility. @satisfies PPL-SPEC-001229 */
   bool OK() const;
 
   /*! \brief
     Writes to \p s an ASCII representation of the internal
     representation of \p *this.
-  */
+  @satisfies PPL-SPEC-001227 */
   void ascii_dump(std::ostream& s) const;
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  */
+  @satisfies PPL-SPEC-001228 */
   bool ascii_load(std::istream& s);
 
 private:

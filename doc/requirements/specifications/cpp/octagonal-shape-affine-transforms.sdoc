@@ -63,10 +63,14 @@ correlations.
 <<<
 VERIFICATION_CRITERIA: >>>
 Project independent old/new halfspaces. Check constant, copy, translation,
-negation, nonunit scaling and multiple-variable forms; require exact rational
-equality for constant/signed-copy/translation classes and sound inclusion elsewhere.
+negation, nonunit scaling and multiple-variable forms. Under unbounded exact
+rational arithmetic, require equality for constant/signed-copy/translation
+classes and sound inclusion elsewhere; other profiles retain their stated
+enclosure guarantees.
 Include negative denominators, bounded/unbounded sources, latent emptiness,
-cache histories and unchanged-coordinate constraints.
+cache histories and unchanged-coordinate constraints. Exercise finite implied
+bounds exposed by translation after earlier positive or negative saturation;
+check receiver validity before and after subsequent semantic queries.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 4 and 7 (octagonal semantics and floating-point implementation background).

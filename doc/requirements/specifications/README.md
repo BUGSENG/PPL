@@ -1932,6 +1932,16 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001225 | Bounded-integer wrapping and guarded evolution of octagonal shapes |
 | PPL-SPEC-001226 | Topological closure identity for octagonal values |
 
+## C++ octagonal records and representation invariants
+
+[C++ octagonal records and representation invariants](cpp/octagonal-shape-text-memory.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001227 | Reloadable octagonal record export |
+| PPL-SPEC-001228 | Compatible octagonal record loading and failure state |
+| PPL-SPEC-001229 | Octagonal representation invariant query |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

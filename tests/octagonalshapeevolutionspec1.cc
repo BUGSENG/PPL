@@ -738,6 +738,7 @@ bool short_dimensional_guard_wrapping() {
 #endif
   bool okay = short_guard_wrapping_profile<mpq_class>()
     && short_guard_wrapping_profile<mpz_class>()
+    && short_guard_wrapping_profile<std::int8_t>()
     && short_guard_wrapping_profile<std::int32_t>()
     && short_guard_wrapping_profile<std::int64_t>();
 #if PPL_SUPPORTED_FLOAT

@@ -389,6 +389,7 @@ struct Recycle_Input {
     @satisfies PPL-SPEC-000938 Provides the linear-form print helper's stream delegation.
     @satisfies PPL-SPEC-000969 Provides the Box print helper's stream delegation.
     @satisfies PPL-SPEC-000970 Provides the Box record helper's stderr delegation.
+    @satisfies PPL-SPEC-001227 Provides the Octagonal_Shape record helper's stderr delegation.
 */
 #define PPL_OUTPUT_TEMPLATE_DEFINITIONS(type_symbol, class_prefix)      \
   template <typename type_symbol>                                       \

@@ -953,7 +953,9 @@ public:
                  Coefficient& freq_n, Coefficient& freq_d,
                  Coefficient& val_n, Coefficient& val_d) const;
 
-  //! Checks if all the invariants are satisfied.
+  /*! \brief Checks whether the stored octagonal representation is valid.
+      @satisfies PPL-SPEC-001229
+  */
   bool OK() const;
 
   //@} Member Functions that Do Not Modify the Octagonal_Shape
@@ -1972,12 +1974,19 @@ public:
 
   //@} // Member Functions that May Modify the Dimension of the Vector Space
 
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-001227
+  */
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-001227
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    @satisfies PPL-SPEC-001228
   */
   bool ascii_load(std::istream& s);
 

@@ -7153,6 +7153,13 @@ Octagonal_Shape<T>::affine_image(const Variable var,
         if (sign_symmetry) {
           swap(d, minus_d);
         }
+        if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                      && std::numeric_limits<coefficient_type_base>::is_bounded
+                      && std::numeric_limits<coefficient_type_base>::is_signed) {
+          if (b != 0) {
+            reset_strongly_closed();
+          }
+        }
         const row_iterator m_begin = matrix.row_begin();
         const row_iterator m_end = matrix.row_end();
         row_iterator m_iter = m_begin + n_var;
@@ -7190,7 +7197,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
         if (sign_symmetry) {
           swap(m_cv_v, m_v_cv);
         }
-        // Note: strong closure is preserved.
+        // Signed bounded-integer translation can expose saturated bounds.
       }
       else {
         // Here `w != var', so that `expr' is of the form
@@ -10429,6 +10436,10 @@ Octagonal_Shape<T>::ascii_load(std::istream& s) {
     return false;
   }
 
+  if (matrix.space_dimension() != space_dim) {
+    return false;
+  }
+
   if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
                 || std::numeric_limits<coefficient_type_base>::is_bounded) {
     if (marked_strongly_closed() && !marked_empty()) {
@@ -10462,6 +10473,10 @@ Octagonal_Shape<T>::OK() const {
 
   // Check whether the status information is legal.
   if (!status.OK()) {
+    return false;
+  }
+
+  if (matrix.space_dimension() != space_dim) {
     return false;
   }
 
