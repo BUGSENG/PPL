@@ -366,6 +366,9 @@ Propagation must retain sound bounds while giving callers an explicit finite-wor
 <<<
 VERIFICATION_CRITERIA: >>>
 Use independent exact rational satisfying valuations and coordinate limits, all coefficient signs, fractional arithmetic, strict/open bounds, unbounded terms, constants, empty/lazy states and mismatches. Exercise one versus several finite passes, continuation, early stability and empty-system termination. Test unlimited mode only on proven terminating examples; analyze its absence of a general convergence promise.
+Exercise finite native operands whose intermediate arithmetic overflows to
+infinity. Check that discarding an unusable infinite candidate retains a sound
+entry enclosure, including strict and nonstrict numerical result relations.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;

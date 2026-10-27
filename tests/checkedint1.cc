@@ -117,6 +117,8 @@ check_float_conversion(From from, Rounding_Dir dir,
 // Integer maxima may round outward when converted to floating point.
 // Check the first overflowing power of two and the adjacent integer
 // inside the range, as well as signed minima and negative overflow.
+/*! @verifies PPL-SPEC-000242
+    @verifies PPL-SPEC-000244 */
 template <typename To, typename From>
 bool
 test_float_int_boundaries() {
@@ -134,8 +136,11 @@ test_float_int_boundaries() {
   if (std::numeric_limits<To>::is_signed) {
     const From below = std::nextafter(-upper,
                                       -std::numeric_limits<From>::infinity());
+    // A fractional value just below the minimum can round back into range.
+    // Wider integer destinations can instead have a source spacing >= 1.
+    const Result expected = std::ceil(below) == -upper ? V_LT : V_LT_INF;
     if (!check_float_conversion(-upper, ROUND_DOWN, V_EQ, min)
-        || !check_float_conversion(below, ROUND_UP, V_LT_INF, min))
+        || !check_float_conversion(below, ROUND_UP, expected, min))
       return false;
   }
   else if (!check_float_conversion(From(-1), ROUND_UP, V_LT_INF, To(0)))

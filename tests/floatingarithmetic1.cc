@@ -123,14 +123,15 @@ PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_accumulations() {
                 return false;
               }
               if (!expected_nan) {
+                const T expected = accumulator + (subtract ? -x*y : x*y);
+                const Result expected_class = !std::isinf(expected) ? V_EMPTY
+                  : std::signbit(expected) ? static_cast<Result>(VC_MINUS_INFINITY)
+                                          : static_cast<Result>(VC_PLUS_INFINITY);
                 const Result expected_relation = round_not_requested(dir)
                   ? V_LGE : round_strict_relation(dir) ? V_EQ
                     : round_up(dir) ? V_LE : V_GE;
-                if (result != expected_relation) {
-                  return false;
-                }
-                if (!std::isinf(accumulator) && !std::isinf(x) && !std::isinf(y)
-                    && output != accumulator + (subtract ? -x*y : x*y)) {
+                if (result != (expected_class | expected_relation)
+                    || output != expected) {
                   return false;
                 }
               }
@@ -348,8 +349,20 @@ PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool check_divisions() {
       return false;
     }
     for (int sign : {-1, 1}) {
+      const Result expected_class = static_cast<Result>
+        (sign < 0 ? VC_MINUS_INFINITY : VC_PLUS_INFINITY);
       if (Checked::idiv_float<Policy, Policy, Policy>
-            (output, T(sign)*infinity, T(1), dir) != nonfinite_relation
+            (output, T(sign)*infinity, T(1), dir)
+              != (expected_class | nonfinite_relation)
+          || !std::isinf(output) || std::signbit(output) != (sign < 0)) {
+        return false;
+      }
+      // A policy without division-by-zero checking retains the real division's
+      // nonstrict infinity status; the finite-quotient refinement excludes it.
+      using Unchecked = Checked_Number_Transparent_Policy<T>;
+      if (Checked::idiv_float<Unchecked, Unchecked, Unchecked>
+            (output, T(sign), T(0), dir)
+              != (expected_class | nonfinite_relation)
           || !std::isinf(output) || std::signbit(output) != (sign < 0)) {
         return false;
       }
@@ -373,6 +386,9 @@ PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool accumulations_for_type() {
     && check_accumulations<T, false, false, false>();
 }
 
+/*! @verifies PPL-SPEC-000521
+    @verifies PPL-SPEC-000522
+    @verifies PPL-SPEC-000523 */
 bool floating_accumulations() {
   bool result = true;
 #if PPL_SUPPORTED_FLOAT
@@ -387,6 +403,7 @@ bool floating_accumulations() {
   return result;
 }
 
+/*! @verifies PPL-SPEC-000506 */
 bool integer_divisions() {
   bool result = true;
 #if PPL_SUPPORTED_FLOAT
@@ -2004,14 +2021,15 @@ rational_sqrt_direct_relation_controls() {
   return irrational_precision() == saved;
 }
 
+/*! @verifies PPL-SPEC-000502 */
 bool
 rational_sqrt_ignore_relation_controls() {
   const unsigned saved = irrational_precision();
   {
     const Scoped_Irrational_Precision scope(4);
     // ROUND_IGNORE combines upward integer division with downward integer
-    // square root. These literal results have valid V_LE relations; their
-    // flags must not be inverted. No general directed-bound claim is made.
+    // square root. The nonstrict ignored-direction contract returns V_LGE;
+    // the literal payloads remain independently checked.
     const std::pair<mpq_class, mpq_class> cases[] = {
       {mpq_class(1, 2), mpq_class(8, 11)},
       {mpq_class(3, 5), mpq_class(4, 5)},
@@ -2021,7 +2039,7 @@ rational_sqrt_ignore_relation_controls() {
     };
     for (const auto& c : cases) {
       if (!check_rational_sqrt_literal_relation(c.first, ROUND_IGNORE,
-                                                c.second, V_LE))
+                                                c.second, V_LGE))
         return false;
     }
   }

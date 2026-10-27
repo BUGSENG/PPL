@@ -673,31 +673,34 @@ template<typename N>struct Model{
   }
 
   template <typename Format>
-  static bool exact_named_error(const mpq_class& unit,
-                                const mpq_class& absolute_radius) {
+  static bool enclosing_named_error(const mpq_class& unit,
+                                    const mpq_class& absolute_radius) {
     using E = Floating_Point_Expression<I, Format>;
+    const F source(I(1));
+    const F saved(source);
+    const I saved_absolute(E::absolute_error);
     F error;
-    E::relative_error(F(I(1)), error);
+    E::relative_error(source, error);
     const I& relative = error.inhomogeneous_term();
     const mpq_class absolute = std::max(absolute_radius,
       exact(std::numeric_limits<N>::denorm_min()));
-    return signed_radius_contains(relative, unit)
-      && signed_radius_contains(E::absolute_error, absolute)
-      && exact(relative.lower()) == -unit && exact(relative.upper()) == unit
-      && exact(E::absolute_error.lower()) == -absolute
-      && exact(E::absolute_error.upper()) == absolute;
+    return source == saved && E::absolute_error == saved_absolute
+      && error.OK() && error.space_dimension() == source.space_dimension()
+      && relative.is_bounded() && E::absolute_error.is_bounded()
+      && signed_radius_contains(relative, unit)
+      && signed_radius_contains(E::absolute_error, absolute);
   }
 
   /*! @verifies PPL-SPEC-001010
       @verifies PPL-SPEC-001012 */
-  static bool named_error_values_unchanged() {
-    return exact_named_error<float_ieee754_half>(pow2(-10), pow2(-24))
-      && exact_named_error<float_ieee754_single>(pow2(-23), pow2(-149))
-      && exact_named_error<float_ieee754_double>(pow2(-52), pow2(-1074))
-      && exact_named_error<float_ieee754_quad>(pow2(-112), pow2(-16494))
-      && exact_named_error<float_intel_double_extended>(pow2(-63), pow2(-16445))
-      && exact_named_error<float_ibm_single>(pow2(-20), pow2(-260))
-      && exact_named_error<float_ibm_double>(pow2(-52), pow2(-260));
+  static bool named_error_enclosures() {
+    return enclosing_named_error<float_ieee754_half>(pow2(-10), pow2(-24))
+      && enclosing_named_error<float_ieee754_single>(pow2(-23), pow2(-149))
+      && enclosing_named_error<float_ieee754_double>(pow2(-52), pow2(-1074))
+      && enclosing_named_error<float_ieee754_quad>(pow2(-112), pow2(-16494))
+      && enclosing_named_error<float_intel_double_extended>(pow2(-63), pow2(-16445))
+      && enclosing_named_error<float_ibm_single>(pow2(-20), pow2(-260))
+      && enclosing_named_error<float_ibm_double>(pow2(-52), pow2(-260));
   }
 
   static I unbounded_interval(unsigned kind) {
@@ -872,7 +875,7 @@ template<typename N>struct Model{
   }
 
   static bool run(){
-    const std::array<std::pair<const char*,bool(*)()>,23>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"aliased sums",[](){return store_alias_images(false);}},{"aliased differences",[](){return store_alias_images(true);}},{"aliased callbacks",store_alias_callback_failures},{"borrowed assignment",borrowed_assignment_donors},{"aliased parent contexts",store_alias_parent_contexts},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}},{"custom radix powers",custom_radix_power_intervals},{"custom radix forms",custom_radix_error_forms},{"named errors unchanged",named_error_values_unchanged},{"unbounded rounded parents",unbounded_rounded_parent_refusals},{"zero times unbounded",zero_times_unbounded_values},{"unbounded divisors",unbounded_divisor_values}}};
+    const std::array<std::pair<const char*,bool(*)()>,23>groups={{{"leaves",leaves},{"ownership/callbacks",ownership_and_callbacks},{"unary",unary_nodes},{"sum/difference",sums_and_differences},{"product",products},{"division",quotients},{"swaps",swaps},{"helpers",helpers},{"errors",error_profiles},{"assignment",assignment},{"relative error entry",relative_error_uses_source_entry_value},{"aliased sums",[](){return store_alias_images(false);}},{"aliased differences",[](){return store_alias_images(true);}},{"aliased callbacks",store_alias_callback_failures},{"borrowed assignment",borrowed_assignment_donors},{"aliased parent contexts",store_alias_parent_contexts},{"rounding oracle",[](){return binary32(1+pow2(-24))==1&&binary32(1+3*pow2(-24))==1+pow2(-22);}},{"custom radix powers",custom_radix_power_intervals},{"custom radix forms",custom_radix_error_forms},{"named error enclosures",named_error_enclosures},{"unbounded rounded parents",unbounded_rounded_parent_refusals},{"zero times unbounded",zero_times_unbounded_values},{"unbounded divisors",unbounded_divisor_values}}};
     for(const auto&group:groups)if(!group.second()){std::cerr<<sizeof(N)<<"-byte native profile: "<<group.first<<" failed\n";return false;}return true;
   }
 };

@@ -35,7 +35,9 @@ require :math:`n` to be finite and exactly representable in ``F``. Adding
 For a finite result, the returned relation shall be ``V_EQ``, ``V_GT`` or
 ``V_LT`` according as :math:`n` is equal to, greater than or less than the
 stored value. Infinite endpoints shall carry their actual result class and
-relation. A zero result shall have the exclusive-or of the source signs.
+relation: positive infinity shall return ``V_LT_PLUS_INFINITY`` and negative
+infinity shall return ``V_GT_MINUS_INFINITY``, also for nonstrict requests.
+A zero result shall have the exclusive-or of the source signs.
 
 The native hardware direction shall be upward, except that an exactly
 representable integral real quotient :math:`a/b` shall require no particular

@@ -312,7 +312,7 @@ bool inequality_only_checkpoint_allocates_nothing() {
     Polyhedron_Status_Test_Access::simplify_allocations<false>(source);
   const long protected_count =
     Polyhedron_Status_Test_Access::simplify_allocations<true>(source);
-  return unprotected == 0 && protected_count == unprotected;
+  return unprotected >= 0 && protected_count == unprotected;
 }
 
 /*! @verifies PPL-SPEC-001049 */

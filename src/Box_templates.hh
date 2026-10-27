@@ -2650,6 +2650,15 @@ namespace Implementation {
 
 namespace Boxes {
 
+/*! \brief Classifies a numerical result used by constraint propagation.
+    \return true if the candidate finite bound must be discarded.
+
+    Infinite results cannot supply a finite refinement, regardless of their
+    relation precision. Discarding the candidate preserves the entry enclosure.
+    Otherwise, update \p open with the finite result's strictness information.
+    @satisfies PPL-SPEC-001018
+    @satisfies PPL-SPEC-001020
+*/
 inline bool
 propagate_constraint_check_result(Result r, Ternary& open) {
   switch (result_relation_class(r)) {
@@ -2669,6 +2678,11 @@ propagate_constraint_check_result(Result r, Ternary& open) {
   case V_EQ:
     return false;
   default:
+    if ((result_class(r) == VC_MINUS_INFINITY
+         || result_class(r) == VC_PLUS_INFINITY)
+        && result_relation(r) != VR_EMPTY) {
+      return true;
+    }
     if (r == V_UNKNOWN_NEG_OVERFLOW || r == V_UNKNOWN_POS_OVERFLOW) {
       return true;
     }

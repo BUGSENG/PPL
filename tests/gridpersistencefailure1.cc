@@ -61,6 +61,7 @@ struct Record {
     const auto saved=Grid_Persistence_Oracle::dump(source);
     Grid target(1,EMPTY);
     std::istringstream input(data);std::ostringstream output;
+    input.exceptions(std::ios::badbit);
     bool correct=false,accepted=false;
     const auto start=std::chrono::steady_clock::now();
     {

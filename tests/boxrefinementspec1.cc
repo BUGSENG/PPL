@@ -30,6 +30,36 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 using namespace Box_Refinement_Oracle;
 
+/*! @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001020 */
+bool propagation_result_statuses() {
+  using Implementation::Boxes::propagate_constraint_check_result;
+  const Result relations[] = {V_EQ, V_LT, V_GT, V_NE, V_LE, V_GE, V_LGE};
+  for (Ternary entry : {T_NO, T_MAYBE, T_YES}) {
+    for (Result_Class kind : {VC_MINUS_INFINITY, VC_PLUS_INFINITY})
+      for (Result relation : relations)
+        for (Result qualifier : {V_EMPTY, V_OVERFLOW, V_UNREPRESENTABLE}) {
+          Ternary open = entry;
+          const Result status = static_cast<Result>(kind) | relation | qualifier;
+          if (!propagate_constraint_check_result(status, open) || open != entry)
+            return false;
+        }
+    for (Result status : {V_EQ, V_LT, V_GT, V_LE, V_GE}) {
+      Ternary open = entry;
+      const Ternary expected = status == V_LT || status == V_GT ? T_YES
+        : (status == V_LE || status == V_GE) && entry == T_NO ? T_MAYBE : entry;
+      if (propagate_constraint_check_result(status, open) || open != expected)
+        return false;
+    }
+    for (Result status : {V_UNKNOWN_NEG_OVERFLOW, V_UNKNOWN_POS_OVERFLOW}) {
+      Ternary open = entry;
+      if (!propagate_constraint_check_result(status, open) || open != entry)
+        return false;
+    }
+  }
+  return true;
+}
+
 /*! @verifies PPL-SPEC-001016 */
 bool optimal_constraints() {
   for(unsigned n=0;n<=3;++n)for(const Product&entry:models(n))
@@ -584,6 +614,7 @@ bool checked_narrow_temporary_ranges() {
 }
 } // namespace
 BEGIN_MAIN
+  DO_TEST(propagation_result_statuses);
   DO_TEST(optimal_constraints);
   DO_TEST(endpoint_profiles);
   DO_TEST(configured_floating_profiles);

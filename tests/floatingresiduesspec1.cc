@@ -663,6 +663,7 @@ bool quotient_range_endpoints() {
     const F maximum = std::numeric_limits<F>::max();
     const F small = std::numeric_limits<F>::denorm_min();
     const Pair<F> sources[] = {{maximum, F(0.5)}, {-maximum, F(0.5)},
+      {maximum, F(-0.5)}, {-maximum, F(-0.5)},
       {maximum, small}, {-maximum, small},
       {maximum, -small}, {-maximum, -small}};
     const Rounding_Dir bounds[] = {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,

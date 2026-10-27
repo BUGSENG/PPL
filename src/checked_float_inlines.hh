@@ -780,6 +780,15 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     (temp, x, y, round_dir(dir));
   if (result_class(r) != VC_NORMAL) {
     to = temp;
+    // A quotient of finite operands and a nonzero divisor is finite, as is
+    // its truncation. An infinite stored endpoint has a strict relation even
+    // when the real division supplied only a nonstrict one.
+    if ((result_class(r) == VC_MINUS_INFINITY
+         || result_class(r) == VC_PLUS_INFINITY)
+        && std::isfinite(x) && std::isfinite(y) && y != 0) {
+      return (r - static_cast<Result>(result_relation(r)))
+        | (result_class(r) == VC_MINUS_INFINITY ? V_GT : V_LT);
+    }
     return r;
   }
   Result r1 = trunc<To_Policy, To_Policy>(to, temp, ROUND_NOT_NEEDED);
