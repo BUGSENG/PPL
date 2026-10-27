@@ -45,23 +45,42 @@ namespace Parma_Polyhedra_Library {
     - PIP_Decision_Node, for the internal nodes of the tree;
     - PIP_Solution_Node, for the leaves of the tree.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001496
+*/
 class PIP_Tree_Node {
 protected:
   //! Constructor: builds a node owned by \p *owner.
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   explicit PIP_Tree_Node(const PIP_Problem* owner);
 
   //! Copy constructor.
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   PIP_Tree_Node(const PIP_Tree_Node& y);
 
   //! Returns a pointer to the PIP_Problem owning object.
+  /*!
+    @satisfies PPL-SPEC-001498
+  */
   const PIP_Problem* get_owner() const;
 
   //! Sets the pointer to the PIP_Problem owning object.
+  /*!
+    @satisfies PPL-SPEC-001498
+  */
   virtual void set_owner(const PIP_Problem* owner) = 0;
 
   /*! \brief
     Returns \c true if and only if all the nodes in the subtree
     rooted in \p *this are owned by \p *owner.
+  */
+  /*!
+    @satisfies PPL-SPEC-001498
   */
   virtual bool check_ownership(const PIP_Problem* owner) const = 0;
 
@@ -81,18 +100,35 @@ public:
     that problem to remain alive with the same space dimension and parameter
     dimensions as when the copy was made.
   */
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   virtual PIP_Tree_Node* clone() const = 0;
 
   //! Destructor.
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   virtual ~PIP_Tree_Node();
 
   //! Returns \c true if and only if \p *this is well formed.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual bool OK() const = 0;
 
   //! Returns \p this if \p *this is a solution node, 0 otherwise.
+  /*!
+    @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001504
+  */
   virtual const PIP_Solution_Node* as_solution() const = 0;
 
   //! Returns \p this if \p *this is a decision node, 0 otherwise.
+  /*!
+    @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001504
+  */
   virtual const PIP_Decision_Node* as_decision() const = 0;
 
   /*! \brief
@@ -102,6 +138,9 @@ public:
     parameters. Coefficients in indices corresponding to variables always are
     zero.
   */
+  /*!
+    @satisfies PPL-SPEC-001497
+  */
   const Constraint_System& constraints() const;
 
   class Artificial_Parameter;
@@ -110,12 +149,21 @@ public:
   typedef std::vector<Artificial_Parameter> Artificial_Parameter_Sequence;
 
   //! Returns a const_iterator to the beginning of local artificial parameters.
+  /*!
+    @satisfies PPL-SPEC-001497
+  */
   Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const;
 
   //! Returns a const_iterator to the end of local artificial parameters.
+  /*!
+    @satisfies PPL-SPEC-001497
+  */
   Artificial_Parameter_Sequence::const_iterator art_parameter_end() const;
 
   //! Returns the number of local artificial parameters.
+  /*!
+    @satisfies PPL-SPEC-001497
+  */
   dimension_type art_parameter_count() const;
 
   //! Prints on \p s the tree rooted in \p *this.
@@ -126,9 +174,15 @@ public:
     \param indent
     The amount of indentation.
   */
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   void print(std::ostream& s, int indent = 0) const;
 
   //! Dumps to \p s an ASCII representation of \p *this.
+  /*!
+    @satisfies PPL-SPEC-001502
+  */
   void ascii_dump(std::ostream& s) const;
 
   /*! \brief
@@ -136,11 +190,20 @@ public:
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*!
+    @satisfies PPL-SPEC-001502
+  */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual memory_size_type total_memory_in_bytes() const = 0;
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual memory_size_type external_memory_in_bytes() const = 0;
 
 protected:
@@ -288,10 +351,16 @@ protected:
   denominator. Coefficients at variables indices corresponding to
   PIP problem variables are always zero.
 */
+/*!
+  @satisfies PPL-SPEC-001500
+*/
 class PIP_Tree_Node::Artificial_Parameter
   : public Linear_Expression {
 public:
   //! Default constructor: builds a zero artificial parameter.
+  /*!
+    @satisfies PPL-SPEC-001500
+  */
   Artificial_Parameter();
 
   //! Constructor.
@@ -311,19 +380,31 @@ public:
 
     Normalization will ensure that the denominator is positive.
   */
+  /*!
+    @satisfies PPL-SPEC-001500
+  */
   Artificial_Parameter(const Linear_Expression& expr,
                        Coefficient_traits::const_reference d);
 
   //! Copy constructor.
+  /*!
+    @satisfies PPL-SPEC-001500
+  */
   Artificial_Parameter(const Artificial_Parameter& y);
 
   //! Copy assignment operator.
   Artificial_Parameter& operator=(const Artificial_Parameter&) = default;
 
   //! Returns the normalized (i.e., positive) denominator.
+  /*!
+    @satisfies PPL-SPEC-001500
+  */
   Coefficient_traits::const_reference denominator() const;
 
   //! Swaps \p *this with \p y.
+  /*!
+    @satisfies PPL-SPEC-001500
+  */
   void m_swap(Artificial_Parameter& y);
 
   //! Returns \c true if and only if \p *this and \p y are equal.
@@ -331,10 +412,25 @@ public:
     Note that two artificial parameters having different space dimensions
     are considered to be different.
   */
+  /*!
+    @satisfies PPL-SPEC-001500
+  */
   bool operator==(const Artificial_Parameter& y) const;
   //! Returns \c true if and only if \p *this and \p y are different.
+  /*!
+    @satisfies PPL-SPEC-001500
+  */
   bool operator!=(const Artificial_Parameter& y) const;
 
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-001501
+  */
+  /*! @fn void ascii_dump(std::ostream&) const
+      @satisfies PPL-SPEC-001501
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-001501
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
@@ -346,14 +442,26 @@ public:
     including any common factor, rather than applying constructor
     normalization.
   */
+  /*!
+    @satisfies PPL-SPEC-001501
+  */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001501
+  */
   memory_size_type total_memory_in_bytes() const;
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001501
+  */
   memory_size_type external_memory_in_bytes() const;
 
   //! Returns \c true if and only if the parameter is well-formed.
+  /*!
+    @satisfies PPL-SPEC-001501
+  */
   bool OK() const;
 
 private:
@@ -367,31 +475,54 @@ private:
 
 //! Swaps \p x with \p y.
 /*! \relates PIP_Tree_Node::Artificial_Parameter */
+/*!
+  @satisfies PPL-SPEC-001500
+*/
 void
 swap(PIP_Tree_Node::Artificial_Parameter& x,
      PIP_Tree_Node::Artificial_Parameter& y);
 
 
 //! A tree node representing part of the space of solutions.
+/*!
+  @satisfies PPL-SPEC-001466
+*/
 class PIP_Solution_Node : public PIP_Tree_Node {
 public:
 
   //! Constructor: builds a solution node owned by \p *owner.
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   explicit PIP_Solution_Node(const PIP_Problem* owner);
 
   //! Returns a pointer to a dynamically-allocated copy of \p *this.
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   virtual PIP_Tree_Node* clone() const override;
 
   //! Destructor.
   virtual ~PIP_Solution_Node() override;
 
   //! Returns \c true if and only if \p *this is well formed.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual bool OK() const override;
 
   //! Returns \p this.
+  /*!
+    @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001504
+  */
   virtual const PIP_Solution_Node* as_solution() const override;
 
   //! Returns 0, since \p this is not a decision node.
+  /*!
+    @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001504
+  */
   virtual const PIP_Decision_Node* as_decision() const override;
 
   /*! \brief
@@ -407,9 +538,15 @@ public:
     Thrown if \p var is dimension-incompatible with the PIP_Problem
     owning this solution node, or if \p var is a problem parameter.
   */
+  /*!
+    @satisfies PPL-SPEC-001503
+  */
   const Linear_Expression& parametric_values(Variable var) const;
 
   //! Dumps to \p os an ASCII representation of \p *this.
+  /*!
+    @satisfies PPL-SPEC-001502
+  */
   void ascii_dump(std::ostream& os) const;
 
   /*! \brief
@@ -417,14 +554,29 @@ public:
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*!
+    @satisfies PPL-SPEC-001502
+  */
   bool ascii_load(std::istream& is);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual memory_size_type total_memory_in_bytes() const override;
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual memory_size_type external_memory_in_bytes() const override;
 
 private:
+  /*! Checks vector/tableau correspondence before indexing.
+      @satisfies PPL-SPEC-001502
+      @satisfies PPL-SPEC-001505
+  */
+  bool check_mapping_invariants() const;
+
   //! The type for parametric simplex tableau.
   struct Tableau {
     //! The matrix of simplex coefficients.
@@ -518,12 +670,18 @@ private:
     Coefficient_traits::const_reference denominator() const;
 
     //! Dumps to \p os an ASCII representation of \p *this.
+    /*!
+      @satisfies PPL-SPEC-001502
+    */
     void ascii_dump(std::ostream& os) const;
 
     /*! \brief
       Loads from \p is an ASCII representation (as produced by
       ascii_dump(std::ostream&) const) and sets \p *this accordingly.
       Returns \c true if successful, \c false otherwise.
+    */
+    /*!
+      @satisfies PPL-SPEC-001502
     */
     bool ascii_load(std::istream& is);
 
@@ -533,9 +691,15 @@ private:
       No need for a \c total_memory_in_bytes() method, since
       class Tableau is a private inner class of PIP_Solution_Node.
     */
+    /*!
+      @satisfies PPL-SPEC-001505
+    */
     memory_size_type external_memory_in_bytes() const;
 
     //! Returns \c true if and only if \p *this is well formed.
+    /*!
+      @satisfies PPL-SPEC-001505
+    */
     bool OK() const;
   }; // struct Tableau
 
@@ -640,6 +804,9 @@ private:
 
 protected:
   //! Copy constructor.
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   PIP_Solution_Node(const PIP_Solution_Node& y);
 
   //! A tag type to select the alternative copy constructor.
@@ -650,17 +817,29 @@ protected:
     This constructor differs from the default copy constructor in that
     it will not copy the constraint system, nor the artificial parameters.
   */
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   PIP_Solution_Node(const PIP_Solution_Node& y, No_Constraints);
 
   // PIP_Problem::ascii load() method needs access set_owner().
+  /*!
+    @satisfies PPL-SPEC-001502
+  */
   friend bool PIP_Problem::ascii_load(std::istream& s);
 
   //! Sets the pointer to the PIP_Problem owning object.
+  /*!
+    @satisfies PPL-SPEC-001498
+  */
   virtual void set_owner(const PIP_Problem* owner) override;
 
   /*! \brief
     Returns \c true if and only if all the nodes in the subtree
     rooted in \p *this is owned by \p *pip.
+  */
+  /*!
+    @satisfies PPL-SPEC-001498
   */
   virtual bool check_ownership(const PIP_Problem* owner) const override;
 
@@ -726,27 +905,47 @@ protected:
 
 
 //! A tree node representing a decision in the space of solutions.
+/*!
+  @satisfies PPL-SPEC-001466
+*/
 class PIP_Decision_Node : public PIP_Tree_Node {
 public:
   //! Returns a pointer to a dynamically-allocated copy of \p *this.
+  /*!
+    @satisfies PPL-SPEC-001499
+  */
   virtual PIP_Tree_Node* clone() const override;
 
   //! Destructor.
   virtual ~PIP_Decision_Node() override;
 
   //! Returns \c true if and only if \p *this is well formed.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual bool OK() const override;
 
   //! Returns \p this.
+  /*!
+    @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001504
+  */
   virtual const PIP_Decision_Node* as_decision() const override;
 
   //! Returns 0, since \p this is not a solution node.
+  /*!
+    @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001504
+  */
   virtual const PIP_Solution_Node* as_solution() const override;
 
   //! Returns a const pointer to the \p b (true or false) branch of \p *this.
   /*!
     A null pointer denotes an absent branch.  A nonnull pointer is borrowed:
     this node owns the child, which must not be deleted separately.
+  */
+  /*!
+    @satisfies PPL-SPEC-001504
   */
   const PIP_Tree_Node* child_node(bool b) const;
 
@@ -755,9 +954,15 @@ public:
     The same borrowing and ownership rules as for the const overload apply.
     This overload does not transfer ownership of the child.
   */
+  /*!
+    @satisfies PPL-SPEC-001504
+  */
   PIP_Tree_Node* child_node(bool b);
 
   //! Dumps to \p s an ASCII representation of \p *this.
+  /*!
+    @satisfies PPL-SPEC-001502
+  */
   void ascii_dump(std::ostream& s) const;
 
   /*! \brief
@@ -765,18 +970,36 @@ public:
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*!
+    @satisfies PPL-SPEC-001502
+  */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual memory_size_type total_memory_in_bytes() const override;
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001505
+  */
   virtual memory_size_type external_memory_in_bytes() const override;
 
 private:
+  /*! Checks this node's branching shape without traversing its children.
+      @satisfies PPL-SPEC-001502
+      @satisfies PPL-SPEC-001505
+  */
+  bool check_decision_invariants() const;
+
   // PIP_Solution_Node is allowed to use the constructor and methods.
   friend class PIP_Solution_Node;
 
   // PIP_Problem ascii load method needs access to private constructors.
+  /*!
+    @satisfies PPL-SPEC-001502
+  */
   friend bool PIP_Problem::ascii_load(std::istream& s);
 
   //! Pointer to the "false" child of \p *this.
@@ -812,11 +1035,17 @@ private:
                              PIP_Tree_Node* tcp);
 
   //! Sets the pointer to the PIP_Problem owning object.
+  /*!
+    @satisfies PPL-SPEC-001498
+  */
   virtual void set_owner(const PIP_Problem* owner) override;
 
   /*! \brief
     Returns \c true if and only if all the nodes in the subtree
     rooted in \p *this is owned by \p *pip.
+  */
+  /*!
+    @satisfies PPL-SPEC-001498
   */
   virtual bool check_ownership(const PIP_Problem* owner) const override;
 
@@ -850,10 +1079,12 @@ namespace IO_Operators {
 
 //! Output operator: prints the solution tree rooted in \p x.
 /*! \relates Parma_Polyhedra_Library::PIP_Tree_Node */
+/*! @satisfies PPL-SPEC-001505 */
 std::ostream& operator<<(std::ostream& os, const PIP_Tree_Node& x);
 
 //! Output operator.
 /*! \relates Parma_Polyhedra_Library::PIP_Tree_Node::Artificial_Parameter */
+/*! @satisfies PPL-SPEC-001501 */
 std::ostream& operator<<(std::ostream& os,
                          const PIP_Tree_Node::Artificial_Parameter& x);
 

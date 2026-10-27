@@ -1039,3 +1039,38 @@ Termination_Helpers
 }
 
 } // namespace Parma_Polyhedra_Library
+
+/*! Preserves conjunction emptiness when aligning paired ranking inputs.
+    @satisfies PPL-SPEC-001513
+*/
+namespace Parma_Polyhedra_Library {
+bool
+Termination_Helpers::pair_constraints_are_satisfiable
+  (const Constraint_System& before, const Constraint_System& after) {
+  // The caller has established that the before set is nonempty.
+  Constraint_System::const_iterator first = after.begin(), end = after.end();
+  if (first == end) {
+    return true;
+  }
+  Constraint_System::const_iterator next = first;
+  ++next;
+  if (next == end) {
+    // One row with a nonzero after-state coefficient is solvable for every
+    // before state. This certificate needs no dimension-sized scratch array.
+    if (!first->expression().all_zeroes(1, before.space_dimension() + 1)) {
+      return true;
+    }
+  }
+  else if (Implementation::Termination::after_constraints_are_surjective_MS
+             (after, before.space_dimension())) {
+    return true;
+  }
+  Constraint_System exact(before);
+  exact.shift_space_dimensions(Variable(0), before.space_dimension());
+  for (Constraint_System::const_iterator i = after.begin(), after_end = after.end();
+       i != after_end; ++i) {
+    exact.insert(*i);
+  }
+  return !NNC_Polyhedron(exact).is_empty();
+}
+} // namespace Parma_Polyhedra_Library

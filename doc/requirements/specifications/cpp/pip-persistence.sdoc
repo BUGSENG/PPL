@@ -1,0 +1,185 @@
+[DOCUMENT]
+TITLE: C++ pip persistence
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001493
+TITLE: Parametric solution display
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Human-readable problem output shall show constraints, parameters and
+big-parameter selection and return its stream. ``print_solution`` shall display
+the already computed tree or infeasibility with the requested nonnegative
+indentation. A pending unsolved problem shall raise ``std::logic_error`` rather
+than be silently solved by this display member. Human display shall be
+distinct from reloadable serialization.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   void print_solution(std::ostream&, int indent=0) const;
+   void print() const;
+   std::ostream& IO_Operators::operator<<(std::ostream&, const PIP_Problem&);
+<<<
+RATIONALE: >>>
+Observation of an existing solution is distinct from requesting solver work and from serializing its representation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check solved, infeasible and pending states, indentation, stream identity, labels and empty solution tuples.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001494
+TITLE: Reloadable parametric solver representations
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Dumping shall write original problem data, parameter context, controls,
+big-parameter selection and incremental tree state. Loading a complete admitted
+representation produced by a matching configuration shall replace the
+destination and preserve subsequent context-relative solution meaning.
+Every loaded node shall belong to the destination, with valid parent links.
+A complete prefix may be followed by unrelated stream content.
+
+Malformed tokens, extents, counts, parameter/control selections, inconsistent
+status/tree pairs or incompatible internal structure shall return false in
+both optimized and debugging builds. False shall not promise rollback or
+further queries; surviving owned storage shall remain destructible. Stream
+and resource exceptions may propagate.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream&) const;
+   void ascii_dump() const;
+   bool ascii_load(std::istream&);
+<<<
+RATIONALE: >>>
+A valid tree depends on a compatible problem, context and owner; retaining old destination constraints changes its meaning.
+<<<
+VERIFICATION_CRITERIA: >>>
+Round-trip every solver state and heuristic into fresh/populated destinations, then refine; check recursive false branches, owners, truncations, incompatible parameter dimensions, status/tree contradictions and malformed controls.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipmalformedvalues1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000114
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001495
+TITLE: Parametric diagnostics and storage accounting
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``OK`` shall check the implemented problem, context, control and tree
+invariants, including that every owned tree node refers to this problem. It
+shall not establish a new mathematical solution. External memory shall
+estimate managed constraint, parameter, context and solution-tree storage;
+total memory shall add ``sizeof(*this)``. Destroying, clearing or replacing the
+problem shall release the storage it owns.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   bool OK() const;
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+<<<
+RATIONALE: >>>
+Ownership and structural checks support resource safety separately from the solver correctness argument.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check valid pending/solved/infeasible states, every transferred owner, byte relationships and cleanup after copies, resets and failed loads.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

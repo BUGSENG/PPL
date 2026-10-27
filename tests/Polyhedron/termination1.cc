@@ -24,6 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+*/
 bool
 ms_all_rankings_for_halving_loop() {
   Variable xp1(0);
@@ -55,6 +59,9 @@ ms_all_rankings_for_halving_loop() {
   return known_result == mu_space;
 }
 
+/*!
+  @verifies PPL-SPEC-001508
+*/
 bool
 ms_ranking_witness_for_halving_loop() {
   Variable xp1(0);
@@ -83,6 +90,10 @@ ms_ranking_witness_for_halving_loop() {
   return known_result == witness;
 }
 
+/*!
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_proves_halving_loop_termination() {
   Variable xp1(0);
@@ -99,6 +110,9 @@ ms_proves_halving_loop_termination() {
   return termination_test_MS(ph);
 }
 
+/*!
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_all_rankings_for_halving_loop() {
   Variable xp1(0);
@@ -129,6 +143,9 @@ pr_all_rankings_for_halving_loop() {
   return known_result == mu_space;
 }
 
+/*!
+  @verifies PPL-SPEC-001512
+*/
 bool
 pr_ranking_witness_for_halving_loop() {
   Variable xp1(0);
@@ -157,6 +174,9 @@ pr_ranking_witness_for_halving_loop() {
   return known_result == witness;
 }
 
+/*!
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_split_relation_proves_difference_decrease() {
   C_Polyhedron ph_before(2);
@@ -263,6 +283,10 @@ ms_proves_difference_bound_despite_increment() {
   return termination_test_MS(ph);
 }
 
+/*!
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_split_relation_proves_difference_bound() {
   C_Polyhedron ph_before(5);
@@ -380,6 +404,9 @@ ms_rejects_transition_without_guaranteed_decrease() {
   return !termination_test_MS(ph);
 }
 
+/*!
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_rejects_transition_without_guaranteed_decrease() {
   Variable xp1(0);
@@ -425,6 +452,9 @@ pr_rejects_fixed_coordinate_transition() {
   return !termination_test_PR(ph);
 }
 
+/*!
+  @verifies PPL-SPEC-001512
+*/
 bool
 pr_witness_uses_difference_of_coordinates() {
   Variable D(0);
@@ -458,6 +488,9 @@ pr_witness_uses_difference_of_coordinates() {
   return known_result == witness;
 }
 
+/*!
+  @verifies PPL-SPEC-001508
+*/
 bool
 ms_witness_uses_affine_offset_and_coordinate_difference() {
   Variable D(0);
@@ -728,6 +761,9 @@ ranking_guarded_ray_coefficients_for(int direction) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_descending_ray_coefficients() {
   return ranking_guarded_ray_coefficients_for<C_Polyhedron>(-1)
@@ -874,6 +910,9 @@ pr_empty_relation_space_for(bool latent) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_explicit_empty_relation_spaces() {
   return pr_empty_relation_space_for<C_Polyhedron>(false)
@@ -882,6 +921,9 @@ pr_explicit_empty_relation_spaces() {
     && pr_empty_relation_space_for<Octagonal_Shape<mpq_class>>(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_latent_empty_relation_spaces() {
   return pr_empty_relation_space_for<C_Polyhedron>(true)

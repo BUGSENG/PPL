@@ -450,6 +450,10 @@ solution_expression_memory_is_accounted() {
     && node->external_memory_in_bytes() == after;
 }
 
+/*!
+  @verifies PPL-SPEC-001495
+  @verifies PPL-SPEC-001505
+*/
 bool
 parameter_index_storage_is_accounted() {
   // Before solving, changing the parameter set changes only its node storage.
@@ -470,6 +474,10 @@ parameter_index_storage_is_accounted() {
   return pip.external_memory_in_bytes() == full_storage;
 }
 
+/*!
+  @verifies PPL-SPEC-001495
+  @verifies PPL-SPEC-001505
+*/
 bool
 solution_tree_memory_includes_owned_nodes() {
   PIP_Problem empty;
@@ -508,6 +516,10 @@ solution_tree_memory_includes_owned_nodes() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001500
+  @verifies PPL-SPEC-001501
+*/
 bool
 artificial_parameter_constructor_normalizes_ratio() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
@@ -541,6 +553,10 @@ artificial_parameter_constructor_normalizes_ratio() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001500
+  @verifies PPL-SPEC-001501
+*/
 bool
 artificial_parameter_load_preserves_valid_reducible_ratio() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
@@ -808,6 +824,10 @@ pending_parametric_cut_roundtrip() {
     && check_serialized_samples(restored, 4);
 }
 
+/*!
+  @verifies PPL-SPEC-001486
+  @verifies PPL-SPEC-001494
+*/
 bool
 renumbered_artificial_parameter_roundtrip() {
   const Variable x(0), n(1), y(2), m(3);
@@ -954,6 +974,9 @@ pip_literal_human_rows(bool big) {
   return {2*X >= P, Y >= X + 1, P <= 6};
 }
 
+/*!
+  @verifies PPL-SPEC-001493
+*/
 bool
 pip_diagnostics_include_literal_rows_and_parameter_identities() {
   for (bool big : {false, true}) {
@@ -991,6 +1014,9 @@ pip_diagnostics_follow_pending_input_constraint_admission() {
     && problem.space_dimension() == 3;
 }
 
+/*!
+  @verifies PPL-SPEC-001493
+*/
 bool
 pip_diagnostics_preserve_the_input_model_after_optimization() {
   for (bool big : {false, true}) {
@@ -1142,6 +1168,10 @@ bool pip_ceiling_solution_queries_owned_artificial_parameter_memory() {
     && pip_rounding_memory_model(restored, 0, true, false)
     && pip_rounding_memory_model(original, 0, true, false);
 }
+/*!
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool pip_owned_rounding_copies_outlive_donors_and_pending_cut_mutation() {
   const Variable X(0), Y(1), N(2);
   PIP_Problem owned;

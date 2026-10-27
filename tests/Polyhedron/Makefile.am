@@ -785,3 +785,6 @@ cacheordering1_SOURCES = cacheordering1.cc ../polyhedroncachefixture.hh \
   ../boxallocationfixture.hh
 cacheordering1_LDFLAGS = -static
 endif ENABLE_STATIC
+
+TESTS += rankingpairs1
+rankingpairs1_SOURCES = rankingpairs1.cc

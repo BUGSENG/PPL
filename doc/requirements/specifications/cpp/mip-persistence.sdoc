@@ -1,0 +1,126 @@
+[DOCUMENT]
+TITLE: C++ mip persistence
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001481
+TITLE: Reloadable mixed integer solver representations
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Dumping shall write the problem and incremental solver representation.
+Loading a complete admitted representation produced by a matching coefficient
+and format configuration shall replace the destination problem and preserve its
+constraints, integer coordinates, objective, direction and subsequent query
+meaning. A valid prefix may be followed by unrelated stream content.
+Malformed tokens, incompatible dimensions, invalid counts or indices and
+inconsistent solver structure shall return false rather than succeed or rely
+on a debugging assertion. False shall not promise rollback or further queries;
+surviving resources shall remain destructible. Stream and resource exceptions
+may propagate.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream&) const;
+   void ascii_dump() const;
+   bool ascii_load(std::istream&);
+<<<
+RATIONALE: >>>
+Reloading is replacement, and structural admission must hold in optimized as well as debugging builds.
+<<<
+VERIFICATION_CRITERIA: >>>
+Round-trip unsolved and every solved state into fresh and populated destinations, then modify/solve; reject every truncated token, malformed extent, count, mapping and status combination.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/ascii_dump_load1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000101
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000104
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001482
+TITLE: Mixed integer diagnostics, display and storage
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``OK`` shall check the implemented structural and cached-feasibility
+invariants without proving global optimality. Display shall show constraints,
+objective, direction and integer coordinates, return its stream, and remain
+distinct from reloadable serialization. External memory shall estimate managed
+storage, including owned constraints and solver arrays; total memory shall add
+``sizeof(*this)``. Shared or pooled storage accounting shall remain an estimate.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   bool OK() const; void print() const;
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+   std::ostream& IO_Operators::operator<<(std::ostream&, const MIP_Problem&);
+<<<
+RATIONALE: >>>
+Diagnostics describe internal consistency and resource accounting rather than a mathematical optimization certificate.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all valid solver states, stream identity and labels, byte relationships and ownership after copies, reset and failures.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/ascii_dump_load1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem4.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000101
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

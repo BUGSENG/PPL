@@ -43,6 +43,9 @@ namespace IO_Operators {
 
 //! Output operator.
 /*! \relates Parma_Polyhedra_Library::MIP_Problem */
+/*!
+  @satisfies PPL-SPEC-001482
+*/
 std::ostream&
 operator<<(std::ostream& s, const MIP_Problem& mip);
 
@@ -50,6 +53,9 @@ operator<<(std::ostream& s, const MIP_Problem& mip);
 
 //! Swaps \p x with \p y.
 /*! \relates MIP_Problem */
+/*!
+  @satisfies PPL-SPEC-001470
+*/
 void swap(MIP_Problem& x, MIP_Problem& y);
 
 } // namespace Parma_Polyhedra_Library
@@ -82,6 +88,10 @@ void swap(MIP_Problem& x, MIP_Problem& y);
   supports the addition of space dimensions, the addition of constraints,
   the change of objective function and the change of optimization mode.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001467
+*/
 class Parma_Polyhedra_Library::MIP_Problem {
 public:
   //! Builds a trivial MIP problem.
@@ -96,6 +106,9 @@ public:
 
     \exception std::length_error
     Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
+  */
+  /*!
+    @satisfies PPL-SPEC-001468
   */
   explicit MIP_Problem(dimension_type dim = 0);
 
@@ -135,6 +148,9 @@ public:
     objective function or of the integer variables) or the space dimension
     of the integer variable set is strictly greater than \p dim.
   */
+  /*!
+    @satisfies PPL-SPEC-001469
+  */
   template <typename In>
   MIP_Problem(dimension_type dim,
               In first, In last,
@@ -173,6 +189,9 @@ public:
     objective function or of the integer variables) is strictly
     greater than \p dim.
   */
+  /*!
+    @satisfies PPL-SPEC-001469
+  */
   template <typename In>
   MIP_Problem(dimension_type dim,
               In first, In last,
@@ -204,29 +223,50 @@ public:
     or if the space dimension of the constraint system (resp., the
     objective function) is strictly greater than \p dim.
   */
+  /*!
+    @satisfies PPL-SPEC-001469
+  */
   MIP_Problem(dimension_type dim,
               const Constraint_System& cs,
               const Linear_Expression& obj = Linear_Expression::zero(),
               Optimization_Mode mode = MAXIMIZATION);
 
   //! Ordinary copy constructor.
+  /*!
+    @satisfies PPL-SPEC-001470
+  */
   MIP_Problem(const MIP_Problem& y);
 
   //! Destructor.
+  /*!
+    @satisfies PPL-SPEC-001470
+  */
   ~MIP_Problem();
 
   //! Assignment operator.
+  /*!
+    @satisfies PPL-SPEC-001470
+  */
   MIP_Problem& operator=(const MIP_Problem& y);
 
   //! Returns the maximum space dimension an MIP_Problem can handle.
+  /*!
+    @satisfies PPL-SPEC-001468
+  */
   static dimension_type max_space_dimension();
 
   //! Returns the space dimension of the MIP problem.
+  /*!
+    @satisfies PPL-SPEC-001468
+  */
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns a set containing all the variables' indexes constrained
     to be integral.
+  */
+  /*!
+    @satisfies PPL-SPEC-001471
   */
   const Variables_Set& integer_space_dimensions() const;
 
@@ -236,7 +276,10 @@ private:
 
 public:
   //! A read-only iterator on the constraints defining the feasible region.
-  class const_iterator {
+  /*!
+  @satisfies PPL-SPEC-001471
+*/
+class const_iterator {
   private:
     typedef Constraint_Sequence::const_iterator Base;
     typedef std::iterator_traits<Base> Base_Traits;
@@ -249,36 +292,69 @@ public:
     typedef const Constraint& reference;
 
     //! Iterator difference: computes distances.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     difference_type operator-(const const_iterator& y) const;
 
     //! Prefix increment.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     const_iterator& operator++();
 
     //! Prefix decrement.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     const_iterator& operator--();
 
     //! Postfix increment.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     const_iterator operator++(int);
 
     //! Postfix decrement.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     const_iterator operator--(int);
 
     //! Moves iterator forward of \p n positions.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     const_iterator& operator+=(difference_type n);
 
     //! Moves iterator backward of \p n positions.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     const_iterator& operator-=(difference_type n);
 
     //! Returns an iterator \p n positions forward.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     const_iterator operator+(difference_type n) const;
 
     //! Returns an iterator \p n positions backward.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     const_iterator operator-(difference_type n) const;
 
     //! Returns a reference to the "pointed" object.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     reference operator*() const;
 
     //! Returns the address of the "pointed" object.
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     pointer operator->() const;
 
     //! Compares \p *this with y.
@@ -286,12 +362,18 @@ public:
       \param y
       The %iterator that will be compared with *this.
     */
+    /*!
+      @satisfies PPL-SPEC-001471
+    */
     bool operator==(const const_iterator& y) const;
 
     //! Compares \p *this with y.
     /*!
       \param y
       The %iterator that will be compared with *this.
+    */
+    /*!
+      @satisfies PPL-SPEC-001471
     */
     bool operator!=(const const_iterator& y) const;
 
@@ -309,23 +391,38 @@ public:
     Returns a read-only iterator to the first constraint defining
     the feasible region.
   */
+  /*!
+    @satisfies PPL-SPEC-001471
+  */
   const_iterator constraints_begin() const;
 
   /*! \brief
     Returns a past-the-end read-only iterator to the sequence of
     constraints defining the feasible region.
   */
+  /*!
+    @satisfies PPL-SPEC-001471
+  */
   const_iterator constraints_end() const;
 
   //! Returns the objective function.
+  /*!
+    @satisfies PPL-SPEC-001471
+  */
   const Linear_Expression& objective_function() const;
 
   //! Returns the optimization mode.
+  /*!
+    @satisfies PPL-SPEC-001471
+  */
   Optimization_Mode optimization_mode() const;
 
   //! Resets \p *this to be equal to the trivial MIP problem.
   /*!
     The space dimension is reset to \f$0\f$.
+  */
+  /*!
+    @satisfies PPL-SPEC-001470
   */
   void clear();
 
@@ -343,6 +440,9 @@ public:
     The new space dimensions will be those having the highest indexes
     in the new MIP problem; they are initially unconstrained.
   */
+  /*!
+    @satisfies PPL-SPEC-001472
+  */
   void add_space_dimensions_and_embed(dimension_type m);
 
   /*! \brief
@@ -353,6 +453,9 @@ public:
     Thrown if some index in \p i_vars does not correspond to
     a space dimension in \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001473
+  */
   void add_to_integer_space_dimensions(const Variables_Set& i_vars);
 
   /*! \brief
@@ -361,6 +464,9 @@ public:
     \exception std::invalid_argument
     Thrown if the constraint \p c is a strict inequality or if its space
     dimension is strictly greater than the space dimension of \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001472
   */
   void add_constraint(const Constraint& c);
 
@@ -372,6 +478,9 @@ public:
     or if its space dimension is strictly greater than the space dimension
     of \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001472
+  */
   void add_constraints(const Constraint_System& cs);
 
   //! Sets the objective function to \p obj.
@@ -380,15 +489,24 @@ public:
     Thrown if the space dimension of \p obj is strictly greater than
     the space dimension of \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001474
+  */
   void set_objective_function(const Linear_Expression& obj);
 
   //! Sets the optimization mode to \p mode.
+  /*!
+    @satisfies PPL-SPEC-001474
+  */
   void set_optimization_mode(Optimization_Mode mode);
 
   //! Checks satisfiability of \p *this.
   /*!
     \return
     <CODE>true</CODE> if and only if the MIP problem is satisfiable.
+  */
+  /*!
+    @satisfies PPL-SPEC-001475
   */
   bool is_satisfiable() const;
 
@@ -397,6 +515,9 @@ public:
     \return
     An MIP_Problem_Status flag indicating the outcome of the optimization
     attempt (unfeasible, unbounded or optimized problem).
+  */
+  /*!
+    @satisfies PPL-SPEC-001476
   */
   MIP_Problem_Status solve() const;
 
@@ -418,6 +539,9 @@ public:
     Thrown if \p *this and \p evaluating_point are dimension-incompatible
     or if the generator \p evaluating_point is not a point.
   */
+  /*!
+    @satisfies PPL-SPEC-001477
+  */
   void evaluate_objective_function(const Generator& evaluating_point,
                                    Coefficient& numer,
                                    Coefficient& denom) const;
@@ -427,6 +551,9 @@ public:
     \exception std::domain_error
     Thrown if the MIP problem is not satisfiable.
   */
+  /*!
+    @satisfies PPL-SPEC-001478
+  */
   const Generator& feasible_point() const;
 
   //! Returns an optimal point for \p *this, if it exists.
@@ -434,6 +561,9 @@ public:
     \exception std::domain_error
     Thrown if \p *this does not not have an optimizing point, i.e.,
     if the MIP problem is unbounded or not satisfiable.
+  */
+  /*!
+    @satisfies PPL-SPEC-001479
   */
   const Generator& optimizing_point() const;
 
@@ -446,11 +576,26 @@ public:
     Thrown if \p *this does not not have an optimizing point, i.e.,
     if the MIP problem is unbounded or not satisfiable.
   */
+  /*!
+    @satisfies PPL-SPEC-001479
+  */
   void optimal_value(Coefficient& numer, Coefficient& denom) const;
 
   //! Checks if all the invariants are satisfied.
+  /*!
+    @satisfies PPL-SPEC-001482
+  */
   bool OK() const;
 
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-001481
+  */
+  /*! @fn void ascii_dump(std::ostream&) const
+      @satisfies PPL-SPEC-001481
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-001482
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
@@ -458,24 +603,42 @@ public:
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*!
+    @satisfies PPL-SPEC-001481
+  */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001482
+  */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001482
+  */
   memory_size_type external_memory_in_bytes() const;
 
   //! Swaps \p *this with \p y.
+  /*!
+    @satisfies PPL-SPEC-001470
+  */
   void m_swap(MIP_Problem& y);
 
   //! Names of MIP problems' control parameters.
+  /*!
+    @satisfies PPL-SPEC-001480
+  */
   enum Control_Parameter_Name {
     //! The pricing rule.
     PRICING
   };
 
   //! Possible values for MIP problem's control parameters.
+  /*!
+    @satisfies PPL-SPEC-001480
+  */
   enum Control_Parameter_Value {
     //! Steepest edge pricing method, using floating points (default).
     PRICING_STEEPEST_EDGE_FLOAT,
@@ -487,9 +650,15 @@ public:
 
   //! Returns the value of the control parameter \p name.
   Control_Parameter_Value
+  /*!
+    @satisfies PPL-SPEC-001480
+  */
   get_control_parameter(Control_Parameter_Name name) const;
 
   //! Sets control parameter \p value.
+  /*!
+    @satisfies PPL-SPEC-001480
+  */
   void set_control_parameter(Control_Parameter_Value value);
 
 private:
@@ -621,6 +790,9 @@ private:
   struct Inherit_Constraints {};
 
   //! Copy constructor inheriting constraints.
+  /*!
+    @satisfies PPL-SPEC-001469
+  */
   MIP_Problem(const MIP_Problem& y, Inherit_Constraints);
 
   //! Helper method: implements exception safe addition.

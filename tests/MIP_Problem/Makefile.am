@@ -90,7 +90,8 @@ check_PROGRAMS = \
 $(TESTS) \
 $(BUGS)
 
-EXTRA_DIST = constructorownership1.cc
+TESTS += constructorownership1
+constructorownership1_SOURCES = constructorownership1.cc
 
 MOSTLYCLEANFILES = \
 ascii_dump_load1.dat
@@ -103,3 +104,6 @@ $(top_builddir)/tests/libppl_tests.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+TESTS += persistenceadmission1
+persistenceadmission1_SOURCES = persistenceadmission1.cc

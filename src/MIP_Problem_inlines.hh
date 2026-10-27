@@ -52,7 +52,7 @@ MIP_Problem::MIP_Problem(const MIP_Problem& y)
     initialized(y.initialized),
     input_cs(),
     inherited_constraints(0),
-    first_pending_constraint(),
+    first_pending_constraint(y.first_pending_constraint),
     input_obj_function(y.input_obj_function),
     last_generator(y.last_generator),
     i_variables(y.i_variables) {

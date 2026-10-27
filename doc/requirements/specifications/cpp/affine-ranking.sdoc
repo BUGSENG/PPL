@@ -1,0 +1,516 @@
+[DOCUMENT]
+TITLE: C++ affine ranking
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001506
+TITLE: Transition encoding and ranking interpretation
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A single transition input of dimension :math:`2n` shall place after-state
+coordinates :math:`x'` in indices :math:`0,\ldots,n-1` and before-state
+coordinates :math:`x` in indices :math:`n,\ldots,2n-1`. An odd dimension shall
+raise ``std::invalid_argument``. Paired inputs shall have dimensions :math:`n`
+and :math:`2n`; otherwise they shall raise ``std::invalid_argument`` before
+analysis. The first input shall restrict before states in its own indices
+:math:`0,\ldots,n-1`; the second shall use the single-input ordering. Their
+aligned conjunction shall define the analyzed relation.
+
+The input type shall provide supported minimized linear constraints. Numerical
+guarantees shall concern the rational transition approximation defined by those
+constraints, with sound positive conclusions for every represented concrete
+transition. A coefficient point of dimension :math:`n+1` shall encode
+:math:`f(x)=c+\sum_i a_i x_i` with slopes in indices :math:`0,\ldots,n-1` and
+constant :math:`c` at index :math:`n`. A ranking argument shall require a finite
+uniform lower bound and a uniform decrease :math:`\delta>0` over transitions.
+Strict positivity at individual transitions alone shall not replace uniform
+decrease. Input mathematical values shall remain unchanged. Separate outputs
+shall not alias one another or the inputs.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template<class PSET> bool termination_test_MS(const PSET&);
+   template<class PSET> bool termination_test_PR(const PSET&);
+<<<
+RATIONALE: >>>
+A ranking for a misaligned relation proves nothing about the intended loop; uniform decrease and a lower bound rule out infinite transition sequences.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare single/paired encodings and independently decoded coefficients, coordinate permutations, odd/mismatched and zero dimensions, discrete input relaxations and strict boundaries.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
+<<<
+SOURCE: >>>
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/rankingpairs1.cc``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000122
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000123
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000124
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001507
+TITLE: MS termination decisions
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A completed true result shall certify an affine ranking for the
+analyzed transition approximation under [LINK: PPL-SPEC-001506]. False shall
+mean that this test is inconclusive about termination. It shall not mean that
+the loop has an infinite execution, even for an exact input relation. Single
+and paired forms shall use the same coordinate convention and preserve input
+values. Resource or arithmetic exceptions shall not constitute a true result.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template<class PSET> bool termination_test_MS(const PSET&);
+   template<class PSET> bool termination_test_MS_2(const PSET& before,
+                                                const PSET& after);
+<<<
+RATIONALE: >>>
+Affine rankings are sufficient arguments but do not characterize all terminating programs.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check decreasing rational loops, stuttering and bidirectional relations, empty relations and terminating loops with no affine ranking; compare equivalent encodings.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
+<<<
+SOURCE: >>>
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000122
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001508
+TITLE: MS affine ranking witnesses
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+On true, the output shall be assigned a point of dimension
+:math:`n+1` encoding an affine function satisfying the MS nonnegative and
+unit-decrease ranking obligations over the analyzed approximation. No
+particular witness shall be selected. On false, no witness value shall be
+promised and termination shall remain inconclusive. The layout and dimension
+admission rules in [LINK: PPL-SPEC-001506] shall apply.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template<class PSET>
+   bool one_affine_ranking_function_MS(const PSET&, Generator& mu);
+   template<class PSET>
+   bool one_affine_ranking_function_MS_2(const PSET& before,
+                                       const PSET& after, Generator& mu);
+<<<
+RATIONALE: >>>
+A returned coefficient point must substantiate the positive ranking claim rather than merely carry a success flag.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently minimize the lower-bound and decrease expressions over original rational transition constraints; check dimension/constant placement, strict and empty relations and false-output admission.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
+<<<
+SOURCE: >>>
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000122
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000123
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001509
+TITLE: Normalized MS affine ranking spaces
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The output shall replace its prior value with a closed polyhedron of
+dimension :math:`n+1` containing exactly the affine coefficient tuples that
+satisfy :math:`f(x)\geq0` and :math:`f(x)-f(x')\geq1` on every rational
+transition described by the input constraints. For an empty relation it shall
+be universe, including an empty conjunction of individually nonempty paired
+inputs. Strict constraints shall be preserved when establishing that emptiness;
+for nonempty relations these weak ranking obligations also hold on the closure.
+An empty output shall mean no normalized affine ranking exists and shall not
+establish nontermination.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template<class PSET>
+   void all_affine_ranking_functions_MS(const PSET&, C_Polyhedron& mu_space);
+   template<class PSET>
+   void all_affine_ranking_functions_MS_2(const PSET& before, const PSET& after,
+                                        C_Polyhedron& mu_space);
+<<<
+RATIONALE: >>>
+Universal transition obligations are vacuous on empty relations; relaxing strict constraints too early can incorrectly create obligations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact coefficient-space inequalities for rational translations and bounded boxes, explicit/latent/paired strict emptiness, generator directions and fresh output replacement.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
+<<<
+SOURCE: >>>
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000124
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001510
+TITLE: MS affine quasi-ranking spaces
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The two distinct outputs shall be closed polyhedra of dimension
+:math:`n+1`. The decreasing space shall contain exactly tuples satisfying
+:math:`f(x)-f(x')\geq1` on every analyzed rational transition, with unrestricted
+additive constant. The bounded space shall contain exactly tuples satisfying
+:math:`f(x)\geq0` on every such before state. It shall use that nonnegative
+normalization rather than accept every arbitrary finite lower bound.
+
+Their intersection shall equal the normalized MS ranking space. Empty
+relations shall yield universe in both outputs; the zero function shall
+always belong to the bounded space. Strict boundaries and paired conjunction
+emptiness shall be handled as in [LINK: PPL-SPEC-001509]. Neither an empty
+decreasing space nor an empty intersection shall establish nontermination.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template<class PSET>
+   void all_affine_quasi_ranking_functions_MS(const PSET&,
+       C_Polyhedron& decreasing, C_Polyhedron& bounded);
+   template<class PSET>
+   void all_affine_quasi_ranking_functions_MS_2(const PSET& before,
+       const PSET& after, C_Polyhedron& decreasing, C_Polyhedron& bounded);
+<<<
+RATIONALE: >>>
+Lower-bound and decrease obligations can be represented separately and recombined by intersection.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent literal coefficient spaces, free constants, zero membership, intersection equality, strict empty conjunctions and output dimensions.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
+<<<
+SOURCE: >>>
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000124
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001511
+TITLE: PR termination decisions
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A completed true result shall certify an affine ranking with a finite
+lower bound and uniformly positive decrease over the analyzed transition
+approximation. False shall be inconclusive about termination. Unit decrease
+and nonnegative normalization shall not be required for the PR certificate.
+The coordinate and valid-use rules in [LINK: PPL-SPEC-001506] shall apply to
+both the single and paired forms.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template<class PSET> bool termination_test_PR(const PSET&);
+   template<class PSET> bool termination_test_PR_2(const PSET& before,
+                                                const PSET& after);
+<<<
+RATIONALE: >>>
+Positive scaling and additive shifts preserve a ranking argument but change its normalization.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check descending and ascending guarded rays with negative state bounds, rational steps, stuttering, empty relations and equivalent single/paired encodings.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
+<<<
+SOURCE: >>>
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000122
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001512
+TITLE: PR affine ranking witnesses
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+On true, the output shall be assigned a point of dimension
+:math:`n+1` encoding an affine function with a finite uniform lower bound and
+uniformly positive decrease over the analyzed approximation. Its constant
+coordinate shall follow [LINK: PPL-SPEC-001506]; no nonnegative normalization
+or particular witness shall be required. On false, no output value shall be
+promised and termination shall remain inconclusive.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template<class PSET>
+   bool one_affine_ranking_function_PR(const PSET&, Generator& mu);
+   template<class PSET>
+   bool one_affine_ranking_function_PR_2(const PSET& before,
+                                       const PSET& after, Generator& mu);
+<<<
+RATIONALE: >>>
+A zero additive constant can still be a valid PR ranking when the function has a negative finite lower bound.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently establish finite lower bound and strictly positive minimum decrease, including rational steps, negative states and constant layout; check false cases separately.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
+<<<
+SOURCE: >>>
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000122
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000123
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001513
+TITLE: PR affine ranking spaces
+STATUS: DRAFT
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The output shall replace its prior value with an NNC polyhedron of
+dimension :math:`n+1` describing the affine coefficient tuples with a finite
+lower bound and a uniform decrease :math:`\delta>0` over the rational relation
+defined by the input constraints. The additive constant shall be unrestricted.
+No unit-decrease or nonnegative normalization shall be imposed. For an empty
+relation the space shall be universe, including empty aligned conjunctions of
+individually nonempty paired inputs. Strict boundaries shall not be discarded
+before establishing such emptiness. An empty output shall exclude rankings
+of this form and shall not establish nontermination.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template<class PSET>
+   void all_affine_ranking_functions_PR(const PSET&, NNC_Polyhedron& mu_space);
+   template<class PSET>
+   void all_affine_ranking_functions_PR_2(const PSET& before, const PSET& after,
+                                        NNC_Polyhedron& mu_space);
+<<<
+RATIONALE: >>>
+The positive-decrease space can have strict coefficient boundaries and differs from the closed normalized MS space.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare full coefficient spaces for guarded rational translations, positive scaling and free constants; check stuttering, explicit/latent/paired strict emptiness and output replacement.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
+<<<
+SOURCE: >>>
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/rankingpairs1.cc``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000124
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

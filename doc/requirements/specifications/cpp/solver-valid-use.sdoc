@@ -1,0 +1,72 @@
+[DOCUMENT]
+TITLE: C++ solver valid use
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001466
+TITLE: Optimization and ranking valid use
+STATUS: DRAFT
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Solver and ranking interfaces shall use the selected coefficient profile
+without loss of mathematical information when every intermediate arithmetic
+operation meets that profile's range and exactness conditions. Initialization
+shall follow [LINK: PPL-SPEC-000031] and [LINK: PPL-SPEC-000033]; coordinate
+indices shall follow [LINK: PPL-SPEC-000011]. Objects, descriptors, iterators
+and streams shall remain live and valid throughout each operation.
+
+A completed mathematical result shall satisfy the applicable solver or ranking
+contract. Arithmetic, allocation and cancellation exceptions may propagate;
+exceptional completion shall not constitute a feasibility or termination
+conclusion. Surviving owned resources shall remain destructible, without a
+general rollback or further-query guarantee. Separate output coefficients
+shall refer to distinct writable objects and shall not alias input expression
+or generator storage. Borrowed views shall not survive a mutation, replacement,
+destruction or query that can invalidate their backing representation.
+Accesses that can change solver state, trees or caches shall be externally
+synchronized. Solver heuristics shall affect search choices rather than the
+meaning of successfully completed results.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   class MIP_Problem;
+   class PIP_Problem;
+   class PIP_Tree_Node;
+<<<
+RATIONALE: >>>
+Exact mathematical conclusions require explicit arithmetic and ownership conditions; resource failure is a separate outcome.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independently interpreted models, all result classes, unavailable results, ownership during failures and state invalidation after changes.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/Polyhedron/termination1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000101
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

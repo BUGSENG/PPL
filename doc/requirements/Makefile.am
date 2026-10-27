@@ -223,6 +223,17 @@ specifications/cpp/product-operations.sdoc \
 specifications/cpp/product-queries.sdoc \
 specifications/cpp/product-reductions.sdoc \
 specifications/cpp/product-values.sdoc \
+specifications/cpp/affine-ranking.sdoc \
+specifications/cpp/mip-incremental.sdoc \
+specifications/cpp/mip-persistence.sdoc \
+specifications/cpp/mip-solving.sdoc \
+specifications/cpp/mip-values.sdoc \
+specifications/cpp/pip-incremental.sdoc \
+specifications/cpp/pip-persistence.sdoc \
+specifications/cpp/pip-solving.sdoc \
+specifications/cpp/pip-trees.sdoc \
+specifications/cpp/pip-values.sdoc \
+specifications/cpp/solver-valid-use.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \

@@ -1,0 +1,229 @@
+[DOCUMENT]
+TITLE: C++ pip solving
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001489
+TITLE: Parametric solver outcomes and satisfiability
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A completed ``solve`` shall return ``UNFEASIBLE_PIP_PROBLEM`` exactly
+when no admissible nonnegative parameter assignment has a feasible decision
+tuple; otherwise it shall return ``OPTIMIZED_PIP_PROBLEM`` and retain a solution
+tree. ``is_satisfiable`` shall solve as needed and report that same global
+existence property. An infeasible subregion of a partly feasible context shall
+not imply global infeasibility. Repeated queries may reuse current state
+without changing the mathematical result.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   PIP_Problem_Status solve() const;
+   bool is_satisfiable() const;
+<<<
+RATIONALE: >>>
+Every nonempty subset of nonnegative integer tuples has a lexicographic minimum; partly feasible contexts still require symbolic solutions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check global and partial feasibility, empty initial contexts, zero coordinates, all parameters, repeated queries and independently enumerated contexts.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000113
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001490
+TITLE: Parametric solution-tree access
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Both accessors shall solve a pending problem as needed and return a
+borrowed const tree describing its current lexicographic optima. Global
+infeasibility shall return a null tree. Trees shall be interpreted only under
+nonnegative original parameter assignments satisfying the initial context.
+On such assignments, every reached feasible leaf shall provide the least
+decision tuple; a missing branch or a failed leaf guard shall denote
+infeasibility for that context subset. Mutation, replacement or destruction of
+the owning problem may invalidate the returned tree and all derived views.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   PIP_Tree solution() const;
+   PIP_Tree optimizing_solution() const;
+<<<
+RATIONALE: >>>
+The initial context and the guards along a tree path together determine where a symbolic leaf is valid.
+<<<
+VERIFICATION_CRITERIA: >>>
+Traverse both accessor results with an independent interpreter for guards and artificial parameters; compare feasible leaves and missing branches against bounded enumeration.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000113
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001491
+TITLE: Parametric cutting and pivot controls
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Setting a cutting value shall select first-row, deepest-cut or
+all-cuts generation; setting a pivot value shall select first-row or
+maximum-column pivot choice. The getter shall report the selected value for a
+valid control name. Defaults shall be ``CUTTING_STRATEGY_FIRST`` and
+``PIVOT_ROW_STRATEGY_FIRST``. Unsupported setting values shall raise
+``std::invalid_argument``. Heuristic changes may change tree shape and work,
+while completed solutions shall retain the same context-relative meaning.
+The maximum-column heuristic shall compare candidate pivot updates by stored
+row order, then constant/original/artificial parameter column order.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   Control_Parameter_Value get_control_parameter(Control_Parameter_Name) const;
+   void set_control_parameter(Control_Parameter_Value);
+<<<
+RATIONALE: >>>
+Equivalent symbolic solutions can have different trees under different valid search heuristics.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check defaults, all six cutting/pivot combinations, invalid setting values and literal tree evaluation rather than textual tree equality.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000113
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001492
+TITLE: Parametric big-parameter designation
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The setter shall designate an existing, not-yet-processed parameter
+coordinate as the big parameter. A non-parameter or a parameter already
+processed by the solver shall raise ``std::invalid_argument``. The getter shall
+return its index, or ``not_a_dimension()`` when none is selected. In symbolic
+sign decisions, a nonzero coefficient of this parameter shall dominate the
+remaining expression. This convention shall represent an arbitrarily large
+parameter; concrete finite assignments shall be interpreted only where the
+result's asymptotic sign conditions hold.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   void set_big_parameter_dimension(dimension_type);
+   dimension_type get_big_parameter_dimension() const;
+<<<
+RATIONALE: >>>
+A symbolic parameter assumed sufficiently large is not interchangeable with an arbitrary finite input parameter.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check designation before/after processing, invalid coordinates, copy/exchange/reset, sign-unrestricted encodings and sufficiently large concrete witnesses.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000114
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

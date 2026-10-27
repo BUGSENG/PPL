@@ -17,6 +17,9 @@ namespace Parma_Polyhedra_Library {
 
 //! Possible outcomes of the PIP_Problem solver.
 /*! \ingroup PPL_CXX_interface */
+/*!
+  @satisfies PPL-SPEC-001489
+*/
 enum PIP_Problem_Status {
   //! The problem is unfeasible.
   UNFEASIBLE_PIP_PROBLEM,

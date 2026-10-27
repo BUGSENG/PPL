@@ -58,6 +58,12 @@ solve_coupled_parameter_equality_problem() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001497
+  @verifies PPL-SPEC-001503
+  @verifies PPL-SPEC-001504
+*/
 bool
 solution_tree_matches_piecewise_lexicographic_oracle() {
   Variable i(0);
@@ -321,6 +327,9 @@ add_odd_equality_with_even_coefficients_is_infeasible() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+*/
 bool
 incremental_constraint_addition_reoptimizes_tree() {
   Variable i(0);
@@ -387,6 +396,9 @@ max_column_strategy_solves_then_clear_resets_problem() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001491
+*/
 bool
 deepest_cut_strategy_preserves_piecewise_solution() {
   // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but using CUTTING_STRATEGY_DEEPEST.
@@ -416,6 +428,9 @@ deepest_cut_strategy_preserves_piecewise_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001491
+*/
 bool
 all_cuts_strategy_preserves_piecewise_solution() {
   // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but using CUTTING_STRATEGY_ALL.
@@ -445,6 +460,9 @@ all_cuts_strategy_preserves_piecewise_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 bool
 zero_dimensional_problem_has_trivial_solution() {
   // 0-dimension trivial PIP problem.
@@ -489,6 +507,9 @@ variable_only_problem_has_trivial_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 bool
 free_variables_and_parameters_have_trivial_solution() {
   // Trivial PIP problem with 4 variables and 4 parameters.
@@ -734,6 +755,9 @@ incremental_parameter_cut_removes_decision_level() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001492
+*/
 bool
 big_parameter_supports_negative_lexicographic_minimum() {
   // Minimization problem, using the big parameter trick to allow the
@@ -948,6 +972,9 @@ check_pivot_strategies(bool reverse) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001491
+*/
 bool
 pivot_strategies_agree_for_original_constraint_order() {
   return check_pivot_strategies(false);
@@ -1552,6 +1579,10 @@ artificial_parameter_large_assignment_retains_owned_numerator() {
     && target.inhomogeneous_term() == 0 && target.OK() && donor.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001499
+  @verifies PPL-SPEC-001504
+*/
 bool
 owned_decision_clone_borrows_mutable_branches() {
   const Variable x(0), p(1);

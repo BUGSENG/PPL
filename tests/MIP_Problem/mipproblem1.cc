@@ -147,6 +147,11 @@ large_coefficient_optimum_then_incremental_infeasibility() {
   return !mip.is_satisfiable();
 }
 
+/*!
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001477
+  @verifies PPL-SPEC-001479
+*/
 bool
 reoptimize_after_objective_and_mode_changes() {
   Variable A(0);
@@ -1393,6 +1398,10 @@ progressive_integrality_preserves_integral_polygon_optimum() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001473
+  @verifies PPL-SPEC-001477
+*/
 bool
 progressive_integrality_tightens_fractional_polygon_optimum() {
   Variable A(0);

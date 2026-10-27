@@ -2266,3 +2266,108 @@ continued lines; keep the published macro bodies identical to the source.
 - [Persistence](cpp/polyhedron-persistence.sdoc)
 - [Queries](cpp/polyhedron-queries.sdoc)
 - [Values](cpp/polyhedron-values.sdoc)
+
+## Mixed integer and parametric optimization and affine ranking
+
+[Solver valid use](cpp/solver-valid-use.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001466 | Optimization and ranking valid use |
+
+[Mip values](cpp/mip-values.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001467 | Mixed integer problem values |
+| PPL-SPEC-001468 | Trivial mixed integer construction and dimensions |
+| PPL-SPEC-001469 | Mixed integer construction from constraints |
+| PPL-SPEC-001470 | Mixed integer copying, exchange and reset |
+| PPL-SPEC-001471 | Mixed integer descriptor views and iterators |
+
+[Mip incremental](cpp/mip-incremental.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001472 | Mixed integer constraint and dimension additions |
+| PPL-SPEC-001473 | Mixed integer integrality additions |
+| PPL-SPEC-001474 | Mixed integer objective and mode updates |
+
+[Mip solving](cpp/mip-solving.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001475 | Mixed integer satisfiability |
+| PPL-SPEC-001476 | Mixed integer optimization outcomes |
+| PPL-SPEC-001477 | Mixed integer objective evaluation |
+| PPL-SPEC-001478 | Mixed integer feasible witness access |
+| PPL-SPEC-001479 | Mixed integer optimal witnesses and values |
+| PPL-SPEC-001480 | Mixed integer pricing controls |
+
+[Mip persistence](cpp/mip-persistence.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001481 | Reloadable mixed integer solver representations |
+| PPL-SPEC-001482 | Mixed integer diagnostics, display and storage |
+
+[Pip values](cpp/pip-values.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001483 | Parametric integer problem meaning |
+| PPL-SPEC-001484 | Parametric integer construction and dimensions |
+| PPL-SPEC-001485 | Parametric integer copying, exchange and reset |
+
+[Pip incremental](cpp/pip-incremental.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001486 | Parametric integer coordinate growth |
+| PPL-SPEC-001487 | Parametric coordinate selection and descriptor views |
+| PPL-SPEC-001488 | Parametric constraint refinement |
+
+[Pip solving](cpp/pip-solving.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001489 | Parametric solver outcomes and satisfiability |
+| PPL-SPEC-001490 | Parametric solution-tree access |
+| PPL-SPEC-001491 | Parametric cutting and pivot controls |
+| PPL-SPEC-001492 | Parametric big-parameter designation |
+
+[Pip persistence](cpp/pip-persistence.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001493 | Parametric solution display |
+| PPL-SPEC-001494 | Reloadable parametric solver representations |
+| PPL-SPEC-001495 | Parametric diagnostics and storage accounting |
+
+[Pip trees](cpp/pip-trees.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001496 | Parametric tree interpretation and artificial scope |
+| PPL-SPEC-001497 | Parametric node guards and artificial-parameter views |
+| PPL-SPEC-001498 | Parametric tree ownership associations |
+| PPL-SPEC-001499 | Parametric tree cloning and lifetime |
+| PPL-SPEC-001500 | Artificial parameter construction and value operations |
+| PPL-SPEC-001501 | Artificial parameter persistence and diagnostics |
+| PPL-SPEC-001502 | Reloadable parametric tree structure |
+| PPL-SPEC-001503 | Parametric solution leaves and coordinate values |
+| PPL-SPEC-001504 | Parametric decision nodes and branches |
+| PPL-SPEC-001505 | Parametric tree diagnostics, display and memory |
+
+[Affine ranking](cpp/affine-ranking.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001506 | Transition encoding and ranking interpretation |
+| PPL-SPEC-001507 | MS termination decisions |
+| PPL-SPEC-001508 | MS affine ranking witnesses |
+| PPL-SPEC-001509 | Normalized MS affine ranking spaces |
+| PPL-SPEC-001510 | MS affine quasi-ranking spaces |
+| PPL-SPEC-001511 | PR termination decisions |
+| PPL-SPEC-001512 | PR affine ranking witnesses |
+| PPL-SPEC-001513 | PR affine ranking spaces |

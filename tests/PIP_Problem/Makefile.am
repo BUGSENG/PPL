@@ -101,3 +101,6 @@ $(top_builddir)/src/libppl.la:
 
 TESTS += pipmalformedvalues1
 pipmalformedvalues1_SOURCES = pipmalformedvalues1.cc
+
+TESTS += persistenceadmission1
+persistenceadmission1_SOURCES = persistenceadmission1.cc

@@ -285,6 +285,9 @@ check_history_values(PIP_Problem& problem,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001487
+*/
 bool
 pending_variable_becomes_parameter() {
   const Variable x(0), y(1), n(2);
@@ -454,6 +457,11 @@ solved_copy_with_independent_context() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool
 assignment_swap_and_clear_history() {
   const Variable x(0), y(1), n(2);
@@ -531,6 +539,11 @@ assignment_rebinds_solved_tree_owners() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool
 swap_rebinds_distinct_solved_tree_owners() {
   const Variable x(0), y(1), p(2);

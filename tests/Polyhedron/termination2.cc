@@ -358,6 +358,9 @@ check_ms_quasi_spaces(const char* name, const PH& before, const PH& after,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001510
+*/
 bool
 ms_quasi_closed_spaces() {
   const Variable a(0);
@@ -521,6 +524,9 @@ ms_quasi_generator_directions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001510
+*/
 bool
 ms_quasi_open_half_step() {
   const Variable a(0);
@@ -632,6 +638,9 @@ check_ms_quasi_empty_transitions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001510
+*/
 bool
 ms_quasi_empty_transitions() {
   bool ok = check_ms_quasi_empty_transitions<C_Polyhedron>();
@@ -728,6 +737,9 @@ check_ms_quasi_dimension_errors() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001510
+*/
 bool
 ms_quasi_dimension_errors() {
   bool ok = check_ms_quasi_dimension_errors<C_Polyhedron>();

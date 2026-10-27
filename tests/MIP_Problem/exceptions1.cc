@@ -107,6 +107,9 @@ reject_optimizing_point_of_unbounded_problem() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001477
+*/
 bool
 reject_objective_evaluation_at_incompatible_point() {
   Variable A(0);
@@ -132,6 +135,9 @@ reject_objective_evaluation_at_incompatible_point() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001477
+*/
 bool
 reject_objective_evaluation_on_ray() {
   Variable A(0);
@@ -575,6 +581,9 @@ constraint_system_constructor_preserves_constant_universe_optima() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+*/
 bool
 constraint_system_constructor_owns_constraint_and_objective_inputs() {
   const Variable A(0);
@@ -830,6 +839,9 @@ iterator_constructors_use_only_empty_range_contents() {
   return donor.space_dimension() == 4 && donor.empty();
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_integer_constructor_distinguishes_integer_and_rational_optima() {
   const Variable A(0);
@@ -890,6 +902,9 @@ iterator_integer_constructor_integrates_only_selected_coordinates() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_integer_constructor_owns_all_inputs_before_solving() {
   const Variable A(0);

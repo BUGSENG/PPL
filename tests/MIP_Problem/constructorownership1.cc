@@ -168,6 +168,10 @@ bool child(const char* executable, unsigned form, long position, Record& record)
 #endif
 // Each fresh child measures one complete constructor. Its source and result
 // are destroyed before final library and shared-pool cleanup is inspected.
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001470
+*/
 [[maybe_unused]] bool owned_constructor_failure_frontiers(const char* executable) {
 #if defined(__unix__) || defined(__APPLE__)
   const long limit = std::numeric_limits<long>::max();

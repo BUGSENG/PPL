@@ -41,6 +41,9 @@ namespace IO_Operators {
 
 //! Output operator.
 /*! \relates Parma_Polyhedra_Library::PIP_Problem */
+/*!
+  @satisfies PPL-SPEC-001493
+*/
 std::ostream&
 operator<<(std::ostream& s, const PIP_Problem& pip);
 
@@ -48,6 +51,9 @@ operator<<(std::ostream& s, const PIP_Problem& pip);
 
 //! Swaps \p x with \p y.
 /*! \relates PIP_Problem */
+/*!
+  @satisfies PPL-SPEC-001485
+*/
 void swap(PIP_Problem& x, PIP_Problem& y);
 
 } // namespace Parma_Polyhedra_Library
@@ -240,7 +246,7 @@ void swap(PIP_Problem& x, PIP_Problem& y);
   \par Spanning the solution tree
   A parameter assignment for a PIP problem binds each of the problem
   parameters to a non-negative integer value. After fixing a parameter
-  assignment that satisfies the initial context, the ``spanning'' of
+  assignment that satisfies the initial context, the spanning of
   the PIP problem solution tree refers
   to the process whereby the solution tree is navigated, starting from
   the root node: the value of artificial parameters is computed according
@@ -494,6 +500,10 @@ void swap(PIP_Problem& x, PIP_Problem& y);
   problem necessarily ensure that the solution value of \f$x_1\f$ is the
   optimal value of the cost function.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001483
+*/
 class Parma_Polyhedra_Library::PIP_Problem {
 public:
   //! Builds a trivial PIP problem.
@@ -509,6 +519,9 @@ public:
 
     \exception std::length_error
     Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
+  */
+  /*!
+    @satisfies PPL-SPEC-001484
   */
   explicit PIP_Problem(dimension_type dim = 0);
 
@@ -539,28 +552,49 @@ public:
     Thrown if the space dimension of a constraint in the sequence
     (resp., the parameter variables) is strictly greater than \p dim.
   */
+  /*!
+    @satisfies PPL-SPEC-001484
+  */
   template <typename In>
   PIP_Problem(dimension_type dim, In first, In last,
               const Variables_Set& p_vars);
 
   //! Ordinary copy-constructor.
+  /*!
+    @satisfies PPL-SPEC-001485
+  */
   PIP_Problem(const PIP_Problem& y);
 
   //! Destructor.
+  /*!
+    @satisfies PPL-SPEC-001485
+  */
   ~PIP_Problem();
 
   //! Assignment operator.
+  /*!
+    @satisfies PPL-SPEC-001485
+  */
   PIP_Problem& operator=(const PIP_Problem& y);
 
   //! Returns the maximum space dimension a PIP_Problem can handle.
+  /*!
+    @satisfies PPL-SPEC-001484
+  */
   static dimension_type max_space_dimension();
 
   //! Returns the space dimension of the PIP problem.
+  /*!
+    @satisfies PPL-SPEC-001484
+  */
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns a set containing all the variables' indexes representing
     the parameters of the PIP problem.
+  */
+  /*!
+    @satisfies PPL-SPEC-001487
   */
   const Variables_Set& parameter_space_dimensions() const;
 
@@ -579,17 +613,26 @@ public:
     Returns a read-only iterator to the first constraint defining
     the feasible region.
   */
+  /*!
+    @satisfies PPL-SPEC-001487
+  */
   const_iterator constraints_begin() const;
 
   /*! \brief
     Returns a past-the-end read-only iterator to the sequence of
     constraints defining the feasible region.
   */
+  /*!
+    @satisfies PPL-SPEC-001487
+  */
   const_iterator constraints_end() const;
 
   //! Resets \p *this to be equal to the trivial PIP problem.
   /*!
     The space dimension is reset to \f$0\f$.
+  */
+  /*!
+    @satisfies PPL-SPEC-001485
   */
   void clear();
 
@@ -615,6 +658,9 @@ public:
     The new space dimensions will be those having the highest indexes
     in the new PIP problem; they are initially unconstrained.
   */
+  /*!
+    @satisfies PPL-SPEC-001486
+  */
   void add_space_dimensions_and_embed(dimension_type m_vars,
                                       dimension_type m_params);
 
@@ -626,6 +672,9 @@ public:
     Thrown if some index in \p p_vars does not correspond to
     a space dimension in \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001487
+  */
   void add_to_parameter_space_dimensions(const Variables_Set& p_vars);
 
   /*! \brief
@@ -634,6 +683,9 @@ public:
     \exception std::invalid_argument
     Thrown if the space dimension of \p c is strictly greater than
     the space dimension of \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001488
   */
   void add_constraint(const Constraint& c);
 
@@ -644,12 +696,18 @@ public:
     Thrown if the space dimension of constraint system \p cs is strictly
     greater than the space dimension of \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001488
+  */
   void add_constraints(const Constraint_System& cs);
 
   //! Checks satisfiability of \p *this.
   /*!
     \return
     \c true if and only if the PIP problem is satisfiable.
+  */
+  /*!
+    @satisfies PPL-SPEC-001489
   */
   bool is_satisfiable() const;
 
@@ -659,11 +717,17 @@ public:
     A PIP_Problem_Status flag indicating the outcome of the optimization
     attempt (unfeasible or optimized problem).
   */
+  /*!
+    @satisfies PPL-SPEC-001489
+  */
   PIP_Problem_Status solve() const;
 
   //! Returns a feasible solution for \p *this, if it exists.
   /*!
     A null pointer is returned for an unfeasible PIP problem.
+  */
+  /*!
+    @satisfies PPL-SPEC-001490
   */
   PIP_Tree solution() const;
 
@@ -671,9 +735,15 @@ public:
   /*!
     A null pointer is returned for an unfeasible PIP problem.
   */
+  /*!
+    @satisfies PPL-SPEC-001490
+  */
   PIP_Tree optimizing_solution() const;
 
   //! Checks if all the invariants are satisfied.
+  /*!
+    @satisfies PPL-SPEC-001495
+  */
   bool OK() const;
 
   //! Prints on \p s the solution computed for \p *this.
@@ -688,8 +758,20 @@ public:
     Thrown if trying to print the solution when the PIP problem
     still has to be solved.
   */
+  /*!
+    @satisfies PPL-SPEC-001493
+  */
   void print_solution(std::ostream& s, int indent = 0) const;
 
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-001494
+  */
+  /*! @fn void ascii_dump(std::ostream&) const
+      @satisfies PPL-SPEC-001494
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-001493
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
@@ -697,12 +779,21 @@ public:
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
+  /*!
+    @satisfies PPL-SPEC-001494
+  */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001495
+  */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*!
+    @satisfies PPL-SPEC-001495
+  */
   memory_size_type external_memory_in_bytes() const;
 
   //! Swaps \p *this with \p y.
@@ -711,9 +802,15 @@ public:
     Their nodes are visited to update ownership, so the cost is linear
     in the total number of nodes in the two solution trees.
   */
+  /*!
+    @satisfies PPL-SPEC-001485
+  */
   void m_swap(PIP_Problem& y);
 
   //! Possible names for PIP_Problem control parameters.
+  /*!
+    @satisfies PPL-SPEC-001491
+  */
   enum Control_Parameter_Name {
     //! Cutting strategy
     CUTTING_STRATEGY,
@@ -726,6 +823,9 @@ public:
   };
 
   //! Possible values for PIP_Problem control parameters.
+  /*!
+    @satisfies PPL-SPEC-001491
+  */
   enum Control_Parameter_Value {
     //! Choose the first non-integer row.
     CUTTING_STRATEGY_FIRST,
@@ -755,18 +855,30 @@ public:
 
   //! Returns the value of control parameter \p name.
   Control_Parameter_Value
+  /*!
+    @satisfies PPL-SPEC-001491
+  */
   get_control_parameter(Control_Parameter_Name name) const;
 
   //! Sets control parameter \p value.
+  /*!
+    @satisfies PPL-SPEC-001491
+  */
   void set_control_parameter(Control_Parameter_Value value);
 
   //! Sets the dimension for the big parameter to \p big_dim.
+  /*!
+    @satisfies PPL-SPEC-001492
+  */
   void set_big_parameter_dimension(dimension_type big_dim);
 
   /*! \brief
     Returns the space dimension for the big parameter.
 
     If a big parameter was not set, returns \c not_a_dimension().
+  */
+  /*!
+    @satisfies PPL-SPEC-001492
   */
   dimension_type get_big_parameter_dimension() const;
 

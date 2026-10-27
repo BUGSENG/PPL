@@ -1300,6 +1300,9 @@ memory_multiprecision_pending_copy() {
     && frontier_memory_bounds(copy, 3, coefficient_bytes);
 }
 
+/*!
+  @verifies PPL-SPEC-001482
+*/
 bool
 memory_rational_solve_and_pending_bound() {
   const Variable A(0);
@@ -1514,6 +1517,9 @@ memory_loaded_solved_multiprecision_history() {
     && frontier_memory_bounds(original, 2, coefficient_bytes);
 }
 
+/*!
+  @verifies PPL-SPEC-001482
+*/
 bool
 integer_index_payload_is_counted() {
   constexpr dimension_type count = 512;
@@ -1546,6 +1552,9 @@ integer_payload_lower_bound(const MIP_Problem& problem) {
     && problem.total_memory_in_bytes() == sizeof(problem) + external;
 }
 
+/*!
+  @verifies PPL-SPEC-001482
+*/
 bool
 integer_index_memory_copy_clear_and_swap_history() {
   const Variables_Set integers(Variable(0), Variable(511));

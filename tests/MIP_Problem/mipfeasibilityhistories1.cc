@@ -125,6 +125,11 @@ first_integer_feasibility_survives_sparse_coordinate_numbering() {
 
 // The initial integer points are (1,1),(2,3). B<=2 leaves only (1,1),
 // and B<=0 then makes the equation require the noninteger value A=1/2.
+/*!
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 pending_cuts_recheck_the_first_feasibility_witness() {
   const Variable A(0);
@@ -184,6 +189,10 @@ pending_integrality_rechecks_a_real_feasibility_history() {
 
 // Copy, assignment and swap must preserve the cached feasible integer point,
 // while pending constraints subsequently added to the source stay local.
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001478
+*/
 bool
 first_integer_witness_is_preserved_by_owned_copy_histories() {
   const Variable A(0);
@@ -247,6 +256,11 @@ first_feasibility_preserves_both_free_objective_directions() {
 
 // Adding a free coordinate C creates a ray. Constraining C=3 changes that
 // objective to the constant 3; a copy retains its original unbounded ray.
+/*!
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 new_free_objective_coordinate_can_later_be_fixed() {
   const Variable B(1);

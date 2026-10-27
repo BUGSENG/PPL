@@ -263,11 +263,25 @@ bool check_model(Model model) {
 bool capacitated_cover_lexicographic_optima() { return check_model(Model::CAPACITATED_COVER); }
 bool serial_release_precedence_optima() { return check_model(Model::PRECEDENCE); }
 bool opposing_start_window_optima() { return check_model(Model::OPPOSED_WINDOWS); }
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001496
+*/
 bool determinant_seven_resource_residues() { return check_model(Model::DETERMINANT_SEVEN); }
 bool determinant_eleven_resource_residues() { return check_model(Model::DETERMINANT_ELEVEN); }
 bool two_resource_split_optima() { return check_model(Model::TWO_RESOURCES); }
 bool diophantine_parameter_context_optima() { return check_model(Model::DIOPHANTINE_CONTEXT); }
 bool parameter_window_capacity_optima() { return check_model(Model::WINDOW_CONTEXT); }
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001496
+*/
 bool strict_lattice_context_optima() { return check_model(Model::STRICT_CONTEXT); }
 
 bool check_refined_solution(PIP_Problem& problem, Model model, unsigned stage = 0) {

@@ -1,0 +1,319 @@
+[DOCUMENT]
+TITLE: C++ mip solving
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001475
+TITLE: Mixed integer satisfiability
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A completed ``is_satisfiable`` shall return true exactly when a point
+satisfies every stored constraint and designated integer restriction. True
+shall include feasible problems with unbounded objective. The query may update
+solver caches without changing the problem. A real-relaxation witness alone
+shall not establish mixed integer feasibility.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   bool is_satisfiable() const;
+<<<
+RATIONALE: >>>
+The mixed integer feasible region can be empty even when its real relaxation is nonempty.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check real-relaxation-only solutions, exact integral witnesses, infeasible and unbounded problems, repeated queries and queries before/after solve.
+<<<
+BIBLIOGRAPHY: >>>
+Schrijver99 | Whole work; background on linear and integer optimization.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000102
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000103
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001476
+TITLE: Mixed integer optimization outcomes
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A completed ``solve`` shall return ``UNFEASIBLE_MIP_PROBLEM`` exactly
+for an empty mixed integer feasible region, ``UNBOUNDED_MIP_PROBLEM`` for a
+nonempty region whose objective is unbounded in the requested direction, and
+``OPTIMIZED_MIP_PROBLEM`` when a finite optimum is attained. The categories
+shall be mutually exclusive. Repeated queries and admissible pricing choices
+shall preserve the mathematical outcome; search effort or arithmetic failure
+shall not be reported as one of these successful conclusions.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   MIP_Problem_Status solve() const;
+<<<
+RATIONALE: >>>
+Objective unboundedness presupposes feasibility and differs from the absence of any solution.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all three outcomes in both directions under every pricing rule and compare finite mixed-coordinate models with independent optima.
+<<<
+BIBLIOGRAPHY: >>>
+Schrijver99 | Whole work; background on linear and integer optimization.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem2.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000102
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001477
+TITLE: Mixed integer objective evaluation
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Objective evaluation shall assign rational outputs ``numer`` and
+``denom`` whose ratio equals the stored objective evaluated at the supplied
+point, including its constant term. The denominator shall be positive. The
+point need not be feasible or integral. A non-point generator or one with
+coordinate dimension greater than the problem shall raise
+``std::invalid_argument``. Missing trailing point coordinates shall mean zero.
+The numerator and denominator shall be coprime.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   void evaluate_objective_function(const Generator&,
+                                     Coefficient& numer, Coefficient& denom) const;
+<<<
+RATIONALE: >>>
+Evaluating an affine function is independent of deciding whether its argument is a feasible witness.
+<<<
+VERIFICATION_CRITERIA: >>>
+Evaluate rational, negative, zero-dimensional and shorter points against direct scalar arithmetic, and reject rays, lines, closure points and oversized points.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/mipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000103
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001478
+TITLE: Mixed integer feasible witness access
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``feasible_point`` shall establish feasibility as needed and return a
+borrowed point satisfying every constraint and selected integrality condition.
+It shall be available for feasible unbounded as well as bounded problems.
+An infeasible problem shall raise ``std::domain_error``. The returned point
+need not optimize the objective, and no particular feasible point shall be
+selected by this contract.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   const Generator& feasible_point() const;
+<<<
+RATIONALE: >>>
+A feasible witness certifies membership independently of whether an optimum exists.
+<<<
+VERIFICATION_CRITERIA: >>>
+Substitute returned coordinates into original scalar constraints and integrality restrictions across all solver histories; check unavailable access.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000103
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001479
+TITLE: Mixed integer optimal witnesses and values
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``optimizing_point`` shall solve as needed and return a borrowed
+feasible point attaining the current optimum. ``optimal_value`` shall assign
+rational outputs with positive denominator whose ratio is that objective value.
+Both operations shall raise ``std::domain_error`` for infeasible or unbounded
+problems. No particular optimizing point or reduced fraction shall be promised
+when several representations are possible.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   const Generator& optimizing_point() const;
+   void optimal_value(Coefficient& numer, Coefficient& denom) const;
+<<<
+RATIONALE: >>>
+An optimization status, its witness and its rational objective value must describe the same current problem.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently check feasibility, integrality and objective equality, tied optima, both directions, incremental invalidation and unavailable cases.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000103
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001480
+TITLE: Mixed integer pricing controls
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``get_control_parameter(PRICING)`` shall return the current pricing
+choice. Setting one of ``PRICING_STEEPEST_EDGE_FLOAT``,
+``PRICING_STEEPEST_EDGE_EXACT`` or ``PRICING_TEXTBOOK`` shall select that search
+heuristic without changing constraints, integrality or objective. The default
+shall be floating steepest-edge pricing. Names and values passed to these
+accessors shall belong to their documented enumerations. A floating heuristic
+shall not weaken the exact meaning of a completed mathematical result.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   Control_Parameter_Value get_control_parameter(Control_Parameter_Name) const;
+   void set_control_parameter(Control_Parameter_Value);
+<<<
+RATIONALE: >>>
+Pivot selection can alter effort and resource use without changing the mathematical optimization task.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check defaults, round trips of each control value and independently justified statuses/witnesses under all three choices.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem3.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000102
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

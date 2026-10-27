@@ -305,9 +305,27 @@ bool binary_facility_linking_optima() { return check_model(Model::FACILITY_LINKI
 bool integer_weighted_capacity_optima() { return check_model(Model::WEIGHTED_CAPACITY); }
 bool integer_exact_resource_residues() { return check_model(Model::EXACT_RESOURCES); }
 bool integer_balanced_flow_optima() { return check_model(Model::BALANCED_FLOW); }
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001467
+  @verifies PPL-SPEC-001473
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool integer_signed_balance_optima() { return check_model(Model::SIGNED_BALANCE); }
 bool integer_infeasible_parity_after_feasible_cut() { return check_model(Model::PARITY_CUT); }
 bool mixed_weighted_capacity_endpoints() { return check_model(Model::MIXED_CAPACITY); }
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001467
+  @verifies PPL-SPEC-001473
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool mixed_two_sided_window_endpoints() { return check_model(Model::MIXED_WINDOW); }
 
 // A bounded two-dimensional half-plane model has an independent exact oracle:

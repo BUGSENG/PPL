@@ -471,12 +471,13 @@ PPL_OUTPUT_DEFINITIONS(PIP_Problem)
 
 bool
 PPL::PIP_Problem::ascii_load(std::istream& s) {
+  clear();
   std::string str;
   if (!(s >> str) || str != "external_space_dim:") {
     return false;
   }
 
-  if (!(s >> external_space_dim)) {
+  if (!(s >> external_space_dim) || external_space_dim > max_space_dimension()) {
     return false;
   }
 
@@ -484,7 +485,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> internal_space_dim)) {
+  if (!(s >> internal_space_dim) || internal_space_dim > external_space_dim) {
     return false;
   }
 
@@ -494,7 +495,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
 
   dimension_type input_cs_size;
 
-  if (!(s >> input_cs_size)) {
+  if (!(s >> input_cs_size) || input_cs_size > input_cs.max_size()) {
     return false;
   }
 
@@ -504,7 +505,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
 
   Constraint c(Constraint::zero_dim_positivity());
   for (dimension_type i = 0; i < input_cs_size; ++i) {
-    if (!c.ascii_load(s)) {
+    if (!c.ascii_load(s) || c.space_dimension() > external_space_dim) {
       return false;
     }
     input_cs.push_back(c);
@@ -514,7 +515,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> first_pending_constraint)) {
+  if (!(s >> first_pending_constraint) || first_pending_constraint > input_cs_size) {
     return false;
   }
 
@@ -543,7 +544,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!parameters.ascii_load(s)) {
+  if (!parameters.ascii_load(s) || parameters.space_dimension() > external_space_dim) {
     return false;
   }
 
@@ -551,7 +552,9 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!initial_context.ascii_load(s)) {
+  if (!initial_context.ascii_load(s)
+      || initial_context.num_columns() > parameters.size() + 1
+      || (initial_context.num_rows() != 0 && initial_context.num_columns() == 0)) {
     return false;
   }
 
@@ -582,13 +585,19 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     else {
       return false;
     }
+    if ((i == CUTTING_STRATEGY && value > CUTTING_STRATEGY_ALL)
+        || (i == PIVOT_ROW_STRATEGY && value < PIVOT_ROW_STRATEGY_FIRST)) {
+      return false;
+    }
     control_parameters[i] = value;
   }
 
   if (!(s >> str) || str != "big_parameter_dimension:") {
     return false;
   }
-  if (!(s >> big_parameter_dimension)) {
+  if (!(s >> big_parameter_dimension)
+      || (big_parameter_dimension != not_a_dimension()
+          && parameters.count(big_parameter_dimension) == 0)) {
     return false;
   }
 
@@ -626,6 +635,12 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
+  if ((status == OPTIMIZED && (current_solution == nullptr
+                              || internal_space_dim != external_space_dim
+                              || first_pending_constraint != input_cs.size()))
+      || (status == UNSATISFIABLE && current_solution != nullptr)) {
+    return false;
+  }
   PPL_ASSERT(OK());
   return true;
 }
@@ -731,6 +746,10 @@ PPL::PIP_Problem::add_constraint(const Constraint& c) {
 
 void
 PPL::PIP_Problem::add_constraints(const Constraint_System& cs) {
+  if (cs.space_dimension() > external_space_dim) {
+    throw std::invalid_argument("PPL::PIP_Problem::add_constraints(cs): "
+                                "incompatible dimensions.");
+  }
   for (Constraint_System::const_iterator ci = cs.begin(),
          ci_end = cs.end(); ci != ci_end; ++ci) {
     add_constraint(*ci);

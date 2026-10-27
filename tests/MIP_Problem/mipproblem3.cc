@@ -107,6 +107,9 @@ solve_large_coefficient_mixed_integer_fixture() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001468
+*/
 bool
 default_zero_dimensional_problem_has_origin_optimum() {
   MIP_Problem mip = MIP_Problem();
@@ -883,6 +886,9 @@ large_coefficient_problem_reoptimizes_both_modes() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001480
+*/
 bool
 textbook_pricing_optimum() {
   const Variable A(0);
@@ -916,6 +922,9 @@ textbook_pricing_optimum() {
     && den > 0 && num == 8*den;
 }
 
+/*!
+  @verifies PPL-SPEC-001480
+*/
 bool
 textbook_pricing_unbounded() {
   const Variable A(0);
@@ -946,6 +955,9 @@ textbook_pricing_unbounded() {
     && den > 0 && a >= 0 && b >= 0 && a - b <= den;
 }
 
+/*!
+  @verifies PPL-SPEC-001480
+*/
 bool
 exact_pricing_competing_columns() {
   const Variable A(0);

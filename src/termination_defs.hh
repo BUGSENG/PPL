@@ -33,6 +33,11 @@ namespace Parma_Polyhedra_Library {
 
 class Termination_Helpers {
 public:
+  /*! Tests the aligned conjunction before applying vacuous ranking obligations.
+      @satisfies PPL-SPEC-001513
+  */
+  static bool pair_constraints_are_satisfiable(const Constraint_System& before,
+                                       const Constraint_System& after);
   static void
   all_affine_ranking_functions_PR(const Constraint_System& cs_before,
                                   const Constraint_System& cs_after,
@@ -63,7 +68,8 @@ public:
 //! \name Functions for the Synthesis of Linear Rankings
 //@{
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Termination test using an improvement of the method by Mesnard and
   Serebrenik \ref BMPZ10 "[BMPZ10]".
 
@@ -90,12 +96,18 @@ public:
   Failure to find an affine ranking function is inconclusive even when
   the input precisely describes the loop: termination may require a
   different kind of ranking function.
+*/
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001507
 */
 template <typename PSET>
 bool
 termination_test_MS(const PSET& pset);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Termination test using an improvement of the method by Mesnard and
   Serebrenik \ref BMPZ10 "[BMPZ10]".
 
@@ -132,11 +144,17 @@ termination_test_MS(const PSET& pset);
   the inputs precisely describe the loop: termination may require a
   different kind of ranking function.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001507
+*/
 template <typename PSET>
 bool
 termination_test_MS_2(const PSET& pset_before, const PSET& pset_after);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Termination test with witness ranking function using an improvement
   of the method by Mesnard and Serebrenik \ref BMPZ10 "[BMPZ10]".
 
@@ -173,11 +191,17 @@ termination_test_MS_2(const PSET& pset_before, const PSET& pset_after);
   the input precisely describes the loop: termination may require a
   different kind of ranking function.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001508
+*/
 template <typename PSET>
 bool
 one_affine_ranking_function_MS(const PSET& pset, Generator& mu);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Termination test with witness ranking function using an improvement
   of the method by Mesnard and Serebrenik \ref BMPZ10 "[BMPZ10]".
 
@@ -222,6 +246,11 @@ one_affine_ranking_function_MS(const PSET& pset, Generator& mu);
   Failure to find an affine ranking function is inconclusive even when
   the inputs precisely describe the loop: termination may require a
   different kind of ranking function.
+*/
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001508
 */
 template <typename PSET>
 bool
@@ -229,7 +258,8 @@ one_affine_ranking_function_MS_2(const PSET& pset_before,
                                  const PSET& pset_after,
                                  Generator& mu);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Termination test with ranking function space using an improvement
   of the method by Mesnard and Serebrenik \ref BMPZ10 "[BMPZ10]".
 
@@ -269,11 +299,17 @@ one_affine_ranking_function_MS_2(const PSET& pset_before,
   An empty \p mu_space means that no normalized affine ranking function
   exists.  This is inconclusive for termination, even for an exact input.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001509
+*/
 template <typename PSET>
 void
 all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Termination test with ranking function space using an improvement
   of the method by Mesnard and Serebrenik \ref BMPZ10 "[BMPZ10]".
 
@@ -325,13 +361,19 @@ all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space);
   ranking function exists.  This is inconclusive for termination, even
   for exact inputs.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001509
+*/
 template <typename PSET>
 void
 all_affine_ranking_functions_MS_2(const PSET& pset_before,
                                   const PSET& pset_after,
                                   C_Polyhedron& mu_space);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Computes the spaces of affine \e quasi ranking functions
   using an improvement of the method by Mesnard and Serebrenik
   \ref BMPZ10 "[BMPZ10]".
@@ -382,13 +424,19 @@ all_affine_ranking_functions_MS_2(const PSET& pset_before,
   that no such function exists; it does not prove nontermination.
   The two output parameters must refer to distinct objects.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001510
+*/
 template <typename PSET>
 void
 all_affine_quasi_ranking_functions_MS(const PSET& pset,
                                       C_Polyhedron& decreasing_mu_space,
                                       C_Polyhedron& bounded_mu_space);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Computes the spaces of affine \e quasi ranking functions
   using an improvement of the method by Mesnard and Serebrenik
   \ref BMPZ10 "[BMPZ10]".
@@ -450,6 +498,11 @@ all_affine_quasi_ranking_functions_MS(const PSET& pset,
   that no such function exists; it does not prove nontermination.
   The two output parameters must refer to distinct objects.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001510
+*/
 template <typename PSET>
 void
 all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
@@ -457,34 +510,58 @@ all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
                                         C_Polyhedron& decreasing_mu_space,
                                         C_Polyhedron& bounded_mu_space);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Like termination_test_MS() but using the method by Podelski and
   Rybalchenko \ref BMPZ10 "[BMPZ10]".
+*/
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001511
 */
 template <typename PSET>
 bool
 termination_test_PR(const PSET& pset);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Like termination_test_MS_2() but using an alternative formalization
   of the method by Podelski and Rybalchenko \ref BMPZ10 "[BMPZ10]".
+*/
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001511
 */
 template <typename PSET>
 bool
 termination_test_PR_2(const PSET& pset_before, const PSET& pset_after);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Like one_affine_ranking_function_MS() but using the method by Podelski
   and Rybalchenko \ref BMPZ10 "[BMPZ10]".
+*/
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001512
 */
 template <typename PSET>
 bool
 one_affine_ranking_function_PR(const PSET& pset, Generator& mu);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Like one_affine_ranking_function_MS_2() but using an alternative
   formalization of the method by Podelski and Rybalchenko
   \ref BMPZ10 "[BMPZ10]".
+*/
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001512
 */
 template <typename PSET>
 bool
@@ -492,24 +569,36 @@ one_affine_ranking_function_PR_2(const PSET& pset_before,
                                  const PSET& pset_after,
                                  Generator& mu);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Computes the affine ranking function space using the method by Podelski
   and Rybalchenko \ref BMPZ10 "[BMPZ10]".
   The functions have a uniformly positive decrease and a finite lower bound;
   the unit decrease and nonnegative normalization of the MS space are not
   required.  The additive constant is unrestricted.
 */
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001513
+*/
 template <typename PSET>
 void
 all_affine_ranking_functions_PR(const PSET& pset, NNC_Polyhedron& mu_space);
 
-/*! \ingroup PPL_CXX_interface \brief
+/*! \ingroup PPL_CXX_interface
+    \brief
   Computes the affine ranking function space for two inputs using an
   alternative formalization of the method by Podelski and Rybalchenko
   \ref BMPZ10 "[BMPZ10]".
   The functions have a uniformly positive decrease and a finite lower bound;
   the unit decrease and nonnegative normalization of the MS space are not
   required.  The additive constant is unrestricted.
+*/
+/*!
+  @satisfies PPL-SPEC-001466
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001513
 */
 template <typename PSET>
 void

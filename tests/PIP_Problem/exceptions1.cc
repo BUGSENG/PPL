@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 bool
 reject_constructor_parameter_outside_dimension() {
   Constraint_System cs;
@@ -46,6 +49,9 @@ reject_constructor_parameter_outside_dimension() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 bool
 reject_iterator_constructor_above_maximum_dimension() {
   Constraint_System cs;
@@ -97,6 +103,9 @@ reject_variable_and_parameter_embedding_overflow() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 bool
 reject_constructor_constraint_dimension_mismatch() {
   Variable X(0);
@@ -172,6 +181,9 @@ reject_invalid_pip_control_value() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001487
+*/
 bool
 reject_reclassifying_solved_variable_as_parameter() {
   Variable X1(0);
@@ -207,6 +219,9 @@ reject_reclassifying_solved_variable_as_parameter() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001492
+*/
 bool
 reject_nonparameter_big_dimension() {
   PIP_Problem pip;
@@ -224,6 +239,9 @@ reject_nonparameter_big_dimension() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001492
+*/
 bool
 reject_big_dimension_after_solved_variable_embedding() {
   Variable X1(0);
@@ -277,6 +295,9 @@ reject_artificial_parameter_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001493
+*/
 bool
 reject_printing_solution_before_solve() {
   PIP_Problem pip;
@@ -293,6 +314,9 @@ reject_printing_solution_before_solve() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001503
+*/
 bool
 reject_parametric_value_query_for_parameter() {
   Variable i(0);
@@ -327,6 +351,9 @@ reject_parametric_value_query_for_parameter() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001503
+*/
 bool
 reject_parametric_value_query_outside_dimension() {
   Variable i(0);

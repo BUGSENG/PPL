@@ -27,6 +27,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001486
+  @verifies PPL-SPEC-001487
+*/
 bool
 embedding_appends_variables_and_parameters() {
   Variable A(0);
@@ -76,6 +80,9 @@ swap_exchanges_parameter_sets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001491
+*/
 bool
 cutting_strategy_is_copied_with_problem() {
   PIP_Problem pip;
@@ -95,6 +102,9 @@ cutting_strategy_is_copied_with_problem() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001492
+*/
 bool
 big_parameter_dimension_can_change_between_parameters() {
   PIP_Problem pip(6);
@@ -250,6 +260,10 @@ decision_node_downcasts_distinguish_solution_nodes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001500
+  @verifies PPL-SPEC-001501
+*/
 bool
 artificial_parameter_equality_swap_and_memory_queries() {
   // Some unit testing on inner class Artificial_Parameter.

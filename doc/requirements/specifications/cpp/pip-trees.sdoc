@@ -1,0 +1,598 @@
+[DOCUMENT]
+TITLE: C++ pip trees
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001496
+TITLE: Parametric tree interpretation and artificial scope
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A returned tree shall be interpreted in the original problem's parameter
+context. At each node, local artificial parameters shall be introduced in
+stored order after all original coordinates and inherited artificial
+parameters. An artificial parameter :math:`a=\lfloor e/d\rfloor` shall use
+mathematical floor, including for negative numerators. Its expression shall
+refer only to original parameters and earlier artificial parameters in scope.
+
+A decision's true branch shall require all local guards; its false branch,
+when present, shall require the complement of its single guard. A solution
+leaf shall require its own guards in addition to the path context. Missing
+branches and failed leaf guards shall mean infeasibility. Interpretations
+outside the original initial context shall not be required.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   class PIP_Tree_Node;
+   class PIP_Solution_Node;
+   class PIP_Decision_Node;
+<<<
+RATIONALE: >>>
+Guard evaluation and the scope of floor expressions jointly determine the meaning of a symbolic leaf.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use an independent integer-floor tree interpreter on bounded contexts, negative numerators, inherited/local artificial parameters, false decisions and guarded leaves.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001497
+TITLE: Parametric node guards and artificial-parameter views
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``constraints`` shall return a borrowed const view of the node's local
+parameter guards. Artificial-parameter iterators shall traverse the local
+stored sequence in introduction order; the count shall report its size, without
+including ancestor parameters. The half-open range shall be empty when no
+local artificial parameter is introduced. Storage changes and node destruction
+may invalidate these borrowed views and iterators.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   const Constraint_System& constraints() const;
+   Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const;
+   Artificial_Parameter_Sequence::const_iterator art_parameter_end() const;
+   dimension_type art_parameter_count() const;
+<<<
+RATIONALE: >>>
+Local scope must be distinguished from the inherited parameter environment when traversing a tree.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check counts, range order and local versus ancestor scope on deep trees and round trips, and evaluate each guard independently.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001498
+TITLE: Parametric tree ownership associations
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``get_owner`` shall return the node's non-owning problem association.
+``set_owner`` shall update that association throughout the receiver's subtree;
+``check_ownership`` shall report whether every node in that subtree has the
+supplied owner. Rebinding shall not copy nodes or re-solve a problem. Callers
+rebinding a tree for interpretation shall provide a live owner with compatible
+original dimensions and parameter meanings. Every tree returned by a problem
+shall refer to that problem throughout its subtree.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below. The base-class constructors and owner-association operations are protected.
+
+.. code-block:: cpp
+
+   const PIP_Problem* get_owner() const;
+   virtual void set_owner(const PIP_Problem*) = 0;
+   virtual bool check_ownership(const PIP_Problem*) const = 0;
+<<<
+RATIONALE: >>>
+Original coordinate interpretation is obtained through the problem association rather than stored independently in each leaf.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every node after problem copy, assignment, exchange and loading, and explicit rebinding of a separately owned clone.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem3.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001499
+TITLE: Parametric tree cloning and lifetime
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``clone`` shall allocate a structurally independent copy of the subtree,
+including guards, artificial parameters and solution representation, and return
+ownership of that copy to its caller. It shall preserve the original owner
+association but detach the clone's root from its former parent. Copied children
+shall refer to their copied parent. Deleting a tree through its virtual base
+shall release every owned descendant. Failed cloning shall release any
+subtree already acquired. Initial solution-node construction shall create
+solver state associated with the supplied owner; numerical leaf access shall
+require a complete solved representation.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below. The base-class constructors and owner-association operations are protected.
+
+.. code-block:: cpp
+
+   explicit PIP_Tree_Node(const PIP_Problem*);
+   PIP_Tree_Node(const PIP_Tree_Node&);
+   explicit PIP_Solution_Node(const PIP_Problem*);
+   virtual PIP_Tree_Node* clone() const = 0;
+   virtual ~PIP_Tree_Node();
+<<<
+RATIONALE: >>>
+Tree storage can be independent while the problem association remains borrowed.
+<<<
+VERIFICATION_CRITERIA: >>>
+Clone nested true/false subtrees, destroy source or copies in valid ownership order, rebind compatible owners and inject failures during child copying.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem3.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001500
+TITLE: Artificial parameter construction and value operations
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Default construction shall represent zero with denominator one.
+Construction from ``expr`` and nonzero ``d`` shall preserve their rational ratio
+while normalizing the denominator to positive and dividing numerator
+coefficients, constant and denominator by their common factor. Zero denominator
+shall raise ``std::invalid_argument``. In tree interpretation the value shall
+be the floor of that normalized rational expression.
+
+Copying and assignment shall preserve the stored numerator expression,
+dimension and denominator, with independent later mutations. Exchange shall
+swap them. Equality shall compare stored dimension, numerator and denominator;
+inequality shall negate it. Equality shall not identify all distinct formulas
+that happen to have equal floors on a particular context. Inherited expression
+mutations shall follow the linear-expression contracts and shall not
+implicitly renormalize this denominator.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   class PIP_Tree_Node::Artificial_Parameter : public Linear_Expression {
+   public:
+     Artificial_Parameter();
+     Artificial_Parameter(const Linear_Expression&, Coefficient_traits::const_reference);
+     Artificial_Parameter(const Artificial_Parameter&);
+     Artificial_Parameter& operator=(const Artificial_Parameter&) = default;
+     Coefficient_traits::const_reference denominator() const;
+     void m_swap(Artificial_Parameter&);
+     bool operator==(const Artificial_Parameter&) const;
+     bool operator!=(const Artificial_Parameter&) const;
+   };
+<<<
+RATIONALE: >>>
+Joint normalization preserves the rational expression, whereas changing only the denominator would change the integer floor.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both denominator signs, zero numerator, common factors including constants, negative floors, dimensions, copy/assignment/exchange and structurally distinct equivalent expressions.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001501
+TITLE: Artificial parameter persistence and diagnostics
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Serialization shall retain numerator dimension, coefficients and the
+positive denominator. Loading shall preserve an admitted stored representation,
+including a common factor, without constructor normalization. Malformed or
+nonpositive denominators shall return false in both build modes. False shall
+not promise rollback or further queries; owned storage shall remain
+destructible. ``OK`` shall require a positive denominator. Human output shall
+display the expression and integer-division denominator and return its stream.
+External memory shall estimate expression storage; total shall add the
+artificial-parameter object's own size.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream&) const;
+   void ascii_dump() const; bool ascii_load(std::istream&);
+   bool OK() const; void print() const;
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+   std::ostream& IO_Operators::operator<<(
+       std::ostream&, const PIP_Tree_Node::Artificial_Parameter&);
+<<<
+RATIONALE: >>>
+An admitted serialized denominator must support a defined integer floor, while persistence need not canonicalize its representation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check noncanonical positive round trips, replacement loads, zero/negative denominators, truncations, stream identity and byte relationships.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001502
+TITLE: Reloadable parametric tree structure
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Node dumping shall write local guards and artificial parameters;
+concrete solution and decision dumping shall additionally write their complete
+respective representation. Concrete loading shall replace the corresponding
+stored state, retain the receiver's live owner association and restore parent
+and owner links for loaded children. Reloading shall not append old artificial
+parameters. Recursive decision subtrees shall be supported on both branches.
+
+Malformed fields, nonpositive tableau denominators, incompatible vector/matrix
+sizes, out-of-range mappings and invalid decision structure shall return false
+in both build modes, before unsafe indexing or successful use of the broken
+representation. Surviving ownership shall remain destructible after false,
+without a rollback or further-query guarantee. A tree shall be interpreted
+only after association with a compatible live problem. Stream and resource
+exceptions may propagate.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   void PIP_Tree_Node::ascii_dump(std::ostream&) const;
+   bool PIP_Tree_Node::ascii_load(std::istream&);
+   void PIP_Solution_Node::ascii_dump(std::ostream&) const;
+   bool PIP_Solution_Node::ascii_load(std::istream&);
+   void PIP_Decision_Node::ascii_dump(std::ostream&) const;
+   bool PIP_Decision_Node::ascii_load(std::istream&);
+<<<
+RATIONALE: >>>
+Local formulas, tableau coordinates and ownership links must describe the same tree after replacement.
+<<<
+VERIFICATION_CRITERIA: >>>
+Round-trip fresh and populated clones, including local artificial parameters and recursive false branches; reject mismatched vector extents, mapping indices, denominators, kinds, guards and truncations with sanitizers.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipmalformedvalues1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001503
+TITLE: Parametric solution leaves and coordinate values
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A solution node shall return itself from ``as_solution`` and null
+from ``as_decision``. On a complete solved leaf associated with a live problem,
+``parametric_values(var)`` shall return a borrowed affine expression in original
+and in-scope artificial parameters describing that decision coordinate on the
+leaf's valid path context. Its coordinate shall be an original problem variable;
+a parameter coordinate or dimension-incompatible variable shall raise
+``std::invalid_argument``. Cached expressions may be materialized lazily.
+No tuple shall be inferred from the leaf when its guards fail.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   const PIP_Solution_Node* as_solution() const;
+   const PIP_Decision_Node* as_decision() const;
+   const Linear_Expression& parametric_values(Variable) const;
+<<<
+RATIONALE: >>>
+Coordinate formulas are meaningful only after interpreting artificial parameters and the guards that select the leaf.
+<<<
+VERIFICATION_CRITERIA: >>>
+Evaluate every decision coordinate against bounded lexicographic enumeration, including interleaved parameters, lazy/repeated access and invalid variable requests.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001504
+TITLE: Parametric decision nodes and branches
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A decision node shall return itself from ``as_decision`` and null
+from ``as_solution``. ``child_node(true)`` and ``child_node(false)`` shall expose
+the respective borrowed subtree, with null denoting an absent branch. A valid
+decision shall have a true child. A decision with a false child shall have
+exactly one local guard. The mutable accessor shall expose the same node as
+the const accessor; callers shall preserve the owner's structure, backlinks
+and coordinate meaning when mutating an independently owned tree.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   const PIP_Decision_Node* as_decision() const;
+   const PIP_Solution_Node* as_solution() const;
+   const PIP_Tree_Node* child_node(bool) const;
+   PIP_Tree_Node* child_node(bool);
+<<<
+RATIONALE: >>>
+A false branch complements one predicate, whereas a missing false branch leaves the excluded context infeasible.
+<<<
+VERIFICATION_CRITERIA: >>>
+Traverse nested true and false decisions, missing branches and guarded leaves, compare const/mutable access and verify parent/owner associations after reload.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001505
+TITLE: Parametric tree diagnostics, display and memory
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``OK`` shall check local guard, tableau/vector and decision-structure
+invariants and recursively check owned children. Invalid mapping indices shall
+be rejected before indexing the corresponding vector. These checks shall not
+prove lexicographic optimality. Printing shall show the subtree's guards,
+artificial parameters and decision-coordinate formulas under its compatible
+live owner, with nonnegative indentation. Stream insertion shall return its
+stream. Memory estimates shall include local storage and owned descendants;
+total shall add the concrete object's own size.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Tree_Node`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   virtual bool OK() const = 0;
+   void print(std::ostream&, int indent=0) const;
+   virtual memory_size_type external_memory_in_bytes() const = 0;
+   virtual memory_size_type total_memory_in_bytes() const = 0;
+   std::ostream& IO_Operators::operator<<(std::ostream&, const PIP_Tree_Node&);
+<<<
+RATIONALE: >>>
+Structural diagnostics must not themselves dereference a malformed index, and tree accounting must include descendant ownership.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check leaf and deep-decision storage relationships, stream identity, every owner and safe rejection of malformed vector mappings.
+<<<
+SOURCE: >>>
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

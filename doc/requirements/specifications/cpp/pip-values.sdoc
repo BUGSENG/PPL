@@ -1,0 +1,179 @@
+[DOCUMENT]
+TITLE: C++ pip values
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001483
+TITLE: Parametric integer problem meaning
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A problem shall interpret every coordinate as a nonnegative integer.
+Selected parameter coordinates shall be fixed by a parameter assignment;
+remaining coordinates shall be decision variables ordered by increasing
+original index. Constraints mentioning only parameters shall restrict the
+initial context. For every assignment in that context, a completed solver
+result shall describe the lexicographically least feasible decision tuple,
+or its absence. A strict integer inequality shall have its ordinary integer
+meaning; it shall not be replaced by a weak inequality with the same boundary.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   class PIP_Problem;
+   enum PIP_Problem_Status { UNFEASIBLE_PIP_PROBLEM, OPTIMIZED_PIP_PROBLEM };
+<<<
+RATIONALE: >>>
+Lexicographic nonnegative integer optimization differs from arbitrary real-valued linear optimization.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate bounded parameter and variable tuples using literal scalar constraints and lexicographic comparison, including strict inequalities and interleaved parameters.
+<<<
+BIBLIOGRAPHY: >>>
+Feautrier88 | Whole work; journal background on exact parametric lexicographic integer programming.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001484
+TITLE: Parametric integer construction and dimensions
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Construction from a dimension shall create an unconstrained problem
+with no parameters and the all-zero decision tuple as optimum. Default
+dimension shall be zero. Range construction shall copy the constraints in its
+valid half-open input range and interpret ``p_vars`` as parameter indices.
+An ambient extent above the supported maximum shall raise
+``std::length_error``; incompatible constraint or parameter dimensions shall
+raise ``std::invalid_argument``. Failed construction shall release owned
+storage. Dimension queries shall report the current and maximum extents.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   explicit PIP_Problem(dimension_type dim=0);
+   template<class In>
+   PIP_Problem(dimension_type dim, In first, In last, const Variables_Set& p_vars);
+   static dimension_type max_space_dimension();
+   dimension_type space_dimension() const;
+<<<
+RATIONALE: >>>
+Parameter selection and implicit nonnegativity must be fixed before interpreting a symbolic solution.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty/no-parameter/all-parameter problems, source independence, strict constraints, incompatible inputs, extent limits and construction failures.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001485
+TITLE: Parametric integer copying, exchange and reset
+STATUS: DRAFT
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Copying and assignment shall preserve the problem, controls, designated
+big parameter and solution meaning while permitting independent later changes.
+Copied tree nodes shall be owned by the new problem. Assignment shall return
+the receiver and support self-assignment. Exchange shall transfer problem and
+tree state and update every transferred node's owner; self-exchange shall
+preserve the value. It shall not copy or allocate tree nodes, but shall visit
+the transferred trees to restore ownership. Reset shall create the
+zero-dimensional trivial problem with default controls and no big parameter.
+Destruction shall release its solution tree and other owned storage.
+
+The initialization, arithmetic, ownership and exceptional-completion conditions
+in [LINK: PPL-SPEC-001466] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``PIP_Problem`` or the concrete type named below.
+
+.. code-block:: cpp
+
+   PIP_Problem(const PIP_Problem&); ~PIP_Problem();
+   PIP_Problem& operator=(const PIP_Problem&);
+   void m_swap(PIP_Problem&); void clear();
+   void swap(PIP_Problem&, PIP_Problem&);
+<<<
+RATIONALE: >>>
+A solution node depends on the owning problem for original dimensions and parameter interpretation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Copy, assign, self-assign and exchange unsolved/infeasible/solved problems with unlike parameters; verify every owner, independent refinements and lifetime after source destruction.
+<<<
+SOURCE: >>>
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem3.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000114
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

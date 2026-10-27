@@ -1023,8 +1023,7 @@ PIP_Tree_Node::Artificial_Parameter::ascii_load(std::istream& s) {
   }
   // Preserve the serialized representation, including any common factor.
   // Constructor normalization is deliberately not applied when loading.
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 PPL_OUTPUT_DEFINITIONS(PIP_Tree_Node::Artificial_Parameter)
@@ -1270,6 +1269,18 @@ PIP_Solution_Node::OK() const {
     return false;
   }
 
+  return check_mapping_invariants();
+}
+
+/*! Checks local vector/tableau correspondence before indexed access.
+    @satisfies PPL-SPEC-001502
+    @satisfies PPL-SPEC-001505
+*/
+bool
+PIP_Solution_Node::check_mapping_invariants() const {
+#ifndef NDEBUG
+  using std::cerr;
+#endif
   // Check coherency of basis, mapping, var_row and var_column
   if (basis.size() != mapping.size()) {
 #ifndef NDEBUG
@@ -1304,7 +1315,8 @@ PIP_Solution_Node::OK() const {
   }
   for (dimension_type i = mapping.size(); i-- > 0; ) {
     const dimension_type row_column = mapping[i];
-    if (basis[i] && var_column[row_column] != i) {
+    if (basis[i] && (row_column >= var_column.size()
+                     || var_column[row_column] != i)) {
 #ifndef NDEBUG
       cerr << "Variable " << i << " is basic and corresponds to column "
            << row_column << " but PIP_Solution_Node::var_column["
@@ -1313,7 +1325,8 @@ PIP_Solution_Node::OK() const {
 #endif
       return false;
     }
-    if (!basis[i] && var_row[row_column] != i) {
+    if (!basis[i] && (row_column >= var_row.size()
+                      || var_row[row_column] != i)) {
 #ifndef NDEBUG
       cerr << "Variable " << i << " is nonbasic and corresponds to row "
            << row_column << " but PIP_Solution_Node::var_row["
@@ -1342,6 +1355,15 @@ PIP_Decision_Node::OK() const {
     return false;
   }
 
+  return check_decision_invariants();
+}
+
+/*! Checks the local branching shape without revisiting validated subtrees.
+    @satisfies PPL-SPEC-001502
+    @satisfies PPL-SPEC-001505
+*/
+bool
+PIP_Decision_Node::check_decision_invariants() const {
   // Decision nodes should always have a true child.
   if (true_child == nullptr) {
 #ifndef NDEBUG
@@ -1586,14 +1608,14 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
     true_child = nullptr;
   }
   else if (str == "DECISION") {
-    PIP_Decision_Node* const dec = new PIP_Decision_Node(nullptr, nullptr, nullptr);
+    PIP_Decision_Node* const dec = new PIP_Decision_Node(owner_, nullptr, nullptr);
     true_child = dec;
     if (!dec->ascii_load(s)) {
       return false;
     }
   }
   else if (str == "SOLUTION") {
-    PIP_Solution_Node* const sol = new PIP_Solution_Node(nullptr);
+    PIP_Solution_Node* const sol = new PIP_Solution_Node(owner_);
     true_child = sol;
     if (!sol->ascii_load(s)) {
       return false;
@@ -1620,14 +1642,14 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
   }
   else if (str == "DECISION") {
     // Restore the complete decision subtree on the false branch.
-    PIP_Decision_Node* const dec = new PIP_Decision_Node(nullptr, nullptr, nullptr);
+    PIP_Decision_Node* const dec = new PIP_Decision_Node(owner_, nullptr, nullptr);
     false_child = dec;
     if (!dec->ascii_load(s)) {
       return false;
     }
   }
   else if (str == "SOLUTION") {
-    PIP_Solution_Node* const sol = new PIP_Solution_Node(nullptr);
+    PIP_Solution_Node* const sol = new PIP_Solution_Node(owner_);
     false_child = sol;
     if (!sol->ascii_load(s)) {
       return false;
@@ -1647,8 +1669,7 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
   }
 
   // Loaded all info.
-  PPL_ASSERT(OK());
-  return true;
+  return check_decision_invariants();
 }
 
 
@@ -1853,13 +1874,15 @@ PIP_Tree_Node::ascii_load(std::istream& s) {
   }
 
   dimension_type artificial_parameters_size;
-  if (!(s >> artificial_parameters_size)) {
+  if (!(s >> artificial_parameters_size)
+      || artificial_parameters_size > artificial_parameters.max_size()) {
     return false;
   }
 
   if (!(s >> str) || str != ")") {
     return false;
   }
+  artificial_parameters.clear();
   Artificial_Parameter ap;
   for (dimension_type i = 0; i < artificial_parameters_size; ++i) {
     if (!ap.ascii_load(s)) {
@@ -1868,9 +1891,7 @@ PIP_Tree_Node::ascii_load(std::istream& s) {
     artificial_parameters.push_back(ap);
   }
 
-  // Note: do not assert OK() here.
-  // The node invariants should be checked on derived nodes.
-  return true;
+  return PIP_Tree_Node::OK();
 }
 
 PIP_Tree_Node*
@@ -1915,8 +1936,7 @@ PIP_Solution_Node::Tableau::ascii_load(std::istream& is) {
   if (!t.ascii_load(is)) {
     return false;
   }
-  PPL_ASSERT(OK());
-  return true;
+  return denom > 0 && s.num_rows() == t.num_rows();
 }
 
 void
@@ -2158,8 +2178,13 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     return false;
   }
 
-  PPL_ASSERT(OK());
-  return true;
+  if (sign.size() != tableau.s.num_rows()
+      || (special_equality_row != 0 && special_equality_row >= mapping.size())
+      || (big_dimension != not_a_dimension() && big_dimension >= tableau.t.num_columns())
+      || (solution_valid && solution.size() != tableau.s.num_columns())) {
+    return false;
+  }
+  return check_mapping_invariants();
 }
 
 PIP_Solution_Node::Row_Sign

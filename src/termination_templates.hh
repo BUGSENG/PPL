@@ -640,10 +640,16 @@ all_affine_ranking_functions_PR_2(const PSET& pset_before,
   }
 
   using namespace Implementation::Termination;
+  const Constraint_System& before = pset_before.minimized_constraints();
+  const Constraint_System& after = pset_after.minimized_constraints();
+  if (!Termination_Helpers::pair_constraints_are_satisfiable(before, after)) {
+    mu_space = NNC_Polyhedron(1 + before_space_dim, UNIVERSE);
+    return;
+  }
   Constraint_System cs_before;
   Constraint_System cs_after;
-  assign_all_inequalities_approximation(pset_before, cs_before);
-  assign_all_inequalities_approximation(pset_after, cs_after);
+  assign_all_inequalities_approximation(before, cs_before);
+  assign_all_inequalities_approximation(after, cs_after);
   all_affine_ranking_functions_PR(cs_before, cs_after, mu_space);
 }
 
