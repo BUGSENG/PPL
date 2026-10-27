@@ -125,14 +125,14 @@ PPL::Grid_Generator_System::ascii_dump(std::ostream& s) const {
   sys.ascii_dump(s);
 }
 
+/*! @satisfies PPL-SPEC-000240 */
 bool
 PPL::Grid_Generator_System::ascii_load(std::istream& s) {
   if (!sys.ascii_load(s)) {
     return false;
   }
 
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 PPL_TLS const PPL::Grid_Generator_System*

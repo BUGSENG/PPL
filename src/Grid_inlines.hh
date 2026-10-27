@@ -231,6 +231,7 @@ Grid::space_dimension() const {
   return space_dim;
 }
 
+/*! @satisfies PPL-SPEC-001263 */
 inline memory_size_type
 Grid::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();

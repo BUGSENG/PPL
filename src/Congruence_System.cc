@@ -336,6 +336,7 @@ PPL::Congruence_System::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS(Congruence_System)
 
+/*! @satisfies PPL-SPEC-000160 */
 bool
 PPL::Congruence_System::ascii_load(std::istream& s) {
   std::string str;
@@ -359,7 +360,7 @@ PPL::Congruence_System::ascii_load(std::istream& s) {
 
   Congruence c;
   for (dimension_type i = 0; i < num_rows; ++i) {
-    if (!c.ascii_load(s)) {
+    if (!c.ascii_load(s) || c.space_dimension() != space_dim) {
       return false;
     }
     insert_verbatim(c, Recycle_Input());

@@ -185,12 +185,13 @@ specifications/cpp/octagonal-shape-interval-export.sdoc \
 specifications/cpp/octagonal-shape-interval-forms.sdoc \
 specifications/cpp/grid-values.sdoc \
 specifications/cpp/grid-relations.sdoc \
+specifications/cpp/grid-text-memory.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \
 doxygen_test_filter.py repair_doxygen_requirements_html.py \
-test_requirement_links.py
+test_requirement_links.py test_doxygen_test_filter.py
 
 if HAVE_STRICTDOC
 requirements_html_index = $(abs_builddir)/export/html/index.html

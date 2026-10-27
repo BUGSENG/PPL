@@ -164,16 +164,19 @@ struct Grid_Status_Test_Access {
 
 namespace {
 
+/*! @verifies PPL-SPEC-001264 */
 bool
 private_grid_status_tests_conjunctions_of_legal_flags() {
   return Grid_Status_Test_Access::conjunctions();
 }
 
+/*! @verifies PPL-SPEC-001264 */
 bool
 private_grid_status_zero_dimensional_reset_preserves_other_states() {
   return Grid_Status_Test_Access::reset_zero_dimensional_universe();
 }
 
+/*! @verifies PPL-SPEC-001264 */
 bool
 private_grid_status_checker_matches_every_documented_conjunction() {
   return Grid_Status_Test_Access::exhaustive_conjunctions();
@@ -206,6 +209,8 @@ bool replaces_empty_domain_and_zero_dimensional_history() {
   expected.add_constraint(A == 3);
   return destination.OK() && destination == expected;
 }
+/*! @verifies PPL-SPEC-001262
+ * @verifies PPL-SPEC-001264 */
 bool grid_load_replaces_previous_empty_status() {
   return replaces_empty_domain_and_zero_dimensional_history<Grid>();
 }

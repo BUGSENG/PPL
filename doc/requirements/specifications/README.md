@@ -2014,6 +2014,18 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001258 | Exact grid subsumption of grid generators |
 | PPL-SPEC-001259 | Exact grid subsumption of polyhedral generators |
 
+## C++ rational-grid text, memory and invariants
+
+[C++ rational-grid text, memory and invariants](cpp/grid-text-memory.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001260 | Human-readable rational-grid presentation |
+| PPL-SPEC-001261 | Reloadable rational-grid record export |
+| PPL-SPEC-001262 | Compatible rational-grid record loading and failure state |
+| PPL-SPEC-001263 | Owned rational-grid memory accounting |
+| PPL-SPEC-001264 | Rational-grid representation invariant query |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

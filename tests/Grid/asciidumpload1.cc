@@ -36,6 +36,7 @@ using std::stringstream;
 namespace {
 
 // One dimension universe and empty.
+/*! @verifies PPL-SPEC-001261 */
 bool
 one_dimensional_empty_and_universe_have_distinct_dumps() {
   Grid gr1(1, EMPTY);
@@ -62,6 +63,7 @@ one_dimensional_empty_and_universe_have_distinct_dumps() {
 }
 
 // Many dimensioned universe and empty.
+/*! @verifies PPL-SPEC-001261 */
 bool
 multidimensional_empty_and_universe_have_distinct_dumps() {
   Grid gr1(3, EMPTY);
@@ -88,6 +90,7 @@ multidimensional_empty_and_universe_have_distinct_dumps() {
 }
 
 // Universe and empty, mixed dimensions.
+/*! @verifies PPL-SPEC-001261 */
 bool
 mixed_dimension_empty_and_universe_have_distinct_dumps() {
   Grid gr1(4, EMPTY);
@@ -114,6 +117,7 @@ mixed_dimension_empty_and_universe_have_distinct_dumps() {
 }
 
 // Grids of same dimensions.
+/*! @verifies PPL-SPEC-001261 */
 bool
 distinct_equal_dimension_grids_have_distinct_dumps() {
   Variable A(0);
@@ -146,6 +150,7 @@ distinct_equal_dimension_grids_have_distinct_dumps() {
 }
 
 // Grids of mixed dimensions.
+/*! @verifies PPL-SPEC-001261 */
 bool
 distinct_mixed_dimension_grids_have_distinct_dumps() {
   Variable A(0);
@@ -179,6 +184,7 @@ distinct_mixed_dimension_grids_have_distinct_dumps() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_with_invalid_space_dimension_label() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -196,6 +202,7 @@ reject_dump_with_invalid_space_dimension_label() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_with_missing_space_dimension_value() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -213,6 +220,7 @@ reject_dump_with_missing_space_dimension_value() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_with_unknown_status_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -231,6 +239,7 @@ reject_dump_with_unknown_status_token() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_with_invalid_congruence_section_label() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -250,6 +259,7 @@ reject_dump_with_invalid_congruence_section_label() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_with_invalid_congruence_freshness_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -269,6 +279,7 @@ reject_dump_with_invalid_congruence_freshness_token() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_with_missing_congruence_freshness_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -288,6 +299,7 @@ reject_dump_with_missing_congruence_freshness_token() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_with_invalid_congruence_system_header() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -308,6 +320,7 @@ reject_dump_with_invalid_congruence_system_header() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_containing_invalid_generator_section_label() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -331,6 +344,7 @@ reject_dump_containing_invalid_generator_section_label() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_containing_invalid_generator_freshness_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -354,6 +368,7 @@ reject_dump_containing_invalid_generator_freshness_token() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_containing_missing_generator_freshness_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -377,6 +392,7 @@ reject_dump_containing_missing_generator_freshness_token() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_containing_invalid_generator_system_header() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -401,6 +417,7 @@ reject_dump_containing_invalid_generator_system_header() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_containing_invalid_generator_column_count() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -427,6 +444,7 @@ reject_dump_containing_invalid_generator_column_count() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_containing_invalid_dimension_kinds_label() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -454,6 +472,7 @@ reject_dump_containing_invalid_dimension_kinds_label() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_containing_truncated_dimension_kinds() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -481,6 +500,7 @@ reject_dump_containing_truncated_dimension_kinds() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_dump_containing_out_of_range_dimension_kind() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -508,6 +528,7 @@ reject_dump_containing_out_of_range_dimension_kind() {
 }
 
 // Grid_Status::ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_status_with_invalid_generator_current_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -527,6 +548,7 @@ reject_status_with_invalid_generator_current_token() {
 }
 
 // Grid_Status::ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_status_with_invalid_constraint_pending_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -546,6 +568,7 @@ reject_status_with_invalid_constraint_pending_token() {
 }
 
 // Grid_Status::ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_status_with_invalid_generator_pending_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -565,6 +588,7 @@ reject_status_with_invalid_generator_pending_token() {
 }
 
 // Grid_Status::ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_status_with_invalid_congruence_saturation_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -584,6 +608,8 @@ reject_status_with_invalid_congruence_saturation_token() {
 }
 
 // Grid_Status::ascii_load failure.
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_status_with_invalid_generator_saturation_token() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -631,6 +657,7 @@ grid_rejects_codec_fragment(const std::string& text) {
   return !destination.ascii_load(input);
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_roundtrips_degenerate_and_lattice_sets() {
   std::vector<Grid> sources;
@@ -648,6 +675,7 @@ grid_codec_roundtrips_degenerate_and_lattice_sets() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_rejects_missing_outer_sections_and_states() {
   const std::string text = current_grid_codec_text(current_grid_codec_source());
@@ -662,6 +690,7 @@ grid_codec_rejects_missing_outer_sections_and_states() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_rejects_unknown_outer_section_and_state_tokens() {
   const std::string text = current_grid_codec_text(current_grid_codec_source());
@@ -688,6 +717,7 @@ grid_codec_rejects_unknown_outer_section_and_state_tokens() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_rejects_missing_nonnumeric_and_unknown_dimension_kinds() {
   const std::string text = current_grid_codec_text(current_grid_codec_source());
@@ -713,6 +743,8 @@ grid_codec_rejects_missing_nonnumeric_and_unknown_dimension_kinds() {
   return grid_rejects_codec_fragment(incomplete.str());
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 grid_codec_consumes_one_record_and_replaces_nonempty_destinations() {
   const std::vector<Grid> sources = {
@@ -743,6 +775,7 @@ grid_codec_rational_coset_generators() {
   return Grid(rows);
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_recovers_a_rational_period_from_generators() {
   const Variable A(0);
@@ -757,6 +790,7 @@ grid_codec_recovers_a_rational_period_from_generators() {
   return decoded.OK() && decoded == expected;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_recovers_rational_affine_equalities_and_free_axes() {
   const Variable A(0), B(1), C(2);
@@ -775,6 +809,7 @@ grid_codec_recovers_rational_affine_equalities_and_free_axes() {
   return decoded.OK() && decoded == expected;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_preserves_a_lattice_enlarged_after_minimization() {
   const Variable A(0), B(1);
@@ -795,6 +830,7 @@ grid_codec_preserves_a_lattice_enlarged_after_minimization() {
   return decoded.OK() && decoded == expected;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_loaded_periods_own_storage_and_transform_independently() {
   const Variable A(0), B(1);
@@ -839,6 +875,7 @@ grid_codec_reduction_roundtrips(std::string text, const Grid& expected) {
 }
 
 // Records written before the centered remainder was made unique.
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_loads_previous_minimized_generator_records() {
   const Variable A(0);
@@ -881,6 +918,7 @@ dimension_kinds 0 0
 }
 
 // Records written before the centered remainder was made unique.
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_loads_previous_minimized_congruence_records() {
   const Variable A(0), B(1);
@@ -929,6 +967,7 @@ dimension_kinds 0 0 0
   return true;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_current_cache_variants_preserve_reduced_sets() {
   const Variable A(0), B(1), C(2);

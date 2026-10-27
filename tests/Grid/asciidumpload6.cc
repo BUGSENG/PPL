@@ -32,6 +32,8 @@ using std::ios_base;
 namespace {
 
 // Load the result of a dump.
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 roundtrip_grid_generator_system() {
   const char* my_file = "ascii_dump_load6.dat";
@@ -59,6 +61,7 @@ roundtrip_grid_generator_system() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_generator_system_with_invalid_row_count() {
   const char* my_file = "ascii_dump_load6.dat";
@@ -77,6 +80,7 @@ reject_generator_system_with_invalid_row_count() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_truncated_generator_system_header() {
   const char* my_file = "ascii_dump_load6.dat";
@@ -95,6 +99,7 @@ reject_truncated_generator_system_header() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_generator_system_with_invalid_column_count() {
   const char* my_file = "ascii_dump_load6.dat";
@@ -113,6 +118,7 @@ reject_generator_system_with_invalid_column_count() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_generator_system_with_unknown_row_kind() {
   const char* my_file = "ascii_dump_load6.dat";

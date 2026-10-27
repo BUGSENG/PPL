@@ -27,6 +27,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // One dimension universe and empty.
+/*! @verifies PPL-SPEC-001260 */
 bool
 one_dimensional_empty_and_universe_print_differently() {
   Grid gr1(1, EMPTY);
@@ -45,6 +46,7 @@ one_dimensional_empty_and_universe_print_differently() {
 }
 
 // Many dimensioned universe and empty.
+/*! @verifies PPL-SPEC-001260 */
 bool
 multidimensional_empty_and_universe_print_differently() {
   Grid gr1(3, EMPTY);
@@ -63,6 +65,7 @@ multidimensional_empty_and_universe_print_differently() {
 }
 
 // Universe and empty, mixed dimensions.
+/*! @verifies PPL-SPEC-001260 */
 bool
 mixed_dimension_empty_and_universe_print_differently() {
   Grid gr1(4, EMPTY);
@@ -81,6 +84,7 @@ mixed_dimension_empty_and_universe_print_differently() {
 }
 
 // Grids of same dimensions.
+/*! @verifies PPL-SPEC-001260 */
 bool
 distinct_equal_dimension_grids_print_differently() {
   Variable A(0);
@@ -105,6 +109,7 @@ distinct_equal_dimension_grids_print_differently() {
 }
 
 // Grids of mixed dimensions.
+/*! @verifies PPL-SPEC-001260 */
 bool
 distinct_mixed_dimension_grids_print_differently() {
   Variable A(0);

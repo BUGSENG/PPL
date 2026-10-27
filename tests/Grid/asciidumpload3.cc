@@ -32,6 +32,8 @@ using std::ios_base;
 namespace {
 
 // Load the result of a dump.
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 roundtrip_individual_congruence() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -58,6 +60,7 @@ roundtrip_individual_congruence() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_truncated_congruence_coefficient_vector() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -76,6 +79,7 @@ reject_truncated_congruence_coefficient_vector() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_congruence_with_invalid_modulus_marker() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -94,6 +98,7 @@ reject_congruence_with_invalid_modulus_marker() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_congruence_with_missing_modulus_value() {
   const char* my_file = "ascii_dump_load3.dat";

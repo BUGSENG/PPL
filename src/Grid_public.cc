@@ -992,12 +992,17 @@ PPL::Grid::constrains(const Variable var) const {
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001264 */
 bool
 PPL::Grid::OK(bool check_not_empty) const {
 #ifndef NDEBUG
   using std::endl;
   using std::cerr;
 #endif
+
+  if (space_dim > max_space_dimension()) {
+    goto fail;
+  }
 
   // Check whether the status information is legal.
   if (!status.OK()) {
@@ -1022,14 +1027,24 @@ PPL::Grid::OK(bool check_not_empty) const {
 #endif
       goto fail;
     }
-    return true;
+    if (!con_sys.OK() || !gen_sys.OK()
+        || gen_sys.space_dimension() != space_dim || !gen_sys.has_no_rows()) {
+      goto fail;
+    }
+    for (const Congruence& cg : con_sys) {
+      if (cg.is_inconsistent()) {
+        return true;
+      }
+    }
+    goto fail;
   }
 
   // A zero-dimensional universe grid is legal only if the system of
   // congruences `con_sys' is empty, and the generator system contains
   // one point.
   if (space_dim == 0) {
-    if (con_sys.has_no_rows()) {
+    if (con_sys.space_dimension() == 0 && gen_sys.space_dimension() == 0
+        && con_sys.OK() && gen_sys.OK() && con_sys.has_no_rows()) {
       if (gen_sys.num_rows() == 1 && gen_sys[0].is_point()) {
         return true;
       }
@@ -1081,7 +1096,7 @@ PPL::Grid::OK(bool check_not_empty) const {
 
       // A non-empty system of generators describing a grid is valid
       // if and only if it contains a point.
-      if (!gen_sys.has_no_rows() && !gen_sys.has_points()) {
+      if (!gen_sys.OK() || !gen_sys.has_points()) {
 #ifndef NDEBUG
         cerr << "Non-empty generator system declared up-to-date "
              << "has no points!"
@@ -1169,17 +1184,21 @@ PPL::Grid::OK(bool check_not_empty) const {
       goto fail;
     }
 
-    Grid tmp_gr = *this;
-    // Make a copy here, before changing tmp_gr, to check later.
-    const Congruence_System cs_copy = tmp_gr.con_sys;
+    // An unreduced congruence-only system may legitimately be inconsistent.
+    if (!check_not_empty && !generators_are_up_to_date()
+        && !congruences_are_minimized()) {
+      return true;
+    }
 
-    // Clear the generators in tmp_gr.
-    Grid_Generator_System gs(space_dim);
-    tmp_gr.gen_sys.m_swap(gs);
+    // Reconstruct from congruences without copying the unused generator cache.
+    Grid tmp_gr(space_dim, EMPTY);
+    tmp_gr.status = status;
+    tmp_gr.con_sys = con_sys;
+    tmp_gr.dim_kinds = dim_kinds;
     tmp_gr.clear_generators_up_to_date();
 
     if (!tmp_gr.update_generators()) {
-      if (check_not_empty) {
+      if (check_not_empty || generators_are_up_to_date()) {
         // Want to know the satisfiability of the congruences.
 #ifndef NDEBUG
         cerr << "Unsatisfiable system of congruences!"
@@ -1191,26 +1210,28 @@ PPL::Grid::OK(bool check_not_empty) const {
       return true;
     }
 
+    if (generators_are_up_to_date()) {
+      // Check inclusion in both directions; equal affine hulls do not
+      // establish agreement of discrete parameter periods.
+      for (const Grid_Generator& g : gen_sys) {
+        if (!con_sys.satisfies_all_congruences(g)) {
+          goto fail;
+        }
+      }
+      Grid from_generators(gen_sys);
+      from_generators.update_congruences();
+      for (const Grid_Generator& g : tmp_gr.gen_sys) {
+        if (!from_generators.con_sys.satisfies_all_congruences(g)) {
+          goto fail;
+        }
+      }
+    }
+
     if (congruences_are_minimized()) {
       // A reduced congruence system must be lower triangular.
       if (!lower_triangular(con_sys, dim_kinds)) {
 #ifndef NDEBUG
         cerr << "Reduced congruences should be lower triangular." << endl;
-#endif
-        goto fail;
-      }
-
-      // If the congruences are minimized, all the elements in the
-      // congruence system must be the same as those in the temporary,
-      // minimized system `cs_copy'.
-      if (!con_sys.is_equal_to(cs_copy)) {
-#ifndef NDEBUG
-        cerr << "Congruences are declared minimized, but they change under reduction!"
-             << endl
-             << "Here is the minimized form of the congruence system:"
-             << endl;
-        cs_copy.ascii_dump(cerr);
-        cerr << endl;
 #endif
         goto fail;
       }
@@ -2851,6 +2872,7 @@ PPL::Grid::is_disjoint_from(const Grid& y) const {
   return z.is_empty();
 }
 
+/*! @satisfies PPL-SPEC-001261 */
 void
 PPL::Grid::ascii_dump(std::ostream& s) const {
   using std::endl;
@@ -2883,6 +2905,7 @@ PPL::Grid::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS(Grid)
 
+/*! @satisfies PPL-SPEC-001262 */
 bool
 PPL::Grid::ascii_load(std::istream& s) {
   std::string str;
@@ -2891,7 +2914,7 @@ PPL::Grid::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> space_dim)) {
+  if (!(s >> space_dim) || space_dim > max_space_dimension()) {
     return false;
   }
 
@@ -2971,16 +2994,16 @@ PPL::Grid::ascii_load(std::istream& s) {
     clear_generators_minimized();
   }
 
-  // Check invariants.
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
+/*! @satisfies PPL-SPEC-001263 */
 PPL::memory_size_type
 PPL::Grid::external_memory_in_bytes() const {
   return
     con_sys.external_memory_in_bytes()
-    + gen_sys.external_memory_in_bytes();
+    + gen_sys.external_memory_in_bytes()
+    + dim_kinds.capacity() * sizeof(Dimension_Kind);
 }
 
 void
@@ -3265,6 +3288,7 @@ PPL::Grid::drop_some_non_integer_points(const Variables_Set& vars,
 }
 
 /*! \relates Parma_Polyhedra_Library::Grid */
+/*! @satisfies PPL-SPEC-001260 */
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Grid& gr) {
   if (gr.is_empty()) {

@@ -20,7 +20,8 @@
 
 Doxygen can merge anonymous namespaces from files sharing a basename. C++
 gives each translation unit its own identity. Derive that identity from the
-path starting at tests/, leaving all original bytes and line breaks intact.
+path starting at tests/. Raw literals are masked only for parsing, preserving
+line breaks and the byte positions of subsequent tokens.
 FILTER_SOURCE_FILES must remain NO so source listings show original text.
 """
 
@@ -145,6 +146,16 @@ def filter_source(source, path):
     key = test_path(path)
     if key is None:
         return source
+    # Doxygen can lose line counts inside multiline raw literals. Bodies of
+    # test literals carry no declaration information; source listings remain
+    # unfiltered, so mask their parser input without moving following tokens.
+    masked = bytearray(source)
+    for first, last in tokens(source):
+        if raw_string_end(source, first) == last:
+            masked[first:last] = b'""' + bytes(
+                byte if byte in (10, 13) else 32
+                for byte in source[first + 2:last])
+    source = bytes(masked)
     name = b"ppl_doxygen_anonymous_tu_" + hashlib.sha256(key.encode()).hexdigest().encode()
     result = []
     previous = 0

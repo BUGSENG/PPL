@@ -32,6 +32,8 @@ using std::ios_base;
 namespace {
 
 // Load the result of a dump.
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 roundtrip_grid_point_generator() {
   const char* my_file = "ascii_dump_load5.dat";
@@ -59,6 +61,7 @@ roundtrip_grid_point_generator() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_truncated_generator_coefficient_vector() {
   const char* my_file = "ascii_dump_load5.dat";
@@ -78,6 +81,7 @@ reject_truncated_generator_coefficient_vector() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_generator_without_kind_marker() {
   const char* my_file = "ascii_dump_load5.dat";
@@ -97,6 +101,7 @@ reject_generator_without_kind_marker() {
 }
 
 // ascii_load failure.
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_generator_with_unknown_kind_marker() {
   const char* my_file = "ascii_dump_load5.dat";
@@ -116,6 +121,8 @@ reject_generator_with_unknown_kind_marker() {
 }
 
 // Load and dump a line.
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 roundtrip_grid_line_generator() {
   const char* my_file = "ascii_dump_load5.dat";

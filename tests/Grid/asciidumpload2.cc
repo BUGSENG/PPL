@@ -32,6 +32,8 @@ using std::ios_base;
 namespace {
 
 // ascii_load simple test of loading the result of ascii_dump()
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 roundtrip_grid_with_minimized_generators() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -62,6 +64,8 @@ roundtrip_grid_with_minimized_generators() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_corrupted_dump_space_dimension() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -96,6 +100,8 @@ reject_corrupted_dump_space_dimension() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_corrupted_zero_dimensional_status_token() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -128,6 +134,8 @@ reject_corrupted_zero_dimensional_status_token() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_corrupted_congruence_section_marker() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -160,6 +168,8 @@ reject_corrupted_congruence_section_marker() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_corrupted_current_congruence_matrix_header() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -192,6 +202,8 @@ reject_corrupted_current_congruence_matrix_header() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_corrupted_generator_section_marker() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -224,6 +236,8 @@ reject_corrupted_generator_section_marker() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_corrupted_stale_generator_matrix_header() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -256,6 +270,8 @@ reject_corrupted_stale_generator_matrix_header() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_invalid_token_after_current_congruence_marker() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -288,6 +304,8 @@ reject_invalid_token_after_current_congruence_marker() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 reject_invalid_token_after_stale_generator_marker() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -320,6 +338,7 @@ reject_invalid_token_after_stale_generator_marker() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_status_truncated_after_zero_dimensional_flag() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -337,6 +356,7 @@ reject_status_truncated_after_zero_dimensional_flag() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_status_truncated_after_empty_flag() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -354,6 +374,7 @@ reject_status_truncated_after_empty_flag() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_status_truncated_after_congruence_minimized_flag() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -371,6 +392,7 @@ reject_status_truncated_after_congruence_minimized_flag() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001262 */
 bool
 reject_status_truncated_after_generator_minimized_flag() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -389,6 +411,8 @@ reject_status_truncated_after_generator_minimized_flag() {
 }
 
 // A grid with a virtual generator.
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 roundtrip_grid_with_virtual_generator_dimension() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -422,6 +446,8 @@ roundtrip_grid_with_virtual_generator_dimension() {
 }
 
 // Zero dimension universe.
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 roundtrip_zero_dimensional_universe() {
   const char* my_file = "ascii_dump_load2.dat";
@@ -447,6 +473,8 @@ roundtrip_zero_dimensional_universe() {
 }
 
 // Zero dimension empty.
+/*! @verifies PPL-SPEC-001261
+ * @verifies PPL-SPEC-001262 */
 bool
 roundtrip_zero_dimensional_empty_grid() {
   const char* my_file = "ascii_dump_load2.dat";

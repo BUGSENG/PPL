@@ -1644,3 +1644,17 @@ gridrelationsfailure1_SOURCES = gridrelationsfailure1.cc gridvalueoracle.hh boxa
 gridrelationsfailure1_LDADD = $(float1_LDADD)
 gridrelationsfailure1_LDFLAGS = -static
 endif
+
+TESTS += gridpersistencespec1 gridpersistencepublic1
+check_PROGRAMS += gridpersistencespec1 gridpersistencepublic1
+gridpersistencespec1_SOURCES = gridpersistencespec1.cc gridpersistenceoracle.hh gridvalueoracle.hh boxallocationfixture.hh
+gridpersistencespec1_LDADD = $(float1_LDADD)
+gridpersistencepublic1_SOURCES = gridpersistencepublic1.cc
+gridpersistencepublic1_LDADD = $(fpu1_LDADD)
+if ENABLE_STATIC
+TESTS += gridpersistencefailure1
+check_PROGRAMS += gridpersistencefailure1
+gridpersistencefailure1_SOURCES = gridpersistencefailure1.cc gridpersistenceoracle.hh gridvalueoracle.hh boxallocationfixture.hh
+gridpersistencefailure1_LDADD = $(float1_LDADD)
+gridpersistencefailure1_LDFLAGS = -static
+endif

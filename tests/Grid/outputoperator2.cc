@@ -27,6 +27,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Point.
+/*! @verifies PPL-SPEC-001260 */
 bool
 equivalent_points_have_identical_text() {
   std::stringstream ss1;
@@ -41,6 +42,7 @@ equivalent_points_have_identical_text() {
 }
 
 // Point type.
+/*! @verifies PPL-SPEC-001260 */
 bool
 point_kind_text_is_coordinate_independent() {
   std::stringstream ss1;
@@ -55,6 +57,7 @@ point_kind_text_is_coordinate_independent() {
 }
 
 // Parameter type.
+/*! @verifies PPL-SPEC-001260 */
 bool
 parameter_kind_text_is_coordinate_independent() {
   Variable A(0);
@@ -72,6 +75,7 @@ parameter_kind_text_is_coordinate_independent() {
 }
 
 // Line type.
+/*! @verifies PPL-SPEC-001260 */
 bool
 line_kind_text_is_scale_independent() {
   Variable A(0);

@@ -27,6 +27,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Single point.
+/*! @verifies PPL-SPEC-001260 */
 bool
 equivalent_single_point_systems_have_identical_text() {
   Variable A(0);
@@ -53,6 +54,7 @@ equivalent_single_point_systems_have_identical_text() {
 }
 
 // Many generators.
+/*! @verifies PPL-SPEC-001260 */
 bool
 equivalent_multi_generator_systems_have_identical_text() {
   Variable A(0);
