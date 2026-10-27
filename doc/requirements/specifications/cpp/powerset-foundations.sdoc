@@ -254,7 +254,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ06STTT | Section 3, Definition 4 (nonredundancy and Omega reduction).
 <<<
 SOURCE: >>>
-``src/Powerset_defs.hh``; ``src/Powerset_inlines.hh``; ``src/Powerset_templates.hh``; ``src/Powerset_types.hh``; ``tests/Powerset/cancellation1.cc``; ``tests/Powerset/reduce1.cc``.
+``src/Powerset_defs.hh``; ``src/Powerset_inlines.hh``; ``src/Powerset_templates.hh``; ``src/Powerset_types.hh``; ``tests/Powerset/cancellation1.cc``; ``tests/powersetinterruptedproducts1.cc``; ``tests/Powerset/reduce1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

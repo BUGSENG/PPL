@@ -231,7 +231,7 @@ VERIFICATION_CRITERIA: >>>
 Check cross-pair products, coordinate order, empty/self inputs and overflowing sums.
 <<<
 SOURCE: >>>
-``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/cancellation1.cc``; ``tests/Powerset/concatenate1.cc``.
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/cancellation1.cc``; ``tests/powersetinterruptedproducts1.cc``; ``tests/Powerset/concatenate1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

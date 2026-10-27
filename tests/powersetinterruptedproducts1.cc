@@ -1,4 +1,4 @@
-/* Test bounded powerset concatenation with a pending cancellation request.
+/* Test exact powerset operations with pending cancellation requests.
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -23,10 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 
 namespace {
-
 using Cover = Pointset_Powerset<Rational_Box>;
 
-struct Cancellation : public Throwable {
+struct Cancellation : Throwable {
   mutable unsigned throws = 0;
   void throw_me() const override {
     ++throws;
@@ -34,15 +33,33 @@ struct Cancellation : public Throwable {
   }
 };
 
-struct Restore_Abandon {
+struct Pending_Request {
   const Throwable* saved;
-  Restore_Abandon() : saved(abandon_expensive_computations) {
-    abandon_expensive_computations = nullptr;
+  explicit Pending_Request(const Throwable* request = nullptr)
+    : saved(abandon_expensive_computations) {
+    abandon_expensive_computations = request;
   }
-  ~Restore_Abandon() {
+  ~Pending_Request() {
     abandon_expensive_computations = saved;
   }
 };
+
+template <typename Operation>
+bool dispatched(Cancellation& request, Operation operation) {
+  const unsigned before = request.throws;
+  bool caught = false;
+  {
+    Pending_Request pending(&request);
+    try {
+      operation();
+    }
+    catch (const Cancellation&) {
+      caught = true;
+    }
+  }
+  // Restore the preceding request before callers inspect or resume a value.
+  return caught && request.throws == before + 1;
+}
 
 Rational_Box
 point(int coordinate) {
@@ -71,28 +88,6 @@ points(const std::vector<int>& values) {
   return result;
 }
 
-bool
-observed_order(const Cover& owner, const std::vector<int>& literals,
-               std::vector<int>& order) {
-  for (Cover::const_iterator i = owner.begin(); i != owner.end(); ++i) {
-    bool found = false;
-    for (int value : literals) {
-      if (i->pointset() == point(value)) {
-        order.push_back(value);
-        found = true;
-        break;
-      }
-    }
-    if (!found)
-      return false;
-  }
-  std::vector<int> sorted(order);
-  std::sort(sorted.begin(), sorted.end());
-  std::vector<int> expected(literals);
-  std::sort(expected.begin(), expected.end());
-  return sorted == expected;
-}
-
 Cover
 exact_product(const std::vector<int>& x, const std::vector<int>& y) {
   Cover result(2, EMPTY);
@@ -102,300 +97,225 @@ exact_product(const std::vector<int>& x, const std::vector<int>& y) {
   return result;
 }
 
-Cover
-interrupted_product(const std::vector<int>& ordered_x,
-                    const std::vector<int>& y) {
-  Cover expected(2, EMPTY);
-  for (int b : y)
-    expected.add_disjunct(rectangle(ordered_x.front(), ordered_x.front(), b, b));
-  const auto remaining = std::minmax_element(ordered_x.begin() + 1,
-                                            ordered_x.end());
-  const auto donor = std::minmax_element(y.begin(), y.end());
-  expected.add_disjunct(rectangle(*remaining.first, *remaining.second,
-                                 *donor.first, *donor.second));
-  return expected;
+// Inspect the literal singleton union without implicitly completing reduction.
+bool
+same_singletons(const Cover& value, const std::vector<Rational_Box>& expected) {
+  if (value.size() != expected.size())
+    return false;
+  std::vector<bool> seen(expected.size(), false);
+  for (const auto& disjunct : value) {
+    bool found = false;
+    for (std::size_t i = 0; i != expected.size(); ++i) {
+      if (!seen[i] && disjunct.pointset() == expected[i]) {
+        seen[i] = true;
+        found = true;
+        break;
+      }
+    }
+    if (!found)
+      return false;
+  }
+  return true;
 }
 
+/*! @verifies PPL-SPEC-001423 */
 bool
-interrupted_cartesian_product_keeps_completed_fibres_and_bounds_remainder() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
-  const std::vector<int> xs = {0, 4, 10};
-  const std::vector<int> ys = {2, 8};
+cartesian_product_dispatches_cancellation_and_completes_exactly() {
+  Pending_Request restore;
+  Cancellation request;
+  const std::vector<int> xs = {0, 4, 10}, ys = {2, 8};
   Cover x = points(xs);
-  const Cover y = points(ys);
-  const Cover saved_y(y);
-  std::vector<int> order;
-  if (!observed_order(x, xs, order))
-    return false;
-  Cover normal(x);
-  normal.concatenate_assign(y);
+  const Cover y = points(ys), saved_y(y);
   const Cover exact = exact_product(xs, ys);
-  if (normal != exact || normal.size() != 6)
+  if (!dispatched(request, [&] { x.concatenate_assign(y); })
+      || !x.OK() || y != saved_y)
     return false;
-  // Exercise the public cancellation state deterministically. A pending
-  // request may already be present at entry, just as after a signal delivery.
-  // Boxes have bounded linear primitives, so this powerset operation can
-  // finish coarsely without throwing from the quadratic product loop.
-  abandon_expensive_computations = &cancellation;
+  // Complete from the original operands; cancellation promises no result.
+  x = points(xs);
   x.concatenate_assign(y);
-  abandon_expensive_computations = nullptr;
-  const Cover expected = interrupted_product(order, ys);
-  return cancellation.throws == 0 && x == expected
-    && x.geometrically_covers(exact) && !exact.geometrically_covers(x)
-    && y == saved_y && x.OK() && y.OK();
+  return x == exact && x.size() == 6 && y == saved_y && x.OK() && y.OK();
 }
 
+/*! @verifies PPL-SPEC-001423 */
 bool
-interrupted_self_product_uses_the_original_donor_before_replacing_it() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
+self_product_dispatches_cancellation_and_uses_the_original_donor() {
+  Pending_Request restore;
+  Cancellation request;
   const std::vector<int> values = {-5, 1, 9};
   Cover x = points(values);
-  std::vector<int> order;
-  if (!observed_order(x, values, order))
+  const Cover original(x), exact = exact_product(values, values);
+  if (!dispatched(request, [&] { x.concatenate_assign(x); }) || !x.OK())
     return false;
-  const Cover exact = exact_product(values, values);
-  const Cover expected = interrupted_product(order, values);
-  abandon_expensive_computations = &cancellation;
+  x = original;
   x.concatenate_assign(x);
-  abandon_expensive_computations = nullptr;
-  return cancellation.throws == 0 && x == expected
-    && x.geometrically_covers(exact) && !exact.geometrically_covers(x)
-    && x.OK();
+  return x == exact && x.size() == 9 && original == points(values) && x.OK();
 }
 
+/*! @verifies PPL-SPEC-001423 */
 bool
 pending_cancellation_preserves_exact_single_fibres_and_empty_products() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
-  const std::vector<int> xs = {3};
-  const std::vector<int> ys = {-2, 5};
-  Cover single = points(xs);
-  const Cover y = points(ys);
-  const Cover empty(1, EMPTY);
-  Cover left_empty(empty);
-  Cover right_empty = points({0, 4, 10});
-  const Cover expected = exact_product(xs, ys);
-  abandon_expensive_computations = &cancellation;
-  single.concatenate_assign(y);
-  left_empty.concatenate_assign(y);
-  right_empty.concatenate_assign(empty);
-  abandon_expensive_computations = nullptr;
-  return cancellation.throws == 0 && single == expected && single.size() == 2
+  Pending_Request restore;
+  Cancellation request;
+  Cover single = points({3});
+  const Cover y = points({-2, 5}), empty(1, EMPTY);
+  Cover left_empty(empty), right_empty = points({0, 4, 10});
+  const Cover expected = exact_product({3}, {-2, 5});
+  {
+    Pending_Request pending(&request);
+    single.concatenate_assign(y);
+    left_empty.concatenate_assign(y);
+    right_empty.concatenate_assign(empty);
+  }
+  return request.throws == 0 && single == expected && single.size() == 2
     && left_empty.space_dimension() == 2 && left_empty.is_empty()
     && right_empty.space_dimension() == 2 && right_empty.is_empty()
     && single.OK() && left_empty.OK() && right_empty.OK();
 }
 
-// Derive the interrupted result from the observed iteration order, rather
-// than depending on a particular container ordering. The first disjunct is
-// retained and the rest are replaced by their coordinatewise box hull. That
-// hull can in turn absorb the first disjunct. All bounds come from literal
-// integer coordinates, not from a second application of upper_bound_assign.
-Cover
-literal_reduction_result(const Cover& original,
-                         const std::vector<int>& x,
-                         const std::vector<int>& y) {
-  const bool two_dimensions = !y.empty();
-  std::vector<Rational_Box> points;
-  for (std::vector<int>::size_type i = 0; i < x.size(); ++i)
-    points.push_back(two_dimensions ? rectangle(x[i], x[i], y[i], y[i])
-                                   : point(x[i]));
-  const Rational_Box& first = original.begin()->pointset();
-  int xmin = 0, xmax = 0, ymin = 0, ymax = 0;
-  bool initialized = false;
-  std::vector<int>::size_type first_index = 0;
-  for (std::vector<int>::size_type i = 0; i < x.size(); ++i) {
-    if (points[i] == first) {
-      first_index = i;
-      continue;
-    }
-    if (!initialized) {
-      xmin = xmax = x[i];
-      if (two_dimensions)
-        ymin = ymax = y[i];
-      initialized = true;
-    }
-    else {
-      xmin = std::min(xmin, x[i]);
-      xmax = std::max(xmax, x[i]);
-      if (two_dimensions) {
-        ymin = std::min(ymin, y[i]);
-        ymax = std::max(ymax, y[i]);
-      }
-    }
-  }
-  Rational_Box hull(two_dimensions ? 2 : 1);
-  hull.add_constraint(Variable(0) >= xmin);
-  hull.add_constraint(Variable(0) <= xmax);
-  if (two_dimensions) {
-    hull.add_constraint(Variable(1) >= ymin);
-    hull.add_constraint(Variable(1) <= ymax);
-  }
-  Cover expected(hull);
-  const bool absorbed = xmin <= x[first_index] && x[first_index] <= xmax
-    && (!two_dimensions
-        || (ymin <= y[first_index] && y[first_index] <= ymax));
-  if (!absorbed)
-    expected.add_disjunct(first);
-  return expected;
-}
-
-// Each initial point is incomparable with the others. Every ordering is
-// tried: the middle point is absorbed by the suffix hull, whereas an
-// extreme point survives as an independent disjunct.
+/*! @verifies PPL-SPEC-001383 */
 bool
-interrupted_reduction_discards_absorbed_prefixes_and_keeps_extreme_points() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
+interrupted_reduction_preserves_distinct_points_in_every_order() {
+  Pending_Request restore;
+  Cancellation request;
   std::vector<int> values = {0, 5, 10};
   do {
     Cover x(1, EMPTY);
-    for (int value : values)
-      x.add_disjunct(point(value));
+    std::vector<Rational_Box> literal;
+    for (int value : values) {
+      literal.push_back(point(value));
+      x.add_disjunct(literal.back());
+    }
     const Cover original(x);
-    const Cover expected = literal_reduction_result(original, values, {});
-    abandon_expensive_computations = &cancellation;
+    if (!dispatched(request, [&] { x.omega_reduce(); })
+        || !same_singletons(x, literal) || !x.OK())
+      return false;
     x.omega_reduce();
-    abandon_expensive_computations = nullptr;
-    if (x != expected || !x.geometrically_covers(original)
-        || original.geometrically_covers(x) || !x.OK() || !original.OK())
+    if (x != original || !same_singletons(x, literal) || !x.OK())
       return false;
   } while (std::next_permutation(values.begin(), values.end()));
-  return cancellation.throws == 0;
+  return request.throws == 6;
 }
 
-// Box upper bounds are coordinatewise hulls, rather than convex hulls.
-// (0,4) is not on the segment from (-2,0) to (4,6), but it belongs to
-// [-2,4] x [0,6] and is absorbed when the other two points form the suffix.
+/*! @verifies PPL-SPEC-001383 */
 bool
-interrupted_reduction_uses_the_box_hull_in_every_coordinate() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
+interrupted_reduction_preserves_coordinate_correlations() {
+  Pending_Request restore;
+  Cancellation request;
   std::vector<unsigned> order = {0, 1, 2};
-  const std::vector<int> x = {-2, 0, 4};
-  const std::vector<int> y = {0, 4, 6};
+  const std::vector<int> x = {-2, 0, 4}, y = {0, 4, 6};
+  std::vector<Rational_Box> literal;
+  for (unsigned i : order)
+    literal.push_back(rectangle(x[i], x[i], y[i], y[i]));
   do {
     Cover value(2, EMPTY);
     for (unsigned i : order)
-      value.add_disjunct(rectangle(x[i], x[i], y[i], y[i]));
-    const Cover original(value);
-    const Cover expected = literal_reduction_result(original, x, y);
-    abandon_expensive_computations = &cancellation;
+      value.add_disjunct(literal[i]);
+    if (!dispatched(request, [&] { value.omega_reduce(); })
+        || !same_singletons(value, literal) || !value.OK())
+      return false;
     value.omega_reduce();
-    abandon_expensive_computations = nullptr;
-    if (value != expected || !value.geometrically_covers(original)
-        || original.geometrically_covers(value)
-        || !value.OK() || !original.OK())
+    if (!same_singletons(value, literal) || !value.OK())
       return false;
   } while (std::next_permutation(order.begin(), order.end()));
-  return cancellation.throws == 0;
+  return request.throws == 6;
 }
 
-// A suffix can contain several maximal disjuncts. Its hull must include
-// every one; cancellation must neither omit a coordinate extremum nor
-// accidentally retain a previously absorbed prefix.
+/*! @verifies PPL-SPEC-001383 */
 bool
-interrupted_reduction_hulls_a_longer_suffix_without_losing_extrema() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
-  const std::vector<int> x = {0, -6, 9, 2, 4};
-  const std::vector<int> y = {0, 2, 3, -8, 12};
+interrupted_reduction_preserves_extrema_in_a_longer_union() {
+  Pending_Request restore;
+  Cancellation request;
+  const std::vector<int> x = {0, -6, 9, 2, 4}, y = {0, 2, 3, -8, 12};
   Cover value(2, EMPTY);
-  for (std::vector<int>::size_type i = 0; i < x.size(); ++i)
-    value.add_disjunct(rectangle(x[i], x[i], y[i], y[i]));
-  const Cover original(value);
-  const Cover expected = literal_reduction_result(original, x, y);
-  abandon_expensive_computations = &cancellation;
+  std::vector<Rational_Box> literal;
+  for (std::size_t i = 0; i != x.size(); ++i) {
+    literal.push_back(rectangle(x[i], x[i], y[i], y[i]));
+    value.add_disjunct(literal.back());
+  }
+  if (!dispatched(request, [&] { value.omega_reduce(); })
+      || !same_singletons(value, literal) || !value.OK())
+    return false;
   value.omega_reduce();
-  abandon_expensive_computations = nullptr;
-  return cancellation.throws == 0 && value == expected
-    && value.geometrically_covers(original)
-    && !original.geometrically_covers(value) && value.OK() && original.OK();
+  return same_singletons(value, literal) && value.OK();
 }
 
-// Containment can finish the reduction before a remainder needs coarsening.
-// Empty disjuncts must be removed before the cancellation checkpoint.
+/*! @verifies PPL-SPEC-001383 */
 bool
-interrupted_reduction_keeps_exact_containment_and_empty_results() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
+containment_reduction_can_be_interrupted_before_completion() {
+  Pending_Request restore;
+  Cancellation request;
   Cover nested(2, EMPTY);
   nested.add_disjunct(Rational_Box(2, EMPTY));
   nested.add_disjunct(rectangle(0, 0, 0, 0));
   nested.add_disjunct(rectangle(-2, 4, -3, 6));
   nested.add_disjunct(rectangle(-1, 2, 0, 5));
   const Cover expected(rectangle(-2, 4, -3, 6));
+  if (!dispatched(request, [&] { nested.omega_reduce(); }) || !nested.OK())
+    return false;
+  nested.omega_reduce();
   Cover empty(2, EMPTY);
   empty.add_disjunct(Rational_Box(2, EMPTY));
-  abandon_expensive_computations = &cancellation;
-  nested.omega_reduce();
-  empty.omega_reduce();
-  abandon_expensive_computations = nullptr;
-  return cancellation.throws == 0 && nested == expected && nested.size() == 1
+  {
+    Pending_Request pending(&request);
+    empty.omega_reduce();
+  }
+  return request.throws == 1 && nested == expected && nested.size() == 1
     && empty.is_empty() && empty.space_dimension() == 2
     && nested.OK() && empty.OK();
 }
 
-// The reduced flag makes the second reduction stable even while another
-// request is pending, and a copied input keeps its own exact disjunction.
+/*! @verifies PPL-SPEC-001383 */
 bool
-interrupted_reduction_is_stable_without_modifying_an_independent_copy() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
-  const std::vector<int> values = {5, 0, 10};
+completed_reduction_is_stable_and_leaves_independent_copies_unchanged() {
+  Pending_Request restore;
+  Cancellation request;
   Cover x(1, EMPTY);
-  for (int value : values)
+  for (int value : {5, 0, 10})
     x.add_disjunct(point(value));
-  const Cover saved(x);
-  const Cover expected = literal_reduction_result(saved, values, {});
-  abandon_expensive_computations = &cancellation;
+  const Cover saved(x), expected = points({0, 5, 10});
+  if (!dispatched(request, [&] { x.omega_reduce(); }) || !x.OK())
+    return false;
   x.omega_reduce();
-  abandon_expensive_computations = nullptr;
   const memory_size_type bytes = x.total_memory_in_bytes();
-  abandon_expensive_computations = &cancellation;
-  x.omega_reduce();
-  abandon_expensive_computations = nullptr;
-  Cover expected_saved(1, EMPTY);
-  for (int value : values)
-    expected_saved.add_disjunct(point(value));
-  return cancellation.throws == 0 && x == expected
-    && x.total_memory_in_bytes() == bytes && saved == expected_saved
-    && saved.size() == 3 && !saved.geometrically_covers(x)
-    && x.geometrically_covers(saved) && x.OK() && saved.OK();
+  {
+    Pending_Request pending(&request);
+    x.omega_reduce();
+  }
+  return request.throws == 1 && x == expected
+    && x.total_memory_in_bytes() == bytes && saved == expected
+    && saved.size() == 3 && x.OK() && saved.OK();
 }
 
-// With at most one nonempty disjunct, the exact answer needs no suffix hull.
+/*! @verifies PPL-SPEC-001383 */
 bool
-interrupted_reduction_preserves_zero_dimensional_and_single_disjuncts() {
-  Cancellation cancellation;
-  Restore_Abandon restore;
+pending_cancellation_preserves_zero_dimensional_and_single_disjuncts() {
+  Pending_Request restore;
+  Cancellation request;
   Cover zero(0, EMPTY);
   zero.add_disjunct(Rational_Box(0, EMPTY));
   zero.add_disjunct(Rational_Box(0));
   Cover single(rectangle(-3, 7, 2, 8));
   const Cover expected_single(single);
-  abandon_expensive_computations = &cancellation;
-  zero.omega_reduce();
-  single.omega_reduce();
-  abandon_expensive_computations = nullptr;
-  return cancellation.throws == 0 && zero.space_dimension() == 0
+  {
+    Pending_Request pending(&request);
+    zero.omega_reduce();
+    single.omega_reduce();
+  }
+  return request.throws == 0 && zero.space_dimension() == 0
     && zero.size() == 1 && zero.is_universe()
     && single == expected_single && single.size() == 1
     && zero.OK() && single.OK();
 }
-
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(interrupted_cartesian_product_keeps_completed_fibres_and_bounds_remainder);
-  DO_TEST(interrupted_self_product_uses_the_original_donor_before_replacing_it);
+  DO_TEST(cartesian_product_dispatches_cancellation_and_completes_exactly);
+  DO_TEST(self_product_dispatches_cancellation_and_uses_the_original_donor);
   DO_TEST(pending_cancellation_preserves_exact_single_fibres_and_empty_products);
-  DO_TEST(interrupted_reduction_discards_absorbed_prefixes_and_keeps_extreme_points);
-  DO_TEST(interrupted_reduction_uses_the_box_hull_in_every_coordinate);
-  DO_TEST(interrupted_reduction_hulls_a_longer_suffix_without_losing_extrema);
-  DO_TEST(interrupted_reduction_keeps_exact_containment_and_empty_results);
-  DO_TEST(interrupted_reduction_is_stable_without_modifying_an_independent_copy);
-  DO_TEST(interrupted_reduction_preserves_zero_dimensional_and_single_disjuncts);
+  DO_TEST(interrupted_reduction_preserves_distinct_points_in_every_order);
+  DO_TEST(interrupted_reduction_preserves_coordinate_correlations);
+  DO_TEST(interrupted_reduction_preserves_extrema_in_a_longer_union);
+  DO_TEST(containment_reduction_can_be_interrupted_before_completion);
+  DO_TEST(completed_reduction_is_stable_and_leaves_independent_copies_unchanged);
+  DO_TEST(pending_cancellation_preserves_zero_dimensional_and_single_disjuncts);
 END_MAIN
