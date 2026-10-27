@@ -32,6 +32,14 @@ namespace C {
 
 PPL_C_TLS error_handler_type user_error_handler = nullptr;
 
+/*! C library and thread session ownership.
+    Transitions require caller synchronization.
+    @satisfies PPL-SPEC-001515
+*/
+static bool c_initialized = false;
+enum class C_Thread_State : unsigned char { idle, library, worker };
+static PPL_C_TLS C_Thread_State c_thread_state = C_Thread_State::idle;
+
 void
 timeout_exception::throw_me() const {
   throw *this;
@@ -257,11 +265,16 @@ ppl_thread_finalize_aux() {
 /*! @satisfies PPL-SPEC-001515 */
 int
 ppl_initialize(void) try {
+  if (c_initialized)
+    return report_error(PPL_ERROR_INVALID_ARGUMENT,
+                        "PPL C interface is already initialized");
   // First execute C++ (library and thread) initialization, ...
   initialize();
   // ... then execute C-interface specific initialization.
   ppl_initialize_aux();
   ppl_thread_initialize_aux();
+  c_initialized = true;
+  c_thread_state = C_Thread_State::library;
   return 0;
 }
 CATCH_ALL
@@ -269,11 +282,16 @@ CATCH_ALL
 /*! @satisfies PPL-SPEC-001515 */
 int
 ppl_finalize(void) try {
+  if (!c_initialized || c_thread_state != C_Thread_State::library)
+    return report_error(PPL_ERROR_INVALID_ARGUMENT,
+                        "PPL C library exit requires its initializing thread");
   // First execute C-interface specific finalization, ...
   ppl_thread_finalize_aux();
   ppl_finalize_aux();
   // ... then execute C++ (thread and library) finalization.
   finalize();
+  c_initialized = false;
+  c_thread_state = C_Thread_State::idle;
   return 0;
 }
 CATCH_ALL
@@ -281,10 +299,14 @@ CATCH_ALL
 /*! @satisfies PPL-SPEC-001515 */
 int
 ppl_thread_initialize(void) try {
+  if (!c_initialized || c_thread_state != C_Thread_State::idle)
+    return report_error(PPL_ERROR_INVALID_ARGUMENT,
+                        "PPL C thread entry requires a new participating thread");
   // First execute C++ thread initialization, ...
   thread_initialize();
   // ... then execute C-interface specific initialization.
   ppl_thread_initialize_aux();
+  c_thread_state = C_Thread_State::worker;
   return 0;
 }
 CATCH_ALL
@@ -292,10 +314,14 @@ CATCH_ALL
 /*! @satisfies PPL-SPEC-001515 */
 int
 ppl_thread_finalize(void) try {
+  if (!c_initialized || c_thread_state != C_Thread_State::worker)
+    return report_error(PPL_ERROR_INVALID_ARGUMENT,
+                        "PPL C thread exit requires an entered worker thread");
   // First execute C-interface specific finalization, ...
   ppl_thread_finalize_aux();
   // ... then execute C++ thread finalization.
   thread_finalize();
+  c_thread_state = C_Thread_State::idle;
   return 0;
 }
 CATCH_ALL

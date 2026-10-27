@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_c_implementation_common_defs.hh"
 #include "interfaced_boxes.hh"
 #include "ppl_c_implementation_domains.hh"
+#include <cfenv>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -133,12 +134,42 @@ runtime() {
 #ifdef PPL_THREAD_SAFE
   bool passed = false;
   std::thread thread([&passed] {
-    passed = ppl_thread_initialize() == 0;
-    char *name = nullptr;
-    passed = passed && ppl_io_asprint_variable(&name, 27) == 0 && name &&
-             std::strcmp(name, "B1") == 0;
+    CHECK(ppl_finalize() == PPL_ERROR_INVALID_ARGUMENT);
+    CHECK(ppl_thread_finalize() == PPL_ERROR_INVALID_ARGUMENT);
+#if PPL_CAN_CONTROL_FPU
+    const int preceding_rounding = std::fegetround();
+    CHECK(preceding_rounding != -1);
+    CHECK(std::fesetround(FE_DOWNWARD) == 0);
+#endif
+    OK(ppl_thread_initialize());
+#if PPL_CAN_CONTROL_FPU
+    CHECK(std::fegetround() == FE_UPWARD);
+#endif
+    OK(ppl_set_error_handler(error_handler));
+    OK(ppl_io_set_variable_output_function(custom_variable));
+    notifications = 0;
+    CHECK(ppl_thread_initialize() == PPL_ERROR_INVALID_ARGUMENT);
+    CHECK(notifications == 1 && notified == PPL_ERROR_INVALID_ARGUMENT);
+    char* name = nullptr;
+    OK(ppl_io_asprint_variable(&name, 27));
+    CHECK(name != nullptr && std::strcmp(name, "coordinate") == 0);
     std::free(name);
-    passed = ppl_thread_finalize() == 0 && passed;
+    OK(ppl_thread_finalize());
+#if PPL_CAN_CONTROL_FPU
+    CHECK(std::fegetround() == FE_DOWNWARD);
+#endif
+    CHECK(ppl_thread_finalize() == PPL_ERROR_INVALID_ARGUMENT);
+    // A completed worker session can be entered again.
+    OK(ppl_thread_initialize());
+    OK(ppl_io_asprint_variable(&name, 27));
+    CHECK(name != nullptr && std::strcmp(name, "B1") == 0);
+    std::free(name);
+    OK(ppl_thread_finalize());
+#if PPL_CAN_CONTROL_FPU
+    CHECK(std::fegetround() == FE_DOWNWARD);
+    CHECK(std::fesetround(preceding_rounding) == 0);
+#endif
+    passed = true;
   });
   thread.join();
   CHECK(passed);
@@ -607,6 +638,981 @@ parametric_integer() {
   CHECK(to_const(retained.value)->is_equal_to(saved_numerator));
 }
 
+// A singleton with small integral coordinates is represented exactly in every
+// selected domain, independently of coefficient rounding or complexity mode.
+template <typename Target, typename Source, typename Create,
+          typename Equal, typename Delete>
+void
+check_conversion(Target expected, Source source, Create create,
+                 Equal equal, Delete destroy) {
+  Target result = nullptr;
+  OK(create(&result, source));
+  CHECK(equal(result, expected) > 0);
+  OK(destroy(result));
+}
+
+template <typename Target, typename Source, typename Create,
+          typename Equal, typename Delete>
+void
+check_complexity_conversion(Target expected, Source source, Create create,
+                            Equal equal, Delete destroy) {
+  for (int complexity : {PPL_COMPLEXITY_CLASS_POLYNOMIAL,
+                         PPL_COMPLEXITY_CLASS_SIMPLEX,
+                         PPL_COMPLEXITY_CLASS_ANY}) {
+    Target result = nullptr;
+    OK(create(&result, source, complexity));
+    CHECK(equal(result, expected) > 0);
+    OK(destroy(result));
+  }
+}
+
+#define CONVERT(T, target, source, create) \
+  check_conversion(target.value, source.value, create, \
+                   ppl_##T##_equals_##T, ppl_delete_##T)
+#define CONVERT_WITH_COMPLEXITY(T, target, source, create) \
+  check_complexity_conversion(target.value, source.value, create, \
+                              ppl_##T##_equals_##T, ppl_delete_##T)
+
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001565
+*/
+void
+conversion_matrix() {
+  const Variable A(0), B(1);
+  HANDLE(Constraint_System, singleton);
+  OK(ppl_new_Constraint_System(&singleton.value));
+  for (const Linear_Expression& coordinate : {A - 1, B - 2}) {
+    auto e = expression(coordinate);
+    HANDLE(Constraint, c);
+    OK(ppl_new_Constraint(&c.value, e.value, PPL_CONSTRAINT_TYPE_EQUAL));
+    OK(ppl_Constraint_System_insert_Constraint(singleton.value, c.value));
+  }
+#ifdef PPL_TEST_Polyhedron
+  HANDLE(Polyhedron, c_polyhedron);
+  OK(ppl_new_C_Polyhedron_from_Constraint_System(
+      &c_polyhedron.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Polyhedron
+  HANDLE(Polyhedron, nnc_polyhedron);
+  OK(ppl_new_NNC_Polyhedron_from_Constraint_System(
+      &nnc_polyhedron.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Grid
+  HANDLE(Grid, grid);
+  OK(ppl_new_Grid_from_Constraint_System(
+      &grid.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Rational_Box
+  HANDLE(Rational_Box, rational_box);
+  OK(ppl_new_Rational_Box_from_Constraint_System(
+      &rational_box.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Double_Box
+  HANDLE(Double_Box, double_box);
+  OK(ppl_new_Double_Box_from_Constraint_System(
+      &double_box.value, singleton.value));
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  HANDLE(BD_Shape_mpz_class, bd_shape_mpz_class);
+  OK(ppl_new_BD_Shape_mpz_class_from_Constraint_System(
+      &bd_shape_mpz_class.value, singleton.value));
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  HANDLE(BD_Shape_mpq_class, bd_shape_mpq_class);
+  OK(ppl_new_BD_Shape_mpq_class_from_Constraint_System(
+      &bd_shape_mpq_class.value, singleton.value));
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  HANDLE(BD_Shape_double, bd_shape_double);
+  OK(ppl_new_BD_Shape_double_from_Constraint_System(
+      &bd_shape_double.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  HANDLE(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class);
+  OK(ppl_new_Octagonal_Shape_mpz_class_from_Constraint_System(
+      &octagonal_shape_mpz_class.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  HANDLE(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class);
+  OK(ppl_new_Octagonal_Shape_mpq_class_from_Constraint_System(
+      &octagonal_shape_mpq_class.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  HANDLE(Octagonal_Shape_double, octagonal_shape_double);
+  OK(ppl_new_Octagonal_Shape_double_from_Constraint_System(
+      &octagonal_shape_double.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Constraints_Product_C_Polyhedron_Grid
+  HANDLE(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid);
+  OK(ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Constraint_System(
+      &constraints_product_c_polyhedron_grid.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Pointset_Powerset_C_Polyhedron
+  HANDLE(Pointset_Powerset_C_Polyhedron, pointset_powerset_c_polyhedron);
+  OK(ppl_new_Pointset_Powerset_C_Polyhedron_from_Constraint_System(
+      &pointset_powerset_c_polyhedron.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Pointset_Powerset_NNC_Polyhedron
+  HANDLE(Pointset_Powerset_NNC_Polyhedron, pointset_powerset_nnc_polyhedron);
+  OK(ppl_new_Pointset_Powerset_NNC_Polyhedron_from_Constraint_System(
+      &pointset_powerset_nnc_polyhedron.value, singleton.value));
+#endif
+#ifdef PPL_TEST_Polyhedron
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Polyhedron, c_polyhedron,
+      c_polyhedron, ppl_new_C_Polyhedron_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      c_polyhedron, ppl_new_C_Polyhedron_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Polyhedron, c_polyhedron,
+      nnc_polyhedron, ppl_new_C_Polyhedron_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      nnc_polyhedron, ppl_new_C_Polyhedron_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Polyhedron, c_polyhedron,
+      grid, ppl_new_C_Polyhedron_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      grid, ppl_new_C_Polyhedron_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Polyhedron, c_polyhedron,
+      rational_box, ppl_new_C_Polyhedron_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      rational_box, ppl_new_C_Polyhedron_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Polyhedron, c_polyhedron,
+      double_box, ppl_new_C_Polyhedron_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      double_box, ppl_new_C_Polyhedron_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Polyhedron, c_polyhedron,
+      bd_shape_mpz_class, ppl_new_C_Polyhedron_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      bd_shape_mpz_class, ppl_new_C_Polyhedron_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Polyhedron, c_polyhedron,
+      bd_shape_mpq_class, ppl_new_C_Polyhedron_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      bd_shape_mpq_class, ppl_new_C_Polyhedron_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Polyhedron, c_polyhedron,
+      bd_shape_double, ppl_new_C_Polyhedron_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      bd_shape_double, ppl_new_C_Polyhedron_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Polyhedron, c_polyhedron,
+      octagonal_shape_mpz_class, ppl_new_C_Polyhedron_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      octagonal_shape_mpz_class, ppl_new_C_Polyhedron_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Polyhedron, c_polyhedron,
+      octagonal_shape_mpq_class, ppl_new_C_Polyhedron_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      octagonal_shape_mpq_class, ppl_new_C_Polyhedron_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Polyhedron, c_polyhedron,
+      octagonal_shape_double, ppl_new_C_Polyhedron_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, c_polyhedron,
+      octagonal_shape_double, ppl_new_C_Polyhedron_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Polyhedron
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Polyhedron, nnc_polyhedron,
+      c_polyhedron, ppl_new_NNC_Polyhedron_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      c_polyhedron, ppl_new_NNC_Polyhedron_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Polyhedron, nnc_polyhedron,
+      nnc_polyhedron, ppl_new_NNC_Polyhedron_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      nnc_polyhedron, ppl_new_NNC_Polyhedron_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Polyhedron, nnc_polyhedron,
+      grid, ppl_new_NNC_Polyhedron_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      grid, ppl_new_NNC_Polyhedron_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Polyhedron, nnc_polyhedron,
+      rational_box, ppl_new_NNC_Polyhedron_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      rational_box, ppl_new_NNC_Polyhedron_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Polyhedron, nnc_polyhedron,
+      double_box, ppl_new_NNC_Polyhedron_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      double_box, ppl_new_NNC_Polyhedron_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Polyhedron, nnc_polyhedron,
+      bd_shape_mpz_class, ppl_new_NNC_Polyhedron_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      bd_shape_mpz_class, ppl_new_NNC_Polyhedron_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Polyhedron, nnc_polyhedron,
+      bd_shape_mpq_class, ppl_new_NNC_Polyhedron_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      bd_shape_mpq_class, ppl_new_NNC_Polyhedron_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Polyhedron, nnc_polyhedron,
+      bd_shape_double, ppl_new_NNC_Polyhedron_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      bd_shape_double, ppl_new_NNC_Polyhedron_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Polyhedron, nnc_polyhedron,
+      octagonal_shape_mpz_class, ppl_new_NNC_Polyhedron_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      octagonal_shape_mpz_class, ppl_new_NNC_Polyhedron_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Polyhedron, nnc_polyhedron,
+      octagonal_shape_mpq_class, ppl_new_NNC_Polyhedron_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      octagonal_shape_mpq_class, ppl_new_NNC_Polyhedron_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Polyhedron, nnc_polyhedron,
+      octagonal_shape_double, ppl_new_NNC_Polyhedron_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Polyhedron, nnc_polyhedron,
+      octagonal_shape_double, ppl_new_NNC_Polyhedron_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Grid
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Grid, grid,
+      c_polyhedron, ppl_new_Grid_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      c_polyhedron, ppl_new_Grid_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Grid, grid,
+      nnc_polyhedron, ppl_new_Grid_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      nnc_polyhedron, ppl_new_Grid_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Grid, grid,
+      grid, ppl_new_Grid_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      grid, ppl_new_Grid_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Grid, grid,
+      rational_box, ppl_new_Grid_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      rational_box, ppl_new_Grid_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Grid, grid,
+      double_box, ppl_new_Grid_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      double_box, ppl_new_Grid_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Grid, grid,
+      bd_shape_mpz_class, ppl_new_Grid_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      bd_shape_mpz_class, ppl_new_Grid_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Grid, grid,
+      bd_shape_mpq_class, ppl_new_Grid_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      bd_shape_mpq_class, ppl_new_Grid_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Grid, grid,
+      bd_shape_double, ppl_new_Grid_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      bd_shape_double, ppl_new_Grid_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Grid, grid,
+      octagonal_shape_mpz_class, ppl_new_Grid_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      octagonal_shape_mpz_class, ppl_new_Grid_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Grid, grid,
+      octagonal_shape_mpq_class, ppl_new_Grid_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      octagonal_shape_mpq_class, ppl_new_Grid_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Grid, grid,
+      octagonal_shape_double, ppl_new_Grid_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Grid, grid,
+      octagonal_shape_double, ppl_new_Grid_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Rational_Box
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Rational_Box, rational_box,
+      c_polyhedron, ppl_new_Rational_Box_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      c_polyhedron, ppl_new_Rational_Box_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Rational_Box, rational_box,
+      nnc_polyhedron, ppl_new_Rational_Box_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      nnc_polyhedron, ppl_new_Rational_Box_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Rational_Box, rational_box,
+      grid, ppl_new_Rational_Box_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      grid, ppl_new_Rational_Box_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Rational_Box, rational_box,
+      rational_box, ppl_new_Rational_Box_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      rational_box, ppl_new_Rational_Box_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Rational_Box, rational_box,
+      double_box, ppl_new_Rational_Box_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      double_box, ppl_new_Rational_Box_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Rational_Box, rational_box,
+      bd_shape_mpz_class, ppl_new_Rational_Box_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      bd_shape_mpz_class, ppl_new_Rational_Box_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Rational_Box, rational_box,
+      bd_shape_mpq_class, ppl_new_Rational_Box_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      bd_shape_mpq_class, ppl_new_Rational_Box_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Rational_Box, rational_box,
+      bd_shape_double, ppl_new_Rational_Box_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      bd_shape_double, ppl_new_Rational_Box_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Rational_Box, rational_box,
+      octagonal_shape_mpz_class, ppl_new_Rational_Box_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      octagonal_shape_mpz_class, ppl_new_Rational_Box_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Rational_Box, rational_box,
+      octagonal_shape_mpq_class, ppl_new_Rational_Box_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      octagonal_shape_mpq_class, ppl_new_Rational_Box_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Rational_Box, rational_box,
+      octagonal_shape_double, ppl_new_Rational_Box_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Rational_Box, rational_box,
+      octagonal_shape_double, ppl_new_Rational_Box_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Double_Box
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Double_Box, double_box,
+      c_polyhedron, ppl_new_Double_Box_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      c_polyhedron, ppl_new_Double_Box_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Double_Box, double_box,
+      nnc_polyhedron, ppl_new_Double_Box_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      nnc_polyhedron, ppl_new_Double_Box_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Double_Box, double_box,
+      grid, ppl_new_Double_Box_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      grid, ppl_new_Double_Box_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Double_Box, double_box,
+      rational_box, ppl_new_Double_Box_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      rational_box, ppl_new_Double_Box_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Double_Box, double_box,
+      double_box, ppl_new_Double_Box_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      double_box, ppl_new_Double_Box_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Double_Box, double_box,
+      bd_shape_mpz_class, ppl_new_Double_Box_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      bd_shape_mpz_class, ppl_new_Double_Box_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Double_Box, double_box,
+      bd_shape_mpq_class, ppl_new_Double_Box_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      bd_shape_mpq_class, ppl_new_Double_Box_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Double_Box, double_box,
+      bd_shape_double, ppl_new_Double_Box_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      bd_shape_double, ppl_new_Double_Box_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Double_Box, double_box,
+      octagonal_shape_mpz_class, ppl_new_Double_Box_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      octagonal_shape_mpz_class, ppl_new_Double_Box_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Double_Box, double_box,
+      octagonal_shape_mpq_class, ppl_new_Double_Box_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      octagonal_shape_mpq_class, ppl_new_Double_Box_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Double_Box, double_box,
+      octagonal_shape_double, ppl_new_Double_Box_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Double_Box, double_box,
+      octagonal_shape_double, ppl_new_Double_Box_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      c_polyhedron, ppl_new_BD_Shape_mpz_class_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      c_polyhedron, ppl_new_BD_Shape_mpz_class_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      nnc_polyhedron, ppl_new_BD_Shape_mpz_class_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      nnc_polyhedron, ppl_new_BD_Shape_mpz_class_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      grid, ppl_new_BD_Shape_mpz_class_from_Grid);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      grid, ppl_new_BD_Shape_mpz_class_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      rational_box, ppl_new_BD_Shape_mpz_class_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      rational_box, ppl_new_BD_Shape_mpz_class_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      double_box, ppl_new_BD_Shape_mpz_class_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      double_box, ppl_new_BD_Shape_mpz_class_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      bd_shape_mpz_class, ppl_new_BD_Shape_mpz_class_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      bd_shape_mpz_class, ppl_new_BD_Shape_mpz_class_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      bd_shape_mpq_class, ppl_new_BD_Shape_mpz_class_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      bd_shape_mpq_class, ppl_new_BD_Shape_mpz_class_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      bd_shape_double, ppl_new_BD_Shape_mpz_class_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      bd_shape_double, ppl_new_BD_Shape_mpz_class_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      octagonal_shape_mpz_class, ppl_new_BD_Shape_mpz_class_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      octagonal_shape_mpz_class, ppl_new_BD_Shape_mpz_class_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      octagonal_shape_mpq_class, ppl_new_BD_Shape_mpz_class_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      octagonal_shape_mpq_class, ppl_new_BD_Shape_mpz_class_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(BD_Shape_mpz_class, bd_shape_mpz_class,
+      octagonal_shape_double, ppl_new_BD_Shape_mpz_class_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpz_class, bd_shape_mpz_class,
+      octagonal_shape_double, ppl_new_BD_Shape_mpz_class_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      c_polyhedron, ppl_new_BD_Shape_mpq_class_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      c_polyhedron, ppl_new_BD_Shape_mpq_class_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      nnc_polyhedron, ppl_new_BD_Shape_mpq_class_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      nnc_polyhedron, ppl_new_BD_Shape_mpq_class_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      grid, ppl_new_BD_Shape_mpq_class_from_Grid);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      grid, ppl_new_BD_Shape_mpq_class_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      rational_box, ppl_new_BD_Shape_mpq_class_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      rational_box, ppl_new_BD_Shape_mpq_class_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      double_box, ppl_new_BD_Shape_mpq_class_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      double_box, ppl_new_BD_Shape_mpq_class_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      bd_shape_mpz_class, ppl_new_BD_Shape_mpq_class_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      bd_shape_mpz_class, ppl_new_BD_Shape_mpq_class_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      bd_shape_mpq_class, ppl_new_BD_Shape_mpq_class_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      bd_shape_mpq_class, ppl_new_BD_Shape_mpq_class_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      bd_shape_double, ppl_new_BD_Shape_mpq_class_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      bd_shape_double, ppl_new_BD_Shape_mpq_class_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      octagonal_shape_mpz_class, ppl_new_BD_Shape_mpq_class_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      octagonal_shape_mpz_class, ppl_new_BD_Shape_mpq_class_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      octagonal_shape_mpq_class, ppl_new_BD_Shape_mpq_class_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      octagonal_shape_mpq_class, ppl_new_BD_Shape_mpq_class_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(BD_Shape_mpq_class, bd_shape_mpq_class,
+      octagonal_shape_double, ppl_new_BD_Shape_mpq_class_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_mpq_class, bd_shape_mpq_class,
+      octagonal_shape_double, ppl_new_BD_Shape_mpq_class_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(BD_Shape_double, bd_shape_double,
+      c_polyhedron, ppl_new_BD_Shape_double_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      c_polyhedron, ppl_new_BD_Shape_double_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(BD_Shape_double, bd_shape_double,
+      nnc_polyhedron, ppl_new_BD_Shape_double_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      nnc_polyhedron, ppl_new_BD_Shape_double_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(BD_Shape_double, bd_shape_double,
+      grid, ppl_new_BD_Shape_double_from_Grid);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      grid, ppl_new_BD_Shape_double_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(BD_Shape_double, bd_shape_double,
+      rational_box, ppl_new_BD_Shape_double_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      rational_box, ppl_new_BD_Shape_double_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(BD_Shape_double, bd_shape_double,
+      double_box, ppl_new_BD_Shape_double_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      double_box, ppl_new_BD_Shape_double_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(BD_Shape_double, bd_shape_double,
+      bd_shape_mpz_class, ppl_new_BD_Shape_double_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      bd_shape_mpz_class, ppl_new_BD_Shape_double_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(BD_Shape_double, bd_shape_double,
+      bd_shape_mpq_class, ppl_new_BD_Shape_double_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      bd_shape_mpq_class, ppl_new_BD_Shape_double_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(BD_Shape_double, bd_shape_double,
+      bd_shape_double, ppl_new_BD_Shape_double_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      bd_shape_double, ppl_new_BD_Shape_double_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(BD_Shape_double, bd_shape_double,
+      octagonal_shape_mpz_class, ppl_new_BD_Shape_double_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      octagonal_shape_mpz_class, ppl_new_BD_Shape_double_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(BD_Shape_double, bd_shape_double,
+      octagonal_shape_mpq_class, ppl_new_BD_Shape_double_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      octagonal_shape_mpq_class, ppl_new_BD_Shape_double_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(BD_Shape_double, bd_shape_double,
+      octagonal_shape_double, ppl_new_BD_Shape_double_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(BD_Shape_double, bd_shape_double,
+      octagonal_shape_double, ppl_new_BD_Shape_double_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      c_polyhedron, ppl_new_Octagonal_Shape_mpz_class_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      c_polyhedron, ppl_new_Octagonal_Shape_mpz_class_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      nnc_polyhedron, ppl_new_Octagonal_Shape_mpz_class_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      nnc_polyhedron, ppl_new_Octagonal_Shape_mpz_class_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      grid, ppl_new_Octagonal_Shape_mpz_class_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      grid, ppl_new_Octagonal_Shape_mpz_class_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      rational_box, ppl_new_Octagonal_Shape_mpz_class_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      rational_box, ppl_new_Octagonal_Shape_mpz_class_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      double_box, ppl_new_Octagonal_Shape_mpz_class_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      double_box, ppl_new_Octagonal_Shape_mpz_class_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      bd_shape_mpz_class, ppl_new_Octagonal_Shape_mpz_class_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      bd_shape_mpz_class, ppl_new_Octagonal_Shape_mpz_class_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      bd_shape_mpq_class, ppl_new_Octagonal_Shape_mpz_class_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      bd_shape_mpq_class, ppl_new_Octagonal_Shape_mpz_class_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      bd_shape_double, ppl_new_Octagonal_Shape_mpz_class_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      bd_shape_double, ppl_new_Octagonal_Shape_mpz_class_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      octagonal_shape_mpz_class, ppl_new_Octagonal_Shape_mpz_class_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      octagonal_shape_mpz_class, ppl_new_Octagonal_Shape_mpz_class_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      octagonal_shape_mpq_class, ppl_new_Octagonal_Shape_mpz_class_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      octagonal_shape_mpq_class, ppl_new_Octagonal_Shape_mpz_class_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      octagonal_shape_double, ppl_new_Octagonal_Shape_mpz_class_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpz_class, octagonal_shape_mpz_class,
+      octagonal_shape_double, ppl_new_Octagonal_Shape_mpz_class_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      c_polyhedron, ppl_new_Octagonal_Shape_mpq_class_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      c_polyhedron, ppl_new_Octagonal_Shape_mpq_class_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      nnc_polyhedron, ppl_new_Octagonal_Shape_mpq_class_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      nnc_polyhedron, ppl_new_Octagonal_Shape_mpq_class_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      grid, ppl_new_Octagonal_Shape_mpq_class_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      grid, ppl_new_Octagonal_Shape_mpq_class_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      rational_box, ppl_new_Octagonal_Shape_mpq_class_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      rational_box, ppl_new_Octagonal_Shape_mpq_class_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      double_box, ppl_new_Octagonal_Shape_mpq_class_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      double_box, ppl_new_Octagonal_Shape_mpq_class_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      bd_shape_mpz_class, ppl_new_Octagonal_Shape_mpq_class_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      bd_shape_mpz_class, ppl_new_Octagonal_Shape_mpq_class_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      bd_shape_mpq_class, ppl_new_Octagonal_Shape_mpq_class_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      bd_shape_mpq_class, ppl_new_Octagonal_Shape_mpq_class_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      bd_shape_double, ppl_new_Octagonal_Shape_mpq_class_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      bd_shape_double, ppl_new_Octagonal_Shape_mpq_class_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      octagonal_shape_mpz_class, ppl_new_Octagonal_Shape_mpq_class_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      octagonal_shape_mpz_class, ppl_new_Octagonal_Shape_mpq_class_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      octagonal_shape_mpq_class, ppl_new_Octagonal_Shape_mpq_class_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      octagonal_shape_mpq_class, ppl_new_Octagonal_Shape_mpq_class_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      octagonal_shape_double, ppl_new_Octagonal_Shape_mpq_class_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_mpq_class, octagonal_shape_mpq_class,
+      octagonal_shape_double, ppl_new_Octagonal_Shape_mpq_class_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      c_polyhedron, ppl_new_Octagonal_Shape_double_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      c_polyhedron, ppl_new_Octagonal_Shape_double_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      nnc_polyhedron, ppl_new_Octagonal_Shape_double_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      nnc_polyhedron, ppl_new_Octagonal_Shape_double_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      grid, ppl_new_Octagonal_Shape_double_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      grid, ppl_new_Octagonal_Shape_double_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      rational_box, ppl_new_Octagonal_Shape_double_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      rational_box, ppl_new_Octagonal_Shape_double_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      double_box, ppl_new_Octagonal_Shape_double_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      double_box, ppl_new_Octagonal_Shape_double_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      bd_shape_mpz_class, ppl_new_Octagonal_Shape_double_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      bd_shape_mpz_class, ppl_new_Octagonal_Shape_double_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      bd_shape_mpq_class, ppl_new_Octagonal_Shape_double_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      bd_shape_mpq_class, ppl_new_Octagonal_Shape_double_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      bd_shape_double, ppl_new_Octagonal_Shape_double_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      bd_shape_double, ppl_new_Octagonal_Shape_double_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      octagonal_shape_mpz_class, ppl_new_Octagonal_Shape_double_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      octagonal_shape_mpz_class, ppl_new_Octagonal_Shape_double_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      octagonal_shape_mpq_class, ppl_new_Octagonal_Shape_double_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      octagonal_shape_mpq_class, ppl_new_Octagonal_Shape_double_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Octagonal_Shape_double, octagonal_shape_double,
+      octagonal_shape_double, ppl_new_Octagonal_Shape_double_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Octagonal_Shape_double, octagonal_shape_double,
+      octagonal_shape_double, ppl_new_Octagonal_Shape_double_from_Octagonal_Shape_double_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Constraints_Product_C_Polyhedron_Grid
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      c_polyhedron, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      c_polyhedron, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      nnc_polyhedron, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      nnc_polyhedron, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Grid
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      grid, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Grid);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      grid, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Grid_with_complexity);
+#endif
+#ifdef PPL_TEST_Rational_Box
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      rational_box, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Rational_Box);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      rational_box, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Rational_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_Double_Box
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      double_box, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Double_Box);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      double_box, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Double_Box_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpz_class
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      bd_shape_mpz_class, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_BD_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      bd_shape_mpz_class, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_BD_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_mpq_class
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      bd_shape_mpq_class, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_BD_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      bd_shape_mpq_class, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_BD_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_BD_Shape_double
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      bd_shape_double, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_BD_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      bd_shape_double, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_BD_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpz_class
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      octagonal_shape_mpz_class, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Octagonal_Shape_mpz_class);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      octagonal_shape_mpz_class, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Octagonal_Shape_mpz_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_mpq_class
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      octagonal_shape_mpq_class, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Octagonal_Shape_mpq_class);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      octagonal_shape_mpq_class, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Octagonal_Shape_mpq_class_with_complexity);
+#endif
+#ifdef PPL_TEST_Octagonal_Shape_double
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      octagonal_shape_double, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Octagonal_Shape_double);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      octagonal_shape_double, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Octagonal_Shape_double_with_complexity);
+#endif
+#ifdef PPL_TEST_Constraints_Product_C_Polyhedron_Grid
+  CONVERT(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      constraints_product_c_polyhedron_grid, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Constraints_Product_C_Polyhedron_Grid);
+  CONVERT_WITH_COMPLEXITY(Constraints_Product_C_Polyhedron_Grid, constraints_product_c_polyhedron_grid,
+      constraints_product_c_polyhedron_grid, ppl_new_Constraints_Product_C_Polyhedron_Grid_from_Constraints_Product_C_Polyhedron_Grid_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Pointset_Powerset_C_Polyhedron
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Pointset_Powerset_C_Polyhedron, pointset_powerset_c_polyhedron,
+      c_polyhedron, ppl_new_Pointset_Powerset_C_Polyhedron_from_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Pointset_Powerset_C_Polyhedron, pointset_powerset_c_polyhedron,
+      c_polyhedron, ppl_new_Pointset_Powerset_C_Polyhedron_from_C_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Pointset_Powerset_C_Polyhedron
+  CONVERT(Pointset_Powerset_C_Polyhedron, pointset_powerset_c_polyhedron,
+      pointset_powerset_c_polyhedron, ppl_new_Pointset_Powerset_C_Polyhedron_from_Pointset_Powerset_C_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Pointset_Powerset_C_Polyhedron, pointset_powerset_c_polyhedron,
+      pointset_powerset_c_polyhedron, ppl_new_Pointset_Powerset_C_Polyhedron_from_Pointset_Powerset_C_Polyhedron_with_complexity);
+#endif
+#endif
+#ifdef PPL_TEST_Pointset_Powerset_NNC_Polyhedron
+#ifdef PPL_TEST_Polyhedron
+  CONVERT(Pointset_Powerset_NNC_Polyhedron, pointset_powerset_nnc_polyhedron,
+      nnc_polyhedron, ppl_new_Pointset_Powerset_NNC_Polyhedron_from_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Pointset_Powerset_NNC_Polyhedron, pointset_powerset_nnc_polyhedron,
+      nnc_polyhedron, ppl_new_Pointset_Powerset_NNC_Polyhedron_from_NNC_Polyhedron_with_complexity);
+#endif
+#ifdef PPL_TEST_Pointset_Powerset_NNC_Polyhedron
+  CONVERT(Pointset_Powerset_NNC_Polyhedron, pointset_powerset_nnc_polyhedron,
+      pointset_powerset_nnc_polyhedron, ppl_new_Pointset_Powerset_NNC_Polyhedron_from_Pointset_Powerset_NNC_Polyhedron);
+  CONVERT_WITH_COMPLEXITY(Pointset_Powerset_NNC_Polyhedron, pointset_powerset_nnc_polyhedron,
+      pointset_powerset_nnc_polyhedron, ppl_new_Pointset_Powerset_NNC_Polyhedron_from_Pointset_Powerset_NNC_Polyhedron_with_complexity);
+#endif
+#endif
+}
+
+#undef CONVERT
+#undef CONVERT_WITH_COMPLEXITY
+
 #define SELECTED_DOMAIN(T, C)                                                  \
   do {                                                                         \
     HANDLE(T, value);                                                          \
@@ -738,8 +1744,27 @@ generated_operations() {
 /*! @verifies PPL-SPEC-001515 */
 void
 library_sessions() {
+  // Keep a native client alive while the C interface owns its own session.
+  Init native_owner;
+  auto* const native_formatter = Variable::get_output_function();
+  CHECK(ppl_finalize() == PPL_ERROR_INVALID_ARGUMENT);
+  CHECK(ppl_thread_initialize() == PPL_ERROR_INVALID_ARGUMENT);
+  CHECK(ppl_thread_finalize() == PPL_ERROR_INVALID_ARGUMENT);
   OK(ppl_initialize());
   OK(ppl_set_error_handler(error_handler));
+  ppl_io_variable_output_function_type* previous;
+  OK(ppl_io_get_variable_output_function(&previous));
+  OK(ppl_io_set_variable_output_function(custom_variable));
+  notifications = 0;
+  CHECK(ppl_initialize() == PPL_ERROR_INVALID_ARGUMENT);
+  CHECK(notifications == 1 && notified == PPL_ERROR_INVALID_ARGUMENT);
+  char* name = nullptr;
+  OK(ppl_io_asprint_variable(&name, 0));
+  CHECK(name != nullptr && std::strcmp(name, "coordinate") == 0);
+  std::free(name);
+  OK(ppl_io_set_variable_output_function(previous));
+  CHECK(ppl_thread_initialize() == PPL_ERROR_INVALID_ARGUMENT);
+  CHECK(ppl_thread_finalize() == PPL_ERROR_INVALID_ARGUMENT);
   runtime();
   output();
   scalar_values();
@@ -748,12 +1773,16 @@ library_sessions() {
   mixed_integer();
   parametric_integer();
   selected_domains();
+  conversion_matrix();
 #ifdef PPL_TEST_Polyhedron
   generated_operations();
 #endif
   OK(ppl_finalize());
+  CHECK(Variable::get_output_function() == native_formatter);
+  CHECK(ppl_finalize() == PPL_ERROR_INVALID_ARGUMENT);
   OK(ppl_initialize());
   OK(ppl_finalize());
+  CHECK(Variable::get_output_function() == native_formatter);
 }
 
 } // namespace
