@@ -2371,3 +2371,97 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001511 | PR termination decisions |
 | PPL-SPEC-001512 | PR affine ranking witnesses |
 | PPL-SPEC-001513 | PR affine ranking spaces |
+
+## C interface
+
+[C valid use](c/c-valid-use.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001514 | C handles, arguments and successful outcomes |
+
+[C runtime](c/c-runtime.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001515 | C library and thread lifecycle |
+| PPL-SPEC-001516 | C failures and installed error notification |
+| PPL-SPEC-001517 | C version, dimensions and published constants |
+| PPL-SPEC-001518 | C rounding and irrational precision controls |
+| PPL-SPEC-001552 | C signal timeout lifecycle |
+| PPL-SPEC-001553 | C deterministic timeout lifecycle |
+
+[C output](c/c-output.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001519 | C variable formatting and callback failures |
+| PPL-SPEC-001520 | C textual output and allocated buffers |
+| PPL-SPEC-001521 | C line wrapping and pointer failure result |
+| PPL-SPEC-001522 | C reloadable FILE representations |
+
+[C values](c/c-values.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001523 | C coefficient ownership, conversion and bounds |
+| PPL-SPEC-001524 | C affine expression values and updates |
+| PPL-SPEC-001525 | C affine expression queries |
+| PPL-SPEC-001526 | C linear constraint values |
+| PPL-SPEC-001527 | C linear constraint queries |
+| PPL-SPEC-001528 | C polyhedral generator values |
+| PPL-SPEC-001529 | C polyhedral generator queries |
+| PPL-SPEC-001530 | C rational congruence values |
+| PPL-SPEC-001531 | C rational congruence queries |
+| PPL-SPEC-001532 | C grid generator values |
+| PPL-SPEC-001533 | C grid generator queries |
+
+[C systems](c/c-systems.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001534 | C constraint systems |
+| PPL-SPEC-001535 | C generator systems |
+| PPL-SPEC-001536 | C congruence systems |
+| PPL-SPEC-001537 | C grid generator systems |
+| PPL-SPEC-001538 | C descriptor-system iterator lifetimes |
+
+[C mip](c/c-mip.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001539 | C mixed integer problem values |
+| PPL-SPEC-001540 | C mixed integer descriptors and borrowing |
+| PPL-SPEC-001541 | C mixed integer incremental updates |
+| PPL-SPEC-001542 | C mixed integer solution outcomes and witnesses |
+| PPL-SPEC-001543 | C mixed integer controls, validity and memory |
+
+[C pip](c/c-pip.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001544 | C parametric problem values and ownership |
+| PPL-SPEC-001545 | C parametric descriptors and parameter lists |
+| PPL-SPEC-001546 | C parametric incremental updates |
+| PPL-SPEC-001547 | C parametric outcomes and borrowed solution trees |
+| PPL-SPEC-001548 | C parametric controls, big parameter and memory |
+| PPL-SPEC-001549 | C solution-tree kind, guards, children and values |
+| PPL-SPEC-001550 | C artificial-parameter borrowed expressions |
+| PPL-SPEC-001551 | C artificial-parameter sequence traversal |
+
+[C domains](c/c-domains.sdoc):
+
+| Identifier | Interface contract |
+| --- | --- |
+| PPL-SPEC-001554 | C generated domain values and conversions |
+| PPL-SPEC-001555 | C generated domain observations |
+| PPL-SPEC-001556 | C generated system extraction ownership |
+| PPL-SPEC-001557 | C generated domain transformations |
+| PPL-SPEC-001558 | C generated affine transformations |
+| PPL-SPEC-001559 | C generated dimension arrays and maps |
+| PPL-SPEC-001560 | C generated convergence operations |
+| PPL-SPEC-001561 | C finite-disjunction ownership and traversal |
+| PPL-SPEC-001562 | C partition result ownership |
+| PPL-SPEC-001563 | C affine-ranking outcomes and coefficient spaces |
+| PPL-SPEC-001564 | C bounded integer wrapping |
+| PPL-SPEC-001565 | C selected domains and generated dependencies |

@@ -234,6 +234,14 @@ specifications/cpp/pip-solving.sdoc \
 specifications/cpp/pip-trees.sdoc \
 specifications/cpp/pip-values.sdoc \
 specifications/cpp/solver-valid-use.sdoc \
+specifications/c/c-valid-use.sdoc \
+specifications/c/c-runtime.sdoc \
+specifications/c/c-output.sdoc \
+specifications/c/c-values.sdoc \
+specifications/c/c-systems.sdoc \
+specifications/c/c-mip.sdoc \
+specifications/c/c-pip.sdoc \
+specifications/c/c-domains.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \

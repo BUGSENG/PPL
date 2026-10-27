@@ -1,0 +1,371 @@
+[DOCUMENT]
+TITLE: C MIP
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001539
+TITLE: C mixed integer problem values
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+MIP constructors shall create an owned trivial, copied or
+constraint/objective/mode problem with the corresponding native ``MIP_Problem``
+meaning. Copied constraints and objectives shall remain independent of later
+source mutations. Assignment shall replace the problem; deletion shall release
+owned state. A failed constructor shall leave its output handle unchanged and
+release acquired resources. The accepted mode shall select the published
+minimization value or maximization behavior.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_new_MIP_Problem_from_space_dimension(ppl_MIP_Problem_t *pmip,
+                                                ppl_dimension_type d);
+   int ppl_new_MIP_Problem(ppl_MIP_Problem_t *pmip, ppl_dimension_type d,
+                           ppl_const_Constraint_System_t cs,
+                           ppl_const_Linear_Expression_t le, int m);
+   int ppl_new_MIP_Problem_from_MIP_Problem(ppl_MIP_Problem_t *pmip,
+                                            ppl_const_MIP_Problem_t mip);
+   int ppl_assign_MIP_Problem_from_MIP_Problem(ppl_MIP_Problem_t dst,
+                                               ppl_const_MIP_Problem_t src);
+   int ppl_delete_MIP_Problem(ppl_const_MIP_Problem_t mip);
+<<<
+RATIONALE: >>>
+C solver objects require independent native lifetimes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check each constructor, real/integer feasibility distinctions, source mutation,
+owned copy histories and construction failure cleanup.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001540
+TITLE: C mixed integer descriptors and borrowing
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+MIP queries shall report ambient dimension, integer-coordinate count/list,
+constraint count and optimization mode. Constraint-at-index and objective
+getters shall return borrowed const views of the original input problem;
+indexed constraints shall follow native insertion order and reject out-of-range
+indices. The caller shall supply output arrays large enough for the separately
+queried count. Borrowed descriptors shall not be deleted or mutated and shall
+remain valid only under the accessor's owner-lifetime/invalidation rules.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_MIP_Problem_space_dimension(ppl_const_MIP_Problem_t mip,
+                                       ppl_dimension_type *m);
+   int ppl_MIP_Problem_number_of_integer_space_dimensions(
+       ppl_const_MIP_Problem_t mip, ppl_dimension_type *m);
+   int ppl_MIP_Problem_integer_space_dimensions(ppl_const_MIP_Problem_t mip,
+                                                ppl_dimension_type ds[]);
+   int ppl_MIP_Problem_number_of_constraints(ppl_const_MIP_Problem_t mip,
+                                             ppl_dimension_type *m);
+   int ppl_MIP_Problem_constraint_at_index(ppl_const_MIP_Problem_t mip,
+                                           ppl_dimension_type i,
+                                           ppl_const_Constraint_t *pc);
+   int ppl_MIP_Problem_objective_function(ppl_const_MIP_Problem_t mip,
+                                          ppl_const_Linear_Expression_t *ple);
+   int ppl_MIP_Problem_optimization_mode(ppl_const_MIP_Problem_t mip);
+<<<
+RATIONALE: >>>
+Original descriptors must remain distinct from the transformed simplex
+representation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact descriptors and index lists after additions, copy and solving;
+exercise first/last/rejected indices and valid borrowed inspection.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001541
+TITLE: C mixed integer incremental updates
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+MIP clear, dimension growth, integer-coordinate selection, constraint additions
+and objective/mode replacement shall forward the corresponding native updates.
+Counted dimension arrays shall identify selected coordinates, with duplicates
+having set semantics. Completed later queries shall describe the updated
+problem; native admission errors shall retain their categories. Clear shall
+restore the zero-dimensional trivial problem.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_MIP_Problem_clear(ppl_MIP_Problem_t mip);
+   int ppl_MIP_Problem_add_space_dimensions_and_embed(ppl_MIP_Problem_t mip,
+                                                      ppl_dimension_type d);
+   int ppl_MIP_Problem_add_to_integer_space_dimensions(ppl_MIP_Problem_t mip,
+                                                       ppl_dimension_type ds[],
+                                                       size_t n);
+   int ppl_MIP_Problem_add_constraint(ppl_MIP_Problem_t mip,
+                                      ppl_const_Constraint_t c);
+   int ppl_MIP_Problem_add_constraints(ppl_MIP_Problem_t mip,
+                                       ppl_const_Constraint_System_t cs);
+   int ppl_MIP_Problem_set_objective_function(ppl_MIP_Problem_t mip,
+                                              ppl_const_Linear_Expression_t le);
+   int ppl_MIP_Problem_set_optimization_mode(ppl_MIP_Problem_t mip, int mode);
+<<<
+RATIONALE: >>>
+Incremental C solving must agree with rebuilding the same native model.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent fresh models after each update, including new integer
+coordinates, free dimensions, contradictory cuts and objective reversal.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001542
+TITLE: C mixed integer solution outcomes and witnesses
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+Satisfiability shall return the native boolean result. Solve shall return the
+published infeasible, unbounded or optimized status. Feasible/optimizing point
+getters shall return borrowed native point witnesses and reject requests for
+unavailable witnesses; their output handles shall remain unchanged on failure.
+Objective evaluation and optimum queries shall assign exact numerator/positive
+denominator values to existing coefficient objects under native admission and
+nonaliasing prerequisites. Solver-computing calls may invalidate earlier
+borrowed witnesses.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_MIP_Problem_is_satisfiable(ppl_const_MIP_Problem_t mip);
+   int ppl_MIP_Problem_solve(ppl_const_MIP_Problem_t mip);
+   int ppl_MIP_Problem_evaluate_objective_function(ppl_const_MIP_Problem_t mip,
+                                                   ppl_const_Generator_t g,
+                                                   ppl_Coefficient_t num,
+                                                   ppl_Coefficient_t den);
+   int ppl_MIP_Problem_feasible_point(ppl_const_MIP_Problem_t mip,
+                                      ppl_const_Generator_t *pg);
+   int ppl_MIP_Problem_optimizing_point(ppl_const_MIP_Problem_t mip,
+                                        ppl_const_Generator_t *pg);
+   int ppl_MIP_Problem_optimal_value(ppl_const_MIP_Problem_t mip,
+                                     ppl_Coefficient_t num, ppl_Coefficient_t den);
+<<<
+RATIONALE: >>>
+A borrowed witness and a status have distinct ownership and mathematical roles.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check all three solve outcomes, exact rational objectives, mixed integrality,
+witness satisfaction, failure outputs and repeated/incremental solving.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001543
+TITLE: C mixed integer controls, validity and memory
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+Control functions shall use the published native pricing names/values and
+return or apply the corresponding supported strategy. Validity shall return the
+native invariant result. Memory queries shall assign native total/external
+estimates to the caller's ``size_t`` outputs. Pricing shall affect the search
+strategy without changing the exact successful mathematical result.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_MIP_Problem_OK(ppl_const_MIP_Problem_t mip);
+   int ppl_MIP_Problem_get_control_parameter(ppl_const_MIP_Problem_t mip,
+                                             int name);
+   int ppl_MIP_Problem_set_control_parameter(ppl_MIP_Problem_t mip, int value);
+   int ppl_MIP_Problem_total_memory_in_bytes(ppl_const_MIP_Problem_t mip,
+                                             size_t *sz);
+   int ppl_MIP_Problem_external_memory_in_bytes(ppl_const_MIP_Problem_t mip,
+                                                size_t *sz);
+<<<
+RATIONALE: >>>
+Heuristic controls and storage estimates must not weaken numerical guarantees.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise supported pricing values against independently known optima and
+inspect validity and memory across copy, pending and solved states.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

@@ -1,0 +1,473 @@
+[DOCUMENT]
+TITLE: C SYSTEMS
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001534
+TITLE: C constraint systems
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+The ``Constraint_System`` functions shall construct independent empty, copied,
+single-element or dedicated canonical native systems as exposed. Insertion
+shall copy the supplied element with the native system's topology and dimension
+rules. Assignment, clear and deletion shall have the native value and ownership
+effects. Dimension, emptiness and validity queries shall expose the native
+result. Begin/end operations shall position caller-owned iterators in the live
+system; dereferenced elements shall remain borrowed from that system and shall
+not be deleted or mutated.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_new_Constraint_System(ppl_Constraint_System_t *pcs);
+   int ppl_new_Constraint_System_zero_dim_empty(ppl_Constraint_System_t *pcs);
+   int ppl_new_Constraint_System_from_Constraint(ppl_Constraint_System_t *pcs,
+                                                 ppl_const_Constraint_t c);
+   int ppl_new_Constraint_System_from_Constraint_System(
+       ppl_Constraint_System_t *pcs, ppl_const_Constraint_System_t cs);
+   int ppl_assign_Constraint_System_from_Constraint_System(
+       ppl_Constraint_System_t dst, ppl_const_Constraint_System_t src);
+   int ppl_delete_Constraint_System(ppl_const_Constraint_System_t cs);
+   int ppl_Constraint_System_space_dimension(ppl_const_Constraint_System_t cs,
+                                             ppl_dimension_type *m);
+   int ppl_Constraint_System_empty(ppl_const_Constraint_System_t cs);
+   int ppl_Constraint_System_has_strict_inequalities(
+       ppl_const_Constraint_System_t cs);
+   int ppl_Constraint_System_begin(ppl_const_Constraint_System_t cs,
+                                   ppl_Constraint_System_const_iterator_t cit);
+   int ppl_Constraint_System_end(ppl_const_Constraint_System_t cs,
+                                 ppl_Constraint_System_const_iterator_t cit);
+   int ppl_Constraint_System_OK(ppl_const_Constraint_System_t cs);
+   int ppl_Constraint_System_clear(ppl_Constraint_System_t cs);
+   int ppl_Constraint_System_insert_Constraint(ppl_Constraint_System_t cs,
+                                               ppl_const_Constraint_t c);
+<<<
+RATIONALE: >>>
+Systems own elements, while traversal only borrows them.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check insertion and copy independence, empty and canonical systems, declared
+dimensions, native iterator filtering and destruction/invalidation histories.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001535
+TITLE: C generator systems
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+The ``Generator_System`` functions shall construct independent empty, copied,
+single-element or dedicated canonical native systems as exposed. Insertion
+shall copy the supplied element with the native system's topology and dimension
+rules. Assignment, clear and deletion shall have the native value and ownership
+effects. Dimension, emptiness and validity queries shall expose the native
+result. Begin/end operations shall position caller-owned iterators in the live
+system; dereferenced elements shall remain borrowed from that system and shall
+not be deleted or mutated.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_new_Generator_System(ppl_Generator_System_t *pgs);
+   int ppl_new_Generator_System_zero_dim_univ(ppl_Generator_System_t *pgs);
+   int ppl_new_Generator_System_from_Generator(ppl_Generator_System_t *pgs,
+                                               ppl_const_Generator_t g);
+   int ppl_new_Generator_System_from_Generator_System(
+       ppl_Generator_System_t *pgs, ppl_const_Generator_System_t gs);
+   int ppl_assign_Generator_System_from_Generator_System(
+       ppl_Generator_System_t dst, ppl_const_Generator_System_t src);
+   int ppl_delete_Generator_System(ppl_const_Generator_System_t gs);
+   int ppl_Generator_System_space_dimension(ppl_const_Generator_System_t gs,
+                                            ppl_dimension_type *m);
+   int ppl_Generator_System_empty(ppl_const_Generator_System_t gs);
+   int ppl_Generator_System_begin(ppl_const_Generator_System_t gs,
+                                  ppl_Generator_System_const_iterator_t git);
+   int ppl_Generator_System_end(ppl_const_Generator_System_t gs,
+                                ppl_Generator_System_const_iterator_t git);
+   int ppl_Generator_System_OK(ppl_const_Generator_System_t gs);
+   int ppl_Generator_System_clear(ppl_Generator_System_t gs);
+   int ppl_Generator_System_insert_Generator(ppl_Generator_System_t gs,
+                                             ppl_const_Generator_t g);
+   int ppl_new_Grid_Generator_System(ppl_Grid_Generator_System_t *pgs);
+   int ppl_new_Grid_Generator_System_zero_dim_univ(
+       ppl_Grid_Generator_System_t *pgs);
+   int ppl_new_Grid_Generator_System_from_Grid_Generator(
+       ppl_Grid_Generator_System_t *pgs, ppl_const_Grid_Generator_t g);
+   int ppl_new_Grid_Generator_System_from_Grid_Generator_System(
+       ppl_Grid_Generator_System_t *pgs, ppl_const_Grid_Generator_System_t gs);
+   int ppl_assign_Grid_Generator_System_from_Grid_Generator_System(
+       ppl_Grid_Generator_System_t dst, ppl_const_Grid_Generator_System_t src);
+   int ppl_delete_Grid_Generator_System(ppl_const_Grid_Generator_System_t gs);
+   int ppl_Grid_Generator_System_space_dimension(
+       ppl_const_Grid_Generator_System_t gs, ppl_dimension_type *m);
+   int ppl_Grid_Generator_System_empty(ppl_const_Grid_Generator_System_t gs);
+   int ppl_Grid_Generator_System_begin(
+       ppl_const_Grid_Generator_System_t gs,
+       ppl_Grid_Generator_System_const_iterator_t git);
+   int ppl_Grid_Generator_System_end(
+       ppl_const_Grid_Generator_System_t gs,
+       ppl_Grid_Generator_System_const_iterator_t git);
+   int ppl_Grid_Generator_System_OK(ppl_const_Grid_Generator_System_t gs);
+   int ppl_Grid_Generator_System_clear(ppl_Grid_Generator_System_t gs);
+   int ppl_Grid_Generator_System_insert_Grid_Generator(
+       ppl_Grid_Generator_System_t gs, ppl_const_Grid_Generator_t g);
+<<<
+RATIONALE: >>>
+Systems own elements, while traversal only borrows them.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check insertion and copy independence, empty and canonical systems, declared
+dimensions, native iterator filtering and destruction/invalidation histories.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001536
+TITLE: C congruence systems
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+The ``Congruence_System`` functions shall construct independent empty, copied,
+single-element or dedicated canonical native systems as exposed. Insertion
+shall copy the supplied element with the native system's topology and dimension
+rules. Assignment, clear and deletion shall have the native value and ownership
+effects. Dimension, emptiness and validity queries shall expose the native
+result. Begin/end operations shall position caller-owned iterators in the live
+system; dereferenced elements shall remain borrowed from that system and shall
+not be deleted or mutated.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_new_Congruence_System(ppl_Congruence_System_t *pcs);
+   int ppl_new_Congruence_System_zero_dim_empty(ppl_Congruence_System_t *pcs);
+   int ppl_new_Congruence_System_from_Congruence(ppl_Congruence_System_t *pcs,
+                                                 ppl_const_Congruence_t c);
+   int ppl_new_Congruence_System_from_Congruence_System(
+       ppl_Congruence_System_t *pcs, ppl_const_Congruence_System_t cs);
+   int ppl_assign_Congruence_System_from_Congruence_System(
+       ppl_Congruence_System_t dst, ppl_const_Congruence_System_t src);
+   int ppl_delete_Congruence_System(ppl_const_Congruence_System_t cs);
+   int ppl_Congruence_System_space_dimension(ppl_const_Congruence_System_t cs,
+                                             ppl_dimension_type *m);
+   int ppl_Congruence_System_empty(ppl_const_Congruence_System_t cs);
+   int ppl_Congruence_System_begin(ppl_const_Congruence_System_t cs,
+                                   ppl_Congruence_System_const_iterator_t cit);
+   int ppl_Congruence_System_end(ppl_const_Congruence_System_t cs,
+                                 ppl_Congruence_System_const_iterator_t cit);
+   int ppl_Congruence_System_OK(ppl_const_Congruence_System_t cs);
+   int ppl_Congruence_System_clear(ppl_Congruence_System_t cs);
+   int ppl_Congruence_System_insert_Congruence(ppl_Congruence_System_t cs,
+                                               ppl_const_Congruence_t c);
+<<<
+RATIONALE: >>>
+Systems own elements, while traversal only borrows them.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check insertion and copy independence, empty and canonical systems, declared
+dimensions, native iterator filtering and destruction/invalidation histories.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001537
+TITLE: C grid generator systems
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+The ``Grid_Generator_System`` functions shall construct independent empty,
+copied, single-element or dedicated canonical native systems as exposed.
+Insertion shall copy the supplied element with the native system's topology and
+dimension rules. Assignment, clear and deletion shall have the native value and
+ownership effects. Dimension, emptiness and validity queries shall expose the
+native result. Begin/end operations shall position caller-owned iterators in
+the live system; dereferenced elements shall remain borrowed from that system
+and shall not be deleted or mutated.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+<<<
+RATIONALE: >>>
+Systems own elements, while traversal only borrows them.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check insertion and copy independence, empty and canonical systems, declared
+dimensions, native iterator filtering and destruction/invalidation histories.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001538
+TITLE: C descriptor-system iterator lifetimes
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+Iterator constructors shall allocate caller-owned iterator positions; copying
+and assignment shall copy positions without copying or extending the lifetime
+of their system or elements. Begin/end shall position them in the supplied live
+system. Equality shall compare valid positions in that same system. Increment
+shall advance a valid non-end position; dereference shall return a borrowed
+const element at a dereferenceable position. Mutation, replacement or
+destruction of the owning system shall obey the native invalidation rules.
+Iterator deletion shall release only iterator storage.
+
+The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
+apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   int ppl_new_Constraint_System_const_iterator(
+       ppl_Constraint_System_const_iterator_t *pcit);
+   int ppl_new_Constraint_System_const_iterator_from_Constraint_System_const_iterator(
+       ppl_Constraint_System_const_iterator_t *pcit,
+       ppl_const_Constraint_System_const_iterator_t cit);
+   int ppl_assign_Constraint_System_const_iterator_from_Constraint_System_const_iterator(
+       ppl_Constraint_System_const_iterator_t dst,
+       ppl_const_Constraint_System_const_iterator_t src);
+   int ppl_delete_Constraint_System_const_iterator(
+       ppl_const_Constraint_System_const_iterator_t cit);
+   int ppl_Constraint_System_const_iterator_dereference(
+       ppl_const_Constraint_System_const_iterator_t cit,
+       ppl_const_Constraint_t *pc);
+   int ppl_Constraint_System_const_iterator_increment(
+       ppl_Constraint_System_const_iterator_t cit);
+   int ppl_Constraint_System_const_iterator_equal_test(
+       ppl_const_Constraint_System_const_iterator_t x,
+       ppl_const_Constraint_System_const_iterator_t y);
+   int ppl_new_Generator_System_const_iterator(
+       ppl_Generator_System_const_iterator_t *pgit);
+   int ppl_new_Generator_System_const_iterator_from_Generator_System_const_iterator(
+       ppl_Generator_System_const_iterator_t *pgit,
+       ppl_const_Generator_System_const_iterator_t git);
+   int ppl_assign_Generator_System_const_iterator_from_Generator_System_const_iterator(
+       ppl_Generator_System_const_iterator_t dst,
+       ppl_const_Generator_System_const_iterator_t src);
+   int ppl_delete_Generator_System_const_iterator(
+       ppl_const_Generator_System_const_iterator_t git);
+   int ppl_Generator_System_const_iterator_dereference(
+       ppl_const_Generator_System_const_iterator_t git, ppl_const_Generator_t *pg);
+   int ppl_Generator_System_const_iterator_increment(
+       ppl_Generator_System_const_iterator_t git);
+   int ppl_Generator_System_const_iterator_equal_test(
+       ppl_const_Generator_System_const_iterator_t x,
+       ppl_const_Generator_System_const_iterator_t y);
+   int ppl_new_Congruence_System_const_iterator(
+       ppl_Congruence_System_const_iterator_t *pcit);
+   int ppl_new_Congruence_System_const_iterator_from_Congruence_System_const_iterator(
+       ppl_Congruence_System_const_iterator_t *pcit,
+       ppl_const_Congruence_System_const_iterator_t cit);
+   int ppl_assign_Congruence_System_const_iterator_from_Congruence_System_const_iterator(
+       ppl_Congruence_System_const_iterator_t dst,
+       ppl_const_Congruence_System_const_iterator_t src);
+   int ppl_delete_Congruence_System_const_iterator(
+       ppl_const_Congruence_System_const_iterator_t cit);
+   int ppl_Congruence_System_const_iterator_dereference(
+       ppl_const_Congruence_System_const_iterator_t cit,
+       ppl_const_Congruence_t *pc);
+   int ppl_Congruence_System_const_iterator_increment(
+       ppl_Congruence_System_const_iterator_t cit);
+   int ppl_Congruence_System_const_iterator_equal_test(
+       ppl_const_Congruence_System_const_iterator_t x,
+       ppl_const_Congruence_System_const_iterator_t y);
+   int ppl_new_Grid_Generator_System_const_iterator(
+       ppl_Grid_Generator_System_const_iterator_t *pgit);
+   int ppl_new_Grid_Generator_System_const_iterator_from_Grid_Generator_System_const_iterator(
+       ppl_Grid_Generator_System_const_iterator_t *pgit,
+       ppl_const_Grid_Generator_System_const_iterator_t git);
+   int ppl_assign_Grid_Generator_System_const_iterator_from_Grid_Generator_System_const_iterator(
+       ppl_Grid_Generator_System_const_iterator_t dst,
+       ppl_const_Grid_Generator_System_const_iterator_t src);
+   int ppl_delete_Grid_Generator_System_const_iterator(
+       ppl_const_Grid_Generator_System_const_iterator_t git);
+   int ppl_Grid_Generator_System_const_iterator_dereference(
+       ppl_const_Grid_Generator_System_const_iterator_t git,
+       ppl_const_Grid_Generator_t *pg);
+   int ppl_Grid_Generator_System_const_iterator_increment(
+       ppl_Grid_Generator_System_const_iterator_t git);
+   int ppl_Grid_Generator_System_const_iterator_equal_test(
+       ppl_const_Grid_Generator_System_const_iterator_t x,
+       ppl_const_Grid_Generator_System_const_iterator_t y);
+<<<
+RATIONALE: >>>
+An allocated iterator does not acquire ownership of its range.
+<<<
+VERIFICATION_CRITERIA: >>>
+Traverse empty/nonempty systems, copy/assign positions and compare begin/end,
+then release iterators independently of borrowed elements.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

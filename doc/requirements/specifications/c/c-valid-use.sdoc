@@ -1,0 +1,79 @@
+[DOCUMENT]
+TITLE: C VALID USE
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001514
+TITLE: C handles, arguments and successful outcomes
+STATUS: DRAFT
+COMPONENT: C_INTERFACE
+APPLICABILITY: IF_C
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: C
+VISIBILITY: Public
+STATEMENT: >>>
+C clients shall use the installed ``<ppl_c.h>`` declarations with compatible
+native and GMP libraries. Input handles shall denote live objects of the
+declared type. Mutable handles shall denote writable objects; a borrowed const
+handle shall not be modified or deleted. Output addresses shall be non-null and
+writable. Arrays shall contain their declared number of elements; a zero count
+shall require no element access. Iterators shall have valid positions in the
+same live container. Caller synchronization, thread entry and floating-point
+prerequisites shall follow the native operations.
+
+A nonnegative function result shall have the meaning assigned by its operation:
+zero status, boolean result, enumeration or flags. Negative results shall
+denote failures. Successful mathematical results shall preserve the
+corresponding native operation's exactness, approximation direction,
+inconclusive outcomes and admitted witnesses. Failed operations shall not imply
+a completed mathematical result or unspecified rollback. Unless explicitly
+guaranteed, output parameters shall be used only after success.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+   #include <ppl_c.h>
+   /* Opaque handles: ppl_T_t and ppl_const_T_t. */
+<<<
+RATIONALE: >>>
+C pointers do not encode ownership, initialization or mathematical result
+categories.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compile C18 and C++ clients; check status/boolean/enumeration distinctions,
+live borrowed views, zero-length arrays and native-result comparisons.
+<<<
+SOURCE: >>>
+``interfaces/C/ppl_c_header.h``;
+``interfaces/C/ppl_c_implementation_common.cc``;
+``interfaces/C/ppl_c_implementation_common_defs.hh``;
+``interfaces/C/ppl_c_implementation_common_inlines.hh``;
+``interfaces/C/tests/ownership.c``;
+``interfaces/C/tests/ownership_allocations.cc``;
+``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
+``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000202
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000203
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
