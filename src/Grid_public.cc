@@ -1387,6 +1387,7 @@ PPL::Grid::add_recycled_congruences(Congruence_System& cgs) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001272 */
 void
 PPL::Grid::add_recycled_grid_generators(Grid_Generator_System& gs) {
   // Dimension-compatibility check.
@@ -1413,12 +1414,9 @@ PPL::Grid::add_recycled_grid_generators(Grid_Generator_System& gs) {
     return;
   }
 
-  if (!marked_empty()) {
+  if (!marked_empty()
+      && (generators_are_up_to_date() || update_generators())) {
     // The grid contains at least one point.
-
-    if (!generators_are_up_to_date()) {
-      update_generators();
-    }
     normalize_divisors(gs, gen_sys);
 
     gen_sys.insert(gs, Recycle_Input());
@@ -1451,6 +1449,7 @@ PPL::Grid::add_recycled_grid_generators(Grid_Generator_System& gs) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001271 */
 void
 PPL::Grid::add_grid_generators(const Grid_Generator_System& gs) {
   // TODO: this is just an executable specification.

@@ -1672,3 +1672,17 @@ gridscalarqueryfailure1_SOURCES = gridscalarqueryfailure1.cc gridvalueoracle.hh 
 gridscalarqueryfailure1_LDADD = $(float1_LDADD)
 gridscalarqueryfailure1_LDFLAGS = -static
 endif
+
+TESTS += gridinsertionspec1 gridinsertionpublic1
+check_PROGRAMS += gridinsertionspec1 gridinsertionpublic1
+gridinsertionspec1_SOURCES = gridinsertionspec1.cc gridinsertionoracle.hh gridrelationoracle.hh gridvalueoracle.hh
+gridinsertionspec1_LDADD = $(float1_LDADD)
+gridinsertionpublic1_SOURCES = gridinsertionpublic1.cc
+gridinsertionpublic1_LDADD = $(fpu1_LDADD)
+if ENABLE_STATIC
+TESTS += gridinsertionfailure1
+check_PROGRAMS += gridinsertionfailure1
+gridinsertionfailure1_SOURCES = gridinsertionfailure1.cc gridvalueoracle.hh boxallocationfixture.hh
+gridinsertionfailure1_LDADD = $(float1_LDADD)
+gridinsertionfailure1_LDFLAGS = -static
+endif

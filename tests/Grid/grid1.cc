@@ -79,6 +79,7 @@ point_insertion_generates_integral_vertical_sequence() {
 }
 
 // add_grid_generators
+/*! @verifies PPL-SPEC-001271 */
 bool
 join_generator_system_with_vertical_line() {
   Variable A(0);
@@ -108,6 +109,7 @@ join_generator_system_with_vertical_line() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 rational_point_line_and_parameters_match_redundant_congruences() {
   Variable A(0);
@@ -139,6 +141,7 @@ rational_point_line_and_parameters_match_redundant_congruences() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 two_independent_lines_leave_one_affine_equality() {
   Variable A(0);
@@ -168,6 +171,7 @@ two_independent_lines_leave_one_affine_equality() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 rational_point_lattice_with_free_axis_has_periodic_normals() {
   Variable A(0);
@@ -199,6 +203,7 @@ rational_point_lattice_with_free_axis_has_periodic_normals() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 skew_parameter_and_line_retain_affine_plane() {
   Variable A(0);
@@ -229,6 +234,7 @@ skew_parameter_and_line_retain_affine_plane() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 coordinate_point_differences_generate_integer_lattice() {
   Variable A(0);
@@ -260,6 +266,7 @@ coordinate_point_differences_generate_integer_lattice() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 vertical_point_sequence_preserves_fixed_coordinates() {
   Variable A(0);
@@ -289,6 +296,7 @@ vertical_point_sequence_preserves_fixed_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 adding_transverse_point_extends_vertical_lattice() {
   Variable A(0);
@@ -319,6 +327,7 @@ adding_transverse_point_extends_vertical_lattice() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 rational_anchor_and_two_lines_span_affine_plane() {
   Variable A(0);
@@ -348,6 +357,7 @@ rational_anchor_and_two_lines_span_affine_plane() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 quarter_rational_anchor_and_lines_have_fractional_normal() {
   Variable A(0);
@@ -404,6 +414,7 @@ construct_high_dimensional_empty_grid() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 dependent_lines_preserve_fixed_rational_coordinates() {
   Variable A(0);
@@ -433,6 +444,7 @@ dependent_lines_preserve_fixed_rational_coordinates() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 rational_extra_points_change_diagonal_lattice_period() {
   Variable A(0);
@@ -467,6 +479,7 @@ rational_extra_points_change_diagonal_lattice_period() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 rational_point_line_and_parameters_match_simplified_congruences() {
   Variable A(0);
@@ -540,6 +553,7 @@ construct_zero_dimensional_universe_grid() {
 }
 
 // Using large values for the coordinates
+/*! @verifies PPL-SPEC-001271 */
 bool
 large_rational_point_coordinates_generate_exact_congruences() {
   Variable A(0);
@@ -595,6 +609,7 @@ large_rational_point_coordinates_generate_exact_congruences() {
 }
 
 // Using large values for the coefficients.
+/*! @verifies PPL-SPEC-001271 */
 bool
 large_line_coefficients_generate_exact_affine_constraints() {
   Variable A(0);
@@ -625,6 +640,7 @@ large_line_coefficients_generate_exact_affine_constraints() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 rational_parameter_lattice_matches_redundant_periods() {
   Variable A(0);
@@ -658,6 +674,7 @@ rational_parameter_lattice_matches_redundant_periods() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001271 */
 bool
 rational_parameter_lattice_matches_simplified_periods() {
   Variable A(0);
@@ -691,6 +708,7 @@ rational_parameter_lattice_matches_simplified_periods() {
 }
 
 // add_grid_generators, with more rows than columns.
+/*! @verifies PPL-SPEC-001271 */
 bool
 generator_system_with_more_rows_than_columns() {
   Variable A(0);
@@ -726,6 +744,7 @@ generator_system_with_more_rows_than_columns() {
 }
 
 // Example from Muller-Olm and Seidl SAS 2005 paper
+/*! @verifies PPL-SPEC-001271 */
 bool
 documented_procedure_point_lattice_matches_congruences() {
   Variable A(0);

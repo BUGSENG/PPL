@@ -2153,3 +2153,12 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001268 | Point witnesses for rational-grid maximization |
 | PPL-SPEC-001269 | Point witnesses for rational-grid minimization |
 | PPL-SPEC-001270 | Exact affine-image frequency and closest value on rational grids |
+
+## C++ rational-grid bulk generator insertion
+
+[C++ rational-grid bulk generator insertion](cpp/grid-generator-insertion.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001271 | Copying bulk insertion of rational-grid generators |
+| PPL-SPEC-001272 | Recycling bulk insertion of rational-grid generators |

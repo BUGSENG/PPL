@@ -26,6 +26,7 @@ namespace {
 // grid1.cc also tests add_grid_generators.
 
 // add_recycled_grid_generators -- space dimension exception.
+/*! @verifies PPL-SPEC-001272 */
 bool
 recycled_generators_reject_dimension_mismatch() {
   Variable A(0);
@@ -49,6 +50,7 @@ recycled_generators_reject_dimension_mismatch() {
 }
 
 // add_recycled_grid_generators -- zero dimension universe.
+/*! @verifies PPL-SPEC-001272 */
 bool
 recycled_point_preserves_zero_dimensional_universe() {
   Grid_Generator_System gs;
@@ -70,6 +72,7 @@ recycled_point_preserves_zero_dimensional_universe() {
 }
 
 // add_recycled_grid_generators -- zero dimension empty.
+/*! @verifies PPL-SPEC-001272 */
 bool
 recycled_point_fills_zero_dimensional_empty_grid() {
   Grid_Generator_System gs;
@@ -92,6 +95,7 @@ recycled_point_fills_zero_dimensional_empty_grid() {
 
 // add_recycled_grid_generators -- add system with a single parameter
 // generator to the empty grid.
+/*! @verifies PPL-SPEC-001272 */
 bool
 recycled_parameter_system_requires_a_point() {
   Variable A(0);
@@ -114,6 +118,7 @@ recycled_parameter_system_requires_a_point() {
 }
 
 // add_recycled_grid_generators -- add an empty system.
+/*! @verifies PPL-SPEC-001272 */
 bool
 empty_recycled_generators_preserve_existing_point() {
   Grid_Generator_System gs;
@@ -136,6 +141,7 @@ empty_recycled_generators_preserve_existing_point() {
 }
 
 // add_grid_generators -- add a zero dimension universe system.
+/*! @verifies PPL-SPEC-001271 */
 bool
 zero_dimensional_universe_generators_preserve_universe() {
   Grid gr(0);
@@ -157,6 +163,7 @@ zero_dimensional_universe_generators_preserve_universe() {
 // add_grid_generators -- add to a grid where the generator system of the
 // grid starts with a parameter (test point finding loop in
 // Grid::normalize_divisors(gs, gs)).
+/*! @verifies PPL-SPEC-001271 */
 bool
 normalize_divisors_when_parameter_precedes_point() {
   Variable A(0);
@@ -188,6 +195,7 @@ normalize_divisors_when_parameter_precedes_point() {
 
 // add_recycled_grid_generators -- add to a zero
 // dimension universe grid.
+/*! @verifies PPL-SPEC-001272 */
 bool
 empty_recycled_generators_preserve_zero_dimensional_universe() {
   Grid gr(0);

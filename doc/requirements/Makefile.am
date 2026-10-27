@@ -187,6 +187,7 @@ specifications/cpp/grid-values.sdoc \
 specifications/cpp/grid-relations.sdoc \
 specifications/cpp/grid-text-memory.sdoc \
 specifications/cpp/grid-scalar-queries.sdoc \
+specifications/cpp/grid-generator-insertion.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

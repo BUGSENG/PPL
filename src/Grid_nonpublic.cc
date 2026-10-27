@@ -613,6 +613,8 @@ PPL::Grid::minimize() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001271
+ * @satisfies PPL-SPEC-001272 */
 void
 PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
                               Grid_Generator_System& gen_sys) {
@@ -655,6 +657,8 @@ PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
   }
 }
 
+/*! @satisfies PPL-SPEC-001271
+ * @satisfies PPL-SPEC-001272 */
 void
 PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
                               Coefficient& divisor,
