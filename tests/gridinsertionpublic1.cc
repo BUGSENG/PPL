@@ -61,10 +61,30 @@ bool installed_bulk_generator_insertion() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001271
+ * @verifies PPL-SPEC-001272
+ * @verifies PPL-SPEC-001273 */
+bool installed_borrowed_generators_and_fractional_origins() {
+  using namespace PPL;const Variable x(0),y(1);
+  for(unsigned kind=0;kind<3;++kind) {
+    Grid_Generator_System rows;rows.insert(grid_point(x+3*y,2));
+    if(kind==1) rows.insert(parameter(2*x,3));if(kind==2) rows.insert(grid_line(y));
+    Grid value(rows);const Grid expected(value);const auto& gs=value.grid_generators();auto i=gs.begin();
+    while(!(kind==0?i->is_point():kind==1?i->is_parameter():i->is_line())) ++i;
+    value.add_grid_generator(*i);if(value!=expected || !value.OK()) return false;
+  }
+  for(bool recycled:{false,true}) {
+    Grid value(Grid_Generator_System(grid_point(x+0*y,2)));Grid_Generator_System origin(grid_point());
+    if(recycled) value.add_recycled_grid_generators(origin);else value.add_grid_generators(origin);
+    Congruence_System expected;expected.set_space_dimension(2);expected.insert((2*x%=0)/1);expected.insert((y==0)/0);
+    if(value!=Grid(expected) || !value.OK()) return false;
+  }
+  return true;
+}
 }
 int main() {
   Initialization initialization;
-  try {if(installed_bulk_generator_insertion()) return 0;}
+  try {if(installed_bulk_generator_insertion() && installed_borrowed_generators_and_fractional_origins()) return 0;}
   catch(const std::exception& e) {std::cerr<<e.what()<<'\n';}
   std::cerr<<"Installed bulk generator insertion failed.\n";return 1;
 }

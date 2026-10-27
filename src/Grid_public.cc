@@ -1294,6 +1294,7 @@ PPL::Grid::add_constraints(const Constraint_System& cs) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001273 */
 void
 PPL::Grid::add_grid_generator(const Grid_Generator& g) {
   // The dimension of `g' must be at most space_dim.
@@ -1328,8 +1329,9 @@ PPL::Grid::add_grid_generator(const Grid_Generator& g) {
   }
   else {
     PPL_ASSERT(generators_are_up_to_date());
+    const bool normalize = g.is_parameter_or_point();
     gen_sys.insert(g);
-    if (g.is_parameter_or_point()) {
+    if (normalize) {
       normalize_divisors(gen_sys);
     }
   }

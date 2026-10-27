@@ -1,5 +1,5 @@
 [DOCUMENT]
-TITLE: C++ rational-grid bulk generator insertion
+TITLE: C++ rational-grid generator insertion
 
 [GRAMMAR]
 IMPORT_FROM_FILE: @ppl
@@ -176,3 +176,95 @@ RELATIONS:
   VALUE: PPL-LLR-000442
   ROLE: Specifies
 
+[SW_SPEC]
+UID: PPL-SPEC-001273
+TITLE: Copying insertion of a single rational-grid generator
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_grid_generator(g)`` shall add the pre-call generator value to a generator
+description of the receiver, preserving its ambient dimension. For nonempty
+:math:`G=p+H`, adding a point :math:`r` shall produce
+:math:`p+H+\mathbb Z(r-p)`; adding a parameter :math:`q` shall produce
+:math:`p+H+\mathbb Zq`; adding a line :math:`l` shall produce
+:math:`p+H+\mathbb Rl`. Insertion of an already supplied generator shall be
+mathematically idempotent. A zero parameter shall preserve a nonempty grid.
+
+An empty receiver shall accept a point and become that singleton. A parameter
+or line supplied to empty shall throw ``std::invalid_argument``, including a
+zero parameter. Previously undetected inconsistency shall have the same
+meaning as already marked empty. In zero dimensions a point shall establish
+universe; a parameter shall preserve universe and be rejected by empty.
+
+Missing coordinates shall be zero extended. Greater declared input dimension
+shall throw ``std::invalid_argument`` before receiver mutation, including an
+empty receiver or a zero parameter. Input type and value shall be captured
+safely when the argument is borrowed from the receiver's generator view.
+Receiver mutation may invalidate that view according to
+[LINK: PPL-SPEC-001250]; the external input case shall preserve its source.
+The result shall not depend on storage, redundant rows or cache history.
+
+The initialization, arithmetic-profile, lifetime and synchronization conditions
+in [LINK: PPL-SPEC-001241] shall apply, including every intermediate calculation.
+Resource and numerical exceptions may propagate. Surviving receiver ownership
+shall permit destruction; rollback or further queries after an exception shall
+not be assumed. External input descriptors shall retain their value.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; member of ``Parma_Polyhedra_Library::Grid``.
+
+.. code-block:: cpp
+
+   void add_grid_generator(const Grid_Generator& g);
+<<<
+RATIONALE: >>>
+Points, integer parameters and real lines extend a grid in different ways.
+The copy-taking interface must not inspect a borrowed argument after receiver
+storage growth invalidates it.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent rational coset calculations for each generator kind. Check
+empty and latent-empty receivers, zero dimensions and parameters, lower or
+excess declared dimension, fractional points, storage and cache histories.
+Insert borrowed points, parameters and lines across storage growth and compare
+with their pre-call grid. Exercise external-input preservation and every
+observed allocation-failure frontier, checking surviving ownership.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid and generator definitions (PDF page indices 6–8, zero-based).
+<<<
+SOURCE: >>>
+``src/Grid_public.cc``; ``src/Grid_nonpublic.cc``; ``src/Grid_inlines.hh``;
+``tests/gridsingleinsertionspec1.cc``; ``tests/gridinsertionpublic1.cc``;
+``tests/gridinsertionfailure1.cc``; ``tests/Grid/addgenerators1.cc``;
+``tests/Grid/grid1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000042
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000043
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

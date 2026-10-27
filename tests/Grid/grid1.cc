@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // add_grid_generator, one variable.
+/*! @verifies PPL-SPEC-001273 */
 bool
 two_integer_points_generate_scalar_integrality() {
   Variable A(0);
@@ -50,6 +51,7 @@ two_integer_points_generate_scalar_integrality() {
 }
 
 // add_grid_generator, two variables.
+/*! @verifies PPL-SPEC-001273 */
 bool
 point_insertion_generates_integral_vertical_sequence() {
   Variable A(0);

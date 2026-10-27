@@ -118,7 +118,8 @@ recycled_parameter_system_requires_a_point() {
 }
 
 // add_recycled_grid_generators -- add an empty system.
-/*! @verifies PPL-SPEC-001272 */
+/*! @verifies PPL-SPEC-001272
+ * @verifies PPL-SPEC-001273 */
 bool
 empty_recycled_generators_preserve_existing_point() {
   Grid_Generator_System gs;
@@ -163,7 +164,8 @@ zero_dimensional_universe_generators_preserve_universe() {
 // add_grid_generators -- add to a grid where the generator system of the
 // grid starts with a parameter (test point finding loop in
 // Grid::normalize_divisors(gs, gs)).
-/*! @verifies PPL-SPEC-001271 */
+/*! @verifies PPL-SPEC-001271
+ * @verifies PPL-SPEC-001273 */
 bool
 normalize_divisors_when_parameter_precedes_point() {
   Variable A(0);
@@ -220,6 +222,7 @@ empty_recycled_generators_preserve_zero_dimensional_universe() {
 // empty. Adding one point must therefore produce that singleton; a parameter
 // or line still cannot seed an empty grid. These use only ordinary public
 // mutators and do not read or alter the cache flags.
+/*! @verifies PPL-SPEC-001273 */
 bool
 point_insertion_resolves_pending_residue_contradictions() {
   const Variable A(0), B(1);
@@ -242,6 +245,7 @@ point_insertion_resolves_pending_residue_contradictions() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001273 */
 bool
 parameter_insertion_rejects_pending_residue_contradictions() {
   const Variable A(0), B(1);
@@ -269,6 +273,7 @@ parameter_insertion_rejects_pending_residue_contradictions() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001273 */
 bool
 line_insertion_rejects_pending_residue_contradictions() {
   const Variable A(0), B(1);
@@ -296,6 +301,7 @@ line_insertion_rejects_pending_residue_contradictions() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001273 */
 bool
 point_insertion_preserves_a_nonempty_pending_lattice() {
   const Variable A(0), B(1);

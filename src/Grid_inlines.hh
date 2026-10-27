@@ -372,7 +372,8 @@ Grid::minimize(const Linear_Expression& expr,
 }
 
 /*! @satisfies PPL-SPEC-001271
- * @satisfies PPL-SPEC-001272 */
+ * @satisfies PPL-SPEC-001272
+ * @satisfies PPL-SPEC-001273 */
 inline void
 Grid::normalize_divisors(Grid_Generator_System& sys) {
   PPL_DIRTY_TEMP_COEFFICIENT(divisor);

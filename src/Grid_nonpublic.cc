@@ -658,13 +658,23 @@ PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
 }
 
 /*! @satisfies PPL-SPEC-001271
- * @satisfies PPL-SPEC-001272 */
+ * @satisfies PPL-SPEC-001272
+ * @satisfies PPL-SPEC-001273 */
 void
 PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
                               Coefficient& divisor,
                               const Grid_Generator* first_point) {
   PPL_ASSERT(divisor >= 0);
-  if (sys.space_dimension() > 0 && divisor > 0) {
+  if (divisor > 0) {
+    if (sys.space_dimension() == 0) {
+      for (dimension_type row = sys.num_rows(); row-- > 0; ) {
+        Grid_Generator& g = sys.sys.rows[row];
+        if (g.is_parameter_or_point()) {
+          g.set_divisor(divisor);
+        }
+      }
+      return;
+    }
     const dimension_type num_rows = sys.num_rows();
 
     if (first_point != nullptr) {

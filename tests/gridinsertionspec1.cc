@@ -112,6 +112,27 @@ bool zero_dimensional_origin_joins_an_integer_lattice() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001271
+ * @verifies PPL-SPEC-001272 */
+bool zero_dimensional_origins_preserve_fractional_periods() {
+  const Variable x(0),y(1);std::vector<int> divisors{1,2,3,5};
+#if PPL_GMP_INTEGERS
+  divisors.push_back(257);
+#endif
+  for(unsigned state=0;state<3;++state) for(int den:divisors) for(unsigned history=0;history<3;++history)
+    for(bool recycled:{false,true}) for(auto storage:{DENSE,SPARSE}) {
+    Grid_Generator_System rows(dimension_type(2),storage);rows.insert(grid_point(x+(state==1?1:0)*y,den));
+    if(state==1) rows.insert(parameter(3*x+0*y,den));if(state==2) rows.insert(grid_line(y));
+    Grid value(rows);if(history==1) value.minimized_congruences();if(history==2) value.minimized_grid_generators();
+    Grid_Generator_System origin(dimension_type(0),storage);origin.insert(grid_point());const auto saved=V::record(origin);
+    if(recycled) value.add_recycled_grid_generators(origin);else value.add_grid_generators(origin);
+    Congruence_System expected;expected.set_space_dimension(2);
+    if(state==1) {expected.insert((den*y%=0)/1);expected.insert((den*x-den*y%=0)/3);}
+    else {expected.insert((den*x%=0)/1);if(state==0) expected.insert((y==0)/0);}
+    if(value!=Grid(expected) || !value.OK() || value.space_dimension()!=2 || (!recycled && V::record(origin)!=saved)) return false;
+  }
+  return true;
+}
 /*! @verifies PPL-SPEC-001271 */
 bool copied_borrowed_generator_views_are_idempotent() {
   for(const auto& model:V::models()) for(unsigned history=0;history<3;++history) {
@@ -129,5 +150,6 @@ BEGIN_MAIN
   DO_TEST(pending_contradictions_use_empty_insertion_rules);
   DO_TEST(dimensions_zero_spaces_and_lower_dimensional_rows);
   DO_TEST(zero_dimensional_origin_joins_an_integer_lattice);
+  DO_TEST(zero_dimensional_origins_preserve_fractional_periods);
   DO_TEST(copied_borrowed_generator_views_are_idempotent);
 END_MAIN

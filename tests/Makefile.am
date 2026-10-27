@@ -1686,3 +1686,8 @@ gridinsertionfailure1_SOURCES = gridinsertionfailure1.cc gridvalueoracle.hh boxa
 gridinsertionfailure1_LDADD = $(float1_LDADD)
 gridinsertionfailure1_LDFLAGS = -static
 endif
+
+TESTS += gridsingleinsertionspec1
+check_PROGRAMS += gridsingleinsertionspec1
+gridsingleinsertionspec1_SOURCES = gridsingleinsertionspec1.cc gridinsertionoracle.hh gridrelationoracle.hh gridvalueoracle.hh
+gridsingleinsertionspec1_LDADD = $(float1_LDADD)
