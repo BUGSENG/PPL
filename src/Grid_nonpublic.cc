@@ -180,6 +180,7 @@ PPL::Grid::construct(Grid_Generator_System& ggs) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001251 */
 PPL::Grid::Three_Valued_Boolean
 PPL::Grid::quick_equivalence_test(const Grid& y) const {
   // Private method: the caller must ensure the following.
@@ -245,6 +246,7 @@ PPL::Grid::quick_equivalence_test(const Grid& y) const {
   return Grid::TVB_DONT_KNOW;
 }
 
+/*! @satisfies PPL-SPEC-001253 */
 bool
 PPL::Grid::is_included_in(const Grid& y) const {
   // Private method: the caller must ensure the following.

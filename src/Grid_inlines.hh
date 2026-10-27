@@ -236,6 +236,7 @@ Grid::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();
 }
 
+/*! @satisfies PPL-SPEC-001252 */
 inline int32_t
 Grid::hash_code() const {
   return hash_code_from_dimension(space_dimension());
@@ -371,11 +372,13 @@ Grid::normalize_divisors(Grid_Generator_System& sys) {
 }
 
 /*! \relates Grid */
+/*! @satisfies PPL-SPEC-001251 */
 inline bool
 operator!=(const Grid& x, const Grid& y) {
   return !(x == y);
 }
 
+/*! @satisfies PPL-SPEC-001254 */
 inline bool
 Grid::strictly_contains(const Grid& y) const {
   const Grid& x = *this;

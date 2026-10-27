@@ -1998,6 +1998,22 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001249 | Exact foundational grid classification |
 | PPL-SPEC-001250 | Borrowed congruence and generator views of grid values |
 
+## C++ rational-grid comparisons and relations
+
+[C++ rational-grid comparisons and relations](cpp/grid-relations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001251 | Exact grid equality and inequality |
+| PPL-SPEC-001252 | Equality-compatible grid hashing |
+| PPL-SPEC-001253 | Exact grid containment |
+| PPL-SPEC-001254 | Exact strict grid containment |
+| PPL-SPEC-001255 | Exact grid disjointness |
+| PPL-SPEC-001256 | Exact grid relation with a congruence |
+| PPL-SPEC-001257 | Exact grid relation with a linear constraint |
+| PPL-SPEC-001258 | Exact grid subsumption of grid generators |
+| PPL-SPEC-001259 | Exact grid subsumption of polyhedral generators |
+
 ## Doxygen publication
 
 1. Export the complete StrictDoc tree as described in the

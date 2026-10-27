@@ -389,6 +389,7 @@ PPL::Grid::minimized_grid_generators() const {
   return gen_sys;
 }
 
+/*! @satisfies PPL-SPEC-001256 */
 PPL::Poly_Con_Relation
 PPL::Grid::relation_with(const Congruence& cg) const {
   // Dimension-compatibility check.
@@ -574,6 +575,7 @@ PPL::Grid::relation_with(const Congruence& cg) const {
   return Poly_Con_Relation::is_disjoint();
 }
 
+/*! @satisfies PPL-SPEC-001258 */
 PPL::Poly_Gen_Relation
 PPL::Grid::relation_with(const Grid_Generator& g) const {
   // Dimension-compatibility check.
@@ -598,10 +600,13 @@ PPL::Grid::relation_with(const Grid_Generator& g) const {
 
   return
     con_sys.satisfies_all_congruences(g)
+    && (g.is_point() || generators_are_up_to_date()
+        || congruences_are_minimized() || !is_empty())
     ? Poly_Gen_Relation::subsumes()
     : Poly_Gen_Relation::nothing();
 }
 
+/*! @satisfies PPL-SPEC-001259 */
 PPL::Poly_Gen_Relation
 PPL::Grid::relation_with(const Generator& g) const {
   const dimension_type g_space_dim = g.space_dimension();
@@ -640,10 +645,13 @@ PPL::Grid::relation_with(const Generator& g) const {
 
   return
     con_sys.satisfies_all_congruences(gg)
+    && (gg.is_point() || generators_are_up_to_date()
+        || congruences_are_minimized() || !is_empty())
     ? Poly_Gen_Relation::subsumes()
     : Poly_Gen_Relation::nothing();
 }
 
+/*! @satisfies PPL-SPEC-001257 */
 PPL::Poly_Con_Relation
 PPL::Grid::relation_with(const Constraint& c) const {
   // Dimension-compatibility check.
@@ -2772,6 +2780,7 @@ PPL::Grid::frequency(const Linear_Expression& expr,
 }
 
 /*! \relates Parma_Polyhedra_Library::Grid */
+/*! @satisfies PPL-SPEC-001251 */
 bool
 PPL::operator==(const Grid& x, const Grid& y) {
   if (x.space_dim != y.space_dim) {
@@ -2805,6 +2814,7 @@ PPL::operator==(const Grid& x, const Grid& y) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001253 */
 bool
 PPL::Grid::contains(const Grid& y) const {
   const Grid& x = *this;
@@ -2829,6 +2839,7 @@ PPL::Grid::contains(const Grid& y) const {
   return y.is_included_in(x);
 }
 
+/*! @satisfies PPL-SPEC-001255 */
 bool
 PPL::Grid::is_disjoint_from(const Grid& y) const {
   // Dimension-compatibility check.

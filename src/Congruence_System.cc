@@ -271,6 +271,8 @@ PPL::Congruence_System::num_proper_congruences() const {
   return n;
 }
 
+/*! @satisfies PPL-SPEC-001258
+ * @satisfies PPL-SPEC-001259 */
 bool
 PPL::Congruence_System::
 satisfies_all_congruences(const Grid_Generator& g) const {

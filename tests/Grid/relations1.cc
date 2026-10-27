@@ -633,6 +633,7 @@ Grid coupled_rational_query_grid() {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001258 */
 bool coupled_lattice_points_have_independent_integer_coordinates_and_affine_obstructions() {
   const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
   for (int n : {-2,-1,0,1,2})for (int m : {-2,-1,0,1,2}) {
@@ -644,6 +645,7 @@ bool coupled_lattice_points_have_independent_integer_coordinates_and_affine_obst
   return input.relation_with(outside)==Poly_Gen_Relation::nothing()
     && input==saved && input.OK();
 }
+/*! @verifies PPL-SPEC-001258 */
 bool rational_parameter_membership_distinguishes_integer_steps_from_continuous_lines() {
   const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
   for (int n : {-2,-1,0,1,2})for (int m : {-2,-1,0,1,2}) {
@@ -656,6 +658,7 @@ bool rational_parameter_membership_distinguishes_integer_steps_from_continuous_l
     && input.relation_with(grid_line(2*A-4*B+9*C))==Poly_Gen_Relation::nothing()
     && input==saved && input.OK();
 }
+/*! @verifies PPL-SPEC-001258 */
 bool releasing_one_lattice_direction_leaves_the_other_index_discrete() {
   const Variable A(0),B(1),C(2);Grid input(coupled_rational_query_grid());
   input.add_grid_generator(grid_line(4*A+3*B));const Grid saved(input);
@@ -669,6 +672,7 @@ bool releasing_one_lattice_direction_leaves_the_other_index_discrete() {
     && input.relation_with(parameter(2*A-4*B+9*C,24))==Poly_Gen_Relation::nothing()
     && input==saved && input.OK();
 }
+/*! @verifies PPL-SPEC-001259 */
 bool polyhedron_generator_queries_respect_discrete_steps_and_reject_wrong_dimensions() {
   const Variable A(0),B(1),C(2);Grid input(coupled_rational_query_grid());const Grid saved(input);
   for (bool closure : {false,true}) {
@@ -683,12 +687,14 @@ bool polyhedron_generator_queries_respect_discrete_steps_and_reject_wrong_dimens
   return input.relation_with(ray(4*A+3*B))==Poly_Gen_Relation::subsumes()
     && input.relation_with(line(4*A+3*B))==Poly_Gen_Relation::subsumes() && input.OK();
 }
+/*! @verifies PPL-SPEC-001257 */
 bool preferred_hyperplane_contract_requires_strict_grid_boundary_saturation() {
   const Variable A(0);Grid input(1);input.add_congruence((A==0)/0);const Grid saved(input);
   const Poly_Con_Relation observed=input.relation_with(A>0);
   const Poly_Con_Relation literal=Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_disjoint();
   return observed==literal && input==saved && input.OK();
 }
+/*! @verifies PPL-SPEC-001257 */
 bool independent_nnc_and_zero_dimensional_controls_follow_the_hyperplane_definition() {
   const Variable A(0);const Poly_Con_Relation literal=Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_disjoint();
   for (dimension_type dim : {1U,3U}) {

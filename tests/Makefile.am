@@ -1630,3 +1630,17 @@ gridvaluesfailure1_LDFLAGS = -static
 endif ENABLE_STATIC
 
 CLEANFILES += gridvalues-installed$(EXEEXT) gridvalues-manual-installed$(EXEEXT)
+
+TESTS += gridrelationsspec1 gridrelationspublic1
+check_PROGRAMS += gridrelationsspec1 gridrelationspublic1
+gridrelationsspec1_SOURCES = gridrelationsspec1.cc gridrelationoracle.hh gridvalueoracle.hh
+gridrelationsspec1_LDADD = $(float1_LDADD)
+gridrelationspublic1_SOURCES = gridrelationspublic1.cc
+gridrelationspublic1_LDADD = $(fpu1_LDADD)
+if ENABLE_STATIC
+TESTS += gridrelationsfailure1
+check_PROGRAMS += gridrelationsfailure1
+gridrelationsfailure1_SOURCES = gridrelationsfailure1.cc gridvalueoracle.hh boxallocationfixture.hh
+gridrelationsfailure1_LDADD = $(float1_LDADD)
+gridrelationsfailure1_LDFLAGS = -static
+endif

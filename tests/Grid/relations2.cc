@@ -130,6 +130,7 @@ empty_grid_has_vacuous_congruence_relations() {
 }
 
 // Zero dimension universe grid.
+/*! @verifies PPL-SPEC-001256 */
 bool
 zero_dimensional_universe_classifies_constant_congruences() {
   Grid gr;
@@ -411,6 +412,7 @@ Grid coupled_rational_query_grid() {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool coupled_lattice_residues_distinguish_inclusion_disjointness_and_strict_intersection() {
   const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
   for (Representation rep : {DENSE,SPARSE}) {
@@ -423,6 +425,7 @@ bool coupled_lattice_residues_distinguish_inclusion_disjointness_and_strict_inte
   }
   return input==saved && input.OK();
 }
+/*! @verifies PPL-SPEC-001256 */
 bool coprime_parameter_images_meet_every_residue_but_not_every_sublattice() {
   const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid()),saved(input);
   const Linear_Expression integer_image=6*(3*A-2*B+4*C+5);
@@ -433,6 +436,7 @@ bool coprime_parameter_images_meet_every_residue_but_not_every_sublattice() {
   return input.relation_with((integer_image%=0)/1)==Poly_Con_Relation::is_included()
     && input==saved && input.OK();
 }
+/*! @verifies PPL-SPEC-001256 */
 bool a_released_real_direction_changes_periodic_residues_to_strict_intersections() {
   const Variable A(0),B(1),C(2);Grid input(coupled_rational_query_grid());
   input.add_grid_generator(grid_line(4*A+3*B));const Grid saved(input);
@@ -444,6 +448,7 @@ bool a_released_real_direction_changes_periodic_residues_to_strict_intersections
   return input.relation_with((normal==7)/0)==(Poly_Con_Relation::is_included()&&Poly_Con_Relation::saturates())
     && input.relation_with((normal==8)/0)==Poly_Con_Relation::is_disjoint() && input==saved && input.OK();
 }
+/*! @verifies PPL-SPEC-001256 */
 bool congruence_queries_discover_latent_empty_grids_and_preserve_rejection_inputs() {
   const Variable A(0);Grid latent(3);latent.add_congruence((A==0)/0);latent.add_congruence((A==1)/0);
   const Poly_Con_Relation vacuous=Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_included()&&Poly_Con_Relation::is_disjoint();
@@ -625,6 +630,7 @@ one_axis_scalar_queries() {
           {2, 0, -1, 3}, {0, 0, 0, 0}, {0, 0, 1, 0}};
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 prefix_parameters_preserve_strict_congruence_intersection() {
   return check_scalar_image_orders_and_histories(
@@ -632,12 +638,14 @@ prefix_parameters_preserve_strict_congruence_intersection() {
      {Scalar_Image_Row::POINT, 1, 0, 1}}, {{1, 0, 0, 3}});
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 rational_supporting_points_scale_the_congruence_modulus() {
   return check_scalar_image_orders_and_histories(
     {{Scalar_Image_Row::POINT, 1, 0, 2}}, one_axis_scalar_queries());
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 rational_parameter_cosets_use_common_numerator_units() {
   return check_scalar_image_orders_and_histories(
@@ -645,6 +653,7 @@ rational_parameter_cosets_use_common_numerator_units() {
      {Scalar_Image_Row::POINT, 1, 0, 2}}, one_axis_scalar_queries());
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 prefix_parameters_can_reach_a_nonzero_supporting_point_equality() {
   return check_scalar_image_orders_and_histories(
@@ -652,6 +661,7 @@ prefix_parameters_can_reach_a_nonzero_supporting_point_equality() {
      {Scalar_Image_Row::POINT, 4, 0, 1}}, one_axis_scalar_queries());
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 odd_equality_cosets_remain_disjoint_in_every_generator_order() {
   return check_scalar_image_orders_and_histories(
@@ -659,6 +669,7 @@ odd_equality_cosets_remain_disjoint_in_every_generator_order() {
      {Scalar_Image_Row::POINT, 1, 0, 1}}, one_axis_scalar_queries());
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 rational_point_differences_contribute_integer_periods() {
   return check_scalar_image_orders_and_histories(
@@ -667,6 +678,7 @@ rational_point_differences_contribute_integer_periods() {
      {Scalar_Image_Row::POINT, 5, 0, 6}}, one_axis_scalar_queries());
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 coprime_prefix_parameters_meet_all_integer_residue_classes() {
   return check_scalar_image_orders_and_histories(
@@ -675,6 +687,7 @@ coprime_prefix_parameters_meet_all_integer_residue_classes() {
      {Scalar_Image_Row::POINT, 1, 0, 1}}, one_axis_scalar_queries());
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 coarse_congruences_include_all_translates_of_the_supporting_point() {
   return check_scalar_image_orders_and_histories(
@@ -682,6 +695,7 @@ coarse_congruences_include_all_translates_of_the_supporting_point() {
      {Scalar_Image_Row::POINT, 3, 0, 1}}, one_axis_scalar_queries());
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 proper_coset_relations_preserve_shifted_disjointness() {
   return check_scalar_image_orders_and_histories(
@@ -689,6 +703,7 @@ proper_coset_relations_preserve_shifted_disjointness() {
      {Scalar_Image_Row::POINT, 1, 0, 1}}, one_axis_scalar_queries());
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 transverse_real_lines_force_strict_modular_and_equality_intersection() {
   return check_scalar_image_orders_and_histories(
@@ -699,6 +714,7 @@ transverse_real_lines_force_strict_modular_and_equality_intersection() {
      {0, 1, 0, 1}, {0, 2, -1, 4}, {0, 2, -1, 0}});
 }
 
+/*! @verifies PPL-SPEC-001256 */
 bool
 orthogonal_real_lines_preserve_discrete_rational_residue_questions() {
   return check_scalar_image_orders_and_histories(
