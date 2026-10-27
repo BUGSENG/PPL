@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Denominator, with generators having a variety of divisors.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 affine_preimage_updates_every_generator_divisor() {
   Variable A(0);
@@ -55,6 +58,9 @@ affine_preimage_updates_every_generator_divisor() {
 }
 
 // Negative denominator.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 negative_denominator_preimage_releases_overwritten_coordinate() {
   Variable A(0);
@@ -79,6 +85,9 @@ negative_denominator_preimage_releases_overwritten_coordinate() {
 }
 
 // Empty grid.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 affine_preimage_preserves_empty_grid() {
   Variable A(0);
@@ -102,6 +111,9 @@ affine_preimage_preserves_empty_grid() {
 // A negative coefficient of the variable to transform and a negative
 // denominator.
 // Congruences are out-of-date
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 negative_coefficient_and_denominator_preimage_from_generators() {
   Variable A(0);
@@ -127,6 +139,9 @@ negative_coefficient_and_denominator_preimage_from_generators() {
 // A negative coefficient of the variable to transform and a negative
 // denominator.
 // Congruences are up-to-date
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 negative_coefficient_and_denominator_preimage_from_congruences() {
   Variable A(0);
@@ -151,6 +166,9 @@ negative_coefficient_and_denominator_preimage_from_congruences() {
 }
 
 // Shift a rectilinear pointed grid along A.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 translation_preimage_shifts_lattice_residue_backwards() {
   Variable A(0);
@@ -176,6 +194,9 @@ translation_preimage_shifts_lattice_residue_backwards() {
 }
 
 // Slant a rectilinear pointed grid along A == -B.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 shear_preimage_couples_coordinates_with_opposite_sign() {
   Variable A(0);
@@ -200,6 +221,9 @@ shear_preimage_couples_coordinates_with_opposite_sign() {
 }
 
 // Expand a rectilinear pointed grid to a sequence of lines.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 coordinate_copy_preimage_expands_lattice_to_parallel_lines() {
   Variable A(0);
@@ -224,6 +248,9 @@ coordinate_copy_preimage_expands_lattice_to_parallel_lines() {
 }
 
 // Transform a grid into the empty grid.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 incompatible_coordinate_copy_preimage_is_empty() {
   Variable A(0);
@@ -247,6 +274,9 @@ incompatible_coordinate_copy_preimage_is_empty() {
 }
 
 // Transform away the constraint on a dimension (B).
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 compatible_coordinate_copy_preimage_releases_target() {
   Variable A(0);
@@ -271,6 +301,9 @@ compatible_coordinate_copy_preimage_releases_target() {
 }
 
 // Zero denominator.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 affine_preimage_rejects_zero_denominator() {
   Variable A(0);
@@ -294,6 +327,9 @@ affine_preimage_rejects_zero_denominator() {
 }
 
 // Expression of a greater space dimension than the grid.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 affine_preimage_rejects_oversized_expression() {
   Variable A(0);
@@ -318,6 +354,9 @@ affine_preimage_rejects_oversized_expression() {
 }
 
 // Variable of a greater space dimension than the grid.
+/*! affinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 affine_preimage_rejects_oversized_target_variable() {
   Variable A(0);

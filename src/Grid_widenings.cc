@@ -27,6 +27,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/*! Selects normalized pivot-stable congruences.
+ * @satisfies PPL-SPEC-001307
+ */
 void
 PPL::Grid::select_wider_congruences(const Grid& y,
                                     Congruence_System& selected_cgs) const {
@@ -175,7 +178,7 @@ PPL::Grid::limited_congruence_extrapolation_assign(const Grid& y,
   const dimension_type cgs_num_rows = cgs.num_rows();
   // If `cgs' is empty (of rows), fall back to ordinary widening.
   if (cgs_num_rows == 0) {
-    x.widening_assign(y, tp);
+    x.congruence_widening_assign(y, tp);
     return;
   }
 
@@ -226,6 +229,9 @@ PPL::Grid::limited_congruence_extrapolation_assign(const Grid& y,
   PPL_ASSERT(OK());
 }
 
+/*! Selects stable generators and promotes changing parameters.
+ * @satisfies PPL-SPEC-001308
+ */
 void
 PPL::Grid::select_wider_generators(const Grid& y,
                                    Grid_Generator_System& widened_ggs) const {

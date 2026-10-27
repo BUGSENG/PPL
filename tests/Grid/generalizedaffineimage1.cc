@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Simplest expression.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 constant_equality_image_fixes_target_coordinate() {
   Variable A(0);
@@ -48,6 +51,9 @@ constant_equality_image_fixes_target_coordinate() {
 }
 
 // Simplest expression, with denominator.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 constant_modular_image_with_denominator() {
   Variable A(0);
@@ -75,6 +81,9 @@ constant_modular_image_with_denominator() {
 }
 
 // Simple expression.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 translated_modular_coordinate_image() {
   Variable A(0);
@@ -102,6 +111,9 @@ translated_modular_coordinate_image() {
 }
 
 // Simple expression, with denominator.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 translated_modular_image_with_fractional_denominator() {
   Variable A(0);
@@ -129,6 +141,9 @@ translated_modular_image_with_fractional_denominator() {
 }
 
 // Simple expression, with denominator and modulus.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 translated_modular_image_combines_period_and_denominator() {
   Variable A(0);
@@ -156,6 +171,9 @@ translated_modular_image_combines_period_and_denominator() {
 }
 
 // Negative denominator.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 generalized_image_handles_negative_denominator() {
   Variable A(0);
@@ -183,6 +201,9 @@ generalized_image_handles_negative_denominator() {
 }
 
 // Negative modulus.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 generalized_image_handles_negative_modulus() {
   Variable A(0);
@@ -210,6 +231,9 @@ generalized_image_handles_negative_modulus() {
 }
 
 // Expression of many variables.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 multivariable_modular_image_combines_original_and_new_periods() {
   Variable A(0);
@@ -241,6 +265,9 @@ multivariable_modular_image_combines_original_and_new_periods() {
 
 // Equality expression comparing
 // generalized_affine_image and affine_image
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 zero_modulus_image_matches_affine_image() {
   Variable A(0);
@@ -270,6 +297,9 @@ zero_modulus_image_matches_affine_image() {
 }
 
 // Empty grid.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 modular_image_preserves_marked_empty_grid() {
   Variable A(0);
@@ -293,6 +323,9 @@ modular_image_preserves_marked_empty_grid() {
 }
 
 // Empty with congruences.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 modular_image_preserves_latent_empty_grid() {
   Variable A(0);
@@ -316,6 +349,9 @@ modular_image_preserves_latent_empty_grid() {
 }
 
 // Universe.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 modular_translation_preserves_universe() {
   Variable A(0);
@@ -337,6 +373,9 @@ modular_translation_preserves_universe() {
 }
 
 // Zero denominator.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 modular_image_rejects_zero_denominator() {
   Variable A(0);
@@ -360,6 +399,9 @@ modular_image_rejects_zero_denominator() {
 }
 
 // Expression of a greater space dimension than the grid.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 modular_image_rejects_oversized_expression() {
   Variable A(0);
@@ -384,6 +426,9 @@ modular_image_rejects_oversized_expression() {
 }
 
 // Variable of a greater space dimension than the grid.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 modular_image_rejects_oversized_target() {
   Variable A(0);
@@ -408,6 +453,9 @@ modular_image_rejects_oversized_target() {
 }
 
 // Expressions having common variables.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 common_variable_expression_image_forgets_affected_coordinates() {
   Variable A(0);
@@ -434,6 +482,9 @@ common_variable_expression_image_forgets_affected_coordinates() {
 
 // Expressions having common variables, where generalized_affine_image
 // must minimize the grid.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 scaled_common_variable_image_minimizes_congruences() {
   Variable A(0);
@@ -458,6 +509,9 @@ scaled_common_variable_image_minimizes_congruences() {
 }
 
 // Expressions having common variables.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 scaled_left_expression_changes_difference_modulus() {
   Variable A(0);
@@ -483,6 +537,9 @@ scaled_left_expression_changes_difference_modulus() {
 
 // Right hand side expression of greater space dimension than the
 // grid.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_image_rejects_oversized_right_side() {
   Variable A(0);
@@ -506,6 +563,9 @@ expression_image_rejects_oversized_right_side() {
 }
 
 // Left hand side expression of space dimension greater than the grid.
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_image_rejects_oversized_left_side() {
   Variable A(0);
@@ -540,6 +600,9 @@ grid_transform_rejection_preserves_input(const Grid& original,
   return caught && actual.OK() && actual == original;
 }
 
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 grid_image_rejects_bad_variable_and_expression_contracts() {
   for (dimension_type dim : {0U, 2U}) {
@@ -588,6 +651,9 @@ grid_image_rejects_bad_variable_and_expression_contracts() {
   return true;
 }
 
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 grid_image_rejects_modulated_inequalities_on_nonempty_inputs() {
   const Variable A(0), B(1);
@@ -612,6 +678,9 @@ grid_image_rejects_modulated_inequalities_on_nonempty_inputs() {
   return valid.OK() && valid == literal;
 }
 
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 grid_image_of_a_point_has_the_literal_modular_parameter() {
   const Variable A(0), B(1);
@@ -633,6 +702,9 @@ grid_image_of_a_point_has_the_literal_modular_parameter() {
   return true;
 }
 
+/*! generalizedaffineimage1 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 grid_image_handles_coupled_lhs_and_inequality_hulls() {
   const Variable A(0), B(1);

@@ -33,6 +33,8 @@ site: http://bugseng.com/products/ppl/ . */
   Convergence certificates are used to instantiate the BHZ03 framework
   so as to define widening operators for the finite powerset domain.
 
+  @satisfies PPL-SPEC-001311
+
   \note
   Each convergence certificate has to be used together with a
   compatible widening operator. In particular, Grid_Certificate can
@@ -41,15 +43,19 @@ site: http://bugseng.com/products/ppl/ . */
 class Parma_Polyhedra_Library::Grid_Certificate {
 public:
   //! Default constructor.
+  /*! @satisfies PPL-SPEC-001311 */
   Grid_Certificate();
 
   //! Constructor: computes the certificate for \p gr.
+  /*! @satisfies PPL-SPEC-001311 */
   Grid_Certificate(const Grid& gr);
 
   //! Copy constructor.
+  /*! @satisfies PPL-SPEC-001311 */
   Grid_Certificate(const Grid_Certificate& y);
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-001311 */
   ~Grid_Certificate();
 
   //! The comparison function for certificates.
@@ -58,9 +64,11 @@ public:
     \f$-1\f$, \f$0\f$ or \f$1\f$ depending on whether \p *this
     is smaller than, equal to, or greater than \p y, respectively.
   */
+  /*! @satisfies PPL-SPEC-001311 */
   int compare(const Grid_Certificate& y) const;
 
   //! Compares \p *this with the certificate for grid \p gr.
+  /*! @satisfies PPL-SPEC-001311 */
   int compare(const Grid& gr) const;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -69,6 +77,7 @@ public:
     \p gr is strictly smaller than \p *this.
   */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+  /*! @satisfies PPL-SPEC-001311 */
   bool is_stabilizing(const Grid& gr) const;
 
   //! A total ordering on Grid certificates.
@@ -78,6 +87,7 @@ public:
   */
   struct Compare {
     //! Returns <CODE>true</CODE> if and only if \p x comes before \p y.
+    /*! @satisfies PPL-SPEC-001311 */
     bool operator()(const Grid_Certificate& x,
                     const Grid_Certificate& y) const;
   };
@@ -85,6 +95,7 @@ public:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! Check if gathered information is meaningful.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+  /*! @satisfies PPL-SPEC-001311 */
   bool OK() const;
 
 private:

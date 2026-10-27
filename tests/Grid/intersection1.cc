@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Simple grids, one dimensions.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 intersect_coprime_scalar_residues() {
   Variable A(0);
@@ -54,6 +57,9 @@ intersect_coprime_scalar_residues() {
 }
 
 // Simple grids, many dimensions.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 intersect_independent_coordinate_periods() {
   Variable A(0);
@@ -87,6 +93,9 @@ intersect_independent_coordinate_periods() {
 }
 
 // First grid empty.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 empty_left_grid_annihilates_intersection() {
   Variable A(0);
@@ -113,6 +122,9 @@ empty_left_grid_annihilates_intersection() {
 }
 
 // Second grid empty.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 empty_right_grid_annihilates_intersection() {
   Variable A(0);
@@ -139,6 +151,9 @@ empty_right_grid_annihilates_intersection() {
 }
 
 // First grid universe.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 universe_left_grid_is_intersection_identity() {
   Variable A(0);
@@ -168,6 +183,9 @@ universe_left_grid_is_intersection_identity() {
 }
 
 // Second grid universe.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 universe_right_grid_is_intersection_identity() {
   Variable B(1);
@@ -197,6 +215,9 @@ universe_right_grid_is_intersection_identity() {
 
 // Zero dimension grids.
 
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 intersect_zero_dimensional_congruence_grids() {
   Congruence_System cgs;
@@ -220,6 +241,9 @@ intersect_zero_dimensional_congruence_grids() {
 }
 
 // Many dimensioned grids from generators.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 intersect_generator_defined_multidimensional_grids() {
   Variable A(0);
@@ -258,6 +282,9 @@ intersect_generator_defined_multidimensional_grids() {
 }
 
 // Space dimension exception.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 grid_intersection_rejects_dimension_mismatch() {
   Grid gr1(1, EMPTY);
@@ -278,6 +305,9 @@ grid_intersection_rejects_dimension_mismatch() {
 }
 
 // Both empty and both not in minimal form.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 intersection_discovers_both_grids_latently_empty() {
   Variable A(0);
@@ -299,6 +329,9 @@ intersection_discovers_both_grids_latently_empty() {
 }
 
 // The two half-integral progressions meet at 9/2 with period 6.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 fractional_crt_intersection() {
   Variable A(0);
@@ -326,6 +359,9 @@ fractional_crt_intersection() {
 }
 
 // A half-integral residue combined with a shared integer period.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 relational_fractional_intersection() {
   Variable A(0);
@@ -352,6 +388,9 @@ relational_fractional_intersection() {
 }
 
 // The odd and even values of 2*A cannot meet, even with a common relation.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 incompatible_fractional_intersection() {
   Variable A(0);
@@ -376,6 +415,9 @@ incompatible_fractional_intersection() {
 }
 
 // Successive cuts restrict the same lattice index to multiples of 3 and 6.
+/*! intersection1 behavior checks.
+ * @verifies PPL-SPEC-001281
+ */
 bool
 generator_congruence_intersection_history() {
   Variable A(0);

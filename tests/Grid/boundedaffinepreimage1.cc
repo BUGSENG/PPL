@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Non-empty grid.
+/*! boundedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001294
+ */
 bool
 bounded_affine_preimage_releases_updated_coordinate() {
   Variable A(0);
@@ -51,6 +54,9 @@ bounded_affine_preimage_releases_updated_coordinate() {
 }
 
 // Empty grid.
+/*! boundedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001294
+ */
 bool
 bounded_affine_preimage_preserves_empty_grid() {
   Variable A(0);
@@ -75,6 +81,9 @@ bounded_affine_preimage_preserves_empty_grid() {
   return ok;
 }
 
+/*! boundedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001294
+ */
 bool
 bounded_affine_preimage_rejects_zero_denominator() {
   Variable A(0);
@@ -99,6 +108,9 @@ bounded_affine_preimage_rejects_zero_denominator() {
   return false;
 }
 
+/*! boundedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001294
+ */
 bool
 bounded_affine_preimage_rejects_oversized_lower_expression() {
   Variable A(0);
@@ -123,6 +135,9 @@ bounded_affine_preimage_rejects_oversized_lower_expression() {
   return false;
 }
 
+/*! boundedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001294
+ */
 bool
 bounded_affine_preimage_rejects_oversized_upper_expression() {
   Variable A(0);
@@ -147,6 +162,9 @@ bounded_affine_preimage_rejects_oversized_upper_expression() {
   return false;
 }
 
+/*! boundedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001294
+ */
 bool
 bounded_affine_preimage_rejects_oversized_target_variable() {
   Variable A(0);

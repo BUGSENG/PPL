@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // add_constraint
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 add_equality_as_zero_modulus_congruence() {
 
@@ -46,6 +49,9 @@ add_equality_as_zero_modulus_congruence() {
 }
 
 // Add an NNC constraint with add_constraint.
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 add_equality_from_nnc_polyhedron() {
   Variable A(0);
@@ -74,6 +80,9 @@ add_equality_from_nnc_polyhedron() {
   return ok;
 }
 
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 inequality_refinement_preserves_added_equalities() {
   Variable A(0);
@@ -102,6 +111,9 @@ inequality_refinement_preserves_added_equalities() {
 }
 
 // add_congruence(c), adding equality
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 add_constant_coordinate_as_equality_congruence() {
   Variable D(3);
@@ -123,6 +135,9 @@ add_constant_coordinate_as_equality_congruence() {
 }
 
 // add_constraint - an inequality constraint.
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 reject_oversized_inequality_constraint() {
   Variable B(1);
@@ -144,6 +159,9 @@ reject_oversized_inequality_constraint() {
 
 // add_constraint - inconsistent equality
 // (so that no exception should be thrown).
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 constant_false_lower_bound_makes_grid_empty() {
 
@@ -166,6 +184,9 @@ constant_false_lower_bound_makes_grid_empty() {
 
 // add_constraint - inconsistent equality
 // (so that no exception should be thrown).
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 constant_false_upper_bound_makes_grid_empty() {
 
@@ -187,6 +208,9 @@ constant_false_upper_bound_makes_grid_empty() {
 }
 
 // add_constraint -- space dimension exception
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 reject_oversized_equality_constraint() {
   Variable B(1);
@@ -206,6 +230,9 @@ reject_oversized_equality_constraint() {
 }
 
 // add_constraints(1 == 0) to an empty 0-dimensional grid
+/*! addconstraint1 behavior checks.
+ * @verifies PPL-SPEC-001277
+ */
 bool
 false_equality_preserves_empty_zero_dimensional_grid() {
 

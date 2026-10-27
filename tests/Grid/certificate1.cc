@@ -26,6 +26,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Compare a grid to one that is more constrained (due to equalities).
+/*! certificate1 behavior checks.
+ * @verifies PPL-SPEC-001311
+ */
 bool
 certificate_orders_additional_affine_equalities() {
   Variable A(0);
@@ -54,6 +57,9 @@ certificate_orders_additional_affine_equalities() {
 
 // Compare a grid to one that is more constrained (due to proper
 // congruences).
+/*! certificate1 behavior checks.
+ * @verifies PPL-SPEC-001311
+ */
 bool
 certificate_compares_grid_with_additional_proper_congruences() {
   Variable A(0);
@@ -79,6 +85,9 @@ certificate_compares_grid_with_additional_proper_congruences() {
 }
 
 // Compare a grid to an equally constrained one.
+/*! certificate1 behavior checks.
+ * @verifies PPL-SPEC-001311
+ */
 bool
 equally_constrained_grid_does_not_stabilize_certificate() {
   Variable A(0);
@@ -108,6 +117,9 @@ equally_constrained_grid_does_not_stabilize_certificate() {
 }
 
 // Compare a grid to one that is less constrained (due to equalities).
+/*! certificate1 behavior checks.
+ * @verifies PPL-SPEC-001311
+ */
 bool
 removing_equalities_stabilizes_grid_certificate() {
   Variable A(0);
@@ -135,6 +147,9 @@ removing_equalities_stabilizes_grid_certificate() {
 
 // Compare a grid to one that is less constrained (due to proper
 // congruences).
+/*! certificate1 behavior checks.
+ * @verifies PPL-SPEC-001311
+ */
 bool
 removing_proper_congruences_stabilizes_grid_certificate() {
   Variable A(0);
@@ -166,6 +181,9 @@ removing_proper_congruences_stabilizes_grid_certificate() {
 }
 
 // Compare certificates for zero dimension universe grids.
+/*! certificate1 behavior checks.
+ * @verifies PPL-SPEC-001311
+ */
 bool
 zero_dimensional_universe_certificates_compare_equal() {
   Grid gr1(0);
@@ -186,6 +204,9 @@ zero_dimensional_universe_certificates_compare_equal() {
 
 // Compare a grid to one that is more constrained, where the minimized
 // generators are used for the comparison.
+/*! certificate1 behavior checks.
+ * @verifies PPL-SPEC-001311
+ */
 bool
 certificate_comparison_uses_minimized_generators() {
   Variable A(0);

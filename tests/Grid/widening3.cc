@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Initially empty.
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 default_widening_ignores_empty_previous_grid() {
   Variable A(0);
@@ -51,6 +54,9 @@ default_widening_ignores_empty_previous_grid() {
 }
 
 // Both empty.
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 default_widening_preserves_both_empty_grids() {
   Variable A(0);
@@ -77,6 +83,9 @@ default_widening_preserves_both_empty_grids() {
 }
 
 // Zero dimension.
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 default_widening_preserves_zero_dimensional_universe() {
   Grid gr1(0);
@@ -103,6 +112,9 @@ default_widening_preserves_zero_dimensional_universe() {
 // Both congruence systems are up-to-date.
 // Neither generator systems are up-to-date.
 // Should use the congruence widening..
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 current_congruence_systems_select_congruence_widening() {
   Variable A(0);
@@ -135,6 +147,9 @@ current_congruence_systems_select_congruence_widening() {
 // Initial grid - only the congruence system is up-to-date but not minimized.
 // Second grid - only the generator system is up-to-date but not minimized.
 // Should use the congruence widening..
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 mixed_left_congruences_and_right_generators_select_congruence_widening() {
   Variable A(0);
@@ -170,6 +185,9 @@ mixed_left_congruences_and_right_generators_select_congruence_widening() {
 // Initial grid - only the generator system is up-to-date but not minimized.
 // Second grid - only the congruence system is up-to-date but not minimized.
 // Should use the congruence widening..
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 mixed_left_generators_and_right_congruences_select_congruence_widening() {
   Variable A(0);
@@ -204,6 +222,9 @@ mixed_left_generators_and_right_congruences_select_congruence_widening() {
 
 // Neither congruence systems are up-to-date.
 // Should use the generator widening..
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 stale_congruence_systems_select_generator_widening() {
   Variable A(0);
@@ -236,6 +257,9 @@ stale_congruence_systems_select_generator_widening() {
 }
 
 // Tokens.
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 default_widening_consumes_postponement_token() {
   using namespace IO_Operators;
@@ -269,6 +293,9 @@ default_widening_consumes_postponement_token() {
 }
 
 // Space dimension exception.
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 default_widening_rejects_dimension_mismatch() {
   Variable A(0);
@@ -350,6 +377,9 @@ check_widening_sets(const Grid& actual, const Grid& expected,
     && actual.contains(old);
 }
 
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 dispatched_grid_independent_period_changes_retain_the_literal_affine_plane() {
   for (bool left_congruences : {false, true})
@@ -367,6 +397,9 @@ dispatched_grid_independent_period_changes_retain_the_literal_affine_plane() {
   return true;
 }
 
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 dispatched_grid_unchanged_periods_survive_selective_affine_growth() {
   for (bool keep_a : {false, true})
@@ -398,6 +431,9 @@ dispatched_grid_unchanged_periods_survive_selective_affine_growth() {
   return true;
 }
 
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 dispatched_grid_tokens_delay_loss_then_reach_a_stable_affine_plane() {
   for (unsigned initial : {0U,1U,2U}) {
@@ -424,6 +460,9 @@ dispatched_grid_tokens_delay_loss_then_reach_a_stable_affine_plane() {
   return true;
 }
 
+/*! widening3 behavior checks.
+ * @verifies PPL-SPEC-001309
+ */
 bool
 dispatched_grid_empty_zero_dimension_and_rejected_histories_keep_literal_sets() {
   const Variable A(0);

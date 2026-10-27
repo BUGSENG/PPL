@@ -1,0 +1,301 @@
+[DOCUMENT]
+TITLE: C++ rational-grid conversions
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001312
+TITLE: Grid construction from boxes
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Grid(box,complexity)`` shall preserve the box's ambient dimension and
+construct its exact real affine hull as a grid. Empty shall yield empty. Each
+singleton interval shall fix its coordinate; every non-singleton coordinate
+shall be free. Open bounds do not add excluded endpoints to a singleton. All
+complexity choices shall have this meaning, under the source interval's
+arithmetic conditions and [LINK: PPL-SPEC-001241]. The source value shall be
+preserved. Excess ambient dimension shall throw ``std::length_error`` before
+representation allocation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   template <typename Interval>
+   explicit Grid(const Box<Interval>& box,
+                 Complexity_Class complexity = ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+A Cartesian box contributes only fixed-coordinate equalities to its affine
+hull.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare rational/open/closed/unbounded and empty boxes with independently
+selected singleton-coordinate equations, both numerical representations and
+dimension boundaries.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/frombox1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001313
+TITLE: Grid construction from bounded-difference shapes
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Grid(bd,complexity)`` shall preserve ambient dimension and construct the
+exact real affine hull of the bounded-difference shape, including empty. It
+shall retain all implied affine equalities under the source shape's arithmetic
+preconditions and [LINK: PPL-SPEC-001241], for every complexity choice. The
+source's mathematical value shall be preserved; closure caches may change.
+Excess ambient dimension shall throw ``std::length_error`` before
+representation allocation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   template <typename U>
+   explicit Grid(const BD_Shape<U>& bd,
+                 Complexity_Class complexity = ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+Tight opposite difference bounds identify all affine equalities of a nonempty
+bounded-difference shape.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independently known equalities and strict inequalities among rational
+difference constraints, redundant/latent-empty source descriptions, all
+complexity values and source preservation.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/frombdshape1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001314
+TITLE: Grid construction from octagonal shapes
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Grid(os,complexity)`` shall preserve ambient dimension and construct the
+exact real affine hull of the octagonal shape, including empty, under its
+arithmetic preconditions and [LINK: PPL-SPEC-001241]. Every complexity choice
+shall retain the implied affine equalities. The source's mathematical value
+shall be preserved; closure caches may change. Excess ambient dimension shall
+throw ``std::length_error`` before representation allocation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   template <typename U>
+   explicit Grid(const Octagonal_Shape<U>& os,
+                 Complexity_Class complexity = ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+Tight opposite octagonal bounds determine the affine equalities of the shape.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check fixed coordinates, sum/difference equalities, open affine freedom,
+redundant rows and latent emptiness across complexity choices, source caches
+and numerical profiles.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/fromoctagonalshape1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001315
+TITLE: Grid construction from polyhedra
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``Grid(ph,complexity)`` shall preserve ambient dimension and contain the
+polyhedron's real affine hull. With ``ANY_COMPLEXITY`` it shall equal that
+affine hull, including for NNC polyhedra and empty. Restricted complexity may
+retain only explicit available equalities and may fail to detect latent
+emptiness, giving a coarser grid. If generators are used, supporting points,
+closure points, rays and lines shall contribute their real affine span. Marked
+empty and zero-dimensional empty shall yield empty in every complexity class.
+The source value shall be preserved, though caches may change. Excess ambient
+dimension shall throw ``std::length_error`` before representation allocation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   explicit Grid(const Polyhedron& ph,
+                 Complexity_Class complexity = ANY_COMPLEXITY);
+<<<
+RATIONALE: >>>
+An exact affine hull can require constraint minimization; a complexity-limited
+conversion may conservatively omit hidden equalities.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact conversions with independent affine spans of C/NNC polyhedral
+generators, hidden equalities and emptiness; check sound limited-complexity
+outputs, source preservation, dimensions and zero-dimensional cases.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/frompolyhedron1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000420
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

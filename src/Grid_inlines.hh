@@ -245,6 +245,11 @@ Grid::hash_code() const {
 
 inline Constraint_System
 Grid::constraints() const {
+  if (!marked_empty()
+      && !generators_are_up_to_date()
+      && !congruences_are_minimized()) {
+    minimized_congruences();
+  }
   return Constraint_System(congruences());
 }
 

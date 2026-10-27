@@ -26,6 +26,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Universe and empty grid.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 integer_restriction_preserves_empty_and_integralizes_universe() {
   Variable A(0);
@@ -46,6 +49,9 @@ integer_restriction_preserves_empty_and_integralizes_universe() {
 }
 
 // 0-dimension grids.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 integer_restriction_preserves_zero_dimensional_grids() {
   Grid gr1(0);
@@ -62,6 +68,9 @@ integer_restriction_preserves_zero_dimensional_grids() {
 }
 
 // Non-relational test.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 integer_restriction_strengthens_scalar_periods() {
   Variable A(0);
@@ -84,6 +93,9 @@ integer_restriction_strengthens_scalar_periods() {
   return ok;
 }
 
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 integer_restriction_strengthens_independent_coordinate_periods() {
   Variable A(0);
@@ -110,6 +122,9 @@ integer_restriction_strengthens_independent_coordinate_periods() {
   return ok;
 }
 
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 integer_restriction_preserves_odd_coordinate_lattice() {
   Variable A(0);
@@ -129,6 +144,9 @@ integer_restriction_preserves_odd_coordinate_lattice() {
   return ok;
 }
 
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 integer_restriction_of_rational_relational_grid() {
   Variable A(0);
@@ -156,6 +174,9 @@ integer_restriction_of_rational_relational_grid() {
 }
 
 // Universe and empty grid with variable set A.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 selected_integer_restriction_integralizes_universe_axis() {
   Variable A(0);
@@ -180,6 +201,9 @@ selected_integer_restriction_integralizes_universe_axis() {
 
 // 0-dimension grids with empty variable set.
 
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 empty_selection_preserves_zero_dimensional_grids() {
   Grid gr1(0);
@@ -198,6 +222,9 @@ empty_selection_preserves_zero_dimensional_grids() {
 }
 
 // Non-relational test with variable set A.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 selected_integer_restriction_strengthens_scalar_periods() {
   Variable A(0);
@@ -224,6 +251,9 @@ selected_integer_restriction_strengthens_scalar_periods() {
 }
 
 // Non-relational test with variable set A.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 selected_integer_restriction_preserves_unselected_coordinate() {
   Variable A(0);
@@ -252,6 +282,9 @@ selected_integer_restriction_preserves_unselected_coordinate() {
 }
 
 // Non-relational test with variable set A.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 selected_integrality_keeps_odd_unselected_coordinate() {
   Variable A(0);
@@ -275,6 +308,9 @@ selected_integrality_keeps_odd_unselected_coordinate() {
 }
 
 // Relational test with variable set {A, C}.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 sparse_integrality_restricts_rational_relational_grid() {
   Variable A(0);
@@ -304,6 +340,9 @@ sparse_integrality_restricts_rational_relational_grid() {
 }
 
 // Scalar residues are solved in the parameter, rather than by rounding points.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 scalar_integer_restriction_solves_parameter_residue() {
   Variable A(0);
@@ -349,6 +388,9 @@ scalar_integer_restriction_solves_parameter_residue() {
 }
 
 // The shared parameter satisfies n == 1 (mod 2) and n == 1 (mod 3).
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 shared_parameter_integer_restriction_combines_coprime_residues() {
   Variable A(0);
@@ -390,6 +432,9 @@ shared_parameter_integer_restriction_combines_coprime_residues() {
 }
 
 // Each coordinate can be integral separately, but their parities conflict.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 incompatible_coordinate_parities_make_integer_restriction_empty() {
   Variable A(0);
@@ -416,6 +461,9 @@ incompatible_coordinate_parities_make_integer_restriction_empty() {
 }
 
 // Integrality changes continuous support into an integer lattice.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 integer_restriction_turns_continuous_support_into_lattice() {
   Variable A(0);
@@ -445,6 +493,9 @@ integer_restriction_turns_continuous_support_into_lattice() {
 }
 
 // A sparse variable selection must preserve the unselected frame.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 sparse_integer_selection_preserves_unselected_frame() {
   Variable A(0);
@@ -473,6 +524,9 @@ sparse_integer_selection_preserves_unselected_frame() {
 }
 
 // Pending compatible and incompatible congruences after both caches exist.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 pending_congruences_change_integer_restriction_feasibility() {
   Variable A(0);
@@ -497,6 +551,9 @@ pending_congruences_change_integer_restriction_feasibility() {
 }
 
 // Empty selections are identities; invalid selections throw even on emptiness.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 empty_integer_selection_is_identity_and_invalid_selection_throws() {
   Variable A(0);
@@ -530,6 +587,9 @@ empty_integer_selection_is_identity_and_invalid_selection_throws() {
 }
 
 // Two independent parameters: n == 1 (mod 6), and m must be even.
+/*! dropnonintegerpoints1 behavior checks.
+ * @verifies PPL-SPEC-001304
+ */
 bool
 independent_parameter_restrictions_commute() {
   Variable A(0);

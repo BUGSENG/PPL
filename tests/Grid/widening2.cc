@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Initially empty.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_ignores_empty_previous_grid() {
   Variable A(0);
@@ -52,6 +55,9 @@ generator_widening_ignores_empty_previous_grid() {
 }
 
 // Initially non-empty changing to the universe.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_promotes_growing_scalar_grid_to_universe() {
   Variable A(0);
@@ -78,6 +84,9 @@ generator_widening_promotes_growing_scalar_grid_to_universe() {
 }
 
 // Both empty.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_preserves_both_empty_grids() {
   Variable A(0);
@@ -102,6 +111,9 @@ generator_widening_preserves_both_empty_grids() {
 }
 
 // An extra affine dimension as a parameter.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_handles_new_parameter_dimension() {
   Variable A(0);
@@ -132,6 +144,9 @@ generator_widening_handles_new_parameter_dimension() {
 }
 
 // Widening does not change the grid.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_preserves_stable_generator_grid() {
   Variable A(0);
@@ -165,6 +180,9 @@ generator_widening_preserves_stable_generator_grid() {
 }
 
 // Widening adds a line.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_promotes_unstable_parameter_to_line() {
   Variable A(0);
@@ -201,6 +219,9 @@ generator_widening_promotes_unstable_parameter_to_line() {
 // The next two tests are based on an example in [BagnaraDHMZ06a].
 // Widening should only be applied where the grid to be widened is in
 // strong minimal form.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_uses_strongly_minimized_representation() {
   Variable A(0);
@@ -232,6 +253,9 @@ generator_widening_uses_strongly_minimized_representation() {
 
 // This uses the same grids as before but with the given representation
 // not in strong minimal form.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_normalizes_equivalent_nonminimal_representation() {
   Variable A(0);
@@ -262,6 +286,9 @@ generator_widening_normalizes_equivalent_nonminimal_representation() {
 }
 
 // Token used.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_consumes_needed_postponement_token() {
   using namespace IO_Operators;
@@ -294,6 +321,9 @@ generator_widening_consumes_needed_postponement_token() {
 }
 
 // Token not used.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_preserves_unused_postponement_token() {
   //  using namespace IO_Operators;
@@ -329,6 +359,9 @@ generator_widening_preserves_unused_postponement_token() {
 }
 
 // Zero dimension.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_preserves_zero_dimensional_universe() {
   Grid gr1(0);
@@ -351,6 +384,9 @@ generator_widening_preserves_zero_dimensional_universe() {
 }
 
 // First case of Example 8 in Section 6 of [BagnaraDHMZ05TR].
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_preserves_five_a_plus_b_integrality() {
   Variable A(0);
@@ -381,6 +417,9 @@ generator_widening_preserves_five_a_plus_b_integrality() {
 }
 
 // Second case in Example 8 in Section 6 of [BagnaraDHMZ05TR].
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_preserves_nine_a_plus_b_integrality() {
   Variable A(0);
@@ -411,6 +450,9 @@ generator_widening_preserves_nine_a_plus_b_integrality() {
 }
 
 // Space dimension exception.
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_rejects_dimension_mismatch() {
   Variable A(0);
@@ -441,6 +483,9 @@ generator_widening_rejects_dimension_mismatch() {
   return false;
 }
 
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_widening_preserves_shifted_odd_lattice() {
   Variable A(0);
@@ -516,6 +561,9 @@ check_widening_sets(const Grid& actual, const Grid& expected,
     && actual.contains(old);
 }
 
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_grid_independent_period_changes_retain_the_literal_affine_plane() {
   for (bool left_congruences : {false, true})
@@ -533,6 +581,9 @@ generator_grid_independent_period_changes_retain_the_literal_affine_plane() {
   return true;
 }
 
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_grid_unchanged_periods_survive_selective_affine_growth() {
   for (bool keep_a : {false, true})
@@ -564,6 +615,9 @@ generator_grid_unchanged_periods_survive_selective_affine_growth() {
   return true;
 }
 
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_grid_tokens_delay_loss_then_reach_a_stable_affine_plane() {
   for (unsigned initial : {0U,1U,2U}) {
@@ -590,6 +644,9 @@ generator_grid_tokens_delay_loss_then_reach_a_stable_affine_plane() {
   return true;
 }
 
+/*! widening2 behavior checks.
+ * @verifies PPL-SPEC-001308
+ */
 bool
 generator_grid_empty_zero_dimension_and_rejected_histories_keep_literal_sets() {
   const Variable A(0);

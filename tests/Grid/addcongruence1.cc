@@ -27,6 +27,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Add to the universe grid.
+/*! addcongruence1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ */
 bool
 add_coupled_modulus_to_universe() {
   Variable A(0);
@@ -52,6 +55,9 @@ add_coupled_modulus_to_universe() {
 }
 
 // Add to an empty grid.
+/*! addcongruence1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ */
 bool
 adding_congruence_preserves_empty_grid() {
   Variable A(0);
@@ -74,6 +80,9 @@ adding_congruence_preserves_empty_grid() {
 }
 
 // Add a congruence with less dimensions than the grid.
+/*! addcongruence1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ */
 bool
 lower_dimensional_congruences_leave_extra_coordinate_free() {
   Variable A(0);
@@ -98,6 +107,9 @@ lower_dimensional_congruences_leave_extra_coordinate_free() {
 }
 
 // Space dimension exception.
+/*! addcongruence1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ */
 static bool
 reject_congruence_beyond_grid_dimension() {
   Variable A(0);

@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Variable to be updated does not occur in expression.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 overwrite_coordinate_absent_from_affine_expression() {
   Variable A(0);
@@ -51,6 +54,9 @@ overwrite_coordinate_absent_from_affine_expression() {
 }
 
 // Variable to be updated occurs in expression.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 self_referential_affine_image_changes_diagonal_period() {
   Variable A(0);
@@ -78,6 +84,9 @@ self_referential_affine_image_changes_diagonal_period() {
 }
 
 // Denominator.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 rational_affine_image_of_fixed_coordinates() {
   Variable A(0);
@@ -105,6 +114,9 @@ rational_affine_image_of_fixed_coordinates() {
 
 // Invertible transformation with denominator, modulus and up-to-date
 // congruences.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 rational_invertible_image_from_congruences() {
   Variable A(0);
@@ -132,6 +144,9 @@ rational_invertible_image_from_congruences() {
 }
 
 // Simple invertible transformation with denominator and modulus.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 rational_invertible_image_from_generators() {
   Variable A(0);
@@ -161,6 +176,9 @@ rational_invertible_image_from_generators() {
 
 // Simple invertible transformation with denominator and modulus
 // Congruences are up-to-date and minimized.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 rational_invertible_image_from_minimized_congruences() {
   Variable A(0);
@@ -189,6 +207,9 @@ rational_invertible_image_from_minimized_congruences() {
 
 // Invertible transformation which changes the modulus.
 // Congruences are out-of-date.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 modulus_changing_image_from_generator_lattice() {
   Variable A(0);
@@ -217,6 +238,9 @@ modulus_changing_image_from_generator_lattice() {
 
 // Invertible transformation which changes the modulus.
 // Congruences are up-to-date.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 modulus_changing_image_from_congruence_lattice() {
   Variable A(0);
@@ -244,6 +268,9 @@ modulus_changing_image_from_congruence_lattice() {
 
 // One dimension.
 // Congruences are out-of-date.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 doubling_image_from_integer_generators() {
   Variable A(0);
@@ -268,6 +295,9 @@ doubling_image_from_integer_generators() {
 
 // One dimension.
 // Congruences are up-to-date.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 doubling_image_from_integer_congruence() {
   Variable A(0);
@@ -292,6 +322,9 @@ doubling_image_from_integer_congruence() {
 // The first example described at anchor grid_affine_transformation in
 // definitions.dox.
 // Congruences are out-of-date.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 three_step_lattice_image_matches_documented_transformation() {
   Variable A(0);
@@ -320,6 +353,9 @@ three_step_lattice_image_matches_documented_transformation() {
 }
 
 // This example considers the case when the congruences are out-of-date.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 coordinate_copy_collapses_generator_lattice_to_diagonal() {
   Variable A(0);
@@ -347,6 +383,9 @@ coordinate_copy_collapses_generator_lattice_to_diagonal() {
 
 // This example is as described at anchor grid_affine_transformation
 // in definitions.dox.
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 coordinate_copy_collapses_congruence_lattice_to_diagonal() {
   Variable A(0);
@@ -464,54 +503,81 @@ check_rational_lattice_image(int a, int b, int c, int e, int d,
   return true;
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 unit_shears_preserve_coupled_rational_cosets() {
   return check_rational_lattice_image(1, 1, 0, 0, 1) &&
          check_rational_lattice_image(1, -2, 0, 0, 1);
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 nonunit_self_coefficients_change_lattice_periods() {
   return check_rational_lattice_image(2, 1, 0, 1, 1) &&
          check_rational_lattice_image(-3, 2, 0, -2, 1);
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 fractional_images_preserve_exact_mixed_congruences() {
   return check_rational_lattice_image(3, -2, 1, 5, 2) &&
          check_rational_lattice_image(2, 3, -1, -4, 5);
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 negative_denominators_reverse_all_affine_numerators() {
   return check_rational_lattice_image(3, 1, 2, -7, -2) &&
          check_rational_lattice_image(-2, -3, -1, 4, -5);
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 fixed_coordinate_offsets_survive_large_signed_translations() {
   return check_rational_lattice_image(1, 0, 3, -17, 3) &&
          check_rational_lattice_image(-1, 0, -2, 11, 2);
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 singular_donor_images_drop_only_the_old_target_lattice() {
   return check_rational_lattice_image(0, 3, 1, -2, 2) &&
          check_rational_lattice_image(0, -2, -1, 5, 3);
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 constant_images_keep_unmodified_coordinate_cosets() {
   return check_rational_lattice_image(0, 0, 0, 7, 3) &&
          check_rational_lattice_image(0, 0, 0, -5, -2);
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 invertible_images_preserve_a_transverse_real_line() {
   return check_rational_lattice_image(2, 3, 0, 1, 5, true) &&
          check_rational_lattice_image(-1, -2, 1, 3, -2, true);
 }
 
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 singular_images_turn_real_donors_into_affine_lines() {
   return check_rational_lattice_image(0, 2, 1, -3, 3, true) &&

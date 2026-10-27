@@ -2163,3 +2163,94 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001271 | Copying bulk insertion of rational-grid generators |
 | PPL-SPEC-001272 | Recycling bulk insertion of rational-grid generators |
 | PPL-SPEC-001273 | Copying insertion of a single rational-grid generator |
+
+## C++ rational-grid refinement
+
+[Interface contracts](cpp/grid-refinement.sdoc).
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001274 | Single congruence addition and refinement |
+| PPL-SPEC-001275 | Copying congruence-system addition and refinement |
+| PPL-SPEC-001276 | Recycling congruence-system addition |
+| PPL-SPEC-001277 | Strict addition of a single linear constraint |
+| PPL-SPEC-001278 | Copying and recycling strict constraint-system addition |
+| PPL-SPEC-001279 | Conservative refinement by linear constraints |
+| PPL-SPEC-001280 | Equality-constraint extraction and minimization |
+
+## C++ rational-grid set operations
+
+[Interface contracts](cpp/grid-set-operations.sdoc).
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001281 | Exact rational-grid intersection |
+| PPL-SPEC-001282 | Least containing rational grid |
+| PPL-SPEC-001283 | Conditional exact rational-grid union |
+| PPL-SPEC-001284 | Least-grid abstraction of set difference |
+| PPL-SPEC-001285 | Context-preserving grid simplification |
+| PPL-SPEC-001286 | Coordinate cylindrification |
+
+## C++ rational-grid affine transfers
+
+[Interface contracts](cpp/grid-affine-transfers.sdoc).
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001287 | Exact rational affine image |
+| PPL-SPEC-001288 | Exact rational affine preimage |
+| PPL-SPEC-001289 | Generalized variable affine image |
+| PPL-SPEC-001290 | Generalized variable affine preimage |
+| PPL-SPEC-001291 | Generalized expression affine image |
+| PPL-SPEC-001292 | Generalized expression affine preimage |
+| PPL-SPEC-001293 | Bounded affine image abstraction |
+| PPL-SPEC-001294 | Bounded affine preimage abstraction |
+
+## C++ rational-grid coordinates
+
+[Interface contracts](cpp/grid-coordinates.sdoc).
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001295 | Free-coordinate extension |
+| PPL-SPEC-001296 | Zero-coordinate extension |
+| PPL-SPEC-001297 | Ordered Cartesian concatenation |
+| PPL-SPEC-001298 | Selected-coordinate existential projection |
+| PPL-SPEC-001299 | Prefix-coordinate existential projection |
+| PPL-SPEC-001300 | Injective coordinate remapping |
+| PPL-SPEC-001301 | Conditional coordinate replication |
+| PPL-SPEC-001302 | Least-grid folding of coordinate alternatives |
+
+## C++ rational-grid evolution
+
+[Interface contracts](cpp/grid-evolution.sdoc).
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001303 | Integer-time-elapse grid abstraction |
+| PPL-SPEC-001304 | Exact integer-coordinate restriction |
+| PPL-SPEC-001305 | Bounded-integer wrapping abstraction |
+| PPL-SPEC-001306 | Grid topological closure |
+
+## C++ rational-grid convergence
+
+[Interface contracts](cpp/grid-convergence.sdoc).
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001307 | Congruence widening and finite delay |
+| PPL-SPEC-001308 | Generator widening and finite delay |
+| PPL-SPEC-001309 | Representation-selected default grid widening |
+| PPL-SPEC-001310 | Congruence-limited extrapolations |
+| PPL-SPEC-001311 | Grid convergence certificates |
+
+## C++ rational-grid conversions
+
+[Interface contracts](cpp/grid-conversions.sdoc).
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001312 | Grid construction from boxes |
+| PPL-SPEC-001313 | Grid construction from bounded-difference shapes |
+| PPL-SPEC-001314 | Grid construction from octagonal shapes |
+| PPL-SPEC-001315 | Grid construction from polyhedra |

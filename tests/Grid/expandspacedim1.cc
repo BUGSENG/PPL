@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Universe.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 expanding_universe_preserves_universe() {
   Variable A(0);
@@ -42,6 +45,9 @@ expanding_universe_preserves_universe() {
 }
 
 // Empty.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 expanding_empty_grid_preserves_emptiness() {
   Variable B(1);
@@ -60,6 +66,9 @@ expanding_empty_grid_preserves_emptiness() {
 }
 
 // Trivial expansion.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 zero_expansion_preserves_grid() {
   Variable A(0);
@@ -82,6 +91,9 @@ zero_expansion_preserves_grid() {
 }
 
 // From generators, expanding one dimension.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 expand_coordinate_from_generators() {
   Variable A(0);
@@ -109,6 +121,9 @@ expand_coordinate_from_generators() {
 }
 
 // From congruences, expanding one dimension.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 expand_periodic_coordinate_from_congruences() {
   Variable A(0);
@@ -132,6 +147,9 @@ expand_periodic_coordinate_from_congruences() {
 }
 
 // From congruences, expanding two dimensions.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 expand_periodic_coordinate_into_two_copies() {
   Variable A(0);
@@ -157,6 +175,9 @@ expand_periodic_coordinate_into_two_copies() {
 }
 
 // From congruences, with an equality.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 coordinate_expansion_preserves_unrelated_equality() {
   Variable A(0);
@@ -185,6 +206,9 @@ coordinate_expansion_preserves_unrelated_equality() {
 }
 
 // Variable of higher space dimension than grid.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 expansion_rejects_out_of_range_variable() {
   Variable B(1);
@@ -204,6 +228,9 @@ expansion_rejects_out_of_range_variable() {
 }
 
 // Add more dimensions than are available.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 expansion_rejects_dimension_capacity_overflow() {
   Variable B(1);
@@ -223,6 +250,9 @@ expansion_rejects_dimension_capacity_overflow() {
 }
 
 // With no other coordinates, the two copies choose their residues independently.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 independent_fractional_expansion() {
   Variable A(0);
@@ -243,6 +273,9 @@ independent_fractional_expansion() {
 }
 
 // A shared rational context fixes both replicas to the same affine value.
+/*! expandspacedim1 behavior checks.
+ * @verifies PPL-SPEC-001301
+ */
 bool
 shared_context_fractional_expansion() {
   Variable A(0);

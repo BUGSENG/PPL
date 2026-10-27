@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 equivalent_shifted_context_removes_all_input_congruences() {
   Variable x(0);
@@ -49,6 +52,9 @@ equivalent_shifted_context_removes_all_input_congruences() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 disjoint_shifted_context_keeps_separating_parity() {
   Variable x(0);
@@ -76,6 +82,9 @@ disjoint_shifted_context_keeps_separating_parity() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 stronger_context_removes_redundant_coordinate_period() {
   Variable x(0);
@@ -104,6 +113,9 @@ stronger_context_removes_redundant_coordinate_period() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 context_simplification_keeps_necessary_equality() {
   Variable x(0);
@@ -132,6 +144,9 @@ context_simplification_keeps_necessary_equality() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 fixed_origin_context_implies_coupled_equality() {
   Variable x(0);
@@ -158,6 +173,9 @@ fixed_origin_context_implies_coupled_equality() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 coupled_equality_context_needs_only_one_coordinate_equality() {
   Variable x(0);
@@ -187,6 +205,9 @@ coupled_equality_context_needs_only_one_coordinate_equality() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 coupled_integrality_context_needs_only_one_coordinate_period() {
   Variable x(0);
@@ -216,6 +237,9 @@ coupled_integrality_context_needs_only_one_coordinate_period() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_input_simplifies_to_equality_disjoint_from_context() {
   Variable x(0);
@@ -241,6 +265,9 @@ empty_input_simplifies_to_equality_disjoint_from_context() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_input_simplifies_to_fractional_equality_disjoint_from_integrality() {
   Variable x(0);
@@ -266,6 +293,9 @@ empty_input_simplifies_to_fractional_equality_disjoint_from_integrality() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_input_simplifies_to_odd_equality_disjoint_from_even_context() {
   Variable x(0);
@@ -291,6 +321,9 @@ empty_input_simplifies_to_odd_equality_disjoint_from_even_context() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_context_allows_universe_simplification() {
   Variable x(0);
@@ -315,6 +348,9 @@ empty_context_allows_universe_simplification() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 context_eliminates_shared_auxiliary_modular_coordinate() {
   Variable x(0);
@@ -354,6 +390,9 @@ context_eliminates_shared_auxiliary_modular_coordinate() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 context_simplification_keeps_necessary_fractional_congruences() {
   Variable x(0);
@@ -392,6 +431,9 @@ context_simplification_keeps_necessary_fractional_congruences() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 both_zero_dimensional_empty_grids_simplify_to_universe() {
 
@@ -413,6 +455,9 @@ both_zero_dimensional_empty_grids_simplify_to_universe() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 zero_dimensional_empty_input_remains_empty_in_universe_context() {
 
@@ -434,6 +479,9 @@ zero_dimensional_empty_input_remains_empty_in_universe_context() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 zero_dimensional_empty_context_allows_universe_result() {
 
@@ -455,6 +503,9 @@ zero_dimensional_empty_context_allows_universe_result() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 zero_dimensional_universe_context_preserves_universe() {
 
@@ -502,6 +553,9 @@ check_contextual_intersection(const Grid& input, const Grid& context,
 
 // The fractional context has A=1/3+k/2, B=2/3+k/2 and free C.
 // 2A-B=1 modulo 3 requires k=2 modulo 6.
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 fractional_shared_parameter_context_combines_coprime_residues() {
   const Variable A(0), B(1), C(2);
@@ -519,6 +573,9 @@ fractional_shared_parameter_context_combines_coprime_residues() {
 
 // The context parameter moves A and B together by an integer, whereas
 // the input requires even steps and also fixes C=A+B.
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 context_simplification_preserves_parameter_parity_and_fixed_sum() {
   const Variable A(0), B(1), C(2);
@@ -539,6 +596,9 @@ context_simplification_preserves_parameter_parity_and_fixed_sum() {
 
 // The equality A=B conflicts with the fractional context's
 // A-B=-1/3.  The chosen simplification may vary, but its meet is empty.
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 incompatible_fractional_difference_context_preserves_empty_meet() {
   const Variable A(0), B(1), C(2);
@@ -605,6 +665,9 @@ check_empty_receiver_simplification(Grid actual, const Grid& context,
   return true;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_receiver_stays_empty_in_every_universe_context_history() {
   const dimension_type dimensions[] = { 1, 2, 5 };
@@ -619,6 +682,9 @@ empty_receiver_stays_empty_in_every_universe_context_history() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 contradictory_equalities_stay_empty_in_universe_context() {
   const dimension_type dimensions[] = { 1, 2, 5 };
@@ -638,6 +704,9 @@ contradictory_equalities_stay_empty_in_universe_context() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 incompatible_residues_stay_empty_in_universe_context() {
   const dimension_type dimensions[] = { 1, 2, 5 };
@@ -657,6 +726,9 @@ incompatible_residues_stay_empty_in_universe_context() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_receiver_keeps_a_separator_for_equality_contexts() {
   const dimension_type dimensions[] = { 1, 2, 5 };
@@ -682,6 +754,9 @@ empty_receiver_keeps_a_separator_for_equality_contexts() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_receiver_keeps_a_separator_for_nonunit_moduli() {
   const dimension_type dimensions[] = { 1, 2, 5 };
@@ -711,6 +786,9 @@ empty_receiver_keeps_a_separator_for_nonunit_moduli() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_receiver_keeps_a_fractional_separator_for_unit_moduli() {
   const dimension_type dimensions[] = { 1, 2, 5 };
@@ -736,6 +814,9 @@ empty_receiver_keeps_a_fractional_separator_for_unit_moduli() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 self_aliased_context_simplification_uses_the_saved_input_set() {
   const dimension_type dimensions[] = { 0, 1, 2, 5 };
@@ -759,6 +840,9 @@ self_aliased_context_simplification_uses_the_saved_input_set() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 empty_and_universe_contexts_keep_their_distinct_meet_contracts() {
   const dimension_type dimensions[] = { 0, 1, 2, 5 };
@@ -787,6 +871,9 @@ empty_and_universe_contexts_keep_their_distinct_meet_contracts() {
   return ok;
 }
 
+/*! simplifyusingcontext1 behavior checks.
+ * @verifies PPL-SPEC-001285
+ */
 bool
 context_dimension_mismatches_throw_before_changing_either_grid() {
   const dimension_type dimensions[][2] = {

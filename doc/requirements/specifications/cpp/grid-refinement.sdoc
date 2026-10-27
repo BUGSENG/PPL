@@ -1,0 +1,535 @@
+[DOCUMENT]
+TITLE: C++ rational-grid refinement
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001274
+TITLE: Single congruence addition and refinement
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_congruence(cg)`` and ``refine_with_congruence(cg)`` shall replace the
+receiver :math:`G` by :math:`G\cap\{x\mid cg(x)\}`. Equalities and proper
+congruences shall have their meanings in [LINK: PPL-SPEC-001241]. Tautologies
+shall preserve the grid and contradictions shall produce empty.
+Lower-dimensional rows shall be zero extended; excess declared row dimension
+shall throw ``std::invalid_argument`` before mutation, including for an empty
+receiver. The external row value shall be preserved.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void add_congruence(const Congruence& cg);
+
+   void refine_with_congruence(const Congruence& cg);
+<<<
+RATIONALE: >>>
+Adding a congruence is an exact meet, including modular inconsistency that is
+detected only when descriptions are normalized.
+<<<
+VERIFICATION_CRITERIA: >>>
+Cross equality, proper, tautological and contradictory rows with empty,
+singleton, periodic and continuous grids, both storage choices, pending
+contradictions and both cached descriptions. Check lower/excess dimensions and
+source preservation.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/addcongruence1.cc``;
+``tests/Grid/refinewithcongruences1.cc``; ``tests/gridrefinementspec1.cc``;
+``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000043
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001275
+TITLE: Copying congruence-system addition and refinement
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_congruences(cgs)`` and ``refine_with_congruences(cgs)`` shall intersect
+the receiver with the conjunction of all input rows, exactly as repeated
+[LINK: PPL-SPEC-001274]. An empty system shall preserve the grid. An
+independently supplied input shall retain its value, declared dimension and
+storage, including on exceptional return. The receiver's current congruence
+view may be supplied; its entry value shall be used before invalidation.
+Excess declared input dimension shall throw ``std::invalid_argument`` before
+mutation, even for no rows or an empty receiver.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void add_congruences(const Congruence_System& cgs);
+
+   void refine_with_congruences(const Congruence_System& cgs);
+<<<
+RATIONALE: >>>
+Copying a conjunction must not depend on row order, redundancy or whether the
+source is a receiver-owned current view.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare bulk and single-row exact meets with independent cosets. Include
+borrowed self systems, unused declared dimensions, empty systems,
+contradictions and source records.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/addcongruences1.cc``;
+``tests/Grid/refinewithcongruences1.cc``; ``tests/gridrefinementspec1.cc``;
+``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000043
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001276
+TITLE: Recycling congruence-system addition
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_recycled_congruences(cgs)`` shall produce the same mathematical grid and
+dimension-rejection behavior as [LINK: PPL-SPEC-001275]. The source shall be a
+separate writable system without receiver-owned storage. Its storage may be
+transferred; after successful or exceptional return it shall retain ownership
+sufficient for destruction, without a guarantee about its rows or suitability
+for queries.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void add_recycled_congruences(Congruence_System& cgs);
+<<<
+RATIONALE: >>>
+Recycling changes source ownership permissions without changing conjunction
+semantics.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check copied and recycled systems against the same independent intersections,
+including empty, contradictory, lower-dimensional and excess-dimensional
+systems. Exercise allocation failures and destruction of both objects.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/addcongruences1.cc``;
+``tests/gridrefinementspec1.cc``; ``tests/gridoperationsfailure1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000043
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001277
+TITLE: Strict addition of a single linear constraint
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_constraint(c)`` shall intersect the receiver exactly with an equality or
+constant constraint. A constant true inequality shall preserve the grid; a
+constant false inequality shall produce empty. A nonconstant inequality shall
+throw ``std::invalid_argument`` when processed. An already marked empty
+receiver may return without processing a dimension-compatible row. Excess
+declared constraint dimension shall throw ``std::invalid_argument`` before
+mutation, even for empty.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void add_constraint(const Constraint& c);
+<<<
+RATIONALE: >>>
+A grid can represent affine equalities and the two constant truth values; a
+general half-space is not a grid.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check equalities, strict/non-strict constant truth values, nonconstant
+inequalities, zero dimensions and dimension errors. Distinguish
+unsupported-row processing from the marked-empty early return.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/addconstraint1.cc``;
+``tests/gridrefinementspec1.cc``; ``tests/gridoperationsfailure1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001278
+TITLE: Copying and recycling strict constraint-system addition
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_constraints(cs)`` and ``add_recycled_constraints(cs)`` shall process the
+conjunction using the supported-constraint rules in [LINK: PPL-SPEC-001277].
+Excess declared system dimension shall throw ``std::invalid_argument`` before
+mutation, even for no rows or empty. Copying shall preserve the source value,
+dimension and storage. Recycling requires a separate writable source and
+guarantees its destruction after return; it need not actually transfer its
+storage. When an unsupported inequality is reached, earlier accepted rows may
+already have changed the receiver; rollback shall not be assumed.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void add_constraints(const Constraint_System& cs);
+
+   void add_recycled_constraints(Constraint_System& cs);
+<<<
+RATIONALE: >>>
+System processing preserves exact supported meets but does not offer
+transactional rejection of a later unsupported row.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty and mixed supported systems, row ordering, a later unsupported
+inequality, source preservation, zero dimensions, excess declared dimensions
+and allocation failure ownership.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/addconstraints1.cc``;
+``tests/gridrefinementspec1.cc``; ``tests/gridoperationsfailure1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001279
+TITLE: Conservative refinement by linear constraints
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``refine_with_constraint(c)`` and ``refine_with_constraints(cs)`` shall
+intersect with every equality and produce empty for an inconsistent constant
+constraint. Other inequalities shall be ignored. Thus the result shall contain
+the concrete constrained set and shall never introduce points outside the
+entry grid. Input values shall be preserved. Excess declared input dimension
+shall throw ``std::invalid_argument`` before mutation, including an empty
+receiver or system.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void refine_with_constraint(const Constraint& c);
+
+   void refine_with_constraints(const Constraint_System& cs);
+<<<
+RATIONALE: >>>
+Conservative refinement can ignore unsupported half-spaces while still
+recognizing a false constant constraint.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with the conjunction of equalities and constant truth values; cross
+nonconstant inequalities, inconsistency, dimensions, source storage and cache
+histories.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/refinewithconstraints1.cc``;
+``tests/gridrefinementspec1.cc``; ``tests/gridoperationsfailure1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001280
+TITLE: Equality-constraint extraction and minimization
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``constraints()`` shall return an independently owned equality-constraint
+system defining the real affine hull of the receiver. Empty shall yield an
+inconsistent system, including when emptiness follows from incompatible proper
+congruences not previously normalized. ``minimized_constraints()`` shall
+return a minimal equality description of the same affine hull. Both shall
+preserve ambient dimension, receiver value and ownership, while normalization
+caches may change. The result shall be independent of storage, redundant rows
+and description history.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   Constraint_System constraints() const;
+
+   Constraint_System minimized_constraints() const;
+<<<
+RATIONALE: >>>
+Dropping proper congruences is correct only after any latent inconsistency has
+been resolved.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use consistent and inconsistent proper congruences, contradictions among
+equalities, unused coordinates, dense/sparse storage, all addition/refinement
+routes and both extraction methods. Check returned ownership and affine hulls
+with an independent equality oracle.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/constraints1.cc``;
+``tests/gridrefinementspec1.cc``; ``tests/gridoperationsfailure1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000042
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

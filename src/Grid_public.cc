@@ -1948,9 +1948,9 @@ PPL::Grid::simplify_using_context_assign(const Grid& y) {
 void
 PPL::Grid::affine_image(const Variable var,
                         const Linear_Expression& expr,
-                        Coefficient_traits::const_reference denominator) {
+                        Coefficient_traits::const_reference denominator_arg) {
   // The denominator cannot be zero.
-  if (denominator == 0) {
+  if (denominator_arg == 0) {
     throw_invalid_argument("affine_image(v, e, d)", "d == 0");
   }
 
@@ -1969,6 +1969,9 @@ PPL::Grid::affine_image(const Variable var,
   if (marked_empty()) {
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
 
   Coefficient_traits::const_reference expr_var = expr.coefficient(var);
 
@@ -2040,9 +2043,9 @@ void
 PPL::Grid::
 affine_preimage(const Variable var,
                 const Linear_Expression& expr,
-                Coefficient_traits::const_reference denominator) {
+                Coefficient_traits::const_reference denominator_arg) {
   // The denominator cannot be zero.
-  if (denominator == 0) {
+  if (denominator_arg == 0) {
     throw_invalid_argument("affine_preimage(v, e, d)", "d == 0");
   }
 
@@ -2062,6 +2065,9 @@ affine_preimage(const Variable var,
   if (marked_empty()) {
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
 
   Coefficient_traits::const_reference expr_var = expr.coefficient(var);
 
@@ -2184,11 +2190,14 @@ generalized_affine_image(const Variable var,
 
   PPL_ASSERT(relsym == EQUAL);
 
-  affine_image(var, expr, denominator);
-
   if (modulus == 0) {
+    affine_image(var, expr, denominator);
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(modulus_copy);
+  modulus_copy = modulus;
+  affine_image(var, expr, denominator);
 
   // Modulate dimension `var' according to `modulus'.
 
@@ -2202,11 +2211,11 @@ generalized_affine_image(const Variable var,
     return;
   }
 
-  if (modulus < 0) {
-    gen_sys.insert(parameter(-modulus * var));
+  if (modulus_copy < 0) {
+    gen_sys.insert(parameter(-modulus_copy * var));
   }
   else {
-    gen_sys.insert(parameter(modulus * var));
+    gen_sys.insert(parameter(modulus_copy * var));
   }
 
   normalize_divisors(gen_sys);
@@ -2300,6 +2309,10 @@ generalized_affine_preimage(const Variable var,
       return;
     }
 
+    PPL_DIRTY_TEMP_COEFFICIENT(denominator_copy);
+    PPL_DIRTY_TEMP_COEFFICIENT(modulus_copy);
+    denominator_copy = denominator;
+    modulus_copy = modulus;
     affine_image(var, inverse_expr, inverse_denominator);
     if (!generators_are_up_to_date()) {
       minimize();
@@ -2308,7 +2321,7 @@ generalized_affine_preimage(const Variable var,
       return;
     }
     PPL_DIRTY_TEMP_COEFFICIENT(inverse_modulus);
-    inverse_modulus = denominator * modulus;
+    inverse_modulus = denominator_copy * modulus_copy;
     gen_sys.insert(parameter(inverse_modulus*var, var_coefficient));
     normalize_divisors(gen_sys);
     clear_generators_minimized();
@@ -3162,7 +3175,14 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
         }
         continue;
       }
-      if (o == OVERFLOW_WRAPS && f_n != wrap_frequency) {
+      bool unique_wrap_period = (f_n == wrap_frequency);
+      if (o == OVERFLOW_WRAPS && !unique_wrap_period
+          && f_n > wrap_frequency) {
+        PPL_DIRTY_TEMP_COEFFICIENT(period_remainder);
+        period_remainder = f_n % wrap_frequency;
+        unique_wrap_period = (period_remainder == 0);
+      }
+      if (o == OVERFLOW_WRAPS && !unique_wrap_period) {
         // We know that `x' is not a constant, so, if overflow wraps,
         // `x' may wrap to a value modulo the `wrap_frequency'.
         add_grid_generator(parameter(wrap_frequency * x));
@@ -3183,9 +3203,12 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
           v_n *= inverse;
           v_n %= f_n;
         }
+        if (o == OVERFLOW_WRAPS && f_n != wrap_frequency) {
+          v_n %= wrap_frequency;
+        }
         if (r == UNSIGNED && v_n < 0) {
           // `v_n' is the value closest to 0 and may be negative.
-          v_n += f_n;
+          v_n += wrap_frequency;
         }
         else if (o == OVERFLOW_WRAPS && v_n > max_value) {
           v_n -= wrap_frequency;
@@ -3193,8 +3216,7 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
         else if (o == OVERFLOW_WRAPS && v_n < min_value) {
           v_n += wrap_frequency;
         }
-        unconstrain(x);
-        add_constraint(x == v_n);
+        affine_image(x, Linear_Expression(v_n));
       }
     }
     return;

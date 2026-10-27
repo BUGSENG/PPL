@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // From congruences.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 concatenate_congruence_defined_grids() {
   Variable B(1);
@@ -59,6 +62,9 @@ concatenate_congruence_defined_grids() {
 }
 
 // First grid empty.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 empty_first_grid_makes_concatenation_empty() {
   Variable A(0);
@@ -87,6 +93,9 @@ empty_first_grid_makes_concatenation_empty() {
 }
 
 // Second grid empty.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 empty_second_grid_makes_concatenation_empty() {
   Variable A(0);
@@ -115,6 +124,9 @@ empty_second_grid_makes_concatenation_empty() {
 }
 
 // First grid a universe.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 concatenate_free_prefix_with_generator_lattice() {
   Variable A(0);
@@ -151,6 +163,9 @@ concatenate_free_prefix_with_generator_lattice() {
 }
 
 // From generators.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 concatenate_generator_defined_grids() {
   Variable A(0);
@@ -194,6 +209,9 @@ concatenate_generator_defined_grids() {
 }
 
 // First grid empty via the congruence system.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 latent_empty_first_grid_makes_concatenation_empty() {
   Variable A(0);
@@ -220,6 +238,9 @@ latent_empty_first_grid_makes_concatenation_empty() {
 }
 
 // Second grid empty via the congruence system.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 latent_empty_second_grid_makes_concatenation_empty() {
   Variable A(0);
@@ -246,6 +267,9 @@ latent_empty_second_grid_makes_concatenation_empty() {
 }
 
 // Zero dimension universe.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 zero_dimensional_universe_is_left_concatenation_identity() {
   Variable A(0);
@@ -272,6 +296,9 @@ zero_dimensional_universe_is_left_concatenation_identity() {
 }
 
 // Zero dimension empty.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 zero_dimensional_empty_annihilates_concatenation() {
   Variable A(0);
@@ -298,6 +325,9 @@ zero_dimensional_empty_annihilates_concatenation() {
 
 #if 0
 // Space dimension exception.
+/*! concatenate1 behavior checks.
+ * @verifies PPL-SPEC-001297
+ */
 bool
 concatenation_rejects_dimension_capacity_overflow() {
   Grid gr1(7);

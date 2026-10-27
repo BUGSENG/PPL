@@ -38,10 +38,11 @@ namespace PPL = Parma_Polyhedra_Library;
 PPL::Constraint_System::Constraint_System(const Congruence_System& cgs,
                                           const Representation r)
   : sys(NECESSARILY_CLOSED, cgs.space_dimension(), r) {
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); i != cgs_end; ++i) {
-    if (i->is_equality()) {
-      Constraint tmp(*i);
+  const dimension_type num_rows = cgs.num_rows();
+  for (dimension_type i = 0; i < num_rows; ++i) {
+    const Congruence& cg = cgs[i];
+    if (cg.is_equality() && !cg.is_tautological()) {
+      Constraint tmp(cg);
       insert(tmp, Recycle_Input());
     }
   }

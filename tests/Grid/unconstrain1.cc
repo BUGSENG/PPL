@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 single_coordinate_forgetting_preserves_empty_grid() {
   Variable A(0);
@@ -41,6 +44,9 @@ single_coordinate_forgetting_preserves_empty_grid() {
   return ok;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 coordinate_set_forgetting_preserves_empty_grid() {
   Variable A(0);
@@ -60,6 +66,9 @@ coordinate_set_forgetting_preserves_empty_grid() {
   return ok;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 single_coordinate_forgetting_preserves_other_integrality() {
   Variable A(0);
@@ -82,6 +91,9 @@ single_coordinate_forgetting_preserves_other_integrality() {
   return ok;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 coordinate_set_forgetting_preserves_other_integrality() {
   Variable A(0);
@@ -105,6 +117,9 @@ coordinate_set_forgetting_preserves_other_integrality() {
   return ok;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 empty_selection_preserves_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
@@ -122,6 +137,9 @@ empty_selection_preserves_zero_dimensional_empty_grid() {
   return ok;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 empty_selection_preserves_zero_dimensional_universe() {
   Grid gr(0);
@@ -139,6 +157,9 @@ empty_selection_preserves_zero_dimensional_universe() {
   return ok;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 single_coordinate_forgetting_rejects_out_of_range_variable() {
   try {
@@ -160,6 +181,9 @@ single_coordinate_forgetting_rejects_out_of_range_variable() {
   return false;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 coordinate_set_forgetting_rejects_out_of_range_variable() {
   try {
@@ -182,6 +206,9 @@ coordinate_set_forgetting_rejects_out_of_range_variable() {
   return false;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 forget_multiple_coordinates_preserves_unselected_congruences() {
   Variable A(0);
@@ -213,6 +240,9 @@ forget_multiple_coordinates_preserves_unselected_congruences() {
   return ok;
 }
 
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 coordinate_set_forgetting_rejects_oversized_highest_variable() {
   try {
@@ -237,6 +267,9 @@ coordinate_set_forgetting_rejects_oversized_highest_variable() {
 
 // Eliminating B leaves A+C=4/3+2Z: the projected parameter steps
 // are 2 and 6, and the continuous line has A+C=0.
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 rational_relational_projection_preserves_sum_period() {
   const Variable A(0), B(1), C(2);
@@ -259,6 +292,9 @@ rational_relational_projection_preserves_sum_period() {
 
 // Projecting the lattice steps (2,0),(1,3) onto retained (B,D)
 // leaves D=4/5+3Z and 15B-5D=2+30Z.
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 sparse_coordinate_forgetting_preserves_coupled_residue_frame() {
   const Variable A(0), B(1), C(2), D(3);
@@ -283,6 +319,9 @@ sparse_coordinate_forgetting_preserves_coupled_residue_frame() {
 
 // Existentially forgetting contradictory coordinates cannot turn an
 // empty grid into a nonempty cylinder.  No query minimizes the input first.
+/*! unconstrain1 behavior checks.
+ * @verifies PPL-SPEC-001286
+ */
 bool
 forgetting_contradictory_coordinates_preserves_latent_emptiness() {
   const Variable A(0), B(1), C(2);

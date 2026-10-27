@@ -24,6 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Two grids each with one point and two lines
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 join_affine_plane_grids_from_points_and_lines() {
   Variable B(1);
@@ -56,6 +60,10 @@ join_affine_plane_grids_from_points_and_lines() {
 }
 
 // Two universe grids.
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 join_of_universes_is_universe() {
   Grid gr1(3);
@@ -75,6 +83,10 @@ join_of_universes_is_universe() {
 }
 
 // Second grid universe.
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 joining_generator_grid_into_universe_preserves_universe() {
   Variable A(0);
@@ -105,6 +117,10 @@ joining_generator_grid_into_universe_preserves_universe() {
 }
 
 // Inserting a parameter.
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 joining_parameter_generator_preserves_discrete_axis() {
   Variable A(0);
@@ -140,6 +156,10 @@ joining_parameter_generator_preserves_discrete_axis() {
 }
 
 // Out-of-date generators in the first grid.
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 join_updates_stale_left_generator_system() {
   Variable A(0);
@@ -174,6 +194,10 @@ join_updates_stale_left_generator_system() {
 }
 
 // Out-of-date generators in the second grid.
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 join_updates_stale_right_generator_system() {
   Variable A(0);
@@ -208,6 +232,10 @@ join_updates_stale_right_generator_system() {
 }
 
 // Space dimension exception.
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 grid_join_rejects_dimension_mismatch() {
   Variable A(0);
@@ -237,6 +265,10 @@ grid_join_rejects_dimension_mismatch() {
 }
 
 // Out-of-date generators in the first grid, which is empty.
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 join_discovers_latent_empty_left_grid() {
   Variable A(0);
@@ -268,6 +300,10 @@ join_discovers_latent_empty_left_grid() {
 // Based on an example in a paper by Muller-Olm and Seidl in SAS 2005
 // Here there is an input and output version of each variable
 // A, B being input and A1, B1 the output.
+/*! upperbound1 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 procedure_input_output_join_matches_documented_lattice_invariant() {
   Variable A(0);

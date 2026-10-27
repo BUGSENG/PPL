@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! fromoctagonalshape1 behavior checks.
+ * @verifies PPL-SPEC-001314
+ */
 bool
 octagon_conversion_retains_affine_equality() {
   Variable A(0);
@@ -47,6 +50,9 @@ octagon_conversion_retains_affine_equality() {
   return ok;
 }
 
+/*! fromoctagonalshape1 behavior checks.
+ * @verifies PPL-SPEC-001314
+ */
 bool
 inconsistent_octagon_converts_to_empty_grid() {
   Variable A(0);

@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Initially empty.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_ignores_empty_previous_grid() {
   Variable A(0);
@@ -49,6 +52,9 @@ congruence_widening_ignores_empty_previous_grid() {
 }
 
 // Empty after minimization.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_discovers_empty_previous_grid() {
   Variable A(0);
@@ -76,6 +82,9 @@ congruence_widening_discovers_empty_previous_grid() {
 }
 
 // Both empty.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_preserves_both_empty_grids() {
   Variable A(0);
@@ -102,6 +111,9 @@ congruence_widening_preserves_both_empty_grids() {
 }
 
 // An equality that becomes a congruence.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_drops_equality_that_became_periodic() {
   Variable A(0);
@@ -131,6 +143,9 @@ congruence_widening_drops_equality_that_became_periodic() {
 }
 
 // Keep all congruences.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_preserves_stable_congruences() {
   Variable A(0);
@@ -162,6 +177,9 @@ congruence_widening_preserves_stable_congruences() {
 }
 
 // Keep some congruences.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_keeps_only_stable_congruences() {
   Variable A(0);
@@ -196,6 +214,9 @@ congruence_widening_keeps_only_stable_congruences() {
 }
 
 // Already minimized.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_reuses_minimized_systems() {
   Variable A(0);
@@ -229,6 +250,9 @@ congruence_widening_reuses_minimized_systems() {
 }
 
 // Both universe.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_preserves_universe_grids() {
   Grid gr1(5);
@@ -250,6 +274,9 @@ congruence_widening_preserves_universe_grids() {
 }
 
 // Widening when increasing to universe.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_can_reach_universe() {
   Variable A(0);
@@ -275,6 +302,9 @@ congruence_widening_can_reach_universe() {
 }
 
 // Tokens.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_consumes_postponement_token() {
   using namespace IO_Operators;
@@ -307,6 +337,9 @@ congruence_widening_consumes_postponement_token() {
 }
 
 // Zero dimension.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_preserves_zero_dimensional_universe() {
   Grid gr1(0);
@@ -329,6 +362,9 @@ congruence_widening_preserves_zero_dimensional_universe() {
 }
 
 // First case of Example 8 in Section 6 of [BagnaraDHMZ05TR].
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_preserves_five_a_plus_b_integrality() {
   Variable A(0);
@@ -359,6 +395,9 @@ congruence_widening_preserves_five_a_plus_b_integrality() {
 }
 
 // Second case in Example 8 in Section 6 of [BagnaraDHMZ05TR].
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_preserves_nine_a_plus_b_integrality() {
   Variable A(0);
@@ -389,6 +428,9 @@ congruence_widening_preserves_nine_a_plus_b_integrality() {
 }
 
 // First case in Example 9 in Section 6 of [BagnaraDHMZ05TR].
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_keeps_shared_coordinate_parity() {
   Variable A(0);
@@ -419,6 +461,9 @@ congruence_widening_keeps_shared_coordinate_parity() {
 }
 
 // Second case in Example 9 in Section 6 of [BagnaraDHMZ05TR]
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_recognizes_equivalent_scaled_parity() {
   Variable A(0);
@@ -449,6 +494,9 @@ congruence_widening_recognizes_equivalent_scaled_parity() {
 }
 
 // Congruences and equalities.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_keeps_shared_difference_equality() {
   Variable A(0);
@@ -479,6 +527,9 @@ congruence_widening_keeps_shared_difference_equality() {
 }
 
 // From generators.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_from_rational_generators() {
   Variable A(0);
@@ -512,6 +563,9 @@ congruence_widening_from_rational_generators() {
 
 
 // Space dimension exception.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_rejects_dimension_mismatch() {
   Variable A(0);
@@ -543,6 +597,9 @@ congruence_widening_rejects_dimension_mismatch() {
 }
 
 // Minimizing the first congruence system finds the empty grid.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_detects_empty_target_during_minimization() {
   Variable A(0);
@@ -602,6 +659,9 @@ stationary_plane(bool keep_a, bool keep_b) {
 // All of the current congruences survive when the only growth is that one
 // previously periodic coordinate becomes free. C==5 and the other period
 // stay identical; no widening token should be consumed.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_keeps_stationary_pivots_when_another_coordinate_is_free() {
   for (bool keep_a : {false, true})
@@ -622,6 +682,9 @@ congruence_widening_keeps_stationary_pivots_when_another_coordinate_is_free() {
 // With the same affine hull, freeing every periodic coordinate retains just
 // C==5. This checks the all-selected result even if no proper congruence is
 // left in the receiver.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_keeps_a_stationary_affine_hull_without_periods() {
   for (bool old_generators : {false, true}) {
@@ -640,6 +703,9 @@ congruence_widening_keeps_a_stationary_affine_hull_without_periods() {
 // but is not stable. Tokens delay precisely this extrapolation; once they
 // are gone both changing periods are removed. Further stationary calls do
 // not consume a newly supplied token.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_tokens_delay_period_loss_and_then_remain_stationary() {
   for (unsigned initial : {0U, 1U, 2U}) {
@@ -666,6 +732,9 @@ congruence_widening_tokens_delay_period_loss_and_then_remain_stationary() {
 
 // One stable diagonal period remains while a different one changes; the
 // widening is sensitive to lattice pivots rather than just affine rank.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_retains_the_independent_unchanged_period() {
   for (bool keep_a : {false, true})
@@ -687,6 +756,9 @@ congruence_widening_retains_the_independent_unchanged_period() {
 
 // Self-aliasing is valid for this widening. The receiver's equivalent
 // congruence/generator caches must not cause loss of periods or tokens.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_self_alias_is_stationary_after_representation_queries() {
   for (bool generators : {false, true}) {
@@ -704,6 +776,9 @@ congruence_widening_self_alias_is_stationary_after_representation_queries() {
 
 // Equal grids must be stationary for the widening, including when their
 // caches originated in different public representations.
+/*! widening1 behavior checks.
+ * @verifies PPL-SPEC-001307
+ */
 bool
 congruence_widening_is_stationary_across_equivalent_public_representations() {
   for (bool current_generators : {false, true})

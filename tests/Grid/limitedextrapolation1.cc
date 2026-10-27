@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Initially empty.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_empty_argument_preserves_larger_grid() {
   Variable A(0);
@@ -49,6 +52,9 @@ limited_congruence_extrapolation_empty_argument_preserves_larger_grid() {
 }
 
 // Empty after minimization.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_latent_empty_argument_preserves_larger_grid() {
   Variable A(0);
@@ -76,6 +82,9 @@ limited_congruence_extrapolation_latent_empty_argument_preserves_larger_grid() {
 }
 
 // Equivalent of just widening.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_without_effective_limits_matches_widening() {
   Variable A(0);
@@ -105,6 +114,9 @@ limited_congruence_extrapolation_without_effective_limits_matches_widening() {
 }
 
 // Keep all congruences, including a limiting congruence.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_retains_all_applicable_limiting_congruences() {
   Variable A(0);
@@ -136,6 +148,9 @@ limited_congruence_extrapolation_retains_all_applicable_limiting_congruences() {
 }
 
 // Keep some congruences.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_retains_selected_limiting_congruences() {
   Variable A(0);
@@ -168,6 +183,9 @@ limited_congruence_extrapolation_retains_selected_limiting_congruences() {
 }
 
 // Both universe.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_preserves_universe_grids() {
   Variable E(4);
@@ -190,6 +208,9 @@ limited_congruence_extrapolation_preserves_universe_grids() {
 }
 
 // Keeping many limiting congruences.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_retains_multiple_limiting_congruences() {
   Variable A(0);
@@ -221,6 +242,9 @@ limited_congruence_extrapolation_retains_multiple_limiting_congruences() {
 }
 
 // Tokens.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_consumes_postponement_token() {
   Variable A(0);
@@ -256,6 +280,9 @@ limited_congruence_extrapolation_consumes_postponement_token() {
 }
 
 // 0 tokens.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_zero_tokens_perform_extrapolation() {
   Variable A(0);
@@ -291,6 +318,9 @@ limited_congruence_extrapolation_zero_tokens_perform_extrapolation() {
 }
 
 // Zero dimension.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_preserves_zero_dimensional_universe() {
   Grid gr1(0);
@@ -314,6 +344,9 @@ limited_congruence_extrapolation_preserves_zero_dimensional_universe() {
 }
 
 // Congruences and equalities.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_combines_equalities_with_limiting_congruences() {
   Variable A(0);
@@ -346,6 +379,9 @@ limited_congruence_extrapolation_combines_equalities_with_limiting_congruences()
 }
 
 // From generators, with a limiting equality.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_uses_limiting_equality_on_generator_input() {
   Variable A(0);
@@ -379,6 +415,9 @@ limited_congruence_extrapolation_uses_limiting_equality_on_generator_input() {
 }
 
 // Exception due to space dimensions of grids.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_rejects_grid_dimension_mismatch() {
   Variable A(0);
@@ -411,6 +450,9 @@ limited_congruence_extrapolation_rejects_grid_dimension_mismatch() {
 }
 
 // Exception due to space dimension of congruence system.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_rejects_oversized_limiting_system() {
   Variable A(0);
@@ -443,6 +485,9 @@ limited_congruence_extrapolation_rejects_oversized_limiting_system() {
 }
 
 // Limit with an empty congruence system.
+/*! limitedextrapolation1 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_empty_limiting_system_performs_widening() {
   Variable A(0);

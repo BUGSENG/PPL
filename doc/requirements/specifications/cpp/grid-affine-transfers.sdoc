@@ -1,0 +1,642 @@
+[DOCUMENT]
+TITLE: C++ rational-grid affine transfers
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001287
+TITLE: Exact rational affine image
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``affine_image(var, expr, denominator)`` shall assign the exact image under
+:math:`x'_v=e(x)/d`, with all other coordinates unchanged. ``denominator``
+defaults to one. The entry denominator value shall be used even when borrowed
+from a receiver-owned congruence or generator. External expression and scalar
+values shall be preserved. Zero denominator, an invalid target index or excess
+expression dimension shall throw ``std::invalid_argument`` before mutation,
+including empty receivers.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void affine_image(Variable var,
+                     const Linear_Expression& expr,
+                     Coefficient_traits::const_reference denominator
+                     = Coefficient_one());
+<<<
+RATIONALE: >>>
+An affine transformation maps supporting points, integer parameters and real
+directions exactly; entry scalar capture prevents descriptor invalidation from
+changing the transformation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent rational generator transformations for invertible and singular
+maps, negative denominators, all cache histories, borrowed scalar owners, zero
+values and dimension rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/affineimage1.cc``;
+``tests/Grid/affineimage2.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridaffineborrow1.cc``; ``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000044
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001288
+TITLE: Exact rational affine preimage
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``affine_preimage(var, expr, denominator)`` shall assign exactly the set of
+:math:`x` whose image under :math:`x'_v=e(x)/d`, with other coordinates
+unchanged, belongs to the entry receiver. ``denominator`` defaults to one. It
+shall use the entry denominator value even when borrowed from receiver-owned
+descriptions, and preserve external inputs. Zero denominator, invalid target
+index or excess expression dimension shall throw ``std::invalid_argument``
+before mutation, including empty receivers.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void affine_preimage(Variable var,
+                        const Linear_Expression& expr,
+                        Coefficient_traits::const_reference denominator
+                          = Coefficient_one());
+<<<
+RATIONALE: >>>
+Substitution in congruences computes inverse images even when the
+transformation is singular.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independently substituted congruences, invertible/singular maps,
+constants, negative denominators, fractional phases, borrowed scalars and
+invalid arguments under every cache history.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/affinepreimage1.cc``;
+``tests/Grid/affinepreimage2.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridaffineborrow1.cc``; ``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000044
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001289
+TITLE: Generalized variable affine image
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For ``EQUAL``, ``generalized_affine_image(var, relsym, expr, denominator,
+modulus)`` shall assign the exact relational image under :math:`x'_v=e(x)/d+m
+k`, :math:`k\in\mathbb Z`, with other coordinates unchanged. Zero modulus
+shall mean ordinary affine image; either sign of a nonzero modulus shall
+denote the same period. Defaults are denominator one and modulus zero.
+Borrowed scalars shall use their entry values. For an ordered inequality and
+zero modulus, it shall conservatively cylindrify the target. ``NOT_EQUAL`` and
+ordered relations with nonzero modulus are unsupported and shall throw
+``std::invalid_argument`` when processed; marked-empty early return may
+precede these relation checks. Zero denominator and dimension errors shall be
+rejected before mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void
+   generalized_affine_image(Variable var,
+                            Relation_Symbol relsym,
+                            const Linear_Expression& expr,
+                            Coefficient_traits::const_reference denominator
+                            = Coefficient_one(),
+                            Coefficient_traits::const_reference modulus
+                            = Coefficient_zero());
+<<<
+RATIONALE: >>>
+An integer target period represents modular nondeterminism; ignoring an
+ordered bound still gives a sound coarse grid abstraction.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent rational image generators plus the target period, signed and
+zero moduli, singular maps, borrowed denominators/moduli, inequality
+cylindrification and rejection controls.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/generalizedaffineimage1.cc``;
+``tests/Grid/generalizedaffineimage2.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridaffineborrow1.cc``; ``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000044
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001290
+TITLE: Generalized variable affine preimage
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``generalized_affine_preimage(var, relsym, expr, denominator, modulus)`` shall
+assign the exact inverse relational image for the ``EQUAL`` relation in [LINK:
+PPL-SPEC-001289]. Defaults, modulus sign, borrowed entry values and rejection
+scope shall be the same. Ordered inequalities with zero modulus shall
+conservatively cylindrify the target coordinate of the entry receiver.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void
+   generalized_affine_preimage(Variable var,
+                               Relation_Symbol relsym,
+                               const Linear_Expression& expr,
+                               Coefficient_traits::const_reference denominator
+                               = Coefficient_one(),
+                               Coefficient_traits::const_reference modulus
+                               = Coefficient_zero());
+<<<
+RATIONALE: >>>
+Inverse modular substitution must retain both denominator and modulus until
+the induced inverse period has been formed.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check rational range and congruence substitution independently for unit,
+negative, nonunit and zero target coefficients, signed moduli, singular
+preimages, borrowed scalar owners and relation/dimension errors.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/generalizedaffinepreimage1.cc``;
+``tests/Grid/generalizedaffinepreimage2.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridaffineborrow1.cc``;
+``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000044
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001291
+TITLE: Generalized expression affine image
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For ``EQUAL``, ``generalized_affine_image(lhs, relsym, rhs, modulus)`` shall
+assign the exact image of the relation :math:`lhs(x')-rhs(x)\in m\mathbb Z`,
+where the coordinates with nonzero coefficients in ``lhs`` may change
+simultaneously and all other coordinates are unchanged. Zero modulus means
+equality and is the default; modulus sign is immaterial. Constant ``lhs``
+shall constrain the old state without assigning a coordinate. The modulus
+shall use its entry value even if borrowed. Ordered inequalities with zero
+modulus shall conservatively cylindrify the assigned coordinates.
+``NOT_EQUAL`` or an ordered relation with nonzero modulus shall be rejected
+when processed; marked-empty early return may precede relation checks. Excess
+expression dimensions shall throw ``std::invalid_argument`` before mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void
+   generalized_affine_image(const Linear_Expression& lhs,
+                            Relation_Symbol relsym,
+                            const Linear_Expression& rhs,
+                            Coefficient_traits::const_reference modulus
+                            = Coefficient_zero());
+<<<
+RATIONALE: >>>
+The expression overload is a simultaneous relation, so it must preserve the
+pre-update meaning of the right-hand side.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent projected generator/range calculations for overlapping and
+disjoint expression supports, constant sides, signed/zero moduli, borrowed
+moduli, inequality cylindrification and invalid dimensions.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/generalizedaffineimage3.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridaffineborrow1.cc``;
+``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000044
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001292
+TITLE: Generalized expression affine preimage
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``generalized_affine_preimage(lhs, relsym, rhs, modulus)`` shall assign the
+exact inverse relational image of ``EQUAL`` as defined in [LINK:
+PPL-SPEC-001291]. Assigned coordinates are those occurring in ``lhs``; all
+others are shared between old and new states. Default modulus, sign, borrowed
+entry-value and rejection rules shall be the same. Ordered inequalities with
+zero modulus shall conservatively cylindrify those coordinates of the entry
+receiver.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void
+   generalized_affine_preimage(const Linear_Expression& lhs,
+                               Relation_Symbol relsym,
+                               const Linear_Expression& rhs,
+                               Coefficient_traits::const_reference modulus
+                               = Coefficient_zero());
+<<<
+RATIONALE: >>>
+The inverse relation constrains the old right-hand-side value by the possible
+new left-hand-side values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent rational range and congruence calculations for both expression
+supports, constant cases, signed periods, borrowed moduli, inequalities and
+dimension/relation rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/generalizedaffinepreimage3.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridaffineborrow1.cc``;
+``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000044
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001293
+TITLE: Bounded affine image abstraction
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``bounded_affine_image(var, lb_expr, ub_expr, denominator)`` shall return the
+cylindrification of the entry receiver in ``var``, preserving ambient
+dimension and its projection on all other coordinates. This is a conservative
+abstraction of the bounded affine image; it need not detect infeasible bounds
+or retain equal bounds. The denominator defaults to one. Zero denominator,
+invalid target or excess dimension of either bound shall throw
+``std::invalid_argument`` before mutation, including empty.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void bounded_affine_image(Variable var,
+                             const Linear_Expression& lb_expr,
+                             const Linear_Expression& ub_expr,
+                             Coefficient_traits::const_reference denominator
+                             = Coefficient_one());
+<<<
+RATIONALE: >>>
+The Grid interface deliberately uses a coarse forgetting operation for bounded
+assignments.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check equality with independently projected grids for equal, reversed,
+constant and variable bounds, either denominator sign, empty inputs and each
+invalid bound/target/denominator.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/boundedaffineimage1.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridaffineborrow1.cc``;
+``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001294
+TITLE: Bounded affine preimage abstraction
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``bounded_affine_preimage(var, lb_expr, ub_expr, denominator)`` shall return
+the cylindrification of the entry receiver in ``var``. It shall preserve
+dimension and all restrictions among other coordinates, and conservatively
+contain the concrete bounded-relation preimage. It need not detect infeasible
+bounds. Default and rejection rules shall be as in [LINK: PPL-SPEC-001293].
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void bounded_affine_preimage(Variable var,
+                                const Linear_Expression& lb_expr,
+                                const Linear_Expression& ub_expr,
+                                Coefficient_traits::const_reference denominator
+                                = Coefficient_one());
+<<<
+RATIONALE: >>>
+Forgetting the updated coordinate is sound for the bounded preimage even when
+sharper relational information could be computed.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with independent projection and free-coordinate restoration for
+equal/reversed bounds, singular cases, empty and invalid arguments.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/boundedaffinepreimage1.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridaffineborrow1.cc``;
+``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

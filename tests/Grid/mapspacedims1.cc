@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Empty grid, empty mapping.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 empty_mapping_preserves_emptiness_while_removing_dimensions() {
   Partial_Function function;
@@ -45,6 +48,9 @@ empty_mapping_preserves_emptiness_while_removing_dimensions() {
 }
 
 // Mapping all dimensions.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 permute_all_grid_coordinates() {
   Variable A(0);
@@ -81,6 +87,9 @@ permute_all_grid_coordinates() {
 }
 
 // Mapping all dimensions, with overlap.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 cyclic_mapping_handles_overlapping_source_and_target_indices() {
   Variable A(0);
@@ -115,6 +124,9 @@ cyclic_mapping_handles_overlapping_source_and_target_indices() {
 }
 
 // Mapping more dimensions than there are in the grid.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 mapping_ignores_source_indices_beyond_grid_dimension() {
   Variable A(0);
@@ -148,6 +160,9 @@ mapping_ignores_source_indices_beyond_grid_dimension() {
 }
 
 // Mapping all dimensions to themselves.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 identity_coordinate_mapping_preserves_grid() {
   Variable A(0);
@@ -177,6 +192,9 @@ identity_coordinate_mapping_preserves_grid() {
 }
 
 // Mapping all additional dimensions (in the mapping) to themselves.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 coordinate_swap_ignores_extra_identity_pairs() {
   Variable A(0);
@@ -213,6 +231,9 @@ coordinate_swap_ignores_extra_identity_pairs() {
 }
 
 // Mapping new dimensions over existing ones.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 partial_mapping_discards_unmapped_coordinates() {
   Variable A(0);
@@ -246,6 +267,9 @@ partial_mapping_discards_unmapped_coordinates() {
 }
 
 // Mapping away a dimension in an empty grid.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 partial_mapping_preserves_empty_grid() {
   Partial_Function function;
@@ -268,6 +292,9 @@ partial_mapping_preserves_empty_grid() {
 
 // A minimized grid in which the point contains factors and the
 // divisor is greater than one.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 map_rational_point_after_generator_minimization() {
   Variable A(0);
@@ -300,6 +327,9 @@ map_rational_point_after_generator_minimization() {
 }
 
 // The zero-dimensional universe is unchanged by an empty mapping.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 empty_mapping_preserves_zero_dimensional_universe() {
   Partial_Function function;
@@ -316,6 +346,9 @@ empty_mapping_preserves_zero_dimensional_universe() {
 }
 
 // The zero-dimensional empty grid is unchanged by an empty mapping.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 empty_mapping_preserves_zero_dimensional_empty_grid() {
   Partial_Function function;
@@ -332,6 +365,9 @@ empty_mapping_preserves_zero_dimensional_empty_grid() {
 }
 
 // Removing all dimensions from a nonempty generator description.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 empty_mapping_projects_nonempty_generators_to_zero_dimensions() {
   Variable A(0);
@@ -355,6 +391,9 @@ empty_mapping_projects_nonempty_generators_to_zero_dimensions() {
 }
 
 // A feasible congruence description with generators still out of date.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 empty_mapping_updates_feasible_congruence_only_grid() {
   Variable A(0);
@@ -375,6 +414,9 @@ empty_mapping_updates_feasible_congruence_only_grid() {
 }
 
 // Contradictory congruences whose emptiness has not yet been detected.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 empty_mapping_detects_latent_inconsistent_congruences() {
   Variable A(0);
@@ -397,6 +439,9 @@ empty_mapping_detects_latent_inconsistent_congruences() {
 }
 
 // A parameter wholly in a removed dimension disappears under projection.
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 projected_parameter_in_removed_coordinate_disappears() {
   Variable A(0);
@@ -498,6 +543,9 @@ check_literal_coordinate_mapping(
   return true;
 }
 
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 swap_preserves_coupled_cosets_and_the_real_axis() {
   const Coordinate_Row mapping = {{1, 0, 2, 3}};
@@ -507,6 +555,9 @@ swap_preserves_coupled_cosets_and_the_real_axis() {
   return check_literal_coordinate_mapping(mapping, 4, rows);
 }
 
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 three_cycle_moves_two_periods_and_their_sum_together() {
   const Coordinate_Row mapping = {{1, 2, 0, 3}};
@@ -516,6 +567,9 @@ three_cycle_moves_two_periods_and_their_sum_together() {
   return check_literal_coordinate_mapping(mapping, 4, rows);
 }
 
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 projection_preserves_the_correlation_with_a_removed_coordinate() {
   const Coordinate_Row mapping = {{-1, 0, 1, 2}};
@@ -525,6 +579,9 @@ projection_preserves_the_correlation_with_a_removed_coordinate() {
   return check_literal_coordinate_mapping(mapping, 3, rows);
 }
 
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 projecting_the_free_axis_preserves_both_lattice_parameters() {
   const Coordinate_Row mapping = {{0, 1, 2, -1}};
@@ -534,6 +591,9 @@ projecting_the_free_axis_preserves_both_lattice_parameters() {
   return check_literal_coordinate_mapping(mapping, 3, rows);
 }
 
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 projection_of_coprime_periods_has_unit_sum_frequency() {
   const Coordinate_Row mapping = {{-1, -1, 0, -1}};
@@ -543,6 +603,9 @@ projection_of_coprime_periods_has_unit_sum_frequency() {
   return check_literal_coordinate_mapping(mapping, 1, rows);
 }
 
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 projecting_all_discrete_axes_leaves_the_real_line() {
   const Coordinate_Row mapping = {{-1, -1, -1, 0}};
@@ -552,6 +615,9 @@ projecting_all_discrete_axes_leaves_the_real_line() {
   return check_literal_coordinate_mapping(mapping, 1, rows);
 }
 
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 projecting_the_sum_axis_leaves_independent_rational_cosets() {
   const Coordinate_Row mapping = {{0, 1, -1, -1}};
@@ -561,6 +627,9 @@ projecting_the_sum_axis_leaves_independent_rational_cosets() {
   return check_literal_coordinate_mapping(mapping, 2, rows);
 }
 
+/*! mapspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001300
+ */
 bool
 projecting_every_axis_preserves_nonemptiness_in_zero_dimensions() {
   const Coordinate_Row mapping = {{-1, -1, -1, -1}};

@@ -30,6 +30,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Initially empty.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_empty_argument_preserves_larger_grid() {
   Variable A(0);
@@ -55,6 +58,9 @@ limited_default_extrapolation_empty_argument_preserves_larger_grid() {
 }
 
 // Empty after minimization.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_latent_empty_argument_preserves_larger_grid() {
   Variable A(0);
@@ -82,6 +88,9 @@ limited_default_extrapolation_latent_empty_argument_preserves_larger_grid() {
 }
 
 // Equivalent of just widening.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_without_effective_limits_matches_widening() {
   Variable A(0);
@@ -111,6 +120,9 @@ limited_default_extrapolation_without_effective_limits_matches_widening() {
 }
 
 // Keep all congruences, including a limiting congruence.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_retains_all_applicable_limiting_congruences() {
   Variable A(0);
@@ -142,6 +154,9 @@ limited_default_extrapolation_retains_all_applicable_limiting_congruences() {
 }
 
 // Keep some congruences.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_retains_selected_limiting_congruences() {
   Variable A(0);
@@ -174,6 +189,9 @@ limited_default_extrapolation_retains_selected_limiting_congruences() {
 }
 
 // Both universe.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_preserves_universe_grids() {
   Variable E(4);
@@ -196,6 +214,9 @@ limited_default_extrapolation_preserves_universe_grids() {
 }
 
 // Keeping many limiting congruences.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_retains_multiple_limiting_congruences() {
   Variable A(0);
@@ -227,6 +248,9 @@ limited_default_extrapolation_retains_multiple_limiting_congruences() {
 }
 
 // Tokens.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_consumes_postponement_token() {
   Variable A(0);
@@ -262,6 +286,9 @@ limited_default_extrapolation_consumes_postponement_token() {
 }
 
 // 0 tokens.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_zero_tokens_perform_extrapolation() {
   Variable A(0);
@@ -297,6 +324,9 @@ limited_default_extrapolation_zero_tokens_perform_extrapolation() {
 }
 
 // Zero dimension.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_preserves_zero_dimensional_universe() {
   Grid gr1(0);
@@ -320,6 +350,9 @@ limited_default_extrapolation_preserves_zero_dimensional_universe() {
 }
 
 // Congruences and equalities.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_combines_equalities_with_limiting_congruences() {
   Variable A(0);
@@ -352,6 +385,9 @@ limited_default_extrapolation_combines_equalities_with_limiting_congruences() {
 }
 
 // From generators, with a limiting equality.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_uses_limiting_equality_on_generator_input() {
   Variable A(0);
@@ -385,6 +421,9 @@ limited_default_extrapolation_uses_limiting_equality_on_generator_input() {
 }
 
 // Exception due to space dimensions of grids.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_rejects_grid_dimension_mismatch() {
   Variable A(0);
@@ -417,6 +456,9 @@ limited_default_extrapolation_rejects_grid_dimension_mismatch() {
 }
 
 // Exception due to space dimension of congruence system.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_rejects_oversized_limiting_system() {
   Variable A(0);
@@ -449,6 +491,9 @@ limited_default_extrapolation_rejects_oversized_limiting_system() {
 }
 
 // Limit with an empty congruence system.
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_default_extrapolation_empty_limiting_system_performs_widening() {
   Variable A(0);
@@ -551,6 +596,9 @@ literal_widening_limit_text(const Congruence_System& limits) {
   return output.str();
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_dispatched_grid_only_valid_limits_retain_literal_residue_classes() {
   for (bool keep_a : {false,true})
@@ -569,6 +617,9 @@ limited_dispatched_grid_only_valid_limits_retain_literal_residue_classes() {
   return true;
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_dispatched_grid_tokens_delay_partial_residue_loss_without_mutating_limits() {
   for (unsigned initial : {0U,1U,2U}) {
@@ -593,6 +644,9 @@ limited_dispatched_grid_tokens_delay_partial_residue_loss_without_mutating_limit
   return true;
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_dispatched_grid_empty_limit_systems_have_the_literal_unlimited_result() {
   for (bool left_congruences : {false,true})
@@ -608,6 +662,9 @@ limited_dispatched_grid_empty_limit_systems_have_the_literal_unlimited_result() 
   return true;
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_dispatched_grid_dimension_guards_precede_degenerate_state_shortcuts() {
   for (dimension_type dim : {0U,1U,3U})
@@ -690,16 +747,25 @@ check_marked_empty_current_with_latent_empty_previous(unsigned operation) {
   return true;
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_handles_marked_and_latent_bottom() {
   return check_marked_empty_current_with_latent_empty_previous(0);
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_generator_extrapolation_handles_marked_and_latent_bottom() {
   return check_marked_empty_current_with_latent_empty_previous(1);
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_dispatched_extrapolation_handles_marked_and_latent_bottom() {
   return check_marked_empty_current_with_latent_empty_previous(2);
@@ -733,11 +799,17 @@ check_both_latent_bottom_limited_updates(bool generators) {
   return true;
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_congruence_extrapolation_discovers_both_latent_empty_operands() {
   return check_both_latent_bottom_limited_updates(false);
 }
 
+/*! limitedextrapolation3 behavior checks.
+ * @verifies PPL-SPEC-001310
+ */
 bool
 limited_generator_extrapolation_discovers_both_latent_empty_operands() {
   return check_both_latent_bottom_limited_updates(true);

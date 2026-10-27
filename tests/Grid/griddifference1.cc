@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Simple grids.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 integer_lattice_minus_even_lattice_is_odd_lattice() {
   Variable A(0);
@@ -49,6 +52,9 @@ integer_lattice_minus_even_lattice_is_odd_lattice() {
 }
 
 // Both universe.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 universe_minus_itself_is_empty() {
   Grid gr1;
@@ -67,6 +73,9 @@ universe_minus_itself_is_empty() {
 }
 
 // First contained in second.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 contained_grid_difference_is_empty() {
   Variable A(0);
@@ -93,6 +102,9 @@ contained_grid_difference_is_empty() {
 }
 
 // Second contains single equality.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 removing_single_equality_keeps_grid_hull() {
   Variable A(0);
@@ -118,6 +130,9 @@ removing_single_equality_keeps_grid_hull() {
 }
 
 // First empty.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 subtracting_empty_grid_is_identity() {
   Variable A(0);
@@ -140,6 +155,9 @@ subtracting_empty_grid_is_identity() {
 }
 
 // Second empty.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 empty_grid_minus_nonempty_grid_stays_empty() {
   Variable A(0);
@@ -163,6 +181,9 @@ empty_grid_minus_nonempty_grid_stays_empty() {
 }
 
 // More complex example, from generators.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 generator_lattice_difference_changes_parameter_parity() {
   Variable A(0);
@@ -196,6 +217,9 @@ generator_lattice_difference_changes_parameter_parity() {
 }
 
 // Zero dimension grids.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 zero_dimensional_universe_difference_is_empty() {
   Grid gr1(0);
@@ -215,6 +239,9 @@ zero_dimensional_universe_difference_is_empty() {
 
 // The smallest resulting grid is the first grid, even though the
 // first grid has more points than the second.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 difference_hull_can_equal_larger_original_grid() {
   Variable A(0);
@@ -242,6 +269,9 @@ difference_hull_can_equal_larger_original_grid() {
 
 // Simpler example where the resulting grid contains points.
 
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 integer_lattice_difference_retains_odd_coordinate_difference() {
   Variable A(0);
@@ -272,6 +302,9 @@ integer_lattice_difference_retains_odd_coordinate_difference() {
 
 // Where the 2-complements of more than one congruence are added to
 // the result.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 difference_joins_multiple_congruence_complements() {
   Variable A(0);
@@ -303,6 +336,9 @@ difference_joins_multiple_congruence_complements() {
 }
 
 // Space dimension exception.
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 grid_difference_rejects_dimension_mismatch() {
   Variable A(0);
@@ -364,6 +400,9 @@ rational_affine_lattice() {
   return result;
 }
 
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 index_two_rational_affine_lattice_has_exact_complement_coset() {
   const Variable A(0), B(1);
@@ -378,6 +417,9 @@ index_two_rational_affine_lattice_has_exact_complement_coset() {
   return grid_difference_matches(source, cut, expected);
 }
 
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 index_three_rational_affine_lattice_difference_recovers_its_hull() {
   const Variable A(0), B(1);
@@ -392,6 +434,9 @@ index_three_rational_affine_lattice_difference_recovers_its_hull() {
          .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 rank_two_rational_parity_cut_has_exact_odd_coset() {
   const Variable A(0), B(1);
@@ -410,6 +455,9 @@ rank_two_rational_parity_cut_has_exact_odd_coset() {
   return grid_difference_matches(source, cut, expected);
 }
 
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 continuous_affine_line_minus_a_point_or_lattice_keeps_its_grid_hull() {
   const Variable A(0), B(1);
@@ -425,6 +473,9 @@ continuous_affine_line_minus_a_point_or_lattice_keeps_its_grid_hull() {
     && grid_difference_matches(source, lattice_cut, source);
 }
 
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 index_four_rank_two_sublattice_difference_has_full_grid_hull() {
   const Variable A(0), B(1);
@@ -440,6 +491,9 @@ index_four_rank_two_sublattice_difference_has_full_grid_hull() {
   return grid_difference_matches(source, cut, source);
 }
 
+/*! griddifference1 behavior checks.
+ * @verifies PPL-SPEC-001284
+ */
 bool
 noncontained_rational_cut_removes_exactly_the_even_integers() {
   const Variable A(0);

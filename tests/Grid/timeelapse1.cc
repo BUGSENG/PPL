@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Zero dimension.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 zero_dimensional_time_elapse_preserves_universe() {
   Grid gr1(0);
@@ -43,6 +46,9 @@ zero_dimensional_time_elapse_preserves_universe() {
 }
 
 // Zero dimension, second grid empty.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 zero_dimensional_empty_rate_makes_time_elapse_empty() {
   Grid gr1(0);
@@ -62,6 +68,9 @@ zero_dimensional_empty_rate_makes_time_elapse_empty() {
 }
 
 // First grid empty.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 empty_start_grid_has_empty_time_elapse() {
   Variable A(0);
@@ -85,6 +94,9 @@ empty_start_grid_has_empty_time_elapse() {
 }
 
 // Second grid empty.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 empty_rate_grid_has_empty_time_elapse() {
   Variable A(0);
@@ -108,6 +120,9 @@ empty_rate_grid_has_empty_time_elapse() {
 }
 
 // Second grid a single point at the origin.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 zero_rate_point_preserves_start_grid() {
   Variable A(0);
@@ -134,6 +149,9 @@ zero_rate_point_preserves_start_grid() {
 
 
 // One dimension grids of equalities.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 scalar_point_time_elapse_generates_integral_period() {
   Variable A(0);
@@ -159,6 +177,9 @@ scalar_point_time_elapse_generates_integral_period() {
 }
 
 // One dimension grids with congruences.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 scalar_periodic_rate_changes_reachable_residue() {
   Variable A(0);
@@ -184,6 +205,9 @@ scalar_periodic_rate_changes_reachable_residue() {
 }
 
 // Multi-dimension grids.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 multidimensional_time_elapse_combines_difference_periods() {
   Variable A(0);
@@ -213,6 +237,9 @@ multidimensional_time_elapse_combines_difference_periods() {
 // Multi-dimension grids with denominators, in timeelapse2.
 
 // Multi-dimension grids from generators in sub-optimal form.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 time_elapse_handles_unminimized_generator_systems() {
   Variable A(0);
@@ -245,6 +272,9 @@ time_elapse_handles_unminimized_generator_systems() {
 
 // A grid of a single point, where the position of the second grid
 // causes the result to be more dense than the second grid.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 shifted_rate_point_densifies_scalar_period() {
   Variable A(0);
@@ -270,6 +300,9 @@ shifted_rate_point_densifies_scalar_period() {
 }
 
 // Space dimension exception.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 time_elapse_rejects_dimension_mismatch() {
   Grid gr1(1, EMPTY);
@@ -292,6 +325,9 @@ time_elapse_rejects_dimension_mismatch() {
 }
 
 // Multi-dimension grids with denominators.
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 rational_time_elapse_preserves_generator_divisors() {
   Variable A(0);
@@ -321,6 +357,9 @@ rational_time_elapse_preserves_generator_divisors() {
   return ok;
 }
 
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool
 lazy_time_elapse_operands() {
   const Variable A(0), B(1);
@@ -390,6 +429,9 @@ Grid rational_time_initial_frame(bool generators) {
   Grid result(3);result.add_congruence((6*A%=3)/4);
   result.add_constraint(3*B==1);return result;
 }
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool rational_velocity_steps_preserve_the_independently_eliminated_residue_system() {
   const Variable A(0),B(1),C(2);
   for (bool generators : {false,true}) for (int sign : {-1,1}) {
@@ -404,6 +446,9 @@ bool rational_velocity_steps_preserve_the_independently_eliminated_residue_syste
   }
   return true;
 }
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool affine_velocity_families_have_the_independently_derived_least_grid_closure() {
   const Variable A(0),B(1),C(2);
   for (bool continuous : {false,true}) {
@@ -420,6 +465,9 @@ bool affine_velocity_families_have_the_independently_derived_least_grid_closure(
   }
   return true;
 }
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool origin_and_universe_velocities_have_literal_identity_and_universe_effects() {
   for (bool generators : {false,true}) {
     Grid input=rational_time_initial_frame(generators);
@@ -432,6 +480,9 @@ bool origin_and_universe_velocities_have_literal_identity_and_universe_effects()
   }
   return true;
 }
+/*! timeelapse1 behavior checks.
+ * @verifies PPL-SPEC-001303
+ */
 bool grid_time_elapse_degenerate_products_and_dimension_recovery_preserve_literal_sets() {
   for (Degenerate_Element left : {EMPTY,UNIVERSE}) for (Degenerate_Element right : {EMPTY,UNIVERSE}) {
     Grid input(0,left);const Grid velocity(0,right);input.time_elapse_assign(velocity);

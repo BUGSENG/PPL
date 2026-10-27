@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Denominator, with generators having a variety of divisors.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 affine_denominator_updates_every_generator_divisor() {
   Variable A(0);
@@ -55,6 +58,9 @@ affine_denominator_updates_every_generator_divisor() {
 }
 
 // Negative denominator.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 negative_denominator_maps_singleton_to_rational_point() {
   Variable A(0);
@@ -78,6 +84,9 @@ negative_denominator_maps_singleton_to_rational_point() {
 }
 
 // Empty grid.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 affine_image_preserves_empty_grid() {
   Variable A(0);
@@ -99,6 +108,9 @@ affine_image_preserves_empty_grid() {
 }
 
 // Shift a rectilinear pointed grid along A.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 translation_shifts_rectilinear_lattice_residue() {
   Variable A(0);
@@ -125,6 +137,9 @@ translation_shifts_rectilinear_lattice_residue() {
 }
 
 // Slant a rectilinear pointed grid along A == B.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 shear_couples_rectilinear_lattice_coordinates() {
   Variable A(0);
@@ -151,6 +166,9 @@ shear_couples_rectilinear_lattice_coordinates() {
 }
 
 // Compress a rectilinear pointed grid to a line of points.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 coordinate_copy_compresses_lattice_to_diagonal() {
   Variable A(0);
@@ -177,6 +195,9 @@ coordinate_copy_compresses_lattice_to_diagonal() {
 }
 
 // Zero denominator.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 affine_image_rejects_zero_denominator() {
   Variable A(0);
@@ -200,6 +221,9 @@ affine_image_rejects_zero_denominator() {
 }
 
 // Expression of a greater space dimension than the grid.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 affine_image_rejects_oversized_expression() {
   Variable A(0);
@@ -224,6 +248,9 @@ affine_image_rejects_oversized_expression() {
 }
 
 // Variable of a greater space dimension than the grid.
+/*! affineimage2 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
 bool
 affine_image_rejects_oversized_target_variable() {
   Variable A(0);

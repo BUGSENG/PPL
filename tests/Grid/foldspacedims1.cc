@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Universe grid.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 folding_universe_preserves_universe() {
   Variable A(0);
@@ -46,6 +49,9 @@ folding_universe_preserves_universe() {
 }
 
 // Empty grid.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 folding_empty_grid_preserves_emptiness() {
   Variable A(0);
@@ -68,6 +74,9 @@ folding_empty_grid_preserves_emptiness() {
 }
 
 // Trivial fold.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 empty_dimension_fold_is_identity() {
   Variable A(0);
@@ -92,6 +101,9 @@ empty_dimension_fold_is_identity() {
 }
 
 // Simple fold from congruences.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_congruence_defined_coordinates() {
   Variable A(0);
@@ -117,6 +129,9 @@ fold_congruence_defined_coordinates() {
 }
 
 // Simple fold from generators.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_generator_defined_coordinates() {
   Variable A(0);
@@ -145,6 +160,9 @@ fold_generator_defined_coordinates() {
 }
 
 // Folding several dimensions into a higher dimension.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_multiple_coordinates_into_higher_coordinate() {
   Variable A(0);
@@ -173,6 +191,9 @@ fold_multiple_coordinates_into_higher_coordinate() {
 }
 
 // Folding dimensions into a lower dimension.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_coordinates_into_lower_coordinate() {
   Variable A(0);
@@ -201,6 +222,9 @@ fold_coordinates_into_lower_coordinate() {
 }
 
 // Folding dimensions into an intermediate dimension.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_coordinates_into_intermediate_coordinate() {
   Variable A(0);
@@ -233,6 +257,9 @@ fold_coordinates_into_intermediate_coordinate() {
 
 // Test folding dimensions of a relational grid into an intermediate
 // dimension.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_relational_coordinates_to_universe() {
   Variable A(0);
@@ -261,6 +288,9 @@ fold_relational_coordinates_to_universe() {
 }
 
 // One dimension.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 empty_fold_preserves_one_dimensional_residue() {
   Variable A(0);
@@ -283,6 +313,9 @@ empty_fold_preserves_one_dimensional_residue() {
 
 // Test folding dimensions of a relational grid into an intermediate
 // dimension, where the resulting grid is smaller than the universe.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_relational_coordinates_retains_integrality() {
   Variable A(0);
@@ -311,6 +344,9 @@ fold_relational_coordinates_retains_integrality() {
 }
 
 // Second parameter of greater dimension than grid.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_rejects_out_of_range_target() {
   Variable A(0);
@@ -334,6 +370,9 @@ fold_rejects_out_of_range_target() {
 }
 
 // Highest variable in set of greater dimension than grid.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_rejects_out_of_range_highest_source() {
   Variable B(1);
@@ -357,6 +396,9 @@ fold_rejects_out_of_range_highest_source() {
 
 // Dimension of highest variable in set greater than dimension of
 // grid.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_rejects_source_beyond_single_coordinate_grid() {
   Variable A(0);
@@ -380,6 +422,9 @@ fold_rejects_source_beyond_single_coordinate_grid() {
 }
 
 // The folded period is gcd(6, 10, 3-1)=2, including the anchor difference.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_anchor_difference_and_periods() {
   Variable A(0);
@@ -415,6 +460,9 @@ fold_anchor_difference_and_periods() {
 }
 
 // The two offsets share A=1/3+2*k and differ by one whole unit.
+/*! foldspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001302
+ */
 bool
 fold_correlated_fractional_offsets() {
   Variable A(0);

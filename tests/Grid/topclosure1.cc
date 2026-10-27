@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Empty.
+/*! topclosure1 behavior checks.
+ * @verifies PPL-SPEC-001306
+ */
 bool
 topological_closure_preserves_empty_grid() {
   Grid gr(6, EMPTY);
@@ -41,6 +44,9 @@ topological_closure_preserves_empty_grid() {
 }
 
 // Universe
+/*! topclosure1 behavior checks.
+ * @verifies PPL-SPEC-001306
+ */
 bool
 topological_closure_preserves_universe() {
   Grid gr(5);
@@ -57,6 +63,9 @@ topological_closure_preserves_universe() {
   return ok;
 }
 
+/*! topclosure1 behavior checks.
+ * @verifies PPL-SPEC-001306
+ */
 bool
 topological_closure_preserves_mixed_line_and_parameter_grid() {
   Variable A(0);

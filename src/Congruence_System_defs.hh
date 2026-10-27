@@ -583,6 +583,8 @@ private:
 
   friend class Grid;
 
+  friend class Constraint_System;
+
   friend bool
   operator==(const Congruence_System& x, const Congruence_System& y);
 };

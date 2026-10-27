@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Expressions both constants.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 constant_expression_modular_preimage() {
   Variable A(0);
@@ -51,6 +54,9 @@ constant_expression_modular_preimage() {
 }
 
 // Left hand side constant.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 constant_left_expression_preimage_refines_difference_residue() {
   Variable A(0);
@@ -77,6 +83,9 @@ constant_left_expression_preimage_refines_difference_residue() {
 }
 
 // Expressions with unique variables.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 disjoint_variable_expression_preimage() {
   Variable A(0);
@@ -105,6 +114,9 @@ disjoint_variable_expression_preimage() {
 }
 
 // Simple expressions having common variables.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 common_variable_equality_preimage_fixes_source_coordinate() {
   Variable A(0);
@@ -129,6 +141,9 @@ common_variable_equality_preimage_fixes_source_coordinate() {
 }
 
 // Expressions having common variables.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 common_variable_modular_preimage_retains_diagonal_line() {
   Variable A(0);
@@ -155,6 +170,9 @@ common_variable_modular_preimage_retains_diagonal_line() {
 }
 
 // Expressions having common variables.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 multivariable_common_expression_preimage() {
   Variable A(0);
@@ -181,6 +199,9 @@ multivariable_common_expression_preimage() {
 
 // Expressions having common variables, where
 // generalized_affine_preimage must minimize the grid.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 scaled_rhs_preimage_minimizes_difference_congruence() {
   Variable A(0);
@@ -206,6 +227,9 @@ scaled_rhs_preimage_minimizes_difference_congruence() {
 
 // Expressions having common variables, where
 // generalized_affine_preimage must minimize the grid.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 scaled_lhs_preimage_changes_difference_period() {
   Variable A(0);
@@ -231,6 +255,9 @@ scaled_lhs_preimage_changes_difference_period() {
 
 // Right hand side expression of greater space dimension than the
 // grid.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 expression_preimage_rejects_oversized_right_side() {
   Variable A(0);
@@ -254,6 +281,9 @@ expression_preimage_rejects_oversized_right_side() {
 }
 
 // Left hand side expression of space dimension greater than the grid.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 expression_preimage_rejects_oversized_left_side() {
   Variable A(0);
@@ -277,6 +307,9 @@ expression_preimage_rejects_oversized_left_side() {
 }
 
 // Expressions having common variables, with a negative modulus.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 negative_modulus_expression_preimage_preserves_periodic_frame() {
   Variable A(0);
@@ -304,6 +337,9 @@ negative_modulus_expression_preimage_preserves_periodic_frame() {
 
 // The post-state is nonempty, but its odd A - B cannot be congruent
 // modulo 2 to the even C.  Check emptiness before forgetting A and B.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 incompatible_odd_and_even_expression_preimage_is_empty() {
   Variable A(0);
@@ -326,6 +362,9 @@ incompatible_odd_and_even_expression_preimage_is_empty() {
 // The incompatible proper congruences have not yet been minimized.
 // Common variables require a temporary dimension, which must be removed
 // even when the intermediate grid is found to be empty.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 latent_empty_common_expression_preimage_removes_temporary_dimension() {
   Variable A(0);
@@ -345,6 +384,9 @@ latent_empty_common_expression_preimage_removes_temporary_dimension() {
 
 // A marked empty grid stays empty without introducing a temporary
 // dimension for the common variable.
+/*! generalizedaffinepreimage2 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 marked_empty_common_expression_preimage_preserves_dimension() {
   Variable A(0);

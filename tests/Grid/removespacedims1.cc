@@ -26,6 +26,10 @@ namespace {
 // Testing remove_space_dimensions
 
 // Simple grid.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 remove_coordinate_from_relational_integral_grid() {
   Variable A(0);
@@ -52,6 +56,10 @@ remove_coordinate_from_relational_integral_grid() {
 }
 
 // Empty grid.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 coordinate_removal_preserves_empty_grid() {
   Variable B(1);
@@ -74,6 +82,10 @@ coordinate_removal_preserves_empty_grid() {
 }
 
 // Universe grid.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 coordinate_removal_preserves_universe() {
   Variable C(2);
@@ -97,6 +109,10 @@ coordinate_removal_preserves_universe() {
 }
 
 // From generators.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 remove_coordinates_from_generator_lattice() {
   Variable A(0);
@@ -128,6 +144,10 @@ remove_coordinates_from_generator_lattice() {
 }
 
 // From congruences.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 remove_coordinates_from_congruence_lattice() {
   Variable A(0);
@@ -165,6 +185,10 @@ remove_coordinates_from_congruence_lattice() {
 }
 
 // Variable set includes first dimension.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 coordinate_removal_including_first_variable_reindexes_residue() {
   Variable A(0);
@@ -193,6 +217,10 @@ coordinate_removal_including_first_variable_reindexes_residue() {
 }
 
 // The resulting grid contains a parameter that is all zeros.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 projection_discards_zero_image_parameter() {
   Variable A(0);
@@ -222,6 +250,10 @@ projection_discards_zero_image_parameter() {
 }
 
 // The resulting grid contains a line that is all zeros.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 projection_discards_zero_image_line() {
   Variable A(0);
@@ -252,6 +284,10 @@ projection_discards_zero_image_line() {
 }
 
 // Empty variable set.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 empty_dimension_selection_preserves_grid() {
   Variable A(0);
@@ -279,6 +315,10 @@ empty_dimension_selection_preserves_grid() {
 }
 
 // Zero dimension universe resulting grid.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 removing_all_coordinates_yields_zero_dimensional_universe() {
   Variable A(0);
@@ -309,6 +349,10 @@ removing_all_coordinates_yields_zero_dimensional_universe() {
 }
 
 // Space dimension exception.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 coordinate_removal_rejects_out_of_range_variable() {
   Variable B(1);
@@ -332,6 +376,10 @@ coordinate_removal_rejects_out_of_range_variable() {
 }
 
 // Eliminate the rational anchor C while retaining both lattice indices.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 fractional_correlated_projection() {
   Variable A(0);
@@ -358,6 +406,10 @@ fractional_correlated_projection() {
 }
 
 // Sparse removal renumbers the surviving A, C and E to A, B and C.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 sparse_fractional_projection() {
   Variable A(0);
@@ -387,6 +439,10 @@ sparse_fractional_projection() {
 }
 
 // Removed coordinates hide a line and two different integer periods.
+/*! removespacedims1 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 generator_projection_periods() {
   Variable A(0);

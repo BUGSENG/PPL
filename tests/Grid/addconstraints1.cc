@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // add_constraints(1 == 0) to an empty 0-dimensional grid
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 false_constraint_system_preserves_empty_zero_dimensional_grid() {
 
@@ -46,6 +49,9 @@ false_constraint_system_preserves_empty_zero_dimensional_grid() {
 }
 
 // add_constraints
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 add_lower_dimensional_coordinate_equality() {
   Variable A(0);
@@ -72,6 +78,9 @@ add_lower_dimensional_coordinate_equality() {
 }
 
 // add_constraints, resulting grid empty.
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 empty_constraint_system_preserves_universe() {
   Variable A(0);
@@ -96,6 +105,9 @@ empty_constraint_system_preserves_universe() {
 }
 
 // add_constraints with inconsistency
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 add_coordinate_equality_to_universe() {
   Variable A(0);
@@ -123,6 +135,9 @@ add_coordinate_equality_to_universe() {
 }
 
 // add_constraints with inconsistency
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 inconsistent_constant_constraint_makes_grid_empty() {
   Variable A(0);
@@ -148,6 +163,9 @@ inconsistent_constant_constraint_makes_grid_empty() {
 }
 
 // refine_with_constraints
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 refinement_with_false_constant_makes_grid_empty() {
   Variable A(0);
@@ -174,6 +192,9 @@ refinement_with_false_constant_makes_grid_empty() {
 }
 
 // add_recycled_constraints
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 recycle_scaled_coupled_equality() {
   Variable A(0);
@@ -202,6 +223,9 @@ recycle_scaled_coupled_equality() {
 
 
 // add_recycled_constraints(cs) -- space dimension exception
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 recycled_constraints_reject_oversized_system() {
   Variable A(0);
@@ -225,6 +249,9 @@ recycled_constraints_reject_oversized_system() {
 }
 
 // add_constraints(cs) -- space dimension exception
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 copied_constraints_reject_oversized_system() {
   Variable A(0);
@@ -248,6 +275,9 @@ copied_constraints_reject_oversized_system() {
 }
 
 // add_recycled_constraints(cs) -- space dimension exception
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 recycled_coupled_equality_reports_dimension_mismatch() {
   Variable A(0);
@@ -271,6 +301,9 @@ recycled_coupled_equality_reports_dimension_mismatch() {
 }
 
 // Construct a congruence system from a constraint system
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 copied_equalities_match_individual_congruences() {
   Variable A(0);
@@ -304,6 +337,9 @@ copied_equalities_match_individual_congruences() {
 }
 
 // add_constraints(cs) -- non-equality constraint in constraint system.
+/*! addconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001278
+ */
 bool
 reject_inequality_with_matching_grid_dimension() {
   Variable A(0);

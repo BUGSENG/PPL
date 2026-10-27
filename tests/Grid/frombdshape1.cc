@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! frombdshape1 behavior checks.
+ * @verifies PPL-SPEC-001313
+ */
 bool
 bounded_difference_shape_conversion_retains_affine_equality() {
   Variable A(0);
@@ -47,6 +50,9 @@ bounded_difference_shape_conversion_retains_affine_equality() {
   return ok;
 }
 
+/*! frombdshape1 behavior checks.
+ * @verifies PPL-SPEC-001313
+ */
 bool
 inconsistent_bounded_difference_shape_converts_to_empty_grid() {
   Variable A(0);

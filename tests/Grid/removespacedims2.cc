@@ -24,6 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // From congruences.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 suffix_projection_eliminates_coupled_congruence_coordinate() {
   Variable A(0);
@@ -53,6 +57,10 @@ suffix_projection_eliminates_coupled_congruence_coordinate() {
 }
 
 // Empty grid.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 suffix_projection_preserves_empty_grid() {
   Grid gr(2, EMPTY);
@@ -70,6 +78,10 @@ suffix_projection_preserves_empty_grid() {
 }
 
 // Universe grid.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 suffix_projection_preserves_universe() {
   Grid gr(7);
@@ -87,6 +99,10 @@ suffix_projection_preserves_universe() {
 }
 
 // From generators.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 suffix_projection_of_generator_lattice() {
   Variable A(0);
@@ -115,6 +131,10 @@ suffix_projection_of_generator_lattice() {
 }
 
 // Resulting grid the same.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 removing_no_higher_dimensions_is_identity() {
   Variable A(0);
@@ -140,6 +160,10 @@ removing_no_higher_dimensions_is_identity() {
 }
 
 // Zero dimension universe resulting grid.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 removing_all_higher_dimensions_yields_zero_dimensional_universe() {
   Variable A(0);
@@ -165,6 +189,10 @@ removing_all_higher_dimensions_yields_zero_dimensional_universe() {
 }
 
 // Space dimension exception.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 suffix_projection_rejects_requested_dimension_growth() {
   Grid gr(1, EMPTY);
@@ -183,6 +211,10 @@ suffix_projection_rejects_requested_dimension_growth() {
 }
 
 // From congruences.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 suffix_projection_preserves_remaining_integral_parameter() {
   Variable A(0);
@@ -211,6 +243,10 @@ suffix_projection_preserves_remaining_integral_parameter() {
 }
 
 // From congruences.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 suffix_projection_removes_last_parameter_coordinate() {
   Variable A(0);
@@ -239,6 +275,10 @@ suffix_projection_removes_last_parameter_coordinate() {
 
 // Where the redundant row with the lowest dim_kinds entry is a
 // congruence or equality.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 suffix_projection_counts_redundant_lowest_pivot_row() {
   Variable A(0);
@@ -264,6 +304,10 @@ suffix_projection_counts_redundant_lowest_pivot_row() {
 
 
 // Fixed rational suffix coordinates introduce no independent generator rows.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 minimized_fractional_singleton_suffix() {
   Variable A(0);
@@ -292,6 +336,10 @@ minimized_fractional_singleton_suffix() {
 }
 
 // A dependent suffix and a fixed suffix leave the retained period unchanged.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 minimized_dependent_suffix() {
   Variable A(0);
@@ -322,6 +370,10 @@ minimized_dependent_suffix() {
 
 // Independent removed directions disappear; newly projected coordinates are
 // zero rather than the original fractional period or free line.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 independent_suffix_directions_then_zero_extension() {
   Variable A(0);
@@ -361,6 +413,10 @@ independent_suffix_directions_then_zero_extension() {
 
 // Removing every coordinate is existential projection; subsequent embedding
 // adds free coordinates whereas project adds zero coordinates.
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 zero_dimension_projection_and_embedding_history() {
   Variable A(0);
@@ -396,6 +452,10 @@ zero_dimension_projection_and_embedding_history() {
   return ok;
 }
 
+/*! removespacedims2 behavior checks.
+ * @verifies PPL-SPEC-001298
+ * @verifies PPL-SPEC-001299
+ */
 bool
 latent_inconsistent_phase_dimension_history() {
   Variable A(0);

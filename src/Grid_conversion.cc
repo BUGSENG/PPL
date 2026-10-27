@@ -154,6 +154,10 @@ Grid::multiply_grid(const Coefficient& multiplier, Congruence& cg,
 //       Grid_convert.cc (and equivalently for Polyhedron) to use
 //       verbs consistently as function and method names.
 
+/*! Converts equivalent grid descriptions.
+ * @satisfies PPL-SPEC-001241
+ * @satisfies PPL-SPEC-001250
+ */
 void
 Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
                  Dimension_Kinds& dim_kinds) {
@@ -331,6 +335,10 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   PPL_ASSERT(dest.OK());
 }
 
+/*! Converts equivalent grid descriptions.
+ * @satisfies PPL-SPEC-001241
+ * @satisfies PPL-SPEC-001250
+ */
 void
 Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
                  Dimension_Kinds& dim_kinds) {

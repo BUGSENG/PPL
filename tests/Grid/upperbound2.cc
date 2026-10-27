@@ -23,6 +23,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 join_distinct_parallel_point_lattices() {
   Variable A(0);
@@ -56,6 +60,10 @@ join_distinct_parallel_point_lattices() {
 }
 
 // upper_bound_assign and upper_bound_assign_if_exact - Two empty grids.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 exact_join_of_empty_grids_is_empty() {
   Variable A(0);
@@ -80,6 +88,10 @@ exact_join_of_empty_grids_is_empty() {
 }
 
 // upper_bound_assign_if_exact - First grid empty.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 exact_join_with_empty_left_grid_returns_right() {
   Variable A(0);
@@ -104,6 +116,10 @@ exact_join_with_empty_left_grid_returns_right() {
 }
 
 // upper_bound_assign_if_exact - Second grid empty.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 exact_join_with_empty_right_grid_is_identity() {
   Variable B(1);
@@ -129,6 +145,10 @@ exact_join_with_empty_right_grid_is_identity() {
 }
 
 // upper_bound_assign_if_exact - Zero dimension universes.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 zero_dimensional_universe_join_is_exact() {
   Grid gr1(0);
@@ -149,6 +169,10 @@ zero_dimensional_universe_join_is_exact() {
 }
 
 // upper_bound_assign_if_exact - First included in second.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 exact_join_returns_containing_right_grid() {
   Variable A(0);
@@ -174,6 +198,10 @@ exact_join_returns_containing_right_grid() {
 }
 
 // upper_bound_assign_if_exact - Second included in first.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 exact_join_preserves_containing_left_grid() {
   Variable A(0);
@@ -200,6 +228,10 @@ exact_join_preserves_containing_left_grid() {
 }
 
 // upper_bound_assign_if_exact - Exact join.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 complementary_parity_grids_have_exact_join() {
   Variable A(0);
@@ -230,6 +262,10 @@ complementary_parity_grids_have_exact_join() {
 }
 
 // upper_bound_assign_if_exact - Two points (join adds more points).
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 two_distinct_rational_points_have_inexact_grid_join() {
   Variable A(0);
@@ -258,6 +294,10 @@ two_distinct_rational_points_have_inexact_grid_join() {
 }
 
 // upper_bound_assign_if_exact - Space dimension exception.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 exact_grid_join_rejects_dimension_mismatch() {
   Variable A(0);
@@ -287,6 +327,10 @@ exact_grid_join_rejects_dimension_mismatch() {
 }
 
 // upper_bound_assign - Divisor normalization.
+/*! upperbound2 behavior checks.
+ * @verifies PPL-SPEC-001282
+ * @verifies PPL-SPEC-001283
+ */
 bool
 join_normalizes_divisors_across_generator_systems() {
   Variable A(0);

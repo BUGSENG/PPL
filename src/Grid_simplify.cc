@@ -246,6 +246,10 @@ Grid::rows_are_zero(M& system, dimension_type first,
 }
 #endif
 
+/*! Normalizes an equivalent grid description.
+ * @satisfies PPL-SPEC-001241
+ * @satisfies PPL-SPEC-001250
+ */
 void
 Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
   PPL_ASSERT(!ggs.has_no_rows());
@@ -265,6 +269,8 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
   // following column `dim' and a value other than zero in column
   // `dim'.
   dimension_type pivot_index = 0;
+  dimension_type first_line = num_columns;
+  dimension_type first_line_index = 0;
   for (dimension_type dim = 0; dim < num_columns; ++dim) {
     // Consider the pivot and following rows.
     dimension_type row_index = pivot_index;
@@ -325,6 +331,10 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
 
       if (pivot_is_line) {
         dim_kinds[dim] = LINE;
+        if (first_line == num_columns) {
+          first_line = dim;
+          first_line_index = pivot_index;
+        }
       }
       else {
         PPL_ASSERT(pivot.is_parameter_or_point());
@@ -337,9 +347,12 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
         pivot.expr.negate(dim, num_columns);
       }
 
-      // Factor this row out of the preceding rows.
-      reduce_reduced<Grid_Generator_System>
-        (ggs.sys.rows, dim, pivot_index, dim, num_columns - 1, dim_kinds);
+      // Before the first line, all pivot rows scale together.  Thereafter
+      // defer reduction until the line and parameter scales are final.
+      if (first_line == num_columns) {
+        reduce_reduced<Grid_Generator_System>
+          (ggs.sys.rows, dim, pivot_index, dim, num_columns - 1, dim_kinds);
+      }
 
       ++pivot_index;
     }
@@ -359,6 +372,17 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
     PPL_ASSERT(ret == true);
 #endif
     ggs.sys.rows.resize(pivot_index);
+  }
+
+  // Later elimination can rescale point and parameter rows independently
+  // of earlier line pivots. Reduce from the first such pivot after all
+  // scales are final, including later parameter pivots affected by it.
+  for (dimension_type dim = first_line, row = first_line_index;
+       dim < num_columns; ++dim) {
+    if (dim_kinds[dim] != GEN_VIRTUAL) {
+      reduce_reduced<Grid_Generator_System>
+        (ggs.sys.rows, dim, row++, dim, num_columns - 1, dim_kinds);
+    }
   }
 
   // Ensure that the parameter divisors are the same as the system
@@ -384,6 +408,10 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
   PPL_ASSERT(ggs.sys.OK());
 }
 
+/*! Normalizes an equivalent grid description.
+ * @satisfies PPL-SPEC-001241
+ * @satisfies PPL-SPEC-001250
+ */
 bool
 Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
   PPL_ASSERT(cgs.space_dimension() != 0);

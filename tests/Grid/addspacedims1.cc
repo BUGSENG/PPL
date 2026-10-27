@@ -23,6 +23,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 
 // From congruences, adding to both congruences and generators.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embed_dimensions_with_both_representations_current() {
   Variable A(0);
@@ -51,6 +55,10 @@ embed_dimensions_with_both_representations_current() {
 }
 
 // An empty grid.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embedding_dimensions_preserves_empty_grid() {
   Grid gr(2, EMPTY);
@@ -69,6 +77,10 @@ embedding_dimensions_preserves_empty_grid() {
 }
 
 // A universe grid.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embedding_dimensions_preserves_universe() {
   Grid gr(1);
@@ -87,6 +99,10 @@ embedding_dimensions_preserves_universe() {
 }
 
 // From generators.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embed_dimensions_from_point_generators() {
   Variable A(0);
@@ -120,6 +136,10 @@ embed_dimensions_from_point_generators() {
 
 // From congruences, where dimensions are only added to the grid's
 // congruence system.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embed_dimensions_with_only_congruences_current() {
   Variable A(0);
@@ -151,6 +171,10 @@ embed_dimensions_with_only_congruences_current() {
 }
 
 // Space dimension exception.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embedding_dimensions_rejects_capacity_overflow() {
   Grid gr(10);
@@ -168,6 +192,10 @@ embedding_dimensions_rejects_capacity_overflow() {
 }
 
 // Zero dimension universe grid.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embed_zero_dimensional_universe_as_universe() {
   Grid gr(0);
@@ -186,6 +214,10 @@ embed_zero_dimensional_universe_as_universe() {
 }
 
 // Add to a grid which has minimized congruences.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embed_dimensions_with_minimized_congruences() {
   Variable A(0);
@@ -211,6 +243,10 @@ embed_dimensions_with_minimized_congruences() {
 
 // Add to a grid which has out of date congruences and minimized
 // generators.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 embed_dimensions_with_minimized_generators() {
   Variable A(0);
@@ -240,6 +276,10 @@ embed_dimensions_with_minimized_generators() {
 }
 
 // From congruences.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 project_new_dimensions_to_zero_from_congruences() {
   Variable A(0);
@@ -271,6 +311,10 @@ project_new_dimensions_to_zero_from_congruences() {
 }
 
 // Empty grid.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 projecting_new_dimensions_preserves_empty_grid() {
   Grid gr(2, EMPTY);
@@ -289,6 +333,10 @@ projecting_new_dimensions_preserves_empty_grid() {
 }
 
 // Universe grid, compared to congruences.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 projected_universe_has_zero_new_coordinate_congruences() {
   Grid gr(1);
@@ -318,6 +366,10 @@ projected_universe_has_zero_new_coordinate_congruences() {
 }
 
 // Universe grid, compared to generators.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 projected_universe_retains_original_generator_line() {
   Grid gr(1);
@@ -343,6 +395,10 @@ projected_universe_retains_original_generator_line() {
 }
 
 // From generators.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 project_new_dimensions_to_zero_from_generators() {
   Variable A(0);
@@ -379,6 +435,10 @@ project_new_dimensions_to_zero_from_generators() {
 
 // From generators, where dimensions are only added to the grid's
 // generator system.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 project_dimensions_with_only_generators_current() {
   Variable A(0);
@@ -417,6 +477,10 @@ project_dimensions_with_only_generators_current() {
 }
 
 // Space dimension exception.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 projecting_new_dimensions_rejects_capacity_overflow() {
   Grid gr(10);
@@ -434,6 +498,10 @@ projecting_new_dimensions_rejects_capacity_overflow() {
 }
 
 // Zero dimension universe grid.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 project_zero_dimensional_universe_to_origin() {
   Grid gr(0);
@@ -456,6 +524,10 @@ project_zero_dimensional_universe_to_origin() {
 }
 
 // Add to a grid which has minimized congruences.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 project_dimensions_with_minimized_congruences() {
   Variable A(0);
@@ -484,6 +556,10 @@ project_dimensions_with_minimized_congruences() {
 
 // Add to a grid which has out of date congruences and minimized
 // generators.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 project_dimensions_with_minimized_generators() {
   Variable A(0);
@@ -514,6 +590,10 @@ project_dimensions_with_minimized_generators() {
 }
 
 // Existential removal gives R^0; embedding and zero extension then differ.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 zero_dimension_project_embed_empty_history() {
   const Variable A(0), B(1);
@@ -561,6 +641,10 @@ zero_dimension_project_embed_empty_history() {
 }
 
 // Zero extension composes, and both histories must equal the literal origin.
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 static bool
 zero_dimension_project_composition_literal_origin() {
   const Variable A(0), B(1);
@@ -747,36 +831,64 @@ grid_dimension_history(unsigned model, unsigned extension, bool preimage) {
   return true;
 }
 
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 bool
 rational_lattice_embedding_commutes_with_invertible_shears() {
   return grid_dimension_history(0, 0, false);
 }
 
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 bool
 rational_lattice_projection_appends_only_zero_coordinates() {
   return grid_dimension_history(0, 1, false);
 }
 
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 bool
 coupled_line_embedding_keeps_discrete_transverse_steps() {
   return grid_dimension_history(1, 0, false);
 }
 
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 bool
 coupled_line_projection_preserves_its_zero_extension() {
   return grid_dimension_history(1, 1, false);
 }
 
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 bool
 rational_point_embedding_adds_only_free_line_directions() {
   return grid_dimension_history(2, 0, false);
 }
 
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 bool
 rational_point_projection_remains_one_exact_point() {
   return grid_dimension_history(2, 1, false);
 }
 
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 bool
 successive_free_and_zero_extensions_keep_their_axis_roles() {
   return grid_dimension_history(0, 2, false)
@@ -784,6 +896,10 @@ successive_free_and_zero_extensions_keep_their_axis_roles() {
     && grid_dimension_history(2, 2, false);
 }
 
+/*! addspacedims1 behavior checks.
+ * @verifies PPL-SPEC-001295
+ * @verifies PPL-SPEC-001296
+ */
 bool
 inverse_rational_shears_preserve_each_dimension_extension() {
   for (unsigned model = 0; model != 3; ++model) {

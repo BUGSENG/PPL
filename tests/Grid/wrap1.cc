@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 unsigned_wrap_preserves_coupled_parity_and_integralizes_coordinate() {
   Variable x(0);
@@ -47,6 +50,9 @@ unsigned_wrap_preserves_coupled_parity_and_integralizes_coordinate() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_unsigned_overflow_forgets_coupling_but_keeps_integrality() {
   Variable x(0);
@@ -72,6 +78,9 @@ undefined_unsigned_overflow_forgets_coupling_but_keeps_integrality() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 impossible_unsigned_overflow_retains_transformed_modulus() {
   Variable x(0);
@@ -95,6 +104,9 @@ impossible_unsigned_overflow_retains_transformed_modulus() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 unsigned_wrap_preserves_largest_in_range_fixed_value() {
   Variable x(0);
@@ -119,6 +131,9 @@ unsigned_wrap_preserves_largest_in_range_fixed_value() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 impossible_overflow_selects_same_small_signed_and_unsigned_value() {
   Variable x(0);
@@ -146,6 +161,9 @@ impossible_overflow_selects_same_small_signed_and_unsigned_value() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 impossible_overflow_selects_distinct_signed_and_unsigned_representatives() {
   Variable x(0);
@@ -175,6 +193,9 @@ impossible_overflow_selects_distinct_signed_and_unsigned_representatives() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_overflow_preserves_unwrapped_fixed_coordinate() {
   Variable x(0);
@@ -201,6 +222,9 @@ undefined_overflow_preserves_unwrapped_fixed_coordinate() {
 }
 
 // Expression with a greater space dimension than the grid.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrapping_rejects_out_of_range_selected_variable() {
   Variable x(0);
@@ -227,6 +251,9 @@ wrapping_rejects_out_of_range_selected_variable() {
 }
 
 // Constraint with a greater space dimension than the grid.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrapping_rejects_oversized_context_constraint() {
   Variable x(0);
@@ -255,6 +282,9 @@ wrapping_rejects_oversized_context_constraint() {
   return false;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrapping_ignores_advisory_constraint_system() {
   Variable x(0);
@@ -283,6 +313,9 @@ wrapping_ignores_advisory_constraint_system() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_overflow_forgets_out_of_range_fixed_coordinate() {
   Variable x(0);
@@ -306,6 +339,9 @@ undefined_overflow_forgets_out_of_range_fixed_coordinate() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 unsigned_wrapping_maps_full_period_to_zero() {
   Variable x(0);
@@ -329,6 +365,9 @@ unsigned_wrapping_maps_full_period_to_zero() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_overflow_preserves_in_range_fixed_coordinate() {
   Variable x(0);
@@ -379,6 +418,9 @@ coprime_period_and_wrap_modulus_generate_integrality() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 full_wrap_period_selects_unique_signed_or_unsigned_representative() {
   Variable x(0);
@@ -407,6 +449,9 @@ full_wrap_period_selects_unique_signed_or_unsigned_representative() {
 }
 
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrapping_rejects_fixed_nonintegral_coordinate() {
   Variable x(0);
@@ -432,6 +477,9 @@ wrapping_rejects_fixed_nonintegral_coordinate() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrapping_rejects_nonintegral_periodic_residue() {
   Variable x(0);
@@ -457,6 +505,9 @@ wrapping_rejects_nonintegral_periodic_residue() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrapping_integralizes_compatible_fractional_period() {
   Variable x(0);
@@ -484,6 +535,9 @@ wrapping_integralizes_compatible_fractional_period() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_overflow_rejects_fixed_nonintegral_coordinate() {
   Variable x(0);
@@ -509,6 +563,9 @@ undefined_overflow_rejects_fixed_nonintegral_coordinate() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrapping_advisory_context_does_not_remove_odd_residue() {
   Variable x(0);
@@ -541,6 +598,9 @@ wrapping_advisory_context_does_not_remove_odd_residue() {
 // These are literal representatives of the signed eight-bit interval.
 // Wrapping subtracts a multiple of 256; impossible overflow discards
 // out-of-range values, while undefined overflow forgets their value.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 signed_overflow_modes_distinguish_discard_forget_and_wrap() {
   const Variable A(0), B(1);
@@ -588,6 +648,9 @@ signed_overflow_modes_distinguish_discard_forget_and_wrap() {
 
 // Wrapping A in (1,2,3)+Z(6,2,0)+R(0,0,1) adds the 256A period.
 // Thus B remains even and A-3B remains -5 modulo 256.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 single_coordinate_wrapping_preserves_coupled_parameter_period() {
   const Variable A(0), B(1), C(2);
@@ -619,6 +682,9 @@ single_coordinate_wrapping_preserves_coupled_parameter_period() {
 // Only A is wrapped: B may remain fractional.  Enforcing A's
 // integrality selects odd parameter indices; its 256 period then gives
 // B=3/2+2Z and 2B-4A=-1 modulo 1024.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 partial_wrapping_preserves_fractional_unselected_coordinate() {
   const Variable A(0), B(1), C(2);
@@ -640,6 +706,9 @@ partial_wrapping_preserves_fractional_unselected_coordinate() {
 
 // A period of 256 has exactly one representative in either eight-bit
 // range.  The signed midpoint belongs to the negative half of that range.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 full_period_wrapping_selects_signed_midpoint_representative() {
   const Variable A(0), B(1);
@@ -669,6 +738,9 @@ full_period_wrapping_selects_signed_midpoint_representative() {
 }
 
 // Integer input points of A=1/3+(256/3)Z form A=171+256Z.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool fractional_period_representatives() {
   const Variable A(0), B(1), C(2);
   bool ok = true;
@@ -700,6 +772,9 @@ bool fractional_period_representatives() {
 }
 
 // Exact integer residues for distinct reduced frequency/value denominators.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 fractional_period_controls() {
   const Variable A(0), B(1), C(2);
@@ -771,6 +846,9 @@ fractional_period_controls() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 fractional_impossible_representatives() {
   const Variable A(0), B(1), C(2);
@@ -799,6 +877,9 @@ fractional_impossible_representatives() {
   return ok;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 half_range_impossible_retains_both_values() {
   const Variable A(0), B(1), C(2);
@@ -833,6 +914,9 @@ half_range_impossible_retains_both_values() {
 }
 
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 impossible_scalar_phase_counts() {
   const Variable A(0), B(1), C(2);
@@ -928,6 +1012,9 @@ check_residue_wrap(const Grid& input, const Variables_Set& vars,
 
 // A=(1+2k)/3 has integral members 1+2Z. Undefined overflow permits
 // every bounded integer, whose grid hull is Z; B=2 and free C survive.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_fractional_anchor_integer_hull() {
   const Variable A(0), B(1), C(2);
@@ -957,6 +1044,9 @@ undefined_fractional_anchor_integer_hull() {
 
 // Integer A selects k=1 mod3 in (A,B)=(1/3,3)+k(2/3,4).
 // The exact post hull is Z x (7+12Z); a fallback may keep only B=3 mod4.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_fractional_anchor_correlated_frame() {
   const Variable A(0), B(1), C(2);
@@ -984,6 +1074,9 @@ undefined_fractional_anchor_correlated_frame() {
 
 // Independent integer members of (1+2k)/3 and (1+3l)/5 exist.
 // Wrapping both coordinates with undefined overflow has hull Z^2 x {7}.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_two_fractional_selected_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -1010,6 +1103,9 @@ undefined_two_fractional_selected_coordinates() {
 
 // With an integral stored point and a half-integer step, the documented
 // inexpensive enforcement may retain fractional values. Require an enclosure.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 undefined_integral_anchor_fractional_parameter_enclosure() {
   const Variable A(0), B(1), C(2);
@@ -1031,6 +1127,9 @@ undefined_integral_anchor_fractional_parameter_enclosure() {
 
 // Two independent donor classes retain distinct relational residues when A,C
 // receive their 256 periods. This is not a scalar representative test.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrap_two_correlated_residue_classes() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1056,6 +1155,9 @@ wrap_two_correlated_residue_classes() {
 }
 
 // A=133+256k becomes a constant while its correlated B=7+2k is projected.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrap_power_period_preserves_projected_donor() {
   const Variable A(0), B(1), C(2);
@@ -1076,6 +1178,9 @@ wrap_power_period_preserves_projected_donor() {
 
 // Both coordinates separately have integer members, but 2A=k, 2B=k+1
 // has no common integer k. Ordinary congruence enforcement must detect this.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 impossible_joint_integer_parameter_contradiction() {
   const Variable A(0), B(1), C(2);
@@ -1093,6 +1198,9 @@ impossible_joint_integer_parameter_contradiction() {
 
 // In either eight-bit range, A=1+300k admits only k=0. The exact input
 // witness has B=2; an allowed projection may retain B=2+3Z.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 impossible_unique_projection_correlated_enclosure() {
   const Variable A(0), B(1), C(2);
@@ -1116,6 +1224,9 @@ impossible_unique_projection_correlated_enclosure() {
   return true;
 }
 
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 wrap_empty_selection_and_lazy_empty_histories() {
   const Variable A(0), B(1);
@@ -1146,6 +1257,9 @@ wrap_empty_selection_and_lazy_empty_histories() {
 
 // Addition of the 256A and 65536B periods commutes. Literal elimination of k
 // gives B=2 mod4 and 2A-3B=-4 mod512 after either order of wrapping.
+/*! wrap1 behavior checks.
+ * @verifies PPL-SPEC-001305
+ */
 bool
 staged_width_wrap_retains_joint_residue() {
   const Variable A(0), B(1);

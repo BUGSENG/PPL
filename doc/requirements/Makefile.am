@@ -188,6 +188,13 @@ specifications/cpp/grid-relations.sdoc \
 specifications/cpp/grid-text-memory.sdoc \
 specifications/cpp/grid-scalar-queries.sdoc \
 specifications/cpp/grid-generator-insertion.sdoc \
+specifications/cpp/grid-refinement.sdoc \
+specifications/cpp/grid-set-operations.sdoc \
+specifications/cpp/grid-affine-transfers.sdoc \
+specifications/cpp/grid-coordinates.sdoc \
+specifications/cpp/grid-evolution.sdoc \
+specifications/cpp/grid-convergence.sdoc \
+specifications/cpp/grid-conversions.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 

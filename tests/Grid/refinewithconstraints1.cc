@@ -26,6 +26,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // refine_with_constraint()
+/*! refinewithconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001279
+ */
 bool
 single_equality_refinement_fixes_coordinate() {
 
@@ -52,6 +55,9 @@ single_equality_refinement_fixes_coordinate() {
 }
 
 // refine_with_constraints()
+/*! refinewithconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001279
+ */
 bool
 constraint_system_refinement_retains_only_equality() {
 
@@ -79,6 +85,9 @@ constraint_system_refinement_retains_only_equality() {
 }
 
 // Space dimension exception.
+/*! refinewithconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001279
+ */
 bool
 single_constraint_refinement_rejects_dimension_mismatch() {
   Variable A(0);
@@ -99,6 +108,9 @@ single_constraint_refinement_rejects_dimension_mismatch() {
 }
 
 // Space dimension exception.
+/*! refinewithconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001279
+ */
 bool
 constraint_system_refinement_rejects_dimension_mismatch() {
   Variable A(0);
@@ -122,6 +134,9 @@ constraint_system_refinement_rejects_dimension_mismatch() {
 }
 
 // refine_with_constraint()
+/*! refinewithconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001279
+ */
 bool
 incompatible_equality_refinement_makes_grid_empty() {
 
@@ -147,6 +162,9 @@ incompatible_equality_refinement_makes_grid_empty() {
 }
 
 // refine_with_constraints()
+/*! refinewithconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001279
+ */
 bool
 false_inequality_system_refinement_makes_grid_empty() {
 
@@ -172,6 +190,9 @@ false_inequality_system_refinement_makes_grid_empty() {
 }
 
 // refine_with_constraints()
+/*! refinewithconstraints1 behavior checks.
+ * @verifies PPL-SPEC-001279
+ */
 bool
 false_constant_upper_bound_refinement_makes_grid_empty() {
 

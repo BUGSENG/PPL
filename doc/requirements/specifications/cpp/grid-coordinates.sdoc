@@ -1,0 +1,580 @@
+[DOCUMENT]
+TITLE: C++ rational-grid coordinates
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001295
+TITLE: Free-coordinate extension
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_space_dimensions_and_embed(m)`` shall assign :math:`G\times\mathbb R^m`,
+placing the new free coordinates after the old ones. Zero additions shall
+preserve the value and dimension; empty remains empty in the enlarged space.
+Exceeding ``max_space_dimension()`` shall throw ``std::length_error`` before
+mutation, using an overflow-safe dimension check.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void add_space_dimensions_and_embed(dimension_type m);
+<<<
+RATIONALE: >>>
+Free extension preserves every old-coordinate relation without constraining
+appended coordinates.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check zero/positive additions on empty, zero-dimensional, point, periodic and
+continuous grids, both descriptions and dimension-overflow boundaries.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/addspacedims1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000418
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001296
+TITLE: Zero-coordinate extension
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``add_space_dimensions_and_project(m)`` shall assign :math:`G\times\{0\}^m`,
+appending the new zero coordinates. A nonempty zero-dimensional grid shall
+become the origin, and empty shall remain empty. Zero additions are identity.
+Exceeding ``max_space_dimension()`` shall throw ``std::length_error`` before
+mutation, using an overflow-safe dimension check.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void add_space_dimensions_and_project(dimension_type m);
+<<<
+RATIONALE: >>>
+The historical project-named interface adds zero coordinates rather than free
+ones.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check explicit zero-coordinate equations and dimension growth from zero
+dimensions, empty/periodic/continuous inputs, zero additions and overflow
+rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/addspacedims1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000418
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001297
+TITLE: Ordered Cartesian concatenation
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``concatenate_assign(y)`` shall assign the ordered Cartesian product
+:math:`X\times Y` in dimension :math:`n_X+n_Y`. Either empty operand shall
+make the result empty. Self concatenation shall use the entry value twice. The
+distinct operand shall retain its mathematical value. A dimension sum beyond
+``max_space_dimension()`` shall throw ``std::length_error`` before mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void concatenate_assign(const Grid& y);
+<<<
+RATIONALE: >>>
+Concatenation combines independent state vectors and must snapshot self input
+before descriptor growth.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent factor membership in both orders, self concatenation,
+zero-dimensional identities, empty operands, description histories and
+dimension-sum rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/concatenate1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001298
+TITLE: Selected-coordinate existential projection
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``remove_space_dimensions(vars)`` shall assign exact existential projection
+onto the unselected coordinates, preserving their relative order and
+renumbering them consecutively. Its dimension shall decrease by the selection
+size. Empty selection is identity; removing every coordinate yields
+zero-dimensional universe exactly for nonempty input. Any out-of-range index
+shall throw ``std::invalid_argument`` before mutation, including empty.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void remove_space_dimensions(const Variables_Set& vars);
+<<<
+RATIONALE: >>>
+Existential elimination must preserve the lattice information among remaining
+coordinates.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent projected generator systems for coupled rational lattices,
+arbitrary selected subsets, all/none removal, empty inputs and invalid
+indices.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/removespacedims1.cc``; ``tests/Grid/removespacedims2.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridoperationsfailure1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001299
+TITLE: Prefix-coordinate existential projection
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``remove_higher_space_dimensions(new_dimension)`` shall assign the exact
+projection onto the prefix of that many coordinates. Equal dimension is
+identity; zero produces zero-dimensional universe exactly when the entry grid
+is nonempty. A requested dimension greater than the current dimension shall
+throw ``std::invalid_argument`` before mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void remove_higher_space_dimensions(dimension_type new_dimension);
+<<<
+RATIONALE: >>>
+Prefix removal is the ordered special case of existential coordinate
+projection.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with independent generator truncation and selected-coordinate removal,
+including latent empty, every prefix and greater-dimension rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/removespacedims1.cc``; ``tests/Grid/removespacedims2.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridoperationsfailure1.cc``;
+``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000417
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001300
+TITLE: Injective coordinate remapping
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``map_space_dimensions(pfunc)`` shall project away unmapped old coordinates
+and move each retained coordinate to its supplied destination, exactly. The
+mapping shall be an injection from a subset of old indices onto a dense
+destination set :math:`\{0,\ldots,m-1\}`, with :math:`m\le n`. An invalid
+mapping violates the interface precondition; runtime rejection is not
+guaranteed. Empty image gives zero-dimensional projection. The mapping object
+shall provide ``has_empty_codomain()``, ``max_in_codomain()`` and
+``maps(i,j)`` with the meanings in [LINK: PPL-SPEC-000001]; queries shall
+preserve the mapping. For positive old dimension the empty-image query
+precedes other queries; if empty, no maximum or lookup is required. Otherwise
+the maximum is queried at most once and lookups at most once per old
+coordinate. Zero old dimension may return without queries.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   template <typename Partial_Function>
+   void map_space_dimensions(const Partial_Function& pfunc);
+<<<
+RATIONALE: >>>
+Dense injective remapping defines a valid coordinate permutation after
+projection, without inventing unused output coordinates.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent permutations and partial projections, empty/self mappings,
+zero dimensions, callback counters and both descriptions. Exercise only
+mappings meeting the dense-image prerequisite.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/mapspacedims1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000419
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001301
+TITLE: Conditional coordinate replication
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``expand_space_dimension(var,m)`` shall append :math:`m` independent replicas
+of the selected coordinate conditioned on the unchanged other coordinates.
+Every replica, separately substituted for ``var``, shall satisfy the original
+grid together with those other coordinates; replicas shall not be required to
+equal one another. Original coordinates retain their meaning. Empty remains
+empty and zero replicas are identity. An invalid source index shall throw
+``std::invalid_argument``; dimension overflow shall throw
+``std::length_error``, before mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void expand_space_dimension(Variable var, dimension_type m);
+<<<
+RATIONALE: >>>
+Conditional replication preserves correlations with the common context while
+allowing the separate values of a nondeterministic coordinate.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare copied congruence equations with independent conditional models;
+distinguish periodic replicas from equal copies. Include empty, zero replicas,
+invalid source and dimension overflow.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/expandspacedim1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001302
+TITLE: Least-grid folding of coordinate alternatives
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``fold_space_dimensions(vars,dest)`` shall form the least grid containing the
+entry grid and every alternative obtained by assigning ``dest`` the old value
+of one selected source, then existentially project away the selected sources.
+Remaining coordinates retain their order. The destination shall be a valid
+unselected coordinate. Invalid destination, invalid source or destination
+included in the selection shall throw ``std::invalid_argument`` before
+mutation. Empty selection is identity after destination validation; empty
+remains empty in the reduced space.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
+<<<
+RATIONALE: >>>
+Folding abstracts a choice among source coordinates, rather than adding or
+identifying all their values.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compute independent affine alternatives, their grid hull and projection. Check
+multiple sources, correlations, empty selection/input and each
+invalid-selection/destination case.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
+``tests/Grid/foldspacedims1.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000444
+  ROLE: Specifies

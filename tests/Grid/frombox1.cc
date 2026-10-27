@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! frombox1 behavior checks.
+ * @verifies PPL-SPEC-001312
+ */
 bool
 box_conversion_retains_fixed_coordinate() {
   Variable A(0);
@@ -46,6 +49,9 @@ box_conversion_retains_fixed_coordinate() {
   return ok;
 }
 
+/*! frombox1 behavior checks.
+ * @verifies PPL-SPEC-001312
+ */
 bool
 box_conversion_recognizes_coincident_bounds_as_equality() {
   Variable A(0);
@@ -69,6 +75,9 @@ box_conversion_recognizes_coincident_bounds_as_equality() {
 
 // Three rational singleton coordinates share the denominator 30;
 // the remaining coordinate spans a real line.
+/*! frombox1 behavior checks.
+ * @verifies PPL-SPEC-001312
+ */
 bool
 rational_singleton_coordinates() {
   Variable A(0);
@@ -95,6 +104,9 @@ rational_singleton_coordinates() {
 
 // Every coordinate has an interval with positive width.  Its affine
 // hull is a real line, whether the bounds are strict or one-sided.
+/*! frombox1 behavior checks.
+ * @verifies PPL-SPEC-001312
+ */
 bool
 interval_affine_hull() {
   Variable A(0);
@@ -117,6 +129,9 @@ interval_affine_hull() {
 
 // R^0 consists of the empty tuple.  An empty box has no affine hull
 // points, including when emptiness follows from incompatible bounds.
+/*! frombox1 behavior checks.
+ * @verifies PPL-SPEC-001312
+ */
 bool
 empty_and_zero_dimensional_boxes() {
   Variable A(0);

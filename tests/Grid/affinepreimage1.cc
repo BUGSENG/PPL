@@ -30,6 +30,9 @@ namespace {
 // The first twelve tests mirror those in affineimage1.cc.
 
 // Grid defined by generators.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 coordinate_overwrite_preimage_releases_generator_coordinate() {
   Variable A(0);
@@ -55,6 +58,9 @@ coordinate_overwrite_preimage_releases_generator_coordinate() {
 }
 
 // Grid defined by congruences.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 self_referential_preimage_restores_diagonal_period() {
   Variable A(0);
@@ -81,6 +87,9 @@ self_referential_preimage_restores_diagonal_period() {
 }
 
 // Denominator.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 rational_preimage_recovers_fixed_coordinates() {
   Variable A(0);
@@ -108,6 +117,9 @@ rational_preimage_recovers_fixed_coordinates() {
 
 // Invertible transformation with denominator, modulus and up-to-date
 // congruences.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 rational_invertible_preimage_from_congruences() {
   Variable A(0);
@@ -134,6 +146,9 @@ rational_invertible_preimage_from_congruences() {
 
 // Simple invertible transformation with denominator and modulus.
 // Congruences are out-of-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 rational_invertible_preimage_from_generators() {
   Variable A(0);
@@ -163,6 +178,9 @@ rational_invertible_preimage_from_generators() {
 
 // Simple invertible transformation with denominator and modulus.
 // Congruences are up-to-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 rational_invertible_preimage_from_current_congruences() {
   Variable A(0);
@@ -191,6 +209,9 @@ rational_invertible_preimage_from_current_congruences() {
 
 // Invertible transformation which changes the modulus.
 // Congruences are out-of-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 modulus_changing_preimage_from_generator_lattice() {
   Variable A(0);
@@ -219,6 +240,9 @@ modulus_changing_preimage_from_generator_lattice() {
 
 // Invertible transformation which changes the modulus.
 // Congruences are up-to-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 modulus_changing_preimage_from_congruence_lattice() {
   Variable A(0);
@@ -246,6 +270,9 @@ modulus_changing_preimage_from_congruence_lattice() {
 
 // One dimension.
 // Congruences are out-of-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 doubling_preimage_recovers_integer_generator_lattice() {
   Variable A(0);
@@ -271,6 +298,9 @@ doubling_preimage_recovers_integer_generator_lattice() {
 
 // One dimension.
 // Congruences are up-to-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 doubling_preimage_recovers_integer_congruence_lattice() {
   Variable A(0);
@@ -296,6 +326,9 @@ doubling_preimage_recovers_integer_congruence_lattice() {
 // The first affine_image example described at anchor
 // grid_affine_transformation in definitions.dox.
 // Congruences are out-of-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 three_step_lattice_preimage_from_generators() {
   Variable A(0);
@@ -325,6 +358,9 @@ three_step_lattice_preimage_from_generators() {
 // The first affine_image example described at anchor
 // grid_affine_transformation in definitions.dox.
 // Congruences are up-to-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 three_step_lattice_preimage_from_congruences() {
   Variable A(0);
@@ -355,6 +391,9 @@ three_step_lattice_preimage_from_congruences() {
 // The second affine_image example described at anchor
 // grid_affine_transformation in definitions.dox.
 // Congruences are out-of-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 coordinate_copy_preimage_releases_coordinate_from_generators() {
   Variable A(0);
@@ -383,6 +422,9 @@ coordinate_copy_preimage_releases_coordinate_from_generators() {
 // The second affine_image example described at anchor
 // grid_affine_transformation in definitions.dox.
 // Congruences are up-to-date.
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 coordinate_copy_preimage_releases_coordinate_from_congruences() {
   Variable A(0);
@@ -495,54 +537,81 @@ check_rational_lattice_preimage(int a, int b, int c, int e, int d,
   return true;
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 translation_preimages_shift_rational_lattice_origins() {
   return check_rational_lattice_preimage(1, 0, 0, 3, 1) &&
          check_rational_lattice_preimage(1, 0, 1, -5, 1);
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 integer_expansion_preimages_refine_the_target_period() {
   return check_rational_lattice_preimage(2, 1, 0, 1, 1) &&
          check_rational_lattice_preimage(-3, 2, 0, -2, 1);
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 fractional_preimages_enforce_exact_scaled_congruences() {
   return check_rational_lattice_preimage(3, -2, 1, 5, 2) &&
          check_rational_lattice_preimage(2, 3, -1, -4, 5);
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 negative_denominator_preimages_preserve_signed_residues() {
   return check_rational_lattice_preimage(3, 1, 2, -7, -2) &&
          check_rational_lattice_preimage(-2, -3, -1, 4, -5);
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 compatible_donor_preimages_free_the_old_target_axis() {
   return check_rational_lattice_preimage(0, 3, 0, 0, 2) &&
          check_rational_lattice_preimage(0, -3, 0, 0, 2);
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 incompatible_donor_preimages_detect_empty_parameter_classes() {
   return check_rational_lattice_preimage(0, 3, 0, 0, 1) &&
          check_rational_lattice_preimage(0, 0, 1, 0, 1);
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 accepted_constant_preimages_preserve_only_other_coordinates() {
   return check_rational_lattice_preimage(0, 0, 0, 1, 2) &&
          check_rational_lattice_preimage(0, 0, 0, -3, 2);
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 rejected_constant_preimages_are_empty_in_every_cache_history() {
   return check_rational_lattice_preimage(0, 0, 0, 0, 1) &&
          check_rational_lattice_preimage(0, 0, 0, 1, 3);
 }
 
+/*! affinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001288
+ */
 bool
 preimages_with_real_donors_preserve_coupled_affine_lines() {
   return check_rational_lattice_preimage(2, 3, 0, 1, 5, true) &&

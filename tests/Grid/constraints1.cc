@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Empty grid.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extract_constraints_from_empty_grid() {
   Grid gr1(7, EMPTY);
@@ -43,6 +46,9 @@ extract_constraints_from_empty_grid() {
 }
 
 // Universe grid.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extract_constraints_from_universe_grid() {
   Grid gr1(7);
@@ -63,6 +69,9 @@ extract_constraints_from_universe_grid() {
 }
 
 // Zero dimension empty grid.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extract_constraints_from_empty_zero_dimensional_grid() {
   Grid gr1(0, EMPTY);
@@ -79,6 +88,9 @@ extract_constraints_from_empty_zero_dimensional_grid() {
 }
 
 // Zero dimension universe grid.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extract_constraints_from_zero_dimensional_universe() {
   Grid gr1(0);
@@ -99,6 +111,9 @@ extract_constraints_from_zero_dimensional_universe() {
 }
 
 // Skew grid in 3D.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extracted_equalities_recombine_with_skew_congruences() {
   Variable A(0);
@@ -126,6 +141,9 @@ extracted_equalities_recombine_with_skew_congruences() {
 }
 
 // Single point in 2D
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extracted_equalities_preserve_fixed_coordinate_slice() {
   Variable A(0);
@@ -151,6 +169,9 @@ extracted_equalities_preserve_fixed_coordinate_slice() {
 }
 
 // Linear points in 2D
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extracted_equalities_recombine_with_periodic_line() {
   Variable A(0);
@@ -177,6 +198,9 @@ extracted_equalities_recombine_with_periodic_line() {
 }
 
 // Empty grid.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extract_minimized_constraints_from_empty_grid() {
   Grid gr1(7, EMPTY);
@@ -196,6 +220,9 @@ extract_minimized_constraints_from_empty_grid() {
 }
 
 // Universe grid.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extract_minimized_constraints_from_universe_grid() {
   Grid gr1(7);
@@ -216,6 +243,9 @@ extract_minimized_constraints_from_universe_grid() {
 }
 
 // Zero dimension empty grid.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extract_minimized_constraints_from_empty_zero_dimensional_grid() {
   Grid gr1(0, EMPTY);
@@ -232,6 +262,9 @@ extract_minimized_constraints_from_empty_zero_dimensional_grid() {
 }
 
 // Zero dimension universe grid.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 extract_minimized_constraints_from_zero_dimensional_universe() {
   Grid gr1(0);
@@ -252,6 +285,9 @@ extract_minimized_constraints_from_zero_dimensional_universe() {
 }
 
 // Skew grid in 3D.
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 minimized_equalities_recombine_with_skew_congruences() {
   Variable A(0);
@@ -279,6 +315,9 @@ minimized_equalities_recombine_with_skew_congruences() {
 }
 
 // Single point in 2D
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 minimized_equalities_preserve_fixed_coordinate_slice() {
   Variable A(0);
@@ -306,6 +345,9 @@ minimized_equalities_preserve_fixed_coordinate_slice() {
 }
 
 // Linear points in 2D
+/*! constraints1 behavior checks.
+ * @verifies PPL-SPEC-001280
+ */
 bool
 minimized_equalities_recombine_with_periodic_line() {
   Variable A(0);

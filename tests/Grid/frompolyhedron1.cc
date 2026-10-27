@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Grid(ph) - non-empty polyhedron
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 polyhedron_grid_hull_retains_only_equalities() {
   Variable A(0);
@@ -49,6 +52,9 @@ polyhedron_grid_hull_retains_only_equalities() {
 }
 
 // Grid(ph) - empty polyhedron
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 empty_polyhedron_has_empty_grid_hull() {
   Variable A(0);
@@ -74,6 +80,9 @@ empty_polyhedron_has_empty_grid_hull() {
 }
 
 // Grid(ph) - zero dimension universe polyhedron
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 zero_dimensional_universe_polyhedron_has_universe_grid_hull() {
 
@@ -90,6 +99,9 @@ zero_dimensional_universe_polyhedron_has_universe_grid_hull() {
 }
 
 // Grid(ph) - zero dimension empty polyhedron
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 zero_dimensional_empty_polyhedron_has_empty_grid_hull() {
 
@@ -106,6 +118,9 @@ zero_dimensional_empty_polyhedron_has_empty_grid_hull() {
 }
 
 // Grid(ph) - non-empty polyhedron constructed from generators
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 point_and_ray_polyhedron_grid_hull_is_affine_plane() {
   Variable A(0);
@@ -133,6 +148,9 @@ point_and_ray_polyhedron_grid_hull_is_affine_plane() {
 
 /* Grid(ph) - non-empty and non-universe grid built from
    C_polyhedron constructed from generators */
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 rational_points_and_line_determine_shifted_affine_plane() {
   Variable A(0);
@@ -166,6 +184,9 @@ rational_points_and_line_determine_shifted_affine_plane() {
 
 /* Grid(ph) - universe grid built from
    non-universe C_polyhedron constructed from generators */
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 affinely_independent_points_have_universe_grid_hull() {
   Variable A(0);
@@ -195,6 +216,9 @@ affinely_independent_points_have_universe_grid_hull() {
 }
 
 // Grid(ph) - universe polyhedron
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 universe_polyhedron_has_universe_grid_hull() {
 
@@ -214,6 +238,9 @@ universe_polyhedron_has_universe_grid_hull() {
    C_polyhedron constructed from generators; The complexity
    limit allows the detection of implicit equalities from
    any generator system*/
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 integral_points_and_line_determine_shifted_affine_plane() {
   Variable A(0);
@@ -248,6 +275,9 @@ integral_points_and_line_determine_shifted_affine_plane() {
 /* Grid(ph) - non-empty and non-universe grid built from
    C_polyhedron constructed from constraints; The complexity
    is unlimited so it is able to detect the implicit equality */
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 opposite_polyhedral_bounds_produce_grid_equality() {
   Variable A(0);
@@ -275,6 +305,9 @@ opposite_polyhedral_bounds_produce_grid_equality() {
    C_polyhedron constructed from constraints; The complexity
    is limited to be polynomial so it is unable to detect the
    implicit equality */
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 polynomial_conversion_of_polyhedral_opposite_bounds() {
   Variable A(0);
@@ -301,6 +334,9 @@ polynomial_conversion_of_polyhedral_opposite_bounds() {
    C_polyhedron constructed from constraints; The complexity
    is limited to that of simplex so it is unable to detect the
    implicit equality */
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 simplex_conversion_of_polyhedral_opposite_bounds() {
   Variable A(0);
@@ -348,6 +384,9 @@ check_rational_affine_hull(const NNC_Polyhedron& ph, const Grid& expected) {
 
 // A rational anchor, a ray and a line span the plane 2A-3B+C=1.
 // The closure point lies in that plane and cannot create discreteness.
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 rational_anchor_ray_and_closure_point_span_affine_plane() {
   const Variable A(0), B(1), C(2);
@@ -364,6 +403,9 @@ rational_anchor_ray_and_closure_point_span_affine_plane() {
 
 // Removing the segment endpoints does not change its affine hull.
 // The unused C coordinate and rational fixed D coordinate are retained.
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 open_segment_grid_hull_retains_unused_and_fixed_coordinates() {
   const Variable A(0), B(1), C(2), D(3);
@@ -381,6 +423,9 @@ open_segment_grid_hull_retains_unused_and_fixed_coordinates() {
 
 // A rational singleton has a zero-dimensional affine hull even though
 // its ambient vector space has four dimensions.
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 rational_singleton_grid_hull_has_zero_affine_dimension() {
   const Variable A(0), B(1), C(2), D(3);
@@ -413,12 +458,18 @@ grid_conversion_degenerate_polyhedron_histories() {
   return true;
 }
 
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 grid_conversion_preserves_known_empty_and_zero_dimensional_polyhedra() {
   return grid_conversion_degenerate_polyhedron_histories<C_Polyhedron>()
     && grid_conversion_degenerate_polyhedron_histories<NNC_Polyhedron>();
 }
 
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 grid_of_a_relative_open_segment_is_its_full_affine_line() {
   const Variable A(0), B(1), C(2);
@@ -437,6 +488,9 @@ grid_of_a_relative_open_segment_is_its_full_affine_line() {
   return true;
 }
 
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 grid_of_a_generator_segment_has_a_line_instead_of_a_discrete_period() {
   const Variable A(0), B(1), C(2);
@@ -457,6 +511,9 @@ grid_of_a_generator_segment_has_a_line_instead_of_a_discrete_period() {
   return true;
 }
 
+/*! frompolyhedron1 behavior checks.
+ * @verifies PPL-SPEC-001315
+ */
 bool
 grid_conversion_detects_pending_polyhedron_inconsistency_when_unlimited() {
   const Variable A(0), B(1);

@@ -1,0 +1,428 @@
+[DOCUMENT]
+TITLE: C++ rational-grid set operations
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001281
+TITLE: Exact rational-grid intersection
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``intersection_assign(y)`` shall replace :math:`X` by :math:`X\cap Y` exactly.
+Empty shall be absorbing, universe neutral and self intersection idempotent.
+The operand shall retain its mathematical value. Unequal ambient dimensions
+shall throw ``std::invalid_argument`` before receiver mutation, including
+empty operands.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void intersection_assign(const Grid& y);
+<<<
+RATIONALE: >>>
+Congruence conjunction computes the meet of rational grids.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use rational CRT intersections and invertible coordinate transformations,
+including inconsistent offsets, lines, points, self operands, cache histories
+and dimension errors.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/intersection1.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000043
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001282
+TITLE: Least containing rational grid
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``upper_bound_assign(y)`` shall replace :math:`X` by the least rational grid
+containing :math:`X\cup Y`. Empty shall be neutral and self hull idempotent.
+For nonempty :math:`X=p+H_X` and :math:`Y=q+H_Y`, the result shall be
+:math:`p+H_X+H_Y+\mathbb Z(q-p)`. It need not equal the finite union. The
+operand value shall be preserved. Unequal dimensions shall throw
+``std::invalid_argument`` before mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void upper_bound_assign(const Grid& y);
+<<<
+RATIONALE: >>>
+Joining supporting points adds an integer displacement rather than a real
+line.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compute hulls from rational displacement groups and independent generators,
+including fractional phases, redundant descriptions, self hull, empty and
+dimension errors.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/upperbound1.cc``;
+``tests/Grid/upperbound2.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000043
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001283
+TITLE: Conditional exact rational-grid union
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``upper_bound_assign_if_exact(y)`` shall return true exactly when :math:`X\cup
+Y` is a rational grid. On true it shall assign that exact union. On false it
+shall preserve the receiver's mathematical value; its caches may change. Empty
+and contained operands shall succeed. The operand value shall be preserved.
+Unequal dimensions shall throw ``std::invalid_argument`` before mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   bool upper_bound_assign_if_exact(const Grid& y);
+<<<
+RATIONALE: >>>
+A hull is an exact union for containment or a compatible two-coset
+decomposition, but arbitrary unions require disjunctions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check containment, adjacent index-two cosets, incompatible direction groups,
+continuous/point cases, false-result preservation, self operands and
+dimensions against independent union criteria.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/upperbound1.cc``;
+``tests/Grid/upperbound2.cc``; ``tests/gridoperationsspec1.cc``;
+``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000043
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001284
+TITLE: Least-grid abstraction of set difference
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``difference_assign(y)`` shall assign the least rational grid containing
+:math:`X\setminus Y`. Removing a superset shall yield empty; removing disjoint
+or empty shall preserve :math:`X`. When the difference is the other coset of
+an index-two subgroup, that coset shall be retained exactly. In other cases
+the least grid may be the whole entry receiver. The operand shall retain its
+value. Unequal dimensions shall throw ``std::invalid_argument`` before
+mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void difference_assign(const Grid& y);
+<<<
+RATIONALE: >>>
+Grid difference must distinguish a single remaining coset from a complement
+whose grid hull is unchanged.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use exact subgroup-index and phase calculations, index-two complements,
+partial overlap, continuous and singleton factors, coupled coordinates,
+empty/self operands and dimension errors.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/griddifference1.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000424
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001285
+TITLE: Context-preserving grid simplification
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``simplify_using_context_assign(y)`` shall produce :math:`X'` satisfying
+:math:`X'\cap Y=X\cap Y`. A false return shall imply :math:`X\cap
+Y=\varnothing`; true need not prove nonemptiness. Simplification may enlarge
+the receiver and need not be maximal or preserve it outside the context. The
+operand's mathematical value shall be preserved unless it is the receiver
+itself. Unequal dimensions shall throw ``std::invalid_argument`` before
+mutation.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   bool simplify_using_context_assign(const Grid& y);
+<<<
+RATIONALE: >>>
+Only behavior within the context is observable to context-based simplification
+clients.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare intersections before and after simplification for coupled rational
+cosets, equality/continuous factors, empty contexts, self context and multiple
+caches; check false-return soundness and dimensions.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/simplifyusingcontext1.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000426
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001286
+TITLE: Coordinate cylindrification
+STATUS: DRAFT
+COMPONENT: GRIDS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``unconstrain(var)`` and ``unconstrain(vars)`` shall existentially project the
+selected coordinates and reintroduce them as unconstrained real coordinates at
+their original indices. They shall preserve ambient dimension and all
+correlations among unselected coordinates. Empty remains empty; an empty
+selection is identity. Any selected index outside the ambient dimension shall
+throw ``std::invalid_argument`` before mutation, including empty receivers.
+
+The initialization, lifetime, synchronization and computational-arithmetic
+conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is stated, ambient dimension
+shall be preserved. Resource and numerical exceptions may propagate; surviving
+ownership shall permit destruction, without an assumed rollback or guarantee
+that further queries are valid. Receiver-owned views may be invalidated as in
+[LINK: PPL-SPEC-001250].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+Member declarations of ``Grid``.
+
+.. code-block:: cpp
+
+   void unconstrain(Variable var);
+
+   void unconstrain(const Variables_Set& vars);
+<<<
+RATIONALE: >>>
+Forgetting coordinates removes all their restrictions, rather than merely
+deleting visibly involving rows.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with independent generator projection plus real coordinate lines,
+including correlated congruences, all/empty selections, zero dimensions and
+invalid indices.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
+<<<
+SOURCE: >>>
+``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
+``src/Grid_nonpublic.cc``; ``tests/Grid/unconstrain1.cc``;
+``tests/gridoperationsspec1.cc``; ``tests/gridoperationsfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000443
+  ROLE: Specifies

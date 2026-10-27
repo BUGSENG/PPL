@@ -1691,3 +1691,27 @@ TESTS += gridsingleinsertionspec1
 check_PROGRAMS += gridsingleinsertionspec1
 gridsingleinsertionspec1_SOURCES = gridsingleinsertionspec1.cc gridinsertionoracle.hh gridrelationoracle.hh gridvalueoracle.hh
 gridsingleinsertionspec1_LDADD = $(float1_LDADD)
+
+TESTS += gridoperationsspec1 gridrefinementspec1 gridconvergencespec1 gridaffineborrow1
+check_PROGRAMS += gridoperationsspec1 gridrefinementspec1 gridconvergencespec1 gridaffineborrow1
+gridoperationsspec1_SOURCES = gridoperationsspec1.cc gridinsertionoracle.hh gridrelationoracle.hh gridvalueoracle.hh
+gridoperationsspec1_LDADD = $(float1_LDADD)
+gridrefinementspec1_SOURCES = gridrefinementspec1.cc
+gridrefinementspec1_LDADD = $(float1_LDADD)
+gridconvergencespec1_SOURCES = gridconvergencespec1.cc gridinsertionoracle.hh gridrelationoracle.hh gridvalueoracle.hh
+gridconvergencespec1_LDADD = $(float1_LDADD)
+gridaffineborrow1_SOURCES = gridaffineborrow1.cc
+gridaffineborrow1_LDADD = $(float1_LDADD)
+
+if ENABLE_STATIC
+TESTS += gridoperationsfailure1
+check_PROGRAMS += gridoperationsfailure1
+gridoperationsfailure1_SOURCES = gridoperationsfailure1.cc gridvalueoracle.hh boxallocationfixture.hh
+gridoperationsfailure1_LDADD = $(float1_LDADD)
+gridoperationsfailure1_LDFLAGS = -static
+endif
+
+TESTS += gridedgespec1
+check_PROGRAMS += gridedgespec1
+gridedgespec1_SOURCES = gridedgespec1.cc
+gridedgespec1_LDADD = $(float1_LDADD)

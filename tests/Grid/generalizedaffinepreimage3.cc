@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Simplest expression.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_preimage_releases_target_coordinate() {
   Variable A(0);
@@ -51,6 +54,9 @@ inequality_preimage_releases_target_coordinate() {
 }
 
 // Simple expression, with denominator.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 rational_equality_preimage_retains_unaffected_coordinate() {
   Variable A(0);
@@ -78,6 +84,9 @@ rational_equality_preimage_retains_unaffected_coordinate() {
 }
 
 // Empty grid.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_preimage_preserves_marked_empty_grid() {
   Variable A(0);
@@ -101,6 +110,9 @@ inequality_preimage_preserves_marked_empty_grid() {
 }
 
 // Empty with congruences.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 strict_lower_preimage_preserves_latent_empty_grid() {
   Variable A(0);
@@ -124,6 +136,9 @@ strict_lower_preimage_preserves_latent_empty_grid() {
 }
 
 // Universe.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 strict_lower_preimage_preserves_universe() {
   Variable A(0);
@@ -145,6 +160,9 @@ strict_lower_preimage_preserves_universe() {
 }
 
 // Zero denominator.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_preimage_rejects_zero_denominator() {
   Variable A(0);
@@ -168,6 +186,9 @@ inequality_preimage_rejects_zero_denominator() {
 }
 
 // Expression of a greater space dimension than the grid.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_preimage_rejects_oversized_expression() {
   Variable A(0);
@@ -192,6 +213,9 @@ inequality_preimage_rejects_oversized_expression() {
 }
 
 // Variable of a greater space dimension than the grid.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_preimage_rejects_oversized_target() {
   Variable A(0);
@@ -216,6 +240,9 @@ inequality_preimage_rejects_oversized_target() {
 }
 
 // The expression is not EQUAL and there is a non-zero modulus.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_preimage_rejects_nonzero_modulus() {
   Variable A(0);
@@ -239,6 +266,9 @@ inequality_preimage_rejects_nonzero_modulus() {
 }
 
 // The variable occurs in the expression.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 self_referential_strict_preimage_preserves_unaffected_parameters() {
   Variable A(0);
@@ -270,6 +300,9 @@ self_referential_strict_preimage_preserves_unaffected_parameters() {
 }
 
 // Expressions having common variables.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 common_variable_inequality_preimage_forgets_affected_coordinates() {
   Variable A(0);
@@ -295,6 +328,9 @@ common_variable_inequality_preimage_forgets_affected_coordinates() {
 }
 
 // Expressions where one variable is unaffected.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_expression_preimage_preserves_fixed_coordinate() {
   Variable A(0);
@@ -322,6 +358,9 @@ inequality_expression_preimage_preserves_fixed_coordinate() {
 
 // Right hand side expression of greater space dimension than the
 // grid.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_expression_preimage_rejects_oversized_right_side() {
   Variable A(0);
@@ -345,6 +384,9 @@ inequality_expression_preimage_rejects_oversized_right_side() {
 }
 
 // Left hand side expression of space dimension greater than the grid.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 inequality_expression_preimage_rejects_oversized_left_side() {
   Variable A(0);
@@ -368,6 +410,9 @@ inequality_expression_preimage_rejects_oversized_left_side() {
 }
 
 // Universe.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 strict_upper_preimage_preserves_universe() {
   Variable A(0);
@@ -389,6 +434,9 @@ strict_upper_preimage_preserves_universe() {
 }
 
 // The relation is not EQUAL and there is a non-zero modulus.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 strict_expression_preimage_rejects_modulus_and_oversized_left_side() {
   Variable A(0);
@@ -412,6 +460,9 @@ strict_expression_preimage_rejects_modulus_and_oversized_left_side() {
 }
 
 // Empty with congruences.
+/*! generalizedaffinepreimage3 behavior checks.
+ * @verifies PPL-SPEC-001292
+ */
 bool
 strict_expression_preimage_preserves_latent_empty_grid() {
   Variable A(0);

@@ -27,6 +27,9 @@ namespace {
 // mirror the variable-image cases in generalizedaffineimage1.cc.
 
 // Simplest expression.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_constant_equality_image_fixes_coordinate() {
   Variable A(0);
@@ -53,6 +56,9 @@ expression_constant_equality_image_fixes_coordinate() {
 }
 
 // Simplest expression, with denominator.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 scaled_left_constant_image_creates_half_integral_period() {
   Variable A(0);
@@ -80,6 +86,9 @@ scaled_left_constant_image_creates_half_integral_period() {
 }
 
 // Simple expression.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_translation_modular_image() {
   Variable A(0);
@@ -106,6 +115,9 @@ expression_translation_modular_image() {
 }
 
 // Simple expression, with denominator.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 scaled_left_expression_image_creates_fractional_period() {
   Variable A(0);
@@ -132,6 +144,9 @@ scaled_left_expression_image_creates_fractional_period() {
 }
 
 // Simple expression, with denominator and modulus.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 scaled_left_modular_image_with_period_three() {
   Variable A(0);
@@ -158,6 +173,9 @@ scaled_left_modular_image_with_period_three() {
 }
 
 // Simple expression, with denominator and modulus.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 scaled_left_modular_image_matches_generator_lattice() {
   Variable A(0);
@@ -184,6 +202,9 @@ scaled_left_modular_image_matches_generator_lattice() {
 }
 
 // Negative denominator.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 negative_left_coefficient_modular_image() {
   Variable A(0);
@@ -210,6 +231,9 @@ negative_left_coefficient_modular_image() {
 }
 
 // Negative modulus.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_image_handles_negative_modulus() {
   Variable A(0);
@@ -236,6 +260,9 @@ expression_image_handles_negative_modulus() {
 }
 
 // Expression of many variables.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 multivariable_expression_image_combines_periods() {
   Variable A(0);
@@ -266,6 +293,9 @@ multivariable_expression_image_combines_periods() {
 }
 
 // Equality expression.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_zero_modulus_image_matches_affine_image() {
   Variable A(0);
@@ -295,6 +325,9 @@ expression_zero_modulus_image_matches_affine_image() {
 }
 
 // Empty grid.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_modular_image_preserves_marked_empty_grid() {
   Variable A(0);
@@ -317,6 +350,9 @@ expression_modular_image_preserves_marked_empty_grid() {
 }
 
 // Empty with congruences.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_modular_image_preserves_latent_empty_grid() {
   Variable A(0);
@@ -339,6 +375,9 @@ expression_modular_image_preserves_latent_empty_grid() {
 }
 
 // Universe.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_modular_translation_preserves_universe() {
   Variable A(0);
@@ -359,6 +398,9 @@ expression_modular_translation_preserves_universe() {
 }
 
 // Expressions both constants.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 constant_sides_expression_image_preserves_grid() {
   Variable A(0);
@@ -386,6 +428,9 @@ constant_sides_expression_image_preserves_grid() {
 }
 
 // Left hand side constant.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 constant_left_expression_image_refines_difference_residue() {
   Variable A(0);
@@ -412,6 +457,9 @@ constant_left_expression_image_refines_difference_residue() {
 }
 
 // Expressions with unique variables.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 disjoint_variable_expression_image_preserves_relation() {
   Variable A(0);
@@ -441,6 +489,9 @@ disjoint_variable_expression_image_preserves_relation() {
 }
 
 // Simple expressions having common variables.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 shared_variable_expression_image_forgets_difference_equality() {
   Variable A(0);
@@ -464,6 +515,9 @@ shared_variable_expression_image_forgets_difference_equality() {
 }
 
 // Expressions having common variables.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 shared_variable_modular_image_retains_skew_line() {
   Variable A(0);
@@ -493,6 +547,9 @@ shared_variable_modular_image_retains_skew_line() {
 // The equivalent of expression_equality_image_forgets_overwritten_equalities
 // from Polyhedron/generalizedaffineimage2.cc
 // (expressions with unique variables).
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 expression_equality_image_forgets_overwritten_grid_equalities() {
   Variable A(0);
@@ -520,6 +577,9 @@ expression_equality_image_forgets_overwritten_grid_equalities() {
 
 // The incompatible proper congruences have not yet been minimized.
 // Forgetting the left hand side must not create points in an empty grid.
+/*! generalizedaffineimage2 behavior checks.
+ * @verifies PPL-SPEC-001289
+ */
 bool
 latent_empty_expression_image_cannot_create_points() {
   Variable A(0);

@@ -26,6 +26,10 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // add_congruences
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 add_even_coordinate_and_fixed_coordinate_congruences() {
 
@@ -55,6 +59,10 @@ add_even_coordinate_and_fixed_coordinate_congruences() {
 }
 
 // add_recycled_congruences
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 recycle_coupled_modular_congruence() {
   Variable A(0);
@@ -80,6 +88,10 @@ recycle_coupled_modular_congruence() {
 }
 
 // add_recycled_congruences(cgs) -- space dimension exception
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 recycled_congruences_reject_dimension_mismatch() {
   Variable A(0);
@@ -104,6 +116,10 @@ recycled_congruences_reject_dimension_mismatch() {
 }
 
 // add_recycled_congruences, empty grid.
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 recycled_modular_congruence_preserves_empty_grid() {
   Variable A(0);
@@ -129,6 +145,10 @@ recycled_modular_congruence_preserves_empty_grid() {
 
 // add_recycled_congruences, add system of single trivial
 // congruence to zero dim grid.
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 recycled_integrality_preserves_zero_dimensional_universe() {
 
@@ -152,6 +172,10 @@ recycled_integrality_preserves_zero_dimensional_universe() {
 }
 
 // add_congruences(cgs) -- space dimension exception
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 copied_congruences_reject_dimension_mismatch() {
   Variable B(1);
@@ -174,6 +198,10 @@ copied_congruences_reject_dimension_mismatch() {
 }
 
 // add_recycled_congruences, add to empty grid.
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 recycled_equality_preserves_empty_grid() {
   Variable A(0);
@@ -200,6 +228,10 @@ recycled_equality_preserves_empty_grid() {
 
 // add_recycled_congruences, add empty system to grid
 // with minimized generators and up to date congruences.
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 empty_recycled_system_preserves_minimal_generators() {
   Variable A(0);
@@ -228,6 +260,10 @@ empty_recycled_system_preserves_minimal_generators() {
 
 // add_recycled_congruences, add empty system to grid
 // with up to date congruences and generators.
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 empty_recycled_system_preserves_current_representations() {
   Variable A(0);
@@ -255,6 +291,10 @@ empty_recycled_system_preserves_current_representations() {
 
 // add_recycled_congruences, add congruence in 1D to
 // universe grid in 2D.
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 recycle_lower_dimensional_congruence_into_universe() {
   Variable A(0);
@@ -285,6 +325,10 @@ recycle_lower_dimensional_congruence_into_universe() {
 
 // add_recycled_congruences, add empty system to grid
 // with minimized congruences and up to date generators.
+/*! addcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001275
+ * @verifies PPL-SPEC-001276
+ */
 bool
 empty_recycled_system_preserves_minimal_congruences() {
   Variable A(0);

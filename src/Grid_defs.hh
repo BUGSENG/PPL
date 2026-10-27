@@ -517,6 +517,7 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p box exceeds the maximum
     allowed space dimension.
+    @satisfies PPL-SPEC-001312
   */
   template <typename Interval>
   explicit Grid(const Box<Interval>& box,
@@ -537,6 +538,7 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p bd exceeds the maximum
     allowed space dimension.
+    @satisfies PPL-SPEC-001313
   */
   template <typename U>
   explicit Grid(const BD_Shape<U>& bd,
@@ -557,6 +559,7 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p os exceeds the maximum
     allowed space dimension.
+    @satisfies PPL-SPEC-001314
   */
   template <typename U>
   explicit Grid(const Octagonal_Shape<U>& os,
@@ -579,6 +582,7 @@ public:
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
+    @satisfies PPL-SPEC-001315
   */
   explicit Grid(const Polyhedron& ph,
                 Complexity_Class complexity = ANY_COMPLEXITY);
@@ -611,12 +615,14 @@ public:
   /*! \brief
     Returns a system of equality constraints satisfied by \p *this
     with the same affine dimension as \p *this.
+    @satisfies PPL-SPEC-001280
   */
   Constraint_System constraints() const;
 
   /*! \brief
     Returns a minimal system of equality constraints satisfied by
     \p *this with the same affine dimension as \p *this.
+    @satisfies PPL-SPEC-001280
   */
   Constraint_System minimized_constraints() const;
 
@@ -959,6 +965,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are
     dimension-incompatible.
+    @satisfies PPL-SPEC-001274
   */
   void add_congruence(const Congruence& cg);
 
@@ -980,6 +987,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are dimension-incompatible.
+    @satisfies PPL-SPEC-001275
   */
   void add_congruences(const Congruence_System& cgs);
 
@@ -995,6 +1003,7 @@ public:
     \warning
     The only assumption that can be made about \p cgs upon successful
     or exceptional return is that it can be safely destroyed.
+    @satisfies PPL-SPEC-001276
   */
   void add_recycled_congruences(Congruence_System& cgs);
 
@@ -1007,6 +1016,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p c are dimension-incompatible
     or if constraint \p c is not optimally supported by the grid domain.
+    @satisfies PPL-SPEC-001277
   */
   void add_constraint(const Constraint& c);
 
@@ -1020,6 +1030,7 @@ public:
     Thrown if \p *this and \p cs are dimension-incompatible
     or if \p cs contains a constraint which is not optimally supported
     by the grid domain.
+    @satisfies PPL-SPEC-001278
   */
   void add_constraints(const Constraint_System& cs);
 
@@ -1037,6 +1048,7 @@ public:
     \warning
     The only assumption that can be made about \p cs upon successful
     or exceptional return is that it can be safely destroyed.
+    @satisfies PPL-SPEC-001278
   */
   void add_recycled_constraints(Constraint_System& cs);
 
@@ -1047,6 +1059,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
+    @satisfies PPL-SPEC-001274
   */
   void refine_with_congruence(const Congruence& cg);
 
@@ -1057,6 +1070,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are dimension-incompatible.
+    @satisfies PPL-SPEC-001275
   */
   void refine_with_congruences(const Congruence_System& cgs);
 
@@ -1064,20 +1078,24 @@ public:
   /*!
 
     \param c
-    The constraint used. If it is not an equality, it will be ignored
+    The constraint used. Equalities are enforced; inconsistent constant
+    constraints make the grid empty. Other inequalities are ignored.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p c are dimension-incompatible.
+    @satisfies PPL-SPEC-001279
   */
   void refine_with_constraint(const Constraint& c);
 
   //! Uses a copy of the constraints in \p cs to refine \p *this.
   /*!
     \param cs
-    The constraints used. Constraints that are not equalities are ignored.
+    The constraints used. Equalities are enforced; inconsistent constant
+    constraints make the grid empty. Other inequalities are ignored.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cs are dimension-incompatible.
+    @satisfies PPL-SPEC-001279
   */
   void refine_with_constraints(const Constraint_System& cs);
 
@@ -1122,6 +1140,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+    @satisfies PPL-SPEC-001286
   */
   void unconstrain(Variable var);
 
@@ -1136,6 +1155,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
+    @satisfies PPL-SPEC-001286
   */
   void unconstrain(const Variables_Set& vars);
 
@@ -1144,6 +1164,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001281
   */
   void intersection_assign(const Grid& y);
 
@@ -1152,6 +1173,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001282
   */
   void upper_bound_assign(const Grid& y);
 
@@ -1162,6 +1184,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001283
   */
   bool upper_bound_assign_if_exact(const Grid& y);
 
@@ -1174,6 +1197,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001284
   */
   void difference_assign(const Grid& y);
 
@@ -1185,6 +1209,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+    @satisfies PPL-SPEC-001285
   */
   bool simplify_using_context_assign(const Grid& y);
 
@@ -1248,6 +1273,7 @@ public:
     up-to-date.
 
     \endif
+    @satisfies PPL-SPEC-001287
   */
   void affine_image(Variable var,
                     const Linear_Expression& expr,
@@ -1312,6 +1338,7 @@ public:
     up-to-date.
 
     \endif
+    @satisfies PPL-SPEC-001288
   */
   void affine_preimage(Variable var,
                        const Linear_Expression& expr,
@@ -1347,6 +1374,7 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p
     *this.
+    @satisfies PPL-SPEC-001289
   */
   void
   generalized_affine_image(Variable var,
@@ -1386,6 +1414,7 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p
     *this.
+    @satisfies PPL-SPEC-001290
   */
   void
   generalized_affine_preimage(Variable var,
@@ -1419,6 +1448,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p
     rhs.
+    @satisfies PPL-SPEC-001291
   */
   void
   generalized_affine_image(const Linear_Expression& lhs,
@@ -1450,6 +1480,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p
     rhs.
+    @satisfies PPL-SPEC-001292
   */
   void
   generalized_affine_preimage(const Linear_Expression& lhs,
@@ -1483,6 +1514,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+    @satisfies PPL-SPEC-001293
   */
   void bounded_affine_image(Variable var,
                             const Linear_Expression& lb_expr,
@@ -1515,6 +1547,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+    @satisfies PPL-SPEC-001294
   */
   void bounded_affine_preimage(Variable var,
                                const Linear_Expression& lb_expr,
@@ -1528,6 +1561,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001303
   */
   void time_elapse_assign(const Grid& y);
 
@@ -1575,6 +1609,7 @@ public:
     where the extra cost is negligible, the integrality of these
     variables is enforced; possibly causing a non-integral grid to
     become empty.
+    @satisfies PPL-SPEC-001305
   */
   void wrap_assign(const Variables_Set& vars,
                    Bounded_Integer_Type_Width w,
@@ -1592,6 +1627,7 @@ public:
     \param complexity
     This argument is ignored as the algorithm used has polynomial
     complexity.
+    @satisfies PPL-SPEC-001304
   */
   void drop_some_non_integer_points(Complexity_Class complexity
                                     = ANY_COMPLEXITY);
@@ -1613,12 +1649,14 @@ public:
     \exception std::invalid_argument
     Thrown if any variable in \p vars is outside the grid space dimension,
     including when the grid is empty.
+    @satisfies PPL-SPEC-001304
   */
   void drop_some_non_integer_points(const Variables_Set& vars,
                                     Complexity_Class complexity
                                     = ANY_COMPLEXITY);
 
   //! Assigns to \p *this its topological closure.
+  /*! @satisfies PPL-SPEC-001306 */
   void topological_closure_assign();
 
   /*! \brief
@@ -1635,6 +1673,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001307
   */
   void congruence_widening_assign(const Grid& y, unsigned* tp = nullptr);
 
@@ -1652,6 +1691,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001308
   */
   void generator_widening_assign(const Grid& y, unsigned* tp = nullptr);
 
@@ -1673,6 +1713,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+    @satisfies PPL-SPEC-001309
   */
   void widening_assign(const Grid& y, unsigned* tp = nullptr);
 
@@ -1695,6 +1736,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cgs are dimension-incompatible.
+    @satisfies PPL-SPEC-001310
   */
   void limited_congruence_extrapolation_assign(const Grid& y,
                                                const Congruence_System& cgs,
@@ -1719,6 +1761,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cgs are dimension-incompatible.
+    @satisfies PPL-SPEC-001310
   */
   void limited_generator_extrapolation_assign(const Grid& y,
                                               const Congruence_System& cgs,
@@ -1742,6 +1785,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cgs are dimension-incompatible.
+    @satisfies PPL-SPEC-001310
   */
   void limited_extrapolation_assign(const Grid& y,
                                     const Congruence_System& cgs,
@@ -1777,6 +1821,7 @@ public:
         (x, y)^\transpose \in \cL
       \,\bigr\}.
     \f]
+    @satisfies PPL-SPEC-001295
   */
   void add_space_dimensions_and_embed(dimension_type m);
 
@@ -1808,6 +1853,7 @@ public:
         (x, y)^\transpose \in \cL
       \,\bigr\}.
     \f]
+    @satisfies PPL-SPEC-001296
   */
   void add_space_dimensions_and_project(dimension_type m);
 
@@ -1818,6 +1864,7 @@ public:
     \exception std::length_error
     Thrown if the concatenation would cause the vector space
     to exceed dimension <CODE>max_space_dimension()</CODE>.
+    @satisfies PPL-SPEC-001297
   */
   void concatenate_assign(const Grid& y);
 
@@ -1830,6 +1877,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
+    @satisfies PPL-SPEC-001298
   */
   void remove_space_dimensions(const Variables_Set& vars);
 
@@ -1841,6 +1889,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p new_dimensions is greater than the space dimension of
     \p *this.
+    @satisfies PPL-SPEC-001299
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
@@ -1851,10 +1900,9 @@ public:
     If \p pfunc maps only some of the dimensions of \p *this then the
     rest will be projected away.
 
-    If the highest dimension mapped to by \p pfunc is higher than the
-    highest dimension in \p *this then the number of dimensions in \p
-    *this will be increased to the highest dimension mapped to by \p
-    pfunc.
+    The mapping must be injective, with a dense image starting at zero.
+    The destination dimension is the image size and cannot exceed the old
+    space dimension.
 
     \param pfunc
     The partial function specifying the destiny of each space
@@ -1890,6 +1938,7 @@ public:
     The result is undefined if \p pfunc does not encode a partial
     function with the properties described in the
     \ref Mapping_the_Dimensions_of_the_Vector_Space "specification of the mapping operator".
+    @satisfies PPL-SPEC-001300
   */
   template <typename Partial_Function>
   void map_space_dimensions(const Partial_Function& pfunc);
@@ -1916,6 +1965,7 @@ public:
     \ref Expanding_One_Dimension_of_the_Vector_Space_to_Multiple_Dimensions
     "expanded" to \p m new space dimensions
     \f$n\f$, \f$n+1\f$, \f$\dots\f$, \f$n+m-1\f$.
+    @satisfies PPL-SPEC-001301
   */
   void expand_space_dimension(Variable var, dimension_type m);
 
@@ -1942,6 +1992,7 @@ public:
     variables in \p vars are
     \ref Folding_Multiple_Dimensions_of_the_Vector_Space_into_One_Dimension "folded"
     into the \f$k\f$-th space dimension.
+    @satisfies PPL-SPEC-001302
   */
   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
 

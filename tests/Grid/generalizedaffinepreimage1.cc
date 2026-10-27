@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Simplest expression.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 constant_equality_and_modular_preimages() {
   Variable A(0);
@@ -63,6 +66,9 @@ constant_equality_and_modular_preimages() {
 }
 
 // Simple expression, including positive modulus.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 constant_preimage_with_positive_modulus() {
   Variable A(0);
@@ -102,6 +108,9 @@ constant_preimage_with_positive_modulus() {
 }
 
 // Simple expression, including negative modulus.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 translated_preimage_with_negative_modulus() {
   Variable A(0);
@@ -143,6 +152,9 @@ translated_preimage_with_negative_modulus() {
 }
 
 // Simple expression, with denominator.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 rational_equality_and_modular_preimages() {
   Variable A(0);
@@ -184,6 +196,9 @@ rational_equality_and_modular_preimages() {
 }
 
 // Negative denominator.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 negative_denominator_equality_and_modular_preimages() {
   Variable A(0);
@@ -225,6 +240,9 @@ negative_denominator_equality_and_modular_preimages() {
 }
 
 // Expression of many variables.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 multivariable_modular_preimage_combines_periods() {
   Variable A(0);
@@ -255,6 +273,9 @@ multivariable_modular_preimage_combines_periods() {
 }
 
 // Equality expression.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 zero_modulus_preimage_matches_affine_preimage() {
   Variable A(0);
@@ -284,6 +305,9 @@ zero_modulus_preimage_matches_affine_preimage() {
 }
 
 // Empty grid.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 modular_preimage_preserves_marked_empty_grid() {
   Variable A(0);
@@ -307,6 +331,9 @@ modular_preimage_preserves_marked_empty_grid() {
 }
 
 // Empty with congruences.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 modular_preimage_preserves_latent_empty_grid() {
   Variable A(0);
@@ -330,6 +357,9 @@ modular_preimage_preserves_latent_empty_grid() {
 }
 
 // Universe.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 modular_translation_preimage_preserves_universe() {
   Variable A(0);
@@ -351,6 +381,9 @@ modular_translation_preimage_preserves_universe() {
 }
 
 // Zero denominator.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 modular_preimage_rejects_zero_denominator() {
   Variable A(0);
@@ -374,6 +407,9 @@ modular_preimage_rejects_zero_denominator() {
 }
 
 // Expression of a greater space dimension than the grid.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 modular_preimage_rejects_oversized_expression() {
   Variable A(0);
@@ -398,6 +434,9 @@ modular_preimage_rejects_oversized_expression() {
 }
 
 // Variable of a greater space dimension than the grid.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 modular_preimage_rejects_oversized_target() {
   Variable A(0);
@@ -423,6 +462,9 @@ modular_preimage_rejects_oversized_target() {
 
 // Expression with a 0 modulus, where the variable occurs in
 // the expression.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 self_referential_equality_preimage_restores_coupled_parameters() {
   Variable A(0);
@@ -452,6 +494,9 @@ self_referential_equality_preimage_restores_coupled_parameters() {
 
 // Expression with a negative modulus, where the variable occurs in
 // the expression.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 self_referential_modular_preimage_with_negative_modulus() {
   Variable A(0);
@@ -481,6 +526,9 @@ self_referential_modular_preimage_with_negative_modulus() {
 
 // Test similar to strict_self_referential_preimage_matches_projection in
 // tests/Polyhedron/generalizedaffinepreimage2.cc
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 modular_self_shift_preimage_matches_temporary_dimension_construction() {
   Variable A(0);
@@ -517,6 +565,9 @@ modular_self_shift_preimage_matches_temporary_dimension_construction() {
 
 // The right hand side has lower dimension than the overwritten variable.
 // C' = (A - 1)/2 modulo 3 and C' = 1 require A = 3 modulo 6.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 lower_dimensional_rhs_preimage_preserves_target_congruence() {
   Variable A(0);
@@ -543,6 +594,9 @@ lower_dimensional_rhs_preimage_preserves_target_congruence() {
 
 // The input is nonempty, but C' = A/2 modulo 1 is incompatible with
 // an even A and C' = 1/2.  Forgetting C must not make the result nonempty.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 incompatible_target_residue_makes_modular_preimage_empty() {
   Variable A(0);
@@ -566,6 +620,9 @@ incompatible_target_residue_makes_modular_preimage_empty() {
 // The target is absent from a right hand side of greater dimension.
 // With D = 7, C' = (A + D - 1)/2 modulo 3 and C' = 1
 // require A = -4 modulo 6; B and D keep their fixed values.
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 higher_dimensional_rhs_preimage_preserves_fixed_frame() {
   Variable A(0);
@@ -604,6 +661,9 @@ grid_transform_rejection_preserves_input(const Grid& original,
   return caught && actual.OK() && actual == original;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_preimage_rejects_bad_variable_and_expression_contracts() {
   for (dimension_type dim : {0U, 2U}) {
@@ -652,6 +712,9 @@ grid_preimage_rejects_bad_variable_and_expression_contracts() {
   return true;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_preimage_rejects_modulated_inequalities_on_nonempty_inputs() {
   const Variable A(0), B(1);
@@ -676,6 +739,9 @@ grid_preimage_rejects_modulated_inequalities_on_nonempty_inputs() {
   return valid.OK() && valid == literal;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_preimage_has_literal_integer_periods_and_rational_singletons() {
   const Variable A(0), B(1);
@@ -708,6 +774,9 @@ grid_preimage_has_literal_integer_periods_and_rational_singletons() {
   return true;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_preimage_handles_noninvertible_and_inequality_relations() {
   const Variable A(0), B(1);
@@ -748,6 +817,9 @@ literal_singleton_modular_preimage(int a, int d, int modulus,
   return Grid(rows);
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_modular_preimages_retain_valid_points_with_scaled_periods() {
   const Variable A(0), B(1);
@@ -775,6 +847,9 @@ grid_modular_preimages_retain_valid_points_with_scaled_periods() {
   return true;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_modular_preimages_solve_signed_rational_periods_in_both_representations() {
   const Variable A(0), B(1);
@@ -802,6 +877,9 @@ grid_modular_preimages_solve_signed_rational_periods_in_both_representations() {
   return true;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_modular_preimages_transform_existing_independent_parameters() {
   const Variable A(0), B(1), C(2);
@@ -843,6 +921,9 @@ grid_modular_preimages_transform_existing_independent_parameters() {
   return true;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_modular_preimages_preserve_coupled_continuous_lines() {
   const Variable A(0), B(1), C(2);
@@ -870,6 +951,9 @@ grid_modular_preimages_preserve_coupled_continuous_lines() {
   return true;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_modular_preimages_handle_known_and_lazy_empty_grids() {
   const Variable A(0);
@@ -898,6 +982,9 @@ grid_modular_preimages_handle_known_and_lazy_empty_grids() {
   return true;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_modular_preimages_scale_a_nonfirst_target_and_preserve_free_axes() {
   const Variable A(0), B(1), C(2), D(3);
@@ -928,6 +1015,9 @@ grid_modular_preimages_scale_a_nonfirst_target_and_preserve_free_axes() {
   return true;
 }
 
+/*! generalizedaffinepreimage1 behavior checks.
+ * @verifies PPL-SPEC-001290
+ */
 bool
 grid_successive_modular_preimages_combine_rational_steps_without_owner_aliases() {
   const Variable A(0), B(1);

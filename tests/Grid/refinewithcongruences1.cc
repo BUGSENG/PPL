@@ -26,6 +26,10 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // refine_with_congruence()
+/*! refinewithcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ * @verifies PPL-SPEC-001275
+ */
 bool
 refine_grid_with_independent_periodic_congruences() {
 
@@ -53,6 +57,10 @@ refine_grid_with_independent_periodic_congruences() {
 }
 
 // refine_with_congruences()
+/*! refinewithcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ * @verifies PPL-SPEC-001275
+ */
 bool
 refine_grid_with_coupled_congruence_system() {
 
@@ -81,6 +89,10 @@ refine_grid_with_coupled_congruence_system() {
 }
 
 // Space dimension exception.
+/*! refinewithcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ * @verifies PPL-SPEC-001275
+ */
 bool
 single_congruence_refinement_rejects_dimension_mismatch() {
   Variable A(0);
@@ -101,6 +113,10 @@ single_congruence_refinement_rejects_dimension_mismatch() {
 }
 
 // Space dimension exception.
+/*! refinewithcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ * @verifies PPL-SPEC-001275
+ */
 bool
 congruence_system_refinement_rejects_dimension_mismatch() {
   Variable A(0);
@@ -125,6 +141,10 @@ congruence_system_refinement_rejects_dimension_mismatch() {
 }
 
 // refine_with_constraint()
+/*! refinewithcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ * @verifies PPL-SPEC-001275
+ */
 bool
 incompatible_single_congruence_refinement_makes_grid_empty() {
 
@@ -150,6 +170,10 @@ incompatible_single_congruence_refinement_makes_grid_empty() {
 }
 
 // refine_with_constraints()
+/*! refinewithcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ * @verifies PPL-SPEC-001275
+ */
 bool
 false_congruence_system_refinement_makes_grid_empty() {
 
@@ -175,6 +199,10 @@ false_congruence_system_refinement_makes_grid_empty() {
 }
 
 // refine_with_constraints()
+/*! refinewithcongruences1 behavior checks.
+ * @verifies PPL-SPEC-001274
+ * @verifies PPL-SPEC-001275
+ */
 bool
 false_constant_congruence_refinement_makes_grid_empty() {
 
