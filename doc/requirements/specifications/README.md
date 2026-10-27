@@ -2140,3 +2140,16 @@ For independently parsed headers that use those output-template macros
 without including `globals_defs.hh`, also supply their definitions through
 `PREDEFINED`. Extract the definitions from `globals_defs.hh`, joining their
 continued lines; keep the published macro bodies identical to the source.
+
+## C++ rational-grid scalar queries
+
+[C++ rational-grid scalar queries](cpp/grid-scalar-queries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001265 | Exact directional boundedness of affine expressions on grids |
+| PPL-SPEC-001266 | Exact rational-grid supremum and attainment |
+| PPL-SPEC-001267 | Exact rational-grid infimum and attainment |
+| PPL-SPEC-001268 | Point witnesses for rational-grid maximization |
+| PPL-SPEC-001269 | Point witnesses for rational-grid minimization |
+| PPL-SPEC-001270 | Exact affine-image frequency and closest value on rational grids |

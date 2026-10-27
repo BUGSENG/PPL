@@ -2771,6 +2771,7 @@ PPL::Grid::time_elapse_assign(const Grid& y) {
   PPL_ASSERT(x.OK(true) && y.OK(true));
 }
 
+/*! @satisfies PPL-SPEC-001270 */
 bool
 PPL::Grid::frequency(const Linear_Expression& expr,
                      Coefficient& freq_n, Coefficient& freq_d,

@@ -27,6 +27,10 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 check_both(Grid& gr, const Linear_Expression& le,
            const std::string grid_name) {
@@ -43,6 +47,8 @@ check_both(Grid& gr, const Linear_Expression& le,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001269 */
 bool
 check_minimize(Grid& gr, const Linear_Expression& le,
                Coefficient_traits::const_reference expected_n,
@@ -66,6 +72,8 @@ check_minimize(Grid& gr, const Linear_Expression& le,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001268 */
 bool
 check_maximize(Grid& gr, const Linear_Expression& le,
                Coefficient_traits::const_reference expected_n,
@@ -90,6 +98,10 @@ check_maximize(Grid& gr, const Linear_Expression& le,
 }
 
 // Empty.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 empty_grid_has_no_extrema() {
   Grid gr(7, EMPTY);
@@ -104,6 +116,10 @@ empty_grid_has_no_extrema() {
 }
 
 // Zero dimension empty.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 zero_dimensional_empty_grid_has_no_extrema() {
   Grid gr(0, EMPTY);
@@ -115,6 +131,10 @@ zero_dimensional_empty_grid_has_no_extrema() {
 }
 
 // Zero dimension universe.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 zero_dimensional_universe_has_zero_objective_extrema() {
   Grid gr(0);
@@ -131,6 +151,10 @@ zero_dimensional_universe_has_zero_objective_extrema() {
 }
 
 // Point.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 rational_singleton_has_exact_linear_objective_extrema() {
   Variable A(0);
@@ -171,6 +195,10 @@ rational_singleton_has_exact_linear_objective_extrema() {
 }
 
 // Rectilinear line.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 varying_coordinate_line_has_no_finite_extrema() {
   Variable A(0);
@@ -203,6 +231,10 @@ varying_coordinate_line_has_no_finite_extrema() {
 }
 
 // Line.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 varying_skew_line_has_no_finite_extrema() {
   Variable A(0);
@@ -235,6 +267,10 @@ varying_skew_line_has_no_finite_extrema() {
 }
 
 // A line along the equality `expr == 0'.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 annihilated_line_has_zero_objective_extrema() {
   Variable A(0);
@@ -276,6 +312,10 @@ annihilated_line_has_zero_objective_extrema() {
 }
 
 // A parameter along the equality `expr == 0'.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 annihilated_parameter_has_zero_objective_extrema() {
   Variable A(0);
@@ -318,6 +358,10 @@ annihilated_parameter_has_zero_objective_extrema() {
 }
 
 // Two lines which combine to cover any (affine) line defined by expr.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 independent_lines_leave_objective_unbounded() {
   Variable A(0);
@@ -352,6 +396,10 @@ independent_lines_leave_objective_unbounded() {
 
 // In three dimensions, lines and parameters which combine to include
 // expr.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 mixed_lines_and_parameters_leave_objective_unbounded() {
   Variable A(0);
@@ -388,6 +436,10 @@ mixed_lines_and_parameters_leave_objective_unbounded() {
 }
 
 // Grid which bounds a 3D expr.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 affine_plane_has_constant_objective_and_valid_witnesses() {
   Variable A(0);
@@ -436,6 +488,10 @@ affine_plane_has_constant_objective_and_valid_witnesses() {
 }
 
 // Point in 6D.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 six_dimensional_singleton_has_exact_objective_value() {
   Variable A(0);
@@ -485,6 +541,10 @@ six_dimensional_singleton_has_exact_objective_value() {
 
 // Unbounded grid in 1D where the generator system is up-to-date but
 // not minimized.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 unminimized_scalar_lattice_has_no_finite_extrema() {
   Variable A(0);
@@ -501,6 +561,10 @@ unminimized_scalar_lattice_has_no_finite_extrema() {
 }
 
 // Check all four overloads without prescribing a particular witness.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 check_constant_extrema(const Grid& gr, const Linear_Expression& expr,
                        Coefficient_traits::const_reference expected_n,
@@ -538,6 +602,10 @@ check_constant_extrema(const Grid& gr, const Linear_Expression& expr,
   return ok && gr.OK();
 }
 
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 check_failed_extrema(const Grid& gr, const Linear_Expression& expr) {
   bool ok = true;
@@ -562,6 +630,10 @@ check_failed_extrema(const Grid& gr, const Linear_Expression& expr) {
 }
 
 // Constant objectives retain their value in zero dimensions.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 zero_dimensional_constant_objectives_keep_their_value() {
   const Grid universe(0);
@@ -577,6 +649,10 @@ zero_dimensional_constant_objectives_keep_their_value() {
 }
 
 // Affine objectives on rational points, including both representations.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 rational_singletons_preserve_affine_objective_constants() {
   Variable A(0);
@@ -612,6 +688,10 @@ rational_singletons_preserve_affine_objective_constants() {
 }
 
 // Constant objectives on non-singleton grids and failure controls.
+/*! @verifies PPL-SPEC-001266
+ * @verifies PPL-SPEC-001267
+ * @verifies PPL-SPEC-001268
+ * @verifies PPL-SPEC-001269 */
 bool
 constant_objectives_on_non_singletons_and_failure_controls() {
   Variable A(0);

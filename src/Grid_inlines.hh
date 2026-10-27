@@ -329,22 +329,26 @@ Grid::add_recycled_constraints(Constraint_System& cs) {
   add_constraints(cs);
 }
 
+/*! @satisfies PPL-SPEC-001265 */
 inline bool
 Grid::bounds_from_above(const Linear_Expression& expr) const {
   return bounds(expr, "bounds_from_above(e)");
 }
 
+/*! @satisfies PPL-SPEC-001265 */
 inline bool
 Grid::bounds_from_below(const Linear_Expression& expr) const {
   return bounds(expr, "bounds_from_below(e)");
 }
 
+/*! @satisfies PPL-SPEC-001266 */
 inline bool
 Grid::maximize(const Linear_Expression& expr,
                Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const {
   return max_min(expr, "maximize(e, ...)", sup_n, sup_d, maximum);
 }
 
+/*! @satisfies PPL-SPEC-001268 */
 inline bool
 Grid::maximize(const Linear_Expression& expr,
                Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -352,12 +356,14 @@ Grid::maximize(const Linear_Expression& expr,
   return max_min(expr, "maximize(e, ...)", sup_n, sup_d, maximum, &point);
 }
 
+/*! @satisfies PPL-SPEC-001267 */
 inline bool
 Grid::minimize(const Linear_Expression& expr,
                Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const {
   return max_min(expr, "minimize(e, ...)", inf_n, inf_d, minimum);
 }
 
+/*! @satisfies PPL-SPEC-001269 */
 inline bool
 Grid::minimize(const Linear_Expression& expr,
                Coefficient& inf_n, Coefficient& inf_d, bool& minimum,

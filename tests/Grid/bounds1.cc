@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Empty.
+/*! @verifies PPL-SPEC-001265 */
 bool
 empty_grid_bounds_constant_expression() {
   Grid gr(7, EMPTY);
@@ -37,6 +38,7 @@ empty_grid_bounds_constant_expression() {
 }
 
 // Zero dimension empty.
+/*! @verifies PPL-SPEC-001265 */
 bool
 empty_zero_dimensional_grid_bounds_constant_expression() {
   Grid gr(0, EMPTY);
@@ -50,6 +52,7 @@ empty_zero_dimensional_grid_bounds_constant_expression() {
 }
 
 // Zero dimension universe.
+/*! @verifies PPL-SPEC-001265 */
 bool
 zero_dimensional_universe_bounds_constant_expression() {
   Grid gr(0);
@@ -63,6 +66,7 @@ zero_dimensional_universe_bounds_constant_expression() {
 }
 
 // Point.
+/*! @verifies PPL-SPEC-001265 */
 bool
 singleton_bounds_every_linear_form_in_each_representation() {
   Variable A(0);
@@ -97,6 +101,7 @@ singleton_bounds_every_linear_form_in_each_representation() {
 }
 
 // Rectilinear line.
+/*! @verifies PPL-SPEC-001265 */
 bool
 coordinate_line_leaves_nonconstant_linear_form_unbounded() {
   Variable A(0);
@@ -133,6 +138,7 @@ coordinate_line_leaves_nonconstant_linear_form_unbounded() {
 }
 
 // Line.
+/*! @verifies PPL-SPEC-001265 */
 bool
 skew_line_leaves_varying_linear_form_unbounded() {
   Variable A(0);
@@ -168,6 +174,7 @@ skew_line_leaves_varying_linear_form_unbounded() {
 }
 
 // A line along expr in the grid.
+/*! @verifies PPL-SPEC-001265 */
 bool
 linear_form_orthogonal_to_line_is_bounded() {
   Variable A(0);
@@ -204,6 +211,7 @@ linear_form_orthogonal_to_line_is_bounded() {
 
 
 // A parameter along expr in the grid.
+/*! @verifies PPL-SPEC-001265 */
 bool
 linear_form_orthogonal_to_parameter_is_bounded() {
   Variable A(0);
@@ -240,6 +248,7 @@ linear_form_orthogonal_to_parameter_is_bounded() {
 }
 
 // Two lines which combine to cover any line bounded by expr.
+/*! @verifies PPL-SPEC-001265 */
 bool
 independent_lines_leave_linear_form_unbounded() {
   Variable A(0);
@@ -277,6 +286,7 @@ independent_lines_leave_linear_form_unbounded() {
 
 // In three dimensions, lines and parameters which combine to include
 // expr.
+/*! @verifies PPL-SPEC-001265 */
 bool
 mixed_lines_and_parameters_leave_linear_form_unbounded() {
   Variable A(0);
@@ -316,6 +326,7 @@ mixed_lines_and_parameters_leave_linear_form_unbounded() {
 }
 
 // Grid which bounds a 3D expr.
+/*! @verifies PPL-SPEC-001265 */
 bool
 annihilated_three_dimensional_linear_form_is_bounded() {
   Variable A(0);
@@ -354,6 +365,7 @@ annihilated_three_dimensional_linear_form_is_bounded() {
 }
 
 // Point in 6D.
+/*! @verifies PPL-SPEC-001265 */
 bool
 six_dimensional_singleton_bounds_linear_form() {
   Variable A(0);
@@ -396,6 +408,7 @@ six_dimensional_singleton_bounds_linear_form() {
 }
 
 // Space dimension exception.
+/*! @verifies PPL-SPEC-001265 */
 bool
 bound_query_rejects_oversized_expression() {
   Variable A(0);
@@ -422,6 +435,7 @@ bound_query_rejects_oversized_expression() {
 }
 
 // The generator system is up-to-date but not minimized.
+/*! @verifies PPL-SPEC-001265 */
 bool
 unminimized_distinct_points_leave_coordinate_unbounded() {
   Variable A(0);

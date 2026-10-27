@@ -1658,3 +1658,17 @@ gridpersistencefailure1_SOURCES = gridpersistencefailure1.cc gridpersistenceorac
 gridpersistencefailure1_LDADD = $(float1_LDADD)
 gridpersistencefailure1_LDFLAGS = -static
 endif
+
+TESTS += gridscalarqueryspec1 gridscalarquerypublic1
+check_PROGRAMS += gridscalarqueryspec1 gridscalarquerypublic1
+gridscalarqueryspec1_SOURCES = gridscalarqueryspec1.cc gridscalarqueryoracle.hh gridvalueoracle.hh
+gridscalarqueryspec1_LDADD = $(float1_LDADD)
+gridscalarquerypublic1_SOURCES = gridscalarquerypublic1.cc
+gridscalarquerypublic1_LDADD = $(fpu1_LDADD)
+if ENABLE_STATIC
+TESTS += gridscalarqueryfailure1
+check_PROGRAMS += gridscalarqueryfailure1
+gridscalarqueryfailure1_SOURCES = gridscalarqueryfailure1.cc gridvalueoracle.hh boxallocationfixture.hh
+gridscalarqueryfailure1_LDADD = $(float1_LDADD)
+gridscalarqueryfailure1_LDFLAGS = -static
+endif

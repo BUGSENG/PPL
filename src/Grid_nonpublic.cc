@@ -289,6 +289,7 @@ PPL::Grid::is_included_in(const Grid& y) const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001265 */
 bool
 PPL::Grid::bounds(const Linear_Expression& expr,
                   const char* method_call) const {
@@ -310,6 +311,8 @@ PPL::Grid::bounds(const Linear_Expression& expr,
   return bounds_no_check(expr);
 }
 
+/*! @satisfies PPL-SPEC-001265
+ * @satisfies PPL-SPEC-001270 */
 bool
 PPL::Grid::bounds_no_check(const Linear_Expression& expr) const {
   // The dimension of `expr' must be at most the dimension of *this.
@@ -332,6 +335,7 @@ PPL::Grid::bounds_no_check(const Linear_Expression& expr) const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001270 */
 bool
 PPL::Grid::frequency_no_check(const Linear_Expression& expr,
                      Coefficient& freq_n, Coefficient& freq_d,
@@ -426,6 +430,10 @@ PPL::Grid::frequency_no_check(const Linear_Expression& expr,
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001266
+ * @satisfies PPL-SPEC-001267
+ * @satisfies PPL-SPEC-001268
+ * @satisfies PPL-SPEC-001269 */
 bool
 PPL::Grid::max_min(const Linear_Expression& expr,
                    const char* method_call,

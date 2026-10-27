@@ -27,6 +27,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Universe and empty grid.
+/*! @verifies PPL-SPEC-001270 */
 bool
 universe_and_empty_grid_have_no_coordinate_frequency() {
   Variable A(0);
@@ -52,6 +53,7 @@ universe_and_empty_grid_have_no_coordinate_frequency() {
 }
 
 // 0-dimension grids.
+/*! @verifies PPL-SPEC-001270 */
 bool
 zero_dimensional_universe_has_constant_frequency() {
   Grid gr1(0);
@@ -76,6 +78,7 @@ zero_dimensional_universe_has_constant_frequency() {
 }
 
 // Non-relational test.
+/*! @verifies PPL-SPEC-001270 */
 bool
 integer_coordinate_has_unit_frequency() {
   Variable A(0);
@@ -94,6 +97,7 @@ integer_coordinate_has_unit_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 free_coordinate_has_no_frequency() {
   Variable A(0);
@@ -112,6 +116,7 @@ free_coordinate_has_no_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 sum_of_integer_coordinates_has_unit_frequency() {
   Variable A(0);
@@ -132,6 +137,7 @@ sum_of_integer_coordinates_has_unit_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 integer_and_odd_coordinate_sum_has_even_frequency() {
   Variable A(0);
@@ -152,6 +158,7 @@ integer_and_odd_coordinate_sum_has_even_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 weighted_odd_coordinate_sum_keeps_even_frequency() {
   Variable A(0);
@@ -172,6 +179,7 @@ weighted_odd_coordinate_sum_keeps_even_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 rational_coordinate_frequency_has_fractional_period() {
   Variable A(0);
@@ -193,6 +201,7 @@ rational_coordinate_frequency_has_fractional_period() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 shifted_weighted_odd_coordinates_have_even_frequency() {
   Variable A(0);
@@ -214,6 +223,7 @@ shifted_weighted_odd_coordinates_have_even_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 relational_generator_frequency_preserves_grid() {
   Variable A(0);
@@ -243,6 +253,7 @@ relational_generator_frequency_preserves_grid() {
   return ok && (gr == known_gr);
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 fixed_rational_coordinate_has_zero_frequency() {
   Variable A(0);
@@ -267,6 +278,7 @@ fixed_rational_coordinate_has_zero_frequency() {
   return ok && (gr == known_gr);
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 fixed_zero_coordinate_has_zero_frequency() {
   Variable A(0);
@@ -287,6 +299,7 @@ fixed_zero_coordinate_has_zero_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 origin_coordinate_has_zero_frequency() {
   Variable A(0);
@@ -307,6 +320,7 @@ origin_coordinate_has_zero_frequency() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 coupled_parity_congruence_gives_even_coordinate_frequency() {
   Variable A(0);
@@ -332,6 +346,7 @@ coupled_parity_congruence_gives_even_coordinate_frequency() {
 // Exact frequency is the rational gcd of parameter dot products. A line
 // with a nonzero dot product makes it undefined. Literal representatives in
 // these green cases are independently nearest to zero, without tie choices.
+/*! @verifies PPL-SPEC-001270 */
 bool
 check_literal_grid_frequency(const Grid& grid, const Linear_Expression& expr,
                              const mpq_class& expected_frequency,
@@ -367,6 +382,7 @@ check_literal_grid_frequency(const Grid& grid, const Linear_Expression& expr,
 
 // The image is 61/30 + Z(2/3) + Z(4/5) = 1/30 + (2/15)Z.
 // Its closest representative is 1/30; negating the query gives -1/30.
+/*! @verifies PPL-SPEC-001270 */
 bool
 frequency_coprime_parameter_denominators() {
   const Variable A(0), B(1), C(2);
@@ -388,6 +404,7 @@ frequency_coprime_parameter_denominators() {
 // The line (1,2,0,0) and independent D parameter have zero dot product.
 // 2A-B+C has image 8/3+(5/2)Z = 1/6+(5/2)Z;
 // 2A-B is constant 2/3.
+/*! @verifies PPL-SPEC-001270 */
 bool
 frequency_annihilated_line_and_parameter_support() {
   const Variable A(0), B(1), C(2), D(3);
@@ -405,6 +422,7 @@ frequency_annihilated_line_and_parameter_support() {
 
 // Reflected/redundant steps 2,5,-7 times (2,3) generate Z(2,3),
 // since 5-2*2=1. A+2B therefore has period8 and value1/4.
+/*! @verifies PPL-SPEC-001270 */
 bool
 frequency_redundant_reflected_basis_gcd() {
   const Variable A(0), B(1), C(2);
@@ -430,6 +448,7 @@ frequency_redundant_reflected_basis_gcd() {
 
 // Intersection solves A=2 mod6 and A=5 mod9 as A=14 mod18.
 // The pre-intersection copy keeps period6; A+2B+5 has residue2 in both.
+/*! @verifies PPL-SPEC-001270 */
 bool
 frequency_intersection_copy_residue_history() {
   const Variable A(0), B(1);
@@ -454,6 +473,7 @@ frequency_intersection_copy_residue_history() {
 
 // Independent steps6 and4 become -18/5 and8/5 after A'=(-3A+2B+1)/5.
 // Their gcd is2/5 and the origin maps to2/5, hence representative0.
+/*! @verifies PPL-SPEC-001270 */
 bool
 frequency_affine_sign_denominator_history() {
   const Variable A(0), B(1);
@@ -475,6 +495,7 @@ frequency_affine_sign_denominator_history() {
 
 // Introducing a continuous A direction changes a formerly constant
 // annihilator query to undefined; a solved copy retains the old constant.
+/*! @verifies PPL-SPEC-001270 */
 bool
 frequency_constant_to_continuous_copy_history() {
   const Variable A(0), B(1), C(2);
@@ -496,6 +517,7 @@ frequency_constant_to_continuous_copy_history() {
                                       mpq_class(0), mpq_class(0), false);
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 held_zero_dimension_constant_frequency() {
   const Grid zero(0, UNIVERSE);
@@ -509,6 +531,7 @@ held_zero_dimension_constant_frequency() {
   return zero.OK() && !zero.is_empty();
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 held_nearest_shifted_frequency_value() {
   const Variable A(0);
@@ -524,6 +547,7 @@ held_nearest_shifted_frequency_value() {
   return input.OK();
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool
 held_undefined_frequency_preserves_output_arguments() {
   const Variable A(0);
@@ -546,6 +570,7 @@ Grid coupled_rational_query_grid() {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001270 */
 bool three_dimensional_parameter_dot_products_have_literal_gcds_and_nearest_values() {
   const Variable A(0),B(1),C(2);
   for (bool congruence_origin : {false,true}) {
@@ -562,6 +587,7 @@ bool three_dimensional_parameter_dot_products_have_literal_gcds_and_nearest_valu
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001270 */
 bool signed_shifted_lattice_forms_choose_the_independently_nearest_coset_value() {
   const Variable A(0),B(1),C(2);const Grid input(coupled_rational_query_grid());
   const Linear_Expression periodic=2*A+3*B-C,normal=27*A-36*B-22*C;
@@ -578,6 +604,7 @@ bool signed_shifted_lattice_forms_choose_the_independently_nearest_coset_value()
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001270 */
 bool continuous_direction_release_preserves_undefined_outputs_and_the_constant_annihilator() {
   const Variable A(0),B(1),C(2);Grid input(coupled_rational_query_grid());const Grid snapshot(input);
   input.add_grid_generator(grid_line(4*A+3*B));
@@ -590,6 +617,7 @@ bool continuous_direction_release_preserves_undefined_outputs_and_the_constant_a
   return input==plane && check_literal_grid_frequency(snapshot,2*A+3*B-C,mpq_class(17,12),mpq_class(-7,12))
     && input.OK() && snapshot.OK();
 }
+/*! @verifies PPL-SPEC-001270 */
 bool frequency_dimension_rejections_and_empty_constant_queries_obey_output_contracts() {
   for (dimension_type dim : {0U,1U,3U})for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
     const Grid input(dim,kind),saved(input);Coefficient fn=97,fd=101,vn=103,vd=107;bool caught=false;

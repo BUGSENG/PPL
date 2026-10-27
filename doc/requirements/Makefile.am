@@ -186,6 +186,7 @@ specifications/cpp/octagonal-shape-interval-forms.sdoc \
 specifications/cpp/grid-values.sdoc \
 specifications/cpp/grid-relations.sdoc \
 specifications/cpp/grid-text-memory.sdoc \
+specifications/cpp/grid-scalar-queries.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
 strictdoc_config.py
 
