@@ -62,6 +62,38 @@ finite_upward_average_assign(Number& to, const Number& a, const Number& b) {
   raw_value(to) = av < bv ? std::midpoint(bv, av) : std::midpoint(av, bv);
 }
 
+/*! Divides a finite unary bound by two only when the half is representable.
+    Binary floating-point exactness is decided from the value, independently
+    of FPU exception flags. Other coefficient types retain checked division.
+    The destination is unchanged when a binary floating-point half is inexact.
+    @satisfies PPL-SPEC-001234
+*/
+template <typename Raw, typename Policy>
+inline bool
+exact_half_assign(Checked_Number<Raw, Policy>& to,
+                  const Checked_Number<Raw, Policy>& from) {
+  if constexpr (std::is_floating_point<Raw>::value
+                && std::numeric_limits<Raw>::radix == 2) {
+    const Raw value = from.raw_value();
+    constexpr Raw twice_min = Raw(2) * std::numeric_limits<Raw>::min();
+    if (std::fabs(value) < twice_min) {
+      if constexpr (std::numeric_limits<Raw>::has_denorm == std::denorm_present) {
+        constexpr Raw quantum = Raw(2) * std::numeric_limits<Raw>::denorm_min();
+        if (std::fmod(value, quantum) != 0)
+          return false;
+      }
+      else if (value != 0)
+        return false;
+    }
+    div_2exp_assign_r(to, from, 1, ROUND_NOT_NEEDED);
+    return true;
+  }
+  else {
+    return div_2exp_assign_r(to, from, 1, ROUND_UP | ROUND_STRICT_RELATION)
+      == V_EQ;
+  }
+}
+
 } // namespace Octagonal_Shapes
 } // namespace Implementation
 
@@ -10661,9 +10693,7 @@ IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
       }
       // If the value bound can NOT be divided by 2 exactly,
       // then we output the constraint `2*v_i = bound'.
-      if (div_2exp_assign_r(half, c_ii_i, 1,
-                            ROUND_UP | ROUND_STRICT_RELATION)
-          == V_EQ) {
+      if (Implementation::Octagonal_Shapes::exact_half_assign(half, c_ii_i)) {
         s << v_i << " = " << half;
       }
       else {
@@ -10688,9 +10718,7 @@ IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
           neg_assign_r(negation, c_i_ii, ROUND_NOT_NEEDED);
           // If the value bound can NOT be divided by 2 exactly,
           // then we output the constraint `2*v_i >= negation'.
-          if (div_2exp_assign_r(half, negation, 1,
-                                ROUND_UP | ROUND_STRICT_RELATION)
-              == V_EQ) {
+          if (Implementation::Octagonal_Shapes::exact_half_assign(half, negation)) {
             s << v_i << " >= " << half;
           }
           else {
@@ -10707,9 +10735,7 @@ IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
         }
         // If the value bound can NOT be divided by 2 exactly,
         // then we output the constraint `2*v_i <= bound'.
-        if (div_2exp_assign_r(half, c_ii_i, 1,
-                              ROUND_UP | ROUND_STRICT_RELATION)
-            == V_EQ) {
+        if (Implementation::Octagonal_Shapes::exact_half_assign(half, c_ii_i)) {
           s << v_i << " <= " << half;
         }
         else {

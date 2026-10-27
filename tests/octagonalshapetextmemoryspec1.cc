@@ -30,6 +30,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 #include <type_traits>
 #include <vector>
+#include <cfenv>
+#include "floatingtestoracle.hh"
 
 namespace Parma_Polyhedra_Library {
 struct Octagonal_Shape_Status_Test_Access {
@@ -100,13 +102,13 @@ struct Octagonal_Shape_Status_Test_Access {
     value.matrix[2][0] = edge;
     return rejected && value.OK();
   }
-  template <typename T> static Octagonal_Shape<T> tiny_unary(unsigned relation) {
+  template <typename T> static Octagonal_Shape<T> native_unary(unsigned relation,
+                                                             T bound) {
     Octagonal_Shape<T> value(1);
-    const T tiny = std::numeric_limits<T>::denorm_min();
     if (relation != 1)
-      assign_r(value.matrix[1][0], tiny, ROUND_NOT_NEEDED);
+      assign_r(value.matrix[1][0], bound, ROUND_NOT_NEEDED);
     if (relation != 2)
-      assign_r(value.matrix[0][1], relation == 1 ? tiny : -tiny, ROUND_NOT_NEEDED);
+      assign_r(value.matrix[0][1], relation == 1 ? bound : -bound, ROUND_NOT_NEEDED);
     value.reset_strongly_closed();
     return value;
   }
@@ -641,32 +643,133 @@ struct Rounding_Scope {
   Rounding_Scope() : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {}
   ~Rounding_Scope() { fpu_restore_rounding_direction(saved); }
 };
-template <typename T> bool tiny_unary_profile() {
-  if (std::numeric_limits<T>::has_denorm == std::denorm_absent) return true;
-  const T tiny = std::numeric_limits<T>::denorm_min();
-  mpq_class exact;
-  if (assign_r(exact, tiny, ROUND_NOT_NEEDED) != V_EQ || exact <= 0) return false;
-  for (unsigned relation : {0U, 1U, 2U}) {
-    const auto value = Access::tiny_unary<T>(relation);
-    const auto before = record(value);
-    std::ostringstream out;
-    out << value;
-    const std::string prefix = relation == 0 ? "2*A = " : relation == 1 ? "2*A >= " : "2*A <= ";
-    const auto text = out.str();
-    mpq_class bound;
-    const mpq_class expected = relation == 1 ? -exact : exact;
-    if (text.substr(0, prefix.size()) != prefix || !rational(text.substr(prefix.size()), bound)
-        || bound != expected || record(value) != before) {
-      nout << "tiny unary relation=" << relation << " scalar-size=" << sizeof(T)
-           << " text-prefix=" << text.substr(0, 80) << '\n';
-      return false;
+// Extract the exact dyadic independently of the checked conversion and halving.
+template <typename T> mpq_class native_rational(T value) {
+  if (value == 0) return 0;
+  const bool negative = value < 0;
+  int exponent;
+  T fraction = std::frexp(negative ? -value : value, &exponent);
+  const int precision = std::numeric_limits<T>::digits;
+  mpz_class bits(0);
+  for (int i = 0; i != precision; ++i) {
+    bits <<= 1;
+    fraction *= 2;
+    if (fraction >= 1) {
+      ++bits;
+      fraction -= 1;
+    }
+  }
+  mpq_class result(negative ? -bits : bits);
+  if (exponent >= precision)
+    result.get_num() <<= static_cast<unsigned>(exponent - precision);
+  else
+    result.get_den() <<= static_cast<unsigned>(precision - exponent);
+  result.canonicalize();
+  return result;
+}
+
+template <typename T> bool native_representable(const mpq_class& value) {
+  if (value == 0) return true;
+  const T quantum = std::numeric_limits<T>::has_denorm == std::denorm_present
+    ? std::numeric_limits<T>::denorm_min() : std::numeric_limits<T>::min();
+  const mpq_class units(value / native_rational(quantum));
+  const mpz_class numerator(value < 0 ? -value.get_num() : value.get_num());
+  return units.get_den() == 1
+    && mpz_sizeinbase(numerator.get_mpz_t(), 2)
+       - mpz_scan1(numerator.get_mpz_t(), 0)
+       <= static_cast<unsigned>(std::numeric_limits<T>::digits);
+}
+
+template <typename T> std::vector<T> native_halving_values(bool dense) {
+  const T minimum = std::numeric_limits<T>::min();
+  std::vector<T> values{T(0), T(-0.0)};
+  if (std::numeric_limits<T>::has_denorm == std::denorm_present) {
+    const T tiny = std::numeric_limits<T>::denorm_min();
+    if (dense)
+      for (int k = -257; k <= 257; ++k) values.push_back(T(k) * tiny);
+    else
+      for (int k : {-257, -256, -3, -2, -1, 1, 2, 3, 256, 257})
+        values.push_back(T(k) * tiny);
+  }
+  for (T x : {minimum, T(2) * minimum, T(1), T(3),
+              std::numeric_limits<T>::max()}) {
+    for (T sign : {T(-1), T(1)}) {
+      values.push_back(sign * x);
+      values.push_back(sign * Floating_Test_Oracle::neighbor(x, T(0)));
+      if (x != std::numeric_limits<T>::max())
+        values.push_back(sign * Floating_Test_Oracle::neighbor
+          (x, std::numeric_limits<T>::infinity()));
+    }
+  }
+  return values;
+}
+
+template <typename T> bool native_halving_profile() {
+  struct Environment {
+    std::fenv_t saved;
+    bool valid = std::fegetenv(&saved) == 0;
+    ~Environment() { if (valid) std::fesetenv(&saved); }
+  } environment;
+  if (!environment.valid) return false;
+  using N = typename Octagonal_Shape<T>::coefficient_type;
+  const auto values = native_halving_values<T>(true);
+  for (int mode : {FE_UPWARD, FE_DOWNWARD, FE_TOWARDZERO, FE_TONEAREST}) {
+    if (std::fesetround(mode) != 0) return false;
+    for (T entry : values) {
+      const mpq_class half(native_rational(entry) / 2);
+      const bool expected = native_representable<T>(half);
+      N source, output;
+      source.raw_value() = entry;
+      output.raw_value() = T(7);
+      const bool result = Implementation::Octagonal_Shapes::exact_half_assign
+        (output, source);
+      if (result != expected || source.raw_value() != entry
+          || std::signbit(source.raw_value()) != std::signbit(entry)
+          || (result ? native_rational(output.raw_value()) != half
+                     : output.raw_value() != T(7))
+          || (result && half == 0
+              && std::signbit(output.raw_value()) != std::signbit(entry))
+          || std::fegetround() != mode)
+        return false;
+      const bool aliased = Implementation::Octagonal_Shapes::exact_half_assign
+        (source, source);
+      if (aliased != expected || std::fegetround() != mode
+          || (aliased ? native_rational(source.raw_value()) != half
+                      : source.raw_value() != entry))
+        return false;
+    }
+  }
+  return true;
+}
+
+template <typename T> bool unary_boundary_profile() {
+  for (T entry : native_halving_values<T>(false)) {
+    const mpq_class exact(native_rational(entry));
+    const bool reduced = native_representable<T>(mpq_class(exact / 2));
+    for (unsigned relation : {0U, 1U, 2U}) {
+      const auto value = Access::native_unary<T>(relation, entry);
+      const auto before = record(value);
+      std::ostringstream out;
+      out << value;
+      const std::string prefix = std::string(reduced ? "A" : "2*A")
+        + (relation == 0 ? " = " : relation == 1 ? " >= " : " <= ");
+      const auto text = out.str();
+      mpq_class bound;
+      mpq_class expected = relation == 1 ? -exact : exact;
+      if (reduced) expected /= 2;
+      if (text.substr(0, prefix.size()) != prefix || !rational(text.substr(prefix.size()), bound)
+          || bound != expected || record(value) != before) {
+        nout << "unary boundary relation=" << relation << " scalar-size=" << sizeof(T)
+             << " text-prefix=" << text.substr(0, 80) << '\n';
+        return false;
+      }
     }
   }
   return true;
 }
 template <typename T> bool native_profile() {
   Rounding_Scope rounding;
-  if (!ordinary_literals<T>() || !tiny_unary_profile<T>()
+  if (!ordinary_literals<T>() || !unary_boundary_profile<T>()
       || !numeric_output_failures<T>() || !memory_profile<T>()) return false;
   std::ostringstream diagnostics;
   Cerr_Guard redirect(diagnostics.rdbuf());
@@ -674,6 +777,22 @@ template <typename T> bool native_profile() {
     && fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
 }
 #endif
+/*! @verifies PPL-SPEC-001234 Checks exact and inexact finite binary halves
+ * against independent dyadic representability, signed zero, destination/source
+ * aliases, preservation and all hardware rounding directions. */
+bool native_halving_profiles() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT
+  okay = native_halving_profile<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = native_halving_profile<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = native_halving_profile<long double>() && okay;
+#endif
+  return okay;
+}
 /*! @verifies PPL-SPEC-001234
  * @verifies PPL-SPEC-001227
  * @verifies PPL-SPEC-001229
@@ -705,5 +824,6 @@ DO_TEST(output_failures);
 DO_TEST(owned_memory);
 DO_TEST(owned_invariant_checks);
 DO_TEST(invariant_allocation_failures);
+DO_TEST(native_halving_profiles);
 DO_TEST(native_profiles);
 END_MAIN

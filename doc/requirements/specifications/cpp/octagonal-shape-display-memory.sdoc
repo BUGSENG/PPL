@@ -93,6 +93,12 @@ floating, GMP and admitted unsigned profiles. Cover custom variable names,
 stream flags/locales, no newline, stream identity, stderr forwarding and
 throwing/failed streams or formatters. Check source records before and after
 presentation rather than warming the source to form the expected text.
+For binary native bounds, cover odd and even subnormal significands, both
+signs, signed zeros and neighbors of the normal/subnormal transition. Compare
+unary equalities and both inequality orientations with exact rational values,
+retaining doubled coefficients for unrepresentable halves. Check exactness
+classification independently of the FPU inexact flag, including destination
+aliases and preservation of the caller's rounding direction.
 <<<
 SOURCE: >>>
 ``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_templates.hh``;
