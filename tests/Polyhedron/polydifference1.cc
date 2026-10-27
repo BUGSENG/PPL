@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 triangle_difference_keeps_lower_trapezoid() {
   Variable x(0);
@@ -71,6 +74,9 @@ triangle_difference_keeps_lower_trapezoid() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 zero_dimensional_universe_minus_itself_is_empty() {
   C_Polyhedron ph1;
@@ -92,6 +98,9 @@ zero_dimensional_universe_minus_itself_is_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 segment_minus_universe_is_empty() {
   Variable A(0);
@@ -122,6 +131,9 @@ segment_minus_universe_is_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 closed_interval_minus_interior_point_keeps_convex_hull() {
   Variable A(0);
@@ -146,6 +158,9 @@ closed_interval_minus_interior_point_keeps_convex_hull() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 empty_minus_diagonal_line_is_empty() {
   Variable A(0);
@@ -169,6 +184,9 @@ empty_minus_diagonal_line_is_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 affine_line_minus_empty_is_unchanged() {
   Variable A(0);

@@ -21,6 +21,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 static bool
 limited_bhrz_extrapolation_keeps_selected_finite_facets() {
   Variable A(0);
@@ -67,6 +70,9 @@ namespace {
 // The mandatory oracle is the current set inside the returned enclosure,
 // itself inside the independently specified valid-limit envelope.
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 check_limited_enclosure(PH& current, const PH& previous,
                         const Constraint_System& limits,
@@ -88,6 +94,9 @@ check_limited_enclosure(PH& current, const PH& previous,
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 marked_empty_previous_retains_dyadic_strip() {
   const Variable A(0), B(1);
@@ -107,6 +116,9 @@ marked_empty_previous_retains_dyadic_strip() {
     && current.OK() && previous.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 latent_empty_previous_retains_pending_frame() {
   const Variable A(0), B(1), C(2);
@@ -130,6 +142,9 @@ latent_empty_previous_retains_pending_frame() {
     && current.OK() && previous.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 marked_empty_current_accepts_latent_empty_previous() {
   const Variable A(0);
@@ -145,6 +160,9 @@ marked_empty_current_accepts_latent_empty_previous() {
     && previous.is_empty() && current.OK() && previous.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 zero_dimension_nonempty_limit_identity() {
   Constraint_System limits;
@@ -344,6 +362,9 @@ contracts_limitedbhrz03extrapolation1_interval(int lower_n, int upper_n, int den
 }
 
 template <typename PH, typename OLD>
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 contracts_limitedbhrz03extrapolation1_rejected_without_set_changes(PH& current, const OLD& old,
                                 const Constraint_System& limits) {
@@ -358,6 +379,9 @@ contracts_limitedbhrz03extrapolation1_rejected_without_set_changes(PH& current, 
     && contracts_limitedbhrz03extrapolation1_limit_text(limits) == text && current.OK() && old.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 contracts_limitedbhrz03extrapolation1_empty_limits_use_the_literal_interval_widening_and_token_history() {
   const Variable A(0);
@@ -381,6 +405,9 @@ contracts_limitedbhrz03extrapolation1_empty_limits_use_the_literal_interval_wide
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 contracts_limitedbhrz03extrapolation1_topology_and_strict_limit_contracts_preserve_rejected_inputs() {
   const Variable A(0);
@@ -421,6 +448,9 @@ contracts_limitedbhrz03extrapolation1_topology_and_strict_limit_contracts_preser
     && tokens == 3 && contracts_limitedbhrz03extrapolation1_limit_text(accepted) == before && current.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 contracts_limitedbhrz03extrapolation1_dimension_contracts_precede_empty_shortcuts_and_allow_recovery() {
   for (dimension_type dim : {0U,1U,3U})
@@ -444,6 +474,9 @@ contracts_limitedbhrz03extrapolation1_dimension_contracts_precede_empty_shortcut
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 contracts_limitedbhrz03extrapolation1_marked_and_latent_empty_histories_keep_literal_sets() {
   const Variable A(0), B(1);
@@ -492,6 +525,9 @@ contracts_limitedbhrz03extrapolation1_marked_and_latent_empty_histories_keep_lit
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001369
+ */
 bool
 contracts_limitedbhrz03extrapolation1_generator_only_affine_rank_growth_obeys_literal_simplex_limits() {
   const Variable A(0), B(1);

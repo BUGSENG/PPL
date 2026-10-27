@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 closed_empty_and_zero_universe_are_topologically_closed() {
   Variable A(0);
@@ -45,6 +48,9 @@ closed_empty_and_zero_universe_are_topologically_closed() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 missing_interval_endpoint_is_not_closed() {
   Variable A(0);
@@ -64,6 +70,9 @@ missing_interval_endpoint_is_not_closed() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 redundant_closure_points_on_line_are_closed() {
   Variable A(0);
@@ -86,6 +95,9 @@ redundant_closure_points_on_line_are_closed() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 check_closed_history(NNC_Polyhedron& actual,
                       const NNC_Polyhedron& expected,
@@ -150,6 +162,9 @@ latent_empty_strict_contradiction_is_closed() {
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 closedness_tracks_pending_contradictions_recovery_and_endpoint_completion() {
   for (Representation representation : {DENSE, SPARSE})

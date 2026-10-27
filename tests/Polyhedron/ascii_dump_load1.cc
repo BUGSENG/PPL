@@ -48,6 +48,9 @@ find_token(std::istream& input, const char* token) {
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 roundtrip_minimized_unbounded_polyhedron() {
   Variable A(0);
@@ -74,6 +77,9 @@ roundtrip_minimized_unbounded_polyhedron() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_space_dimension_label() {
   Variable A(0);
@@ -97,6 +103,9 @@ reject_corrupted_space_dimension_label() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_nonnumeric_space_dimension() {
   Variable A(0);
@@ -126,6 +135,9 @@ reject_nonnumeric_space_dimension() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_status_flag() {
   Variable A(0);
@@ -155,6 +167,9 @@ reject_corrupted_status_flag() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_constraint_system_label() {
   Variable A(0);
@@ -184,6 +199,9 @@ reject_corrupted_constraint_system_label() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_invalid_current_constraint_status() {
   Variable A(0);
@@ -213,6 +231,9 @@ reject_invalid_current_constraint_status() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_generator_system_label() {
   Variable A(0);
@@ -242,6 +263,9 @@ reject_corrupted_generator_system_label() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_invalid_stale_generator_status() {
   Variable A(0);
@@ -271,6 +295,9 @@ reject_invalid_stale_generator_status() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_constraint_saturation_label() {
   Variable A(0);
@@ -300,6 +327,9 @@ reject_corrupted_constraint_saturation_label() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_generator_saturation_label() {
   Variable A(0);
@@ -329,6 +359,9 @@ reject_corrupted_generator_saturation_label() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_extra_token_before_constraint_topology() {
   Variable A(0);
@@ -358,6 +391,9 @@ reject_extra_token_before_constraint_topology() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_extra_token_before_generator_topology() {
   Variable A(0);
@@ -387,6 +423,9 @@ reject_extra_token_before_generator_topology() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_extra_token_before_constraint_saturation() {
   Variable A(0);
@@ -416,6 +455,9 @@ reject_extra_token_before_constraint_saturation() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_extra_token_before_generator_saturation() {
   Variable A(0);
@@ -445,6 +487,9 @@ reject_extra_token_before_generator_saturation() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 roundtrip_zero_dimensional_universe() {
   C_Polyhedron ph1;
@@ -464,6 +509,9 @@ roundtrip_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 roundtrip_positive_dimensional_empty() {
   C_Polyhedron ph1(2, EMPTY);
@@ -483,6 +531,9 @@ roundtrip_positive_dimensional_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_after_zero_dimension_flag() {
   fstream f;
@@ -499,6 +550,9 @@ reject_truncated_after_zero_dimension_flag() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_after_empty_flag() {
   fstream f;
@@ -515,6 +569,9 @@ reject_truncated_after_empty_flag() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_after_constraint_minimality_flag() {
   fstream f;
@@ -531,6 +588,9 @@ reject_truncated_after_constraint_minimality_flag() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_after_generator_minimality_flag() {
   fstream f;

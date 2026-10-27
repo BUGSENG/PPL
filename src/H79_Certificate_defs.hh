@@ -35,10 +35,13 @@ site: http://bugseng.com/products/ppl/ . */
   \note
   The convergence of the H79 widening can also be certified by
   BHRZ03_Certificate.
-*/
+
+    @satisfies PPL-SPEC-001371
+  */
 class Parma_Polyhedra_Library::H79_Certificate {
 public:
   //! Default constructor.
+  //! @satisfies PPL-SPEC-001371
   H79_Certificate();
 
   /*! \brief
@@ -49,18 +52,25 @@ public:
   template <typename PH,
             typename = typename Enable_If<
               !Is_Same_Or_Derived<Polyhedron, PH>::value, void>::type>
+  /*!
+    @satisfies PPL-SPEC-001371
+  */
   H79_Certificate(const PH& ph);
 
   //! Constructor: computes the certificate for \p ph.
+  //! @satisfies PPL-SPEC-001371
   H79_Certificate(const Polyhedron& ph);
 
   //! Copy constructor.
+  //! @satisfies PPL-SPEC-001371
   H79_Certificate(const H79_Certificate& y);
 
   //! Copy assignment operator.
+  //! @satisfies PPL-SPEC-001371
   H79_Certificate& operator=(const H79_Certificate& y) = default;
 
   //! Destructor.
+  //! @satisfies PPL-SPEC-001371
   ~H79_Certificate();
 
   //! The comparison function for certificates.
@@ -72,6 +82,8 @@ public:
     Compares \p *this with \p y, using a total ordering which is a
     refinement of the limited growth ordering relation for the
     H79 widening.
+
+    @satisfies PPL-SPEC-001371
   */
   int compare(const H79_Certificate& y) const;
 
@@ -81,9 +93,13 @@ public:
   */
   template <typename PH>
   typename Enable_If<!Is_Same_Or_Derived<Polyhedron, PH>::value, int>::type
+  /*!
+    @satisfies PPL-SPEC-001371
+  */
   compare(const PH& ph) const;
 
   //! Compares \p *this with the certificate for polyhedron \p ph.
+  //! @satisfies PPL-SPEC-001371
   int compare(const Polyhedron& ph) const;
 
   //! A total ordering on H79 certificates.
@@ -93,6 +109,7 @@ public:
   */
   struct Compare {
     //! Returns <CODE>true</CODE> if and only if \p x comes before \p y.
+    //! @satisfies PPL-SPEC-001371
     bool operator()(const H79_Certificate& x,
                     const H79_Certificate& y) const;
   };

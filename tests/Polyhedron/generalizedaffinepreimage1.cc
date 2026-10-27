@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 lower_preimage_uses_postcondition_upper_endpoint() {
   Variable A(0);
@@ -51,6 +54,9 @@ lower_preimage_uses_postcondition_upper_endpoint() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 negative_denominator_lower_preimage_frees_old_coordinate() {
   Variable A(0);
@@ -80,6 +86,9 @@ negative_denominator_lower_preimage_frees_old_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 self_referential_negative_denominator_preimage_matches_projection() {
   Variable A(0);
@@ -116,6 +125,9 @@ self_referential_negative_denominator_preimage_matches_projection() {
 
 // A' ranges over [1,3].  The strict relation has a solution precisely
 // when its right-hand side lies beyond the corresponding endpoint.
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 strict_preimage_relations_select_exact_post_endpoints() {
   const Variable A(0), B(1);
@@ -164,6 +176,9 @@ strict_preimage_relations_select_exact_post_endpoints() {
 
 // When A does not occur on the right, existence of A' is an endpoint
 // condition on B, and the old value of A is unrestricted.
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 independent_preimage_relations_leave_old_coordinate_free() {
   const Variable A(0), B(1);
@@ -216,6 +231,9 @@ independent_preimage_relations_leave_old_coordinate_free() {
 // The postcondition A'=B+1 cancels the preserved coordinate B from
 // A' rel (-A+B+1).  Both descriptions of that quotient have the same
 // literal half-space preimage, including its open or closed boundary.
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 affine_post_equality_cancels_preserved_coordinate() {
   const Variable A(0), B(1);
@@ -267,6 +285,9 @@ generalized_rejection_preserves_input(const C_Polyhedron& original,
   return caught && actual.OK() && actual == original;
 }
 
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 generalized_preimage_rejects_dimensions_denominators_and_disequalities() {
   for (dimension_type dim : {0U, 2U}) {
@@ -302,6 +323,9 @@ generalized_preimage_rejects_dimensions_denominators_and_disequalities() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 generalized_preimage_distinguishes_closed_and_open_relation_contracts() {
   const Variable A(0);
@@ -333,6 +357,9 @@ generalized_preimage_distinguishes_closed_and_open_relation_contracts() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001349
+ */
 bool
 generalized_preimage_reverses_literal_halfspaces_with_both_signs() {
   const Variable A(0), B(1);
@@ -364,6 +391,9 @@ generalized_preimage_reverses_literal_halfspaces_with_both_signs() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001351
+ */
 bool
 generalized_preimage_of_a_coupled_lhs_uses_the_post_sum() {
   const Variable A(0), B(1);

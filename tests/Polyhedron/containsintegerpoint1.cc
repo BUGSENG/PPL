@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 fractional_coordinate_strip_has_no_integer_point() {
   Variable x(0);
@@ -49,6 +52,9 @@ fractional_coordinate_strip_has_no_integer_point() {
   return !contains;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 rational_difference_strip_contains_integer_point() {
   Variable x(0);
@@ -74,6 +80,9 @@ rational_difference_strip_contains_integer_point() {
   return contains;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 fractional_difference_strip_has_no_integer_point() {
   Variable x(0);
@@ -96,6 +105,9 @@ fractional_difference_strip_has_no_integer_point() {
   return !contains;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 strict_sum_strip_excludes_integer_lattice() {
   Variable x(0);
@@ -118,6 +130,9 @@ strict_sum_strip_excludes_integer_lattice() {
   return !contains;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 scalar_contradiction_has_no_integer_point() {
   C_Polyhedron ph(2);
@@ -133,6 +148,9 @@ scalar_contradiction_has_no_integer_point() {
   return !contains;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 strict_scalar_contradiction_has_no_integer_point() {
   NNC_Polyhedron ph(2);
@@ -148,6 +166,9 @@ strict_scalar_contradiction_has_no_integer_point() {
   return !contains;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 scalar_tautology_contains_integer_point() {
   NNC_Polyhedron ph(2);
@@ -163,6 +184,9 @@ scalar_tautology_contains_integer_point() {
   return contains;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 coprime_fractional_bounds_tighten_to_integer_candidates() {
   const Variable x(0);
@@ -182,6 +206,9 @@ coprime_fractional_bounds_tighten_to_integer_candidates() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 odd_equality_with_even_coefficients_has_no_integer_point() {
   const Variable x(0), y(1);
@@ -249,6 +276,9 @@ bounded_integer_model(dimension_type dimension,
   return ph;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 check_bounded_integer_model(const NNC_Polyhedron& ph,
                             dimension_type dimension,
@@ -405,6 +435,9 @@ strict_rational_generator_and_cut_history() {
     && check_bounded_integer_model(saved, 1, before, 1, {{3, 0, 0}}, 4);
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 check_closed_integer_oracle(const C_Polyhedron& ph,
                             const Constraint_System& cs, bool expected) {
@@ -494,6 +527,9 @@ signed_gcd_equalities_and_pending_cuts() {
 // The literal equations and witnesses below decide the integer question
 // independently of Polyhedron's MIP fallback and generator normalization.
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 check_unbounded_integer_geometry(const PH& generated,
                                   const PH& constrained,
@@ -641,6 +677,9 @@ free_coordinate_preserves_diophantine_feasibility() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 open_ray_integer_witness_and_pending_cut() {
   const Variable A(0), B(1);
@@ -688,6 +727,9 @@ open_transverse_strip_with_line() {
 
 // The only point of R^0 is integral; the empty set has no point at all.
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 check_zero_dimensional_integer_membership() {
   PH universe(0, UNIVERSE), empty(0, EMPTY);
@@ -709,6 +751,9 @@ zero_dimensional_integer_membership() {
 }
 
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 check_marked_empty_integer_membership() {
   for (dimension_type dimension : {1U, 2U, 5U}) {
@@ -728,6 +773,9 @@ marked_empty_integer_membership() {
     && check_marked_empty_integer_membership<NNC_Polyhedron>();
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 closed_cached_generator_pending_contradiction() {
   const Variable A(0), B(1);
@@ -744,6 +792,9 @@ closed_cached_generator_pending_contradiction() {
     && saved.contains_integer_point() && !saved.is_empty() && saved.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 nnc_cached_generator_pending_contradiction() {
   const Variable A(0), B(1);
@@ -763,6 +814,9 @@ nnc_cached_generator_pending_contradiction() {
 // Holding the cached line A=0 fixed, change only its new upper bound.
 // A<=0 keeps the integer origin; A<=-1 contradicts A=0.
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 check_cached_integer_boundary_cut_pair() {
   const Variable A(0), B(1);
@@ -789,6 +843,9 @@ cached_integer_boundary_cut_pair() {
 }
 
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 check_integer_query_recovery_by_generators() {
   const Variable A(0), B(1);
@@ -812,6 +869,9 @@ integer_query_recovery_by_generators() {
     && check_integer_query_recovery_by_generators<NNC_Polyhedron>();
 }
 
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 nnc_excluded_endpoints_with_pending_equalities() {
   const Variable A(0);
@@ -834,6 +894,9 @@ nnc_excluded_endpoints_with_pending_equalities() {
 }
 
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001330
+ */
 bool
 check_fractional_singleton_integer_query() {
   const Variable A(0), B(1), C(2);

@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Test using constraints for NNC polyhedron.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_strict_constraints_into_two_copies() {
   Variable A(0);
@@ -59,6 +62,9 @@ expand_strict_constraints_into_two_copies() {
 }
 
 // Test using generators for NNC polyhedron.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_nnc_generators_with_closure_vertices() {
   Variable A(0);

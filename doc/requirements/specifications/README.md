@@ -2254,3 +2254,15 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001313 | Grid construction from bounded-difference shapes |
 | PPL-SPEC-001314 | Grid construction from octagonal shapes |
 | PPL-SPEC-001315 | Grid construction from polyhedra |
+
+## Convex polyhedra
+
+- [Affine](cpp/polyhedron-affine.sdoc)
+- [Convergence](cpp/polyhedron-convergence.sdoc)
+- [Coordinates](cpp/polyhedron-coordinates.sdoc)
+- [Evolution](cpp/polyhedron-evolution.sdoc)
+- [Floating forms](cpp/polyhedron-floating-forms.sdoc)
+- [Operations](cpp/polyhedron-operations.sdoc)
+- [Persistence](cpp/polyhedron-persistence.sdoc)
+- [Queries](cpp/polyhedron-queries.sdoc)
+- [Values](cpp/polyhedron-values.sdoc)

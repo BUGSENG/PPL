@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 nnc_universe_and_scalar_truth_queries() {
   NNC_Polyhedron ph1(4);
@@ -75,6 +78,9 @@ nnc_universe_and_scalar_truth_queries() {
 
 
 namespace {
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool closure_only_box_faces_and_interior_points_keep_the_unbounded_axis_distinction() {
   const Variable A(0),B(1);Generator_System rows;
   rows.insert(point(A+B));rows.insert(closure_point());rows.insert(closure_point(2*A));
@@ -91,6 +97,9 @@ bool closure_only_box_faces_and_interior_points_keep_the_unbounded_axis_distinct
   actual.add_generator(line(B));
   return actual.is_universe() && actual==NNC_Polyhedron(2) && donor==box && actual.OK();
 }
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool an_open_halfspace_becomes_universe_only_after_a_transverse_negative_ray() {
   const Variable A(0),B(1);Generator_System rows;
   rows.insert(point(A));rows.insert(closure_point());rows.insert(ray(A));rows.insert(line(B));
@@ -101,6 +110,9 @@ bool an_open_halfspace_becomes_universe_only_after_a_transverse_negative_ray() {
   actual.add_generator(ray(-A));
   return actual.is_universe() && actual==NNC_Polyhedron(2) && actual.OK();
 }
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool zero_dimensional_lifts_distinguish_embedded_free_space_from_projected_origin() {
   const Variable A(0),B(1),C(2);
   for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
@@ -122,6 +134,9 @@ bool zero_dimensional_lifts_distinguish_embedded_free_space_from_projected_origi
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool included_endpoint_and_opposite_ray_histories_change_an_open_interval_into_literal_space() {
   const Variable A(0);Generator_System rows;
   rows.insert(point(A));rows.insert(closure_point());NNC_Polyhedron actual(rows);

@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 add_lower_dimensional_nnc_equality_to_closed_cone() {
   Variable A(0);
@@ -53,6 +56,9 @@ add_lower_dimensional_nnc_equality_to_closed_cone() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 add_nnc_bounds_to_larger_closed_space() {
   Variable A(0);

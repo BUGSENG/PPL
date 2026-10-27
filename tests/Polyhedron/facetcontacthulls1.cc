@@ -37,6 +37,9 @@ omitted_witness(const Domain& left, const Domain& right,
 }
 
 template <typename Domain>
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 check_pair(const Domain& left, const Domain& right,
            bool exact, const Domain& literal_hull) {

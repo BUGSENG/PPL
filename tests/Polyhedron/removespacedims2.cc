@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 suffix_and_selected_projection_agree_for_nnc() {
   Variable x(0);
@@ -58,6 +61,9 @@ suffix_and_selected_projection_agree_for_nnc() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 project_nnc_generator_polyhedron_to_halfline() {
   Variable x(0);

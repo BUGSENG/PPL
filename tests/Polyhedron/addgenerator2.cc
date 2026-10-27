@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 import_nnc_halfspace_generators_above_existing_point() {
   Variable A(0);
@@ -56,6 +59,9 @@ import_nnc_halfspace_generators_above_existing_point() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 import_nnc_singleton_into_closed_empty() {
   Variable A(0);
@@ -87,6 +93,9 @@ import_nnc_singleton_into_closed_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 omit_closure_points_when_importing_nnc_ray() {
   Variable A(0);

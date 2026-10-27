@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 horizontal_ray_removes_redundant_vertices() {
   Variable A(0);
@@ -93,6 +96,9 @@ empty_generator_system_retains_space_dimension() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 origin_makes_zero_dimensional_empty_universal() {
   C_Polyhedron ph(0, EMPTY);
@@ -110,6 +116,9 @@ origin_makes_zero_dimensional_empty_universal() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 add_nnc_generator(C_Polyhedron& target, const NNC_Polyhedron& donor,
                   Generator::Type kind) {
@@ -124,6 +133,9 @@ add_nnc_generator(C_Polyhedron& target, const NNC_Polyhedron& donor,
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 import_rational_nnc_point_into_closed_segment() {
   const Variable A(0), B(1);
@@ -145,6 +157,9 @@ import_rational_nnc_point_into_closed_segment() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 import_nnc_diagonal_line() {
   const Variable A(0), B(1);
@@ -163,6 +178,9 @@ import_nnc_diagonal_line() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 import_nnc_vertical_ray_after_horizontal_line() {
   const Variable A(0), B(1);
@@ -222,6 +240,9 @@ literal_rational_point(int first, int second, int denominator) {
   return result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 point_insertion_resolves_every_deferred_empty_receiver_to_a_singleton() {
   const Variable A(0), B(1);
@@ -248,6 +269,9 @@ point_insertion_resolves_every_deferred_empty_receiver_to_a_singleton() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 nonpoint_rejection_after_deferred_emptiness_allows_exact_point_recovery() {
   const Variable A(0), B(1);
@@ -282,6 +306,9 @@ nonpoint_rejection_after_deferred_emptiness_allows_exact_point_recovery() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 compatible_pending_rows_and_lazy_constraints_keep_literal_generator_hulls() {
   const Variable A(0), B(1);
@@ -338,6 +365,9 @@ compatible_pending_rows_and_lazy_constraints_keep_literal_generator_hulls() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 bulk_generators_replace_deferred_empty_receivers_with_literal_sets() {
   const Variable A(0), B(1);
@@ -378,6 +408,9 @@ bulk_generators_replace_deferred_empty_receivers_with_literal_sets() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 lazy_empty_generator_and_constraint_queries_keep_their_exact_contracts() {
   const Variable A(0), B(1);

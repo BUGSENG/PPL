@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 nnc_square_minus_boundary_line_opens_facet() {
   Variable x(0);
@@ -65,6 +68,9 @@ nnc_square_minus_boundary_line_opens_facet() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 quadrant_minus_open_halfspace_keeps_closed_cut() {
   Variable A(0);
@@ -95,6 +101,9 @@ quadrant_minus_open_halfspace_keeps_closed_cut() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 unbounded_polygon_difference_keeps_upper_wedge() {
   Variable x(0);
@@ -140,6 +149,9 @@ unbounded_polygon_difference_keeps_upper_wedge() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001343
+ */
 bool
 universe_minus_latent_empty_is_unchanged() {
   Variable A(0);

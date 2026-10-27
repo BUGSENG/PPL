@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 assign_constant_offset_to_unconstrained_coordinate() {
   Variable A(0);
@@ -47,6 +50,9 @@ assign_constant_offset_to_unconstrained_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 invertible_shear_preserves_triangle() {
   Variable A(0);
@@ -73,6 +79,9 @@ invertible_shear_preserves_triangle() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 half_scale_translated_quadrant() {
   Variable A(0);
@@ -99,6 +108,9 @@ half_scale_translated_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 negative_denominator_maps_singleton() {
   Variable A(0);
@@ -121,6 +133,9 @@ negative_denominator_maps_singleton() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 negative_denominator_maps_bounded_polygon() {
   Variable A(0);
@@ -149,6 +164,9 @@ negative_denominator_maps_bounded_polygon() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 affine_image_preserves_empty() {
   Variable A(0);
@@ -169,6 +187,9 @@ affine_image_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 double_negation_translates_square() {
   Variable A(0);
@@ -199,6 +220,9 @@ double_negation_translates_square() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 equivalent_self_referential_images_after_pending_constraints() {
   Variable A(0);
@@ -224,6 +248,9 @@ equivalent_self_referential_images_after_pending_constraints() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 equivalent_noninvertible_images_after_pending_constraints() {
   Variable A(0);

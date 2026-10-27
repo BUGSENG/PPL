@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001348
+ */
 bool
 strict_upper_image_of_half_open_polygon() {
   Variable A(0);
@@ -54,6 +57,10 @@ strict_upper_image_of_half_open_polygon() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ * @verifies PPL-SPEC-001350
+ */
 bool
 scaled_expression_lower_image_matches_variable_image() {
   Variable A(0);
@@ -81,6 +88,10 @@ scaled_expression_lower_image_matches_variable_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ * @verifies PPL-SPEC-001350
+ */
 bool
 scaled_negative_denominator_image_matches_variable_image() {
   Variable A(0);
@@ -108,6 +119,10 @@ scaled_negative_denominator_image_matches_variable_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ * @verifies PPL-SPEC-001350
+ */
 bool
 scaled_self_referential_upper_image_matches_variable_image() {
   Variable A(0);
@@ -135,6 +150,10 @@ scaled_self_referential_upper_image_matches_variable_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ * @verifies PPL-SPEC-001350
+ */
 bool
 scaled_strict_image_matches_variable_image() {
   Variable A(0);
@@ -161,6 +180,10 @@ scaled_strict_image_matches_variable_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ * @verifies PPL-SPEC-001350
+ */
 bool
 scaled_equality_image_matches_variable_image() {
   Variable A(0);
@@ -186,6 +209,9 @@ scaled_equality_image_matches_variable_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 scaled_multi_variable_image_preserves_semantics() {
   Variable A(0);
@@ -215,6 +241,9 @@ scaled_multi_variable_image_preserves_semantics() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ */
 bool
 strict_self_referential_lower_image() {
   Variable A(0);
@@ -244,6 +273,9 @@ strict_self_referential_lower_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 constant_left_equality_image_refines_sum() {
   Variable A(0);
@@ -269,6 +301,9 @@ constant_left_equality_image_refines_sum() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 constant_left_upper_relation_refines_sum() {
   Variable A(0);
@@ -296,6 +331,9 @@ constant_left_upper_relation_refines_sum() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 constant_left_lower_relation_refines_sum() {
   Variable A(0);
@@ -321,6 +359,9 @@ constant_left_lower_relation_refines_sum() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 constant_left_strict_upper_relation_refines_sum() {
   Variable A(0);
@@ -346,6 +387,9 @@ constant_left_strict_upper_relation_refines_sum() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 constant_left_strict_lower_relation_refines_sum() {
   Variable A(0);
@@ -371,6 +415,9 @@ constant_left_strict_lower_relation_refines_sum() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 expression_equality_image_forgets_overwritten_equalities() {
   Variable A(0);
@@ -399,6 +446,9 @@ expression_equality_image_forgets_overwritten_equalities() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 expression_lower_image_keeps_literal_halfspace() {
   Variable A(0);
@@ -427,6 +477,9 @@ expression_lower_image_keeps_literal_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 expression_upper_image_keeps_existing_and_new_relations() {
   Variable A(0);
@@ -454,6 +507,9 @@ expression_upper_image_keeps_existing_and_new_relations() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 strict_expression_image_preserves_unaffected_bounds() {
   Variable A(0);
@@ -481,6 +537,9 @@ strict_expression_image_preserves_unaffected_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 shifted_strict_expression_image_preserves_unaffected_bounds() {
   Variable A(0);
@@ -508,6 +567,9 @@ shifted_strict_expression_image_preserves_unaffected_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 multi_variable_strict_image_of_square() {
   Variable A(0);
@@ -568,6 +630,9 @@ matrix_image_cache(PH& input, int cache) {
 }
 
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 matrix_overlap_image(int r, int s, int k, unsigned ends,
                       Relation_Symbol relation, int cache) {
@@ -636,6 +701,9 @@ generator_first_image_attainment() {
 }
 
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 matrix_disjoint_image(bool ray_input, Relation_Symbol relation, int cache) {
   const Variable A(0), B(1), C(2);
@@ -672,6 +740,9 @@ disjoint_expression_image_fibers() {
 }
 
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 matrix_constant_image(int k, Relation_Symbol relation, int cache) {
   const Variable A(0), B(1), C(2);
@@ -711,6 +782,9 @@ constant_image_guard_matrix() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 pending_empty_expression_image_routes() {
   const Variable A(0), B(1), C(2);
@@ -736,6 +810,9 @@ pending_empty_expression_image_routes() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 sequential_overlapping_image_histories() {
   const Variable A(0), B(1), C(2), D(3);

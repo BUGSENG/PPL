@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 closed_refinement_relaxes_imported_nnc_strict_bounds() {
   Variable A(0);
@@ -52,6 +55,9 @@ closed_refinement_relaxes_imported_nnc_strict_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 equality_refinement_preserves_empty() {
   Variable A(0);
@@ -72,6 +78,9 @@ equality_refinement_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 closed_refinement_relaxes_new_strict_coordinate_bound() {
   Variable A(0);

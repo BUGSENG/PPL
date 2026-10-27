@@ -40,7 +40,9 @@ site: http://bugseng.com/products/ppl/ . */
     The reason for defining two different classes is that objects of
     the class C_Polyhedron are characterized by a more efficient
     implementation, requiring less time and memory resources.
-*/
+
+    @satisfies PPL-SPEC-001316
+  */
 class Parma_Polyhedra_Library::NNC_Polyhedron : public Polyhedron {
 public:
   //! Builds either the universe or the empty NNC polyhedron.
@@ -56,6 +58,8 @@ public:
 
     Both parameters are optional:
     by default, a 0-dimension space universe NNC polyhedron is built.
+
+    @satisfies PPL-SPEC-001317
   */
   explicit NNC_Polyhedron(dimension_type num_dimensions = 0,
                           Degenerate_Element kind = UNIVERSE);
@@ -66,6 +70,8 @@ public:
 
     \param cs
     The system of constraints defining the polyhedron.
+
+    @satisfies PPL-SPEC-001319
   */
   explicit NNC_Polyhedron(const Constraint_System& cs);
 
@@ -81,6 +87,8 @@ public:
     \param dummy
     A dummy tag to syntactically differentiate this one
     from the other constructors.
+
+    @satisfies PPL-SPEC-001319
   */
   NNC_Polyhedron(Constraint_System& cs, Recycle_Input dummy);
 
@@ -93,6 +101,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
+
+    @satisfies PPL-SPEC-001320
   */
   explicit NNC_Polyhedron(const Generator_System& gs);
 
@@ -111,6 +121,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
+
+    @satisfies PPL-SPEC-001320
   */
   NNC_Polyhedron(Generator_System& gs, Recycle_Input dummy);
 
@@ -122,6 +134,8 @@ public:
     The system of congruences defining the polyhedron.  It is not
     declared <CODE>const</CODE> because its data-structures may be
     recycled to build the polyhedron.
+
+    @satisfies PPL-SPEC-001321
   */
   explicit NNC_Polyhedron(const Congruence_System& cgs);
 
@@ -138,6 +152,8 @@ public:
     \param dummy
     A dummy tag to syntactically differentiate this one
     from the other constructors.
+
+    @satisfies PPL-SPEC-001321
   */
   NNC_Polyhedron(Congruence_System& cgs, Recycle_Input dummy);
 
@@ -148,6 +164,8 @@ public:
 
     \param complexity
     This argument is ignored.
+
+    @satisfies PPL-SPEC-001322
   */
   explicit NNC_Polyhedron(const C_Polyhedron& y,
                           Complexity_Class complexity = ANY_COMPLEXITY);
@@ -167,6 +185,8 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p box exceeds the maximum allowed
     space dimension.
+
+    @satisfies PPL-SPEC-001323
   */
   template <typename Interval>
   explicit NNC_Polyhedron(const Box<Interval>& box,
@@ -183,6 +203,8 @@ public:
     \param complexity
     This argument is ignored as the algorithm used has
     polynomial complexity.
+
+    @satisfies PPL-SPEC-001325
   */
   explicit NNC_Polyhedron(const Grid& grid,
                           Complexity_Class complexity = ANY_COMPLEXITY);
@@ -198,6 +220,8 @@ public:
     \param complexity
     This argument is ignored as the algorithm used has
     polynomial complexity.
+
+    @satisfies PPL-SPEC-001324
   */
   template <typename U>
   explicit NNC_Polyhedron(const BD_Shape<U>& bd,
@@ -214,25 +238,32 @@ public:
     \param complexity
     This argument is ignored as the algorithm used has
     polynomial complexity.
+
+    @satisfies PPL-SPEC-001324
   */
   template <typename U>
   explicit NNC_Polyhedron(const Octagonal_Shape<U>& os,
                           Complexity_Class complexity = ANY_COMPLEXITY);
 
   //! Ordinary copy constructor.
+  //! @satisfies PPL-SPEC-001322
   NNC_Polyhedron(const NNC_Polyhedron& y,
                  Complexity_Class complexity = ANY_COMPLEXITY);
 
   /*! \brief
     The assignment operator.
     (\p *this and \p y can be dimension-incompatible.)
+
+    @satisfies PPL-SPEC-001322
   */
   NNC_Polyhedron& operator=(const NNC_Polyhedron& y);
 
   //! Assigns to \p *this the C polyhedron \p y.
+  //! @satisfies PPL-SPEC-001322
   NNC_Polyhedron& operator=(const C_Polyhedron& y);
 
   //! Destructor.
+  //! @satisfies PPL-SPEC-001318
   ~NNC_Polyhedron();
 
   /*! \brief
@@ -242,10 +273,13 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001342
   */
   bool poly_hull_assign_if_exact(const NNC_Polyhedron& y);
 
   //! Same as poly_hull_assign_if_exact(y).
+  //! @satisfies PPL-SPEC-001342
   bool upper_bound_assign_if_exact(const NNC_Polyhedron& y);
 
   /*! \brief
@@ -256,6 +290,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001361
   */
   void positive_time_elapse_assign(const Polyhedron& y);
 };

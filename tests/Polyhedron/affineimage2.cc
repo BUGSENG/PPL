@@ -28,6 +28,9 @@ aux_hull_separate_affine_images_of_opposite_half_lines(std::ostream& s, const Va
   s << char('i' + v.id());
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ */
 bool
 hull_separate_affine_images_of_opposite_half_lines() {
   Variable i(0);

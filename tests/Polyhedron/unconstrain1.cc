@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 unconstrain_coordinate_preserves_empty() {
   Variable A(0);
@@ -41,6 +44,9 @@ unconstrain_coordinate_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 unconstrain_coordinate_set_preserves_empty() {
   Variable A(0);
@@ -60,6 +66,9 @@ unconstrain_coordinate_set_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 unconstrain_diagonal_coordinate_transfers_lower_bound() {
   Variable A(0);
@@ -82,6 +91,9 @@ unconstrain_diagonal_coordinate_transfers_lower_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 unconstrain_singleton_set_transfers_lower_bound() {
   Variable A(0);
@@ -105,6 +117,9 @@ unconstrain_singleton_set_transfers_lower_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 unconstrain_no_coordinates_preserves_zero_empty() {
   C_Polyhedron ph(0, EMPTY);
@@ -122,6 +137,9 @@ unconstrain_no_coordinates_preserves_zero_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 unconstrain_no_coordinates_preserves_zero_universe() {
   C_Polyhedron ph(0);
@@ -139,6 +157,9 @@ unconstrain_no_coordinates_preserves_zero_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 reject_unconstrain_distant_coordinate() {
   try {
@@ -160,6 +181,9 @@ reject_unconstrain_distant_coordinate() {
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 reject_unconstrain_set_with_out_of_range_coordinate() {
   try {
@@ -182,6 +206,9 @@ reject_unconstrain_set_with_out_of_range_coordinate() {
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 unconstrain_multiple_coordinates_preserves_implied_remaining_bound() {
   Variable A(0);
@@ -212,6 +239,9 @@ unconstrain_multiple_coordinates_preserves_implied_remaining_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 reject_unconstrain_coordinate_at_dimension() {
   try {
@@ -235,6 +265,9 @@ reject_unconstrain_coordinate_at_dimension() {
 
 
 // Generator-only history: freeing nonadjacent coordinates creates a cylinder.
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 rational_generator_cylinder() {
   const Variable A(0), B(1), C(2);
@@ -255,6 +288,9 @@ rational_generator_cylinder() {
 
 // Eliminate A,C from A=B+1/2, B=C+1/3, D=A+B+C, 0<=C<=2.
 // The retained relation is D=3B+1/6, 1/3<=B<=7/3.
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 coupled_segment_projection_histories() {
   const Variable A(0), B(1), C(2), D(3);
@@ -283,6 +319,9 @@ coupled_segment_projection_histories() {
 
 #if defined(DERIVED_TEST)
 // Open segment endpoints must remain excluded after eliminating A,C.
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 open_segment_projection() {
   const Variable A(0), B(1), C(2), D(3);
@@ -311,6 +350,9 @@ open_segment_projection() {
 #endif // defined(DERIVED_TEST)
 
 // Neither pending contradictions nor a generator query may resurrect emptiness.
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 latent_empty_projection_histories() {
   const Variable A(0), B(1), C(2);
@@ -333,6 +375,9 @@ latent_empty_projection_histories() {
 
 // A nonempty lower-dimensional polyhedron becomes the universe when all
 // coordinates are freed, regardless of whether its bounds are strict.
+/*!
+ * @verifies PPL-SPEC-001345
+ */
 bool
 all_coordinates_free_projection() {
   const Variable A(0), B(1), C(2);

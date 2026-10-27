@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_hull_zero_dimensional_empty_universe_combinations() {
   C_Polyhedron ph_empty(0, EMPTY);
@@ -60,6 +63,9 @@ exact_hull_zero_dimensional_empty_universe_combinations() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_hull_of_separated_rectangles() {
   Variable x(0);
@@ -91,6 +97,9 @@ reject_exact_hull_of_separated_rectangles() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_hull_of_adjacent_closed_rectangles() {
   Variable x(0);
@@ -126,6 +135,9 @@ exact_hull_of_adjacent_closed_rectangles() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_hull_with_contained_singleton() {
   Variable x(0);
@@ -155,6 +167,9 @@ exact_hull_with_contained_singleton() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_hull_of_separated_halfline_and_strip() {
   Variable x(0);
@@ -183,6 +198,9 @@ reject_exact_hull_of_separated_halfline_and_strip() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_hull_of_crossing_affine_lines() {
   Variable x(0);
@@ -208,6 +226,9 @@ reject_exact_hull_of_crossing_affine_lines() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_hull_of_noncomplementary_halfspaces() {
   Variable x(0);
@@ -233,6 +254,9 @@ reject_exact_hull_of_noncomplementary_halfspaces() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_hull_of_complementary_closed_halfspaces() {
   Variable x(0);
@@ -258,6 +282,9 @@ exact_hull_of_complementary_closed_halfspaces() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_hull_of_overlapping_icosahedral_prisms() {
   Variable w(0);
@@ -314,6 +341,9 @@ exact_hull_of_overlapping_icosahedral_prisms() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_hull_large_coefficient_high_dimensional_inputs() {
   Variable X01(0);
@@ -419,6 +449,9 @@ exact_hull_large_coefficient_high_dimensional_inputs() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_hull_of_overlapping_intervals() {
   const dimension_type dim = 5;
@@ -449,6 +482,9 @@ exact_hull_of_overlapping_intervals() {
 
 
 // Opposing half-lines have the whole real line as their exact union.
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 opposing_recession_rays() {
   Variable A(0);
@@ -470,6 +506,9 @@ opposing_recession_rays() {
 }
 
 // Two included points have a midpoint outside this nonconvex union.
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 halfplane_quadrant_nonconvex_union() {
   Variable A(0), B(1);
@@ -500,6 +539,9 @@ halfplane_quadrant_nonconvex_union() {
 }
 
 // Discover inconsistent constraint-only operands during the hull query.
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 latent_empty_exact_unions() {
   Variable A(0);
@@ -1115,6 +1157,9 @@ bhz09_exact_then_inexact_union_history() {
 
 // Exercise a legitimate protected subclass entry independently of the public
 // C dispatcher, which deliberately selects the BFT00 algorithm.
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 bhz09_generic_closed_pair(const C_Polyhedron& left,
                            const C_Polyhedron& right, bool expected_exact,
@@ -1283,6 +1328,9 @@ bhz09_generator_built_rectangles_have_an_exact_rational_union() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 bhz09_generator_built_rectangles_reject_a_partial_rational_seam() {
   const Variable A(0), B(1);
@@ -1564,6 +1612,9 @@ free_hull_nnc_common_boundary_truth_table() {
 #endif // defined(DERIVED_TEST)
 
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 member_exact_union_of_known_empty_receiver_keeps_literal_domain() {
   const Variable x(0), y(1), z(2);

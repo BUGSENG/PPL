@@ -31,6 +31,9 @@ aux_bounded_bhrz_loop_preserves_relational_invariant(std::ostream& s, const Vari
   s << char('i' + v.id());
 }
 
+/*!
+ * @verifies PPL-SPEC-001370
+ */
 bool
 bounded_bhrz_loop_preserves_relational_invariant() {
   Variable::output_function_type* old_output_function
@@ -113,6 +116,9 @@ bounded_bhrz_loop_preserves_relational_invariant() {
   }
 }
 
+/*!
+ * @verifies PPL-SPEC-001370
+ */
 bool bounded_bhrz_interval_growth_keeps_lower_bound() {
   Variable x(0);
 
@@ -166,6 +172,9 @@ contracts_boundedbhrz03extrapolation1_interval(int lower_n, int upper_n, int den
 }
 
 template <typename PH, typename OLD>
+/*!
+ * @verifies PPL-SPEC-001370
+ */
 bool
 contracts_boundedbhrz03extrapolation1_rejected_without_set_changes(PH& current, const OLD& old,
                                 const Constraint_System& limits) {
@@ -180,6 +189,9 @@ contracts_boundedbhrz03extrapolation1_rejected_without_set_changes(PH& current, 
     && contracts_boundedbhrz03extrapolation1_limit_text(limits) == text && current.OK() && old.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001370
+ */
 bool
 contracts_boundedbhrz03extrapolation1_empty_limits_use_the_literal_interval_widening_and_token_history() {
   const Variable A(0);
@@ -203,6 +215,9 @@ contracts_boundedbhrz03extrapolation1_empty_limits_use_the_literal_interval_wide
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001370
+ */
 bool
 contracts_boundedbhrz03extrapolation1_topology_and_strict_limit_contracts_preserve_rejected_inputs() {
   const Variable A(0);
@@ -243,6 +258,9 @@ contracts_boundedbhrz03extrapolation1_topology_and_strict_limit_contracts_preser
     && tokens == 3 && contracts_boundedbhrz03extrapolation1_limit_text(accepted) == before && current.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001370
+ */
 bool
 contracts_boundedbhrz03extrapolation1_dimension_contracts_precede_empty_shortcuts_and_allow_recovery() {
   for (dimension_type dim : {0U,1U,3U})
@@ -266,6 +284,9 @@ contracts_boundedbhrz03extrapolation1_dimension_contracts_precede_empty_shortcut
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001370
+ */
 bool
 contracts_boundedbhrz03extrapolation1_marked_and_latent_empty_histories_keep_literal_sets() {
   const Variable A(0), B(1);
@@ -314,6 +335,9 @@ contracts_boundedbhrz03extrapolation1_marked_and_latent_empty_histories_keep_lit
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001370
+ */
 bool
 contracts_boundedbhrz03extrapolation1_bounded_dyadic_growth_obeys_independent_stop_points_and_limits() {
   const Variable A(0), B(1), C(2);

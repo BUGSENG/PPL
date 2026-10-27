@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 add_origin_to_line_and_vertex_strip() {
   Variable x(0);
@@ -53,6 +56,9 @@ add_origin_to_line_and_vertex_strip() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 populate_empty_with_origin_and_line() {
   Variable x(0);
@@ -78,6 +84,9 @@ populate_empty_with_origin_and_line() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 zero_dimensional_origin_is_idempotent() {
   C_Polyhedron ph;
@@ -101,6 +110,9 @@ zero_dimensional_origin_is_idempotent() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 generators_revive_inconsistent_axis_bounds() {
   Variable x(0);
@@ -131,6 +143,9 @@ generators_revive_inconsistent_axis_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 generators_revive_empty_as_diagonal_ray() {
   Variable x(0);
@@ -162,6 +177,9 @@ generators_revive_empty_as_diagonal_ray() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 combine_horizontal_and_diagonal_rays() {
   Variable x(0);
@@ -195,6 +213,9 @@ combine_horizontal_and_diagonal_rays() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 empty_generator_system_preserves_halfspace() {
   Variable A(0);
@@ -216,6 +237,9 @@ empty_generator_system_preserves_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 origin_revives_zero_dimensional_empty() {
   C_Polyhedron ph(0, EMPTY);
@@ -238,6 +262,9 @@ origin_revives_zero_dimensional_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 copied_pending_constraints_accept_same_generators() {
   Variable A(0);
@@ -263,6 +290,9 @@ copied_pending_constraints_accept_same_generators() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 copied_pending_lines_accept_same_generator_system() {
   Variable A(0);
@@ -297,6 +327,9 @@ copied_pending_lines_accept_same_generator_system() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 origin_revives_one_dimensional_empty() {
   C_Polyhedron ph(1, EMPTY);
@@ -316,6 +349,9 @@ origin_revives_one_dimensional_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 singleton_system_revives_zero_dimensional_empty() {
   C_Polyhedron ph(0, EMPTY);

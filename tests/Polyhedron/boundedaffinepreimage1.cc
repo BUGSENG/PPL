@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 bounded_preimage_matches_explicit_existential_projection() {
   Variable A(0);
@@ -56,6 +59,9 @@ bounded_preimage_matches_explicit_existential_projection() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 self_referential_bounded_preimage_matches_projection() {
   Variable A(0);
@@ -91,6 +97,9 @@ self_referential_bounded_preimage_matches_projection() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 reversed_preimage_interval_is_empty() {
   Variable A(0);
@@ -117,6 +126,9 @@ reversed_preimage_interval_is_empty() {
 
 // The postcondition is 0<=B<=2, B<=A'<=B+2.  Intersecting that
 // interval with [(A+1)/2,(A+5)/2] gives -5<=A-2B<=3.
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 rational_preimage_bounds_preserve_exact_strip() {
   const Variable A(0), B(1);
@@ -154,6 +166,9 @@ rational_preimage_bounds_preserve_exact_strip() {
 // Bounds independent of the overwritten coordinate can overlap the
 // post interval everywhere, or miss it everywhere.  The former leaves
 // the old coordinate unrestricted; the latter has no preimage.
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 independent_preimage_bounds_free_or_empty_overwritten_coordinate() {
   const Variable A(0), B(1);
@@ -194,6 +209,9 @@ independent_preimage_bounds_free_or_empty_overwritten_coordinate() {
 
 // Open post endpoints remain open after existential projection:
 // (B,B+2) intersects [A,A+1] iff -1<A-B<2.
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 strict_post_endpoints_remain_open_after_preimage() {
   const Variable A(0), B(1);
@@ -239,6 +257,9 @@ bounded_rejection_preserves_input(const C_Polyhedron& original,
   return caught && actual.OK() && actual == original;
 }
 
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 bounded_preimage_rejects_parameters_before_empty_shortcuts() {
   for (dimension_type dim : {0U, 2U}) {
@@ -274,6 +295,9 @@ bounded_preimage_rejects_parameters_before_empty_shortcuts() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 bounded_preimage_eliminates_a_free_old_coordinate_with_both_signs() {
   const Variable A(0), B(1);
@@ -291,6 +315,9 @@ bounded_preimage_eliminates_a_free_old_coordinate_with_both_signs() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 bounded_preimage_retains_self_dependent_strip_boundaries() {
   const Variable A(0), B(1);
@@ -309,6 +336,9 @@ bounded_preimage_retains_self_dependent_strip_boundaries() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001353
+ */
 bool
 bounded_preimage_handles_impossible_and_constant_update_intervals() {
   const Variable A(0), B(1);

@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 constraints_roundtrip_explicit_contradiction() {
   Variable A(0);
@@ -46,6 +49,9 @@ constraints_roundtrip_explicit_contradiction() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 constraints_roundtrip_empty_positive_dimension() {
   C_Polyhedron ph1(3, EMPTY);
@@ -64,6 +70,9 @@ constraints_roundtrip_empty_positive_dimension() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 constraints_roundtrip_zero_dimensional_empty() {
   C_Polyhedron ph1(0);
@@ -81,6 +90,9 @@ constraints_roundtrip_zero_dimensional_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 constraints_roundtrip_pending_quadrant() {
   Variable A(0);
@@ -105,6 +117,9 @@ constraints_roundtrip_pending_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 constraints_roundtrip_pending_generator_quadrant() {
   Variable A(0);
@@ -130,6 +145,9 @@ constraints_roundtrip_pending_generator_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 exported_constraints_are_independently_mutable() {
   Variable A(0);
@@ -155,6 +173,9 @@ exported_constraints_are_independently_mutable() {
 }
 
 // Evaluate public mathematical coefficients directly at a rational witness.
+/*!
+ * @verifies PPL-SPEC-001326
+ */
 bool constraint_accepts(const Constraint& c,
                         const std::vector<mpq_class>& coordinates) {
   if (c.space_dimension() != coordinates.size()) return false;
@@ -234,6 +255,9 @@ bool equality_sign_and_offset() {
     && !constraint_accepts(offset, {mpq_class(3), mpq_class(0)});
 }
 
+/*!
+ * @verifies PPL-SPEC-001326
+ */
 bool same_physical_row_different_topology() {
   Variable A(0), B(1);
   const Constraint closed = A - B >= 0;
@@ -249,6 +273,9 @@ bool same_physical_row_different_topology() {
     && !constraint_accepts(strict, {mpq_class(0)});
 }
 
+/*!
+ * @verifies PPL-SPEC-001326
+ */
 bool matched_and_distinct_dimension_truths() {
   const Linear_Expression zero;
   Constraint truth[] = {zero == 0, zero == 0, zero == 0};
@@ -271,6 +298,9 @@ bool matched_and_distinct_dimension_truths() {
 
 // A closed half-plane slice with a free third coordinate has an independent
 // generator description: (1/2,-1/3,0) + s*(1,0,0) + t*(0,0,1), s>=0.
+/*!
+ * @verifies PPL-SPEC-001326
+ */
 bool
 constraint_system_representation_preserves_rational_halfplane() {
   const Variable A(0), B(1), C(2);
@@ -308,6 +338,9 @@ constraint_system_representation_preserves_rational_halfplane() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001326
+ */
 bool
 constraint_system_conversion_preserves_strict_endpoints() {
   const Variable A(0), B(1);
@@ -429,6 +462,9 @@ proper_congruence_constraint_rejection_retains_inputs() {
     && converted.inhomogeneous_term() == -3 && converted.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001326
+ */
 bool
 constraint_default_diagnostics_preserve_machine_and_human_forms() {
   const Variable A(0);
@@ -464,6 +500,10 @@ constraint_default_diagnostics_preserve_machine_and_human_forms() {
 }
 
 template <typename Polyhedron_Type>
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001327
+ */
 bool
 polyhedron_status_replacement_history() {
   const Variable A(0), B(1);

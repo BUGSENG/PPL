@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 minimized_zero_dimensional_universe_has_no_constraints() {
   NNC_Polyhedron ph1;
@@ -44,6 +47,9 @@ minimized_zero_dimensional_universe_has_no_constraints() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 minimize_mixed_open_and_closed_bounds() {
   Variable x(0);

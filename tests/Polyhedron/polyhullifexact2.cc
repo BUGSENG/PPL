@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_nnc_hull_adds_missing_interval_endpoint() {
   Variable x(0);
@@ -50,6 +53,9 @@ exact_nnc_hull_adds_missing_interval_endpoint() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_nnc_hull_with_isolated_boundary_point() {
   Variable x(0);
@@ -80,6 +86,9 @@ reject_exact_nnc_hull_with_isolated_boundary_point() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_nnc_hull_fills_missing_square_vertices() {
   Variable x(0);
@@ -116,6 +125,9 @@ exact_nnc_hull_fills_missing_square_vertices() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_nnc_hull_with_missing_cross_section() {
   Variable x(0);
@@ -145,6 +157,9 @@ reject_exact_nnc_hull_with_missing_cross_section() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_nnc_hull_open_square_and_isolated_side_point() {
   Variable x(0);
@@ -174,6 +189,9 @@ reject_exact_nnc_hull_open_square_and_isolated_side_point() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_nnc_hull_closes_entire_open_side() {
   Variable x(0);
@@ -208,6 +226,9 @@ exact_nnc_hull_closes_entire_open_side() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_nnc_hull_half_open_strip_and_single_point() {
   Variable x(0);
@@ -235,6 +256,9 @@ reject_exact_nnc_hull_half_open_strip_and_single_point() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_nnc_hull_rectangles_missing_shared_facet() {
   Variable x(0);
@@ -266,6 +290,9 @@ reject_exact_nnc_hull_rectangles_missing_shared_facet() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_nnc_hull_overlapping_half_open_generator_polygons() {
   Variable x(0);
@@ -302,6 +329,9 @@ exact_nnc_hull_overlapping_half_open_generator_polygons() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_nnc_hull_adjacent_open_rectangles() {
   Variable x(0);
@@ -333,6 +363,9 @@ reject_exact_nnc_hull_adjacent_open_rectangles() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_nnc_hull_with_included_shared_facet() {
   Variable x(0);
@@ -368,6 +401,9 @@ exact_nnc_hull_with_included_shared_facet() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 exact_nnc_hull_adjacent_open_boxes() {
   Variable x(0);
@@ -410,6 +446,9 @@ exact_nnc_hull_adjacent_open_boxes() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 reject_exact_nnc_hull_with_partially_missing_boundary() {
   Variable x(0);
@@ -453,6 +492,9 @@ reject_exact_nnc_hull_with_partially_missing_boundary() {
 
 // The literal hull is independent of the exact-join decision.  A refused
 // exact join must preserve the receiver and the const operand.
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 check_exact_join(const NNC_Polyhedron& left, const NNC_Polyhedron& right,
                  bool exact, const NNC_Polyhedron& literal_hull) {

@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Test with a universe polyhedron.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_universe_adds_free_coordinate() {
   Variable A(0);
@@ -45,6 +48,9 @@ expand_universe_adds_free_coordinate() {
 }
 
 // Test with an empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_empty_preserves_emptiness() {
   //  Variable A(0);
@@ -66,6 +72,9 @@ expand_empty_preserves_emptiness() {
 }
 
 // Test trivial expansion.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 zero_expansion_preserves_constraints() {
   Variable A(0);
@@ -94,6 +103,9 @@ zero_expansion_preserves_constraints() {
 }
 
 // Test with given generators.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_generator_triangle_matches_literal_vertices() {
   Variable A(0);
@@ -124,6 +136,9 @@ expand_generator_triangle_matches_literal_vertices() {
 }
 
 // Test with given constraints.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_coupled_inequalities_into_one_copy() {
   Variable A(0);
@@ -152,6 +167,9 @@ expand_coupled_inequalities_into_one_copy() {
 }
 
 // Test using constraints expanding 2 dimensions.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_coupled_inequalities_into_two_copies() {
   Variable A(0);
@@ -183,6 +201,9 @@ expand_coupled_inequalities_into_two_copies() {
 }
 
 // Test using constraints with equality constraint.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_equalities_and_folded_relations() {
   Variable A(0);
@@ -221,6 +242,9 @@ expand_equalities_and_folded_relations() {
 }
 
 // Test as given in [GopanDMDRS04] on page 519.
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expand_interval_matches_gopan_example() {
   Variable A(0);
@@ -256,6 +280,9 @@ expand_interval_matches_gopan_example() {
 
 
 
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expansion_pending_constraint_fiber() {
   const Variable A(0), B(1), C(2), D(3);
@@ -276,6 +303,9 @@ expansion_pending_constraint_fiber() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expansion_pending_generator_fiber() {
   const Variable A(0), B(1), C(2), D(3);
@@ -298,6 +328,9 @@ expansion_pending_generator_fiber() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expansion_free_line_coordinates() {
   const Variable A(0), B(1), C(2), D(3);
@@ -316,6 +349,9 @@ expansion_free_line_coordinates() {
   return actual == expected && actual == C_Polyhedron(literal) && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expansion_sequential_relational_copies() {
   const Variable A(0), B(1), C(2), D(3);
@@ -337,6 +373,9 @@ expansion_sequential_relational_copies() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expansion_affine_copy_then_project_original() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -359,6 +398,9 @@ expansion_affine_copy_then_project_original() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expansion_mixed_sign_equality() {
   const Variable A(0), B(1), C(2);
@@ -371,6 +413,9 @@ expansion_mixed_sign_equality() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool
 expansion_cached_affine_equality() {
   const Variable A(0), B(1), C(2), D(3);
@@ -394,6 +439,9 @@ expansion_cached_affine_equality() {
 
 
 namespace {
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool expansion_rejects_invalid_axes_even_for_zero_copies_or_empty_inputs() {
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE})
     for (dimension_type copies : {0U,2U}) {
@@ -408,6 +456,9 @@ bool expansion_rejects_invalid_axes_even_for_zero_copies_or_empty_inputs() {
     }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool expansion_overflow_is_rejected_before_allocating_and_preserves_the_source() {
   const Variable A(0);
   for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
@@ -421,6 +472,9 @@ bool expansion_overflow_is_rejected_before_allocating_and_preserves_the_source()
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool strict_relational_fibers_expand_into_independent_copies_with_shared_parameters() {
   const Variable A(0),B(1),C(2),D(3),E(4);
   for (bool lower_open : {false,true}) for (bool upper_open : {false,true}) {
@@ -441,6 +495,9 @@ bool strict_relational_fibers_expand_into_independent_copies_with_shared_paramet
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001358
+ */
 bool latent_empty_and_signed_affine_expansion_histories_keep_literal_dimensions() {
   const Variable A(0),B(1),C(2),D(3),E(4);
   for (dimension_type copies : {0U,1U,2U}) {

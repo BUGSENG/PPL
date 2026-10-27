@@ -108,7 +108,9 @@ Polyhedron::m_swap(Polyhedron& y) {
   swap(space_dim, y.space_dim);
 }
 
-/*! \relates Polyhedron */
+/*! \relates Polyhedron
+    @satisfies PPL-SPEC-001318
+*/
 inline void
 swap(Polyhedron& x, Polyhedron& y) {
   x.m_swap(y);
@@ -403,8 +405,8 @@ Polyhedron::generalized_refine_with_linear_form_inequality(
   case NOT_EQUAL:
     break;
   default:
-    PPL_UNREACHABLE;
-    break;
+    throw std::runtime_error(
+      "invalid relation symbol in polyhedral linear-form refinement");
   }
 }
 
@@ -424,7 +426,9 @@ refine_fp_interval_abstract_store(
 
 }
 
-/*! \relates Polyhedron */
+/*! \relates Polyhedron
+    @satisfies PPL-SPEC-001331
+*/
 inline bool
 operator!=(const Polyhedron& x, const Polyhedron& y) {
   return !(x == y);

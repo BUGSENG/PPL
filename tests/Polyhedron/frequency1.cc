@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Universe and empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 variable_frequency_fails_for_universe_and_empty() {
   Variable A(0);
@@ -52,6 +55,9 @@ variable_frequency_fails_for_universe_and_empty() {
 }
 
 // 0-dimension polyhedra.
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 constant_frequency_in_zero_dimensions() {
   C_Polyhedron ph1(0);
@@ -76,6 +82,9 @@ constant_frequency_in_zero_dimensions() {
 }
 
 // Non-relational test.
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 singleton_coordinate_has_zero_frequency() {
   Variable A(0);
@@ -94,6 +103,9 @@ singleton_coordinate_has_zero_frequency() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 halfspace_coordinate_has_no_discrete_frequency() {
   Variable A(0);
@@ -112,6 +124,9 @@ halfspace_coordinate_has_no_discrete_frequency() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 relationally_unbounded_coordinate_has_no_frequency() {
   Variable A(0);
@@ -131,6 +146,9 @@ relationally_unbounded_coordinate_has_no_frequency() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 singleton_affine_expression_has_rational_value() {
   Variable A(0);
@@ -151,6 +169,9 @@ singleton_affine_expression_has_rational_value() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 open_interval_expression_has_no_frequency() {
   Variable A(0);
@@ -170,6 +191,9 @@ open_interval_expression_has_no_frequency() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 equality_reduction_computes_fractional_constant_frequency() {
   Variable A(0);
@@ -193,6 +217,9 @@ equality_reduction_computes_fractional_constant_frequency() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 equality_reduction_computes_integral_constant_frequency() {
   Variable A(0);
@@ -220,6 +247,9 @@ equality_reduction_computes_integral_constant_frequency() {
 // pending/stale representations. On false the public contract preserves all
 // four outputs; no unspecified failed output is used as an oracle.
 template <typename Poly>
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 check_literal_level(const Poly& actual, const Poly& expected,
                     const Linear_Expression& expression, bool unique,

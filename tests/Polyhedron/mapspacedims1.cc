@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 empty_dimension_map_projects_universe_to_zero() {
   Partial_Function function;
@@ -43,6 +46,9 @@ empty_dimension_map_projects_universe_to_zero() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 empty_dimension_map_projects_empty_to_zero() {
   Partial_Function function;
@@ -63,6 +69,9 @@ empty_dimension_map_projects_empty_to_zero() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 permute_generator_coordinates() {
   Variable A(0);
@@ -99,6 +108,9 @@ permute_generator_coordinates() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 project_and_permute_rays() {
   Variable A(0);
@@ -134,6 +146,9 @@ project_and_permute_rays() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 identity_dimension_map_preserves_square() {
   Variable A(0);
@@ -164,6 +179,9 @@ identity_dimension_map_preserves_square() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 partial_swap_map_preserves_empty() {
   Partial_Function function;
@@ -186,6 +204,9 @@ partial_swap_map_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 rotate_constraint_and_generator_representations_roundtrip() {
   Variable x(0);
@@ -256,6 +277,9 @@ rotate_constraint_and_generator_representations_roundtrip() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 rotate_independent_lower_bounds() {
   Variable A(0);
@@ -289,6 +313,9 @@ rotate_independent_lower_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 swap_equality_coordinates_normalizes_sign() {
   Variable A(0);
@@ -316,6 +343,9 @@ swap_equality_coordinates_normalizes_sign() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 projection_removes_free_and_nonnegative_directions() {
   Variable A(0);
@@ -358,6 +388,9 @@ projection_removes_free_and_nonnegative_directions() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 projection_preserves_mixed_line_as_free_coordinate() {
   Variable A(0);
@@ -398,6 +431,9 @@ projection_preserves_mixed_line_as_free_coordinate() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 projection_preserves_strict_positive_ray() {
   Variable A(0);
@@ -441,6 +477,9 @@ projection_preserves_strict_positive_ray() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001357
+ */
 bool
 projection_preserves_rational_segment_endpoints() {
   Variable A(0);

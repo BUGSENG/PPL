@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 polygon_extrema_return_exact_rational_witnesses() {
   Variable x1(0);
@@ -74,6 +77,9 @@ polygon_extrema_return_exact_rational_witnesses() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 three_variable_extrema_return_exact_witnesses() {
   Variable x1(0);
@@ -130,6 +136,9 @@ three_variable_extrema_return_exact_witnesses() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 zero_dimensional_constant_extrema() {
   C_Polyhedron ph(0);
@@ -171,6 +180,9 @@ zero_dimensional_constant_extrema() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 empty_extrema_leave_witness_unchanged() {
   C_Polyhedron ph(2, EMPTY);
@@ -235,6 +247,9 @@ literal_extremum_witness(const Generator& g,
   return value*Coefficient(value_d) == Coefficient(value_n)*divisor;
 }
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 check_first_extremum(const C_Polyhedron& source,
                      const C_Polyhedron& expected,
@@ -425,6 +440,9 @@ pending_generator_recession_extrema() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 zero_dimensional_constants_distinguish_empty_from_origin() {
   for (const int value : {-7, 11}) {

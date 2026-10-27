@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 congruence_export_roundtrips_empty() {
   C_Polyhedron ph1(7, EMPTY);
@@ -43,6 +46,9 @@ congruence_export_roundtrips_empty() {
 }
 
 // Universe polyhedron.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 congruence_export_roundtrips_universe() {
   C_Polyhedron ph1(7);
@@ -63,6 +69,9 @@ congruence_export_roundtrips_universe() {
 }
 
 // Zero dimension empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 zero_dimensional_empty_congruences() {
   C_Polyhedron ph1(0, EMPTY);
@@ -79,6 +88,9 @@ zero_dimensional_empty_congruences() {
 }
 
 // Zero dimension universe polyhedron.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 zero_dimensional_universe_congruences() {
   C_Polyhedron ph1(0);
@@ -99,6 +111,9 @@ zero_dimensional_universe_congruences() {
 }
 
 // Polyhedron in 3D.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 export_explicit_affine_equality() {
   Variable A(0);
@@ -125,6 +140,9 @@ export_explicit_affine_equality() {
 }
 
 // Polyhedron in 3D with implied equality.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 export_implied_affine_equalities() {
   Variable A(0);
@@ -151,6 +169,9 @@ export_implied_affine_equalities() {
 }
 
 // Empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 minimized_congruence_export_roundtrips_empty() {
   C_Polyhedron ph1(7, EMPTY);
@@ -170,6 +191,9 @@ minimized_congruence_export_roundtrips_empty() {
 }
 
 // Universe polyhedron.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 minimized_congruence_export_roundtrips_universe() {
   C_Polyhedron ph1(7);
@@ -190,6 +214,9 @@ minimized_congruence_export_roundtrips_universe() {
 }
 
 // Zero dimension empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 minimized_zero_dimensional_empty_congruences() {
   C_Polyhedron ph1(0, EMPTY);
@@ -206,6 +233,9 @@ minimized_zero_dimensional_empty_congruences() {
 }
 
 // Zero dimension universe polyhedron.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 minimized_zero_dimensional_universe_congruences() {
   C_Polyhedron ph1(0);
@@ -226,6 +256,9 @@ minimized_zero_dimensional_universe_congruences() {
 }
 
 // Polyhedron in 3D.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 minimized_export_explicit_affine_equality() {
   Variable A(0);
@@ -252,6 +285,9 @@ minimized_export_explicit_affine_equality() {
 }
 
 // Polyhedron in 3D with implied equality.
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 minimized_export_implied_affine_equalities() {
   Variable A(0);
@@ -509,6 +545,9 @@ congruence_dimension_rejection_preserves_receiver() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001328
+ */
 bool
 congruence_queries_describe_the_affine_hull() {
   const Variable x(0), y(1), z(2);

@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 project_open_square_with_cached_generators() {
   Variable x(0);
@@ -62,6 +65,9 @@ project_open_square_with_cached_generators() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 embed_open_interval_from_both_representations() {
   Variable x(0);
@@ -94,6 +100,9 @@ embed_open_interval_from_both_representations() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 project_open_interval_from_both_representations() {
   Variable x(0);
@@ -126,6 +135,9 @@ project_open_interval_from_both_representations() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 embed_half_open_generator_interval() {
   Variable A(0);
@@ -151,6 +163,9 @@ embed_half_open_generator_interval() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 embed_ray_after_pending_generator_addition() {
   Variable A(0);
@@ -182,6 +197,9 @@ embed_ray_after_pending_generator_addition() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 embed_positive_quadrant_after_minimization() {
   Variable A(0);
@@ -214,6 +232,9 @@ embed_positive_quadrant_after_minimization() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 self_assignment_after_embedding_keeps_row_capacity() {
   Variable A(0);

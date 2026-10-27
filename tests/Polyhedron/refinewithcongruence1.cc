@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 congruence_refinement_keeps_equalities_across_topologies() {
   Variable A(0);
@@ -51,6 +54,9 @@ congruence_refinement_keeps_equalities_across_topologies() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 congruence_refinement_preserves_empty() {
   Variable A(0);
@@ -72,6 +78,9 @@ congruence_refinement_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 proper_congruence_refinement_is_ignored_beside_equality() {
   Variable A(0);

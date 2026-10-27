@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 intersect_generator_cone_with_congruence_equality() {
   Variable x(0);
@@ -56,6 +59,9 @@ intersect_generator_cone_with_congruence_equality() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 congruence_system_preserves_empty() {
   Variable A(0);
@@ -81,6 +87,9 @@ congruence_system_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 empty_congruence_system_preserves_bounds() {
   Variable A(0);
@@ -106,6 +115,9 @@ empty_congruence_system_preserves_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 inconsistent_constant_congruence_empties_halfspace() {
   Variable x(0);
@@ -132,6 +144,9 @@ inconsistent_constant_congruence_empties_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool inconsistent_congruence_preserves_zero_dimensional_empty() {
   C_Polyhedron ph;
   ph.add_constraint(Linear_Expression(-2) >= 0);
@@ -154,6 +169,9 @@ bool inconsistent_congruence_preserves_zero_dimensional_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 divisible_constant_congruence_with_equality() {
   Variable A(0);
@@ -179,6 +197,9 @@ divisible_constant_congruence_with_equality() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 recycle_tautology_and_fixed_coordinate() {
   Variable A(0);
@@ -206,6 +227,9 @@ recycle_tautology_and_fixed_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 recycle_redundant_equalities_with_divisible_constant() {
   Variable A(0);
@@ -237,6 +261,9 @@ recycle_redundant_equalities_with_divisible_constant() {
 
 // Proper constant congruences can be valid contradictions. They need no
 // nonconvex abstraction: intersecting any polyhedron with them gives EMPTY.
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 proper_constant_contradiction_after_equalities() {
   const Variable A(0), B(1);
@@ -262,6 +289,9 @@ proper_constant_contradiction_after_equalities() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 recycled_proper_constant_contradiction() {
   const Variable A(0), B(1), C(2);

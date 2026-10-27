@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_opposed_vertical_rays_keeps_left_halfplane() {
   Variable A(0);
@@ -55,6 +58,9 @@ widening_opposed_vertical_rays_keeps_left_halfplane() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_opposed_horizontal_rays_keeps_lower_halfplane() {
   Variable A(0);
@@ -87,6 +93,9 @@ widening_opposed_horizontal_rays_keeps_lower_halfplane() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_opposed_vertical_rays_keeps_right_halfplane() {
   Variable A(0);
@@ -119,6 +128,9 @@ widening_opposed_vertical_rays_keeps_right_halfplane() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_opposed_horizontal_rays_keeps_upper_halfplane() {
   Variable A(0);
@@ -151,6 +163,9 @@ widening_opposed_horizontal_rays_keeps_upper_halfplane() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 reflected_vertical_ray_widening_keeps_left_halfplane() {
   Variable A(0);
@@ -183,6 +198,9 @@ reflected_vertical_ray_widening_keeps_left_halfplane() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 reflected_horizontal_ray_widening_keeps_lower_halfplane() {
   Variable A(0);
@@ -215,6 +233,9 @@ reflected_horizontal_ray_widening_keeps_lower_halfplane() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 reflected_vertical_ray_widening_keeps_right_halfplane() {
   Variable A(0);
@@ -253,6 +274,9 @@ reflected_vertical_ray_widening_keeps_right_halfplane() {
 namespace {
 
 template <typename Polyhedron>
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 bhrz_empty_identity_matrix() {
   const Variable A(0);

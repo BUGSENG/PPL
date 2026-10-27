@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 constants_and_empty_sets_are_bounded() {
   Variable A(0);
@@ -39,6 +42,9 @@ constants_and_empty_sets_are_bounded() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 positive_coordinate_sum_has_only_lower_bound() {
   Variable A(0);
@@ -57,6 +63,9 @@ positive_coordinate_sum_has_only_lower_bound() {
 
 // On this affine line A - B is constantly 1/6, while A + B varies
 // without either bound.  Query the generator representation first.
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 affine_line_bounds() {
   Variable A(0);
@@ -83,6 +92,9 @@ affine_line_bounds() {
 
 // The ray starts at (-1/3, 2/3) and has direction (1, 2).
 // A + B increases along it; 2*A - B is constantly -4/3.
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 single_ray_bounds() {
   Variable A(0);
@@ -110,6 +122,9 @@ single_ray_bounds() {
 
 // Independent directions (1, 0) and (0, -1) generate the quadrant
 // A >= -2/5, B <= 3/5.  Their effects on A + B have opposite signs.
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 opposed_ray_bounds() {
   Variable A(0);
@@ -143,6 +158,9 @@ opposed_ray_bounds() {
 
 // Use separate owned copies so that each direction is the first query on
 // the same prepared state.  Copy construction does not query the source.
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 check_first_directional_bounds(const C_Polyhedron& source,
                                const C_Polyhedron& expected,

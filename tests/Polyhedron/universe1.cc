@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 unconstrained_positive_dimensional_polyhedron_is_universal() {
   C_Polyhedron ph(3);
@@ -38,6 +41,9 @@ unconstrained_positive_dimensional_polyhedron_is_universal() {
   return universe;
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 explicit_equality_and_bound_are_nonuniversal() {
   Variable x(0);
@@ -59,6 +65,9 @@ explicit_equality_and_bound_are_nonuniversal() {
   return !universe;
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 cached_segment_constraints_are_nonuniversal() {
   Variable x(0);
@@ -82,6 +91,9 @@ cached_segment_constraints_are_nonuniversal() {
   return !universe;
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 bounded_coordinate_cylinder_is_nonuniversal() {
   Variable x(0);
@@ -106,6 +118,9 @@ bounded_coordinate_cylinder_is_nonuniversal() {
   return !universe;
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 relational_halfspace_is_nonuniversal() {
   Variable x(0);
@@ -127,6 +142,9 @@ relational_halfspace_is_nonuniversal() {
   return !universe;
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 three_rays_span_universal_plane() {
   Variable x(0);
@@ -152,6 +170,9 @@ three_rays_span_universal_plane() {
 }
 
 // Query each pending history before comparing or exporting its geometry.
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 check_universe_history(C_Polyhedron& actual, const C_Polyhedron& expected,
                        bool expected_universe, const char* label) {
@@ -271,6 +292,9 @@ negative_diagonal_ray_completes_positive_cone_to_universe() {
 
 
 namespace {
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool first_point_queries_a_minimized_generator_singleton_before_any_dual_materialization() {
   for (dimension_type dim : {1U,3U}) {
     Linear_Expression coordinates(0);
@@ -284,6 +308,9 @@ bool first_point_queries_a_minimized_generator_singleton_before_any_dual_materia
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool four_skew_rays_positively_span_the_literal_translated_three_dimensional_space() {
   const Variable A(0),B(1),C(2);
   for (bool reverse : {false,true}) {
@@ -302,6 +329,9 @@ bool four_skew_rays_positively_span_the_literal_translated_three_dimensional_spa
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool a_plane_and_opposite_transverse_rays_have_literal_halfspace_and_universe_stages() {
   const Variable A(0),B(1),C(2);
   C_Polyhedron actual(3,EMPTY);actual.add_generator(point(A+2*B+3*C));
@@ -316,6 +346,9 @@ bool a_plane_and_opposite_transverse_rays_have_literal_halfspace_and_universe_st
   actual.add_generator(ray(-A));
   return actual.is_universe() && actual==C_Polyhedron(3) && actual.OK();
 }
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool trivial_strict_cuts_have_literal_empty_or_universe_effects_in_every_ambient_dimension() {
   for (dimension_type dim : {0U,1U,3U}) for (int constant : {-1,0,1}) {
     C_Polyhedron actual(dim);actual.add_constraint(Linear_Expression(constant)>0);

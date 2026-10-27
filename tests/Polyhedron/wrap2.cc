@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 relational_wrap_splits_corner_box_under_sum_guard() {
   Variable x(0);
@@ -56,6 +59,9 @@ relational_wrap_splits_corner_box_under_sum_guard() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 independent_wrap_preserves_guarded_sum_bound() {
   Variable x(0);

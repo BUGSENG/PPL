@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Test with an empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_nnc_empty_preserves_emptiness() {
   Variable A(0);
@@ -49,6 +52,9 @@ fold_nnc_empty_preserves_emptiness() {
 }
 
 // Trivial fold.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 empty_fold_set_preserves_strict_constraints() {
   Variable A(0);
@@ -78,6 +84,9 @@ empty_fold_set_preserves_strict_constraints() {
 }
 
 // Test as given in [GopanDMDRS04] on page 519 but with strict constraints.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_open_gopan_example_to_open_interval() {
   Variable A(0);
@@ -109,6 +118,9 @@ fold_open_gopan_example_to_open_interval() {
 }
 
 // Test folding several dimensions into a higher dimension.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_open_coordinates_into_higher_coordinate() {
   Variable A(0);
@@ -143,6 +155,9 @@ fold_open_coordinates_into_higher_coordinate() {
 }
 
 // Test folding dimensions into a lower dimension.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_open_coordinates_into_lower_coordinate() {
   Variable A(0);
@@ -179,6 +194,9 @@ fold_open_coordinates_into_lower_coordinate() {
 }
 
 // Test folding dimensions into an intermediate dimension.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_open_coordinates_into_intermediate_coordinate() {
   Variable A(0);

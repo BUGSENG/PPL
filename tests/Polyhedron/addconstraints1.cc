@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 zero_dimensional_constraint_system_truth() {
   // For const-correctness, making a copy is required.
@@ -56,6 +59,9 @@ zero_dimensional_constraint_system_truth() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 empty_constraint_system_preserves_quadrant() {
   Variable A(0);
@@ -81,6 +87,9 @@ empty_constraint_system_preserves_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 inconsistent_scalar_constraint_empties_halfspace() {
   Variable x(0);
@@ -106,6 +115,9 @@ inconsistent_scalar_constraint_empties_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 empty_system_preserves_cylindrical_bound() {
   Variable x(0);
@@ -128,6 +140,9 @@ empty_system_preserves_cylindrical_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 constraints_preserve_empty() {
   Variable x(0);
@@ -151,6 +166,9 @@ constraints_preserve_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 add_coupled_halfspaces_to_universe() {
   Variable x(0);
@@ -178,6 +196,9 @@ add_coupled_halfspaces_to_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 inconsistent_added_bounds_make_empty() {
   Variable x(0);
@@ -204,6 +225,9 @@ inconsistent_added_bounds_make_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 scalar_contradiction_preserves_empty() {
   C_Polyhedron ph;
@@ -226,6 +250,9 @@ scalar_contradiction_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 clip_generator_cone_with_upper_bound() {
   Variable x(0);
@@ -258,6 +285,9 @@ clip_generator_cone_with_upper_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 constraints_preserve_two_dimensional_empty() {
   Variable A(0);
@@ -282,6 +312,9 @@ constraints_preserve_two_dimensional_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 copied_pending_equalities_have_same_effect() {
   Variable A(0);
@@ -307,6 +340,9 @@ copied_pending_equalities_have_same_effect() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 constrain_copied_pending_generator_lines() {
   Variable A(0);
@@ -346,6 +382,9 @@ constrain_copied_pending_generator_lines() {
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 closed_polyhedra_accept_strict_contradictions_in_recycled_constraint_systems() {
   for (Representation representation : {DENSE, SPARSE})

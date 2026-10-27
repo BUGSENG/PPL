@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 nnc_time_elapse_closes_rate_endpoint_rays() {
   Variable x(0);
@@ -61,6 +64,9 @@ nnc_time_elapse_closes_rate_endpoint_rays() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 positive_diagonal_rate_preserves_open_quadrant() {
   Variable x(0);
@@ -89,6 +95,9 @@ positive_diagonal_rate_preserves_open_quadrant() {
  return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 nnc_time_elapse_adds_horizontal_recession_direction() {
   Variable x(0);

@@ -38,6 +38,9 @@ const char* const my_file = "nnc_ascii_dump_load2.dat";
 const char* const my_file = "ascii_dump_load2.dat";
 #endif // defined(DERIVED_TEST)
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_after_constraints_current_flag() {
   fstream f;
@@ -54,6 +57,9 @@ reject_truncated_after_constraints_current_flag() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_inconsistent_saturation_flag_without_generators() {
   fstream f;
@@ -70,6 +76,9 @@ reject_inconsistent_saturation_flag_without_generators() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_after_generators_current_flag() {
   fstream f;
@@ -86,6 +95,9 @@ reject_truncated_after_generators_current_flag() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_before_generator_saturation_flag() {
   fstream f;
@@ -102,6 +114,9 @@ reject_truncated_before_generator_saturation_flag() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 roundtrip_cached_diagonal_ray() {
   Variable A(0);

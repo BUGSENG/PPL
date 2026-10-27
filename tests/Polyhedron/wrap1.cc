@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_bounded_unsigned_relation() {
   Variable x(0);
@@ -56,6 +59,9 @@ wrap_bounded_unsigned_relation() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_bounded_unsigned_relation_under_guard() {
   Variable x(0);
@@ -87,6 +93,9 @@ wrap_bounded_unsigned_relation_under_guard() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 undefined_overflow_forgets_bounded_unsigned_relation() {
   Variable x(0);
@@ -115,6 +124,9 @@ undefined_overflow_forgets_bounded_unsigned_relation() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 undefined_overflow_retains_guarded_unsigned_bounds() {
   Variable x(0);
@@ -146,6 +158,9 @@ undefined_overflow_retains_guarded_unsigned_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 impossible_overflow_preserves_bounded_unsigned_equality() {
   Variable x(0);
@@ -173,6 +188,9 @@ impossible_overflow_preserves_bounded_unsigned_equality() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 impossible_overflow_with_guard_tightens_bounds() {
   Variable x(0);
@@ -203,6 +221,9 @@ impossible_overflow_with_guard_tightens_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_unbounded_relation_to_unsigned_box() {
   Variable x(0);
@@ -229,6 +250,9 @@ wrap_unbounded_relation_to_unsigned_box() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_unbounded_relation_under_order_guard() {
   Variable x(0);
@@ -257,6 +281,9 @@ wrap_unbounded_relation_under_order_guard() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 relational_wrap_with_explicit_precision() {
   Variable x(0);
@@ -287,6 +314,9 @@ relational_wrap_with_explicit_precision() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 relational_wrap_guard_with_explicit_precision() {
   Variable x(0);
@@ -318,6 +348,9 @@ relational_wrap_guard_with_explicit_precision() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 unbounded_wrap_with_explicit_precision() {
   Variable x(0);
@@ -344,6 +377,9 @@ unbounded_wrap_with_explicit_precision() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 guarded_unbounded_wrap_with_explicit_precision() {
   Variable x(0);
@@ -372,6 +408,9 @@ guarded_unbounded_wrap_with_explicit_precision() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_sloping_unsigned_triangle() {
   Variable x(0);
@@ -402,6 +441,9 @@ wrap_sloping_unsigned_triangle() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_sloping_triangle_under_order_guard() {
   Variable x(0);
@@ -433,6 +475,9 @@ wrap_sloping_triangle_under_order_guard() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 reject_wrap_guard_with_empty_variable_set() {
   C_Polyhedron ph(1);
@@ -458,6 +503,9 @@ reject_wrap_guard_with_empty_variable_set() {
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 empty_wrap_variable_set_applies_scalar_contradiction() {
   C_Polyhedron ph(1);
@@ -486,6 +534,9 @@ empty_wrap_variable_set_applies_scalar_contradiction() {
   return ph.is_empty();
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 empty_wrap_variable_set_preserves_scalar_tautology() {
   C_Polyhedron ph(1);
@@ -513,6 +564,9 @@ empty_wrap_variable_set_preserves_scalar_tautology() {
   return ph.is_universe();
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 reject_wrap_variable_set_beyond_dimension() {
   C_Polyhedron ph(1);
@@ -539,6 +593,9 @@ reject_wrap_variable_set_beyond_dimension() {
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_distinct_large_coordinates_to_guarded_adjacent_values() {
   Variable x(0);
@@ -568,6 +625,9 @@ wrap_distinct_large_coordinates_to_guarded_adjacent_values() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_preserves_fractional_unwrapped_coordinate() {
   Variable x(0);
@@ -602,6 +662,9 @@ wrap_preserves_fractional_unwrapped_coordinate() {
 }
 
 template <typename PSET>
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 check_collective_wrap(dimension_type dim, unsigned threshold,
                       bool precise, bool guarded) {
@@ -736,6 +799,9 @@ guarded_wrap_literal_hull(std::initializer_list<std::array<int, 2>> pairs,
   return expected;
 }
 
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 check_guarded_modular_wrap(const C_Polyhedron& source,
                            const Variables_Set& vars,
@@ -951,6 +1017,9 @@ wrap_boundary_fixture_with_bounded_coefficients(const Run& run) {
 }
 
 template <typename Polyhedron>
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_no_variables_is_identity_without_a_guard_for() {
   const Variable A(0);
@@ -976,6 +1045,9 @@ wrapping_no_variables_without_a_guard_preserves_every_geometry() {
 }
 
 template <typename Polyhedron>
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 wrap_empty_receiver_is_identity_for() {
   const Variable A(0);
@@ -1006,6 +1078,9 @@ wrapping_an_empty_receiver_preserves_bottom_dimension_and_inputs() {
 }
 
 template <typename Polyhedron>
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 impossible_overflow_clips_only_the_crossed_endpoint_for(bool lower) {
   const Variable A(0), B(1);
@@ -1049,6 +1124,9 @@ impossible_overflow_keeps_the_unaffected_lower_endpoint() {
 }
 
 template <typename Polyhedron>
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 unrepresentable_quadrant_count_uses_a_bounded_fallback_for(bool guarded) {
   // 2^(unsigned_digits+1)+1 quadrants cannot fit in unsigned. Keep this
@@ -1099,6 +1177,9 @@ unrepresentable_quadrant_counts_retain_the_guard_and_unwrapped_frame() {
 namespace {
 
 template <typename Polyhedron>
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 collective_translation_product_overflow_keeps_a_bounded_leaf_for(bool guarded) {
   // Each factor fits unsigned, while their product exceeds its maximum.
@@ -1142,6 +1223,9 @@ collective_translation_product_overflow_applies_the_guard_to_its_leaf() {
 }
 
 template <typename Polyhedron>
+/*!
+ * @verifies PPL-SPEC-001363
+ */
 bool
 short_nominal_guard_tracks_its_remaining_dependencies_for(bool inconsistent) {
   const Variable A(0), B(1), C(2), frame(3);

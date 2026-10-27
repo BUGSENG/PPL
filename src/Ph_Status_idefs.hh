@@ -142,6 +142,8 @@ public:
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+
+    @satisfies PPL-SPEC-001373
   */
   bool ascii_load(std::istream& s);
 

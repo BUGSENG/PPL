@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 tighten_fractional_closed_halfspaces_to_integer_bounds() {
   Variable A(0);
@@ -51,6 +54,9 @@ tighten_fractional_closed_halfspaces_to_integer_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 integer_tightening_preserves_zero_universe_and_empty() {
   C_Polyhedron ph1;
@@ -73,6 +79,9 @@ integer_tightening_preserves_zero_universe_and_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 integral_diagonal_halfline_is_unchanged() {
   Variable A(0);
@@ -95,6 +104,9 @@ integral_diagonal_halfline_is_unchanged() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 tighten_after_pending_diagonal_constraints() {
   Variable A(0);
@@ -120,6 +132,9 @@ tighten_after_pending_diagonal_constraints() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 fractional_fixed_coordinate_makes_integer_tightening_empty() {
   Variable A(0);
@@ -142,6 +157,9 @@ fractional_fixed_coordinate_makes_integer_tightening_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 tighten_fractional_upper_halfspaces_smoke() {
   Variable A(0);
@@ -165,6 +183,9 @@ tighten_fractional_upper_halfspaces_smoke() {
 
 // The empty coordinate tuple is an integer point. Tightening all zero
 // coordinates agrees with explicitly selecting no coordinates.
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 zero_dimensional_integer_tightening_preserves_empty_tuple() {
   const Complexity_Class complexities[] = {
@@ -214,6 +235,9 @@ literal_tightening_hull(const std::vector<std::array<int, N>>& rows,
 }
 
 template <typename Poly>
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 check_selected_tightening(Poly& actual, const Poly& literal_input,
                           const Poly& integer_hull,

@@ -29,6 +29,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_strict_sloping_bounds_keeps_closed_lower_bound() {
   Variable A(0);
@@ -59,6 +62,9 @@ widening_strict_sloping_bounds_keeps_closed_lower_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_nnc_three_dimensional_rays_keeps_open_coordinate() {
   Variable A(0);
@@ -154,6 +160,9 @@ aux3_widening_rotating_planar_chain_stabilizes_at_universe(unsigned n) {
   return ph;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_rotating_planar_chain_stabilizes_at_universe() {
   // Chain condition for widenings:
@@ -279,6 +288,9 @@ aux4_widening_alternate_rotating_chain_stabilizes_at_universe(unsigned n) {
   return ph;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_alternate_rotating_chain_stabilizes_at_universe() {
   // Chain condition for widenings:
@@ -402,6 +414,9 @@ aux4_widening_spatial_chain_retains_coordinate_order(unsigned n) {
   return ph;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_spatial_chain_retains_coordinate_order() {
   // Chain condition for widenings:
@@ -444,6 +459,9 @@ widening_spatial_chain_retains_coordinate_order() {
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_finite_vertices_with_rotating_ray() {
   Variable A(0);
@@ -479,6 +497,9 @@ widening_finite_vertices_with_rotating_ray() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_opposed_rays_retains_sloping_halfspace() {
   Variable A(0);
@@ -514,6 +535,9 @@ widening_opposed_rays_retains_sloping_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_rational_evolution_vertex_and_rays() {
   Variable A(0);
@@ -563,6 +587,9 @@ widening_rational_evolution_vertex_and_rays() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_closure_vertices_gives_open_horizontal_strip() {
   Variable A(0);
@@ -599,6 +626,9 @@ widening_closure_vertices_gives_open_horizontal_strip() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_lost_boundary_point_adds_downward_ray() {
   Variable A(0);
@@ -695,6 +725,7 @@ certificate_literal_cases() {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_literal_component_order_matrix() {
   const auto cases = certificate_literal_cases();
@@ -713,6 +744,7 @@ certificate_literal_component_order_matrix() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_comparator_orders_distinct_component_profiles() {
   const auto cases = certificate_literal_cases();
@@ -743,6 +775,7 @@ certificate_comparator_orders_distinct_component_profiles() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_default_and_zero_dimensional_copy() {
   const C_Polyhedron point0(0);
@@ -752,6 +785,7 @@ certificate_default_and_zero_dimensional_copy() {
     && initial.compare(point0) == 0 && !initial.is_stabilizing(point0);
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_copy_retains_components_after_donor_changes() {
   const auto cases = certificate_literal_cases();
@@ -769,6 +803,7 @@ certificate_copy_retains_components_after_donor_changes() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_affine_and_lineality_growth_are_stabilizing() {
   const Variable A(0), B(1);
@@ -793,6 +828,7 @@ certificate_affine_and_lineality_growth_are_stabilizing() {
     && triangle_certificate.is_stabilizing(strip);
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_facet_counts_distinguish_growth_histories() {
   const Variable A(0), B(1);
@@ -814,6 +850,7 @@ certificate_facet_counts_distinguish_growth_histories() {
     && !certificate.is_stabilizing(square);
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_vertex_count_decrease_is_stabilizing() {
   const Variable A(0), B(1);
@@ -834,6 +871,7 @@ certificate_vertex_count_decrease_is_stabilizing() {
     && certificate.is_stabilizing(cut_quadrant);
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_ray_histograms_distinguish_growth_histories() {
   const Variable A(0), B(1);
@@ -855,6 +893,7 @@ certificate_ray_histograms_distinguish_growth_histories() {
     && !quadrant_certificate.is_stabilizing(outer);
 }
 
+/*! @verifies PPL-SPEC-001372 */
 bool
 certificate_equal_profiles_do_not_certify_growth() {
   const Variable A(0), B(1);

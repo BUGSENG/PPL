@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool
 closure_agrees_across_constraint_and_generator_representations() {
   Variable A(0);
@@ -52,6 +55,9 @@ closure_agrees_across_constraint_and_generator_representations() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool
 closure_preserves_zero_universe_and_empty() {
   NNC_Polyhedron ph1;
@@ -74,6 +80,9 @@ closure_preserves_zero_universe_and_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool
 closed_diagonal_halfline_is_unchanged() {
   Variable A(0);
@@ -96,6 +105,9 @@ closed_diagonal_halfline_is_unchanged() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool
 closure_relaxes_pending_strict_diagonal_bound() {
   Variable A(0);
@@ -121,6 +133,9 @@ closure_relaxes_pending_strict_diagonal_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool
 closure_completes_pending_generator_quadrant() {
   Variable A(0);
@@ -152,6 +167,9 @@ closure_completes_pending_generator_quadrant() {
 
 
 namespace {
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool every_strict_triangle_face_closes_to_the_literal_closed_triangle_in_both_cache_origins() {
   const Variable A(0),B(1);
   for (bool lower_a : {false,true}) for (bool lower_b : {false,true})
@@ -170,6 +188,9 @@ bool every_strict_triangle_face_closes_to_the_literal_closed_triangle_in_both_ca
     }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool pending_inconsistent_strict_cuts_close_to_empty_without_an_emptiness_prequery() {
   const Variable A(0),B(1),C(2);
   for (bool strict_left : {false,true}) {
@@ -184,6 +205,9 @@ bool pending_inconsistent_strict_cuts_close_to_empty_without_an_emptiness_preque
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool closing_a_lower_dimensional_open_segment_attains_both_literal_affine_endpoints() {
   const Variable A(0),B(1),C(2);Generator_System rows;
   rows.insert(point(2*A+B+7*C));rows.insert(closure_point(A+7*C));
@@ -196,6 +220,9 @@ bool closing_a_lower_dimensional_open_segment_attains_both_literal_affine_endpoi
     && actual.relation_with(upper).implies(Poly_Gen_Relation::subsumes())
     && donor!=actual && NNC_Polyhedron(rows)==donor && actual.OK();
 }
+/*!
+ * @verifies PPL-SPEC-001364
+ */
 bool closure_commutes_with_the_independently_eliminated_invertible_shear() {
   const Variable A(0),B(1);NNC_Polyhedron source(3);
   source.add_constraint(A-B>-1);source.add_constraint(A-B<2);

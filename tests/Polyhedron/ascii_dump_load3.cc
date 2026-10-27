@@ -36,6 +36,9 @@ using std::ios_base;
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 load_cached_equality_and_halfspace() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -59,6 +62,9 @@ load_cached_equality_and_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_constraint_relation() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -91,6 +97,9 @@ reject_corrupted_constraint_relation() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_enlarged_constraint_row() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -128,6 +137,9 @@ reject_corrupted_enlarged_constraint_row() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_topology_token() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -160,6 +172,9 @@ reject_corrupted_topology_token() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_matrix_dimensions() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -192,6 +207,9 @@ reject_corrupted_matrix_dimensions() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_corrupted_sortedness_token() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -224,6 +242,9 @@ reject_corrupted_sortedness_token() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_nonnumeric_constraint_saturation_dimensions() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -261,6 +282,9 @@ reject_nonnumeric_constraint_saturation_dimensions() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_constraint_saturation_header() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -295,6 +319,9 @@ reject_truncated_constraint_saturation_header() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_constraint_row() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -316,6 +343,9 @@ reject_truncated_constraint_row() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_generator_row() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -343,6 +373,9 @@ reject_truncated_generator_row() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_constraint_matrix_dimensions() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -363,6 +396,9 @@ reject_truncated_constraint_matrix_dimensions() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_missing_topology_value() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -382,6 +418,9 @@ reject_missing_topology_value() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 reject_truncated_nnc_saturation_matrix() {
   const char* my_file = "ascii_dump_load3.dat";
@@ -439,6 +478,9 @@ current_polyhedron_codec_source() {
   return source;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 polyhedron_rejects_codec_fragment(const std::string& text) {
   C_Polyhedron destination;
@@ -448,6 +490,9 @@ polyhedron_rejects_codec_fragment(const std::string& text) {
 }
 
 template <typename Poly>
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 polyhedron_codec_fresh_roundtrips() {
   const Variable A(0), B(1);
@@ -519,6 +564,9 @@ polyhedron_codec_rejects_unknown_section_and_cache_tokens() {
 }
 
 template <typename Poly>
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 polyhedron_codec_record_history() {
   const Variable A(0), B(1);
@@ -550,6 +598,9 @@ polyhedron_codec_replaces_nonempty_domains_and_leaves_the_next_record() {
     && polyhedron_codec_record_history<NNC_Polyhedron>();
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 polyhedron_codec_restores_constraints_added_to_a_generator_history() {
   const Variable A(0), B(1);
@@ -737,6 +788,9 @@ std::string public_system_codec_text(const System& system) {
 }
 
 template <typename System>
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool public_system_codec_roundtrip_owns_rows() {
   for (Representation representation : {DENSE, SPARSE}) {
     System source = Public_System_Codec_Model<System>::make(representation);
@@ -759,6 +813,9 @@ bool public_system_codec_roundtrip_owns_rows() {
 }
 
 template <typename System>
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool public_system_codec_consecutive_records_replace_rows() {
   for (Representation representation : {DENSE, SPARSE}) {
     const System source = Public_System_Codec_Model<System>::make(representation);
@@ -819,6 +876,9 @@ bool public_system_codec_header_matches(
 }
 
 template <typename System>
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool public_system_codec_fragment_is_rejected(const std::string& text) {
   System fresh;
   std::istringstream input(text);
@@ -943,6 +1003,9 @@ polyhedron_codec_rejects_each_incomplete_status_field() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 polyhedron_codec_recovers_a_rational_triangle_from_vertices() {
   const Variable A(0), B(1);
@@ -963,6 +1026,9 @@ polyhedron_codec_recovers_a_rational_triangle_from_vertices() {
   return decoded.OK() && decoded == expected;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 polyhedron_codec_recovers_an_open_strip_from_closure_points() {
   const Variable A(0), B(1);
@@ -983,6 +1049,9 @@ polyhedron_codec_recovers_an_open_strip_from_closure_points() {
   return decoded.OK() && decoded == expected;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 polyhedron_codec_recovers_a_rational_affine_half_plane() {
   const Variable A(0), B(1), C(2);
@@ -1002,6 +1071,9 @@ polyhedron_codec_recovers_a_rational_affine_half_plane() {
   return decoded.OK() && decoded == expected;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 polyhedron_codec_restores_generators_added_after_dual_minimization() {
   const Variable A(0), B(1);
@@ -1026,6 +1098,9 @@ polyhedron_codec_restores_generators_added_after_dual_minimization() {
   return decoded.OK() && decoded == expected;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 constraint_codec_changes_an_existing_strict_row_to_closed_topology() {
   const Variable A(0);
@@ -1040,6 +1115,9 @@ constraint_codec_changes_an_existing_strict_row_to_closed_topology() {
     && decoded.coefficient(A) == 1 && decoded.inhomogeneous_term() == -1;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 constraint_codec_rejects_a_strict_expression_declared_nonstrict() {
   const Variable A(0);
@@ -1057,6 +1135,9 @@ constraint_codec_rejects_a_strict_expression_declared_nonstrict() {
   return !decoded.ascii_load(input);
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 constraint_codec_rejects_a_nonstrict_expression_declared_strict() {
   const Variable A(0);
@@ -1099,6 +1180,9 @@ generator_codec_with_tags(const Generator& source,
   return record + kind + " " + topology + "\n";
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 generator_codec_rejects_unknown_kind_and_topology_tokens() {
   const Variable A(0), B(1);
@@ -1138,6 +1222,9 @@ generator_codec_rejects_unknown_kind_and_topology_tokens() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001373
+ */
 bool
 generator_codec_rejects_kind_labels_inconsistent_with_affine_payloads() {
   const Variable A(0), B(1);

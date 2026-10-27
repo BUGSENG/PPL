@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 remove_selected_coordinates_from_singleton() {
   Variable x(0);
@@ -54,6 +57,9 @@ remove_selected_coordinates_from_singleton() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 remove_alternating_coordinates_from_high_dimensional_singleton() {
   Generator_System gs;
@@ -107,6 +113,9 @@ remove_alternating_coordinates_from_high_dimensional_singleton() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 removing_coordinates_preserves_empty() {
   Variable y(1);
@@ -134,6 +143,9 @@ removing_coordinates_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 truncate_singleton_suffix() {
   Variable x(0);
@@ -161,6 +173,9 @@ truncate_singleton_suffix() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 truncate_empty_to_zero_dimensions() {
   C_Polyhedron ph(4, EMPTY);
@@ -178,6 +193,9 @@ truncate_empty_to_zero_dimensions() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 remove_all_coordinates_by_both_public_methods() {
   Variable x(0);
@@ -211,6 +229,9 @@ remove_all_coordinates_by_both_public_methods() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 empty_coordinate_removal_preserves_ray() {
   Variable A(0);
@@ -237,6 +258,9 @@ empty_coordinate_removal_preserves_ray() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 unchanged_higher_dimension_limit_is_noop() {
   Variable A(0);
@@ -257,6 +281,9 @@ unchanged_higher_dimension_limit_is_noop() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 truncate_rational_singleton_preserves_divisor() {
   Variable A(0);
@@ -280,6 +307,9 @@ truncate_rational_singleton_preserves_divisor() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 projection_nonsuffix_equalities_and_free_coordinate() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -301,6 +331,9 @@ projection_nonsuffix_equalities_and_free_coordinate() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 projection_pending_constraint_affine_chain() {
   const Variable A(0), B(1), C(2);
@@ -319,6 +352,9 @@ projection_pending_constraint_affine_chain() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 projection_pending_generator_cone_and_line() {
   const Variable A(0), B(1), C(2), D(3);
@@ -341,6 +377,9 @@ projection_pending_generator_cone_and_line() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 projection_pending_contradiction_remains_empty() {
   const Variable A(0), B(1), C(2), D(3);
@@ -356,6 +395,9 @@ projection_pending_contradiction_remains_empty() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 projection_strict_polyhedron_to_zero_dimensions() {
   const Variable A(0), B(1);
@@ -375,6 +417,9 @@ projection_strict_polyhedron_to_zero_dimensions() {
     && empty == NNC_Polyhedron(0, EMPTY) && nonempty.OK() && empty.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001356
+ */
 bool
 projection_compacts_cached_fixed_coordinates() {
   bool ok = true;

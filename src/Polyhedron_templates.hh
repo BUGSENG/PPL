@@ -601,6 +601,9 @@ Polyhedron::throw_dimension_incompatible(const char* method,
   throw_dimension_incompatible(method, lf_name, lf.space_dimension());
 }
 
+/*! Rejects descriptor dimensions exceeding the selected topology's limit.
+    @satisfies PPL-SPEC-001317
+*/
 template <typename Input>
 Input&
 Polyhedron::check_obj_space_dimension_overflow(Input& input,

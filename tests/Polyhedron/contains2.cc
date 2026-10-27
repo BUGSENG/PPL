@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 square_without_vertices_contains_inner_generator_polygon() {
   Variable x(0);
@@ -59,6 +62,9 @@ square_without_vertices_contains_inner_generator_polygon() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 open_quadrant_does_not_contain_diagonal_line() {
   Variable A(0);
@@ -81,6 +87,9 @@ open_quadrant_does_not_contain_diagonal_line() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 cone_contains_diagonal_face() {
   Variable A(0);
@@ -101,6 +110,9 @@ cone_contains_diagonal_face() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 closed_cone_strictly_contains_open_facet() {
   Variable A(0);
@@ -121,6 +133,9 @@ closed_cone_strictly_contains_open_facet() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 opposite_cones_are_unequal() {
   Variable A(0);
@@ -143,6 +158,9 @@ opposite_cones_are_unequal() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 closed_quadrant_strictly_contains_half_open_quadrant() {
   Variable A(0);

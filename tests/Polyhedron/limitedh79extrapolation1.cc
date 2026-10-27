@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 limited_h79_keeps_upper_threshold_and_stable_relations() {
   Variable x(0);
@@ -70,6 +73,9 @@ limited_h79_keeps_upper_threshold_and_stable_relations() {
   return computed_result == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 limited_h79_expands_triangle_to_selected_threshold() {
   Variable x(0);
@@ -112,6 +118,9 @@ limited_h79_expands_triangle_to_selected_threshold() {
   return computed_result == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 limited_h79_from_singleton_keeps_lower_threshold() {
   Variable x(0);
@@ -145,6 +154,9 @@ limited_h79_from_singleton_keeps_lower_threshold() {
   return computed_result == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 limited_h79_empty_previous_preserves_current() {
   Variable A(0);
@@ -176,6 +188,9 @@ limited_h79_empty_previous_preserves_current() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 limited_h79_empty_operands_remain_empty() {
   Variable B(1);
@@ -203,6 +218,9 @@ limited_h79_empty_operands_remain_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 limited_h79_zero_dimensional_tautological_limit() {
   C_Polyhedron ph1;
@@ -228,6 +246,9 @@ limited_h79_zero_dimensional_tautological_limit() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 latent_empty_previous_preserves_current_universe() {
   Variable A(0);
@@ -282,6 +303,9 @@ contracts_limitedh79extrapolation1_interval(int lower_n, int upper_n, int denomi
 }
 
 template <typename PH, typename OLD>
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 contracts_limitedh79extrapolation1_rejected_without_set_changes(PH& current, const OLD& old,
                                 const Constraint_System& limits) {
@@ -296,6 +320,9 @@ contracts_limitedh79extrapolation1_rejected_without_set_changes(PH& current, con
     && contracts_limitedh79extrapolation1_limit_text(limits) == text && current.OK() && old.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 contracts_limitedh79extrapolation1_empty_limits_use_the_literal_interval_widening_and_token_history() {
   const Variable A(0);
@@ -319,6 +346,9 @@ contracts_limitedh79extrapolation1_empty_limits_use_the_literal_interval_widenin
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 contracts_limitedh79extrapolation1_topology_and_strict_limit_contracts_preserve_rejected_inputs() {
   const Variable A(0);
@@ -359,6 +389,9 @@ contracts_limitedh79extrapolation1_topology_and_strict_limit_contracts_preserve_
     && tokens == 3 && contracts_limitedh79extrapolation1_limit_text(accepted) == before && current.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 contracts_limitedh79extrapolation1_dimension_contracts_precede_empty_shortcuts_and_allow_recovery() {
   for (dimension_type dim : {0U,1U,3U})
@@ -382,6 +415,9 @@ contracts_limitedh79extrapolation1_dimension_contracts_precede_empty_shortcuts_a
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 contracts_limitedh79extrapolation1_marked_and_latent_empty_histories_keep_literal_sets() {
   const Variable A(0), B(1);
@@ -430,6 +466,9 @@ contracts_limitedh79extrapolation1_marked_and_latent_empty_histories_keep_litera
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001367
+ */
 bool
 contracts_limitedh79extrapolation1_generator_only_affine_rank_growth_obeys_literal_simplex_limits() {
   const Variable A(0), B(1);

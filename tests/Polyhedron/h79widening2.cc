@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // This is the example of Figure 3 in [BagnaraRZH02TR].
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 nnc_h79_equal_representations_remain_equal() {
   Variable A(0);
@@ -59,6 +62,9 @@ nnc_h79_equal_representations_remain_equal() {
 // only when it avoids precision loss.  When the last token has been
 // spent, widening the upper endpoint must preserve the strict lower
 // boundary, rather than introducing zero into the result.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 nnc_h79_tokens_preserve_strict_lower_boundary() {
   Variable A(0);
@@ -89,6 +95,9 @@ nnc_h79_tokens_preserve_strict_lower_boundary() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 strict_triangle_h79_widening_preserves_open_facets() {
   const Variable x(0), y(1);
@@ -136,6 +145,9 @@ strict_triangle_h79_widening_preserves_open_facets() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 redundant_strict_guards_do_not_restrict_closed_triangle_widening() {
   const Variable x(0), y(1);

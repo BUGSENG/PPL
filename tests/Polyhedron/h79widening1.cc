@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 h79_empty_arguments_preserve_expected_operands() {
   Variable x(0);
@@ -61,6 +64,9 @@ h79_empty_arguments_preserve_expected_operands() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 h79_discards_unstable_coordinate_lower_bound() {
   Variable A(0);
@@ -90,6 +96,9 @@ h79_discards_unstable_coordinate_lower_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 h79_rotating_ray_keeps_only_horizontal_boundary() {
   Variable A(0);
@@ -122,6 +131,9 @@ h79_rotating_ray_keeps_only_horizontal_boundary() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 h79_zero_dimensional_universe_above_empty() {
   C_Polyhedron ph1;
@@ -142,6 +154,9 @@ h79_zero_dimensional_universe_above_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 h79_keeps_stable_sloping_facet() {
   Variable A(0);
@@ -173,6 +188,9 @@ h79_keeps_stable_sloping_facet() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 h79_incompatible_constraints_widen_to_universe() {
   Variable A(0);
@@ -199,6 +217,9 @@ h79_incompatible_constraints_widen_to_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 h79_pending_horizontal_line_keeps_upper_halfplane() {
   Variable A(0);
@@ -235,6 +256,9 @@ h79_pending_horizontal_line_keeps_upper_halfplane() {
 // Widening with tokens preserves the budget when no precision is lost;
 // see Section 7 of BagnaraHRZ05SCP.  Redundant constraints must not turn
 // this stable step into a token-consuming step.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 stable_h79_widening_keeps_tokens() {
   Variable A(0);
@@ -259,6 +283,9 @@ stable_h79_widening_keeps_tokens() {
 // The first expanding interval spends the last token to retain its upper
 // bound.  The next step must discard that bound, without underflowing the
 // counter.  The lower bound zero is stable throughout.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 interval_h79_widening_spends_last_token() {
   Variable A(0);
@@ -292,6 +319,9 @@ interval_h79_widening_spends_last_token() {
 // A generator-defined half-line is already the exact widening of the
 // previous interval.  This exercises the generator-based computation
 // without spending a token merely because the arguments differ.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 exact_generator_halfline_keeps_tokens() {
   Variable A(0);
@@ -319,6 +349,9 @@ exact_generator_halfline_keeps_tokens() {
 // Repeat the loss-of-precision decision with a generator-defined input:
 // no constraint query may precede the widening, since that would bypass
 // the generator-based computation.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 generator_interval_widening_spends_last_token() {
   Variable A(0);
@@ -380,6 +413,9 @@ check_pending_growth(const Poly& current, const Poly& previous,
 
 // A finite segment has a stable facet at the old point and a new far facet.
 // H79 retains the former and the affine frame, producing the signed ray.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_axis_segment_to_signed_ray() {
   Variable A(0);
@@ -411,6 +447,9 @@ pending_axis_segment_to_signed_ray() {
 
 // Only the two facets through the old singleton saturate its point.
 // The opposite edge is removed, in each of the four signed quadrants.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_axis_triangle_to_signed_orthant() {
   Variable A(0);
@@ -446,6 +485,9 @@ pending_axis_triangle_to_signed_orthant() {
 
 // The translated line has equation 9*A + 6*B = 7, C = 1/2.
 // Its parameter is sign*(3*A - 1)/6; widening removes its upper bound.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_rational_oblique_segment_to_ray() {
   Variable A(0);
@@ -483,6 +525,9 @@ pending_rational_oblique_segment_to_ray() {
 // Write x = p + alpha*(1,0,0) + beta*(1,1,0), where
 // p=(1/3,2/3,1/2).  The triangle requires alpha,beta >= 0 and
 // alpha+beta <= 1.  H79 retains the first two facets and the C frame.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_sheared_triangle_retains_rational_frame() {
   Variable A(0);
@@ -515,6 +560,9 @@ pending_sheared_triangle_retains_rational_frame() {
 
 // The two varying coordinates are A and C.  In cone coordinates,
 // beta=(C-3)/2 and alpha=A-2-beta; the other three coordinates stay fixed.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_sparse_triangle_retains_unused_equalities() {
   Variable A(0);
@@ -555,6 +603,9 @@ pending_sparse_triangle_retains_unused_equalities() {
 
 // Every constraint of the new affine line is saturated by the old point.
 // There is no loss of precision and no reason to spend a delay token.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_lineality_growth_preserves_tokens() {
   Variable A(0);
@@ -583,6 +634,9 @@ pending_lineality_growth_preserves_tokens() {
 
 // Affine-dimension growth first spends the last token to keep a triangle.
 // A further finite expansion must then discard its moving far facet.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_triangle_growth_exhausts_delay_token() {
   Variable A(0);
@@ -632,6 +686,9 @@ pending_triangle_growth_exhausts_delay_token() {
 
 // Interior and duplicate generators leave the represented set unchanged.
 // This is the all-selected CH78 path, distinct from growing affine dimension.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_interior_generators_preserve_delay_budget() {
   Variable A(0);
@@ -657,6 +714,9 @@ pending_interior_generators_preserve_delay_budget() {
 
 // Both growing receivers already are their exact widened cones.  Their
 // affine dimensions grow 0 -> 1 -> 2 while their token budget stays fixed.
+/*!
+ * @verifies PPL-SPEC-001365
+ */
 bool
 pending_unbounded_dimension_growth_preserves_budget() {
   Variable A(0);

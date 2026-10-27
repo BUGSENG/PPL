@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 project_square_into_zero_new_coordinate() {
   Variable x(0);
@@ -54,6 +57,9 @@ project_square_into_zero_new_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 enlarge_empty_by_projection_and_embedding() {
   C_Polyhedron ph(3, EMPTY);
@@ -77,6 +83,9 @@ enlarge_empty_by_projection_and_embedding() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 repeated_embedding_adds_independent_lines() {
   Variable x(0);
@@ -117,6 +126,9 @@ repeated_embedding_adds_independent_lines() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 zero_dimensional_projection_ignores_cached_constraints() {
   C_Polyhedron ph1;
@@ -141,6 +153,9 @@ zero_dimensional_projection_ignores_cached_constraints() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 projected_coordinate_is_zero() {
   Variable C(2);
@@ -162,6 +177,9 @@ projected_coordinate_is_zero() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001354
+ */
 bool
 zero_dimension_additions_are_noops() {
   Variable A(0);

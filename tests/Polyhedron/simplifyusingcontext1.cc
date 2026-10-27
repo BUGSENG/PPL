@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 simplify_icosahedron_under_column_context() {
   Variable x(0);
@@ -82,6 +85,9 @@ simplify_icosahedron_under_column_context() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 simplify_polyhedron_under_overlapping_icosahedral_context() {
   Variable x(0);
@@ -130,6 +136,9 @@ simplify_polyhedron_under_overlapping_icosahedral_context() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 redundant_interval_context_allows_universe() {
   Variable x(0);
@@ -160,6 +169,9 @@ redundant_interval_context_allows_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 simplify_three_variable_bounds_to_one_halfspace() {
   Variable i(0);
@@ -195,6 +207,9 @@ simplify_three_variable_bounds_to_one_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 context_removes_dependent_equality() {
   Variable i(0);
@@ -226,6 +241,9 @@ context_removes_dependent_equality() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 context_retains_required_coordinate_equality() {
   Variable A(0);
@@ -255,6 +273,9 @@ context_retains_required_coordinate_equality() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 singleton_context_simplification_keeps_equalities() {
   Variable x(0);
@@ -282,6 +303,9 @@ singleton_context_simplification_keeps_equalities() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 opposite_quadrants_keep_touching_bounds() {
   Variable x(0);
@@ -309,6 +333,9 @@ opposite_quadrants_keep_touching_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 universe_under_equality_context_is_unchanged() {
   Variable A(0);
@@ -333,6 +360,9 @@ universe_under_equality_context_is_unchanged() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 disjoint_context_removes_redundant_lower_bounds() {
   Variable i(0);
@@ -365,6 +395,9 @@ disjoint_context_removes_redundant_lower_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 zero_dimensional_empty_under_universe_stays_empty() {
   C_Polyhedron ph1(0, EMPTY);
@@ -385,6 +418,9 @@ zero_dimensional_empty_under_universe_stays_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 zero_dimensional_empty_under_empty_simplifies_to_universe() {
 
@@ -406,6 +442,9 @@ zero_dimensional_empty_under_empty_simplifies_to_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 zero_dimensional_empty_under_universe_reports_disjoint() {
 
@@ -427,6 +466,9 @@ zero_dimensional_empty_under_universe_reports_disjoint() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 zero_dimensional_universe_under_empty_reports_disjoint() {
 
@@ -448,6 +490,9 @@ zero_dimensional_universe_under_empty_reports_disjoint() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 zero_dimensional_universe_under_universe_reports_intersection() {
 
@@ -470,6 +515,9 @@ zero_dimensional_universe_under_universe_reports_intersection() {
 }
 
 // Check the semantic contract without choosing a simplified constraint basis.
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 check_simplification(const char* label, C_Polyhedron& actual,
                      const C_Polyhedron& context,
@@ -582,6 +630,9 @@ context_removes_dependent_masked_equalities() {
 // Only the contextual meet is prescribed: no particular deleted facet,
 // basis cardinality, or cache representation is part of this oracle.
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 matrix_context_meet(PH& actual, const PH& context,
                     const NNC_Polyhedron& expected, const char* label) {

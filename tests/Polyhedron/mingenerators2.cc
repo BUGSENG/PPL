@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 minimized_generators_roundtrip_zero_dimensional_nnc_universe() {
   NNC_Polyhedron ph1;

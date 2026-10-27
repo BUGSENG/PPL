@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 halfline_contains_segment_strictly() {
   Variable x(0);
@@ -64,6 +67,9 @@ halfline_contains_segment_strictly() {
   return halfline_includes_segment && !segment_includes_halfline;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 crossing_line_and_halfspace_are_incomparable() {
   Variable x(0);

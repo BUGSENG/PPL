@@ -36,19 +36,25 @@ site: http://bugseng.com/products/ppl/ . */
   Each convergence certificate has to be used together with a
   compatible widening operator. In particular, BHRZ03_Certificate
   can certify the convergence of both the BHRZ03 and the H79 widenings.
-*/
+
+    @satisfies PPL-SPEC-001372
+  */
 class Parma_Polyhedra_Library::BHRZ03_Certificate {
 public:
   //! Default constructor.
+  //! @satisfies PPL-SPEC-001372
   BHRZ03_Certificate();
 
   //! Constructor: computes the certificate for nonempty \p ph.
+  //! @satisfies PPL-SPEC-001372
   BHRZ03_Certificate(const Polyhedron& ph);
 
   //! Copy constructor.
+  //! @satisfies PPL-SPEC-001372
   BHRZ03_Certificate(const BHRZ03_Certificate& y);
 
   //! Destructor.
+  //! @satisfies PPL-SPEC-001372
   ~BHRZ03_Certificate();
 
   //! The comparison function for certificates.
@@ -60,6 +66,8 @@ public:
     Compares \p *this with \p y, using a total ordering which is a
     refinement of the limited growth ordering relation for the
     BHRZ03 widening.
+
+    @satisfies PPL-SPEC-001372
   */
   int compare(const BHRZ03_Certificate& y) const;
 
@@ -86,6 +94,8 @@ public:
     simply does not certify stabilization. The H79 certificate, which does
     not count points, reports unchanged components for this pair.
 
+
+    @satisfies PPL-SPEC-001372
   */
   int compare(const Polyhedron& ph) const;
 
@@ -95,6 +105,9 @@ public:
     The preconditions are those of <CODE>compare(ph)</CODE>.
   */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+  /*!
+    @satisfies PPL-SPEC-001372
+  */
   bool is_stabilizing(const Polyhedron& ph) const;
 
   //! A total ordering on BHRZ03 certificates.
@@ -104,6 +117,7 @@ public:
   */
   struct Compare {
     //! Returns <CODE>true</CODE> if and only if \p x comes before \p y.
+    //! @satisfies PPL-SPEC-001372
     bool operator()(const BHRZ03_Certificate& x,
                     const BHRZ03_Certificate& y) const;
   };
@@ -111,6 +125,9 @@ public:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! Check if gathered information is meaningful.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+  /*!
+    @satisfies PPL-SPEC-001372
+  */
   bool OK() const;
 
 private:

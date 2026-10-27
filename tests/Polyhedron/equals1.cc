@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 differently_scaled_constraints_describe_same_polygon() {
   Variable A(0);
@@ -56,6 +59,9 @@ differently_scaled_constraints_describe_same_polygon() {
 
 
 // Equal numbers of facets and generators do not imply equal lineality.
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 equal_generator_counts_do_not_hide_different_lineality() {
   for (Representation representation : {DENSE, SPARSE}) {

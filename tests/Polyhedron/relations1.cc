@@ -26,6 +26,9 @@ using namespace IO_Operators;
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 cone_subsumes_interior_ray() {
   Variable x(0);
@@ -50,6 +53,9 @@ cone_subsumes_interior_ray() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 empty_does_not_subsume_point() {
   Variable x(0);
@@ -70,6 +76,9 @@ empty_does_not_subsume_point() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 zero_dimensional_universe_subsumes_origin() {
   C_Polyhedron ph;
@@ -88,6 +97,9 @@ zero_dimensional_universe_subsumes_origin() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 halfplane_subsumes_interior_point() {
   Variable x(0);
@@ -113,6 +125,9 @@ halfplane_subsumes_interior_point() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 singleton_is_included_in_positive_halfspace() {
   Variable A(0);
@@ -133,6 +148,9 @@ singleton_is_included_in_positive_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 empty_relation_saturates_every_constraint() {
   Variable y(1);
@@ -155,6 +173,9 @@ empty_relation_saturates_every_constraint() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 zero_dimensional_scalar_constraint_relations() {
   Poly_Con_Relation rel = Poly_Con_Relation::nothing();
@@ -223,6 +244,9 @@ zero_dimensional_scalar_constraint_relations() {
   return ok && ok1 && ok2 && ok3 && ok4;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 affine_equality_disjoint_from_separated_halfspaces() {
   Variable x(0);
@@ -249,6 +273,9 @@ affine_equality_disjoint_from_separated_halfspaces() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 zero_strict_scalar_relation_saturates_boundary() {
   // The zero-dim universe polyhedron.
@@ -264,6 +291,9 @@ zero_strict_scalar_relation_saturates_boundary() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 false_strict_scalar_relation_is_disjoint() {
   // The zero-dim universe polyhedron.
@@ -278,6 +308,9 @@ false_strict_scalar_relation_is_disjoint() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 true_strict_scalar_relation_is_included() {
   // The zero-dim universe polyhedron.
@@ -292,6 +325,9 @@ true_strict_scalar_relation_is_included() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 empty_relation_with_strict_halfspace() {
   // An empty polyhedron.
@@ -310,6 +346,9 @@ empty_relation_with_strict_halfspace() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 affine_hyperplane_saturates_excluded_strict_boundary() {
   Variable A(0);
@@ -328,6 +367,9 @@ affine_hyperplane_saturates_excluded_strict_boundary() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 closed_halfspace_is_disjoint_from_opposite_strict_halfspace() {
   Variable A(0);
@@ -345,6 +387,9 @@ closed_halfspace_is_disjoint_from_opposite_strict_halfspace() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 bounded_triangle_is_included_in_loose_strict_halfspace() {
   Variable A(0);
@@ -365,6 +410,9 @@ bounded_triangle_is_included_in_loose_strict_halfspace() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 triangle_strictly_intersects_boundary_cut() {
   Variable A(0);
@@ -385,6 +433,9 @@ triangle_strictly_intersects_boundary_cut() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 affine_line_does_not_subsume_off_line_point() {
   Variable A(0);
@@ -402,6 +453,9 @@ affine_line_does_not_subsume_off_line_point() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 segment_saturates_orthogonal_equality() {
   Variable A(0);
@@ -426,6 +480,9 @@ segment_saturates_orthogonal_equality() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 halfspace_does_not_subsume_negative_ray() {
   Variable A(0);
@@ -442,6 +499,9 @@ halfspace_does_not_subsume_negative_ray() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 halfspace_does_not_subsume_crossing_line() {
   Variable A(0);

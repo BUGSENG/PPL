@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 zero_dimensional_empty_matches_empty_generator_system() {
   // This is the easy way to create
@@ -80,6 +83,10 @@ bool check_optional_nonemptiness(const Domain& value, bool require_nonempty,
 #endif /* !defined(NDEBUG) */
 }
 
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001329
+ */
 bool marked_empty_polyhedron_nonemptiness_checks() {
   for (dimension_type dimension : {0u, 1u, 3u}) {
     C_Polyhedron actual(dimension, EMPTY);
@@ -91,6 +98,10 @@ bool marked_empty_polyhedron_nonemptiness_checks() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001329
+ */
 bool satisfiable_polyhedron_nonemptiness_checks() {
   const Variable x(0), y(1);
   for (dimension_type dimension : {0u, 1u, 3u}) {
@@ -119,6 +130,10 @@ bool satisfiable_polyhedron_nonemptiness_checks() {
           .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001329
+ */
 bool latent_empty_polyhedron_check_and_normalization() {
   const Variable x(0), y(1);
   C_Polyhedron actual(2);
@@ -133,6 +148,10 @@ bool latent_empty_polyhedron_check_and_normalization() {
     && actual.is_empty() && actual.space_dimension() == 2;
 }
 
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001329
+ */
 bool polyhedron_check_after_replacement_histories() {
   const Variable x(0);
   C_Polyhedron actual(3, EMPTY);
@@ -192,6 +211,10 @@ bool check_deferred_nonemptiness_without_mutation(const Domain& value,
 }
 
 template <typename Domain>
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001329
+ */
 bool constructor_constraint_conflict_model(bool strict) {
   const Variable A(0);
   Constraint_System impossible, satisfiable;
@@ -218,6 +241,10 @@ bool constructor_constraint_conflicts_are_checked_without_normalizing_input() {
 }
 
 template <typename Domain>
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001329
+ */
 bool incremental_constraint_conflict_model(bool strict) {
   const Variable A(0), B(1);
   Domain bad(3), good(3);
@@ -243,6 +270,10 @@ bool incremental_constraint_conflicts_are_checked_without_normalizing_input() {
 
 
 template <typename Domain>
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001329
+ */
 bool recycled_constraint_conflict_model(bool strict) {
   const Variable A(0), B(1);
   Constraint_System impossible, satisfiable;
@@ -270,6 +301,10 @@ bool recycled_rational_constraint_conflicts_preserve_valid_donors() {
 }
 
 template <typename Domain>
+/*!
+ * @verifies PPL-SPEC-001326
+ * @verifies PPL-SPEC-001329
+ */
 bool deferred_constraint_conflict_owner_model(bool strict) {
   const Variable A(0), B(1);
   Constraint_System rows;

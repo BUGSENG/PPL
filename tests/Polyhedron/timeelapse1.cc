@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 square_time_elapse_with_horizontal_free_rates() {
   Variable x(0);
@@ -54,6 +57,9 @@ square_time_elapse_with_horizontal_free_rates() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 empty_argument_absorbs_time_elapse() {
   C_Polyhedron ph1(0, EMPTY);
@@ -89,6 +95,9 @@ empty_argument_absorbs_time_elapse() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 zero_rate_preserves_segment() {
   Variable A(0);
@@ -117,6 +126,9 @@ zero_rate_preserves_segment() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 zero_dimensional_empty_rate_absorbs_time_elapse() {
   C_Polyhedron ph1;
@@ -136,6 +148,9 @@ zero_dimensional_empty_rate_absorbs_time_elapse() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 time_elapse_agrees_for_pending_constraint_and_generator_histories() {
   Variable A(0);
@@ -176,6 +191,9 @@ time_elapse_agrees_for_pending_constraint_and_generator_histories() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 disjunctive_time_elapse_preserves_each_component() {
   Variable x(0);
@@ -241,6 +259,9 @@ disjunctive_time_elapse_preserves_each_component() {
 
 
 namespace {
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool generator_only_segment_and_line_histories_have_literal_signed_ray_images() {
   const Variable A(0),B(1),C(2);
   for (bool reverse : {false,true}) for (int direction : {-1,1}) {
@@ -258,6 +279,9 @@ bool generator_only_segment_and_line_histories_have_literal_signed_ray_images() 
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool independent_velocity_vertices_generate_the_literal_positive_quadrant() {
   const Variable A(0),B(1),C(2);
   for (bool reverse : {false,true}) {
@@ -275,6 +299,9 @@ bool independent_velocity_vertices_generate_the_literal_positive_quadrant() {
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool signed_time_elapse_preserves_the_initial_open_extreme_that_cannot_be_crossed() {
   const Variable A(0),B(1);
   for (bool open_lower : {false,true}) for (bool open_upper : {false,true})
@@ -292,6 +319,9 @@ bool signed_time_elapse_preserves_the_initial_open_extreme_that_cannot_be_crosse
     }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool time_elapse_admission_and_empty_histories_keep_literal_sets() {
   const Variable A(0);
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
@@ -356,6 +386,9 @@ empty_flow_operand(unsigned history) {
   return result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 pending_empty_initial_sets_absorb_all_literal_rate_signs() {
   for (const unsigned empty_history : {0U, 1U, 2U}) {
@@ -382,6 +415,9 @@ pending_empty_initial_sets_absorb_all_literal_rate_signs() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 pending_empty_rate_sets_absorb_each_initial_cache_history() {
   for (const unsigned empty_history : {0U, 1U, 2U}) {
@@ -407,6 +443,9 @@ pending_empty_rate_sets_absorb_each_initial_cache_history() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001360
+ */
 bool
 pending_signed_rate_intervals_have_literal_nonnegative_time_cones() {
   const Variable A(0), B(1);

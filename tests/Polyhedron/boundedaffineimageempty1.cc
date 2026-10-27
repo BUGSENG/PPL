@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 template <typename Domain, int Case>
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool
 latent_empty_bounded_image() {
   const Variable A(0), B(1), C(2);

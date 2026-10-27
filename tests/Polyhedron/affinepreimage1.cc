@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 translate_generator_strip_backward() {
   Variable A(0);
@@ -54,6 +57,9 @@ translate_generator_strip_backward() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 substitute_sum_into_equalities_and_bounds() {
   Variable A(0);
@@ -81,6 +87,9 @@ substitute_sum_into_equalities_and_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 noninvertible_preimage_forgets_replaced_coordinate() {
   Variable A(0);
@@ -107,6 +116,9 @@ noninvertible_preimage_forgets_replaced_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 generator_cone_preimage_is_halfspace() {
   Variable x(0);
@@ -133,6 +145,9 @@ generator_cone_preimage_is_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 divide_affine_self_preimage() {
   Variable A(0);
@@ -157,6 +172,9 @@ divide_affine_self_preimage() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 divide_noninvertible_preimage() {
   Variable A(0);
@@ -179,6 +197,9 @@ divide_noninvertible_preimage() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 reflection_with_negative_denominator() {
   Variable A(0);
@@ -205,6 +226,9 @@ reflection_with_negative_denominator() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 affine_preimage_preserves_empty() {
   Variable A(0);
@@ -225,6 +249,9 @@ affine_preimage_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 translate_square_backward_with_double_negation() {
   Variable A(0);
@@ -251,6 +278,9 @@ translate_square_backward_with_double_negation() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 copy_coordinate_preimage_forces_boundary() {
   Variable A(0);
@@ -276,6 +306,9 @@ copy_coordinate_preimage_forces_boundary() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 equivalent_self_preimages_after_pending_constraints() {
   Variable A(0);
@@ -300,6 +333,9 @@ equivalent_self_preimages_after_pending_constraints() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 equivalent_noninvertible_preimages_after_pending_constraints() {
   Variable A(0);
@@ -324,6 +360,9 @@ equivalent_noninvertible_preimages_after_pending_constraints() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 constant_preimage_creates_free_line() {
   Variable A(0);
@@ -354,6 +393,10 @@ constant_preimage_creates_free_line() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ * @verifies PPL-SPEC-001347
+ */
 bool
 invertible_image_preimage_roundtrip() {
   Variable A(0);
@@ -384,6 +427,10 @@ invertible_image_preimage_roundtrip() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001346
+ * @verifies PPL-SPEC-001347
+ */
 bool
 noninvertible_image_preimage_loses_old_coordinate() {
   Variable A(0);
@@ -420,6 +467,9 @@ noninvertible_image_preimage_loses_old_coordinate() {
 // Literal substitution into 0 <= A' <= 2, -1 <= B <= 1. Multiplying
 // by a negative denominator reverses both comparisons, not their openness.
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 matrix_affine_case(int s, int t, int k, int d, unsigned ends,
                    int correlation, int cache) {
@@ -519,6 +569,9 @@ correlated_affine_substitution_matrix() {
 }
 
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001347
+ */
 bool
 matrix_sequential_affine(bool open, int cache) {
   const Variable A(0), B(1), C(2);

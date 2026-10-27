@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Positive time elapse between: the origin and an open half-plane.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 positive_time_from_origin_with_open_halfplane() {
   Variable x(0);
@@ -54,6 +57,9 @@ positive_time_from_origin_with_open_halfplane() {
 }
 
 // Positive time elapse between: a square without a side and a half-strip.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 positive_time_from_half_open_square_with_half_strip() {
   Variable x(0);
@@ -87,6 +93,9 @@ positive_time_from_half_open_square_with_half_strip() {
 }
 
 // Positive time elapse between: a closed square and an unbounded C-polyhedron.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 positive_time_from_square_with_closed_rate_polyhedron() {
   Variable x(0);
@@ -122,6 +131,9 @@ positive_time_from_square_with_closed_rate_polyhedron() {
 }
 
 // The same as positive_time_from_square_with_closed_rate_polyhedron, but with two NNC polyhedra.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 positive_time_from_square_with_nnc_rate_polyhedron() {
   Variable x(0);
@@ -155,6 +167,9 @@ positive_time_from_square_with_nnc_rate_polyhedron() {
 }
 
 // Positive time elapse between the universe and a point.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 positive_time_from_universe_with_point() {
   Variable x(0);
@@ -181,6 +196,9 @@ positive_time_from_universe_with_point() {
 }
 
 // Positive time elapse between a point and the universe.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 positive_time_from_point_with_universe() {
   Variable x(0);
@@ -207,6 +225,9 @@ positive_time_from_point_with_universe() {
 
 // Positive time elapse between two rational points with different
 // denominators.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 positive_time_between_rational_points() {
   Variable x(0);
@@ -235,6 +256,9 @@ positive_time_between_rational_points() {
 
 
 // Positive time elapse between Polyhedra with two different dimensions.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 reject_positive_time_dimension_mismatch() {
   Variable x(0);
@@ -269,6 +293,9 @@ reject_positive_time_dimension_mismatch() {
 
 // Positive time elapse between two zero-dimensional polyhedra where
 // the second one is empty.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 zero_dimensional_empty_rate_absorbs_positive_time() {
   Variable x(0);
@@ -290,6 +317,9 @@ zero_dimensional_empty_rate_absorbs_positive_time() {
 }
 
 // Positive time elapse between a polyhedron and the empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 empty_rate_absorbs_positive_time() {
   Variable x(0);
@@ -313,6 +343,9 @@ empty_rate_absorbs_positive_time() {
 }
 
 // Positive time elapse between the empty polyhedron and another polyhedron.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 empty_initial_state_absorbs_positive_time() {
   Variable x(0);
@@ -337,6 +370,9 @@ empty_initial_state_absorbs_positive_time() {
 
 // Positive time elapse between an empty polyhedron with non-processed
 // pending constraints and a normal polyhedron.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 latent_empty_initial_state_absorbs_positive_time() {
   Variable x(0);
@@ -375,6 +411,9 @@ latent_empty_initial_state_absorbs_positive_time() {
 
 // Positive time elapse between a normal polyhedron and an empty
 // polyhedron with non-processed pending constraints.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 latent_empty_rate_absorbs_positive_time() {
   Variable x(0);
@@ -413,6 +452,9 @@ latent_empty_rate_absorbs_positive_time() {
 
 
 // Neither an inconsistent initial state nor inconsistent rates has a flow.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 latent_empty_positive_time_elapse() {
   Variable A(0);
@@ -435,6 +477,9 @@ latent_empty_positive_time_elapse() {
 }
 
 // A zero velocity preserves an open rational segment, including its facets.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 zero_velocity_strict_segment() {
   Variable A(0), B(1);
@@ -463,6 +508,9 @@ zero_velocity_strict_segment() {
 }
 
 // Time is positive: the original point survives exactly when zero is a rate.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 zero_rate_controls_strict_endpoint() {
   Variable A(0);
@@ -496,6 +544,9 @@ zero_rate_controls_strict_endpoint() {
 }
 
 // A velocity line preserves the initial point's transverse affine equation.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 line_velocity_affine_invariant() {
   Variable A(0), B(1);
@@ -521,6 +572,9 @@ line_velocity_affine_invariant() {
 
 
 // C receivers compute the smallest closed approximation of positive flow.
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 closed_positive_time_elapse_boundaries() {
   Variable A(0), B(1);
@@ -617,6 +671,9 @@ restore_elapse_history(NNC_Polyhedron& p, unsigned history) {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool
 check_literal_elapse(const Elapse_Interval& initial,
                      const Elapse_Interval& velocity,
@@ -765,6 +822,9 @@ bool elapse_preserves_the_literal_affine_trajectory_invariant() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool zero_dimensional_elapse_matches_all_empty_universe_pairs() {
   for (bool initial_empty : {false, true}) {
     for (bool rates_empty : {false, true}) {
@@ -804,6 +864,9 @@ elapse_empty_history(unsigned history) {
   return p;
 }
 
+/*!
+ * @verifies PPL-SPEC-001361
+ */
 bool elapse_recognizes_genuine_pending_empty_states_and_rates() {
   const Variable A(0);
   NNC_Polyhedron nonempty(1);

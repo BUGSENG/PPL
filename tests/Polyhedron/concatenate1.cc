@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 concatenate_independent_constraint_cones() {
   Variable x(0);
@@ -60,6 +63,9 @@ concatenate_independent_constraint_cones() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 concatenate_empty_left_factor() {
   Variable x(0);
@@ -87,6 +93,9 @@ concatenate_empty_left_factor() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 zero_dimensional_universe_is_left_product_identity() {
   Variable x(0);
@@ -112,6 +121,9 @@ zero_dimensional_universe_is_left_product_identity() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 concatenate_generator_square_and_segment() {
   Variable A(0);
@@ -152,6 +164,9 @@ concatenate_generator_square_and_segment() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 zero_dimensional_universe_is_right_product_identity() {
   Variable A(0);
@@ -177,6 +192,9 @@ zero_dimensional_universe_is_right_product_identity() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 concatenate_pending_constraint_factors() {
   Variable A(0);
@@ -206,6 +224,9 @@ concatenate_pending_constraint_factors() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 concatenate_pending_generator_factors() {
   Variable A(0);
@@ -236,6 +257,9 @@ concatenate_pending_generator_factors() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 concatenate_redundant_vertices_with_fixed_coordinate() {
   Variable A(0);
@@ -271,6 +295,9 @@ concatenate_redundant_vertices_with_fixed_coordinate() {
 // Products are checked against literal block constraints. Copies used for
 // comparison do not force the actual operands into the same cached state.
 template<typename PH>
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool check_product(const char* label, PH& left, const PH& right,
                    const PH& expected) {
   const PH donor(right);
@@ -506,6 +533,9 @@ product_saturation_word_boundaries() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001355
+ */
 bool
 product_empty_then_extend() {
   const Variable A(0), B(1);

@@ -1,0 +1,453 @@
+[DOCUMENT]
+TITLE: C++ convex-polyhedron coordinates
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001345
+TITLE: Exact polyhedral cylindrification
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Cylindrification shall forget restrictions on the selected coordinates
+while preserving exactly the projection onto all other coordinates. Ambient
+dimension shall be retained. Empty shall remain empty, and an empty coordinate
+selection shall be a no-op. Coordinates outside the receiver shall throw
+``std::invalid_argument`` before mutation.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void unconstrain(Variable);
+   void unconstrain(const Variables_Set&);
+<<<
+RATIONALE: >>>
+Forgetting a coordinate is existential elimination followed by adding that coordinate freely, not deleting every row that mentions it.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check coupled equalities/inequalities, strict projected boundaries, empty selections, invalid indices, empty and pending descriptions.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/unconstrain1.cc``; ``src/Polyhedron_chdims.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001354
+TITLE: Polyhedral coordinate growth
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Adding ``m`` coordinates shall append them after the old coordinates.
+``add_space_dimensions_and_embed(m)`` shall form the Cartesian product with
+:math:`\mathbb R^m`; ``add_space_dimensions_and_project(m)`` shall append exactly
+``m`` zero coordinates. Empty shall remain empty in the enlarged dimension.
+Zero growth shall be a no-op. Exceeding the selected topology's structural
+dimension limit shall throw ``std::length_error`` before extent-dependent
+allocation; unsigned dimension arithmetic shall not wrap.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void add_space_dimensions_and_embed(dimension_type m);
+   void add_space_dimensions_and_project(dimension_type m);
+<<<
+RATIONALE: >>>
+Free extension and zero extension have different meanings despite sharing the same new ambient dimension.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent Cartesian/zero products, both topologies, empty/universe, pending histories, zero growth and reserved/overflow extents.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/addspacedims1.cc``; ``tests/Polyhedron/addspacedims2.cc``; ``src/Polyhedron_chdims.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001355
+TITLE: Exact polyhedral Cartesian concatenation
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Concatenation shall assign the exact Cartesian product of the entry
+receiver and operand, with receiver coordinates followed by operand
+coordinates. The resulting dimension shall be the sum. Empty shall be
+absorbing; zero-dimensional universe shall be an identity. Self-concatenation
+shall use independent copies of the entry value. Incompatible topologies shall
+throw ``std::invalid_argument`` and excessive combined dimension
+``std::length_error`` before extent-dependent allocation. A distinct operand
+shall preserve its value.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void concatenate_assign(const Polyhedron&);
+<<<
+RATIONALE: >>>
+Concatenation combines independently chosen tuples and must not introduce equalities between copies.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal products, self products, both operand orders for zero dimensions, strict endpoints, empty and dimension/topology rejection.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/concatenate1.cc``; ``src/Polyhedron_chdims.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001356
+TITLE: Exact polyhedral coordinate deletion
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Coordinate deletion shall existentially project away exactly the selected
+coordinates and pack surviving coordinates in their previous relative order.
+Removing higher dimensions shall retain the prefix of the requested length.
+Empty shall remain empty in the resulting dimension. Projection of nonempty
+onto no coordinates shall be zero-dimensional universe. Empty selection or an
+unchanged prefix length shall preserve the value. An invalid selection or a
+requested prefix longer than the receiver shall throw
+``std::invalid_argument`` before mutation.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void remove_space_dimensions(const Variables_Set&);
+   void remove_higher_space_dimensions(dimension_type);
+<<<
+RATIONALE: >>>
+Projection retains consequences among surviving coordinates, including strict boundary information.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check relational elimination, unbounded directions that vanish, all/none/prefix selection, zero dimensions, pending histories and rejected indices.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/removespacedims1.cc``; ``tests/Polyhedron/removespacedims2.cc``; ``src/Polyhedron_chdims.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001357
+TITLE: Exact partial coordinate mapping of polyhedra
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For an admitted partial mapping from old coordinate indices to a dense
+set :math:`\{0,\ldots,m-1\}`, the operation shall delete unmapped coordinates
+and rename the remaining ones exactly. The mapping shall be injective on its
+domain and :math:`m\le n`; an equal-size map shall therefore be a permutation.
+The mapping object shall implement ``has_empty_codomain()``,
+``max_in_codomain()`` and ``maps(i,j)`` with the entry mapping's consistent
+answers. Empty codomain shall project onto zero dimensions. The maximum shall
+be requested at most once and ``maps`` at most once per old coordinate.
+Mappings violating these prerequisites shall have no result guarantee; a
+defensive invalid-argument check shall not make every malformed map admitted.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   template <typename Partial_Function>
+   void map_space_dimensions(const Partial_Function&);
+<<<
+RATIONALE: >>>
+An injective dense image distinguishes projection/permutation from coordinate identification or addition of unconstrained dimensions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent permutations and partial projections, disappearing directions, empty and zero dimensions, custom mapping call counts and both current representation routes.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/mapspacedims1.cc``; ``src/Polyhedron_chdims.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001358
+TITLE: Polyhedral coordinate expansion
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Expansion of coordinate ``v`` by ``m`` shall append ``m`` coordinates,
+each an independent copy of ``v`` conditional on the other old coordinates.
+Writing an old state as :math:`(z,x_v)`, the result shall consist exactly of
+states :math:`(z,x_v,t_1,\ldots,t_m)` for which :math:`(z,x_v)\in P` and each
+:math:`(z,t_i)\in P`. The copies need not equal one another. Invalid ``v`` shall
+throw ``std::invalid_argument`` and excessive dimension growth
+``std::length_error``. Zero expansion shall preserve the value.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void expand_space_dimension(Variable v, dimension_type m);
+<<<
+RATIONALE: >>>
+Expansion replicates a coordinate relation while allowing independent values consistent with the shared context.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal interval copies, context-dependent relations, strict endpoints, non-equality between copies, empty, zero growth and dimension guards.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/expandspacedim1.cc``; ``tests/Polyhedron/expandspacedim2.cc``; ``src/Polyhedron_chdims.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001359
+TITLE: Polyhedral coordinate folding
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Folding coordinates in ``vars`` into ``dest`` shall take the least
+polyhedron of the receiver's topology containing the union of the projections
+that place either the old destination or one folded coordinate at the surviving
+destination position, and then delete the folded coordinates. Remaining
+coordinates shall retain relative order. ``dest`` shall be a valid coordinate
+outside ``vars``; all selected coordinates shall be valid, otherwise
+``std::invalid_argument`` shall be thrown. Empty selection shall be a no-op.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
+<<<
+RATIONALE: >>>
+Folding merges alternative coordinate origins through a polyhedral hull rather than requiring their values to agree.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with independently permuted/projected hulls, strict boundaries, destinations before/after deleted coordinates, empty selection and invalid overlap/indices.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/foldspacedims1.cc``; ``tests/Polyhedron/foldspacedims2.cc``; ``src/Polyhedron_chdims.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

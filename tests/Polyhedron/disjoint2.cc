@@ -47,6 +47,9 @@ half_strip(const Generator& p,
   return ph;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 nnc_half_strip_intersects_sloping_cone() {
   Variable A(0);
@@ -68,6 +71,9 @@ nnc_half_strip_intersects_sloping_cone() {
   return !disjoint;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 open_offset_half_strip_excludes_contact() {
   Variable A(0);
@@ -84,6 +90,9 @@ open_offset_half_strip_excludes_contact() {
   return disjoint;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 open_opposite_half_strip_excludes_boundary() {
   Variable A(0);
@@ -100,6 +109,9 @@ open_opposite_half_strip_excludes_boundary() {
   return disjoint;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 closure_only_cone_contact_is_disjoint() {
   Variable A(0);

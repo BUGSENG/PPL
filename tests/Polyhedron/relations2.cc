@@ -25,6 +25,9 @@ using namespace IO_Operators;
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 line_and_halfstrip_strictly_intersect_equality() {
   Variable A(0);
@@ -53,6 +56,9 @@ line_and_halfstrip_strictly_intersect_equality() {
   return rel1 == known_result && rel2 == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 vertical_line_strictly_intersects_open_halfspace() {
   Variable A(0);
@@ -72,6 +78,9 @@ vertical_line_strictly_intersects_open_halfspace() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 pending_constraints_exclude_diagonal_ray() {
   Variable A(0);
@@ -94,6 +103,9 @@ pending_constraints_exclude_diagonal_ray() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 pending_generator_quadrant_strictly_intersects_equality() {
   Variable A(0);
@@ -214,6 +226,7 @@ rational_fixed_coordinate_misses_periodic_layers() {
 
 // A query may update the representations, but must preserve the represented
 // set. Expected relations below follow directly from each stated projection.
+/*! @verifies PPL-SPEC-001334 Checks literal congruence relations before and after representation changes. */
 template <typename PH>
 bool
 check_congruence_relation(PH& ph, const Congruence& cg,

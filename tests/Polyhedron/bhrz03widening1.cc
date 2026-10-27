@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_preserves_cube_above_square_face() {
   Variable A(0);
@@ -61,6 +64,9 @@ widening_preserves_cube_above_square_face() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_preserves_containing_halfspace() {
   Variable A(0);
@@ -87,6 +93,9 @@ widening_preserves_containing_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_preserves_triangle_above_square() {
   Variable A(0);
@@ -119,6 +128,9 @@ widening_preserves_triangle_above_square() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_open_triangles_retains_horizontal_strip() {
   Variable A(0);
@@ -152,6 +164,9 @@ widening_open_triangles_retains_horizontal_strip() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_relaxed_triangle_adds_combined_facets() {
   Variable A(0);
@@ -184,6 +199,9 @@ widening_relaxed_triangle_adds_combined_facets() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_nested_sloping_cones_reaches_quadrant() {
   Variable A(0);
@@ -213,6 +231,9 @@ widening_nested_sloping_cones_reaches_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_three_dimensional_rays_reaches_orthant() {
   Variable A(0);
@@ -250,6 +271,9 @@ widening_three_dimensional_rays_reaches_orthant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_with_horizontal_line_retains_remaining_orthant() {
   Variable A(0);
@@ -333,6 +357,9 @@ aux2_widening_five_dimensional_chain_stabilizes(unsigned n) {
   return ph;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_five_dimensional_chain_stabilizes() {
   // Chain condition for widenings:
@@ -386,6 +413,9 @@ widening_five_dimensional_chain_stabilizes() {
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_zero_dimensional_universe_above_empty() {
   C_Polyhedron ph1;
@@ -405,6 +435,9 @@ widening_zero_dimensional_universe_above_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_halfspace_above_empty() {
   Variable A(0);
@@ -431,6 +464,9 @@ widening_halfspace_above_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_steeper_positive_ray_reaches_first_quadrant() {
   Variable A(0);
@@ -464,6 +500,9 @@ widening_steeper_positive_ray_reaches_first_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_steeper_negative_horizontal_ray_reaches_second_quadrant() {
   Variable A(0);
@@ -497,6 +536,9 @@ widening_steeper_negative_horizontal_ray_reaches_second_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_negative_rays_reaches_third_quadrant() {
   Variable A(0);
@@ -530,6 +572,9 @@ widening_negative_rays_reaches_third_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_downward_positive_ray_reaches_fourth_quadrant() {
   Variable A(0);
@@ -563,6 +608,9 @@ widening_downward_positive_ray_reaches_fourth_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_shallower_positive_ray_reaches_first_quadrant() {
   Variable A(0);
@@ -596,6 +644,9 @@ widening_shallower_positive_ray_reaches_first_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_shallower_negative_ray_reaches_second_quadrant() {
   Variable A(0);
@@ -629,6 +680,9 @@ widening_shallower_negative_ray_reaches_second_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_shallower_negative_downward_ray_reaches_third_quadrant() {
   Variable A(0);
@@ -662,6 +716,9 @@ widening_shallower_negative_downward_ray_reaches_third_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_shallower_positive_downward_ray_reaches_fourth_quadrant() {
   Variable A(0);
@@ -695,6 +752,9 @@ widening_shallower_positive_downward_ray_reaches_fourth_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_opposite_horizontal_rays_reaches_upper_halfplane() {
   Variable A(0);
@@ -730,6 +790,9 @@ widening_opposite_horizontal_rays_reaches_upper_halfplane() {
 // The stable case of widening with tokens in Section 7 of
 // BagnaraHRZ05SCP must preserve the token budget, including when the
 // inputs have different constraint representations.
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 stable_widening_keeps_tokens() {
   Variable A(0);
@@ -754,6 +817,9 @@ stable_widening_keeps_tokens() {
 // certificate (Definition 11 of BagnaraHRZ05SCP).  The exact interval
 // can therefore be retained without spending a token, even though the
 // arguments differ.
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 certificate_decrease_keeps_tokens() {
   Variable A(0);
@@ -777,6 +843,9 @@ certificate_decrease_keeps_tokens() {
 // Expanding intervals have the same certificate.  The last token keeps
 // the first upper bound; the next widening must produce the half-line
 // with the unchanged lower bound.  See BagnaraHRZ05SCP, Section 7.
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 widening_spends_last_token_before_extrapolating() {
   Variable A(0);
@@ -814,6 +883,10 @@ widening_spends_last_token_before_extrapolating() {
 // The extra coordinates test an affine hull
 // equality and an unconstrained line without changing the planar geometry.
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001365
+ * @verifies PPL-SPEC-001366
+ */
 bool
 check_combined_facets(const bool strict, const bool embedded,
                       const bool from_generators) {
@@ -873,6 +946,10 @@ combined_facet_widening_across_topologies_and_representations() {
 // pentagon.  Keeping those singleton facets recovers the triangle bounded
 // by the axes and A+B<=3; H79 retains only the diagonal upper bound.
 template <typename PH>
+/*!
+ * @verifies PPL-SPEC-001365
+ * @verifies PPL-SPEC-001366
+ */
 bool
 check_singleton_facets(const bool strict, const bool from_generators) {
   Variable A(0);
@@ -927,6 +1004,9 @@ singleton_facet_widening_across_topologies() {
 // previous triangle, so it cannot certify convergence.  The new outward
 // points then give evolution rays spanning the plane.  Widening must not
 // return the bounded intermediate triangle merely because it improves H79.
+/*!
+ * @verifies PPL-SPEC-001366
+ */
 bool
 unstable_facet_combination_widens_to_universe() {
   Variable A(0);
@@ -949,6 +1029,10 @@ unstable_facet_combination_widens_to_universe() {
     && previous == previous_copy && current.is_universe();
 }
 
+/*!
+ * @verifies PPL-SPEC-001365
+ * @verifies PPL-SPEC-001366
+ */
 bool
 genuine_h79_boundary_does_not_keep_spurious_facet() {
   Variable A(0);

@@ -1,0 +1,625 @@
+[DOCUMENT]
+TITLE: C++ convex-polyhedron convergence
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001365
+TITLE: H79 polyhedral widening
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The previous iterate ``y`` shall be contained in the entry receiver, with
+equal dimension and topology. Widening shall contain both values and preserve a
+distinct operand's set. For closed polyhedra it shall implement the standard widening of the
+cited Definition 1, including representation-independent handling of redundant
+rows. ``widening_assign`` shall select this H79 operation.
+For NNC operands the named algorithm shall operate on compatible closed
+epsilon representations and project back to the NNC set; no equality with a
+naive geometric NNC adaptation shall be promised.
+
+A nonnull token pointer shall designate an independently writable unsigned
+count. If widening would enlarge the receiver and a token is available, the
+operation shall retain the entry receiver and consume one token. Tokens shall
+not be replenished during a convergence iteration. With finite total delay,
+the prescribed widening iteration on ascending inputs shall stabilize.
+Dimension/topology mismatch shall throw ``std::invalid_argument``; violating
+the inclusion prerequisite shall have no result guarantee.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void H79_widening_assign(const Polyhedron&, unsigned* tokens=nullptr);
+   void widening_assign(const Polyhedron&, unsigned* tokens=nullptr);
+<<<
+RATIONALE: >>>
+Finite limited growth permits precision improvements without losing the termination purpose of widening. NNC epsilon inclusion must hold for the internal closed-set argument.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both input inclusions, delayed strict chains, empty/zero dimensions, representation redundancy, the named algorithm on independent closed examples and NNC epsilon compatibility.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Section 3, Definition 1; Section 5, Definition 18 and Theorem 19; Section 6, widening delay and tokens.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/h79widening1.cc``; ``tests/Polyhedron/h79widening2.cc``; ``tests/Polyhedron/bhrz03widening1.cc``; ``tests/Polyhedron/bhrz03widening2.cc``; ``tests/Polyhedron/bhrz03widening3.cc``; ``src/Polyhedron_widenings.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000035
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001366
+TITLE: BHRZ03 polyhedral widening
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The previous iterate ``y`` shall be contained in the entry receiver, with
+equal dimension and topology. Widening shall contain both values and preserve a
+distinct operand's set. For closed polyhedra it shall implement the improved widening of the
+cited Definition 18: it shall preserve certified limited-growth steps, otherwise
+combine the specified constraint/point/ray improvements under the standard
+widening bound. Its result shall be at least as precise as H79 on the same
+admitted pair.
+For NNC operands the named algorithm shall operate on compatible closed
+epsilon representations and project back to the NNC set; no equality with a
+naive geometric NNC adaptation shall be promised.
+
+A nonnull token pointer shall designate an independently writable unsigned
+count. If widening would enlarge the receiver and a token is available, the
+operation shall retain the entry receiver and consume one token. Tokens shall
+not be replenished during a convergence iteration. With finite total delay,
+the prescribed widening iteration on ascending inputs shall stabilize.
+Dimension/topology mismatch shall throw ``std::invalid_argument``; violating
+the inclusion prerequisite shall have no result guarantee.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void BHRZ03_widening_assign(const Polyhedron&, unsigned* tokens=nullptr);
+<<<
+RATIONALE: >>>
+Finite limited growth permits precision improvements without losing the termination purpose of widening. NNC epsilon inclusion must hold for the internal closed-set argument.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both input inclusions, delayed strict chains, empty/zero dimensions, representation redundancy, the named algorithm on independent closed examples and NNC epsilon compatibility.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Section 3, Definition 1; Section 5, Definition 18 and Theorem 19; Section 6, widening delay and tokens.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/h79widening1.cc``; ``tests/Polyhedron/h79widening2.cc``; ``tests/Polyhedron/bhrz03widening1.cc``; ``tests/Polyhedron/bhrz03widening2.cc``; ``tests/Polyhedron/bhrz03widening3.cc``; ``src/Polyhedron_widenings.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000035
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001367
+TITLE: Limited H79 polyhedral extrapolation
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The operands, token use and inclusion prerequisite shall follow
+[LINK: PPL-SPEC-001365]. From the supplied
+constraint system, limited extrapolation shall select constraints satisfied by
+every entry receiver point and intersect them with the named widening result.
+Empty constraint input shall select the corresponding named widening.
+Results shall contain both inputs. An excess limiter dimension, unequal
+operand dimensions, incompatible operand topologies, or strict limiter
+inequalities on a closed receiver shall throw ``std::invalid_argument``.
+External limiter values shall be preserved. An arbitrary changing limiter
+sequence shall have no general finite-convergence guarantee; the widening-up-to
+argument shall require a fixed finite admissible set of limiting constraints.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void limited_H79_extrapolation_assign(
+       const Polyhedron&, const Constraint_System&, unsigned* tokens=nullptr);
+<<<
+RATIONALE: >>>
+Admitted limiting constraints retain soundness, while convergence needs control over which constraints can reappear. The box widening supplies a separate coordinate-bound approximation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check selected/rejected limiters, empty limiter correspondence, both inclusions, token counts, fixed-limit ascending chains, bound directions and dimension/topology rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Sections 3–5, base widening definitions (background for limiting adaptation).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/limitedh79extrapolation1.cc``; ``src/Polyhedron_widenings.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000035
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001368
+TITLE: Bounded H79 polyhedral extrapolation
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The operands, token use and inclusion prerequisite shall follow
+[LINK: PPL-SPEC-001365]. From the supplied
+constraint system, limited extrapolation shall select constraints satisfied by
+every entry receiver point and intersect them with the named widening result.
+Empty constraint input shall leave the limiting intersection neutral.
+Bounded extrapolation shall additionally intersect the limited result with
+the box obtained by interval CC76 widening of the two smallest enclosing
+boxes, in the same previous/current operand order.
+Results shall contain both inputs. An excess limiter dimension, unequal
+operand dimensions, incompatible operand topologies, or strict limiter
+inequalities on a closed receiver shall throw ``std::invalid_argument``.
+External limiter values shall be preserved. An arbitrary changing limiter
+sequence shall have no general finite-convergence guarantee; the widening-up-to
+argument shall require a fixed finite admissible set of limiting constraints.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void bounded_H79_extrapolation_assign(
+       const Polyhedron&, const Constraint_System&, unsigned* tokens=nullptr);
+<<<
+RATIONALE: >>>
+Admitted limiting constraints retain soundness, while convergence needs control over which constraints can reappear. The box widening supplies a separate coordinate-bound approximation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check selected/rejected limiters, empty limiter correspondence, both inclusions, token counts, fixed-limit ascending chains, bound directions and dimension/topology rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Sections 3–5, base widening definitions (background for limiting adaptation).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/boundedh79extrapolation1.cc``; ``src/Polyhedron_widenings.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000035
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001369
+TITLE: Limited BHRZ03 polyhedral extrapolation
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The operands, token use and inclusion prerequisite shall follow
+[LINK: PPL-SPEC-001366]. From the supplied
+constraint system, limited extrapolation shall select constraints satisfied by
+every entry receiver point and intersect them with the named widening result.
+Empty constraint input shall select the corresponding named widening.
+Results shall contain both inputs. An excess limiter dimension, unequal
+operand dimensions, incompatible operand topologies, or strict limiter
+inequalities on a closed receiver shall throw ``std::invalid_argument``.
+External limiter values shall be preserved. An arbitrary changing limiter
+sequence shall have no general finite-convergence guarantee; the widening-up-to
+argument shall require a fixed finite admissible set of limiting constraints.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void limited_BHRZ03_extrapolation_assign(
+       const Polyhedron&, const Constraint_System&, unsigned* tokens=nullptr);
+<<<
+RATIONALE: >>>
+Admitted limiting constraints retain soundness, while convergence needs control over which constraints can reappear. The box widening supplies a separate coordinate-bound approximation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check selected/rejected limiters, empty limiter correspondence, both inclusions, token counts, fixed-limit ascending chains, bound directions and dimension/topology rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Sections 3–5, base widening definitions (background for limiting adaptation).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/limitedbhrz03extrapolation1.cc``; ``src/Polyhedron_widenings.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000035
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001370
+TITLE: Bounded BHRZ03 polyhedral extrapolation
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The operands, token use and inclusion prerequisite shall follow
+[LINK: PPL-SPEC-001366]. From the supplied
+constraint system, limited extrapolation shall select constraints satisfied by
+every entry receiver point and intersect them with the named widening result.
+Empty constraint input shall leave the limiting intersection neutral.
+Bounded extrapolation shall additionally intersect the limited result with
+the box obtained by interval CC76 widening of the two smallest enclosing
+boxes, in the same previous/current operand order.
+Results shall contain both inputs. An excess limiter dimension, unequal
+operand dimensions, incompatible operand topologies, or strict limiter
+inequalities on a closed receiver shall throw ``std::invalid_argument``.
+External limiter values shall be preserved. An arbitrary changing limiter
+sequence shall have no general finite-convergence guarantee; the widening-up-to
+argument shall require a fixed finite admissible set of limiting constraints.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members belong to ``Polyhedron`` and are inherited
+by both concrete classes unless a concrete class or free function is shown.
+
+.. code-block:: cpp
+
+   void bounded_BHRZ03_extrapolation_assign(
+       const Polyhedron&, const Constraint_System&, unsigned* tokens=nullptr);
+<<<
+RATIONALE: >>>
+Admitted limiting constraints retain soundness, while convergence needs control over which constraints can reappear. The box widening supplies a separate coordinate-bound approximation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check selected/rejected limiters, empty limiter correspondence, both inclusions, token counts, fixed-limit ascending chains, bound directions and dimension/topology rejection.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Sections 3–5, base widening definitions (background for limiting adaptation).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/boundedbhrz03extrapolation1.cc``; ``src/Polyhedron_widenings.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000035
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001371
+TITLE: H79 convergence certificate values and comparisons
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a nonempty polyhedron, ``H79_Certificate`` shall record its affine
+dimension and number of nonredundant visible constraints, excluding internal
+positivity and epsilon bounds. The default certificate shall describe the
+zero-dimensional universe. Copying and assignment shall preserve the recorded
+value. Certificate comparison shall order the pair lexicographically, returning
+only -1, 0 or 1; ``Compare`` shall test for a positive comparison.
+
+Comparison with a containing nonempty same-dimensional polyhedron shall return
+1 for increasing affine dimension, or at equal affine dimension for decreasing
+constraint count; -1 for increasing count and 0 for equal components. Zero shall
+not imply pointset equality. Generic non-polyhedron inputs shall be admitted
+only when their constraint descriptions can be converted to a closed
+polyhedron without strict inequalities. Compatible use in closed-polyhedron
+convergence arguments shall follow the cited limited-growth result.
+Certificate-to-certificate comparisons shall use compatible ambient dimensions.
+The comparison predicate shall order larger component tuples first.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members of ``H79_Certificate``.
+
+.. code-block:: cpp
+
+   H79_Certificate();
+   H79_Certificate(const Polyhedron&);
+   template <typename PH,
+    typename = typename Enable_If<
+     !Is_Same_Or_Derived<Polyhedron, PH>::value, void>::type>
+   H79_Certificate(const PH&);
+   H79_Certificate(const H79_Certificate&);
+   H79_Certificate& operator=(const H79_Certificate&);
+   ~H79_Certificate();
+   int compare(const H79_Certificate&) const;
+   int compare(const Polyhedron&) const;
+   template <typename PH>
+   typename Enable_If<!Is_Same_Or_Derived<Polyhedron, PH>::value, int>::type
+   compare(const PH&) const;
+   struct Compare {
+     bool operator()(const H79_Certificate&, const H79_Certificate&) const;
+   };
+<<<
+RATIONALE: >>>
+Certificate ordering and certified growth have different orientations; neither equality of components nor a negative growth result decides set inclusion.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently count ranks and facets, check default/copy/assignment, both comparison orientations, containing sets with equal components and generic closed conversion.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Sections 3–5, limited-growth compatibility and component orderings.
+<<<
+SOURCE: >>>
+``src/H79_Certificate_defs.hh``; ``src/H79_Certificate_inlines.hh``; ``src/H79_Certificate.cc``; ``tests/certificatelifecycles1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000035
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000430
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001372
+TITLE: BHRZ03 convergence certificate values and comparisons
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a nonempty polyhedron, ``BHRZ03_Certificate`` shall record affine
+dimension, lineality dimension, nonredundant visible constraint count, point or
+closure-point count, and for each possible number of zero coordinates the
+count of nonredundant rays with that many zero coordinates. Default shall
+describe zero-dimensional universe. Copying shall preserve the recorded value.
+Certificate comparison shall order these components lexicographically and
+return only -1, 0 or 1; ``Compare`` shall test for a positive comparison.
+
+Comparison with a same-dimensional nonempty containing polyhedron shall return
+1 for growth certified stabilizing by the cited component ordering, 0 when the
+examined components agree and -1 otherwise. Increased affine/lineality
+dimension is stabilizing; at equal earlier dimensions a decrease of constraint,
+point or lexicographically examined ray counts is stabilizing. An increase in
+a later examined count may return -1 for a valid containing pair. Zero shall
+not establish set equality. ``is_stabilizing`` shall mean comparison is positive;
+``OK`` shall test structural consistency of the stored component ranges.
+Compatibility with closed H79/BHRZ03 convergence arguments shall follow the
+cited limited-growth theorem.
+Certificate-to-certificate comparisons shall use compatible ambient dimensions.
+The comparison predicate shall order larger component tuples first.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Unless dimension-changing behavior is specified, ambient
+dimension and the receiver's closed or NNC topology shall be preserved.
+Logically const queries may normalize caches while preserving the represented
+set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. Members of ``BHRZ03_Certificate``.
+
+.. code-block:: cpp
+
+   BHRZ03_Certificate();
+   BHRZ03_Certificate(const Polyhedron&);
+   BHRZ03_Certificate(const BHRZ03_Certificate&);
+   int compare(const BHRZ03_Certificate&) const;
+   int compare(const Polyhedron&) const;
+   bool is_stabilizing(const Polyhedron&) const;
+   bool OK() const;
+   struct Compare {
+     bool operator()(const BHRZ03_Certificate&, const BHRZ03_Certificate&) const;
+   };
+<<<
+RATIONALE: >>>
+Limited growth is a sufficient convergence argument, rather than a restatement of containment. Ray-coordinate counts distinguish later components without asserting geometric equality.
+<<<
+VERIFICATION_CRITERIA: >>>
+Count components independently for flats, simplices, pyramids/prisms and rays; check negative containing comparisons, default/copy, total-order consistency and stabilizing predicates.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHRZ05SCP | Section 5, Definitions 10–11, Proposition 12 and Theorem 19.
+<<<
+SOURCE: >>>
+``src/BHRZ03_Certificate_defs.hh``; ``src/BHRZ03_Certificate_inlines.hh``; ``src/BHRZ03_Certificate.cc``; ``tests/Polyhedron/bhrz03widening3.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000035
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000430
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

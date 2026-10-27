@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Intersection of an icosahedron with a column.
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 intersect_icosahedron_with_column() {
   Variable x(0);
@@ -100,6 +103,9 @@ aux_pyramid_height_slices_have_expected_vertex_counts(const C_Polyhedron& ph) {
 }
 
 // Intersection of a pyramid with an half-space of variable height.
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 pyramid_height_slices_have_expected_vertex_counts() {
   Variable x(0);
@@ -171,6 +177,9 @@ pyramid_height_slices_have_expected_vertex_counts() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 intersect_diagonal_strip_with_unit_square() {
   Variable x(0);
@@ -206,6 +215,9 @@ intersect_diagonal_strip_with_unit_square() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 empty_right_operand_absorbs_intersection() {
   Variable x(0);
@@ -238,6 +250,9 @@ empty_right_operand_absorbs_intersection() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 intersect_halfspace_with_generator_halfplane() {
   Variable x(0);
@@ -267,6 +282,9 @@ intersect_halfspace_with_generator_halfplane() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 intersect_translated_generator_squares() {
   Variable x(0);
@@ -304,6 +322,9 @@ intersect_translated_generator_squares() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 aux_intersection_empty_and_self_alias_combinations(C_Polyhedron& ph1,
            const C_Polyhedron& ph2,
@@ -346,6 +367,9 @@ intersection_empty_and_self_alias_combinations() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 empty_intersected_with_axis_equality_stays_empty() {
   Variable A(0);
@@ -368,6 +392,9 @@ empty_intersected_with_axis_equality_stays_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 zero_dimensional_origin_preserves_universe() {
   C_Polyhedron ph1;
@@ -388,6 +415,9 @@ zero_dimensional_origin_preserves_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 empty_intersected_with_diagonal_halfspace_stays_empty() {
   Variable A(0);
@@ -411,6 +441,9 @@ empty_intersected_with_diagonal_halfspace_stays_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 zero_dimensional_universe_self_intersection() {
   C_Polyhedron ph1;
@@ -430,6 +463,9 @@ zero_dimensional_universe_self_intersection() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 copied_pending_constraints_intersect_consistently() {
   Variable A(0);
@@ -459,6 +495,9 @@ copied_pending_constraints_intersect_consistently() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001341
+ */
 bool
 copied_pending_generator_systems_intersect_consistently() {
   Variable A(0);

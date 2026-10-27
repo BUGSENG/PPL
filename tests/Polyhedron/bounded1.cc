@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 halfspace_is_unbounded() {
   Variable x(0);
@@ -37,6 +40,9 @@ halfspace_is_unbounded() {
   return !ph1.is_bounded();
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 square_is_bounded() {
   Variable x(0);
@@ -54,6 +60,9 @@ square_is_bounded() {
   return ph2.is_bounded();
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 zero_dimensional_universe_is_bounded() {
   Variable x(0);
@@ -67,6 +76,9 @@ zero_dimensional_universe_is_bounded() {
   return ph3.is_bounded();
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 zero_dimensional_contradiction_is_bounded() {
   Variable x(0);
@@ -81,6 +93,9 @@ zero_dimensional_contradiction_is_bounded() {
   return ph4.is_bounded();
 }
 
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 empty_positive_dimensional_polyhedron_is_bounded() {
   Variable x(0);
@@ -97,6 +112,9 @@ empty_positive_dimensional_polyhedron_is_bounded() {
 
 // Keep the first observer on the receiver inside this helper: printing or
 // comparing it earlier would prepare the generator cache being tested.
+/*!
+ * @verifies PPL-SPEC-001329
+ */
 bool
 check_first_boundedness(C_Polyhedron& actual, const C_Polyhedron& expected,
                         bool expected_bounded, const char* label,

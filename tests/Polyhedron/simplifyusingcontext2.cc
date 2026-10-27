@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 strict_halfline_under_opposite_context_keeps_separator() {
   Variable A(0);
@@ -55,6 +58,9 @@ strict_halfline_under_opposite_context_keeps_separator() {
 
 // Check the contract without choosing a particular simplified constraint basis.
 // For self-aliasing, the context of the meet is the saved original polyhedron.
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool
 check_simplification(const char* label, NNC_Polyhedron& actual,
                      NNC_Polyhedron& context,
@@ -250,6 +256,9 @@ void allocation_prepare_descriptions(const NNC_Polyhedron& value) {
   (void) value.minimized_constraints();
   (void) value.minimized_generators();
 }
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool allocation_context_recovery(const NNC_Polyhedron& context) {
   NNC_Polyhedron fresh = allocation_positive_halfline();
   if (fresh.simplify_using_context_assign(context) || !fresh.OK())
@@ -258,6 +267,9 @@ bool allocation_context_recovery(const NNC_Polyhedron& context) {
   return fresh.is_empty() && context.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001344
+ */
 bool allocation_failures_restore_nnc_context_topology() {
   // Warm retained library temporaries before observing replacement calls.
   const NNC_Polyhedron literal_context = allocation_nonpositive_halfline();

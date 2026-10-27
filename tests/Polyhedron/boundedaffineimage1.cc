@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool
 bounded_image_matches_independent_bound_intersection() {
   Variable A(0);
@@ -55,6 +58,9 @@ bounded_image_matches_independent_bound_intersection() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool
 bounded_self_referential_image_matches_intersection() {
   Variable A(0);
@@ -89,6 +95,9 @@ bounded_self_referential_image_matches_intersection() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool
 inconsistent_image_interval_is_empty() {
   Variable A(0);
@@ -112,6 +121,9 @@ inconsistent_image_interval_is_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool
 equal_negative_denominator_bounds_with_negative_slope() {
   Variable x(0);
@@ -146,6 +158,9 @@ equal_negative_denominator_bounds_with_negative_slope() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool
 equal_negative_denominator_bounds_with_positive_slope() {
   Variable x(0);
@@ -180,6 +195,9 @@ equal_negative_denominator_bounds_with_positive_slope() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool
 equal_positive_denominator_bounds_with_negative_slope() {
   Variable x(0);
@@ -214,6 +232,9 @@ equal_positive_denominator_bounds_with_negative_slope() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool
 bounded_image_preserves_empty() {
   Variable A(0);
@@ -253,6 +274,9 @@ PH literal_retained_old_value_frame(bool generators) {
   input.add_constraint(C<=3);input.add_constraint(B>=0);
   input.add_constraint(B<=2);return input;
 }
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool negative_denominator_upper_only_old_value_keeps_the_exact_retained_frame() {
   const Variable A(0),B(1),C(2);
   for (int scale : {1,2,-1,-2}) for (bool generators : {false,true}) {
@@ -266,6 +290,9 @@ bool negative_denominator_upper_only_old_value_keeps_the_exact_retained_frame() 
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool negative_denominator_lower_only_old_value_keeps_the_exact_retained_frame() {
   const Variable A(0),B(1),C(2);
   for (int scale : {1,2,-1,-2}) for (bool generators : {false,true}) {
@@ -279,6 +306,9 @@ bool negative_denominator_lower_only_old_value_keeps_the_exact_retained_frame() 
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool both_old_value_bounds_use_one_common_witness_and_restore_ambient_dimension() {
   const Variable A(0),B(1),C(2);
   for (int scale : {1,2,-1,-2}) for (bool generators : {false,true}) {
@@ -299,6 +329,9 @@ bool both_old_value_bounds_use_one_common_witness_and_restore_ambient_dimension(
   expected.add_constraint(A-B-C>=0);expected.add_constraint(A-B-C<=1);
   return strict==expected && strict.space_dimension()==3 && strict.OK();
 }
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool impossible_signed_bound_window_is_empty_with_the_retained_frame() {
   const Variable A(0),B(1),C(2);
   for (int scale : {1,2,-1,-2}) {
@@ -309,6 +342,9 @@ bool impossible_signed_bound_window_is_empty_with_the_retained_frame() {
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001352
+ */
 bool bounded_image_rejections_preserve_literal_inputs_and_allow_identity_followups() {
   const Variable A(0);
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE})

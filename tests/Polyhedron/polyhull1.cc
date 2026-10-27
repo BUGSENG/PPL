@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 hull_quadrant_with_exterior_vertices() {
   Variable x(0);
@@ -63,6 +66,9 @@ hull_quadrant_with_exterior_vertices() {
   return computed_result == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 hull_from_empty_recovers_diagonal_ray() {
   Variable x(0);
@@ -92,6 +98,9 @@ hull_from_empty_recovers_diagonal_ray() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 hull_adjacent_squares_to_rectangle() {
   Variable x(0);
@@ -127,6 +136,9 @@ hull_adjacent_squares_to_rectangle() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 aux_hull_empty_and_self_alias_combinations(C_Polyhedron& ph1, const C_Polyhedron& ph2,
            // Note intentional call-by-value!
@@ -167,6 +179,9 @@ hull_empty_and_self_alias_combinations() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 hull_generator_cone_with_empty_is_unchanged() {
   Variable A(0);
@@ -193,6 +208,9 @@ hull_generator_cone_with_empty_is_unchanged() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 zero_dimensional_universe_hull_is_idempotent() {
   C_Polyhedron ph1;
@@ -213,6 +231,9 @@ zero_dimensional_universe_hull_is_idempotent() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 hull_cached_strip_with_vertical_ray_reaches_quadrant() {
   Variable A(0);
@@ -249,6 +270,9 @@ hull_cached_strip_with_vertical_ray_reaches_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 hull_constraint_halfspace_with_empty_is_unchanged() {
   Variable A(0);
@@ -272,6 +296,9 @@ hull_constraint_halfspace_with_empty_is_unchanged() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 zero_dimensional_hull_preserves_universe() {
   C_Polyhedron ph1;
@@ -291,6 +318,9 @@ zero_dimensional_hull_preserves_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 copied_pending_constraints_have_equal_hulls() {
   Variable A(0);
@@ -321,6 +351,9 @@ copied_pending_constraints_have_equal_hulls() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 copied_pending_generators_have_equal_hulls() {
   Variable A(0);
@@ -355,6 +388,9 @@ copied_pending_generators_have_equal_hulls() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 hull_containing_halfspace_absorbs_quadrant() {
   // Variable A(0);

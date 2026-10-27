@@ -182,8 +182,7 @@ PPL::Polyhedron::Status::ascii_load(std::istream& s) {
   }
 
   // Check invariants.
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 bool

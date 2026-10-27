@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 strict_halfspace_tightening_agrees_across_representations() {
   Variable A(0);
@@ -52,6 +55,9 @@ strict_halfspace_tightening_agrees_across_representations() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 nnc_integer_tightening_preserves_zero_universe_and_empty() {
   NNC_Polyhedron ph1;
@@ -74,6 +80,9 @@ nnc_integer_tightening_preserves_zero_universe_and_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 closed_integral_diagonal_is_unchanged() {
   Variable A(0);
@@ -96,6 +105,9 @@ closed_integral_diagonal_is_unchanged() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 strict_pending_diagonal_tightens_to_one() {
   Variable A(0);
@@ -121,6 +133,9 @@ strict_pending_diagonal_tightens_to_one() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 pending_closure_ray_tightens_positive_coordinate() {
   Variable A(0);
@@ -148,6 +163,9 @@ pending_closure_ray_tightens_positive_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 tighten_selected_fractional_coordinates_in_sequence() {
   Variable A(0);
@@ -182,6 +200,9 @@ tighten_selected_fractional_coordinates_in_sequence() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001362
+ */
 bool
 normalize_strict_bound_before_integer_gcd_tightening() {
   const Variable A(0);

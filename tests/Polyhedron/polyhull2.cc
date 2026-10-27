@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001342
+ */
 bool
 hull_two_latent_empty_nnc_polyhedra_is_empty() {
   Variable i(0);

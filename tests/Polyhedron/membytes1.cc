@@ -64,6 +64,9 @@ minimize(C_Polyhedron& ph) {
 
 } // namespace report_expression_and_polyhedron_memory_during_mutation_namespace
 
+/*!
+ * @verifies PPL-SPEC-001374
+ */
 bool
 report_expression_and_polyhedron_memory_during_mutation() {
   using namespace report_expression_and_polyhedron_memory_during_mutation_namespace;
@@ -217,6 +220,9 @@ report_expression_and_polyhedron_memory_during_mutation() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001374
+ */
 bool report_domain_and_powerset_memory_ownership() {
   Variable x(0);
   Variable y(1);

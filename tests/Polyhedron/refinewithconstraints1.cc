@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 empty_refinement_system_preserves_quadrant() {
   Variable A(0);
@@ -48,6 +51,9 @@ empty_refinement_system_preserves_quadrant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 inconsistent_scalar_refinement_empties_halfspace() {
   Variable A(0);
@@ -73,6 +79,9 @@ inconsistent_scalar_refinement_empties_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 weaker_refinement_preserves_existing_bound() {
   Variable A(0);
@@ -98,6 +107,9 @@ weaker_refinement_preserves_existing_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 refinement_system_preserves_empty() {
   Variable A(0);
@@ -121,6 +133,9 @@ refinement_system_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 scalar_refinement_preserves_zero_dimensional_empty() {
   C_Polyhedron ph;
@@ -143,6 +158,9 @@ scalar_refinement_preserves_zero_dimensional_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 strict_refinement_clips_closed_generator_cone() {
   Variable A(0);
@@ -175,6 +193,9 @@ strict_refinement_clips_closed_generator_cone() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 equality_system_refines_to_diagonal() {
   Variable A(0);
@@ -200,6 +221,9 @@ equality_system_refines_to_diagonal() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 closed_refinement_relaxes_strict_diagonal_bound() {
   Variable A(0);
@@ -225,6 +249,9 @@ closed_refinement_relaxes_strict_diagonal_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 mixed_refinement_keeps_equality_and_halfspace() {
   Variable A(0);
@@ -252,6 +279,9 @@ mixed_refinement_keeps_equality_and_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 nnc_refinement_preserves_strict_diagonal_bound() {
   Variable A(0);
@@ -277,6 +307,9 @@ nnc_refinement_preserves_strict_diagonal_bound() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 nnc_mixed_refinement_preserves_strictness() {
   Variable A(0);
@@ -308,6 +341,9 @@ nnc_mixed_refinement_preserves_strictness() {
 // NNC_Polyhedron::constraints() retains NNC topology even when every
 // represented half-space is closed.  Refinement of a C_Polyhedron must
 // preserve equalities while adapting the constraint-system topology.
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 check_nnc_equality_refinement(C_Polyhedron& ph, NNC_Polyhedron& donor,
                               const C_Polyhedron& known_result,
@@ -346,6 +382,9 @@ rectangle() {
   return ph;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 refine_constraint_only_rectangle_with_nnc_equality() {
   Variable A(0);
@@ -367,6 +406,9 @@ refine_constraint_only_rectangle_with_nnc_equality() {
                                       point(A - B));
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 refine_cached_rectangle_with_nnc_antidiagonal() {
   Variable A(0);
@@ -389,6 +431,9 @@ refine_cached_rectangle_with_nnc_antidiagonal() {
                                       point(3*A - B));
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 refine_generator_box_with_coupled_rational_equalities() {
   Variable A(0);
@@ -421,6 +466,9 @@ refine_generator_box_with_coupled_rational_equalities() {
                                       point(12*A + 10*B + 4*C, 2));
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 refine_pending_generator_square_with_nnc_equality() {
   Variable A(0);
@@ -447,6 +495,9 @@ refine_pending_generator_square_with_nnc_equality() {
                                       point(2*A + 2*B));
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 refine_pending_bounds_with_nnc_rational_equality() {
   Variable A(0);
@@ -469,6 +520,9 @@ refine_pending_bounds_with_nnc_rational_equality() {
                                       point(3*A + 3*B));
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 repeated_nnc_equalities_reduce_affine_dimension() {
   Variable A(0);
@@ -505,6 +559,9 @@ repeated_nnc_equalities_reduce_affine_dimension() {
     && first_donor == NNC_Polyhedron(first_cs);
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 cached_closed_polyhedra_accept_individual_nnc_closed_rows() {
   const Variable A(0), B(1);
@@ -560,6 +617,9 @@ cached_closed_polyhedra_accept_individual_nnc_closed_rows() {
 namespace {
 
 template <typename Shape>
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 stored_scalar_tautologies_preserve_zero_dimensional_kind() {
   for (Representation representation : {DENSE, SPARSE})

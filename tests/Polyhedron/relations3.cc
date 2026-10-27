@@ -25,6 +25,9 @@ using namespace IO_Operators;
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 strict_cone_excludes_boundary_and_exterior_points() {
   Variable A(0);
@@ -45,6 +48,9 @@ strict_cone_excludes_boundary_and_exterior_points() {
   return rel1 == known_result && rel2 == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 singleton_saturates_diagonal_equality() {
   Variable A(0);
@@ -65,6 +71,9 @@ singleton_saturates_diagonal_equality() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 halfplane_strictly_intersects_closed_cut() {
   Variable A(0);
@@ -88,6 +97,9 @@ halfplane_strictly_intersects_closed_cut() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 halfplane_strictly_intersects_open_cut() {
   Variable A(0);
@@ -110,6 +122,9 @@ halfplane_strictly_intersects_open_cut() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 alternate_generator_order_strictly_intersects_closed_cut() {
   Variable A(0);
@@ -138,6 +153,9 @@ alternate_generator_order_strictly_intersects_closed_cut() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 vertical_line_strictly_intersects_equality() {
   Variable A(0);
@@ -168,6 +186,9 @@ vertical_line_strictly_intersects_equality() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 vertical_ray_strictly_intersects_horizontal_cut() {
   Variable A(0);
@@ -190,6 +211,9 @@ vertical_ray_strictly_intersects_horizontal_cut() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 segment_straddles_vertical_halfspace() {
   Variable A(0);
@@ -212,6 +236,9 @@ segment_straddles_vertical_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 two_ray_cone_strictly_intersects_open_horizontal_cut() {
   Variable A(0);
@@ -235,6 +262,9 @@ two_ray_cone_strictly_intersects_open_horizontal_cut() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001332
+ */
 bool
 positive_ray_cone_is_disjoint_from_negative_halfspace() {
   Variable A(0);
@@ -258,6 +288,9 @@ positive_ray_cone_is_disjoint_from_negative_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 closure_point_outside_affine_line_is_not_subsumed() {
   Variable A(0);
@@ -276,6 +309,9 @@ closure_point_outside_affine_line_is_not_subsumed() {
   return rel == known_result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001333
+ */
 bool
 line_in_unused_coordinate_is_not_subsumed() {
   Variable A(0);

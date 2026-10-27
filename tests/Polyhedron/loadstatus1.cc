@@ -180,6 +180,10 @@ private_polyhedron_status_checker_matches_every_documented_conjunction() {
 }
 
 template <typename Domain>
+/*!
+ * @verifies PPL-SPEC-001373
+ * @verifies PPL-SPEC-001375
+ */
 bool replaces_empty_domain_and_zero_dimensional_history() {
   const Variable A(0);
   Domain affine_plane(2);

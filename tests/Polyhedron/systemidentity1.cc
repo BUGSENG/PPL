@@ -20,6 +20,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 namespace {
+/*!
+ * @verifies PPL-SPEC-001375
+ */
 bool
 constraint_system_identity_preserves_ambient_dimension() {
   const Variable a(0);
@@ -37,6 +40,9 @@ constraint_system_identity_preserves_ambient_dimension() {
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001375
+ */
 bool
 constraint_system_identity_distinguishes_row_counts() {
   const Variable a(0), b(1);
@@ -56,6 +62,9 @@ constraint_system_identity_distinguishes_row_counts() {
   extra.insert(a + b == 7);
   return extra.OK() && extra != previous && previous != extra;
 }
+/*!
+ * @verifies PPL-SPEC-001375
+ */
 bool
 generator_system_identity_preserves_ambient_dimension() {
   const Variable a(0);
@@ -73,6 +82,9 @@ generator_system_identity_preserves_ambient_dimension() {
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001375
+ */
 bool
 generator_system_identity_distinguishes_row_counts() {
   const Variable a(0), b(1);

@@ -70,6 +70,9 @@ both_topologies_reject(Query query) {
     && reject_outside_expression<NNC_Polyhedron>(query);
 }
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 maximize_rejects_outside_expression() {
   return both_topologies_reject([](const auto& receiver,
@@ -80,6 +83,9 @@ maximize_rejects_outside_expression() {
   });
 }
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 minimize_rejects_outside_expression() {
   return both_topologies_reject([](const auto& receiver,
@@ -90,6 +96,9 @@ minimize_rejects_outside_expression() {
   });
 }
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 maximize_with_generator_rejects_outside_expression() {
   return both_topologies_reject([](const auto& receiver,
@@ -101,6 +110,9 @@ maximize_with_generator_rejects_outside_expression() {
   });
 }
 
+/*!
+ * @verifies PPL-SPEC-001336
+ */
 bool
 minimize_with_generator_rejects_outside_expression() {
   return both_topologies_reject([](const auto& receiver,
@@ -112,6 +124,9 @@ minimize_with_generator_rejects_outside_expression() {
   });
 }
 
+/*!
+ * @verifies PPL-SPEC-001337
+ */
 bool
 frequency_rejects_outside_expression() {
   return both_topologies_reject([](const auto& receiver,

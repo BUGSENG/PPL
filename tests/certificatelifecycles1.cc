@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001371 */
 bool
 h79_default_is_the_zero_dimensional_universe_certificate() {
   const H79_Certificate initial;
@@ -55,6 +56,7 @@ grid_default_is_the_zero_dimensional_universe_certificate() {
     && !before(initial, copied) && !before(copied, initial);
 }
 
+/*! @verifies PPL-SPEC-001371 */
 bool
 h79_affine_growth_certifies_a_containing_chain() {
   const Variable A(0), B(1);
@@ -79,6 +81,7 @@ h79_affine_growth_certifies_a_containing_chain() {
     && saved.compare(point) == 0;
 }
 
+/*! @verifies PPL-SPEC-001371 */
 bool
 h79_dropping_facets_differs_from_moving_facets() {
   const Variable A(0);
@@ -102,6 +105,7 @@ h79_dropping_facets_differs_from_moving_facets() {
     && snapshot.compare(interval) == 0;
 }
 
+/*! @verifies PPL-SPEC-001371 */
 bool
 h79_closed_box_adapters_preserve_the_same_certificate() {
   const Variable A(0);
@@ -171,6 +175,7 @@ grid_modulus_changes_and_losing_discreteness_are_distinct() {
     && snapshot.compare(certificate) == 0 && snapshot.compare(evens) == 0;
 }
 
+/*! @verifies PPL-SPEC-001371 */
 bool
 certificate_sorting_preserves_total_order_and_equivalence() {
   const Variable A(0);

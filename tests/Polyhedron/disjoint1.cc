@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 orthogonal_displaced_segments_are_disjoint() {
   Variable A(0);
@@ -61,6 +64,9 @@ half_strip(const Generator& p, const Linear_Expression& e) {
   return ph;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 closed_half_strip_intersects_sloping_cone() {
   Variable A(0);
@@ -81,6 +87,9 @@ closed_half_strip_intersects_sloping_cone() {
   return !disjoint;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 offset_closed_half_strips_touch() {
   Variable A(0);
@@ -97,6 +106,9 @@ offset_closed_half_strips_touch() {
   return !disjoint;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 opposite_closed_half_strips_share_boundary() {
   Variable A(0);
@@ -113,6 +125,9 @@ opposite_closed_half_strips_share_boundary() {
   return !disjoint;
 }
 
+/*!
+ * @verifies PPL-SPEC-001331
+ */
 bool
 closed_half_strip_meets_cone_at_origin() {
   Variable A(0);

@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 minimized_generators_remove_redundant_halfplane_directions() {
   Variable A(0);
@@ -56,6 +59,9 @@ minimized_generators_remove_redundant_halfplane_directions() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 minimized_generator_export_preserves_empty() {
   C_Polyhedron ph1(2, EMPTY);

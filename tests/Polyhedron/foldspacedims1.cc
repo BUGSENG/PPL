@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Test with a universe polyhedron.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_universe_reduces_dimension() {
   Variable A(0);
@@ -50,6 +53,9 @@ fold_universe_reduces_dimension() {
 }
 
 // Test with an empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_empty_preserves_emptiness() {
   Variable A(0);
@@ -75,6 +81,9 @@ fold_empty_preserves_emptiness() {
 }
 
 // Trivial fold.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 empty_fold_set_preserves_constraints() {
   Variable A(0);
@@ -104,6 +113,9 @@ empty_fold_set_preserves_constraints() {
 }
 
 // Test as given in [GopanDMDRS04] on page 519.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_gopan_example_to_interval() {
   Variable A(0);
@@ -137,6 +149,9 @@ fold_gopan_example_to_interval() {
 // Test that takes the expected result of the expand operation
 // example given in [GopanDMDRS04] on page 519 and folds it to recover
 // the unexpanded polyhedron.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_expanded_example_recovers_original() {
   Variable A(0);
@@ -175,6 +190,9 @@ fold_expanded_example_recovers_original() {
 }
 
 // Test folding several dimensions into a higher dimension.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_multiple_coordinates_into_higher_coordinate() {
   Variable A(0);
@@ -209,6 +227,9 @@ fold_multiple_coordinates_into_higher_coordinate() {
 }
 
 // Test fold_space_dimensions() when there are rays.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_rays_preserves_expected_cone() {
   Variable A(0);
@@ -242,6 +263,9 @@ fold_rays_preserves_expected_cone() {
 }
 
 // Test folding dimensions into a lower dimension.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_coordinates_into_lower_coordinate() {
   Variable A(0);
@@ -278,6 +302,9 @@ fold_coordinates_into_lower_coordinate() {
 }
 
 // Test folding dimensions into an intermediate dimension.
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 fold_coordinates_into_intermediate_coordinate() {
   Variable A(0);
@@ -317,6 +344,9 @@ fold_coordinates_into_intermediate_coordinate() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 folding_correlated_coordinates_into_middle() {
   const Variable A(0), B(1), C(2);
@@ -335,6 +365,9 @@ folding_correlated_coordinates_into_middle() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 folding_parallel_affine_fibers() {
   const Variable A(0), B(1), C(2), D(3);
@@ -356,6 +389,9 @@ folding_parallel_affine_fibers() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 folding_pending_generator_interval() {
   const Variable A(0), B(1), C(2);
@@ -373,6 +409,9 @@ folding_pending_generator_interval() {
   return actual == expected && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 folding_open_parameter_keeps_closed_offset_faces() {
   const Variable A(0), B(1), C(2);
@@ -399,6 +438,9 @@ folding_open_parameter_keeps_closed_offset_faces() {
   return actual == expected && min_ok && max_ok && actual.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 folding_free_line_preserves_strict_other_coordinate() {
   const Variable A(0), B(1), C(2);
@@ -413,6 +455,9 @@ folding_free_line_preserves_strict_other_coordinate() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool
 folding_unique_affine_copies_recovers_source() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -432,6 +477,9 @@ folding_unique_affine_copies_recovers_source() {
 
 
 namespace {
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool fold_admission_checks_destination_sources_and_self_membership_before_empty_shortcuts() {
   for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
     for (unsigned bad : {0U,1U,2U}) {
@@ -452,6 +500,9 @@ bool fold_admission_checks_destination_sources_and_self_membership_before_empty_
   catch (const std::invalid_argument&) { caught=true; }
   return caught && zero==C_Polyhedron(0);
 }
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool folding_three_affine_offsets_keeps_attained_offset_faces_and_open_parameter_faces() {
   const Variable A(0),B(1),C(2),D(3);
   for (bool lower_open : {false,true}) for (bool upper_open : {false,true}) {
@@ -471,6 +522,9 @@ bool folding_three_affine_offsets_keeps_attained_offset_faces_and_open_parameter
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool folding_a_skew_triangle_produces_the_independently_enumerated_quadrilateral() {
   const Variable A(0),B(1),C(2);
   for (bool reverse : {false,true}) {
@@ -486,6 +540,9 @@ bool folding_a_skew_triangle_produces_the_independently_enumerated_quadrilateral
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001359
+ */
 bool fold_noop_and_latent_empty_histories_preserve_or_reduce_the_literal_frame() {
   const Variable A(0),B(1),C(2);
   NNC_Polyhedron actual(3);actual.add_constraint(A-B==1);actual.add_constraint(C>0);

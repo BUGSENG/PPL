@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001368
+ */
 bool
 bounded_h79_extrapolation_retains_selected_bounds() {
   Variable x(0);
@@ -89,6 +92,9 @@ contracts_boundedh79extrapolation1_interval(int lower_n, int upper_n, int denomi
 }
 
 template <typename PH, typename OLD>
+/*!
+ * @verifies PPL-SPEC-001368
+ */
 bool
 contracts_boundedh79extrapolation1_rejected_without_set_changes(PH& current, const OLD& old,
                                 const Constraint_System& limits) {
@@ -103,6 +109,9 @@ contracts_boundedh79extrapolation1_rejected_without_set_changes(PH& current, con
     && contracts_boundedh79extrapolation1_limit_text(limits) == text && current.OK() && old.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001368
+ */
 bool
 contracts_boundedh79extrapolation1_empty_limits_use_the_literal_interval_widening_and_token_history() {
   const Variable A(0);
@@ -126,6 +135,9 @@ contracts_boundedh79extrapolation1_empty_limits_use_the_literal_interval_widenin
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001368
+ */
 bool
 contracts_boundedh79extrapolation1_topology_and_strict_limit_contracts_preserve_rejected_inputs() {
   const Variable A(0);
@@ -166,6 +178,9 @@ contracts_boundedh79extrapolation1_topology_and_strict_limit_contracts_preserve_
     && tokens == 3 && contracts_boundedh79extrapolation1_limit_text(accepted) == before && current.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001368
+ */
 bool
 contracts_boundedh79extrapolation1_dimension_contracts_precede_empty_shortcuts_and_allow_recovery() {
   for (dimension_type dim : {0U,1U,3U})
@@ -189,6 +204,9 @@ contracts_boundedh79extrapolation1_dimension_contracts_precede_empty_shortcuts_a
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001368
+ */
 bool
 contracts_boundedh79extrapolation1_marked_and_latent_empty_histories_keep_literal_sets() {
   const Variable A(0), B(1);
@@ -237,6 +255,9 @@ contracts_boundedh79extrapolation1_marked_and_latent_empty_histories_keep_litera
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001368
+ */
 bool
 contracts_boundedh79extrapolation1_bounded_dyadic_growth_obeys_independent_stop_points_and_limits() {
   const Variable A(0), B(1), C(2);

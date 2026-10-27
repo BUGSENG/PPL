@@ -40,6 +40,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 coordinate_dependence_through_constraint_and_generator_history() {
   Variable A(0);
@@ -87,6 +90,9 @@ coordinate_dependence_through_constraint_and_generator_history() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 empty_constrains_all_coordinates() {
   Variable A(0);
@@ -104,6 +110,9 @@ empty_constrains_all_coordinates() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 reject_out_of_range_constrains_query() {
   Variable A(0);
@@ -124,6 +133,9 @@ reject_out_of_range_constrains_query() {
   return false;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 pending_tighter_bound_constrains_only_its_coordinate() {
   Variable A(0);
@@ -142,6 +154,9 @@ pending_tighter_bound_constrains_only_its_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 opposite_pending_rays_free_one_coordinate() {
   Variable A(0);
@@ -161,6 +176,9 @@ opposite_pending_rays_free_one_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 relational_bound_constrains_both_coordinates() {
   Variable A(0);
@@ -182,6 +200,9 @@ relational_bound_constrains_both_coordinates() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 inconsistent_relational_bounds_constrain_every_coordinate() {
   Variable A(0);
@@ -201,6 +222,9 @@ inconsistent_relational_bounds_constrain_every_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 pending_constraint_contradiction_constrains_free_coordinate() {
   Variable A(0);
@@ -224,6 +248,9 @@ pending_constraint_contradiction_constrains_free_coordinate() {
 
 
 // An axis line leaves its coordinate free even before constraints exist.
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 axis_line_generator_history() {
   const Variable A(0), B(1), C(2);
@@ -251,6 +278,9 @@ axis_line_generator_history() {
 }
 
 // Opposite pure rays have the same free-coordinate semantics as a line.
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 opposing_rays_generator_history() {
   const Variable A(0), B(1), C(2);
@@ -282,6 +312,9 @@ opposing_rays_generator_history() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 non_axis_and_one_sided_generator_controls() {
   const Variable A(0), B(1), C(2);
@@ -307,6 +340,9 @@ non_axis_and_one_sided_generator_controls() {
   return one_sided == halfline_expected && one_sided.OK() && ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 full_lineality_and_empty_generator_controls() {
   const Variable A(0), B(1);
@@ -327,6 +363,9 @@ full_lineality_and_empty_generator_controls() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 constrains_rejects_outside_each_current_dimension() {
   for (const dimension_type dimension : {0u, 3u}) {
@@ -349,6 +388,9 @@ constrains_rejects_outside_each_current_dimension() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 coupled_free_projections_become_full_lineality() {
   const Variable x(0), y(1), z(2);
@@ -375,6 +417,9 @@ coupled_free_projections_become_full_lineality() {
          .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 constrained_coordinates_follow_dimension_changes() {
   const Variable x(0), y(1), z(2), w(3);
@@ -405,6 +450,9 @@ constrained_coordinates_follow_dimension_changes() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001335
+ */
 bool
 pending_redundant_generators_preserve_full_lineality() {
   for (const dimension_type dimension : {1u, 3u}) {

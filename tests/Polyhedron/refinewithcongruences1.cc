@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 proper_congruence_refinement_preserves_universe() {
   Variable A(0);
@@ -48,6 +51,9 @@ proper_congruence_refinement_preserves_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 inconsistent_constant_congruence_refinement_empties_halfspace() {
   Variable A(0);
@@ -73,6 +79,9 @@ inconsistent_constant_congruence_refinement_empties_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 proper_single_congruence_does_not_constrain_universe() {
   Variable A(0);
@@ -92,6 +101,9 @@ proper_single_congruence_does_not_constrain_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 congruence_system_refinement_preserves_empty() {
   Variable A(0);
@@ -115,6 +127,9 @@ congruence_system_refinement_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 inconsistent_scalar_congruence_empties_zero_dimensional_universe() {
   C_Polyhedron ph;
@@ -137,6 +152,9 @@ inconsistent_scalar_congruence_empties_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 proper_congruence_does_not_change_generator_cone() {
   Variable A(0);
@@ -168,6 +186,9 @@ proper_congruence_does_not_change_generator_cone() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 equality_congruence_refines_to_diagonal() {
   Variable A(0);
@@ -193,6 +214,9 @@ equality_congruence_refines_to_diagonal() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 zero_modulus_congruence_refines_to_diagonal() {
   Variable A(0);
@@ -218,6 +242,9 @@ zero_modulus_congruence_refines_to_diagonal() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 equality_is_kept_while_proper_congruence_is_ignored() {
   Variable A(0);
@@ -244,6 +271,9 @@ equality_is_kept_while_proper_congruence_is_ignored() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 nnc_equality_congruence_refines_to_diagonal() {
   Variable A(0);
@@ -269,6 +299,9 @@ nnc_equality_congruence_refines_to_diagonal() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 nnc_equality_is_kept_while_proper_congruence_is_ignored() {
   Variable A(0);
@@ -295,6 +328,9 @@ nnc_equality_is_kept_while_proper_congruence_is_ignored() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 inconsistent_scalar_equality_congruence_empties_universe() {
   C_Polyhedron ph;

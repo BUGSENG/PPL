@@ -196,6 +196,15 @@ specifications/cpp/grid-evolution.sdoc \
 specifications/cpp/grid-convergence.sdoc \
 specifications/cpp/grid-conversions.sdoc \
 specifications/cpp/floating-dyadics.sdoc \
+specifications/cpp/polyhedron-affine.sdoc \
+specifications/cpp/polyhedron-convergence.sdoc \
+specifications/cpp/polyhedron-coordinates.sdoc \
+specifications/cpp/polyhedron-evolution.sdoc \
+specifications/cpp/polyhedron-floating-forms.sdoc \
+specifications/cpp/polyhedron-operations.sdoc \
+specifications/cpp/polyhedron-persistence.sdoc \
+specifications/cpp/polyhedron-queries.sdoc \
+specifications/cpp/polyhedron-values.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \

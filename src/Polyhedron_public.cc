@@ -807,6 +807,7 @@ PPL::Polyhedron::constrains(const Variable var) const {
 
 bool
 PPL::Polyhedron::OK(bool check_not_empty) const {
+  bool constraints_and_duality_checked = false;
 #ifndef NDEBUG
   using std::endl;
   using std::cerr;
@@ -921,6 +922,9 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
   // `sat_c'   : number of generators  x number of constraints
   // `sat_g'   : number of constraints x number of generators.
   if (constraints_are_up_to_date()) {
+    if (con_sys.first_pending_row() > con_sys.num_rows()) {
+      goto bomb;
+    }
     if (con_sys.space_dimension() != space_dim) {
 #ifndef NDEBUG
       cerr << "Incompatible size! (con_sys and space_dim)"
@@ -958,6 +962,9 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
   }
 
   if (generators_are_up_to_date()) {
+    if (gen_sys.first_pending_row() > gen_sys.num_rows()) {
+      goto bomb;
+    }
     if (gen_sys.space_dimension() != space_dim) {
 #ifndef NDEBUG
       cerr << "Incompatible size! (gen_sys and space_dim)"
@@ -993,7 +1000,12 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
 
     // A non-empty system of generators describing a polyhedron
     // is valid if and only if it contains a point.
-    if (!gen_sys.has_no_rows() && !gen_sys.has_points()) {
+    bool base_has_point = false;
+    for (dimension_type i = gen_sys.first_pending_row();
+         i-- > 0 && !base_has_point; ) {
+      base_has_point = gen_sys[i].is_point();
+    }
+    if (!base_has_point) {
 #ifndef NDEBUG
       cerr << "Non-empty generator system declared up-to-date "
            << "has no points!"
@@ -1037,7 +1049,7 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
     //=================================================
 #endif
 
-    if (generators_are_minimized()) {
+    if (generators_are_minimized() || constraints_are_up_to_date()) {
       // If the system of generators is minimized, the number of
       // lines, rays and points of the polyhedron must be the same as
       // of a temporary, minimized one. If this does not happen then
@@ -1051,9 +1063,10 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
       Bit_Matrix new_sat_c;
       minimize(false, copy_of_gen_sys, new_con_sys, new_sat_c);
       const dimension_type copy_num_lines = copy_of_gen_sys.num_lines();
-      if (gs_without_pending.num_rows() != copy_of_gen_sys.num_rows()
-          || gs_without_pending.num_lines() != copy_num_lines
-          || gs_without_pending.num_rays() != copy_of_gen_sys.num_rays()) {
+      if (generators_are_minimized()
+          && (gs_without_pending.num_rows() != copy_of_gen_sys.num_rows()
+              || gs_without_pending.num_lines() != copy_num_lines
+              || gs_without_pending.num_rays() != copy_of_gen_sys.num_rays())) {
 #ifndef NDEBUG
         cerr << "Generators are declared minimized, but they are not!\n"
              << "Here is the minimized form of the generators:\n";
@@ -1076,7 +1089,7 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
       // minimized, we check if the two matrices are identical.  If
       // they are different it means that the generators of the
       // polyhedron are declared minimized, but they are not.
-      if (copy_num_lines == 0) {
+      if (generators_are_minimized() && copy_num_lines == 0) {
         copy_of_gen_sys.strong_normalize();
         copy_of_gen_sys.sort_rows();
         gs_without_pending.strong_normalize();
@@ -1093,10 +1106,55 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
             goto bomb;
         }
       }
+      // Reuse the generator conversion to check the matching base constraints.
+      if (constraints_are_up_to_date()) {
+        const dimension_type base_rows = con_sys.first_pending_row();
+        if (base_rows == 0) {
+          goto bomb;
+        }
+        Constraint_System base_constraints(con_sys);
+        base_constraints.remove_trailing_rows(con_sys.num_pending_rows());
+        base_constraints.unset_pending_rows();
+        const dimension_type old_equalities = base_constraints.num_equalities();
+        if (constraints_are_minimized()) {
+          base_constraints.simplify();
+        }
+        else {
+          bool has_inhomogeneous = false;
+          bool has_positive_epsilon = is_necessarily_closed();
+          for (dimension_type i = base_rows; i-- > 0; ) {
+            has_inhomogeneous |= con_sys[i].inhomogeneous_term() != 0;
+            if (!is_necessarily_closed()) {
+              has_positive_epsilon |= con_sys[i].epsilon_coefficient() > 0;
+            }
+          }
+          if (!has_inhomogeneous || !has_positive_epsilon) {
+            goto bomb;
+          }
+          Generator_System checked_generators(topology(), default_gen_sys_repr);
+          Bit_Matrix checked_saturation;
+          if (minimize(true, base_constraints, checked_generators,
+                       checked_saturation)) {
+            goto bomb;
+          }
+        }
+        new_con_sys.simplify();
+        new_con_sys.strong_normalize();
+        new_con_sys.sort_rows();
+        base_constraints.strong_normalize();
+        base_constraints.sort_rows();
+        if ((constraints_are_minimized()
+             && (base_rows != new_con_sys.num_rows()
+                 || old_equalities != new_con_sys.num_equalities()))
+            || base_constraints != new_con_sys) {
+          goto bomb;
+        }
+        constraints_and_duality_checked = true;
+      }
     }
   }
 
-  if (constraints_are_up_to_date()) {
+  if (constraints_are_up_to_date() && !constraints_and_duality_checked) {
     if (con_sys.first_pending_row() == 0) {
 #ifndef NDEBUG
       cerr << "Up-to-date constraint system with all rows pending!"
@@ -1241,24 +1299,17 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
       }
     }
   }
-  if (has_pending_constraints()) {
-    if (con_sys.num_pending_rows() == 0) {
-#ifndef NDEBUG
-      cerr << "The polyhedron is declared to have pending constraints, "
-           << "but con_sys has no pending rows!"
-           << endl;
-#endif
-      goto bomb;
-    }
+  if (constraints_are_up_to_date()
+      && has_pending_constraints() != (con_sys.num_pending_rows() != 0)) {
+    goto bomb;
   }
-
-  if (has_pending_generators()) {
-    if (gen_sys.num_pending_rows() == 0) {
-#ifndef NDEBUG
-      cerr << "The polyhedron is declared to have pending generators, "
-           << "but gen_sys has no pending rows!"
-           << endl;
-#endif
+  if (generators_are_up_to_date()
+      && has_pending_generators() != (gen_sys.num_pending_rows() != 0)) {
+    goto bomb;
+  }
+  if (check_not_empty && has_pending_constraints()) {
+    const Polyhedron full_constraints(topology(), con_sys);
+    if (full_constraints.is_empty()) {
       goto bomb;
     }
   }
@@ -2718,9 +2769,9 @@ void
 PPL::Polyhedron::
 affine_image(const Variable var,
              const Linear_Expression& expr,
-             Coefficient_traits::const_reference denominator) {
+             Coefficient_traits::const_reference denominator_arg) {
   // The denominator cannot be zero.
-  if (denominator == 0) {
+  if (denominator_arg == 0) {
     throw_invalid_argument("affine_image(v, e, d)", "d == 0");
   }
   // Dimension-compatibility checks.
@@ -2737,6 +2788,9 @@ affine_image(const Variable var,
   if (marked_empty()) {
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
 
   if (expr.coefficient(var) != 0) {
     // The transformation is invertible:
@@ -2806,9 +2860,9 @@ void
 PPL::Polyhedron::
 affine_preimage(const Variable var,
                 const Linear_Expression& expr,
-                Coefficient_traits::const_reference denominator) {
+                Coefficient_traits::const_reference denominator_arg) {
   // The denominator cannot be zero.
-  if (denominator == 0) {
+  if (denominator_arg == 0) {
     throw_invalid_argument("affine_preimage(v, e, d)", "d == 0");
   }
 
@@ -2827,6 +2881,9 @@ affine_preimage(const Variable var,
   if (marked_empty()) {
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
 
   if (expr.coefficient(var) != 0) {
     // The transformation is invertible:
@@ -2893,9 +2950,9 @@ PPL::Polyhedron::
 bounded_affine_image(const Variable var,
                      const Linear_Expression& lb_expr,
                      const Linear_Expression& ub_expr,
-                     Coefficient_traits::const_reference denominator) {
+                     Coefficient_traits::const_reference denominator_arg) {
   // The denominator cannot be zero.
-  if (denominator == 0) {
+  if (denominator_arg == 0) {
     throw_invalid_argument("bounded_affine_image(v, lb, ub, d)", "d == 0");
   }
 
@@ -2923,6 +2980,9 @@ bounded_affine_image(const Variable var,
   if (marked_empty()) {
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
 
   // Check whether `var' occurs in `lb_expr' and/or `ub_expr'.
   if (lb_expr.coefficient(var) == 0) {
@@ -2984,9 +3044,9 @@ PPL::Polyhedron::
 bounded_affine_preimage(const Variable var,
                         const Linear_Expression& lb_expr,
                         const Linear_Expression& ub_expr,
-                        Coefficient_traits::const_reference denominator) {
+                        Coefficient_traits::const_reference denominator_arg) {
   // The denominator cannot be zero.
-  if (denominator == 0) {
+  if (denominator_arg == 0) {
     throw_invalid_argument("bounded_affine_preimage(v, lb, ub, d)", "d == 0");
   }
 
@@ -3014,6 +3074,9 @@ bounded_affine_preimage(const Variable var,
   if (marked_empty()) {
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
 
   // Check whether `var' occurs in neither `lb_expr' nor `ub_expr'.
   if (lb_expr.coefficient(var) == 0 && ub_expr.coefficient(var) == 0) {
@@ -3248,6 +3311,10 @@ generalized_affine_preimage(const Variable var,
       ? relsym : reversed_relsym;
     generalized_affine_image(var, inverse_relsym, inverse_expr,
                              inverse_denominator);
+    return;
+  }
+
+  if (marked_empty()) {
     return;
   }
 
@@ -3855,7 +3922,9 @@ PPL::Polyhedron::topological_closure_assign() {
   PPL_ASSERT_HEAVY(OK());
 }
 
-/*! \relates Parma_Polyhedra_Library::Polyhedron */
+/*! \relates Parma_Polyhedra_Library::Polyhedron
+    @satisfies PPL-SPEC-001331
+*/
 bool
 PPL::operator==(const Polyhedron& x, const Polyhedron& y) {
   // If the two polyhedra are topology-incompatible or dimension-incompatible,
@@ -3957,13 +4026,14 @@ PPL_OUTPUT_DEFINITIONS(Polyhedron)
 
 bool
 PPL::Polyhedron::ascii_load(std::istream& s) {
+  const Topology expected_topology = topology();
   std::string str;
 
   if (!(s >> str) || str != "space_dim") {
     return false;
   }
 
-  if (!(s >> space_dim)) {
+  if (!(s >> space_dim) || space_dim > max_space_dimension()) {
     return false;
   }
 
@@ -3979,7 +4049,9 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!con_sys.ascii_load(s)) {
+  if (!con_sys.ascii_load(s)
+      || con_sys.topology() != expected_topology
+      || con_sys.space_dimension() > max_space_dimension()) {
     return false;
   }
 
@@ -3991,7 +4063,9 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!gen_sys.ascii_load(s)) {
+  if (!gen_sys.ascii_load(s)
+      || gen_sys.topology() != expected_topology
+      || gen_sys.space_dimension() > max_space_dimension()) {
     return false;
   }
 
@@ -4011,9 +4085,17 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
-  // Check invariants.
-  PPL_ASSERT_HEAVY(OK());
-  return true;
+  for (dimension_type i = con_sys.num_rows(); i-- > 0; ) {
+    if (!con_sys[i].OK()) {
+      return false;
+    }
+  }
+  for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
+    if (!gen_sys[i].OK()) {
+      return false;
+    }
+  }
+  return OK();
 }
 
 PPL::memory_size_type
@@ -4047,7 +4129,9 @@ PPL::Polyhedron::wrap_assign(const Variables_Set& vars,
   }
 }
 
-/*! \relates Parma_Polyhedra_Library::Polyhedron */
+/*! \relates Parma_Polyhedra_Library::Polyhedron
+    @satisfies PPL-SPEC-001373
+  */
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Polyhedron& ph) {
   if (ph.is_empty()) {

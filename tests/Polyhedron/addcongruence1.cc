@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 add_tautology_then_fixed_coordinate() {
   Variable A(0);
@@ -42,6 +45,9 @@ add_tautology_then_fixed_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 add_zero_modulus_equality_after_scaled_tautology() {
   Variable A(0);
@@ -62,6 +68,9 @@ add_zero_modulus_equality_after_scaled_tautology() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 congruences_preserve_empty_polyhedron() {
   Variable A(0);
@@ -83,6 +92,9 @@ congruences_preserve_empty_polyhedron() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 zero_dimensional_tautology_preserves_universe() {
   C_Polyhedron ph(0);
@@ -100,6 +112,9 @@ zero_dimensional_tautology_preserves_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 zero_dimensional_inconsistent_equality_is_empty() {
   C_Polyhedron ph(0);
@@ -117,6 +132,9 @@ zero_dimensional_inconsistent_equality_is_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 tautology_then_equality_remains_nonempty() {
   Variable A(0);
@@ -137,6 +155,9 @@ tautology_then_equality_remains_nonempty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 divisible_constant_then_equality_remains_nonempty() {
   Variable A(0);
@@ -158,6 +179,9 @@ divisible_constant_then_equality_remains_nonempty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 inconsistent_congruences_leave_empty_nonempty_flag_false() {
   Variable A(0);
@@ -180,6 +204,9 @@ inconsistent_congruences_leave_empty_nonempty_flag_false() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 zero_dimensional_tautology_remains_nonempty() {
   C_Polyhedron ph(0);
@@ -198,6 +225,9 @@ zero_dimensional_tautology_remains_nonempty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool
 zero_dimensional_contradiction_clears_nonempty_flag() {
   C_Polyhedron ph(0);
@@ -220,6 +250,9 @@ zero_dimensional_contradiction_clears_nonempty_flag() {
 
 
 namespace {
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool single_congruence_dimension_rejection_preserves_both_inputs_and_literal_followups() {
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
     C_Polyhedron actual(dim,kind);const C_Polyhedron before(actual);
@@ -237,6 +270,9 @@ bool single_congruence_dimension_rejection_preserves_both_inputs_and_literal_fol
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool nontrivial_proper_congruence_rejection_is_independent_of_cached_emptiness() {
   const Variable A(0);
   for (dimension_type dim : {1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
@@ -250,6 +286,9 @@ bool nontrivial_proper_congruence_rejection_is_independent_of_cached_emptiness()
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool signed_equality_congruences_retain_the_exact_affine_rational_frame() {
   const Variable A(0),B(1);
   for (int sign : {-1,1}) {
@@ -262,6 +301,9 @@ bool signed_equality_congruences_retain_the_exact_affine_rational_frame() {
   }
   return true;
 }
+/*!
+ * @verifies PPL-SPEC-001339
+ */
 bool constant_proper_residues_have_literal_boolean_effects_and_point_recovery() {
   for (dimension_type dim : {0U,1U,3U}) for (int sign : {-1,1}) {
     C_Polyhedron actual(dim);

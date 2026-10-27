@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 minimized_constraints_remove_redundant_halfspaces() {
   Variable A(0);
@@ -48,6 +51,9 @@ minimized_constraints_remove_redundant_halfspaces() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 minimized_constraints_roundtrip_empty_polyhedron() {
   C_Polyhedron ph1(2, EMPTY);
@@ -68,6 +74,9 @@ minimized_constraints_roundtrip_empty_polyhedron() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 implicit_equalities_ray_bookkeeping_geometry() {
   Variable A(0);
@@ -94,6 +103,9 @@ implicit_equalities_ray_bookkeeping_geometry() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 explicit_redundant_equalities_ray_bookkeeping_geometry() {
   Variable A(0);
@@ -122,6 +134,9 @@ explicit_redundant_equalities_ray_bookkeeping_geometry() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 explicit_redundant_equalities_point_bookkeeping_geometry() {
   Variable A(0);

@@ -61,14 +61,18 @@ namespace IO_Operators {
   <CODE>true</CODE> is written if \p ph is a universe polyhedron;
   a minimized system of constraints defining \p ph is written otherwise,
   all constraints in one row separated by ", ".
-*/
+
+    @satisfies PPL-SPEC-001373
+  */
 std::ostream&
 operator<<(std::ostream& s, const Polyhedron& ph);
 
 } // namespace IO_Operators
 
 //! Swaps \p x with \p y.
-/*! \relates Polyhedron */
+/*! \relates Polyhedron
+    @satisfies PPL-SPEC-001318
+  */
 void swap(Polyhedron& x, Polyhedron& y);
 
 /*! \brief
@@ -78,7 +82,9 @@ void swap(Polyhedron& x, Polyhedron& y);
   \relates Polyhedron
   Note that \p x and \p y may be topology- and/or dimension-incompatible
   polyhedra: in those cases, the value <CODE>false</CODE> is returned.
-*/
+
+    @satisfies PPL-SPEC-001331
+  */
 bool operator==(const Polyhedron& x, const Polyhedron& y);
 
 /*! \brief
@@ -88,7 +94,9 @@ bool operator==(const Polyhedron& x, const Polyhedron& y);
   \relates Polyhedron
   Note that \p x and \p y may be topology- and/or dimension-incompatible
   polyhedra: in those cases, the value <CODE>true</CODE> is returned.
-*/
+
+    @satisfies PPL-SPEC-001331
+  */
 bool operator!=(const Polyhedron& x, const Polyhedron& y);
 
 namespace Interfaces {
@@ -362,7 +370,9 @@ bool is_necessarily_closed_for_interfaces(const Polyhedron& ph);
   For the same reason, the operator \p remove_space_dimensions
   is not idempotent: removing twice the same non-empty set of dimensions
   is never the same as removing them just once.
-*/
+
+    @satisfies PPL-SPEC-001316
+  */
 
 class Parma_Polyhedra_Library::Polyhedron {
 public:
@@ -370,22 +380,29 @@ public:
   typedef Coefficient coefficient_type;
 
   //! Returns the maximum space dimension all kinds of Polyhedron can handle.
+  //! @satisfies PPL-SPEC-001317
   static dimension_type max_space_dimension();
 
   /*! \brief
     Returns \c true indicating that this domain has methods that
     can recycle constraints.
+
+    @satisfies PPL-SPEC-001321
   */
   static bool can_recycle_constraint_systems();
 
   //! Initializes the class.
+  //! @satisfies PPL-SPEC-001316
   static void initialize();
 
   //! Finalizes the class.
+  //! @satisfies PPL-SPEC-001316
   static void finalize();
 
   /*! \brief
     Returns \c false indicating that this domain cannot recycle congruences.
+
+    @satisfies PPL-SPEC-001321
   */
   static bool can_recycle_congruence_systems();
 
@@ -515,34 +532,44 @@ public:
   //@{
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  //! @satisfies PPL-SPEC-001326
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns \f$0\f$, if \p *this is empty; otherwise, returns the
     \ref Affine_Independence_and_Affine_Dimension "affine dimension"
     of \p *this.
+
+    @satisfies PPL-SPEC-001326
   */
   dimension_type affine_dimension() const;
 
   //! Returns the system of constraints.
+  //! @satisfies PPL-SPEC-001327
   const Constraint_System& constraints() const;
 
   //! Returns the system of constraints, with no redundant constraint.
+  //! @satisfies PPL-SPEC-001327
   const Constraint_System& minimized_constraints() const;
 
   //! Returns the system of generators.
+  //! @satisfies PPL-SPEC-001327
   const Generator_System& generators() const;
 
   //! Returns the system of generators, with no redundant generator.
+  //! @satisfies PPL-SPEC-001327
   const Generator_System& minimized_generators() const;
 
   //! Returns a system of (equality) congruences satisfied by \p *this.
+  //! @satisfies PPL-SPEC-001328
   Congruence_System congruences() const;
 
   /*! \brief
     Returns a system of (equality) congruences satisfied by \p *this,
     with no redundant congruences and having the same affine dimension
     as \p *this.
+
+    @satisfies PPL-SPEC-001328
   */
   Congruence_System minimized_congruences() const;
 
@@ -552,6 +579,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001332
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
@@ -561,6 +590,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001333
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
@@ -576,24 +607,32 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001334
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is
     an empty polyhedron.
+
+    @satisfies PPL-SPEC-001329
   */
   bool is_empty() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     is a universe polyhedron.
+
+    @satisfies PPL-SPEC-001329
   */
   bool is_universe() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     is a topologically closed subset of the vector space.
+
+    @satisfies PPL-SPEC-001329
   */
   bool is_topologically_closed() const;
 
@@ -602,15 +641,20 @@ public:
     \exception std::invalid_argument
     Thrown if \p x and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001331
   */
   bool is_disjoint_from(const Polyhedron& y) const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is discrete.
+  //! @satisfies PPL-SPEC-001329
   bool is_discrete() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     is a bounded polyhedron.
+
+    @satisfies PPL-SPEC-001329
   */
   bool is_bounded() const;
 
@@ -621,6 +665,8 @@ public:
     A zero-dimensional universe contains its unique point, which is integral.
     An empty polyhedron contains no integer point. For an NNC polyhedron,
     excluded boundary points do not count as contained points.
+
+    @satisfies PPL-SPEC-001330
   */
   bool contains_integer_point() const;
 
@@ -630,6 +676,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+
+    @satisfies PPL-SPEC-001335
   */
   bool constrains(Variable var) const;
 
@@ -639,6 +687,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001335
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -648,6 +698,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001335
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -674,6 +726,8 @@ public:
     If \p *this is empty or \p expr is not bounded from above,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d
     and \p maximum are left untouched.
+
+    @satisfies PPL-SPEC-001336
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -705,6 +759,8 @@ public:
     If \p *this is empty or \p expr is not bounded from above,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
     and \p g are left untouched.
+
+    @satisfies PPL-SPEC-001336
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -733,6 +789,8 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d
     and \p minimum are left untouched.
+
+    @satisfies PPL-SPEC-001336
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -764,6 +822,8 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
     and \p g are left untouched.
+
+    @satisfies PPL-SPEC-001336
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -796,6 +856,8 @@ public:
 
     If <CODE>false</CODE> is returned, then \p freq_n, \p freq_d,
     \p val_n and \p val_d are left untouched.
+
+    @satisfies PPL-SPEC-001337
   */
   bool frequency(const Linear_Expression& expr,
                  Coefficient& freq_n, Coefficient& freq_d,
@@ -806,6 +868,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001331
   */
   bool contains(const Polyhedron& y) const;
 
@@ -814,6 +878,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001331
   */
   bool strictly_contains(const Polyhedron& y) const;
 
@@ -833,6 +899,8 @@ public:
     error messages are written on <CODE>std::cerr</CODE> in case
     invariants are violated. This is useful for the purpose of
     debugging the library.
+
+    @satisfies PPL-SPEC-001375
   */
   bool OK(bool check_not_empty = false) const;
 
@@ -852,6 +920,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are topology-incompatible
     or dimension-incompatible.
+
+    @satisfies PPL-SPEC-001338
   */
   void add_constraint(const Constraint& c);
 
@@ -863,6 +933,8 @@ public:
     Thrown if \p *this and generator \p g are topology-incompatible or
     dimension-incompatible, or if \p *this is an empty polyhedron and
     \p g is not a point.
+
+    @satisfies PPL-SPEC-001340
   */
   void add_generator(const Generator& g);
 
@@ -874,6 +946,8 @@ public:
     Thrown if \p *this and congruence \p cg are dimension-incompatible,
     of if \p cg is a proper congruence which is neither a tautology,
     nor a contradiction.
+
+    @satisfies PPL-SPEC-001339
   */
   void add_congruence(const Congruence& cg);
 
@@ -888,6 +962,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p cs are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001338
   */
   void add_constraints(const Constraint_System& cs);
 
@@ -906,6 +982,8 @@ public:
     \warning
     The only assumption that can be made on \p cs upon successful or
     exceptional return is that it can be safely destroyed.
+
+    @satisfies PPL-SPEC-001338
   */
   void add_recycled_constraints(Constraint_System& cs);
 
@@ -921,6 +999,8 @@ public:
     Thrown if \p *this and \p gs are topology-incompatible or
     dimension-incompatible, or if \p *this is empty and the system of
     generators \p gs is not empty, but has no points.
+
+    @satisfies PPL-SPEC-001340
   */
   void add_generators(const Generator_System& gs);
 
@@ -940,6 +1020,8 @@ public:
     \warning
     The only assumption that can be made on \p gs upon successful or
     exceptional return is that it can be safely destroyed.
+
+    @satisfies PPL-SPEC-001340
   */
   void add_recycled_generators(Generator_System& gs);
 
@@ -954,6 +1036,8 @@ public:
     Thrown if \p *this and \p cgs are dimension-incompatible,
     of if there exists in \p cgs a proper congruence which is
     neither a tautology, nor a contradiction.
+
+    @satisfies PPL-SPEC-001339
   */
   void add_congruences(const Congruence_System& cgs);
 
@@ -972,6 +1056,8 @@ public:
     \warning
     The only assumption that can be made on \p cgs upon successful or
     exceptional return is that it can be safely destroyed.
+
+    @satisfies PPL-SPEC-001339
   */
   void add_recycled_congruences(Congruence_System& cgs);
 
@@ -980,6 +1066,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001338
   */
   void refine_with_constraint(const Constraint& c);
 
@@ -988,6 +1076,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001339
   */
   void refine_with_congruence(const Congruence& cg);
 
@@ -1000,6 +1090,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cs are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001338
   */
   void refine_with_constraints(const Constraint_System& cs);
 
@@ -1012,6 +1104,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001339
   */
   void refine_with_congruences(const Congruence_System& cgs);
 
@@ -1039,6 +1133,8 @@ public:
     This function is used in abstract interpretation to model a filter
     that is generated by a comparison of two expressions that are correctly
     approximated by \p left and \p right respectively.
+
+    @satisfies PPL-SPEC-001376
   */
   template <typename FP_Format, typename Interval_Info>
   void refine_with_linear_form_inequality(
@@ -1073,6 +1169,8 @@ public:
     This function is used in abstract interpretation to model a filter
     that is generated by a comparison of two expressions that are correctly
     approximated by \p left and \p right respectively.
+
+    @satisfies PPL-SPEC-001376
   */
   template <typename FP_Format, typename Interval_Info>
   void generalized_refine_with_linear_form_inequality(
@@ -1084,6 +1182,8 @@ public:
   /*!
     \param store
     The interval floating point abstract store to refine.
+
+    @satisfies PPL-SPEC-001378
   */
   template <typename FP_Format, typename Interval_Info>
   void refine_fp_interval_abstract_store(
@@ -1099,6 +1199,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+
+    @satisfies PPL-SPEC-001345
   */
   void unconstrain(Variable var);
 
@@ -1113,6 +1215,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
+
+    @satisfies PPL-SPEC-001345
   */
   void unconstrain(const Variables_Set& vars);
 
@@ -1122,6 +1226,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001341
   */
   void intersection_assign(const Polyhedron& y);
 
@@ -1131,10 +1237,13 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001342
   */
   void poly_hull_assign(const Polyhedron& y);
 
   //! Same as poly_hull_assign(y).
+  //! @satisfies PPL-SPEC-001342
   void upper_bound_assign(const Polyhedron& y);
 
   /*! \brief
@@ -1145,10 +1254,13 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001343
   */
   void poly_difference_assign(const Polyhedron& y);
 
   //! Same as poly_difference_assign(y).
+  //! @satisfies PPL-SPEC-001343
   void difference_assign(const Polyhedron& y);
 
   /*! \brief
@@ -1159,6 +1271,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001344
   */
   bool simplify_using_context_assign(const Polyhedron& y);
 
@@ -1250,6 +1364,8 @@ public:
     - rotations
     - symmetries.
     \endif
+
+    @satisfies PPL-SPEC-001346
   */
   void affine_image(Variable var,
                     const Linear_Expression& expr,
@@ -1290,6 +1406,8 @@ public:
     intermediate overapproximation, is unbounded, the result is universe
     with the same dimension and topology. Otherwise only \p var changes
     its value; the other coordinates retain their old values.
+
+    @satisfies PPL-SPEC-001377
   */
   template <typename FP_Format, typename Interval_Info>
   void affine_form_image(Variable var,
@@ -1381,6 +1499,8 @@ public:
           \end{cases}
     \f]
     \endif
+
+    @satisfies PPL-SPEC-001347
   */
   void affine_preimage(Variable var,
                        const Linear_Expression& expr,
@@ -1412,6 +1532,8 @@ public:
     dimension-incompatible or if \p var is not a space dimension of \p *this
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
+
+    @satisfies PPL-SPEC-001348
   */
   void generalized_affine_image(Variable var,
                                 Relation_Symbol relsym,
@@ -1446,6 +1568,9 @@ public:
     relation symbol.
   */
   void
+  /*!
+    @satisfies PPL-SPEC-001349
+  */
   generalized_affine_preimage(Variable var,
                               Relation_Symbol relsym,
                               const Linear_Expression& expr,
@@ -1471,6 +1596,8 @@ public:
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
+
+    @satisfies PPL-SPEC-001350
   */
   void generalized_affine_image(const Linear_Expression& lhs,
                                 Relation_Symbol relsym,
@@ -1495,6 +1622,8 @@ public:
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
+
+    @satisfies PPL-SPEC-001351
   */
   void generalized_affine_preimage(const Linear_Expression& lhs,
                                    Relation_Symbol relsym,
@@ -1525,6 +1654,8 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+
+    @satisfies PPL-SPEC-001352
   */
   void bounded_affine_image(Variable var,
                             const Linear_Expression& lb_expr,
@@ -1557,6 +1688,8 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+
+    @satisfies PPL-SPEC-001353
   */
   void bounded_affine_preimage(Variable var,
                                const Linear_Expression& lb_expr,
@@ -1571,6 +1704,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001360
   */
   void time_elapse_assign(const Polyhedron& y);
 
@@ -1582,6 +1717,8 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    @satisfies PPL-SPEC-001361
   */
   void positive_time_elapse_assign(const Polyhedron& y);
 
@@ -1630,6 +1767,8 @@ public:
     Thrown if <CODE>*cs_p</CODE> is dimension-incompatible with
     \p vars, or if \p *this is dimension-incompatible \p vars or with
     <CODE>*cs_p</CODE>.
+
+    @satisfies PPL-SPEC-001363
   */
   void wrap_assign(const Variables_Set& vars,
                    Bounded_Integer_Type_Width w,
@@ -1649,6 +1788,8 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
+
+    @satisfies PPL-SPEC-001362
   */
   void drop_some_non_integer_points(Complexity_Class complexity
                                     = ANY_COMPLEXITY);
@@ -1667,12 +1808,15 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
+
+    @satisfies PPL-SPEC-001362
   */
   void drop_some_non_integer_points(const Variables_Set& vars,
                                     Complexity_Class complexity
                                     = ANY_COMPLEXITY);
 
   //! Assigns to \p *this its topological closure.
+  //! @satisfies PPL-SPEC-001364
   void topological_closure_assign();
 
   /*! \brief
@@ -1690,6 +1834,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001366
   */
   void BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp = nullptr);
 
@@ -1713,6 +1859,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001369
   */
   void limited_BHRZ03_extrapolation_assign(const Polyhedron& y,
                                            const Constraint_System& cs,
@@ -1738,6 +1886,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001370
   */
   void bounded_BHRZ03_extrapolation_assign(const Polyhedron& y,
                                            const Constraint_System& cs,
@@ -1758,10 +1908,13 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001365
   */
   void H79_widening_assign(const Polyhedron& y, unsigned* tp = nullptr);
 
   //! Same as H79_widening_assign(y, tp).
+  //! @satisfies PPL-SPEC-001365
   void widening_assign(const Polyhedron& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -1784,6 +1937,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001367
   */
   void limited_H79_extrapolation_assign(const Polyhedron& y,
                                         const Constraint_System& cs,
@@ -1809,6 +1964,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this, \p y and \p cs are topology-incompatible or
     dimension-incompatible.
+
+    @satisfies PPL-SPEC-001368
   */
   void bounded_H79_extrapolation_assign(const Polyhedron& y,
                                         const Constraint_System& cs,
@@ -1843,6 +2000,8 @@ public:
         (x, y)^\transpose \in \cP
       \,\bigr\}.
     \f]
+
+    @satisfies PPL-SPEC-001354
   */
   void add_space_dimensions_and_embed(dimension_type m);
 
@@ -1870,6 +2029,8 @@ public:
         (x, y)^\transpose \in \cP
       \,\bigr\}.
     \f]
+
+    @satisfies PPL-SPEC-001354
   */
   void add_space_dimensions_and_project(dimension_type m);
 
@@ -1883,6 +2044,8 @@ public:
     \exception std::length_error
     Thrown if the concatenation would cause the vector space
     to exceed dimension <CODE>max_space_dimension()</CODE>.
+
+    @satisfies PPL-SPEC-001355
   */
   void concatenate_assign(const Polyhedron& y);
 
@@ -1895,6 +2058,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
+
+    @satisfies PPL-SPEC-001356
   */
   void remove_space_dimensions(const Variables_Set& vars);
 
@@ -1905,6 +2070,8 @@ public:
     \exception std::invalid_argument
     Thrown if \p new_dimensions is greater than the space dimension of
     \p *this.
+
+    @satisfies PPL-SPEC-001356
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
@@ -1947,6 +2114,8 @@ public:
     function with the properties described in the
     \ref Mapping_the_Dimensions_of_the_Vector_Space
     "specification of the mapping operator".
+
+    @satisfies PPL-SPEC-001357
   */
   template <typename Partial_Function>
   void map_space_dimensions(const Partial_Function& pfunc);
@@ -1971,6 +2140,8 @@ public:
     then the \f$k\f$-th space dimension is
     \ref expand_space_dimension "expanded" to \p m new space dimensions
     \f$n\f$, \f$n+1\f$, \f$\dots\f$, \f$n+m-1\f$.
+
+    @satisfies PPL-SPEC-001358
   */
   void expand_space_dimension(Variable var, dimension_type m);
 
@@ -1996,6 +2167,8 @@ public:
     of \p vars, then the space dimensions corresponding to
     variables in \p vars are \ref fold_space_dimensions "folded"
     into the \f$k\f$-th space dimension.
+
+    @satisfies PPL-SPEC-001359
   */
   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
 
@@ -2007,6 +2180,7 @@ public:
   //@{
 
   //! Destructor.
+  //! @satisfies PPL-SPEC-001318
   ~Polyhedron();
 
   /*! \brief
@@ -2015,22 +2189,31 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p x and \p y are topology-incompatible.
+
+    @satisfies PPL-SPEC-001318
   */
   void m_swap(Polyhedron& y);
 
+  /*!
+    @satisfies PPL-SPEC-001373
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+
+    @satisfies PPL-SPEC-001373
   */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  //! @satisfies PPL-SPEC-001374
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  //! @satisfies PPL-SPEC-001374
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -2038,6 +2221,8 @@ public:
 
     If \p x and \p y are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
+
+    @satisfies PPL-SPEC-001331
   */
   int32_t hash_code() const;
 

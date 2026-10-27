@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 import_nonstrict_nnc_constraints_into_closed_polyhedron() {
   Variable A(0);
@@ -50,6 +53,9 @@ import_nonstrict_nnc_constraints_into_closed_polyhedron() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 equality_preserves_empty() {
   Variable A(0);
@@ -70,6 +76,9 @@ equality_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 add_independent_bound_after_redundant_constraint() {
   Variable A(0);
@@ -96,6 +105,9 @@ add_independent_bound_after_redundant_constraint() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 constraint_coefficient_crop_is_not_existential_projection() {
   const Variable x(0), y(1), z(2);
@@ -127,6 +139,9 @@ constraint_coefficient_crop_is_not_existential_projection() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 constraint_crop_retains_strict_boundary_and_rational_equality() {
   const Variable x(0), y(1), z(2);
@@ -156,6 +171,9 @@ constraint_crop_retains_strict_boundary_and_rational_equality() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001338
+ */
 bool
 constraint_crop_then_shift_places_retained_coefficient() {
   const Variable x(0), y(1), z(2);

@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 add_nnc_boundary_points_to_open_square() {
   Variable x(0);
@@ -70,6 +73,9 @@ add_nnc_boundary_points_to_open_square() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 nnc_singleton_keeps_ambient_dimension() {
   Variable x(0);
@@ -92,6 +98,9 @@ nnc_singleton_keeps_ambient_dimension() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001340
+ */
 bool
 import_closed_nnc_quadrant_generators() {
   Variable A(0);

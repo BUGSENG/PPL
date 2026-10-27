@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001348
+ */
 bool
 relational_lower_image_of_bounded_polygon() {
   Variable A(0);
@@ -52,6 +55,9 @@ relational_lower_image_of_bounded_polygon() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ */
 bool
 negative_denominator_lower_image() {
   Variable A(0);
@@ -81,6 +87,9 @@ negative_denominator_lower_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ */
 bool
 negative_denominator_self_referential_upper_image() {
   Variable A(0);
@@ -110,6 +119,9 @@ negative_denominator_self_referential_upper_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ */
 bool
 generalized_equality_image_matches_affine_image() {
   Variable A(0);
@@ -136,6 +148,9 @@ generalized_equality_image_matches_affine_image() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 expression_image_forgets_left_side_variables() {
   Variable A(0);
@@ -163,6 +178,9 @@ expression_image_forgets_left_side_variables() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ */
 bool
 generalized_variable_image_preserves_empty() {
   Variable A(0);
@@ -184,6 +202,9 @@ generalized_variable_image_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 generalized_expression_image_preserves_empty() {
   Variable A(0);
@@ -205,6 +226,9 @@ generalized_expression_image_preserves_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001348
+ */
 bool
 latent_empty_variable_image_remains_empty() {
   Variable A(0);
@@ -228,6 +252,9 @@ latent_empty_variable_image_remains_empty() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001350
+ */
 bool
 latent_empty_expression_image_remains_empty() {
   Variable A(0);

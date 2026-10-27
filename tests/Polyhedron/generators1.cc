@@ -40,6 +40,9 @@ struct Generator_System_Test_Access {
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 normalize_negative_point_divisor() {
   Variable x(0);
@@ -66,6 +69,9 @@ normalize_negative_point_divisor() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 inconsistent_constraints_export_empty_generator_system() {
   Variable x(0);
@@ -92,6 +98,9 @@ inconsistent_constraints_export_empty_generator_system() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 empty_and_zero_dimensional_generator_exports() {
   Variable A(0);
@@ -141,6 +150,9 @@ construct_from_const_empty_generator_system() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 construct_from_const_singleton_generator_export() {
   Generator_System gs1;
@@ -162,6 +174,9 @@ construct_from_const_singleton_generator_export() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 generator_export_roundtrips_pending_quadrant_constraints() {
   Variable A(0);
@@ -186,6 +201,9 @@ generator_export_roundtrips_pending_quadrant_constraints() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 generator_export_roundtrips_pending_quadrant_rays() {
   Variable A(0);
@@ -211,6 +229,9 @@ generator_export_roundtrips_pending_quadrant_rays() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001327
+ */
 bool
 exported_generators_accept_independent_redundant_points() {
   Variable A(0);

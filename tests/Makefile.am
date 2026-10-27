@@ -1715,3 +1715,25 @@ TESTS += gridedgespec1
 check_PROGRAMS += gridedgespec1
 gridedgespec1_SOURCES = gridedgespec1.cc
 gridedgespec1_LDADD = $(float1_LDADD)
+
+TESTS += \
+polyhedralaffineborrow1 polyhedronvaluesspec1 \
+polyhedronaffinespec1 polyhedronintervalformspec1
+check_PROGRAMS += \
+polyhedralaffineborrow1 polyhedronvaluesspec1 \
+polyhedronaffinespec1 polyhedronintervalformspec1
+polyhedralaffineborrow1_SOURCES = polyhedralaffineborrow1.cc
+polyhedralaffineborrow1_LDADD = $(float1_LDADD)
+polyhedronvaluesspec1_SOURCES = polyhedronvaluesspec1.cc
+polyhedronvaluesspec1_LDADD = $(float1_LDADD)
+polyhedronaffinespec1_SOURCES = \
+polyhedronaffinespec1.cc polyhedronaffineoracle.hh \
+boxaffinetransferoracle.hh boxrefinementoracle.hh
+polyhedronaffinespec1_LDADD = $(float1_LDADD)
+polyhedronintervalformspec1_SOURCES = polyhedronintervalformspec1.cc
+polyhedronintervalformspec1_LDADD = $(float1_LDADD)
+
+TESTS += polyhedronpersistencespec1
+check_PROGRAMS += polyhedronpersistencespec1
+polyhedronpersistencespec1_SOURCES = polyhedronpersistencespec1.cc
+polyhedronpersistencespec1_LDADD = $(float1_LDADD)
