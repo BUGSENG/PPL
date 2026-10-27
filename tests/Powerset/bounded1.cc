@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: is_bounded().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 zero_dimensional_empty_and_universe_powersets_are_bounded() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -36,6 +39,9 @@ zero_dimensional_empty_and_universe_powersets_are_bounded() {
 }
 
 // Powerset of NNC polyhedra: is_bounded().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 unbounded_nnc_disjunct_makes_powerset_unbounded() {
   Variable x(0);
@@ -56,6 +62,9 @@ unbounded_nnc_disjunct_makes_powerset_unbounded() {
 }
 
 // Powerset of C polyhedra: is_bounded().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 positive_dimensional_universe_disjunct_is_unbounded() {
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);

@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Constructs the powerset of polyhedra from a box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_fractional_box_to_polyhedral_powerset() {
   Variable x(0);
@@ -52,6 +55,9 @@ convert_fractional_box_to_polyhedral_powerset() {
 }
 
 // Constructs the powerset of polyhedra from an empty box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_empty_box_to_polyhedral_powerset() {
   Variable x(0);
@@ -69,6 +75,9 @@ convert_empty_box_to_polyhedral_powerset() {
 }
 
 // Constructs the powerset of polyhedra from a powerset of boxes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_box_powerset_to_polyhedral_equalities() {
   Variable x(0);
@@ -100,6 +109,9 @@ convert_box_powerset_to_polyhedral_equalities() {
 }
 
 // Constructs the powerset of bd shapes from a box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_box_quadrant_to_bd_powerset() {
   Variable x(0);
@@ -126,6 +138,9 @@ convert_box_quadrant_to_bd_powerset() {
 }
 
 // Constructs the powerset of bd shapes from an empty box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_empty_box_to_bd_powerset() {
   Variable x(0);
@@ -143,6 +158,9 @@ convert_empty_box_to_bd_powerset() {
 }
 
 // Constructs the powerset of bd shapes from a powerset of boxes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_box_powerset_to_bd_equalities() {
   Variable x(0);
@@ -173,6 +191,9 @@ convert_box_powerset_to_bd_equalities() {
 }
 
 // Constructs the powerset of octagonal_shapes from a box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_box_quadrant_to_octagonal_powerset() {
   Variable x(0);
@@ -199,6 +220,9 @@ convert_box_quadrant_to_octagonal_powerset() {
 }
 
 // Constructs the powerset of octagonal_shapes from an empty box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_empty_box_to_octagonal_powerset() {
   Variable x(0);
@@ -216,6 +240,9 @@ convert_empty_box_to_octagonal_powerset() {
 }
 
 // Constructs the powerset of octagonal_shapes from a powerset of boxes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_box_powerset_to_octagonal_equalities() {
   Variable x(0);
@@ -246,6 +273,9 @@ convert_box_powerset_to_octagonal_equalities() {
 }
 
 // Constructs the powerset of boxes from a box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 wrap_box_as_single_disjunct() {
   Variable x(0);
@@ -275,6 +305,9 @@ wrap_box_as_single_disjunct() {
 }
 
 // Constructs the powerset of boxes from an empty box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_empty_box_to_box_powerset() {
   Variable x(0);
@@ -292,6 +325,9 @@ convert_empty_box_to_box_powerset() {
 }
 
 // Constructs the powerset of boxes from a powerset of boxes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 copy_box_powerset_with_polynomial_complexity() {
   Variable x(0);
@@ -323,6 +359,9 @@ copy_box_powerset_with_polynomial_complexity() {
 }
 
 // Constructs the powerset of grids from a box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_fractional_box_to_grid_affine_hull() {
   Variable x(0);
@@ -348,6 +387,9 @@ convert_fractional_box_to_grid_affine_hull() {
 }
 
 // Constructs the powerset of grids from an empty box.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_empty_box_to_grid_powerset() {
   Variable x(0);
@@ -365,6 +407,9 @@ convert_empty_box_to_grid_powerset() {
 }
 
 // Constructs the powerset of grids from a powerset of boxes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convert_box_powerset_to_grid_affine_hull() {
   Variable x(0);

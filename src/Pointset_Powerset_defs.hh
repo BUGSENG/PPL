@@ -56,6 +56,10 @@ site: http://bugseng.com/products/ppl/ . */
   <CODE>Box\<T\></CODE>.
 */
 template <typename PSET>
+/*!
+  @satisfies PPL-SPEC-001379
+  @satisfies PPL-SPEC-001393
+*/
 class Parma_Polyhedra_Library::Pointset_Powerset
   : public Parma_Polyhedra_Library::Powerset
 <Parma_Polyhedra_Library::Determinate<PSET> > {
@@ -68,6 +72,9 @@ private:
 
 public:
   //! Returns the maximum space dimension a Pointset_Powerset<PSET> can handle.
+  /*!
+    @satisfies PPL-SPEC-001392
+  */
   static dimension_type max_space_dimension();
 
   //! \name Constructors
@@ -81,6 +88,9 @@ public:
     \param kind
     Specifies whether the universe or the empty powerset has to be built.
   */
+  /*!
+    @satisfies PPL-SPEC-001392
+  */
   explicit
   Pointset_Powerset(dimension_type num_dimensions = 0,
                     Degenerate_Element kind = UNIVERSE);
@@ -88,6 +98,9 @@ public:
   //! Ordinary copy constructor.
   /*!
     The complexity argument is ignored.
+  */
+  /*!
+    @satisfies PPL-SPEC-001393
   */
   Pointset_Powerset(const Pointset_Powerset& y,
                     Complexity_Class complexity = ANY_COMPLEXITY);
@@ -103,6 +116,9 @@ public:
     The maximal complexity of any algorithms used.
   */
   template <typename QH>
+  /*!
+    @satisfies PPL-SPEC-001396
+  */
   explicit Pointset_Powerset(const Pointset_Powerset<QH>& y,
                              Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -112,6 +128,9 @@ public:
     approximates the product.
   */
   template <typename QH1, typename QH2, typename R>
+  /*!
+    @satisfies PPL-SPEC-001397
+  */
   explicit
   Pointset_Powerset(const Partially_Reduced_Product<QH1, QH2, R>& prp,
                     Complexity_Class complexity = ANY_COMPLEXITY);
@@ -120,11 +139,17 @@ public:
     Creates a Pointset_Powerset with a single disjunct approximating
     the system of constraints \p cs.
   */
+  /*!
+    @satisfies PPL-SPEC-001394
+  */
   explicit Pointset_Powerset(const Constraint_System& cs);
 
   /*! \brief
     Creates a Pointset_Powerset with a single disjunct approximating
     the system of congruences \p cgs.
+  */
+  /*!
+    @satisfies PPL-SPEC-001394
   */
   explicit Pointset_Powerset(const Congruence_System& cgs);
 
@@ -147,6 +172,9 @@ public:
     Thrown if the space dimension of \p ph exceeds the maximum
     allowed space dimension.
   */
+  /*!
+    @satisfies PPL-SPEC-001395
+  */
   explicit Pointset_Powerset(const C_Polyhedron& ph,
                              Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -168,6 +196,9 @@ public:
     Thrown if the space dimension of \p ph exceeds the maximum
     allowed space dimension.
   */
+  /*!
+    @satisfies PPL-SPEC-001395
+  */
   explicit Pointset_Powerset(const NNC_Polyhedron& ph,
                              Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -187,6 +218,9 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p gr exceeds the maximum
     allowed space dimension.
+  */
+  /*!
+    @satisfies PPL-SPEC-001395
   */
   explicit Pointset_Powerset(const Grid& gr,
                              Complexity_Class complexity = ANY_COMPLEXITY);
@@ -209,6 +243,9 @@ public:
     allowed space dimension.
   */
   template <typename T>
+  /*!
+    @satisfies PPL-SPEC-001395
+  */
   explicit Pointset_Powerset(const Octagonal_Shape<T>& os,
                              Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -230,6 +267,9 @@ public:
     allowed space dimension.
   */
   template <typename T>
+  /*!
+    @satisfies PPL-SPEC-001395
+  */
   explicit Pointset_Powerset(const BD_Shape<T>& bds,
                              Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -250,6 +290,9 @@ public:
     allowed space dimension.
   */
   template <typename Interval>
+  /*!
+    @satisfies PPL-SPEC-001395
+  */
   explicit Pointset_Powerset(const Box<Interval>& box,
                              Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -259,14 +302,23 @@ public:
   //@{
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /*!
+    @satisfies PPL-SPEC-001392
+  */
   dimension_type space_dimension() const;
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /*!
+    @satisfies PPL-SPEC-001400
+  */
   dimension_type affine_dimension() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is
     an empty powerset.
+  */
+  /*!
+    @satisfies PPL-SPEC-001399
   */
   bool is_empty() const;
 
@@ -274,17 +326,26 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this
     is the top element of the powerset lattice.
   */
+  /*!
+    @satisfies PPL-SPEC-001399
+  */
   bool is_universe() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if all the disjuncts
     in \p *this are topologically closed.
   */
+  /*!
+    @satisfies PPL-SPEC-001401
+  */
   bool is_topologically_closed() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if all elements in \p *this
     are bounded.
+  */
+  /*!
+    @satisfies PPL-SPEC-001401
   */
   bool is_bounded() const;
 
@@ -297,6 +358,9 @@ public:
   bool is_disjoint_from(const Pointset_Powerset& y) const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is discrete.
+  /*!
+    @satisfies PPL-SPEC-001401
+  */
   bool is_discrete() const;
 
   /*! \brief
@@ -318,6 +382,9 @@ public:
     even though \f$\mathit{ps}\f$ is geometrically equal to the
     whole vector space.
   */
+  /*!
+    @satisfies PPL-SPEC-001401
+  */
   bool constrains(Variable var) const;
 
   /*! \brief
@@ -327,6 +394,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001404
+  */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
   /*! \brief
@@ -335,6 +405,9 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001404
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -361,6 +434,9 @@ public:
     If \p *this is empty or \p expr is not bounded from above,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d
     and \p maximum are left untouched.
+  */
+  /*!
+    @satisfies PPL-SPEC-001405
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -396,6 +472,9 @@ public:
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
     and \p g are left untouched.
   */
+  /*!
+    @satisfies PPL-SPEC-001405
+  */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
                 Generator& g) const;
@@ -423,6 +502,9 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d
     and \p minimum are left untouched.
+  */
+  /*!
+    @satisfies PPL-SPEC-001405
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -459,6 +541,9 @@ public:
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
     and \p g are left untouched.
   */
+  /*!
+    @satisfies PPL-SPEC-001405
+  */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
                 Generator& g) const;
@@ -474,6 +559,9 @@ public:
     \warning
     This may be <EM>really</EM> expensive!
   */
+  /*!
+    @satisfies PPL-SPEC-001403
+  */
   bool geometrically_covers(const Pointset_Powerset& y) const;
 
   /*! \brief
@@ -487,6 +575,9 @@ public:
     \warning
     This may be <EM>really</EM> expensive!
   */
+  /*!
+    @satisfies PPL-SPEC-001403
+  */
   bool geometrically_equals(const Pointset_Powerset& y) const;
 
   /*! \brief
@@ -496,6 +587,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001402
   */
   bool contains(const Pointset_Powerset& y) const;
 
@@ -507,11 +601,17 @@ public:
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001402
+  */
   bool strictly_contains(const Pointset_Powerset& y) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     contains at least one integer point.
+  */
+  /*!
+    @satisfies PPL-SPEC-001401
   */
   bool contains_integer_point() const;
 
@@ -522,6 +622,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001406
+  */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
   /*! \brief
@@ -530,6 +633,9 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001406
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
@@ -540,17 +646,26 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p c are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001406
+  */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001432
+  */
   memory_size_type total_memory_in_bytes() const;
 
   /*! \brief
     Returns a lower bound to the size in bytes of the memory
     managed by \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001432
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -560,9 +675,15 @@ public:
     If \p x and \p y are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
   */
+  /*!
+    @satisfies PPL-SPEC-001432
+  */
   int32_t hash_code() const;
 
   //! Checks if all the invariants are satisfied.
+  /*!
+    @satisfies PPL-SPEC-001432
+  */
   bool OK() const;
 
   //@} // Member Functions that Do Not Modify the Pointset_Powerset
@@ -575,6 +696,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p ph are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001398
+  */
   void add_disjunct(const PSET& ph);
 
   //! Intersects \p *this with constraint \p c.
@@ -582,6 +706,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are topology-incompatible
     or dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001407
   */
   void add_constraint(const Constraint& c);
 
@@ -594,6 +721,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p c are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001407
+  */
   void refine_with_constraint(const Constraint& c);
 
   //! Intersects \p *this with the constraints in \p cs.
@@ -604,6 +734,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p cs are topology-incompatible or
     dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001407
   */
   void add_constraints(const Constraint_System& cs);
 
@@ -616,6 +749,9 @@ public:
      \exception std::invalid_argument
      Thrown if \p *this and \p cs are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001407
+  */
   void refine_with_constraints(const Constraint_System& cs);
 
   //! Intersects \p *this with congruence \p cg.
@@ -623,6 +759,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are topology-incompatible
     or dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001408
   */
   void add_congruence(const Congruence& cg);
 
@@ -635,6 +774,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p cg are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001408
+  */
   void refine_with_congruence(const Congruence& cg);
 
   //! Intersects \p *this with the congruences in \p cgs.
@@ -645,6 +787,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are topology-incompatible or
     dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001408
   */
   void add_congruences(const Congruence_System& cgs);
 
@@ -657,6 +802,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001408
+  */
   void refine_with_congruences(const Congruence_System& cgs);
 
   /*! \brief
@@ -668,6 +816,9 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001409
   */
   void unconstrain(Variable var);
 
@@ -683,6 +834,9 @@ public:
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
   */
+  /*!
+    @satisfies PPL-SPEC-001409
+  */
   void unconstrain(const Variables_Set& vars);
 
   /*! \brief
@@ -695,6 +849,9 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
+  */
+  /*!
+    @satisfies PPL-SPEC-001425
   */
   void drop_some_non_integer_points(Complexity_Class complexity
                                     = ANY_COMPLEXITY);
@@ -714,17 +871,26 @@ public:
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
   */
+  /*!
+    @satisfies PPL-SPEC-001425
+  */
   void drop_some_non_integer_points(const Variables_Set& vars,
                                     Complexity_Class complexity
                                     = ANY_COMPLEXITY);
 
   //! Assigns to \p *this its topological closure.
+  /*!
+    @satisfies PPL-SPEC-001424
+  */
   void topological_closure_assign();
 
   //! Assigns to \p *this the intersection of \p *this and \p y.
   /*!
     The result is obtained by intersecting each disjunct in \p *this
     with each disjunct in \p y and collecting all these intersections.
+  */
+  /*!
+    @satisfies PPL-SPEC-001410
   */
   void intersection_assign(const Pointset_Powerset& y);
 
@@ -735,6 +901,9 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001411
   */
   void difference_assign(const Pointset_Powerset& y);
 
@@ -751,6 +920,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+  */
+  /*!
+    @satisfies PPL-SPEC-001412
   */
   bool simplify_using_context_assign(const Pointset_Powerset& y);
 
@@ -774,6 +946,9 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of
     \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001413
   */
   void affine_image(Variable var,
                     const Linear_Expression& expr,
@@ -800,6 +975,9 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of
     \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001414
   */
   void affine_preimage(Variable var,
                     const Linear_Expression& expr,
@@ -831,6 +1009,9 @@ public:
     dimension-incompatible or if \p var is not a space dimension of \p *this
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
+  */
+  /*!
+    @satisfies PPL-SPEC-001415
   */
   void generalized_affine_image(Variable var,
                                 Relation_Symbol relsym,
@@ -865,6 +1046,9 @@ public:
     relation symbol.
   */
   void
+  /*!
+    @satisfies PPL-SPEC-001416
+  */
   generalized_affine_preimage(Variable var,
                               Relation_Symbol relsym,
                               const Linear_Expression& expr,
@@ -891,6 +1075,9 @@ public:
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
   */
+  /*!
+    @satisfies PPL-SPEC-001419
+  */
   void generalized_affine_image(const Linear_Expression& lhs,
                                 Relation_Symbol relsym,
                                 const Linear_Expression& rhs);
@@ -914,6 +1101,9 @@ public:
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
+  */
+  /*!
+    @satisfies PPL-SPEC-001419
   */
   void generalized_affine_preimage(const Linear_Expression& lhs,
                                    Relation_Symbol relsym,
@@ -944,6 +1134,9 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001417
   */
   void bounded_affine_image(Variable var,
                             const Linear_Expression& lb_expr,
@@ -977,6 +1170,9 @@ public:
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001418
+  */
   void bounded_affine_preimage(Variable var,
                                const Linear_Expression& lb_expr,
                                const Linear_Expression& ub_expr,
@@ -990,6 +1186,9 @@ public:
     The result is obtained by computing the pairwise
     \ref Time_Elapse_Operator "time elapse" of each disjunct
     in \p *this with each disjunct in \p y.
+  */
+  /*!
+    @satisfies PPL-SPEC-001424
   */
   void time_elapse_assign(const Pointset_Powerset& y);
 
@@ -1039,6 +1238,9 @@ public:
     \p vars, or if \p *this is dimension-incompatible \p vars or with
     <CODE>*cs_p</CODE>.
   */
+  /*!
+    @satisfies PPL-SPEC-001425
+  */
   void wrap_assign(const Variables_Set& vars,
                    Bounded_Integer_Type_Width w,
                    Bounded_Integer_Type_Representation r,
@@ -1054,6 +1256,9 @@ public:
 
     On exit, for all the pairs \f$\cP\f$, \f$\cQ\f$ of different disjuncts
     in \p *this, we have \f$\cP \uplus \cQ \neq \cP \union \cQ\f$.
+  */
+  /*!
+    @satisfies PPL-SPEC-001426
   */
   void pairwise_reduce();
 
@@ -1086,6 +1291,9 @@ public:
     see \ref BGP99 "[BGP99]" and \ref BHZ03b "[BHZ03b]".
   */
   template <typename Widening>
+  /*!
+    @satisfies PPL-SPEC-001427
+  */
   void BGP99_extrapolation_assign(const Pointset_Powerset& y,
                                   Widening widen_fun,
                                   unsigned max_disjuncts);
@@ -1119,6 +1327,9 @@ public:
     by \p Cert, see BHRZ03_Certificate or H79_Certificate.
   */
   template <typename Cert, typename Widening>
+  /*!
+    @satisfies PPL-SPEC-001428
+  */
   void BHZ03_widening_assign(const Pointset_Powerset& y, Widening widen_fun);
 
   //@} // Space Dimension Preserving Member Functions that May Modify [...]
@@ -1130,6 +1341,9 @@ public:
     The assignment operator
     (\p *this and \p y can be dimension-incompatible).
   */
+  /*!
+    @satisfies PPL-SPEC-001393
+  */
   Pointset_Powerset& operator=(const Pointset_Powerset& y);
 
   /*! \brief
@@ -1138,20 +1352,32 @@ public:
     (\p *this and \p y can be dimension-incompatible).
   */
   template <typename QH>
+  /*!
+    @satisfies PPL-SPEC-001396
+  */
   Pointset_Powerset& operator=(const Pointset_Powerset<QH>& y);
 
   //! Swaps \p *this with \p y.
+  /*!
+    @satisfies PPL-SPEC-001393
+  */
   void m_swap(Pointset_Powerset& y);
 
   /*! \brief
     Adds \p m new dimensions to the vector space containing \p *this
     and embeds each disjunct in \p *this in the new space.
   */
+  /*!
+    @satisfies PPL-SPEC-001420
+  */
   void add_space_dimensions_and_embed(dimension_type m);
 
   /*! \brief
     Adds \p m new dimensions to the vector space containing \p *this
     without embedding the disjuncts in \p *this in the new space.
+  */
+  /*!
+    @satisfies PPL-SPEC-001420
   */
   void add_space_dimensions_and_project(dimension_type m);
 
@@ -1160,6 +1386,9 @@ public:
     The result is obtained by computing the pairwise
     \ref Concatenating_Polyhedra "concatenation" of each disjunct
     in \p *this with each disjunct in \p y.
+  */
+  /*!
+    @satisfies PPL-SPEC-001423
   */
   void concatenate_assign(const Pointset_Powerset& y);
 
@@ -1173,6 +1402,9 @@ public:
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
   */
+  /*!
+    @satisfies PPL-SPEC-001421
+  */
   void remove_space_dimensions(const Variables_Set& vars);
 
   /*! \brief
@@ -1183,6 +1415,9 @@ public:
     Thrown if \p new_dimensions is greater than the space dimension
     of \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001421
+  */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
   /*! \brief
@@ -1192,6 +1427,9 @@ public:
     See also Polyhedron::map_space_dimensions.
   */
   template <typename Partial_Function>
+  /*!
+    @satisfies PPL-SPEC-001421
+  */
   void map_space_dimensions(const Partial_Function& pfunc);
 
   //! Creates \p m copies of the space dimension corresponding to \p var.
@@ -1216,6 +1454,9 @@ public:
     \ref Expanding_One_Dimension_of_the_Vector_Space_to_Multiple_Dimensions
     "expanded" to \p m new space dimensions
     \f$n\f$, \f$n+1\f$, \f$\dots\f$, \f$n+m-1\f$.
+  */
+  /*!
+    @satisfies PPL-SPEC-001422
   */
   void expand_space_dimension(Variable var, dimension_type m);
 
@@ -1243,6 +1484,9 @@ public:
     \ref Folding_Multiple_Dimensions_of_the_Vector_Space_into_One_Dimension
     "folded" into the \f$k\f$-th space dimension.
   */
+  /*!
+    @satisfies PPL-SPEC-001422
+  */
   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
 
   //@} // Member Functions that May Modify the Dimension of the Vector Space
@@ -1255,12 +1499,24 @@ public:
   typedef typename Base::reverse_iterator reverse_iterator;
   typedef typename Base::const_reverse_iterator const_reverse_iterator;
 
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-001431
+  */
+  /*! @fn void ascii_dump(std::ostream&) const
+      @satisfies PPL-SPEC-001431
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-001431
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+  */
+  /*!
+    @satisfies PPL-SPEC-001431
   */
   bool ascii_load(std::istream& s);
 
@@ -1288,10 +1544,16 @@ private:
     to \p *this and \p y, using the widening function \p widen_fun.
   */
   template <typename Widening>
+  /*!
+    @satisfies PPL-SPEC-001427
+  */
   void BGP99_heuristics_assign(const Pointset_Powerset& y, Widening widen_fun);
 
   //! Records in \p cert_ms the certificates for this set of disjuncts.
   template <typename Cert>
+  /*!
+    @satisfies PPL-SPEC-001428
+  */
   void collect_certificates(std::map<Cert, size_type,
                                      typename Cert::Compare>& cert_ms) const;
 
@@ -1300,6 +1562,9 @@ private:
     is stabilizing with respect to the multiset of certificates \p y_cert_ms.
   */
   template <typename Cert>
+  /*!
+    @satisfies PPL-SPEC-001428
+  */
   bool is_cert_multiset_stabilizing(const std::map<Cert, size_type,
                                                    typename Cert::Compare>&
                                     y_cert_ms) const;
@@ -1322,10 +1587,15 @@ namespace Parma_Polyhedra_Library {
 //! Swaps \p x with \p y.
 /*! \relates Pointset_Powerset */
 template <typename PSET>
+/*!
+  @satisfies PPL-SPEC-001393
+*/
 void swap(Pointset_Powerset<PSET>& x, Pointset_Powerset<PSET>& y);
 
 //! Partitions \p q with respect to \p p.
-/*! \relates Pointset_Powerset
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-001429
+
   Let \p p and \p q be two polyhedra.
   The function returns an object <CODE>r</CODE> of type
   <CODE>std::pair\<PSET, Pointset_Powerset\<NNC_Polyhedron\> \></CODE>
@@ -1355,6 +1625,7 @@ linear_partition(const PSET& p, const PSET& q);
   \relates Pointset_Powerset
 */
 bool
+/*! @satisfies PPL-SPEC-001403 */
 check_containment(const NNC_Polyhedron& ph,
                   const Pointset_Powerset<NNC_Polyhedron>& ps);
 
@@ -1381,6 +1652,7 @@ check_containment(const NNC_Polyhedron& ph,
     <CODE>r.second</CODE>r.
 */
 std::pair<Grid, Pointset_Powerset<Grid> >
+/*! @satisfies PPL-SPEC-001430 */
 approximate_partition(const Grid& p, const Grid& q, bool& finite_partition);
 
 /*! \brief
@@ -1390,6 +1662,7 @@ approximate_partition(const Grid& p, const Grid& q, bool& finite_partition);
   \relates Pointset_Powerset
 */
 bool
+/*! @satisfies PPL-SPEC-001403 */
 check_containment(const Grid& ph,
                   const Pointset_Powerset<Grid>& ps);
 
@@ -1405,6 +1678,7 @@ check_containment(const Grid& ph,
 */
 template <typename PSET>
 bool
+/*! @satisfies PPL-SPEC-001403 */
 check_containment(const PSET& ph, const Pointset_Powerset<PSET>& ps);
 
 // Non-inline full specializations should be declared here

@@ -37,6 +37,9 @@ No_Reduction_Product;
 namespace {
 
 // Universe.
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 roundtrip_universe_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -59,6 +62,9 @@ roundtrip_universe_direct_product() {
 }
 
 // Congruence.
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 roundtrip_direct_product_with_congruence() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -83,6 +89,9 @@ roundtrip_direct_product_with_congruence() {
 }
 
 // Constraint.
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 roundtrip_direct_product_with_strict_constraint() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -107,6 +116,9 @@ roundtrip_direct_product_with_strict_constraint() {
 }
 
 // Congruence and constraint.
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 roundtrip_direct_product_with_constraint_and_congruence() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -133,6 +145,9 @@ roundtrip_direct_product_with_constraint_and_congruence() {
 }
 
 // Many dimensions.
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 roundtrip_multidimensional_relational_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -161,6 +176,9 @@ roundtrip_multidimensional_relational_direct_product() {
 }
 
 // Empty.
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 roundtrip_empty_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -183,6 +201,9 @@ roundtrip_empty_direct_product() {
 }
 
 // Zero-dimension empty.
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 roundtrip_zero_dimensional_empty_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -205,6 +226,9 @@ roundtrip_zero_dimensional_empty_direct_product() {
 }
 
 // Zero-dimension universe.
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 roundtrip_zero_dimensional_universe_direct_product() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -333,6 +357,9 @@ reversed_fractional_lattice_strip_roundtrip() {
   return fractional_product_roundtrip<Reversed_No_Reduction_Product>();
 }
 
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 loaded_product_cut_and_phase_history() {
   const Variable A(0);
@@ -349,6 +376,9 @@ loaded_product_cut_and_phase_history() {
   return check_fractional_product(restored, true);
 }
 
+/*!
+ * @verifies PPL-SPEC-001464
+ */
 bool
 incompatible_lattice_component_roundtrip() {
   const Variable A(0);

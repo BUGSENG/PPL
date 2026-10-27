@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: is_topologically_closed().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 zero_dimensional_powersets_are_closed() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -35,6 +38,9 @@ zero_dimensional_powersets_are_closed() {
 }
 
 // Powerset of NNC polyhedra: is_topologically_closed().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 containing_closed_disjunct_covers_open_endpoints() {
   Variable x(0);
@@ -56,6 +62,9 @@ containing_closed_disjunct_covers_open_endpoints() {
 }
 
 // Powerset of NNC polyhedra: is_topologically_closed().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 uncovered_open_endpoint_makes_union_nonclosed() {
   Variable x(0);
@@ -77,6 +86,9 @@ uncovered_open_endpoint_makes_union_nonclosed() {
 }
 
 // Powerset of C polyhedra: is_topologically_closed().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 closed_empty_and_universal_disjuncts_are_closed() {
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);

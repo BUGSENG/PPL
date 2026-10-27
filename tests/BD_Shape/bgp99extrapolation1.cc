@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001427
+ */
 bool
 bounded_powerset_extrapolation_widens_newest_strip() {
   typedef Pointset_Powerset<TBD_Shape> BDS_Set;

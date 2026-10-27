@@ -29,6 +29,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // drop_some_non_integer_points(ANY_COMPLEXITY)
+/*!
+ * @verifies PPL-SPEC-001462
+ */
 bool
 integer_restriction_preserves_product_bounds_and_adds_integrality() {
   Variable A(0);
@@ -62,6 +65,9 @@ integer_restriction_preserves_product_bounds_and_adds_integrality() {
 // drop_some_non_integer_points(ANY_COMPLEXITY)
 // where the initial products are not reduced
 // and the second product has non-intersecting single point components.
+/*!
+ * @verifies PPL-SPEC-001462
+ */
 bool
 integer_restriction_of_unreduced_universe_product() {
   Variable A(0);
@@ -88,6 +94,9 @@ integer_restriction_of_unreduced_universe_product() {
 }
 
 // drop_some_non_integer_points(vars, ANY_COMPLEXITY)
+/*!
+ * @verifies PPL-SPEC-001462
+ */
 bool
 selected_integer_restriction_preserves_unselected_product_frame() {
   Variable A(0);

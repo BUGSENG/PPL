@@ -31,6 +31,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001447
+ */
 bool
 copied_product_preserves_bounds_and_modular_equality() {
   Variable A(0);
@@ -52,6 +55,9 @@ copied_product_preserves_bounds_and_modular_equality() {
   return ok && dp.OK() && dp1.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001447
+ */
 bool
 bounded_modular_product_differs_from_universe() {
   Variable A(0);

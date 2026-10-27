@@ -31,6 +31,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // is_bounded().
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 coordinate_equalities_make_product_bounded() {
   Variable A(0);

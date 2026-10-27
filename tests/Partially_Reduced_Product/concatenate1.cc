@@ -30,6 +30,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // concatenate_assign()
+/*!
+ * @verifies PPL-SPEC-001460
+ */
 bool
 concatenation_reindexes_product_bounds_and_congruences() {
   Variable A(0);

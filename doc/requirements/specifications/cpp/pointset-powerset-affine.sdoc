@@ -1,0 +1,456 @@
+[DOCUMENT]
+TITLE: C++ pointset powerset affine
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001413
+TITLE: Lifted powerset image
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``affine_image`` shall lift the corresponding base image to every
+disjunct. Its mathematical target shall be the set of allowed successors of states in the old receiver;
+the new coordinate shall equal :math:`e/d`. Other coordinates shall be retained as defined by the base relation.
+The union shall inherit the base transfer's soundness and exactness.
+
+Every disjunct shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from a receiver constraint, generator, divisor or
+inhomogeneous term that mutation later changes or invalidates. Capturing that
+entry value shall not depend on disjunct count. The base operation's dimension,
+relation-symbol and topology admission shall apply; invalid arguments shall
+throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void affine_image(Variable, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+The transfer distributes over union only when every disjunct uses the same entry relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent per-disjunct calculations; cover borrowed constraint/generator scalars, one/many disjuncts, positive/negative denominators, empty states and invalid arguments.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/affineborrow1.cc``; ``tests/Powerset/affineimage1.cc``; ``tests/Powerset/affinepreimage1.cc``; ``tests/Powerset/argumentadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001414
+TITLE: Lifted powerset preimage
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``affine_preimage`` shall lift the corresponding base preimage to every
+disjunct. Its mathematical target shall be the set of source states having an allowed successor in the old receiver;
+the new coordinate shall equal :math:`e/d`. Other coordinates shall be retained as defined by the base relation.
+The union shall inherit the base transfer's soundness and exactness.
+
+Every disjunct shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from a receiver constraint, generator, divisor or
+inhomogeneous term that mutation later changes or invalidates. Capturing that
+entry value shall not depend on disjunct count. The base operation's dimension,
+relation-symbol and topology admission shall apply; invalid arguments shall
+throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void affine_preimage(Variable, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+The transfer distributes over union only when every disjunct uses the same entry relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent per-disjunct calculations; cover borrowed constraint/generator scalars, one/many disjuncts, positive/negative denominators, empty states and invalid arguments.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/affineborrow1.cc``; ``tests/Powerset/affineimage1.cc``; ``tests/Powerset/affinepreimage1.cc``; ``tests/Powerset/argumentadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001415
+TITLE: Lifted powerset generalized image
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``generalized_affine_image`` shall lift the corresponding base generalized image to every
+disjunct. Its mathematical target shall be the set of allowed successors of states in the old receiver;
+``v`` in the result shall satisfy :math:`v\bowtie e/d` relative to the unchanged coordinates. Other coordinates shall be retained as defined by the base relation.
+The union shall inherit the base transfer's soundness and exactness.
+
+Every disjunct shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from a receiver constraint, generator, divisor or
+inhomogeneous term that mutation later changes or invalidates. Capturing that
+entry value shall not depend on disjunct count. The base operation's dimension,
+relation-symbol and topology admission shall apply; invalid arguments shall
+throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void generalized_affine_image(Variable, Relation_Symbol, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+The transfer distributes over union only when every disjunct uses the same entry relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent per-disjunct calculations; cover borrowed constraint/generator scalars, one/many disjuncts, positive/negative denominators, empty states and invalid arguments.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/affineborrow1.cc``; ``tests/Powerset/affineimage1.cc``; ``tests/Powerset/affinepreimage1.cc``; ``tests/Powerset/argumentadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001416
+TITLE: Lifted powerset generalized preimage
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``generalized_affine_preimage`` shall lift the corresponding base generalized preimage to every
+disjunct. Its mathematical target shall be the set of source states having an allowed successor in the old receiver;
+``v`` in the result shall satisfy :math:`v\bowtie e/d` relative to the unchanged coordinates. Other coordinates shall be retained as defined by the base relation.
+The union shall inherit the base transfer's soundness and exactness.
+
+Every disjunct shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from a receiver constraint, generator, divisor or
+inhomogeneous term that mutation later changes or invalidates. Capturing that
+entry value shall not depend on disjunct count. The base operation's dimension,
+relation-symbol and topology admission shall apply; invalid arguments shall
+throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void generalized_affine_preimage(Variable, Relation_Symbol, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+The transfer distributes over union only when every disjunct uses the same entry relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent per-disjunct calculations; cover borrowed constraint/generator scalars, one/many disjuncts, positive/negative denominators, empty states and invalid arguments.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/affineborrow1.cc``; ``tests/Powerset/affineimage1.cc``; ``tests/Powerset/affinepreimage1.cc``; ``tests/Powerset/argumentadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001417
+TITLE: Lifted powerset bounded image
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``bounded_affine_image`` shall lift the corresponding base bounded image to every
+disjunct. Its mathematical target shall be the set of allowed successors of states in the old receiver;
+the new coordinate shall satisfy :math:`\ell/d\le v\le u/d` using the written rational bounds. Other coordinates shall be retained as defined by the base relation.
+The union shall inherit the base transfer's soundness and exactness.
+
+Every disjunct shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from a receiver constraint, generator, divisor or
+inhomogeneous term that mutation later changes or invalidates. Capturing that
+entry value shall not depend on disjunct count. The base operation's dimension,
+relation-symbol and topology admission shall apply; invalid arguments shall
+throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void bounded_affine_image(Variable, const Linear_Expression&, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+The transfer distributes over union only when every disjunct uses the same entry relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent per-disjunct calculations; cover borrowed constraint/generator scalars, one/many disjuncts, positive/negative denominators, empty states and invalid arguments.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/affineborrow1.cc``; ``tests/Powerset/affineimage1.cc``; ``tests/Powerset/affinepreimage1.cc``; ``tests/Powerset/argumentadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001418
+TITLE: Lifted powerset bounded preimage
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``bounded_affine_preimage`` shall lift the corresponding base bounded preimage to every
+disjunct. Its mathematical target shall be the set of source states having an allowed successor in the old receiver;
+the new coordinate shall satisfy :math:`\ell/d\le v\le u/d` using the written rational bounds. Other coordinates shall be retained as defined by the base relation.
+The union shall inherit the base transfer's soundness and exactness.
+
+Every disjunct shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from a receiver constraint, generator, divisor or
+inhomogeneous term that mutation later changes or invalidates. Capturing that
+entry value shall not depend on disjunct count. The base operation's dimension,
+relation-symbol and topology admission shall apply; invalid arguments shall
+throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void bounded_affine_preimage(Variable, const Linear_Expression&, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+The transfer distributes over union only when every disjunct uses the same entry relation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent per-disjunct calculations; cover borrowed constraint/generator scalars, one/many disjuncts, positive/negative denominators, empty states and invalid arguments.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/affineborrow1.cc``; ``tests/Powerset/affineimage1.cc``; ``tests/Powerset/affinepreimage1.cc``; ``tests/Powerset/argumentadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001419
+TITLE: Lifted expression-to-expression affine relations
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Expression overloads shall lift the base relation :math:`\ell'\bowtie r`
+to every disjunct, modifying the coordinates present in the left expression
+according to the base generalized-affine contract. Image shall collect allowed
+successors; preimage shall collect source states with an allowed successor in
+the old receiver. Shared left/right variables shall retain their before/after
+interpretation. Dimension, relation and topology admission shall follow the
+base member, with ``std::invalid_argument`` for invalid inputs.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void generalized_affine_image(const Linear_Expression&, Relation_Symbol, const Linear_Expression&);
+   void generalized_affine_preimage(const Linear_Expression&, Relation_Symbol, const Linear_Expression&);
+<<<
+RATIONALE: >>>
+Generalized relations distinguish new left-hand coordinates from old right-hand coordinates even when variable names overlap.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check overlapping/disjoint variable supports, constant left expressions, strict and equality relations and base rejection.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/affineimage1.cc``; ``tests/Powerset/affinepreimage1.cc``; ``tests/Powerset/argumentadmission1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

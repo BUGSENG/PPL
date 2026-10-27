@@ -30,6 +30,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // space_dimension()
+/*!
+ * @verifies PPL-SPEC-001434
+ */
 bool
 product_reports_ambient_dimension_after_refinement() {
   Variable A(0);
@@ -50,6 +53,9 @@ product_reports_ambient_dimension_after_refinement() {
 
 
 // affine_dimension()
+/*!
+ * @verifies PPL-SPEC-001434
+ */
 bool
 product_affine_dimension_decreases_with_added_equalities() {
   Variable A(0);

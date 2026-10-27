@@ -29,6 +29,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // widening_assign
+/*!
+ * @verifies PPL-SPEC-001463
+ */
 bool
 product_widening_preserves_stable_coordinate_period() {
   Variable A(0);

@@ -22,6 +22,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <initializer_list>
 
+/*!
+ * @verifies PPL-SPEC-001430
+ */
 static bool
 periodic_subgrid_has_finite_approximate_partition() {
   Variable x(0);
@@ -59,6 +62,9 @@ periodic_subgrid_has_finite_approximate_partition() {
   return finite_partition;
 }
 
+/*!
+ * @verifies PPL-SPEC-001430
+ */
 static bool
 mixed_integral_coordinate_partition_preserves_remainder() {
   Variable x(0);
@@ -96,6 +102,9 @@ mixed_integral_coordinate_partition_preserves_remainder() {
 return i->pointset() == known_gr;
 }
 
+/*!
+ * @verifies PPL-SPEC-001430
+ */
 static bool
 nonfinite_partition_still_intersects_all_equalities() {
   Grid p(2);
@@ -114,6 +123,9 @@ nonfinite_partition_still_intersects_all_equalities() {
     && result.second.begin()->pointset() == q;
 }
 
+/*!
+ * @verifies PPL-SPEC-001430
+ */
 static bool
 later_disjoint_equality_finishes_approximate_partition() {
   Grid p(2);
@@ -332,6 +344,9 @@ empty_and_universe_partition_operands_preserve_a_rational_lattice() {
 // On B=2A+1, integrality of A leaves exactly (k,2k+1), k in Z.
 // No finite union of grids can represent the continuous line minus that
 // lattice. The documented nonfinite result may retain the whole source.
+/*!
+ * @verifies PPL-SPEC-001430
+ */
 static bool
 continuous_affine_line_has_a_nonfinite_discrete_partition() {
   const Variable A(0), B(1);

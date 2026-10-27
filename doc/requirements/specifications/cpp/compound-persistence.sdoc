@@ -1,0 +1,268 @@
+[DOCUMENT]
+TITLE: C++ compound persistence
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001431
+TITLE: Reloadable pointset-powerset representations
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``ascii_dump`` shall write the stored collection size, ambient dimension
+and each base representation, preserving enough information to reload the
+value with the matching coefficient/base configuration. ``ascii_load`` shall
+return true only for a complete admitted representation with matching disjunct
+dimensions and valid components; malformed, truncated or structurally invalid
+input shall return false. A successful round trip shall preserve union and
+dimension, without requiring canonical text or reduced decomposition. Stream
+and resource exceptions may propagate. A false return shall not promise
+rollback or further queries; surviving ownership shall remain destructible.
+Human-readable ``print`` shall remain distinct from the reloadable format.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream&) const;
+   bool ascii_load(std::istream&);
+   void print() const;
+<<<
+RATIONALE: >>>
+Persistence must reject incompatible structure rather than create an object whose dimension disagrees with its disjuncts.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check empty/universe and nonreduced round trips, every token truncation, bad labels/counts/dimensions and incompatible component encodings.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/contractvalues1.cc``; ``tests/Powerset/powerset1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000071
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001432
+TITLE: Pointset-powerset diagnostics, display and hash
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``OK`` shall check disjunct dimensions and generic powerset invariants.
+Memory queries shall give lower bounds; total shall add ``sizeof(*this)`` to
+external bytes. Hash shall depend on ambient dimension, so equal values shall
+have equal hashes without promising collision resistance. Stream insertion
+shall use the inherited powerset display and return the supplied stream;
+printing may normalize redundant storage without changing the value.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   bool OK() const;
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+   int32_t hash_code() const;
+<<<
+RATIONALE: >>>
+A cheap dimension hash is compatible with equality while allowing many collisions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check dimensioned values, generic display, memory relationships and hash agreement after copy, reordering and reduction.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/contractvalues1.cc``; ``tests/Powerset/membytes1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000071
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001464
+TITLE: Reloadable product representations
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Dumping shall write the product label, reduction marker and both base
+representations. Loading shall accept a complete representation only when both
+base loads succeed, component dimensions agree and component invariants hold.
+Malformed, truncated or structurally inconsistent input shall return false.
+A successful round trip shall preserve the component pair's intersection and
+common dimension. A loaded reduction marker shall not bypass the requirement
+that a pair be admitted by its selected policy. False shall not promise rollback
+or further queries; surviving owned storage shall remain destructible. Stream
+and resource exceptions may propagate. Human display shall be distinct from
+the reloadable format.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream&) const;
+   bool ascii_load(std::istream&);
+   void print() const;
+<<<
+RATIONALE: >>>
+Two individually valid component encodings do not form a valid product when their dimensions differ.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every policy round trip, unlike component dimensions, marker/label errors, all token truncations and valid-prefix trailing content.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/asciidumpload1.cc``; ``tests/Partially_Reduced_Product/contractvalues1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000446
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001465
+TITLE: Product diagnostics, display, memory and hash
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``OK`` shall require matching component dimensions and both component
+invariants, without certifying policy application or a reduction fixed point.
+External memory shall sum component external estimates; total shall add
+``sizeof(*this)``. Hash shall depend on ambient dimension and agree for equal
+products without promising collision resistance. Stream insertion shall label
+and display both components and return the supplied stream.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   bool OK() const;
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+   int32_t hash_code() const;
+   template <typename D1, typename D2, typename R>
+   std::ostream& IO_Operators::operator<<(std::ostream&,
+                                        const Partially_Reduced_Product<D1,D2,R>&);
+<<<
+RATIONALE: >>>
+An invariant check is structural and must not silently strengthen a lazy reduction flag into a fixed-point claim.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check byte relationships, stream identity/labels, hash equality and diagnostics before/after policy application.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/directproduct1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: intersection_assign().
+/*!
+ * @verifies PPL-SPEC-001410
+ */
 bool
 intersection_distributes_over_interval_disjunctions() {
   Variable x(0);
@@ -56,6 +59,9 @@ intersection_distributes_over_interval_disjunctions() {
 }
 
 // Powerset of C polyhedra: intersection_assign().
+/*!
+ * @verifies PPL-SPEC-001410
+ */
 bool
 empty_and_disjoint_components_absorb_intersection() {
   Variable x(0);

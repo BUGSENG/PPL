@@ -25,6 +25,13 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: add_disjunct().
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001393
+ * @verifies PPL-SPEC-001398
+ */
 bool
 add_closed_disjuncts_then_convert_restricted_singleton() {
   Variable x(0);
@@ -56,6 +63,13 @@ add_closed_disjuncts_then_convert_restricted_singleton() {
 }
 
 // Powerset of NNC polyhedra: add_disjunct().
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001393
+ * @verifies PPL-SPEC-001398
+ */
 bool
 add_complementary_half_open_disjuncts_then_convert_to_closed() {
   Variable x(0);
@@ -85,6 +99,13 @@ add_complementary_half_open_disjuncts_then_convert_to_closed() {
 }
 
 // Powerset of C polyhedra: add_disjunct() and drop_disjunct().
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001393
+ * @verifies PPL-SPEC-001398
+ */
 bool
 drop_single_and_range_of_polyhedral_disjuncts() {
   Variable x(0);
@@ -112,6 +133,13 @@ drop_single_and_range_of_polyhedral_disjuncts() {
 }
 
 // Powerset of C polyhedra: add_disjunct().
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001393
+ * @verifies PPL-SPEC-001398
+ */
 bool
 inserted_polyhedral_disjuncts_are_independent_values() {
   Variable x(0);
@@ -153,6 +181,13 @@ inserted_polyhedral_disjuncts_are_independent_values() {
 }
 
 // Powerset of boxes: add_disjunct().
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001393
+ * @verifies PPL-SPEC-001398
+ */
 bool
 inserted_box_disjuncts_are_independent_values() {
   Variable x(0);
@@ -194,6 +229,13 @@ inserted_box_disjuncts_are_independent_values() {
 }
 
 // Powerset of boxes: add_disjunct().
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001393
+ * @verifies PPL-SPEC-001398
+ */
 bool
 intersect_overlapping_box_disjuncts_to_singleton() {
   Variable x(0);
@@ -228,6 +270,13 @@ intersect_overlapping_box_disjuncts_to_singleton() {
 }
 
 // Powerset of boxes: add_disjuncts().
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001393
+ * @verifies PPL-SPEC-001398
+ */
 bool
 repeated_box_disjunct_copy_and_hull_check() {
   Variable x(0);
@@ -269,6 +318,13 @@ repeated_box_disjunct_copy_and_hull_check() {
 }
 
 // Powerset of boxes: add_disjunct(), drop_disjuncts().
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001393
+ * @verifies PPL-SPEC-001398
+ */
 bool
 drop_single_and_range_of_box_disjuncts() {
   Variable x(0);

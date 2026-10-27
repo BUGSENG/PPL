@@ -42,6 +42,27 @@ namespace Implementation {
 
 namespace Pointset_Powersets {
 
+/*! Compile-time strict-affine admission of supported pointset bases.
+    An unclassified extension is checked through its own empty base operation.
+    @satisfies PPL-SPEC-001415
+    @satisfies PPL-SPEC-001416
+    @satisfies PPL-SPEC-001419
+*/
+template <typename PSET>
+struct Strict_Affine_Admission { static constexpr int value = -1; };
+template <>
+struct Strict_Affine_Admission<C_Polyhedron> : False {};
+template <>
+struct Strict_Affine_Admission<NNC_Polyhedron> : True {};
+template <>
+struct Strict_Affine_Admission<Grid> : True {};
+template <typename Interval>
+struct Strict_Affine_Admission<Box<Interval> > : True {};
+template <typename T>
+struct Strict_Affine_Admission<BD_Shape<T> > : False {};
+template <typename T>
+struct Strict_Affine_Admission<Octagonal_Shape<T> > : False {};
+
 // Preserve reduction only when converting a disjunct to NNC_Polyhedron is
 // known to preserve its represented set. Derived/custom domains must prove
 // this independently, even when their base class has an exact conversion.
@@ -102,6 +123,9 @@ Pointset_Powerset<NNC_Polyhedron>
 ::Pointset_Powerset(const Pointset_Powerset<QH>& y,
                     Complexity_Class complexity)
   : Base(), space_dim(y.space_dimension()) {
+  if (space_dim > max_space_dimension()) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   for (typename Pointset_Powerset<QH>::const_iterator i = y.begin(),
          y_end = y.end(); i != y_end; ++i) {
@@ -128,6 +152,9 @@ Pointset_Powerset<PSET>
 ::Pointset_Powerset(const Pointset_Powerset<QH>& y,
                     Complexity_Class complexity)
   : Base(), space_dim(y.space_dimension()) {
+  if (space_dim > max_space_dimension()) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   for (typename Pointset_Powerset<QH>::const_iterator i = y.begin(),
          y_end = y.end(); i != y_end; ++i) {
@@ -143,6 +170,9 @@ Pointset_Powerset<PSET>
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::concatenate_assign(const Pointset_Powerset& y) {
+  if (y.space_dim > max_space_dimension() - space_dim) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   // Ensure omega-reduction here, since what follows has quadratic complexity.
   x.omega_reduce();
@@ -159,21 +189,7 @@ Pointset_Powerset<PSET>::concatenate_assign(const Pointset_Powerset& y) {
     ++xi;
     if ((abandon_expensive_computations != nullptr)
         && (xi != x_end) && (y_begin != y_end)) {
-      // Hurry up!
-      PSET x_ph = xi->pointset();
-      for (++xi; xi != x_end; ++xi) {
-        x_ph.upper_bound_assign(xi->pointset());
-      }
-      const_iterator yi = y_begin;
-      PSET y_ph = yi->pointset();
-      for (++yi; yi != y_end; ++yi) {
-        y_ph.upper_bound_assign(yi->pointset());
-      }
-      x_ph.concatenate_assign(y_ph);
-      swap(x, new_x);
-      x.add_disjunct(x_ph);
-      PPL_ASSERT_HEAVY(x.OK());
-      return;
+      maybe_abandon();
     }
   }
   swap(x, new_x);
@@ -183,6 +199,14 @@ Pointset_Powerset<PSET>::concatenate_assign(const Pointset_Powerset& y) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_constraint(const Constraint& c) {
+  if (this->sequence.empty()) {
+    if (c.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+    }
+    PSET validation(c.space_dimension(), EMPTY);
+    validation.add_constraint(c);
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -195,6 +219,14 @@ Pointset_Powerset<PSET>::add_constraint(const Constraint& c) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::refine_with_constraint(const Constraint& c) {
+  if (this->sequence.empty()) {
+    if (c.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+    }
+    PSET validation(c.space_dimension(), EMPTY);
+    validation.refine_with_constraint(c);
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -207,6 +239,14 @@ Pointset_Powerset<PSET>::refine_with_constraint(const Constraint& c) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_constraints(const Constraint_System& cs) {
+  if (this->sequence.empty()) {
+    if (cs.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+    }
+    PSET validation(cs.space_dimension(), EMPTY);
+    validation.add_constraints(cs);
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -219,6 +259,14 @@ Pointset_Powerset<PSET>::add_constraints(const Constraint_System& cs) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::refine_with_constraints(const Constraint_System& cs) {
+  if (this->sequence.empty()) {
+    if (cs.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+    }
+    PSET validation(cs.space_dimension(), EMPTY);
+    validation.refine_with_constraints(cs);
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -231,6 +279,14 @@ Pointset_Powerset<PSET>::refine_with_constraints(const Constraint_System& cs) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_congruence(const Congruence& cg) {
+  if (this->sequence.empty()) {
+    if (cg.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+    }
+    PSET validation(cg.space_dimension(), EMPTY);
+    validation.add_congruence(cg);
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -243,6 +299,14 @@ Pointset_Powerset<PSET>::add_congruence(const Congruence& cg) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::refine_with_congruence(const Congruence& cg) {
+  if (this->sequence.empty()) {
+    if (cg.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+    }
+    PSET validation(cg.space_dimension(), EMPTY);
+    validation.refine_with_congruence(cg);
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -255,6 +319,14 @@ Pointset_Powerset<PSET>::refine_with_congruence(const Congruence& cg) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_congruences(const Congruence_System& cgs) {
+  if (this->sequence.empty()) {
+    if (cgs.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+    }
+    PSET validation(cgs.space_dimension(), EMPTY);
+    validation.add_congruences(cgs);
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -267,6 +339,14 @@ Pointset_Powerset<PSET>::add_congruences(const Congruence_System& cgs) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::refine_with_congruences(const Congruence_System& cgs) {
+  if (this->sequence.empty()) {
+    if (cgs.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+    }
+    PSET validation(cgs.space_dimension(), EMPTY);
+    validation.refine_with_congruences(cgs);
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -279,6 +359,9 @@ Pointset_Powerset<PSET>::refine_with_congruences(const Congruence_System& cgs) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::unconstrain(const Variable var) {
+  if (var.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -291,6 +374,9 @@ Pointset_Powerset<PSET>::unconstrain(const Variable var) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::unconstrain(const Variables_Set& vars) {
+  if (vars.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -303,6 +389,9 @@ Pointset_Powerset<PSET>::unconstrain(const Variables_Set& vars) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_space_dimensions_and_embed(dimension_type m) {
+  if (m > max_space_dimension() - space_dim) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -315,6 +404,9 @@ Pointset_Powerset<PSET>::add_space_dimensions_and_embed(dimension_type m) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_space_dimensions_and_project(dimension_type m) {
+  if (m > max_space_dimension() - space_dim) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -327,6 +419,9 @@ Pointset_Powerset<PSET>::add_space_dimensions_and_project(dimension_type m) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::remove_space_dimensions(const Variables_Set& vars) {
+  if (vars.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
+  }
   Pointset_Powerset& x = *this;
   Variables_Set::size_type num_removed = vars.size();
   if (num_removed > 0) {
@@ -344,6 +439,9 @@ template <typename PSET>
 void
 Pointset_Powerset<PSET>
 ::remove_higher_space_dimensions(dimension_type new_dimension) {
+  if (new_dimension > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: invalid prefix dimension.");
+  }
   Pointset_Powerset& x = *this;
   if (new_dimension < x.space_dim) {
     for (Sequence_iterator si = x.sequence.begin(),
@@ -387,6 +485,12 @@ template <typename PSET>
 void
 Pointset_Powerset<PSET>::expand_space_dimension(Variable var,
                                                 dimension_type m) {
+  if (var.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: invalid variable.");
+  }
+  if (m > max_space_dimension() - space_dim) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -400,6 +504,12 @@ template <typename PSET>
 void
 Pointset_Powerset<PSET>::fold_space_dimensions(const Variables_Set& vars,
                                                Variable dest) {
+  if (dest.space_dimension() > space_dim || vars.count(dest.id()) != 0) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: invalid fold destination.");
+  }
+  if (vars.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
+  }
   Pointset_Powerset& x = *this;
   Variables_Set::size_type num_folded = vars.size();
   if (num_folded > 0) {
@@ -417,15 +527,26 @@ void
 Pointset_Powerset<PSET>::affine_image(Variable var,
                                       const Linear_Expression& expr,
                                       Coefficient_traits::const_reference
-                                      denominator) {
+                                      denominator_arg) {
+  if (this->sequence.empty()) {
+    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator_arg == 0) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().affine_image(var, expr, denominator);
-    // Note that the underlying domain can apply conservative approximation:
-    // that is why it would not be correct to make the loss of reduction
-    // conditional on `var' and `expr'.
-    x.reduced = false;
+  Sequence_iterator si = x.sequence.begin();
+  const Sequence_iterator s_end = x.sequence.end();
+  if (si != s_end) {
+    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+    denominator = denominator_arg;
+    do {
+      si->pointset().affine_image(var, expr, denominator);
+      // Note that the underlying domain can apply conservative approximation:
+      // that is why it would not be correct to make the loss of reduction
+      // conditional on `var' and `expr'.
+      x.reduced = false;
+    } while (++si != s_end);
   }
   PPL_ASSERT_HEAVY(x.OK());
 }
@@ -435,15 +556,26 @@ void
 Pointset_Powerset<PSET>::affine_preimage(Variable var,
                                          const Linear_Expression& expr,
                                          Coefficient_traits::const_reference
-                                         denominator) {
+                                         denominator_arg) {
+  if (this->sequence.empty()) {
+    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator_arg == 0) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().affine_preimage(var, expr, denominator);
-    // Note that the underlying domain can apply conservative approximation:
-    // that is why it would not be correct to make the loss of reduction
-    // conditional on `var' and `expr'.
-    x.reduced = false;
+  Sequence_iterator si = x.sequence.begin();
+  const Sequence_iterator s_end = x.sequence.end();
+  if (si != s_end) {
+    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+    denominator = denominator_arg;
+    do {
+      si->pointset().affine_preimage(var, expr, denominator);
+      // Note that the underlying domain can apply conservative approximation:
+      // that is why it would not be correct to make the loss of reduction
+      // conditional on `var' and `expr'.
+      x.reduced = false;
+    } while (++si != s_end);
   }
   PPL_ASSERT_HEAVY(x.OK());
 }
@@ -455,6 +587,28 @@ Pointset_Powerset<PSET>
 ::generalized_affine_image(const Linear_Expression& lhs,
                            const Relation_Symbol relsym,
                            const Linear_Expression& rhs) {
+  if (this->sequence.empty()) {
+    if (lhs.space_dimension() > space_dim || rhs.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
+    }
+    if (relsym != EQUAL && relsym != LESS_OR_EQUAL
+        && relsym != GREATER_OR_EQUAL && relsym != LESS_THAN
+        && relsym != GREATER_THAN) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid relation.");
+    }
+    if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+      constexpr int admission = Implementation::Pointset_Powersets::
+        Strict_Affine_Admission<PSET>::value;
+      if constexpr (admission == 0) {
+        throw std::invalid_argument("PPL::Pointset_Powerset: strict relation unsupported.");
+      }
+      else if constexpr (admission < 0) {
+        PSET validation(1, EMPTY);
+        validation.generalized_affine_image(Linear_Expression(Variable(0)), relsym, Linear_Expression(0));
+      }
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -470,6 +624,28 @@ Pointset_Powerset<PSET>
 ::generalized_affine_preimage(const Linear_Expression& lhs,
                               const Relation_Symbol relsym,
                               const Linear_Expression& rhs) {
+  if (this->sequence.empty()) {
+    if (lhs.space_dimension() > space_dim || rhs.space_dimension() > space_dim) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
+    }
+    if (relsym != EQUAL && relsym != LESS_OR_EQUAL
+        && relsym != GREATER_OR_EQUAL && relsym != LESS_THAN
+        && relsym != GREATER_THAN) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid relation.");
+    }
+    if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+      constexpr int admission = Implementation::Pointset_Powersets::
+        Strict_Affine_Admission<PSET>::value;
+      if constexpr (admission == 0) {
+        throw std::invalid_argument("PPL::Pointset_Powerset: strict relation unsupported.");
+      }
+      else if constexpr (admission < 0) {
+        PSET validation(1, EMPTY);
+        validation.generalized_affine_preimage(Linear_Expression(Variable(0)), relsym, Linear_Expression(0));
+      }
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -485,12 +661,39 @@ Pointset_Powerset<PSET>
 ::generalized_affine_image(Variable var,
                            const Relation_Symbol relsym,
                            const Linear_Expression& expr,
-                           Coefficient_traits::const_reference denominator) {
+                           Coefficient_traits::const_reference denominator_arg) {
+  if (this->sequence.empty()) {
+    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator_arg == 0) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
+    }
+    if (relsym != EQUAL && relsym != LESS_OR_EQUAL
+        && relsym != GREATER_OR_EQUAL && relsym != LESS_THAN
+        && relsym != GREATER_THAN) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid relation.");
+    }
+    if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+      constexpr int admission = Implementation::Pointset_Powersets::
+        Strict_Affine_Admission<PSET>::value;
+      if constexpr (admission == 0) {
+        throw std::invalid_argument("PPL::Pointset_Powerset: strict relation unsupported.");
+      }
+      else if constexpr (admission < 0) {
+        PSET validation(1, EMPTY);
+        validation.generalized_affine_image(Variable(0), relsym, Linear_Expression(0), Coefficient_one());
+      }
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().generalized_affine_image(var, relsym, expr, denominator);
-    x.reduced = false;
+  Sequence_iterator si = x.sequence.begin();
+  const Sequence_iterator s_end = x.sequence.end();
+  if (si != s_end) {
+    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+    denominator = denominator_arg;
+    do {
+      si->pointset().generalized_affine_image(var, relsym, expr, denominator);
+      x.reduced = false;
+    } while (++si != s_end);
   }
   PPL_ASSERT_HEAVY(x.OK());
 }
@@ -502,12 +705,39 @@ Pointset_Powerset<PSET>
                               const Relation_Symbol relsym,
                               const Linear_Expression& expr,
                               Coefficient_traits::const_reference
-                              denominator) {
+                              denominator_arg) {
+  if (this->sequence.empty()) {
+    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator_arg == 0) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
+    }
+    if (relsym != EQUAL && relsym != LESS_OR_EQUAL
+        && relsym != GREATER_OR_EQUAL && relsym != LESS_THAN
+        && relsym != GREATER_THAN) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid relation.");
+    }
+    if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+      constexpr int admission = Implementation::Pointset_Powersets::
+        Strict_Affine_Admission<PSET>::value;
+      if constexpr (admission == 0) {
+        throw std::invalid_argument("PPL::Pointset_Powerset: strict relation unsupported.");
+      }
+      else if constexpr (admission < 0) {
+        PSET validation(1, EMPTY);
+        validation.generalized_affine_preimage(Variable(0), relsym, Linear_Expression(0), Coefficient_one());
+      }
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().generalized_affine_preimage(var, relsym, expr, denominator);
-    x.reduced = false;
+  Sequence_iterator si = x.sequence.begin();
+  const Sequence_iterator s_end = x.sequence.end();
+  if (si != s_end) {
+    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+    denominator = denominator_arg;
+    do {
+      si->pointset().generalized_affine_preimage(var, relsym, expr, denominator);
+      x.reduced = false;
+    } while (++si != s_end);
   }
   PPL_ASSERT_HEAVY(x.OK());
 }
@@ -519,12 +749,23 @@ Pointset_Powerset<PSET>
 ::bounded_affine_image(Variable var,
                        const Linear_Expression& lb_expr,
                        const Linear_Expression& ub_expr,
-                       Coefficient_traits::const_reference denominator) {
+                       Coefficient_traits::const_reference denominator_arg) {
+  if (this->sequence.empty()) {
+    if (var.space_dimension() > space_dim || lb_expr.space_dimension() > space_dim || ub_expr.space_dimension() > space_dim || denominator_arg == 0) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().bounded_affine_image(var, lb_expr, ub_expr, denominator);
-    x.reduced = false;
+  Sequence_iterator si = x.sequence.begin();
+  const Sequence_iterator s_end = x.sequence.end();
+  if (si != s_end) {
+    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+    denominator = denominator_arg;
+    do {
+      si->pointset().bounded_affine_image(var, lb_expr, ub_expr, denominator);
+      x.reduced = false;
+    } while (++si != s_end);
   }
   PPL_ASSERT_HEAVY(x.OK());
 }
@@ -535,13 +776,24 @@ Pointset_Powerset<PSET>
 ::bounded_affine_preimage(Variable var,
                           const Linear_Expression& lb_expr,
                           const Linear_Expression& ub_expr,
-                          Coefficient_traits::const_reference denominator) {
+                          Coefficient_traits::const_reference denominator_arg) {
+  if (this->sequence.empty()) {
+    if (var.space_dimension() > space_dim || lb_expr.space_dimension() > space_dim || ub_expr.space_dimension() > space_dim || denominator_arg == 0) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().bounded_affine_preimage(var, lb_expr, ub_expr,
-                                          denominator);
-    x.reduced = false;
+  Sequence_iterator si = x.sequence.begin();
+  const Sequence_iterator s_end = x.sequence.end();
+  if (si != s_end) {
+    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+    denominator = denominator_arg;
+    do {
+      si->pointset().bounded_affine_preimage(var, lb_expr, ub_expr,
+                                            denominator);
+      x.reduced = false;
+    } while (++si != s_end);
   }
   PPL_ASSERT_HEAVY(x.OK());
 }
@@ -685,6 +937,9 @@ Pointset_Powerset<PSET>::constrains(Variable var) const {
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::is_disjoint_from(const Pointset_Powerset& y) const {
+  if (space_dim != y.space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
+  }
   const Pointset_Powerset& x = *this;
   for (Sequence_const_iterator si = x.sequence.begin(),
          x_s_end = x.sequence.end(); si != x_s_end; ++si) {
@@ -705,6 +960,9 @@ void
 Pointset_Powerset<PSET>
 ::drop_some_non_integer_points(const Variables_Set& vars,
                                Complexity_Class complexity) {
+  if (vars.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -827,6 +1085,9 @@ Pointset_Powerset<PSET>
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::contains(const Pointset_Powerset& y) const {
+  if (space_dim != y.space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
+  }
   const Pointset_Powerset& x = *this;
   for (Sequence_const_iterator si = y.sequence.begin(),
          y_s_end = y.sequence.end(); si != y_s_end; ++si) {
@@ -851,6 +1112,9 @@ Pointset_Powerset<PSET>::contains(const Pointset_Powerset& y) const {
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::strictly_contains(const Pointset_Powerset& y) const {
+  if (space_dim != y.space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
+  }
   /* omega reduction ensures that a disjunct of y cannot be strictly
      contained in one disjunct and also contained but not strictly
      contained in another disjunct of *this */
@@ -879,6 +1143,9 @@ template <typename PSET>
 template <typename Cons_or_Congr>
 Poly_Con_Relation
 Pointset_Powerset<PSET>::relation_with_aux(const Cons_or_Congr& c) const {
+  if (c.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+  }
   const Pointset_Powerset& x = *this;
 
   /* *this is included in c if every disjunct is included in c */
@@ -926,7 +1193,8 @@ Pointset_Powerset<PSET>::relation_with_aux(const Cons_or_Congr& c) const {
   if (is_disjoint) {
     result = result && Poly_Con_Relation::is_disjoint();
   }
-  if (is_strictly_intersecting || (included_once && disjoint_once)) {
+  if (is_strictly_intersecting
+      || (included_once && disjoint_once && !is_included && !is_disjoint)) {
     result = result && Poly_Con_Relation::strictly_intersects();
   }
   if (saturates) {
@@ -938,6 +1206,9 @@ Pointset_Powerset<PSET>::relation_with_aux(const Cons_or_Congr& c) const {
 template <typename PSET>
 Poly_Gen_Relation
 Pointset_Powerset<PSET>::relation_with(const Generator& g) const {
+  if (g.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+  }
   const Pointset_Powerset& x = *this;
 
   for (Sequence_const_iterator si = x.sequence.begin(),
@@ -955,6 +1226,9 @@ template <typename PSET>
 bool
 Pointset_Powerset<PSET>
 ::bounds_from_above(const Linear_Expression& expr) const {
+  if (expr.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+  }
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
   for (Sequence_const_iterator si = x.sequence.begin(),
@@ -970,6 +1244,9 @@ template <typename PSET>
 bool
 Pointset_Powerset<PSET>
 ::bounds_from_below(const Linear_Expression& expr) const {
+  if (expr.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+  }
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
   for (Sequence_const_iterator si = x.sequence.begin(),
@@ -987,6 +1264,9 @@ Pointset_Powerset<PSET>::maximize(const Linear_Expression& expr,
                                   Coefficient& sup_n,
                                   Coefficient& sup_d,
                                   bool& maximum) const {
+  if (expr.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+  }
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
   if (x.is_empty()) {
@@ -1046,6 +1326,9 @@ Pointset_Powerset<PSET>::maximize(const Linear_Expression& expr,
                                   Coefficient& sup_d,
                                   bool& maximum,
                                   Generator& g) const {
+  if (expr.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+  }
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
   if (x.is_empty()) {
@@ -1114,6 +1397,9 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
                                   Coefficient& inf_n,
                                   Coefficient& inf_d,
                                   bool& minimum) const {
+  if (expr.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+  }
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
   if (x.is_empty()) {
@@ -1174,6 +1460,9 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
                                   Coefficient& inf_d,
                                   bool& minimum,
                                   Generator& g) const {
+  if (expr.space_dimension() > space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
+  }
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
   if (x.is_empty()) {
@@ -1258,6 +1547,13 @@ Pointset_Powerset<PSET>::wrap_assign(const Variables_Set& vars,
                                      const Constraint_System* cs_p,
                                      unsigned complexity_threshold,
                                      bool wrap_individually) {
+  if (this->sequence.empty()) {
+    if (vars.space_dimension() > space_dim
+        || (cs_p != nullptr && cs_p->space_dimension() > space_dim)) {
+      throw std::invalid_argument("PPL::Pointset_Powerset: invalid wrapping dimensions.");
+    }
+    return;
+  }
   Pointset_Powerset& x = *this;
   for (Sequence_iterator si = x.sequence.begin(),
          s_end = x.sequence.end(); si != s_end; ++si) {
@@ -1591,6 +1887,7 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
   swap(x, x_hull_singleton);
 }
 
+/*! @satisfies PPL-SPEC-001431 */
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::ascii_dump(std::ostream& s) const {
@@ -1618,7 +1915,8 @@ Pointset_Powerset<PSET>::ascii_load(std::istream& s) {
 
   size_type sz;
 
-  if (!(s >> sz)) {
+  s >> std::ws;
+  if (s.peek() == '-' || !(s >> sz)) {
     return false;
   }
 
@@ -1626,14 +1924,17 @@ Pointset_Powerset<PSET>::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> x.space_dim)) {
+  dimension_type loaded_dimension;
+  s >> std::ws;
+  if (s.peek() == '-' || !(s >> loaded_dimension)
+      || loaded_dimension > max_space_dimension()) {
     return false;
   }
 
-  Pointset_Powerset new_x(x.space_dim, EMPTY);
+  Pointset_Powerset new_x(loaded_dimension, EMPTY);
   while (sz-- > 0) {
     PSET ph;
-    if (!ph.ascii_load(s)) {
+    if (!ph.ascii_load(s) || ph.space_dimension() != loaded_dimension) {
       return false;
     }
     new_x.add_disjunct(ph);
@@ -1696,7 +1997,9 @@ linear_partition_aux(const Constraint& c,
 } // namespace Implementation
 
 
-/*! \relates Pointset_Powerset */
+/*! \ingroup PPL_CXX_interface
+    @satisfies PPL-SPEC-001429
+*/
 template <typename PSET>
 std::pair<PSET, Pointset_Powerset<NNC_Polyhedron> >
 linear_partition(const PSET& p, const PSET& q) {

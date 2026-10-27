@@ -1,0 +1,489 @@
+[DOCUMENT]
+TITLE: C++ product affine
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001452
+TITLE: Componentwise product image
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``affine_image`` shall apply the base transfer relation described in
+[LINK: PPL-SPEC-001413] to both components and mark reduction unknown.
+The resulting intersection shall soundly contain the image of the old
+product intersection. Component transfer exactness alone shall not promise
+exactness of the product relation, because independently witnessed outcomes
+can lose cross-component correlation.
+
+Both components shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from either component's constraints, generators,
+divisor or inhomogeneous term. The first component mutation shall not change
+what denominator is passed to the second. Component dimension, relation-symbol
+and topology admission shall apply, including the stated
+``std::invalid_argument`` conditions.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void affine_image(Variable, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+A componentwise relation is sound only if it uses one common entry relation; it can still overapproximate the intersection transfer.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent component operations, borrow from either component, cover constraint/generator origins, signs and invalid arguments, and check concrete source/successor inclusion.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/affineborrow1.cc``; ``tests/Partially_Reduced_Product/affineimage1.cc``; ``tests/Partially_Reduced_Product/boundedaffineimage1.cc``; ``tests/Partially_Reduced_Product/generalizedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001453
+TITLE: Componentwise product preimage
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``affine_preimage`` shall apply the base transfer relation described in
+[LINK: PPL-SPEC-001414] to both components and mark reduction unknown.
+The resulting intersection shall soundly contain the preimage of the old
+product intersection. Component transfer exactness alone shall not promise
+exactness of the product relation, because independently witnessed outcomes
+can lose cross-component correlation.
+
+Both components shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from either component's constraints, generators,
+divisor or inhomogeneous term. The first component mutation shall not change
+what denominator is passed to the second. Component dimension, relation-symbol
+and topology admission shall apply, including the stated
+``std::invalid_argument`` conditions.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void affine_preimage(Variable, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+A componentwise relation is sound only if it uses one common entry relation; it can still overapproximate the intersection transfer.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent component operations, borrow from either component, cover constraint/generator origins, signs and invalid arguments, and check concrete source/successor inclusion.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/affineborrow1.cc``; ``tests/Partially_Reduced_Product/affineimage1.cc``; ``tests/Partially_Reduced_Product/boundedaffineimage1.cc``; ``tests/Partially_Reduced_Product/generalizedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001454
+TITLE: Componentwise product generalized image
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``generalized_affine_image`` shall apply the base transfer relation described in
+[LINK: PPL-SPEC-001415] to both components and mark reduction unknown.
+The resulting intersection shall soundly contain the generalized image of the old
+product intersection. Component transfer exactness alone shall not promise
+exactness of the product relation, because independently witnessed outcomes
+can lose cross-component correlation.
+
+Both components shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from either component's constraints, generators,
+divisor or inhomogeneous term. The first component mutation shall not change
+what denominator is passed to the second. Component dimension, relation-symbol
+and topology admission shall apply, including the stated
+``std::invalid_argument`` conditions.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void generalized_affine_image(Variable, Relation_Symbol, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+A componentwise relation is sound only if it uses one common entry relation; it can still overapproximate the intersection transfer.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent component operations, borrow from either component, cover constraint/generator origins, signs and invalid arguments, and check concrete source/successor inclusion.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/affineborrow1.cc``; ``tests/Partially_Reduced_Product/affineimage1.cc``; ``tests/Partially_Reduced_Product/boundedaffineimage1.cc``; ``tests/Partially_Reduced_Product/generalizedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001455
+TITLE: Componentwise product generalized preimage
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``generalized_affine_preimage`` shall apply the base transfer relation described in
+[LINK: PPL-SPEC-001416] to both components and mark reduction unknown.
+The resulting intersection shall soundly contain the generalized preimage of the old
+product intersection. Component transfer exactness alone shall not promise
+exactness of the product relation, because independently witnessed outcomes
+can lose cross-component correlation.
+
+Both components shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from either component's constraints, generators,
+divisor or inhomogeneous term. The first component mutation shall not change
+what denominator is passed to the second. Component dimension, relation-symbol
+and topology admission shall apply, including the stated
+``std::invalid_argument`` conditions.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void generalized_affine_preimage(Variable, Relation_Symbol, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+A componentwise relation is sound only if it uses one common entry relation; it can still overapproximate the intersection transfer.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent component operations, borrow from either component, cover constraint/generator origins, signs and invalid arguments, and check concrete source/successor inclusion.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/affineborrow1.cc``; ``tests/Partially_Reduced_Product/affineimage1.cc``; ``tests/Partially_Reduced_Product/boundedaffineimage1.cc``; ``tests/Partially_Reduced_Product/generalizedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001456
+TITLE: Componentwise product bounded image
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``bounded_affine_image`` shall apply the base transfer relation described in
+[LINK: PPL-SPEC-001417] to both components and mark reduction unknown.
+The resulting intersection shall soundly contain the bounded image of the old
+product intersection. Component transfer exactness alone shall not promise
+exactness of the product relation, because independently witnessed outcomes
+can lose cross-component correlation.
+
+Both components shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from either component's constraints, generators,
+divisor or inhomogeneous term. The first component mutation shall not change
+what denominator is passed to the second. Component dimension, relation-symbol
+and topology admission shall apply, including the stated
+``std::invalid_argument`` conditions.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void bounded_affine_image(Variable, const Linear_Expression&, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+A componentwise relation is sound only if it uses one common entry relation; it can still overapproximate the intersection transfer.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent component operations, borrow from either component, cover constraint/generator origins, signs and invalid arguments, and check concrete source/successor inclusion.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/affineborrow1.cc``; ``tests/Partially_Reduced_Product/affineimage1.cc``; ``tests/Partially_Reduced_Product/boundedaffineimage1.cc``; ``tests/Partially_Reduced_Product/generalizedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001457
+TITLE: Componentwise product bounded preimage
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``bounded_affine_preimage`` shall apply the base transfer relation described in
+[LINK: PPL-SPEC-001418] to both components and mark reduction unknown.
+The resulting intersection shall soundly contain the bounded preimage of the old
+product intersection. Component transfer exactness alone shall not promise
+exactness of the product relation, because independently witnessed outcomes
+can lose cross-component correlation.
+
+Both components shall use the same nonzero denominator value supplied at entry,
+even when it is borrowed from either component's constraints, generators,
+divisor or inhomogeneous term. The first component mutation shall not change
+what denominator is passed to the second. Component dimension, relation-symbol
+and topology admission shall apply, including the stated
+``std::invalid_argument`` conditions.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void bounded_affine_preimage(Variable, const Linear_Expression&, const Linear_Expression&,
+                    Coefficient_traits::const_reference=Coefficient_one());
+<<<
+RATIONALE: >>>
+A componentwise relation is sound only if it uses one common entry relation; it can still overapproximate the intersection transfer.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare independent component operations, borrow from either component, cover constraint/generator origins, signs and invalid arguments, and check concrete source/successor inclusion.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/affineborrow1.cc``; ``tests/Partially_Reduced_Product/affineimage1.cc``; ``tests/Partially_Reduced_Product/boundedaffineimage1.cc``; ``tests/Partially_Reduced_Product/generalizedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001458
+TITLE: Product expression-to-expression affine relations
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Expression overloads shall apply the base generalized relation in
+[LINK: PPL-SPEC-001419] to each component and mark reduction unknown. The
+resulting intersection shall soundly contain the corresponding image or
+preimage of the old product intersection, with no extra precision claim based
+only on component exactness. Overlapping expression supports, admissible
+relation symbols, dimensions and topology shall follow both component
+contracts.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void generalized_affine_image(const Linear_Expression&, Relation_Symbol, const Linear_Expression&);
+   void generalized_affine_preimage(const Linear_Expression&, Relation_Symbol, const Linear_Expression&);
+<<<
+RATIONALE: >>>
+Independent component witnesses can lose correlations even for exact base relations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check shared/disjoint variable supports, constants, componentwise equivalence and sound concrete relation samples.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/generalizedaffineimage1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: add_congruence().
+/*!
+ * @verifies PPL-SPEC-001408
+ */
 bool
 add_single_congruences_preserves_nonempty_disjunct() {
   Variable x(0);
@@ -39,6 +42,9 @@ add_single_congruences_preserves_nonempty_disjunct() {
 }
 
 // Powerset of C polyhedra: add_congruences().
+/*!
+ * @verifies PPL-SPEC-001408
+ */
 bool
 add_congruence_system_detects_inconsistent_equalities() {
   Variable x(0);

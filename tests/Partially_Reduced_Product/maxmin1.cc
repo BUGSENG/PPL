@@ -30,6 +30,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // Empty. maximize() and minimize()
+/*!
+ * @verifies PPL-SPEC-001446
+ */
 bool
 empty_product_has_no_extrema() {
   Product prp(7, EMPTY);
@@ -47,6 +50,9 @@ empty_product_has_no_extrema() {
 }
 
 // Zero dimension empty.
+/*!
+ * @verifies PPL-SPEC-001446
+ */
 bool
 zero_dimensional_empty_product_has_no_extrema() {
   Product prp(0, EMPTY);
@@ -66,6 +72,9 @@ zero_dimensional_empty_product_has_no_extrema() {
 }
 
 // Zero dimension universe.
+/*!
+ * @verifies PPL-SPEC-001446
+ */
 bool
 zero_dimensional_universe_has_constant_extrema() {
   Product prp(0);
@@ -84,6 +93,9 @@ zero_dimensional_universe_has_constant_extrema() {
 }
 
 // Point.
+/*!
+ * @verifies PPL-SPEC-001446
+ */
 bool
 rational_singleton_product_has_exact_extrema_and_witnesses() {
   Variable A(0);
@@ -125,6 +137,9 @@ rational_singleton_product_has_exact_extrema_and_witnesses() {
 }
 
 // only one component is bounded.
+/*!
+ * @verifies PPL-SPEC-001446
+ */
 bool
 single_bounded_component_supplies_product_extrema() {
   Variable A(0);
@@ -165,6 +180,9 @@ single_bounded_component_supplies_product_extrema() {
 }
 
 // Line and neither component is bounded.
+/*!
+ * @verifies PPL-SPEC-001446
+ */
 bool
 free_coordinate_line_makes_product_objective_unbounded() {
   Variable A(0);
@@ -196,6 +214,9 @@ free_coordinate_line_makes_product_objective_unbounded() {
 }
 
 // only one component is strictly bounded.
+/*!
+ * @verifies PPL-SPEC-001446
+ */
 bool
 strict_component_endpoints_are_not_attained() {
   Variable A(0);

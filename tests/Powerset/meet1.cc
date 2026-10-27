@@ -24,6 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: meet_assign().
+/*!
+ * @verifies PPL-SPEC-001385
+ * @verifies PPL-SPEC-001390
+ */
 bool
 polyhedral_disjunction_meet_entails_covering_interval() {
   Variable x(0);
@@ -55,6 +59,10 @@ polyhedral_disjunction_meet_entails_covering_interval() {
 }
 
 // Powerset of boxes: meet_assign().
+/*!
+ * @verifies PPL-SPEC-001385
+ * @verifies PPL-SPEC-001390
+ */
 bool
 box_disjunction_meet_entails_covering_interval() {
   Variable x(0);

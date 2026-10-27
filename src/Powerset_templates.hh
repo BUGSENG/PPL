@@ -102,9 +102,7 @@ Powerset<D>::omega_reduce() const {
       ++xi;
     }
     if (abandon_expensive_computations != nullptr && xi != x.end()) {
-      // Hurry up!
-      x.collapse(xi.base);
-      break;
+      maybe_abandon();
     }
   }
   reduced = true;

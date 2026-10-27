@@ -29,6 +29,10 @@ namespace {
 
 // Powerset of C polyhedra: add_space_dimensions_and_embed(),
 // add_space_dimensions_and_project().
+/*!
+ * @verifies PPL-SPEC-001420
+ * @verifies PPL-SPEC-001421
+ */
 bool
 extend_powerset_dimensions_by_embedding_and_projection() {
   Variable x(0);
@@ -72,6 +76,10 @@ extend_powerset_dimensions_by_embedding_and_projection() {
 }
 
 // Powerset of C polyhedra: remove_higher_space_dimensions().
+/*!
+ * @verifies PPL-SPEC-001420
+ * @verifies PPL-SPEC-001421
+ */
 bool
 repeat_powerset_embedding_and_projection_dimension_checks() {
   Variable x(0);
@@ -115,6 +123,9 @@ repeat_powerset_embedding_and_projection_dimension_checks() {
 }
 
 // Powerset of C polyhedra: remove_space_dimensions().
+/*!
+ * @verifies PPL-SPEC-001421
+ */
 bool
 remove_selected_powerset_coordinates() {
   Variable x(0);
@@ -145,6 +156,9 @@ remove_selected_powerset_coordinates() {
 }
 
 // Powerset of C polyhedra: expand_space_dimension().
+/*!
+ * @verifies PPL-SPEC-001422
+ */
 bool
 expand_powerset_coordinate_and_affine_dimension() {
   Variable x(0);
@@ -171,6 +185,9 @@ expand_powerset_coordinate_and_affine_dimension() {
 }
 
 // Powerset of C polyhedra: fold_space_dimensions().
+/*!
+ * @verifies PPL-SPEC-001422
+ */
 bool
 fold_powerset_coordinates_and_affine_dimension() {
   Variable x(0);

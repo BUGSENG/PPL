@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of polyhedra: affine_image().
+/*!
+ * @verifies PPL-SPEC-001413
+ */
 bool
 affine_image_distributes_over_closed_disjuncts() {
   Variable x(0);
@@ -69,6 +72,9 @@ affine_image_distributes_over_closed_disjuncts() {
 }
 
 // Powerset of boxes: affine_image() and intersection_assign().
+/*!
+ * @verifies PPL-SPEC-001413
+ */
 bool
 affine_image_then_box_intersection_matches_literal_interval() {
   Variable x(0);
@@ -108,6 +114,9 @@ affine_image_then_box_intersection_matches_literal_interval() {
 }
 
 // Powerset of Boxes: affine_image().
+/*!
+ * @verifies PPL-SPEC-001413
+ */
 bool
 correlated_box_affine_image_remains_consistent() {
   Variable x(0);
@@ -138,6 +147,10 @@ correlated_box_affine_image_remains_consistent() {
 //                          const Linear_Expression&,
 //                          Relation_Symbol relsym,
 //                          const Linear_Expression&).
+/*!
+ * @verifies PPL-SPEC-001415
+ * @verifies PPL-SPEC-001419
+ */
 bool
 expression_generalized_image_distributes_over_disjuncts() {
   Variable x(0);
@@ -185,6 +198,9 @@ expression_generalized_image_distributes_over_disjuncts() {
 //                          Relation_Symbol relsym,
 //                          const Linear_Expression&,
 //                          Coefficient_traits::const_reference)..
+/*!
+ * @verifies PPL-SPEC-001417
+ */
 bool
 bounded_affine_image_distributes_over_disjuncts() {
   Variable x(0);

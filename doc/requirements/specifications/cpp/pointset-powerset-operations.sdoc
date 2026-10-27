@@ -1,0 +1,488 @@
+[DOCUMENT]
+TITLE: C++ pointset powerset operations
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001407
+TITLE: Lifted constraint addition and refinement
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Constraint addition and refinement shall apply the corresponding base
+operation to every disjunct, retaining union semantics and marking reduction
+unknown. Exact addition shall intersect each disjunct with the admitted
+constraint conjunction. Refinement shall preserve every point satisfying the
+input conjunction and satisfy the base precision guarantee, possibly ignoring
+unsupported restrictions. Topology and dimension rejection shall follow the
+base operation, including ``std::invalid_argument`` for incompatible inputs.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void add_constraint(const Constraint&); void add_constraints(const Constraint_System&);
+   void refine_with_constraint(const Constraint&);
+   void refine_with_constraints(const Constraint_System&);
+<<<
+RATIONALE: >>>
+Intersection with a conjunction distributes over disjunction, while refinement may approximate at base level.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check strict boundaries, equalities, contradictions, unsupported base rows, empty/nonempty collections and invalid arguments.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/addconstraints1.cc``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/gridprimaryoperations1.cc``; ``tests/Powerset/refinewith1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001408
+TITLE: Lifted congruence addition and refinement
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Congruence addition and refinement shall apply the corresponding base
+operation to every disjunct, preserving union semantics and marking reduction
+unknown. Exact addition shall intersect with the admitted congruence
+conjunction; refinement shall be sound with the base precision guarantee.
+Proper modular restrictions shall not be converted into affine equalities.
+Dimension or unsupported exact-addition admission shall follow the base
+exception contract.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void add_congruence(const Congruence&); void add_congruences(const Congruence_System&);
+   void refine_with_congruence(const Congruence&);
+   void refine_with_congruences(const Congruence_System&);
+<<<
+RATIONALE: >>>
+Congruences represent residue classes, so interpreting a proper congruence as equality would discard valid points.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check residue classes, equality congruences, contradictory/tautological rows, approximate refinement and dimensional errors.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/addcongruences1.cc``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/gridprimaryoperations1.cc``; ``tests/Powerset/refinewith1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000421
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001409
+TITLE: Lifted cylindrification
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``unconstrain`` shall cylindrify each disjunct in the selected
+coordinates while retaining ambient dimension and mark reduction unknown.
+The resulting union shall have the base operation's exactness and arithmetic
+guarantees. An empty variable set shall preserve the value. Out-of-range
+variables shall throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void unconstrain(Variable);
+   void unconstrain(const Variables_Set&);
+<<<
+RATIONALE: >>>
+Existential projection followed by unconstrained embedding distributes over finite unions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check relational disjuncts, scalar/set overload agreement, empty variable sets and invalid dimensions.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/contractvalues1.cc``; ``tests/Powerset/gridprimaryoperations1.cc``; ``tests/Powerset/spacedims1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000443
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001410
+TITLE: Lifted pointset-powerset intersection
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Intersection shall collect all pairwise base intersections of the
+reduced operands, discarding bottom results. It shall represent exact union
+intersection when the base intersection is exact and otherwise inherit its
+soundness and precision. Self-intersection shall be supported. Operands shall
+have the same ambient dimension; mismatch shall throw
+``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void intersection_assign(const Pointset_Powerset&);
+<<<
+RATIONALE: >>>
+Every point in the intersection belongs to a pair of input disjuncts.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check cross-pair rather than positional overlap, empty operands, self-intersection and mismatched dimensions.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/intersection1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001411
+TITLE: Pointset-powerset set difference
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Difference shall subtract each subtrahend disjunct successively.
+For NNC polyhedra, exact polyhedral partitions shall represent exact set
+difference, including excluded boundaries. Other supported convex bases shall
+convert through NNC partitions and inherit conversion precision. Grid
+subtraction shall return exact finite-coset residues when representable and
+otherwise a sound finite overapproximation. Empty subtraction shall preserve
+the minuend; self-subtraction shall give empty. Ambient dimensions shall agree
+or ``std::invalid_argument`` shall be thrown.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void difference_assign(const Pointset_Powerset&);
+<<<
+RATIONALE: >>>
+Finite disjunction can preserve nonconvex residues that a single convex base element cannot represent.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check interior holes, boundary subtraction, multiple subtrahends, grid finite/infinite residue cases and self-subtraction.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/difference1.cc``; ``tests/Powerset/gridpartition1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001412
+TITLE: Meet-preserving powerset context simplification
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Context simplification shall preserve the represented intersection with
+``y`` and leave no more disjuncts than the reduced original receiver. Disjuncts
+disjoint from the context may be removed; the result need not contain the
+original union outside that context. A false return shall establish empty
+intersection, while true need not establish nonemptiness for approximate base
+simplification. Empty receiver or context shall produce a false return.
+Dimension mismatch shall throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   bool simplify_using_context_assign(const Pointset_Powerset&);
+<<<
+RATIONALE: >>>
+Preservation inside a context allows dropping irrelevant disjuncts and relaxing relevant ones.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check singleton and multiple contexts, empty intersections, cardinality, and independent before/after intersection equality.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/simplifyusingcontext1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001424
+TITLE: Powerset topological closure and time elapse
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Topological closure shall close every disjunct; for a finite collection
+of exact base closures the result shall be the exact closure of the union.
+Time elapse shall collect all pairwise base time-elapse results, denoting the
+corresponding union of :math:`p+t v` for admitted states, velocities and
+:math:`t\ge0`, with the base precision contract. Empty state or velocity
+collections shall follow the base time-elapse semantics. Dimension-incompatible
+time operands shall throw ``std::invalid_argument``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void topological_closure_assign();
+   void time_elapse_assign(const Pointset_Powerset&);
+<<<
+RATIONALE: >>>
+Closure distributes over finite unions, while velocities require a cross-product lifting.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check open boundary closure, zero/nonzero velocities, separated disjunct pairs, empty inputs and base approximation.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/closure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001425
+TITLE: Powerset integer restriction and wrapping
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Integer restriction shall apply the selected base tightening to each
+disjunct, preserve all points integral in the selected coordinates and retain
+a subset of the old union; no optimality shall be promised. Wrapping shall
+apply the base bounded-integer conversion to every disjunct with the supplied
+width, representation, overflow mode, optional constraints and precision
+controls. It shall inherit [LINK: PPL-SPEC-001041] and base wrapping semantics,
+including sound overflow behavior and variable/constraint admission. Reduction
+shall become unknown after either operation.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Pointset_Powerset`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void drop_some_non_integer_points(Complexity_Class=ANY_COMPLEXITY);
+   void drop_some_non_integer_points(const Variables_Set&, Complexity_Class=ANY_COMPLEXITY);
+   void wrap_assign(const Variables_Set&, Bounded_Integer_Type_Width,
+                    Bounded_Integer_Type_Representation, Bounded_Integer_Type_Overflow,
+                    const Constraint_System* = nullptr, unsigned=16, bool=true);
+<<<
+RATIONALE: >>>
+Disjunction must retain all selected integral states and all admitted wrapped outcomes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check fractional disjuncts, selected versus all coordinates and small-width modular/undefined/impossible overflow controls.
+<<<
+SOURCE: >>>
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/contractvalues1.cc``; ``tests/Powerset/gridprimaryoperations1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

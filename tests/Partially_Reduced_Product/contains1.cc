@@ -33,6 +33,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // contains()
+/*!
+ * @verifies PPL-SPEC-001447
+ */
 bool
 product_containment_combines_bounds_and_modular_information() {
   Variable A(0);
@@ -65,6 +68,9 @@ product_containment_combines_bounds_and_modular_information() {
 }
 
 // strictly_contains()
+/*!
+ * @verifies PPL-SPEC-001447
+ */
 bool
 strict_product_containment_distinguishes_equal_components() {
   Variable A(0);

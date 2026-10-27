@@ -30,6 +30,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // upper_bound_assign(prp2)
+/*!
+ * @verifies PPL-SPEC-001450
+ */
 bool
 product_join_combines_coordinate_bounds_and_period() {
   Variable A(0);
@@ -61,6 +64,9 @@ product_join_combines_coordinate_bounds_and_period() {
 
 // upper_bound_assign(cp2)
 // The first product is empty and the second a single point in 1D
+/*!
+ * @verifies PPL-SPEC-001450
+ */
 bool
 joining_latent_empty_product_with_singleton_returns_singleton() {
   Variable A(0);
@@ -90,6 +96,9 @@ joining_latent_empty_product_with_singleton_returns_singleton() {
 }
 
 // upper_bound_assign_if_exact()
+/*!
+ * @verifies PPL-SPEC-001450
+ */
 bool
 exact_product_join_preserves_shared_coordinate_equality() {
   Variable A(0);
@@ -118,6 +127,9 @@ exact_product_join_preserves_shared_coordinate_equality() {
 }
 
 // upper_bound_assign_if_exact()
+/*!
+ * @verifies PPL-SPEC-001450
+ */
 bool
 exact_product_join_handles_reduced_empty_components() {
   Variable A(0);

@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Constructs the powerset of polyhedra from an octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 octagonal_halfstrip_converts_to_polyhedral_powerset() {
   Variable x(0);
@@ -52,6 +55,9 @@ octagonal_halfstrip_converts_to_polyhedral_powerset() {
 }
 
 // Constructs the powerset of polyhedra from an empty octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_octagon_converts_to_empty_polyhedral_powerset() {
   Variable x(0);
@@ -69,6 +75,9 @@ empty_octagon_converts_to_empty_polyhedral_powerset() {
 }
 
 // Constructs the powerset of polyhedra from a powerset of octagonal shapes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 octagonal_powerset_converts_to_polyhedral_equalities() {
   Variable x(0);
@@ -100,6 +109,9 @@ octagonal_powerset_converts_to_polyhedral_equalities() {
 }
 
 // Constructs the powerset of bd shapes from an octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 octagonal_shape_converts_to_bd_interval_hull() {
   Variable x(0);
@@ -127,6 +139,9 @@ octagonal_shape_converts_to_bd_interval_hull() {
 }
 
 // Constructs the powerset of bd shapes from an empty octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_octagon_converts_to_empty_bd_powerset() {
   Variable x(0);
@@ -144,6 +159,9 @@ empty_octagon_converts_to_empty_bd_powerset() {
 }
 
 // Constructs the powerset of bd shapes from a powerset of octagonal shapes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 octagonal_singleton_powerset_converts_to_bd_powerset() {
   Variable x(0);
@@ -175,6 +193,9 @@ octagonal_singleton_powerset_converts_to_bd_powerset() {
 }
 
 // Constructs the powerset of octagonal_shapes from an octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 wrap_octagonal_shape_as_single_disjunct() {
   Variable x(0);
@@ -204,6 +225,9 @@ wrap_octagonal_shape_as_single_disjunct() {
 }
 
 // Constructs the powerset of octagonal_shapes from an empty octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_octagon_converts_to_empty_octagonal_powerset() {
   Variable x(0);
@@ -222,6 +246,9 @@ empty_octagon_converts_to_empty_octagonal_powerset() {
 
 // Constructs the powerset of octagonal_shapes from a powerset of
 // octagonal_shapes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 copy_octagonal_powerset_preserves_bounds() {
   Variable x(0);
@@ -253,6 +280,9 @@ copy_octagonal_powerset_preserves_bounds() {
 }
 
 // Constructs the powerset of boxes from an octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 octagonal_relations_convert_to_box_hull() {
   Variable x(0);
@@ -283,6 +313,9 @@ octagonal_relations_convert_to_box_hull() {
 }
 
 // Constructs the powerset of boxes from an empty octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_octagon_converts_to_empty_box_powerset() {
   Variable x(0);
@@ -300,6 +333,9 @@ empty_octagon_converts_to_empty_box_powerset() {
 }
 
 // Constructs the powerset of boxes from a powerset of octagonal shapes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 octagonal_singleton_powerset_converts_to_box_powerset() {
   Variable x(0);
@@ -331,6 +367,9 @@ octagonal_singleton_powerset_converts_to_box_powerset() {
 }
 
 // Constructs the powerset of grids from an octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 octagonal_relations_convert_to_grid_affine_hull() {
   Variable x(0);
@@ -358,6 +397,9 @@ octagonal_relations_convert_to_grid_affine_hull() {
 }
 
 // Constructs the powerset of grids from an empty octagonal shape.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_octagon_converts_to_empty_grid_powerset() {
   Variable x(0);
@@ -375,6 +417,9 @@ empty_octagon_converts_to_empty_grid_powerset() {
 }
 
 // Constructs the powerset of grids from a powerset of octagonal shapes.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 octagonal_singleton_powerset_converts_to_grid_powerset() {
   Variable x(0);

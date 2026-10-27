@@ -33,6 +33,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 namespace {
 
 // Copy constructor.
+/*!
+ * @verifies PPL-SPEC-001435
+ */
 bool
 copy_direct_product_preserves_relational_equality() {
   Variable A(0);
@@ -51,6 +54,9 @@ copy_direct_product_preserves_relational_equality() {
   return ok && dp.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001435
+ */
 bool
 convert_direct_product_to_constraints_reduced_product() {
   Variable A(0);
@@ -76,6 +82,9 @@ typedef Domain_Product<Grid, TBox>::Constraints_Product Grid_TBox;
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product NNCPoly_Grid;
 
 // Copy constructor.
+/*!
+ * @verifies PPL-SPEC-001435
+ */
 bool
 complexity_limited_product_copy_preserves_bounds() {
   Variable A(0);
@@ -103,6 +112,9 @@ complexity_limited_product_copy_preserves_bounds() {
 }
 
 // Constructing an NNCPoly_Grid from a TBox_Grid.
+/*!
+ * @verifies PPL-SPEC-001435
+ */
 bool
 convert_box_grid_product_to_polyhedron_grid() {
   Variable A(0);
@@ -133,6 +145,9 @@ convert_box_grid_product_to_polyhedron_grid() {
 }
 
 // Constructing an NNCPoly_Grid from a Grid_TBox.
+/*!
+ * @verifies PPL-SPEC-001435
+ */
 bool
 convert_reversed_grid_box_product_to_polyhedron_grid() {
   Variable A(0);

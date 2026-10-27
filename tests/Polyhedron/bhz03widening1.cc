@@ -122,6 +122,9 @@ aux3_bhz_disjunctive_chain_stabilizes(std::ostream& s, const Variable v) {
   s << char('x' + v.id());
 }
 
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 bhz_disjunctive_chain_stabilizes() {
   // Install the alternate output function.
@@ -152,6 +155,9 @@ bhz_disjunctive_chain_stabilizes() {
   return converged;
 }
 
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 bhz_widening_covers_staggered_segments() {
   Variable A(0);
@@ -194,6 +200,9 @@ bhz_widening_covers_staggered_segments() {
   return P.geometrically_covers(old_P) && P.geometrically_covers(Q);
 }
 
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 bhz_widening_adds_expected_residual_disjunct() {
   Variable X(0);
@@ -352,6 +361,9 @@ aux3_bhz_alternate_chain_stabilizes(std::ostream& s, const Variable v) {
   s << char('x' + v.id());
 }
 
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 bhz_alternate_chain_stabilizes() {
   // Install the alternate output function.
@@ -382,6 +394,9 @@ bhz_alternate_chain_stabilizes() {
   return converged;
 }
 
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 bhz_alternate_segment_pairing_covers_inputs() {
   Variable A(0);
@@ -424,6 +439,9 @@ bhz_alternate_segment_pairing_covers_inputs() {
   return P.geometrically_covers(old_P) && P.geometrically_covers(Q);
 }
 
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 bhz_widening_collapses_to_polyhedral_hull() {
   Variable X(0);
@@ -492,6 +510,9 @@ bhz_widening_collapses_to_polyhedral_hull() {
 
 // This tests the first case of the widening definition when the widening
 // does nothing as the lgo for the poly-hull is decreasing.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 decreasing_hull_certificate_preserves_disjunction() {
   Variable X(0);
@@ -566,6 +587,9 @@ decreasing_hull_certificate_preserves_disjunction() {
 // This tests the first case of the widening definition when the widening
 // does nothing; the poly-hull is stable with respect to the certificate
 // and the multiset ordering for this certificate is decreasing.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 decreasing_multiset_certificate_preserves_disjunction() {
   Variable X(0);
@@ -635,6 +659,9 @@ decreasing_multiset_certificate_preserves_disjunction() {
 
 // This tests the first case of the widening definition when the widening
 // of the elements of the set reduces the multiset ordering.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 element_widening_decreases_multiset_order() {
   Variable X(0);
@@ -735,6 +762,9 @@ concrete_and_base_certificates_agree() {
 
 // Moving a strict lower bound makes H79 discard it.  The powerset
 // widening must therefore reach the universe and then remain stable.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 moving_strict_bound_widens_to_stable_universe() {
   Variable X(0);
@@ -1039,6 +1069,9 @@ oblique_cone_axis_ray_progress() {
 
 // Both operands are distinct bottom values. Bottom definitely entails
 // bottom, satisfying the documented widening precondition.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 both_bottom_widening_contract() {
   typedef Pointset_Powerset<C_Polyhedron> PSet;
@@ -1059,6 +1092,9 @@ both_bottom_widening_contract() {
 // from the left disjunct, leaving a vertical strip. Its hull with the right
 // triangle has three facets again, so BHZ03 must compute the old disjunct
 // certificate multiset after its component widening.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 h79_lazy_disjunct_certificates_after_hull_facet_growth() {
   const Variable A(0);

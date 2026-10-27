@@ -61,6 +61,9 @@ swap_polyhedral_powerset_with_empty_union() {
 }
 
 // Powerset of C polyhedra: is_empty().
+/*!
+ * @verifies PPL-SPEC-001399
+ */
 bool
 zero_dimensional_semantic_emptiness_changes_after_origin_disjunct() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -72,6 +75,9 @@ zero_dimensional_semantic_emptiness_changes_after_origin_disjunct() {
 }
 
 // Powerset of NNC polyhedra: is_empty().
+/*!
+ * @verifies PPL-SPEC-001399
+ */
 bool
 complementary_half_open_disjuncts_are_nonempty() {
   Variable x(0);

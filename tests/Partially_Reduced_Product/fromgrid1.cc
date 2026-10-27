@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // Product(grid).
+/*!
+ * @verifies PPL-SPEC-001437
+ */
 bool
 grid_conversion_preserves_integral_coordinate() {
   Variable A(0);

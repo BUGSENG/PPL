@@ -31,6 +31,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // difference_assign()
+/*!
+ * @verifies PPL-SPEC-001451
+ */
 bool
 product_difference_keeps_both_bound_and_residue_exclusion_branches() {
   Variable A(0);
@@ -70,6 +73,9 @@ product_difference_keeps_both_bound_and_residue_exclusion_branches() {
 }
 
 // difference_assign()
+/*!
+ * @verifies PPL-SPEC-001451
+ */
 bool
 product_difference_handles_fixed_coordinate_complement() {
   Variable A(0);
@@ -108,6 +114,9 @@ product_difference_handles_fixed_coordinate_complement() {
 }
 
 // The even input is disjoint from the odd subtrahend.
+/*!
+ * @verifies PPL-SPEC-001451
+ */
 bool
 product_difference_preserves_disjoint_even_and_odd_classes() {
   Variable A(0);

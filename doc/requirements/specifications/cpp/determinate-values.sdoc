@@ -1,0 +1,264 @@
+[DOCUMENT]
+TITLE: C++ determinate values
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001388
+TITLE: Determinate values and copy-on-write ownership
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Construction from a pointset, constraint system or congruence system
+shall embed the corresponding base-domain value. Copying may share its
+representation, but subsequent mutation through either adapter shall preserve
+the other value. Assignment shall support self-assignment and return its
+receiver. Exchange shall swap the embedded values. ``pointset() const`` shall
+return a borrowed const view. Mutable ``pointset()`` and ``mutate()`` shall
+first detach shared storage. A retained mutable reference shall not be used
+across subsequent copying or other operations that can share or replace its
+representation. Destruction shall release the representation when its last
+owner is destroyed.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Determinate`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   explicit Determinate(const PSET&);
+   explicit Determinate(const Constraint_System&);
+   explicit Determinate(const Congruence_System&);
+   Determinate(const Determinate&); ~Determinate();
+   Determinate& operator=(const Determinate&);
+   const PSET& pointset() const;
+   PSET& pointset();
+   void mutate(); void m_swap(Determinate&);
+   template <typename PSET> void swap(Determinate<PSET>&, Determinate<PSET>&);
+<<<
+RATIONALE: >>>
+Copy-on-write is an ownership mechanism, so value independence must survive every exposed mutation path.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check pointset/system construction, const sharing, detach, self-assignment/exchange and lifetime after an owner is destroyed.
+<<<
+SOURCE: >>>
+``src/Determinate_defs.hh``; ``src/Determinate_inlines.hh``; ``src/Determinate_types.hh``; ``tests/Powerset/powerset1.cc``; ``tests/determinatehistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000071
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001389
+TITLE: Determinate order and distinguished values
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Entailment shall mean that the receiver's embedded pointset is contained
+in ``y``; definite equivalence and equality shall use base equality. Shared
+representations may short-circuit these tests. Top and bottom shall mean base
+universe and empty, respectively. Inequality shall negate equality.
+``has_nontrivial_weakening()`` shall return false; it shall not advertise a
+precision property for the difference-based weakening member.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Determinate`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   bool definitely_entails(const Determinate&) const;
+   bool is_definitely_equivalent_to(const Determinate&) const;
+   bool is_top() const; bool is_bottom() const;
+   static bool has_nontrivial_weakening();
+   template <typename PSET> bool operator==(const Determinate<PSET>&, const Determinate<PSET>&);
+   template <typename PSET> bool operator!=(const Determinate<PSET>&, const Determinate<PSET>&);
+<<<
+RATIONALE: >>>
+The adapter must preserve the ordering direction expected by the powerset construction.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check equal shared and unshared values, proper inclusion in both directions, empty/universe and weakening advertisement.
+<<<
+SOURCE: >>>
+``src/Determinate_defs.hh``; ``src/Determinate_inlines.hh``; ``src/Determinate_types.hh``; ``tests/Powerset/entails1.cc``; ``tests/Powerset/equals1.cc``; ``tests/determinatehistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000071
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000073
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001390
+TITLE: Determinate operations and binary lifting
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Upper bound, meet, weakening and concatenation shall detach as needed
+and delegate to base upper bound, intersection, difference and concatenation,
+respectively. Their mathematical precision and argument admission shall follow
+the corresponding base member. ``lift_op_assign(f)`` shall return a function
+object which invokes ``f`` on a writable detached first pointset and a const
+second pointset. Self-aliasing shall follow the corresponding base operation.
+The function object shall retain a copy of ``f``.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Determinate`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void upper_bound_assign(const Determinate&);
+   void meet_assign(const Determinate&);
+   void weakening_assign(const Determinate&);
+   void concatenate_assign(const Determinate&);
+   template <typename Binary_Operator_Assign>
+   class Binary_Operator_Assign_Lifter;
+   template <typename Binary_Operator_Assign>
+   static Binary_Operator_Assign_Lifter<Binary_Operator_Assign>
+   lift_op_assign(Binary_Operator_Assign);
+<<<
+RATIONALE: >>>
+Lifting must route every mutation through detachment so shared disjuncts retain value semantics.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare each lifted operation with independent base calculations, including shared receivers and function-object state.
+<<<
+SOURCE: >>>
+``src/Determinate_defs.hh``; ``src/Determinate_inlines.hh``; ``src/Determinate_types.hh``; ``tests/Powerset/concatenate1.cc``; ``tests/Powerset/meet1.cc``; ``tests/determinatehistories1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000429
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001391
+TITLE: Determinate display, invariants and memory
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``OK`` shall return the embedded pointset's invariant result. External
+memory shall include the representation object and its base external storage;
+total memory shall add ``sizeof(*this)``. Shared storage may be counted for
+each adapter. Stream insertion shall display the embedded pointset and return
+the supplied stream.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Determinate`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   bool OK() const;
+   memory_size_type external_memory_in_bytes() const;
+   memory_size_type total_memory_in_bytes() const;
+   template <typename PSET>
+   std::ostream& IO_Operators::operator<<(std::ostream&, const Determinate<PSET>&);
+<<<
+RATIONALE: >>>
+The reference-counted representation occupies storage beyond the adapter itself.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check valid shared/unshared values, byte relationships and stream identity.
+<<<
+SOURCE: >>>
+``src/Determinate_defs.hh``; ``src/Determinate_inlines.hh``; ``src/Determinate_types.hh``; ``tests/Powerset/membytes1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000303
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

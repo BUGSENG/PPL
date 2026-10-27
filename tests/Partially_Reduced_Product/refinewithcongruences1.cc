@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // Refine with an equality congruence.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_zero_modulus_coordinate_equality() {
   Variable A(0);
@@ -52,6 +55,9 @@ refine_product_with_zero_modulus_coordinate_equality() {
 }
 
 // Refine with a proper congruence.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_proper_coordinate_period() {
   Variable A(0);
@@ -72,6 +78,9 @@ refine_product_with_proper_coordinate_period() {
 }
 
 // Refine with congruences.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_rational_period_and_sum_equality() {
   Variable A(0);
@@ -97,6 +106,9 @@ refine_product_with_rational_period_and_sum_equality() {
 }
 
 // Universe product with 0 dimensions.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 false_constant_congruence_empties_zero_dimensional_product() {
 
@@ -114,6 +126,9 @@ false_constant_congruence_empties_zero_dimensional_product() {
 }
 
 // Empty product with 0 dimensions.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 true_congruence_preserves_zero_dimensional_empty_product() {
 
@@ -131,6 +146,9 @@ true_congruence_preserves_zero_dimensional_empty_product() {
 }
 
 // refine_with_congruences
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_independent_even_coordinate_congruences() {
 
@@ -162,6 +180,9 @@ refine_product_with_independent_even_coordinate_congruences() {
 }
 
 // refine_with_congruences
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_even_period_and_sum_equality() {
   Variable A(0);
@@ -192,6 +213,9 @@ refine_product_with_even_period_and_sum_equality() {
 }
 
 // refine_with_congruences
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_coupled_even_period() {
   Variable A(0);
@@ -219,6 +243,9 @@ refine_product_with_coupled_even_period() {
 }
 
 // refine_with_congruences
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_even_period_and_difference_equality() {
   Variable A(0);

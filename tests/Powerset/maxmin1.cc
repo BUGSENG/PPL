@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: maximize().
+/*!
+ * @verifies PPL-SPEC-001405
+ */
 bool
 maximize_zero_dimensional_empty_and_universal_powersets() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -63,6 +66,9 @@ maximize_zero_dimensional_empty_and_universal_powersets() {
 }
 
 // Powerset of NNC polyhedra: maximize().
+/*!
+ * @verifies PPL-SPEC-001405
+ */
 bool
 maximize_nnc_disjunction_handles_open_and_closed_optima() {
   Variable x(0);
@@ -116,6 +122,9 @@ maximize_nnc_disjunction_handles_open_and_closed_optima() {
 }
 
 // Powerset of C polyhedra: maximize().
+/*!
+ * @verifies PPL-SPEC-001405
+ */
 bool
 maximize_polyhedral_disjunction_returns_rational_witness() {
   Variable x(0);
@@ -174,6 +183,9 @@ maximize_polyhedral_disjunction_returns_rational_witness() {
 }
 
 // Powerset of C polyhedra: maximize().
+/*!
+ * @verifies PPL-SPEC-001405
+ */
 bool
 maximize_empty_or_unbounded_union_preserves_witness() {
   Variable x(0);
@@ -205,6 +217,9 @@ maximize_empty_or_unbounded_union_preserves_witness() {
 }
 
 // Powerset of C polyhedra: minimize().
+/*!
+ * @verifies PPL-SPEC-001405
+ */
 bool
 minimize_zero_dimensional_empty_and_universal_powersets() {
   Linear_Expression LE;
@@ -243,6 +258,9 @@ minimize_zero_dimensional_empty_and_universal_powersets() {
 }
 
 // Powerset of NNC polyhedra: minimize().
+/*!
+ * @verifies PPL-SPEC-001405
+ */
 bool
 minimize_nnc_disjunction_handles_open_and_closed_optima() {
   Variable x(0);
@@ -297,6 +315,9 @@ minimize_nnc_disjunction_handles_open_and_closed_optima() {
 }
 
 // Powerset of C polyhedra: minimize().
+/*!
+ * @verifies PPL-SPEC-001405
+ */
 bool
 minimize_polyhedral_disjunction_returns_exact_witness() {
   Variable x(0);
@@ -355,6 +376,9 @@ minimize_polyhedral_disjunction_returns_exact_witness() {
 }
 
 // Powerset of C polyhedra: minimize().
+/*!
+ * @verifies PPL-SPEC-001405
+ */
 bool
 minimize_empty_or_unbounded_union_preserves_witness() {
   Variable x(0);

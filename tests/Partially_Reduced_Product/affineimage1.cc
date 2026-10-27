@@ -29,6 +29,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // affine_image()
+/*!
+ * @verifies PPL-SPEC-001452
+ */
 bool
 affine_image_preserves_product_bounds_and_modular_information() {
   Variable A(0);
@@ -57,6 +60,9 @@ affine_image_preserves_product_bounds_and_modular_information() {
 }
 
 // affine_preimage()
+/*!
+ * @verifies PPL-SPEC-001453
+ */
 bool
 affine_preimage_preserves_product_coupling_and_integrality() {
   Variable A(0);

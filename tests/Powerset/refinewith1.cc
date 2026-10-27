@@ -27,6 +27,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: refine_with_constraint(), refine_with_congruence().
+/*!
+ * @verifies PPL-SPEC-001407
+ * @verifies PPL-SPEC-001408
+ */
 bool
 single_constraint_and_congruence_refine_disjuncts() {
   Variable A(0);
@@ -75,6 +79,10 @@ single_constraint_and_congruence_refine_disjuncts() {
 
 // Powerset of C polyhedra: refine_with_constraints(),
 // refine_with_congruences().
+/*!
+ * @verifies PPL-SPEC-001407
+ * @verifies PPL-SPEC-001408
+ */
 bool
 constraint_and_congruence_systems_refine_disjuncts() {
   Variable A(0);
@@ -123,6 +131,10 @@ constraint_and_congruence_systems_refine_disjuncts() {
 
 // Powerset of C polyhedra: refine_with_constraints(),
 // refine_with_congruences() make the powerset empty.
+/*!
+ * @verifies PPL-SPEC-001407
+ * @verifies PPL-SPEC-001408
+ */
 bool
 contradictory_refinement_systems_empty_union() {
   Variable A(0);
@@ -162,6 +174,10 @@ contradictory_refinement_systems_empty_union() {
 
 // Powerset of NNC polyhedra: refine_with_constraints(),
 // refine_with_congruences().
+/*!
+ * @verifies PPL-SPEC-001407
+ * @verifies PPL-SPEC-001408
+ */
 bool
 nnc_refinement_systems_preserve_disjuncts() {
   Variable A(0);

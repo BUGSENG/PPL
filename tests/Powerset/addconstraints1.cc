@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: add_constraint().
+/*!
+ * @verifies PPL-SPEC-001407
+ */
 bool
 add_single_constraints_restricts_disjunct() {
   Variable x(0);
@@ -40,6 +43,9 @@ add_single_constraints_restricts_disjunct() {
 }
 
 // Powerset of C polyhedra: add_constraints().
+/*!
+ * @verifies PPL-SPEC-001407
+ */
 bool
 add_constraint_system_detects_empty_intersection() {
   Variable x(0);

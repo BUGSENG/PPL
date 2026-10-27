@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // geometrically_equals().
+/*!
+ * @verifies PPL-SPEC-001403
+ */
 bool
 contradictory_box_disjunct_equals_empty_union() {
   Variable x(0);
@@ -47,6 +50,9 @@ contradictory_box_disjunct_equals_empty_union() {
 }
 
 // geometrically_equals().
+/*!
+ * @verifies PPL-SPEC-001403
+ */
 bool
 redundant_box_bounds_preserve_geometric_equality() {
   Variable x(0);

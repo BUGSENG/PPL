@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Constructs the powerset of polyhedra from an empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_polyhedron_constructs_empty_union_in_both_topologies() {
   C_Polyhedron c_ph(0, EMPTY);
@@ -42,6 +45,9 @@ empty_polyhedron_constructs_empty_union_in_both_topologies() {
 }
 
 // Constructs the powerset of polyhedra from a closed polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 wrap_closed_polyhedron_as_single_disjunct() {
   Variable x(0);
@@ -75,6 +81,9 @@ wrap_closed_polyhedron_as_single_disjunct() {
 }
 
 // Constructs the powerset of polyhedra from an nnc polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 wrap_nnc_polyhedron_as_single_disjunct() {
   Variable x(0);
@@ -109,6 +118,9 @@ wrap_nnc_polyhedron_as_single_disjunct() {
 
 // Constructs the powerset of nnc polyhedra from a powerset of
 // closed polyhedra.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 closed_polyhedral_powerset_converts_to_nnc_powerset() {
   Variable x(0);
@@ -138,6 +150,9 @@ closed_polyhedral_powerset_converts_to_nnc_powerset() {
 
 // Constructs the powerset of nnc polyhedra from a powerset of
 // closed polyhedra.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 converted_polyhedral_disjunct_remains_independently_valid() {
   Variable x(0);
@@ -168,6 +183,9 @@ converted_polyhedral_disjunct_remains_independently_valid() {
 }
 
 // Constructs the powerset of bd shapes from a polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 polyhedron_converts_to_bd_bounds_with_complexity_choice() {
   Variable x(0);
@@ -226,6 +244,9 @@ polyhedron_converts_to_bd_bounds_with_complexity_choice() {
 // Constructs the powerset of bd shapes from a polyhedron whose
 // constraints are inconsistent (i.e., is empty but not marked as
 // empty).
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 latent_empty_polyhedron_bd_conversion_depends_on_complexity() {
   Variable x(0);
@@ -260,6 +281,9 @@ latent_empty_polyhedron_bd_conversion_depends_on_complexity() {
 }
 
 // Constructs the powerset of bd shapes from an empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_polyhedron_converts_to_empty_bd_powerset() {
   Variable x(0);
@@ -277,6 +301,9 @@ empty_polyhedron_converts_to_empty_bd_powerset() {
 }
 
 // Constructs the powerset of bd shapes from a powerset of polyhedra.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 polyhedral_powerset_converts_to_bd_bounds_with_complexity_choice() {
   Variable x(0);
@@ -316,6 +343,9 @@ polyhedral_powerset_converts_to_bd_bounds_with_complexity_choice() {
 }
 
 // Constructs the powerset of octagonal_shapes from a polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 polyhedron_converts_to_octagonal_bounds_with_complexity_choice() {
   Variable x(0);
@@ -374,6 +404,9 @@ polyhedron_converts_to_octagonal_bounds_with_complexity_choice() {
 // Constructs the powerset of octagonal_shapes from a polyhedron whose
 // constraints are inconsistent (i.e., is empty but not marked as
 // empty).
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 latent_empty_polyhedron_octagonal_conversion_depends_on_complexity() {
   Variable x(0);
@@ -408,6 +441,9 @@ latent_empty_polyhedron_octagonal_conversion_depends_on_complexity() {
 }
 
 // Constructs the powerset of octagonal_shapes from an empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_polyhedron_converts_to_empty_octagonal_powerset() {
   Variable x(0);
@@ -425,6 +461,9 @@ empty_polyhedron_converts_to_empty_octagonal_powerset() {
 }
 
 // Constructs the powerset of octagonal_shapes from a powerset of polyhedra.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 polyhedral_powerset_converts_to_octagonal_bounds_with_complexity_choice() {
   Variable x(0);
@@ -464,6 +503,9 @@ polyhedral_powerset_converts_to_octagonal_bounds_with_complexity_choice() {
 }
 
 // Constructs the powerset of boxes from a polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 polyhedron_converts_to_box_bounds_with_complexity_choice() {
   Variable x(0);
@@ -502,6 +544,9 @@ polyhedron_converts_to_box_bounds_with_complexity_choice() {
 
 // Constructs the powerset of boxes from a polyhedron whose constraints
 // are inconsistent (i.e., is empty but not marked as empty).
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 latent_empty_polyhedron_box_conversion_depends_on_complexity() {
   Variable x(0);
@@ -536,6 +581,9 @@ latent_empty_polyhedron_box_conversion_depends_on_complexity() {
 }
 
 // Constructs the powerset of boxes from an empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_polyhedron_converts_to_empty_box_powerset() {
   Variable x(0);
@@ -553,6 +601,9 @@ empty_polyhedron_converts_to_empty_box_powerset() {
 }
 
 // Constructs the powerset of boxes from a powerset of polyhedra.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 polyhedral_powerset_converts_to_box_bounds_with_complexity_choice() {
   Variable x(0);
@@ -586,6 +637,9 @@ polyhedral_powerset_converts_to_box_bounds_with_complexity_choice() {
 }
 
 // Constructs the powerset of grids from a polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 polyhedron_grid_conversion_discovers_equalities_by_complexity() {
   Variable x(0);
@@ -627,6 +681,9 @@ polyhedron_grid_conversion_discovers_equalities_by_complexity() {
 
 // Constructs the powerset of grids from a polyhedron whose constraints
 // are inconsistent (i.e., is empty but not marked as empty).
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 latent_empty_polyhedron_grid_conversion_depends_on_complexity() {
   Variable x(0);
@@ -659,6 +716,9 @@ latent_empty_polyhedron_grid_conversion_depends_on_complexity() {
 }
 
 // Constructs the powerset of grids from an empty polyhedron.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_polyhedron_converts_to_empty_grid_powerset() {
   Variable x(0);
@@ -676,6 +736,9 @@ empty_polyhedron_converts_to_empty_grid_powerset() {
 }
 
 // Constructs the powerset of grids from a powerset of polyhedra.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 polyhedral_powerset_grid_conversion_discovers_equalities_by_complexity() {
   Variable x(0);
@@ -714,6 +777,9 @@ polyhedral_powerset_grid_conversion_discovers_equalities_by_complexity() {
 
 // Direct NNC inputs exercise the constructor overload, including its
 // complexity-limited path. Literal expected sets do not use that conversion.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 nnc_complexity_limits_preserve_strict_correlated_identity() {
   const Variable A(0), B(1), C(2);
@@ -745,6 +811,9 @@ nnc_complexity_limits_preserve_strict_correlated_identity() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 nnc_complexity_limits_close_a_lower_dimensional_open_segment() {
   const Variable A(0), B(1), C(2);
@@ -774,6 +843,9 @@ nnc_complexity_limits_close_a_lower_dimensional_open_segment() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 nnc_complexity_limits_reduce_a_latent_strict_contradiction() {
   const Variable A(0);
@@ -793,6 +865,9 @@ nnc_complexity_limits_reduce_a_latent_strict_contradiction() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 nnc_complexity_limits_have_literal_rational_box_endpoint_topology() {
   const Variable A(0), B(1);

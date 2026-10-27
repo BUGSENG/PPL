@@ -29,6 +29,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // intersection_assign()
+/*!
+ * @verifies PPL-SPEC-001449
+ */
 bool
 product_intersection_combines_opposite_coordinate_bounds() {
   Variable A(0);
@@ -58,6 +61,9 @@ product_intersection_combines_opposite_coordinate_bounds() {
 }
 
 // intersection_assign()
+/*!
+ * @verifies PPL-SPEC-001449
+ */
 bool
 product_intersection_combines_bound_with_fixed_other_coordinate() {
   Variable A(0);
@@ -88,6 +94,9 @@ product_intersection_combines_bound_with_fixed_other_coordinate() {
 }
 
 // intersection_assign()
+/*!
+ * @verifies PPL-SPEC-001449
+ */
 bool
 product_intersection_detects_incompatible_residues() {
   Variable A(0);

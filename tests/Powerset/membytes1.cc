@@ -29,6 +29,11 @@ namespace {
 
 // Powerset of C polyhedra: total_memory_in_bytes() and
 // external_memory_in_bytes().
+/*!
+ * @verifies PPL-SPEC-001387
+ * @verifies PPL-SPEC-001391
+ * @verifies PPL-SPEC-001432
+ */
 bool
 polyhedral_powerset_memory_queries_on_bottom_and_top() {
   Pointset_Powerset<C_Polyhedron> c_ps(1, EMPTY);
@@ -46,6 +51,11 @@ polyhedral_powerset_memory_queries_on_bottom_and_top() {
 }
 
 // Powerset of boxes: total_memory_in_bytes() and external_memory_in_bytes().
+/*!
+ * @verifies PPL-SPEC-001387
+ * @verifies PPL-SPEC-001391
+ * @verifies PPL-SPEC-001432
+ */
 bool
 box_powerset_memory_queries_on_bottom_and_top() {
   Pointset_Powerset<TBox> pps_box(1, EMPTY);

@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // Product(os).
+/*!
+ * @verifies PPL-SPEC-001437
+ */
 bool
 octagon_conversion_preserves_sum_lower_bound() {
   Variable A(0);

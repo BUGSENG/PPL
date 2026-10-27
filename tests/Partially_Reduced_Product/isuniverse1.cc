@@ -31,6 +31,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // is_universe() where both domain objects are empty.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 empty_product_is_not_universe() {
   Product prp(3, EMPTY);
@@ -44,6 +47,9 @@ empty_product_is_not_universe() {
 }
 
 // is_universe() where one domain object is universe.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 inconsistent_grid_component_prevents_universe_product() {
   Variable A(0);
@@ -61,6 +67,9 @@ inconsistent_grid_component_prevents_universe_product() {
 }
 
 // is_universe() where both domain objects are universe.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 universe_components_give_universe_product() {
   Product prp(3);

@@ -46,6 +46,11 @@ literal_segment(int lower, int upper) {
   return C_Polyhedron(generators);
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ */
 bool
 shared_and_independent_equality_survive_detaching_mutations() {
   const Variable A(0);
@@ -72,6 +77,11 @@ shared_and_independent_equality_survive_detaching_mutations() {
     && independent.pointset() == literal_segment(-3, -1);
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ */
 bool
 wrapper_swaps_keep_aliases_and_dimensions_independent() {
   const Variable A(0), B(1);
@@ -92,6 +102,14 @@ wrapper_swaps_keep_aliases_and_dimensions_independent() {
     && alias.pointset() == literal_segment(-1, 2);
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001385
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 nonclosed_meet_and_hull_preserve_endpoint_topology() {
   const Variable A(0);
@@ -116,6 +134,12 @@ nonclosed_meet_and_hull_preserve_endpoint_topology() {
     && first.pointset() == x && second.pointset() == y;
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 concatenation_forms_literal_rational_segment_without_mutating_copies() {
   const Variable A(0), B(1);
@@ -131,6 +155,12 @@ concatenation_forms_literal_rational_segment_without_mutating_copies() {
     && second.pointset() == C_Polyhedron(Generator_System(point(A, 3)));
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 lifted_intersection_detaches_only_the_destination() {
   Wrapped first(interval(-3, 5)), retained(first), second(interval(1, 7));
@@ -143,6 +173,13 @@ lifted_intersection_detaches_only_the_destination() {
     && second.pointset() == literal_segment(1, 7);
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001385
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 congruence_wrappers_use_exact_rational_cosets_and_shared_identity() {
   const Variable A(0);
@@ -162,6 +199,13 @@ congruence_wrappers_use_exact_rational_cosets_and_shared_identity() {
     && retained.pointset() == original && first != retained;
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ */
 bool
 const_reverse_and_postfix_traversal_match_owned_forward_snapshots() {
   Finite_Union values;
@@ -194,6 +238,12 @@ const_reverse_and_postfix_traversal_match_owned_forward_snapshots() {
     && empty_view.rbegin() == empty_view.rend() && values.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001384
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ */
 bool
 primary_exact_union_retains_the_gap_and_bottom_identities() {
   Finite_Union first(Wrapped(interval(0, 1)));
@@ -222,6 +272,12 @@ observed_pointset(const Determinate<Pointset>& wrapped) {
   return wrapped.pointset();
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 rational_box_lifted_hulls_preserve_both_shared_operands() {
   using DBox = Determinate<Rational_Box>;
@@ -240,6 +296,12 @@ rational_box_lifted_hulls_preserve_both_shared_operands() {
     && observed_pointset(right_snapshot) == right_box;
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 relational_dbm_lifted_meets_match_four_literal_vertices() {
   using Shape = BD_Shape<mpq_class>;
@@ -272,6 +334,12 @@ relational_dbm_lifted_meets_match_four_literal_vertices() {
     && observed_pointset(right_snapshot) == second;
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 signed_octagon_lifted_hulls_retain_the_exact_affine_line() {
   using Shape = Octagonal_Shape<mpq_class>;
@@ -295,6 +363,12 @@ signed_octagon_lifted_hulls_retain_the_exact_affine_line() {
     && observed_pointset(retained) == first && observed_pointset(right) == second;
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 lifted_nnc_difference_keeps_the_complementary_open_facet() {
   using DShape = Determinate<NNC_Polyhedron>;
@@ -315,6 +389,12 @@ lifted_nnc_difference_keeps_the_complementary_open_facet() {
     && observed_pointset(right_retained) == removed;
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 lifted_self_meet_detaches_safely_before_later_mutation() {
   using Shape = BD_Shape<mpq_class>;
@@ -335,6 +415,12 @@ lifted_self_meet_detaches_safely_before_later_mutation() {
     && observed_pointset(second_snapshot) == original;
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 real_dimension_errors_preserve_shared_wrapper_values() {
   Wrapped actual(interval(-2, 3)), snapshot(actual);
@@ -357,6 +443,12 @@ real_dimension_errors_preserve_shared_wrapper_values() {
     && observed_pointset(incompatible).is_universe();
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ * @verifies PPL-SPEC-001390
+ */
 bool
 lifted_results_outlive_sources_and_survive_assignment_and_swap() {
   using DBox = Determinate<Rational_Box>;
@@ -381,6 +473,12 @@ lifted_results_outlive_sources_and_survive_assignment_and_swap() {
     && observed_pointset(sibling) == Rational_Box(literal_segment(0, 4));
 }
 
+/*!
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001382
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001389
+ */
 bool
 constraint_factories_keep_owned_box_and_octagon_snapshots() {
   using DBox = Determinate<Rational_Box>;

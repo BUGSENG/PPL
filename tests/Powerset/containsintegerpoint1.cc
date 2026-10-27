@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: contains_integer_point() returns false.
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 fractional_box_strip_has_no_integer_point() {
   Variable x(0);
@@ -48,6 +51,9 @@ fractional_box_strip_has_no_integer_point() {
 }
 
 // Powerset of C polyhedra: contains_integer_point() returns true.
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 unbounded_difference_halfspace_contains_integer_point() {
   Variable x(0);
@@ -73,6 +79,9 @@ unbounded_difference_halfspace_contains_integer_point() {
 }
 
 // Empty 0-dimensional powerset of C polyhedra: contains_integer_point().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 zero_dimensional_empty_union_has_no_integer_point() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -88,6 +97,9 @@ zero_dimensional_empty_union_has_no_integer_point() {
 }
 
 // Universe 0-dimensional powerset of C polyhedra: contains_integer_point().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 zero_dimensional_universal_union_contains_integer_tuple() {
   Pointset_Powerset<C_Polyhedron> ps(0);
@@ -103,6 +115,9 @@ zero_dimensional_universal_union_contains_integer_tuple() {
 }
 
 // Empty 1-dimensional powerset of C polyhedra: contains_integer_point().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 scalar_contradiction_empties_integer_point_candidates() {
   Pointset_Powerset<C_Polyhedron> ps(1);

@@ -29,6 +29,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // time_elapse_assign(y)
+/*!
+ * @verifies PPL-SPEC-001461
+ */
 bool
 product_time_elapse_preserves_remaining_coordinate_bound() {
   Variable A(0);
@@ -71,6 +74,9 @@ product_time_elapse_preserves_remaining_coordinate_bound() {
 
 // time_elapse_assign(y) where the initial products are not reduced
 // and the second product has non-intersecting single point components.
+/*!
+ * @verifies PPL-SPEC-001461
+ */
 bool
 product_time_elapse_handles_disjoint_point_rate_components() {
   Variable A(0);

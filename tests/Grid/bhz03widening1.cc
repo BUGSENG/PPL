@@ -28,6 +28,9 @@ typedef Pointset_Powerset<Grid> GSet;
 namespace {
 
 // Joins of grids in powersets shows that series is stabilizing.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 powerset_grid_widening_stabilizes_join_sequence() {
   Variable A(0);
@@ -62,6 +65,9 @@ powerset_grid_widening_stabilizes_join_sequence() {
 
 // Widening falls back to a singleton join of the grids in the larger
 // grid set.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 powerset_grid_widening_falls_back_to_single_grid_join() {
   Variable A(0);

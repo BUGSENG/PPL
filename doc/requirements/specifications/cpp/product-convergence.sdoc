@@ -1,0 +1,74 @@
+[DOCUMENT]
+TITLE: C++ product convergence
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001463
+TITLE: Product component widening and convergence scope
+STATUS: DRAFT
+COMPONENT: DOMAIN_COMBINATIONS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+The reduced previous components in ``y`` shall be contained in the
+corresponding reduced current receiver components. Widening shall reduce both
+operands, apply each default component widening using the same optional token
+budget, and mark reduction unknown. The resulting intersection shall contain
+both input products.
+
+For direct and smash policies, the component convergence guarantees shall be
+preserved under their iteration and finite-delay conditions. For information-
+sharing policies, this operation shall be treated as componentwise extrapolation
+unless a separate combined convergence proof is supplied: reduction between
+iterations can restore discarded bounds. To use component convergence with
+sharing operations, a separate direct-product widening history shall remain
+free of sharing reduction, with reduced copies used for information exchange.
+
+The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
+Unless dimension-changing behavior is specified, ambient dimension shall be
+preserved. Deferred reduction and representation changes shall preserve the
+stated mathematical result. Borrowed views shall not be retained across an
+operation that can invalidate their underlying representation.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Partially_Reduced_Product`` unless qualified otherwise.
+
+.. code-block:: cpp
+
+   void widening_assign(const Partially_Reduced_Product&, unsigned* tokens=nullptr);
+<<<
+RATIONALE: >>>
+Restoring a discarded constraint through another component can prevent finite stabilization.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check upper-bound inclusion, shared token changes, direct/smash stabilization and a sharing-reduction counterexample; review history separation.
+<<<
+SOURCE: >>>
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/widening1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000074
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000430
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000433
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

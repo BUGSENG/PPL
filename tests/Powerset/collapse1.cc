@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of polyhedra: collapse().
+/*!
+ * @verifies PPL-SPEC-001386
+ */
 bool
 collapse_overlapping_polyhedral_intervals_to_hull() {
   Variable x(0);
@@ -55,6 +58,9 @@ collapse_overlapping_polyhedral_intervals_to_hull() {
 }
 
 // Powerset of boxes: collapse().
+/*!
+ * @verifies PPL-SPEC-001386
+ */
 bool
 collapse_overlapping_box_intervals_to_hull() {
   Variable x(0);

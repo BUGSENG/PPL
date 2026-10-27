@@ -31,6 +31,11 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 namespace {
 
 // Universe product in 0 dimensions
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001435
+ * @verifies PPL-SPEC-001465
+ */
 bool
 default_direct_product_is_zero_dimensional_universe() {
   Product dp1;
@@ -48,6 +53,11 @@ default_direct_product_is_zero_dimensional_universe() {
 }
 
 // Empty product(dims, type)
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001435
+ * @verifies PPL-SPEC-001465
+ */
 bool
 construct_empty_direct_product() {
   Product dp(3, EMPTY);
@@ -61,6 +71,12 @@ construct_empty_direct_product() {
 }
 
 // Check equalities are not propagated between components
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001435
+ * @verifies PPL-SPEC-001442
+ * @verifies PPL-SPEC-001465
+ */
 bool
 direct_product_does_not_propagate_component_equalities() {
   Variable A(0);
@@ -84,6 +100,12 @@ direct_product_does_not_propagate_component_equalities() {
 }
 
 // Check emptiness is not propagated between components
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001435
+ * @verifies PPL-SPEC-001442
+ * @verifies PPL-SPEC-001465
+ */
 bool
 direct_product_does_not_propagate_component_emptiness() {
   Variable A(0);

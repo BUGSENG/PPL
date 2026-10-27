@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: difference_assign().
+/*!
+ * @verifies PPL-SPEC-001411
+ */
 bool
 universe_minus_unit_square_output_smoke() {
   Variable x(0);
@@ -48,6 +51,9 @@ universe_minus_unit_square_output_smoke() {
 }
 
 // Powerset of C polyhedra: difference_assign().
+/*!
+ * @verifies PPL-SPEC-001411
+ */
 bool
 repeated_unit_square_complement_output_smoke() {
   Variable x(0);
@@ -85,6 +91,9 @@ aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(int lx,
 
 // Powerset of C polyhedra: difference_assign(), meet_assign,
 // upper_bound_assign() and pairwise_reduce().
+/*!
+ * @verifies PPL-SPEC-001411
+ */
 bool
 cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union() {
   Pointset_Powerset<C_Polyhedron> cross(2, EMPTY);
@@ -247,6 +256,9 @@ triangle_corner_cut_distinguishes_strictness() {
                             NNC_Powerset(closed_band));
 }
 
+/*!
+ * @verifies PPL-SPEC-001411
+ */
 bool
 closed_versus_nnc_removed_rectangle_edge() {
   const Variable A(0), B(1);

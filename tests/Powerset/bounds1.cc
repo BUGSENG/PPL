@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: bounds_from_above(), bounds_from_below().
+/*!
+ * @verifies PPL-SPEC-001404
+ */
 bool
 zero_dimensional_constant_expression_is_bounded() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -43,6 +46,9 @@ zero_dimensional_constant_expression_is_bounded() {
 }
 
 // Powerset of NNC polyhedra: bounds_from_above(), bounds_from_below().
+/*!
+ * @verifies PPL-SPEC-001404
+ */
 bool
 unbounded_disjunct_removes_upper_expression_bound() {
   Variable x(0);
@@ -66,6 +72,9 @@ unbounded_disjunct_removes_upper_expression_bound() {
 }
 
 // Powerset of C polyhedra: bounds_from_above(), bounds_from_below().
+/*!
+ * @verifies PPL-SPEC-001404
+ */
 bool
 empty_and_universal_disjunct_expression_bounds() {
   Variable x(0);

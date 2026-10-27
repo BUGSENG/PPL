@@ -35,6 +35,9 @@ namespace {
 
 
 // is_disjoint_from(prp), due to the Polyhedra.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 disjoint_polyhedron_components_imply_reduced_product_disjointness() {
   Variable B(1);
@@ -54,6 +57,9 @@ disjoint_polyhedron_components_imply_reduced_product_disjointness() {
 }
 
 // is_disjoint_from(prp), due to the Grids.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 disjoint_grid_components_imply_reduced_product_disjointness() {
   Variable A(0);
@@ -75,6 +81,9 @@ disjoint_grid_components_imply_reduced_product_disjointness() {
 }
 
 // is_disjoint_from(prp), due to either.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 either_component_can_establish_reduced_product_disjointness() {
   Variable A(0);
@@ -97,6 +106,9 @@ either_component_can_establish_reduced_product_disjointness() {
 }
 
 // is_disjoint_from(prp), due to both.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 intersecting_components_do_not_establish_reduced_product_disjointness() {
   Variable A(0);
@@ -121,6 +133,9 @@ intersecting_components_do_not_establish_reduced_product_disjointness() {
 // is_disjoint_from(prp), due to the intersection of the entire direct
 // products (i.e. the prp1 and prp2 polyhedron components intersect, as
 // do the grid components).
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 relational_contradiction_establishes_product_disjointness() {
   Variable A(0);

@@ -32,6 +32,10 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // congruences()
+/*!
+ * @verifies PPL-SPEC-001436
+ * @verifies PPL-SPEC-001443
+ */
 bool
 extract_congruences_from_constraints_product() {
   Variable A(0);
@@ -59,6 +63,10 @@ extract_congruences_from_constraints_product() {
 }
 
 // minimized_congruences()
+/*!
+ * @verifies PPL-SPEC-001436
+ * @verifies PPL-SPEC-001443
+ */
 bool
 extract_minimized_congruences_after_bound_refinement() {
   Variable A(0);

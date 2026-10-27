@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // Product(bounding_box)
+/*!
+ * @verifies PPL-SPEC-001437
+ */
 bool
 box_conversion_shares_fixed_coordinate_with_grid() {
   Variable A(0);
@@ -56,6 +59,9 @@ box_conversion_shares_fixed_coordinate_with_grid() {
   return ok && dp.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001437
+ */
 bool
 open_box_conversion_preserves_strict_lower_bound() {
   Variable A(0);

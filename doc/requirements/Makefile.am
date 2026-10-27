@@ -205,6 +205,24 @@ specifications/cpp/polyhedron-operations.sdoc \
 specifications/cpp/polyhedron-persistence.sdoc \
 specifications/cpp/polyhedron-queries.sdoc \
 specifications/cpp/polyhedron-values.sdoc \
+specifications/cpp/compound-partitions.sdoc \
+specifications/cpp/compound-persistence.sdoc \
+specifications/cpp/compound-values.sdoc \
+specifications/cpp/determinate-values.sdoc \
+specifications/cpp/pointset-powerset-affine.sdoc \
+specifications/cpp/pointset-powerset-convergence.sdoc \
+specifications/cpp/pointset-powerset-coordinates.sdoc \
+specifications/cpp/pointset-powerset-operations.sdoc \
+specifications/cpp/pointset-powerset-queries.sdoc \
+specifications/cpp/pointset-powerset-values.sdoc \
+specifications/cpp/powerset-foundations.sdoc \
+specifications/cpp/product-affine.sdoc \
+specifications/cpp/product-convergence.sdoc \
+specifications/cpp/product-coordinates.sdoc \
+specifications/cpp/product-operations.sdoc \
+specifications/cpp/product-queries.sdoc \
+specifications/cpp/product-reductions.sdoc \
+specifications/cpp/product-values.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \

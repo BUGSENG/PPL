@@ -24,6 +24,13 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Uses every public Powerset method.
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001387
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001393
+ */
 bool
 generic_powerset_public_operations_and_collapse() {
   typedef Powerset<FCAIBVP> PSET;
@@ -137,6 +144,11 @@ generic_powerset_public_operations_and_collapse() {
   return true;
 }
 
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001387
+ */
 bool
 incomparable_then_contained_disjuncts_remain_consistent() {
   Variable X(0);
@@ -152,6 +164,11 @@ incomparable_then_contained_disjuncts_remain_consistent() {
   return ps.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001387
+ */
 bool
 contained_then_containing_disjuncts_remain_consistent() {
   Variable X(0);
@@ -167,6 +184,13 @@ contained_then_containing_disjuncts_remain_consistent() {
   return ps.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001387
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001393
+ */
 bool
 invariant_checker_distinguishes_permitted_bottom_disjuncts() {
   typedef Determinate<C_Polyhedron> Disjunct;
@@ -188,6 +212,13 @@ invariant_checker_distinguishes_permitted_bottom_disjuncts() {
   return ps.size() == 1 && ps.OK() && ps.OK(true);
 }
 
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001387
+ * @verifies PPL-SPEC-001388
+ * @verifies PPL-SPEC-001393
+ */
 bool
 omega_reduction_removes_bottom_disjunct() {
   typedef Determinate<C_Polyhedron> Disjunct;
@@ -204,6 +235,11 @@ public:
   }
 };
 
+/*!
+ * @verifies PPL-SPEC-001379
+ * @verifies PPL-SPEC-001380
+ * @verifies PPL-SPEC-001387
+ */
 bool
 invariant_checker_rejects_false_reduction_claim() {
   Reduction_Check_Powerset ps;

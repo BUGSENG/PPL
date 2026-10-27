@@ -56,6 +56,9 @@ aux_partition_intersecting_segment_and_rectangle(const C_Polyhedron& p,
   return the_union == nnc_q;
 }
 
+/*!
+ * @verifies PPL-SPEC-001429
+ */
 bool
 partition_intersecting_segment_and_rectangle() {
   Variable x(0);
@@ -129,6 +132,9 @@ aux_partition_disjoint_segment_and_rectangle(const C_Polyhedron& p,
   return the_union == nnc_q;
 }
 
+/*!
+ * @verifies PPL-SPEC-001429
+ */
 bool
 partition_disjoint_segment_and_rectangle() {
   Variable x(0);
@@ -202,6 +208,9 @@ aux_partition_nested_rectangles(const C_Polyhedron& p,
   return the_union == nnc_q;
 }
 
+/*!
+ * @verifies PPL-SPEC-001429
+ */
 bool
 partition_nested_rectangles() {
   Variable x(0);

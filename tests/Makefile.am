@@ -384,6 +384,7 @@ libppl_tests.a \
 @extra_libraries@
 
 noinst_HEADERS = \
+compoundaffinefixture.hh \
 fpu_gradual_underflow.hh \
 floatingtestoracle.hh \
 ppl_test.hh \

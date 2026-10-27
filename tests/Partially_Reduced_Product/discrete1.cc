@@ -31,6 +31,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // is_discrete(), due to grid.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 discrete_grid_component_makes_reduced_product_discrete() {
   Variable A(0);
@@ -52,6 +55,9 @@ discrete_grid_component_makes_reduced_product_discrete() {
 }
 
 // is_discrete(), due to polyhedron.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 singleton_polyhedron_component_makes_reduced_product_discrete() {
   Variable A(0);
@@ -72,6 +78,9 @@ singleton_polyhedron_component_makes_reduced_product_discrete() {
 
 // is_discrete() is false, as the components are not discrete
 // although the intersection is discrete..
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 componentwise_discreteness_can_miss_discrete_intersection() {
   Variable A(0);

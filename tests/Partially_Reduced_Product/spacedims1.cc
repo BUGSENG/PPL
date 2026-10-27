@@ -36,6 +36,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // add_space_dimensions_and_embed()
+/*!
+ * @verifies PPL-SPEC-001459
+ */
 bool
 embed_product_dimensions_as_free_coordinates() {
   Variable A(0);
@@ -60,6 +63,9 @@ embed_product_dimensions_as_free_coordinates() {
 }
 
 // add_space_dimensions_and_project()
+/*!
+ * @verifies PPL-SPEC-001459
+ */
 bool
 project_new_product_dimensions_to_zero() {
   Variable A(0);
@@ -86,6 +92,9 @@ project_new_product_dimensions_to_zero() {
 }
 
 // remove_space_dimensions()
+/*!
+ * @verifies PPL-SPEC-001459
+ */
 bool
 remove_selected_product_coordinates() {
   Variable A(0);
@@ -116,6 +125,9 @@ remove_selected_product_coordinates() {
 }
 
 // remove_higher_space_dimensions()
+/*!
+ * @verifies PPL-SPEC-001459
+ */
 bool
 remove_higher_product_coordinates() {
   Variable A(0);
@@ -142,6 +154,9 @@ remove_higher_product_coordinates() {
 }
 
 // map_space_dimensions()
+/*!
+ * @verifies PPL-SPEC-001459
+ */
 bool
 map_product_coordinates_preserves_coupled_period() {
   Variable A(0);
@@ -198,6 +213,9 @@ bool
 }
 
 // fold_space_dimensions()
+/*!
+ * @verifies PPL-SPEC-001459
+ */
 bool
 fold_product_coordinate_bounds_and_congruences() {
   Variable A(0);

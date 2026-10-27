@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of polyhedra: omega_reduce().
+/*!
+ * @verifies PPL-SPEC-001383
+ */
 bool
 omega_reduce_removes_contained_polyhedral_interval() {
   Variable x(0);
@@ -47,6 +50,9 @@ omega_reduce_removes_contained_polyhedral_interval() {
 }
 
 // Powerset of boxes: omega_reduce().
+/*!
+ * @verifies PPL-SPEC-001383
+ */
 bool
 omega_reduce_removes_contained_box_interval() {
   Variable x(0);

@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 powerset_widening_covers_expanding_horizontal_components() {
   Variable A(0);
@@ -175,6 +178,9 @@ same_hull_fewer_components() {
 
 // Both operands are distinct bottom values. Bottom definitely entails
 // bottom, satisfying the documented widening precondition.
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 both_bottom_widening_contract() {
   typedef Pointset_Powerset<TBD_Shape> PSet;

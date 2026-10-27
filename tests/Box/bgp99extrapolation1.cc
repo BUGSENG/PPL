@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001427
+ */
 bool
 bounded_powerset_extrapolation_preserves_geometric_union() {
   typedef Pointset_Powerset<TBox> Box_Set;

@@ -44,6 +44,9 @@ has_point(const Grid_Powerset& grids, const Linear_Expression& coordinates,
     .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+ * @verifies PPL-SPEC-001408
+ */
 bool
 single_refinement_solves_both_coprime_residue_classes() {
   const Variable A(0);
@@ -69,6 +72,9 @@ single_refinement_solves_both_coprime_residue_classes() {
   return !has_point(actual, A, 2);
 }
 
+/*!
+ * @verifies PPL-SPEC-001408
+ */
 bool
 system_refinement_removes_incompatible_rational_coset() {
   const Variable A(0), B(1);
@@ -98,6 +104,9 @@ system_refinement_removes_incompatible_rational_coset() {
     && !has_point(actual, A + 2*B);
 }
 
+/*!
+ * @verifies PPL-SPEC-001420
+ */
 bool
 projection_adds_zero_coordinates_to_each_disjunct() {
   const Variable A(0), B(1), C(2);
@@ -125,6 +134,9 @@ projection_adds_zero_coordinates_to_each_disjunct() {
     && empty.is_empty() && empty.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001421
+ */
 bool
 suffix_projection_keeps_exact_rational_lattices() {
   const Variable A(0), B(1), C(2);
@@ -154,6 +166,9 @@ suffix_projection_keeps_exact_rational_lattices() {
   return matches(actual, expected);
 }
 
+/*!
+ * @verifies PPL-SPEC-001421
+ */
 bool
 partial_permutation_forgets_only_unmapped_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -238,6 +253,9 @@ folding_equal_residue_projections_preserves_disjunction() {
   return matches(actual, expected) && !has_point(actual, A, 2);
 }
 
+/*!
+ * @verifies PPL-SPEC-001408
+ */
 bool
 relations_combine_inclusion_disjointness_and_point_membership() {
   const Variable A(0), B(1);

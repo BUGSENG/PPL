@@ -29,6 +29,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // topological_closure_assign
+/*!
+ * @verifies PPL-SPEC-001461
+ */
 bool
 product_closure_closes_strict_polyhedral_boundary() {
   Variable A(0);

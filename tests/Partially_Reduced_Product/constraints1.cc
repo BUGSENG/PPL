@@ -32,6 +32,10 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // constraints()
+/*!
+ * @verifies PPL-SPEC-001436
+ * @verifies PPL-SPEC-001443
+ */
 bool
 extract_constraints_shared_between_product_components() {
   Variable A(0);
@@ -62,6 +66,10 @@ extract_constraints_shared_between_product_components() {
 }
 
 // minimized_constraints()
+/*!
+ * @verifies PPL-SPEC-001436
+ * @verifies PPL-SPEC-001443
+ */
 bool
 extract_minimized_constraints_after_product_reduction() {
   Variable A(0);

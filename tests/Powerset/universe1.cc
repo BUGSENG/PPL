@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: is_universe().
+/*!
+ * @verifies PPL-SPEC-001399
+ */
 bool
 zero_dimensional_universe_detected_after_disjunct_insertion() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -35,6 +38,9 @@ zero_dimensional_universe_detected_after_disjunct_insertion() {
 }
 
 // Powerset of NNC polyhedra: is_universe().
+/*!
+ * @verifies PPL-SPEC-001399
+ */
 bool
 strict_halfline_disjunction_is_not_universal() {
   Variable x(0);
@@ -56,6 +62,9 @@ strict_halfline_disjunction_is_not_universal() {
 }
 
 // Powerset of C polyhedra: is_universe().
+/*!
+ * @verifies PPL-SPEC-001399
+ */
 bool
 universal_disjunct_makes_positive_dimensional_union_universal() {
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);
@@ -68,6 +77,9 @@ universal_disjunct_makes_positive_dimensional_union_universal() {
 }
 
 // Powerset of grids: is_universe().
+/*!
+ * @verifies PPL-SPEC-001399
+ */
 bool
 periodic_grid_union_becomes_universal_with_free_grid() {
   Variable A(0);

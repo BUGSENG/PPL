@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: size().
+/*!
+ * @verifies PPL-SPEC-001382
+ */
 bool
 polyhedral_powerset_size_counts_inserted_disjuncts() {
   Variable x(0);
@@ -45,6 +48,9 @@ polyhedral_powerset_size_counts_inserted_disjuncts() {
 }
 
 // Powerset of boxes: size().
+/*!
+ * @verifies PPL-SPEC-001382
+ */
 bool
 box_powerset_size_counts_inserted_disjuncts() {
   Variable x(0);

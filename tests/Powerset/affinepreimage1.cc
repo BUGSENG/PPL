@@ -26,6 +26,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: affine_preimage().
+/*!
+ * @verifies PPL-SPEC-001414
+ */
 bool
 affine_preimage_distributes_over_disjuncts() {
   Variable x(0);
@@ -72,6 +75,10 @@ affine_preimage_distributes_over_disjuncts() {
 //                          const Linear_Expression&,
 //                          Relation_Symbol relsym,
 //                          const Linear_Expression&).
+/*!
+ * @verifies PPL-SPEC-001416
+ * @verifies PPL-SPEC-001419
+ */
 bool
 expression_generalized_preimage_distributes_over_disjuncts() {
   Variable x(0);
@@ -119,6 +126,9 @@ expression_generalized_preimage_distributes_over_disjuncts() {
 //                          Relation_Symbol relsym,
 //                          const Linear_Expression&,
 //                          Coefficient_traits::const_reference).
+/*!
+ * @verifies PPL-SPEC-001418
+ */
 bool
 bounded_affine_preimage_distributes_over_disjuncts() {
   Variable x(0);

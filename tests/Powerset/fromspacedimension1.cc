@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001392
+ */
 bool
 construct_zero_dimensional_empty_union() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -33,6 +36,9 @@ construct_zero_dimensional_empty_union() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001392
+ */
 bool
 construct_zero_dimensional_universal_union() {
   Pointset_Powerset<C_Polyhedron> ps(0, UNIVERSE);
@@ -42,6 +48,9 @@ construct_zero_dimensional_universal_union() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001392
+ */
 bool
 construct_positive_dimensional_empty_union() {
   Pointset_Powerset<C_Polyhedron> ps(4, EMPTY);
@@ -51,6 +60,9 @@ construct_positive_dimensional_empty_union() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001392
+ */
 bool
 construct_positive_dimensional_universal_union() {
   Pointset_Powerset<C_Polyhedron> ps(4, UNIVERSE);
@@ -60,6 +72,9 @@ construct_positive_dimensional_universal_union() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001392
+ */
 bool
 default_kind_constructs_positive_dimensional_universe() {
   Pointset_Powerset<C_Polyhedron> ps(4);
@@ -70,6 +85,9 @@ default_kind_constructs_positive_dimensional_universe() {
 }
 
 // Construct powerset from zero dimension empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001392
+ */
 bool
 zero_dimensional_empty_constraints_construct_box_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
@@ -80,6 +98,9 @@ zero_dimensional_empty_constraints_construct_box_union() {
   return ps.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001392
+ */
 bool
 empty_box_powerset_retains_requested_dimension() {
   Pointset_Powerset<TBox> pps_box(1, EMPTY);

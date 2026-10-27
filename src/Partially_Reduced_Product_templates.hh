@@ -496,7 +496,12 @@ Partially_Reduced_Product<D1, D2, R>::ascii_load(std::istream& s) {
   if (!(s >> str) || str != "2:") {
     return false;
   }
-  return d2.ascii_load(s);
+  if (!d2.ascii_load(s) || d1.space_dimension() != d2.space_dimension()) {
+    return false;
+  }
+  // An input marker cannot establish that this policy has been applied.
+  clear_reduced_flag();
+  return true;
 }
 
 template <typename D1, typename D2>

@@ -31,6 +31,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // is_empty() where both domain objects have points.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 consistent_nonempty_components_give_nonempty_product() {
   Variable A(0);
@@ -50,6 +53,9 @@ consistent_nonempty_components_give_nonempty_product() {
 }
 
 // is_empty() where one domain object is empty.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 inconsistent_grid_component_makes_product_empty() {
   Variable A(0);
@@ -68,6 +74,9 @@ inconsistent_grid_component_makes_product_empty() {
 }
 
 // is_empty() where both domain objects are empty.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 inconsistent_shared_equalities_make_product_empty() {
   Variable A(0);

@@ -30,6 +30,9 @@ template <>
 void
 PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
 ::difference_assign(const Pointset_Powerset& y) {
+  if (space_dim != y.space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
+  }
   Pointset_Powerset& x = *this;
   using std::swap;
   // Ensure omega-reduction.
@@ -58,6 +61,9 @@ template <>
 bool
 PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
 ::geometrically_covers(const Pointset_Powerset& y) const {
+  if (space_dim != y.space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
+  }
   const Pointset_Powerset& x = *this;
   for (const_iterator yi = y.begin(), y_end = y.end();
        yi != y_end; ++yi) {
@@ -72,6 +78,9 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
 bool
 PPL::check_containment(const NNC_Polyhedron& ph,
                        const Pointset_Powerset<NNC_Polyhedron>& ps) {
+  if (ph.space_dimension() != ps.space_dimension()) {
+    throw std::invalid_argument("PPL::check_containment: incompatible dimensions.");
+  }
   if (ph.is_empty()) {
     return true;
   }
@@ -140,12 +149,12 @@ approximate_partition_aux(const PPL::Congruence& c,
     return true;
   }
 
-  const Congruence_System cgs = gr.congruences();
-  const Congruence_System cgs_copy = gr_copy.congruences();
   // When c is an equality, not satisfied by Grid gr
   // then add gr to the set r. There is no finite
   // partition in this case.
   if (c_modulus == 0) {
+    const Congruence_System cgs = gr.congruences();
+    const Congruence_System cgs_copy = gr_copy.congruences();
     if (cgs.num_equalities() != cgs_copy.num_equalities()) {
       r.add_disjunct(gr_copy);
       return false;
@@ -153,34 +162,35 @@ approximate_partition_aux(const PPL::Congruence& c,
     return true;
   }
 
-  // When c is a proper congruence but, in gr, this direction has
-  // no congruence, then add gr to the set r. There is no finite
-  // partition in this case.
-  if (cgs.num_proper_congruences() != cgs_copy.num_proper_congruences()) {
+  // The nonempty intersection proves that the donor value lattice meets
+  // a multiple of the modulus. Its other classes are shifts by its frequency.
+  Linear_Expression le(c.expression());
+  PPL_DIRTY_TEMP_COEFFICIENT(freq_n);
+  PPL_DIRTY_TEMP_COEFFICIENT(freq_d);
+  PPL_DIRTY_TEMP_COEFFICIENT(val_n);
+  PPL_DIRTY_TEMP_COEFFICIENT(val_d);
+  if (!gr_copy.frequency(le, freq_n, freq_d, val_n, val_d)) {
+    // A continuous value direction has no finite residue partition.
     r.add_disjunct(gr_copy);
     return false;
   }
-
-  // When  c is a proper congruence and gr also is discrete
-  // in this direction, then there is a finite partition and that
-  // is added to r.
-  const Coefficient& c_inhomogeneous_term = c.inhomogeneous_term();
-  Linear_Expression le(c.expression());
-  le -= c_inhomogeneous_term;
-  PPL_DIRTY_TEMP_COEFFICIENT(n);
-  rem_assign(n, c_inhomogeneous_term, c_modulus);
-  if (n < 0) {
-    n += c_modulus;
+  if (freq_n == 0) {
+    return true;
   }
+  PPL_DIRTY_TEMP_COEFFICIENT(scaled_modulus);
+  scaled_modulus = c_modulus * freq_d;
+  PPL_DIRTY_TEMP_COEFFICIENT(index);
+  gcd_assign(index, freq_n, scaled_modulus);
+  exact_div_assign(index, scaled_modulus, index);
+  le *= freq_d;
   PPL_DIRTY_TEMP_COEFFICIENT(i);
-  for (i = c_modulus; i-- > 0; ) {
-    if (i != n) {
-      Grid gr_tmp(gr_copy);
-      gr_tmp.add_congruence((le+i %= 0) / c_modulus);
-      if (!gr_tmp.is_empty()) {
-        r.add_disjunct(gr_tmp);
-      }
-    }
+  PPL_DIRTY_TEMP_COEFFICIENT(shift);
+  shift = 0;
+  for (i = 1; i < index; ++i) {
+    shift += freq_n;
+    Grid gr_tmp(gr_copy);
+    gr_tmp.add_congruence((le - shift %= 0) / scaled_modulus);
+    r.add_disjunct(gr_tmp);
   }
   return true;
 }
@@ -219,6 +229,9 @@ PPL::approximate_partition(const Grid& p, const Grid& q,
 bool
 PPL::check_containment(const Grid& ph,
                        const Pointset_Powerset<Grid>& ps) {
+  if (ph.space_dimension() != ps.space_dimension()) {
+    throw std::invalid_argument("PPL::check_containment: incompatible dimensions.");
+  }
   if (ph.is_empty()) {
     return true;
   }
@@ -278,6 +291,9 @@ template <>
 void
 PPL::Pointset_Powerset<PPL::Grid>
 ::difference_assign(const Pointset_Powerset& y) {
+  if (space_dim != y.space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
+  }
   Pointset_Powerset& x = *this;
   using std::swap;
   // Ensure omega-reduction.
@@ -307,6 +323,9 @@ template <>
 bool
 PPL::Pointset_Powerset<PPL::Grid>
 ::geometrically_covers(const Pointset_Powerset& y) const {
+  if (space_dim != y.space_dim) {
+    throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
+  }
   const Pointset_Powerset& x = *this;
   for (const_iterator yi = y.begin(), y_end = y.end();
        yi != y_end; ++yi) {
@@ -323,6 +342,9 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
 ::Pointset_Powerset(const Pointset_Powerset<C_Polyhedron>& y,
                     Complexity_Class)
   : Base(), space_dim(y.space_dimension()) {
+  if (space_dim > max_space_dimension()) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   for (Pointset_Powerset<C_Polyhedron>::const_iterator i = y.begin(),
          y_end = y.end(); i != y_end; ++i) {
@@ -339,6 +361,9 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
 ::Pointset_Powerset(const Pointset_Powerset<Grid>& y,
                     Complexity_Class)
   : Base(), space_dim(y.space_dimension()) {
+  if (space_dim > max_space_dimension()) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   for (Pointset_Powerset<Grid>::const_iterator i = y.begin(),
          y_end = y.end(); i != y_end; ++i) {
@@ -355,6 +380,9 @@ PPL::Pointset_Powerset<PPL::C_Polyhedron>
 ::Pointset_Powerset(const Pointset_Powerset<NNC_Polyhedron>& y,
                     Complexity_Class)
   : Base(), space_dim(y.space_dimension()) {
+  if (space_dim > max_space_dimension()) {
+    throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
+  }
   Pointset_Powerset& x = *this;
   for (Pointset_Powerset<NNC_Polyhedron>::const_iterator i = y.begin(),
          y_end = y.end(); i != y_end; ++i) {

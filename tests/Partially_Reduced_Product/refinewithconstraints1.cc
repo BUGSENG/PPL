@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // Refine with an equality constraint.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_coordinate_equality() {
   Variable A(0);
@@ -52,6 +55,9 @@ refine_product_with_coordinate_equality() {
 }
 
 // Refine with a proper constraint.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_coordinate_lower_bound() {
   Variable A(0);
@@ -72,6 +78,9 @@ refine_product_with_coordinate_lower_bound() {
 }
 
 // Refine with constraints.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_coupled_constraint_system() {
   Variable A(0);
@@ -97,6 +106,9 @@ refine_product_with_coupled_constraint_system() {
 }
 
 // Universe product with 0 dimensions.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 false_constant_constraint_empties_zero_dimensional_product() {
 
@@ -114,6 +126,9 @@ false_constant_constraint_empties_zero_dimensional_product() {
 }
 
 // Empty product with 0 dimensions.
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 true_constraint_preserves_zero_dimensional_empty_product() {
 
@@ -131,6 +146,9 @@ true_constraint_preserves_zero_dimensional_empty_product() {
 }
 
 // refine_with_constraints
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_coordinate_bound_and_equality() {
 
@@ -162,6 +180,9 @@ refine_product_with_coordinate_bound_and_equality() {
 }
 
 // refine_with_constraints
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_relational_upper_bound() {
   Variable A(0);
@@ -189,6 +210,9 @@ refine_product_with_relational_upper_bound() {
 }
 
 // refine_with_constraints
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_sum_equality_and_lower_bound() {
   Variable A(0);
@@ -216,6 +240,9 @@ refine_product_with_sum_equality_and_lower_bound() {
 }
 
 // refine_with_constraints
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 refine_product_with_difference_equality_and_lower_bound() {
   Variable A(0);
@@ -246,6 +273,9 @@ refine_product_with_difference_equality_and_lower_bound() {
 }
 
 // refine_with_constraints() and refine_with_congruences()
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 individual_constraint_and_congruence_refinement_match_product() {
   Variable A(0);
@@ -286,6 +316,9 @@ individual_constraint_and_congruence_refinement_match_product() {
 }
 
 // refine_with_constraints() and refine_with_congruences()
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 system_constraint_and_congruence_refinement_match_product() {
   Variable A(0);

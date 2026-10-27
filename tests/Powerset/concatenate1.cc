@@ -24,6 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of polyhedra: concatenate_assign().
+/*!
+ * @verifies PPL-SPEC-001390
+ * @verifies PPL-SPEC-001423
+ */
 bool
 self_concatenate_polyhedral_disjunction() {
   Variable x(0);
@@ -45,6 +49,10 @@ self_concatenate_polyhedral_disjunction() {
 }
 
 // Powerset of boxes: concatenate_assign().
+/*!
+ * @verifies PPL-SPEC-001390
+ * @verifies PPL-SPEC-001423
+ */
 bool
 self_concatenate_box_disjunction() {
   Variable x(0);
@@ -95,6 +103,10 @@ has_point(const NNC_Powerset& set, const Linear_Expression& coordinates,
     .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+ * @verifies PPL-SPEC-001390
+ * @verifies PPL-SPEC-001423
+ */
 bool
 cartesian_product_preserves_four_rational_point_pairs() {
   const Variable A(0), B(1);
@@ -116,6 +128,10 @@ cartesian_product_preserves_four_rational_point_pairs() {
     && matches(left, saved_left) && matches(right, saved_right);
 }
 
+/*!
+ * @verifies PPL-SPEC-001390
+ * @verifies PPL-SPEC-001423
+ */
 bool
 self_product_preserves_open_and_closed_interval_faces() {
   const Variable A(0), B(1);
@@ -144,6 +160,10 @@ self_product_preserves_open_and_closed_interval_faces() {
     && !has_point(actual, 2*A + B, 2) && matches(source, saved);
 }
 
+/*!
+ * @verifies PPL-SPEC-001390
+ * @verifies PPL-SPEC-001423
+ */
 bool
 zero_dimensional_cartesian_unit_and_empty_annihilators() {
   const Variable A(0), B(1);

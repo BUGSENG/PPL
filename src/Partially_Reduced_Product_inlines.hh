@@ -297,7 +297,9 @@ inline void
 Partially_Reduced_Product<D1, D2, R>
 ::affine_image(Variable var,
                const Linear_Expression& expr,
-               Coefficient_traits::const_reference denominator) {
+               Coefficient_traits::const_reference denominator_arg) {
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
   d1.affine_image(var, expr, denominator);
   d2.affine_image(var, expr, denominator);
   clear_reduced_flag();
@@ -308,7 +310,9 @@ inline void
 Partially_Reduced_Product<D1, D2, R>
 ::affine_preimage(Variable var,
                   const Linear_Expression& expr,
-                  Coefficient_traits::const_reference denominator) {
+                  Coefficient_traits::const_reference denominator_arg) {
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
   d1.affine_preimage(var, expr, denominator);
   d2.affine_preimage(var, expr, denominator);
   clear_reduced_flag();
@@ -320,7 +324,9 @@ Partially_Reduced_Product<D1, D2, R>
 ::generalized_affine_image(Variable var,
                            const Relation_Symbol relsym,
                            const Linear_Expression& expr,
-                           Coefficient_traits::const_reference denominator) {
+                           Coefficient_traits::const_reference denominator_arg) {
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
   d1.generalized_affine_image(var, relsym, expr, denominator);
   d2.generalized_affine_image(var, relsym, expr, denominator);
   clear_reduced_flag();
@@ -332,7 +338,9 @@ Partially_Reduced_Product<D1, D2, R>
 ::generalized_affine_preimage(Variable var,
                               const Relation_Symbol relsym,
                               const Linear_Expression& expr,
-                              Coefficient_traits::const_reference denominator) {
+                              Coefficient_traits::const_reference denominator_arg) {
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
   d1.generalized_affine_preimage(var, relsym, expr, denominator);
   d2.generalized_affine_preimage(var, relsym, expr, denominator);
   clear_reduced_flag();
@@ -367,7 +375,9 @@ Partially_Reduced_Product<D1, D2, R>
 ::bounded_affine_image(Variable var,
                        const Linear_Expression& lb_expr,
                        const Linear_Expression& ub_expr,
-                       Coefficient_traits::const_reference denominator) {
+                       Coefficient_traits::const_reference denominator_arg) {
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
   d1.bounded_affine_image(var, lb_expr, ub_expr, denominator);
   d2.bounded_affine_image(var, lb_expr, ub_expr, denominator);
   clear_reduced_flag();
@@ -379,7 +389,9 @@ Partially_Reduced_Product<D1, D2, R>
 ::bounded_affine_preimage(Variable var,
                           const Linear_Expression& lb_expr,
                           const Linear_Expression& ub_expr,
-                          Coefficient_traits::const_reference denominator) {
+                          Coefficient_traits::const_reference denominator_arg) {
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  denominator = denominator_arg;
   d1.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
   d2.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
   clear_reduced_flag();
@@ -727,6 +739,7 @@ Partially_Reduced_Product<D1, D2, R>::set_reduced_flag() const {
 
 PPL_OUTPUT_3_PARAM_TEMPLATE_DEFINITIONS(D1, D2, R, Partially_Reduced_Product)
 
+/*! @satisfies PPL-SPEC-001464 */
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::ascii_dump(std::ostream& s) const {

@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 context_disjunction_removes_bounds_beside_fixed_coordinate() {
   Variable i(0);
@@ -66,6 +69,9 @@ context_disjunction_removes_bounds_beside_fixed_coordinate() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 context_disjunction_removes_bounds_beside_lower_halfspace() {
   Variable i(0);
@@ -108,6 +114,9 @@ context_disjunction_removes_bounds_beside_lower_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 disjoint_context_simplifies_single_disjunct_to_universe() {
   Variable i(0);
@@ -148,6 +157,9 @@ disjoint_context_simplifies_single_disjunct_to_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 partially_overlapping_context_keeps_needed_interval_bounds() {
   Variable i(0);
@@ -202,6 +214,9 @@ partially_overlapping_context_keeps_needed_interval_bounds() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 disjoint_disjunct_is_dropped_before_context_simplification() {
   Variable i(0);
@@ -264,6 +279,9 @@ disjoint_disjunct_is_dropped_before_context_simplification() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 context_relations_remove_dependent_singleton_equalities() {
   Variable i(0);
@@ -306,6 +324,9 @@ context_relations_remove_dependent_singleton_equalities() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 context_equality_makes_halfspace_redundant() {
   Variable i(0);
@@ -338,6 +359,9 @@ context_equality_makes_halfspace_redundant() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 union_context_preserves_required_separating_halfspace() {
   Variable A(0);
@@ -378,6 +402,9 @@ union_context_preserves_required_separating_halfspace() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001412
+ */
 bool
 nonconvex_context_preserves_original_rectangle() {
   Variable A(0);

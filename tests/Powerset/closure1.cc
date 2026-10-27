@@ -25,6 +25,9 @@ namespace {
 
 // Powerset of C polyhedra: topological_closure_assign().
 
+/*!
+ * @verifies PPL-SPEC-001424
+ */
 bool
 closure_relaxes_strict_powerset_halfspace() {
   Variable x(0);

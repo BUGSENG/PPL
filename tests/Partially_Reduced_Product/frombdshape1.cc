@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // Product(bds).
+/*!
+ * @verifies PPL-SPEC-001437
+ */
 bool
 bounded_difference_shape_conversion_preserves_product_relation() {
   Variable A(0);

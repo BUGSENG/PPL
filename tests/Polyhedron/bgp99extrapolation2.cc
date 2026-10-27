@@ -26,6 +26,9 @@ namespace {
 
 // Same test as bgp_nnc_disjunct_extrapolation_preserves_expected_strips, but using C_Polyhedron.
 // This overflows when using 8-bit coefficients.
+/*!
+ * @verifies PPL-SPEC-001427
+ */
 bool
 bgp_closed_disjunct_extrapolation_preserves_expected_strips() {
   Variable A(0);
@@ -137,6 +140,9 @@ bgp_closed_disjunct_extrapolation_preserves_expected_strips() {
 
 // Same test as bgp_closed_disjunct_extrapolation_preserves_expected_strips, but using NNC_Polyhedron.
 // This only overflows when using 8-bit coefficients with assertions on.
+/*!
+ * @verifies PPL-SPEC-001427
+ */
 bool
 bgp_nnc_disjunct_extrapolation_preserves_expected_strips() {
   Variable A(0);

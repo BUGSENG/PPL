@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Constructs the powerset of polyhedra from a grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 grid_affine_hull_converts_to_polyhedral_powerset() {
   Variable x(0);
@@ -50,6 +53,9 @@ grid_affine_hull_converts_to_polyhedral_powerset() {
 }
 
 // Constructs the powerset of polyhedra from an empty grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_grid_converts_to_empty_polyhedral_powerset() {
   Variable x(0);
@@ -67,6 +73,9 @@ empty_grid_converts_to_empty_polyhedral_powerset() {
 }
 
 // Constructs the powerset of polyhedra from a powerset of grids.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 grid_powerset_convex_conversion_forgets_periodicity() {
   Variable x(0);
@@ -94,6 +103,9 @@ grid_powerset_convex_conversion_forgets_periodicity() {
 }
 
 // Constructs the powerset of bd shapes from a grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 grid_affine_hull_converts_to_bd_powerset() {
   Variable x(0);
@@ -118,6 +130,9 @@ grid_affine_hull_converts_to_bd_powerset() {
 }
 
 // Constructs the powerset of bd shapes from an empty grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_grid_converts_to_empty_bd_powerset() {
   Variable x(0);
@@ -135,6 +150,9 @@ empty_grid_converts_to_empty_bd_powerset() {
 }
 
 // Constructs the powerset of bd shapes from a powerset of grids.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 grid_powerset_converts_to_bd_equalities() {
   Variable x(0);
@@ -162,6 +180,9 @@ grid_powerset_converts_to_bd_equalities() {
 }
 
 // Constructs the powerset of octagonal_shapes from a grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 grid_affine_hull_converts_to_octagonal_powerset() {
   Variable x(0);
@@ -186,6 +207,9 @@ grid_affine_hull_converts_to_octagonal_powerset() {
 }
 
 // Constructs the powerset of octagonal_shapes from an empty grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_grid_converts_to_empty_octagonal_powerset() {
   Variable x(0);
@@ -203,6 +227,9 @@ empty_grid_converts_to_empty_octagonal_powerset() {
 }
 
 // Constructs the powerset of octagonal_shapes from a powerset of grids.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 grid_powerset_converts_to_octagonal_equalities() {
   Variable x(0);
@@ -230,6 +257,9 @@ grid_powerset_converts_to_octagonal_equalities() {
 }
 
 // Constructs the powerset of boxes from a grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 grid_affine_hull_converts_to_box_powerset() {
   Variable x(0);
@@ -254,6 +284,9 @@ grid_affine_hull_converts_to_box_powerset() {
 }
 
 // Constructs the powerset of boxes from an empty grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_grid_converts_to_empty_box_powerset() {
   Variable x(0);
@@ -271,6 +304,9 @@ empty_grid_converts_to_empty_box_powerset() {
 }
 
 // Constructs the powerset of boxes from a powerset of grids.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 grid_powerset_converts_to_box_equalities() {
   Variable x(0);
@@ -298,6 +334,9 @@ grid_powerset_converts_to_box_equalities() {
 }
 
 // Constructs the powerset of grids from a grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 wrap_periodic_grid_as_single_disjunct() {
   Variable x(0);
@@ -327,6 +366,9 @@ wrap_periodic_grid_as_single_disjunct() {
 }
 
 // Constructs the powerset of boxes from an empty grid.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 empty_grid_box_conversion_preserves_ambient_dimension() {
   Variable x(0);
@@ -344,6 +386,9 @@ empty_grid_box_conversion_preserves_ambient_dimension() {
 }
 
 // Constructs the powerset of grids from a powerset of grids.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 copy_grid_powerset_preserves_congruences() {
   Variable x(0);
@@ -374,6 +419,9 @@ copy_grid_powerset_preserves_congruences() {
 // Constructs the powerset of NNC polyhedra from a powerset of grids
 // where set of grids is omega reduced but the constructed set
 // of NNC polyhedra is not omega reduced.
+/*!
+ * @verifies PPL-SPEC-001395
+ */
 bool
 convex_grid_powerset_conversion_requires_reduction() {
   Variable x(0);

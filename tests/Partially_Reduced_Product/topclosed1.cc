@@ -33,6 +33,9 @@ namespace {
 
 // is_topologically_closed() where the NNC Polyhedron is topologically
 // open.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 componentwise_closedness_keeps_open_polyhedron_status() {
   Variable A(0);
@@ -51,6 +54,9 @@ componentwise_closedness_keeps_open_polyhedron_status() {
 
 // is_topologically_closed() where the Polyhedron is topologically
 // closed.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 closed_polyhedron_component_gives_closed_product() {
   Variable A(0);
@@ -69,6 +75,9 @@ closed_polyhedron_component_gives_closed_product() {
 
 // is_topologically_closed() where the Polyhedron is topologically
 // open and the intersection is closed.
+/*!
+ * @verifies PPL-SPEC-001444
+ */
 bool
 componentwise_closedness_can_miss_closed_intersection() {
   Variable A(0);

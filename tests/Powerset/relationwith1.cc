@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 singleton_saturates_equality_congruence() {
   Variable x(0);
@@ -43,6 +46,9 @@ singleton_saturates_equality_congruence() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 one_singleton_matches_equality_congruence() {
   Variable x(0);
@@ -68,6 +74,9 @@ one_singleton_matches_equality_congruence() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 both_singletons_miss_equality_congruence() {
   Variable x(0);
@@ -93,6 +102,9 @@ both_singletons_miss_equality_congruence() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 unbounded_disjuncts_strictly_intersect_equality_congruence() {
   Variable x(0);
@@ -118,6 +130,9 @@ unbounded_disjuncts_strictly_intersect_equality_congruence() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 singleton_saturates_equality_constraint() {
   Variable x(0);
@@ -136,6 +151,9 @@ singleton_saturates_equality_constraint() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 one_singleton_matches_equality_constraint() {
   Variable x(0);
@@ -161,6 +179,9 @@ one_singleton_matches_equality_constraint() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 both_singletons_miss_equality_constraint() {
   Variable x(0);
@@ -186,6 +207,9 @@ both_singletons_miss_equality_constraint() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 unbounded_disjuncts_strictly_intersect_equality_constraint() {
   Variable x(0);
@@ -211,6 +235,9 @@ unbounded_disjuncts_strictly_intersect_equality_constraint() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 singleton_union_subsumes_matching_generator() {
   Variable x(0);
@@ -236,6 +263,9 @@ singleton_union_subsumes_matching_generator() {
 }
 
 // Powerset of C polyhedra: relation_with().
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 union_does_not_subsume_unmatched_generator() {
   Variable x(0);
@@ -260,6 +290,9 @@ union_does_not_subsume_unmatched_generator() {
   return ok && ps.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001406
+ */
 bool
 opposing_halfspaces_strictly_intersect_intermediate_equality() {
   Variable x(0);

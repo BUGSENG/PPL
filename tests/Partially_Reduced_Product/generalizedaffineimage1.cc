@@ -30,6 +30,10 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // generalized_affine_image(v, EQUAL, e)
+/*!
+ * @verifies PPL-SPEC-001454
+ * @verifies PPL-SPEC-001458
+ */
 bool
 generalized_coordinate_image_preserves_product_difference_bound() {
   Variable A(0);
@@ -60,6 +64,10 @@ generalized_coordinate_image_preserves_product_difference_bound() {
 }
 
 // generalized_affine_image(v, EQUAL, e, d)
+/*!
+ * @verifies PPL-SPEC-001454
+ * @verifies PPL-SPEC-001458
+ */
 bool
 rational_generalized_coordinate_image_preserves_product_lower_bound() {
   Variable A(0);
@@ -87,6 +95,10 @@ rational_generalized_coordinate_image_preserves_product_lower_bound() {
 }
 
 // generalized_affine_preimage(v, GREATER_OR_EQUAL, e)
+/*!
+ * @verifies PPL-SPEC-001455
+ * @verifies PPL-SPEC-001458
+ */
 bool
 inequality_coordinate_preimage_tightens_product_upper_bound() {
   Variable A(0);
@@ -114,6 +126,10 @@ inequality_coordinate_preimage_tightens_product_upper_bound() {
 }
 
 // generalized_affine_preimage(v, EQUAL, e, d),
+/*!
+ * @verifies PPL-SPEC-001455
+ * @verifies PPL-SPEC-001458
+ */
 bool
 rational_coordinate_preimage_preserves_product_integrality() {
   Variable A(0);
@@ -139,6 +155,10 @@ rational_coordinate_preimage_preserves_product_integrality() {
 }
 
 // generalized_affine_image(lhs, relsym, rhs)
+/*!
+ * @verifies PPL-SPEC-001454
+ * @verifies PPL-SPEC-001458
+ */
 bool
 inequality_expression_image_preserves_product_sum_bound() {
   Variable A(0);
@@ -166,6 +186,10 @@ inequality_expression_image_preserves_product_sum_bound() {
 }
 
 // generalized_affine_image(lhs, EQUAL, rhs),
+/*!
+ * @verifies PPL-SPEC-001454
+ * @verifies PPL-SPEC-001458
+ */
 bool
 equality_expression_image_preserves_product_coupled_congruence() {
   Variable A(0);
@@ -193,6 +217,10 @@ equality_expression_image_preserves_product_coupled_congruence() {
 }
 
 // generalized_affine_preimage(lhs, relsym, rhs).
+/*!
+ * @verifies PPL-SPEC-001455
+ * @verifies PPL-SPEC-001458
+ */
 bool
 inequality_expression_preimage_updates_product_relations() {
   Variable A(0);
@@ -223,6 +251,10 @@ inequality_expression_preimage_updates_product_relations() {
 }
 
 // generalized_affine_preimage(lhs, EQUAL, rhs)
+/*!
+ * @verifies PPL-SPEC-001455
+ * @verifies PPL-SPEC-001458
+ */
 bool
 equality_expression_preimage_shares_scaled_difference_equality() {
   Variable A(0);

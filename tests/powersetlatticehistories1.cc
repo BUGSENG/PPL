@@ -65,6 +65,10 @@ pair_of(const Grid& first, const Grid& second) {
   return result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001386
+ * @verifies PPL-SPEC-001393
+ */
 bool
 even_mod_four_cosets_collapse_to_their_exact_even_integer_union() {
   Grid_Cover actual = pair_of(residue(0, 1, 4), residue(2, 1, 4));
@@ -76,6 +80,10 @@ even_mod_four_cosets_collapse_to_their_exact_even_integer_union() {
     && saved.size() == 2 && has_point(saved, -6) && !has_point(saved, 1);
 }
 
+/*!
+ * @verifies PPL-SPEC-001386
+ * @verifies PPL-SPEC-001393
+ */
 bool
 two_mod_six_cosets_collapse_to_a_strictly_larger_least_grid() {
   Grid_Cover actual = pair_of(residue(0, 1, 6), residue(2, 1, 6));
@@ -90,6 +98,10 @@ two_mod_six_cosets_collapse_to_a_strictly_larger_least_grid() {
     && has_point(saved, 0) && has_point(saved, 2);
 }
 
+/*!
+ * @verifies PPL-SPEC-001386
+ * @verifies PPL-SPEC-001393
+ */
 bool
 rational_cosets_collapse_to_the_literal_shifted_integer_lattice() {
   // 3A=1mod6 is1/3+2Z;3A=4mod6 is4/3+2Z.
@@ -104,6 +116,10 @@ rational_cosets_collapse_to_the_literal_shifted_integer_lattice() {
     && !has_point(saved, 5, 6);
 }
 
+/*!
+ * @verifies PPL-SPEC-001386
+ * @verifies PPL-SPEC-001393
+ */
 bool
 collapse_preserves_an_affine_diagonal_and_its_free_coordinate() {
   Grid even(3), odd(3);
@@ -131,6 +147,10 @@ collapse_preserves_an_affine_diagonal_and_its_free_coordinate() {
     && saved.size() == 2;
 }
 
+/*!
+ * @verifies PPL-SPEC-001386
+ * @verifies PPL-SPEC-001393
+ */
 bool
 point_rank_growth_and_zero_dimensional_collapse_have_distinct_oracles() {
   Grid_Cover actual = pair_of(one_point(0), one_point(1));
@@ -156,6 +176,9 @@ box(dimension_type dimension, std::initializer_list<Constraint> constraints) {
   return result;
 }
 
+/*!
+ * @verifies PPL-SPEC-001393
+ */
 bool
 box_powerset_adl_swap_preserves_dimensions_values_and_independent_updates() {
   Box_Cover left(box(3, {A == 0, B == 0, C == 1}));
@@ -181,6 +204,9 @@ box_powerset_adl_swap_preserves_dimensions_values_and_independent_updates() {
     && saved_right == Box_Cover(box(1, {A >= -1, A <= 3}));
 }
 
+/*!
+ * @verifies PPL-SPEC-001393
+ */
 bool
 single_and_range_erasure_keep_owned_literal_point_models() {
   Grid_Cover actual(1, EMPTY);
@@ -223,6 +249,9 @@ single_and_range_erasure_keep_owned_literal_point_models() {
     && has_point(saved, 5) && has_point(saved, 9);
 }
 
+/*!
+ * @verifies PPL-SPEC-001393
+ */
 bool
 determinate_grid_assignment_and_lattice_join_preserve_other_owners() {
   const Determinate<Grid> source(residue(1, 1, 2));

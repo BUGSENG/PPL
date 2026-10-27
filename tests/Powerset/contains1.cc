@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: contains(), strictly_contains().
+/*!
+ * @verifies PPL-SPEC-001402
+ */
 bool
 empty_universal_containment_and_strictness_relations() {
   Pointset_Powerset<C_Polyhedron> ps1(1, EMPTY);
@@ -54,6 +57,9 @@ empty_universal_containment_and_strictness_relations() {
 }
 
 // Powerset of C polyhedra: contains(), strictly_contains().
+/*!
+ * @verifies PPL-SPEC-001402
+ */
 bool
 redundant_disjuncts_affect_strict_containment_detection() {
   Variable x(0);
@@ -100,6 +106,9 @@ redundant_disjuncts_affect_strict_containment_detection() {
 }
 
 
+/*!
+ * @verifies PPL-SPEC-001403
+ */
 bool
 exact_closed_union_coverage_and_gap() {
   const Variable x(0);
@@ -139,6 +148,9 @@ exact_closed_union_coverage_and_gap() {
     && query.OK() && cover.OK() && gap.OK();
 }
 
+/*!
+ * @verifies PPL-SPEC-001403
+ */
 bool
 exact_closed_rectangle_tiling_and_missing_edge() {
   const Variable x(0), y(1);

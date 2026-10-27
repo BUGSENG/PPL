@@ -34,18 +34,27 @@ namespace Parma_Polyhedra_Library {
 //! Swaps \p x with \p y.
 /*! \relates Powerset */
 template <typename D>
+/*!
+  @satisfies PPL-SPEC-001380
+*/
 void swap(Powerset<D>& x, Powerset<D>& y);
 
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are equivalent.
 /*! \relates Powerset */
 template <typename D>
 bool
+/*!
+  @satisfies PPL-SPEC-001381
+*/
 operator==(const Powerset<D>& x, const Powerset<D>& y);
 
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are not equivalent.
 /*! \relates Powerset */
 template <typename D>
 bool
+/*!
+  @satisfies PPL-SPEC-001381
+*/
 operator!=(const Powerset<D>& x, const Powerset<D>& y);
 
 namespace IO_Operators {
@@ -54,6 +63,9 @@ namespace IO_Operators {
 /*! \relates Parma_Polyhedra_Library::Powerset */
 template <typename D>
 std::ostream&
+/*!
+  @satisfies PPL-SPEC-001387
+*/
 operator<<(std::ostream& s, const Powerset<D>& x);
 
 } // namespace IO_Operators
@@ -147,6 +159,9 @@ drop_subsumed(Powerset<D>& ps, const D& d) {
   <CODE>y</CODE> are different D's.
 */
 template <typename D>
+/*!
+  @satisfies PPL-SPEC-001379
+*/
 class Parma_Polyhedra_Library::Powerset {
 public:
   //! \name Constructors and Destructor
@@ -156,18 +171,30 @@ public:
     Default constructor: builds the bottom of the powerset constraint
     system (i.e., the empty powerset).
   */
+  /*!
+    @satisfies PPL-SPEC-001380
+  */
   Powerset();
 
   //! Copy constructor.
+  /*!
+    @satisfies PPL-SPEC-001380
+  */
   Powerset(const Powerset& y);
 
   /*! \brief
     If \p d is not bottom, builds a powerset containing only \p d.
     Builds the empty powerset otherwise.
   */
+  /*!
+    @satisfies PPL-SPEC-001380
+  */
   explicit Powerset(const D& d);
 
   //! Destructor.
+  /*!
+    @satisfies PPL-SPEC-001380
+  */
   ~Powerset();
 
   //@} // Constructors and Destructor
@@ -181,12 +208,18 @@ public:
     (i.e., if \p *this does not entail \p y or if entailment could
     not be decided).
   */
+  /*!
+    @satisfies PPL-SPEC-001381
+  */
   bool definitely_entails(const Powerset& y) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is the top
     element of the powerset constraint system (i.e., it represents
     the universe).
+  */
+  /*!
+    @satisfies PPL-SPEC-001381
   */
   bool is_top() const;
 
@@ -195,17 +228,26 @@ public:
     element of the powerset constraint system (i.e., it represents
     the empty set).
   */
+  /*!
+    @satisfies PPL-SPEC-001381
+  */
   bool is_bottom() const;
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
   */
+  /*!
+    @satisfies PPL-SPEC-001387
+  */
   memory_size_type total_memory_in_bytes() const;
 
   /*! \brief
     Returns a lower bound to the size in bytes of the memory
     managed by \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001387
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -219,6 +261,9 @@ public:
     The default, <CODE>false</CODE>, allows bottom disjuncts in a powerset
     that does not claim to be omega-reduced.  An empty powerset is valid
     with either value of this parameter.
+  */
+  /*!
+    @satisfies PPL-SPEC-001387
   */
   bool OK(bool disallow_bottom = false) const;
 
@@ -281,14 +326,23 @@ public:
     Omega-reduction may change the syntactic representation of \p *this,
     its semantics will be unchanged.
   */
+  /*!
+    @satisfies PPL-SPEC-001383
+  */
   void omega_reduce() const;
 
   //! Returns the number of disjuncts.
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   size_type size() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if there are no disjuncts in
     \p *this.
+  */
+  /*!
+    @satisfies PPL-SPEC-001382
   */
   bool empty() const;
 
@@ -296,27 +350,45 @@ public:
     Returns an iterator pointing to the first disjunct, if \p *this
     is not empty; otherwise, returns the past-the-end iterator.
   */
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   iterator begin();
 
   //! Returns the past-the-end iterator.
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   iterator end();
 
   /*! \brief
     Returns a const_iterator pointing to the first disjunct, if \p *this
     is not empty; otherwise, returns the past-the-end const_iterator.
   */
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   const_iterator begin() const;
 
   //! Returns the past-the-end const_iterator.
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   const_iterator end() const;
 
   /*! \brief
     Returns a reverse_iterator pointing to the last disjunct, if \p *this
     is not empty; otherwise, returns the before-the-start reverse_iterator.
   */
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   reverse_iterator rbegin();
 
   //! Returns the before-the-start reverse_iterator.
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   reverse_iterator rend();
 
   /*! \brief
@@ -324,24 +396,42 @@ public:
     if \p *this is not empty; otherwise, returns the before-the-start
     const_reverse_iterator.
   */
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   const_reverse_iterator rbegin() const;
 
   //! Returns the before-the-start const_reverse_iterator.
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   const_reverse_iterator rend() const;
 
   //! Adds to \p *this the disjunct \p d.
+  /*!
+    @satisfies PPL-SPEC-001384
+  */
   void add_disjunct(const D& d);
 
   /*! \brief
     Drops the disjunct in \p *this pointed to by \p position, returning
     an iterator to the disjunct following \p position.
   */
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   iterator drop_disjunct(iterator position);
 
   //! Drops all the disjuncts from \p first to \p last (excluded).
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   void drop_disjuncts(iterator first, iterator last);
 
   //! Drops all the disjuncts, making \p *this an empty powerset.
+  /*!
+    @satisfies PPL-SPEC-001382
+  */
   void clear();
 
   //@} // Member Functions for the Direct Manipulation of Disjuncts
@@ -350,17 +440,29 @@ public:
   //@{
 
   //! The assignment operator.
+  /*!
+    @satisfies PPL-SPEC-001380
+  */
   Powerset& operator=(const Powerset& y);
 
   //! Swaps \p *this with \p y.
+  /*!
+    @satisfies PPL-SPEC-001380
+  */
   void m_swap(Powerset& y);
 
   //! Assigns to \p *this the least upper bound of \p *this and \p y.
+  /*!
+    @satisfies PPL-SPEC-001384
+  */
   void least_upper_bound_assign(const Powerset& y);
 
   //! Assigns to \p *this an upper bound of \p *this and \p y.
   /*!
     The result will be the least upper bound of \p *this and \p y.
+  */
+  /*!
+    @satisfies PPL-SPEC-001384
   */
   void upper_bound_assign(const Powerset& y);
 
@@ -371,15 +473,24 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
   */
+  /*!
+    @satisfies PPL-SPEC-001384
+  */
   bool upper_bound_assign_if_exact(const Powerset& y);
 
   //! Assigns to \p *this the meet of \p *this and \p y.
+  /*!
+    @satisfies PPL-SPEC-001385
+  */
   void meet_assign(const Powerset& y);
 
   /*! \brief
     If \p *this is not empty (i.e., it is not the bottom element),
     it is reduced to a singleton obtained by computing an upper-bound
     of all the disjuncts.
+  */
+  /*!
+    @satisfies PPL-SPEC-001386
   */
   void collapse();
 
@@ -390,12 +501,18 @@ protected:
     Returns <CODE>true</CODE> if and only if \p *this does not contain
     non-maximal elements.
   */
+  /*!
+    @satisfies PPL-SPEC-001383
+  */
   bool is_omega_reduced() const;
 
   /*! \brief Upon return, \p *this will contain at most \p
     max_disjuncts elements; the set of disjuncts in positions greater
     than or equal to \p max_disjuncts, will be replaced at that
     position by their upper-bound.
+  */
+  /*!
+    @satisfies PPL-SPEC-001386
   */
   void collapse(unsigned max_disjuncts);
 
@@ -434,6 +551,9 @@ protected:
     from \p *this and \p y, respectively.
   */
   template <typename Binary_Operator_Assign>
+  /*!
+    @satisfies PPL-SPEC-001385
+  */
   void pairwise_apply_assign(const Powerset& y,
                              Binary_Operator_Assign op_assign);
 
@@ -447,6 +567,9 @@ private:
   /*! \brief
     Replaces the disjunct \p *sink by an upper bound of itself and
     all the disjuncts following it.
+  */
+  /*!
+    @satisfies PPL-SPEC-001386
   */
   void collapse(Sequence_iterator sink);
 };

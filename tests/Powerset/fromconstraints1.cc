@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Construct powerset of polyhedra from a 0 dimension empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 inconsistent_zero_dimensional_constraints_construct_empty_polyhedral_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
@@ -32,6 +35,9 @@ inconsistent_zero_dimensional_constraints_construct_empty_polyhedral_union() {
 }
 
 // Construct powerset of polyhedra from a non-empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 strict_constraint_system_constructs_nnc_disjunct() {
   Variable x(0);
@@ -48,6 +54,9 @@ strict_constraint_system_constructs_nnc_disjunct() {
 }
 
 // Construct powerset of bd shapes from a 0 dimension empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 inconsistent_zero_dimensional_constraints_construct_empty_bd_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
@@ -56,6 +65,9 @@ inconsistent_zero_dimensional_constraints_construct_empty_bd_union() {
 }
 
 // Construct powerset of bd shapes from non-empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 difference_constraint_system_constructs_bd_disjunct() {
   Variable x(0);
@@ -71,6 +83,9 @@ difference_constraint_system_constructs_bd_disjunct() {
 }
 
 // Construct powerset of octagonal shapes from a 0 dimension empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 inconsistent_zero_dimensional_constraints_construct_empty_octagonal_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
@@ -79,6 +94,9 @@ inconsistent_zero_dimensional_constraints_construct_empty_octagonal_union() {
 }
 
 // Construct powerset of octagonal shapes from non-empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 octagonal_constraint_system_constructs_octagonal_disjunct() {
   Variable x(0);
@@ -95,6 +113,9 @@ octagonal_constraint_system_constructs_octagonal_disjunct() {
 }
 
 // Construct powerset of boxes from a 0 dimension empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 inconsistent_zero_dimensional_constraints_construct_empty_box_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
@@ -106,6 +127,9 @@ inconsistent_zero_dimensional_constraints_construct_empty_box_union() {
 }
 
 // Construct powerset of boxes from a non-empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 interval_constraints_construct_box_disjunct() {
   Variable x(0);
@@ -119,6 +143,9 @@ interval_constraints_construct_box_disjunct() {
 }
 
 // Construct powerset of grids from a 0 dimension empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 inconsistent_zero_dimensional_constraints_construct_empty_grid_union() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
@@ -130,6 +157,9 @@ inconsistent_zero_dimensional_constraints_construct_empty_grid_union() {
 }
 
 // Construct powerset of grids from non-empty constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 equality_constraints_construct_grid_disjunct() {
   Variable x(0);
@@ -143,6 +173,9 @@ equality_constraints_construct_grid_disjunct() {
 
 // Construct powerset of products from a 0-dim inconsistent constraint system.
   typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product CProduct;
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 inconsistent_zero_dimensional_constraints_construct_product_powerset() {
   Constraint_System cs = Constraint_System::zero_dim_empty();
@@ -151,6 +184,9 @@ inconsistent_zero_dimensional_constraints_construct_product_powerset() {
 }
 
 // Construct powerset of products from a 1-dim constraint system.
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 product_singleton_can_be_added_as_disjunct() {
   Variable A(0);

@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: affine_dimension().
+/*!
+ * @verifies PPL-SPEC-001400
+ */
 bool
 closed_disjuncts_affine_hull_dimension_changes_after_restriction() {
   Variable x(0);
@@ -77,6 +80,9 @@ closed_disjuncts_affine_hull_dimension_changes_after_restriction() {
 }
 
 // Powerset of NNC polyhedra: affine_dimension().
+/*!
+ * @verifies PPL-SPEC-001400
+ */
 bool
 nnc_disjuncts_affine_hull_dimension_changes_after_restriction() {
   Variable x(0);

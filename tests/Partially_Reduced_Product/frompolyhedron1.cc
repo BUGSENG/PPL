@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // Product(c_polyhedron).
+/*!
+ * @verifies PPL-SPEC-001437
+ */
 bool
 closed_polyhedron_conversion_preserves_fixed_coordinate() {
   Variable A(0);
@@ -54,6 +57,9 @@ closed_polyhedron_conversion_preserves_fixed_coordinate() {
 }
 
 // Product(nnc_polyhedron).
+/*!
+ * @verifies PPL-SPEC-001437
+ */
 bool
 nnc_polyhedron_conversion_preserves_strict_halfline() {
   Variable A(0);

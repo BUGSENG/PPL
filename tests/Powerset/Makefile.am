@@ -197,3 +197,18 @@ $(top_builddir)/src/libppl.la:
 # Exercise primary powerset refinement and dimension operators with grids.
 TESTS += gridprimaryoperations1
 gridprimaryoperations1_SOURCES = gridprimaryoperations1.cc
+
+TESTS += affineborrow1
+affineborrow1_SOURCES = affineborrow1.cc
+
+TESTS += contractvalues1
+contractvalues1_SOURCES = contractvalues1.cc
+
+TESTS += argumentadmission1
+argumentadmission1_SOURCES = argumentadmission1.cc
+
+TESTS += gridpartition1
+gridpartition1_SOURCES = gridpartition1.cc
+
+TESTS += cancellation1
+cancellation1_SOURCES = cancellation1.cc

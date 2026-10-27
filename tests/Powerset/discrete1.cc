@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: is_discrete().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 zero_dimensional_powersets_are_discrete() {
   Pointset_Powerset<C_Polyhedron> ps(0, EMPTY);
@@ -36,6 +39,9 @@ zero_dimensional_powersets_are_discrete() {
 }
 
 // Powerset of NNC polyhedra: is_discrete().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 interval_disjunct_destroys_singleton_discreteness() {
   Variable x(0);
@@ -58,6 +64,9 @@ interval_disjunct_destroys_singleton_discreteness() {
 }
 
 // Powerset of C polyhedra: is_discrete().
+/*!
+ * @verifies PPL-SPEC-001401
+ */
 bool
 universal_positive_dimensional_disjunct_is_nondiscrete() {
   Pointset_Powerset<C_Polyhedron> ps(1, EMPTY);

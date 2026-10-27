@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of C polyhedra: least_upper_bound_assign().
+/*!
+ * @verifies PPL-SPEC-001384
+ */
 bool
 polyhedral_least_upper_bound_preserves_disjunctive_entailment() {
   Variable x(0);
@@ -57,6 +60,9 @@ polyhedral_least_upper_bound_preserves_disjunctive_entailment() {
 }
 
 // Powerset of C polyhedra: upper_bound_assign().
+/*!
+ * @verifies PPL-SPEC-001384
+ */
 bool
 polyhedral_upper_bound_preserves_disjunctive_entailment() {
   Variable x(0);
@@ -89,6 +95,9 @@ polyhedral_upper_bound_preserves_disjunctive_entailment() {
 }
 
 // Powerset of boxes: upper_bound_assign().
+/*!
+ * @verifies PPL-SPEC-001384
+ */
 bool
 box_upper_bound_preserves_disjunctive_entailment() {
   Variable x(0);
@@ -121,6 +130,9 @@ box_upper_bound_preserves_disjunctive_entailment() {
 }
 
 // Powerset of boxes: least_upper_bound_assign().
+/*!
+ * @verifies PPL-SPEC-001384
+ */
 bool
 box_least_upper_bound_preserves_disjunctive_entailment() {
   Variable x(0);

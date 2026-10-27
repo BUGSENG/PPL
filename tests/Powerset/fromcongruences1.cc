@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 empty_congruence_system_constructs_zero_dimensional_universe() {
   Congruence_System cs;
@@ -34,6 +37,9 @@ empty_congruence_system_constructs_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 equality_congruences_construct_singleton_disjunct() {
   Variable A(0);
@@ -49,6 +55,9 @@ equality_congruences_construct_singleton_disjunct() {
   return ok;
 }
 
+/*!
+ * @verifies PPL-SPEC-001394
+ */
 bool
 inconsistent_equality_congruences_construct_empty_union() {
   Variable A(0);

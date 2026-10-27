@@ -120,6 +120,9 @@ aux3_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(std::ostream& s
   s << char('x' + v.id());
 }
 
+/*!
+ * @verifies PPL-SPEC-001427
+ */
 bool
 bgp_extrapolation_fails_to_stabilize_increasing_disjunction() {
   // Install the alternate output function.

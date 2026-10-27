@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 namespace {
 
 // add_recycled_congruences
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 recycle_periodic_congruence_and_coordinate_equality() {
   Variable A(0);
@@ -61,6 +64,9 @@ recycle_periodic_congruence_and_coordinate_equality() {
 }
 
 // add_recycled_congruences
+/*!
+ * @verifies PPL-SPEC-001448
+ */
 bool
 recycle_redundant_periods_and_difference_equality() {
   Variable A(0);

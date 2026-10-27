@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*!
+ * @verifies PPL-SPEC-001428
+ */
 bool
 powerset_widening_covers_expanding_horizontal_components() {
   Variable A(0);

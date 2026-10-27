@@ -24,6 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // Powerset of polyhedra: definitely_entails().
+/*!
+ * @verifies PPL-SPEC-001381
+ * @verifies PPL-SPEC-001389
+ */
 bool
 bounded_polyhedral_interval_entails_halfline() {
   Variable x(0);
@@ -44,6 +48,10 @@ bounded_polyhedral_interval_entails_halfline() {
 }
 
 // Powerset of boxes: definitely_entails().
+/*!
+ * @verifies PPL-SPEC-001381
+ * @verifies PPL-SPEC-001389
+ */
 bool
 bounded_box_interval_entails_halfline() {
   Variable x(0);
