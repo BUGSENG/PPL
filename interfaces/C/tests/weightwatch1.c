@@ -102,6 +102,8 @@ open_hypercube(int dimension, ppl_Polyhedron_t ph) {
   mpz_clear(z_one);
 }
 
+/*! @verifies PPL-SPEC-001553
+*/
 static void
 weighted_compute_open_hypercube_generators(unsigned long weight,
                                            int max_dimension) {

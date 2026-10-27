@@ -51,13 +51,7 @@ owned copy histories and construction failure cleanup.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -128,13 +122,7 @@ exercise first/last/rejected indices and valid borrowed inspection.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -202,13 +190,7 @@ coordinates, free dimensions, contradictory cuts and objective reversal.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -277,13 +259,7 @@ witness satisfaction, failure outputs and repeated/incremental solving.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -345,13 +321,7 @@ inspect validity and memory across copy, pending and solved states.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

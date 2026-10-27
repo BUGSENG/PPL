@@ -59,13 +59,7 @@ bounds, round trips and bounded overflow where configured.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -149,13 +143,7 @@ conversion and rejected dimensions.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -219,13 +207,7 @@ admission and query-output reuse.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -291,13 +273,7 @@ canonical descriptors, source independence and native admission failures.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -360,13 +336,7 @@ output reuse and rejected inappropriate queries.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -421,16 +391,7 @@ Public header: ``<ppl_c.h>``.
    int ppl_assign_Generator_from_Generator(ppl_Generator_t dst,
                                            ppl_const_Generator_t src);
    int ppl_delete_Generator(ppl_const_Generator_t g);
-   int ppl_new_Grid_Generator(ppl_Grid_Generator_t *pg,
-                              ppl_const_Linear_Expression_t le,
-                              enum ppl_enum_Grid_Generator_Type t,
-                              ppl_const_Coefficient_t d);
-   int ppl_new_Grid_Generator_zero_dim_point(ppl_Grid_Generator_t *pg);
-   int ppl_new_Grid_Generator_from_Grid_Generator(ppl_Grid_Generator_t *pg,
-                                                  ppl_const_Grid_Generator_t g);
-   int ppl_assign_Grid_Generator_from_Grid_Generator(
-       ppl_Grid_Generator_t dst, ppl_const_Grid_Generator_t src);
-   int ppl_delete_Grid_Generator(ppl_const_Grid_Generator_t g);
+
 <<<
 RATIONALE: >>>
 Descriptor conversion must preserve its geometric or arithmetic meaning.
@@ -442,13 +403,7 @@ canonical descriptors, source independence and native admission failures.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -499,14 +454,7 @@ Public header: ``<ppl_c.h>``.
                                  ppl_Coefficient_t n);
    int ppl_Generator_divisor(ppl_const_Generator_t g, ppl_Coefficient_t n);
    int ppl_Generator_OK(ppl_const_Generator_t g);
-   int ppl_Grid_Generator_space_dimension(ppl_const_Grid_Generator_t g,
-                                          ppl_dimension_type *m);
-   int ppl_Grid_Generator_type(ppl_const_Grid_Generator_t g);
-   int ppl_Grid_Generator_coefficient(ppl_const_Grid_Generator_t g,
-                                      ppl_dimension_type var, ppl_Coefficient_t n);
-   int ppl_Grid_Generator_divisor(ppl_const_Grid_Generator_t g,
-                                  ppl_Coefficient_t n);
-   int ppl_Grid_Generator_OK(ppl_const_Grid_Generator_t g);
+
 <<<
 RATIONALE: >>>
 C query results need the same interpretation as their native descriptor.
@@ -518,13 +466,7 @@ output reuse and rejected inappropriate queries.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -590,13 +532,7 @@ canonical descriptors, source independence and native admission failures.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -659,13 +595,7 @@ output reuse and rejected inappropriate queries.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -707,6 +637,21 @@ apply.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+
+   int ppl_new_Grid_Generator(ppl_Grid_Generator_t *pg,
+                              ppl_const_Linear_Expression_t le,
+                              enum ppl_enum_Grid_Generator_Type t,
+                              ppl_const_Coefficient_t d);
+   int ppl_new_Grid_Generator_zero_dim_point(ppl_Grid_Generator_t *pg);
+   int ppl_new_Grid_Generator_from_Grid_Generator(ppl_Grid_Generator_t *pg,
+                                                  ppl_const_Grid_Generator_t g);
+   int ppl_assign_Grid_Generator_from_Grid_Generator(
+       ppl_Grid_Generator_t dst, ppl_const_Grid_Generator_t src);
+   int ppl_delete_Grid_Generator(ppl_const_Grid_Generator_t g);
+
 <<<
 RATIONALE: >>>
 Descriptor conversion must preserve its geometric or arithmetic meaning.
@@ -718,13 +663,7 @@ canonical descriptors, source independence and native admission failures.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -765,6 +704,19 @@ apply.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+
+   int ppl_Grid_Generator_space_dimension(ppl_const_Grid_Generator_t g,
+                                          ppl_dimension_type *m);
+   int ppl_Grid_Generator_type(ppl_const_Grid_Generator_t g);
+   int ppl_Grid_Generator_coefficient(ppl_const_Grid_Generator_t g,
+                                      ppl_dimension_type var, ppl_Coefficient_t n);
+   int ppl_Grid_Generator_divisor(ppl_const_Grid_Generator_t g,
+                                  ppl_Coefficient_t n);
+   int ppl_Grid_Generator_OK(ppl_const_Grid_Generator_t g);
+
 <<<
 RATIONALE: >>>
 C query results need the same interpretation as their native descriptor.
@@ -776,13 +728,7 @@ output reuse and rejected inappropriate queries.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -141,10 +141,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                   ppl_const_Generator_System_t cs);
    int ppl_new_NNC_Polyhedron_from_Generator_System(
        ppl_Polyhedron_t *pph, ppl_const_Generator_System_t cs);
-   int ppl_new_Congruence_System_from_Polyhedron(ppl_Congruence_System_t *pcs,
-                                                 ppl_const_Polyhedron_t ph);
-   int ppl_new_Congruence_System_from_Polyhedron_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_Polyhedron_t ph);
    int ppl_new_C_Polyhedron_recycle_Constraint_System(ppl_Polyhedron_t *pph,
                                                       ppl_Constraint_System_t cs);
    int ppl_new_NNC_Polyhedron_recycle_Constraint_System(
@@ -213,18 +209,10 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                            ppl_const_Constraint_System_t cs);
    int ppl_new_Grid_from_Congruence_System(ppl_Grid_t *pph,
                                            ppl_const_Congruence_System_t cs);
-   int ppl_new_Grid_from_Grid_Generator_System(
-       ppl_Grid_t *pph, ppl_const_Grid_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_Grid(ppl_Constraint_System_t *pcs,
-                                           ppl_const_Grid_t ph);
-   int ppl_new_Constraint_System_from_Grid_minimized(ppl_Constraint_System_t *pcs,
-                                                     ppl_const_Grid_t ph);
    int ppl_new_Grid_recycle_Constraint_System(ppl_Grid_t *pph,
                                               ppl_Constraint_System_t cs);
    int ppl_new_Grid_recycle_Congruence_System(ppl_Grid_t *pph,
                                               ppl_Congruence_System_t cs);
-   int ppl_new_Grid_recycle_Grid_Generator_System(ppl_Grid_t *pph,
-                                                  ppl_Grid_Generator_System_t cs);
    int ppl_assign_Grid_from_Grid(ppl_Grid_t dst, ppl_const_Grid_t src);
    int ppl_delete_Rational_Box(ppl_const_Rational_Box_t ph);
    int ppl_new_Rational_Box_from_space_dimension(ppl_Rational_Box_t *pph,
@@ -283,14 +271,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Rational_Box_t *pph, ppl_const_Congruence_System_t cs);
    int ppl_new_Rational_Box_from_Generator_System(ppl_Rational_Box_t *pph,
                                                   ppl_const_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_Rational_Box(ppl_Constraint_System_t *pcs,
-                                                   ppl_const_Rational_Box_t ph);
-   int ppl_new_Congruence_System_from_Rational_Box(ppl_Congruence_System_t *pcs,
-                                                   ppl_const_Rational_Box_t ph);
-   int ppl_new_Constraint_System_from_Rational_Box_minimized(
-       ppl_Constraint_System_t *pcs, ppl_const_Rational_Box_t ph);
-   int ppl_new_Congruence_System_from_Rational_Box_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_Rational_Box_t ph);
    int ppl_new_Rational_Box_recycle_Constraint_System(ppl_Rational_Box_t *pph,
                                                       ppl_Constraint_System_t cs);
    int ppl_new_Rational_Box_recycle_Congruence_System(ppl_Rational_Box_t *pph,
@@ -358,14 +338,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_BD_Shape_mpz_class_t *pph, ppl_const_Congruence_System_t cs);
    int ppl_new_BD_Shape_mpz_class_from_Generator_System(
        ppl_BD_Shape_mpz_class_t *pph, ppl_const_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_BD_Shape_mpz_class(
-       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_mpz_class_t ph);
-   int ppl_new_Congruence_System_from_BD_Shape_mpz_class(
-       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_mpz_class_t ph);
-   int ppl_new_Constraint_System_from_BD_Shape_mpz_class_minimized(
-       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_mpz_class_t ph);
-   int ppl_new_Congruence_System_from_BD_Shape_mpz_class_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_mpz_class_t ph);
    int ppl_new_BD_Shape_mpz_class_recycle_Constraint_System(
        ppl_BD_Shape_mpz_class_t *pph, ppl_Constraint_System_t cs);
    int ppl_new_BD_Shape_mpz_class_recycle_Congruence_System(
@@ -433,14 +405,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_BD_Shape_mpq_class_t *pph, ppl_const_Congruence_System_t cs);
    int ppl_new_BD_Shape_mpq_class_from_Generator_System(
        ppl_BD_Shape_mpq_class_t *pph, ppl_const_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_BD_Shape_mpq_class(
-       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_mpq_class_t ph);
-   int ppl_new_Congruence_System_from_BD_Shape_mpq_class(
-       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_mpq_class_t ph);
-   int ppl_new_Constraint_System_from_BD_Shape_mpq_class_minimized(
-       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_mpq_class_t ph);
-   int ppl_new_Congruence_System_from_BD_Shape_mpq_class_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_mpq_class_t ph);
    int ppl_new_BD_Shape_mpq_class_recycle_Constraint_System(
        ppl_BD_Shape_mpq_class_t *pph, ppl_Constraint_System_t cs);
    int ppl_new_BD_Shape_mpq_class_recycle_Congruence_System(
@@ -516,14 +480,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Octagonal_Shape_mpz_class_t *pph, ppl_const_Congruence_System_t cs);
    int ppl_new_Octagonal_Shape_mpz_class_from_Generator_System(
        ppl_Octagonal_Shape_mpz_class_t *pph, ppl_const_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_Octagonal_Shape_mpz_class(
-       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_mpz_class_t ph);
-   int ppl_new_Congruence_System_from_Octagonal_Shape_mpz_class(
-       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_mpz_class_t ph);
-   int ppl_new_Constraint_System_from_Octagonal_Shape_mpz_class_minimized(
-       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_mpz_class_t ph);
-   int ppl_new_Congruence_System_from_Octagonal_Shape_mpz_class_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_mpz_class_t ph);
    int ppl_new_Octagonal_Shape_mpz_class_recycle_Constraint_System(
        ppl_Octagonal_Shape_mpz_class_t *pph, ppl_Constraint_System_t cs);
    int ppl_new_Octagonal_Shape_mpz_class_recycle_Congruence_System(
@@ -600,14 +556,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Octagonal_Shape_mpq_class_t *pph, ppl_const_Congruence_System_t cs);
    int ppl_new_Octagonal_Shape_mpq_class_from_Generator_System(
        ppl_Octagonal_Shape_mpq_class_t *pph, ppl_const_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_Octagonal_Shape_mpq_class(
-       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_mpq_class_t ph);
-   int ppl_new_Congruence_System_from_Octagonal_Shape_mpq_class(
-       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_mpq_class_t ph);
-   int ppl_new_Constraint_System_from_Octagonal_Shape_mpq_class_minimized(
-       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_mpq_class_t ph);
-   int ppl_new_Congruence_System_from_Octagonal_Shape_mpq_class_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_mpq_class_t ph);
    int ppl_new_Octagonal_Shape_mpq_class_recycle_Constraint_System(
        ppl_Octagonal_Shape_mpq_class_t *pph, ppl_Constraint_System_t cs);
    int ppl_new_Octagonal_Shape_mpq_class_recycle_Congruence_System(
@@ -798,14 +746,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                  ppl_const_Congruence_System_t cs);
    int ppl_new_Double_Box_from_Generator_System(ppl_Double_Box_t *pph,
                                                 ppl_const_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_Double_Box(ppl_Constraint_System_t *pcs,
-                                                 ppl_const_Double_Box_t ph);
-   int ppl_new_Congruence_System_from_Double_Box(ppl_Congruence_System_t *pcs,
-                                                 ppl_const_Double_Box_t ph);
-   int ppl_new_Constraint_System_from_Double_Box_minimized(
-       ppl_Constraint_System_t *pcs, ppl_const_Double_Box_t ph);
-   int ppl_new_Congruence_System_from_Double_Box_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_Double_Box_t ph);
    int ppl_new_Double_Box_recycle_Constraint_System(ppl_Double_Box_t *pph,
                                                     ppl_Constraint_System_t cs);
    int ppl_new_Double_Box_recycle_Congruence_System(ppl_Double_Box_t *pph,
@@ -873,14 +813,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_BD_Shape_double_t *pph, ppl_const_Congruence_System_t cs);
    int ppl_new_BD_Shape_double_from_Generator_System(
        ppl_BD_Shape_double_t *pph, ppl_const_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_BD_Shape_double(
-       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_double_t ph);
-   int ppl_new_Congruence_System_from_BD_Shape_double(
-       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_double_t ph);
-   int ppl_new_Constraint_System_from_BD_Shape_double_minimized(
-       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_double_t ph);
-   int ppl_new_Congruence_System_from_BD_Shape_double_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_double_t ph);
    int ppl_new_BD_Shape_double_recycle_Constraint_System(
        ppl_BD_Shape_double_t *pph, ppl_Constraint_System_t cs);
    int ppl_new_BD_Shape_double_recycle_Congruence_System(
@@ -954,14 +886,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Octagonal_Shape_double_t *pph, ppl_const_Congruence_System_t cs);
    int ppl_new_Octagonal_Shape_double_from_Generator_System(
        ppl_Octagonal_Shape_double_t *pph, ppl_const_Generator_System_t cs);
-   int ppl_new_Constraint_System_from_Octagonal_Shape_double(
-       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_double_t ph);
-   int ppl_new_Congruence_System_from_Octagonal_Shape_double(
-       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_double_t ph);
-   int ppl_new_Constraint_System_from_Octagonal_Shape_double_minimized(
-       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_double_t ph);
-   int ppl_new_Congruence_System_from_Octagonal_Shape_double_minimized(
-       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_double_t ph);
    int ppl_new_Octagonal_Shape_double_recycle_Constraint_System(
        ppl_Octagonal_Shape_double_t *pph, ppl_Constraint_System_t cs);
    int ppl_new_Octagonal_Shape_double_recycle_Congruence_System(
@@ -970,6 +894,12 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Octagonal_Shape_double_t *pph, ppl_Generator_System_t cs);
    int ppl_assign_Octagonal_Shape_double_from_Octagonal_Shape_double(
        ppl_Octagonal_Shape_double_t dst, ppl_const_Octagonal_Shape_double_t src);
+
+   int ppl_new_Grid_from_Grid_Generator_System(
+       ppl_Grid_t *pph, ppl_const_Grid_Generator_System_t cs);
+   int ppl_new_Grid_recycle_Grid_Generator_System(ppl_Grid_t *pph,
+                                                  ppl_Grid_Generator_System_t cs);
+
 <<<
 RATIONALE: >>>
 Generated forwarding must retain the native mathematical and ownership
@@ -980,19 +910,11 @@ Check all selected domain constructors, conversion direction, copy/exchange
 independence, consuming/recycling inputs and allocation failures.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/ccontractsspec1.cc``;
+``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/polyhedra.c``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1088,11 +1010,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                   ppl_const_Polyhedron_t y);
    int ppl_Polyhedron_OK(ppl_const_Polyhedron_t ph);
    int ppl_Polyhedron_constrains(ppl_Polyhedron_t ph, ppl_dimension_type var);
-   int ppl_Polyhedron_unconstrain_space_dimension(ppl_Polyhedron_t ph,
-                                                  ppl_dimension_type var);
-   int ppl_Polyhedron_unconstrain_space_dimensions(ppl_Polyhedron_t ph,
-                                                   ppl_dimension_type ds[],
-                                                   size_t n);
    int ppl_Polyhedron_external_memory_in_bytes(ppl_const_Polyhedron_t ps,
                                                size_t *sz);
    int ppl_Polyhedron_total_memory_in_bytes(ppl_const_Polyhedron_t ps, size_t *sz);
@@ -1104,8 +1021,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                         ppl_const_Generator_t c);
    int ppl_Grid_relation_with_Congruence(ppl_const_Grid_t ph,
                                          ppl_const_Congruence_t c);
-   int ppl_Grid_relation_with_Grid_Generator(ppl_const_Grid_t ph,
-                                             ppl_const_Grid_Generator_t c);
    int ppl_Grid_is_empty(ppl_const_Grid_t ph);
    int ppl_Grid_is_universe(ppl_const_Grid_t ph);
    int ppl_Grid_is_bounded(ppl_const_Grid_t ph);
@@ -1140,9 +1055,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Grid_is_disjoint_from_Grid(ppl_const_Grid_t x, ppl_const_Grid_t y);
    int ppl_Grid_OK(ppl_const_Grid_t ph);
    int ppl_Grid_constrains(ppl_Grid_t ph, ppl_dimension_type var);
-   int ppl_Grid_unconstrain_space_dimension(ppl_Grid_t ph, ppl_dimension_type var);
-   int ppl_Grid_unconstrain_space_dimensions(ppl_Grid_t ph,
-                                             ppl_dimension_type ds[], size_t n);
    int ppl_Grid_external_memory_in_bytes(ppl_const_Grid_t ps, size_t *sz);
    int ppl_Grid_total_memory_in_bytes(ppl_const_Grid_t ps, size_t *sz);
    int ppl_Rational_Box_space_dimension(ppl_const_Rational_Box_t ph,
@@ -1197,11 +1109,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                       ppl_const_Rational_Box_t y);
    int ppl_Rational_Box_OK(ppl_const_Rational_Box_t ph);
    int ppl_Rational_Box_constrains(ppl_Rational_Box_t ph, ppl_dimension_type var);
-   int ppl_Rational_Box_unconstrain_space_dimension(ppl_Rational_Box_t ph,
-                                                    ppl_dimension_type var);
-   int ppl_Rational_Box_unconstrain_space_dimensions(ppl_Rational_Box_t ph,
-                                                     ppl_dimension_type ds[],
-                                                     size_t n);
    int ppl_Rational_Box_external_memory_in_bytes(ppl_const_Rational_Box_t ps,
                                                  size_t *sz);
    int ppl_Rational_Box_total_memory_in_bytes(ppl_const_Rational_Box_t ps,
@@ -1259,10 +1166,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_BD_Shape_mpz_class_OK(ppl_const_BD_Shape_mpz_class_t ph);
    int ppl_BD_Shape_mpz_class_constrains(ppl_BD_Shape_mpz_class_t ph,
                                          ppl_dimension_type var);
-   int ppl_BD_Shape_mpz_class_unconstrain_space_dimension(
-       ppl_BD_Shape_mpz_class_t ph, ppl_dimension_type var);
-   int ppl_BD_Shape_mpz_class_unconstrain_space_dimensions(
-       ppl_BD_Shape_mpz_class_t ph, ppl_dimension_type ds[], size_t n);
    int ppl_BD_Shape_mpz_class_external_memory_in_bytes(
        ppl_const_BD_Shape_mpz_class_t ps, size_t *sz);
    int ppl_BD_Shape_mpz_class_total_memory_in_bytes(
@@ -1320,10 +1223,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_BD_Shape_mpq_class_OK(ppl_const_BD_Shape_mpq_class_t ph);
    int ppl_BD_Shape_mpq_class_constrains(ppl_BD_Shape_mpq_class_t ph,
                                          ppl_dimension_type var);
-   int ppl_BD_Shape_mpq_class_unconstrain_space_dimension(
-       ppl_BD_Shape_mpq_class_t ph, ppl_dimension_type var);
-   int ppl_BD_Shape_mpq_class_unconstrain_space_dimensions(
-       ppl_BD_Shape_mpq_class_t ph, ppl_dimension_type ds[], size_t n);
    int ppl_BD_Shape_mpq_class_external_memory_in_bytes(
        ppl_const_BD_Shape_mpq_class_t ps, size_t *sz);
    int ppl_BD_Shape_mpq_class_total_memory_in_bytes(
@@ -1384,10 +1283,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Octagonal_Shape_mpz_class_OK(ppl_const_Octagonal_Shape_mpz_class_t ph);
    int ppl_Octagonal_Shape_mpz_class_constrains(ppl_Octagonal_Shape_mpz_class_t ph,
                                                 ppl_dimension_type var);
-   int ppl_Octagonal_Shape_mpz_class_unconstrain_space_dimension(
-       ppl_Octagonal_Shape_mpz_class_t ph, ppl_dimension_type var);
-   int ppl_Octagonal_Shape_mpz_class_unconstrain_space_dimensions(
-       ppl_Octagonal_Shape_mpz_class_t ph, ppl_dimension_type ds[], size_t n);
    int ppl_Octagonal_Shape_mpz_class_external_memory_in_bytes(
        ppl_const_Octagonal_Shape_mpz_class_t ps, size_t *sz);
    int ppl_Octagonal_Shape_mpz_class_total_memory_in_bytes(
@@ -1448,10 +1343,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Octagonal_Shape_mpq_class_OK(ppl_const_Octagonal_Shape_mpq_class_t ph);
    int ppl_Octagonal_Shape_mpq_class_constrains(ppl_Octagonal_Shape_mpq_class_t ph,
                                                 ppl_dimension_type var);
-   int ppl_Octagonal_Shape_mpq_class_unconstrain_space_dimension(
-       ppl_Octagonal_Shape_mpq_class_t ph, ppl_dimension_type var);
-   int ppl_Octagonal_Shape_mpq_class_unconstrain_space_dimensions(
-       ppl_Octagonal_Shape_mpq_class_t ph, ppl_dimension_type ds[], size_t n);
    int ppl_Octagonal_Shape_mpq_class_external_memory_in_bytes(
        ppl_const_Octagonal_Shape_mpq_class_t ps, size_t *sz);
    int ppl_Octagonal_Shape_mpq_class_total_memory_in_bytes(
@@ -1516,11 +1407,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_const_Constraints_Product_C_Polyhedron_Grid_t ph);
    int ppl_Constraints_Product_C_Polyhedron_Grid_constrains(
        ppl_Constraints_Product_C_Polyhedron_Grid_t ph, ppl_dimension_type var);
-   int ppl_Constraints_Product_C_Polyhedron_Grid_unconstrain_space_dimension(
-       ppl_Constraints_Product_C_Polyhedron_Grid_t ph, ppl_dimension_type var);
-   int ppl_Constraints_Product_C_Polyhedron_Grid_unconstrain_space_dimensions(
-       ppl_Constraints_Product_C_Polyhedron_Grid_t ph, ppl_dimension_type ds[],
-       size_t n);
    int ppl_Constraints_Product_C_Polyhedron_Grid_external_memory_in_bytes(
        ppl_const_Constraints_Product_C_Polyhedron_Grid_t ps, size_t *sz);
    int ppl_Constraints_Product_C_Polyhedron_Grid_total_memory_in_bytes(
@@ -1582,10 +1468,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_const_Pointset_Powerset_C_Polyhedron_t ph);
    int ppl_Pointset_Powerset_C_Polyhedron_constrains(
        ppl_Pointset_Powerset_C_Polyhedron_t ph, ppl_dimension_type var);
-   int ppl_Pointset_Powerset_C_Polyhedron_unconstrain_space_dimension(
-       ppl_Pointset_Powerset_C_Polyhedron_t ph, ppl_dimension_type var);
-   int ppl_Pointset_Powerset_C_Polyhedron_unconstrain_space_dimensions(
-       ppl_Pointset_Powerset_C_Polyhedron_t ph, ppl_dimension_type ds[], size_t n);
    int ppl_Pointset_Powerset_C_Polyhedron_external_memory_in_bytes(
        ppl_const_Pointset_Powerset_C_Polyhedron_t ps, size_t *sz);
    int ppl_Pointset_Powerset_C_Polyhedron_total_memory_in_bytes(
@@ -1647,11 +1529,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_const_Pointset_Powerset_NNC_Polyhedron_t ph);
    int ppl_Pointset_Powerset_NNC_Polyhedron_constrains(
        ppl_Pointset_Powerset_NNC_Polyhedron_t ph, ppl_dimension_type var);
-   int ppl_Pointset_Powerset_NNC_Polyhedron_unconstrain_space_dimension(
-       ppl_Pointset_Powerset_NNC_Polyhedron_t ph, ppl_dimension_type var);
-   int ppl_Pointset_Powerset_NNC_Polyhedron_unconstrain_space_dimensions(
-       ppl_Pointset_Powerset_NNC_Polyhedron_t ph, ppl_dimension_type ds[],
-       size_t n);
    int ppl_Pointset_Powerset_NNC_Polyhedron_external_memory_in_bytes(
        ppl_const_Pointset_Powerset_NNC_Polyhedron_t ps, size_t *sz);
    int ppl_Pointset_Powerset_NNC_Polyhedron_total_memory_in_bytes(
@@ -1707,11 +1584,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                   ppl_const_Double_Box_t y);
    int ppl_Double_Box_OK(ppl_const_Double_Box_t ph);
    int ppl_Double_Box_constrains(ppl_Double_Box_t ph, ppl_dimension_type var);
-   int ppl_Double_Box_unconstrain_space_dimension(ppl_Double_Box_t ph,
-                                                  ppl_dimension_type var);
-   int ppl_Double_Box_unconstrain_space_dimensions(ppl_Double_Box_t ph,
-                                                   ppl_dimension_type ds[],
-                                                   size_t n);
    int ppl_Double_Box_external_memory_in_bytes(ppl_const_Double_Box_t ps,
                                                size_t *sz);
    int ppl_Double_Box_total_memory_in_bytes(ppl_const_Double_Box_t ps, size_t *sz);
@@ -1770,11 +1642,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_BD_Shape_double_OK(ppl_const_BD_Shape_double_t ph);
    int ppl_BD_Shape_double_constrains(ppl_BD_Shape_double_t ph,
                                       ppl_dimension_type var);
-   int ppl_BD_Shape_double_unconstrain_space_dimension(ppl_BD_Shape_double_t ph,
-                                                       ppl_dimension_type var);
-   int ppl_BD_Shape_double_unconstrain_space_dimensions(ppl_BD_Shape_double_t ph,
-                                                        ppl_dimension_type ds[],
-                                                        size_t n);
    int ppl_BD_Shape_double_external_memory_in_bytes(ppl_const_BD_Shape_double_t ps,
                                                     size_t *sz);
    int ppl_BD_Shape_double_total_memory_in_bytes(ppl_const_BD_Shape_double_t ps,
@@ -1835,14 +1702,74 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Octagonal_Shape_double_OK(ppl_const_Octagonal_Shape_double_t ph);
    int ppl_Octagonal_Shape_double_constrains(ppl_Octagonal_Shape_double_t ph,
                                              ppl_dimension_type var);
-   int ppl_Octagonal_Shape_double_unconstrain_space_dimension(
-       ppl_Octagonal_Shape_double_t ph, ppl_dimension_type var);
-   int ppl_Octagonal_Shape_double_unconstrain_space_dimensions(
-       ppl_Octagonal_Shape_double_t ph, ppl_dimension_type ds[], size_t n);
    int ppl_Octagonal_Shape_double_external_memory_in_bytes(
        ppl_const_Octagonal_Shape_double_t ps, size_t *sz);
    int ppl_Octagonal_Shape_double_total_memory_in_bytes(
        ppl_const_Octagonal_Shape_double_t ps, size_t *sz);
+   int ppl_Polyhedron_equals_Polyhedron(ppl_const_Polyhedron_t x,
+                                        ppl_const_Polyhedron_t y);
+   int ppl_Grid_equals_Grid(ppl_const_Grid_t x, ppl_const_Grid_t y);
+   int ppl_Rational_Box_has_upper_bound(ppl_Rational_Box_t ps,
+                                        ppl_dimension_type var,
+                                        ppl_Coefficient_t ext_n,
+                                        ppl_Coefficient_t ext_d, int *pclosed);
+   int ppl_Rational_Box_has_lower_bound(ppl_Rational_Box_t ps,
+                                        ppl_dimension_type var,
+                                        ppl_Coefficient_t ext_n,
+                                        ppl_Coefficient_t ext_d, int *pclosed);
+   int ppl_Rational_Box_equals_Rational_Box(ppl_const_Rational_Box_t x,
+                                            ppl_const_Rational_Box_t y);
+   int ppl_BD_Shape_mpz_class_equals_BD_Shape_mpz_class(
+       ppl_const_BD_Shape_mpz_class_t x, ppl_const_BD_Shape_mpz_class_t y);
+   int ppl_BD_Shape_mpq_class_equals_BD_Shape_mpq_class(
+       ppl_const_BD_Shape_mpq_class_t x, ppl_const_BD_Shape_mpq_class_t y);
+   int ppl_Octagonal_Shape_mpz_class_equals_Octagonal_Shape_mpz_class(
+       ppl_const_Octagonal_Shape_mpz_class_t x,
+       ppl_const_Octagonal_Shape_mpz_class_t y);
+   int ppl_Octagonal_Shape_mpq_class_equals_Octagonal_Shape_mpq_class(
+       ppl_const_Octagonal_Shape_mpq_class_t x,
+       ppl_const_Octagonal_Shape_mpq_class_t y);
+   int ppl_Constraints_Product_C_Polyhedron_Grid_equals_Constraints_Product_C_Polyhedron_Grid(
+       ppl_const_Constraints_Product_C_Polyhedron_Grid_t x,
+       ppl_const_Constraints_Product_C_Polyhedron_Grid_t y);
+   int ppl_Pointset_Powerset_C_Polyhedron_geometrically_equals_Pointset_Powerset_C_Polyhedron(
+       ppl_const_Pointset_Powerset_C_Polyhedron_t x,
+       ppl_const_Pointset_Powerset_C_Polyhedron_t y);
+   int ppl_Pointset_Powerset_C_Polyhedron_equals_Pointset_Powerset_C_Polyhedron(
+       ppl_const_Pointset_Powerset_C_Polyhedron_t x,
+       ppl_const_Pointset_Powerset_C_Polyhedron_t y);
+   int ppl_Pointset_Powerset_NNC_Polyhedron_geometrically_equals_Pointset_Powerset_NNC_Polyhedron(
+       ppl_const_Pointset_Powerset_NNC_Polyhedron_t x,
+       ppl_const_Pointset_Powerset_NNC_Polyhedron_t y);
+   int ppl_Pointset_Powerset_NNC_Polyhedron_equals_Pointset_Powerset_NNC_Polyhedron(
+       ppl_const_Pointset_Powerset_NNC_Polyhedron_t x,
+       ppl_const_Pointset_Powerset_NNC_Polyhedron_t y);
+   int ppl_Double_Box_has_upper_bound(ppl_Double_Box_t ps, ppl_dimension_type var,
+                                      ppl_Coefficient_t ext_n,
+                                      ppl_Coefficient_t ext_d, int *pclosed);
+   int ppl_Double_Box_has_lower_bound(ppl_Double_Box_t ps, ppl_dimension_type var,
+                                      ppl_Coefficient_t ext_n,
+                                      ppl_Coefficient_t ext_d, int *pclosed);
+   int ppl_Double_Box_equals_Double_Box(ppl_const_Double_Box_t x,
+                                        ppl_const_Double_Box_t y);
+   int ppl_BD_Shape_double_equals_BD_Shape_double(ppl_const_BD_Shape_double_t x,
+                                                  ppl_const_BD_Shape_double_t y);
+   int ppl_Octagonal_Shape_double_equals_Octagonal_Shape_double(
+       ppl_const_Octagonal_Shape_double_t x, ppl_const_Octagonal_Shape_double_t y);
+
+   int ppl_Pointset_Powerset_C_Polyhedron_geometrically_covers_Pointset_Powerset_C_Polyhedron(
+       ppl_const_Pointset_Powerset_C_Polyhedron_t x,
+       ppl_const_Pointset_Powerset_C_Polyhedron_t y);
+   int ppl_Pointset_Powerset_C_Polyhedron_size(
+       ppl_const_Pointset_Powerset_C_Polyhedron_t ps, size_t *sz);
+   int ppl_Pointset_Powerset_NNC_Polyhedron_geometrically_covers_Pointset_Powerset_NNC_Polyhedron(
+       ppl_const_Pointset_Powerset_NNC_Polyhedron_t x,
+       ppl_const_Pointset_Powerset_NNC_Polyhedron_t y);
+   int ppl_Pointset_Powerset_NNC_Polyhedron_size(
+       ppl_const_Pointset_Powerset_NNC_Polyhedron_t ps, size_t *sz);
+   int ppl_Grid_relation_with_Grid_Generator(ppl_const_Grid_t ph,
+                                             ppl_const_Grid_Generator_t c);
+
 <<<
 RATIONALE: >>>
 Generated forwarding must retain the native mathematical and ownership
@@ -1854,19 +1781,11 @@ bounded/unbounded optimization/frequency results for configured arithmetic
 types.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/ccontractsspec1.cc``;
+``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/polyhedra.c``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1927,6 +1846,79 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                           ppl_const_Congruence_System_t *pcs);
    int ppl_Grid_get_minimized_grid_generators(
        ppl_const_Grid_t ph, ppl_const_Grid_Generator_System_t *pcs);
+   int ppl_new_Congruence_System_from_Polyhedron(ppl_Congruence_System_t *pcs,
+                                                 ppl_const_Polyhedron_t ph);
+   int ppl_new_Congruence_System_from_Polyhedron_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_Polyhedron_t ph);
+   int ppl_new_Constraint_System_from_Grid(ppl_Constraint_System_t *pcs,
+                                           ppl_const_Grid_t ph);
+   int ppl_new_Constraint_System_from_Grid_minimized(ppl_Constraint_System_t *pcs,
+                                                     ppl_const_Grid_t ph);
+   int ppl_new_Constraint_System_from_Rational_Box(ppl_Constraint_System_t *pcs,
+                                                   ppl_const_Rational_Box_t ph);
+   int ppl_new_Congruence_System_from_Rational_Box(ppl_Congruence_System_t *pcs,
+                                                   ppl_const_Rational_Box_t ph);
+   int ppl_new_Constraint_System_from_Rational_Box_minimized(
+       ppl_Constraint_System_t *pcs, ppl_const_Rational_Box_t ph);
+   int ppl_new_Congruence_System_from_Rational_Box_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_Rational_Box_t ph);
+   int ppl_new_Constraint_System_from_BD_Shape_mpz_class(
+       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_mpz_class_t ph);
+   int ppl_new_Congruence_System_from_BD_Shape_mpz_class(
+       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_mpz_class_t ph);
+   int ppl_new_Constraint_System_from_BD_Shape_mpz_class_minimized(
+       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_mpz_class_t ph);
+   int ppl_new_Congruence_System_from_BD_Shape_mpz_class_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_mpz_class_t ph);
+   int ppl_new_Constraint_System_from_BD_Shape_mpq_class(
+       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_mpq_class_t ph);
+   int ppl_new_Congruence_System_from_BD_Shape_mpq_class(
+       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_mpq_class_t ph);
+   int ppl_new_Constraint_System_from_BD_Shape_mpq_class_minimized(
+       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_mpq_class_t ph);
+   int ppl_new_Congruence_System_from_BD_Shape_mpq_class_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_mpq_class_t ph);
+   int ppl_new_Constraint_System_from_Octagonal_Shape_mpz_class(
+       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_mpz_class_t ph);
+   int ppl_new_Congruence_System_from_Octagonal_Shape_mpz_class(
+       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_mpz_class_t ph);
+   int ppl_new_Constraint_System_from_Octagonal_Shape_mpz_class_minimized(
+       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_mpz_class_t ph);
+   int ppl_new_Congruence_System_from_Octagonal_Shape_mpz_class_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_mpz_class_t ph);
+   int ppl_new_Constraint_System_from_Octagonal_Shape_mpq_class(
+       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_mpq_class_t ph);
+   int ppl_new_Congruence_System_from_Octagonal_Shape_mpq_class(
+       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_mpq_class_t ph);
+   int ppl_new_Constraint_System_from_Octagonal_Shape_mpq_class_minimized(
+       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_mpq_class_t ph);
+   int ppl_new_Congruence_System_from_Octagonal_Shape_mpq_class_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_mpq_class_t ph);
+   int ppl_new_Constraint_System_from_Double_Box(ppl_Constraint_System_t *pcs,
+                                                 ppl_const_Double_Box_t ph);
+   int ppl_new_Congruence_System_from_Double_Box(ppl_Congruence_System_t *pcs,
+                                                 ppl_const_Double_Box_t ph);
+   int ppl_new_Constraint_System_from_Double_Box_minimized(
+       ppl_Constraint_System_t *pcs, ppl_const_Double_Box_t ph);
+   int ppl_new_Congruence_System_from_Double_Box_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_Double_Box_t ph);
+   int ppl_new_Constraint_System_from_BD_Shape_double(
+       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_double_t ph);
+   int ppl_new_Congruence_System_from_BD_Shape_double(
+       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_double_t ph);
+   int ppl_new_Constraint_System_from_BD_Shape_double_minimized(
+       ppl_Constraint_System_t *pcs, ppl_const_BD_Shape_double_t ph);
+   int ppl_new_Congruence_System_from_BD_Shape_double_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_BD_Shape_double_t ph);
+   int ppl_new_Constraint_System_from_Octagonal_Shape_double(
+       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_double_t ph);
+   int ppl_new_Congruence_System_from_Octagonal_Shape_double(
+       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_double_t ph);
+   int ppl_new_Constraint_System_from_Octagonal_Shape_double_minimized(
+       ppl_Constraint_System_t *pcs, ppl_const_Octagonal_Shape_double_t ph);
+   int ppl_new_Congruence_System_from_Octagonal_Shape_double_minimized(
+       ppl_Congruence_System_t *pcs, ppl_const_Octagonal_Shape_double_t ph);
+
 <<<
 RATIONALE: >>>
 Generated forwarding must retain the native mathematical and ownership
@@ -1937,19 +1929,9 @@ Check borrowed identity and zero-copy behavior, independently owned
 extractions, native representation meaning and owner lifetime histories.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/domains.c``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1994,8 +1976,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
 .. code-block:: c
 
    int ppl_Polyhedron_topological_closure_assign(ppl_Polyhedron_t ph);
-   int ppl_Polyhedron_equals_Polyhedron(ppl_const_Polyhedron_t x,
-                                        ppl_const_Polyhedron_t y);
    int ppl_Polyhedron_add_constraint(ppl_Polyhedron_t ph,
                                      ppl_const_Constraint_t c);
    int ppl_Polyhedron_add_congruence(ppl_Polyhedron_t ph,
@@ -2049,7 +2029,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Polyhedron_add_recycled_generators(ppl_Polyhedron_t ph,
                                               ppl_Generator_System_t cs);
    int ppl_Grid_topological_closure_assign(ppl_Grid_t ph);
-   int ppl_Grid_equals_Grid(ppl_const_Grid_t x, ppl_const_Grid_t y);
    int ppl_Grid_add_constraint(ppl_Grid_t ph, ppl_const_Constraint_t c);
    int ppl_Grid_add_congruence(ppl_Grid_t ph, ppl_const_Congruence_t c);
    int ppl_Grid_add_grid_generator(ppl_Grid_t ph, ppl_const_Grid_Generator_t c);
@@ -2081,16 +2060,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Grid_add_recycled_grid_generators(ppl_Grid_t ph,
                                              ppl_Grid_Generator_System_t cs);
    int ppl_Rational_Box_topological_closure_assign(ppl_Rational_Box_t ph);
-   int ppl_Rational_Box_has_upper_bound(ppl_Rational_Box_t ps,
-                                        ppl_dimension_type var,
-                                        ppl_Coefficient_t ext_n,
-                                        ppl_Coefficient_t ext_d, int *pclosed);
-   int ppl_Rational_Box_has_lower_bound(ppl_Rational_Box_t ps,
-                                        ppl_dimension_type var,
-                                        ppl_Coefficient_t ext_n,
-                                        ppl_Coefficient_t ext_d, int *pclosed);
-   int ppl_Rational_Box_equals_Rational_Box(ppl_const_Rational_Box_t x,
-                                            ppl_const_Rational_Box_t y);
    int ppl_Rational_Box_add_constraint(ppl_Rational_Box_t ph,
                                        ppl_const_Constraint_t c);
    int ppl_Rational_Box_add_congruence(ppl_Rational_Box_t ph,
@@ -2132,8 +2101,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                  ppl_Congruence_System_t cs);
    int ppl_BD_Shape_mpz_class_topological_closure_assign(
        ppl_BD_Shape_mpz_class_t ph);
-   int ppl_BD_Shape_mpz_class_equals_BD_Shape_mpz_class(
-       ppl_const_BD_Shape_mpz_class_t x, ppl_const_BD_Shape_mpz_class_t y);
    int ppl_BD_Shape_mpz_class_add_constraint(ppl_BD_Shape_mpz_class_t ph,
                                              ppl_const_Constraint_t c);
    int ppl_BD_Shape_mpz_class_add_congruence(ppl_BD_Shape_mpz_class_t ph,
@@ -2175,8 +2142,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                        ppl_Congruence_System_t cs);
    int ppl_BD_Shape_mpq_class_topological_closure_assign(
        ppl_BD_Shape_mpq_class_t ph);
-   int ppl_BD_Shape_mpq_class_equals_BD_Shape_mpq_class(
-       ppl_const_BD_Shape_mpq_class_t x, ppl_const_BD_Shape_mpq_class_t y);
    int ppl_BD_Shape_mpq_class_add_constraint(ppl_BD_Shape_mpq_class_t ph,
                                              ppl_const_Constraint_t c);
    int ppl_BD_Shape_mpq_class_add_congruence(ppl_BD_Shape_mpq_class_t ph,
@@ -2218,9 +2183,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                        ppl_Congruence_System_t cs);
    int ppl_Octagonal_Shape_mpz_class_topological_closure_assign(
        ppl_Octagonal_Shape_mpz_class_t ph);
-   int ppl_Octagonal_Shape_mpz_class_equals_Octagonal_Shape_mpz_class(
-       ppl_const_Octagonal_Shape_mpz_class_t x,
-       ppl_const_Octagonal_Shape_mpz_class_t y);
    int ppl_Octagonal_Shape_mpz_class_add_constraint(
        ppl_Octagonal_Shape_mpz_class_t ph, ppl_const_Constraint_t c);
    int ppl_Octagonal_Shape_mpz_class_add_congruence(
@@ -2262,9 +2224,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Octagonal_Shape_mpz_class_t ph, ppl_Congruence_System_t cs);
    int ppl_Octagonal_Shape_mpq_class_topological_closure_assign(
        ppl_Octagonal_Shape_mpq_class_t ph);
-   int ppl_Octagonal_Shape_mpq_class_equals_Octagonal_Shape_mpq_class(
-       ppl_const_Octagonal_Shape_mpq_class_t x,
-       ppl_const_Octagonal_Shape_mpq_class_t y);
    int ppl_Octagonal_Shape_mpq_class_add_constraint(
        ppl_Octagonal_Shape_mpq_class_t ph, ppl_const_Constraint_t c);
    int ppl_Octagonal_Shape_mpq_class_add_congruence(
@@ -2306,9 +2265,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Octagonal_Shape_mpq_class_t ph, ppl_Congruence_System_t cs);
    int ppl_Constraints_Product_C_Polyhedron_Grid_topological_closure_assign(
        ppl_Constraints_Product_C_Polyhedron_Grid_t ph);
-   int ppl_Constraints_Product_C_Polyhedron_Grid_equals_Constraints_Product_C_Polyhedron_Grid(
-       ppl_const_Constraints_Product_C_Polyhedron_Grid_t x,
-       ppl_const_Constraints_Product_C_Polyhedron_Grid_t y);
    int ppl_Constraints_Product_C_Polyhedron_Grid_add_constraint(
        ppl_Constraints_Product_C_Polyhedron_Grid_t ph, ppl_const_Constraint_t c);
    int ppl_Constraints_Product_C_Polyhedron_Grid_add_congruence(
@@ -2358,15 +2314,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Pointset_Powerset_C_Polyhedron_t ph);
    int ppl_Pointset_Powerset_C_Polyhedron_omega_reduce(
        ppl_Pointset_Powerset_C_Polyhedron_t ph);
-   int ppl_Pointset_Powerset_C_Polyhedron_geometrically_covers_Pointset_Powerset_C_Polyhedron(
-       ppl_const_Pointset_Powerset_C_Polyhedron_t x,
-       ppl_const_Pointset_Powerset_C_Polyhedron_t y);
-   int ppl_Pointset_Powerset_C_Polyhedron_geometrically_equals_Pointset_Powerset_C_Polyhedron(
-       ppl_const_Pointset_Powerset_C_Polyhedron_t x,
-       ppl_const_Pointset_Powerset_C_Polyhedron_t y);
-   int ppl_Pointset_Powerset_C_Polyhedron_equals_Pointset_Powerset_C_Polyhedron(
-       ppl_const_Pointset_Powerset_C_Polyhedron_t x,
-       ppl_const_Pointset_Powerset_C_Polyhedron_t y);
    int ppl_Pointset_Powerset_C_Polyhedron_add_constraint(
        ppl_Pointset_Powerset_C_Polyhedron_t ph, ppl_const_Constraint_t c);
    int ppl_Pointset_Powerset_C_Polyhedron_add_congruence(
@@ -2409,23 +2356,12 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Pointset_Powerset_C_Polyhedron_drop_some_non_integer_points_2(
        ppl_Pointset_Powerset_C_Polyhedron_t ph, ppl_dimension_type ds[], size_t n,
        int complexity);
-   int ppl_Pointset_Powerset_C_Polyhedron_size(
-       ppl_const_Pointset_Powerset_C_Polyhedron_t ps, size_t *sz);
    int ppl_Pointset_Powerset_NNC_Polyhedron_topological_closure_assign(
        ppl_Pointset_Powerset_NNC_Polyhedron_t ph);
    int ppl_Pointset_Powerset_NNC_Polyhedron_pairwise_reduce(
        ppl_Pointset_Powerset_NNC_Polyhedron_t ph);
    int ppl_Pointset_Powerset_NNC_Polyhedron_omega_reduce(
        ppl_Pointset_Powerset_NNC_Polyhedron_t ph);
-   int ppl_Pointset_Powerset_NNC_Polyhedron_geometrically_covers_Pointset_Powerset_NNC_Polyhedron(
-       ppl_const_Pointset_Powerset_NNC_Polyhedron_t x,
-       ppl_const_Pointset_Powerset_NNC_Polyhedron_t y);
-   int ppl_Pointset_Powerset_NNC_Polyhedron_geometrically_equals_Pointset_Powerset_NNC_Polyhedron(
-       ppl_const_Pointset_Powerset_NNC_Polyhedron_t x,
-       ppl_const_Pointset_Powerset_NNC_Polyhedron_t y);
-   int ppl_Pointset_Powerset_NNC_Polyhedron_equals_Pointset_Powerset_NNC_Polyhedron(
-       ppl_const_Pointset_Powerset_NNC_Polyhedron_t x,
-       ppl_const_Pointset_Powerset_NNC_Polyhedron_t y);
    int ppl_Pointset_Powerset_NNC_Polyhedron_add_constraint(
        ppl_Pointset_Powerset_NNC_Polyhedron_t ph, ppl_const_Constraint_t c);
    int ppl_Pointset_Powerset_NNC_Polyhedron_add_congruence(
@@ -2472,17 +2408,7 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Pointset_Powerset_NNC_Polyhedron_drop_some_non_integer_points_2(
        ppl_Pointset_Powerset_NNC_Polyhedron_t ph, ppl_dimension_type ds[],
        size_t n, int complexity);
-   int ppl_Pointset_Powerset_NNC_Polyhedron_size(
-       ppl_const_Pointset_Powerset_NNC_Polyhedron_t ps, size_t *sz);
    int ppl_Double_Box_topological_closure_assign(ppl_Double_Box_t ph);
-   int ppl_Double_Box_has_upper_bound(ppl_Double_Box_t ps, ppl_dimension_type var,
-                                      ppl_Coefficient_t ext_n,
-                                      ppl_Coefficient_t ext_d, int *pclosed);
-   int ppl_Double_Box_has_lower_bound(ppl_Double_Box_t ps, ppl_dimension_type var,
-                                      ppl_Coefficient_t ext_n,
-                                      ppl_Coefficient_t ext_d, int *pclosed);
-   int ppl_Double_Box_equals_Double_Box(ppl_const_Double_Box_t x,
-                                        ppl_const_Double_Box_t y);
    int ppl_Double_Box_add_constraint(ppl_Double_Box_t ph,
                                      ppl_const_Constraint_t c);
    int ppl_Double_Box_add_congruence(ppl_Double_Box_t ph,
@@ -2523,8 +2449,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Double_Box_add_recycled_congruences(ppl_Double_Box_t ph,
                                                ppl_Congruence_System_t cs);
    int ppl_BD_Shape_double_topological_closure_assign(ppl_BD_Shape_double_t ph);
-   int ppl_BD_Shape_double_equals_BD_Shape_double(ppl_const_BD_Shape_double_t x,
-                                                  ppl_const_BD_Shape_double_t y);
    int ppl_BD_Shape_double_add_constraint(ppl_BD_Shape_double_t ph,
                                           ppl_const_Constraint_t c);
    int ppl_BD_Shape_double_add_congruence(ppl_BD_Shape_double_t ph,
@@ -2567,8 +2491,6 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
                                                     ppl_Congruence_System_t cs);
    int ppl_Octagonal_Shape_double_topological_closure_assign(
        ppl_Octagonal_Shape_double_t ph);
-   int ppl_Octagonal_Shape_double_equals_Octagonal_Shape_double(
-       ppl_const_Octagonal_Shape_double_t x, ppl_const_Octagonal_Shape_double_t y);
    int ppl_Octagonal_Shape_double_add_constraint(ppl_Octagonal_Shape_double_t ph,
                                                  ppl_const_Constraint_t c);
    int ppl_Octagonal_Shape_double_add_congruence(ppl_Octagonal_Shape_double_t ph,
@@ -2608,6 +2530,65 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
        ppl_Octagonal_Shape_double_t ph, ppl_Constraint_System_t cs);
    int ppl_Octagonal_Shape_double_add_recycled_congruences(
        ppl_Octagonal_Shape_double_t ph, ppl_Congruence_System_t cs);
+
+   int ppl_Polyhedron_unconstrain_space_dimension(ppl_Polyhedron_t ph,
+                                                  ppl_dimension_type var);
+   int ppl_Polyhedron_unconstrain_space_dimensions(ppl_Polyhedron_t ph,
+                                                   ppl_dimension_type ds[],
+                                                   size_t n);
+   int ppl_Grid_unconstrain_space_dimension(ppl_Grid_t ph, ppl_dimension_type var);
+   int ppl_Grid_unconstrain_space_dimensions(ppl_Grid_t ph,
+                                             ppl_dimension_type ds[], size_t n);
+   int ppl_Rational_Box_unconstrain_space_dimension(ppl_Rational_Box_t ph,
+                                                    ppl_dimension_type var);
+   int ppl_Rational_Box_unconstrain_space_dimensions(ppl_Rational_Box_t ph,
+                                                     ppl_dimension_type ds[],
+                                                     size_t n);
+   int ppl_BD_Shape_mpz_class_unconstrain_space_dimension(
+       ppl_BD_Shape_mpz_class_t ph, ppl_dimension_type var);
+   int ppl_BD_Shape_mpz_class_unconstrain_space_dimensions(
+       ppl_BD_Shape_mpz_class_t ph, ppl_dimension_type ds[], size_t n);
+   int ppl_BD_Shape_mpq_class_unconstrain_space_dimension(
+       ppl_BD_Shape_mpq_class_t ph, ppl_dimension_type var);
+   int ppl_BD_Shape_mpq_class_unconstrain_space_dimensions(
+       ppl_BD_Shape_mpq_class_t ph, ppl_dimension_type ds[], size_t n);
+   int ppl_Octagonal_Shape_mpz_class_unconstrain_space_dimension(
+       ppl_Octagonal_Shape_mpz_class_t ph, ppl_dimension_type var);
+   int ppl_Octagonal_Shape_mpz_class_unconstrain_space_dimensions(
+       ppl_Octagonal_Shape_mpz_class_t ph, ppl_dimension_type ds[], size_t n);
+   int ppl_Octagonal_Shape_mpq_class_unconstrain_space_dimension(
+       ppl_Octagonal_Shape_mpq_class_t ph, ppl_dimension_type var);
+   int ppl_Octagonal_Shape_mpq_class_unconstrain_space_dimensions(
+       ppl_Octagonal_Shape_mpq_class_t ph, ppl_dimension_type ds[], size_t n);
+   int ppl_Constraints_Product_C_Polyhedron_Grid_unconstrain_space_dimension(
+       ppl_Constraints_Product_C_Polyhedron_Grid_t ph, ppl_dimension_type var);
+   int ppl_Constraints_Product_C_Polyhedron_Grid_unconstrain_space_dimensions(
+       ppl_Constraints_Product_C_Polyhedron_Grid_t ph, ppl_dimension_type ds[],
+       size_t n);
+   int ppl_Pointset_Powerset_C_Polyhedron_unconstrain_space_dimension(
+       ppl_Pointset_Powerset_C_Polyhedron_t ph, ppl_dimension_type var);
+   int ppl_Pointset_Powerset_C_Polyhedron_unconstrain_space_dimensions(
+       ppl_Pointset_Powerset_C_Polyhedron_t ph, ppl_dimension_type ds[], size_t n);
+   int ppl_Pointset_Powerset_NNC_Polyhedron_unconstrain_space_dimension(
+       ppl_Pointset_Powerset_NNC_Polyhedron_t ph, ppl_dimension_type var);
+   int ppl_Pointset_Powerset_NNC_Polyhedron_unconstrain_space_dimensions(
+       ppl_Pointset_Powerset_NNC_Polyhedron_t ph, ppl_dimension_type ds[],
+       size_t n);
+   int ppl_Double_Box_unconstrain_space_dimension(ppl_Double_Box_t ph,
+                                                  ppl_dimension_type var);
+   int ppl_Double_Box_unconstrain_space_dimensions(ppl_Double_Box_t ph,
+                                                   ppl_dimension_type ds[],
+                                                   size_t n);
+   int ppl_BD_Shape_double_unconstrain_space_dimension(ppl_BD_Shape_double_t ph,
+                                                       ppl_dimension_type var);
+   int ppl_BD_Shape_double_unconstrain_space_dimensions(ppl_BD_Shape_double_t ph,
+                                                        ppl_dimension_type ds[],
+                                                        size_t n);
+   int ppl_Octagonal_Shape_double_unconstrain_space_dimension(
+       ppl_Octagonal_Shape_double_t ph, ppl_dimension_type var);
+   int ppl_Octagonal_Shape_double_unconstrain_space_dimensions(
+       ppl_Octagonal_Shape_double_t ph, ppl_dimension_type ds[], size_t n);
+
 <<<
 RATIONALE: >>>
 Generated forwarding must retain the native mathematical and ownership
@@ -2618,19 +2599,12 @@ Compare independent mathematical oracles and fresh native models, exactness
 booleans, empty operands, aliases and rejected dimensions.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/ccontractsspec1.cc``;
+``interfaces/C/tests/domains.c``;
+``interfaces/C/tests/polyhedra.c``;
+``interfaces/C/tests/powersets.c``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3084,19 +3058,9 @@ Check borrowed scalars/expressions, zero and negative denominators where
 admitted, dimension guards and literal image/preimage sets.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/polyhedra.c``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3370,19 +3334,9 @@ Check empty and sparse maps, reserved entries, reordered coordinates, duplicate
 dimension selections, valid codomain maxima and native growth limits.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/polyhedra.c``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3756,19 +3710,9 @@ Compare native and C histories, token effects, stable limits, empty/universe
 arguments and required inclusion/dimension conditions.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -3934,19 +3878,9 @@ Check independent added values, borrowed traversal, empty/nonempty begin/end,
 copy/assignment and removal/invalidation histories.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/powersets.c``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -4036,19 +3970,9 @@ Check literal partitions and their union/disjointness guarantees, indicator
 meaning, independent destruction and failure at each acquisition frontier.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/partitions.c``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -4412,19 +4336,9 @@ inputs, strict boundaries, unsupported dimensions and selected-domain
 generation.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -4457,8 +4371,9 @@ Generated wrap functions shall interpret the selected coordinate set, width,
 signedness, overflow mode, guard system, complexity threshold and
 individual/joint option as the corresponding native bounded-integer wrapping
 operation. Width and representation shall define the same finite integer range;
-permitted approximations shall remain sound. The guard pointer may be null only
-where the exposed operation explicitly permits absent guards.
+permitted approximations shall remain sound. The guard argument shall address
+a readable constraint-system handle. A null handle stored at that address shall
+denote absent guards; the address itself shall be non-null.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -4548,19 +4463,9 @@ guards, supported integer-coordinate selections and native soundness
 conditions.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_h_code.m4``;
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -4620,19 +4525,8 @@ supported declarations, check expected omissions and verify matching exported
 symbols and C18 clients.
 <<<
 SOURCE: >>>
-``interfaces/C/ppl_c_header.h``;
-``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/ppl_interface_generator_c_h_code.m4``;
-``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
-``interfaces/C/ppl_interface_generator_c_procedure_generators.m4``;
-``interfaces/ppl_interface_generator_common.m4``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/ppl_interface_generator_c_cc_files.m4``;
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

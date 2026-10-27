@@ -96,6 +96,8 @@ bound(long a, long b, int open) {
 
 /* The accumulated union also checks that every returned disjunct is
    disjoint from the intersection and from all preceding disjuncts. */
+/*! @verifies PPL-SPEC-001562
+*/
 static void
 check_linear_partition(ppl_const_Polyhedron_t intersection,
                        ppl_const_Polyhedron_t original,
@@ -235,6 +237,9 @@ DEFINE_LINEAR_TEST(BD_Shape_double, BD_Shape_double, 0)
 DEFINE_LINEAR_TEST(Octagonal_Shape_double, Octagonal_Shape_double, 0)
 #endif
 
+/*! @verifies PPL-SPEC-001516
+    @verifies PPL-SPEC-001562
+*/
 static void
 test_topology_mismatch(void) {
   ppl_Polyhedron_t closed, nnc, inters;
@@ -272,6 +277,8 @@ congruence(long modulus) {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001562
+*/
 static void
 test_approximate_partition(void) {
   ppl_Grid_t x, y, inters, expected, bad;
@@ -358,6 +365,8 @@ test_approximate_partition(void) {
   OK(ppl_delete_Congruence(even));
 }
 
+/*! @verifies PPL-SPEC-001562
+*/
 static void
 test_multiconstraint_approximate_partition(void) {
   ppl_Grid_t x, y, expected, inters, disjoint_inters;

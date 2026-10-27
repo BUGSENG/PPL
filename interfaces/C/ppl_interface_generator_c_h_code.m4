@@ -35,7 +35,9 @@ dnl
 
 m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001563
+*/
 int
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@
 PPL_PROTO((ppl_const_@CLASS@_t pset));
@@ -44,7 +46,9 @@ PPL_PROTO((ppl_const_@CLASS@_t pset));
 
 m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001563
+*/
 int
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2
 PPL_PROTO((ppl_const_@CLASS@_t pset_before, ppl_const_@CLASS@_t pset_after));
@@ -53,7 +57,9 @@ PPL_PROTO((ppl_const_@CLASS@_t pset_before, ppl_const_@CLASS@_t pset_after));
 
 m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001563
+*/
 int
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@
 PPL_PROTO((ppl_const_@CLASS@_t pset,
@@ -63,7 +69,9 @@ PPL_PROTO((ppl_const_@CLASS@_t pset,
 
 m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001563
+*/
 int
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2
 PPL_PROTO((ppl_const_@CLASS@_t pset_before,
@@ -74,7 +82,9 @@ PPL_PROTO((ppl_const_@CLASS@_t pset_before,
 
 m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001563
+*/
 int
 ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@
 PPL_PROTO((ppl_const_@CLASS@_t pset,
@@ -84,7 +94,9 @@ PPL_PROTO((ppl_const_@CLASS@_t pset,
 
 m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001563
+*/
 int
 ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2
 PPL_PROTO((ppl_const_@CLASS@_t pset_before,
@@ -95,7 +107,9 @@ PPL_PROTO((ppl_const_@CLASS@_t pset_before,
 
 m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001563
+*/
 int
 ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@
 PPL_PROTO((ppl_const_@CLASS@_t pset,
@@ -106,7 +120,9 @@ PPL_PROTO((ppl_const_@CLASS@_t pset,
 
 m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001563
+*/
 int
 ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2
 PPL_PROTO((ppl_const_@CLASS@_t pset_before,
@@ -132,6 +148,7 @@ m4_define(`ppl_@CLASS@_linear_@PARTITION@_code',
   has the same topology as the inputs.  Both output pointers must be valid
   writable addresses that do not overlap.  On failure|COMMA| both outputs are
   unchanged and no ownership is transferred.
+  @satisfies PPL-SPEC-001562
 */
 int
 ppl_@CLASS@_linear_@PARTITION@
@@ -159,6 +176,7 @@ m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
   equal space dimensions; otherwise returns PPL_ERROR_INVALID_ARGUMENT.
   All output pointers must be valid writable addresses that do not overlap.
   On failure|COMMA| all three outputs are unchanged and no ownership is transferred.
+  @satisfies PPL-SPEC-001562
 */
 int
 ppl_@CLASS@_approximate_@PARTITION@
@@ -172,7 +190,9 @@ PPL_PROTO((ppl_const_@CLASS@_t x,
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001554
+*/
 int
 ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension
 PPL_PROTO((ppl_@CLASS@_t* pph, ppl_dimension_type d, int empty));
@@ -181,7 +201,9 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_dimension_type d, int empty));
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001554
+*/
 int
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@
 PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@A_FRIEND@_t ph));
@@ -190,7 +212,9 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@A_FRIEND@_t ph));
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001554
+*/
 int
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity
 PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@A_FRIEND@_t ph, int complexity));
@@ -198,7 +222,9 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@A_FRIEND@_t ph, int complexity));
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001554
+*/
 int
 ppl_new_@TOPOLOGY@@CLASS@_from_@!BUILD_REPRESENT@_System
 PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@!BUILD_REPRESENT@_System_t cs));
@@ -207,7 +233,9 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@!BUILD_REPRESENT@_System_t cs));
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_recycle_@BUILD_REPRESENT@s_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001554
+*/
 int
 ppl_new_@TOPOLOGY@@CLASS@_recycle_@!BUILD_REPRESENT@_System
 PPL_PROTO((ppl_@CLASS@_t* pph, ppl_@!BUILD_REPRESENT@_System_t cs));
@@ -215,7 +243,9 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_@!BUILD_REPRESENT@_System_t cs));
 ')
 
 m4_define(`ppl_delete_@CLASS@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001554
+*/
 int
 ppl_delete_@CLASS@
 PPL_PROTO((ppl_const_@CLASS@_t ph));
@@ -223,7 +253,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph));
 ')
 
 m4_define(`ppl_assign_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001554
+*/
 int
 ppl_assign_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@
 PPL_PROTO((ppl_@CLASS@_t dst, ppl_const_@CLASS@_t src));
@@ -231,7 +263,9 @@ PPL_PROTO((ppl_@CLASS@_t dst, ppl_const_@CLASS@_t src));
 ')
 
 m4_define(`ppl_@CLASS@_@DIMENSION@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_@DIMENSION@
 PPL_PROTO((ppl_const_@CLASS@_t ph, ppl_dimension_type* m));
@@ -254,6 +288,7 @@ m4_define(`ppl_@CLASS@_get_@BORROWED_REPRESENT@s_code',
   ppl_new_@!BORROWED_REPRESENT@_System_from_@!BORROWED_REPRESENT@_System.
   On failure \p *pcs is unchanged.
   See \ref C_Borrowed_Domain_Systems for the complete lifetime contract.
+  @satisfies PPL-SPEC-001556
 */
 int
 ppl_@CLASS@_get_@BORROWED_REPRESENT@s
@@ -275,6 +310,7 @@ m4_define(`ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s_code',
   ppl_new_@!BORROWED_REPRESENT@_System_from_@!BORROWED_REPRESENT@_System.
   On failure \p *pcs is unchanged.
   See \ref C_Borrowed_Domain_Systems for the complete lifetime contract.
+  @satisfies PPL-SPEC-001556
 */
 int
 ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s
@@ -295,6 +331,7 @@ m4_define(`ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_code',
   On failure \p *pcs is unchanged and no ownership is transferred.
   See \ref C_Computed_Domain_Systems for the mathematical meaning (which
   may be an approximation) and \ref C_Handle_Ownership for lifetime rules.
+  @satisfies PPL-SPEC-001556
 */
 int
 ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@
@@ -315,6 +352,7 @@ m4_define(`ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized_code',
   On failure \p *pcs is unchanged and no ownership is transferred.
   See \ref C_Computed_Domain_Systems for the mathematical meaning (which
   may be an approximation) and \ref C_Handle_Ownership for lifetime rules.
+  @satisfies PPL-SPEC-001556
 */
 int
 ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized
@@ -324,7 +362,9 @@ PPL_PROTO((ppl_@!OWNED_REPRESENT@_System_t* pcs,
 ')
 
 m4_define(`ppl_@CLASS@_relation_with_@RELATION_REPRESENT@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_relation_with_@!RELATION_REPRESENT@
 PPL_PROTO((ppl_const_@CLASS@_t ph,
@@ -333,7 +373,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@HAS_PROPERTY@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_@HAS_PROPERTY@
 PPL_PROTO((ppl_const_@CLASS@_t ph));
@@ -341,7 +383,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph));
 ')
 
 m4_define(`ppl_@CLASS@_bounds_from_@ABOVEBELOW@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_bounds_from_@ABOVEBELOW@
 PPL_PROTO((ppl_const_@CLASS@_t ph,
@@ -350,7 +394,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@MAXMIN@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_@MAXMIN@
 PPL_PROTO((ppl_const_@CLASS@_t ph,
@@ -362,7 +408,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_@MAXMIN@_with_point
 PPL_PROTO((ppl_const_@CLASS@_t ph,
@@ -375,7 +423,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_has_@UPPERLOWER@_bound_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_has_@UPPERLOWER@_bound
 PPL_PROTO((ppl_@CLASS@_t ps,
@@ -387,7 +437,9 @@ PPL_PROTO((ppl_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_@CLASS@_frequency_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_frequency
 PPL_PROTO((ppl_const_@CLASS@_t ph,
@@ -400,7 +452,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@COMPARISON@_@CLASS@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_@COMPARISON@_@CLASS@
 PPL_PROTO((ppl_const_@CLASS@_t x,
@@ -409,7 +463,9 @@ PPL_PROTO((ppl_const_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_equals_@CLASS@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_equals_@CLASS@
 PPL_PROTO((ppl_const_@CLASS@_t x,
@@ -418,7 +474,9 @@ PPL_PROTO((ppl_const_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_OK_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_OK
 PPL_PROTO((ppl_const_@CLASS@_t ph));
@@ -426,7 +484,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph));
 ')
 
 m4_define(`ppl_@CLASS@_@SIMPLIFY@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_@SIMPLIFY@
 PPL_PROTO((ppl_@CLASS@_t ph));
@@ -434,7 +494,9 @@ PPL_PROTO((ppl_@CLASS@_t ph));
 ')
 
 m4_define(`ppl_@CLASS@_constrains_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_constrains
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -443,7 +505,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_unconstrain_space_dimension_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_unconstrain_space_dimension
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -452,7 +516,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_unconstrain_space_dimensions
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -462,7 +528,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@BINOP@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_@BINOP@
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -471,7 +539,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_positive_time_elapse_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_positive_time_elapse_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -480,7 +550,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@UB_EXACT@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_@UB_EXACT@
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -489,7 +561,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_simplify_using_context_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_simplify_using_context_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -498,7 +572,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_add_@CLASS_REPRESENT@
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -507,7 +583,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_refine_with_@REFINE_REPRESENT@
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -516,7 +594,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_add_@CLASS_REPRESENT@s
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -525,7 +605,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -534,7 +616,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_add_recycled_@CLASS_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_add_recycled_@CLASS_REPRESENT@s
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -543,7 +627,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@AFFIMAGE@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001558
+*/
 int
 ppl_@CLASS@_@AFFIMAGE@
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -554,7 +640,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_bounded_@AFFIMAGE@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001558
+*/
 int
 ppl_@CLASS@_bounded_@AFFIMAGE@
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -566,7 +654,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001558
+*/
 int
 ppl_@CLASS@_generalized_@AFFIMAGE@
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -578,7 +668,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001558
+*/
 int
 ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -589,7 +681,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001558
+*/
 int
 ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -602,7 +696,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001558
+*/
 int
 ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -614,7 +710,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -624,7 +722,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_@WIDEN@_widening_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -633,7 +733,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_widening_assign_with_tokens_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_widening_assign_with_tokens
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -643,7 +745,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_widening_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_widening_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -652,7 +756,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -663,7 +769,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -673,7 +781,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -683,7 +793,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -692,7 +804,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -701,7 +815,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -711,7 +827,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001560
+*/
 int
 ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign
 PPL_PROTO((ppl_@CLASS@_t x,
@@ -720,7 +838,9 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001559
+*/
 int
 ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -729,7 +849,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_remove_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001559
+*/
 int
 ppl_@CLASS@_remove_space_dimensions
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -739,7 +861,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_remove_higher_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001559
+*/
 int
 ppl_@CLASS@_remove_higher_space_dimensions
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -748,7 +872,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_map_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001559
+*/
 int
 ppl_@CLASS@_map_space_dimensions
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -758,7 +884,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_expand_space_dimension_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001559
+*/
 int
 ppl_@CLASS@_expand_space_dimension
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -768,7 +896,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_fold_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001559
+*/
 int
 ppl_@CLASS@_fold_space_dimensions
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -780,7 +910,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 
 m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_drop_some_non_integer_points
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -790,7 +922,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 
 m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag */
+/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001557
+*/
 int
 ppl_@CLASS@_drop_some_non_integer_points_2
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -801,7 +935,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_wrap_assign_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  The address \p pcs must be non-null. A null handle stored at that address
+  denotes absent guards.
+  @satisfies PPL-SPEC-001564
+*/
 int
 ppl_@CLASS@_wrap_assign
 PPL_PROTO((ppl_@CLASS@_t ph,
@@ -816,7 +954,9 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@MEMBYTES@_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001555
+*/
 int
 ppl_@CLASS@_@MEMBYTES@
 PPL_PROTO((ppl_const_@CLASS@_t ps,
@@ -840,6 +980,7 @@ PPL_TYPE_DECLARATION(@CLASS@_const_iterator)
 
 /*! \relates ppl_@CLASS@_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_new_@CLASS@_iterator
@@ -847,6 +988,7 @@ PPL_PROTO((ppl_@CLASS@_iterator_t* pit));
 
 /*! \relates ppl_@CLASS@_const_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_new_@CLASS@_const_iterator
@@ -857,6 +999,7 @@ PPL_PROTO((ppl_@CLASS@_const_iterator_t* pit));
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `/*! \relates ppl_@CLASS@_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_new_@CLASS@_iterator_from_iterator
@@ -865,6 +1008,7 @@ PPL_PROTO((ppl_@CLASS@_iterator_t* px,
 
 /*! \relates ppl_@CLASS@_const_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_new_@CLASS@_const_iterator_from_const_iterator
@@ -876,6 +1020,7 @@ PPL_PROTO((ppl_@CLASS@_const_iterator_t* px,
 m4_define(`ppl_@CLASS@_iterator_equals_iterator_code',
 `/*! \relates ppl_@CLASS@_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_@CLASS@_iterator_equal_test
@@ -884,6 +1029,7 @@ PPL_PROTO((ppl_const_@CLASS@_iterator_t x,
 
 /*! \relates ppl_@CLASS@_const_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_@CLASS@_const_iterator_equal_test
@@ -895,6 +1041,7 @@ PPL_PROTO((ppl_const_@CLASS@_const_iterator_t x,
 m4_define(`ppl_@CLASS@_@BEGINEND@_iterator_code',
 `/*! \relates ppl_@CLASS@_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_@CLASS@_iterator_@BEGINEND@
@@ -903,6 +1050,7 @@ PPL_PROTO((ppl_@CLASS@_t ps,
 
 /*! \relates ppl_@CLASS@_const_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_@CLASS@_const_iterator_@BEGINEND@
@@ -914,6 +1062,7 @@ PPL_PROTO((ppl_const_@CLASS@_t ps,
 m4_define(`ppl_delete_@CLASS@_iterator_code',
 `/*! \relates ppl_@CLASS@_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_delete_@CLASS@_iterator
@@ -921,6 +1070,7 @@ PPL_PROTO((ppl_const_@CLASS@_iterator_t psit));
 
 /*! \relates ppl_@CLASS@_const_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_delete_@CLASS@_const_iterator
@@ -931,6 +1081,7 @@ PPL_PROTO((ppl_const_@CLASS@_const_iterator_t psit));
 m4_define(`ppl_@CLASS@_@INCDEC@_iterator_code',
 `/*! \relates ppl_@CLASS@_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_@CLASS@_iterator_@INCDEC@
@@ -938,6 +1089,7 @@ PPL_PROTO((ppl_@CLASS@_iterator_t psit));
 
 /*! \relates ppl_@CLASS@_const_iterator_tag
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_@CLASS@_const_iterator_@INCDEC@
@@ -946,7 +1098,9 @@ PPL_PROTO((ppl_@CLASS@_const_iterator_t psit));
 ')
 
 m4_define(`ppl_@CLASS@_drop_disjunct_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001561
+*/
 int
 ppl_@CLASS@_drop_disjunct
 PPL_PROTO((ppl_@CLASS@_t ps,
@@ -956,7 +1110,9 @@ PPL_PROTO((ppl_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_@CLASS@_drop_disjuncts_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001561
+*/
 int
 ppl_@CLASS@_drop_disjuncts
 PPL_PROTO((ppl_@CLASS@_t ps,
@@ -966,7 +1122,9 @@ PPL_PROTO((ppl_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_@CLASS@_add_disjunct_code',
-`/*! \relates ppl_@CLASS@_tag */
+`/*! \relates ppl_@CLASS@_tag
+  @satisfies PPL-SPEC-001561
+*/
 int
 ppl_@CLASS@_add_disjunct
 PPL_PROTO((ppl_@CLASS@_t ps,
@@ -981,6 +1139,7 @@ m4_define(`ppl_@CLASS@_get_disjunct_code',
   the powerset and must not be modified or deleted. On failure \p *d is
   unchanged. See \ref C_Powerset_Iterators for permitted traversal and
   owner-dependent invalidation rules.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_@CLASS@_iterator_dereference
@@ -993,6 +1152,7 @@ PPL_PROTO((ppl_const_@CLASS@_iterator_t ps,
   the powerset and must not be modified or deleted. On failure \p *d is
   unchanged. See \ref C_Powerset_Iterators for permitted traversal and
   owner-dependent invalidation rules.
+  @satisfies PPL-SPEC-001561
 */
 int
 ppl_@CLASS@_const_iterator_dereference

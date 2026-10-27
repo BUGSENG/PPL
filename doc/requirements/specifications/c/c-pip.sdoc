@@ -53,13 +53,7 @@ problems, independent destruction and rejected construction.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -126,13 +120,7 @@ and after solving and dimension changes.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -200,13 +188,7 @@ selections, dimension overflow and incompatible empty systems.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -270,13 +252,7 @@ including infeasible regions, floor terms, copies and incremental changes.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -342,13 +318,7 @@ big-parameter histories, invalid native requests and memory/validity queries.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -421,13 +391,7 @@ unchanged failure outputs.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -448,7 +412,7 @@ RELATIONS:
 
 [SW_SPEC]
 UID: PPL-SPEC-001550
-TITLE: C artificial-parameter borrowed expressions
+TITLE: C artificial-parameter expression and coefficient queries
 STATUS: DRAFT
 COMPONENT: C_INTERFACE
 APPLICABILITY: IF_C
@@ -456,13 +420,14 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
-Artificial-parameter expression getters shall return borrowed numerator
-expressions tied to the owning tree. Coefficient, constant and denominator
-queries shall assign their stored native values to existing coefficient
-objects. The artificial value shall remain mathematical floor of numerator
-divided by its positive denominator, including negative numerators. These
-accessors shall not normalize or replace the stored representation or acquire
-ownership.
+The artificial-parameter input handle shall borrow an element of the owning
+tree. Expression access shall copy its affine numerator into the caller's
+existing expression object. That copy shall remain independent of the tree.
+Coefficient, constant and denominator queries shall assign their stored native
+values to existing coefficient objects. The artificial value shall remain the
+mathematical floor of the numerator divided by its positive denominator,
+including negative numerators. These accessors shall not normalize or replace
+the source representation or transfer ownership of the artificial parameter.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -486,19 +451,14 @@ RATIONALE: >>>
 The denominator is separate from an inherited affine numerator.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check borrowed numerator dimensions and exact coefficients, positive
-denominators and independent floor evaluation for generated parameters.
+Check copied numerator dimensions and exact coefficients, independence after
+tree destruction, source preservation, positive denominators and independent
+floor evaluation for generated parameters.
 <<<
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -581,13 +541,7 @@ and inspect borrowed parameters without invalidating the tree.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

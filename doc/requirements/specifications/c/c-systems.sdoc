@@ -64,13 +64,7 @@ dimensions, native iterator filtering and destruction/invalidation histories.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -136,29 +130,7 @@ Public header: ``<ppl_c.h>``.
    int ppl_Generator_System_clear(ppl_Generator_System_t gs);
    int ppl_Generator_System_insert_Generator(ppl_Generator_System_t gs,
                                              ppl_const_Generator_t g);
-   int ppl_new_Grid_Generator_System(ppl_Grid_Generator_System_t *pgs);
-   int ppl_new_Grid_Generator_System_zero_dim_univ(
-       ppl_Grid_Generator_System_t *pgs);
-   int ppl_new_Grid_Generator_System_from_Grid_Generator(
-       ppl_Grid_Generator_System_t *pgs, ppl_const_Grid_Generator_t g);
-   int ppl_new_Grid_Generator_System_from_Grid_Generator_System(
-       ppl_Grid_Generator_System_t *pgs, ppl_const_Grid_Generator_System_t gs);
-   int ppl_assign_Grid_Generator_System_from_Grid_Generator_System(
-       ppl_Grid_Generator_System_t dst, ppl_const_Grid_Generator_System_t src);
-   int ppl_delete_Grid_Generator_System(ppl_const_Grid_Generator_System_t gs);
-   int ppl_Grid_Generator_System_space_dimension(
-       ppl_const_Grid_Generator_System_t gs, ppl_dimension_type *m);
-   int ppl_Grid_Generator_System_empty(ppl_const_Grid_Generator_System_t gs);
-   int ppl_Grid_Generator_System_begin(
-       ppl_const_Grid_Generator_System_t gs,
-       ppl_Grid_Generator_System_const_iterator_t git);
-   int ppl_Grid_Generator_System_end(
-       ppl_const_Grid_Generator_System_t gs,
-       ppl_Grid_Generator_System_const_iterator_t git);
-   int ppl_Grid_Generator_System_OK(ppl_const_Grid_Generator_System_t gs);
-   int ppl_Grid_Generator_System_clear(ppl_Grid_Generator_System_t gs);
-   int ppl_Grid_Generator_System_insert_Grid_Generator(
-       ppl_Grid_Generator_System_t gs, ppl_const_Grid_Generator_t g);
+
 <<<
 RATIONALE: >>>
 Systems own elements, while traversal only borrows them.
@@ -170,13 +142,7 @@ dimensions, native iterator filtering and destruction/invalidation histories.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -253,13 +219,7 @@ dimensions, native iterator filtering and destruction/invalidation histories.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -302,6 +262,34 @@ apply.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl_c.h>``.
+
+.. code-block:: c
+
+
+   int ppl_new_Grid_Generator_System(ppl_Grid_Generator_System_t *pgs);
+   int ppl_new_Grid_Generator_System_zero_dim_univ(
+       ppl_Grid_Generator_System_t *pgs);
+   int ppl_new_Grid_Generator_System_from_Grid_Generator(
+       ppl_Grid_Generator_System_t *pgs, ppl_const_Grid_Generator_t g);
+   int ppl_new_Grid_Generator_System_from_Grid_Generator_System(
+       ppl_Grid_Generator_System_t *pgs, ppl_const_Grid_Generator_System_t gs);
+   int ppl_assign_Grid_Generator_System_from_Grid_Generator_System(
+       ppl_Grid_Generator_System_t dst, ppl_const_Grid_Generator_System_t src);
+   int ppl_delete_Grid_Generator_System(ppl_const_Grid_Generator_System_t gs);
+   int ppl_Grid_Generator_System_space_dimension(
+       ppl_const_Grid_Generator_System_t gs, ppl_dimension_type *m);
+   int ppl_Grid_Generator_System_empty(ppl_const_Grid_Generator_System_t gs);
+   int ppl_Grid_Generator_System_begin(
+       ppl_const_Grid_Generator_System_t gs,
+       ppl_Grid_Generator_System_const_iterator_t git);
+   int ppl_Grid_Generator_System_end(
+       ppl_const_Grid_Generator_System_t gs,
+       ppl_Grid_Generator_System_const_iterator_t git);
+   int ppl_Grid_Generator_System_OK(ppl_const_Grid_Generator_System_t gs);
+   int ppl_Grid_Generator_System_clear(ppl_Grid_Generator_System_t gs);
+   int ppl_Grid_Generator_System_insert_Grid_Generator(
+       ppl_Grid_Generator_System_t gs, ppl_const_Grid_Generator_t g);
+
 <<<
 RATIONALE: >>>
 Systems own elements, while traversal only borrows them.
@@ -313,13 +301,7 @@ dimensions, native iterator filtering and destruction/invalidation histories.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -447,13 +429,7 @@ then release iterators independently of borrowed elements.
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
-``interfaces/C/ppl_c_implementation_common_defs.hh``;
-``interfaces/C/ppl_c_implementation_common_inlines.hh``;
-``interfaces/C/tests/ownership.c``;
-``interfaces/C/tests/ownership_allocations.cc``;
-``interfaces/C/tests/polyhedra.c``; ``interfaces/C/tests/domains.c``;
-``interfaces/C/tests/pip_test.c``; ``interfaces/C/tests/formatted_output.c``;
-``interfaces/C/tests/watchdog1.c``; ``interfaces/C/tests/weightwatch1.c``.
+``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

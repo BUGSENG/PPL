@@ -2446,7 +2446,7 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001547 | C parametric outcomes and borrowed solution trees |
 | PPL-SPEC-001548 | C parametric controls, big parameter and memory |
 | PPL-SPEC-001549 | C solution-tree kind, guards, children and values |
-| PPL-SPEC-001550 | C artificial-parameter borrowed expressions |
+| PPL-SPEC-001550 | C artificial-parameter expression and coefficient queries |
 | PPL-SPEC-001551 | C artificial-parameter sequence traversal |
 
 [C domains](c/c-domains.sdoc):

@@ -130,6 +130,8 @@ open_member(ppl_const_Pointset_Powerset_NNC_Polyhedron_t ps,
 #if defined(PPL_TEST_Pointset_Powerset_C_Polyhedron)
 /* Iterator dereferences are borrowed: they are inspected while the owning
    powerset is unchanged, and are never deleted or used after erasure. */
+/*! @verifies PPL-SPEC-001561
+*/
 static void
 closed_iterators(ppl_Pointset_Powerset_C_Polyhedron_t ps,
                 ppl_const_Polyhedron_t left, ppl_const_Polyhedron_t right) {
@@ -219,6 +221,8 @@ closed_iterators(ppl_Pointset_Powerset_C_Polyhedron_t ps,
 #if defined(PPL_TEST_Pointset_Powerset_NNC_Polyhedron)
 /* Iterator dereferences are borrowed: they are inspected while the owning
    powerset is unchanged, and are never deleted or used after erasure. */
+/*! @verifies PPL-SPEC-001561
+*/
 static void
 open_iterators(ppl_Pointset_Powerset_NNC_Polyhedron_t ps,
                 ppl_const_Polyhedron_t left, ppl_const_Polyhedron_t right) {
@@ -306,6 +310,9 @@ open_iterators(ppl_Pointset_Powerset_NNC_Polyhedron_t ps,
 #endif
 
 #if defined(PPL_TEST_Pointset_Powerset_C_Polyhedron)
+/*! @verifies PPL-SPEC-001561
+    @verifies PPL-SPEC-001557
+*/
 static void
 test_closed(void) {
   ppl_Polyhedron_t left, right, bridge, hull;
@@ -393,6 +400,9 @@ test_closed(void) {
 #endif
 
 #if defined(PPL_TEST_Pointset_Powerset_NNC_Polyhedron)
+/*! @verifies PPL-SPEC-001561
+    @verifies PPL-SPEC-001557
+*/
 static void
 test_open(void) {
   ppl_Polyhedron_t left, right, middle, hull;

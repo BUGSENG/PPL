@@ -115,6 +115,10 @@ static ppl_Constraint_t x_eq_zero, invalid_dimension;
 static ppl_Congruence_t even_x, odd_x;
 
 #ifdef PPL_TEST_Grid
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_grid(void) {
   ppl_Grid_t empty, even, point, odd, saved;
@@ -164,6 +168,10 @@ test_grid(void) {
 #endif
 
 #ifdef PPL_TEST_Rational_Box
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_rational_box(void) {
   ppl_Rational_Box_t empty, whole, right, left;
@@ -212,6 +220,10 @@ test_rational_box(void) {
 #endif
 
 #ifdef PPL_TEST_BD_Shape_mpz_class
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_bd_mpz(void) {
   ppl_BD_Shape_mpz_class_t empty, whole, right, left;
@@ -262,6 +274,10 @@ test_bd_mpz(void) {
 #endif
 
 #ifdef PPL_TEST_BD_Shape_mpq_class
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_bd_mpq(void) {
   ppl_BD_Shape_mpq_class_t empty, whole, right, left;
@@ -312,6 +328,10 @@ test_bd_mpq(void) {
 #endif
 
 #ifdef PPL_TEST_Octagonal_Shape_mpz_class
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_octagonal_mpz(void) {
   ppl_Octagonal_Shape_mpz_class_t empty, whole, right, left;
@@ -362,6 +382,10 @@ test_octagonal_mpz(void) {
 #endif
 
 #ifdef PPL_TEST_Octagonal_Shape_mpq_class
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_octagonal_mpq(void) {
   ppl_Octagonal_Shape_mpq_class_t empty, whole, right, left;
@@ -412,6 +436,10 @@ test_octagonal_mpq(void) {
 #endif
 
 #ifdef PPL_TEST_Double_Box
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_double_box(void) {
   ppl_Double_Box_t empty, whole, right, left;
@@ -460,6 +488,10 @@ test_double_box(void) {
 #endif
 
 #ifdef PPL_TEST_BD_Shape_double
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_bd_double(void) {
   ppl_BD_Shape_double_t empty, whole, right, left;
@@ -510,6 +542,10 @@ test_bd_double(void) {
 #endif
 
 #ifdef PPL_TEST_Octagonal_Shape_double
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001556
+*/
 static void
 test_octagonal_double(void) {
   ppl_Octagonal_Shape_double_t empty, whole, right, left;
@@ -560,6 +596,10 @@ test_octagonal_double(void) {
 #endif
 
 #ifdef PPL_TEST_Constraints_Product_C_Polyhedron_Grid
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001557
+*/
 static void
 test_product(void) {
   ppl_Constraints_Product_C_Polyhedron_Grid_t empty, bounded, point, odd, saved;

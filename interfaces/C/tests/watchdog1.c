@@ -67,6 +67,8 @@ error_handler(enum ppl_enum_error_code code,
     fprintf(stderr, "PPL error code %d: %s\n", code, description);
 }
 
+/*! @verifies PPL-SPEC-001552
+*/
 static void
 check_timer(int expected_armed) {
   struct itimerval timer;

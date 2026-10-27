@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl.hh"
 #include "ppl_c.h"
 #include <memory>
+#include <cerrno>
 #include <stdexcept>
 #include <type_traits>
 
@@ -40,7 +41,19 @@ extern "C" typedef void
 
 extern PPL_C_TLS error_handler_type user_error_handler;
 
+/*! @satisfies PPL-SPEC-001516 */
 void notify_error(enum ppl_enum_error_code code, const char* description);
+
+/*! Reports a directly detected C failure while preserving its errno detail.
+    @satisfies PPL-SPEC-001516
+*/
+inline int
+report_error(enum ppl_enum_error_code code, const char* description) {
+  const int saved_errno = errno;
+  notify_error(code, description);
+  errno = saved_errno;
+  return code;
+}
 
 Relation_Symbol relation_symbol(enum ppl_enum_Constraint_Type t);
 
@@ -128,36 +141,45 @@ void reset_deterministic_timeout();
 } // namespace Parma_Polyhedra_Library
 
 
-#define CATCH_STD_EXCEPTION(exception, code) \
+/*! @satisfies PPL-SPEC-001516 */
+#define CATCH_STD_EXCEPTION(exception, code, return_failure) \
 catch (const std::exception& e) {            \
   notify_error(code, e.what()); \
-  return code; \
+  return_failure(code); \
 }
 
-#define CATCH_ALL \
-CATCH_STD_EXCEPTION(bad_alloc, PPL_ERROR_OUT_OF_MEMORY) \
-CATCH_STD_EXCEPTION(invalid_argument, PPL_ERROR_INVALID_ARGUMENT) \
-CATCH_STD_EXCEPTION(domain_error, PPL_ERROR_DOMAIN_ERROR) \
-CATCH_STD_EXCEPTION(length_error, PPL_ERROR_LENGTH_ERROR) \
-CATCH_STD_EXCEPTION(logic_error, PPL_ERROR_LOGIC_ERROR) \
-CATCH_STD_EXCEPTION(overflow_error, PPL_ARITHMETIC_OVERFLOW) \
-CATCH_STD_EXCEPTION(runtime_error, PPL_ERROR_INTERNAL_ERROR) \
-CATCH_STD_EXCEPTION(exception, PPL_ERROR_UNKNOWN_STANDARD_EXCEPTION) \
+/*! @satisfies PPL-SPEC-001516 */
+#define CATCH_ALL_IMPL(return_failure) \
+CATCH_STD_EXCEPTION(bad_alloc, PPL_ERROR_OUT_OF_MEMORY, return_failure) \
+CATCH_STD_EXCEPTION(invalid_argument, PPL_ERROR_INVALID_ARGUMENT,             \
+                    return_failure)                                           \
+CATCH_STD_EXCEPTION(domain_error, PPL_ERROR_DOMAIN_ERROR, return_failure) \
+CATCH_STD_EXCEPTION(length_error, PPL_ERROR_LENGTH_ERROR, return_failure) \
+CATCH_STD_EXCEPTION(logic_error, PPL_ERROR_LOGIC_ERROR, return_failure) \
+CATCH_STD_EXCEPTION(overflow_error, PPL_ARITHMETIC_OVERFLOW, return_failure) \
+CATCH_STD_EXCEPTION(runtime_error, PPL_ERROR_INTERNAL_ERROR, return_failure) \
+CATCH_STD_EXCEPTION(exception, PPL_ERROR_UNKNOWN_STANDARD_EXCEPTION,          \
+                    return_failure)                                           \
 catch (timeout_exception&) { \
   reset_timeout(); \
   notify_error(PPL_TIMEOUT_EXCEPTION, "PPL timeout expired"); \
-  return PPL_TIMEOUT_EXCEPTION; \
+  return_failure(PPL_TIMEOUT_EXCEPTION); \
 } \
 catch (deterministic_timeout_exception&) { \
   reset_deterministic_timeout(); \
   notify_error(PPL_TIMEOUT_EXCEPTION, "PPL deterministic timeout expired"); \
-  return PPL_TIMEOUT_EXCEPTION; \
+  return_failure(PPL_TIMEOUT_EXCEPTION); \
 } \
 catch (...) { \
   notify_error(PPL_ERROR_UNEXPECTED_ERROR, \
                "completely unexpected error: a bug in the PPL"); \
-  return PPL_ERROR_UNEXPECTED_ERROR; \
+  return_failure(PPL_ERROR_UNEXPECTED_ERROR); \
 }
+
+#define RETURN_C_ERROR(code) return code
+#define RETURN_C_NULL(code) return nullptr
+#define CATCH_ALL CATCH_ALL_IMPL(RETURN_C_ERROR)
+#define CATCH_ALL_NULL CATCH_ALL_IMPL(RETURN_C_NULL)
 
 #define DECLARE_CONVERSIONS(Type, CPP_Type)             \
   inline const CPP_Type*                                \
@@ -181,6 +203,7 @@ catch (...) { \
   }
 
 #define DEFINE_PRINT_FUNCTIONS(Type)                                    \
+  /*! @satisfies PPL-SPEC-001520 */                                     \
   int                                                                   \
   ppl_io_print_##Type(ppl_const_##Type##_t x) try {                     \
     using namespace IO_Operators;                                       \
@@ -188,12 +211,14 @@ catch (...) { \
     std::ostream os(&sb);                                               \
     os << *to_const(x);                                                 \
     if (!os) {                                                          \
-      return PPL_STDIO_ERROR;                                           \
+      return report_error(PPL_STDIO_ERROR,                              \
+                          "C input/output operation failed");           \
     }                                                                   \
     return 0;                                                           \
   }                                                                     \
   CATCH_ALL                                                             \
                                                                         \
+  /*! @satisfies PPL-SPEC-001520 */                                     \
   int                                                                   \
   ppl_io_fprint_##Type(FILE* file, ppl_const_##Type##_t x) try {        \
     using namespace IO_Operators;                                       \
@@ -201,48 +226,56 @@ catch (...) { \
     std::ostream os(&sb);                                               \
     os << *to_const(x);                                                 \
     if (!os) {                                                          \
-      return PPL_STDIO_ERROR;                                           \
+      return report_error(PPL_STDIO_ERROR,                              \
+                          "C input/output operation failed");           \
     }                                                                   \
     return 0;                                                           \
   }                                                                     \
   CATCH_ALL                                                             \
                                                                         \
+  /*! @satisfies PPL-SPEC-001520 */                                     \
   int                                                                   \
   ppl_io_asprint_##Type(char** strp, ppl_const_##Type##_t x) try {      \
     using namespace IO_Operators;                                       \
     std::ostringstream os;                                              \
     os << *to_const(x);                                                 \
     if (!os) {                                                          \
-      return PPL_STDIO_ERROR;                                           \
+      return report_error(PPL_STDIO_ERROR,                              \
+                          "C input/output operation failed");           \
     }                                                                   \
     *strp = strdup(os.str().c_str());                                   \
     if (*strp == nullptr) {                                             \
-      return PPL_ERROR_OUT_OF_MEMORY;                                   \
+      return report_error(PPL_ERROR_OUT_OF_MEMORY,                      \
+                          "C output buffer allocation failed");         \
     }                                                                   \
     return 0;                                                           \
   }                                                                     \
   CATCH_ALL
 
 #define DEFINE_ASCII_DUMP_FUNCTIONS(Type)                               \
+  /*! @satisfies PPL-SPEC-001522 */                                     \
   int                                                                   \
   ppl_##Type##_ascii_dump(ppl_const_##Type##_t x, FILE* file) try {     \
     stdiobuf sb(file);                                                  \
     std::ostream os(&sb);                                               \
     to_const(x)->ascii_dump(os);                                        \
     if (!os) {                                                          \
-      return PPL_STDIO_ERROR;                                           \
+      return report_error(PPL_STDIO_ERROR,                              \
+                          "C input/output operation failed");           \
     }                                                                   \
     return 0;                                                           \
   }                                                                     \
   CATCH_ALL
 
 #define DEFINE_ASCII_LOAD_FUNCTIONS(Type)                               \
+  /*! @satisfies PPL-SPEC-001522 */                                     \
   int                                                                   \
   ppl_##Type##_ascii_load(ppl_##Type##_t x, FILE* file) try {           \
     stdiobuf sb(file);                                                  \
     std::istream is(&sb);                                               \
     if (!to_nonconst(x)->ascii_load(is)) {                              \
-      return PPL_STDIO_ERROR;                                           \
+      return report_error(PPL_STDIO_ERROR,                              \
+                          "C input/output operation failed");           \
     }                                                                   \
     return 0;                                                           \
   }                                                                     \

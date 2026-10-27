@@ -34,7 +34,8 @@ dnl There is no code at present for these procedures in the C interface.
 dnl Remove the macro if its definition is added.
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension_code',
-`int
+`/*! @satisfies PPL-SPEC-001554 */
+int
 ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension
 (ppl_@CLASS@_t* pph,
  ppl_dimension_type d,
@@ -48,7 +49,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_code',
-`int
+`/*! @satisfies PPL-SPEC-001554 */
+int
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@
 (ppl_@CLASS@_t* pph,
  ppl_const_@A_FRIEND@_t ph) try {
@@ -62,7 +64,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code',
-`int
+`/*! @satisfies PPL-SPEC-001554 */
+int
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity
 (ppl_@CLASS@_t* pph,
  ppl_const_@A_FRIEND@_t ph,
@@ -87,7 +90,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
-`int
+`/*! @satisfies PPL-SPEC-001554 */
+int
 ppl_new_@TOPOLOGY@@CLASS@_from_@!BUILD_REPRESENT@_System
 (ppl_@CLASS@_t* pph, ppl_const_@!BUILD_REPRESENT@_System_t cs) try {
   const @!BUILD_REPRESENT@_System& ccs = *to_const(cs);
@@ -99,7 +103,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_recycle_@BUILD_REPRESENT@s_code',
-`int
+`/*! @satisfies PPL-SPEC-001554 */
+int
 ppl_new_@TOPOLOGY@@CLASS@_recycle_@!BUILD_REPRESENT@_System
 (ppl_@CLASS@_t* pph, ppl_@!BUILD_REPRESENT@_System_t cs) try {
   @!BUILD_REPRESENT@_System& ccs = *to_nonconst(cs);
@@ -111,7 +116,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_delete_@CLASS@_code',
-`int
+`/*! @satisfies PPL-SPEC-001554 */
+int
 ppl_delete_@CLASS@(ppl_const_@CLASS@_t ph) try {
   delete to_const(ph);
   return 0;
@@ -121,7 +127,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_assign_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@_code',
-`int
+`/*! @satisfies PPL-SPEC-001554 */
+int
 ppl_assign_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@
 (ppl_@CLASS@_t dst,
  ppl_const_@CLASS@_t src) try {
@@ -137,7 +144,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@DIMENSION@_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_@DIMENSION@
 (ppl_const_@CLASS@_t ph,
  ppl_dimension_type* m) try {
@@ -154,7 +162,8 @@ m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code', `')
 m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code', `')
 
 m4_define(`ppl_@CLASS@_get_@BORROWED_REPRESENT@s_code',
-`int
+`/*! @satisfies PPL-SPEC-001556 */
+int
 ppl_@CLASS@_get_@BORROWED_REPRESENT@s
 (ppl_const_@CLASS@_t ph,
  ppl_const_@!BORROWED_REPRESENT@_System_t* pcs) try {
@@ -169,7 +178,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s_code',
-`int
+`/*! @satisfies PPL-SPEC-001556 */
+int
 ppl_@CLASS@_get_minimized_@BORROWED_REPRESENT@s
 (ppl_const_@CLASS@_t ph,
  ppl_const_@!BORROWED_REPRESENT@_System_t* pcs) try {
@@ -184,7 +194,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_code',
-`int
+`/*! @satisfies PPL-SPEC-001556 */
+int
 ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@
 (ppl_@!OWNED_REPRESENT@_System_t* pcs,
  ppl_const_@CLASS@_t ph) try {
@@ -202,7 +213,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized_code',
-`int
+`/*! @satisfies PPL-SPEC-001556 */
+int
 ppl_new_@!OWNED_REPRESENT@_System_from_@CLASS@_minimized
 (ppl_@!OWNED_REPRESENT@_System_t* pcs,
  ppl_const_@CLASS@_t ph) try {
@@ -220,7 +232,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_relation_with_@RELATION_REPRESENT@_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_relation_with_@!RELATION_REPRESENT@
 (ppl_const_@CLASS@_t ph,
  ppl_const_@!RELATION_REPRESENT@_t c) try {
@@ -233,7 +246,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@HAS_PROPERTY@_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_@HAS_PROPERTY@(ppl_const_@CLASS@_t ph) try {
   const @CPP_CLASS@& pph = *to_const(ph);
   return pph.@HAS_PROPERTY@() ? 1 : 0;
@@ -243,7 +257,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_bounds_from_@ABOVEBELOW@_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_bounds_from_@ABOVEBELOW@
 (ppl_const_@CLASS@_t ph,
  ppl_const_Linear_Expression_t le) try {
@@ -256,7 +271,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@MAXMIN@_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_@MAXMIN@
 (ppl_const_@CLASS@_t ph,
  ppl_const_Linear_Expression_t le,
@@ -278,7 +294,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_@MAXMIN@_with_point
 (ppl_const_@CLASS@_t ph,
  ppl_const_Linear_Expression_t le,
@@ -302,7 +319,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_has_@UPPERLOWER@_bound_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_has_@UPPERLOWER@_bound
 (ppl_@CLASS@_t ps,
  ppl_dimension_type var,
@@ -324,7 +342,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_frequency_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_frequency
 (ppl_const_@CLASS@_t ph,
  ppl_const_Linear_Expression_t le,
@@ -345,7 +364,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@COMPARISON@_@CLASS@_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_@COMPARISON@_@CLASS@
 (ppl_const_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -358,7 +378,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_equals_@CLASS@_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_equals_@CLASS@
 (ppl_const_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -371,7 +392,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_OK_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_OK(ppl_const_@CLASS@_t ph) try {
   return to_const(ph)->OK() ? 1 : 0;
 }
@@ -380,7 +402,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@SIMPLIFY@_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_@SIMPLIFY@(ppl_@CLASS@_t ph) try {
   @CPP_CLASS@& pph = *to_nonconst(ph);
   pph.@SIMPLIFY@();
@@ -391,7 +414,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_unconstrain_space_dimension_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_unconstrain_space_dimension
 (ppl_@CLASS@_t ph,
  ppl_dimension_type var
@@ -405,7 +429,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_unconstrain_space_dimensions
 (ppl_@CLASS@_t ph,
  ppl_dimension_type ds[],
@@ -422,7 +447,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_constrains_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_constrains
 (ppl_@CLASS@_t ph,
  ppl_dimension_type var
@@ -435,7 +461,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@BINOP@_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_@BINOP@
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -449,7 +476,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_positive_time_elapse_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_positive_time_elapse_assign
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -470,7 +498,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@UB_EXACT@_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_@UB_EXACT@
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -502,7 +531,8 @@ m4_define(`m4_ub_exact_for_non_polyhedron_domains',
 ')
 
 m4_define(`ppl_@CLASS@_simplify_using_context_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_simplify_using_context_assign
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -515,7 +545,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_add_@CLASS_REPRESENT@
 (ppl_@CLASS@_t ph,
  ppl_const_@!CLASS_REPRESENT@_t c) try {
@@ -529,7 +560,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_refine_with_@REFINE_REPRESENT@
 (ppl_@CLASS@_t ph,
  ppl_const_@!REFINE_REPRESENT@_t c) try {
@@ -543,7 +575,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_add_@CLASS_REPRESENT@s
 (ppl_@CLASS@_t ph,
  ppl_const_@!CLASS_REPRESENT@_System_t cs) try {
@@ -557,7 +590,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s
 (ppl_@CLASS@_t ph,
  ppl_const_@!REFINE_REPRESENT@_System_t cs) try {
@@ -571,7 +605,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_add_recycled_@CLASS_REPRESENT@s_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_add_recycled_@CLASS_REPRESENT@s
 (ppl_@CLASS@_t ph,
  ppl_@!CLASS_REPRESENT@_System_t cs) try {
@@ -585,7 +620,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@AFFIMAGE@_code',
-`int
+`/*! @satisfies PPL-SPEC-001558 */
+int
 ppl_@CLASS@_@AFFIMAGE@
 (ppl_@CLASS@_t ph,
  ppl_dimension_type var,
@@ -602,7 +638,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_bounded_@AFFIMAGE@_code',
-`int
+`/*! @satisfies PPL-SPEC-001558 */
+int
 ppl_@CLASS@_bounded_@AFFIMAGE@
 (ppl_@CLASS@_t ph,
  ppl_dimension_type var,
@@ -621,7 +658,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_code',
-`int
+`/*! @satisfies PPL-SPEC-001558 */
+int
 ppl_@CLASS@_generalized_@AFFIMAGE@
 (ppl_@CLASS@_t ph,
  ppl_dimension_type var,
@@ -640,7 +678,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_code',
-`int
+`/*! @satisfies PPL-SPEC-001558 */
+int
 ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs
 (ppl_@CLASS@_t ph,
  ppl_const_Linear_Expression_t lhs,
@@ -657,7 +696,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_code',
-`int
+`/*! @satisfies PPL-SPEC-001558 */
+int
 ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence
 (ppl_@CLASS@_t ph,
  ppl_dimension_type var,
@@ -678,7 +718,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_code',
-`int
+`/*! @satisfies PPL-SPEC-001558 */
+int
 ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence
 (ppl_@CLASS@_t ph,
  ppl_const_Linear_Expression_t lhs,
@@ -697,7 +738,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y,
@@ -712,7 +754,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_@WIDEN@_widening_assign
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -723,7 +766,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_widening_assign_with_tokens_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_widening_assign_with_tokens
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y,
@@ -738,7 +782,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_widening_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_widening_assign
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -749,7 +794,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y,
@@ -766,7 +812,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y,
@@ -780,7 +827,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y,
@@ -795,7 +843,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -808,7 +857,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y) try {
@@ -823,6 +873,7 @@ CATCH_ALL
 
   m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
 `dnl
+/*! @satisfies PPL-SPEC-001560 */
 int
 ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
 (ppl_@CLASS@_t x,
@@ -839,7 +890,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001560 */
+int
 ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign
 (ppl_@CLASS@_t x,
  ppl_const_@CLASS@_t y,
@@ -858,7 +910,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@_code',
-`int
+`/*! @satisfies PPL-SPEC-001559 */
+int
 ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@
 (ppl_@CLASS@_t ph,
  ppl_dimension_type d) try {
@@ -871,7 +924,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_remove_space_dimensions_code',
-`int
+`/*! @satisfies PPL-SPEC-001559 */
+int
 ppl_@CLASS@_remove_space_dimensions
 (ppl_@CLASS@_t ph,
  ppl_dimension_type ds[],
@@ -888,7 +942,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_remove_higher_space_dimensions_code',
-`int
+`/*! @satisfies PPL-SPEC-001559 */
+int
 ppl_@CLASS@_remove_higher_space_dimensions
 (ppl_@CLASS@_t ph,
  ppl_dimension_type d) try {
@@ -901,7 +956,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_map_space_dimensions_code',
-`int
+`/*! @satisfies PPL-SPEC-001559 */
+int
 ppl_@CLASS@_map_space_dimensions
 (ppl_@CLASS@_t ph,
  ppl_dimension_type maps[],
@@ -916,7 +972,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_expand_space_dimension_code',
-`int
+`/*! @satisfies PPL-SPEC-001559 */
+int
 ppl_@CLASS@_expand_space_dimension
 (ppl_@CLASS@_t ph,
  ppl_dimension_type d,
@@ -930,7 +987,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_fold_space_dimensions_code',
-`int
+`/*! @satisfies PPL-SPEC-001559 */
+int
 ppl_@CLASS@_fold_space_dimensions
 (ppl_@CLASS@_t ph,
  ppl_dimension_type ds[],
@@ -948,7 +1006,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_drop_some_non_integer_points
 (ppl_@CLASS@_t ph,
  int complexity) try {
@@ -971,7 +1030,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code',
-`int
+`/*! @satisfies PPL-SPEC-001557 */
+int
 ppl_@CLASS@_drop_some_non_integer_points_2
 (ppl_@CLASS@_t ph,
  ppl_dimension_type ds[],
@@ -999,7 +1059,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_@MEMBYTES@_code',
-`int
+`/*! @satisfies PPL-SPEC-001555 */
+int
 ppl_@CLASS@_@MEMBYTES@
 (ppl_const_@CLASS@_t ps,
  size_t* sz) try {
@@ -1023,6 +1084,7 @@ DECLARE_CONVERSIONS(@CLASS@_iterator,
 DECLARE_CONVERSIONS(@CLASS@_const_iterator,
                     @CLASS@_const_iterator)
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_new_@CLASS@_iterator
 (ppl_@CLASS@_iterator_t* pit) try {
@@ -1031,6 +1093,7 @@ ppl_new_@CLASS@_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_new_@CLASS@_const_iterator
 (ppl_@CLASS@_const_iterator_t* pit) try {
@@ -1044,6 +1107,7 @@ CATCH_ALL
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `dnl
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_new_@CLASS@_iterator_from_iterator
 (ppl_@CLASS@_iterator_t* px, ppl_const_@CLASS@_iterator_t y) try {
@@ -1054,6 +1118,7 @@ ppl_new_@CLASS@_iterator_from_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_new_@CLASS@_const_iterator_from_const_iterator
 (ppl_@CLASS@_const_iterator_t* px,
@@ -1069,6 +1134,7 @@ CATCH_ALL
 
 m4_define(`ppl_@CLASS@_iterator_equals_iterator_code',
 `dnl
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_iterator_equal_test
 (ppl_const_@CLASS@_iterator_t x,
@@ -1077,6 +1143,7 @@ ppl_@CLASS@_iterator_equal_test
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_const_iterator_equal_test
 (ppl_const_@CLASS@_const_iterator_t x,
@@ -1089,6 +1156,7 @@ CATCH_ALL
 
 m4_define(`ppl_@CLASS@_@BEGINEND@_iterator_code',
 `dnl
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_iterator_@BEGINEND@
 (ppl_@CLASS@_t ps,
@@ -1099,6 +1167,7 @@ ppl_@CLASS@_iterator_@BEGINEND@
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_const_iterator_@BEGINEND@
 (ppl_const_@CLASS@_t ps,
@@ -1113,6 +1182,7 @@ CATCH_ALL
 
 m4_define(`ppl_delete_@CLASS@_iterator_code',
 `dnl
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_delete_@CLASS@_iterator
 (ppl_const_@CLASS@_iterator_t it)
@@ -1122,6 +1192,7 @@ ppl_delete_@CLASS@_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_delete_@CLASS@_const_iterator
 (ppl_const_@CLASS@_const_iterator_t it)
@@ -1135,6 +1206,7 @@ CATCH_ALL
 
 m4_define(`ppl_@CLASS@_@INCDEC@_iterator_code',
 `dnl
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_iterator_@INCDEC@
 (ppl_@CLASS@_iterator_t it)
@@ -1145,6 +1217,7 @@ ppl_@CLASS@_iterator_@INCDEC@
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_const_iterator_@INCDEC@
 (ppl_@CLASS@_const_iterator_t it)
@@ -1159,6 +1232,7 @@ CATCH_ALL
 
 m4_define(`ppl_@CLASS@_drop_disjunct_code',
 `dnl
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_drop_disjunct
 (ppl_@CLASS@_t ps,
@@ -1176,6 +1250,7 @@ CATCH_ALL
 
 m4_define(`ppl_@CLASS@_drop_disjuncts_code',
 `dnl
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_drop_disjuncts
 (ppl_@CLASS@_t ps,
@@ -1193,6 +1268,7 @@ CATCH_ALL
 
 m4_define(`ppl_@CLASS@_add_disjunct_code',
 `dnl
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_add_disjunct
 (ppl_@CLASS@_t ps,
@@ -1209,6 +1285,7 @@ CATCH_ALL
 
 m4_define(`ppl_@CLASS@_get_disjunct_code',
 `dnl
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_iterator_dereference
 (ppl_const_@CLASS@_iterator_t psit,
@@ -1220,6 +1297,7 @@ ppl_@CLASS@_iterator_dereference
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001561 */
 int
 ppl_@CLASS@_const_iterator_dereference
 (ppl_const_@CLASS@_const_iterator_t psit,
@@ -1235,6 +1313,7 @@ CATCH_ALL
 
 m4_define(`ppl_@CLASS@_linear_@PARTITION@_code',
 `dnl
+/*! @satisfies PPL-SPEC-001562 */
 int
 ppl_@CLASS@_linear_@PARTITION@
 (ppl_const_@CLASS@_t x,
@@ -1321,6 +1400,7 @@ m4_define(`m4_linear_partition_for_non_polyhedron_domains',
 
 m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
 `dnl
+/*! @satisfies PPL-SPEC-001562 */
 int
 ppl_@CLASS@_approximate_@PARTITION@
 (ppl_const_@CLASS@_t x,
@@ -1355,6 +1435,7 @@ CATCH_ALL
 
 m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 `dnl
+/*! @satisfies PPL-SPEC-001563 */
 int
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@
 (ppl_const_@CLASS@_t pset) try {
@@ -1368,6 +1449,7 @@ CATCH_ALL
 
 m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `dnl
+/*! @satisfies PPL-SPEC-001563 */
 int
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2
 (ppl_const_@CLASS@_t pset_before, ppl_const_@CLASS@_t pset_after) try {
@@ -1382,7 +1464,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
-`int
+`/*! @satisfies PPL-SPEC-001563 */
+int
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@
 (ppl_const_@CLASS@_t pset,
  ppl_Generator_t point) try {
@@ -1397,7 +1480,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
-`int
+`/*! @satisfies PPL-SPEC-001563 */
+int
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2
 (ppl_const_@CLASS@_t pset_before,
  ppl_const_@CLASS@_t pset_after,
@@ -1417,7 +1501,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
-`int
+`/*! @satisfies PPL-SPEC-001563 */
+int
 ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@
 (ppl_const_@CLASS@_t pset,
  ppl_Polyhedron_t ph) try {
@@ -1432,7 +1517,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
-`int
+`/*! @satisfies PPL-SPEC-001563 */
+int
 ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2
 (ppl_const_@CLASS@_t pset_before,
  ppl_const_@CLASS@_t pset_after,
@@ -1451,7 +1537,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_code',
-`int
+`/*! @satisfies PPL-SPEC-001563 */
+int
 ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@
 (ppl_const_@CLASS@_t pset,
  ppl_Polyhedron_t ph_decreasing,
@@ -1468,7 +1555,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_code',
-`int
+`/*! @satisfies PPL-SPEC-001563 */
+int
 ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2
 (ppl_const_@CLASS@_t pset_before,
  ppl_const_@CLASS@_t pset_after,
@@ -1488,7 +1576,8 @@ CATCH_ALL
 ')
 
 m4_define(`ppl_@CLASS@_wrap_assign_code',
-`int
+`/*! @satisfies PPL-SPEC-001564 */
+int
 ppl_@CLASS@_wrap_assign
 (ppl_@CLASS@_t ph,
  ppl_dimension_type ds[],

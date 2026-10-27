@@ -82,6 +82,8 @@ $(top_builddir)/interfaces/C/libppl_c.la \
 @extra_libraries@
 
 TESTS = \
+ccontractsspec1 \
+cerrorsspec1 \
 formatted_output \
 grid_generator_expression \
 polyhedra \
@@ -98,6 +100,20 @@ weightwatch1
 #
 # Sources for the tests
 #
+
+ccontractsspec1_SOURCES = ccontractsspec1.cc
+ccontractsspec1_CPPFLAGS = $(AM_CPPFLAGS) \
+-I$(top_builddir)/src -I$(top_srcdir)/interfaces/C \
+-I$(top_srcdir)/interfaces
+ccontractsspec1_LDADD = \
+libppl_c_tests.a \
+$(top_builddir)/interfaces/C/libppl_c.la \
+$(top_builddir)/src/libppl.la \
+@extra_libraries@
+
+cerrorsspec1_SOURCES = cerrorsspec1.cc
+cerrorsspec1_CPPFLAGS = $(ccontractsspec1_CPPFLAGS)
+cerrorsspec1_LDADD = $(ccontractsspec1_LDADD)
 
 formatted_output_SOURCES = \
 formatted_output.c \

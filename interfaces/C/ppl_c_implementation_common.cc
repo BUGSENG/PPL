@@ -70,12 +70,14 @@ c_variable_default_output_function(ppl_dimension_type var) {
 static PPL_C_TLS ppl_io_variable_output_function_type*
 c_variable_output_function;
 
+/*! @satisfies PPL-SPEC-001519 */
 static void
 cxx_Variable_output_function(std::ostream& s, const Variable v) {
   const char* f = c_variable_output_function(v.id());
   if (f == nullptr) {
     // Something went wrong in the client's output function.
-    // Client code will know what to do: we do nothing.
+    // Mark the enclosing output operation as failed.
+    s.setstate(std::ios_base::badbit);
     return;
   }
   s << f;
@@ -88,6 +90,7 @@ c_variable_output_function_type(ppl_dimension_type var);
 static PPL_C_TLS Variable::output_function_type*
 saved_cxx_Variable_output_function;
 
+/*! @satisfies PPL-SPEC-001516 */
 void
 notify_error(enum ppl_enum_error_code code, const char* description) {
   if (user_error_handler != nullptr)
@@ -169,6 +172,7 @@ int PPL_PIP_PROBLEM_CONTROL_PARAMETER_PIVOT_ROW_STRATEGY_MAX_COLUMN;
 int PPL_OPTIMIZATION_MODE_MINIMIZATION;
 int PPL_OPTIMIZATION_MODE_MAXIMIZATION;
 
+/*! @satisfies PPL-SPEC-001516 */
 int
 ppl_set_error_handler(error_handler_type h) {
   user_error_handler = h;
@@ -232,8 +236,8 @@ ppl_initialize_aux() {
 // Helper function: C-interface specific library finalization.
 static inline void
 ppl_finalize_aux() {
-  // Note: currently, nothing to do.
-  // (This function is anyway kept for both clarity and future needs.)
+  reset_timeout();
+  reset_deterministic_timeout();
 }
 
 // Helper function: C-interface specific thread initialization.
@@ -250,6 +254,7 @@ ppl_thread_finalize_aux() {
   Variable::set_output_function(saved_cxx_Variable_output_function);
 }
 
+/*! @satisfies PPL-SPEC-001515 */
 int
 ppl_initialize(void) try {
   // First execute C++ (library and thread) initialization, ...
@@ -261,6 +266,7 @@ ppl_initialize(void) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001515 */
 int
 ppl_finalize(void) try {
   // First execute C-interface specific finalization, ...
@@ -272,6 +278,7 @@ ppl_finalize(void) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001515 */
 int
 ppl_thread_initialize(void) try {
   // First execute C++ thread initialization, ...
@@ -282,6 +289,7 @@ ppl_thread_initialize(void) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001515 */
 int
 ppl_thread_finalize(void) try {
   // First execute C-interface specific finalization, ...
@@ -292,11 +300,13 @@ ppl_thread_finalize(void) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001552 */
 int
 ppl_set_timeout(unsigned csecs) try {
 #ifdef PPL_THREAD_SAFE
   (void) csecs;
-  return PPL_ERROR_LOGIC_ERROR;
+  return report_error(PPL_ERROR_LOGIC_ERROR,
+                      "Timeouts are unavailable in a thread-safe C interface");
 #else // !defined(PPL_THREAD_SAFE)
   // FIXME: this implementation of timeouts is not thread-safe.
   // In case a timeout was already set.
@@ -316,6 +326,7 @@ ppl_set_timeout(unsigned csecs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001552 */
 int
 ppl_reset_timeout(void) try {
   reset_timeout();
@@ -323,13 +334,15 @@ ppl_reset_timeout(void) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001553 */
 int
 ppl_set_deterministic_timeout(unsigned long unscaled_weight,
                               unsigned scale) try {
 #ifdef PPL_THREAD_SAFE
   (void) unscaled_weight;
   (void) scale;
-  return PPL_ERROR_LOGIC_ERROR;
+  return report_error(PPL_ERROR_LOGIC_ERROR,
+                      "Timeouts are unavailable in a thread-safe C interface");
 #else // !defined(PPL_THREAD_SAFE)
   // FIXME: this implementation of timeouts is not thread-safe.
   // In case a deterministic timeout was already set.
@@ -338,7 +351,7 @@ ppl_set_deterministic_timeout(unsigned long unscaled_weight,
     throw std::invalid_argument("PPL::ppl_set_deterministic_timeout(u, s):\n"
                                 "u must be greater than zero.");
   }
-  static timeout_exception e;
+  static deterministic_timeout_exception e;
   typedef Parma_Polyhedra_Library::Weightwatch_Traits Traits;
   p_deterministic_timeout_object
     = new Weightwatch(Traits::compute_delta(unscaled_weight, scale),
@@ -348,6 +361,7 @@ ppl_set_deterministic_timeout(unsigned long unscaled_weight,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001553 */
 int
 ppl_reset_deterministic_timeout(void) try {
   reset_deterministic_timeout();
@@ -355,6 +369,7 @@ ppl_reset_deterministic_timeout(void) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001518 */
 int
 ppl_set_rounding_for_PPL(void) try {
   set_rounding_for_PPL();
@@ -362,6 +377,7 @@ ppl_set_rounding_for_PPL(void) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001518 */
 int
 ppl_restore_pre_PPL_rounding(void) try {
   restore_pre_PPL_rounding();
@@ -369,6 +385,7 @@ ppl_restore_pre_PPL_rounding(void) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001518 */
 int
 ppl_irrational_precision(unsigned* p) try {
   *p = irrational_precision();
@@ -376,6 +393,7 @@ ppl_irrational_precision(unsigned* p) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001518 */
 int
 ppl_set_irrational_precision(unsigned p) try {
   set_irrational_precision(p);
@@ -383,30 +401,35 @@ ppl_set_irrational_precision(unsigned p) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001517 */
 int
 ppl_version_major(void) try {
   return static_cast<int>(version_major());
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001517 */
 int
 ppl_version_minor(void) try {
   return static_cast<int>(version_minor());
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001517 */
 int
 ppl_version_revision(void) try {
   return static_cast<int>(version_revision());
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001517 */
 int
 ppl_version_beta(void) try {
   return static_cast<int>(version_beta());
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001517 */
 int
 ppl_version(const char** p) try {
   // Note: use explicit qualification to avoid clashes on, e.g.,
@@ -417,6 +440,7 @@ ppl_version(const char** p) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001517 */
 int
 ppl_banner(const char** p) try {
   *p = banner();
@@ -424,6 +448,7 @@ ppl_banner(const char** p) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001517 */
 int
 ppl_max_space_dimension(ppl_dimension_type* m) try {
   *m = max_space_dimension();
@@ -431,6 +456,7 @@ ppl_max_space_dimension(ppl_dimension_type* m) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001517 */
 int
 ppl_not_a_dimension(ppl_dimension_type* m) try {
   *m = not_a_dimension();
@@ -438,6 +464,7 @@ ppl_not_a_dimension(ppl_dimension_type* m) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_new_Coefficient(ppl_Coefficient_t* pc) try {
   *pc = to_nonconst(new Coefficient(0));
@@ -445,6 +472,7 @@ ppl_new_Coefficient(ppl_Coefficient_t* pc) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_new_Coefficient_from_mpz_t(ppl_Coefficient_t* pc, mpz_t z) try {
   *pc = to_nonconst(new Coefficient(reinterpret_mpz_class(z)));
@@ -452,6 +480,7 @@ ppl_new_Coefficient_from_mpz_t(ppl_Coefficient_t* pc, mpz_t z) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_new_Coefficient_from_Coefficient(ppl_Coefficient_t* pc,
                                      ppl_const_Coefficient_t c) try {
@@ -461,6 +490,7 @@ ppl_new_Coefficient_from_Coefficient(ppl_Coefficient_t* pc,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_Coefficient_to_mpz_t(ppl_const_Coefficient_t c, mpz_t z) try {
   assign_r(reinterpret_mpz_class(z), *to_const(c), ROUND_NOT_NEEDED);
@@ -468,6 +498,7 @@ ppl_Coefficient_to_mpz_t(ppl_const_Coefficient_t c, mpz_t z) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_delete_Coefficient(ppl_const_Coefficient_t c) try {
   delete to_const(c);
@@ -475,6 +506,7 @@ ppl_delete_Coefficient(ppl_const_Coefficient_t c) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_assign_Coefficient_from_mpz_t(ppl_Coefficient_t dst, mpz_t z) try {
   Coefficient& ddst = *to_nonconst(dst);
@@ -483,6 +515,7 @@ ppl_assign_Coefficient_from_mpz_t(ppl_Coefficient_t dst, mpz_t z) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_assign_Coefficient_from_Coefficient(ppl_Coefficient_t dst,
                                         ppl_const_Coefficient_t src) try {
@@ -493,18 +526,21 @@ ppl_assign_Coefficient_from_Coefficient(ppl_Coefficient_t dst,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_Coefficient_OK(ppl_const_Coefficient_t /* c */) try {
   return 1;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_Coefficient_is_bounded(void) try {
   return std::numeric_limits<Coefficient>::is_bounded ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_Coefficient_min(mpz_t min) try {
   if (std::numeric_limits<Coefficient>::is_bounded) {
@@ -518,6 +554,7 @@ ppl_Coefficient_min(mpz_t min) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_Coefficient_max(mpz_t max) try {
   if (std::numeric_limits<Coefficient>::is_bounded) {
@@ -533,6 +570,7 @@ CATCH_ALL
 
 /* Interface for Linear_Expression. */
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_new_Linear_Expression(ppl_Linear_Expression_t* ple) try {
   *ple = to_nonconst(new Linear_Expression());
@@ -540,6 +578,7 @@ ppl_new_Linear_Expression(ppl_Linear_Expression_t* ple) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_new_Linear_Expression_with_dimension(ppl_Linear_Expression_t* ple,
                                          ppl_dimension_type d) try {
@@ -550,6 +589,7 @@ ppl_new_Linear_Expression_with_dimension(ppl_Linear_Expression_t* ple,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_new_Linear_Expression_from_Linear_Expression
 (ppl_Linear_Expression_t* ple, ppl_const_Linear_Expression_t le) try {
@@ -559,6 +599,7 @@ ppl_new_Linear_Expression_from_Linear_Expression
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_delete_Linear_Expression(ppl_const_Linear_Expression_t le) try {
   delete to_const(le);
@@ -566,6 +607,7 @@ ppl_delete_Linear_Expression(ppl_const_Linear_Expression_t le) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_assign_Linear_Expression_from_Linear_Expression
 (ppl_Linear_Expression_t dst, ppl_const_Linear_Expression_t src) try {
@@ -576,6 +618,7 @@ ppl_assign_Linear_Expression_from_Linear_Expression
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_Linear_Expression_add_to_coefficient(ppl_Linear_Expression_t le,
                                          ppl_dimension_type var,
@@ -587,6 +630,7 @@ ppl_Linear_Expression_add_to_coefficient(ppl_Linear_Expression_t le,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_Linear_Expression_add_to_inhomogeneous(ppl_Linear_Expression_t le,
                                            ppl_const_Coefficient_t n) try {
@@ -597,6 +641,7 @@ ppl_Linear_Expression_add_to_inhomogeneous(ppl_Linear_Expression_t le,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_add_Linear_Expression_to_Linear_Expression
 (ppl_Linear_Expression_t dst, ppl_const_Linear_Expression_t src) try {
@@ -607,6 +652,7 @@ ppl_add_Linear_Expression_to_Linear_Expression
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_subtract_Linear_Expression_from_Linear_Expression
 (ppl_Linear_Expression_t dst, ppl_const_Linear_Expression_t src) try {
@@ -617,6 +663,7 @@ ppl_subtract_Linear_Expression_from_Linear_Expression
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001523 */
 int
 ppl_multiply_Linear_Expression_by_Coefficient(ppl_Linear_Expression_t le,
                                               ppl_const_Coefficient_t n) try {
@@ -627,6 +674,7 @@ ppl_multiply_Linear_Expression_by_Coefficient(ppl_Linear_Expression_t le,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001525 */
 int
 ppl_Linear_Expression_space_dimension(ppl_const_Linear_Expression_t le,
                                       ppl_dimension_type* m) try {
@@ -635,6 +683,7 @@ ppl_Linear_Expression_space_dimension(ppl_const_Linear_Expression_t le,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001525 */
 int
 ppl_Linear_Expression_coefficient(ppl_const_Linear_Expression_t le,
                                   ppl_dimension_type var,
@@ -646,6 +695,7 @@ ppl_Linear_Expression_coefficient(ppl_const_Linear_Expression_t le,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001525 */
 int
 ppl_Linear_Expression_inhomogeneous_term(ppl_const_Linear_Expression_t le,
                                          ppl_Coefficient_t n) try {
@@ -656,18 +706,21 @@ ppl_Linear_Expression_inhomogeneous_term(ppl_const_Linear_Expression_t le,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001525 */
 int
 ppl_Linear_Expression_OK(ppl_const_Linear_Expression_t le) try {
   return to_const(le)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001525 */
 int
 ppl_Linear_Expression_is_zero(ppl_const_Linear_Expression_t le) try {
   return to_const(le)->is_zero() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_Linear_Expression_all_homogeneous_terms_are_zero
   (ppl_const_Linear_Expression_t le) try {
@@ -677,6 +730,7 @@ CATCH_ALL
 
 /* Interface for Constraint. */
 
+/*! @satisfies PPL-SPEC-001526 */
 int
 ppl_new_Constraint(ppl_Constraint_t* pc,
                    ppl_const_Linear_Expression_t le,
@@ -708,6 +762,7 @@ ppl_new_Constraint(ppl_Constraint_t* pc,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001526 */
 int
 ppl_new_Constraint_zero_dim_false(ppl_Constraint_t* pc) try {
   *pc = to_nonconst(new Constraint(Constraint::zero_dim_false()));
@@ -715,6 +770,7 @@ ppl_new_Constraint_zero_dim_false(ppl_Constraint_t* pc) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001526 */
 int
 ppl_new_Constraint_zero_dim_positivity(ppl_Constraint_t* pc) try {
   *pc = to_nonconst(new Constraint(Constraint::zero_dim_positivity()));
@@ -722,6 +778,7 @@ ppl_new_Constraint_zero_dim_positivity(ppl_Constraint_t* pc) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001526 */
 int
 ppl_new_Constraint_from_Constraint(ppl_Constraint_t* pc,
                                    ppl_const_Constraint_t c) try {
@@ -731,6 +788,7 @@ ppl_new_Constraint_from_Constraint(ppl_Constraint_t* pc,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001526 */
 int
 ppl_delete_Constraint(ppl_const_Constraint_t le) try {
   delete to_const(le);
@@ -738,6 +796,7 @@ ppl_delete_Constraint(ppl_const_Constraint_t le) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001526 */
 int
 ppl_assign_Constraint_from_Constraint(ppl_Constraint_t dst,
                                       ppl_const_Constraint_t src) try {
@@ -748,6 +807,7 @@ ppl_assign_Constraint_from_Constraint(ppl_Constraint_t dst,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001527 */
 int
 ppl_Constraint_space_dimension(ppl_const_Constraint_t c,
                                ppl_dimension_type* m) try {
@@ -756,6 +816,7 @@ ppl_Constraint_space_dimension(ppl_const_Constraint_t c,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001527 */
 int
 ppl_Constraint_type(ppl_const_Constraint_t c) try {
   switch (to_const(c)->type()) {
@@ -770,6 +831,7 @@ ppl_Constraint_type(ppl_const_Constraint_t c) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001527 */
 int
 ppl_Constraint_coefficient(ppl_const_Constraint_t c,
                            ppl_dimension_type var,
@@ -781,6 +843,7 @@ ppl_Constraint_coefficient(ppl_const_Constraint_t c,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001527 */
 int
 ppl_Constraint_inhomogeneous_term(ppl_const_Constraint_t c,
                                   ppl_Coefficient_t n) try {
@@ -791,12 +854,14 @@ ppl_Constraint_inhomogeneous_term(ppl_const_Constraint_t c,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001527 */
 int
 ppl_Constraint_OK(ppl_const_Constraint_t c) try {
   return to_const(c)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_new_Linear_Expression_from_Constraint(ppl_Linear_Expression_t* ple,
                                           ppl_const_Constraint_t c) try {
@@ -808,6 +873,7 @@ CATCH_ALL
 
 /* Interface for Constraint_System. */
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_new_Constraint_System(ppl_Constraint_System_t* pcs) try {
   *pcs = to_nonconst(new Constraint_System());
@@ -815,6 +881,7 @@ ppl_new_Constraint_System(ppl_Constraint_System_t* pcs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_new_Constraint_System_zero_dim_empty(ppl_Constraint_System_t* pcs) try {
   *pcs = to_nonconst(new
@@ -824,6 +891,7 @@ ppl_new_Constraint_System_zero_dim_empty(ppl_Constraint_System_t* pcs) try {
 CATCH_ALL
 
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_new_Constraint_System_from_Constraint(ppl_Constraint_System_t* pcs,
                                           ppl_const_Constraint_t c) try {
@@ -833,6 +901,7 @@ ppl_new_Constraint_System_from_Constraint(ppl_Constraint_System_t* pcs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_new_Constraint_System_from_Constraint_System
 (ppl_Constraint_System_t* pcs, ppl_const_Constraint_System_t cs) try {
@@ -842,6 +911,7 @@ ppl_new_Constraint_System_from_Constraint_System
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_delete_Constraint_System(ppl_const_Constraint_System_t cs) try {
   delete to_const(cs);
@@ -849,6 +919,7 @@ ppl_delete_Constraint_System(ppl_const_Constraint_System_t cs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_assign_Constraint_System_from_Constraint_System
 (ppl_Constraint_System_t dst, ppl_const_Constraint_System_t src) try {
@@ -859,6 +930,7 @@ ppl_assign_Constraint_System_from_Constraint_System
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_Constraint_System_space_dimension(ppl_const_Constraint_System_t cs,
                                       ppl_dimension_type* m) try {
@@ -867,6 +939,7 @@ ppl_Constraint_System_space_dimension(ppl_const_Constraint_System_t cs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_Constraint_System_empty
 (ppl_const_Constraint_System_t cs) try {
@@ -875,6 +948,7 @@ ppl_Constraint_System_empty
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_Constraint_System_has_strict_inequalities
 (ppl_const_Constraint_System_t cs) try {
@@ -883,6 +957,7 @@ ppl_Constraint_System_has_strict_inequalities
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_Constraint_System_clear(ppl_Constraint_System_t cs) try {
   to_nonconst(cs)->clear();
@@ -890,6 +965,7 @@ ppl_Constraint_System_clear(ppl_Constraint_System_t cs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_Constraint_System_insert_Constraint(ppl_Constraint_System_t cs,
                                         ppl_const_Constraint_t c) try {
@@ -900,6 +976,7 @@ ppl_Constraint_System_insert_Constraint(ppl_Constraint_System_t cs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_Constraint_System_OK(ppl_const_Constraint_System_t cs) try {
   return to_const(cs)->OK() ? 1 : 0;
@@ -908,6 +985,7 @@ CATCH_ALL
 
 /* Interface for Constraint_System::const_iterator. */
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_new_Constraint_System_const_iterator
 (ppl_Constraint_System_const_iterator_t* pcit) try {
@@ -916,6 +994,7 @@ ppl_new_Constraint_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_new_Constraint_System_const_iterator_from_Constraint_System_const_iterator
 (ppl_Constraint_System_const_iterator_t* pcit,
@@ -925,6 +1004,7 @@ ppl_new_Constraint_System_const_iterator_from_Constraint_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_delete_Constraint_System_const_iterator
 (ppl_const_Constraint_System_const_iterator_t cit)
@@ -934,6 +1014,7 @@ ppl_delete_Constraint_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_assign_Constraint_System_const_iterator_from_Constraint_System_const_iterator
 (ppl_Constraint_System_const_iterator_t dst,
@@ -945,6 +1026,7 @@ ppl_assign_Constraint_System_const_iterator_from_Constraint_System_const_iterato
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_Constraint_System_begin(ppl_const_Constraint_System_t cs,
                             ppl_Constraint_System_const_iterator_t cit) try {
@@ -955,6 +1037,7 @@ ppl_Constraint_System_begin(ppl_const_Constraint_System_t cs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001534 */
 int
 ppl_Constraint_System_end(ppl_const_Constraint_System_t cs,
                           ppl_Constraint_System_const_iterator_t cit) try {
@@ -965,6 +1048,7 @@ ppl_Constraint_System_end(ppl_const_Constraint_System_t cs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Constraint_System_const_iterator_dereference
 (ppl_const_Constraint_System_const_iterator_t cit,
@@ -976,6 +1060,7 @@ ppl_Constraint_System_const_iterator_dereference
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Constraint_System_const_iterator_increment
 (ppl_Constraint_System_const_iterator_t cit) try {
@@ -985,6 +1070,7 @@ ppl_Constraint_System_const_iterator_increment
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Constraint_System_const_iterator_equal_test
 (ppl_const_Constraint_System_const_iterator_t x,
@@ -997,6 +1083,7 @@ CATCH_ALL
 
 /* Interface for Generator. */
 
+/*! @satisfies PPL-SPEC-001528 */
 int
 ppl_new_Generator(ppl_Generator_t* pg,
                   ppl_const_Linear_Expression_t le,
@@ -1026,6 +1113,7 @@ ppl_new_Generator(ppl_Generator_t* pg,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001528 */
 int
 ppl_new_Generator_zero_dim_point(ppl_Generator_t* pg) try {
   *pg = to_nonconst(new Generator(Generator::zero_dim_point()));
@@ -1033,6 +1121,7 @@ ppl_new_Generator_zero_dim_point(ppl_Generator_t* pg) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001528 */
 int
 ppl_new_Generator_zero_dim_closure_point(ppl_Generator_t* pg) try {
   *pg = to_nonconst(new Generator(Generator::zero_dim_closure_point()));
@@ -1040,6 +1129,7 @@ ppl_new_Generator_zero_dim_closure_point(ppl_Generator_t* pg) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001528 */
 int
 ppl_new_Generator_from_Generator(ppl_Generator_t* pg,
                                  ppl_const_Generator_t g) try {
@@ -1049,6 +1139,7 @@ ppl_new_Generator_from_Generator(ppl_Generator_t* pg,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001528 */
 int
 ppl_delete_Generator(ppl_const_Generator_t le) try {
   delete to_const(le);
@@ -1056,6 +1147,7 @@ ppl_delete_Generator(ppl_const_Generator_t le) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001528 */
 int
 ppl_assign_Generator_from_Generator(ppl_Generator_t dst,
                                       ppl_const_Generator_t src) try {
@@ -1066,6 +1158,7 @@ ppl_assign_Generator_from_Generator(ppl_Generator_t dst,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001529 */
 int
 ppl_Generator_space_dimension(ppl_const_Generator_t g,
                               ppl_dimension_type* m) try {
@@ -1074,6 +1167,7 @@ ppl_Generator_space_dimension(ppl_const_Generator_t g,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001529 */
 int
 ppl_Generator_type(ppl_const_Generator_t g) try {
   switch (to_const(g)->type()) {
@@ -1090,6 +1184,7 @@ ppl_Generator_type(ppl_const_Generator_t g) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001529 */
 int
 ppl_Generator_coefficient(ppl_const_Generator_t g,
                           ppl_dimension_type var,
@@ -1101,6 +1196,7 @@ ppl_Generator_coefficient(ppl_const_Generator_t g,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001529 */
 int
 ppl_Generator_divisor(ppl_const_Generator_t g,
                       ppl_Coefficient_t n) try {
@@ -1111,12 +1207,14 @@ ppl_Generator_divisor(ppl_const_Generator_t g,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001529 */
 int
 ppl_Generator_OK(ppl_const_Generator_t g) try {
   return to_const(g)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_new_Linear_Expression_from_Generator(ppl_Linear_Expression_t* ple,
                                          ppl_const_Generator_t g) try {
@@ -1128,6 +1226,7 @@ CATCH_ALL
 
 /* Interface for Generator_System. */
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_new_Generator_System(ppl_Generator_System_t* pgs) try {
   *pgs = to_nonconst(new Generator_System());
@@ -1135,6 +1234,7 @@ ppl_new_Generator_System(ppl_Generator_System_t* pgs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_new_Generator_System_zero_dim_univ(ppl_Generator_System_t* pgs) try {
   *pgs = to_nonconst(new Generator_System(Generator_System::zero_dim_univ()));
@@ -1142,6 +1242,7 @@ ppl_new_Generator_System_zero_dim_univ(ppl_Generator_System_t* pgs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_new_Generator_System_from_Generator(ppl_Generator_System_t* pgs,
                               ppl_const_Generator_t g) try {
@@ -1151,6 +1252,7 @@ ppl_new_Generator_System_from_Generator(ppl_Generator_System_t* pgs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_new_Generator_System_from_Generator_System
 (ppl_Generator_System_t* pgs, ppl_const_Generator_System_t gs) try {
@@ -1160,6 +1262,7 @@ ppl_new_Generator_System_from_Generator_System
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_delete_Generator_System(ppl_const_Generator_System_t gs) try {
   delete to_const(gs);
@@ -1167,6 +1270,7 @@ ppl_delete_Generator_System(ppl_const_Generator_System_t gs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_assign_Generator_System_from_Generator_System
 (ppl_Generator_System_t dst, ppl_const_Generator_System_t src) try {
@@ -1177,6 +1281,7 @@ ppl_assign_Generator_System_from_Generator_System
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_Generator_System_space_dimension(ppl_const_Generator_System_t gs,
                                      ppl_dimension_type* m) try {
@@ -1185,6 +1290,7 @@ ppl_Generator_System_space_dimension(ppl_const_Generator_System_t gs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_Generator_System_empty
 (ppl_const_Generator_System_t gs) try {
@@ -1193,6 +1299,7 @@ ppl_Generator_System_empty
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_Generator_System_clear(ppl_Generator_System_t gs) try {
   to_nonconst(gs)->clear();
@@ -1200,6 +1307,7 @@ ppl_Generator_System_clear(ppl_Generator_System_t gs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_Generator_System_insert_Generator(ppl_Generator_System_t gs,
                                       ppl_const_Generator_t g) try {
@@ -1210,6 +1318,7 @@ ppl_Generator_System_insert_Generator(ppl_Generator_System_t gs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_Generator_System_OK(ppl_const_Generator_System_t gs) try {
   return to_const(gs)->OK() ? 1 : 0;
@@ -1218,6 +1327,7 @@ CATCH_ALL
 
 /* Interface for Generator_System::const_iterator. */
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_new_Generator_System_const_iterator
 (ppl_Generator_System_const_iterator_t* pgit) try {
@@ -1226,6 +1336,7 @@ ppl_new_Generator_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_new_Generator_System_const_iterator_from_Generator_System_const_iterator
 (ppl_Generator_System_const_iterator_t* pgit,
@@ -1235,6 +1346,7 @@ ppl_new_Generator_System_const_iterator_from_Generator_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_delete_Generator_System_const_iterator
 (ppl_const_Generator_System_const_iterator_t git) try {
@@ -1243,6 +1355,7 @@ ppl_delete_Generator_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_assign_Generator_System_const_iterator_from_Generator_System_const_iterator
 (ppl_Generator_System_const_iterator_t dst,
@@ -1254,6 +1367,7 @@ ppl_assign_Generator_System_const_iterator_from_Generator_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_Generator_System_begin(ppl_const_Generator_System_t gs,
                            ppl_Generator_System_const_iterator_t git) try {
@@ -1264,6 +1378,7 @@ ppl_Generator_System_begin(ppl_const_Generator_System_t gs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001535 */
 int
 ppl_Generator_System_end(ppl_const_Generator_System_t gs,
                          ppl_Generator_System_const_iterator_t git) try {
@@ -1274,6 +1389,7 @@ ppl_Generator_System_end(ppl_const_Generator_System_t gs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Generator_System_const_iterator_dereference
 (ppl_const_Generator_System_const_iterator_t git,
@@ -1285,6 +1401,7 @@ ppl_Generator_System_const_iterator_dereference
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Generator_System_const_iterator_increment
 (ppl_Generator_System_const_iterator_t git) try {
@@ -1294,6 +1411,7 @@ ppl_Generator_System_const_iterator_increment
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Generator_System_const_iterator_equal_test
 (ppl_const_Generator_System_const_iterator_t x,
@@ -1306,6 +1424,7 @@ CATCH_ALL
 
 /* Interface for Congruence. */
 
+/*! @satisfies PPL-SPEC-001530 */
 int
 ppl_new_Congruence(ppl_Congruence_t* pc,
                    ppl_const_Linear_Expression_t le,
@@ -1319,6 +1438,7 @@ ppl_new_Congruence(ppl_Congruence_t* pc,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001530 */
 int
 ppl_new_Congruence_zero_dim_false(ppl_Congruence_t* pc) try {
   *pc = to_nonconst(new Congruence(Congruence::zero_dim_false()));
@@ -1326,6 +1446,7 @@ ppl_new_Congruence_zero_dim_false(ppl_Congruence_t* pc) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001530 */
 int
 ppl_new_Congruence_zero_dim_integrality(ppl_Congruence_t* pc) try {
   *pc = to_nonconst(new Congruence(Congruence::zero_dim_integrality()));
@@ -1333,6 +1454,7 @@ ppl_new_Congruence_zero_dim_integrality(ppl_Congruence_t* pc) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001530 */
 int
 ppl_new_Congruence_from_Congruence(ppl_Congruence_t* pc,
                                    ppl_const_Congruence_t c) try {
@@ -1342,6 +1464,7 @@ ppl_new_Congruence_from_Congruence(ppl_Congruence_t* pc,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001530 */
 int
 ppl_delete_Congruence(ppl_const_Congruence_t le) try {
   delete to_const(le);
@@ -1349,6 +1472,7 @@ ppl_delete_Congruence(ppl_const_Congruence_t le) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001530 */
 int
 ppl_assign_Congruence_from_Congruence(ppl_Congruence_t dst,
                                       ppl_const_Congruence_t src) try {
@@ -1359,6 +1483,7 @@ ppl_assign_Congruence_from_Congruence(ppl_Congruence_t dst,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001531 */
 int
 ppl_Congruence_space_dimension(ppl_const_Congruence_t c,
                                ppl_dimension_type* m) try {
@@ -1367,6 +1492,7 @@ ppl_Congruence_space_dimension(ppl_const_Congruence_t c,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001531 */
 int
 ppl_Congruence_coefficient(ppl_const_Congruence_t c,
                            ppl_dimension_type var,
@@ -1378,6 +1504,7 @@ ppl_Congruence_coefficient(ppl_const_Congruence_t c,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001531 */
 int
 ppl_Congruence_inhomogeneous_term(ppl_const_Congruence_t c,
                                   ppl_Coefficient_t n) try {
@@ -1388,6 +1515,7 @@ ppl_Congruence_inhomogeneous_term(ppl_const_Congruence_t c,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001531 */
 int
 ppl_Congruence_modulus(ppl_const_Congruence_t c,
                        ppl_Coefficient_t m) try {
@@ -1398,12 +1526,14 @@ ppl_Congruence_modulus(ppl_const_Congruence_t c,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001531 */
 int
 ppl_Congruence_OK(ppl_const_Congruence_t c) try {
   return to_const(c)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_new_Linear_Expression_from_Congruence(ppl_Linear_Expression_t* ple,
                                           ppl_const_Congruence_t c) try {
@@ -1415,6 +1545,7 @@ CATCH_ALL
 
 /* Interface for Congruence_System. */
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_new_Congruence_System(ppl_Congruence_System_t* pcs) try {
   *pcs = to_nonconst(new Congruence_System());
@@ -1422,6 +1553,7 @@ ppl_new_Congruence_System(ppl_Congruence_System_t* pcs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_new_Congruence_System_zero_dim_empty(ppl_Congruence_System_t* pcs) try {
   *pcs = to_nonconst(new
@@ -1431,6 +1563,7 @@ ppl_new_Congruence_System_zero_dim_empty(ppl_Congruence_System_t* pcs) try {
 CATCH_ALL
 
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_new_Congruence_System_from_Congruence(ppl_Congruence_System_t* pcs,
                                           ppl_const_Congruence_t c) try {
@@ -1440,6 +1573,7 @@ ppl_new_Congruence_System_from_Congruence(ppl_Congruence_System_t* pcs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_new_Congruence_System_from_Congruence_System
 (ppl_Congruence_System_t* pcs, ppl_const_Congruence_System_t cs) try {
@@ -1449,6 +1583,7 @@ ppl_new_Congruence_System_from_Congruence_System
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_delete_Congruence_System(ppl_const_Congruence_System_t cs) try {
   delete to_const(cs);
@@ -1456,6 +1591,7 @@ ppl_delete_Congruence_System(ppl_const_Congruence_System_t cs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_assign_Congruence_System_from_Congruence_System
 (ppl_Congruence_System_t dst, ppl_const_Congruence_System_t src) try {
@@ -1466,6 +1602,7 @@ ppl_assign_Congruence_System_from_Congruence_System
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_Congruence_System_space_dimension(ppl_const_Congruence_System_t cs,
                                       ppl_dimension_type* m) try {
@@ -1474,6 +1611,7 @@ ppl_Congruence_System_space_dimension(ppl_const_Congruence_System_t cs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_Congruence_System_empty
 (ppl_const_Congruence_System_t cs) try {
@@ -1482,6 +1620,7 @@ ppl_Congruence_System_empty
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_Congruence_System_clear(ppl_Congruence_System_t cs) try {
   to_nonconst(cs)->clear();
@@ -1489,6 +1628,7 @@ ppl_Congruence_System_clear(ppl_Congruence_System_t cs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_Congruence_System_insert_Congruence(ppl_Congruence_System_t cs,
                                         ppl_const_Congruence_t c) try {
@@ -1499,6 +1639,7 @@ ppl_Congruence_System_insert_Congruence(ppl_Congruence_System_t cs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_Congruence_System_OK(ppl_const_Congruence_System_t cs) try {
   return to_const(cs)->OK() ? 1 : 0;
@@ -1507,6 +1648,7 @@ CATCH_ALL
 
 /* Interface for Congruence_System::const_iterator. */
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_new_Congruence_System_const_iterator
 (ppl_Congruence_System_const_iterator_t* pcit) try {
@@ -1515,6 +1657,7 @@ ppl_new_Congruence_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_new_Congruence_System_const_iterator_from_Congruence_System_const_iterator
 (ppl_Congruence_System_const_iterator_t* pcit,
@@ -1524,6 +1667,7 @@ ppl_new_Congruence_System_const_iterator_from_Congruence_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_delete_Congruence_System_const_iterator
 (ppl_const_Congruence_System_const_iterator_t cit)
@@ -1533,6 +1677,7 @@ ppl_delete_Congruence_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_assign_Congruence_System_const_iterator_from_Congruence_System_const_iterator
 (ppl_Congruence_System_const_iterator_t dst,
@@ -1544,6 +1689,7 @@ ppl_assign_Congruence_System_const_iterator_from_Congruence_System_const_iterato
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_Congruence_System_begin(ppl_const_Congruence_System_t cs,
                             ppl_Congruence_System_const_iterator_t cit) try {
@@ -1554,6 +1700,7 @@ ppl_Congruence_System_begin(ppl_const_Congruence_System_t cs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001536 */
 int
 ppl_Congruence_System_end(ppl_const_Congruence_System_t cs,
                           ppl_Congruence_System_const_iterator_t cit) try {
@@ -1564,6 +1711,7 @@ ppl_Congruence_System_end(ppl_const_Congruence_System_t cs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Congruence_System_const_iterator_dereference
 (ppl_const_Congruence_System_const_iterator_t cit,
@@ -1575,6 +1723,7 @@ ppl_Congruence_System_const_iterator_dereference
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Congruence_System_const_iterator_increment
 (ppl_Congruence_System_const_iterator_t cit) try {
@@ -1584,6 +1733,7 @@ ppl_Congruence_System_const_iterator_increment
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Congruence_System_const_iterator_equal_test
 (ppl_const_Congruence_System_const_iterator_t x,
@@ -1596,6 +1746,7 @@ CATCH_ALL
 
 /* Interface for Grid_Generator. */
 
+/*! @satisfies PPL-SPEC-001532 */
 int
 ppl_new_Grid_Generator(ppl_Grid_Generator_t* pg,
                        ppl_const_Linear_Expression_t le,
@@ -1623,6 +1774,7 @@ ppl_new_Grid_Generator(ppl_Grid_Generator_t* pg,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001532 */
 int
 ppl_new_Grid_Generator_zero_dim_point(ppl_Grid_Generator_t* pg) try {
   *pg = to_nonconst(new Grid_Generator(Grid_Generator::zero_dim_point()));
@@ -1630,6 +1782,7 @@ ppl_new_Grid_Generator_zero_dim_point(ppl_Grid_Generator_t* pg) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001532 */
 int
 ppl_new_Grid_Generator_from_Grid_Generator(ppl_Grid_Generator_t* pg,
                                            ppl_const_Grid_Generator_t g) try {
@@ -1639,6 +1792,7 @@ ppl_new_Grid_Generator_from_Grid_Generator(ppl_Grid_Generator_t* pg,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001532 */
 int
 ppl_delete_Grid_Generator(ppl_const_Grid_Generator_t le) try {
   delete to_const(le);
@@ -1646,6 +1800,7 @@ ppl_delete_Grid_Generator(ppl_const_Grid_Generator_t le) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001532 */
 int
 ppl_assign_Grid_Generator_from_Grid_Generator
 (ppl_Grid_Generator_t dst,
@@ -1657,6 +1812,7 @@ ppl_assign_Grid_Generator_from_Grid_Generator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001533 */
 int
 ppl_Grid_Generator_space_dimension(ppl_const_Grid_Generator_t g,
                                    ppl_dimension_type* m) try {
@@ -1665,6 +1821,7 @@ ppl_Grid_Generator_space_dimension(ppl_const_Grid_Generator_t g,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001533 */
 int
 ppl_Grid_Generator_type(ppl_const_Grid_Generator_t g) try {
   switch (to_const(g)->type()) {
@@ -1679,6 +1836,7 @@ ppl_Grid_Generator_type(ppl_const_Grid_Generator_t g) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001533 */
 int
 ppl_Grid_Generator_coefficient(ppl_const_Grid_Generator_t g,
                                ppl_dimension_type var,
@@ -1690,6 +1848,7 @@ ppl_Grid_Generator_coefficient(ppl_const_Grid_Generator_t g,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001533 */
 int
 ppl_Grid_Generator_divisor(ppl_const_Grid_Generator_t g,
                            ppl_Coefficient_t n) try {
@@ -1700,12 +1859,14 @@ ppl_Grid_Generator_divisor(ppl_const_Grid_Generator_t g,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001533 */
 int
 ppl_Grid_Generator_OK(ppl_const_Grid_Generator_t g) try {
   return to_const(g)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001524 */
 int
 ppl_new_Linear_Expression_from_Grid_Generator
 (ppl_Linear_Expression_t* ple,
@@ -1718,6 +1879,7 @@ CATCH_ALL
 
 /* Interface for Grid_Generator_System. */
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_new_Grid_Generator_System(ppl_Grid_Generator_System_t* pgs) try {
   *pgs = to_nonconst(new Grid_Generator_System());
@@ -1725,6 +1887,7 @@ ppl_new_Grid_Generator_System(ppl_Grid_Generator_System_t* pgs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_new_Grid_Generator_System_zero_dim_univ
 (ppl_Grid_Generator_System_t* pgs) try {
@@ -1734,6 +1897,7 @@ ppl_new_Grid_Generator_System_zero_dim_univ
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_new_Grid_Generator_System_from_Grid_Generator
 (ppl_Grid_Generator_System_t* pgs, ppl_const_Grid_Generator_t g) try {
@@ -1743,6 +1907,7 @@ ppl_new_Grid_Generator_System_from_Grid_Generator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_new_Grid_Generator_System_from_Grid_Generator_System
 (ppl_Grid_Generator_System_t* pgs, ppl_const_Grid_Generator_System_t gs) try {
@@ -1752,6 +1917,7 @@ ppl_new_Grid_Generator_System_from_Grid_Generator_System
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_delete_Grid_Generator_System(ppl_const_Grid_Generator_System_t gs) try {
   delete to_const(gs);
@@ -1759,6 +1925,7 @@ ppl_delete_Grid_Generator_System(ppl_const_Grid_Generator_System_t gs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_assign_Grid_Generator_System_from_Grid_Generator_System
 (ppl_Grid_Generator_System_t dst, ppl_const_Grid_Generator_System_t src) try {
@@ -1769,6 +1936,7 @@ ppl_assign_Grid_Generator_System_from_Grid_Generator_System
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_Grid_Generator_System_space_dimension(ppl_const_Grid_Generator_System_t gs,
                                           ppl_dimension_type* m) try {
@@ -1777,6 +1945,7 @@ ppl_Grid_Generator_System_space_dimension(ppl_const_Grid_Generator_System_t gs,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_Grid_Generator_System_empty
 (ppl_const_Grid_Generator_System_t gs) try {
@@ -1785,6 +1954,7 @@ ppl_Grid_Generator_System_empty
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_Grid_Generator_System_clear(ppl_Grid_Generator_System_t gs) try {
   to_nonconst(gs)->clear();
@@ -1792,6 +1962,7 @@ ppl_Grid_Generator_System_clear(ppl_Grid_Generator_System_t gs) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_Grid_Generator_System_insert_Grid_Generator
 (ppl_Grid_Generator_System_t gs,
@@ -1803,6 +1974,7 @@ ppl_Grid_Generator_System_insert_Grid_Generator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_Grid_Generator_System_OK(ppl_const_Grid_Generator_System_t gs) try {
   return to_const(gs)->OK() ? 1 : 0;
@@ -1811,6 +1983,7 @@ CATCH_ALL
 
 /* Interface for Grid_Generator_System::const_iterator. */
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_new_Grid_Generator_System_const_iterator
 (ppl_Grid_Generator_System_const_iterator_t* pgit) try {
@@ -1819,6 +1992,7 @@ ppl_new_Grid_Generator_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_new_Grid_Generator_System_const_iterator_from_Grid_Generator_System_const_iterator
 (ppl_Grid_Generator_System_const_iterator_t* pgit,
@@ -1829,6 +2003,7 @@ ppl_new_Grid_Generator_System_const_iterator_from_Grid_Generator_System_const_it
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_delete_Grid_Generator_System_const_iterator
 (ppl_const_Grid_Generator_System_const_iterator_t git) try {
@@ -1837,6 +2012,7 @@ ppl_delete_Grid_Generator_System_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_assign_Grid_Generator_System_const_iterator_from_Grid_Generator_System_const_iterator
 (ppl_Grid_Generator_System_const_iterator_t dst,
@@ -1848,6 +2024,7 @@ ppl_assign_Grid_Generator_System_const_iterator_from_Grid_Generator_System_const
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_Grid_Generator_System_begin
 (ppl_const_Grid_Generator_System_t gs,
@@ -1859,6 +2036,7 @@ ppl_Grid_Generator_System_begin
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001537 */
 int
 ppl_Grid_Generator_System_end
 (ppl_const_Grid_Generator_System_t gs,
@@ -1870,6 +2048,7 @@ ppl_Grid_Generator_System_end
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Grid_Generator_System_const_iterator_dereference
 (ppl_const_Grid_Generator_System_const_iterator_t git,
@@ -1881,6 +2060,7 @@ ppl_Grid_Generator_System_const_iterator_dereference
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Grid_Generator_System_const_iterator_increment
 (ppl_Grid_Generator_System_const_iterator_t git) try {
@@ -1890,6 +2070,7 @@ ppl_Grid_Generator_System_const_iterator_increment
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001538 */
 int
 ppl_Grid_Generator_System_const_iterator_equal_test
 (ppl_const_Grid_Generator_System_const_iterator_t x,
@@ -1900,6 +2081,7 @@ ppl_Grid_Generator_System_const_iterator_equal_test
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001539 */
 int
 ppl_new_MIP_Problem_from_space_dimension(ppl_MIP_Problem_t* pmip,
                                          ppl_dimension_type d) try {
@@ -1908,6 +2090,7 @@ ppl_new_MIP_Problem_from_space_dimension(ppl_MIP_Problem_t* pmip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001539 */
 int
 ppl_new_MIP_Problem(ppl_MIP_Problem_t* pmip,
                     ppl_dimension_type d,
@@ -1922,6 +2105,7 @@ ppl_new_MIP_Problem(ppl_MIP_Problem_t* pmip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001539 */
 int
 ppl_new_MIP_Problem_from_MIP_Problem(ppl_MIP_Problem_t* pmip,
                                      ppl_const_MIP_Problem_t mip) try {
@@ -1931,6 +2115,7 @@ ppl_new_MIP_Problem_from_MIP_Problem(ppl_MIP_Problem_t* pmip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001539 */
 int
 ppl_delete_MIP_Problem(ppl_const_MIP_Problem_t mip) try {
   delete to_const(mip);
@@ -1938,6 +2123,7 @@ ppl_delete_MIP_Problem(ppl_const_MIP_Problem_t mip) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001539 */
 int
 ppl_assign_MIP_Problem_from_MIP_Problem(ppl_MIP_Problem_t dst,
                                         ppl_const_MIP_Problem_t src) try {
@@ -1948,6 +2134,7 @@ ppl_assign_MIP_Problem_from_MIP_Problem(ppl_MIP_Problem_t dst,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001540 */
 int
 ppl_MIP_Problem_space_dimension(ppl_const_MIP_Problem_t mip,
                                 ppl_dimension_type* m) try {
@@ -1956,6 +2143,7 @@ ppl_MIP_Problem_space_dimension(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001540 */
 int
 ppl_MIP_Problem_number_of_integer_space_dimensions(ppl_const_MIP_Problem_t mip,
                                                    ppl_dimension_type* m) try {
@@ -1965,6 +2153,7 @@ ppl_MIP_Problem_number_of_integer_space_dimensions(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001540 */
 int
 ppl_MIP_Problem_integer_space_dimensions(ppl_const_MIP_Problem_t mip,
                                          ppl_dimension_type ds[]) try {
@@ -1977,6 +2166,7 @@ ppl_MIP_Problem_integer_space_dimensions(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001540 */
 int
 ppl_MIP_Problem_number_of_constraints(ppl_const_MIP_Problem_t mip,
                                       ppl_dimension_type* m) try {
@@ -1986,6 +2176,7 @@ ppl_MIP_Problem_number_of_constraints(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001540 */
 int
 ppl_MIP_Problem_constraint_at_index(ppl_const_MIP_Problem_t mip,
                                     ppl_dimension_type i,
@@ -2002,6 +2193,7 @@ ppl_MIP_Problem_constraint_at_index(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001540 */
 int
 ppl_MIP_Problem_objective_function(ppl_const_MIP_Problem_t mip,
                                    ppl_const_Linear_Expression_t* ple) try {
@@ -2011,12 +2203,14 @@ ppl_MIP_Problem_objective_function(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001540 */
 int
 ppl_MIP_Problem_optimization_mode(ppl_const_MIP_Problem_t mip) try {
   return to_const(mip)->optimization_mode();
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001541 */
 int
 ppl_MIP_Problem_clear(ppl_MIP_Problem_t mip) try {
   to_nonconst(mip)->clear();
@@ -2024,6 +2218,7 @@ ppl_MIP_Problem_clear(ppl_MIP_Problem_t mip) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001541 */
 int
 ppl_MIP_Problem_add_space_dimensions_and_embed(ppl_MIP_Problem_t mip,
                                                ppl_dimension_type d) try {
@@ -2033,6 +2228,7 @@ ppl_MIP_Problem_add_space_dimensions_and_embed(ppl_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001541 */
 int
 ppl_MIP_Problem_add_to_integer_space_dimensions(ppl_MIP_Problem_t mip,
                                                 ppl_dimension_type ds[],
@@ -2046,6 +2242,7 @@ ppl_MIP_Problem_add_to_integer_space_dimensions(ppl_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001541 */
 int
 ppl_MIP_Problem_add_constraint(ppl_MIP_Problem_t mip,
                                ppl_const_Constraint_t c) try {
@@ -2056,6 +2253,7 @@ ppl_MIP_Problem_add_constraint(ppl_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001541 */
 int
 ppl_MIP_Problem_add_constraints(ppl_MIP_Problem_t mip,
                                 ppl_const_Constraint_System_t cs) try {
@@ -2066,6 +2264,7 @@ ppl_MIP_Problem_add_constraints(ppl_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001541 */
 int
 ppl_MIP_Problem_set_objective_function(ppl_MIP_Problem_t mip,
                                        ppl_const_Linear_Expression_t le) try {
@@ -2076,6 +2275,7 @@ ppl_MIP_Problem_set_objective_function(ppl_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001541 */
 int
 ppl_MIP_Problem_set_optimization_mode(ppl_MIP_Problem_t mip, int mode) try {
   MIP_Problem& mmip = *to_nonconst(mip);
@@ -2086,18 +2286,21 @@ ppl_MIP_Problem_set_optimization_mode(ppl_MIP_Problem_t mip, int mode) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001542 */
 int
 ppl_MIP_Problem_is_satisfiable(ppl_const_MIP_Problem_t mip) try {
   return to_const(mip)->is_satisfiable() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001542 */
 int
 ppl_MIP_Problem_solve(ppl_const_MIP_Problem_t mip) try {
   return to_const(mip)->solve();
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001542 */
 int
 ppl_MIP_Problem_evaluate_objective_function(ppl_const_MIP_Problem_t mip,
                                             ppl_const_Generator_t g,
@@ -2112,6 +2315,7 @@ ppl_MIP_Problem_evaluate_objective_function(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001542 */
 int
 ppl_MIP_Problem_feasible_point(ppl_const_MIP_Problem_t mip,
                                ppl_const_Generator_t* pg) try {
@@ -2121,6 +2325,7 @@ ppl_MIP_Problem_feasible_point(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001542 */
 int
 ppl_MIP_Problem_optimizing_point(ppl_const_MIP_Problem_t mip,
                                  ppl_const_Generator_t* pg) try {
@@ -2130,6 +2335,7 @@ ppl_MIP_Problem_optimizing_point(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001542 */
 int
 ppl_MIP_Problem_optimal_value(ppl_const_MIP_Problem_t mip,
                               ppl_Coefficient_t num,
@@ -2141,6 +2347,7 @@ ppl_MIP_Problem_optimal_value(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001543 */
 int
 ppl_MIP_Problem_get_control_parameter(ppl_const_MIP_Problem_t mip,
                                       int name) try {
@@ -2150,6 +2357,7 @@ ppl_MIP_Problem_get_control_parameter(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001543 */
 int
 ppl_MIP_Problem_set_control_parameter(ppl_MIP_Problem_t mip,
                                       int value) try {
@@ -2160,12 +2368,14 @@ ppl_MIP_Problem_set_control_parameter(ppl_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001543 */
 int
 ppl_MIP_Problem_OK(ppl_const_MIP_Problem_t mip) try {
   return to_const(mip)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001543 */
 int
 ppl_MIP_Problem_total_memory_in_bytes(ppl_const_MIP_Problem_t mip,
                                       size_t* sz) try {
@@ -2174,6 +2384,7 @@ ppl_MIP_Problem_total_memory_in_bytes(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001543 */
 int
 ppl_MIP_Problem_external_memory_in_bytes(ppl_const_MIP_Problem_t mip,
                                          size_t* sz) try {
@@ -2182,6 +2393,7 @@ ppl_MIP_Problem_external_memory_in_bytes(ppl_const_MIP_Problem_t mip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001544 */
 int
 ppl_new_PIP_Problem_from_space_dimension(ppl_PIP_Problem_t* ppip,
                                          ppl_dimension_type d) try {
@@ -2190,6 +2402,7 @@ ppl_new_PIP_Problem_from_space_dimension(ppl_PIP_Problem_t* ppip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001544 */
 int
 ppl_new_PIP_Problem_from_PIP_Problem(ppl_PIP_Problem_t* dpip,
                                      ppl_const_PIP_Problem_t pip) try {
@@ -2199,6 +2412,7 @@ ppl_new_PIP_Problem_from_PIP_Problem(ppl_PIP_Problem_t* dpip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001544 */
 int
 ppl_new_PIP_Problem_from_constraints
 (ppl_PIP_Problem_t* ppip,
@@ -2216,6 +2430,7 @@ ppl_new_PIP_Problem_from_constraints
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001544 */
 int
 ppl_assign_PIP_Problem_from_PIP_Problem(ppl_PIP_Problem_t dst,
                                         ppl_const_PIP_Problem_t src) try {
@@ -2226,6 +2441,7 @@ ppl_assign_PIP_Problem_from_PIP_Problem(ppl_PIP_Problem_t dst,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001544 */
 int
 ppl_delete_PIP_Problem(ppl_const_PIP_Problem_t pip) try {
   delete to_const(pip);
@@ -2233,6 +2449,7 @@ ppl_delete_PIP_Problem(ppl_const_PIP_Problem_t pip) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001545 */
 int
 ppl_PIP_Problem_space_dimension(ppl_const_PIP_Problem_t pip,
                                 ppl_dimension_type* m) try {
@@ -2241,6 +2458,7 @@ ppl_PIP_Problem_space_dimension(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001545 */
 int
 ppl_PIP_Problem_number_of_parameter_space_dimensions
 (ppl_const_PIP_Problem_t pip, ppl_dimension_type* m) try {
@@ -2250,6 +2468,7 @@ ppl_PIP_Problem_number_of_parameter_space_dimensions
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001545 */
 int
 ppl_PIP_Problem_parameter_space_dimensions(ppl_const_PIP_Problem_t pip,
                                            ppl_dimension_type ds[]) try {
@@ -2262,6 +2481,7 @@ ppl_PIP_Problem_parameter_space_dimensions(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001545 */
 int
 ppl_PIP_Problem_number_of_constraints(ppl_const_PIP_Problem_t pip,
                                       ppl_dimension_type* m) try {
@@ -2271,6 +2491,7 @@ ppl_PIP_Problem_number_of_constraints(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001545 */
 int
 ppl_PIP_Problem_constraint_at_index(ppl_const_PIP_Problem_t pip,
                                     ppl_dimension_type i,
@@ -2286,12 +2507,14 @@ ppl_PIP_Problem_constraint_at_index(ppl_const_PIP_Problem_t pip,
   return 0;
 }
 CATCH_ALL
+/*! @satisfies PPL-SPEC-001546 */
 int
 ppl_PIP_Problem_clear(ppl_PIP_Problem_t pip) try {
   to_nonconst(pip)->clear();
   return 0;
 }
 CATCH_ALL
+/*! @satisfies PPL-SPEC-001546 */
 int
 ppl_PIP_Problem_add_space_dimensions_and_embed(ppl_PIP_Problem_t pip,
                                                ppl_dimension_type pip_vars,
@@ -2302,6 +2525,7 @@ ppl_PIP_Problem_add_space_dimensions_and_embed(ppl_PIP_Problem_t pip,
   return 0;
 }
 CATCH_ALL
+/*! @satisfies PPL-SPEC-001546 */
 int
 ppl_PIP_Problem_add_to_parameter_space_dimensions(ppl_PIP_Problem_t pip,
                                                   ppl_dimension_type ds[],
@@ -2314,6 +2538,7 @@ ppl_PIP_Problem_add_to_parameter_space_dimensions(ppl_PIP_Problem_t pip,
   return 0;
 }
 CATCH_ALL
+/*! @satisfies PPL-SPEC-001546 */
 int
 ppl_PIP_Problem_add_constraint(ppl_PIP_Problem_t pip,
                                ppl_const_Constraint_t c) try {
@@ -2324,6 +2549,7 @@ ppl_PIP_Problem_add_constraint(ppl_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001546 */
 int
 ppl_PIP_Problem_add_constraints(ppl_PIP_Problem_t pip,
                                 ppl_const_Constraint_System_t cs) try {
@@ -2333,17 +2559,20 @@ ppl_PIP_Problem_add_constraints(ppl_PIP_Problem_t pip,
   return 0;
 }
 CATCH_ALL
+/*! @satisfies PPL-SPEC-001547 */
 int
 ppl_PIP_Problem_is_satisfiable(ppl_const_PIP_Problem_t pip) try {
   return to_const(pip)->is_satisfiable() ? 1 : 0;
 }
 CATCH_ALL
+/*! @satisfies PPL-SPEC-001547 */
 int
 ppl_PIP_Problem_solve(ppl_const_PIP_Problem_t pip) try {
   return to_const(pip)->solve();
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001547 */
 int
 ppl_PIP_Problem_solution(ppl_const_PIP_Problem_t pip,
                          ppl_const_PIP_Tree_Node_t* ppip_tree) try {
@@ -2352,6 +2581,7 @@ ppl_PIP_Problem_solution(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001547 */
 int
 ppl_PIP_Problem_optimizing_solution(ppl_const_PIP_Problem_t pip,
                                     ppl_const_PIP_Tree_Node_t* ppip_tree) try {
@@ -2360,12 +2590,14 @@ ppl_PIP_Problem_optimizing_solution(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001548 */
 int
 ppl_PIP_Problem_OK(ppl_const_PIP_Problem_t pip) try {
   return to_const(pip)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001548 */
 int
 ppl_PIP_Problem_get_control_parameter(ppl_const_PIP_Problem_t pip,
                                       int name) try {
@@ -2375,6 +2607,7 @@ ppl_PIP_Problem_get_control_parameter(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001548 */
 int
 ppl_PIP_Problem_set_control_parameter(ppl_PIP_Problem_t pip,
                                       int value) try {
@@ -2385,6 +2618,7 @@ ppl_PIP_Problem_set_control_parameter(ppl_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001548 */
 int
 ppl_PIP_Problem_get_big_parameter_dimension(ppl_const_PIP_Problem_t pip,
                                             ppl_dimension_type* pd) try {
@@ -2393,6 +2627,7 @@ ppl_PIP_Problem_get_big_parameter_dimension(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001548 */
 int
 ppl_PIP_Problem_set_big_parameter_dimension(ppl_PIP_Problem_t pip,
                                             ppl_dimension_type d) try {
@@ -2401,6 +2636,7 @@ ppl_PIP_Problem_set_big_parameter_dimension(ppl_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001548 */
 int
 ppl_PIP_Problem_total_memory_in_bytes(ppl_const_PIP_Problem_t pip,
                                       size_t* sz) try {
@@ -2409,6 +2645,7 @@ ppl_PIP_Problem_total_memory_in_bytes(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001548 */
 int
 ppl_PIP_Problem_external_memory_in_bytes(ppl_const_PIP_Problem_t pip,
                                          size_t* sz) try {
@@ -2417,6 +2654,7 @@ ppl_PIP_Problem_external_memory_in_bytes(ppl_const_PIP_Problem_t pip,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001549 */
 int
 ppl_PIP_Tree_Node_as_solution(ppl_const_PIP_Tree_Node_t spip_tree,
                               ppl_const_PIP_Solution_Node_t* dpip_tree) try {
@@ -2425,6 +2663,7 @@ ppl_PIP_Tree_Node_as_solution(ppl_const_PIP_Tree_Node_t spip_tree,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001549 */
 int
 ppl_PIP_Tree_Node_as_decision(ppl_const_PIP_Tree_Node_t spip_tree,
                               ppl_const_PIP_Decision_Node_t* dpip_tree) try {
@@ -2433,6 +2672,7 @@ ppl_PIP_Tree_Node_as_decision(ppl_const_PIP_Tree_Node_t spip_tree,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001549 */
 int
 ppl_PIP_Tree_Node_get_constraints(ppl_const_PIP_Tree_Node_t pip_tree,
                                   ppl_const_Constraint_System_t* pcs) try {
@@ -2443,12 +2683,14 @@ ppl_PIP_Tree_Node_get_constraints(ppl_const_PIP_Tree_Node_t pip_tree,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001549 */
 int
 ppl_PIP_Tree_Node_OK(ppl_const_PIP_Tree_Node_t pip_tree) try {
   return to_const(pip_tree)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_PIP_Tree_Node_number_of_artificials(ppl_const_PIP_Tree_Node_t pip_tree,
                                         ppl_dimension_type* m) try {
@@ -2458,6 +2700,7 @@ ppl_PIP_Tree_Node_number_of_artificials(ppl_const_PIP_Tree_Node_t pip_tree,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_PIP_Tree_Node_begin
 (ppl_const_PIP_Tree_Node_t pip_tree,
@@ -2469,6 +2712,7 @@ ppl_PIP_Tree_Node_begin
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_PIP_Tree_Node_end
 (ppl_const_PIP_Tree_Node_t pip_tree,
@@ -2480,6 +2724,7 @@ ppl_PIP_Tree_Node_end
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001549 */
 int
 ppl_PIP_Solution_Node_get_parametric_values
   (ppl_const_PIP_Solution_Node_t pip_sol,
@@ -2492,18 +2737,21 @@ ppl_PIP_Solution_Node_get_parametric_values
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001549 */
 int
 ppl_PIP_Solution_Node_OK(ppl_const_PIP_Solution_Node_t pip_sol) try {
   return to_const(pip_sol)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001549 */
 int
 ppl_PIP_Decision_Node_OK(ppl_const_PIP_Decision_Node_t pip_dec) try {
   return to_const(pip_dec)->OK() ? 1 : 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001549 */
 int
 ppl_PIP_Decision_Node_get_child_node(ppl_const_PIP_Decision_Node_t pip_dec,
                                      int b,
@@ -2513,6 +2761,7 @@ ppl_PIP_Decision_Node_get_child_node(ppl_const_PIP_Decision_Node_t pip_dec,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001550 */
 int
 ppl_Artificial_Parameter_get_Linear_Expression
 (ppl_const_Artificial_Parameter_t ap,
@@ -2524,6 +2773,7 @@ ppl_Artificial_Parameter_get_Linear_Expression
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001550 */
 int
 ppl_Artificial_Parameter_coefficient(ppl_const_Artificial_Parameter_t ap,
                                      ppl_dimension_type var,
@@ -2535,6 +2785,7 @@ ppl_Artificial_Parameter_coefficient(ppl_const_Artificial_Parameter_t ap,
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001550 */
 int
 ppl_Artificial_Parameter_inhomogeneous_term
 (ppl_const_Artificial_Parameter_t ap, ppl_Coefficient_t n) try {
@@ -2546,6 +2797,7 @@ ppl_Artificial_Parameter_inhomogeneous_term
 CATCH_ALL
 
 
+/*! @satisfies PPL-SPEC-001550 */
 int
 ppl_Artificial_Parameter_denominator(ppl_const_Artificial_Parameter_t ap,
                                      ppl_Coefficient_t n) try {
@@ -2559,6 +2811,7 @@ CATCH_ALL
 
 /* Interface for Artificial_Parameter_Sequence::const_iterator. */
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_new_Artificial_Parameter_Sequence_const_iterator
 (ppl_Artificial_Parameter_Sequence_const_iterator_t* papit) try {
@@ -2567,6 +2820,7 @@ ppl_new_Artificial_Parameter_Sequence_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_new_Artificial_Parameter_Sequence_const_iterator_from_Artificial_Parameter_Sequence_const_iterator
 (ppl_Artificial_Parameter_Sequence_const_iterator_t* papit,
@@ -2576,6 +2830,7 @@ ppl_new_Artificial_Parameter_Sequence_const_iterator_from_Artificial_Parameter_S
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_delete_Artificial_Parameter_Sequence_const_iterator
 (ppl_const_Artificial_Parameter_Sequence_const_iterator_t apit)
@@ -2585,6 +2840,7 @@ ppl_delete_Artificial_Parameter_Sequence_const_iterator
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_assign_Artificial_Parameter_Sequence_const_iterator_from_Artificial_Parameter_Sequence_const_iterator
 (ppl_Artificial_Parameter_Sequence_const_iterator_t dst,
@@ -2596,6 +2852,7 @@ ppl_assign_Artificial_Parameter_Sequence_const_iterator_from_Artificial_Paramete
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_Artificial_Parameter_Sequence_const_iterator_dereference
 (ppl_const_Artificial_Parameter_Sequence_const_iterator_t apit,
@@ -2607,6 +2864,7 @@ ppl_Artificial_Parameter_Sequence_const_iterator_dereference
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_Artificial_Parameter_Sequence_const_iterator_increment
 (ppl_Artificial_Parameter_Sequence_const_iterator_t apit) try {
@@ -2616,6 +2874,7 @@ ppl_Artificial_Parameter_Sequence_const_iterator_increment
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001551 */
 int
 ppl_Artificial_Parameter_Sequence_const_iterator_equal_test
 (ppl_const_Artificial_Parameter_Sequence_const_iterator_t x,
@@ -2626,35 +2885,39 @@ ppl_Artificial_Parameter_Sequence_const_iterator_equal_test
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001519 */
 int
 ppl_io_print_variable(ppl_dimension_type var) try {
   const char* f = c_variable_output_function(var);
   if (f == nullptr || puts(f) < 0) {
-    return PPL_STDIO_ERROR;
+    return report_error(PPL_STDIO_ERROR, "C input/output operation failed");
   }
   return 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001519 */
 int
 ppl_io_fprint_variable(FILE* stream, ppl_dimension_type var) try {
   const char* f = c_variable_output_function(var);
   if (f == nullptr || fputs(f, stream) < 0) {
-    return PPL_STDIO_ERROR;
+    return report_error(PPL_STDIO_ERROR, "C input/output operation failed");
   }
   return 0;
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001519 */
 int
 ppl_io_asprint_variable(char** strp, ppl_dimension_type var) try {
   const char* f = c_variable_output_function(var);
   if (f == nullptr) {
-    return PPL_STDIO_ERROR;
+    return report_error(PPL_STDIO_ERROR, "C input/output operation failed");
   }
   *strp = strdup(f);
   if (*strp == nullptr) {
-    return PPL_ERROR_OUT_OF_MEMORY;
+    return report_error(PPL_ERROR_OUT_OF_MEMORY,
+                        "C output buffer allocation failed");
   }
   return 0;
 }
@@ -2693,16 +2956,24 @@ DEFINE_OUTPUT_FUNCTIONS(PIP_Solution_Node)
 
 DEFINE_OUTPUT_FUNCTIONS(Artificial_Parameter)
 
+/*! @satisfies PPL-SPEC-001521 */
 char*
 ppl_io_wrap_string(const char* src,
                    unsigned indent_depth,
                    unsigned preferred_first_line_length,
-                   unsigned preferred_line_length) {
+                   unsigned preferred_line_length) try {
   using namespace IO_Operators;
-  return strdup(wrap_string(src, indent_depth,
-                            preferred_first_line_length,
-                            preferred_line_length).c_str());
+  char* const result = strdup(wrap_string(src, indent_depth,
+                                         preferred_first_line_length,
+                                         preferred_line_length).c_str());
+  if (result == nullptr) {
+    report_error(PPL_ERROR_OUT_OF_MEMORY, "C output buffer allocation failed");
+  }
+  return result;
 }
+CATCH_ALL_NULL
+
+/*! @satisfies PPL-SPEC-001519 */
 
 int
 ppl_io_set_variable_output_function(ppl_io_variable_output_function_type* p)
@@ -2712,6 +2983,7 @@ try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001519 */
 int
 ppl_io_get_variable_output_function(ppl_io_variable_output_function_type** pp)
 try {

@@ -108,6 +108,11 @@ check_bound(ppl_const_Polyhedron_t ph, int upper, long numerator,
   CHECK(ppl_delete_Linear_Expression(x) == 0);
 }
 
+/*! @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+    @verifies PPL-SPEC-001557
+    @verifies PPL-SPEC-001558
+*/
 static void
 closed_geometry(void) {
   ppl_Polyhedron_t ph, copy, rebuilt, empty;
@@ -228,6 +233,8 @@ check_mapping(ppl_const_Polyhedron_t original, ppl_dimension_type* map,
   CHECK(ppl_delete_Polyhedron(mapped) == 0);
 }
 
+/*! @verifies PPL-SPEC-001559
+*/
 static void
 dimension_mappings(void) {
   ppl_Polyhedron_t original;
@@ -283,6 +290,10 @@ check_complexity(ppl_const_Polyhedron_t closed, ppl_const_Polyhedron_t open,
   CHECK(ppl_delete_Polyhedron(copy) == 0);
 }
 
+/*! @verifies PPL-SPEC-001516
+    @verifies PPL-SPEC-001554
+    @verifies PPL-SPEC-001555
+*/
 static void
 open_geometry_and_errors(void) {
   ppl_Polyhedron_t open, closed, copy;
