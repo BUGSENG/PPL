@@ -63,13 +63,13 @@ banner_identifies_the_library_version() {
 
 /*! @verifies PPL-SPEC-001578 */
 bool metadata_storage_survives_queries_and_library_use() {
-  const char* const v = version();
+  const char* const v = Parma_Polyhedra_Library::version();
   const char* const b = banner();
   const std::string saved_version(v), saved_banner(b);
   for (unsigned i = 0; i != 3; ++i) {
     C_Polyhedron value(2);
     value.add_constraint(Variable(0) + Variable(1) >= Coefficient(i));
-    if (!value.OK() || version() != v || banner() != b
+    if (!value.OK() || Parma_Polyhedra_Library::version() != v || banner() != b
         || saved_version != v || saved_banner != b) return false;
   }
   return saved_banner.find("free software") != std::string::npos
