@@ -225,6 +225,153 @@ empty_relation() {
              Poly_Con_Relation::strictly_intersects());
 }
 
+template <class Base, class Operation>
+bool
+independent_empty_affine_arguments(Operation operation) {
+  for (unsigned scenario = 0; scenario != 5; ++scenario) {
+    Pointset_Powerset<Base> value(2, EMPTY);
+    const Variable var(scenario == 1 ? 2 : 0);
+    const Linear_Expression expr(Variable(scenario == 2 ? 2 : 1));
+    const Coefficient denominator(scenario == 3 ? 0
+                                  : scenario == 4 ? -1 : 1);
+    const bool rejected = rejects<std::invalid_argument>(
+      [&] { operation(value, var, expr, denominator); });
+    if (rejected != (scenario >= 1 && scenario <= 3)
+        || value.space_dimension() != 2 || value.size() != 0 || !value.OK())
+      return false;
+  }
+  return true;
+}
+
+template <class Base, class Operation>
+bool
+independent_empty_bounded_arguments(Operation operation) {
+  for (unsigned scenario = 0; scenario != 6; ++scenario) {
+    Pointset_Powerset<Base> value(2, EMPTY);
+    const Variable var(scenario == 1 ? 2 : 0);
+    const Linear_Expression lower(Variable(scenario == 2 ? 2 : 0));
+    const Linear_Expression upper(Variable(scenario == 3 ? 2 : 1));
+    const Coefficient denominator(scenario == 4 ? 0
+                                  : scenario == 5 ? -1 : 1);
+    const bool rejected = rejects<std::invalid_argument>(
+      [&] { operation(value, var, lower, upper, denominator); });
+    if (rejected != (scenario >= 1 && scenario <= 4)
+        || value.space_dimension() != 2 || value.size() != 0 || !value.OK())
+      return false;
+  }
+  return true;
+}
+
+/*!
+ * @verifies PPL-SPEC-001413
+ * @verifies PPL-SPEC-001414
+ * @verifies PPL-SPEC-001415
+ * @verifies PPL-SPEC-001416
+ * @verifies PPL-SPEC-001417
+ * @verifies PPL-SPEC-001418
+ */
+template <class Base>
+bool
+independent_empty_affine_guards() {
+  return independent_empty_affine_arguments<Base>(
+    [](auto& s, Variable v, const Linear_Expression& e, const Coefficient& d) {
+      s.affine_image(v, e, d);
+    })
+    && independent_empty_affine_arguments<Base>(
+    [](auto& s, Variable v, const Linear_Expression& e, const Coefficient& d) {
+      s.affine_preimage(v, e, d);
+    })
+    && independent_empty_affine_arguments<Base>(
+    [](auto& s, Variable v, const Linear_Expression& e, const Coefficient& d) {
+      s.generalized_affine_image(v, EQUAL, e, d);
+    })
+    && independent_empty_affine_arguments<Base>(
+    [](auto& s, Variable v, const Linear_Expression& e, const Coefficient& d) {
+      s.generalized_affine_preimage(v, EQUAL, e, d);
+    })
+    && independent_empty_bounded_arguments<Base>(
+    [](auto& s, Variable v, const Linear_Expression& l,
+       const Linear_Expression& u, const Coefficient& d) {
+      s.bounded_affine_image(v, l, u, d);
+    })
+    && independent_empty_bounded_arguments<Base>(
+    [](auto& s, Variable v, const Linear_Expression& l,
+       const Linear_Expression& u, const Coefficient& d) {
+      s.bounded_affine_preimage(v, l, u, d);
+    });
+}
+
+/*!
+ * @verifies PPL-SPEC-001415
+ * @verifies PPL-SPEC-001416
+ * @verifies PPL-SPEC-001419
+ */
+template <class Base>
+bool
+independent_empty_expression_guards(bool strict_allowed) {
+  for (bool preimage : {false, true}) {
+    for (unsigned scenario = 0; scenario != 8; ++scenario) {
+      Pointset_Powerset<Base> value(2, EMPTY);
+      const Linear_Expression lhs(Variable(scenario == 1 ? 2 : 0));
+      const Linear_Expression rhs(Variable(scenario == 2 ? 2 : 1));
+      const Relation_Symbol relations[] = {
+        EQUAL, EQUAL, EQUAL, static_cast<Relation_Symbol>(0),
+        LESS_OR_EQUAL, GREATER_OR_EQUAL, LESS_THAN, GREATER_THAN
+      };
+      const Relation_Symbol relation = relations[scenario];
+      const bool rejected = rejects<std::invalid_argument>([&] {
+        if (preimage)
+          value.generalized_affine_preimage(lhs, relation, rhs);
+        else
+          value.generalized_affine_image(lhs, relation, rhs);
+      });
+      const bool invalid = (scenario >= 1 && scenario <= 3)
+        || (scenario >= 6 && !strict_allowed);
+      if (rejected != invalid || value.space_dimension() != 2
+          || value.size() != 0 || !value.OK())
+        return false;
+
+      Pointset_Powerset<Base> by_variable(2, EMPTY);
+      const Variable var(scenario == 1 ? 2 : 0);
+      const bool variable_rejected = rejects<std::invalid_argument>([&] {
+        if (preimage)
+          by_variable.generalized_affine_preimage(var, relation, rhs);
+        else
+          by_variable.generalized_affine_image(var, relation, rhs);
+      });
+      if (variable_rejected != invalid || by_variable.space_dimension() != 2
+          || by_variable.size() != 0 || !by_variable.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+/*!
+ * @verifies PPL-SPEC-001413
+ * @verifies PPL-SPEC-001414
+ * @verifies PPL-SPEC-001415
+ * @verifies PPL-SPEC-001416
+ * @verifies PPL-SPEC-001417
+ * @verifies PPL-SPEC-001418
+ * @verifies PPL-SPEC-001419
+ */
+bool
+empty_affine_guards_across_base_domains() {
+  return independent_empty_affine_guards<C_Polyhedron>()
+    && independent_empty_affine_guards<NNC_Polyhedron>()
+    && independent_empty_affine_guards<Grid>()
+    && independent_empty_affine_guards<Rational_Box>()
+    && independent_empty_affine_guards<BD_Shape<mpq_class>>()
+    && independent_empty_affine_guards<Octagonal_Shape<mpq_class>>()
+    && independent_empty_expression_guards<C_Polyhedron>(false)
+    && independent_empty_expression_guards<NNC_Polyhedron>(true)
+    && independent_empty_expression_guards<Grid>(true)
+    && independent_empty_expression_guards<Rational_Box>(true)
+    && independent_empty_expression_guards<BD_Shape<mpq_class>>(false)
+    && independent_empty_expression_guards<Octagonal_Shape<mpq_class>>(false);
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(dimensions);
@@ -233,4 +380,5 @@ DO_TEST(empty_affine_admission);
 DO_TEST(empty_strict_admission);
 DO_TEST(empty_argument_dimensions);
 DO_TEST(empty_relation);
+DO_TEST(empty_affine_guards_across_base_domains);
 END_MAIN
