@@ -22,7 +22,10 @@ their admitted input domain. Configured non-GNU 32-bit and 64-bit kernels
 ``clz32``, ``clz64``, ``ctz32`` and ``ctz64`` shall have the same meaning
 at their respective widths. ``msb_position(x)`` shall return the zero-based
 position :math:`\lfloor\log_2 x\rfloor` of a nonzero ``unsigned long long``.
-All functions shall preserve their input and require no library initialization.
+The ``Implementation::first_one`` and ``Implementation::last_one`` overloads
+for the same three unsigned types shall return the least and greatest set-bit
+indices, respectively. All functions shall preserve their input and require
+no library initialization.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
@@ -37,6 +40,11 @@ Template excerpts omit SFINAE return-type restrictions where stated in the text.
    unsigned ctz(unsigned long);
    unsigned ctz(unsigned long long);
    unsigned msb_position(unsigned long long);
+   namespace Implementation {
+     unsigned first_one(unsigned int); unsigned last_one(unsigned int);
+     unsigned first_one(unsigned long); unsigned last_one(unsigned long);
+     unsigned first_one(unsigned long long); unsigned last_one(unsigned long long);
+   }
    // Configured portable implementation kernels:
    unsigned clz32(uint32_t);
    unsigned clz64(uint64_t);
@@ -53,7 +61,8 @@ SOURCE: >>>
 ``src/compiler.hh``;
 ``src/Float_inlines.hh``;
 ``tests/commonhelpersspec1.cc``;
-``tests/portablebitsspec1.cc``.
+``tests/portablebitsspec1.cc``;
+``src/Bit_Row_inlines.hh``; ``tests/scalaradaptersspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

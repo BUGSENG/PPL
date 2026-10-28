@@ -618,6 +618,7 @@ Box<ITV>::add_space_dimensions_and_project(const dimension_type m) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-000960 */
 template <typename ITV>
 bool
 operator==(const Box<ITV>& x, const Box<ITV>& y) {

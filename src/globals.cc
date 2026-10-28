@@ -47,6 +47,7 @@ PPL_TLS constinit unsigned int In_Assert::count = 0;
 #endif
 
 
+/*! @satisfies PPL-SPEC-001644 */
 dimension_type
 check_space_dimension_overflow(const dimension_type dim,
                                const dimension_type max,

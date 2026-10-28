@@ -1824,3 +1824,17 @@ TESTS += expressionbackendspec1
 check_PROGRAMS += expressionbackendspec1
 expressionbackendspec1_SOURCES = expressionbackendspec1.cc
 expressionbackendspec1_LDADD = $(float1_LDADD)
+
+TESTS += checkedmovespec1 coefficientrelocationspec1 scalaradaptersspec1
+check_PROGRAMS += checkedmovespec1 coefficientrelocationspec1 scalaradaptersspec1
+checkedmovespec1_SOURCES = checkedmovespec1.cc
+checkedmovespec1_LDADD = $(float1_LDADD)
+coefficientrelocationspec1_SOURCES = coefficientrelocationspec1.cc
+coefficientrelocationspec1_LDADD = $(float1_LDADD)
+scalaradaptersspec1_SOURCES = scalaradaptersspec1.cc
+scalaradaptersspec1_LDADD = $(float1_LDADD)
+
+TESTS += scalaradapterspreinit1
+check_PROGRAMS += scalaradapterspreinit1
+scalaradapterspreinit1_SOURCES = scalaradapterspreinit1.cc
+scalaradapterspreinit1_LDADD = $(fpu1_LDADD)

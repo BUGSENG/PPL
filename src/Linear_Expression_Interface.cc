@@ -25,9 +25,11 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/*! @satisfies PPL-SPEC-000073 */
 PPL::Linear_Expression_Interface::~Linear_Expression_Interface() {
 }
 
+/*! @satisfies PPL-SPEC-000081 */
 PPL::Linear_Expression_Interface::const_iterator_interface
 ::~const_iterator_interface() {
 }

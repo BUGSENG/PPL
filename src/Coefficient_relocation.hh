@@ -52,6 +52,7 @@ struct alignas(Coefficient) Coefficient_Relocation_Storage {
 
 } // namespace Implementation
 
+/*! @satisfies PPL-SPEC-001640 */
 // Transfer one coefficient to a distinct destination slot.
 inline void
 relocate_coefficient(Coefficient* to, Coefficient* from) noexcept {
@@ -64,6 +65,7 @@ relocate_coefficient(Coefficient* to, Coefficient* from) noexcept {
 #endif
 }
 
+/*! @satisfies PPL-SPEC-001640 */
 // Transfer count coefficients between disjoint ranges.  Both pointers must
 // designate valid storage, even when count is zero, as required by memcpy.
 inline void
@@ -78,6 +80,7 @@ relocate_coefficients(Coefficient* to, Coefficient* from,
 #endif
 }
 
+/*! @satisfies PPL-SPEC-001640 */
 // Shift count coefficients right within one allocation, allowing overlap.
 // Both ranges must fit in the allocation, even with zero count or shift.
 // The pointer must designate valid storage, as required by memmove.

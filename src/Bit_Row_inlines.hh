@@ -159,6 +159,7 @@ Bit_Row::difference_assign(const Bit_Row& x, const Bit_Row& y) {
 
 namespace Implementation {
 
+/*! @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p u is nonzero, returns the index of the first set bit in \p u.
 */
@@ -167,6 +168,7 @@ first_one(const unsigned int u) {
   return ctz(u);
 }
 
+/*! @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p ul is nonzero, returns the index of the first set bit in
   \p ul.
@@ -176,6 +178,7 @@ first_one(const unsigned long ul) {
   return ctz(ul);
 }
 
+/*! @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p ull is nonzero, returns the index of the first set bit in
   \p ull.
@@ -185,6 +188,7 @@ first_one(const unsigned long long ull) {
   return ctz(ull);
 }
 
+/*! @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p u is nonzero, returns the index of the last set bit in \p u.
 */
@@ -194,6 +198,7 @@ last_one(const unsigned int u) {
     - 1U - clz(u);
 }
 
+/*! @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p ul is nonzero, returns the index of the last set bit in
   \p ul.
@@ -204,6 +209,7 @@ last_one(const unsigned long ul) {
     - 1U - clz(ul);
 }
 
+/*! @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p ull is nonzero, returns the index of the last set bit in
   \p ull.

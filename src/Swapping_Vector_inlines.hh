@@ -257,6 +257,7 @@ Swapping_Vector<T>::max_num_rows() {
   return impl.max_size();
 }
 
+/*! @satisfies PPL-SPEC-000590 */
 template <typename T>
 inline void
 swap(Swapping_Vector<T>& vec1, Swapping_Vector<T>& vec2) {

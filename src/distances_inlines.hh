@@ -81,6 +81,7 @@ struct Distance_Difference_Needs_Clamp
 // of function templates in C++.
 template <typename To, typename From>
 struct maybe_assign_struct {
+  /*! @satisfies PPL-SPEC-001643 */
   static inline Result
   function(const To*& top, To& tmp, const From& from, Rounding_Dir dir) {
     // When `To' and `From' are different types, we make the conversion
@@ -92,6 +93,7 @@ struct maybe_assign_struct {
 
 template <typename Type>
 struct maybe_assign_struct<Type, Type> {
+  /*! @satisfies PPL-SPEC-001643 */
   static inline Result
   function(const Type*& top, Type&, const Type& from, Rounding_Dir) {
     // When the types are the same, conversion is unnecessary.
@@ -100,6 +102,7 @@ struct maybe_assign_struct<Type, Type> {
   }
 };
 
+/*! @satisfies PPL-SPEC-001643 */
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   Assigns to \p top a pointer to a location that holds the

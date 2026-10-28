@@ -90,6 +90,7 @@ Variable::m_swap(Variable& v) {
   swap(varid, v.varid);
 }
 
+/*! @satisfies PPL-SPEC-000015 */
 inline void
 swap(Variable& x, Variable& y) {
   x.m_swap(y);

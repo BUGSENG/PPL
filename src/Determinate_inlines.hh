@@ -26,42 +26,49 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline
 Determinate<PSET>::Rep::Rep(const PSET& p)
   : references(0), pset(p) {
 }
 
+/*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline
 Determinate<PSET>::Rep::Rep(const Constraint_System& cs)
   : references(0), pset(cs) {
 }
 
+/*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline
 Determinate<PSET>::Rep::Rep(const Congruence_System& cgs)
   : references(0), pset(cgs) {
 }
 
+/*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline
 Determinate<PSET>::Rep::~Rep() {
   PPL_ASSERT(references == 0);
 }
 
+/*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline void
 Determinate<PSET>::Rep::new_reference() const {
   ++references;
 }
 
+/*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline bool
 Determinate<PSET>::Rep::del_reference() const {
   return --references == 0;
 }
 
+/*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline bool
 Determinate<PSET>::Rep::is_shared() const {

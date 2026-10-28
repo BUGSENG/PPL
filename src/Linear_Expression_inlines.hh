@@ -416,6 +416,7 @@ sub_mul_assign(Linear_Expression& e,
   return e;
 }
 
+/*! @satisfies PPL-SPEC-000079 */
 inline void
 add_mul_assign(Linear_Expression& e1,
                Coefficient_traits::const_reference factor,
@@ -423,6 +424,7 @@ add_mul_assign(Linear_Expression& e1,
   e1.impl->add_mul_assign(factor, *e2.impl);
 }
 
+/*! @satisfies PPL-SPEC-000079 */
 inline void
 sub_mul_assign(Linear_Expression& e1,
                     Coefficient_traits::const_reference factor,
@@ -715,6 +717,7 @@ Linear_Expression::const_iterator
   return !(*this == i);
 }
 
+/*! @satisfies PPL-SPEC-000081 */
 inline
 Linear_Expression::const_iterator
 ::const_iterator(Linear_Expression_Interface::const_iterator_interface* i)

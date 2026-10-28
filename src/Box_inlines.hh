@@ -258,6 +258,7 @@ Box<ITV>::expand_space_dimension(const Variable var,
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-000960 */
 template <typename ITV>
 inline bool
 operator!=(const Box<ITV>& x, const Box<ITV>& y) {

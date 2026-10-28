@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001641 */
 inline void
 WRD_Extended_Number_Policy::handle_result(Result r) {
   if (result_class(r) == VC_NAN) {
@@ -31,6 +32,7 @@ WRD_Extended_Number_Policy::handle_result(Result r) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001641 */
 inline void
 Debug_WRD_Extended_Number_Policy::handle_result(Result r) {
   if (result_class(r) == VC_NAN) {

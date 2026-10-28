@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "meta_programming.hh"
 #include "Slow_Copy.hh"
 #include <iosfwd>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -201,6 +202,11 @@ public:
       @satisfies PPL-SPEC-000551 Copies without conversion-handler dispatch.
     @satisfies PPL-SPEC-000850 Copies admitted special values without policy conversion. */
   Checked_Number(const Checked_Number& y);
+
+  /*! \brief Trivial value move for native integer storage; preserves the source.
+      @satisfies PPL-SPEC-001639 */
+  Checked_Number(Checked_Number&&)
+    requires (Is_Native<T>::value != 0 && std::is_integral_v<T>) = default;
 
   //! Direct initialization from a Checked_Number and rounding mode.
   /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
