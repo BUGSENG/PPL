@@ -859,3 +859,111 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001629
+TITLE: Complete-tree cursor positions, topology and occupied-node search
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The internal ``tree_iterator`` shall borrow one allocated complete-tree
+layout of [LINK: PPL-SPEC-000601]. Let :math:`R=2^h-1>0` be its reserved
+slot count and :math:`r=(R+1)/2` its root slot. A valid cursor shall store a
+physical slot :math:`1\le i\le R` and its offset :math:`o=2^{v_2(i)}`.
+Physical slots may be unoccupied. The source tree shall outlive the cursor;
+structural replacement shall invalidate it.
+
+Root construction and ``get_root()`` shall select :math:`(r,r)`.
+Physical-slot construction shall select the admitted slot and its offset.
+Construction or assignment from a live same-tree logical iterator shall
+select that occupied slot. Copies shall retain owner and position;
+assignment between cursors shall require the same owner and return the target.
+Equality and inequality shall compare physical positions within the same owner.
+
+For :math:`o>1`, left and right movement shall select
+:math:`(i-o/2,o/2)` and :math:`(i+o/2,o/2)`. Parent movement shall require
+a non-root position and select its complete-tree parent. ``is_root()`` shall
+hold at :math:`r`; ``is_leaf()`` shall hold exactly when :math:`o=1`.
+``is_right_child()`` shall be false at the root and otherwise identify the
+parent's right child. ``dfs_index()`` shall return :math:`i` and
+``get_offset()`` shall return :math:`o`. ``depth()`` shall return
+:math:`\log_2((R+1)/o)`, counting the root as depth one.
+
+``index()`` shall access the key at the selected slot, including the
+``unused_index`` marker for an unoccupied slot. Const access shall return
+the key value; mutable access shall borrow the stored key. Dereference shall
+require an occupied slot and access its coefficient, borrowing a mutable or
+const value as declared. Direct key updates shall satisfy the tree's staging
+and ordering conditions before the tree is again used as a valid map.
+
+For an occupied current node, ``follow_left_children_with_value()`` and
+``follow_right_children_with_value()`` shall select the occupied minimum-key
+and maximum-key nodes in that node's complete subtree, respectively.
+``go_down_searching_key(k)`` shall require an occupied starting node and
+``k != unused_index``. It shall search that subtree, stopping at the key if
+present or at its prospective parent if absent. Navigation shall preserve
+the tree's keys and coefficients. The local ``OK()`` check shall accept
+exactly the admitted physical range with the matching stored offset; it
+shall not establish map ordering or coefficient validity.
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library``; member excerpts apply to
+the internal nested ``CO_Tree::tree_iterator``.
+
+.. code-block:: cpp
+
+   // Internal nested type CO_Tree::tree_iterator:
+   explicit tree_iterator(CO_Tree&);
+   tree_iterator(CO_Tree&, dimension_type physical_slot);
+   tree_iterator(const tree_iterator&);
+   tree_iterator(const CO_Tree::iterator&, CO_Tree&);
+   tree_iterator& operator=(const tree_iterator&);
+   tree_iterator& operator=(const CO_Tree::iterator&);
+   bool operator==(const tree_iterator&) const;
+   bool operator!=(const tree_iterator&) const;
+   void get_root();
+   void get_left_child();
+   void get_right_child();
+   void get_parent();
+   void follow_left_children_with_value();
+   void follow_right_children_with_value();
+   void go_down_searching_key(dimension_type);
+   bool is_root() const;
+   bool is_right_child() const;
+   bool is_leaf() const;
+   Coefficient& operator*();
+   Coefficient_traits::const_reference operator*() const;
+   dimension_type& index();
+   dimension_type index() const;
+   dimension_type dfs_index() const;
+   dimension_type get_offset() const;
+   CO_Tree::height_t depth() const;
+   // Private invariant check:
+   bool OK() const;
+<<<
+RATIONALE: >>>
+Physical tree navigation needs an explicit complete-tree position and borrowed lifetime, independently of logical stored-key iteration.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate every physical slot of small complete layouts and compare navigation with an independent root-to-leaf topology. Check copies, same-owner assignments, const/mutable accesses, subtree extrema and present/absent searches against literal ordered maps. Inspect the invariant rejection cases.
+<<<
+SOURCE: >>>
+``src/CO_Tree_defs.hh``;
+``src/CO_Tree_inlines.hh``;
+``src/CO_Tree.cc``;
+``tests/CO_Tree/cotreespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

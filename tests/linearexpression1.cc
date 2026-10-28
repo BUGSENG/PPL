@@ -829,6 +829,7 @@ internal_zero_ranges() {
   return view.last_nonzero() == 7 && x.OK();
 }
 
+/*! @verifies PPL-SPEC-001624 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_zero_ranges() {
   return internal_zero_ranges<Dense_Row>() && internal_zero_ranges<Sparse_Row>();
@@ -853,6 +854,7 @@ internal_constant_ranges() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001624 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_constant_ranges() {
   return internal_constant_ranges<Dense_Row>()
@@ -887,6 +889,7 @@ internal_except_support_masks() {
   return x.OK();
 }
 
+/*! @verifies PPL-SPEC-001624 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_except_support_masks() {
   return internal_except_support_masks<Dense_Row>()
@@ -911,6 +914,7 @@ internal_except_constant_boundary() {
     && view.all_zeroes_except(no_variables, 1, 1) && view.OK();
 }
 
+/*! @verifies PPL-SPEC-001624 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_except_constant_boundary() {
   return internal_except_constant_boundary<Dense_Row>()
@@ -935,6 +939,7 @@ internal_range_gcd() {
   return view.OK();
 }
 
+/*! @verifies PPL-SPEC-001624 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_range_gcd() {
   return internal_range_gcd<Dense_Row>() && internal_range_gcd<Sparse_Row>();
@@ -961,6 +966,7 @@ internal_range_scaling_history() {
   return expression_impl_has_row(x, {12, 0, 0, 0, 20, 0});
 }
 
+/*! @verifies PPL-SPEC-001625 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_range_scaling_history() {
   return internal_range_scaling_history<Dense_Row>()
@@ -1056,6 +1062,7 @@ internal_exported_row_ownership() {
     && expression_export_has_row(sparse, {11, 0, -3, 0, -7, 0, 0, 5});
 }
 
+/*! @verifies PPL-SPEC-001628 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_exported_row_ownership() {
   return internal_exported_row_ownership<Dense_Row>()
@@ -1090,6 +1097,7 @@ internal_exported_row_dimensions() {
     && expression_export_has_row(sparse, {-5, 0, 0, 0}) && x.OK();
 }
 
+/*! @verifies PPL-SPEC-001628 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_exported_row_dimensions() {
   return internal_exported_row_dimensions<Dense_Row>()
@@ -1116,6 +1124,7 @@ internal_reverse_iterators() {
   return *cursor == *begin && view.OK();
 }
 
+/*! @verifies PPL-SPEC-001627 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_reverse_iterators() {
   return internal_reverse_iterators<Dense_Row>()
@@ -1148,6 +1157,7 @@ internal_iterator_lower_bounds_and_clones() {
   return *clone == *at_last && *after_last == *end && view.OK();
 }
 
+/*! @verifies PPL-SPEC-001627 Checks internal coefficient and handle semantics in both storage types. */
 bool
 expression_internal_iterator_lower_bounds_and_clones() {
   return internal_iterator_lower_bounds_and_clones<Dense_Row>()

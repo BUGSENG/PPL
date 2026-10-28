@@ -32,6 +32,77 @@ namespace Parma_Polyhedra_Library {
 struct CO_Tree_Test_Access {
   static bool valid(const CO_Tree& tree){return tree.OK();}
   static dimension_type slots(const CO_Tree& tree){return tree.reserved_size;}
+  static bool navigation(CO_Tree& tree) {
+    if(tree.empty())return true;
+    using Node=CO_Tree::tree_iterator;
+    const dimension_type root=tree.reserved_size/2+1;
+    std::map<dimension_type,std::pair<dimension_type,int>> occupied;
+    std::vector<dimension_type> queries{0,1,2,3,6,8,12};
+    for(auto i=tree.begin();i!=tree.end();++i) {
+      std::ostringstream out;out<<*i;
+      occupied.emplace(tree.dfs_index(i),std::make_pair(i.index(),std::stoi(out.str())));
+      queries.push_back(i.index());
+      if(i.index()!=0)queries.push_back(i.index()-1);
+      if(i.index()<CO_Tree::unused_index-1)queries.push_back(i.index()+1);
+      Node from_logical(i,tree),assigned(tree);assigned=i;
+      if(from_logical!=assigned)return false;
+    }
+    struct Position {dimension_type slot,offset;unsigned depth;bool right;};
+    std::vector<Position> pending{{root,root,1,false}};
+    while(!pending.empty()) {
+      const Position expected=pending.back();pending.pop_back();
+      Node cursor(tree,expected.slot);const Node& constant=cursor;
+      if(cursor.dfs_index()!=expected.slot||cursor.get_offset()!=expected.offset
+          ||cursor.depth()!=expected.depth||cursor.is_root()!=(expected.slot==root)
+          ||cursor.is_leaf()!=(expected.offset==1)
+          ||cursor.is_right_child()!=expected.right)return false;
+      Node copy(cursor),assigned(tree);assigned=cursor;assigned=assigned;
+      if(cursor!=copy||!(cursor==assigned)||&assigned.tree!=&tree)return false;
+      assigned.get_root();
+      if(assigned.dfs_index()!=root||assigned.get_offset()!=root)return false;
+      if(expected.offset>1) {
+        const dimension_type half=expected.offset/2;
+        Node left(cursor),right(cursor);left.get_left_child();right.get_right_child();
+        if(left.dfs_index()!=expected.slot-half||right.dfs_index()!=expected.slot+half
+            ||left.get_offset()!=half||right.get_offset()!=half)return false;
+        pending.push_back({expected.slot-half,half,expected.depth+1,false});
+        pending.push_back({expected.slot+half,half,expected.depth+1,true});
+        left.get_parent();right.get_parent();
+        if(left!=cursor||right!=cursor)return false;
+      }
+      const auto entry=occupied.find(expected.slot);
+      if(entry==occupied.end()) {
+        if(cursor.index()!=CO_Tree::unused_index||constant.index()!=CO_Tree::unused_index)return false;
+        continue;
+      }
+      if(cursor.index()!=entry->second.first||constant.index()!=entry->second.first
+          ||*cursor!=entry->second.second||*constant!=entry->second.second)return false;
+      cursor.index()=entry->second.first;
+      *cursor+=4;if(*constant!=entry->second.second+4)return false;*cursor-=4;
+      const dimension_type first=expected.slot-(expected.offset-1);
+      const dimension_type last=expected.slot+(expected.offset-1);
+      const auto low=occupied.lower_bound(first);auto high=occupied.upper_bound(last);--high;
+      Node minimum(cursor),maximum(cursor);
+      minimum.follow_left_children_with_value();maximum.follow_right_children_with_value();
+      if(minimum.dfs_index()!=low->first||maximum.dfs_index()!=high->first)return false;
+      for(dimension_type query:queries) {
+        Node result(cursor);result.go_down_searching_key(query);
+        const auto found=occupied.find(result.dfs_index());
+        if(found==occupied.end()||result.dfs_index()<first||result.dfs_index()>last)return false;
+        bool present=false;
+        for(auto i=low;i!=occupied.upper_bound(last);++i)
+          if(i->second.first==query)present=true;
+        if(present) {if(result.index()!=query)return false;}
+        else if(!result.is_leaf()) {
+          const dimension_type child=query<result.index()
+            ?result.dfs_index()-result.get_offset()/2
+            :result.dfs_index()+result.get_offset()/2;
+          if(occupied.count(child)!=0)return false;
+        }
+      }
+    }
+    return true;
+  }
   static bool physical_bridges(CO_Tree& tree) {
     for(auto i=tree.begin();i!=tree.end();++i) {
       const dimension_type slot=tree.dfs_index(i);
@@ -373,6 +444,15 @@ bool physical_positions_and_diagnostic_output() {
   return output.str().find("pair (4,")==std::string::npos
     &&output.str().find("pair (9,8)")!=std::string::npos&&matches(tree,Map{{1,7},{9,8}});
 }
+/*! @verifies PPL-SPEC-001629 Checks every complete-tree physical position,
+    subtree extremum and present/absent search against finite topology and map models. */
+bool complete_tree_cursor_navigation() {
+  for(unsigned mask=1;mask!=32;++mask) {
+    const Map expected=model(mask);CO_Tree tree=tree_from(expected);
+    if(!CO_Tree_Test_Access::navigation(tree)||!matches(tree,expected))return false;
+  }
+  return true;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -383,4 +463,5 @@ BEGIN_MAIN
   DO_TEST(counted_sequence_construction_and_input_failures);
   DO_TEST(backing_allocation_failures_and_assignment_recovery);
   DO_TEST(physical_positions_and_diagnostic_output);
+  DO_TEST(complete_tree_cursor_navigation);
 END_MAIN

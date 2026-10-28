@@ -36,6 +36,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline bool
 Linear_Expression_Impl<Row>
@@ -55,12 +56,14 @@ Linear_Expression_Impl<Row>
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 Linear_Expression_Impl<Row>
 ::Linear_Expression_Impl(const Linear_Expression_Impl& e) {
   construct(e);
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>
@@ -68,6 +71,7 @@ Linear_Expression_Impl<Row>
   construct(e);
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 Linear_Expression_Impl<Row>
 ::Linear_Expression_Impl(const Linear_Expression_Interface& e) {
@@ -85,6 +89,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 Linear_Expression_Impl<Row>
 ::Linear_Expression_Impl(const Linear_Expression_Interface& e,
@@ -103,6 +108,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 template <typename Row2>
 void
@@ -114,6 +120,7 @@ Linear_Expression_Impl<Row>
   linear_combine(y, i.space_dimension());
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 template <typename Row2>
 void
@@ -138,6 +145,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 template <typename Row2>
 void
@@ -164,6 +172,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 template <typename Row2>
 void
@@ -188,6 +197,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 template <typename Row2>
 int
@@ -258,6 +268,7 @@ Linear_Expression_Impl<Row>
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 Linear_Expression_Impl<Row>::Linear_Expression_Impl(const Variable v) {
   if (v.space_dimension() > max_space_dimension()) {
@@ -271,6 +282,7 @@ Linear_Expression_Impl<Row>::Linear_Expression_Impl(const Variable v) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 template <typename Row2>
 bool
@@ -279,18 +291,21 @@ Linear_Expression_Impl<Row>
   return row == x.row;
 }
 
+/*! @satisfies PPL-SPEC-001628 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::get_row(Dense_Row& r) const {
   r = this->row;
 }
 
+/*! @satisfies PPL-SPEC-001628 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::get_row(Sparse_Row& r) const {
   r = this->row;
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -322,6 +337,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>&
@@ -338,7 +354,9 @@ Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) {
   return *this;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001623
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator+=(const Variable v) {
@@ -360,7 +378,9 @@ Linear_Expression_Impl<Row>::operator+=(const Variable v) {
   return *this;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001623
+*/
 template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>&
@@ -374,7 +394,9 @@ Linear_Expression_Impl<Row>::operator-=(const Linear_Expression_Impl<Row2>& e2) 
   return *this;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001623
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator-=(const Variable v) {
@@ -396,7 +418,9 @@ Linear_Expression_Impl<Row>::operator-=(const Variable v) {
   return *this;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001623
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) {
@@ -414,7 +438,9 @@ Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) {
   return *this;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001623
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator/=(Coefficient_traits::const_reference n) {
@@ -434,7 +460,9 @@ Linear_Expression_Impl<Row>::operator/=(Coefficient_traits::const_reference n) {
   return *this;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001623
+*/
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::negate() {
@@ -445,7 +473,9 @@ Linear_Expression_Impl<Row>::negate() {
   PPL_ASSERT(OK());
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001623
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::add_mul_assign(Coefficient_traits::const_reference n,
@@ -472,7 +502,9 @@ Linear_Expression_Impl<Row>::add_mul_assign(Coefficient_traits::const_reference 
   return *this;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001623
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
@@ -500,6 +532,7 @@ Linear_Expression_Impl<Row>
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 template <typename Row2>
 void
@@ -513,6 +546,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 template <typename Row2>
 void
@@ -526,6 +560,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001628 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::print(std::ostream& s) const {
@@ -582,12 +617,14 @@ Linear_Expression_Impl<Row>::print(std::ostream& s) const {
   }
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <typename Row>
 Coefficient_traits::const_reference
 Linear_Expression_Impl<Row>::get(dimension_type i) const {
   return row.get(i);
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -601,6 +638,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -617,6 +655,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -640,6 +679,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 template <typename Row2>
 void
@@ -753,6 +793,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::sign_normalize() {
@@ -778,6 +819,7 @@ Linear_Expression_Impl<Row>::sign_normalize() {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::negate(dimension_type first, dimension_type last) {
@@ -791,6 +833,7 @@ Linear_Expression_Impl<Row>::negate(dimension_type first, dimension_type last) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 template <typename Row2>
 void
@@ -799,6 +842,7 @@ Linear_Expression_Impl<Row>::construct(const Linear_Expression_Impl<Row2>& e) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 template <typename Row2>
 void
@@ -859,6 +903,7 @@ Linear_Expression_Impl<Row>
   return sgn(result);
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 template <typename Row2>
 bool
@@ -911,6 +956,7 @@ Linear_Expression_Impl<Row>
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 template <typename Row2>
 bool
@@ -980,6 +1026,7 @@ Linear_Expression_Impl<Row>
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -998,6 +1045,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -1018,6 +1066,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -1038,6 +1087,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>
@@ -1057,6 +1107,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
@@ -1076,6 +1127,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
@@ -1095,6 +1147,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -1114,6 +1167,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -1133,6 +1187,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -1151,6 +1206,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -1172,6 +1228,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001625 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
@@ -1193,6 +1250,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 int
 Linear_Expression_Impl<Row>
@@ -1253,6 +1311,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>
@@ -1273,6 +1332,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>
@@ -1295,6 +1355,7 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>
@@ -1315,24 +1376,28 @@ Linear_Expression_Impl<Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 Linear_Expression_Interface::const_iterator_interface*
 Linear_Expression_Impl<Row>::begin() const {
   return new const_iterator(row, 1);
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 Linear_Expression_Interface::const_iterator_interface*
 Linear_Expression_Impl<Row>::end() const {
   return new const_iterator(row, row.size());
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 Linear_Expression_Interface::const_iterator_interface*
 Linear_Expression_Impl<Row>::lower_bound(Variable v) const {
   return new const_iterator(row, v.space_dimension());
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 Linear_Expression_Impl<Row>::const_iterator
 ::const_iterator(const Row& r, dimension_type i)
@@ -1340,6 +1405,7 @@ Linear_Expression_Impl<Row>::const_iterator
   skip_zeroes_forward();
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 Linear_Expression_Interface::const_iterator_interface*
 Linear_Expression_Impl<Row>::const_iterator
@@ -1347,6 +1413,7 @@ Linear_Expression_Impl<Row>::const_iterator
   return new const_iterator(*this);
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::const_iterator
@@ -1355,6 +1422,7 @@ Linear_Expression_Impl<Row>::const_iterator
   skip_zeroes_forward();
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::const_iterator
@@ -1363,6 +1431,7 @@ Linear_Expression_Impl<Row>::const_iterator
   skip_zeroes_backward();
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 typename Linear_Expression_Impl<Row>::const_iterator::reference
 Linear_Expression_Impl<Row>::const_iterator
@@ -1370,6 +1439,7 @@ Linear_Expression_Impl<Row>::const_iterator
   return *itr;
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 Variable
 Linear_Expression_Impl<Row>::const_iterator
@@ -1379,12 +1449,14 @@ Linear_Expression_Impl<Row>::const_iterator
   return Variable(i - 1);
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 dimension_type
 Linear_Expression_Impl<Row>::const_iterator::index() const {
   return itr.index();
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>::const_iterator
@@ -1396,6 +1468,7 @@ Linear_Expression_Impl<Row>::const_iterator
   return itr == p->itr;
 }
 
+/*! @satisfies PPL-SPEC-001628 */
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::ascii_dump(std::ostream& s) const {
@@ -1408,7 +1481,8 @@ Linear_Expression_Impl<Row>::ascii_dump(std::ostream& s) const {
   }
 }
 
-/*! @satisfies PPL-SPEC-000083 */
+/*! @satisfies PPL-SPEC-000083
+    @satisfies PPL-SPEC-001628 */
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>::ascii_load(std::istream& s) {
@@ -1448,6 +1522,7 @@ Linear_Expression_Impl<Row>::ascii_load(std::istream& s) {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001628 */
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>::OK() const {

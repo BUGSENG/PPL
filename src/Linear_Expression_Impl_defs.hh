@@ -37,7 +37,8 @@ namespace IO_Operators {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Output operator.
-/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression_Impl
+    @satisfies PPL-SPEC-001628 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Row>
 std::ostream&

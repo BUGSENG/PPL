@@ -29,11 +29,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-000285 */
 inline
 Dense_Row::Impl::Impl()
   : size(0), capacity(0), coeff_allocator(), vec(nullptr) {
 }
 
+/*! @satisfies PPL-SPEC-000285 */
 inline
 Dense_Row::Impl::~Impl() {
   while (size != 0) {
@@ -511,6 +513,7 @@ Dense_Row::const_iterator::OK() const {
   return (idx <= row->size());
 }
 
+/*! @satisfies PPL-SPEC-000298 */
 inline void
 linear_combine(Dense_Row& x, const Dense_Row& y,
                Coefficient_traits::const_reference coeff1,
@@ -518,6 +521,7 @@ linear_combine(Dense_Row& x, const Dense_Row& y,
   x.linear_combine(y, coeff1, coeff2);
 }
 
+/*! @satisfies PPL-SPEC-000299 */
 inline void
 linear_combine(Dense_Row& x, const Dense_Row& y,
                Coefficient_traits::const_reference c1,

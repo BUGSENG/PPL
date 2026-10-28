@@ -2546,3 +2546,12 @@ continued lines; keep the published macro bodies identical to the source.
 | [Grid status](cpp/grid-status.sdoc) | PPL-SPEC-001607 through PPL-SPEC-001611 |
 | [BD_Shape<T> status](cpp/bd-shape-status.sdoc) | PPL-SPEC-001612 through PPL-SPEC-001616 |
 | [Octagonal_Shape<T> status](cpp/octagonal-shape-status.sdoc) | PPL-SPEC-001617 through PPL-SPEC-001621 |
+
+## Internal affine-expression backends
+
+| Document | Identifiers |
+| --- | --- |
+| [Expression backends](cpp/expression-backends.sdoc) | PPL-SPEC-001622 through PPL-SPEC-001628 |
+
+The [coefficient-tree contracts](cpp/co-tree.sdoc) also specify its internal
+complete-tree cursor in PPL-SPEC-001629.

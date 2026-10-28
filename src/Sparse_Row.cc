@@ -27,8 +27,10 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/*! @satisfies PPL-SPEC-000284 */
 class Sparse_Row_from_Dense_Row_helper_iterator {
 public:
+  /*! @satisfies PPL-SPEC-000284 */
   Sparse_Row_from_Dense_Row_helper_iterator(const PPL::Dense_Row& r,
                                             PPL::dimension_type size)
     : row(r), sz(size), idx(0) {
@@ -37,6 +39,7 @@ public:
     }
   }
 
+  /*! @satisfies PPL-SPEC-000284 */
   Sparse_Row_from_Dense_Row_helper_iterator& operator++() {
     PPL_ASSERT(idx < sz);
     ++idx;
@@ -46,12 +49,14 @@ public:
     return *this;
   }
 
+  /*! @satisfies PPL-SPEC-000284 */
   PPL::Coefficient_traits::const_reference
   operator*() const {
     PPL_ASSERT(idx < sz);
     return row[idx];
   }
 
+  /*! @satisfies PPL-SPEC-000284 */
   PPL::dimension_type
   index() const {
     PPL_ASSERT(idx < sz);
@@ -64,6 +69,7 @@ private:
   PPL::dimension_type idx;
 };
 
+/*! @satisfies PPL-SPEC-000284 */
 // Returns the number of nonzero elements in row.
 PPL::dimension_type
 Sparse_Row_from_Dense_Row_helper_function(const PPL::Dense_Row& row,
@@ -243,8 +249,10 @@ PPL::Sparse_Row::normalize() {
 
 namespace {
 
+/*! @satisfies PPL-SPEC-000298 */
 class sparse_row_linear_combine_helper_iterator {
 public:
+  /*! @satisfies PPL-SPEC-000298 */
   sparse_row_linear_combine_helper_iterator(
     const PPL::Sparse_Row& x, const PPL::Sparse_Row& y,
     PPL::Coefficient_traits::const_reference coeff1_1,
@@ -257,6 +265,7 @@ public:
     update_current_data();
   }
 
+  /*! @satisfies PPL-SPEC-000298 */
   void operator++() {
     if (from_i) {
       ++i;
@@ -267,15 +276,18 @@ public:
     update_current_data();
   }
 
+  /*! @satisfies PPL-SPEC-000298 */
   PPL::Coefficient_traits::const_reference operator*() {
     return current_value;
   }
 
+  /*! @satisfies PPL-SPEC-000298 */
   PPL::dimension_type index() {
     return current_index;
   }
 
 private:
+  /*! @satisfies PPL-SPEC-000298 */
   void update_current_data() {
     if (i == i_end) {
       if (j == j_end) {

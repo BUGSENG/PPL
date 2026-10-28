@@ -27,12 +27,14 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline dimension_type
 Linear_Expression_Impl<Row>::max_space_dimension() {
   return Row::max_size() - 1;
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline
 Linear_Expression_Impl<Row>::Linear_Expression_Impl()
@@ -40,6 +42,7 @@ Linear_Expression_Impl<Row>::Linear_Expression_Impl()
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline
 Linear_Expression_Impl<Row>
@@ -48,11 +51,13 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline
 Linear_Expression_Impl<Row>::~Linear_Expression_Impl() {
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline
 Linear_Expression_Impl<Row>
@@ -64,12 +69,14 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline dimension_type
 Linear_Expression_Impl<Row>::space_dimension() const {
   return row.size() - 1;
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline void
 Linear_Expression_Impl<Row>::set_space_dimension(dimension_type n) {
@@ -77,6 +84,7 @@ Linear_Expression_Impl<Row>::set_space_dimension(dimension_type n) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline Coefficient_traits::const_reference
 Linear_Expression_Impl<Row>::coefficient(Variable v) const {
@@ -86,6 +94,7 @@ Linear_Expression_Impl<Row>::coefficient(Variable v) const {
   return row.get(v.id() + 1);
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline void
 Linear_Expression_Impl<Row>
@@ -101,12 +110,14 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline Coefficient_traits::const_reference
 Linear_Expression_Impl<Row>::inhomogeneous_term() const {
   return row.get(0);
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline void
 Linear_Expression_Impl<Row>
@@ -120,6 +131,7 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline void
 Linear_Expression_Impl<Row>::swap_space_dimensions(Variable v1, Variable v2) {
@@ -127,6 +139,7 @@ Linear_Expression_Impl<Row>::swap_space_dimensions(Variable v1, Variable v2) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 inline void
 Linear_Expression_Impl<Row>::shift_space_dimensions(Variable v,
@@ -135,18 +148,21 @@ Linear_Expression_Impl<Row>::shift_space_dimensions(Variable v,
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001628 */
 template <typename Row>
 inline memory_size_type
 Linear_Expression_Impl<Row>::external_memory_in_bytes() const {
   return row.external_memory_in_bytes();
 }
 
+/*! @satisfies PPL-SPEC-001628 */
 template <typename Row>
 inline memory_size_type
 Linear_Expression_Impl<Row>::total_memory_in_bytes() const {
   return external_memory_in_bytes() + sizeof(*this);
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator+=(Coefficient_traits::const_reference n) {
@@ -159,6 +175,7 @@ Linear_Expression_Impl<Row>::operator+=(Coefficient_traits::const_reference n) {
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator-=(Coefficient_traits::const_reference n) {
@@ -171,6 +188,7 @@ Linear_Expression_Impl<Row>::operator-=(Coefficient_traits::const_reference n) {
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline void
 Linear_Expression_Impl<Row>::normalize() {
@@ -178,18 +196,21 @@ Linear_Expression_Impl<Row>::normalize() {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 inline bool
 Linear_Expression_Impl<Sparse_Row>::is_zero() const {
   return row.num_stored_elements() == 0;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 inline bool
 Linear_Expression_Impl<Sparse_Row>::all_homogeneous_terms_are_zero() const {
   return row.lower_bound(1) == row.end();
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 inline bool
 Linear_Expression_Impl<Sparse_Row>::all_zeroes(dimension_type start,
@@ -197,6 +218,7 @@ Linear_Expression_Impl<Sparse_Row>::all_zeroes(dimension_type start,
   return row.lower_bound(start) == row.lower_bound(end);
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 inline dimension_type
 Linear_Expression_Impl<Sparse_Row>::num_zeroes(dimension_type start,
@@ -206,6 +228,7 @@ Linear_Expression_Impl<Sparse_Row>::num_zeroes(dimension_type start,
     - std::distance(row.lower_bound(start), row.lower_bound(end));
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 inline dimension_type
 Linear_Expression_Impl<Sparse_Row>::last_nonzero() const {
@@ -217,6 +240,7 @@ Linear_Expression_Impl<Sparse_Row>::last_nonzero() const {
   return i.index();
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 inline dimension_type
 Linear_Expression_Impl<Sparse_Row>
@@ -233,6 +257,7 @@ Linear_Expression_Impl<Sparse_Row>
   }
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 inline dimension_type
 Linear_Expression_Impl<Sparse_Row>
@@ -250,18 +275,21 @@ Linear_Expression_Impl<Sparse_Row>
   return itr2.index();
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <>
 inline Representation
 Linear_Expression_Impl<Dense_Row>::representation() const {
   return DENSE;
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <>
 inline Representation
 Linear_Expression_Impl<Sparse_Row>::representation() const {
   return SPARSE;
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <>
 inline void
 Linear_Expression_Impl<Sparse_Row>::const_iterator
@@ -269,6 +297,7 @@ Linear_Expression_Impl<Sparse_Row>::const_iterator
   // Nothing to do.
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <>
 inline void
 Linear_Expression_Impl<Sparse_Row>::const_iterator
@@ -278,6 +307,7 @@ Linear_Expression_Impl<Sparse_Row>::const_iterator
 
 namespace IO_Operators {
 
+/*! @satisfies PPL-SPEC-001628 */
 template <typename Row>
 inline std::ostream&
 operator<<(std::ostream& s, const Linear_Expression_Impl<Row>& e) {

@@ -1395,6 +1395,7 @@ PPL::CO_Tree::iterator::OK() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001629 */
 bool
 PPL::CO_Tree::tree_iterator::OK() const {
   if (i == 0 || i > tree.reserved_size) {
@@ -1411,6 +1412,7 @@ PPL::CO_Tree::tree_iterator::OK() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001629 */
 void
 PPL::CO_Tree::tree_iterator::go_down_searching_key(const dimension_type key) {
   // *this points to a node, so the tree is not empty.

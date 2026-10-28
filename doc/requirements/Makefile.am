@@ -63,6 +63,7 @@ specifications/cpp/initialization.sdoc \
 specifications/cpp/coefficients.sdoc \
 specifications/cpp/integer-helpers.sdoc \
 specifications/cpp/linear-expressions.sdoc \
+specifications/cpp/expression-backends.sdoc \
 specifications/cpp/rational-arithmetic.sdoc \
 specifications/cpp/constraints.sdoc \
 specifications/cpp/numeric-protocols.sdoc \

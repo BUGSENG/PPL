@@ -1801,3 +1801,8 @@ statushelpersspec1_SOURCES = statushelpersspec1.cc
 statushelpersspec1_LDADD = $(fpu1_LDADD)
 statusloadpublic1_SOURCES = statusloadpublic1.cc
 statusloadpublic1_LDADD = $(float1_LDADD)
+
+TESTS += expressionbackendspec1
+check_PROGRAMS += expressionbackendspec1
+expressionbackendspec1_SOURCES = expressionbackendspec1.cc
+expressionbackendspec1_LDADD = $(float1_LDADD)

@@ -28,12 +28,14 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001628 */
 template <>
 bool
 Linear_Expression_Impl<Dense_Row>::OK() const {
   return (row.size() != 0);
 }
 
+/*! @satisfies PPL-SPEC-001628 */
 template <>
 bool
 Linear_Expression_Impl<Sparse_Row>::OK() const {
@@ -53,6 +55,7 @@ Linear_Expression_Impl<Sparse_Row>::OK() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <>
 void
 Linear_Expression_Impl<Dense_Row>
@@ -87,6 +90,7 @@ Linear_Expression_Impl<Dense_Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001622 */
 template <>
 void
 Linear_Expression_Impl<Sparse_Row>
@@ -134,6 +138,7 @@ Linear_Expression_Impl<Sparse_Row>
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 bool
 Linear_Expression_Impl<Dense_Row>::is_zero() const {
@@ -145,6 +150,7 @@ Linear_Expression_Impl<Dense_Row>::is_zero() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 bool
 Linear_Expression_Impl<Dense_Row>::all_homogeneous_terms_are_zero() const {
@@ -156,6 +162,7 @@ Linear_Expression_Impl<Dense_Row>::all_homogeneous_terms_are_zero() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 bool
 Linear_Expression_Impl<Dense_Row>::all_zeroes(dimension_type start,
@@ -168,6 +175,7 @@ Linear_Expression_Impl<Dense_Row>::all_zeroes(dimension_type start,
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 dimension_type
 Linear_Expression_Impl<Dense_Row>::num_zeroes(dimension_type start,
@@ -182,6 +190,7 @@ Linear_Expression_Impl<Dense_Row>::num_zeroes(dimension_type start,
   return result;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 Coefficient
 Linear_Expression_Impl<Dense_Row>::gcd(dimension_type start,
@@ -220,6 +229,7 @@ Linear_Expression_Impl<Dense_Row>::gcd(dimension_type start,
   return result;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 Coefficient
 Linear_Expression_Impl<Sparse_Row>::gcd(dimension_type start,
@@ -250,6 +260,7 @@ Linear_Expression_Impl<Sparse_Row>::gcd(dimension_type start,
   return result;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 bool
 Linear_Expression_Impl<Dense_Row>
@@ -266,6 +277,7 @@ Linear_Expression_Impl<Dense_Row>
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 bool
 Linear_Expression_Impl<Sparse_Row>
@@ -288,6 +300,7 @@ Linear_Expression_Impl<Sparse_Row>
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 bool
 Linear_Expression_Impl<Dense_Row>
@@ -310,6 +323,7 @@ Linear_Expression_Impl<Dense_Row>
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 bool
 Linear_Expression_Impl<Sparse_Row>
@@ -339,6 +353,7 @@ Linear_Expression_Impl<Sparse_Row>
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 dimension_type
 Linear_Expression_Impl<Dense_Row>::last_nonzero() const {
@@ -350,6 +365,7 @@ Linear_Expression_Impl<Dense_Row>::last_nonzero() const {
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 dimension_type
 Linear_Expression_Impl<Dense_Row>
@@ -365,6 +381,7 @@ Linear_Expression_Impl<Dense_Row>
   return last;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 dimension_type
 Linear_Expression_Impl<Dense_Row>
@@ -380,6 +397,7 @@ Linear_Expression_Impl<Dense_Row>
   return last;
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 void
 Linear_Expression_Impl<Dense_Row>
@@ -395,6 +413,7 @@ Linear_Expression_Impl<Dense_Row>
   swap(x, result);
 }
 
+/*! @satisfies PPL-SPEC-001624 */
 template <>
 void
 Linear_Expression_Impl<Sparse_Row>
@@ -421,6 +440,7 @@ Linear_Expression_Impl<Sparse_Row>
   swap(x, result);
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <>
 template <>
 bool
@@ -440,6 +460,7 @@ Linear_Expression_Impl<Dense_Row>
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <>
 template <>
 bool
@@ -460,6 +481,7 @@ Linear_Expression_Impl<Sparse_Row>
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <>
 template <>
 bool
@@ -469,6 +491,7 @@ Linear_Expression_Impl<Dense_Row>
   return y.have_a_common_variable(*this, first, last);
 }
 
+/*! @satisfies PPL-SPEC-001626 */
 template <>
 template <>
 bool
@@ -498,6 +521,7 @@ Linear_Expression_Impl<Sparse_Row>
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <>
 void
 Linear_Expression_Impl<Dense_Row>::const_iterator
@@ -507,6 +531,7 @@ Linear_Expression_Impl<Dense_Row>::const_iterator
   }
 }
 
+/*! @satisfies PPL-SPEC-001627 */
 template <>
 void
 Linear_Expression_Impl<Dense_Row>::const_iterator
