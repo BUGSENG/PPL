@@ -104,3 +104,6 @@ pipmalformedvalues1_SOURCES = pipmalformedvalues1.cc
 
 TESTS += persistenceadmission1
 persistenceadmission1_SOURCES = persistenceadmission1.cc
+
+TESTS += zerofaces1
+zerofaces1_SOURCES = zerofaces1.cc

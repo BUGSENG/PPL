@@ -864,6 +864,12 @@ protected:
   void update_solution() const;
 
   //! Implements pure virtual method PIP_Tree_Node::solve.
+  /*!
+    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001490
+    @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001496
+  */
   virtual PIP_Tree_Node* solve(const PIP_Problem& pip,
                                bool check_feasible_context,
                                const Matrix<Row>& context,

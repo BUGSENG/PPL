@@ -2706,6 +2706,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
   const dimension_type not_a_dim = not_a_dimension();
 
   // Main loop of the simplex algorithm.
+ next_iteration:
   while (true) {
     // Check if the client has requested abandoning all expensive
     // computations. If so, the exception specified by the client
@@ -2861,7 +2862,17 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         dimension_type j;
         if (!find_lexico_minimal_column(tableau.s, mapping, basis,
                                         tableau.s[i], 0, j)) {
-          // No positive s_ij was found: problem is unfeasible.
+          // A nonpositive parameter row can vanish on a zero face.
+          // Preserve that face unless a big parameter fixes a strict sign.
+          const Row& t_i = tableau.t[i];
+          if ((big_dimension == not_a_dim || t_i.get(big_dimension) == 0)
+              && compatibility_check(ctx, t_i)) {
+            ctx.add_row(t_i);
+            add_constraint(t_i, all_params);
+            sign[i] = POSITIVE;
+            goto next_iteration;
+          }
+          // No positive pivot and no feasible zero face.
 #ifdef NOISY_PIP_TREE_STRUCTURE
           indent_and_print(std::cerr, indent_level,
                            "No positive pivot: Solution = _|_\n");
