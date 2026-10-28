@@ -131,6 +131,11 @@ template<typename T,typename I>bool domain_profile() {
       if(lower?NB::is_domain_inf(side,b.value,b.info):NB::is_domain_sup(side,b.value,b.info))return false;
       b.info.set_boundary_property(side,NB::SPECIAL,true);
       if(!(lower?NB::is_domain_inf(side,b.value,b.info):NB::is_domain_sup(side,b.value,b.info)))return false;
+      // On the opposite side, metadata specialness does not turn the
+      // ordinary payload 1 into a native domain extremum.
+      if (lower ? NB::is_domain_sup(side, b.value, b.info)
+                : NB::is_domain_inf(side, b.value, b.info))
+        return false;
     }else if constexpr(std::numeric_limits<T>::has_infinity) {
       if(lower)assign_r(b.value,MINUS_INFINITY,ROUND_NOT_NEEDED);
       else assign_r(b.value,PLUS_INFINITY,ROUND_NOT_NEEDED);

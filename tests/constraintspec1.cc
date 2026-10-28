@@ -540,6 +540,14 @@ reloadable_constraints_and_systems() {
         if (!loaded.ascii_load(input) || !same_public_coefficients(loaded, original)
             || loaded.representation() != s || !(input >> trailing) || trailing != "trailing")
           return false;
+        // Also load into an already NNC row: repeated NNC records must not
+        // depend on a preceding promotion from the default closed topology.
+        Constraint nnc(Variable(0) > 0, s);
+        std::istringstream repeated(output.str() + " trailing");
+        if (!nnc.ascii_load(repeated) || !same_public_coefficients(nnc, original)
+            || nnc.representation() != s || !(repeated >> trailing)
+            || trailing != "trailing")
+          return false;
       }
       for (bool populated : {false, true}) {
         Constraint_System original(r);

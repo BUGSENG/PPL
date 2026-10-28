@@ -220,6 +220,125 @@ initialized_mip_rejects_a_nonpoint_cached_generator() {
   return !rejected.ascii_load(input);
 }
 
+std::string
+replace_section(std::string text, const std::string& first,
+                const std::string& last, const std::string& value) {
+  auto begin = text.find(first);
+  if (begin == std::string::npos)
+    throw std::logic_error("Missing serialized test section.");
+  begin += first.size();
+  const auto end = last.empty() ? text.size() : text.find(last, begin);
+  if (end == std::string::npos)
+    throw std::logic_error("Missing serialized test section terminator.");
+  text.replace(begin, end - begin, value + "\n");
+  return text;
+}
+
+/*! Independently valid components can contradict the enclosing MIP record.
+    @verifies PPL-SPEC-001481
+*/
+bool
+component_dimensions_relations_and_initialization_are_checked() {
+  const Variable x(0), z(2);
+  const std::string solved = dump(problem(2));
+  const std::string uninitialized = dump(problem(0));
+  std::vector<std::string> malformed;
+  // The component parsers accept these rows; the enclosing dimension and
+  // non-strictness requirements must reject them.
+  for (const Constraint& row : {Constraint(z >= 0), Constraint(x > 0)}) {
+    Constraint parsed;
+    std::istringstream input(dump(row));
+    if (!parsed.ascii_load(input) || parsed != row)
+      return false;
+    malformed.push_back(replace_section(
+        replace_token(solved, "input_cs(", "1"), "input_cs( 1 )\n",
+        "inherited_constraints:", dump(row)));
+  }
+  malformed.push_back(replace_section(solved, "input_obj_function\n",
+                                      "opt_mode", dump(Linear_Expression(z))));
+  malformed.push_back(replace_section(solved, "integer_variables",
+                                      "", dump(Variables_Set(z))));
+  // With no tableau, the mapping has no dummy slot: a declared size of one
+  // has no entries to read, but still contradicts its reconstructed size.
+  malformed.push_back(replace_token(uninitialized, "mapping(", "1"));
+  malformed.push_back(replace_token(uninitialized, "status:", "SATISFIABLE"));
+  malformed.push_back(replace_token(uninitialized, "initialized:", "YES"));
+  // An unsatisfiable, uninitialized record is an admissible control for the
+  // status check, including when the cached generator is irrelevant.
+  // Use the coherent uninitialized arrays, changing only its status.
+  const std::string bottom
+      = replace_token(uninitialized, "status:", "UNSATISFIABLE");
+  MIP_Problem accepted;
+  std::istringstream control(bottom);
+  if (!accepted.ascii_load(control) || !accepted.OK()
+      || accepted.solve() != UNFEASIBLE_MIP_PROBLEM)
+    return false;
+  for (const auto& text : malformed) {
+    MIP_Problem rejected = problem(2);
+    std::istringstream input(text);
+    if (rejected.ascii_load(input))
+      return false;
+  }
+  return true;
+}
+
+/*! Cached points, bases and costs must agree with the admitted problem.
+    @verifies PPL-SPEC-001481
+    @verifies PPL-SPEC-001482
+*/
+bool
+inconsistent_points_and_tableaux_are_rejected() {
+  const Variable x(0), y(1), z(2);
+  const std::string valid = dump(problem(2));
+  std::vector<std::string> malformed;
+  // Respect the generator's own invariants, but violate respectively the
+  // enclosing dimension, a processed constraint, or declared integrality.
+  for (const Generator& p : {point(z), point(-x + y), point(x + 2*y, 2)})
+    malformed.push_back(replace_section(valid, "last_generator\n",
+                                        "mapping(", dump(p)));
+  malformed.push_back(replace_section(valid, "base(", "last_generator",
+                                      " 0 )\n"));
+  malformed.push_back(replace_section(valid, "mapping(", "integer_variables",
+                                      " 1 )\n"));
+#if PPL_USE_SPARSE_MATRIX
+  using Row = Sparse_Row;
+#else
+  using Row = Dense_Row;
+#endif
+  malformed.push_back(replace_section(valid, "working_cost(", "base(",
+                                      " 0 )\n" + dump(Row(0))));
+  const std::string tableau_key = "tableau\n", base_key = "base(";
+  const auto tableau_start = valid.find(tableau_key), base_start = valid.find(base_key);
+  if (tableau_start == std::string::npos || base_start == std::string::npos)
+    return false;
+  Matrix<Row> matrix;
+  std::istringstream tableau_input(valid.substr(tableau_start + tableau_key.size()));
+  std::istringstream base_input(valid.substr(base_start + base_key.size()));
+  dimension_type count;
+  std::string closing;
+  if (!matrix.ascii_load(tableau_input) || !(base_input >> count >> closing)
+      || closing != ")" || count != matrix.num_rows() || count == 0)
+    return false;
+  std::vector<dimension_type> basis(count);
+  for (auto& column : basis)
+    if (!(base_input >> column) || column >= matrix.num_columns())
+      return false;
+  Matrix<Row> zero_pivot(matrix), nonzero_artificial(matrix);
+  zero_pivot[0][basis[0]] = 0;
+  nonzero_artificial[0][matrix.num_columns() - 1] = 1;
+  malformed.push_back(replace_section(valid, tableau_key, "working_cost(",
+                                      dump(zero_pivot)));
+  malformed.push_back(replace_section(valid, tableau_key, "working_cost(",
+                                      dump(nonzero_artificial)));
+  for (const auto& text : malformed) {
+    MIP_Problem rejected = problem(2);
+    std::istringstream input(text);
+    if (rejected.ascii_load(input))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(populated_destinations_replace_all_solver_states);
@@ -227,4 +346,6 @@ DO_TEST(malformed_counts_dimensions_and_cached_states_are_rejected);
 DO_TEST(solved_copies_keep_processed_and_pending_constraint_histories);
 DO_TEST(descriptor_iterators_support_each_declared_operation);
 DO_TEST(initialized_mip_rejects_a_nonpoint_cached_generator);
+DO_TEST(component_dimensions_relations_and_initialization_are_checked);
+DO_TEST(inconsistent_points_and_tableaux_are_rejected);
 END_MAIN

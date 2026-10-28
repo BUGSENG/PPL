@@ -217,7 +217,11 @@ bool check_result(MIP_Problem& problem, Model model, const Weights& weights,
     return false;
   Values values;
   for (std::size_t i = 0; i != values.size(); ++i) {
-    values.at(i) = mpq_class(answer.coefficient(Variable(i)), answer.divisor());
+    if (assign_r(values.at(i).get_num(), answer.coefficient(Variable(i)),
+                 ROUND_NOT_NEEDED) != V_EQ
+        || assign_r(values.at(i).get_den(), answer.divisor(),
+                    ROUND_NOT_NEEDED) != V_EQ)
+      return false;
     values.at(i).canonicalize();
     const int lo = i == 3 && model == Model::MIXED_WINDOW ? -2 : lower(model);
     const int hi = i == 3

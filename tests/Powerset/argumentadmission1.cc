@@ -372,6 +372,110 @@ empty_affine_guards_across_base_domains() {
     && independent_empty_expression_guards<Octagonal_Shape<mpq_class>>(false);
 }
 
+/*! Empty unions validate descriptors even though intersection stays empty.
+ * @verifies PPL-SPEC-001407
+ * @verifies PPL-SPEC-001408
+ */
+template <class Base>
+bool
+empty_descriptor_admission() {
+  for (unsigned operation = 0; operation != 8; ++operation) {
+    for (bool compatible : {false, true}) {
+      Pointset_Powerset<Base> value(1, EMPTY);
+      const Variable v(compatible ? 0 : 1);
+      const Constraint c(v == 0);
+      const Constraint_System cs(c);
+      const Congruence cg(c);
+      const Congruence_System cgs(cg);
+      const bool rejected = rejects<std::invalid_argument>([&] {
+        switch (operation) {
+        case 0: value.add_constraint(c); break;
+        case 1: value.refine_with_constraint(c); break;
+        case 2: value.add_constraints(cs); break;
+        case 3: value.refine_with_constraints(cs); break;
+        case 4: value.add_congruence(cg); break;
+        case 5: value.refine_with_congruence(cg); break;
+        case 6: value.add_congruences(cgs); break;
+        case 7: value.refine_with_congruences(cgs); break;
+        }
+      });
+      if (rejected == compatible || value.space_dimension() != 1
+          || value.size() != 0 || !value.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001407
+ * @verifies PPL-SPEC-001408
+ */
+bool
+empty_descriptor_admission_across_base_domains() {
+  return empty_descriptor_admission<C_Polyhedron>()
+    && empty_descriptor_admission<NNC_Polyhedron>()
+    && empty_descriptor_admission<Grid>()
+    && empty_descriptor_admission<Rational_Box>()
+    && empty_descriptor_admission<BD_Shape<mpq_class>>()
+    && empty_descriptor_admission<Octagonal_Shape<mpq_class>>();
+}
+
+/*! @verifies PPL-SPEC-001402
+ * @verifies PPL-SPEC-001405
+ * @verifies PPL-SPEC-001422
+ * @verifies PPL-SPEC-001425
+ */
+template <class Base>
+bool
+independent_query_fold_and_wrapping_dimensions() {
+  using Powerset = Pointset_Powerset<Base>;
+  Powerset value(1, EMPTY), larger(2, EMPTY);
+  Coefficient n(7), d(11);
+  bool attained = false;
+  Generator witness = point();
+  if (!rejects<std::invalid_argument>([&] { value.is_disjoint_from(larger); })
+      || !rejects<std::invalid_argument>([&] { value.contains(larger); })
+      || !rejects<std::invalid_argument>([&] { value.strictly_contains(larger); })
+      || !rejects<std::invalid_argument>([&] {
+           value.fold_space_dimensions(Variables_Set(), y);
+         })
+      || !rejects<std::invalid_argument>([&] {
+           value.maximize(y, n, d, attained, witness);
+         })
+      || !rejects<std::invalid_argument>([&] {
+           value.minimize(y, n, d, attained);
+         }))
+    return false;
+  for (unsigned scenario = 0; scenario != 4; ++scenario) {
+    const Variables_Set vars(scenario == 1 ? y : x);
+    const Constraint_System cs(Variable(scenario == 2 ? 1 : 0) >= 0);
+    const bool rejected = rejects<std::invalid_argument>([&] {
+      value.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS,
+                        scenario == 0 ? nullptr : &cs);
+    });
+    if (rejected != (scenario == 1 || scenario == 2))
+      return false;
+  }
+  return value.space_dimension() == 1 && value.size() == 0 && value.OK()
+    && value.is_disjoint_from(value) && value.contains(value)
+    && value.strictly_contains(value);
+}
+
+/*! @verifies PPL-SPEC-001402
+ * @verifies PPL-SPEC-001405
+ * @verifies PPL-SPEC-001422
+ * @verifies PPL-SPEC-001425
+ */
+bool
+query_fold_and_wrapping_dimensions_across_base_domains() {
+  return independent_query_fold_and_wrapping_dimensions<C_Polyhedron>()
+    && independent_query_fold_and_wrapping_dimensions<NNC_Polyhedron>()
+    && independent_query_fold_and_wrapping_dimensions<Grid>()
+    && independent_query_fold_and_wrapping_dimensions<Rational_Box>()
+    && independent_query_fold_and_wrapping_dimensions<BD_Shape<mpq_class>>()
+    && independent_query_fold_and_wrapping_dimensions<Octagonal_Shape<mpq_class>>();
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(dimensions);
@@ -381,4 +485,6 @@ DO_TEST(empty_strict_admission);
 DO_TEST(empty_argument_dimensions);
 DO_TEST(empty_relation);
 DO_TEST(empty_affine_guards_across_base_domains);
+DO_TEST(empty_descriptor_admission_across_base_domains);
+DO_TEST(query_fold_and_wrapping_dimensions_across_base_domains);
 END_MAIN

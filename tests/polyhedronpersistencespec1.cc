@@ -109,6 +109,37 @@ cross_topology_loads_are_rejected() {
          rejects<NNC_Polyhedron>(representation(closed));
 }
 
+/*! Each internal system must retain the receiving concrete topology.
+ * @verifies PPL-SPEC-001373
+ */
+template <typename P, typename Q>
+bool
+generator_topology_is_checked_independently() {
+  P source(1);
+  Q other(1);
+  source.add_constraint(x == 0);
+  other.add_constraint(x == 0);
+  source.minimized_generators();
+  other.minimized_generators();
+  std::string text = representation(source);
+  const std::string replacement = representation(other);
+  const auto first = text.find("\ngen_sys "), last = text.find("\nsat_c\n");
+  const auto begin = replacement.find("\ngen_sys ");
+  const auto end = replacement.find("\nsat_c\n");
+  if (first == std::string::npos || last == std::string::npos
+      || begin == std::string::npos || end == std::string::npos)
+    return false;
+  text.replace(first, last - first, replacement.substr(begin, end - begin));
+  return rejects<P>(text);
+}
+
+/*! @verifies PPL-SPEC-001373 */
+bool
+mixed_internal_topologies_are_rejected() {
+  return generator_topology_is_checked_independently<C_Polyhedron, NNC_Polyhedron>()
+    && generator_topology_is_checked_independently<NNC_Polyhedron, C_Polyhedron>();
+}
+
 /*! Header, status, extent and incomplete-record contradictions are rejected.
  * @verifies PPL-SPEC-001373
  * @verifies PPL-SPEC-001375
@@ -267,6 +298,7 @@ BEGIN_MAIN
 DO_TEST(closed_reload_histories);
 DO_TEST(nnc_reload_histories);
 DO_TEST(cross_topology_loads_are_rejected);
+DO_TEST(mixed_internal_topologies_are_rejected);
 DO_TEST(malformed_metadata_is_rejected);
 DO_TEST(malformed_rows_are_rejected);
 DO_TEST(conflicting_dual_descriptions_are_rejected);

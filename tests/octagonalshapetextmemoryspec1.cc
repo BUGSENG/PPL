@@ -598,6 +598,57 @@ bool owned_invariant_checks() {
     && Access::exact_cache<std::int64_t>() && Access::exact_cache<mpq_class>()
     && Access::exact_cache<mpz_class>();
 }
+
+/*! @verifies PPL-SPEC-001228 Checks truncated headers and reclassification
+ * of legacy closure claims whose stored difference bounds are inconsistent. */
+template <typename T>
+bool legacy_infeasible_closure_record() {
+  const Variable c(2);
+  Octagonal_Shape<T> source(3);
+  source.add_constraint(a - b <= 0);
+  source.add_constraint(b - c <= 0);
+  source.add_constraint(c - a <= -1);
+  // Export without asking for closure.  The bounds themselves prove the
+  // empty represented set: summing them gives 0 <= -1.  Set a coherent
+  // legacy closure claim, including its derived zero-universe status word.
+  std::string text = record(source);
+  const auto status = text.find("-SC"), zero_universe = text.find("+ZE");
+  if (status == std::string::npos || zero_universe == std::string::npos)
+    return false;
+  text.replace(status, 3, "+SC");
+  text.replace(zero_universe, 3, "-ZE");
+  Octagonal_Shape<T> restored(2);
+  std::istringstream input(text + " FRAME_END");
+  std::string suffix;
+  if (!restored.ascii_load(input) || !restored.OK()
+      || restored.space_dimension() != 3 || !restored.is_empty()
+      || !(input >> suffix) || suffix != "FRAME_END")
+    return false;
+  for (const char* prefix : {"", " ", "space_dim", "space_dim "}) {
+    Octagonal_Shape<T> rejected(2, EMPTY);
+    std::istringstream truncated(prefix);
+    if (rejected.ascii_load(truncated))
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001228 */
+bool legacy_closed_records_recover_emptiness() {
+  bool okay = legacy_infeasible_closure_record<std::int8_t>()
+    && legacy_infeasible_closure_record<std::int32_t>()
+    && legacy_infeasible_closure_record<std::int64_t>();
+#if PPL_SUPPORTED_FLOAT
+  okay = legacy_infeasible_closure_record<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = legacy_infeasible_closure_record<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = legacy_infeasible_closure_record<long double>() && okay;
+#endif
+  return okay;
+}
 template <typename T> bool invariant_allocation_profile() {
   Octagonal_Shape<T> value(2);
   value.add_constraint(a == 0);
@@ -823,6 +874,7 @@ DO_TEST(numeric_stream_state);
 DO_TEST(output_failures);
 DO_TEST(owned_memory);
 DO_TEST(owned_invariant_checks);
+DO_TEST(legacy_closed_records_recover_emptiness);
 DO_TEST(invariant_allocation_failures);
 DO_TEST(native_halving_profiles);
 DO_TEST(native_profiles);

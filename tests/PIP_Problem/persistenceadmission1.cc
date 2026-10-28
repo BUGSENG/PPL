@@ -403,6 +403,69 @@ decision_load_requires_a_true_child_and_a_single_complement_guard() {
   return true;
 }
 
+std::string
+replace_section(std::string text, const std::string& first,
+                const std::string& last, const std::string& value) {
+  auto begin = text.find(first);
+  if (begin == std::string::npos)
+    throw std::logic_error("Missing serialized test section.");
+  begin += first.size();
+  const auto end = text.find(last, begin);
+  if (end == std::string::npos)
+    throw std::logic_error("Missing serialized test section terminator.");
+  text.replace(begin, end - begin, value + "\n");
+  return text;
+}
+
+/*! Valid subrecords must also fit the enclosing problem and solved prefix.
+    @verifies PPL-SPEC-001494
+*/
+bool
+pip_component_extents_and_optimized_prefixes_are_checked() {
+  const Variable z(2);
+  const std::string valid = dump(problem(1));
+  std::vector<std::string> malformed;
+  malformed.push_back(replace_section(
+      replace_token(valid, "input_cs(", "1"), "input_cs( 1 )\n",
+      "first_pending_constraint:", dump(Constraint(z >= 0))));
+  malformed.push_back(replace_section(valid, "parameters",
+                                      "initial_context", dump(Variables_Set(z))));
+  malformed.push_back(replace_section(valid, "initial_context\n",
+                                      "control_parameters", "0 x 3\n"));
+#if PPL_PIP_PROBLEM_USE_SPARSE_MATRIX
+  const Matrix<Sparse_Row> no_columns(1, 0);
+#else
+  const Matrix<Dense_Row> no_columns(1, 0);
+#endif
+  malformed.push_back(replace_section(valid, "initial_context\n",
+                                      "control_parameters", dump(no_columns)));
+  malformed.push_back(replace_token(valid, "internal_space_dim:", "1"));
+  malformed.push_back(replace_token(valid, "first_pending_constraint:", "0"));
+  for (const auto& text : malformed) {
+    PIP_Problem rejected = problem(1);
+    std::istringstream input(text);
+    if (rejected.ascii_load(input))
+      return false;
+  }
+  // Exercise both admitted pivot controls with each cutting control.  The
+  // same serialized solution must keep its literal context-relative values.
+  for (const char* cutting : {"CUTTING_STRATEGY_FIRST",
+                              "CUTTING_STRATEGY_DEEPEST", "CUTTING_STRATEGY_ALL"}) {
+    for (const char* pivot : {"PIVOT_ROW_STRATEGY_FIRST",
+                              "PIVOT_ROW_STRATEGY_MAX_COLUMN"}) {
+      const auto text = replace_token(
+          replace_token(valid, "control_parameters", cutting),
+          "control_parameters", pivot, 1);
+      PIP_Problem restored;
+      std::istringstream input(text);
+      if (!restored.ascii_load(input) || !restored.OK()
+          || !literal_answers(restored, 1))
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(populated_pip_reloads_replace_constraints_tree_and_pending_state);
@@ -414,4 +477,5 @@ DO_TEST(
     artificial_parameters_preserve_stored_factors_and_reject_nonpositive_denominators);
 DO_TEST(leaf_vectors_are_checked_before_mapping_access);
 DO_TEST(decision_load_requires_a_true_child_and_a_single_complement_guard);
+DO_TEST(pip_component_extents_and_optimized_prefixes_are_checked);
 END_MAIN
