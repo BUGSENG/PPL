@@ -23,14 +23,23 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_Weight_Profiler_defs_hh 1
 
 #include <cassert>
+#include <time.h>
 
 namespace Parma_Polyhedra_Library {
 
+/*! \brief Optional serialized computational-weight profiling point.
+  @satisfies PPL-SPEC-001598
+  @satisfies PPL-SPEC-001599
+  @satisfies PPL-SPEC-001600
+*/
 class Weight_Profiler {
 private:
   enum { DISCARDED = 0, VALID = 1 };
 
 public:
+  /*! \brief Borrow the source location and initialize both statistical classes.
+    @satisfies PPL-SPEC-001600
+  */
   Weight_Profiler(const char* file, int line,
                   Weightwatch_Traits::Delta delta,
                   double min_threshold = 0, double max_threshold = 0)
@@ -46,12 +55,17 @@ public:
     }
   }
 
+  /*! @satisfies PPL-SPEC-001601 */
   ~Weight_Profiler() {
     output_stats();
   }
 
+  /*! @satisfies PPL-SPEC-001601 */
   void output_stats();
 
+  /*! \brief Set the shared interval boundary from the calling thread CPU clock.
+    @satisfies PPL-SPEC-001599
+  */
   static void begin() {
 #ifndef NDEBUG
     int r = clock_gettime(CLOCK_THREAD_CPUTIME_ID, &stamp);
@@ -61,7 +75,15 @@ public:
 #endif
   }
 
+  /*! \brief Close an interval, accumulating only positive iteration counts.
+    @satisfies PPL-SPEC-001599
+    @satisfies PPL-SPEC-001600
+  */
   void end(unsigned int factor = 1) {
+    if (factor == 0) {
+      begin();
+      return;
+    }
     Weightwatch_Traits::weight
       += (Weightwatch_Traits::Threshold) delta * factor;
     struct timespec start = stamp;
@@ -96,6 +118,7 @@ public:
     stat[i].count += factor;
   }
 
+  /*! @satisfies PPL-SPEC-001601 */
   static double tune_adjustment();
 
  private:

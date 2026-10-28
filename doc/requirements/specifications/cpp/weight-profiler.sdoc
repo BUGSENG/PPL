@@ -1,0 +1,290 @@
+[DOCUMENT]
+TITLE: C++ optional computational-weight profiling
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001598
+TITLE: Optional profiler selection and instrumentation protocol
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Computational-weight profiling shall be selected by nonzero
+``PPL_PROFILE_ADD_WEIGHT`` together with ``NDEBUG``. Assertion builds shall
+retain ordinary weight instrumentation even when the profiling flag is
+nonzero; profiling-disabled release builds shall retain
+[LINK: PPL-SPEC-000867]. Profiler implementation definitions and automatic
+calibration shall be present only in the selected profiling configuration.
+The profiler declaration shall be included after ``Weightwatch_Traits`` is
+complete, with the time declarations required by its interface.
+
+In profiling mode, ``WEIGHT_BEGIN()`` shall call ``Weight_Profiler::begin()``.
+Each expansion of ``WEIGHT_ADD(d)`` or ``WEIGHT_ADD_MUL(d, f)`` shall own a
+function-static profiling point identified by that expansion's file and line.
+The first execution shall evaluate and capture ``d`` as the point's ``Delta``;
+later executions of that expansion shall reuse it. ``WEIGHT_ADD`` shall end
+a one-iteration sample; ``WEIGHT_ADD_MUL`` shall evaluate ``f`` once per
+execution, convert it to ``unsigned int``, and end that many iterations.
+Expressions and their conversions shall be defined. Deltas intended to vary
+between calls shall use distinct explicit profiling points instead.
+
+The profiler shall borrow its file-name string through its last output or
+destruction. Calls using the shared clock boundary, calibration and
+statistics shall be serialized, including in a thread-safe library build.
+A successful POSIX calling-thread CPU clock shall be available. Timing calls
+shall occur in the same thread over each interval. Admitted statistics shall
+remain representable in their ``unsigned int`` sample/iteration counters;
+timing differences shall remain representable in the clock arithmetic.
+No numerical-library initialization prerequisite shall be imposed by the
+profiler itself. The ordinary weight counter shall retain
+[LINK: PPL-SPEC-000863].
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``Weight_Profiler_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Member excerpts apply to ``Weight_Profiler``.
+
+.. code-block:: cpp
+
+   // Selected only for NDEBUG && PPL_PROFILE_ADD_WEIGHT:
+   #define WEIGHT_BEGIN() /* begin the shared timing interval */
+   #define WEIGHT_ADD(delta) /* end one iteration at this point */
+   #define WEIGHT_ADD_MUL(delta, factor) /* end factor iterations */
+<<<
+RATIONALE: >>>
+Optional measurement needs a distinct configuration and a stable per-site
+weight without changing ordinary instrumentation. Shared clock and stream
+state require explicit serialization.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compile and run enabled release, enabled assertion and disabled release
+variants. Check absence of clock calls and calibration outside the selected
+configuration. Exercise two calls at one macro expansion with different delta
+expressions, single evaluation of factors, and distinct one-iteration sites.
+Inspect borrowed-string lifetime, shared-state restrictions and counter bounds.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/Weight_Profiler_defs.hh``;
+``src/Weight_Profiler.cc``; ``tests/weightprofilerspec1.cc``;
+``tests/weightprofilerimpl1.cc``; ``tests/weightprofilertestclock.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001599
+TITLE: Profiler clock boundaries and zero-iteration weight accounting
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``begin()`` shall replace the shared timestamp with the calling thread CPU
+time. For ``end(n)`` with :math:`n>0`, the profiler shall add
+:math:`\delta n` to ``Weightwatch_Traits::weight`` using that unsigned
+counter's modular arithmetic, read a new timestamp, and use the preceding
+shared boundary as the interval start. A nanosecond-field rollover shall
+retain the elapsed time across the seconds boundary. After subtracting the
+calibrated overhead :math:`a`, it shall supply the elapsed nanoseconds
+:math:`e` and per-iteration value :math:`x=e/n` to
+[LINK: PPL-SPEC-001600]. Timing arithmetic shall use ``double`` and its
+rounding; adjusted times need not be nonnegative.
+
+For ``end(0)``, the profiler shall refresh the shared timestamp without
+changing the weight, sample counts, iteration counts or accumulated
+statistics. It shall perform no division by zero or statistical arithmetic
+for that call. The next sample shall start at the refreshed boundary, so an
+interval with no iterations shall not be attributed to subsequent work.
+All calls shall satisfy [LINK: PPL-SPEC-001598].
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``Weight_Profiler_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Member excerpts apply to ``Weight_Profiler``.
+
+.. code-block:: cpp
+
+   class Weight_Profiler {
+   public:
+     static void begin();
+     void end(unsigned int factor = 1);
+   };
+<<<
+RATIONALE: >>>
+Per-iteration time is defined only for a positive iteration count. A zero
+count adds zero computational weight but must still separate timing intervals.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use a controlled clock to check direct and borrowed-nanosecond differences,
+multiple seconds, modular weight wrap, positive counts and default count one.
+Check zero-count calls before and after samples, their clock refresh, unchanged
+output/weight, and absence of FE_DIVBYZERO and FE_INVALID. Check that a later
+positive sample excludes the zero-count interval.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/Weight_Profiler_defs.hh``;
+``src/Weight_Profiler.cc``; ``tests/weightprofilerspec1.cc``;
+``tests/weightprofilerimpl1.cc``; ``tests/weightprofilertestclock.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001600
+TITLE: Profiler sample classification and weighted statistics
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Construction shall capture the source location, delta and timing thresholds,
+and initialize both the valid and discarded statistical classes to zero.
+It shall leave the shared timing boundary and computational weight unchanged.
+For each positive-count sample from [LINK: PPL-SPEC-001599], let :math:`x=e/n`.
+The sample shall be discarded exactly when :math:`x<m` or
+:math:`(M>0\;\land\;x>M)`, where :math:`m` and :math:`M` are the minimum and
+maximum thresholds. Equality with either active threshold shall be valid;
+a nonpositive maximum threshold shall disable the upper test.
+
+In the selected class, the sample count shall increase by one and the
+iteration count :math:`N` by :math:`n`. The elapsed-time sum :math:`S` shall
+increase by :math:`e`, and the weighted square sum :math:`Q` by :math:`e x`.
+The first sample shall set both extrema to :math:`x`; later samples shall
+retain the minimum and maximum per-iteration values. The other class shall
+remain unchanged. Classification shall not suppress the computational-weight
+increment. Statistics shall use ``double`` arithmetic with its rounding.
+The output mean shall be :math:`S/N`, and valid-sample population variance
+:math:`Q/N-(S/N)^2`, the iteration-weighted statistics. Floating rounding can
+make the computed variance negative; no exact-time or nonnegative rounded
+variance guarantee shall be imposed. [LINK: PPL-SPEC-001598] shall apply.
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``Weight_Profiler_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Member excerpts apply to ``Weight_Profiler``.
+
+.. code-block:: cpp
+
+   class Weight_Profiler {
+   public:
+     Weight_Profiler(const char* file, int line,
+                     Weightwatch_Traits::Delta delta,
+                     double min_threshold = 0, double max_threshold = 0);
+     void end(unsigned int factor = 1);
+   };
+<<<
+RATIONALE: >>>
+Samples can contain different iteration counts. Weighting the first and
+second moments by iterations preserves their mathematical interpretation;
+thresholds separate admitted and discarded timing observations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent weighted sums and moments, initial/extreme/interior samples,
+both threshold equalities, lower and upper rejection, a disabled upper bound,
+and valid-only/discarded-only/mixed classes. Verify that discarded observations
+still add weight, and that zero-count calls preserve an existing report.
+Check finite exactly representable timing fixtures; inspect rounding limits.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/Weight_Profiler_defs.hh``;
+``src/Weight_Profiler.cc``; ``tests/weightprofilerspec1.cc``;
+``tests/weightprofilerimpl1.cc``; ``tests/weightprofilertestclock.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001601
+TITLE: Profiler reports, lifetime output and startup calibration
+STATUS: DRAFT
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``output_stats()`` shall write to ``std::cout`` without clearing the stored
+statistics. Its prefix shall identify the borrowed file and line followed
+by ``Weight_Profiler``. An unvisited point shall report ``never reached.``.
+A nonempty valid class shall report samples, iterations, per-iteration extrema,
+mean, variance and square root of variance. A nonempty discarded class shall
+report thresholds, samples, iterations, extrema and mean. Both classes shall
+be reported when nonempty, valid first, with a terminating flushed newline.
+Numerical formatting shall follow the stream's current state. Stream failures
+shall follow standard stream behavior; destruction shall call this output
+operation subject to ordinary nonthrowing-destructor rules.
+
+Automatic initialization in the selected configuration shall set the shared
+adjustment to ``tune_adjustment()``'s return value. That internal calibration
+shall begin a shared interval, set the adjustment to zero, and perform 1000
+one-iteration measurements at a function-static point with zero delta and
+zero thresholds. It shall return that point's stored valid minimum. Its
+statistics shall remain available for the point's destruction report.
+Calibration shall not change the computational weight. Direct subsequent
+calls shall again zero the adjustment, append 1000 measurements to that same
+point, and return its retained minimum; they shall not install the returned
+adjustment themselves. Calls shall satisfy [LINK: PPL-SPEC-001598].
+<<<
+INTERFACE: >>>
+Defining C++ headers: ``globals_defs.hh`` and ``Weight_Profiler_defs.hh``.
+Names belong to ``Parma_Polyhedra_Library`` unless a macro is shown.
+Member excerpts apply to ``Weight_Profiler``.
+
+.. code-block:: cpp
+
+   class Weight_Profiler {
+   public:
+     void output_stats();
+     ~Weight_Profiler();
+     static double tune_adjustment();
+   };
+<<<
+RATIONALE: >>>
+Per-point output supplies the observations used to assess computational
+weights. Startup calibration estimates the measurement infrastructure cost
+without charging it as algorithmic weight.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check exact report fields against independently calculated values and check
+unvisited, valid-only, discarded-only and mixed output. Check repeatable output
+without reset, borrowed label identity, destructor reporting and newline flush.
+Use a constant-step clock to check the 1001 startup clock reads, zero calibration
+weight, adjustment subtraction, and the retained calibration report. Inspect
+stream exception and destructor behavior and exercise explicit recalibration.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/Weight_Profiler_defs.hh``;
+``src/Weight_Profiler.cc``; ``tests/weightprofilerspec1.cc``;
+``tests/weightprofilerimpl1.cc``; ``tests/weightprofilertestclock.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies

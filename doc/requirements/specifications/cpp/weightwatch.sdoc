@@ -248,8 +248,7 @@ pending notifications. The same admitted expressions shall have the
 same mathematical effect in assertion and nonassertion builds.
 
 An explicitly enabled release-build ``Weight_Profiler`` configuration
-shall retain its separate profiling protocol rather than this direct
-counter-accumulation interface.
+shall follow [LINK: PPL-SPEC-001598] through [LINK: PPL-SPEC-001601].
 <<<
 INTERFACE: >>>
 Defining C++ headers: ``globals_defs.hh`` and ``globals_inlines.hh``.

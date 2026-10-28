@@ -1781,3 +1781,16 @@ TESTS += readonlyiteratorsspec1
 check_PROGRAMS += readonlyiteratorsspec1
 readonlyiteratorsspec1_SOURCES = readonlyiteratorsspec1.cc
 readonlyiteratorsspec1_LDADD = $(float1_LDADD)
+
+# Standalone variants isolate optional profiling and replace only its clock.
+TESTS += weightprofilerspec1 weightprofilerdebugspec1 weightprofilerordinaryspec1
+check_PROGRAMS += weightprofilerspec1 weightprofilerdebugspec1 weightprofilerordinaryspec1
+weightprofilerspec1_SOURCES = weightprofilerspec1.cc weightprofilerimpl1.cc weightprofilertestclock.hh
+weightprofilerspec1_CPPFLAGS = $(AM_CPPFLAGS) -DNDEBUG -DPPL_PROFILE_ADD_WEIGHT=1 -DPPL_TEST_WEIGHT_PROFILE=1
+weightprofilerdebugspec1_SOURCES = $(weightprofilerspec1_SOURCES)
+weightprofilerdebugspec1_CPPFLAGS = $(AM_CPPFLAGS) -UNDEBUG -DPPL_TEST_WEIGHT_ASSERTIONS=1 -DPPL_PROFILE_ADD_WEIGHT=1 -DPPL_TEST_WEIGHT_PROFILE=0
+weightprofilerordinaryspec1_SOURCES = $(weightprofilerspec1_SOURCES)
+weightprofilerordinaryspec1_CPPFLAGS = $(AM_CPPFLAGS) -DNDEBUG -DPPL_PROFILE_ADD_WEIGHT=0 -DPPL_TEST_WEIGHT_PROFILE=0
+weightprofilerspec1_LDADD =
+weightprofilerdebugspec1_LDADD =
+weightprofilerordinaryspec1_LDADD =

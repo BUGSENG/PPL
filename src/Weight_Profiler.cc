@@ -22,13 +22,14 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "globals_defs.hh"
 
-#if PPL_PROFILE_ADD_WEIGHT
+#if defined(NDEBUG) && PPL_PROFILE_ADD_WEIGHT
 #include <iostream>
 #include <cmath>
 #include "Weight_Profiler_defs.hh"
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001601 */
 void Weight_Profiler::output_stats() {
   std::cout << file << ":" << line << ": Weight_Profiler ";
   if (stat[VALID].samples == 0 && stat[DISCARDED].samples == 0) {
@@ -62,6 +63,7 @@ void Weight_Profiler::output_stats() {
   std::cout << std::endl;
 }
 
+/*! @satisfies PPL-SPEC-001601 */
 double Weight_Profiler::tune_adjustment() {
   begin();
   adjustment = 0;

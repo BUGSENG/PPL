@@ -39,24 +39,21 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_PROFILE_ADD_WEIGHT 0
 #endif
 
-#if defined(NDEBUG) && PPL_PROFILE_ADD_WEIGHT
-#include "Weight_Profiler_defs.hh"
-#endif
-
 #if defined(NDEBUG)
 
 #if PPL_PROFILE_ADD_WEIGHT
 
+/*! @satisfies PPL-SPEC-001598 */
 #define WEIGHT_BEGIN() Weight_Profiler::begin()
 
-// FIXME: current implementation is not thread-safe.
+/*! @satisfies PPL-SPEC-001598 Shared profiling points require serialized use. */
 #define WEIGHT_ADD(delta)                                     \
   do {                                                        \
     static Weight_Profiler wp__(__FILE__, __LINE__, delta);   \
     wp__.end();                                               \
   } while (false)
 
-// FIXME: current implementation is not thread-safe.
+/*! @satisfies PPL-SPEC-001598 Shared profiling points require serialized use. */
 #define WEIGHT_ADD_MUL(delta, factor)                                   \
   do {                                                                  \
     static Weight_Profiler wp__(__FILE__, __LINE__, delta);             \
@@ -630,6 +627,10 @@ least_significant_one_mask(dimension_type i);
 // By default, use sparse matrices both for MIP_Problem and PIP_Problem.
 #ifndef PPL_USE_SPARSE_MATRIX
 #define PPL_USE_SPARSE_MATRIX 1
+#endif
+
+#if defined(NDEBUG) && PPL_PROFILE_ADD_WEIGHT
+#include "Weight_Profiler_defs.hh"
 #endif
 
 #include "globals_inlines.hh"

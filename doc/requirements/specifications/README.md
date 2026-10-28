@@ -2526,3 +2526,14 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001595 | Read-only iterator types, borrowed positions and value operations |
 | PPL-SPEC-001596 | Read-only iterator element identity and const access |
 | PPL-SPEC-001597 | Read-only iterator traversal and interoperable equality |
+
+## C++ optional computational-weight profiling
+
+[C++ optional computational-weight profiling](cpp/weight-profiler.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001598 | Optional profiler selection and instrumentation protocol |
+| PPL-SPEC-001599 | Profiler clock boundaries and zero-iteration weight accounting |
+| PPL-SPEC-001600 | Profiler sample classification and weighted statistics |
+| PPL-SPEC-001601 | Profiler reports, lifetime output and startup calibration |

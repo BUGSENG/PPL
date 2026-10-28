@@ -128,6 +128,7 @@ specifications/cpp/native-integer-dyadics.sdoc \
 specifications/cpp/native-integer-functions.sdoc \
 specifications/cpp/threshold-watchers.sdoc \
 specifications/cpp/weightwatch.sdoc \
+specifications/cpp/weight-profiler.sdoc \
 specifications/cpp/interval-construction.sdoc \
 specifications/cpp/native-integer-accumulation.sdoc \
 specifications/cpp/native-integer-bezout.sdoc \
