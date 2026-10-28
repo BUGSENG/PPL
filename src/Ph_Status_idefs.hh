@@ -82,6 +82,11 @@ site: http://bugseng.com/products/ppl/ . */
     <EM>constraints up-to-date</EM> and <EM>generators up-to-date</EM>;
   - <EM>generators' saturation matrix up-to-date</EM> implies both
     <EM>constraints up-to-date</EM> and <EM>generators up-to-date</EM>.
+
+  The zero-word test describes the flag encoding. Status does not store the
+  ambient dimension; the owning class supplies that context.
+
+  @satisfies PPL-SPEC-001602
 */
 class Status {
   friend struct Polyhedron_Status_Test_Access;
@@ -134,8 +139,18 @@ public:
   //@} // Test, remove or add an individual assertion from the conjunction
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-001604 */
   bool OK() const;
 
+  /*! @fn void ascii_dump(std::ostream&) const
+      @satisfies PPL-SPEC-001605
+  */
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-001605
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-001605
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
@@ -144,6 +159,7 @@ public:
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
 
     @satisfies PPL-SPEC-001373
+    @satisfies PPL-SPEC-001606
   */
   bool ascii_load(std::istream& s);
 

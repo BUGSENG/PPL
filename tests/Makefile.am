@@ -1794,3 +1794,10 @@ weightprofilerordinaryspec1_CPPFLAGS = $(AM_CPPFLAGS) -DNDEBUG -DPPL_PROFILE_ADD
 weightprofilerspec1_LDADD =
 weightprofilerdebugspec1_LDADD =
 weightprofilerordinaryspec1_LDADD =
+
+TESTS += statushelpersspec1 statusloadpublic1
+check_PROGRAMS += statushelpersspec1 statusloadpublic1
+statushelpersspec1_SOURCES = statushelpersspec1.cc
+statushelpersspec1_LDADD = $(fpu1_LDADD)
+statusloadpublic1_SOURCES = statusloadpublic1.cc
+statusloadpublic1_LDADD = $(float1_LDADD)

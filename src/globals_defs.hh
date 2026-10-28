@@ -369,6 +369,8 @@ struct Recycle_Input {
     std::cerr << *this;                                         \
   }
 
+/*! @satisfies PPL-SPEC-001605 Supplies the polyhedron status stderr helpers.
+    @satisfies PPL-SPEC-001610 Supplies the grid status stderr helpers. */
 #define PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(class_name)                   \
   void                                                                  \
   Parma_Polyhedra_Library::class_name::ascii_dump() const {             \
@@ -443,7 +445,8 @@ struct Recycle_Input {
       std::cerr << *this;                                               \
     }
 
-/*! @satisfies PPL-SPEC-000674 Supplies the nested box status ASCII-to-cerr forwarding and fallback print diagnostic. */
+/*! @satisfies PPL-SPEC-001615 Supplies the BD status stderr helpers.
+    @satisfies PPL-SPEC-000674 Supplies the nested box status ASCII-to-cerr forwarding and fallback print diagnostic. */
 #define PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(type_symbol, class_prefix) \
   template <typename type_symbol>                                       \
   void                                                                  \

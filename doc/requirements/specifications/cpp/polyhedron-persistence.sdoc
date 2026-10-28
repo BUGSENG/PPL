@@ -34,6 +34,10 @@ calculations. Unless dimension-changing behavior is specified, ambient
 dimension and the receiver's closed or NNC topology shall be preserved.
 Logically const queries may normalize caches while preserving the represented
 set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+
+The internal status contract shall follow [LINK: PPL-SPEC-001605].
+
+The internal status contract shall follow [LINK: PPL-SPEC-001606].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; namespace
@@ -172,6 +176,8 @@ calculations. Unless dimension-changing behavior is specified, ambient
 dimension and the receiver's closed or NNC topology shall be preserved.
 Logically const queries may normalize caches while preserving the represented
 set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+
+The internal status contract shall follow [LINK: PPL-SPEC-001604].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; namespace

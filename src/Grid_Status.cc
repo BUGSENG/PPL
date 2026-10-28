@@ -42,6 +42,7 @@ const char* consys_pending = "CP";
 const char* gensys_pending = "GP";
 
 /*! \relates Parma_Polyhedra_Library::Grid::Status
+  @satisfies PPL-SPEC-001611
   Reads a keyword and its associated on/off, +/- flag from \p s.
   Returns <CODE>true</CODE> if the operation is successful,
   returns <CODE>false</CODE> otherwise.
@@ -62,6 +63,7 @@ get_field(std::istream& s, const char* const keyword, bool& positive) {
 
 } // namespace
 
+/*! @satisfies PPL-SPEC-001610 */
 void
 PPL::Grid::Status::ascii_dump(std::ostream& s) const {
   s << (test_zero_dim_univ() ? '+' : '-') << zero_dim_univ << ' '
@@ -83,18 +85,20 @@ PPL::Grid::Status::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Grid::Status)
 
+/*! @satisfies PPL-SPEC-001611 */
 bool
 PPL::Grid::Status::ascii_load(std::istream& s) {
   flags = ZERO_DIM_UNIV;
-  PPL_UNINITIALIZED(bool, positive);
+  PPL_UNINITIALIZED(bool, zero_dim_univ_field);
 
-  if (!get_field(s, zero_dim_univ, positive)) {
+  if (!get_field(s, zero_dim_univ, zero_dim_univ_field)) {
     return false;
   }
-  if (positive) {
+  if (zero_dim_univ_field) {
     set_zero_dim_univ();
   }
 
+  PPL_UNINITIALIZED(bool, positive);
   if (!get_field(s, empty, positive)) {
     return false;
   }
@@ -184,11 +188,14 @@ PPL::Grid::Status::ascii_load(std::istream& s) {
     reset_sat_g_up_to_date();
   }
 
-  // Check invariants.
-  PPL_ASSERT(OK());
-  return true;
+  // Check the serialized zero-dimensional assertion and status invariants.
+  if (zero_dim_univ_field) {
+    return test_zero_dim_univ();
+  }
+  return !test_zero_dim_univ() && OK();
 }
 
+/*! @satisfies PPL-SPEC-001609 */
 bool
 PPL::Grid::Status::OK() const {
 #ifndef NDEBUG

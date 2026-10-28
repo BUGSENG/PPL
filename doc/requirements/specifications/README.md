@@ -2537,3 +2537,12 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001599 | Profiler clock boundaries and zero-iteration weight accounting |
 | PPL-SPEC-001600 | Profiler sample classification and weighted statistics |
 | PPL-SPEC-001601 | Profiler reports, lifetime output and startup calibration |
+
+## Internal domain-status helpers
+
+| Document | Identifiers |
+| --- | --- |
+| [Polyhedron status](cpp/polyhedron-status.sdoc) | PPL-SPEC-001602 through PPL-SPEC-001606 |
+| [Grid status](cpp/grid-status.sdoc) | PPL-SPEC-001607 through PPL-SPEC-001611 |
+| [BD_Shape<T> status](cpp/bd-shape-status.sdoc) | PPL-SPEC-001612 through PPL-SPEC-001616 |
+| [Octagonal_Shape<T> status](cpp/octagonal-shape-status.sdoc) | PPL-SPEC-001617 through PPL-SPEC-001621 |

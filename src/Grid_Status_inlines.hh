@@ -24,36 +24,43 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001607 */
 inline
 Grid::Status::Status()
   : flags(ZERO_DIM_UNIV) {
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_all(const flags_t mask) const {
   return (flags & mask) == mask;
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_any(const flags_t mask) const {
   return (flags & mask) != 0;
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set(const flags_t mask) {
   flags |= mask;
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset(const flags_t mask) {
   flags &= ~mask;
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_zero_dim_univ() const {
   return flags == ZERO_DIM_UNIV;
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_zero_dim_univ() {
   // This is a no-op if the current status is not zero-dim.
@@ -63,144 +70,172 @@ Grid::Status::reset_zero_dim_univ() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_zero_dim_univ() {
   // Zero-dim universe is incompatible with anything else.
   flags = ZERO_DIM_UNIV;
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_empty() const {
   return test_any(EMPTY);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_empty() {
   reset(EMPTY);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_empty() {
   flags = EMPTY;
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_c_up_to_date() const {
   return test_any(C_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_c_up_to_date() {
   reset(C_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_c_up_to_date() {
   set(C_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_g_up_to_date() const {
   return test_any(G_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_g_up_to_date() {
   reset(G_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_g_up_to_date() {
   set(G_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_c_minimized() const {
   return test_any(C_MINIMIZED);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_c_minimized() {
   reset(C_MINIMIZED);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_c_minimized() {
   set(C_MINIMIZED);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_g_minimized() const {
   return test_any(G_MINIMIZED);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_g_minimized() {
   reset(G_MINIMIZED);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_g_minimized() {
   set(G_MINIMIZED);
 }
 
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_c_pending() const {
   return test_any(CS_PENDING);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_c_pending() {
   reset(CS_PENDING);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_c_pending() {
   set(CS_PENDING);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_g_pending() const {
   return test_any(GS_PENDING);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_g_pending() {
   reset(GS_PENDING);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_g_pending() {
   set(GS_PENDING);
 }
 
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_sat_c_up_to_date() const {
   return test_any(SAT_C_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_sat_c_up_to_date() {
   reset(SAT_C_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_sat_c_up_to_date() {
   set(SAT_C_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline bool
 Grid::Status::test_sat_g_up_to_date() const {
   return test_any(SAT_G_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::reset_sat_g_up_to_date() {
   reset(SAT_G_UP_TO_DATE);
 }
 
+/*! @satisfies PPL-SPEC-001608 */
 inline void
 Grid::Status::set_sat_g_up_to_date() {
   set(SAT_G_UP_TO_DATE);

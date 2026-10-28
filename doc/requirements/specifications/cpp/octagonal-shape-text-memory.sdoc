@@ -49,6 +49,8 @@ prerequisites of [LINK: PPL-SPEC-001146] shall apply. The borrowed stream and
 its output callback environment shall remain live throughout the call.
 Recoverable resource exceptions may propagate; discarded owned temporaries
 shall be released.
+
+The internal status contract shall follow [LINK: PPL-SPEC-001620].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; members of ``Octagonal_Shape<T>`` in
@@ -163,6 +165,8 @@ The representation, numerical-runtime, lifetime and synchronization
 prerequisites of [LINK: PPL-SPEC-001146] shall apply. The borrowed stream and
 its callback environment shall remain live throughout the call. Discarded
 owned temporaries shall be released on reported failure.
+
+The internal status contract shall follow [LINK: PPL-SPEC-001621].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; member of ``Octagonal_Shape<T>`` in
@@ -268,6 +272,8 @@ answer. This query shall not be a corruption scanner for arbitrary pointers,
 broken object lifetimes or non-indexable fabricated storage. The numerical
 runtime, lifetime and synchronization prerequisites of
 [LINK: PPL-SPEC-001146] shall apply.
+
+The internal status contract shall follow [LINK: PPL-SPEC-001619].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; member of ``Octagonal_Shape<T>`` in

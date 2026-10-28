@@ -26,19 +26,25 @@ site: http://bugseng.com/products/ppl/ . */
 #error "Do not include Og_Status_idefs.hh directly; use Octagonal_Shape_defs.hh instead"
 #endif
 
-//! A conjunctive assertion about a Octagonal_Shape<T> object.
+//! A conjunctive assertion about an Octagonal_Shape<T> object.
 /*!
   The assertions supported are:
-  - <EM>zero-dim universe</EM>: the polyhedron is the zero-dimensional
+  - <EM>zero-dim universe</EM>: the octagonal shape is the zero-dimensional
     vector space \f$\Rset^0 = \{\cdot\}\f$;
-  - <EM>empty</EM>: the polyhedron is the empty set;
-  - <EM>strongly closed</EM>: the Octagonal_Shape object is strongly
-    closed, so that all the constraints are as tight as possible.
+  - <EM>empty</EM>: the octagonal shape is the empty set;
+  - <EM>strongly closed</EM>: the owning object certifies its selected
+    strong-closure invariant. Rounded or bounded coefficients need not yield
+    exactly tight bounds.
 
   Not all the conjunctions of these elementary assertions constitute
   a legal Status.  In fact:
   - <EM>zero-dim universe</EM> excludes any other assertion;
   - <EM>empty</EM>: excludes any other assertion.
+
+  The zero-word test describes the flag encoding. Status does not store the
+  ambient dimension; the owning class supplies that context.
+
+  @satisfies PPL-SPEC-001617
 */
 class Status {
   friend struct Octagonal_Shape_Status_Test_Access;
@@ -62,20 +68,23 @@ public:
   void set_strongly_closed();
   //@}
 
-  /*! Checks status-condition compatibility. @satisfies PPL-SPEC-001229 */
+  /*! Checks status-condition compatibility. @satisfies PPL-SPEC-001229   @satisfies PPL-SPEC-001619
+  */
   bool OK() const;
 
   /*! \brief
     Writes to \p s an ASCII representation of the internal
     representation of \p *this.
-  @satisfies PPL-SPEC-001227 */
+  @satisfies PPL-SPEC-001227   @satisfies PPL-SPEC-001620
+  */
   void ascii_dump(std::ostream& s) const;
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  @satisfies PPL-SPEC-001228 */
+  @satisfies PPL-SPEC-001228   @satisfies PPL-SPEC-001621
+  */
   bool ascii_load(std::istream& s);
 
 private:

@@ -105,6 +105,10 @@ specifications/cpp/read-only-iterators.sdoc \
 specifications/cpp/embedded-lists.sdoc \
 specifications/cpp/db-rows.sdoc \
 specifications/cpp/box-status.sdoc \
+specifications/cpp/polyhedron-status.sdoc \
+specifications/cpp/grid-status.sdoc \
+specifications/cpp/bd-shape-status.sdoc \
+specifications/cpp/octagonal-shape-status.sdoc \
 specifications/cpp/interval-cutoffs.sdoc \
 specifications/cpp/numeric-policies.sdoc \
 specifications/cpp/checked-scalars.sdoc \

@@ -44,6 +44,11 @@ site: http://bugseng.com/products/ppl/ . */
   - <EM>zero-dim universe</EM> excludes any other assertion;
   - <EM>empty</EM>: excludes any other assertion;
   - <EM>shortest-path reduced</EM> implies <EM>shortest-path closed</EM>.
+
+  The zero-word test describes the flag encoding. Status does not store the
+  ambient dimension; the owning class supplies that context.
+
+  @satisfies PPL-SPEC-001612
 */
 class Status {
   friend struct BD_Shape_Status_Test_Access;
@@ -72,10 +77,18 @@ public:
   //@}
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-001614 */
   bool OK() const;
 
   /*! @fn void ascii_dump(std::ostream& s) const
       @satisfies PPL-SPEC-001138
+      @satisfies PPL-SPEC-001615
+  */
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-001615
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-001615
   */
   PPL_OUTPUT_DECLARATIONS
 
@@ -84,6 +97,7 @@ public:
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
     @satisfies PPL-SPEC-001139
+    @satisfies PPL-SPEC-001616
   */
   bool ascii_load(std::istream& s);
 

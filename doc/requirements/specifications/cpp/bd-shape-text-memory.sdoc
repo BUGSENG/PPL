@@ -151,6 +151,8 @@ prerequisites of [LINK: PPL-SPEC-001056] shall hold.
 The borrowed stream and any output callback environment shall remain
 live throughout the call. Recoverable resource exceptions may propagate;
 discarded owned temporaries shall be released.
+
+The internal status contract shall follow [LINK: PPL-SPEC-001615].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
@@ -270,6 +272,8 @@ prerequisites of [LINK: PPL-SPEC-001056] shall hold.
 The borrowed stream and any output callback environment shall remain
 live throughout the call. Recoverable resource exceptions may propagate;
 discarded owned temporaries shall be released.
+
+The internal status contract shall follow [LINK: PPL-SPEC-001616].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
@@ -470,6 +474,8 @@ non-indexable fabricated storage.
 The selected representation, numerical runtime and synchronization
 prerequisites of [LINK: PPL-SPEC-001056] shall hold.
 Discarded owned query temporaries shall be released on reported failure.
+
+The internal status contract shall follow [LINK: PPL-SPEC-001614].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.

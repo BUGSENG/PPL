@@ -24,42 +24,49 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001617 */
 template <typename T>
 inline
 Octagonal_Shape<T>::Status::Status()
   : flags(ZERO_DIM_UNIV) {
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::test_all(flags_t mask) const {
   return (flags & mask) == mask;
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::test_any(flags_t mask) const {
   return (flags & mask) != 0;
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::set(flags_t mask) {
   flags |= mask;
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::reset(flags_t mask) {
   flags &= ~mask;
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::test_zero_dim_univ() const {
   return flags == ZERO_DIM_UNIV;
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::reset_zero_dim_univ() {
@@ -70,6 +77,7 @@ Octagonal_Shape<T>::Status::reset_zero_dim_univ() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::set_zero_dim_univ() {
@@ -77,42 +85,49 @@ Octagonal_Shape<T>::Status::set_zero_dim_univ() {
   flags = ZERO_DIM_UNIV;
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::test_empty() const {
   return test_any(EMPTY);
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::reset_empty() {
   reset(EMPTY);
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::set_empty() {
   flags = EMPTY;
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::test_strongly_closed() const {
   return test_any(STRONGLY_CLOSED);
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::reset_strongly_closed() {
   reset(STRONGLY_CLOSED);
 }
 
+/*! @satisfies PPL-SPEC-001618 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::set_strongly_closed() {
   set(STRONGLY_CLOSED);
 }
 
+/*! @satisfies PPL-SPEC-001619 */
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::OK() const {
@@ -153,6 +168,7 @@ const char no = '-';
 const char separator = ' ';
 
 /*! \relates Parma_Polyhedra_Library::Octagonal_Shape::Status
+  @satisfies PPL-SPEC-001621
   Reads a keyword and its associated on/off flag from \p s.
   Returns <CODE>true</CODE> if the operation is successful,
   returns <CODE>false</CODE> otherwise.
@@ -175,6 +191,7 @@ get_field(std::istream& s, const char* keyword, bool& positive) {
 
 } // namespace Implementation
 
+/*! @satisfies PPL-SPEC-001620 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::ascii_dump(std::ostream& s) const {
@@ -188,19 +205,21 @@ Octagonal_Shape<T>::Status::ascii_dump(std::ostream& s) const {
     << separator;
 }
 
+/*! @satisfies PPL-SPEC-001621 */
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::ascii_load(std::istream& s) {
   using namespace Implementation::Octagonal_Shapes;
-  PPL_UNINITIALIZED(bool, positive);
+  PPL_UNINITIALIZED(bool, zero_dim_univ_field);
 
-  if (!get_field(s, zero_dim_univ, positive)) {
+  if (!get_field(s, zero_dim_univ, zero_dim_univ_field)) {
     return false;
   }
-  if (positive) {
+  if (zero_dim_univ_field) {
     set_zero_dim_univ();
   }
 
+  PPL_UNINITIALIZED(bool, positive);
   if (!get_field(s, empty, positive)) {
     return false;
   }
@@ -221,9 +240,11 @@ Octagonal_Shape<T>::Status::ascii_load(std::istream& s) {
   else {
     reset_strongly_closed();
   }
-  // Check invariants.
-  PPL_ASSERT(OK());
-  return true;
+  // Check the serialized zero-dimensional assertion and status invariants.
+  if (zero_dim_univ_field) {
+    return test_zero_dim_univ();
+  }
+  return !test_zero_dim_univ() && OK();
 }
 
 } // namespace Parma_Polyhedra_Library

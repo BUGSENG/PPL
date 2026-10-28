@@ -67,6 +67,11 @@ site: http://bugseng.com/products/ppl/ . */
     <EM>congruences up-to-date</EM> and <EM>generators up-to-date</EM>;
   - <EM>generators' saturation matrix up-to-date</EM> implies both
     <EM>congruences up-to-date</EM> and <EM>generators up-to-date</EM>.
+
+  The zero-word test describes the flag encoding. Status does not store the
+  ambient dimension; the owning class supplies that context.
+
+  @satisfies PPL-SPEC-001607
 */
 class Status {
   friend struct Grid_Status_Test_Access;
@@ -119,14 +124,25 @@ public:
   //@} // Test, remove or add an individual assertion from the conjunction
 
   //! Checks if all the invariants are satisfied.
+  /*! @satisfies PPL-SPEC-001609 */
   bool OK() const;
 
+  /*! @fn void ascii_dump(std::ostream&) const
+      @satisfies PPL-SPEC-001610
+  */
+  /*! @fn void ascii_dump() const
+      @satisfies PPL-SPEC-001610
+  */
+  /*! @fn void print() const
+      @satisfies PPL-SPEC-001610
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    @satisfies PPL-SPEC-001611
   */
   bool ascii_load(std::istream& s);
 
