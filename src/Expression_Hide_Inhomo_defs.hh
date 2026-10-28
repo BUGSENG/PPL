@@ -36,6 +36,8 @@ site: http://bugseng.com/products/ppl/ . */
   inhomogeneous term is zero.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001566
+    @satisfies PPL-SPEC-001569 */
 template <typename T>
 class Parma_Polyhedra_Library::Expression_Hide_Inhomo
   : public Expression_Adapter<T> {
@@ -49,6 +51,8 @@ public:
   typedef typename base_type::raw_type raw_type;
 
   //! Constructor.
+  /*! @satisfies PPL-SPEC-001566
+      @satisfies PPL-SPEC-001569 */
   explicit Expression_Hide_Inhomo(const raw_type& expr);
 
 public:
@@ -56,77 +60,109 @@ public:
   typedef typename base_type::const_iterator const_iterator;
 
   //! Returns the constant zero.
+  /*! @satisfies PPL-SPEC-001567
+      @satisfies PPL-SPEC-001569 */
   Coefficient_traits::const_reference inhomogeneous_term() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is zero.
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   bool is_zero() const;
 
   /*! \brief Returns \p true if \p *this is equal to \p y.
 
     Note that <CODE>(*this == y)</CODE> has a completely different meaning.
   */
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   template <typename Expression>
   bool is_equal_to(const Expression& y) const;
 
   //! Returns the i-th coefficient.
+  /*! @satisfies PPL-SPEC-001567
+      @satisfies PPL-SPEC-001569 */
   Coefficient_traits::const_reference get(dimension_type i) const;
 
   //! Returns the coefficient of v.
+  /*! @satisfies PPL-SPEC-001567
+      @satisfies PPL-SPEC-001569 */
   Coefficient_traits::const_reference get(Variable v) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if the coefficient of each variable in
     \p vars is zero.
   */
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   bool all_zeroes(const Variables_Set& vars) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if (*this)[i] is zero,
     for each i in [start, end).
   */
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   bool all_zeroes(dimension_type start, dimension_type end) const;
 
   /*! \brief
     Returns the number of zero coefficient in [start, end).
   */
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   dimension_type num_zeroes(dimension_type start, dimension_type end) const;
 
   /*! \brief
     Returns the gcd of the nonzero coefficients in [start,end). If all the
     coefficients in this range are zero, returns zero.
   */
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   Coefficient gcd(dimension_type start, dimension_type end) const;
 
   //! Returns the index of the last nonzero element, or zero if there are no
   //! nonzero elements.
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   dimension_type last_nonzero() const;
 
   //! Returns the index of the last nonzero element in [first,last), or last
   //! if there are no nonzero elements.
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   dimension_type last_nonzero(dimension_type first, dimension_type last) const;
 
   //! Returns the index of the first nonzero element, or \p last if there
   //! are no nonzero elements, considering only elements in [first,last).
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   dimension_type first_nonzero(dimension_type first, dimension_type last) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if all coefficients in [start,end),
     except those corresponding to variables in \p vars, are zero.
   */
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   bool all_zeroes_except(const Variables_Set& vars,
                          dimension_type start, dimension_type end) const;
 
   //! Removes from set \p x all the indexes of nonzero elements in \p *this.
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   void has_a_free_dimension_helper(std::set<dimension_type>& x) const;
 
   //! Returns \c true if <CODE>(*this)[i]</CODE> is equal to <CODE>y[i]</CODE>,
   //! for each i in [start,end).
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   template <typename Expression>
   bool is_equal_to(const Expression& y,
                    dimension_type start, dimension_type end) const;
 
   //! Returns \c true if <CODE>(*this)[i]*c1</CODE> is equal to
   //! <CODE>y[i]*c2</CODE>, for each i in [start,end).
+  /*! @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001569 */
   template <typename Expression>
   bool is_equal_to(const Expression& y,
                    Coefficient_traits::const_reference c1,
@@ -134,9 +170,13 @@ public:
                    dimension_type start, dimension_type end) const;
 
   //! Sets \p r to a copy of the row as adapted by \p *this.
+  /*! @satisfies PPL-SPEC-001567
+      @satisfies PPL-SPEC-001569 */
   void get_row(Dense_Row& r) const;
 
   //! Sets \p r to a copy of the row as adapted by \p *this.
+  /*! @satisfies PPL-SPEC-001567
+      @satisfies PPL-SPEC-001569 */
   void get_row(Sparse_Row& r) const;
 };
 

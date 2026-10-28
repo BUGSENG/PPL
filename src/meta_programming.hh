@@ -206,7 +206,7 @@ struct Is_Same<T, T> : public True {
   template <typename T> struct D : public B<T>;
   \endcode
   Of course, we cannot test if, for some type variable <CODE>U</CODE>, we have
-  <CODE>Is_Same_Or_Derived<B<U>, Type>:: const_bool_value:: value == true</CODE>.
+  <CODE>Is_Same_Or_Derived&lt;B&lt;U&gt;, Type&gt;:: const_bool_value:: value == true</CODE>.
   But we can do as follows:
   \code
   struct B_Base {
@@ -215,7 +215,7 @@ struct Is_Same<T, T> : public True {
   template <typename T> struct B : public B_Base;
   \endcode
   This enables us to inquire
-  <CODE>Is_Same_Or_Derived<B_Base, Type>:: const_bool_value:: value</CODE>.
+  <CODE>Is_Same_Or_Derived&lt;B_Base, Type&gt;:: const_bool_value:: value</CODE>.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Base, typename Derived>

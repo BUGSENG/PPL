@@ -52,6 +52,11 @@ model/validation-rules.sdoc \
 model/vocabularies.sdoc \
 schema/ppl.sgra \
 specifications/cpp/partial-function.sdoc \
+specifications/cpp/expression-adapters.sdoc \
+specifications/cpp/widening-functions.sdoc \
+specifications/cpp/stream-buffers.sdoc \
+specifications/cpp/text-wrapping.sdoc \
+specifications/cpp/version.sdoc \
 specifications/cpp/variables.sdoc \
 specifications/cpp/variables-set.sdoc \
 specifications/cpp/initialization.sdoc \

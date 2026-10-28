@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001578 */
 bool
 version_components_match_public_header() {
   return version_major() == PPL_VERSION_MAJOR
@@ -32,6 +33,7 @@ version_components_match_public_header() {
     && version_beta() == PPL_VERSION_BETA;
 }
 
+/*! @verifies PPL-SPEC-001578 */
 bool
 version_string_matches_documented_components() {
   // version.hh specifies M.m[.r][preb], omitting zero revision/beta fields.
@@ -46,6 +48,7 @@ version_string_matches_documented_components() {
     && expected.str() == PPL_VERSION;
 }
 
+/*! @verifies PPL-SPEC-001578 */
 bool
 banner_identifies_the_library_version() {
   const char* const actual = banner();
@@ -57,10 +60,29 @@ banner_identifies_the_library_version() {
     && text.find("Parma Polyhedra Library") != std::string::npos;
 }
 
+
+/*! @verifies PPL-SPEC-001578 */
+bool metadata_storage_survives_queries_and_library_use() {
+  const char* const v = version();
+  const char* const b = banner();
+  const std::string saved_version(v), saved_banner(b);
+  for (unsigned i = 0; i != 3; ++i) {
+    C_Polyhedron value(2);
+    value.add_constraint(Variable(0) + Variable(1) >= Coefficient(i));
+    if (!value.OK() || version() != v || banner() != b
+        || saved_version != v || saved_banner != b) return false;
+  }
+  return saved_banner.find("free software") != std::string::npos
+    && saved_banner.find("NO warranty") != std::string::npos
+    && saved_banner.find("Compiled by") != std::string::npos
+    && saved_banner.find("Report bugs") != std::string::npos;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(version_components_match_public_header);
   DO_TEST(version_string_matches_documented_components);
   DO_TEST(banner_identifies_the_library_version);
+  DO_TEST(metadata_storage_survives_queries_and_library_use);
 END_MAIN

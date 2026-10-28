@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstdio>
 #include <streambuf>
 
+/*! @satisfies PPL-SPEC-001575 */
 class Parma_Polyhedra_Library::stdiobuf
   : public std::basic_streambuf<char, std::char_traits<char> > {
 public:
@@ -38,6 +39,7 @@ public:
     The caller must respect stdio's rules for switching between reads and
     writes on an update stream.
   */
+  /*! @satisfies PPL-SPEC-001575 */
   stdiobuf(FILE* file);
 
 protected:
@@ -47,6 +49,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
+  /*! @satisfies PPL-SPEC-001575 */
   virtual int_type underflow() override;
 
   /*! \brief
@@ -55,6 +58,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
+  /*! @satisfies PPL-SPEC-001575 */
   virtual int_type uflow() override;
 
   /*! \brief
@@ -67,6 +71,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
+  /*! @satisfies PPL-SPEC-001575 */
   virtual std::streamsize xsgetn(char_type* s, std::streamsize n) override;
 
   /*! \brief
@@ -75,6 +80,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.4.
   */
+  /*! @satisfies PPL-SPEC-001575 */
   virtual int_type pbackfail(int_type c = traits_type::eof()) override;
 
   /*! \brief
@@ -87,6 +93,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
+  /*! @satisfies PPL-SPEC-001576 */
   virtual std::streamsize
   xsputn(const char_type* s, std::streamsize n) override;
 
@@ -95,6 +102,7 @@ protected:
 
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
+  /*! @satisfies PPL-SPEC-001576 */
   virtual int_type overflow(int_type c) override;
 
   /*! \brief
@@ -102,6 +110,7 @@ protected:
 
     Specified by ISO/IEC 14882:1998: 27.5.2.4.2.
   */
+  /*! @satisfies PPL-SPEC-001576 */
   virtual int sync() override;
 
 private:

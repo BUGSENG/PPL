@@ -30,9 +30,11 @@ class Parma_Polyhedra_Library::c_streambuf
   : public std::basic_streambuf<char, std::char_traits<char> > {
 public:
   //! Constructor.
+  /*! @satisfies PPL-SPEC-001573 */
   c_streambuf();
 
   //! Destructor.
+  /*! @satisfies PPL-SPEC-001573 */
   virtual ~c_streambuf() override;
 
 protected:
@@ -42,6 +44,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
+  /*! @satisfies PPL-SPEC-001573 */
   virtual int_type underflow() override;
 
   /*! \brief
@@ -50,6 +53,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
+  /*! @satisfies PPL-SPEC-001573 */
   virtual int_type uflow() override;
 
   /*! \brief
@@ -63,6 +67,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
+  /*! @satisfies PPL-SPEC-001573 */
   virtual std::streamsize xsgetn(char_type* s, std::streamsize n) override;
 
   /*! \brief
@@ -76,6 +81,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.4.
   */
+  /*! @satisfies PPL-SPEC-001573 */
   virtual int_type pbackfail(int_type c = traits_type::eof()) override;
 
   /*! \brief
@@ -89,6 +95,7 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
+  /*! @satisfies PPL-SPEC-001574 */
   virtual std::streamsize
   xsputn(const char_type* s, std::streamsize n) override;
 
@@ -97,6 +104,7 @@ protected:
 
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
+  /*! @satisfies PPL-SPEC-001574 */
   virtual int_type overflow(int_type c) override;
 
   /*! \brief
@@ -104,6 +112,7 @@ protected:
 
     Specified by ISO/IEC 14882:1998: 27.5.2.4.2.
   */
+  /*! @satisfies PPL-SPEC-001574 */
   virtual int sync() override;
 
 private:
@@ -149,6 +158,7 @@ private:
 
     The default implementation produces no input.
   */
+  /*! @satisfies PPL-SPEC-001573 */
   virtual size_t cb_read(char *, size_t) {
     return 0;
   }
@@ -176,6 +186,7 @@ private:
     The number of callback invocations made for a client operation is
     unspecified. The default implementation writes no output.
   */
+  /*! @satisfies PPL-SPEC-001574 */
   virtual size_t cb_write(const char *, size_t) {
     return 0;
   }
@@ -183,6 +194,7 @@ private:
     Synchronizes the destination, returning zero for success or minus one
     for failure. The default implementation succeeds without action.
   */
+  /*! @satisfies PPL-SPEC-001574 */
   virtual int cb_sync() {
     return 0;
   }

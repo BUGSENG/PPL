@@ -58,6 +58,7 @@ private:
   std::size_t position_;
 };
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 cached_peek_then_bulk_read_advances_input() {
   Literal_Read_Buffer buffer("abc");
@@ -74,6 +75,7 @@ cached_peek_then_bulk_read_advances_input() {
   return Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 zero_request_preserves_peek_and_single_reads_consume_it() {
   Literal_Read_Buffer buffer("ab");
@@ -89,6 +91,7 @@ zero_request_preserves_peek_and_single_reads_consume_it() {
   return Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 high_bit_bytes_remain_distinct_from_eof() {
   for (unsigned byte : {0xffU, 0x80U, 0x00U}) {
@@ -112,6 +115,7 @@ high_bit_bytes_remain_distinct_from_eof() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 empty_source_preserves_output_and_reports_eof() {
   Literal_Read_Buffer buffer("");
@@ -146,6 +150,7 @@ callback_buffer_numeric_parser_integration() {
 
 
 template <typename Buffer>
+/*! @verifies PPL-SPEC-001573 */
 bool
 empty_source_unget_does_not_invent_input() {
   Buffer buffer("");
@@ -157,6 +162,7 @@ empty_source_unget_does_not_invent_input() {
     && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 empty_source_unget_does_not_invent_input() {
   return empty_source_unget_does_not_invent_input<std::stringbuf>()
@@ -176,6 +182,7 @@ single_read_unget_feature() {
     && buffer.sbumpc() == Character_Traits::to_int_type('b');
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 optional_single_read_unget_feature() {
   // c_streambuf promises one-character unget after a successful read when
@@ -204,6 +211,7 @@ repeated_unget_preserves_restored_pending_byte() {
     && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 repeated_unget_preserves_already_restored_pending_byte() {
   return repeated_unget_preserves_restored_pending_byte<std::stringbuf>()
@@ -234,6 +242,7 @@ bulk_unget_preserves_bulk_pending_suffix() {
     && output[2] == 'c' && output[3] == 'd' && output[4] == 'G';
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 successful_bulk_unget_preserves_bulk_pending_suffix() {
   return bulk_unget_preserves_bulk_pending_suffix<std::stringbuf>()
@@ -261,6 +270,7 @@ bulk_unget_preserves_peeked_pending_byte() {
     && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 successful_bulk_unget_preserves_peeked_pending_byte() {
   return bulk_unget_preserves_peeked_pending_byte<std::stringbuf>()
@@ -285,6 +295,7 @@ unget_uses_most_recent_single_read() {
     && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 successful_unget_uses_most_recent_single_read() {
   return unget_uses_most_recent_single_read<std::stringbuf>()
@@ -293,6 +304,7 @@ successful_unget_uses_most_recent_single_read() {
 
 
 template <typename Buffer>
+/*! @verifies PPL-SPEC-001573 */
 bool
 zero_request_preserves_putback_history() {
   Buffer buffer("ab");
@@ -309,6 +321,7 @@ zero_request_preserves_putback_history() {
     && buffer.sbumpc() == Character_Traits::to_int_type('b');
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 zero_request_preserves_putback_history() {
   return zero_request_preserves_putback_history<std::stringbuf>()
@@ -352,6 +365,7 @@ private:
   std::string output_;
 };
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 partial_callback_writes_preserve_counts_and_bytes() {
   Literal_Write_Buffer buffer(2);
@@ -370,6 +384,7 @@ partial_callback_writes_preserve_counts_and_bytes() {
     && buffer.output() == std::string("AB") + high_byte;
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 callback_synchronization_reports_success_and_failure() {
   Literal_Write_Buffer buffer(1);
@@ -386,6 +401,7 @@ callback_synchronization_reports_success_and_failure() {
     && buffer.sync_calls() == 4 && buffer.output().empty();
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 explicit_putback_preserves_replaced_byte_and_literal_suffix() {
   for (unsigned byte : {0x00U, 0x80U, 0xffU}) {
@@ -408,6 +424,7 @@ explicit_putback_preserves_replaced_byte_and_literal_suffix() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 refused_explicit_putback_preserves_pending_input_and_later_history() {
   Literal_Read_Buffer buffer("abc");
@@ -435,6 +452,7 @@ refused_explicit_putback_preserves_pending_input_and_later_history() {
     && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 single_read_unget_keeps_all_byte_values_distinct_from_eof() {
   for (unsigned byte : {0x00U, 0x80U, 0xffU}) {
@@ -511,6 +529,7 @@ public:
   }
 };
 
+/*! @verifies PPL-SPEC-001575 */
 bool
 stdio_cached_input_preserves_literal_binary_bytes() {
   const char bytes[] = {'\0', static_cast<char>(0x80U),
@@ -540,6 +559,7 @@ stdio_cached_input_preserves_literal_binary_bytes() {
     && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001575 */
 bool
 stdio_successful_putback_preserves_pending_suffix() {
   Literal_File file = make_literal_file("abcd", 4);
@@ -565,6 +585,7 @@ stdio_successful_putback_preserves_pending_suffix() {
     && output[2] == 'c' && output[3] == 'd' && output[4] == 'G';
 }
 
+/*! @verifies PPL-SPEC-001576 */
 bool
 stdio_output_and_synchronization_preserve_literal_bytes() {
   Literal_File file = make_literal_file("", 0);
@@ -589,6 +610,7 @@ stdio_output_and_synchronization_preserve_literal_bytes() {
     && std::getc(file.get()) == EOF;
 }
 
+/*! @verifies PPL-SPEC-001575 */
 bool
 stdio_numeric_parsers_preserve_trailing_input() {
   Literal_File number_file = make_literal_file("12 X", 4);
@@ -669,6 +691,7 @@ private:
   std::string output_;
 };
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 zero_callback_bulk_read_stops_without_consuming_later_input() {
   Initially_Refusing_Read_Buffer buffer;
@@ -680,6 +703,7 @@ zero_callback_bulk_read_stops_without_consuming_later_input() {
     && Character_Traits::eq_int_type(buffer.sbumpc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 zero_callback_bulk_write_stops_without_consuming_later_bytes() {
   Initially_Refusing_Write_Buffer buffer;
@@ -731,6 +755,7 @@ private:
   std::string output_;
 };
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 chunked_bulk_reads_match_single_character_successes() {
   for (std::size_t chunk : {1U, 2U}) {
@@ -757,6 +782,7 @@ chunked_bulk_reads_match_single_character_successes() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 partial_bulk_reads_stop_at_actual_end() {
   for (std::size_t chunk : {1U, 2U}) {
@@ -772,6 +798,7 @@ partial_bulk_reads_stop_at_actual_end() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 chunked_bulk_writes_match_single_character_successes() {
   for (std::size_t chunk : {1U, 2U}) {
@@ -791,6 +818,7 @@ chunked_bulk_writes_match_single_character_successes() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 partial_bulk_writes_stop_at_actual_failure() {
   for (std::size_t chunk : {1U, 2U}) {
@@ -805,6 +833,7 @@ partial_bulk_writes_stop_at_actual_failure() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 stream_reads_from_chunked_callbacks_preserve_state() {
   Finite_Chunk_Read_Buffer buffer("abcdZ", 1);
@@ -816,6 +845,7 @@ stream_reads_from_chunked_callbacks_preserve_state() {
     && input.get() == Character_Traits::to_int_type('Z') && input.good();
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 stream_writes_to_chunked_callbacks_preserve_state() {
   Finite_Chunk_Write_Buffer buffer(5, 1);
@@ -828,6 +858,7 @@ stream_writes_to_chunked_callbacks_preserve_state() {
   return output.good() && buffer.output() == "ABCDZ";
 }
 
+/*! @verifies PPL-SPEC-001575 */
 bool
 stdio_all_bytes_cross_mixed_bulk_boundaries() {
   std::string bytes;
@@ -859,6 +890,8 @@ stdio_all_bytes_cross_mixed_bulk_boundaries() {
     && Character_Traits::eq_int_type(buffer.sgetc(), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001575
+    @verifies PPL-SPEC-001576 */
 bool
 stdio_all_output_bytes_and_borrowed_file_survive_destruction() {
   std::string bytes;
@@ -961,6 +994,8 @@ private:
   std::string output_;
 };
 
+/*! @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574 */
 bool
 default_callbacks_report_empty_reads_and_failed_writes() {
   Default_Callback_Buffer buffer;
@@ -972,6 +1007,8 @@ default_callbacks_report_empty_reads_and_failed_writes() {
     && Character_Traits::eq_int_type(buffer.sputc('B'), Character_Traits::eof());
 }
 
+/*! @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574 */
 bool
 default_callback_synchronization_has_no_side_effects() {
   Default_Callback_Buffer buffer;
@@ -983,6 +1020,7 @@ default_callback_synchronization_has_no_side_effects() {
     && buffer.sputn("A", 1) == 0;
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 duplex_writing_preserves_peeked_literal_input() {
   Stateful_Duplex_Buffer buffer("ab");
@@ -996,6 +1034,7 @@ duplex_writing_preserves_peeked_literal_input() {
     && stream.get() == Character_Traits::to_int_type('b') && stream.good();
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 duplex_sync_failure_preserves_cached_input() {
   Stateful_Duplex_Buffer buffer("ab");
@@ -1010,6 +1049,7 @@ duplex_sync_failure_preserves_cached_input() {
     && buffer.sbumpc() == Character_Traits::to_int_type('b');
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 duplex_output_failure_preserves_unget_history() {
   Stateful_Duplex_Buffer buffer("ab");
@@ -1024,6 +1064,7 @@ duplex_output_failure_preserves_unget_history() {
     && buffer.output().empty();
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 cached_input_remains_readable_during_callback_refusal() {
   Stateful_Duplex_Buffer buffer("abc");
@@ -1040,6 +1081,7 @@ cached_input_remains_readable_during_callback_refusal() {
     && output[3] == 'G';
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 istream_clear_recovers_after_controlled_callback_refusal() {
   Stateful_Duplex_Buffer buffer("ab");
@@ -1056,6 +1098,7 @@ istream_clear_recovers_after_controlled_callback_refusal() {
     && output[0] == 'a' && output[1] == 'b' && output[2] == 'G';
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 ostream_clear_recovers_after_controlled_callback_refusal() {
   Stateful_Duplex_Buffer buffer("");
@@ -1070,6 +1113,7 @@ ostream_clear_recovers_after_controlled_callback_refusal() {
   return output.good() && buffer.output() == "AB";
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 atomic_read_exception_reaches_direct_streambuf_client() {
   Stateful_Duplex_Buffer buffer("ab");
@@ -1086,6 +1130,7 @@ atomic_read_exception_reaches_direct_streambuf_client() {
     && buffer.sbumpc() == Character_Traits::to_int_type('b');
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 istream_badbit_records_atomic_callback_failure() {
   Stateful_Duplex_Buffer buffer("ab");
@@ -1099,6 +1144,7 @@ istream_badbit_records_atomic_callback_failure() {
   return input.get() == Character_Traits::to_int_type('a') && input.good();
 }
 
+/*! @verifies PPL-SPEC-001573 */
 bool
 istream_exception_mask_propagates_atomic_callback_failure() {
   Stateful_Duplex_Buffer buffer("ab");
@@ -1119,6 +1165,7 @@ istream_exception_mask_propagates_atomic_callback_failure() {
   return input.get() == Character_Traits::to_int_type('a') && input.good();
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 ostream_badbit_records_atomic_callback_failure() {
   Stateful_Duplex_Buffer buffer("");
@@ -1133,6 +1180,7 @@ ostream_badbit_records_atomic_callback_failure() {
   return output.good() && buffer.output() == "A";
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 ostream_exception_mask_propagates_atomic_callback_failure() {
   Stateful_Duplex_Buffer buffer("");
@@ -1154,6 +1202,7 @@ ostream_exception_mask_propagates_atomic_callback_failure() {
   return output.good() && buffer.output() == "A";
 }
 
+/*! @verifies PPL-SPEC-001574 */
 bool
 unitbuf_sync_failure_preserves_input_and_written_prefix() {
   Stateful_Duplex_Buffer buffer("ab");
@@ -1353,6 +1402,7 @@ interval_input_exception_mask_preserves_transport_cause() {
   return interval_callback_failures(true);
 }
 
+/*! @verifies PPL-SPEC-001575 */
 bool stdio_empty_reads_and_unget_do_not_invent_history() {
   Literal_File file = make_literal_file("", 0);
   if (!file) return false;
@@ -1364,6 +1414,7 @@ bool stdio_empty_reads_and_unget_do_not_invent_history() {
     && buffer.sgetn(&guard, 1) == 0 && guard == 'G'
     && Character_Traits::eq_int_type(buffer.sungetc(), Character_Traits::eof());
 }
+/*! @verifies PPL-SPEC-001575 */
 bool stdio_explicit_putback_before_read_preserves_the_entire_pending_input() {
   for (unsigned byte : {0U, 1U, 127U, 128U, 255U}) {
     Literal_File file = make_literal_file("abc", 3);
@@ -1384,6 +1435,7 @@ bool stdio_explicit_putback_before_read_preserves_the_entire_pending_input() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001575 */
 bool stdio_explicit_putback_replaces_the_last_byte_and_preserves_the_suffix() {
   for (unsigned byte : {0U, 1U, 65U, 127U, 128U, 255U}) {
     Literal_File file = make_literal_file("abc", 3);
@@ -1403,6 +1455,78 @@ bool stdio_explicit_putback_replaces_the_last_byte_and_preserves_the_suffix() {
       return false;
   }
   return true;
+}
+
+
+/*! @verifies PPL-SPEC-001576 */
+bool stdio_readonly_output_refusal_is_reported() {
+  Literal_File file(std::fopen(__FILE__, "rb"), std::fclose);
+  if (!file) return false;
+  File_Stream_Buffer buffer(file.get());
+  if (buffer.sputn("XYZ", 3) != 0 || !std::ferror(file.get())) return false;
+  std::clearerr(file.get());
+  if (!Character_Traits::eq_int_type(buffer.sputc('Q'), Character_Traits::eof())
+      || !std::ferror(file.get())) return false;
+  std::clearerr(file.get());
+  std::ostream output(&buffer);
+  output.put('Z');
+  return output.bad() && std::ferror(file.get());
+}
+
+/*! @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574 */
+bool callback_zero_requests_accept_null_without_consuming_state() {
+  Literal_Read_Buffer input("ab");
+  if (input.sgetc() != Character_Traits::to_int_type('a')
+      || input.sgetn(nullptr, 0) != 0
+      || input.sbumpc() != Character_Traits::to_int_type('a')
+      || Character_Traits::eq_int_type(input.sungetc(), Character_Traits::eof())
+      || input.sgetn(nullptr, 0) != 0
+      || input.sbumpc() != Character_Traits::to_int_type('a')
+      || input.sbumpc() != Character_Traits::to_int_type('b')) return false;
+  Literal_Write_Buffer output(3);
+  return output.sputn(nullptr, 0) == 0 && output.output().empty()
+    && output.sputn("XYZ", 3) == 3 && output.output() == "XYZ";
+}
+
+
+#if defined(__APPLE__) || defined(__FreeBSD__)
+int refuse_stdio_write(void*, const char*, int) {
+  return -1;
+}
+#endif
+
+/*! @verifies PPL-SPEC-001576 */
+bool stdio_flush_failure_reaches_eof_overflow_and_sync() {
+  std::array<char, 256> storage;
+#if defined(__APPLE__) || defined(__FreeBSD__)
+  Literal_File file(funopen(nullptr, nullptr, refuse_stdio_write, nullptr,
+                           nullptr), std::fclose);
+#else
+  // This device provides a deterministic ENOSPC result on systems with it.
+  Literal_File file(std::fopen("/dev/full", "wb"), std::fclose);
+  if (!file) {
+    nout << "No controlled failing stdio destination on this platform.\n";
+    return true;
+  }
+#endif
+  if (!file) return false;
+  // The supplied storage must outlive fclose, including its final flush.
+  if (std::setvbuf(file.get(), storage.data(), _IOFBF, storage.size()) != 0)
+    return false;
+  File_Stream_Buffer buffer(file.get());
+  if (buffer.sputn("AB", 2) != 2
+      || !Character_Traits::eq_int_type(buffer.flush_through_overflow(),
+                                       Character_Traits::eof())
+      || !std::ferror(file.get())) {
+    file.reset();
+    return false;
+  }
+  std::clearerr(file.get());
+  const bool failed = buffer.sputn("CD", 2) == 2 && buffer.pubsync() != 0
+    && std::ferror(file.get());
+  file.reset();
+  return failed;
 }
 
 } // namespace
@@ -1465,4 +1589,7 @@ BEGIN_MAIN
   DO_TEST(stdio_empty_reads_and_unget_do_not_invent_history);
   DO_TEST(stdio_explicit_putback_before_read_preserves_the_entire_pending_input);
   DO_TEST(stdio_explicit_putback_replaces_the_last_byte_and_preserves_the_suffix);
+  DO_TEST(stdio_readonly_output_refusal_is_reported);
+  DO_TEST(callback_zero_requests_accept_null_without_consuming_state);
+  DO_TEST(stdio_flush_failure_reaches_eof_overflow_and_sync);
 END_MAIN

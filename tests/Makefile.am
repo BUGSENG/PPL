@@ -1738,3 +1738,13 @@ TESTS += polyhedronpersistencespec1
 check_PROGRAMS += polyhedronpersistencespec1
 polyhedronpersistencespec1_SOURCES = polyhedronpersistencespec1.cc
 polyhedronpersistencespec1_LDADD = $(float1_LDADD)
+
+# Borrowed expression views, widening dispatch and text-output utilities.
+TESTS += expressionadaptersspec1 wideningfunctionspec1 wrapstringspec1
+check_PROGRAMS += expressionadaptersspec1 wideningfunctionspec1 wrapstringspec1
+expressionadaptersspec1_SOURCES = expressionadaptersspec1.cc
+expressionadaptersspec1_LDADD = $(float1_LDADD)
+wideningfunctionspec1_SOURCES = wideningfunctionspec1.cc
+wideningfunctionspec1_LDADD = $(float1_LDADD)
+wrapstringspec1_SOURCES = wrapstringspec1.cc
+wrapstringspec1_LDADD = $(float1_LDADD)

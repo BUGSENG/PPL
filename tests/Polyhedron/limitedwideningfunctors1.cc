@@ -31,6 +31,7 @@ closed_interval(int upper) {
   return C_Polyhedron(generators);
 }
 
+/*! @verifies PPL-SPEC-001572 */
 bool
 limited_function_selects_only_bounds_satisfied_by_the_current_interval() {
   const Variable A(0);
@@ -47,6 +48,7 @@ limited_function_selects_only_bounds_satisfied_by_the_current_interval() {
     && previous == closed_interval(1);
 }
 
+/*! @verifies PPL-SPEC-001572 */
 bool
 copied_function_objects_borrow_the_same_live_limiting_system() {
   const Variable A(0);
@@ -71,6 +73,7 @@ copied_function_objects_borrow_the_same_live_limiting_system() {
     && second == closed_interval(7) && third == closed_interval(7);
 }
 
+/*! @verifies PPL-SPEC-001572 */
 bool
 function_objects_forward_the_same_delay_token_budget() {
   const Variable A(0);
@@ -93,6 +96,7 @@ function_objects_forward_the_same_delay_token_budget() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001572 */
 bool
 strict_limits_are_forwarded_to_nnc_widening() {
   const Variable A(0);
@@ -122,6 +126,7 @@ triangle(int upper) {
   return C_Polyhedron(generators);
 }
 
+/*! @verifies PPL-SPEC-001572 */
 bool
 limited_widening_preserves_stable_relational_facets() {
   const Variable A(0), B(1);
@@ -141,6 +146,7 @@ limited_widening_preserves_stable_relational_facets() {
          .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*! @verifies PPL-SPEC-001572 */
 bool
 empty_limits_and_bottom_histories_keep_the_documented_results() {
   const Variable A(0);

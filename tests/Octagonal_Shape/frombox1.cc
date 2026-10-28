@@ -21,6 +21,59 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include "bdshapeconversionoracle.hh"
+
+namespace Parma_Polyhedra_Library {
+struct Octagonal_Shape_Status_Test_Access {
+  struct Axis {
+    bool lower_infinite;
+    bool upper_infinite;
+    mpq_class lower;
+    mpq_class upper;
+  };
+  template <typename T>
+  static bool matches_box_supports(const Octagonal_Shape<T>& value,
+                                   const std::vector<Axis>& axes) {
+    const dimension_type n = axes.size();
+    if (value.space_dimension() != n || value.marked_empty()) return false;
+    for (dimension_type i = 0; i != 2*n; ++i)
+      for (dimension_type j = 0; j != i + 2 - i % 2; ++j) {
+        if (i == j) continue;
+        // Entry (i,j) denotes sj*x[j/2] - si*x[i/2] <= bound.
+        // Conjugate indices give the doubled unary normal automatically.
+        std::vector<int> normal(n, 0);
+        normal[j/2] += j % 2 ? -1 : 1;
+        normal[i/2] -= i % 2 ? -1 : 1;
+        mpq_class support = 0;
+        bool unbounded = false;
+        for (dimension_type k = 0; k != n; ++k) {
+          const int a = normal[k];
+          if (a == 0) continue;
+          const Axis& axis = axes[k];
+          unbounded |= a > 0 ? axis.upper_infinite : axis.lower_infinite;
+          support += a * (a > 0 ? axis.upper : axis.lower);
+        }
+        const auto& bound = value.matrix[i][j];
+        if (unbounded) {
+          if (!is_plus_infinity(bound)) return false;
+          continue;
+        }
+        const mpq_class expected = BD_Shape_Conversion_Oracle::upper_bound<T>(support);
+        mpq_class actual;
+        if (is_plus_infinity(bound)
+            || assign_r(actual, bound, ROUND_NOT_NEEDED) != V_EQ
+            || actual != expected) {
+          nout << "support entry " << i << ',' << j << ": expected "
+               << expected << ", got " << actual << '\n';
+          return false;
+        }
+      }
+    return value.OK();
+  }
+};
+} // namespace Parma_Polyhedra_Library
+
+
 namespace {
 
 // Universe box.
@@ -233,11 +286,22 @@ fractional_upper_bound_and_fixed_coordinate_survive_box_conversion() {
 
   TOctagonal_Shape oct(box);
 
-  TOctagonal_Shape known_oct(2);
-  known_oct.add_constraint(7*A <= 3);
-  known_oct.add_constraint(2*B == 1);
-
-  bool ok = (oct == known_oct);
+  bool ok;
+  if constexpr (std::is_same<TOctagonal_Shape::coefficient_type_base,
+                             mpq_class>::value) {
+    TOctagonal_Shape known_oct(2);
+    known_oct.add_constraint(7*A <= 3);
+    known_oct.add_constraint(2*B == 1);
+    ok = (oct == known_oct);
+  }
+  else {
+    // Form exact source supports before rounding each complete normal once.
+    // Refining separate rounded unary constraints is a weaker reference.
+    const std::vector<Octagonal_Shape_Status_Test_Access::Axis> axes = {
+      {true, false, 0, mpq_class(3, 7)},
+      {false, false, mpq_class(1, 2), mpq_class(1, 2)}};
+    ok = Octagonal_Shape_Status_Test_Access::matches_box_supports(oct, axes);
+  }
 
   print_constraints(oct, "*** oct(box) ***");
 
@@ -309,14 +373,28 @@ mixed_signed_fractional_singletons_survive_box_conversion() {
 
   TOctagonal_Shape oct(box);
 
-  TOctagonal_Shape known_oct(6);
-  known_oct.add_constraint(3*A == -2);
-  known_oct.add_constraint(4*B == -11);
-  known_oct.add_constraint(3*D == 18);
-  known_oct.add_constraint(7*E == 15);
-  known_oct.add_constraint(7*F == -15);
-
-  bool ok = (oct == known_oct);
+  bool ok;
+  if constexpr (std::is_same<TOctagonal_Shape::coefficient_type_base,
+                             mpq_class>::value) {
+    TOctagonal_Shape known_oct(6);
+    known_oct.add_constraint(3*A == -2);
+    known_oct.add_constraint(4*B == -11);
+    known_oct.add_constraint(3*D == 18);
+    known_oct.add_constraint(7*E == 15);
+    known_oct.add_constraint(7*F == -15);
+    ok = (oct == known_oct);
+  }
+  else {
+    // Form exact source supports before rounding each complete normal once.
+    // Refining separate rounded unary constraints is a weaker reference.
+    const std::vector<Octagonal_Shape_Status_Test_Access::Axis> axes = {
+      {false, false, mpq_class(-2, 3), mpq_class(-2, 3)},
+      {false, false, mpq_class(-11, 4), mpq_class(-11, 4)},
+      {true, true, 0, 0}, {false, false, 6, 6},
+      {false, false, mpq_class(15, 7), mpq_class(15, 7)},
+      {false, false, mpq_class(-15, 7), mpq_class(-15, 7)}};
+    ok = Octagonal_Shape_Status_Test_Access::matches_box_supports(oct, axes);
+  }
 
   print_constraints(oct, "*** oct(box) ***");
 

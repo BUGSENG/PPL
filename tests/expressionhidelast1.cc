@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 namespace {
+/*! @verifies PPL-SPEC-001570 */
 bool
 zero_visible_support_uses_whole_query_sentinel() {
   for (Representation rep : {DENSE, SPARSE}) {

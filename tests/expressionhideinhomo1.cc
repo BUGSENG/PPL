@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 namespace {
+/*! @verifies PPL-SPEC-001569 */
 bool
 hidden_constant_ranges_and_scales() {
   const Variable A(0), B(1);
@@ -45,6 +46,7 @@ hidden_constant_ranges_and_scales() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001569 */
 bool
 implicit_variable_arguments_remain_supported() {
   for (Representation rep : {DENSE, SPARSE}) {

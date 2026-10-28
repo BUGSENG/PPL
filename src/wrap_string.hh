@@ -53,6 +53,7 @@ namespace IO_Operators {
   \return
   The wrapped string.
 */
+/*! @satisfies PPL-SPEC-001577 */
 std::string
 wrap_string(const std::string& src_string,
             unsigned indent_depth,

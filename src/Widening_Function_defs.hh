@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 //! Wraps a widening method into a function object.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001571 */
 template <typename PSET>
 class Parma_Polyhedra_Library::Widening_Function {
 public:
@@ -36,6 +37,7 @@ public:
   typedef void (PSET::* Widening_Method)(const PSET&, unsigned*);
 
   //! Explicit unary constructor.
+  /*! @satisfies PPL-SPEC-001571 */
   explicit
   Widening_Function(Widening_Method wm);
 
@@ -44,6 +46,7 @@ public:
     Computes <CODE>(x.*wm)(y, tp)</CODE>, where \p wm is the widening
     method stored at construction time.
   */
+  /*! @satisfies PPL-SPEC-001571 */
   void operator()(PSET& x, const PSET& y, unsigned* tp = nullptr) const;
 
 private:
@@ -56,6 +59,7 @@ private:
 //! Wraps a limited widening method into a function object.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001572 */
 template <typename PSET, typename CSYS>
 class Parma_Polyhedra_Library::Limited_Widening_Function {
 public:
@@ -72,6 +76,7 @@ public:
     \param cs
     The constraint system limiting the widening.
   */
+  /*! @satisfies PPL-SPEC-001572 */
   Limited_Widening_Function(Limited_Widening_Method lwm,
                             const CSYS& cs);
 
@@ -81,6 +86,7 @@ public:
     are the limited widening method and the constraint system stored
     at construction time.
   */
+  /*! @satisfies PPL-SPEC-001572 */
   void operator()(PSET& x, const PSET& y, unsigned* tp = nullptr) const;
 
 private:
@@ -99,6 +105,7 @@ namespace Parma_Polyhedra_Library {
   \param wm
   The widening method.
 */
+/*! @satisfies PPL-SPEC-001571 */
 template <typename PSET>
 Widening_Function<PSET>
 widen_fun_ref(void (PSET::* wm)(const PSET&, unsigned*));
@@ -113,6 +120,7 @@ widen_fun_ref(void (PSET::* wm)(const PSET&, unsigned*));
   \param cs
   The constraint system limiting the widening.
 */
+/*! @satisfies PPL-SPEC-001572 */
 template <typename PSET, typename CSYS>
 Limited_Widening_Function<PSET, CSYS>
 widen_fun_ref(void (PSET::* lwm)(const PSET&, const CSYS&, unsigned*),
