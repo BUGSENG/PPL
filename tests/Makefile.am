@@ -1758,3 +1758,21 @@ TESTS += generatormetricsspec1
 check_PROGRAMS += generatormetricsspec1
 generatormetricsspec1_SOURCES = generatormetricsspec1.cc
 generatormetricsspec1_LDADD = $(float1_LDADD)
+
+TESTS += floatrepresentationsspec1 assertionsspec1 assertionsreleasespec1
+check_PROGRAMS += floatrepresentationsspec1 assertionsspec1 assertionsreleasespec1
+floatrepresentationsspec1_SOURCES = floatrepresentationsspec1.cc
+floatrepresentationsspec1_LDADD = $(float1_LDADD)
+assertionsspec1_SOURCES = assertionsspec1.cc
+assertionsspec1_LDADD = $(float1_LDADD)
+assertionsreleasespec1_SOURCES = assertionsspec1.cc
+assertionsreleasespec1_CPPFLAGS = $(AM_CPPFLAGS) -DNDEBUG
+assertionsreleasespec1_LDADD = $(float1_LDADD)
+
+TESTS += assertionmacroexpressionspec1 assertionmacroexpressionreleasespec1
+check_PROGRAMS += assertionmacroexpressionspec1 assertionmacroexpressionreleasespec1
+assertionmacroexpressionspec1_SOURCES = assertionmacroexpressionspec1.cc
+assertionmacroexpressionspec1_LDADD = $(float1_LDADD)
+assertionmacroexpressionreleasespec1_SOURCES = assertionmacroexpressionspec1.cc
+assertionmacroexpressionreleasespec1_CPPFLAGS = $(AM_CPPFLAGS) -DNDEBUG
+assertionmacroexpressionreleasespec1_LDADD = $(float1_LDADD)

@@ -26,11 +26,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/*! @satisfies PPL-SPEC-001590 */
 PPL_WEAK_NORETURN void
 PPL::ppl_unreachable() {
   abort();
 }
 
+/*! @satisfies PPL-SPEC-001590 */
 PPL_WEAK_NORETURN void
 PPL::ppl_unreachable_msg(const char* msg,
                          const char* file, unsigned int line,
@@ -40,6 +42,7 @@ PPL::ppl_unreachable_msg(const char* msg,
   abort();
 }
 
+/*! @satisfies PPL-SPEC-001590 */
 PPL_WEAK_NORETURN void
 PPL::ppl_assertion_failed(const char* assertion_text,
                           const char* file, unsigned int line,

@@ -84,6 +84,8 @@ check_quad(const float_ieee754_quad& value, bool nan, int infinity,
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001585
+*/
 bool
 binary128_classification_respects_sign_and_special_encodings() {
   bool ok = true;
@@ -97,6 +99,8 @@ binary128_classification_respects_sign_and_special_encodings() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001585
+*/
 bool
 every_binary128_fraction_bit_distinguishes_nan_from_infinity() {
   // Every fraction bit can distinguish a NaN from an infinity. This also
@@ -954,6 +958,8 @@ bool signed_dyadic_nested_history() {
 // These structures expose unsigned representation fields.  Inspecting them
 // neither requires a native arithmetic type in the format nor reads an
 // inactive union member.
+/*! @verifies PPL-SPEC-001585
+*/
 bool
 raw_half_classification() {
   struct Case {
@@ -1001,6 +1007,8 @@ raw_half_classification() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001589
+*/
 bool
 raw_half_build() {
   struct Case {
@@ -1036,6 +1044,8 @@ raw_half_build() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001587
+*/
 bool
 raw_half_magnitude_neighbors() {
   struct Pair { uint16_t lower; uint16_t upper; };
@@ -1064,6 +1074,9 @@ raw_half_magnitude_neighbors() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001586
+    @verifies PPL-SPEC-001588
+*/
 bool
 raw_half_negation_and_limits() {
   const std::array<uint16_t, 6> words = {{
@@ -1094,6 +1107,8 @@ raw_half_negation_and_limits() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001585
+*/
 bool
 raw_extended_classification() {
   struct Case { uint32_t high; uint64_t low; bool nan; int infinity; int zero; };
@@ -1136,10 +1151,13 @@ raw_extended_classification() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001589
+*/
 bool
 raw_extended_build() {
   struct Case { uint64_t mantissa; int exponent; uint32_t high; };
-  const std::array<Case, 6> cases = {{
+  const std::array<Case, 7> cases = {{
+    {UINT64_C(0), -16383, UINT32_C(0)},
     {UINT64_C(1), -16383, UINT32_C(0)},
     {UINT64_C(0x7fffffffffffffff), -16383, UINT32_C(0)},
     {UINT64_C(0x8000000000000000), -16382, UINT32_C(1)},
@@ -1154,7 +1172,7 @@ raw_extended_build() {
                  &c.mantissa);
       float_intel_double_extended value;
       value.msp = UINT32_C(0xffffffff);
-      value.lsp = 0;
+      value.lsp = UINT64_C(0x123456789abcdef0);
       value.build(negative, mantissa.get_mpz_t(), c.exponent);
       const uint32_t expected_high
         = c.high | (negative ? UINT32_C(0x8000) : UINT32_C(0));
@@ -1166,6 +1184,8 @@ raw_extended_build() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001587
+*/
 bool
 raw_extended_nonunderflow_neighbors() {
   struct Pair { uint32_t low_high; uint64_t low_low;
@@ -1198,6 +1218,9 @@ raw_extended_nonunderflow_neighbors() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001586
+    @verifies PPL-SPEC-001588
+*/
 bool
 raw_extended_negation_and_limits() {
   for (const uint64_t payload : {UINT64_C(0), UINT64_C(1),
@@ -1324,6 +1347,8 @@ raw_ibm_negation_and_limits() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001587
+*/
 bool
 raw_quad_magnitude_neighbors() {
   struct Pair { uint64_t low_high; uint64_t low_low;
@@ -1358,6 +1383,9 @@ raw_quad_magnitude_neighbors() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001586
+    @verifies PPL-SPEC-001588
+*/
 bool
 raw_quad_negation_and_limits() {
   const std::array<Quad_Case, 3> cases = {{
@@ -1390,6 +1418,8 @@ raw_quad_negation_and_limits() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001587
+*/
 bool
 raw_single_double_magnitude_neighbors() {
   for (const bool negative : {false, true}) {
@@ -1426,6 +1456,8 @@ raw_single_double_magnitude_neighbors() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001587
+*/
 bool
 raw_extended_normal_subnormal_boundary() {
   // The least normal magnitude is 2^-16382.  Its predecessor has the
@@ -1450,6 +1482,8 @@ raw_extended_normal_subnormal_boundary() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001585
+*/
 bool
 raw_ieee_signed_zero_and_nonzero_classification() {
   for (bool negative : {false, true}) {
@@ -2093,6 +2127,8 @@ format_finite_hexadecimal_comparison_contract() {
 // Binary64 has an 11-bit exponent and 52-bit trailing significand split
 // across msp/lsp. All-ones exponent is infinite iff all52 payload bits are0;
 // every other payload is NaN, independently of its sign and quiet bit.
+/*! @verifies PPL-SPEC-001585
+*/
 bool binary64_low_word_nan_payloads_are_distinct_from_signed_infinities() {
   for (bool negative : {false, true}) {
     for (unsigned bit = 0; bit != 32; ++bit) {
@@ -2111,6 +2147,8 @@ bool binary64_low_word_nan_payloads_are_distinct_from_signed_infinities() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001585
+*/
 bool binary64_high_word_nan_payloads_preserve_quiet_and_signaling_classes() {
   for (bool negative : {false, true}) {
     for (unsigned bit = 0; bit != 20; ++bit) {
@@ -2125,6 +2163,8 @@ bool binary64_high_word_nan_payloads_preserve_quiet_and_signaling_classes() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001585
+*/
 bool binary64_all_ones_exponents_distinguish_zero_and_nonzero_payloads() {
   for (bool negative : {false, true}) {
     for (uint32_t high : {UINT32_C(0), UINT32_C(1), UINT32_C(0x00080000),
@@ -2144,6 +2184,8 @@ bool binary64_all_ones_exponents_distinguish_zero_and_nonzero_payloads() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001585
+*/
 bool binary64_finite_exponents_ignore_significand_payload_for_nan_classification() {
   for (bool negative : {false, true}) {
     for (uint32_t exponent : {UINT32_C(0), UINT32_C(1), UINT32_C(0x3ff),

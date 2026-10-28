@@ -68,6 +68,8 @@ specifications/cpp/constraints.sdoc \
 specifications/cpp/numeric-protocols.sdoc \
 specifications/cpp/congruences.sdoc \
 specifications/cpp/integer-conversions.sdoc \
+specifications/cpp/binary-float-representations.sdoc \
+specifications/cpp/assertion-helpers.sdoc \
 specifications/cpp/generators.sdoc \
 specifications/cpp/generator-metrics-ordering.sdoc \
 specifications/cpp/floating-conversions.sdoc \

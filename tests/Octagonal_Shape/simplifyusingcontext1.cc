@@ -496,10 +496,9 @@ finite_extrema_limit_representable_empty_input_separators() {
   return true;
 }
 
-/*! @verifies PPL-SPEC-001176 */
+template <typename Raw>
 bool
-precision_boundary_empty_input_separators_preserve_exact_meet() {
-  typedef TOctagonal_Shape::coefficient_type_base Raw;
+octagonal_precision_boundary_empty_input_separators_preserve_exact_meet_for() {
   if constexpr (!std::is_floating_point<Raw>::value) {
     // These native-width boundaries complement the exact-type controls above.
     return true;
@@ -545,6 +544,12 @@ precision_boundary_empty_input_separators_preserve_exact_meet() {
     }
     return true;
   }
+}
+
+/*! @verifies PPL-SPEC-001176 */
+bool
+octagonal_precision_boundary_empty_input_separators_preserve_exact_meet() {
+  return octagonal_precision_boundary_empty_input_separators_preserve_exact_meet_for<TOctagonal_Shape::coefficient_type_base>();
 }
 
 /*!
@@ -764,7 +769,7 @@ BEGIN_MAIN
   DO_TEST(degenerate_self_alias_contexts_preserve_meet);
   DO_TEST(empty_input_finds_unary_difference_or_sum_separator);
   DO_TEST(finite_extrema_limit_representable_empty_input_separators);
-  DO_TEST(precision_boundary_empty_input_separators_preserve_exact_meet);
+  DO_TEST(octagonal_precision_boundary_empty_input_separators_preserve_exact_meet);
   DO_TEST(unsigned_bounds_cannot_represent_negative_separator);
   DO_TEST(universe_context_retains_signed_coherent_facets);
   DO_TEST(universe_context_retains_both_equality_directions);

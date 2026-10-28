@@ -186,6 +186,7 @@ VERIFICATION_CRITERIA: >>>
 Check exact minimum and larger subnormals, fractions below the minimum, their signs, subnormal halfway points, and the pair straddling the largest subnormal and smallest normal value. Establish rational values with integer powers of two and independently compare the returned zero/subnormal endpoints, exact or strict relations and storage flags under all hardware rounding states.
 <<<
 SOURCE: >>>
+``tests/floatrepresentationsspec1.cc``;
 ``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
 ``src/Checked_Number_inlines.hh``; ``tests/floatingconversionspec1.cc``.
 <<<

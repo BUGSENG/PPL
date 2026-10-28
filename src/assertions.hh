@@ -25,13 +25,16 @@ site: http://bugseng.com/products/ppl/ . */
 // The PPL_UNREACHABLE_MSG macro flags a program point as unreachable.
 // Argument `msg_' is added to output when assertions are turned on.
 #if defined(NDEBUG)
+/*! @satisfies PPL-SPEC-001592 */
 #define PPL_UNREACHABLE_MSG(msg_) Parma_Polyhedra_Library::ppl_unreachable()
 #else
+/*! @satisfies PPL-SPEC-001592 */
 #define PPL_UNREACHABLE_MSG(msg_) Parma_Polyhedra_Library:: \
   ppl_unreachable_msg(msg_, __FILE__, __LINE__, __func__)
 #endif
 
 // The PPL_UNREACHABLE macro flags a program point as unreachable.
+/*! @satisfies PPL-SPEC-001592 */
 #define PPL_UNREACHABLE PPL_UNREACHABLE_MSG("unreachable")
 
 // The PPL_ASSERTION_FAILED macro is used to output a message after
@@ -42,9 +45,11 @@ site: http://bugseng.com/products/ppl/ . */
 
 // Helper macro PPL_ASSERT_IMPL_: do not use it directly.
 #if defined(NDEBUG)
+/*! @satisfies PPL-SPEC-001591 */
 #define PPL_ASSERT_IMPL_(cond_) ((void) 0)
 #else
 #define PPL_STRING_(s) #s
+/*! @satisfies PPL-SPEC-001591 */
 #define PPL_ASSERT_IMPL_(cond_) \
   ((cond_) ? (void) 0 : PPL_ASSERTION_FAILED(PPL_STRING_(cond_)))
 #endif
@@ -57,11 +62,13 @@ site: http://bugseng.com/products/ppl/ . */
 // The PPL_ASSERT macro states that Boolean condition cond_ should hold.
 // This is meant to replace uses of C assert().
 #if defined(NDEBUG) || (!PPL_DEBUG_PPL_ASSERT)
+/*! @satisfies PPL-SPEC-001591 */
 #define PPL_ASSERT(cond_) PPL_ASSERT_IMPL_(cond_)
 #else
 // Note: here we have assertions enabled and PPL_DEBUG_PPL_ASSERT is 1.
 // Check if the call to PPL_ASSERT should be replaced by PPL_ASSERT_HEAVY
 // (i.e., if the former may interfere with computational weights).
+/*! @satisfies PPL-SPEC-001591 */
 #define PPL_ASSERT(cond_)                                         \
   do {                                                            \
     typedef Parma_Polyhedra_Library::Weightwatch_Traits W_Traits; \
@@ -76,8 +83,10 @@ site: http://bugseng.com/products/ppl/ . */
 // Macro PPL_ASSERT_HEAVY is meant to be used when the evaluation of
 // the assertion may change computational weights (via WEIGHT_ADD).
 #if defined(NDEBUG)
+/*! @satisfies PPL-SPEC-001591 */
 #define PPL_ASSERT_HEAVY(cond_) PPL_ASSERT_IMPL_(cond_)
 #else
+/*! @satisfies PPL-SPEC-001591 */
 #define PPL_ASSERT_HEAVY(cond_)                                 \
   do {                                                          \
     Parma_Polyhedra_Library::In_Assert guard;                   \
@@ -90,7 +99,9 @@ site: http://bugseng.com/products/ppl/ . */
 // PPL_ASSERT (resp., PPL_ASSERT_HEAVY) when the condition is assumed to
 // hold but it is not under library control (typically, it depends on
 // user provided input).
+/*! @satisfies PPL-SPEC-001591 */
 #define PPL_EXPECT(cond_) PPL_ASSERT(cond_)
+/*! @satisfies PPL-SPEC-001591 */
 #define PPL_EXPECT_HEAVY(cond_) PPL_ASSERT_HEAVY(cond_)
 
 
@@ -143,6 +154,7 @@ namespace Parma_Polyhedra_Library {
   so that their representations will not be affected by the containment check.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001593 */
 template <typename T>
 bool copy_contains(T x_copy, T y_copy) {
   return x_copy.contains(y_copy);

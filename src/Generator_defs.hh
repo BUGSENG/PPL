@@ -980,7 +980,7 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   closure points; for rays or lines, \c false is returned.
 */
 template <typename Temp, typename To>
-bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
+bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const Generator& x,
                                  const Generator& y,
                                  Rounding_Dir dir);

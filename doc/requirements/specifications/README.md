@@ -2484,3 +2484,27 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001581 | Maximum-coordinate distance between generator points |
 | PPL-SPEC-001582 | Generator-distance admission, workspaces and dispatch |
 | PPL-SPEC-001583 | Stored ordering of polyhedral generators |
+
+## C++ binary floating-format representations
+
+[C++ binary floating-format representations](cpp/binary-float-representations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001584 | Binary floating-format fields and numerical metadata |
+| PPL-SPEC-001585 | Classification of raw binary floating encodings |
+| PPL-SPEC-001586 | Raw floating sign inspection and negation |
+| PPL-SPEC-001587 | Adjacent binary floating magnitudes |
+| PPL-SPEC-001588 | Largest finite binary floating magnitude |
+| PPL-SPEC-001589 | Assembly of binary floating fields from an integer significand |
+
+## C++ assertion and diagnostic helpers
+
+[C++ assertion and diagnostic helpers](cpp/assertion-helpers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001590 | Fatal unreachable and assertion diagnostics |
+| PPL-SPEC-001591 | Enabled and disabled assertion evaluation |
+| PPL-SPEC-001592 | Unreachable macro diagnostic selection |
+| PPL-SPEC-001593 | Containment queries on independent value copies |
