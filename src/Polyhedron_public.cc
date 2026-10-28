@@ -2090,12 +2090,14 @@ struct Ruled_Out_Pair {
 };
 
 struct Ruled_Out_Less_Than {
+  /*! @satisfies PPL-SPEC-001344 */
   bool operator()(const Ruled_Out_Pair& x,
                   const Ruled_Out_Pair& y) const {
     return x.num_ruled_out > y.num_ruled_out;
   }
 };
 
+/*! @satisfies PPL-SPEC-001344 */
 /*
   Modifies the vector of pointers \p ineqs_p, setting to 0 those entries
   that point to redundant inequalities or masked equalities.

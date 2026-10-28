@@ -61,7 +61,7 @@ BagnaraHZ05FAC | whole work (background)
 BagnaraHZ10CGTA | Sections 2.1–2.3, Theorems 2.1 and 2.3, Definition 2.2 (closed and NNC generator semantics).
 <<<
 SOURCE: >>>
-``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/cnncconversion1.cc``; ``tests/Polyhedron/constraints1.cc``; ``tests/Polyhedron/generators1.cc``; ``tests/Polyhedron/nncminimize1.cc``; ``tests/polyhedronvaluesspec1.cc``.
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/cnncconversion1.cc``; ``tests/Polyhedron/constraints1.cc``; ``tests/Polyhedron/generators1.cc``; ``tests/Polyhedron/nncminimize1.cc``; ``tests/polyhedronvaluesspec1.cc``; ``tests/descriptorequalityspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

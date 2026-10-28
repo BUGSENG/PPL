@@ -34,6 +34,8 @@ namespace Implementation {
 
 namespace Shape_Congruence_Queries {
 
+/*! @satisfies PPL-SPEC-001068
+    @satisfies PPL-SPEC-001158 */
 inline Poly_Con_Relation
 empty_relation() {
   return Poly_Con_Relation::is_disjoint()
@@ -41,6 +43,8 @@ empty_relation() {
     && Poly_Con_Relation::saturates();
 }
 
+/*! @satisfies PPL-SPEC-001068
+    @satisfies PPL-SPEC-001158 */
 inline Poly_Con_Relation
 constant_relation(const Coefficient& value, const Coefficient& modulus) {
   return value % modulus == 0
@@ -48,6 +52,8 @@ constant_relation(const Coefficient& value, const Coefficient& modulus) {
     : Poly_Con_Relation::is_disjoint();
 }
 
+/*! @satisfies PPL-SPEC-001068
+    @satisfies PPL-SPEC-001158 */
 inline Poly_Con_Relation
 bounded_relation(const Coefficient& min_numer, const Coefficient& min_denom,
                  const Coefficient& max_numer, const Coefficient& max_denom,
@@ -115,6 +121,8 @@ has_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001068
+    @satisfies PPL-SPEC-001158 */
 // The caller supplies a nonempty closed cache, strongly closed for octagons.
 // Both native endpoints are exact when a feasible potential attains each.
 // Rounded construction is only a candidate: its inequalities are certified.
@@ -203,6 +211,8 @@ cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001068
+    @satisfies PPL-SPEC-001158 */
 template <typename Shape>
 Poly_Con_Relation
 mip_relation(const Shape& shape, const Linear_Expression& expr,

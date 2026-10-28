@@ -116,6 +116,8 @@ Bit_Matrix::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();
 }
 
+/*! @satisfies PPL-SPEC-000468
+    @satisfies PPL-SPEC-000469 */
 inline bool
 Bit_Matrix::Bit_Row_Less_Than::
 operator()(const Bit_Row& x, const Bit_Row& y) const {

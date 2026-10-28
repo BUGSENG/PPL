@@ -597,6 +597,7 @@ Linear_Expression
   impl->linear_combine_lax(*y.impl, c1, c2);
 }
 
+/*! @satisfies PPL-SPEC-001645 */
 inline int
 compare(const Linear_Expression& x, const Linear_Expression& y) {
   return x.impl->compare(*y.impl);

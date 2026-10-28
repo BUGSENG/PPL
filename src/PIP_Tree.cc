@@ -42,15 +42,21 @@ namespace {
 // should be using a std::unique_ptr as soon as switching to C++11).
 template <typename T>
 struct Safe_Ptr {
+  /*! @satisfies PPL-SPEC-001499 */
   explicit Safe_Ptr(T* ptr) : raw(ptr) {}
+  /*! @satisfies PPL-SPEC-001499 */
   void release() { raw = nullptr; }
+  /*! @satisfies PPL-SPEC-001499 */
   void release_and_reset(T* ptr) { raw = ptr; }
+  /*! @satisfies PPL-SPEC-001499 */
   T* get() { return raw; }
+  /*! @satisfies PPL-SPEC-001499 */
   T* get_and_release() {
     T* result = raw;
     raw = nullptr;
     return result;
   }
+  /*! @satisfies PPL-SPEC-001499 */
   ~Safe_Ptr() { delete raw; }
 private:
   T* raw;
@@ -60,6 +66,7 @@ private:
 
 typedef Safe_Ptr<PIP_Tree_Node> Safe_Node;
 
+/*! @satisfies PPL-SPEC-001489 */
 //! Assigns to \p x the positive remainder of the division of \p y by \p z.
 inline void
 pos_rem_assign(Coefficient& x,
@@ -73,10 +80,12 @@ pos_rem_assign(Coefficient& x,
 
 class Add_Mul_Assign_Row_Helper1 {
 public:
+  /*! @satisfies PPL-SPEC-001489 */
   Add_Mul_Assign_Row_Helper1(Coefficient_traits::const_reference coeff)
     : c(coeff) {
   }
 
+  /*! @satisfies PPL-SPEC-001489 */
   void
   operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
     add_mul_assign(x, c, y);
@@ -87,6 +96,7 @@ private:
 }; // class Add_Mul_Assign_Row_Helper1
 
 
+/*! @satisfies PPL-SPEC-001489 */
 // Compute x += c * y
 inline void
 add_mul_assign_row(PIP_Tree_Node::Row& x,
@@ -100,12 +110,14 @@ add_mul_assign_row(PIP_Tree_Node::Row& x,
 
 
 struct Sub_Assign_Helper1 {
+  /*! @satisfies PPL-SPEC-001489 */
   void
   operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
     x -= y;
   }
 }; // struct Sub_Assign_Helper1
 
+/*! @satisfies PPL-SPEC-001489 */
 // Compute x -= y
 inline void
 sub_assign(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
@@ -115,6 +127,7 @@ sub_assign(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_ADD_MUL(10, x.size());
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 // Merge constraint system to a matrix-form context such as x = x U y
 void
 merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
@@ -166,7 +179,7 @@ merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
 
 #if PPL_USE_SPARSE_MATRIX
 
-// Assigns to row x the negation of row y.
+/*! Assigns to row x the negation of row y. @satisfies PPL-SPEC-001489 */
 inline void
 neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
@@ -180,6 +193,7 @@ neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
 
 #else // !PPL_USE_SPARSE_MATRIX
 
+/*! @satisfies PPL-SPEC-001489 */
 inline void
 neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
@@ -191,6 +205,7 @@ neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
 
 #endif // !PPL_USE_SPARSE_MATRIX
 
+/*! @satisfies PPL-SPEC-001489 */
 // Given context row \p y and denominator \p denom,
 // to be interpreted as expression expr = y / denom,
 // assigns to context row \p x a new value such that
@@ -216,6 +231,7 @@ complement_assign(PIP_Tree_Node::Row& x,
   }
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 // Add to `context' the columns for new artificial parameters.
 inline void
 add_artificial_parameters(Matrix<PIP_Tree_Node::Row>& context,
@@ -225,6 +241,7 @@ add_artificial_parameters(Matrix<PIP_Tree_Node::Row>& context,
   }
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 // Add to `params' the indices of new artificial parameters.
 inline void
 add_artificial_parameters(Variables_Set& params,
@@ -235,6 +252,7 @@ add_artificial_parameters(Variables_Set& params,
   }
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 // Update `context', `params' and `space_dim' to account for
 // the addition of the new artificial parameters.
 inline void
@@ -247,6 +265,7 @@ add_artificial_parameters(Matrix<PIP_Tree_Node::Row>& context,
   space_dim += num_art_params;
 }
 
+/*! @satisfies PPL-SPEC-001646 */
 /* Compares two columns lexicographically in a revised simplex tableau:
   - returns true if
     <CODE>
@@ -366,6 +385,7 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
   PPL_UNREACHABLE;
 }
 
+/*! @satisfies PPL-SPEC-001491 */
 /* Find the column j in revised simplex tableau such that
   - j is in candidates
   - (column j) / pivot_row[j] is lexico-minimal
@@ -489,6 +509,7 @@ find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
   }
 }
 
+/*! @satisfies PPL-SPEC-001491 */
 /* Find the column j in revised simplex tableau such that
   - pivot_row[j] is positive;
   - (column j) / pivot_row[j] is lexico-minimal.
@@ -532,6 +553,7 @@ find_lexico_minimal_column(const Matrix<PIP_Tree_Node::Row>& tableau,
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 // Computes into gcd the GCD of gcd and all coefficients in [first, last).
 template <typename Iter>
 void
@@ -556,6 +578,7 @@ gcd_assign_iter(Coefficient& gcd, Iter first, Iter last) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 // Simplify row by exploiting variable integrality.
 void
 integral_simplification(PIP_Tree_Node::Row& row) {
@@ -584,6 +607,7 @@ integral_simplification(PIP_Tree_Node::Row& row) {
   row.normalize();
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 // Divide all coefficients in row x and denominator y by their GCD.
 void
 row_normalize(PIP_Tree_Node::Row& x, Coefficient& denom) {
@@ -615,6 +639,7 @@ struct compatibility_check_find_pivot_in_set_data {
   Coefficient value;
 };
 
+/*! @satisfies PPL-SPEC-001491 */
 void
 compatibility_check_find_pivot_in_set(
     std::vector<std::pair<dimension_type,
@@ -782,6 +807,7 @@ compatibility_check_find_pivot_in_set(
   }
 }
 
+/*! @satisfies PPL-SPEC-001491 */
 // Returns false if there is not a positive pivot candidate.
 // Otherwise, it sets pi, pj to the coordinates of the pivot in s.
 bool
@@ -888,12 +914,14 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
 
 namespace IO_Operators {
 
+/*! @satisfies PPL-SPEC-001505 */
 std::ostream&
 operator<<(std::ostream& os, const PIP_Tree_Node& x) {
   x.print(os);
   return os;
 }
 
+/*! @satisfies PPL-SPEC-001505 */
 std::ostream&
 operator<<(std::ostream& os, const PIP_Tree_Node::Artificial_Parameter& x) {
   const Linear_Expression& expr = static_cast<const Linear_Expression&>(x);
@@ -1673,6 +1701,7 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
 }
 
 
+/*! @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node::Tableau::normalize() {
   if (denom == 1) {
@@ -1733,6 +1762,7 @@ PIP_Solution_Node::Tableau::normalize() {
   exact_div_assign(denom, denom, gcd);
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node::Tableau::scale(Coefficient_traits::const_reference ratio) {
   WEIGHT_BEGIN();
@@ -1751,6 +1781,7 @@ PIP_Solution_Node::Tableau::scale(Coefficient_traits::const_reference ratio) {
   denom *= ratio;
 }
 
+/*! @satisfies PPL-SPEC-001491 */
 bool
 PIP_Solution_Node::Tableau
 ::is_better_pivot(const std::vector<dimension_type>& var_mapping,

@@ -69,6 +69,7 @@ specifications/cpp/constraints.sdoc \
 specifications/cpp/numeric-protocols.sdoc \
 specifications/cpp/numerical-helpers.sdoc \
 specifications/cpp/scalar-support.sdoc \
+specifications/cpp/domain-support.sdoc \
 specifications/cpp/congruences.sdoc \
 specifications/cpp/integer-conversions.sdoc \
 specifications/cpp/binary-float-representations.sdoc \

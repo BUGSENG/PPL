@@ -1739,6 +1739,7 @@ struct Ruled_Out_Pair {
 };
 
 struct Ruled_Out_Less_Than {
+  /*! @satisfies PPL-SPEC-001285 */
   bool operator()(const Ruled_Out_Pair& x,
                   const Ruled_Out_Pair& y) const {
     return x.num_ruled_out > y.num_ruled_out;

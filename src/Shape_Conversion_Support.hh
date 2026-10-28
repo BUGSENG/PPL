@@ -117,6 +117,8 @@ public:
     }
   }
 
+  /*! @satisfies PPL-SPEC-001075
+      @satisfies PPL-SPEC-001165 */
   bool empty() const {
     return generators.empty();
   }

@@ -29,6 +29,7 @@ namespace Implementation {
 
 namespace Termination {
 
+/*! @satisfies PPL-SPEC-001506 */
 void
 assign_all_inequalities_approximation(const Constraint_System& cs_in,
                                       Constraint_System& cs_out) {
@@ -61,6 +62,7 @@ assign_all_inequalities_approximation(const Constraint_System& cs_in,
   }
 }
 
+/*! @satisfies PPL-SPEC-001506 */
 template <>
 void
 assign_all_inequalities_approximation(const C_Polyhedron& ph,
@@ -89,12 +91,16 @@ assign_all_inequalities_approximation(const C_Polyhedron& ph,
   }
 }
 
+/*! @satisfies PPL-SPEC-001509
+    @satisfies PPL-SPEC-001513 */
 bool
 strict_constraints_are_satisfiable(const Constraint_System& cs) {
   PPL_ASSERT(cs.has_strict_inequalities());
   return !NNC_Polyhedron(cs).is_empty();
 }
 
+/*! @satisfies PPL-SPEC-001509
+    @satisfies PPL-SPEC-001510 */
 /*! \brief
   Fill the constraint system(s) for the application of the
   Mesnard and Serebrenik improved termination tests.
@@ -237,6 +243,7 @@ fill_constraint_systems_MS(const Constraint_System& cs,
 #endif
 }
 
+/*! @satisfies PPL-SPEC-001513 */
 /*! \brief
   Fill the constraint system(s) for the application of the
   Podelski and Rybalchenko improved termination tests.
@@ -431,6 +438,7 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
   }
 }
 
+/*! @satisfies PPL-SPEC-001513 */
 static void
 fill_constraint_system_PR_original(const Constraint_System& cs,
                                    Constraint_System& cs_out,
@@ -488,6 +496,7 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
   }
 }
 
+/*! @satisfies PPL-SPEC-001507 */
 bool
 termination_test_MS(const Constraint_System& cs) {
   Constraint_System cs_mip;
@@ -497,6 +506,7 @@ termination_test_MS(const Constraint_System& cs) {
   return mip.is_satisfiable();
 }
 
+/*! @satisfies PPL-SPEC-001508 */
 bool
 one_affine_ranking_function_MS(const Constraint_System& cs, Generator& mu) {
   Constraint_System cs_mip;
@@ -514,6 +524,8 @@ one_affine_ranking_function_MS(const Constraint_System& cs, Generator& mu) {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001509
+    @satisfies PPL-SPEC-001510 */
 static bool
 origin_satisfies_constraints_MS(const Constraint_System& cs) {
   PPL_ASSERT(!cs.has_strict_inequalities());
@@ -527,12 +539,14 @@ origin_satisfies_constraints_MS(const Constraint_System& cs) {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001509 */
 void
 all_affine_ranking_functions_MS(const Constraint_System& cs,
                                 C_Polyhedron& mu_space) {
   all_affine_ranking_functions_MS(cs, mu_space, false);
 }
 
+/*! @satisfies PPL-SPEC-001509 */
 void
 all_affine_ranking_functions_MS(const Constraint_System& cs,
                                 C_Polyhedron& mu_space,
@@ -585,6 +599,8 @@ all_affine_ranking_functions_MS(const Constraint_System& cs,
   mu_space.m_swap(ph1);
 }
 
+/*! @satisfies PPL-SPEC-001509
+    @satisfies PPL-SPEC-001510 */
 static bool
 contains_origin_MS(const C_Polyhedron& ph) {
   if (ph.space_dimension() != 0) {
@@ -619,6 +635,7 @@ contains_origin_MS(const C_Polyhedron& ph) {
   return origin_satisfies_constraints_MS(ph.constraints());
 }
 
+/*! @satisfies PPL-SPEC-001510 */
 void
 all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                       C_Polyhedron& decreasing_mu_space,
@@ -627,6 +644,7 @@ all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                         bounded_mu_space, false);
 }
 
+/*! @satisfies PPL-SPEC-001510 */
 void
 all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                       C_Polyhedron& decreasing_mu_space,
@@ -674,6 +692,7 @@ all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
   bounded_mu_space.m_swap(ph2);
 }
 
+/*! @satisfies PPL-SPEC-001511 */
 bool
 termination_test_PR_original(const Constraint_System& cs) {
   PPL_ASSERT(cs.space_dimension() % 2 == 0);
@@ -689,6 +708,7 @@ termination_test_PR_original(const Constraint_System& cs) {
   return mip.is_satisfiable();
 }
 
+/*! @satisfies PPL-SPEC-001511 */
 bool
 termination_test_PR(const Constraint_System& cs_before,
                     const Constraint_System& cs_after) {
@@ -720,6 +740,7 @@ termination_test_PR(const Constraint_System& cs_before,
   return mip.is_satisfiable();
 }
 
+/*! @satisfies PPL-SPEC-001512 */
 bool
 one_affine_ranking_function_PR(const Constraint_System& cs_before,
                                const Constraint_System& cs_after,
@@ -728,12 +749,14 @@ one_affine_ranking_function_PR(const Constraint_System& cs_before,
     ::one_affine_ranking_function_PR(cs_before, cs_after, mu);
 }
 
+/*! @satisfies PPL-SPEC-001512 */
 bool
 one_affine_ranking_function_PR_original(const Constraint_System& cs,
                                         Generator& mu) {
   return Termination_Helpers::one_affine_ranking_function_PR_original(cs, mu);
 }
 
+/*! @satisfies PPL-SPEC-001513 */
 void
 all_affine_ranking_functions_PR(const Constraint_System& cs_before,
                                 const Constraint_System& cs_after,
@@ -742,6 +765,7 @@ all_affine_ranking_functions_PR(const Constraint_System& cs_before,
                                                        mu_space);
 }
 
+/*! @satisfies PPL-SPEC-001513 */
 void
 all_affine_ranking_functions_PR_original(const Constraint_System& cs,
                                          NNC_Polyhedron& mu_space) {
@@ -752,6 +776,7 @@ all_affine_ranking_functions_PR_original(const Constraint_System& cs,
 
 } // namespace Implementation
 
+/*! @satisfies PPL-SPEC-001512 */
 bool
 Termination_Helpers
 ::one_affine_ranking_function_PR(const Constraint_System& cs_before,
@@ -812,6 +837,7 @@ Termination_Helpers
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001512 */
 bool
 Termination_Helpers
 ::one_affine_ranking_function_PR_original(const Constraint_System& cs,
@@ -861,6 +887,7 @@ Termination_Helpers
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001513 */
 void
 Termination_Helpers
 ::all_affine_ranking_functions_PR(const Constraint_System& cs_before,
@@ -954,6 +981,7 @@ Termination_Helpers
   }
 }
 
+/*! @satisfies PPL-SPEC-001513 */
 void
 Termination_Helpers
 ::all_affine_ranking_functions_PR_original(const Constraint_System& cs,

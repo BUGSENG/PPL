@@ -680,6 +680,7 @@ operator!=(const Linear_System<Row>& x, const Linear_System<Row>& y) {
   return !(x == y);
 }
 
+/*! @satisfies PPL-SPEC-000419 */
 template <typename Row>
 inline bool
 Linear_System<Row>::Row_Less_Than::operator()(const Row& x,
@@ -687,6 +688,7 @@ Linear_System<Row>::Row_Less_Than::operator()(const Row& x,
   return compare(x, y) < 0;
 }
 
+/*! @satisfies PPL-SPEC-000420 */
 template <typename Row>
 inline
 Linear_System<Row>::Unique_Compare
@@ -695,6 +697,7 @@ Linear_System<Row>::Unique_Compare
   : container(cont), base_index(base) {
 }
 
+/*! @satisfies PPL-SPEC-000420 */
 template <typename Row>
 inline bool
 Linear_System<Row>::Unique_Compare

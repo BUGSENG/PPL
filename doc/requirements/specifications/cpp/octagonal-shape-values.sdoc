@@ -1214,7 +1214,7 @@ SOURCE: >>>
 ``tests/octagonalshapevaluespublic1.cc``;
 ``tests/Octagonal_Shape/relatwithcons2.cc``;
 ``tests/Octagonal_Shape/relatwithcons3.cc``;
-``tests/Octagonal_Shape/semanticqueries1.cc``.
+``tests/Octagonal_Shape/semanticqueries1.cc``; ``tests/shapequerycertificatespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

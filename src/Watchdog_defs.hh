@@ -50,6 +50,7 @@ extern "C" void PPL_handle_timeout(int signum);
 
 struct Watchdog_Traits {
   typedef Implementation::Watchdog::Time Threshold;
+  /*! @satisfies PPL-SPEC-000876 */
   static bool less_than(const Threshold& a, const Threshold& b) {
     return a < b;
   }

@@ -455,6 +455,7 @@ Polyhedron::drop_some_non_integer_points(const Variables_Set& vars,
 
 namespace Interfaces {
 
+/*! @satisfies PPL-SPEC-001316 */
 inline bool
 is_necessarily_closed_for_interfaces(const Polyhedron& ph) {
   return ph.is_necessarily_closed();

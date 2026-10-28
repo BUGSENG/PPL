@@ -63,6 +63,7 @@ struct Universe_Fill_Is_Safe
                                Interval_Info_Bitset<T, Policy> > >::value> {
 };
 
+/*! @satisfies PPL-SPEC-000952 */
 template <typename ITV>
 std::vector<ITV>
 make_sequence(dimension_type n, Degenerate_Element kind = UNIVERSE) {

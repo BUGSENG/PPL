@@ -24,6 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/*! @satisfies PPL-SPEC-001016
+    @satisfies PPL-SPEC-001018
+    @satisfies PPL-SPEC-001044 */
 bool
 PPL::Box_Helpers::extract_interval_constraint(const Constraint& c,
                                               dimension_type& c_num_vars,
@@ -42,6 +45,9 @@ PPL::Box_Helpers::extract_interval_constraint(const Constraint& c,
   return c.expression().all_zeroes(c_only_var + 2, c.space_dimension() + 1);
 }
 
+/*! @satisfies PPL-SPEC-001017
+    @satisfies PPL-SPEC-001019
+    @satisfies PPL-SPEC-001045 */
 bool
 PPL::Box_Helpers::extract_interval_congruence(const Congruence& cg,
                                               dimension_type& cg_num_vars,

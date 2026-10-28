@@ -209,7 +209,7 @@ VERIFICATION_CRITERIA: >>>
 Clone nested true/false subtrees, destroy source or copies in valid ownership order, rebind compatible owners and inject failures during child copying.
 <<<
 SOURCE: >>>
-``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem3.cc``.
+``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem3.cc``; ``tests/pipcolumnsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -24,22 +24,26 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001499 */
 inline
 PIP_Solution_Node::Tableau::Tableau()
   : s(), t(), denom(1) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001499 */
 inline
 PIP_Solution_Node::Tableau::Tableau(const Tableau& y)
   : s(y.s), t(y.t), denom(y.denom) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001499 */
 inline
 PIP_Solution_Node::Tableau::~Tableau() {
 }
 
+/*! @satisfies PPL-SPEC-001489 */
 inline Coefficient_traits::const_reference
 PIP_Solution_Node::Tableau::denominator() const {
   return denom;

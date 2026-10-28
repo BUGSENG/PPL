@@ -391,11 +391,13 @@ Constraint_System
   sys.add_universe_rows_and_space_dimensions(n);
 }
 
+/*! @satisfies PPL-SPEC-001645 */
 inline bool
 operator==(const Constraint_System& x, const Constraint_System& y) {
   return x.sys == y.sys;
 }
 
+/*! @satisfies PPL-SPEC-001645 */
 inline bool
 operator!=(const Constraint_System& x, const Constraint_System& y) {
   return !(x == y);

@@ -1072,7 +1072,7 @@ SOURCE: >>>
 ``tests/BD_Shape/relations2.cc``;
 ``tests/BD_Shape/relations3.cc``;
 ``tests/BD_Shape/relations4.cc``;
-``tests/BD_Shape/semanticqueries1.cc``.
+``tests/BD_Shape/semanticqueries1.cc``; ``tests/shapequerycertificatespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

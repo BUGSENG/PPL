@@ -544,6 +544,7 @@ void Constraints_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001440 */
 /* Auxiliary procedure for the Congruences_Reduction() method.
    If more than one hyperplane defined by congruence cg intersect
    d2, then d1 and d2 are unchanged; if exactly one intersects d2, then

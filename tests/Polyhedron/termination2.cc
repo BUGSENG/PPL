@@ -1211,7 +1211,42 @@ direct_ms_empty_relation_with_line_of_slopes() {
 
 } // namespace
 
+/*! @verifies PPL-SPEC-001509
+    @verifies PPL-SPEC-001510 */
+bool direct_ms_helper_preserves_vacuity_on_empty_transitions() {
+  const Variable after(0);
+  Constraint_System transition;
+  transition.insert(after>=1);transition.insert(after<=0);
+  transition.set_space_dimension(2);
+  const Constraint_System saved(transition);
+  C_Polyhedron decreasing(3,EMPTY),bounded(3,EMPTY);
+  Implementation::Termination::all_affine_quasi_ranking_functions_MS(
+    transition,decreasing,bounded);
+  if (decreasing.space_dimension()!=2 || bounded.space_dimension()!=2
+      || !decreasing.is_universe() || !bounded.is_universe() || transition!=saved)
+    return false;
+  // A decreasing first coordinate and a stuttering second coordinate leave
+  // the second slope free in the decreasing space, while no state is bounded.
+  const Variable next_a(0),next_b(1),before_a(2),before_b(3);
+  Constraint_System nonempty;
+  nonempty.insert(before_a-next_a>=1);
+  nonempty.insert(next_b-before_b>=0);
+  nonempty.insert(before_b-next_b>=0);
+  const Constraint_System saved_nonempty(nonempty);
+  Implementation::Termination::all_affine_quasi_ranking_functions_MS(
+    nonempty,decreasing,bounded);
+  C_Polyhedron expected_decreasing(3);
+  expected_decreasing.add_constraint(Variable(0)>=1);
+  C_Polyhedron expected_bounded(3);
+  expected_bounded.add_constraint(Variable(0)==0);
+  expected_bounded.add_constraint(Variable(1)==0);
+  expected_bounded.add_constraint(Variable(2)>=0);
+  return decreasing==expected_decreasing && bounded==expected_bounded
+    && nonempty==saved_nonempty;
+}
+
 BEGIN_MAIN
+  DO_TEST(direct_ms_helper_preserves_vacuity_on_empty_transitions);
   DO_TEST(universal_transition_has_no_termination_proof);
   DO_TEST(empty_transition_terminates_vacuously);
   DO_TEST(empty_post_relation_terminates_vacuously);

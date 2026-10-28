@@ -265,11 +265,13 @@ Generator_System::insert_pending(const Generator_System& r) {
   sys.insert_pending(r.sys);
 }
 
+/*! @satisfies PPL-SPEC-001645 */
 inline bool
 operator==(const Generator_System& x, const Generator_System& y) {
   return x.sys == y.sys;
 }
 
+/*! @satisfies PPL-SPEC-001645 */
 inline bool
 operator!=(const Generator_System& x, const Generator_System& y) {
   return !(x == y);

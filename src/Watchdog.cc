@@ -89,11 +89,14 @@ struct sigaction previous_signal_action;
 // Avoid extreme kernel timer conversions by using bounded checkpoints.
 constexpr long maximum_timer_seconds = 24L * 60 * 60;
 
+/*! @satisfies PPL-SPEC-000887
+    @satisfies PPL-SPEC-000888 */
 void
 throw_syscall_error(const char* syscall_name, int error = errno) {
   throw std::runtime_error(std::string(syscall_name) + ": " + strerror(error));
 }
 
+/*! @satisfies PPL-SPEC-000887 */
 template <typename Interval>
 bool
 valid_timer_interval(const Interval& interval) noexcept {
@@ -108,6 +111,7 @@ valid_timer_interval(const Interval& interval) noexcept {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-000887 */
 void
 my_getitimer(int which, struct itimerval* value) {
   if (getitimer(which, value) != 0) {
@@ -118,6 +122,8 @@ my_getitimer(int which, struct itimerval* value) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000878
+    @satisfies PPL-SPEC-000880 */
 void
 my_setitimer(int which,
              const struct itimerval* value, struct itimerval* old_value) {
@@ -126,6 +132,9 @@ my_setitimer(int which,
   }
 }
 
+/*! @satisfies PPL-SPEC-000877
+    @satisfies PPL-SPEC-000880
+    @satisfies PPL-SPEC-000886 */
 bool
 try_setitimer(const PPL::Implementation::Watchdog::Time& time,
               PPL::Implementation::Watchdog::Time& armed_time) noexcept {
@@ -150,6 +159,8 @@ try_setitimer(const PPL::Implementation::Watchdog::Time& time,
   return true;
 }
 
+/*! @satisfies PPL-SPEC-000888
+    @satisfies PPL-SPEC-000889 */
 void
 my_sigaction(int signum,
              const struct sigaction* act, struct sigaction* old_action) {

@@ -67,6 +67,7 @@ OR_Matrix<T>::Pseudo_Row<U>::Pseudo_Row()
 {
 }
 
+/*! @satisfies PPL-SPEC-000778 */
 template <typename T>
 template <typename U>
 inline

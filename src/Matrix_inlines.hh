@@ -193,6 +193,7 @@ Matrix<Row>::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();
 }
 
+/*! @satisfies PPL-SPEC-000363 */
 template <typename Row>
 inline void
 swap(Matrix<Row>& x, Matrix<Row>& y) {

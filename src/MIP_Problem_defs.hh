@@ -771,6 +771,8 @@ private:
     MIP_Problem& lp;
     Variables_Set i_vars;
 
+    /*! @satisfies PPL-SPEC-001475
+        @satisfies PPL-SPEC-001476 */
     RAII_Temporary_Real_Relaxation(MIP_Problem& mip)
       : lp(mip), i_vars() {
       // Turn mip into an LP problem (saving i_variables in i_vars).
@@ -778,6 +780,8 @@ private:
       swap(i_vars, lp.i_variables);
     }
 
+    /*! @satisfies PPL-SPEC-001475
+        @satisfies PPL-SPEC-001476 */
     ~RAII_Temporary_Real_Relaxation() {
       // Restore the original set of integer variables.
       using std::swap;

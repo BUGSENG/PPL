@@ -36,6 +36,7 @@ struct Wrap_Dim_Translations {
   Variable var;
   Coefficient first_quadrant;
   Coefficient last_quadrant;
+  /*! @satisfies PPL-SPEC-001225 */
   Wrap_Dim_Translations(Variable v,
                         Coefficient_traits::const_reference f,
                         Coefficient_traits::const_reference l)

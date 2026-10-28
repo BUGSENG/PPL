@@ -160,6 +160,7 @@ void
 assign_all_inequalities_approximation(const Constraint_System& cs_in,
                                       Constraint_System& cs_out);
 
+/*! @satisfies PPL-SPEC-001506 */
 // Sufficient certificate that every old tuple admits a new tuple.
 // Distinct single-variable rows can be solved independently, including
 // strict inequalities; the iterator omits tautologies.
@@ -195,6 +196,7 @@ after_constraints_are_surjective_MS(const Constraint_System& cs,
 bool
 strict_constraints_are_satisfiable(const Constraint_System& cs);
 
+/*! @satisfies PPL-SPEC-001506 */
 template <typename PSET>
 inline void
 assign_all_inequalities_approximation(const PSET& pset,
@@ -264,6 +266,7 @@ all_affine_ranking_functions_PR_original(const Constraint_System& cs,
 
 } // namespace Implementation
 
+/*! @satisfies PPL-SPEC-001506 */
 template <typename PSET>
 bool
 Termination_Helpers
@@ -315,6 +318,7 @@ Termination_Helpers
   return transition_is_nonempty;
 }
 
+/*! @satisfies PPL-SPEC-001506 */
 template <typename PSET>
 void
 Termination_Helpers

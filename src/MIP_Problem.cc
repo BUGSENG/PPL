@@ -990,6 +990,7 @@ namespace {
 // controlled floating point rounding is not available (even if the
 // rounding mode would be set to ROUND_IGNORE).
 
+/*! @satisfies PPL-SPEC-001480 */
 inline void
 assign(double& d, PPL::Coefficient_traits::const_reference c) {
 #ifdef PPL_GMP_INTEGERS

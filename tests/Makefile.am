@@ -1838,3 +1838,15 @@ TESTS += scalaradapterspreinit1
 check_PROGRAMS += scalaradapterspreinit1
 scalaradapterspreinit1_SOURCES = scalaradapterspreinit1.cc
 scalaradapterspreinit1_LDADD = $(fpu1_LDADD)
+
+TESTS += descriptorequalityspec1 pipcolumnsspec1
+check_PROGRAMS += descriptorequalityspec1 pipcolumnsspec1
+descriptorequalityspec1_SOURCES = descriptorequalityspec1.cc
+descriptorequalityspec1_LDADD = $(float1_LDADD)
+pipcolumnsspec1_SOURCES = pipcolumnsspec1.cc
+pipcolumnsspec1_LDADD = $(float1_LDADD)
+
+TESTS += shapequerycertificatespec1
+check_PROGRAMS += shapequerycertificatespec1
+shapequerycertificatespec1_SOURCES = shapequerycertificatespec1.cc
+shapequerycertificatespec1_LDADD = $(float1_LDADD)
