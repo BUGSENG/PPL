@@ -119,6 +119,7 @@ bool every_cached_format() {
 }
 
 /*! @verifies PPL-SPEC-001013 Exercises the owning floating-expression interface. */
+/*! @verifies PPL-SPEC-001594 */
 bool cache_contracts() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
@@ -466,11 +467,22 @@ propagation_geometry(const FP_Interval_Abstract_Store& result,
   if (result.space_dimension() != dim || !result.OK()) {
     return false;
   }
-  const NNC_Polyhedron actual(result);
-  const NNC_Polyhedron original(input);
+  // Exact floating endpoints can need more coefficient bits than the
+  // configured integer type.  Keep the comparisons in GMP rationals.
+  const Rational_Box actual(result);
+  const Rational_Box original(input);
+  const Rational_Box exact_projection(projection);
+  const Rational_Box exact_envelope(envelope);
+  // These literal projections and envelopes are Cartesian.  Check this
+  // before using their interval hulls in an equivalent inclusion test.
+  if (NNC_Polyhedron(exact_projection) != projection
+      || NNC_Polyhedron(exact_envelope) != envelope) {
+    return false;
+  }
   return actual.OK() && actual.space_dimension() == dim
-    && actual.contains(projection) && original.contains(actual)
-    && envelope.contains(actual) && (!exact_result || actual == projection);
+    && actual.contains(exact_projection) && original.contains(actual)
+    && exact_envelope.contains(actual)
+    && (!exact_result || actual == exact_projection);
 }
 
 bool
@@ -640,6 +652,8 @@ floating_contributor_propagation() {
   return ok;
 }
 
+#if PPL_COEFFICIENT_BITS == 0
+// These overflow fixtures need integer coefficients beyond native FP range.
 bool
 floating_overflow_propagation() {
   typedef FP_Interval::boundary_type Boundary;
@@ -692,6 +706,7 @@ floating_overflow_propagation() {
   }
   return ok;
 }
+#endif
 
 bool
 floating_coupled_equality_propagation() {
@@ -749,6 +764,7 @@ floating_coupled_equality_propagation() {
   return ok;
 }
 
+#if PPL_COEFFICIENT_BITS == 0
 bool
 floating_large_rhs_propagation() {
   typedef FP_Interval::boundary_type Boundary;
@@ -867,6 +883,8 @@ floating_finite_product_propagation() {
   }
   return ok;
 }
+
+#endif
 
 
 // Availability is legitimate external-analyzer information, not an exception
@@ -1377,10 +1395,15 @@ BEGIN_MAIN
   DO_TEST(complete_store_join);
   DO_TEST(floating_equality_propagation);
   DO_TEST(floating_contributor_propagation);
+
+#if PPL_COEFFICIENT_BITS == 0
   DO_TEST(floating_overflow_propagation);
+#endif
   DO_TEST(floating_coupled_equality_propagation);
+#if PPL_COEFFICIENT_BITS == 0
   DO_TEST(floating_large_rhs_propagation);
   DO_TEST(floating_finite_product_propagation);
+#endif
   DO_TEST(sum_missing_left_information_recovery);
   DO_TEST(sum_missing_right_information_recovery);
   DO_TEST(difference_missing_left_information_recovery);

@@ -31,6 +31,12 @@ identify the corresponding descriptor. Single-word descriptors shall expose
 layout selected by the configured word order. Intel sign and exponent shall
 occupy the low 16 bits of ``msp``; padding shall not be a numerical field.
 
+For the binary16 and binary32 single-word descriptors, ``SGN_MASK`` shall
+select only the sign bit and ``EXP_MASK`` shall select only the exponent
+field. Their respective mask pairs shall be ``(0x8000,0x7c00)`` and
+``(0x80000000,0x7f800000)``. Masking shall exclude all fraction bits
+and exponent masking shall be independent of sign.
+
 Raw descriptor operations shall use unsigned fields and GMP integer storage.
 They shall be usable independently of native hardware availability of that
 floating format and shall require no FPU rounding-state setup. Callers shall
@@ -61,6 +67,8 @@ VERIFICATION_CRITERIA: >>>
 Check literal metadata for all five descriptors without native arithmetic.
 Check unsigned field widths, configured low/high word order and each
 smallest-subnormal exponent against independently stated format constants.
+Check the single-word masks and exhaust all binary16 words against an
+independent arithmetic extraction of their five exponent bits.
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;

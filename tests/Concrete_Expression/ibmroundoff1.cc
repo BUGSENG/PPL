@@ -174,14 +174,16 @@ bool specification_oracle() {
     @verifies PPL-SPEC-000994
     @verifies PPL-SPEC-000997 Checks concrete IBM_SINGLE rounding against independent hexadecimal quantization. */
 /*! @verifies PPL-SPEC-001005
-    @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
+    @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface.
+    @verifies PPL-SPEC-001594 */
 bool short_arithmetic() {
   return arithmetic<float_ibm_single>(6, true)
     && arithmetic<float_ibm_single>(6, false);
 }
 
 /*! @verifies PPL-SPEC-001005
-    @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface. */
+    @verifies PPL-SPEC-001008 Exercises the owning floating-expression interface.
+    @verifies PPL-SPEC-001594 */
 bool long_arithmetic() {
   return arithmetic<float_ibm_double>(14, false);
 }

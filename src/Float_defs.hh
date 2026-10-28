@@ -48,7 +48,7 @@ namespace Parma_Polyhedra_Library {
 struct float_ieee754_half {
   uint16_t word;
   static const uint16_t SGN_MASK = 0x8000U;
-  static const uint16_t EXP_MASK = 0xfc00U;
+  static const uint16_t EXP_MASK = 0x7c00U;
   static const uint16_t WRD_MAX = 0x7bffU;
   static const uint16_t POS_INF = 0x7c00U;
   static const uint16_t NEG_INF = 0xfc00U;
@@ -158,38 +158,23 @@ struct float_ieee754_double {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001594
+  Numerical metadata for analyzing IBM short hexadecimal floating point.
+*/
 struct float_ibm_single {
-  uint32_t word;
-  static const uint32_t SGN_MASK = 0x80000000U;
-  static const uint32_t EXP_MASK = 0x7f000000U;
-  static const uint32_t WRD_MAX = 0x7fffffffU;
-  static const uint32_t POS_INF = 0x7f000000U;
-  static const uint32_t NEG_INF = 0xff000000U;
-  static const uint32_t POS_ZERO = 0x00000000U;
-  static const uint32_t NEG_ZERO = 0x80000000U;
   static const unsigned int BASE = 16;
   static const unsigned int EXPONENT_BITS = 7;
   static const unsigned int MANTISSA_BITS = 24;
   static const int EXPONENT_BIAS = 64;
-  static const int EXPONENT_MAX = (1 << (EXPONENT_BITS - 1)) - 1;
-  static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
-  static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
-                                        - static_cast<int>(MANTISSA_BITS);
   static const Floating_Point_Format floating_point_format = IBM_SINGLE;
-  int inf_sign() const;
-  bool is_nan() const;
-  int zero_sign() const;
-  bool sign_bit() const;
-  void negate();
-  void dec();
-  void inc();
-  void set_max(bool negative);
-  void build(bool negative, mpz_t mantissa, int exponent);
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001594
+  Numerical metadata for analyzing IBM long hexadecimal floating point.
+*/
 struct float_ibm_double {
   static const unsigned int BASE = 16;
   static const unsigned int EXPONENT_BITS = 7;

@@ -1148,6 +1148,18 @@ raw_extended_classification() {
       }
     }
   }
+  // An unnormal encoding is not a canonical x87 value.  Inspect only the
+  // raw zero predicate, without loading these bits into native arithmetic.
+  for (const uint32_t high : {UINT32_C(1), UINT32_C(0x4001),
+                              UINT32_C(0x7fff), UINT32_C(0xffff)}) {
+    float_intel_double_extended value;
+    value.msp = high;
+    value.lsp = 0;
+    if (value.zero_sign() != 0) {
+      return false;
+    }
+  }
+
   return true;
 }
 
@@ -1246,101 +1258,6 @@ raw_extended_negation_and_limits() {
     if (value.msp != (negative ? UINT32_C(0xfffe) : UINT32_C(0x7ffe))
         || value.lsp != UINT64_C(0xffffffffffffffff)
         || value.is_nan() || value.inf_sign() != 0) {
-      return false;
-    }
-  }
-  return true;
-}
-
-bool
-raw_ibm_finite_and_zero_classification() {
-  // IBM HFP stores a hexadecimal fraction and a characteristic biased by 64.
-  const std::array<uint32_t, 5> positive_words = {{
-    UINT32_C(0), UINT32_C(0x00100000), UINT32_C(0x41100000),
-    UINT32_C(0x41200000), UINT32_C(0x42100000)
-  }};
-  for (const auto word : positive_words) {
-    for (const bool negative : {false, true}) {
-      float_ibm_single value;
-      value.word = word | (negative ? UINT32_C(0x80000000) : UINT32_C(0));
-      const int zero = word == 0 ? negative ? -1 : 1 : 0;
-      if (value.is_nan() || value.inf_sign() != 0
-          || value.zero_sign() != zero || value.sign_bit() != negative) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-bool
-raw_ibm_build() {
-  struct Case { unsigned long fraction; int exponent; uint32_t word; };
-  const std::array<Case, 6> cases = {{
-    {0x100000UL, -64, UINT32_C(0x00100000)},
-    {0x100000UL, 1, UINT32_C(0x41100000)},
-    {0x200000UL, 1, UINT32_C(0x41200000)},
-    {0xffffffUL, 1, UINT32_C(0x41ffffff)},
-    {0x100000UL, 2, UINT32_C(0x42100000)},
-    {0xffffffUL, 63, UINT32_C(0x7fffffff)}
-  }};
-  for (const Case& c : cases) {
-    for (const bool negative : {false, true}) {
-      mpz_class mantissa(c.fraction);
-      float_ibm_single value;
-      value.word = 0;
-      value.build(negative, mantissa.get_mpz_t(), c.exponent);
-      if (value.word != (c.word | (negative ? UINT32_C(0x80000000) : 0))) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-bool
-raw_ibm_interior_magnitude_neighbors() {
-  // Stay within a characteristic: adjacent normalized fractions differ
-  // by one unit of their 24-bit significand, for either sign.
-  for (const uint32_t word : {UINT32_C(0x41100000), UINT32_C(0x41123456),
-                               UINT32_C(0x41fffffd)}) {
-    for (const bool negative : {false, true}) {
-      const uint32_t original
-        = word | (negative ? UINT32_C(0x80000000) : 0);
-      float_ibm_single value;
-      value.word = original;
-      value.inc();
-      if (value.word != original + 1) {
-        return false;
-      }
-      value.dec();
-      if (value.word != original) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-bool
-raw_ibm_negation_and_limits() {
-  for (const uint32_t word : {UINT32_C(0), UINT32_C(0x00100000),
-                               UINT32_C(0x41100000), UINT32_C(0x7fffffff)}) {
-    float_ibm_single value;
-    value.word = word;
-    value.negate();
-    if (value.word != (word | UINT32_C(0x80000000)) || !value.sign_bit()) {
-      return false;
-    }
-    value.negate();
-    if (value.word != word || value.sign_bit()) {
-      return false;
-    }
-  }
-  for (const bool negative : {false, true}) {
-    float_ibm_single value;
-    value.set_max(negative);
-    if (value.word != (negative ? UINT32_C(0xffffffff) : UINT32_C(0x7fffffff))) {
       return false;
     }
   }
@@ -2513,10 +2430,6 @@ BEGIN_MAIN
   DO_TEST(raw_extended_build);
   DO_TEST(raw_extended_nonunderflow_neighbors);
   DO_TEST(raw_extended_negation_and_limits);
-  DO_TEST(raw_ibm_finite_and_zero_classification);
-  DO_TEST(raw_ibm_build);
-  DO_TEST(raw_ibm_interior_magnitude_neighbors);
-  DO_TEST(raw_ibm_negation_and_limits);
   DO_TEST(raw_quad_magnitude_neighbors);
   DO_TEST(raw_quad_negation_and_limits);
   DO_TEST(raw_single_double_magnitude_neighbors);

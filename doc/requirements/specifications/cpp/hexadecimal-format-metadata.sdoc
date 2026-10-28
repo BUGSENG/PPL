@@ -1,0 +1,89 @@
+[DOCUMENT]
+TITLE: C++ hexadecimal floating-format metadata
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001594
+TITLE: IBM hexadecimal format metadata for expression analysis
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``float_ibm_single`` and ``float_ibm_double`` shall provide compile-time
+numerical metadata for the short and long IBM hexadecimal formats used by
+floating-expression analysis. Both shall expose radix ``BASE == 16``,
+characteristic width ``EXPONENT_BITS == 7`` and excess-64 bias
+``EXPONENT_BIAS == 64``. ``MANTISSA_BITS`` shall count stored fraction bits:
+24 for the short format and 56 for the long format, corresponding to six
+and fourteen hexadecimal digits. The short descriptor shall also expose
+``floating_point_format == IBM_SINGLE``.
+
+Reading these constants shall require no library initialization, floating
+hardware support or FPU rounding-state setup. Their use in rounded analysis
+shall retain the numerical and initialization prerequisites of the selected
+consumer, including [LINK: PPL-SPEC-001010] and [LINK: PPL-SPEC-001012].
+The cached enumeration-based query shall retain its supported-format domain
+in [LINK: PPL-SPEC-001013].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; implementation names in
+``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   struct float_ibm_single {
+     static const unsigned int BASE = 16;
+     static const unsigned int EXPONENT_BITS = 7;
+     static const unsigned int MANTISSA_BITS = 24;
+     static const int EXPONENT_BIAS = 64;
+     static const Floating_Point_Format floating_point_format = IBM_SINGLE;
+   };
+   struct float_ibm_double {
+     static const unsigned int BASE = 16;
+     static const unsigned int EXPONENT_BITS = 7;
+     static const unsigned int MANTISSA_BITS = 56;
+     static const int EXPONENT_BIAS = 64;
+   };
+<<<
+RATIONALE: >>>
+Expression analysis needs the analyzed format's radix, fraction precision
+and bias independently of the analyzer's native arithmetic. Stating the
+precision unit prevents interpreting a bit count as a hexadecimal digit
+count when selecting rounding-error bounds.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use constant expressions to check every exposed metadata value and the
+short-format identifier independently of native IBM hardware. Check the
+existing short and long expression-analysis error bounds against exact
+rational hexadecimal quantization, including underflow, both signs and
+consumer rejection of unsupported cached format selections.
+<<<
+SOURCE: >>>
+``src/Float_defs.hh``; ``src/Float_templates.hh``;
+``src/Linear_Form_templates.hh``;
+``tests/floatrepresentationsspec1.cc``;
+``tests/Concrete_Expression/floatingcontracts1.cc``;
+``tests/Concrete_Expression/ibmroundoff1.cc``;
+``tests/ownedexpressionspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000083
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

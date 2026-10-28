@@ -90,6 +90,33 @@ bool binary_descriptor_metadata_matches_literal_formats() {
     && metadata<float_intel_double_extended>(15, 63, 16383, INTEL_DOUBLE_EXTENDED);
 }
 
+/*! @verifies PPL-SPEC-001584 */
+bool binary16_exponent_mask_excludes_sign_and_fraction() {
+  for (uint32_t bits = 0; bits != 65536; ++bits) {
+    const unsigned expected = (bits / 1024) % 32;
+    if ((bits & float_ieee754_half::EXP_MASK) / 1024 != expected)
+      return false;
+  }
+  return float_ieee754_half::SGN_MASK == UINT16_C(0x8000)
+    && float_ieee754_half::EXP_MASK == UINT16_C(0x7c00)
+    && float_ieee754_single::SGN_MASK == UINT32_C(0x80000000)
+    && float_ieee754_single::EXP_MASK == UINT32_C(0x7f800000);
+}
+
+/*! @verifies PPL-SPEC-001594 */
+bool hexadecimal_descriptor_metadata_matches_literal_formats() {
+  static_assert(float_ibm_single::BASE == 16);
+  static_assert(float_ibm_single::EXPONENT_BITS == 7);
+  static_assert(float_ibm_single::MANTISSA_BITS == 24);
+  static_assert(float_ibm_single::EXPONENT_BIAS == 64);
+  static_assert(float_ibm_single::floating_point_format == IBM_SINGLE);
+  static_assert(float_ibm_double::BASE == 16);
+  static_assert(float_ibm_double::EXPONENT_BITS == 7);
+  static_assert(float_ibm_double::MANTISSA_BITS == 56);
+  static_assert(float_ibm_double::EXPONENT_BIAS == 64);
+  return true;
+}
+
 /*! @verifies PPL-SPEC-001585
     @verifies PPL-SPEC-001586 */
 bool every_binary16_encoding_has_exact_classification_and_sign() {
@@ -245,6 +272,8 @@ bool native_tiny_rational_conversions_obey_exact_subnormal_unit_bounds() {
 } // namespace
 BEGIN_MAIN
   DO_TEST(binary_descriptor_metadata_matches_literal_formats);
+  DO_TEST(binary16_exponent_mask_excludes_sign_and_fraction);
+  DO_TEST(hexadecimal_descriptor_metadata_matches_literal_formats);
   DO_TEST(every_binary16_encoding_has_exact_classification_and_sign);
   DO_TEST(field_assembly_overwrites_zero_and_word_spanning_significands);
   DO_TEST(maximum_finite_fields_and_infinity_neighbors);

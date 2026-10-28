@@ -69,6 +69,7 @@ specifications/cpp/numeric-protocols.sdoc \
 specifications/cpp/congruences.sdoc \
 specifications/cpp/integer-conversions.sdoc \
 specifications/cpp/binary-float-representations.sdoc \
+specifications/cpp/hexadecimal-format-metadata.sdoc \
 specifications/cpp/assertion-helpers.sdoc \
 specifications/cpp/generators.sdoc \
 specifications/cpp/generator-metrics-ordering.sdoc \

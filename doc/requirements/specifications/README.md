@@ -2498,6 +2498,14 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001588 | Largest finite binary floating magnitude |
 | PPL-SPEC-001589 | Assembly of binary floating fields from an integer significand |
 
+## C++ hexadecimal floating-format metadata
+
+[C++ hexadecimal floating-format metadata](cpp/hexadecimal-format-metadata.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001594 | IBM hexadecimal format metadata for expression analysis |
+
 ## C++ assertion and diagnostic helpers
 
 [C++ assertion and diagnostic helpers](cpp/assertion-helpers.sdoc):
