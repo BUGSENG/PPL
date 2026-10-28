@@ -101,6 +101,7 @@ specifications/cpp/co-tree-mutations.sdoc \
 specifications/cpp/interval-info.sdoc \
 specifications/cpp/numeric-text.sdoc \
 specifications/cpp/iterator-adapters.sdoc \
+specifications/cpp/read-only-iterators.sdoc \
 specifications/cpp/embedded-lists.sdoc \
 specifications/cpp/db-rows.sdoc \
 specifications/cpp/box-status.sdoc \

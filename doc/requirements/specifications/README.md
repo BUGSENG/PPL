@@ -2516,3 +2516,13 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001591 | Enabled and disabled assertion evaluation |
 | PPL-SPEC-001592 | Unreachable macro diagnostic selection |
 | PPL-SPEC-001593 | Containment queries on independent value copies |
+
+## C++ read-only bidirectional iterator adapters
+
+[C++ read-only bidirectional iterator adapters](cpp/read-only-iterators.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001595 | Read-only iterator types, borrowed positions and value operations |
+| PPL-SPEC-001596 | Read-only iterator element identity and const access |
+| PPL-SPEC-001597 | Read-only iterator traversal and interoperable equality |

@@ -1776,3 +1776,8 @@ assertionmacroexpressionspec1_LDADD = $(float1_LDADD)
 assertionmacroexpressionreleasespec1_SOURCES = assertionmacroexpressionspec1.cc
 assertionmacroexpressionreleasespec1_CPPFLAGS = $(AM_CPPFLAGS) -DNDEBUG
 assertionmacroexpressionreleasespec1_LDADD = $(float1_LDADD)
+
+TESTS += readonlyiteratorsspec1
+check_PROGRAMS += readonlyiteratorsspec1
+readonlyiteratorsspec1_SOURCES = readonlyiteratorsspec1.cc
+readonlyiteratorsspec1_LDADD = $(float1_LDADD)

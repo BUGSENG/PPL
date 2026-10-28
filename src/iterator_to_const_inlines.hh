@@ -25,18 +25,21 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline
 iterator_to_const<Container>::iterator_to_const()
   : base() {
 }
 
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline
 iterator_to_const<Container>::iterator_to_const(const iterator_to_const& y)
   : base(y.base) {
 }
 
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline iterator_to_const<Container>&
 iterator_to_const<Container>::operator=(const iterator_to_const& y) {
@@ -44,24 +47,28 @@ iterator_to_const<Container>::operator=(const iterator_to_const& y) {
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline
 iterator_to_const<Container>::iterator_to_const(const Base& b)
   : base(b) {
 }
 
+/*! @satisfies PPL-SPEC-001596 */
 template <typename Container>
 inline typename iterator_to_const<Container>::reference
 iterator_to_const<Container>::operator*() const {
   return *base;
 }
 
+/*! @satisfies PPL-SPEC-001596 */
 template <typename Container>
 inline typename iterator_to_const<Container>::pointer
 iterator_to_const<Container>::operator->() const {
   return &*base;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline iterator_to_const<Container>&
 iterator_to_const<Container>::operator++() {
@@ -69,6 +76,7 @@ iterator_to_const<Container>::operator++() {
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline iterator_to_const<Container>
 iterator_to_const<Container>::operator++(int) {
@@ -77,6 +85,7 @@ iterator_to_const<Container>::operator++(int) {
   return tmp;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline iterator_to_const<Container>&
 iterator_to_const<Container>::operator--() {
@@ -84,6 +93,7 @@ iterator_to_const<Container>::operator--() {
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline iterator_to_const<Container>
 iterator_to_const<Container>::operator--(int) {
@@ -92,24 +102,28 @@ iterator_to_const<Container>::operator--(int) {
   return tmp;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline bool
 iterator_to_const<Container>::operator==(const iterator_to_const& y) const {
   return base == y.base;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline bool
 iterator_to_const<Container>::operator!=(const iterator_to_const& y) const {
   return !operator==(y);
 }
 
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline
 const_iterator_to_const<Container>::const_iterator_to_const()
   : base() {
 }
 
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline
 const_iterator_to_const<Container>
@@ -117,24 +131,28 @@ const_iterator_to_const<Container>
   : base(y.base) {
 }
 
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline
 const_iterator_to_const<Container>::const_iterator_to_const(const Base& b)
   : base(b) {
 }
 
+/*! @satisfies PPL-SPEC-001596 */
 template <typename Container>
 inline typename const_iterator_to_const<Container>::reference
 const_iterator_to_const<Container>::operator*() const {
   return *base;
 }
 
+/*! @satisfies PPL-SPEC-001596 */
 template <typename Container>
 inline typename const_iterator_to_const<Container>::pointer
 const_iterator_to_const<Container>::operator->() const {
   return &*base;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline const_iterator_to_const<Container>&
 const_iterator_to_const<Container>::operator++() {
@@ -142,6 +160,7 @@ const_iterator_to_const<Container>::operator++() {
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline const_iterator_to_const<Container>
 const_iterator_to_const<Container>::operator++(int) {
@@ -150,6 +169,7 @@ const_iterator_to_const<Container>::operator++(int) {
   return tmp;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline const_iterator_to_const<Container>&
 const_iterator_to_const<Container>::operator--() {
@@ -157,6 +177,7 @@ const_iterator_to_const<Container>::operator--() {
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline const_iterator_to_const<Container>
 const_iterator_to_const<Container>::operator--(int) {
@@ -165,6 +186,7 @@ const_iterator_to_const<Container>::operator--(int) {
   return tmp;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline bool
 const_iterator_to_const<Container>
@@ -172,6 +194,7 @@ const_iterator_to_const<Container>
   return base == y.base;
 }
 
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline bool
 const_iterator_to_const<Container>
@@ -179,6 +202,7 @@ const_iterator_to_const<Container>
   return !operator==(y);
 }
 
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline
 const_iterator_to_const<Container>
@@ -187,6 +211,7 @@ const_iterator_to_const<Container>
 }
 
 /*! \relates const_iterator_to_const */
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline bool
 operator==(const iterator_to_const<Container>& x,
@@ -195,6 +220,7 @@ operator==(const iterator_to_const<Container>& x,
 }
 
 /*! \relates const_iterator_to_const */
+/*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline bool
 operator!=(const iterator_to_const<Container>& x,

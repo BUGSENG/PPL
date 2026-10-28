@@ -162,6 +162,8 @@ Unless dimension-changing behavior is specified, ambient dimension shall be
 preserved. Deferred reduction and representation changes shall preserve the
 stated mathematical result. Borrowed views shall not be retained across an
 operation that can invalidate their underlying representation.
+The iterator adapter protocols in [LINK: PPL-SPEC-001595],
+[LINK: PPL-SPEC-001596] and [LINK: PPL-SPEC-001597] shall apply.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``Powerset`` unless qualified otherwise.

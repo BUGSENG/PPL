@@ -44,6 +44,7 @@ site: http://bugseng.com/products/ppl/ . */
   accessing the low-level iterators on the sequence of objects.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 class Parma_Polyhedra_Library::iterator_to_const {
 private:
@@ -120,6 +121,7 @@ public:
   with template class iterator_to_const.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 class Parma_Polyhedra_Library::const_iterator_to_const {
 private:
@@ -153,6 +155,7 @@ public:
   const_iterator_to_const(const const_iterator_to_const& y);
 
   //! Assignment operator.
+  /*! @satisfies PPL-SPEC-001595 */
   const_iterator_to_const&
   operator=(const const_iterator_to_const& y) = default;
 

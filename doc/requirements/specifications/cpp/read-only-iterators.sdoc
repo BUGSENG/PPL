@@ -1,0 +1,219 @@
+[DOCUMENT]
+TITLE: C++ read-only bidirectional iterator adapters
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001595
+TITLE: Read-only iterator types, borrowed positions and value operations
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``iterator_to_const<Container>`` shall store a ``Container::iterator``;
+``const_iterator_to_const<Container>`` shall store a
+``Container::const_iterator``. Both wrappers shall expose the five iterator
+traits of ``Container::const_iterator``. Admitted containers shall provide
+bidirectional mutable and constant iterators, with constant-iterator reference
+and pointer types providing ordinary const element references and pointers.
+Each selected underlying iterator operation shall be well-formed and satisfy
+its own lifetime, range and synchronization conditions.
+
+Default construction shall value-initialize the underlying position. Copying
+and assignment shall preserve the borrowed position without copying an
+element or taking ownership of the sequence. Assignment shall return a
+reference to its target. Conversion from a mutable wrapper to its constant
+counterpart shall preserve the position and element identity; the reverse
+conversion shall not be provided. Construction from an underlying position
+shall remain restricted to the declared friends. Destruction shall destroy
+the stored iterator without destroying the borrowed container or elements.
+Underlying exceptions shall propagate with the underlying operation's state
+guarantees and normal completed-subobject cleanup.
+
+Position validity and invalidation shall follow the underlying container.
+Singular positions shall be used only for operations admitted for the
+underlying singular iterator; element access and movement shall require valid
+range positions. The adapters shall impose no numerical initialization
+prerequisite of their own. Element operations shall retain their prerequisites.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; implementation names in
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated types.
+
+.. code-block:: cpp
+
+   template <typename Container> class iterator_to_const;
+   template <typename Container> class const_iterator_to_const;
+   // Both classes expose iterator_category, value_type, difference_type,
+   // pointer and reference from the container's constant iterator traits.
+   iterator_to_const();
+   iterator_to_const(const iterator_to_const&);
+   iterator_to_const& operator=(const iterator_to_const&);
+   const_iterator_to_const();
+   const_iterator_to_const(const const_iterator_to_const&);
+   const_iterator_to_const& operator=(const const_iterator_to_const&) = default;
+   const_iterator_to_const(const iterator_to_const<Container>&);
+<<<
+RATIONALE: >>>
+Container traversal needs copyable borrowed positions while disjunct values
+remain protected by the container interface.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check aliases and C++20 bidirectional iterator concepts for the list-backed
+powerset instantiation. Exercise default/copy/assignment, self-assignment and
+conversion; reject reverse conversion at compile time. Inspect generic
+underlying-exception propagation and completed-subobject cleanup. Check that
+destroying wrappers preserves the collection and erasing an unrelated list
+element preserves retained positions.
+<<<
+SOURCE: >>>
+``src/iterator_to_const_defs.hh``; ``src/iterator_to_const_inlines.hh``;
+``tests/readonlyiteratorsspec1.cc``; ``src/Powerset_defs.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000071
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001596
+TITLE: Read-only iterator element identity and const access
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+At a valid dereferenceable position, ``operator*`` shall return the
+underlying element as the declared constant reference, and ``operator->``
+shall return a pointer to that same element as the declared constant pointer.
+Both mutable-container and constant-container wrappers shall prevent direct
+mutation through their exposed reference and pointer types. Access shall
+preserve the stored position and the identity of the borrowed element,
+without copying it. The valid-use conditions of [LINK: PPL-SPEC-001595]
+shall apply. An end or singular iterator shall not be dereferenced.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; implementation names in
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated types.
+
+.. code-block:: cpp
+
+   // Members of both read-only iterator adapter classes:
+   reference operator*() const;
+   pointer operator->() const;
+<<<
+RATIONALE: >>>
+Read-only element access allows the container to maintain its representation
+invariants through controlled element replacement.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check reference/pointer constness at compile time and compare referent
+addresses from dereference, arrow, independent copies and const conversion.
+Check every position against an independently constructed value; verify that
+wrapper destruction preserves element addresses and collection contents.
+<<<
+SOURCE: >>>
+``src/iterator_to_const_defs.hh``; ``src/iterator_to_const_inlines.hh``;
+``tests/readonlyiteratorsspec1.cc``; ``src/Powerset_defs.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000071
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001597
+TITLE: Read-only iterator traversal and interoperable equality
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Prefix increment and decrement shall move the stored position by one
+underlying step and return a reference to the same wrapper. Postfix forms
+shall make the same movement and return a wrapper holding the preceding
+position. Copies shall thereafter move independently. Forward and reverse
+traversal shall follow the underlying sequence order without modifying its
+elements.
+
+Equality shall compare the underlying positions; inequality shall be its
+Boolean complement. Mutable and constant wrappers of the same container type
+shall support both operand orders, with comparison through the corresponding
+constant position. Comparisons shall require positions in an underlying
+comparison domain, including the same sequence when required by that iterator.
+Movement shall remain within the underlying bidirectional range: increment
+of its end and decrement of its begin shall not be admitted. Decrement of
+end shall be admitted for a nonempty range. The conditions of
+[LINK: PPL-SPEC-001595] shall apply.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; implementation names in
+``Parma_Polyhedra_Library``. Member excerpts apply to the indicated types.
+
+.. code-block:: cpp
+
+   // Members of iterator_to_const<Container>:
+   iterator_to_const& operator++();
+   iterator_to_const operator++(int);
+   iterator_to_const& operator--();
+   iterator_to_const operator--(int);
+   bool operator==(const iterator_to_const&) const;
+   bool operator!=(const iterator_to_const&) const;
+   // Members of const_iterator_to_const<Container>:
+   const_iterator_to_const& operator++();
+   const_iterator_to_const operator++(int);
+   const_iterator_to_const& operator--();
+   const_iterator_to_const operator--(int);
+   bool operator==(const const_iterator_to_const&) const;
+   bool operator!=(const const_iterator_to_const&) const;
+   template <typename Container>
+   bool operator==(const iterator_to_const<Container>&,
+                   const const_iterator_to_const<Container>&);
+   template <typename Container>
+   bool operator!=(const iterator_to_const<Container>&,
+                   const const_iterator_to_const<Container>&);
+<<<
+RATIONALE: >>>
+Generic collection algorithms need ordinary bidirectional traversal and
+consistent equality across mutable and constant collection views.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check prefix return identities, postfix old values, independent copied
+positions and both directions of each equality/inequality outcome. Traverse
+three distinguishable elements forward and backward, use end decrement and
+standard distance/reverse adapters, and check preserved sequence contents.
+<<<
+SOURCE: >>>
+``src/iterator_to_const_defs.hh``; ``src/iterator_to_const_inlines.hh``;
+``tests/readonlyiteratorsspec1.cc``; ``src/Powerset_defs.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000071
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
