@@ -16,9 +16,11 @@ LC_ALL=C
 export LC_ALL
 
 case $PPL_LCDD_MODE in file|directory) ;; *) exit 1 ;; esac
-workdir=$(pwd)/"check stdin output.$$"
+testdir=$(pwd)
+workdir="$testdir/check stdin output.$$"
 (umask 077 && mkdir "$workdir") || exit 1
-trap 'rm -rf "$workdir"' 0
+# Solaris rm refuses to remove a directory containing the current directory.
+trap 'cd "$testdir" && rm -rf "$workdir"' 0
 trap 'exit 1' 1 2 3 15
 mkdir "$workdir/named output" "$workdir/stdin output" "$workdir/default output"
 input="$workdir/input file.ine"
