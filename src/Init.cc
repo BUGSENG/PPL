@@ -46,17 +46,26 @@ namespace {
 // Releases a completed initialization stage unless its lifetime is committed.
 class Initialization_Stage {
 public:
+  /*!
+      @satisfies PPL-SPEC-000031
+  */
   Initialization_Stage(void (*initialize)(), void (*finalize)())
     : finalizer(finalize) {
     initialize();
   }
 
+  /*!
+      @satisfies PPL-SPEC-000031
+  */
   ~Initialization_Stage() {
     if (finalizer != nullptr) {
       finalizer();
     }
   }
 
+  /*!
+      @satisfies PPL-SPEC-000031
+  */
   void release() {
     finalizer = nullptr;
   }
@@ -75,6 +84,7 @@ PPL::Init::counter_type PPL::Init::count;
 PPL_TLS PPL::fpu_rounding_direction_type
 PPL::Thread_Init::old_rounding_direction;
 
+/*! @satisfies PPL-SPEC-000031 */
 extern "C" void
 ppl_set_GMP_memory_allocation_functions(void);
 
@@ -217,6 +227,9 @@ void
 rollback_watchdog_initialization() noexcept;
 #endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
+/*!
+    @satisfies PPL-SPEC-000032
+*/
 void
 initialize_aux() {
   if (Parma_Polyhedra_Library_initializer_p == nullptr) {
@@ -224,6 +237,9 @@ initialize_aux() {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-000032
+*/
 void
 finalize_aux() {
   PPL_ASSERT(Parma_Polyhedra_Library_initializer_p != nullptr);
@@ -231,6 +247,9 @@ finalize_aux() {
   Parma_Polyhedra_Library_initializer_p = nullptr;
 }
 
+/*!
+    @satisfies PPL-SPEC-000033
+*/
 void
 thread_initialize_aux() {
   if (Parma_Polyhedra_Library_thread_initializer_p == nullptr) {
@@ -238,6 +257,9 @@ thread_initialize_aux() {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-000033
+*/
 void
 thread_finalize_aux() {
   PPL_ASSERT(Parma_Polyhedra_Library_thread_initializer_p != nullptr);

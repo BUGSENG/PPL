@@ -41,6 +41,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
 fpu_initialize_control_functions() {
   const int old = fegetround();
@@ -53,16 +56,25 @@ fpu_initialize_control_functions() {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline fpu_rounding_direction_type
 fpu_get_rounding_direction() {
   return static_cast<fpu_rounding_direction_type>(fegetround());
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
 fpu_set_rounding_direction(fpu_rounding_direction_type dir) {
   fesetround(dir);
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline fpu_rounding_control_word_type
 fpu_save_rounding_direction(fpu_rounding_direction_type dir) {
   const fpu_rounding_control_word_type old
@@ -71,6 +83,9 @@ fpu_save_rounding_direction(fpu_rounding_direction_type dir) {
   return old;
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
 fpu_reset_inexact() {
 #if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
@@ -78,11 +93,17 @@ fpu_reset_inexact() {
 #endif
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
 fpu_restore_rounding_direction(fpu_rounding_control_word_type w) {
   fesetround(w);
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline int
 fpu_check_inexact() {
 #if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG

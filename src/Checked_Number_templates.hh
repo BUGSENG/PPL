@@ -32,6 +32,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
+/*!
+    @satisfies PPL-SPEC-001635
+*/
 // Compare exact sums of original bounds.  Left addends must be finite;
 // right addends may also be +infinity.  Neither list may contain NaN or
 // -infinity.  Bounded arithmetic provides a
@@ -47,6 +50,9 @@ checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
   return exact;
 }
 
+/*!
+    @satisfies PPL-SPEC-001635
+*/
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
@@ -69,6 +75,9 @@ checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
   return false;
 }
 
+/*!
+    @satisfies PPL-SPEC-001635
+*/
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_finite_sum_less(const N* const* left, const N* const* right,
@@ -129,6 +138,9 @@ checked_finite_sum_less(const N* const* left, const N* const* right,
   return difference < 0;
 }
 
+/*!
+    @satisfies PPL-SPEC-001635
+*/
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_less(const N* const* left, const N* const* right,
@@ -140,6 +152,9 @@ checked_sum_less(const N* const* left, const N* const* right,
     (left, right, lhs, lhs_exact);
 }
 
+/*!
+    @satisfies PPL-SPEC-001635
+*/
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_less(const N* const* left, const N* const* right) {
@@ -157,6 +172,11 @@ checked_sum_less(const N* const* left, const N* const* right) {
 /*! \brief Writes raw character scalars as numeric tokens after integral
     promotion. Other exact and byte-authoritative floating formats retain
     their existing representations and stream prerequisites. */
+/*!
+    @satisfies PPL-SPEC-000571
+    @satisfies PPL-SPEC-000572
+    @satisfies PPL-SPEC-000574
+*/
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
 ascii_dump(std::ostream& s, const T& t) {
@@ -192,6 +212,11 @@ ascii_dump(std::ostream& s, const T& t) {
     unsigned formatted-input wraparound cannot manufacture an in-range
     character. Ordinary stream flags and exception handling apply; no
     general destination or stream rollback is promised on failure. */
+/*!
+    @satisfies PPL-SPEC-000571
+    @satisfies PPL-SPEC-000573
+    @satisfies PPL-SPEC-000574
+*/
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 ascii_load(std::istream& s, T& t) {

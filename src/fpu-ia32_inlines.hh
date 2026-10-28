@@ -71,6 +71,9 @@ typedef struct {
   unsigned short unused5;
 } ia32_fenv_t;
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline int
 fpu_get_control() {
   unsigned short cw;
@@ -78,12 +81,18 @@ fpu_get_control() {
   return cw;
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
 fpu_set_control(int c) {
   unsigned short cw = static_cast<unsigned short>(c);
   __asm__ __volatile__ ("fldcw %0" : : "m" (*&cw) : "memory");
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline int
 fpu_get_status() {
   unsigned short sw;
@@ -91,6 +100,9 @@ fpu_get_status() {
   return sw;
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
 fpu_clear_status(unsigned short bits) {
   /* There is no fldsw instruction */
@@ -100,17 +112,26 @@ fpu_clear_status(unsigned short bits) {
   __asm__ __volatile__ ("fldenv %0" : : "m" (env) : "memory");
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
 fpu_clear_exceptions() {
   __asm__ __volatile__ ("fnclex" : /* No outputs.  */ : : "memory");
 }
 
 #ifdef PPL_FPMATH_MAY_USE_SSE
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
 sse_set_control(unsigned int cw) {
   __asm__ __volatile__ ("ldmxcsr %0" : : "m" (*&cw) : "memory");
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline unsigned int
 sse_get_control() {
   unsigned int cw;

@@ -133,6 +133,9 @@ absolute_error_interval(unsigned base, int exponent) {
 
 } // namespace Implementation
 
+/*!
+    @satisfies PPL-SPEC-001013
+*/
 template <typename FP_Interval_Type>
 const FP_Interval_Type& compute_absolute_error(
                         const Floating_Point_Format analyzed_format) {
@@ -232,6 +235,9 @@ const FP_Interval_Type& compute_absolute_error(
   return *to_compute;
 }
 
+/*!
+    @satisfies PPL-SPEC-000988
+*/
 template <typename FP_Interval_Type>
 void
 discard_occurrences(std::map<dimension_type,
@@ -249,6 +255,9 @@ discard_occurrences(std::map<dimension_type,
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-000990
+*/
 // Neither store records which keys changed, and a missing right-hand key
 // must also invalidate the left-hand form.  Scan every left-hand key so
 // joining arbitrary stores cannot retain an unproved symbolic equality.
@@ -277,6 +286,9 @@ void upper_bound_assign(std::map<dimension_type,
 namespace Implementation {
 
 // Select a bounded operand for intervalization.  Widths are heuristics:
+/*!
+    @satisfies PPL-SPEC-001007
+*/
 // compute outward half-width enclosures through interval arithmetic, avoiding
 // overflowing full-width subtraction even for policies that forbid infinity.
 // Compare finite upper bounds; if both full widths exceed the boundary range,

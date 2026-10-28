@@ -21,9 +21,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 
+/*! @satisfies PPL-SPEC-000031 Compatibility hook retaining the current GMP allocators. */
 extern "C" void
 ppl_set_GMP_memory_allocation_functions(void);
 
+/*!
+    @satisfies PPL-SPEC-000031
+*/
 void
 ppl_set_GMP_memory_allocation_functions(void) {
 }

@@ -31,21 +31,26 @@ namespace Parma_Polyhedra_Library {
 //@{
 
 //! Initializes the FPU control functions.
+/*! @satisfies PPL-SPEC-001638 */
 void
 fpu_initialize_control_functions();
 
 //! Returns the current FPU rounding direction.
+/*! @satisfies PPL-SPEC-001638 */
 fpu_rounding_direction_type
 fpu_get_rounding_direction();
 
 //! Sets the FPU rounding direction to \p dir.
+/*! @satisfies PPL-SPEC-001638 */
 void
 fpu_set_rounding_direction(fpu_rounding_direction_type dir);
 
 /*! \brief
-  Sets the FPU rounding direction to \p dir and returns the rounding
-  control word previously in use.
+  Sets the FPU rounding direction to \p dir and returns a restoration token.
+  The IA32 backend requires default upward entry state and restores that
+  default; C99 and SPARC backends retain the actual preceding direction.
 */
+/*! @satisfies PPL-SPEC-001638 */
 fpu_rounding_control_word_type
 fpu_save_rounding_direction(fpu_rounding_direction_type dir);
 
@@ -57,11 +62,13 @@ fpu_save_rounding_direction(fpu_rounding_direction_type dir);
 fpu_rounding_control_word_type
 fpu_save_rounding_direction_reset_inexact(fpu_rounding_direction_type dir);
 
-//! Restores the FPU rounding rounding control word to \p cw.
+//! Restores rounding using the selected backend's save/restore protocol.
+/*! @satisfies PPL-SPEC-001638 */
 void
 fpu_restore_rounding_direction(fpu_rounding_control_word_type w);
 
 //! Clears the <EM>inexact computation</EM> status.
+/*! @satisfies PPL-SPEC-001638 */
 void
 fpu_reset_inexact();
 
@@ -71,6 +78,7 @@ fpu_reset_inexact();
   Returns 0 if the computation was definitely exact, 1 if it was
   definitely inexact, -1 if definite exactness information is unavailable.
 */
+/*! @satisfies PPL-SPEC-001638 */
 int
 fpu_check_inexact();
 

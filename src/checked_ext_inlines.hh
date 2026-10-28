@@ -35,12 +35,18 @@ template <> struct FPU_Related<long double> : public True {};
 
 namespace Checked {
 
+/*!
+    @satisfies PPL-SPEC-000920
+*/
 template <typename T>
 inline bool
 handle_ext_natively(const T&) {
   return FPU_Related<T>::value;
 }
 
+/*!
+    @satisfies PPL-SPEC-000920
+*/
 template <typename Policy, typename Type>
 inline bool
 ext_to_handle(const Type& x) {
@@ -72,6 +78,9 @@ sgn_ext(const Type& x) {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-001636
+*/
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -94,6 +103,12 @@ construct_ext(To& to, const From& x, Rounding_Dir dir) {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-000324
+    @satisfies PPL-SPEC-000557
+    @satisfies PPL-SPEC-000844
+    @satisfies PPL-SPEC-000845
+*/
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -1061,6 +1076,9 @@ ne_ext(const Type1& x, const Type2& y) {
   return !eq_ext<Policy1, Policy2>(x, y);
 }
 
+/*!
+    @satisfies PPL-SPEC-000529
+*/
 template <typename Policy, typename Type>
 inline Result
 output_ext(std::ostream& os, const Type& x,
@@ -1084,6 +1102,12 @@ output_ext(std::ostream& os, const Type& x,
   return output<Policy>(os, x, format, dir);
 }
 
+/*!
+    @satisfies PPL-SPEC-000525
+    @satisfies PPL-SPEC-000526
+    @satisfies PPL-SPEC-000527
+    @satisfies PPL-SPEC-000528
+*/
 template <typename To_Policy, typename To>
 inline Result
 input_ext(To& to, std::istream& is, Rounding_Dir dir) {

@@ -23,11 +23,17 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_mp_std_bits_inlines_hh
 #define PPL_mp_std_bits_inlines_hh 1
 
+/*!
+    @satisfies PPL-SPEC-001633
+*/
 inline void
 swap(mpz_class& x, mpz_class& y) {
   mpz_swap(x.get_mpz_t(), y.get_mpz_t());
 }
 
+/*!
+    @satisfies PPL-SPEC-001633
+*/
 inline void
 swap(mpq_class& x, mpq_class& y) {
   mpq_swap(x.get_mpq_t(), y.get_mpq_t());

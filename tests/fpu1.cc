@@ -109,6 +109,7 @@ supported_native_divisions_respect_both_rounding_directions() {
   return correct;
 }
 
+/*! @verifies PPL-SPEC-001638 */
 bool
 set_and_get_every_supported_rounding_direction() {
   Rounding_Guard guard;
@@ -120,6 +121,7 @@ set_and_get_every_supported_rounding_direction() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001638 */
 bool
 saved_rounding_control_restores_the_default_upward_direction() {
   Rounding_Guard guard;
@@ -142,6 +144,7 @@ saved_rounding_control_restores_the_default_upward_direction() {
 
 #if defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
 
+/*! @verifies PPL-SPEC-001638 */
 bool
 sse_rounding_restore_preserves_every_arithmetic_status_combination() {
   if (!have_sse_unit)
@@ -169,6 +172,7 @@ sse_rounding_restore_preserves_every_arithmetic_status_combination() {
 
 #if defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
 
+/*! @verifies PPL-SPEC-001638 */
 bool
 nested_rounding_changes_restore_both_saved_directions() {
   Rounding_Guard guard;
@@ -234,6 +238,7 @@ private:
   bool held;
 };
 
+/*! @verifies PPL-SPEC-001638 */
 bool
 rounding_save_restore_preserves_the_inexact_status_flag() {
   Exception_Guard guard;
@@ -254,6 +259,7 @@ rounding_save_restore_preserves_the_inexact_status_flag() {
 
 #ifdef FE_DIVBYZERO
 
+/*! @verifies PPL-SPEC-001638 */
 bool
 reset_inexact_preserves_other_exceptions_and_rounding() {
   Exception_Guard guard;
@@ -337,6 +343,31 @@ sparc_inexact_status_is_independent_of_the_trap_enable() {
 
 #endif // defined(PPL_TEST_FENV_INEXACT)
 
+#if defined(PPL_fpu_ia32_inlines_hh)
+/*! @verifies PPL-SPEC-001638 */
+bool selected_x87_status_bits_are_cleared() {
+  ia32_fenv_t original;
+  __asm__ __volatile__("fnstenv %0" : "=m" (original));
+  __asm__ __volatile__("fldenv %0" : : "m" (original) : "memory");
+  fpu_set_control(PPL_FPU_CONTROL_DEFAULT);
+  ia32_fenv_t seeded;
+  __asm__ __volatile__("fnstenv %0" : "=m" (seeded));
+  seeded.status_word = FPU_INEXACT | FPU_DIVBYZERO;
+  __asm__ __volatile__("fldenv %0" : : "m" (seeded) : "memory");
+  const int before = fpu_get_status();
+  fpu_clear_status(FPU_INEXACT);
+  const int after = fpu_get_status();
+  const bool correct = (before & (FPU_INEXACT | FPU_DIVBYZERO))
+      == (FPU_INEXACT | FPU_DIVBYZERO)
+    && (after & FPU_INEXACT) == 0 && (after & FPU_DIVBYZERO) != 0
+    && fpu_get_control() == PPL_FPU_CONTROL_DEFAULT;
+  fpu_clear_exceptions();
+  const bool cleared = (fpu_get_status() & FPU_ALL_EXCEPT) == 0;
+  __asm__ __volatile__("fldenv %0" : : "m" (original) : "memory");
+  return correct && cleared;
+}
+#endif
+
 } // namespace
 
 int
@@ -353,6 +384,10 @@ main() {
   bool reset = true;
   bool masks = true;
   bool sse_status = true;
+  bool x87_status = true;
+#if defined(PPL_fpu_ia32_inlines_hh)
+  x87_status = selected_x87_status_bits_are_cleared();
+#endif
 #if defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
   sse_status = sse_rounding_restore_preserves_every_arithmetic_status_combination();
 #endif // defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
@@ -369,14 +404,15 @@ main() {
 #endif // defined(PPL_fpu_sparc_inlines_hh)
 #endif // defined(PPL_TEST_FENV_INEXACT)
   if (gradual && set_get && arithmetic && save_restore && nested && inexact && reset && masks
-      && sse_status)
+      && sse_status && x87_status)
     return 0;
   std::cerr << "FPU tests: gradual=" << gradual << ", set/get=" << set_get
             << ", directed arithmetic=" << arithmetic
             << ", save/restore=" << save_restore
             << ", nested=" << nested << ", inexact=" << inexact
             << ", reset=" << reset << ", masks=" << masks
-            << ", SSE status=" << sse_status << std::endl;
+            << ", SSE status=" << sse_status
+            << ", x87 status=" << x87_status << std::endl;
   return 1;
 }
 

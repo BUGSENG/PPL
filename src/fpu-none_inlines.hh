@@ -38,14 +38,20 @@ fpu_get_rounding_direction() {
                          " cannot control the FPU");
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
-fpu_set_rounding_direction(int) {
+fpu_set_rounding_direction(fpu_rounding_direction_type) {
   throw std::logic_error("PPL::fpu_set_rounding_direction():"
                          " cannot control the FPU");
 }
 
-inline int
-fpu_save_rounding_direction(int) {
+/*!
+    @satisfies PPL-SPEC-001638
+*/
+inline fpu_rounding_control_word_type
+fpu_save_rounding_direction(fpu_rounding_direction_type) {
   throw std::logic_error("PPL::fpu_save_rounding_direction():"
                          " cannot control the FPU");
 }
@@ -56,8 +62,11 @@ fpu_reset_inexact() {
                          " cannot control the FPU");
 }
 
+/*!
+    @satisfies PPL-SPEC-001638
+*/
 inline void
-fpu_restore_rounding_direction(int) {
+fpu_restore_rounding_direction(fpu_rounding_control_word_type) {
   throw std::logic_error("PPL::fpu_restore_rounding_direction():"
                          " cannot control the FPU");
 }

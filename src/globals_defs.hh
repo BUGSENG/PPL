@@ -126,6 +126,9 @@ hash_code_from_dimension(dimension_type dim);
   is beneficial but missing.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+    @satisfies PPL-SPEC-001633
+*/
 template <typename T>
 inline typename Enable_If<Slow_Copy<T>::value, void>::type
 swap(T&, T&) {
@@ -579,6 +582,9 @@ struct Has_OK<T, typename Enable_If_Is<bool (T::*)() const, &T::OK>::type>
   : public True {
 };
 
+/*!
+    @satisfies PPL-SPEC-001633
+*/
 template <typename T>
 inline typename Enable_If<Has_OK<T>::value, bool>::type
 f_OK(const T& to) {

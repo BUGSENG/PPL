@@ -33,6 +33,9 @@ namespace Parma_Polyhedra_Library {
   If there is an assign_or_swap() method, use it.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+    @satisfies PPL-SPEC-001633
+*/
 template <typename T>
 inline typename Enable_If<Has_Assign_Or_Swap<T>::value, void>::type
 assign_or_swap(T& to, T& from) {
@@ -44,6 +47,9 @@ assign_or_swap(T& to, T& from) {
   If there is no assign_or_swap() method but copies are not slow, copy.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+    @satisfies PPL-SPEC-001633
+*/
 template <typename T>
 inline typename Enable_If<!Has_Assign_Or_Swap<T>::value
                           && !Slow_Copy<T>::value, void>::type

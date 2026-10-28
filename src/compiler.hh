@@ -42,6 +42,9 @@ namespace Parma_Polyhedra_Library {
   to reread it from memory if needed (thus preventing CSE).
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 template <typename T>
 inline void
 PPL_CC_FLUSH(const T& x) {
@@ -80,6 +83,9 @@ struct Suppress_Uninitialized_Warnings_Type {
 
 #if !defined(__GNUC__)
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 clz32(uint32_t w) {
   unsigned int r = 31;
@@ -105,6 +111,9 @@ clz32(uint32_t w) {
   return r;
 }
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 clz64(uint64_t w) {
   if ((w & 0xffffffff00000000ULL) == 0) {
@@ -115,6 +124,9 @@ clz64(uint64_t w) {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 ctz32(uint32_t w) {
   static const unsigned int mod37_table[] = {
@@ -125,6 +137,9 @@ ctz32(uint32_t w) {
   return mod37_table[(w & -w) % 37];
 }
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 ctz64(uint64_t w) {
   if ((w & 0x00000000ffffffffULL) == 0) {
@@ -137,6 +152,9 @@ ctz64(uint64_t w) {
 
 #endif
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 clz(unsigned int u) {
   assert(u != 0);
@@ -151,6 +169,9 @@ clz(unsigned int u) {
 #endif
 }
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 clz(unsigned long ul) {
   assert(ul != 0);
@@ -165,6 +186,9 @@ clz(unsigned long ul) {
 #endif
 }
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 clz(unsigned long long ull) {
   assert(ull != 0);
@@ -180,6 +204,9 @@ clz(unsigned long long ull) {
 }
 
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 ctz(unsigned int u) {
   assert(u != 0);
@@ -194,6 +221,9 @@ ctz(unsigned int u) {
 #endif
 }
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 ctz(unsigned long ul) {
   assert(ul != 0);
@@ -208,6 +238,9 @@ ctz(unsigned long ul) {
 #endif
 }
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 ctz(unsigned long long ull) {
   assert(ull != 0);

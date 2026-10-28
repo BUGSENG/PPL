@@ -99,6 +99,7 @@ struct Native_Checked_From_Wrapper;
 template <typename T>
 struct Native_Checked_From_Wrapper<T, typename Enable_If<Is_Native<T>::value>::type> {
   typedef Checked_Number_Transparent_Policy<T> Policy;
+  /*! @satisfies PPL-SPEC-000558 */
   static const T& raw_value(const T& v) {
     return v;
   }
@@ -110,6 +111,7 @@ struct Native_Checked_From_Wrapper<T, typename Enable_If<Is_Native<T>::value>::t
 template <typename T, typename P>
 struct Native_Checked_From_Wrapper<Checked_Number<T, P> > {
   typedef P Policy;
+  /*! @satisfies PPL-SPEC-000558 */
   static const T& raw_value(const Checked_Number<T, P>& v) {
     return v.raw_value();
   }
@@ -140,6 +142,7 @@ struct Native_Checked_To_Wrapper<T, typename Enable_If<Is_Native<T>::value>::typ
 template <typename T, typename P>
 struct Native_Checked_To_Wrapper<Checked_Number<T, P> > {
   typedef P Policy;
+  /*! @satisfies PPL-SPEC-000558 */
   static T& raw_value(Checked_Number<T, P>& v) {
     return v.raw_value();
   }

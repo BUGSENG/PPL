@@ -150,6 +150,9 @@ PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_mpq, mpq_class)
 
 PPL_SPECIALIZE_COPY(copy_generic, mpq_class)
 
+/*!
+    @satisfies PPL-SPEC-001636
+*/
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 construct_mpq_base(mpq_class& to, const From& from, Rounding_Dir) {
@@ -168,6 +171,9 @@ PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned short)
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned int)
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned long)
 
+/*!
+    @satisfies PPL-SPEC-001636
+*/
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 construct_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {

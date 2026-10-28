@@ -2555,3 +2555,9 @@ continued lines; keep the published macro bodies identical to the source.
 
 The [coefficient-tree contracts](cpp/co-tree.sdoc) also specify its internal
 complete-tree cursor in PPL-SPEC-001629.
+
+## Internal numerical helpers
+
+| Document | Identifiers |
+| --- | --- |
+| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638 |

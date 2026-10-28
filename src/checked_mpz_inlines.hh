@@ -66,11 +66,17 @@ typedef typeof(__mpz_struct()._mp_size) mp_size_field_t;
 typedef int mp_size_field_t;
 #endif
 
+/*!
+    @satisfies PPL-SPEC-000847
+*/
 inline mp_size_field_t
 get_mp_size(const mpz_class &v) {
   return v.get_mpz_t()->_mp_size;
 }
 
+/*!
+    @satisfies PPL-SPEC-000847
+*/
 inline void
 set_mp_size(mpz_class &v, mp_size_field_t size) {
   v.get_mpz_t()->_mp_size = size;
@@ -196,6 +202,9 @@ copy_mpz(mpz_class& to, const mpz_class& from) {
 
 PPL_SPECIALIZE_COPY(copy_mpz, mpz_class)
 
+/*!
+    @satisfies PPL-SPEC-001636
+*/
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 construct_mpz_base(mpz_class& to, const From from, Rounding_Dir) {

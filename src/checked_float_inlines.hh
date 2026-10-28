@@ -66,18 +66,27 @@ multiply_add(long double x, long double y, long double z) {
 }
 
 #if PPL_HAVE_DECL_RINTF
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline float
 round_to_integer(float x) {
   return rintf(x);
 }
 #endif
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline double
 round_to_integer(double x) {
   return rint(x);
 }
 
 #if PPL_HAVE_DECL_RINTL
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline long double
 round_to_integer(long double x) {
   return rintl(x);
@@ -100,11 +109,17 @@ round_to_integer(long double x) {
 }
 #endif
 
+/*!
+    @satisfies PPL-SPEC-000124
+*/
 inline bool
 fpu_direct_rounding(Rounding_Dir dir) {
   return round_direct(dir) || round_not_requested(dir);
 }
 
+/*!
+    @satisfies PPL-SPEC-000124
+*/
 inline bool
 fpu_inverse_rounding(Rounding_Dir dir) {
   return round_inverse(dir);
@@ -134,16 +149,25 @@ fpu_inverse_rounding(Rounding_Dir dir) {
 //
 // Wrong result: we should have obtained c = 0.1.
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline void
 limit_precision(const float& v) {
   PPL_CC_FLUSH(v);
 }
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline void
 limit_precision(const double& v) {
   PPL_CC_FLUSH(v);
 }
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline void
 limit_precision(const long double&) {
 }
@@ -160,6 +184,9 @@ inline constexpr bool native_value_needs_materialization
         || (std::numeric_limits<Raw>::min_exponent)
              > (FLT_EVAL_METHOD == 1 ? DBL_MIN_EXP : LDBL_MIN_EXP));
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 // Return a native-format value under the active rounding direction.
 // No arithmetic operation or rounding-mode change is introduced.
 template <typename Raw>
@@ -218,6 +245,9 @@ is_nan_float(const T v) {
   return CHECK_P(Policy::has_nan, f.u.binary.is_nan());
 }
 
+/*!
+    @satisfies PPL-SPEC-000321
+*/
 template <typename Policy, typename T>
 inline bool
 is_inf_float(const T v) {
@@ -272,6 +302,9 @@ assign_special_float(T& v, Result_Class c, Rounding_Dir) {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 template <typename T>
 inline void
 pred_float(T& v) {
@@ -291,6 +324,9 @@ pred_float(T& v) {
   v = f.value();
 }
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 template <typename T>
 inline void
 succ_float(T& v) {
@@ -1231,6 +1267,10 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*!
+    @satisfies PPL-SPEC-000521
+    @satisfies PPL-SPEC-000522
+*/
 template <typename From1_Policy, typename From2_Policy, typename Type>
 inline int
 infinite_product_sign_float(const Type x, const Type y) {

@@ -130,6 +130,10 @@ set_pos_overflow_int(To& to, Rounding_Dir dir) {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-000163
+    @satisfies PPL-SPEC-000242
+*/
 template <typename Policy, typename To>
 inline Result
 round_lt_int_no_overflow(To& to, Rounding_Dir dir) {
@@ -140,6 +144,10 @@ round_lt_int_no_overflow(To& to, Rounding_Dir dir) {
   return V_LT;
 }
 
+/*!
+    @satisfies PPL-SPEC-000163
+    @satisfies PPL-SPEC-000242
+*/
 template <typename Policy, typename To>
 inline Result
 round_gt_int_no_overflow(To& to, Rounding_Dir dir) {

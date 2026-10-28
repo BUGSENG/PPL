@@ -1,0 +1,630 @@
+[DOCUMENT]
+TITLE: Internal numerical and common scalar helpers
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001630
+TITLE: Native unsigned bit positions
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a nonzero value of ``unsigned int``, ``unsigned long`` or
+``unsigned long long`` with :math:`w` value bits, ``clz`` shall return
+:math:`w-1-\lfloor\log_2 x\rfloor`; ``ctz`` shall return the greatest
+:math:`k` such that :math:`2^k` divides :math:`x`. Zero shall be outside
+their admitted input domain. Configured non-GNU 32-bit and 64-bit kernels
+``clz32``, ``clz64``, ``ctz32`` and ``ctz64`` shall have the same meaning
+at their respective widths. ``msb_position(x)`` shall return the zero-based
+position :math:`\lfloor\log_2 x\rfloor` of a nonzero ``unsigned long long``.
+All functions shall preserve their input and require no library initialization.
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   unsigned clz(unsigned int);
+   unsigned clz(unsigned long);
+   unsigned clz(unsigned long long);
+   unsigned ctz(unsigned int);
+   unsigned ctz(unsigned long);
+   unsigned ctz(unsigned long long);
+   unsigned msb_position(unsigned long long);
+   // Configured portable implementation kernels:
+   unsigned clz32(uint32_t);
+   unsigned clz64(uint64_t);
+   unsigned ctz32(uint32_t);
+   unsigned ctz64(uint64_t);
+<<<
+RATIONALE: >>>
+Bit positions drive exact normalization and representation operations; zero has no admitted highest or lowest set bit.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every single-bit position, adjacent values, alternating masks, all-one values and reproducible pseudorandom nonzero values against independent bit-by-bit oracles. Exercise compiler builtins and the actual portable kernel definitions.
+<<<
+SOURCE: >>>
+``src/compiler.hh``;
+``src/Float_inlines.hh``;
+``tests/commonhelpersspec1.cc``;
+``tests/portablebitsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001631
+TITLE: Dimension arithmetic, capacity and common access helpers
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``hash_code_from_dimension(d)`` shall return :math:`d-2^{31}\lfloor d/2^{31}\rfloor` as
+``int32_t``. ``least_significant_one_mask(d)`` shall return zero for zero,
+and otherwise the single-bit mask of the least significant one in :math:`d`.
+
+For :math:`0\le n\le m`, ``compute_capacity(n,m)`` shall return
+:math:`2(n+1)` when :math:`n<\lfloor m/2\rfloor`, and :math:`m` otherwise.
+Its result shall be representable and lie in :math:`[n,m]`.
+
+For a live random-access container, ``nth_iter(c,n)`` shall return
+``c.begin()+n`` with the corresponding mutable or const iterator type.
+The offset shall be representable in the container's ``difference_type`` and
+shall designate an element or the past-the-end position. No element shall
+change. ``is_space(c)`` shall apply the active C locale's whitespace
+classification to ``static_cast<unsigned char>(c)``; every ``char`` value
+shall be admitted, including negative values on signed-char targets.
+These helpers shall require no library initialization.
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   int32_t hash_code_from_dimension(dimension_type);
+   dimension_type least_significant_one_mask(dimension_type);
+   dimension_type compute_capacity(dimension_type, dimension_type);
+   template <typename C> typename C::iterator nth_iter(C&, dimension_type);
+   template <typename C> typename C::const_iterator nth_iter(const C&, dimension_type);
+   bool is_space(char);
+<<<
+RATIONALE: >>>
+Storage calculations must retain representable capacities and iterator offsets, while character classification must admit every character representation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Enumerate small requested/maximum pairs and boundary maxima; compare hashes and masks with literal modular/bit oracles. Check mutable and const iteration including the end position, and every unsigned-character byte in the C locale.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``;
+``src/globals_inlines.hh``;
+``tests/commonhelpersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001632
+TITLE: Raw scalar memory accounting
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a live native scalar ``T``, ``external_memory_in_bytes`` shall return
+zero and ``total_memory_in_bytes`` shall return ``sizeof(T)``. For a live
+``mpz_class``, external memory shall equal its allocated limb count multiplied
+by ``PPL_SIZEOF_MP_LIMB_T``. For a live ``mpq_class``, it shall equal the sum
+of its numerator's and denominator's external memory. Total GMP scalar memory
+shall add the corresponding scalar object's ``sizeof``. These functions shall
+preserve values and allocations. The reported sum and products shall be
+representable in ``memory_size_type``. They shall account for the scalar's
+owned storage, without measuring allocator bookkeeping or shared library state.
+The checked-wrapper forwarding rule shall remain [LINK: PPL-SPEC-000560].
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   template <typename T>
+   typename Enable_If<Is_Native<T>::value, memory_size_type>::type
+   external_memory_in_bytes(const T&);
+   template <typename T>
+   typename Enable_If<Is_Native<T>::value, memory_size_type>::type
+   total_memory_in_bytes(const T&);
+   memory_size_type external_memory_in_bytes(const mpz_class&);
+   memory_size_type total_memory_in_bytes(const mpz_class&);
+   memory_size_type external_memory_in_bytes(const mpq_class&);
+   memory_size_type total_memory_in_bytes(const mpq_class&);
+<<<
+RATIONALE: >>>
+Container accounting composes scalar-owned limb allocations and must distinguish them from the inline scalar object.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use native scalar families, preallocated GMP zeros, large integers and rational numerator/denominator allocations; compare the reported sizes with GMP allocation fields and object sizes, preserving source values.
+<<<
+SOURCE: >>>
+``src/globals_inlines.hh``;
+``tests/commonhelpersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001633
+TITLE: Assignment, swap and invariant dispatch
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For live admitted ``T`` objects, ``assign_or_swap(to,from)`` shall select
+exactly one strategy at compile time. If ``Has_Assign_Or_Swap<T>::value``
+is true, it shall call ``to.assign_or_swap(from)`` once. Otherwise, if
+``Slow_Copy<T>::value`` is false, it shall perform ``to=from`` once.
+Otherwise it shall perform one unqualified ``swap(to,from)`` with
+``std::swap`` available. The selected operation shall determine the values,
+source modification, alias admissibility and exception guarantees; its
+exceptions shall propagate. GMP integer and rational swap adapters shall
+exchange the owned values, preserving independent valid storage.
+A slow-copy type used with the generic PPL ``swap`` shall require an
+applicable specialization; the unspecialized generic form shall fail to
+instantiate.
+
+For ``T`` with a detected ``bool OK() const`` member, ``f_OK(t)`` shall
+return ``t.OK()``. Its native scalar and GMP scalar overloads shall return
+true. Calling ``f_OK`` shall retain the selected object's invariant-query
+prerequisites and exception behavior.
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   namespace Parma_Polyhedra_Library {
+     template <typename T> void assign_or_swap(T&, T&);
+     // SFINAE selects the three strategies described above.
+     template <typename T> bool f_OK(const T&);
+   }
+   // Global overloads found by argument-dependent lookup:
+   void swap(mpz_class&, mpz_class&);
+   void swap(mpq_class&, mpq_class&);
+<<<
+RATIONALE: >>>
+Generic storage algorithms must use the declared transfer and invariant capabilities of their element type without imposing extra copies.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use instrumented types to distinguish all three strategies, returned effects, self operands where admitted and thrown exceptions. Check GMP value/allocation exchange and true/false invariant callbacks; inspect the compile-time rejection for unspecialized slow-copy swap.
+<<<
+SOURCE: >>>
+``src/assign_or_swap.hh``;
+``src/globals_defs.hh``;
+``src/mp_std_bits_inlines.hh``;
+``tests/commonhelpersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001634
+TITLE: Representation-selector ASCII records
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For an admitted ``Representation`` equal to ``DENSE`` or ``SPARSE``,
+``ascii_dump`` shall insert exactly ``DENSE`` or ``SPARSE``, respectively.
+``ascii_load`` shall extract one whitespace-delimited string and accept
+exactly either of those case-sensitive tokens, assigning the corresponding
+selector and returning true. A normally failed extraction or any other token
+shall return false and preserve the destination selector. A complete accepted
+record shall leave following tokens available. Stream exceptions shall
+propagate according to the stream's exception mask; output shall preserve the
+selector. Neither function shall require library initialization.
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   void ascii_dump(std::ostream&, Representation);
+   bool ascii_load(std::istream&, Representation&);
+<<<
+RATIONALE: >>>
+Storage representation names need a small stable grammar independent of numerical scalar serialization.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both literal records, overwrite both destinations, suffix retention, whitespace, wrong case, unknown/empty input and ordinary or throwing stream failures.
+<<<
+SOURCE: >>>
+``src/globals_inlines.hh``;
+``tests/commonhelpersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001635
+TITLE: Exact comparison of short sums through directed filters
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The internal ``Implementation`` short-sum helpers shall operate on two
+or three addends per list. Each pointer shall designate a live admitted
+scalar. Original left addends shall be finite; right addends may additionally
+be positive infinity. NaN and negative infinity shall be outside the admitted
+domain. The scalar policy and arithmetic shall supply sound upward/downward
+bounds, valid overflow outcomes, and exact rational conversion of each finite
+original addend. Required rounding setup, resources and synchronization shall
+follow those scalar operations.
+
+``checked_sum_assign<Count>`` shall evaluate the first two addends and then,
+for three terms, add the third, using the requested direction. It shall return
+true exactly when every addition reports ``V_EQ``; false shall not by itself
+assert that the final mathematical sum is inexact. Its output shall be
+independent of all input addend storage.
+
+``checked_sum_has_infinite_right`` shall return true exactly when an original
+right addend is positive infinity. ``checked_sum_less`` shall return exactly
+:math:`\sum_i L_i<\sum_j R_j`, including finite sums outside the bounded
+scalar range. A positive-infinite original right operand shall make this
+predicate true before sum arithmetic is attempted. A finite rounded overflow
+shall not be mistaken for an original infinite operand.
+
+The cached-left overload shall receive the same upward left sum and exactness
+flag produced by ``checked_sum_assign`` for those original left addends.
+``checked_finite_sum_less`` shall additionally require all right addends finite.
+Directed bounds may decide the comparison only when they establish its truth
+or falsity. An unresolved comparison shall use exact rational arithmetic on
+the original finite addends. No input addend shall change.
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   namespace Implementation {
+     template <unsigned Count, typename N>
+     bool checked_sum_assign(N&, const N* const*, Rounding_Dir);
+     template <unsigned L, unsigned R, typename N>
+     bool checked_sum_has_infinite_right(const N* const*, const N* const*);
+     template <unsigned L, unsigned R, typename N>
+     bool checked_finite_sum_less(const N* const*, const N* const*, const N&, bool);
+     template <unsigned L, unsigned R, typename N>
+     bool checked_sum_less(const N* const*, const N* const*);
+     template <unsigned L, unsigned R, typename N>
+     bool checked_sum_less(const N* const*, const N* const*, const N&, bool);
+   }
+<<<
+RATIONALE: >>>
+Strict comparison of original bounds must survive cancellation, coincident rounded images and finite overflow. Sound directed filters avoid exact arithmetic only when the ordering is proved.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all four two/three-term arities and cached/uncached forms with independent exact rational sums. Include equality, different rounded images, cancellation, subnormal operands, finite prefix overflow, and positive infinity in every right-hand position. Exercise exact GMP and supported floating scalars.
+<<<
+SOURCE: >>>
+``src/Checked_Number_templates.hh``;
+``tests/checkedsumsspec1.cc``;
+``tests/BD_Shape``;
+``tests/Octagonal_Shape``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000061
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001636
+TITLE: Raw scalar placement construction and exact assignment
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The internal ``Checked::construct`` dispatch shall receive suitably aligned
+storage for one complete destination scalar object, with no live object
+requiring destruction there. For finite same-type, same-policy input, it
+shall copy-construct an independent scalar and return ``V_EQ``. The generic
+different-type path shall first default-construct the destination, then apply
+the corresponding checked assignment with the requested rounding direction,
+returning that assignment's ``Result`` without invoking a policy handler.
+Admitted native/GMP exact constructor specializations shall directly construct
+the exact value and return ``V_EQ``. The floating-to-GMP-integer constructor
+shall retain [LINK: PPL-SPEC-001196]; supported floating-to-rational construction
+shall preserve the exact finite floating value. Special-value routing shall
+follow [LINK: PPL-SPEC-000849] and the destination policy's capabilities.
+
+The internal ``assign_exact`` adapter shall assign the admitted exactly
+representable source to a live destination and return ``V_EQ`` without a
+handler. It shall not perform rounding. Source values shall be preserved and
+owned GMP values shall be independent.
+
+Underlying constructor, assignment and resource exceptions shall propagate.
+A destination whose construction itself throws shall not be used or destroyed
+as a completed object; if assignment throws after default construction, that
+underlying scalar shall remain live with the assignment's failure guarantees.
+These raw construction paths shall not be required by the ordinary converting
+``Checked_Number`` constructors of [LINK: PPL-SPEC-000557].
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   namespace Checked {
+     template <typename To_Policy, typename From_Policy, typename To, typename From>
+     Result construct(To&, const From&, Rounding_Dir);
+     template <typename To_Policy, typename From_Policy, typename To, typename From>
+     Result construct_ext(To&, const From&, Rounding_Dir);
+     template <typename To_Policy, typename From_Policy, typename To, typename From>
+     Result assign_exact(To&, const From&, Rounding_Dir);
+   }
+<<<
+RATIONALE: >>>
+Placement construction begins a scalar lifetime and must remain distinct from assignment to a live wrapper member.
+<<<
+VERIFICATION_CRITERIA: >>>
+Construct into aligned raw storage, verify values, results, independence and explicit destruction for exact native/GMP and rounded native conversions. Include same-type and cross-type dispatch, special routing and a policy handler that must not run. Inspect constructor-versus-assignment exception lifetime boundaries.
+<<<
+SOURCE: >>>
+``src/checked_inlines.hh``;
+``src/checked_ext_inlines.hh``;
+``src/checked_mpq_inlines.hh``;
+``src/checked_mpz_inlines.hh``;
+``tests/rawnumericspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001637
+TITLE: Native floating storage, neighbors and precision barriers
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a configured supported native floating type ``T``, ``Float<T>(v)``
+shall retain the native value and expose its corresponding binary descriptor;
+``value()`` shall return that stored native value. Default construction shall
+leave the raw storage unspecified until the caller establishes a valid value
+or complete binary encoding. Reads shall require such initialization and an
+admitted encoding of the configured native format.
+
+``Checked::pred_float(v)`` shall replace an admitted finite value or positive
+infinity with its immediate predecessor in that native format.
+``succ_float(v)`` shall replace a finite value or negative infinity with its
+immediate successor. NaN and the opposite unbounded endpoint shall be outside
+the corresponding admitted input domain. Predecessor of either zero shall be
+the smallest negative subnormal; successor of either zero shall be the smallest
+positive subnormal. Approaching zero from the positive or negative side shall
+retain the corresponding zero sign. No rounding mode change shall be required.
+
+For supported native floating ``Raw``, ``materialize_native_value`` shall
+return a value materialized at that native format under the active rounding
+direction when the configured evaluation format has excess precision or range;
+otherwise it shall return the input value. ``limit_precision`` for ``float``
+and ``double`` shall apply ``PPL_CC_FLUSH``: on GNU-compatible compilers this
+shall force a memory observation of the argument; on the portable fallback
+it shall merely mark the argument used. The ``long double`` overload shall
+do nothing. None of these helpers shall change the rounding direction.
+``round_to_integer`` shall return the integral native floating value selected
+by the active hardware rounding direction. Its input shall be finite, and
+hardware setup and floating exceptions shall follow that native operation.
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   template <typename T> class Float;
+   // Supported native specializations:
+   Float<T>::Float();
+   Float<T>::Float(T);
+   T Float<T>::value();
+   namespace Checked {
+     template <typename T> void pred_float(T&);
+     template <typename T> void succ_float(T&);
+     template <typename Raw> Raw materialize_native_value(const Raw&);
+     void limit_precision(const float&);
+     void limit_precision(const double&);
+     void limit_precision(const long double&);
+     float round_to_integer(float);
+     double round_to_integer(double);
+     long double round_to_integer(long double);
+   }
+   template <typename T> void PPL_CC_FLUSH(const T&);
+<<<
+RATIONALE: >>>
+Directed arithmetic needs native-format adjacent values and explicit handling of excess evaluation precision without changing the caller's rounding direction.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check supported native types against nextafter at signed zeros, subnormal/normal transitions, finite extrema and admitted infinities. Check wrapper values and binary views, active-direction integral rounding, materialized values and preserved hardware direction; inspect the GNU barrier and portable no-op selection.
+<<<
+SOURCE: >>>
+``src/Float_inlines.hh``;
+``src/checked_float_inlines.hh``;
+``src/compiler.hh``;
+``tests/floatinghelpersspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001638
+TITLE: Configured FPU backend control and status
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+On an available configured backend, ``fpu_initialize_control_functions``
+shall establish that its control operations are usable. The C99 backend shall
+probe downward and upward selection and restore its original direction on
+successful return; a failed selection shall throw ``std::logic_error``.
+Initialization shall not promise restoration after a failed probe.
+
+``fpu_get_rounding_direction`` shall report the selected hardware direction;
+``fpu_set_rounding_direction`` shall select an admitted platform encoding.
+``fpu_save_rounding_direction`` shall select its argument and return a token
+accepted by ``fpu_restore_rounding_direction``. On C99 and SPARC backends,
+restoration shall recover the preceding direction. The optimized IA32 pair
+shall require the default upward entry state and shall restore that default;
+its token shall not encode an arbitrary preceding environment. No backend
+shall promise to restore the entire floating environment through this pair.
+
+``fpu_check_inexact`` shall return zero for a definitely clear flag, one for
+a definitely set flag, or minus one when flag observation is unavailable,
+without clearing an observed flag. ``fpu_reset_inexact`` shall clear the
+observable inexact state. The IA32 reset shall require default upward rounding
+and may clear other arithmetic exception flags. C99/SPARC reset shall preserve
+other flags and the selected direction.
+
+Where the IA32 raw-register helpers are available, control/status reads shall
+return the corresponding x87 control or status word, control writes shall
+load the admitted x87 word, ``fpu_clear_status(bits)`` shall clear selected
+status bits, and ``fpu_clear_exceptions`` shall clear the x87 exception state.
+SSE control reads/writes shall access MXCSR when that unit is available.
+Inputs shall be valid hardware control words and callers shall own access to
+the current thread's environment; trap enables and encodings shall be valid
+for every operation attempted. These raw operations shall not affect another
+thread's state. The no-control backend's control/status functions shall throw
+``std::logic_error`` rather than report successful control.
+<<<
+INTERFACE: >>>
+Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
+Template excerpts omit SFINAE return-type restrictions where stated in the text.
+
+.. code-block:: cpp
+
+   void fpu_initialize_control_functions();
+   fpu_rounding_direction_type fpu_get_rounding_direction();
+   void fpu_set_rounding_direction(fpu_rounding_direction_type);
+   fpu_rounding_control_word_type
+   fpu_save_rounding_direction(fpu_rounding_direction_type);
+   void fpu_restore_rounding_direction(fpu_rounding_control_word_type);
+   void fpu_reset_inexact();
+   int fpu_check_inexact();
+   // IA32 raw helpers, when available:
+   int fpu_get_control();
+   void fpu_set_control(int);
+   int fpu_get_status();
+   void fpu_clear_status(unsigned short);
+   void fpu_clear_exceptions();
+   unsigned sse_get_control();
+   void sse_set_control(unsigned);
+<<<
+RATIONALE: >>>
+Native checked arithmetic relies on backend control and status semantics, including the deliberately restricted IA32 save/restore protocol.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise available directions, upward save/restore, nested C99/SPARC changes, inexact observation/reset and retained status bits. Check IA32 raw control/status access with valid masked words and restore the complete original environment. Exercise every no-control stub and inspect backend selection.
+<<<
+SOURCE: >>>
+``src/fpu_defs.hh``;
+``src/fpu-c99_inlines.hh``;
+``src/fpu-ia32_inlines.hh``;
+``src/fpu-sparc_inlines.hh``;
+``src/fpu-none_inlines.hh``;
+``tests/fpu1.cc``;
+``tests/fpunonespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

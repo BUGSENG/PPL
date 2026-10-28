@@ -37,6 +37,9 @@ not_a_dimension() {
   return std::numeric_limits<dimension_type>::max();
 }
 
+/*!
+    @satisfies PPL-SPEC-001631
+*/
 inline int32_t
 hash_code_from_dimension(dimension_type dim) {
   const dimension_type divisor = 1U << (32 - 1);
@@ -110,6 +113,9 @@ maybe_abandon() {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-001631
+*/
 inline dimension_type
 compute_capacity(const dimension_type requested_size,
                  const dimension_type maximum_size) {
@@ -124,6 +130,9 @@ compute_capacity(const dimension_type requested_size,
   //   : maximum_size;
 }
 
+/*!
+    @satisfies PPL-SPEC-001632
+*/
 template <typename T>
 inline typename
 Enable_If<Is_Native<T>::value, memory_size_type>::type
@@ -131,6 +140,9 @@ external_memory_in_bytes(const T&) {
   return 0;
 }
 
+/*!
+    @satisfies PPL-SPEC-001632
+*/
 template <typename T>
 inline typename
 Enable_If<Is_Native<T>::value, memory_size_type>::type
@@ -138,28 +150,43 @@ total_memory_in_bytes(const T&) {
   return sizeof(T);
 }
 
+/*!
+    @satisfies PPL-SPEC-001632
+*/
 inline memory_size_type
 external_memory_in_bytes(const mpz_class& x) {
   return static_cast<memory_size_type>(x.get_mpz_t()[0]._mp_alloc)
     * PPL_SIZEOF_MP_LIMB_T;
 }
 
+/*!
+    @satisfies PPL-SPEC-001632
+*/
 inline memory_size_type
 total_memory_in_bytes(const mpz_class& x) {
   return sizeof(x) + external_memory_in_bytes(x);
 }
 
+/*!
+    @satisfies PPL-SPEC-001632
+*/
 inline memory_size_type
 external_memory_in_bytes(const mpq_class& x) {
   return external_memory_in_bytes(x.get_num())
     + external_memory_in_bytes(x.get_den());
 }
 
+/*!
+    @satisfies PPL-SPEC-001632
+*/
 inline memory_size_type
 total_memory_in_bytes(const mpq_class& x) {
   return sizeof(x) + external_memory_in_bytes(x);
 }
 
+/*!
+    @satisfies PPL-SPEC-001634
+*/
 inline void
 ascii_dump(std::ostream& s, Representation r) {
   if (r == DENSE) {
@@ -170,6 +197,9 @@ ascii_dump(std::ostream& s, Representation r) {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-001634
+*/
 inline bool
 ascii_load(std::istream& is, Representation& r) {
   std::string s;
@@ -188,11 +218,17 @@ ascii_load(std::istream& is, Representation& r) {
   return false;
 }
 
+/*!
+    @satisfies PPL-SPEC-001631
+*/
 inline bool
 is_space(char c) {
   return isspace(static_cast<unsigned char>(c)) != 0;
 }
 
+/*!
+    @satisfies PPL-SPEC-001631
+*/
 template <typename RA_Container>
 inline typename RA_Container::iterator
 nth_iter(RA_Container& cont, dimension_type n) {
@@ -200,6 +236,9 @@ nth_iter(RA_Container& cont, dimension_type n) {
   return cont.begin() + static_cast<diff_t>(n);
 }
 
+/*!
+    @satisfies PPL-SPEC-001631
+*/
 template <typename RA_Container>
 inline typename RA_Container::const_iterator
 nth_iter(const RA_Container& cont, dimension_type n) {
@@ -207,6 +246,9 @@ nth_iter(const RA_Container& cont, dimension_type n) {
   return cont.begin() + static_cast<diff_t>(n);
 }
 
+/*!
+    @satisfies PPL-SPEC-001631
+*/
 inline dimension_type
 least_significant_one_mask(const dimension_type i) {
   return i & (~i + 1U);

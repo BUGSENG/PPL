@@ -110,6 +110,24 @@ TEST_EXTENSIONS = .pl
 PL_LOG_COMPILER = $(PERL)
 PL_LOG_DRIVER = $(LOG_DRIVER)
 endif
+TESTS += commonhelpersspec1 portablebitsspec1 checkedsumsspec1 rawnumericspec1
+check_PROGRAMS += commonhelpersspec1 portablebitsspec1 checkedsumsspec1 rawnumericspec1
+commonhelpersspec1_SOURCES = commonhelpersspec1.cc
+commonhelpersspec1_LDADD = $(float1_LDADD)
+portablebitsspec1_SOURCES = portablebitsspec1.cc
+portablebitsspec1_LDADD = $(fpu1_LDADD)
+checkedsumsspec1_SOURCES = checkedsumsspec1.cc
+checkedsumsspec1_LDADD = $(float1_LDADD)
+rawnumericspec1_SOURCES = rawnumericspec1.cc
+rawnumericspec1_LDADD = $(float1_LDADD)
+
+TESTS += floatinghelpersspec1 fpunonespec1
+check_PROGRAMS += floatinghelpersspec1 fpunonespec1
+floatinghelpersspec1_SOURCES = floatinghelpersspec1.cc
+floatinghelpersspec1_LDADD = $(float1_LDADD)
+fpunonespec1_SOURCES = fpunonespec1.cc
+fpunonespec1_LDADD = $(fpu1_LDADD)
+
 fpu1_SOURCES = fpu1.cc
 fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 

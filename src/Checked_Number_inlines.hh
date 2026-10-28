@@ -240,6 +240,7 @@ Checked_Number<T, Policy>::Checked_Number(Construct_Tag, const From& x,
   specialization below performs complete-wrapper placement construction.
 */
 template <typename To>
+/*! @satisfies PPL-SPEC-001636 */
 struct Checked_Number_Construct {
   /*! \brief Constructs a raw scalar and returns its checked result.
 
@@ -296,6 +297,9 @@ struct Checked_Number_Construct<Checked_Number<T, Policy>> {
   }
 };
 
+/*! @satisfies PPL-SPEC-000844
+    @satisfies PPL-SPEC-000845
+    @satisfies PPL-SPEC-000324 */
 template <typename To, typename From>
 inline typename Enable_If<Is_Native_Or_Checked<To>::value
                           && Is_Special<From>::value, Result>::type
@@ -325,6 +329,9 @@ construct(To& to, const From& x, Rounding_Dir dir) {
   return Checked_Number_Construct<To>::apply(to, x, dir);
 }
 
+/*! @satisfies PPL-SPEC-000846
+    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000321 */
 template <typename T>
 inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_minus_infinity(const T& x) {
@@ -332,6 +339,9 @@ is_minus_infinity(const T& x) {
     ::Policy>(Native_Checked_From_Wrapper<T>::raw_value(x));
 }
 
+/*! @satisfies PPL-SPEC-000846
+    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000321 */
 template <typename T>
 inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_plus_infinity(const T& x) {
@@ -339,12 +349,18 @@ is_plus_infinity(const T& x) {
     ::Policy>(Native_Checked_From_Wrapper<T>::raw_value(x));
 }
 
+/*! @satisfies PPL-SPEC-000846
+    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000321 */
 template <typename T>
 inline typename Enable_If<Is_Native_Or_Checked<T>::value, int>::type
 infinity_sign(const T& x) {
   return is_minus_infinity(x) ? -1 : (is_plus_infinity(x) ? 1 : 0);
 }
 
+/*! @satisfies PPL-SPEC-000846
+    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000321 */
 template <typename T>
 inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_not_a_number(const T& x) {
@@ -352,6 +368,9 @@ is_not_a_number(const T& x) {
     ::Policy>(Native_Checked_From_Wrapper<T>::raw_value(x));
 }
 
+/*! @satisfies PPL-SPEC-000846
+    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000323 */
 template <typename T>
 inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_integer(const T& x) {
@@ -409,6 +428,9 @@ Checked_Number<T, Policy>::classify(bool nan, bool inf, bool sign) const {
 
 /*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
     @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
+/*! @satisfies PPL-SPEC-000846
+    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000321 */
 template <typename T, typename Policy>
 inline bool
 is_not_a_number(const Checked_Number<T, Policy>& x) {
@@ -417,6 +439,9 @@ is_not_a_number(const Checked_Number<T, Policy>& x) {
 
 /*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
     @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
+/*! @satisfies PPL-SPEC-000846
+    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000321 */
 template <typename T, typename Policy>
 inline bool
 is_minus_infinity(const Checked_Number<T, Policy>& x) {
@@ -425,12 +450,16 @@ is_minus_infinity(const Checked_Number<T, Policy>& x) {
 
 /*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
     @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
+/*! @satisfies PPL-SPEC-000846
+    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000321 */
 template <typename T, typename Policy>
 inline bool
 is_plus_infinity(const Checked_Number<T, Policy>& x) {
   return Checked::is_pinf<Policy>(x.raw_value());
 }
 
+/*! @satisfies PPL-SPEC-000560 */
 // Reports the owned scalar total-size metric.
 template <typename T, typename Policy>
 inline memory_size_type
@@ -438,6 +467,7 @@ total_memory_in_bytes(const Checked_Number<T, Policy>& x) {
   return total_memory_in_bytes(x.raw_value());
 }
 
+/*! @satisfies PPL-SPEC-000560 */
 // Reports the owned scalar allocation metric.
 template <typename T, typename Policy>
 inline memory_size_type
@@ -763,11 +793,29 @@ typename Enable_If<Is_Native_Or_Checked<T1>::value                      \
      Native_Checked_From_Wrapper<T2>::raw_value(y));                    \
 }
 
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE_OP(operator ==, eq_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE_OP(operator !=, ne_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE_OP(operator >=, ge_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE_OP(operator >, gt_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE_OP(operator <=, le_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE_OP(operator <, lt_ext)
 
 #undef PPL_DEFINE_COMPARE_OP
@@ -784,21 +832,41 @@ inline typename Enable_If<Is_Native_Or_Checked<T1>::value               \
      Native_Checked_From_Wrapper<T2>::raw_value(y));                    \
 }
 
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE(equal, eq_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE(not_equal, ne_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE(greater_or_equal, ge_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE(greater_than, gt_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE(less_or_equal, le_ext)
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 PPL_DEFINE_COMPARE(less_than, lt_ext)
 
 #undef PPL_DEFINE_COMPARE
 
+/*! @satisfies PPL-SPEC-000906 */
 template <typename T, typename Policy>
 inline Checked_Number<T, Policy>
 operator+(const Checked_Number<T, Policy>& x) {
   return x;
 }
 
+/*! @satisfies PPL-SPEC-000906 */
 template <typename T, typename Policy>
 inline Checked_Number<T, Policy>
 operator-(const Checked_Number<T, Policy>& x) {
@@ -839,25 +907,38 @@ inline void                                                             \
   Policy::handle_result((fun)(x, s, t, y, z, Policy::ROUND_DEFAULT_FUNCTION)); \
 }
 
+/*! @satisfies PPL-SPEC-000912 */
 PPL_DEFINE_ASSIGN_FUN2_2(sqrt_assign, sqrt_assign_r)
 
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_1(floor_assign, floor_assign_r)
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_2(floor_assign, floor_assign_r)
 
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_1(ceil_assign, ceil_assign_r)
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_2(ceil_assign, ceil_assign_r)
 
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_1(trunc_assign, trunc_assign_r)
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_2(trunc_assign, trunc_assign_r)
 
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_1(neg_assign, neg_assign_r)
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_2(neg_assign, neg_assign_r)
 
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_1(abs_assign, abs_assign_r)
+/*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_2(abs_assign, abs_assign_r)
 
+/*! @satisfies PPL-SPEC-000910 */
 PPL_DEFINE_ASSIGN_FUN3_3(add_mul_assign, add_mul_assign_r)
 
+/*! @satisfies PPL-SPEC-000910 */
 PPL_DEFINE_ASSIGN_FUN3_3(sub_mul_assign, sub_mul_assign_r)
 
 PPL_DEFINE_ASSIGN_FUN3_3(rem_assign, rem_assign_r)
@@ -865,10 +946,13 @@ PPL_DEFINE_ASSIGN_FUN3_3(rem_assign, rem_assign_r)
 /*! @fn void Parma_Polyhedra_Library::rem_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y, const Checked_Number<T, Policy>& z)
     @satisfies PPL-SPEC-000908 Reports the finite remainder through the function result policy. */
 
+/*! @satisfies PPL-SPEC-000909 */
 PPL_DEFINE_ASSIGN_FUN3_3(gcd_assign, gcd_assign_r)
 
+/*! @satisfies PPL-SPEC-000909 */
 PPL_DEFINE_ASSIGN_FUN5_5(gcdext_assign, gcdext_assign_r)
 
+/*! @satisfies PPL-SPEC-000909 */
 PPL_DEFINE_ASSIGN_FUN3_3(lcm_assign, lcm_assign_r)
 
 #undef PPL_DEFINE_ASSIGN_FUN2_1
@@ -885,10 +969,13 @@ inline void                                                             \
   Policy::handle_result((fun)(x, y, exp, Policy::ROUND_DEFAULT_FUNCTION)); \
 }
 
+/*! @satisfies PPL-SPEC-000911 */
 PPL_DEFINE_ASSIGN_2EXP(mul_2exp_assign, mul_2exp_assign_r)
+/*! @satisfies PPL-SPEC-000911 */
 PPL_DEFINE_ASSIGN_2EXP(div_2exp_assign, div_2exp_assign_r)
 
 /*! Delivers an exact quotient or range report to the policy handler. */
+/*! @satisfies PPL-SPEC-000908 */
 template <typename T, typename Policy>
 inline void
 exact_div_assign(Checked_Number<T, Policy>& x,
@@ -901,6 +988,9 @@ exact_div_assign(Checked_Number<T, Policy>& x,
   Policy::handle_result(result);
 }
 
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 // Returns the scalar sign without policy-handler dispatch.
 template <typename From>
 inline typename Enable_If<Is_Native_Or_Checked<From>::value, int>::type
@@ -920,6 +1010,9 @@ sgn(const From& x) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920 */
 // Returns mathematical scalar ordering without policy-handler dispatch.
 template <typename From1, typename From2>
 inline typename Enable_If<Is_Native_Or_Checked<From1>::value
@@ -943,6 +1036,7 @@ cmp(const From1& x, const From2& y) {
   }
 }
 
+/*! @satisfies PPL-SPEC-000529 */
 // Returns numeric output status separately from stream delivery.
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
@@ -956,6 +1050,7 @@ output(std::ostream& os, const T& x,
                       dir);
 }
 
+/*! @satisfies PPL-SPEC-000530 */
 // Dispatches a returned output result to the policy.
 template <typename T, typename Policy>
 inline std::ostream&
@@ -964,6 +1059,10 @@ operator<<(std::ostream& os, const Checked_Number<T, Policy>& x) {
   return os;
 }
 
+/*! @satisfies PPL-SPEC-000525
+    @satisfies PPL-SPEC-000526
+    @satisfies PPL-SPEC-000527
+    @satisfies PPL-SPEC-000528 */
 // Returns token, conversion, and stream outcomes.
 template <typename T>
 typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
@@ -975,6 +1074,7 @@ input(T& x, std::istream& is, Rounding_Dir dir) {
                       dir);
 }
 
+/*! @satisfies PPL-SPEC-000530 */
 // Separates syntax failure from policy result dispatch.
 template <typename T, typename Policy>
 inline std::istream& operator>>(std::istream& is,
@@ -1007,6 +1107,7 @@ not_a_number() {
   return NOT_A_NUMBER;
 }
 
+/*! @satisfies PPL-SPEC-000559 */
 // Exchanges owned scalar values without numerical conversion.
 template <typename T, typename Policy>
 inline void

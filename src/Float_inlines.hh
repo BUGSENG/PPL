@@ -490,6 +490,9 @@ float_ieee754_quad::build(const bool negative,
   msp |= static_cast<uint64_t>(exponent_repr) << (MANTISSA_BITS - 64);
 }
 
+/*!
+    @satisfies PPL-SPEC-001014
+*/
 inline bool
 is_less_precise_than(const Floating_Point_Format f1,
                      const Floating_Point_Format f2) {
@@ -507,11 +510,17 @@ is_less_precise_than(const Floating_Point_Format f1,
   return finite_difference[f1][f2];
 }
 
+/*!
+    @satisfies PPL-SPEC-001630
+*/
 inline unsigned int
 msb_position(const unsigned long long v) {
   return static_cast<unsigned int>(sizeof_to_bits(sizeof(v))) - 1U - clz(v);
 }
 
+/*!
+    @satisfies PPL-SPEC-000989
+*/
 template <typename FP_Interval_Type>
 inline void
 affine_form_image(std::map<dimension_type,
@@ -525,15 +534,24 @@ affine_form_image(std::map<dimension_type,
 }
 
 #if PPL_SUPPORTED_FLOAT
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline
 Float<float>::Float() {
 }
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline
 Float<float>::Float(const float v) {
   u.number = v;
 }
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline float
 Float<float>::value() {
   return u.number;
@@ -541,15 +559,24 @@ Float<float>::value() {
 #endif
 
 #if PPL_SUPPORTED_DOUBLE
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline
 Float<double>::Float() {
 }
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline
 Float<double>::Float(const double v) {
   u.number = v;
 }
 
+/*!
+    @satisfies PPL-SPEC-001637
+*/
 inline double
 Float<double>::value() {
   return u.number;

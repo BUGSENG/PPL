@@ -251,6 +251,9 @@ PPL_SAFE_CONVERSION(mpq_class, double);
 
 template <typename Policy, typename Type>
 struct PPL_FUNCTION_CLASS(construct)<Policy, Policy, Type, Type> {
+  /*!
+      @satisfies PPL-SPEC-001636
+  */
   static inline Result function(Type& to, const Type& from, Rounding_Dir) {
     new(&to) Type(from);
     return V_EQ;
@@ -259,6 +262,9 @@ struct PPL_FUNCTION_CLASS(construct)<Policy, Policy, Type, Type> {
 
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 struct PPL_FUNCTION_CLASS(construct) {
+  /*!
+      @satisfies PPL-SPEC-001636
+  */
   static inline Result function(To& to, const From& from, Rounding_Dir dir) {
     new(&to) To();
     return assign<To_Policy, From_Policy>(to, from, dir);
@@ -274,6 +280,9 @@ struct PPL_FUNCTION_CLASS(construct_special) {
   }
 };
 
+/*!
+    @satisfies PPL-SPEC-001636
+*/
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_exact(To& to, const From& from, Rounding_Dir) {
@@ -740,6 +749,11 @@ le(const T1& x, const T2& y) {
   }
 }
 
+/*!
+    @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -747,6 +761,11 @@ lt_p(const Type1& x, const Type2& y) {
   return lt(x, y);
 }
 
+/*!
+    @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -754,6 +773,11 @@ le_p(const Type1& x, const Type2& y) {
   return le(x, y);
 }
 
+/*!
+    @satisfies PPL-SPEC-000575
+    @satisfies PPL-SPEC-000576
+    @satisfies PPL-SPEC-000920
+*/
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -782,12 +806,22 @@ cmp_generic(const Type1& x, const Type2& y) {
 
 template <typename Policy1, typename Policy2, typename Type1, typename Type2>
 struct cmp_function_struct {
+  /*!
+      @satisfies PPL-SPEC-000575
+      @satisfies PPL-SPEC-000576
+      @satisfies PPL-SPEC-000920
+  */
   static inline Result_Relation
   function(const Type1& x, const Type2& y) {
     return cmp_generic<Policy1, Policy2>(x, y);
   }
 };
 
+/*!
+    @satisfies PPL-SPEC-000324
+    @satisfies PPL-SPEC-000844
+    @satisfies PPL-SPEC-000845
+*/
 template <typename Policy, typename Type>
 inline Result
 assign_nan(Type& to, Result r) {

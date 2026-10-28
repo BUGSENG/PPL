@@ -1,0 +1,241 @@
+/* Numerical result and rounding protocol tests.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "ppl_test.hh"
+#include "assign_or_swap.hh"
+#include <array>
+#include <bit>
+#include <clocale>
+#include <cctype>
+#include <cstdint>
+#include <limits>
+#include <sstream>
+#include <stdexcept>
+#include <type_traits>
+#include <vector>
+
+namespace {
+struct Member_Transfer {
+  int value;
+  unsigned calls = 0;
+  bool reject = false;
+  void assign_or_swap(Member_Transfer& from) {
+    ++calls;
+    if (reject) throw std::runtime_error("member transfer");
+    value = from.value;
+  }
+};
+struct Slow_Transfer {
+  int value;
+  inline static unsigned calls = 0;
+};
+void swap(Slow_Transfer& to, Slow_Transfer& from) {
+  ++Slow_Transfer::calls;
+  std::swap(to.value, from.value);
+}
+struct Invariant {
+  bool answer;
+  mutable unsigned calls = 0;
+  bool OK() const { ++calls; return answer; }
+};
+}
+namespace Parma_Polyhedra_Library {
+template <> struct Slow_Copy<Slow_Transfer> : True {};
+}
+namespace {
+template <typename U>
+bool bit_type() {
+  constexpr unsigned width = std::numeric_limits<U>::digits;
+  for (unsigned k = 0; k != width; ++k) {
+    const U power = U(1) << k;
+    if (clz(power) != width - 1 - k || ctz(power) != k)
+      return false;
+    for (U value : {power, U(power | (power - 1)),
+                     U(std::numeric_limits<U>::max() ^ (power - 1))}) {
+      if (clz(value) != unsigned(std::countl_zero(value))
+          || ctz(value) != unsigned(std::countr_zero(value))) return false;
+    }
+  }
+  U state = 1;
+  for (unsigned i = 0; i != 4096; ++i) {
+    state = state * U(1664525) + U(1013904223);
+    if (state && (clz(state) != unsigned(std::countl_zero(state))
+                  || ctz(state) != unsigned(std::countr_zero(state))))
+      return false;
+  }
+  return true;
+}
+/*! @verifies PPL-SPEC-001630 */
+bool bit_positions() {
+  for (unsigned k = 0; k != std::numeric_limits<unsigned long long>::digits; ++k)
+    if (msb_position(1ULL << k) != k) return false;
+  return bit_type<unsigned>() && bit_type<unsigned long>()
+    && bit_type<unsigned long long>();
+}
+/*! @verifies PPL-SPEC-001631 */
+bool dimensions_and_capacity() {
+  for (dimension_type maximum = 0; maximum != 129; ++maximum)
+    for (dimension_type n = 0; n <= maximum; ++n) {
+      const dimension_type expected = n < maximum/2 ? 2*(n+1) : maximum;
+      if (compute_capacity(n, maximum) != expected) return false;
+    }
+  const dimension_type maximum = std::numeric_limits<dimension_type>::max();
+  for (dimension_type n : {dimension_type(0), dimension_type(1),
+                            dimension_type(maximum/2-1), maximum/2,
+                            dimension_type(maximum-1), maximum}) {
+    const auto capacity = compute_capacity(n, maximum);
+    if (capacity < n || capacity > maximum) return false;
+  }
+  for (dimension_type i : {dimension_type(0), dimension_type(1),
+                           dimension_type(0x7fffffffU), dimension_type(0x80000000U),
+                           maximum})
+    if (hash_code_from_dimension(i) != int32_t(i % 2147483648ULL)) return false;
+  for (unsigned k = 0; k != std::numeric_limits<dimension_type>::digits; ++k) {
+    const dimension_type bit = dimension_type(1) << k;
+    if (least_significant_one_mask(bit) != bit
+        || least_significant_one_mask(maximum ^ (bit-1)) != bit) return false;
+  }
+  return least_significant_one_mask(0) == 0;
+}
+/*! @verifies PPL-SPEC-001631 */
+bool iteration_and_characters() {
+  std::vector<int> values{2, 3, 5, 7};
+  const auto& read_only = values;
+  static_assert(std::is_same_v<decltype(nth_iter(values, 0)), std::vector<int>::iterator>);
+  static_assert(std::is_same_v<decltype(nth_iter(read_only, 0)), std::vector<int>::const_iterator>);
+  for (dimension_type i = 0; i <= values.size(); ++i)
+    if (nth_iter(values, i) != values.begin()+i
+        || nth_iter(read_only, i) != read_only.begin()+i) return false;
+  std::vector<int> empty;
+  if (nth_iter(empty, 0) != empty.end()) return false;
+  const std::string old_locale = std::setlocale(LC_CTYPE, nullptr);
+  if (!std::setlocale(LC_CTYPE, "C")) return false;
+  bool result = true;
+  for (unsigned byte = 0; byte <= UCHAR_MAX; ++byte) {
+    const char value = static_cast<char>(static_cast<unsigned char>(byte));
+    const bool whitespace = byte == 9 || byte == 10 || byte == 11
+      || byte == 12 || byte == 13 || byte == 32;
+    result = result && is_space(value) == whitespace;
+  }
+  std::setlocale(LC_CTYPE, old_locale.c_str());
+  return result;
+}
+/*! @verifies PPL-SPEC-001632 @verifies PPL-SPEC-000560 */
+bool memory_accounting() {
+  const auto native = []<typename T>() {
+    T value{};
+    return external_memory_in_bytes(value) == 0
+      && total_memory_in_bytes(value) == sizeof(T);
+  };
+  if (!native.operator()<int>() || !native.operator()<long long>()
+      || !native.operator()<double>() || !native.operator()<long double>()) return false;
+  mpz_class integer;
+  mpz_realloc2(integer.get_mpz_t(), 4096);
+  if (integer != 0) return false;
+  for (unsigned bits : {1U, 127U, 1024U, 2048U}) {
+    mpz_setbit(integer.get_mpz_t(), bits);
+    const auto expected = memory_size_type(integer.get_mpz_t()->_mp_alloc)
+      * PPL_SIZEOF_MP_LIMB_T;
+    if (external_memory_in_bytes(integer) != expected
+        || total_memory_in_bytes(integer) != expected + sizeof(integer)) return false;
+  }
+  mpq_class rational(integer, integer+1);
+  const auto expected = memory_size_type(mpq_numref(rational.get_mpq_t())->_mp_alloc
+                            + mpq_denref(rational.get_mpq_t())->_mp_alloc)
+    * PPL_SIZEOF_MP_LIMB_T;
+  Checked_Number<mpq_class, Extended_Number_Policy> checked;
+  checked.raw_value() = rational;
+  return external_memory_in_bytes(rational) == expected
+    && total_memory_in_bytes(rational) == expected + sizeof(rational)
+    && total_memory_in_bytes(checked) == total_memory_in_bytes(checked.raw_value())
+    && checked.raw_value() == rational;
+}
+/*! @verifies PPL-SPEC-001633 */
+bool transfer_and_invariants() {
+  Member_Transfer target{1}, source{9};
+  assign_or_swap(target, source);
+  if (target.value != 9 || source.value != 9 || target.calls != 1) return false;
+  assign_or_swap(target, target);
+  if (target.calls != 2 || target.value != 9) return false;
+  target.reject = true;
+  try { assign_or_swap(target, source); return false; }
+  catch (const std::runtime_error&) {}
+  if (target.calls != 3 || source.value != 9) return false;
+  int a = 1, b = 7;
+  assign_or_swap(a, b);
+  if (a != 7 || b != 7) return false;
+  Slow_Transfer x{2}, y{5};
+  assign_or_swap(x, y);
+  if (x.value != 5 || y.value != 2 || Slow_Transfer::calls != 1) return false;
+  mpz_class z1(17), z2(29);
+  const auto* limbs = z1.get_mpz_t()->_mp_d;
+  assign_or_swap(z1, z2);
+  if (z1 != 29 || z2 != 17 || z2.get_mpz_t()->_mp_d != limbs) return false;
+  mpq_class q1(2,3), q2(7,11);
+  assign_or_swap(q1, q2);
+  if (q1 != mpq_class(7,11) || q2 != mpq_class(2,3)) return false;
+  Invariant invariant{false};
+  if (f_OK(invariant) || invariant.calls != 1) return false;
+  invariant.answer = true;
+  return f_OK(invariant) && invariant.calls == 2
+    && f_OK(a) && f_OK(z1) && f_OK(q1);
+}
+/*! @verifies PPL-SPEC-001634 */
+bool representation_records() {
+  for (Representation value : {DENSE, SPARSE}) {
+    std::ostringstream output;
+    ascii_dump(output, value);
+    const std::string expected = value == DENSE ? "DENSE" : "SPARSE";
+    if (output.str() != expected) return false;
+    for (Representation initial : {DENSE, SPARSE}) {
+      Representation restored = initial;
+      std::istringstream input(" \n" + expected + " suffix");
+      std::string suffix;
+      if (!ascii_load(input, restored) || restored != value
+          || !(input >> suffix) || suffix != "suffix") return false;
+    }
+  }
+  for (const char* invalid : {"", " ", "dense", "Sparse", "DENSE!", "UNKNOWN"}) {
+    for (Representation initial : {DENSE, SPARSE}) {
+      Representation value = initial;
+      std::istringstream input(invalid);
+      if (ascii_load(input, value) || value != initial) return false;
+    }
+  }
+  Representation value = SPARSE;
+  std::istringstream throwing;
+  throwing.exceptions(std::ios::failbit);
+  try { ascii_load(throwing, value); return false; }
+  catch (const std::ios_base::failure&) {}
+  std::ostringstream failed;
+  failed.setstate(std::ios::badbit);
+  ascii_dump(failed, value);
+  if (!failed.bad() || value != SPARSE) return false;
+  return value == SPARSE;
+}
+}
+BEGIN_MAIN
+  DO_TEST(bit_positions);
+  DO_TEST(dimensions_and_capacity);
+  DO_TEST(iteration_and_characters);
+  DO_TEST(memory_accounting);
+  DO_TEST(transfer_and_invariants);
+  DO_TEST(representation_records);
+END_MAIN
