@@ -2064,6 +2064,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
                        PPL_DEFINE_ASSIGN_FUN3_3 PPL_DEFINE_ASSIGN_FUN5_5 \
                        PPL_DEFINE_ASSIGN_2EXP
    PREDEFINED += "PPL_U(x)=x"
+   PREDEFINED += "PPL_FUNCTION_CLASS(name):=name ## _function_struct"
    ```
 
    The filter gives anonymous test namespaces a deterministic identity from
@@ -2071,6 +2072,12 @@ from the annotations. Requirement definitions remain in StrictDoc.
    translation units distinct. Other inputs pass through unchanged. Keep
    `FILTER_SOURCE_FILES=NO` so source listings show the original text and retain
    the original body line numbers.
+
+   Keep the protected ``PPL_FUNCTION_CLASS`` definition identical to
+   ``checked_defs.hh``. Its ``:=`` form preserves expansion while Doxygen
+   parses standalone implementation headers after the declaring header has
+   undefined the local macro, so the association belongs to the generated
+   class rather than a macro invocation.
 
 4. Include the declaration header, inline and template definitions, non-inline implementation
    and associated test sources in Doxygen's `INPUT`, together with
@@ -2465,3 +2472,15 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001563 | C affine-ranking outcomes and coefficient spaces |
 | PPL-SPEC-001564 | C bounded integer wrapping |
 | PPL-SPEC-001565 | C selected domains and generated dependencies |
+
+## C++ generator distances and ordering
+
+[C++ generator distances and stored ordering](cpp/generator-metrics-ordering.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001579 | Rectilinear distance between generator points |
+| PPL-SPEC-001580 | Euclidean distance between generator points |
+| PPL-SPEC-001581 | Maximum-coordinate distance between generator points |
+| PPL-SPEC-001582 | Generator-distance admission, workspaces and dispatch |
+| PPL-SPEC-001583 | Stored ordering of polyhedral generators |

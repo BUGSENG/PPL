@@ -1748,3 +1748,13 @@ wideningfunctionspec1_SOURCES = wideningfunctionspec1.cc
 wideningfunctionspec1_LDADD = $(float1_LDADD)
 wrapstringspec1_SOURCES = wrapstringspec1.cc
 wrapstringspec1_LDADD = $(float1_LDADD)
+
+TESTS += shapeconstantqueryspec1
+check_PROGRAMS += shapeconstantqueryspec1
+shapeconstantqueryspec1_SOURCES = shapeconstantqueryspec1.cc
+shapeconstantqueryspec1_LDADD = $(float1_LDADD)
+
+TESTS += generatormetricsspec1
+check_PROGRAMS += generatormetricsspec1
+generatormetricsspec1_SOURCES = generatormetricsspec1.cc
+generatormetricsspec1_LDADD = $(float1_LDADD)

@@ -578,6 +578,7 @@ Generator::m_swap(Generator& y) {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Generator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001582 */
 template <typename Specialization, typename Temp, typename To>
 inline bool
 l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -643,7 +644,9 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return true;
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001579
+    @satisfies PPL-SPEC-001582 */
 template <typename Temp, typename To>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -657,7 +660,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001579
+    @satisfies PPL-SPEC-001582 */
 template <typename Temp, typename To>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -671,7 +676,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return rectilinear_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001579
+    @satisfies PPL-SPEC-001582 */
 template <typename To>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -681,7 +688,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return rectilinear_distance_assign<To, To>(r, x, y, dir);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001580
+    @satisfies PPL-SPEC-001582 */
 template <typename Temp, typename To>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -695,7 +704,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001580
+    @satisfies PPL-SPEC-001582 */
 template <typename Temp, typename To>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -709,7 +720,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return euclidean_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001580
+    @satisfies PPL-SPEC-001582 */
 template <typename To>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -719,7 +732,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return euclidean_distance_assign<To, To>(r, x, y, dir);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001581
+    @satisfies PPL-SPEC-001582 */
 template <typename Temp, typename To>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -733,7 +748,9 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001581
+    @satisfies PPL-SPEC-001582 */
 template <typename Temp, typename To>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -747,7 +764,9 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return l_infinity_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+    @satisfies PPL-SPEC-001581
+    @satisfies PPL-SPEC-001582 */
 template <typename To>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

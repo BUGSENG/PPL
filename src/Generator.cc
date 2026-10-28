@@ -208,7 +208,8 @@ PPL::Generator::linear_combine(const Generator& y, const dimension_type i) {
   strong_normalize();
 }
 
-/*! \relates Parma_Polyhedra_Library::Generator */
+/*! \relates Parma_Polyhedra_Library::Generator
+    @satisfies PPL-SPEC-001583 */
 int
 PPL::compare(const Generator& x, const Generator& y) {
   const bool x_is_line = x.is_line();

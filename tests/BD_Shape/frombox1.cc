@@ -21,6 +21,58 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 
+#include "bdshapeconversionoracle.hh"
+
+namespace Parma_Polyhedra_Library {
+struct BD_Shape_Status_Test_Access {
+  struct Axis {
+    bool lower_infinite;
+    bool upper_infinite;
+    mpq_class lower;
+    mpq_class upper;
+  };
+  template <typename T>
+  static bool matches_box_supports(const BD_Shape<T>& value,
+                                   const std::vector<Axis>& axes) {
+    const dimension_type n = axes.size();
+    if (value.space_dimension() != n || value.marked_empty()) return false;
+    for (dimension_type i = 0; i != n+1; ++i)
+      for (dimension_type j = 0; j != n+1; ++j) {
+        if (i == j) continue;
+        // Entry (i,j) denotes x[j] - x[i] <= bound, with node zero fixed at zero.
+        std::vector<int> normal(n, 0);
+        if (j != 0) normal[j-1] += 1;
+        if (i != 0) normal[i-1] -= 1;
+        mpq_class support = 0;
+        bool unbounded = false;
+        for (dimension_type k = 0; k != n; ++k) {
+          const int a = normal[k];
+          if (a == 0) continue;
+          const Axis& axis = axes[k];
+          unbounded |= a > 0 ? axis.upper_infinite : axis.lower_infinite;
+          support += a * (a > 0 ? axis.upper : axis.lower);
+        }
+        const auto& bound = value.dbm[i][j];
+        if (unbounded) {
+          if (!is_plus_infinity(bound)) return false;
+          continue;
+        }
+        const mpq_class expected = BD_Shape_Conversion_Oracle::upper_bound<T>(support);
+        mpq_class actual;
+        if (is_plus_infinity(bound)
+            || assign_r(actual, bound, ROUND_NOT_NEEDED) != V_EQ
+            || actual != expected) {
+          nout << "support entry " << i << ',' << j << ": expected "
+               << expected << ", got " << actual << '\n';
+          return false;
+        }
+      }
+    return value.OK();
+  }
+};
+} // namespace Parma_Polyhedra_Library
+
+
 namespace {
 
 // Universe box.
@@ -237,7 +289,19 @@ convert_fractional_axis_with_upper_halfline() {
   known_bds.add_constraint(7*A <= 3);
   known_bds.add_constraint(2*B == 1);
 
-  bool ok = (bds == known_bds);
+  bool ok;
+  if constexpr (std::is_same<TBD_Shape::coefficient_type_base,
+                             mpq_class>::value) {
+    ok = (bds == known_bds);
+  }
+  else {
+    // Form exact source supports before rounding each complete normal once.
+    // Refining separate rounded unary constraints is a weaker reference.
+    const std::vector<BD_Shape_Status_Test_Access::Axis> axes = {
+      {true, false, 0, mpq_class(3, 7)},
+      {false, false, mpq_class(1, 2), mpq_class(1, 2)}};
+    ok = BD_Shape_Status_Test_Access::matches_box_supports(bds, axes);
+  }
 
   print_constraints(bds, "*** bds(box) ***");
 
@@ -313,7 +377,22 @@ convert_high_dimensional_fractional_singleton() {
   known_bds.add_constraint(7*E == 15);
   known_bds.add_constraint(7*F == -15);
 
-  bool ok = (bds == known_bds);
+  bool ok;
+  if constexpr (std::is_same<TBD_Shape::coefficient_type_base,
+                             mpq_class>::value) {
+    ok = (bds == known_bds);
+  }
+  else {
+    // Form exact source supports before rounding each complete normal once.
+    // Refining separate rounded unary constraints is a weaker reference.
+    const std::vector<BD_Shape_Status_Test_Access::Axis> axes = {
+      {false, false, mpq_class(-2, 3), mpq_class(-2, 3)},
+      {false, false, mpq_class(-11, 4), mpq_class(-11, 4)},
+      {true, true, 0, 0}, {false, false, 6, 6},
+      {false, false, mpq_class(15, 7), mpq_class(15, 7)},
+      {false, false, mpq_class(-15, 7), mpq_class(-15, 7)}};
+    ok = BD_Shape_Status_Test_Access::matches_box_supports(bds, axes);
+  }
 
   print_constraints(bds, "*** bds(box) ***");
 

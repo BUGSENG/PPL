@@ -731,7 +731,11 @@ template <typename Float> bool native_generator_metric_catalog() {
   return good;
 }
 
-/*! Checks directed point-coordinate norms, source frames and metric rejection. */
+/*! Checks directed point-coordinate norms, source frames and metric rejection.     @verifies PPL-SPEC-001579
+    @verifies PPL-SPEC-001580
+    @verifies PPL-SPEC-001581
+    @verifies PPL-SPEC-001582
+*/
 bool generator_directed_distances_preserve_sources() {
   Generator_Metric_Rounding rounding;
   if (!rounding.valid())

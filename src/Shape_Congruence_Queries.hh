@@ -777,7 +777,14 @@ graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
     return empty_relation();
   }
   if (num_vars == 0) {
+#if PPL_COEFFICIENT_BITS == 64 && PPL_SIZEOF_LONG >= 8
+    const mpq_class value(static_cast<long>(constant));
+#elif PPL_COEFFICIENT_BITS == 64
+    mpq_class value;
+    assign_r(value, constant, ROUND_NOT_NEEDED);
+#else
     const mpq_class value(constant);
+#endif
     return relate(&value, &value);
   }
   PPL_DIRTY_TEMP(mpq_class, weight);

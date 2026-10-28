@@ -1199,6 +1199,8 @@ between residue levels, nonconstant unbounded ranges, all coefficient profiles,
 empty/zero dimensions and incompatible descriptors.
 <<<
 SOURCE: >>>
+``src/Shape_Congruence_Queries.hh``;
+``tests/shapeconstantqueryspec1.cc``;
 ``src/Octagonal_Shape_defs.hh``;
 ``src/Octagonal_Shape_inlines.hh``;
 ``src/Octagonal_Shape_templates.hh``;

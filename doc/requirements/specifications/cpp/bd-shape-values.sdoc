@@ -1061,6 +1061,8 @@ meeting or avoiding residue levels, continuous nonconstant ranges, empty/zero
 dimensions and dimension rejection.
 <<<
 SOURCE: >>>
+``src/Shape_Congruence_Queries.hh``;
+``tests/shapeconstantqueryspec1.cc``;
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
 ``src/BD_Shape_templates.hh``; ``tests/bdshapevaluesspec1.cc``;
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;

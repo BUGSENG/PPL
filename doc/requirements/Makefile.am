@@ -69,6 +69,7 @@ specifications/cpp/numeric-protocols.sdoc \
 specifications/cpp/congruences.sdoc \
 specifications/cpp/integer-conversions.sdoc \
 specifications/cpp/generators.sdoc \
+specifications/cpp/generator-metrics-ordering.sdoc \
 specifications/cpp/floating-conversions.sdoc \
 specifications/cpp/grid-generators.sdoc \
 specifications/cpp/floating-to-integer.sdoc \
