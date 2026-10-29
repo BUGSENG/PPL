@@ -566,6 +566,86 @@ bool grid_removed_coordinates_preserve_line_equivalence() {
   return true;
 }
 
+
+/*! Unsorted serializations retain row-kind counts; a sorted claim is rejected.
+    @verifies PPL-SPEC-000238
+    @verifies PPL-SPEC-000240
+*/
+bool grid_system_counts_and_sorted_claim_rejection() {
+  const Variable a(0), b(1);
+  for (Representation storage : representations) {
+    for (unsigned mask = 0; mask != 8; ++mask) {
+      Grid_Generator_System source(dimension_type(2), storage);
+      if (mask & 1U) source.insert(grid_line(a, storage));
+      if (mask & 2U) source.insert(parameter(b, 1, storage));
+      if (mask & 4U) source.insert(grid_point(0*b, 1, storage));
+      std::ostringstream dump; source.ascii_dump(dump);
+      for (bool sorted : {false, true}) {
+        std::string text = dump.str();
+        const auto pos = text.find("(not_sorted)");
+        if (sorted && pos != std::string::npos)
+          text.replace(pos, 12, "(sorted)");
+        else if (!sorted && pos == std::string::npos) {
+          const auto at = text.find("(sorted)");
+          if (at == std::string::npos) return false;
+          text.replace(at, 8, "(not_sorted)");
+        }
+        Grid_Generator_System loaded;
+        std::istringstream input(text + " FRAME_END");
+        std::string suffix;
+        if (sorted) {
+          if (loaded.ascii_load(input)) return false;
+          continue;
+        }
+        if (!loaded.ascii_load(input) || !loaded.OK()
+            || loaded.num_rows() != ((mask & 1U) != 0)
+                + ((mask & 2U) != 0) + ((mask & 4U) != 0)
+            || loaded.num_lines() != ((mask & 1U) != 0)
+            || loaded.num_parameters() != ((mask & 2U) != 0)
+            || loaded.has_points() != ((mask & 4U) != 0)
+            || !loaded.is_equal_to(source) || !(input >> suffix)
+            || suffix != "FRAME_END")
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+
+/*! Stored identity distinguishes kinds even when their stored expressions
+    coincide; the line ignores the retained parameter-divisor field.
+    @verifies PPL-SPEC-000232
+    @verifies PPL-SPEC-000233
+*/
+bool stored_identity_retains_the_grid_kind() {
+  const Variable a(0), b(1);
+  for (Representation storage : representations) {
+    const Grid_Generator step = parameter(2*a-b, 3, storage);
+    const Grid_Generator saved(step);
+    std::ostringstream output; step.ascii_dump(output);
+    std::string text = output.str();
+    const auto token = text.find_last_not_of(" \t\r\n");
+    if (token == std::string::npos || text[token] != 'Q') return false;
+    text[token] = 'L';
+    Grid_Generator direction(storage);
+    std::istringstream input(text + " FRAME_END");
+    std::string suffix;
+    if (!direction.ascii_load(input) || !direction.OK() || !direction.is_line()
+        || direction.is_equal_to(step) || step.is_equal_to(direction)
+        || !direction.is_equivalent_to(grid_line(2*a-b, storage))
+        || !(input >> suffix) || suffix != "FRAME_END")
+      return false;
+    std::ostringstream line_record; direction.ascii_dump(line_record);
+    Grid_Generator restored;
+    std::istringstream reload(line_record.str());
+    if (!restored.ascii_load(reload) || !restored.OK()
+        || !direction.is_equal_to(restored) || !step.is_equal_to(saved))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -580,4 +660,6 @@ BEGIN_MAIN
   DO_TEST(divisor_replacement_rejects_lines);
   DO_TEST(grid_reload_rejects_kind_field_mismatches);
   DO_TEST(grid_removed_coordinates_preserve_line_equivalence);
+  DO_TEST(grid_system_counts_and_sorted_claim_rejection);
+  DO_TEST(stored_identity_retains_the_grid_kind);
 END_MAIN

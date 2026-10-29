@@ -511,6 +511,41 @@ constraint_factories_keep_owned_box_and_octagon_snapshots() {
        == C_Polyhedron(original_vertices);
 }
 
+
+/*! Equal independent representations and distinct sets are compared after
+    detaching either copy, including empty and universe values.
+    @verifies PPL-SPEC-001388
+    @verifies PPL-SPEC-001380
+*/
+bool definite_equivalence_distinguishes_independent_values() {
+  const Variable a(0);
+  const std::vector<C_Polyhedron> sets = {
+    C_Polyhedron(1, EMPTY), C_Polyhedron(1, UNIVERSE),
+    interval(-2, 3), interval(-2, 2), literal_segment(-2, 3)};
+  for (unsigned i = 0; i != sets.size(); ++i) {
+    Wrapped first(sets[i]), alias(first);
+    if (!first.is_definitely_equivalent_to(first)
+        || !first.is_definitely_equivalent_to(alias))
+      return false;
+    for (unsigned j = 0; j != sets.size(); ++j) {
+      const Wrapped independent(sets[j]);
+      const bool expected = i == j || (i == 2 && j == 4)
+        || (i == 4 && j == 2);
+      if (first.is_definitely_equivalent_to(independent) != expected
+          || independent.is_definitely_equivalent_to(first) != expected)
+        return false;
+    }
+    alias.pointset().add_constraint(a >= 1);
+    const C_Polyhedron expected = [&]() {
+      C_Polyhedron result(sets[i]); result.add_constraint(a >= 1); return result;
+    }();
+    if (first.pointset() != sets[i] || alias.pointset() != expected
+        || first.is_definitely_equivalent_to(alias) != (sets[i] == expected))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -530,4 +565,5 @@ BEGIN_MAIN
   DO_TEST(real_dimension_errors_preserve_shared_wrapper_values);
   DO_TEST(lifted_results_outlive_sources_and_survive_assignment_and_swap);
   DO_TEST(constraint_factories_keep_owned_box_and_octagon_snapshots);
+  DO_TEST(definite_equivalence_distinguishes_independent_values);
 END_MAIN

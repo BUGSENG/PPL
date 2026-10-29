@@ -727,6 +727,47 @@ bool native_unnamed_relation_rejection() {
   return okay;
 }
 
+
+template <typename T> bool all_unit_sign_pairs_type() {
+  const std::vector<V::Linear> input{
+    {{1, 0}, 3, 1}, {{-1, 0}, 3, 1},
+    {{0, 1}, 3, 1}, {{0, -1}, 3, 1}};
+  for (unsigned right_index : {0U, 1U})
+    for (int left_sign : {-1, 1})
+      for (int right_sign : {-1, 1}) {
+        auto left = O::zero(2), right = O::zero(2);
+        left.constant = {-1, 0}; right.constant = {0, 1};
+        left.coefficients[0] = O::point(left_sign);
+        right.coefficients[right_index] = O::point(right_sign);
+        if (!filter_case<T>(2, input, left, right, LESS_OR_EQUAL, true)
+            || !filter_case<T>(2, input, left, right, LESS_OR_EQUAL, false))
+          return false;
+      }
+  return true;
+}
+/*! Equal-coordinate unit forms include both signs and both cancelling and
+    opposing coefficients, with an independently projected real-set oracle.
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001134
+*/
+bool all_unit_sign_pairs_preserve_the_exact_cut() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+  Floating_Environment environment;
+#if PPL_SUPPORTED_FLOAT
+  okay = all_unit_sign_pairs_type<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = all_unit_sign_pairs_type<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = all_unit_sign_pairs_type<long double>() && okay;
+#endif
+  okay = fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP) && okay;
+#endif
+  return okay;
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(bounded_interval_filters);
@@ -740,4 +781,5 @@ DO_TEST(exact_generalized_unit_cuts);
 DO_TEST(right_unbounded_donor);
 DO_TEST(native_filter_entry_conditions);
 DO_TEST(native_unnamed_relation_rejection);
+DO_TEST(all_unit_sign_pairs_preserve_the_exact_cut);
 END_MAIN

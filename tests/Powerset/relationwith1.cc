@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <vector>
 
 namespace {
 
@@ -317,6 +318,69 @@ opposing_halfspaces_strictly_intersect_intermediate_equality() {
   return ok && ps.OK();
 }
 
+
+/*! Redundant empty disjuncts supply no strict-intersection witness, before
+    or after reduction, in every order of the literal sign regions.
+    @verifies PPL-SPEC-001406
+*/
+template <typename D>
+bool descriptor_flags_match_literal_sign_regions() {
+  const Variable a(0);
+  std::vector<D> regions;
+  regions.emplace_back(1, EMPTY);
+  for (int coordinate : {-1, 0, 1}) {
+    D value(1); value.refine_with_constraint(a == coordinate);
+    regions.push_back(value);
+  }
+  D interval(1); interval.refine_with_constraint(a >= -1);
+  interval.refine_with_constraint(a <= 1); regions.push_back(interval);
+  regions.emplace_back(1, UNIVERSE);
+  // Bit 0: negative values; bit 1: zero; bit 2: positive values.
+  const unsigned signs[] = {0, 1, 2, 4, 7, 7};
+  const Constraint predicates[] = {a >= 0, a > 0, a == 0};
+  for (unsigned selection = 0; selection != 64; ++selection)
+    for (bool reverse : {false, true}) {
+      Pointset_Powerset<D> value(1, EMPTY);
+      unsigned present = 0;
+      for (unsigned j = 0; j != regions.size(); ++j) {
+        const unsigned i = reverse ? regions.size() - j - 1 : j;
+        if (selection & (1U << i)) {
+          value.add_disjunct(regions[i]); present |= signs[i];
+        }
+      }
+      for (unsigned history = 0; history != 2; ++history) {
+        for (unsigned predicate = 0; predicate != 3; ++predicate) {
+          const unsigned satisfying = predicate == 0 ? 6 : predicate == 1 ? 4 : 2;
+          const bool included = (present & ~satisfying) == 0;
+          const bool disjoint = (present & satisfying) == 0;
+          Poly_Con_Relation expected = Poly_Con_Relation::nothing();
+          if (included) expected = expected && Poly_Con_Relation::is_included();
+          if (disjoint) expected = expected && Poly_Con_Relation::is_disjoint();
+          if (!included && !disjoint)
+            expected = expected && Poly_Con_Relation::strictly_intersects();
+          if ((present & ~2U) == 0)
+            expected = expected && Poly_Con_Relation::saturates();
+          if (value.relation_with(predicates[predicate]) != expected)
+            return false;
+          if (predicate == 2
+              && value.relation_with(Congruence((a %= 0) / 0)) != expected)
+            return false;
+        }
+        if (!value.OK()) return false;
+        value.omega_reduce();
+      }
+    }
+  return true;
+}
+
+bool raw_and_reduced_disjunctions_preserve_descriptor_flags() {
+  return descriptor_flags_match_literal_sign_regions<C_Polyhedron>()
+    && descriptor_flags_match_literal_sign_regions<NNC_Polyhedron>()
+    && descriptor_flags_match_literal_sign_regions<Rational_Box>()
+    && descriptor_flags_match_literal_sign_regions<BD_Shape<mpq_class>>()
+    && descriptor_flags_match_literal_sign_regions<Octagonal_Shape<mpq_class>>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -331,4 +395,5 @@ BEGIN_MAIN
   DO_TEST(singleton_union_subsumes_matching_generator);
   DO_TEST(union_does_not_subsume_unmatched_generator);
   DO_TEST(opposing_halfspaces_strictly_intersect_intermediate_equality);
+  DO_TEST(raw_and_reduced_disjunctions_preserve_descriptor_flags);
 END_MAIN

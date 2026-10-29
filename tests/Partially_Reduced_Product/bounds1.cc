@@ -677,6 +677,55 @@ reject_product_construction_beyond_dimension_capacity() {
   return false;
 }
 
+
+/*! Directional boundedness follows either component in both domain orders.
+    @verifies PPL-SPEC-001444
+*/
+template <typename P>
+bool directional_bounds_match_literal_half_lines() {
+  const Variable a(0), b(1);
+  for (unsigned state = 0; state != 7; ++state) {
+    P value(2, state == 5 ? EMPTY : UNIVERSE);
+    if (state == 1 || state == 3) value.refine_with_constraint(a >= -2);
+    if (state == 2 || state == 3) value.refine_with_constraint(a <= 3);
+    if (state == 4) value.refine_with_constraint(2*a == 1);
+    if (state == 6) value.refine_with_congruence((a %= 1) / 3);
+    const bool lower = state == 1 || state == 3 || state == 4 || state == 5;
+    const bool upper = state == 2 || state == 3 || state == 4 || state == 5;
+    for (unsigned repeat = 0; repeat != 2; ++repeat) {
+      if (value.bounds_from_below(a) != lower
+          || value.bounds_from_above(a) != upper
+          || value.bounds_from_below(-a) != upper
+          || value.bounds_from_above(-a) != lower
+          || value.bounds_from_above(a + b) != (state == 5)
+          || value.bounds_from_below(a + b) != (state == 5)
+          || !value.bounds_from_above(Linear_Expression(3))
+          || !value.bounds_from_below(Linear_Expression(3)) || !value.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+bool directional_bounds_cover_both_component_orders_and_reductions() {
+  return directional_bounds_match_literal_half_lines<
+      Domain_Product<Grid, NNC_Polyhedron>::Direct_Product>()
+    && directional_bounds_match_literal_half_lines<
+      Domain_Product<NNC_Polyhedron, Grid>::Direct_Product>()
+    && directional_bounds_match_literal_half_lines<
+      Domain_Product<Grid, NNC_Polyhedron>::Smash_Product>()
+    && directional_bounds_match_literal_half_lines<
+      Domain_Product<NNC_Polyhedron, Grid>::Smash_Product>()
+    && directional_bounds_match_literal_half_lines<
+      Domain_Product<Grid, Rational_Box>::Direct_Product>()
+    && directional_bounds_match_literal_half_lines<
+      Domain_Product<Rational_Box, Grid>::Direct_Product>()
+    && directional_bounds_match_literal_half_lines<
+      Domain_Product<Grid, Rational_Box>::Constraints_Product>()
+    && directional_bounds_match_literal_half_lines<
+      Domain_Product<Rational_Box, Grid>::Constraints_Product>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -705,4 +754,5 @@ BEGIN_MAIN
   DO_TEST(convert_reversed_grid_box_product_to_polyhedron_grid_product);
   DO_TEST(product_dimension_capacity_does_not_exceed_components);
   DO_TEST(reject_product_construction_beyond_dimension_capacity);
+  DO_TEST(directional_bounds_cover_both_component_orders_and_reductions);
 END_MAIN
