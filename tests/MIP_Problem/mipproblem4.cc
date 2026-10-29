@@ -1272,12 +1272,24 @@ memory_trivial_and_clear_reuse() {
     && frontier_value(problem, Coefficient(0), Coefficient(1));
 }
 
+#ifdef PPL_GMP_INTEGERS
+constexpr unsigned memory_coefficient_exponent = 4096;
+constexpr memory_size_type minimum_coefficient_bytes
+  = (memory_coefficient_exponent + 1 + CHAR_BIT - 1) / CHAR_BIT;
+#else
+// Bounded coefficients store their value inline.
+constexpr unsigned memory_coefficient_exponent = 1;
+constexpr memory_size_type minimum_coefficient_bytes = 0;
+#endif
+
+/*! @verifies PPL-SPEC-001482
+*/
 bool
 memory_multiprecision_pending_copy() {
   const Variable A(0);
   Coefficient large(1);
-  mul_2exp_assign(large, large, 4096);
-  const memory_size_type coefficient_bytes = (4097 + CHAR_BIT - 1) / CHAR_BIT;
+  mul_2exp_assign(large, large, memory_coefficient_exponent);
+  const memory_size_type coefficient_bytes = minimum_coefficient_bytes;
   std::unique_ptr<MIP_Problem> source(new MIP_Problem(1));
   source->add_constraint(A >= large);
   source->add_constraint(A <= large + 2);
@@ -1485,12 +1497,15 @@ ostream_problem_metadata_and_const_observation() {
     && frontier_value(problem, Coefficient(7), Coefficient(1));
 }
 
+/*! @verifies PPL-SPEC-001481
+    @verifies PPL-SPEC-001482
+*/
 bool
 memory_loaded_solved_multiprecision_history() {
   const Variable A(0);
   Coefficient large(1);
-  mul_2exp_assign(large, large, 4096);
-  const memory_size_type coefficient_bytes = (4097 + CHAR_BIT - 1) / CHAR_BIT;
+  mul_2exp_assign(large, large, memory_coefficient_exponent);
+  const memory_size_type coefficient_bytes = minimum_coefficient_bytes;
   MIP_Problem original(1);
   original.add_constraint(A >= large);
   original.add_constraint(2*A <= 2*large + 3);

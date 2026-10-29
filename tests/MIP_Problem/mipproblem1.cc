@@ -1690,14 +1690,23 @@ optimize_integer_pairwise_sum_polyhedron() {
 } // namespace
 
 BEGIN_MAIN
+  // Overflowing fixtures require unbounded or checked coefficients.
+#ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(large_coefficient_optimum_then_incremental_infeasibility);
+#endif
   DO_TEST_F32(reoptimize_after_objective_and_mode_changes);
+#ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(high_precision_continuous_optimum_matches_polyhedral_optimizer);
+#endif
   DO_TEST_F32(repeat_objective_and_mode_reoptimization_with_status_checks);
+#ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(solve_high_precision_continuous_fixture);
+#endif
   DO_TEST(progressive_integrality_preserves_integral_polygon_optimum);
   DO_TEST(progressive_integrality_tightens_fractional_polygon_optimum);
+#ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(progressive_integrality_changes_high_precision_optimum);
+#endif
   DO_TEST(progressive_integrality_preserves_unit_cube_vertex);
   DO_TEST(optimize_integer_pairwise_sum_polyhedron);
 END_MAIN

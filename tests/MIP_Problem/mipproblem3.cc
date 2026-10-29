@@ -1578,15 +1578,20 @@ degenerate_chain_long_float_optimum() {
 
 BEGIN_MAIN
   DO_TEST(integer_polygon_maximum_and_minimum_witnesses);
+  // Overflowing fixtures require unbounded or checked coefficients.
+#ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(solve_large_coefficient_mixed_integer_fixture);
+#endif
   DO_TEST(default_zero_dimensional_problem_has_origin_optimum);
   DO_TEST(scalar_constraint_changes_zero_dimensional_feasibility);
   DO_TEST(integer_polygon_optimum_is_literal_vertex);
   DO_TEST_F8(exact_steepest_edge_pricing_returns_rational_vertex);
   DO_TEST(optimal_value_with_half_integral_unused_coordinates);
+#ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(negative_integer_optimum_has_expected_point);
   DO_TEST_F64(high_precision_optimum_has_expected_rational_point);
   DO_TEST_F64(large_coefficient_problem_reoptimizes_both_modes);
+#endif
   DO_TEST(textbook_pricing_optimum);
   DO_TEST(textbook_pricing_unbounded);
   DO_TEST(exact_pricing_competing_columns);
