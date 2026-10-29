@@ -351,9 +351,7 @@ Linear_System<Row>::insert(Linear_System& y, Recycle_Input) {
   // Add the rows of `y' as if they were pending.
   insert_pending(y, Recycle_Input());
 
-  // TODO: May y have pending rows? Should they remain pending?
-
-  // There are no pending_rows.
+  // Ordinary insertion integrates all source rows, including pending ones.
   unset_pending_rows();
 
   PPL_ASSERT(OK());
@@ -503,11 +501,7 @@ operator==(const Linear_System<Row>& x, const Linear_System<Row>& y) {
   if (x.first_pending_row() != y.first_pending_row()) {
     return false;
   }
-  // TODO: Check if the following comment is up to date.
-  // Notice that calling operator==(const Swapping_Vector<Row>&,
-  //                                const Swapping_Vector<Row>&)
-  // would be wrong here, as equality of the type fields would
-  // not be checked.
+  // Compare complete rows, including their kind fields.
   for (dimension_type i = x_num_rows; i-- > 0; ) {
     if (x[i] != y[i]) {
       return false;
@@ -582,7 +576,6 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
   dimension_type rank = 0;
   // Will keep track of the variations on the system of equalities.
   bool changed = false;
-  // TODO: Don't use the number of columns.
   const dimension_type num_cols
     = is_necessarily_closed() ? space_dimension() + 1 : space_dimension() + 2;
   // TODO: Consider exploiting the row (possible) sparseness of rows in the

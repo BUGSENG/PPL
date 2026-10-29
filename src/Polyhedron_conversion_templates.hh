@@ -874,7 +874,8 @@ Polyhedron::conversion(Source_Linear_System& source,
 
         neg_assign(normalized_sp_o);
         new_row = dest.sys.rows[j];
-        // TODO: Check if the following assertions hold.
+        // The opposite-sign scalar products are nonzero; dividing by
+        // their gcd and negating preserves nonzeroness.
         PPL_ASSERT(normalized_sp_i != 0);
         PPL_ASSERT(normalized_sp_o != 0);
         new_row.expr.linear_combine(dest.sys.rows[i].expr,

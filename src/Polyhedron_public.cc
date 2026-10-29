@@ -110,7 +110,6 @@ PPL::Polyhedron::constraints() const {
     update_constraints();
   }
 
-  // TODO: reconsider whether to really sort constraints at this stage.
 #if ENSURE_SORTEDNESS
   // We insist in returning a sorted system of constraints,
   // but sorting is useless if there are pending constraints.
@@ -169,7 +168,6 @@ PPL::Polyhedron::generators() const {
     return gen_sys;
   }
 
-  // TODO: reconsider whether to really sort generators at this stage.
 #if ENSURE_SORTEDNESS
   // We insist in returning a sorted system of generators,
   // but sorting is useless if there are pending generators.
@@ -1014,40 +1012,6 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
       goto bomb;
     }
 
-#if 0 // To be activated when Status keeps strong minimization flags.
-    //=================================================
-    // TODO: this test is wrong in the general case.
-    // However, such an invariant does hold for a
-    // strongly-minimized Generator_System.
-    // We will activate this test as soon as the Status
-    // flags will be able to remember if a system is
-    // strongly minimized.
-
-    // Checking that the number of closure points is always
-    // greater than the number of points.
-    if (!is_necessarily_closed()) {
-      dimension_type num_points = 0;
-      dimension_type num_closure_points = 0;
-      dimension_type eps_index = gen_sys.space_dimension() + 1;
-      for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
-        if (!gen_sys[i].is_line_or_ray()) {
-          if (gen_sys[i][eps_index] > 0) {
-            ++num_points;
-          }
-          else {
-            ++num_closure_points;
-          }
-        }
-      }
-      if (num_points > num_closure_points) {
-#ifndef NDEBUG
-        cerr << "# POINTS > # CLOSURE_POINTS" << endl;
-#endif
-        goto bomb;
-      }
-    }
-    //=================================================
-#endif
 
     if (generators_are_minimized() || constraints_are_up_to_date()) {
       // If the system of generators is minimized, the number of

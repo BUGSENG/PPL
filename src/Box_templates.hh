@@ -660,8 +660,6 @@ Box<ITV>::bounds(const Linear_Expression& expr, const bool from_above) const {
     return true;
   }
   const int from_above_sign = from_above ? 1 : -1;
-  // TODO: This loop can be optimized more, if needed, exploiting the
-  // (possible) sparseness of expr.
   for (Linear_Expression::const_iterator i = expr.begin(),
           i_end = expr.end(); i != i_end; ++i) {
     const Variable v = i.variable();
