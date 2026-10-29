@@ -259,8 +259,21 @@ public:
   /*! @satisfies PPL-SPEC-000149 */
   void scale(Coefficient_traits::const_reference factor);
 
-  // TODO: Document this.
-  /*! @satisfies PPL-SPEC-000152 */
+  //! Substitutes the rational affine expression \p expr/\p denominator for \p v.
+  /*!
+    For an entry congruence \f$E(x) \equiv 0 \pmod m\f$, with coefficient
+    \f$a_v\f$ of \p v, the result has affine expression
+    \f$q(E(x)-a_v x_v)+a_v\,\mathrm{expr}(x)\f$ and modulus \f$q m\f$,
+    where \f$q=\mathrm{denominator}>0\f$. If \f$a_v=0\f$, it is unchanged.
+    The public dimension and representation are preserved.
+
+    The variable shall be in dimension and the independent source expression
+    shall have dimension at most that of \p *this. The denominator shall not
+    borrow from the target affine expression; it may borrow the entry modulus.
+    Coefficient arithmetic shall satisfy the congruence arithmetic prerequisites.
+
+    @satisfies PPL-SPEC-000152
+  */
   void affine_preimage(Variable v,
                        const Linear_Expression& expr,
                        Coefficient_traits::const_reference denominator);

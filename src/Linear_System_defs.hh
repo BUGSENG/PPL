@@ -315,8 +315,10 @@ public:
   // TODO: Consider removing this, or making it private.
   //! Marks the epsilon dimension as a standard dimension.
   /*!
-    The system topology is changed to <CODE>NOT_NECESSARILY_CLOSED</CODE>, and
-    the number of space dimensions is increased by 1.
+    The system shall have NNC topology. Its topology is changed to
+    <CODE>NECESSARILY_CLOSED</CODE>, and its public space dimension is
+    increased by 1. Stored coefficients are preserved; the epsilon
+    coefficient becomes the coefficient of the final ordinary coordinate.
   */
   /*! @satisfies PPL-SPEC-000417 */
   void mark_as_necessarily_closed();
@@ -324,8 +326,11 @@ public:
   // TODO: Consider removing this, or making it private.
   //! Marks the last dimension as the epsilon dimension.
   /*!
-    The system topology is changed to <CODE>NECESSARILY_CLOSED</CODE>, and
-    the number of space dimensions is decreased by 1.
+    The system shall have closed topology and positive public space
+    dimension, with coefficients suitable for epsilon-bearing rows. Its
+    topology is changed to <CODE>NOT_NECESSARILY_CLOSED</CODE>, and its
+    public space dimension is decreased by 1. Stored coefficients are
+    preserved; the final ordinary coefficient becomes the epsilon coefficient.
   */
   /*! @satisfies PPL-SPEC-000417 */
   void mark_as_not_necessarily_closed();
