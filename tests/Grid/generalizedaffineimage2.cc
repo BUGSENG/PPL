@@ -597,9 +597,66 @@ latent_empty_expression_image_cannot_create_points() {
   return gr == known_gr && gr.space_dimension() == 3;
 }
 
+// For entry A=1+2k and B=3, the right side 2A-B+1 is 4k.
+// Adding mZ yields gcd(4,m)Z; the new A and B share only their sum.
+/*! @verifies PPL-SPEC-001289 Checks shared-variable substitution for zero,
+    positive and negative moduli and both cached representations. */
+bool
+shared_expression_image_matches_independent_lattice() {
+  const Variable A(0), B(1), C(2);
+  for (unsigned history = 0; history != 3; ++history) {
+    Grid initial(3);
+    initial.add_congruence((A %= 1) / 2);
+    initial.add_constraint(B == 3);
+    initial.add_constraint(C == -2);
+    if (history == 1)
+      (void) initial.minimized_congruences();
+    else if (history == 2)
+      initial = Grid(initial.grid_generators());
+    for (int modulus : {0, 2, -2, 3, -3, 4}) {
+      Grid actual(initial);
+      actual.generalized_affine_image(A+B, EQUAL, 2*A-B+1, modulus);
+      const int period = modulus == 0 || modulus == 4 ? 4
+                         : (modulus == 2 || modulus == -2 ? 2 : 1);
+      Grid expected(3, EMPTY);
+      expected.add_grid_generator(grid_point(-2*C));
+      expected.add_grid_generator(parameter(period*A));
+      expected.add_grid_generator(grid_line(A-B));
+      if (actual.space_dimension() != 3 || actual != expected || !actual.OK())
+        return false;
+      (void) actual.minimized_congruences();
+      if (actual != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001289 Checks lazy emptiness on the shared-variable
+    image path and removal of its temporary dimension. */
+bool
+empty_shared_expression_image_preserves_dimension() {
+  const Variable A(0), B(1);
+  for (bool latent : {false, true}) {
+    for (int modulus : {0, 2, -3}) {
+      Grid actual(2, latent ? UNIVERSE : EMPTY);
+      if (latent) {
+        actual.add_congruence((A %= 0) / 2);
+        actual.add_congruence((A %= 1) / 2);
+      }
+      actual.generalized_affine_image(A+B, EQUAL, 2*A-B+1, modulus);
+      if (actual.space_dimension() != 2 || !actual.is_empty() || !actual.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(empty_shared_expression_image_preserves_dimension);
+  DO_TEST(shared_expression_image_matches_independent_lattice);
   DO_TEST(expression_constant_equality_image_fixes_coordinate);
   DO_TEST(scaled_left_constant_image_creates_half_integral_period);
   DO_TEST(expression_translation_modular_image);

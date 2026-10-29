@@ -399,9 +399,44 @@ marked_empty_common_expression_preimage_preserves_dimension() {
   return gr == known_gr && gr.space_dimension() == 2;
 }
 
+// The entry sum is 1+4k, so 2A-B+1 must lie in 1+gcd(4,m)Z.
+// Equivalently 2A-B lies in gcd(4,m)Z, with C unchanged.
+/*! @verifies PPL-SPEC-001290 Checks shared-variable substitution for zero,
+    positive and negative moduli and both cached representations. */
+bool
+shared_expression_preimage_matches_independent_lattice() {
+  const Variable A(0), B(1), C(2);
+  for (unsigned history = 0; history != 3; ++history) {
+    Grid initial(3);
+    initial.add_congruence((A+B %= 1) / 4);
+    initial.add_constraint(C == -2);
+    if (history == 1)
+      (void) initial.minimized_congruences();
+    else if (history == 2)
+      initial = Grid(initial.grid_generators());
+    for (int modulus : {0, 2, -2, 3, -3, 4}) {
+      Grid actual(initial);
+      actual.generalized_affine_preimage(A+B, EQUAL, 2*A-B+1, modulus);
+      const int period = modulus == 0 || modulus == 4 ? 4
+                         : (modulus == 2 || modulus == -2 ? 2 : 1);
+      Grid expected(3, EMPTY);
+      expected.add_grid_generator(grid_point(-2*C));
+      expected.add_grid_generator(parameter(period*B));
+      expected.add_grid_generator(grid_line(A+2*B));
+      if (actual.space_dimension() != 3 || actual != expected || !actual.OK())
+        return false;
+      (void) actual.minimized_congruences();
+      if (actual != expected)
+        return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(shared_expression_preimage_matches_independent_lattice);
   DO_TEST(constant_expression_modular_preimage);
   DO_TEST(constant_left_expression_preimage_refines_difference_residue);
   DO_TEST(disjoint_variable_expression_preimage);

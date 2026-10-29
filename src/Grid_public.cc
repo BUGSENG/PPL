@@ -2447,9 +2447,7 @@ generalized_affine_image(const Linear_Expression& lhs,
     add_space_dimensions_and_embed(1);
 
     // Constrain the new dimension to be equal to the right hand side.
-    // TODO: Use add_congruence() when it has been updated.
-    Congruence_System new_cgs1(new_var == rhs);
-    add_recycled_congruences(new_cgs1);
+    add_congruence((new_var %= rhs) / 0);
     if (!is_empty()) {
       // The grid still contains points.
 
@@ -2468,9 +2466,7 @@ generalized_affine_image(const Linear_Expression& lhs,
 
       // Constrain the new dimension so that it is congruent to the left
       // hand side expression modulo `modulus'.
-      // TODO: Use add_congruence() when it has been updated.
-      Congruence_System new_cgs2((lhs %= new_var) / tmp_modulus);
-      add_recycled_congruences(new_cgs2);
+      add_congruence((lhs %= new_var) / tmp_modulus);
     }
 
     // Remove the temporarily added dimension.
@@ -2587,9 +2583,7 @@ generalized_affine_preimage(const Linear_Expression& lhs,
     add_space_dimensions_and_embed(1);
 
     // Constrain the new dimension to be equal to `lhs'
-    // TODO: Use add_congruence() when it has been updated.
-    Congruence_System new_cgs1(new_var == lhs);
-    add_recycled_congruences(new_cgs1);
+    add_congruence((new_var %= lhs) / 0);
     if (!is_empty()) {
       // The grid still contains points.
 
@@ -2608,9 +2602,7 @@ generalized_affine_preimage(const Linear_Expression& lhs,
 
       // Constrain the new dimension so that it is related to
       // the right hand side modulo `modulus'.
-      // TODO: Use add_congruence() when it has been updated.
-      Congruence_System new_cgs2((rhs %= new_var) / tmp_modulus);
-      add_recycled_congruences(new_cgs2);
+      add_congruence((rhs %= new_var) / tmp_modulus);
     }
 
     // Remove the temporarily added dimension.
