@@ -104,9 +104,9 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
+TEST_EXTENSIONS = .pl
 if HAVE_PERL
 TESTS += git2cl1.pl
-TEST_EXTENSIONS = .pl
 PL_LOG_COMPILER = $(PERL)
 PL_LOG_DRIVER = $(LOG_DRIVER)
 endif
