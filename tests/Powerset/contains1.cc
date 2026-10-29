@@ -297,6 +297,70 @@ bool powerset_constraint_queries_preserve_dimension_rejection_and_copies() {
     && disjunctive_query_degenerate_and_rejections<NNC_Polyhedron>();
 }
 
+
+// Endpoints provide a scalar oracle for each disjunct match; this deliberately
+// checks structural strictness, including the vacuous empty-collection case.
+/*!
+ * @verifies PPL-SPEC-001402
+ */
+template <class Base>
+bool
+structural_interval_antichains() {
+  const Variable v(0);
+  const int lower[] = {0, 1, 2, 0, 1, 0};
+  const int upper[] = {0, 1, 2, 1, 2, 2};
+  for (unsigned order = 0; order != 2; ++order) {
+    for (unsigned lhs = 0; lhs != 64; ++lhs) {
+      for (unsigned rhs = 0; rhs != 64; ++rhs) {
+        Pointset_Powerset<Base> left(1, EMPTY), right(1, EMPTY);
+        for (unsigned position = 0; position != 6; ++position) {
+          const unsigned i = order == 0 ? position : 5-position;
+          Base interval(1);
+          interval.add_constraint(v >= lower[i]);
+          interval.add_constraint(v <= upper[i]);
+          if ((lhs & (1U << i)) != 0) left.add_disjunct(interval);
+          if ((rhs & (1U << i)) != 0) right.add_disjunct(interval);
+        }
+        bool contained = true, strict = true;
+        for (unsigned j = 0; j != 6; ++j) {
+          if ((rhs & (1U << j)) == 0) continue;
+          bool found = false, proper = false;
+          for (unsigned i = 0; i != 6; ++i) {
+            if ((lhs & (1U << i)) == 0) continue;
+            const bool included = lower[i] <= lower[j] && upper[j] <= upper[i];
+            found |= included;
+            proper |= included && (lower[i] < lower[j] || upper[j] < upper[i]);
+          }
+          contained &= found;
+          strict &= proper;
+        }
+        // Calling strict containment first also tests unreduced receivers.
+        if (left.strictly_contains(right) != strict
+            || left.contains(right) != contained || !left.OK() || !right.OK()) {
+          nout << "containment masks=" << lhs << ',' << rhs
+               << " order=" << order << '\n';
+          return false;
+        }
+        left.omega_reduce(); right.omega_reduce();
+        if (left.strictly_contains(right) != strict
+            || left.contains(right) != contained)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001402 */
+bool
+structural_strictness_matches_interval_antichains_across_domains() {
+  return structural_interval_antichains<C_Polyhedron>()
+    && structural_interval_antichains<NNC_Polyhedron>()
+    && structural_interval_antichains<Rational_Box>()
+    && structural_interval_antichains<BD_Shape<mpq_class>>()
+    && structural_interval_antichains<Octagonal_Shape<mpq_class>>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -308,4 +372,5 @@ BEGIN_MAIN
   DO_TEST(powerset_constraint_query_discards_redundant_restrictions);
   DO_TEST(powerset_projection_releases_one_axis_and_keeps_separated_fibers);
   DO_TEST(powerset_constraint_queries_preserve_dimension_rejection_and_copies);
+  DO_TEST(structural_strictness_matches_interval_antichains_across_domains);
 END_MAIN

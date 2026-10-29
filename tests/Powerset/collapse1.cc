@@ -91,9 +91,70 @@ collapse_overlapping_box_intervals_to_hull() {
   return ok && ok1 && ok2;
 }
 
+
+// Expose the protected bounded-collapse interface without changing its code.
+#ifndef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+template <class Base>
+class Limited_Collapse : public Pointset_Powerset<Base> {
+public:
+  Limited_Collapse() : Pointset_Powerset<Base>(1, EMPTY) {}
+  void limit(unsigned count) {
+    Pointset_Powerset<Base>::collapse(count);
+  }
+};
+#endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+
+/*! A hull of the suffix can newly subsume a preceding disjunct.
+ * @verifies PPL-SPEC-001386
+ */
+template <class Base>
+bool
+suffix_collapse_removes_exactly_the_newly_redundant_prefix() {
+  const Variable v(0);
+  for (bool subsumed : {false, true}) {
+    Limited_Collapse<Base> actual;
+    const int prefix = subsumed ? 1 : -1;
+    for (int coordinate : {prefix, 0, 2}) {
+      Base singleton(1);
+      singleton.add_constraint(v == coordinate);
+      actual.add_disjunct(singleton);
+    }
+    actual.limit(2);
+    Pointset_Powerset<Base> expected(1, EMPTY);
+    Base suffix(1);
+    suffix.add_constraint(v >= 0);
+    suffix.add_constraint(v <= 2);
+    expected.add_disjunct(suffix);
+    if (!subsumed) {
+      Base preceding(1);
+      preceding.add_constraint(v == -1);
+      expected.add_disjunct(preceding);
+    }
+    if (!actual.OK() || actual.size() != (subsumed ? 1U : 2U)
+        || !actual.contains(expected) || !expected.contains(actual))
+      return false;
+    actual.limit(2);
+    if (actual.size() != (subsumed ? 1U : 2U)
+        || !actual.contains(expected) || !expected.contains(actual))
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001386 */
+bool
+bounded_collapse_reduces_the_prefix_across_domains() {
+  return suffix_collapse_removes_exactly_the_newly_redundant_prefix<C_Polyhedron>()
+    && suffix_collapse_removes_exactly_the_newly_redundant_prefix<NNC_Polyhedron>()
+    && suffix_collapse_removes_exactly_the_newly_redundant_prefix<Rational_Box>()
+    && suffix_collapse_removes_exactly_the_newly_redundant_prefix<BD_Shape<mpq_class>>()
+    && suffix_collapse_removes_exactly_the_newly_redundant_prefix<Octagonal_Shape<mpq_class>>();
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(collapse_overlapping_polyhedral_intervals_to_hull);
   DO_TEST(collapse_overlapping_box_intervals_to_hull);
+  DO_TEST(bounded_collapse_reduces_the_prefix_across_domains);
 END_MAIN

@@ -1655,6 +1655,113 @@ member_exact_union_of_known_empty_receiver_keeps_literal_domain() {
   return true;
 }
 
+
+#if !defined(DERIVED_TEST)
+// Two nonparallel proper closed halfplanes leave an open angular gap in
+// their convex hull. Equal normals give containment; opposite normals give
+// the whole plane exactly when their two scalar thresholds overlap.
+/*! @verifies PPL-SPEC-001342 */
+bool
+closed_halfplane_unions_match_the_scalar_normal_oracle() {
+  const Variable A(0), B(1);
+  const int normals[][2] = {
+    {1, 0}, {0, 1}, {-1, 0}, {0, -1},
+    {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
+  };
+  for (const auto& first : normals) {
+    for (const auto& second : normals) {
+      for (int c : {-1, 0, 1}) {
+        for (int d : {-1, 0, 1}) {
+          const bool same = first[0] == second[0] && first[1] == second[1];
+          const bool opposite = first[0] == -second[0] && first[1] == -second[1];
+          const bool expected_exact = same || (opposite && c+d <= 0);
+          C_Polyhedron left(2), right(2), literal_union(2);
+          left.add_constraint(first[0]*A + first[1]*B >= c);
+          right.add_constraint(second[0]*A + second[1]*B >= d);
+          if (same)
+            literal_union.add_constraint(first[0]*A + first[1]*B >= std::min(c, d));
+          for (unsigned history = 0; history != 3; ++history) {
+            C_Polyhedron actual(left), donor(right);
+            if (history == 1) {
+              (void) actual.minimized_generators();
+              (void) donor.minimized_generators();
+            }
+            else if (history == 2) {
+              actual.add_constraint(Linear_Expression(1) >= 0);
+              donor.add_constraint(Linear_Expression(1) >= 0);
+            }
+            if (actual.poly_hull_assign_if_exact(donor) != expected_exact
+                || actual != (expected_exact ? literal_union : left)
+                || donor != right || !actual.OK() || !donor.OK())
+              return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+#endif // !defined(DERIVED_TEST)
+
+
+#if !defined(DERIVED_TEST)
+/*! Opposing halfplanes meeting at a threshold cover the plane exactly
+ * when at least one of them includes the common boundary.
+ * @verifies PPL-SPEC-001342
+ */
+bool
+nnc_halfplane_unions_distinguish_open_and_closed_seams() {
+  const Variable A(0), B(1);
+  const int normals[][2] = {
+    {1, 0}, {0, 1}, {-1, 0}, {0, -1},
+    {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
+  };
+  for (const auto& first : normals) {
+    for (const auto& second : normals) {
+      const Linear_Expression a(first[0]*A + first[1]*B);
+      const Linear_Expression b(second[0]*A + second[1]*B);
+      const bool same = first[0] == second[0] && first[1] == second[1];
+      const bool opposite = first[0] == -second[0] && first[1] == -second[1];
+      for (int c : {-1, 0, 1}) {
+        for (int d : {-1, 0, 1}) {
+          for (bool first_open : {false, true}) {
+            for (bool second_open : {false, true}) {
+              const bool expected_exact = same || (opposite
+                && (c+d < 0 || (c+d == 0 && (!first_open || !second_open))));
+              NNC_Polyhedron left(2), right(2), literal_union(2);
+              left.add_constraint(first_open ? a > c : a >= c);
+              right.add_constraint(second_open ? b > d : b >= d);
+              if (same) {
+                const bool open = c < d ? first_open
+                  : c > d ? second_open : first_open && second_open;
+                const int threshold = std::min(c, d);
+                literal_union.add_constraint(open ? a > threshold : a >= threshold);
+              }
+              for (unsigned history = 0; history != 3; ++history) {
+                NNC_Polyhedron actual(left), donor(right);
+                if (history == 1) {
+                  (void) actual.minimized_generators();
+                  (void) donor.minimized_generators();
+                }
+                else if (history == 2) {
+                  actual.add_constraint(Linear_Expression(1) >= 0);
+                  donor.add_constraint(Linear_Expression(1) >= 0);
+                }
+                if (actual.poly_hull_assign_if_exact(donor) != expected_exact
+                    || actual != (expected_exact ? literal_union : left)
+                    || donor != right || !actual.OK() || !donor.OK())
+                  return false;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+#endif // !defined(DERIVED_TEST)
+
 } // namespace
 
 BEGIN_MAIN
@@ -1667,7 +1774,10 @@ BEGIN_MAIN
   DO_TEST(reject_exact_hull_of_noncomplementary_halfspaces);
   DO_TEST(exact_hull_of_complementary_closed_halfspaces);
   DO_TEST_F8(exact_hull_of_overlapping_icosahedral_prisms);
+// Overflowing fixtures require unbounded or checked coefficients.
+#ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(exact_hull_large_coefficient_high_dimensional_inputs);
+#endif
   DO_TEST(exact_hull_of_overlapping_intervals);
   DO_TEST(opposing_recession_rays);
   DO_TEST(halfplane_quadrant_nonconvex_union);
@@ -1715,4 +1825,8 @@ BEGIN_MAIN
 #if defined(DERIVED_TEST)
   DO_TEST(free_hull_nnc_common_boundary_truth_table);
 #endif // defined(DERIVED_TEST)
+#if !defined(DERIVED_TEST)
+  DO_TEST(closed_halfplane_unions_match_the_scalar_normal_oracle);
+  DO_TEST(nnc_halfplane_unions_distinguish_open_and_closed_seams);
+#endif // !defined(DERIVED_TEST)
 END_MAIN

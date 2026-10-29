@@ -508,6 +508,146 @@ bool loaded_binary_decision_refines_to_decreasing_piece() {
   return check_loaded_decision_parent_links(false);
 }
 
+
+struct Scalar_Row {
+  std::array<int, 5> coefficients;
+  int constant;
+  bool equality;
+};
+
+// Every variable is explicitly in [0,3]. The scalar predicate below exhausts
+// every possible integer assignment without consulting a PPL expression.
+/*!
+ * @verifies PPL-SPEC-001466
+ * @verifies PPL-SPEC-001483
+ * @verifies PPL-SPEC-001489
+ * @verifies PPL-SPEC-001490
+ * @verifies PPL-SPEC-001491
+ * @verifies PPL-SPEC-001496
+ * @verifies PPL-SPEC-001503
+ */
+bool
+check_bounded_sparse_models(unsigned coefficient_radius, unsigned constant_radius) {
+  unsigned state = 391827U;
+  const auto next = [&]() {
+    state = state*1664525U + 1013904223U;
+    return state >> 16;
+  };
+  unsigned checked_cells = 0, feasible_cells = 0, infeasible_cells = 0;
+  const Variable p(3), q(4);
+  for (unsigned model = 0; model != 128; ++model) {
+    std::array<Scalar_Row, 4> scalar_rows;
+    Constraint_System constraints;
+    for (dimension_type i = 0; i != 5; ++i) {
+      constraints.insert(Variable(i) >= 0);
+      constraints.insert(Variable(i) <= 3);
+    }
+    for (unsigned index = 0; index != scalar_rows.size(); ++index) {
+      Scalar_Row& row = scalar_rows[index];
+      Linear_Expression expression;
+      for (dimension_type i = 0; i != 5; ++i) {
+        row.coefficients[i] = int(next()%(2*coefficient_radius+1))-int(coefficient_radius);
+      }
+      // Exclude extra parameter-only context rows: the complete context
+      // for interpreting the symbolic tree is exactly [0,3]^2.
+      if (row.coefficients[0] == 0 && row.coefficients[1] == 0
+          && row.coefficients[2] == 0)
+        row.coefficients[index%3] = 1;
+      row.constant = int(next()%(2*constant_radius+1))-int(constant_radius);
+      row.equality = model%4 == 0 && index == 3;
+      expression.set_inhomogeneous_term(Coefficient(row.constant));
+      for (dimension_type i = 0; i != 5; ++i)
+        expression += row.coefficients[i]*Variable(i);
+      constraints.insert(row.equality ? expression == 0 : expression >= 0);
+    }
+    std::array<std::array<Coefficient, 3>, 16> expected;
+    std::array<bool, 16> feasible{};
+    for (int pv = 0; pv != 4; ++pv) {
+      for (int qv = 0; qv != 4; ++qv) {
+        const unsigned cell = 4*pv+qv;
+        for (int xv = 0; xv != 4 && !feasible[cell]; ++xv)
+          for (int yv = 0; yv != 4 && !feasible[cell]; ++yv)
+            for (int zv = 0; zv != 4; ++zv) {
+              const std::array<int, 5> tuple{{xv, yv, zv, pv, qv}};
+              bool admitted = true;
+              for (const Scalar_Row& row : scalar_rows) {
+                int value = row.constant;
+                for (unsigned i = 0; i != tuple.size(); ++i)
+                  value += row.coefficients[i]*tuple[i];
+                admitted &= row.equality ? value == 0 : value >= 0;
+              }
+              if (admitted) {
+                feasible[cell] = true;
+                expected[cell] = {{xv, yv, zv}};
+                break;
+              }
+            }
+      }
+    }
+    for (const auto cutting : {PIP_Problem::CUTTING_STRATEGY_FIRST,
+                               PIP_Problem::CUTTING_STRATEGY_DEEPEST,
+                               PIP_Problem::CUTTING_STRATEGY_ALL}) {
+      for (const auto pivot : {PIP_Problem::PIVOT_ROW_STRATEGY_FIRST,
+                               PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN}) {
+        PIP_Problem problem(5, constraints.begin(), constraints.end(),
+                            Variables_Set(p, q));
+        problem.set_control_parameter(cutting);
+        problem.set_control_parameter(pivot);
+        nout << "coefficient radius=" << coefficient_radius << " sparse model=" << model << " cutting=" << cutting
+             << " pivot=" << pivot << std::endl;
+        const PIP_Tree tree = problem.optimizing_solution();
+        if (!problem.OK() || (tree != nullptr && !tree->OK())) return false;
+        bool any_feasible = false;
+        for (int pv = 0; pv != 4; ++pv) {
+          for (int qv = 0; qv != 4; ++qv) {
+            const unsigned cell = 4*pv+qv;
+            std::vector<Coefficient> values(5);
+            values[p.id()] = pv; values[q.id()] = qv;
+            std::array<Coefficient, 3> actual{{0, 0, 0}};
+            const bool found = evaluate_tree(tree, values, actual);
+            if (found != feasible[cell] || (found && actual != expected[cell])) {
+              nout << "coefficient radius=" << coefficient_radius << " sparse model=" << model << " cutting=" << cutting
+                   << " pivot=" << pivot << " p,q=" << pv << ',' << qv << '\n';
+              return false;
+            }
+            any_feasible |= found;
+            feasible_cells += found ? 1U : 0U;
+            infeasible_cells += found ? 0U : 1U;
+            ++checked_cells;
+          }
+        }
+        if (problem.is_satisfiable() != any_feasible
+            || (problem.solve() == OPTIMIZED_PIP_PROBLEM) != any_feasible)
+          return false;
+      }
+    }
+  }
+  nout << "bounded sparse oracle cells=" << checked_cells
+       << " feasible=" << feasible_cells << " infeasible=" << infeasible_cells << '\n';
+  return checked_cells == 128*6*16 && feasible_cells != 0 && infeasible_cells != 0;
+}
+
+/*! @verifies PPL-SPEC-001483
+    @verifies PPL-SPEC-001491
+    @verifies PPL-SPEC-001496 */
+bool
+bounded_sparse_models_match_exhaustive_lexicographic_answers() {
+  return check_bounded_sparse_models(1, 2);
+}
+
+#ifdef PPL_GMP_INTEGERS
+// These small input coefficients can still produce intermediates beyond
+// 64 bits. Keep the wider matrix for unbounded arithmetic as well as the
+// common matrix checked under every supported coefficient profile.
+/*! @verifies PPL-SPEC-001483
+    @verifies PPL-SPEC-001491
+    @verifies PPL-SPEC-001496 */
+bool
+unbounded_sparse_models_match_exhaustive_lexicographic_answers() {
+  return check_bounded_sparse_models(3, 4);
+}
+#endif // PPL_GMP_INTEGERS
+
 } // namespace
 
 BEGIN_MAIN
@@ -526,4 +666,8 @@ BEGIN_MAIN
   DO_TEST(central_integer_cell_retains_both_piecewise_guards);
   DO_TEST(loaded_binary_decision_refines_to_increasing_piece);
   DO_TEST(loaded_binary_decision_refines_to_decreasing_piece);
+  DO_TEST(bounded_sparse_models_match_exhaustive_lexicographic_answers);
+#ifdef PPL_GMP_INTEGERS
+  DO_TEST(unbounded_sparse_models_match_exhaustive_lexicographic_answers);
+#endif // PPL_GMP_INTEGERS
 END_MAIN

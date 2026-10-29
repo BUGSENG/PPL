@@ -476,6 +476,41 @@ query_fold_and_wrapping_dimensions_across_base_domains() {
     && independent_query_fold_and_wrapping_dimensions<Octagonal_Shape<mpq_class>>();
 }
 
+
+/*! Dimension errors are detected even when neither collection has a disjunct.
+ * @verifies PPL-SPEC-001403
+ * @verifies PPL-SPEC-001411
+ * @verifies PPL-SPEC-001420
+ */
+template <class Base>
+bool
+empty_geometric_binary_dimensions() {
+  Pointset_Powerset<Base> left(1, EMPTY), right(2, EMPTY);
+  const Base component(2, EMPTY);
+  if (!rejects<std::invalid_argument>([&] { left.geometrically_covers(right); })
+      || !rejects<std::invalid_argument>([&] { left.geometrically_equals(right); })
+      || !rejects<std::invalid_argument>([&] { left.difference_assign(right); })
+      || !rejects<std::invalid_argument>([&] { check_containment(component, left); }))
+    return false;
+  left.remove_space_dimensions(Variables_Set());
+  return left.space_dimension() == 1 && left.size() == 0 && left.OK()
+    && right.space_dimension() == 2 && right.size() == 0 && right.OK();
+}
+
+/*! @verifies PPL-SPEC-001403
+ * @verifies PPL-SPEC-001411
+ * @verifies PPL-SPEC-001420
+ */
+bool
+geometric_binary_dimensions_across_base_domains() {
+  return empty_geometric_binary_dimensions<C_Polyhedron>()
+    && empty_geometric_binary_dimensions<NNC_Polyhedron>()
+    && empty_geometric_binary_dimensions<Grid>()
+    && empty_geometric_binary_dimensions<Rational_Box>()
+    && empty_geometric_binary_dimensions<BD_Shape<mpq_class>>()
+    && empty_geometric_binary_dimensions<Octagonal_Shape<mpq_class>>();
+}
+
 } // namespace
 BEGIN_MAIN
 DO_TEST(dimensions);
@@ -487,4 +522,5 @@ DO_TEST(empty_relation);
 DO_TEST(empty_affine_guards_across_base_domains);
 DO_TEST(empty_descriptor_admission_across_base_domains);
 DO_TEST(query_fold_and_wrapping_dimensions_across_base_domains);
+  DO_TEST(geometric_binary_dimensions_across_base_domains);
 END_MAIN
