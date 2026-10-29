@@ -175,7 +175,10 @@ bool empty_assignment_preserves_rounding() {
     int mode;
     ~Restore() { std::fesetround(mode); }
   } restore{entry};
-  if (entry < 0) return false;
+  // Valid rounding constants can be negative, as on SPARC GNU/Linux.
+  if (entry != FE_TONEAREST && entry != FE_DOWNWARD
+      && entry != FE_UPWARD && entry != FE_TOWARDZERO)
+    return false;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
     if (std::fesetround(mode) != 0) continue;
     Rational_Box value(2, UNIVERSE);
