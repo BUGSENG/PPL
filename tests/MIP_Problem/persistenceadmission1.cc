@@ -234,6 +234,33 @@ replace_section(std::string text, const std::string& first,
   return text;
 }
 
+#if PPL_USE_SPARSE_MATRIX
+using Solver_Row = Sparse_Row;
+#else
+using Solver_Row = Dense_Row;
+#endif
+
+bool
+read_tableau_and_basis(const std::string& text, Matrix<Solver_Row>& matrix,
+                       std::vector<dimension_type>& basis) {
+  const std::string tableau_key = "tableau\n", base_key = "base(";
+  const auto tableau_start = text.find(tableau_key), base_start = text.find(base_key);
+  if (tableau_start == std::string::npos || base_start == std::string::npos)
+    return false;
+  std::istringstream tableau_input(text.substr(tableau_start + tableau_key.size()));
+  std::istringstream base_input(text.substr(base_start + base_key.size()));
+  dimension_type count;
+  std::string closing;
+  if (!matrix.ascii_load(tableau_input) || !(base_input >> count >> closing)
+      || closing != ")" || count != matrix.num_rows() || count == 0)
+    return false;
+  basis.resize(count);
+  for (auto& column : basis)
+    if (!(base_input >> column) || column >= matrix.num_columns())
+      return false;
+  return true;
+}
+
 /*! Independently valid components can contradict the enclosing MIP record.
     @verifies PPL-SPEC-001481
 */
@@ -300,41 +327,110 @@ inconsistent_points_and_tableaux_are_rejected() {
                                       " 0 )\n"));
   malformed.push_back(replace_section(valid, "mapping(", "integer_variables",
                                       " 1 )\n"));
-#if PPL_USE_SPARSE_MATRIX
-  using Row = Sparse_Row;
-#else
-  using Row = Dense_Row;
-#endif
   malformed.push_back(replace_section(valid, "working_cost(", "base(",
-                                      " 0 )\n" + dump(Row(0))));
-  const std::string tableau_key = "tableau\n", base_key = "base(";
-  const auto tableau_start = valid.find(tableau_key), base_start = valid.find(base_key);
-  if (tableau_start == std::string::npos || base_start == std::string::npos)
+                                      " 0 )\n" + dump(Solver_Row(0))));
+  const std::string tableau_key = "tableau\n";
+  Matrix<Solver_Row> matrix;
+  std::vector<dimension_type> basis;
+  if (!read_tableau_and_basis(valid, matrix, basis))
     return false;
-  Matrix<Row> matrix;
-  std::istringstream tableau_input(valid.substr(tableau_start + tableau_key.size()));
-  std::istringstream base_input(valid.substr(base_start + base_key.size()));
-  dimension_type count;
-  std::string closing;
-  if (!matrix.ascii_load(tableau_input) || !(base_input >> count >> closing)
-      || closing != ")" || count != matrix.num_rows() || count == 0)
-    return false;
-  std::vector<dimension_type> basis(count);
-  for (auto& column : basis)
-    if (!(base_input >> column) || column >= matrix.num_columns())
-      return false;
-  Matrix<Row> zero_pivot(matrix), nonzero_artificial(matrix);
+  Matrix<Solver_Row> zero_pivot(matrix), nonzero_artificial(matrix), missing_row(matrix);
   zero_pivot[0][basis[0]] = 0;
   nonzero_artificial[0][matrix.num_columns() - 1] = 1;
+  missing_row[0] = Solver_Row(matrix.num_columns());
   malformed.push_back(replace_section(valid, tableau_key, "working_cost(",
                                       dump(zero_pivot)));
   malformed.push_back(replace_section(valid, tableau_key, "working_cost(",
                                       dump(nonzero_artificial)));
+  malformed.push_back(replace_section(valid, tableau_key, "working_cost(",
+                                      dump(missing_row)));
   for (const auto& text : malformed) {
     MIP_Problem rejected = problem(2);
     std::istringstream input(text);
     if (rejected.ascii_load(input))
       return false;
+  }
+  return true;
+}
+
+/*! Every basic column is zero outside its own pivot row, including when
+    the first stored coefficient is the nonzero constant term.
+    @verifies PPL-SPEC-001481
+    @verifies PPL-SPEC-001482
+*/
+bool
+loaded_basic_columns_require_zero_off_diagonal_coefficients() {
+  const std::string valid = dump(problem(2));
+  Matrix<Solver_Row> matrix;
+  std::vector<dimension_type> basis;
+  if (!read_tableau_and_basis(valid, matrix, basis) || basis.size() < 2)
+    return false;
+  Matrix<Solver_Row> explicit_zeros(matrix);
+  for (dimension_type row = 0; row != matrix.num_rows(); ++row) {
+    for (dimension_type other = 0; other != basis.size(); ++other) {
+      if (row == other)
+        continue;
+      if (basis[row] == basis[other] || matrix[row].get(basis[other]) != 0)
+        return false;
+      explicit_zeros[row][basis[other]] = 0;
+      for (int nonzero : {-1, 1}) {
+        Matrix<Solver_Row> changed(matrix);
+        changed[row][basis[other]] = nonzero;
+        const auto text = replace_section(valid, "tableau\n", "working_cost(",
+                                           dump(changed));
+        for (unsigned state = 0; state != 6; ++state) {
+          MIP_Problem rejected = problem(state);
+          std::istringstream input(text);
+          if (rejected.ascii_load(input))
+            return false;
+        }
+      }
+    }
+  }
+  // Stored zero entries preserve the dictionary and subsequent answer.
+  const auto text = replace_section(valid, "tableau\n", "working_cost(",
+                                     dump(explicit_zeros));
+  for (unsigned state = 0; state != 6; ++state) {
+    MIP_Problem restored = problem(state), expected = problem(2);
+    std::istringstream input(text + " FRAME_END");
+    std::string suffix;
+    if (!restored.ascii_load(input) || !restored.OK() || !(input >> suffix)
+        || suffix != "FRAME_END" || !same_answer(restored, expected))
+      return false;
+  }
+  return true;
+}
+
+/*! Equality-only dictionaries need not store any column beyond a pivot.
+    @verifies PPL-SPEC-001481
+    @verifies PPL-SPEC-001482
+    @verifies PPL-SPEC-001479
+*/
+bool
+equality_tableaux_allow_searches_past_the_last_stored_entry() {
+  for (dimension_type dimension = 1; dimension != 5; ++dimension) {
+    for (int offset : {-1, 0, 1}) {
+      MIP_Problem original(dimension);
+      Linear_Expression objective;
+      int expected_value = 0;
+      for (dimension_type i = 0; i != dimension; ++i) {
+        const int coordinate = offset + static_cast<int>(i);
+        original.add_constraint(Variable(i) == coordinate);
+        objective += Coefficient(i + 1)*Variable(i);
+        expected_value += static_cast<int>(i + 1)*coordinate;
+      }
+      original.set_objective_function(objective);
+      if (original.solve() != OPTIMIZED_MIP_PROBLEM || !original.OK())
+        return false;
+      Coefficient numerator, denominator;
+      original.optimal_value(numerator, denominator);
+      if (denominator <= 0 || numerator != expected_value*denominator)
+        return false;
+      MIP_Problem restored(5);
+      std::istringstream input(dump(original));
+      if (!restored.ascii_load(input) || !same_answer(restored, original))
+        return false;
+    }
   }
   return true;
 }
@@ -348,4 +444,6 @@ DO_TEST(descriptor_iterators_support_each_declared_operation);
 DO_TEST(initialized_mip_rejects_a_nonpoint_cached_generator);
 DO_TEST(component_dimensions_relations_and_initialization_are_checked);
 DO_TEST(inconsistent_points_and_tableaux_are_rejected);
+DO_TEST(loaded_basic_columns_require_zero_off_diagonal_coefficients);
+DO_TEST(equality_tableaux_allow_searches_past_the_last_stored_entry);
 END_MAIN

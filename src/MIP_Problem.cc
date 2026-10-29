@@ -2474,7 +2474,10 @@ PPL::MIP_Problem::OK() const {
         for ( ; i != i_end && itr != itr_end; ++i) {
           // tableau[i][base[j]], with i different from j, must be zero.
           if (itr.index() < i->first) {
-            itr = tableau_j.lower_bound(itr, itr.index());
+            itr = tableau_j.lower_bound(itr, i->first);
+            if (itr == itr_end) {
+              break;
+            }
           }
           if (i->second != j && itr.index() == i->first && *itr != 0) {
 #ifndef NDEBUG
