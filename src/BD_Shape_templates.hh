@@ -2643,11 +2643,8 @@ BD_Shape<T>::shortest_path_reduction_assign() const {
 
   Bit_Matrix redundancy(space_dim + 1, space_dim + 1);
   // Init all constraints to be redundant.
-  // TODO: provide an appropriate method to set multiple bits.
   Bit_Row& red_0 = redundancy[0];
-  for (dimension_type j = space_dim + 1; j-- > 0; ) {
-    red_0.set(j);
-  }
+  red_0.set_until(space_dim + 1);
   for (dimension_type i = space_dim + 1; i-- > 0; ) {
     redundancy[i] = red_0;
   }

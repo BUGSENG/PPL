@@ -865,9 +865,41 @@ tightening_and_copying_an_equality_class_invalidates_stale_reduction_choices() {
   return component_representative_supported_types(5);
 }
 
+// The DBM includes the constant coordinate, so its redundancy mask has
+// one more bit than the public dimension.
+/*! @verifies PPL-SPEC-001064 Checks reduction across whole and partial GMP limbs. */
+bool
+chain_reduction_across_redundancy_mask_limbs() {
+  const dimension_type limb = GMP_NUMB_BITS;
+  for (dimension_type dimension : {limb - 2, limb - 1, limb, limb + 1}) {
+    Constraint_System chain;
+    chain.insert(Variable(0) <= 1);
+    for (dimension_type i = 1; i != dimension; ++i)
+      chain.insert(Variable(i) - Variable(i - 1) <= 0);
+    TBD_Shape actual(dimension);
+    actual.add_constraints(chain);
+    // This edge follows by summing the chain, and must not add a facet.
+    actual.add_constraint(Variable(dimension - 1) - Variable(0) <= 0);
+    const Constraint_System reduced = actual.minimized_constraints();
+    dimension_type count = 0;
+    for (auto row = reduced.begin(); row != reduced.end(); ++row)
+      ++count;
+    if (count != dimension || C_Polyhedron(reduced) != C_Polyhedron(chain)
+        || !actual.OK())
+      return false;
+    // Reusing a cached reduction and rebuilding it must preserve the set.
+    TBD_Shape rebuilt(reduced);
+    if (C_Polyhedron(actual.minimized_constraints()) != C_Polyhedron(chain)
+        || C_Polyhedron(rebuilt.minimized_constraints()) != C_Polyhedron(chain))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(chain_reduction_across_redundancy_mask_limbs);
   DO_TEST(minimization_merges_opposing_bounds_and_derived_endpoint);
   DO_TEST(zero_dimensional_universe_has_no_minimized_constraints);
   DO_TEST(equality_chain_export_avoids_rounded_offset_sum);
