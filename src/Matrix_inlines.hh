@@ -96,9 +96,8 @@ Matrix<Row>::add_zero_rows(dimension_type n) {
 template <typename Row>
 inline void
 Matrix<Row>::add_row(const Row& x) {
-  // TODO: Optimize this.
   Row row(x);
-  add_zero_rows(1);
+  rows.resize(num_rows() + 1);
   // Now x may have been invalidated, if it was a row of this matrix.
   swap(rows.back(), row);
   PPL_ASSERT(OK());

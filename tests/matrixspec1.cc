@@ -503,9 +503,77 @@ bool matrix_reload_rejects_inconsistent_widths() {
          matrix_reload_width_type<Sparse_Row>();
 }
 
+template <typename Row>
+bool
+copy_append_allocation_failure_vectors() {
+  for (dimension_type width : {0U, 1U, 17U}) {
+    for (bool spare : {false, true}) {
+      for (bool borrowed : {false, true}) {
+        bool succeeded = false;
+        for (long budget = 0; budget != 32 && !succeeded; ++budget) {
+          Matrix<Row> target(1, width);
+          if (spare)
+            target.reserve_rows(target.capacity() + 2);
+          else
+            target.add_zero_rows(target.capacity() - target.num_rows());
+          if (width != 0)
+            target[0][width - 1] = 7;
+          const Matrix<Row> before(target);
+          Row external(target[0]);
+          const Row& source = borrowed ? target[0] : external;
+          const long outstanding = Test_Allocation::observed_outstanding();
+          bool caught = false;
+          Test_Allocation::countdown = budget;
+          try {
+            target.add_row(source);
+            succeeded = true;
+          }
+          catch (const std::bad_alloc&) {
+            caught = true;
+          }
+          catch (...) {
+            Test_Allocation::countdown = -1;
+            throw;
+          }
+          Test_Allocation::countdown = -1;
+          if (!target.OK() || external != before[0])
+            return false;
+          if (caught) {
+            if (target != before
+                || Test_Allocation::observed_outstanding() != outstanding)
+              return false;
+          }
+          else {
+            if (target.num_rows() != before.num_rows() + 1
+                || target.num_columns() != width
+                || target[target.num_rows() - 1] != before[0])
+              return false;
+            for (dimension_type i = 0; i != before.num_rows(); ++i)
+              if (target[i] != before[i])
+                return false;
+          }
+        }
+        if (!succeeded)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000367 Checks copy append preserves source and matrix
+    values through each intercepted allocation failure, with external/borrowed
+    rows, spare/full capacity and zero/nonzero widths. */
+bool
+copy_append_allocation_failures_preserve_values() {
+  return copy_append_allocation_failure_vectors<Dense_Row>()
+    && copy_append_allocation_failure_vectors<Sparse_Row>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(copy_append_allocation_failures_preserve_values);
   DO_TEST(construction_copies_and_lifetimes);
   DO_TEST(resize_capacity_and_common_rectangles);
   DO_TEST(zero_blocks_copied_rows_and_recycled_rows);
