@@ -186,7 +186,6 @@ public:
   void remove_rows(dimension_type first, dimension_type last,
                   bool keep_sorted = false);
 
-  // TODO: Consider removing this.
   //! Removes the specified rows. The row ordering of remaining rows is
   //! preserved.
   /*!
@@ -196,7 +195,6 @@ public:
   /*! @satisfies PPL-SPEC-000413 */
   void remove_rows(const std::vector<dimension_type>& indexes);
 
-  // TODO: Consider making this private.
   //! Removes all the specified dimensions from the system.
   /*!
     The space dimension of the variable with the highest space
@@ -211,7 +209,6 @@ public:
   /*! @satisfies PPL-SPEC-000415 */
   void shift_space_dimensions(Variable v, dimension_type n);
 
-  // TODO: Consider making this private.
   //! Permutes the space dimensions of the matrix.
   /*
     \param cycle
@@ -312,7 +309,6 @@ public:
   /*! @satisfies PPL-SPEC-000416 */
   void set_not_necessarily_closed();
 
-  // TODO: Consider removing this, or making it private.
   //! Marks the epsilon dimension as a standard dimension.
   /*!
     The system shall have NNC topology. Its topology is changed to
@@ -323,7 +319,6 @@ public:
   /*! @satisfies PPL-SPEC-000417 */
   void mark_as_necessarily_closed();
 
-  // TODO: Consider removing this, or making it private.
   //! Marks the last dimension as the epsilon dimension.
   /*!
     The system shall have closed topology and positive public space

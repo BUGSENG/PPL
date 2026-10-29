@@ -100,7 +100,6 @@ public:
   /*! @satisfies PPL-SPEC-000364 */
   dimension_type num_columns() const;
 
-  // TODO: Check if this can be removed.
   //! Returns the capacity of the row vector.
   /*! @satisfies PPL-SPEC-000364 */
   dimension_type capacity() const;
@@ -121,7 +120,6 @@ public:
   /*! @satisfies PPL-SPEC-000365 */
   void resize(dimension_type n);
 
-  // TODO: Check if this can become private.
   //! Reserves space for at least \p n rows.
   /*! @satisfies PPL-SPEC-000364 */
   void reserve_rows(dimension_type n);

@@ -278,7 +278,6 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
                      const dimension_type end,
                      const Dimension_Kinds& sys_dim_kinds,
                      const bool generators) {
-  // TODO: Remove this.
   typedef typename M::row_type M_row_type;
 
   const M_row_type& pivot = rows[pivot_index];

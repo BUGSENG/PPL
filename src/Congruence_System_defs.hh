@@ -535,7 +535,6 @@ private:
                        const Linear_Expression& expr,
                        Coefficient_traits::const_reference denominator);
 
-  // TODO: Consider making this private.
   /*! \brief
     Concatenates copies of the congruences from \p y onto \p *this.
 

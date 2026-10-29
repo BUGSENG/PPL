@@ -108,7 +108,6 @@ PPL::Congruence_System::swap_space_dimensions(const Variable v1,
 
 void
 PPL::Congruence_System::insert_verbatim(Congruence& cg, Recycle_Input) {
-  // TODO: Remove this.
   PPL_ASSERT(cg.OK());
 
   cg.set_representation(representation());

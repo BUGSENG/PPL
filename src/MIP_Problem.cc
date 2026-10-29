@@ -2090,7 +2090,6 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
       return UNBOUNDED_MIP_PROBLEM;
     }
   }
-  // TODO: change this when we will be able to remove constraints.
   mip.add_constraint(Variable(non_int_dim) >= tmp_coeff2);
 #if PPL_NOISY_SIMPLEX
   using namespace IO_Operators;

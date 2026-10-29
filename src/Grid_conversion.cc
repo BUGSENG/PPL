@@ -150,10 +150,6 @@ Grid::multiply_grid(const Coefficient& multiplier, Congruence& cg,
   }
 }
 
-// TODO: Rename the next two methods to convert and this file to
-//       Grid_convert.cc (and equivalently for Polyhedron) to use
-//       verbs consistently as function and method names.
-
 /*! Converts equivalent grid descriptions.
  * @satisfies PPL-SPEC-001241
  * @satisfies PPL-SPEC-001250
