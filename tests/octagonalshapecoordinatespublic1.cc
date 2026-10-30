@@ -26,9 +26,13 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 
 using namespace Parma_Polyhedra_Library;
+
 namespace {
+
 using Shape = Octagonal_Shape<mpq_class>;
-Shape entry() {
+
+Shape
+entry() {
   const Variable x(0), y(1), z(2);
   Shape value(3);
   value.add_constraint(x >= 0);
@@ -40,7 +44,8 @@ Shape entry() {
 
 /*! @verifies PPL-SPEC-001198
     @verifies PPL-SPEC-001199 */
-bool extensions() {
+bool
+extensions() {
   const Variable x(0), y(1), z(2);
   Shape source(1);
   source.add_constraint(x >= 0);
@@ -50,8 +55,9 @@ bool extensions() {
   zero.add_space_dimensions_and_project(2);
   expected.add_constraint(x >= 0);
   expected.add_constraint(x <= 2);
-  if (free != expected)
+  if (free != expected) {
     return false;
+  }
   expected.add_constraint(y == 0);
   expected.add_constraint(z == 0);
   return zero == expected;
@@ -60,7 +66,8 @@ bool extensions() {
 /*! @verifies PPL-SPEC-001200
     @verifies PPL-SPEC-001201
     @verifies PPL-SPEC-001202 */
-bool projections_and_permutations() {
+bool
+projections_and_permutations() {
   const Variable x(0), y(1);
   auto selected = entry();
   Variables_Set removed(y);
@@ -69,15 +76,17 @@ bool projections_and_permutations() {
   expected.add_constraint(x >= 0);
   expected.add_constraint(x <= 2);
   expected.add_constraint(x + y == 3);
-  if (selected != expected)
+  if (selected != expected) {
     return false;
+  }
   auto suffix = entry();
   suffix.remove_higher_space_dimensions(1);
   Shape interval(1);
   interval.add_constraint(x >= 0);
   interval.add_constraint(x <= 2);
-  if (suffix != interval)
+  if (suffix != interval) {
     return false;
+  }
   Partial_Function mapping;
   mapping.insert(2, 0);
   mapping.insert(0, 1);
@@ -92,7 +101,8 @@ bool projections_and_permutations() {
 
 /*! @verifies PPL-SPEC-001203
     @verifies PPL-SPEC-001204 */
-bool expansion_and_folding() {
+bool
+expansion_and_folding() {
   const Variable x(0), y(1);
   Shape expanded(1);
   expanded.add_constraint(x >= 0);
@@ -103,8 +113,9 @@ bool expansion_and_folding() {
     cube.add_constraint(Variable(i) >= 0);
     cube.add_constraint(Variable(i) <= 2);
   }
-  if (expanded != cube)
+  if (expanded != cube) {
     return false;
+  }
   Shape folded(2);
   folded.add_constraint(x >= 0);
   folded.add_constraint(x <= 1);
@@ -118,7 +129,8 @@ bool expansion_and_folding() {
 }
 
 /*! @verifies PPL-SPEC-001205 */
-bool forgetting_retains_coordinate_positions() {
+bool
+forgetting_retains_coordinate_positions() {
   const Variable x(0), y(1), z(2);
   auto single = entry();
   auto set = entry();
@@ -130,14 +142,17 @@ bool forgetting_retains_coordinate_positions() {
   expected.add_constraint(x + z == 3);
   return single == expected && set == expected;
 }
-}
-int main() try {
+} // namespace
+int
+main() try {
 #if defined(PPL_OCTAGONAL_COORDINATES_EXPLICIT_INITIALIZATION)
   Init context;
 #endif
   return extensions() && projections_and_permutations() &&
-         expansion_and_folding() && forgetting_retains_coordinate_positions()
-             ? 0 : 1;
+             expansion_and_folding() &&
+             forgetting_retains_coordinate_positions()
+           ? 0
+           : 1;
 } catch (const std::exception& error) {
   std::cerr << error.what() << '\n';
   return 1;

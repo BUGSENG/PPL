@@ -38,8 +38,9 @@ bool
 replace_once(std::string& text, const std::string& from,
              const std::string& to) {
   const std::string::size_type pos = text.find(from);
-  if (pos == std::string::npos)
+  if (pos == std::string::npos) {
     return false;
+  }
   text.replace(pos, from.size(), to);
   return true;
 }
@@ -66,30 +67,37 @@ valid_reload_histories() {
         P source(n, shape == 0 ? EMPTY : UNIVERSE);
         if (n != 0 && shape >= 2) {
           source.add_constraint(2 * x >= 1);
-          if (shape == 3)
+          if (shape == 3) {
             source.add_constraint(3 * x <= 7);
+          }
         }
-        if (n > 1 && shape >= 2)
+        if (n > 1 && shape >= 2) {
           source.add_constraint(x - y <= 1);
-        if (history == 1)
+        }
+        if (history == 1) {
           source.minimized_constraints();
-        if (history == 2)
+        }
+        if (history == 2) {
           source.minimized_generators();
+        }
         if (history >= 3) {
           source.minimized_constraints();
           source.minimized_generators();
         }
-        if (history == 3 && n != 0)
+        if (history == 3 && n != 0) {
           source.add_constraint(x <= 5);
-        if (history == 4 && n != 0 && !source.is_empty())
+        }
+        if (history == 4 && n != 0 && !source.is_empty()) {
           source.add_generator(point(2 * x));
+        }
         const std::string before = representation(source);
         std::istringstream input(before);
         P loaded(3, EMPTY);
         if (!loaded.ascii_load(input) || !loaded.OK() ||
-            loaded.space_dimension() != n || representation(source) != before ||
-            loaded != source)
+            loaded.space_dimension() != n ||
+            representation(source) != before || loaded != source) {
           return false;
+        }
       }
     }
   }
@@ -126,9 +134,10 @@ generator_topology_is_checked_independently() {
   const auto first = text.find("\ngen_sys "), last = text.find("\nsat_c\n");
   const auto begin = replacement.find("\ngen_sys ");
   const auto end = replacement.find("\nsat_c\n");
-  if (first == std::string::npos || last == std::string::npos
-      || begin == std::string::npos || end == std::string::npos)
+  if (first == std::string::npos || last == std::string::npos ||
+      begin == std::string::npos || end == std::string::npos) {
     return false;
+  }
   text.replace(first, last - first, replacement.substr(begin, end - begin));
   return rejects<P>(text);
 }
@@ -136,8 +145,10 @@ generator_topology_is_checked_independently() {
 /*! @verifies PPL-SPEC-001373 */
 bool
 mixed_internal_topologies_are_rejected() {
-  return generator_topology_is_checked_independently<C_Polyhedron, NNC_Polyhedron>()
-    && generator_topology_is_checked_independently<NNC_Polyhedron, C_Polyhedron>();
+  return generator_topology_is_checked_independently<C_Polyhedron,
+                                                     NNC_Polyhedron>() &&
+         generator_topology_is_checked_independently<NNC_Polyhedron,
+                                                     C_Polyhedron>();
 }
 
 /*! Header, status, extent and incomplete-record contradictions are rejected.
@@ -153,27 +164,32 @@ malformed_metadata_is_rejected() {
   const std::string good = representation(source);
   std::string bad = good;
   if (!replace_once(bad, "space_dim 1", "space_dim 2") ||
-      !rejects<C_Polyhedron>(bad))
+      !rejects<C_Polyhedron>(bad)) {
     return false;
+  }
   bad = good;
-  if (!replace_once(bad, "+CS", "-CS") || !rejects<C_Polyhedron>(bad))
+  if (!replace_once(bad, "+CS", "-CS") || !rejects<C_Polyhedron>(bad)) {
     return false;
+  }
   bad = good;
   std::ostringstream reserved;
   reserved << "space_dim " << not_a_dimension();
   if (!replace_once(bad, "space_dim 1", reserved.str()) ||
-      !rejects<C_Polyhedron>(bad))
+      !rejects<C_Polyhedron>(bad)) {
     return false;
+  }
   for (std::string::size_type size :
        {std::string::size_type(0), good.size() / 2, good.rfind("sat_g")}) {
     if (size == std::string::npos ||
-        !rejects<C_Polyhedron>(good.substr(0, size)))
+        !rejects<C_Polyhedron>(good.substr(0, size))) {
       return false;
+    }
   }
   return true;
 }
 
-/*! Individually valid but incompatible authoritative descriptions are invalid.
+/*! Individually valid but incompatible authoritative descriptions are
+ * invalid.
  * @verifies PPL-SPEC-001373
  * @verifies PPL-SPEC-001375
  */
@@ -187,8 +203,10 @@ conflicting_dual_descriptions_are_rejected() {
   one.minimized_generators();
   std::string text = representation(zero);
   const std::string other = representation(one);
-  if (!replace_once(text, "+CM", "-CM") || !replace_once(text, "+GM", "-GM"))
+  if (!replace_once(text, "+CM", "-CM") ||
+      !replace_once(text, "+GM", "-GM")) {
     return false;
+  }
   // Do not let cached saturation or a minimality claim detect the conflict.
   replace_once(text, "+SC", "-SC");
   replace_once(text, "+SG", "-SG");
@@ -197,13 +215,15 @@ conflicting_dual_descriptions_are_rejected() {
   const auto begin = other.find("\ngen_sys ");
   const auto end = other.find("\nsat_c\n");
   if (first == std::string::npos || last == std::string::npos ||
-      begin == std::string::npos || end == std::string::npos)
+      begin == std::string::npos || end == std::string::npos) {
     return false;
+  }
   text.replace(first, last - first, other.substr(begin, end - begin));
   return rejects<C_Polyhedron>(text);
 }
 
-/*! Requiring nonemptiness checks pending restrictions without mutating caches.
+/*! Requiring nonemptiness checks pending restrictions without mutating
+ * caches.
  * @verifies PPL-SPEC-001375
  */
 template <typename P>
@@ -215,42 +235,54 @@ pending_nonemptiness() {
   source.minimized_generators();
   source.add_constraint(x <= 0);
   const std::string before = representation(source);
-  if (!source.OK(false) || source.OK(true) || representation(source) != before)
+  if (!source.OK(false) || source.OK(true) ||
+      representation(source) != before) {
     return false;
+  }
   return source.is_empty();
 }
 
 bool
-replace_first_row(std::string& text, const char* section, bool negate_divisor) {
+replace_first_row(std::string& text, const char* section,
+                  bool negate_divisor) {
   const auto start = text.find(section);
-  if (start == std::string::npos)
+  if (start == std::string::npos) {
     return false;
+  }
   const auto first = text.find("\nsize ", start);
-  if (first == std::string::npos)
+  if (first == std::string::npos) {
     return false;
+  }
   const auto end = text.find('\n', first + 1);
-  if (end == std::string::npos)
+  if (end == std::string::npos) {
     return false;
+  }
   std::istringstream row(text.substr(first + 1, end - first - 1));
   std::string word;
   dimension_type size;
-  if (!(row >> word >> size) || word != "size" || size == 0)
+  if (!(row >> word >> size) || word != "size" || size == 0) {
     return false;
+  }
   std::vector<Coefficient> coefficients(size);
-  for (auto& value : coefficients)
-    if (!(row >> value))
+  for (auto& value : coefficients) {
+    if (!(row >> value)) {
       return false;
+    }
+  }
   std::string suffix;
   std::getline(row, suffix);
-  if (negate_divisor)
+  if (negate_divisor) {
     coefficients[0] = -coefficients[0];
-  else
-    for (auto& value : coefficients)
+  } else {
+    for (auto& value : coefficients) {
       value *= 2;
+    }
+  }
   std::ostringstream replacement;
   replacement << "size " << size;
-  for (const auto& value : coefficients)
+  for (const auto& value : coefficients) {
     replacement << ' ' << value;
+  }
   replacement << suffix;
   text.replace(first + 1, end - first - 1, replacement.str());
   return true;
@@ -268,8 +300,9 @@ malformed_rows_are_rejected() {
   const std::string good = representation(source);
   std::string bad = good;
   if (!replace_first_row(bad, "\ncon_sys ", false) ||
-      !rejects<C_Polyhedron>(bad))
+      !rejects<C_Polyhedron>(bad)) {
     return false;
+  }
   bad = good;
   return replace_first_row(bad, "\ngen_sys ", true) &&
          rejects<C_Polyhedron>(bad);
@@ -279,14 +312,17 @@ bool
 closed_reload_histories() {
   return valid_reload_histories<C_Polyhedron>();
 }
+
 bool
 nnc_reload_histories() {
   return valid_reload_histories<NNC_Polyhedron>();
 }
+
 bool
 closed_pending_nonemptiness() {
   return pending_nonemptiness<C_Polyhedron>();
 }
+
 bool
 nnc_pending_nonemptiness() {
   return pending_nonemptiness<NNC_Polyhedron>();

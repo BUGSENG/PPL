@@ -23,9 +23,13 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+
 namespace {
+
 using namespace Parma_Polyhedra_Library;
-void operation(Grid &g, const Coefficient &scalar, unsigned op) {
+
+void
+operation(Grid& g, const Coefficient& scalar, unsigned op) {
   const Variable x(0), y(1);
   const Linear_Expression e = 2 * x + y + 1, lhs = 2 * x + y,
                           rhs = x + 2 * y + 1;
@@ -62,6 +66,7 @@ void operation(Grid &g, const Coefficient &scalar, unsigned op) {
     break;
   }
 }
+
 /*! Compare borrowed entry values with detached scalar controls for all affine
  * interfaces.
  * @verifies PPL-SPEC-001287
@@ -74,7 +79,8 @@ void operation(Grid &g, const Coefficient &scalar, unsigned op) {
  * @verifies PPL-SPEC-001294
  */
 template <typename Scalar>
-bool borrowed_case(unsigned op, unsigned owner, unsigned history) {
+bool
+borrowed_case(unsigned op, unsigned owner, unsigned history) {
   if constexpr (!std::is_reference<Scalar>::value) {
     return true;
   } else {
@@ -84,13 +90,15 @@ bool borrowed_case(unsigned op, unsigned owner, unsigned history) {
     rows.insert(parameter(2 * x, 3));
     rows.insert(parameter(3 * y, 2));
     Grid actual(rows);
-    if (history == 1)
+    if (history == 1) {
       actual.minimized_congruences();
-    if (history == 2)
+    }
+    if (history == 2) {
       actual.minimized_grid_generators();
-    const typename std::remove_reference<Scalar>::type *borrowed = nullptr;
+    }
+    const typename std::remove_reference<Scalar>::type* borrowed = nullptr;
     if (owner < 3) {
-      for (const auto &row : actual.congruences()) {
+      for (const auto& row : actual.congruences()) {
         Scalar value = owner == 0   ? row.modulus()
                        : owner == 1 ? row.coefficient(x)
                                     : row.inhomogeneous_term();
@@ -100,9 +108,10 @@ bool borrowed_case(unsigned op, unsigned owner, unsigned history) {
         }
       }
     } else {
-      for (const auto &row : actual.grid_generators()) {
-        if (row.is_line())
+      for (const auto& row : actual.grid_generators()) {
+        if (row.is_line()) {
           continue;
+        }
         Scalar value = owner == 3   ? row.divisor()
                        : owner == 4 ? row.coefficient(x)
                                     : row.coefficient(y);
@@ -112,8 +121,9 @@ bool borrowed_case(unsigned op, unsigned owner, unsigned history) {
         }
       }
     }
-    if (!borrowed)
+    if (!borrowed) {
       return true;
+    }
     const Coefficient snapshot(*borrowed);
     Grid expected(actual);
     operation(expected, snapshot, op);
@@ -127,23 +137,26 @@ bool borrowed_case(unsigned op, unsigned owner, unsigned history) {
     return ok;
   }
 }
+
 /*! @verifies PPL-SPEC-001289
  * @verifies PPL-SPEC-001290 */
-bool zero_and_shared_borrowed_scalars() {
-  if constexpr (std::is_reference<Coefficient_traits::const_reference>::value) {
+bool
+zero_and_shared_borrowed_scalars() {
+  if constexpr (std::is_reference<
+                  Coefficient_traits::const_reference>::value) {
     const Variable x(0), y(1);
-    for (bool inverse : {false, true})
+    for (bool inverse : {false, true}) {
       for (bool zero : {false, true}) {
         Grid_Generator_System rows;
         rows.insert(grid_point(x + 3 * y, 2));
         rows.insert(parameter(2 * x, 3));
         rows.insert(parameter(3 * y, 2));
         Grid actual(rows);
-        const auto &cg = *actual.congruences().begin();
-        const Coefficient &d = cg.modulus();
+        const auto& cg = *actual.congruences().begin();
+        const Coefficient& d = cg.modulus();
         // A zero coordinate coefficient tests the zero-modulus early-return
         // path.
-        const Coefficient &m = zero ? cg.coefficient(y) : d;
+        const Coefficient& m = zero ? cg.coefficient(y) : d;
         const Coefficient detached_d(d), detached_m(m);
         Grid wanted(actual);
         if (inverse) {
@@ -155,20 +168,27 @@ bool zero_and_shared_borrowed_scalars() {
                                           detached_m);
           actual.generalized_affine_image(x, EQUAL, 3 * x + y + 1, d, m);
         }
-        if (actual != wanted)
+        if (actual != wanted) {
           return false;
+        }
       }
+    }
   }
   return true;
 }
 } // namespace
 
-int main() {
-  for (unsigned op = 0; op < 10; ++op)
-    for (unsigned owner = 0; owner < 6; ++owner)
-      for (unsigned history = 0; history < 3; ++history)
+int
+main() {
+  for (unsigned op = 0; op < 10; ++op) {
+    for (unsigned owner = 0; owner < 6; ++owner) {
+      for (unsigned history = 0; history < 3; ++history) {
         if (!borrowed_case<Coefficient_traits::const_reference>(op, owner,
-                                                                history))
+                                                                history)) {
           return 1;
+        }
+      }
+    }
+  }
   return zero_and_shared_borrowed_scalars() ? 0 : 1;
 }

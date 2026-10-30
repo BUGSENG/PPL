@@ -24,44 +24,79 @@ site: http://bugseng.com/products/ppl/ . */
 #include "boxallocationfixture.hh"
 
 namespace {
+
 namespace M = Octagonal_Shape_Coordinate_Oracle;
 namespace O = Octagonal_Shape_Value_Oracle;
 using Shape = Octagonal_Shape<mpq_class>;
+
 struct Mapping {
-  bool has_empty_codomain() const { return false; }
-  dimension_type max_in_codomain() const { return 1; }
-  bool maps(dimension_type i, dimension_type& j) const {
-    if (i == 1)
+  bool
+  has_empty_codomain() const {
+    return false;
+  }
+
+  dimension_type
+  max_in_codomain() const {
+    return 1;
+  }
+
+  bool
+  maps(dimension_type i, dimension_type& j) const {
+    if (i == 1) {
       return false;
+    }
     j = i == 0 ? 1 : 0;
     return true;
   }
 };
-void apply(unsigned operation, Shape& value, const Variables_Set& removed,
-           const Mapping& mapping) {
+
+void
+apply(unsigned operation, Shape& value, const Variables_Set& removed,
+      const Mapping& mapping) {
   switch (operation) {
-  case 0: value.add_space_dimensions_and_embed(2); break;
-  case 1: value.add_space_dimensions_and_project(2); break;
-  case 2: value.remove_space_dimensions(removed); break;
-  case 3: value.remove_higher_space_dimensions(1); break;
-  case 4: value.map_space_dimensions(mapping); break;
-  case 5: value.expand_space_dimension(Variable(1), 2); break;
-  case 6: value.fold_space_dimensions(removed, Variable(1)); break;
-  case 7: value.unconstrain(removed); break;
-  default: value.unconstrain(Variable(1)); break;
+  case 0:
+    value.add_space_dimensions_and_embed(2);
+    break;
+  case 1:
+    value.add_space_dimensions_and_project(2);
+    break;
+  case 2:
+    value.remove_space_dimensions(removed);
+    break;
+  case 3:
+    value.remove_higher_space_dimensions(1);
+    break;
+  case 4:
+    value.map_space_dimensions(mapping);
+    break;
+  case 5:
+    value.expand_space_dimension(Variable(1), 2);
+    break;
+  case 6:
+    value.fold_space_dimensions(removed, Variable(1));
+    break;
+  case 7:
+    value.unconstrain(removed);
+    break;
+  default:
+    value.unconstrain(Variable(1));
+    break;
   }
 }
-M::Hull expected(unsigned operation, const M::Set& entry) {
-  if (operation == 6)
+
+M::Hull
+expected(unsigned operation, const M::Set& entry) {
+  if (operation == 6) {
     return M::folded(entry, {0, 2}, 1);
-  const M::Set set = operation == 0 ? M::lift(entry, 2, false) :
-                     operation == 1 ? M::lift(entry, 2, true) :
-                     operation == 2 ? M::project(entry, {1}) :
-                     operation == 3 ? M::project(entry, {0}) :
-                     operation == 4 ? M::project(entry, {2, 0}) :
-                     operation == 5 ? M::expanded(entry, 1, 2) :
-                     operation == 7 ? M::forget(entry, {1}) :
-                                      M::forget(entry, {0, 2});
+  }
+  const M::Set set = operation == 0   ? M::lift(entry, 2, false)
+                     : operation == 1 ? M::lift(entry, 2, true)
+                     : operation == 2 ? M::project(entry, {1})
+                     : operation == 3 ? M::project(entry, {0})
+                     : operation == 4 ? M::project(entry, {2, 0})
+                     : operation == 5 ? M::expanded(entry, 1, 2)
+                     : operation == 7 ? M::forget(entry, {1})
+                                      : M::forget(entry, {0, 2});
   return M::O::from_rows(set.dimension, set.rows);
 }
 
@@ -73,9 +108,10 @@ M::Hull expected(unsigned operation, const M::Set& entry) {
     @verifies PPL-SPEC-001203
     @verifies PPL-SPEC-001204
     @verifies PPL-SPEC-001205 */
-bool allocation_failure_cleanup_and_successful_retry() {
+bool
+allocation_failure_cleanup_and_successful_retry() {
   const std::vector<M::Linear> rows{
-      {{1, 1, 0}, -1, 0}, {{0, 1, -1}, 2, 1}, {{0, 0, 1}, 2, 1}};
+    {{1, 1, 0}, -1, 0}, {{0, 1, -1}, 2, 1}, {{0, 0, 1}, 2, 1}};
   const M::Set entry = M::model<mpq_class>(3, rows);
   const Shape original(O::constraints(3, rows));
   Variables_Set removed;
@@ -84,13 +120,15 @@ bool allocation_failure_cleanup_and_successful_retry() {
   const Mapping mapping;
   for (unsigned operation = 0; operation != 9; ++operation) {
     const auto result = expected(operation, entry);
-    // Retained temporary-cache items have context lifetime, not call lifetime.
-    // Acquire those items before observing operation-owned allocations.
+    // Retained temporary-cache items have context lifetime, not call
+    // lifetime. Acquire those items before observing operation-owned
+    // allocations.
     {
       Shape warm(original);
       apply(operation, warm, removed, mapping);
-      if (!M::matches(warm, result))
+      if (!M::matches(warm, result)) {
         return false;
+      }
     }
     bool completed = false;
     for (long position = 0; position != 128; ++position) {
@@ -107,24 +145,30 @@ bool allocation_failure_cleanup_and_successful_retry() {
           }
           Box_Allocation::fail_after = -1;
         }
-        if (completed && !M::matches(value, result))
+        if (completed && !M::matches(value, result)) {
           return false;
+        }
       }
-      if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0)
+      if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
         return false;
-      if (completed)
+      }
+      if (completed) {
         break;
+      }
     }
-    if (!completed)
+    if (!completed) {
       return false;
+    }
     Shape retry(original);
     apply(operation, retry, removed, mapping);
-    if (!M::matches(retry, result) || !M::matches(original, entry))
+    if (!M::matches(retry, result) || !M::matches(original, entry)) {
       return false;
+    }
   }
   return true;
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(allocation_failure_cleanup_and_successful_retry);
+DO_TEST(allocation_failure_cleanup_and_successful_retry);
 END_MAIN

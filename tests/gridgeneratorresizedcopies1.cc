@@ -27,7 +27,7 @@ Object
 resized_copy(const Object& source, dimension_type dimension,
              Representation representation, bool force_representation) {
   return force_representation ? Object(source, dimension, representation)
-    : Object(source, dimension);
+                              : Object(source, dimension);
 }
 
 Representation
@@ -41,23 +41,27 @@ check_copies(const Grid_Generator& source, dimension_type dimension,
   const Grid_Generator saved(source);
   bool ok = true;
   for (bool force : {false, true}) {
-    const Representation representation
-      = force ? opposite(source.representation()) : source.representation();
-    const Grid_Generator copy = resized_copy(source, dimension, representation, force);
-    bool same = copy.OK() && copy.space_dimension() == dimension
-      && copy.representation() == representation && copy.type() == expected.type()
-      && copy == expected;
+    const Representation representation =
+      force ? opposite(source.representation()) : source.representation();
+    const Grid_Generator copy =
+      resized_copy(source, dimension, representation, force);
+    bool same = copy.OK() && copy.space_dimension() == dimension &&
+                copy.representation() == representation &&
+                copy.type() == expected.type() && copy == expected;
     if (!copy.is_line()) {
       same = copy.divisor() > 0 && same;
-      for (dimension_type i = 0; i < dimension; ++i)
-        same = copy.coefficient(Variable(i))*expected.divisor()
-          == expected.coefficient(Variable(i))*copy.divisor() && same;
+      for (dimension_type i = 0; i < dimension; ++i) {
+        same = copy.coefficient(Variable(i)) * expected.divisor() ==
+                 expected.coefficient(Variable(i)) * copy.divisor() &&
+               same;
+      }
       // Parameter scale is deliberately preserved, not direction-normalized.
-      if (copy.is_parameter())
+      if (copy.is_parameter()) {
         same = copy.divisor() == source.divisor() && same;
+      }
     }
-    ok = same && source == saved && source.representation() == saved.representation()
-      && ok;
+    ok = same && source == saved &&
+         source.representation() == saved.representation() && ok;
   }
   return ok;
 }
@@ -67,11 +71,15 @@ parameter_prefix_copies_preserve_the_rational_lattice_step() {
   const Variable A(0), B(1);
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
-    const Grid_Generator source(parameter(2*A - B, 3, representation));
+    const Grid_Generator source(parameter(2 * A - B, 3, representation));
     for (dimension_type dimension : {0U, 1U, 2U, 4U}) {
       Linear_Expression literal;
-      if (dimension > 0) literal += 2*A;
-      if (dimension > 1) literal -= B;
+      if (dimension > 0) {
+        literal += 2 * A;
+      }
+      if (dimension > 1) {
+        literal -= B;
+      }
       literal.set_space_dimension(dimension);
       ok = check_copies(source, dimension, parameter(literal, 3)) && ok;
     }
@@ -84,11 +92,15 @@ grid_point_prefix_copies_preserve_the_zero_parameter_trailer() {
   const Variable A(0), B(1);
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
-    const Grid_Generator source(grid_point(2*A - B, 3, representation));
+    const Grid_Generator source(grid_point(2 * A - B, 3, representation));
     for (dimension_type dimension : {0U, 1U, 2U, 4U}) {
       Linear_Expression literal;
-      if (dimension > 0) literal += 2*A;
-      if (dimension > 1) literal -= B;
+      if (dimension > 0) {
+        literal += 2 * A;
+      }
+      if (dimension > 1) {
+        literal -= B;
+      }
       literal.set_space_dimension(dimension);
       ok = check_copies(source, dimension, grid_point(literal, 3)) && ok;
     }
@@ -101,10 +113,12 @@ nonzero_grid_line_prefix_copies_preserve_the_retained_span() {
   const Variable A(0), B(1);
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
-    const Grid_Generator source(grid_line(2*A - 3*B, representation));
+    const Grid_Generator source(grid_line(2 * A - 3 * B, representation));
     for (dimension_type dimension : {1U, 2U, 4U}) {
-      Linear_Expression literal(2*A);
-      if (dimension > 1) literal -= 3*B;
+      Linear_Expression literal(2 * A);
+      if (dimension > 1) {
+        literal -= 3 * B;
+      }
       literal.set_space_dimension(dimension);
       ok = check_copies(source, dimension, grid_line(literal)) && ok;
     }
@@ -118,14 +132,14 @@ zero_dimensional_parameters_and_origins_can_grow() {
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
     for (bool parameter_kind : {false, true}) {
-      const Grid_Generator source = parameter_kind
-        ? parameter(Linear_Expression(), 3, representation)
-        : grid_point(Linear_Expression(), 3, representation);
+      const Grid_Generator source =
+        parameter_kind ? parameter(Linear_Expression(), 3, representation)
+                       : grid_point(Linear_Expression(), 3, representation);
       for (dimension_type dimension : {0U, 1U, 4U}) {
         Linear_Expression literal;
         literal.set_space_dimension(dimension);
-        const Grid_Generator expected = parameter_kind ? parameter(literal, 3)
-          : grid_point(literal, 3);
+        const Grid_Generator expected =
+          parameter_kind ? parameter(literal, 3) : grid_point(literal, 3);
         ok = check_copies(source, dimension, expected) && ok;
       }
     }
@@ -138,10 +152,12 @@ parameter_steps_do_not_collapse_to_normalized_directions() {
   const Variable A(0), B(1);
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
-    const Grid_Generator source(parameter(2*A + 4*B, 3, representation));
+    const Grid_Generator source(parameter(2 * A + 4 * B, 3, representation));
     for (dimension_type dimension : {1U, 2U, 4U}) {
-      Linear_Expression literal(2*A);
-      if (dimension > 1) literal += 4*B;
+      Linear_Expression literal(2 * A);
+      if (dimension > 1) {
+        literal += 4 * B;
+      }
       literal.set_space_dimension(dimension);
       // The step2/3 generates2Z/3, not Z/3: reducing the numerator alone
       // would change the lattice. Exact coordinate/divisor pairs decide it.
@@ -154,9 +170,9 @@ parameter_steps_do_not_collapse_to_normalized_directions() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(parameter_prefix_copies_preserve_the_rational_lattice_step);
-  DO_TEST(grid_point_prefix_copies_preserve_the_zero_parameter_trailer);
-  DO_TEST(nonzero_grid_line_prefix_copies_preserve_the_retained_span);
-  DO_TEST(zero_dimensional_parameters_and_origins_can_grow);
-  DO_TEST(parameter_steps_do_not_collapse_to_normalized_directions);
+DO_TEST(parameter_prefix_copies_preserve_the_rational_lattice_step);
+DO_TEST(grid_point_prefix_copies_preserve_the_zero_parameter_trailer);
+DO_TEST(nonzero_grid_line_prefix_copies_preserve_the_retained_span);
+DO_TEST(zero_dimensional_parameters_and_origins_can_grow);
+DO_TEST(parameter_steps_do_not_collapse_to_normalized_directions);
 END_MAIN

@@ -25,12 +25,13 @@ namespace {
 using Boxes = Pointset_Powerset<Rational_Box>;
 
 bool
-unchanged_query(const Rational_Box& query, const Boxes& cover, bool expected) {
+unchanged_query(const Rational_Box& query, const Boxes& cover,
+                bool expected) {
   const Rational_Box saved_query(query);
   const Boxes saved_cover(cover);
   const bool actual = check_containment(query, cover);
-  return actual == expected && query == saved_query && cover == saved_cover
-    && query.OK() && cover.OK();
+  return actual == expected && query == saved_query && cover == saved_cover &&
+         query.OK() && cover.OK();
 }
 
 bool
@@ -39,26 +40,26 @@ scalar_unions_respect_empty_and_nonempty_queries() {
   const Boxes empty_union(0, EMPTY);
   Boxes universe(0, EMPTY);
   universe.add_disjunct(scalar);
-  return unchanged_query(scalar, empty_union, false)
-    && unchanged_query(empty_scalar, empty_union, true)
-    && unchanged_query(empty_scalar, universe, true)
-    && unchanged_query(scalar, universe, true);
+  return unchanged_query(scalar, empty_union, false) &&
+         unchanged_query(empty_scalar, empty_union, true) &&
+         unchanged_query(empty_scalar, universe, true) &&
+         unchanged_query(scalar, universe, true);
 }
 
 bool
 touching_rational_intervals_cover_without_a_single_containing_disjunct() {
   const Variable A(0);
   Rational_Box query(1);
-  query.add_constraint(3*A >= -2);
-  query.add_constraint(3*A <= 5);
+  query.add_constraint(3 * A >= -2);
+  query.add_constraint(3 * A <= 5);
   Rational_Box left(query), right(query);
-  left.add_constraint(2*A <= 1);
-  right.add_constraint(2*A >= 1);
+  left.add_constraint(2 * A <= 1);
+  right.add_constraint(2 * A >= 1);
   Boxes cover(1, EMPTY);
   cover.add_disjunct(left);
   cover.add_disjunct(right);
-  return !left.contains(query) && !right.contains(query)
-    && unchanged_query(query, cover, true);
+  return !left.contains(query) && !right.contains(query) &&
+         unchanged_query(query, cover, true);
 }
 
 bool
@@ -68,17 +69,17 @@ a_rational_gap_cannot_be_filled_by_the_box_hull() {
   query.add_constraint(A >= -1);
   query.add_constraint(A <= 2);
   Rational_Box left(query), right(query), witness(1);
-  left.add_constraint(3*A <= 1);
-  right.add_constraint(3*A >= 2);
-  witness.add_constraint(2*A == 1);
+  left.add_constraint(3 * A <= 1);
+  right.add_constraint(3 * A >= 2);
+  witness.add_constraint(2 * A == 1);
   Boxes gap(1, EMPTY);
   gap.add_disjunct(left);
   gap.add_disjunct(right);
-  return query.contains(witness) && left.is_disjoint_from(witness)
-    && right.is_disjoint_from(witness)
-    && unchanged_query(query, gap, false)
-    && unchanged_query(witness, gap, false)
-    && unchanged_query(left, gap, true);
+  return query.contains(witness) && left.is_disjoint_from(witness) &&
+         right.is_disjoint_from(witness) &&
+         unchanged_query(query, gap, false) &&
+         unchanged_query(witness, gap, false) &&
+         unchanged_query(left, gap, true);
 }
 
 bool
@@ -92,24 +93,27 @@ four_rectangles_cover_the_square_including_all_seams() {
   Boxes cover(2, EMPTY);
   for (unsigned quadrant = 0; quadrant != 4; ++quadrant) {
     Rational_Box piece(square);
-    if ((quadrant & 1U) == 0)
-      piece.add_constraint(2*A <= 1);
-    else
-      piece.add_constraint(2*A >= 1);
-    if ((quadrant & 2U) == 0)
-      piece.add_constraint(2*B <= -1);
-    else
-      piece.add_constraint(2*B >= -1);
-    if (piece.contains(square))
+    if ((quadrant & 1U) == 0) {
+      piece.add_constraint(2 * A <= 1);
+    } else {
+      piece.add_constraint(2 * A >= 1);
+    }
+    if ((quadrant & 2U) == 0) {
+      piece.add_constraint(2 * B <= -1);
+    } else {
+      piece.add_constraint(2 * B >= -1);
+    }
+    if (piece.contains(square)) {
       return false;
+    }
     cover.add_disjunct(piece);
   }
   Rational_Box seam(2);
-  seam.add_constraint(2*A == 1);
+  seam.add_constraint(2 * A == 1);
   seam.add_constraint(B >= -2);
   seam.add_constraint(B <= 1);
-  return unchanged_query(square, cover, true)
-    && unchanged_query(seam, cover, true);
+  return unchanged_query(square, cover, true) &&
+         unchanged_query(seam, cover, true);
 }
 
 bool
@@ -125,27 +129,27 @@ diagonal_pieces_do_not_cover_the_off_diagonal_rectangles() {
   lower.add_constraint(B <= 1);
   upper.add_constraint(A >= 1);
   upper.add_constraint(B >= 1);
-  missing.add_constraint(2*A == 1);
-  missing.add_constraint(2*B == 3);
+  missing.add_constraint(2 * A == 1);
+  missing.add_constraint(2 * B == 3);
   seam.add_constraint(A == 1);
   seam.add_constraint(B == 1);
   Boxes diagonal(2, EMPTY);
   diagonal.add_disjunct(lower);
   diagonal.add_disjunct(upper);
-  return square.contains(missing) && lower.is_disjoint_from(missing)
-    && upper.is_disjoint_from(missing)
-    && unchanged_query(square, diagonal, false)
-    && unchanged_query(missing, diagonal, false)
-    && unchanged_query(seam, diagonal, true);
+  return square.contains(missing) && lower.is_disjoint_from(missing) &&
+         upper.is_disjoint_from(missing) &&
+         unchanged_query(square, diagonal, false) &&
+         unchanged_query(missing, diagonal, false) &&
+         unchanged_query(seam, diagonal, true);
 }
 
 bool
 free_coordinate_cylinders_and_hashes_preserve_geometric_queries() {
   const Variable A(0), B(1), C(2);
   Rational_Box cylinder(3);
-  cylinder.add_constraint(2*A >= -1);
-  cylinder.add_constraint(2*A <= 3);
-  cylinder.add_constraint(3*C == -2);
+  cylinder.add_constraint(2 * A >= -1);
+  cylinder.add_constraint(2 * A <= 3);
+  cylinder.add_constraint(3 * C == -2);
   Rational_Box left(cylinder), right(cylinder);
   left.add_constraint(A <= 0);
   right.add_constraint(A >= 0);
@@ -155,25 +159,27 @@ free_coordinate_cylinders_and_hashes_preserve_geometric_queries() {
   whole.add_disjunct(cylinder);
   // A different partition has equal geometry. A geometric hash must
   // agree; the test makes no claim that unequal sets have unequal hashes.
-  if (!unchanged_query(cylinder, partition, true)
-      || partition.hash_code() != whole.hash_code())
+  if (!unchanged_query(cylinder, partition, true) ||
+      partition.hash_code() != whole.hash_code()) {
     return false;
+  }
   Rational_Box far_slice(cylinder);
   far_slice.add_constraint(B == 1000001);
   const Boxes snapshot(partition);
   partition.add_constraint(B <= 0);
-  return unchanged_query(far_slice, snapshot, true)
-    && unchanged_query(far_slice, partition, false)
-    && unchanged_query(cylinder, whole, true);
+  return unchanged_query(far_slice, snapshot, true) &&
+         unchanged_query(far_slice, partition, false) &&
+         unchanged_query(cylinder, whole, true);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(scalar_unions_respect_empty_and_nonempty_queries);
-  DO_TEST(touching_rational_intervals_cover_without_a_single_containing_disjunct);
-  DO_TEST(a_rational_gap_cannot_be_filled_by_the_box_hull);
-  DO_TEST(four_rectangles_cover_the_square_including_all_seams);
-  DO_TEST(diagonal_pieces_do_not_cover_the_off_diagonal_rectangles);
-  DO_TEST(free_coordinate_cylinders_and_hashes_preserve_geometric_queries);
+DO_TEST(scalar_unions_respect_empty_and_nonempty_queries);
+DO_TEST(
+  touching_rational_intervals_cover_without_a_single_containing_disjunct);
+DO_TEST(a_rational_gap_cannot_be_filled_by_the_box_hull);
+DO_TEST(four_rectangles_cover_the_square_including_all_seams);
+DO_TEST(diagonal_pieces_do_not_cover_the_off_diagonal_rectangles);
+DO_TEST(free_coordinate_cylinders_and_hashes_preserve_geometric_queries);
 END_MAIN

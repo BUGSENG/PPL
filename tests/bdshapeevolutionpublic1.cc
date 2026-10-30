@@ -25,34 +25,45 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <stdexcept>
 using namespace Parma_Polyhedra_Library;
+
 namespace {
+
 using Shape = BD_Shape<mpq_class>;
-bool bound(const Shape &value, const Linear_Expression &expression, bool upper,
-           const mpq_class &expected) {
+
+bool
+bound(const Shape& value, const Linear_Expression& expression, bool upper,
+      const mpq_class& expected) {
   Coefficient n = 17, d = 19;
   bool attained = false;
   const bool finite = upper ? value.maximize(expression, n, d, attained)
                             : value.minimize(expression, n, d, attained);
-  if (!finite || !attained || d <= 0)
+  if (!finite || !attained || d <= 0) {
     return false;
+  }
   mpq_class observed(n, d);
   observed.canonicalize();
   return observed == expected;
 }
-bool includes(const Shape &value, const Linear_Expression &coordinates,
-              int divisor = 1) {
+
+bool
+includes(const Shape& value, const Linear_Expression& coordinates,
+         int divisor = 1) {
   return value.relation_with(point(coordinates, divisor))
-      .implies(Poly_Gen_Relation::subsumes());
+    .implies(Poly_Gen_Relation::subsumes());
 }
-Shape segment() {
+
+Shape
+segment() {
   const Variable x(0);
   Shape value(1);
   value.add_constraint(3 * x >= 1);
   value.add_constraint(3 * x <= 7);
   return value;
 }
+
 /*! @verifies PPL-SPEC-001128 */
-bool common_time_ray() {
+bool
+common_time_ray() {
   const Variable x(0), y(1);
   Shape value(2), rate(2);
   value.add_constraint(x == 1);
@@ -64,44 +75,51 @@ bool common_time_ray() {
   if (!value.OK() || value.space_dimension() != 2 || rate != saved ||
       !bound(value, x, false, 1) || !bound(value, y, false, 2) ||
       !bound(value, x - y, false, -1) || !bound(value, x - y, true, -1) ||
-      value.bounds_from_above(x) || value.bounds_from_above(y))
+      value.bounds_from_above(x) || value.bounds_from_above(y)) {
     return false;
+  }
   Shape zero_rate(2);
   zero_rate.add_constraint(x == 0);
   zero_rate.add_constraint(y == 0);
   const Shape before(value);
   value.time_elapse_assign(zero_rate);
-  if (value != before || !value.OK())
+  if (value != before || !value.OK()) {
     return false;
+  }
   Shape self(2);
   self.add_constraint(x == 1);
   self.add_constraint(y == 2);
   self.time_elapse_assign(self);
   if (!self.OK() || !includes(self, x + 2 * y) ||
-      !includes(self, 2 * x + 4 * y))
+      !includes(self, 2 * x + 4 * y)) {
     return false;
+  }
   Shape empty_rate(2, EMPTY);
   value.time_elapse_assign(empty_rate);
   if (!value.is_empty() || empty_rate.space_dimension() != 2 ||
-      !empty_rate.is_empty())
+      !empty_rate.is_empty()) {
     return false;
+  }
   Shape zero(0);
   zero.time_elapse_assign(zero);
-  if (zero.space_dimension() != 0 || zero.is_empty())
+  if (zero.space_dimension() != 0 || zero.is_empty()) {
     return false;
+  }
   Shape wrong(3), receiver = segment();
   const Shape retained(receiver);
   bool rejected = false;
   try {
     receiver.time_elapse_assign(wrong);
-  } catch (const std::invalid_argument &) {
+  } catch (const std::invalid_argument&) {
     rejected = true;
   }
   return rejected && receiver == retained && wrong.space_dimension() == 3 &&
          wrong.is_universe();
 }
+
 /*! @verifies PPL-SPEC-001129 */
-bool integer_point_preservation() {
+bool
+integer_point_preservation() {
   const Variable x(0);
   const Shape entry = segment();
   for (auto complexity :
@@ -110,21 +128,25 @@ bool integer_point_preservation() {
     result.drop_some_non_integer_points(complexity);
     if (!result.OK() || result.space_dimension() != 1 ||
         !entry.contains(result) || !includes(result, x) ||
-        !includes(result, 2 * x))
+        !includes(result, 2 * x)) {
       return false;
+    }
     Shape integral(1);
     integral.add_constraint(x >= -1);
     integral.add_constraint(x <= 2);
     const Shape original(integral);
     integral.drop_some_non_integer_points(complexity);
-    if (integral != original || !integral.OK())
+    if (integral != original || !integral.OK()) {
       return false;
+    }
   }
   return bound(entry, x, false, mpq_class(1, 3)) &&
          bound(entry, x, true, mpq_class(7, 3));
 }
+
 /*! @verifies PPL-SPEC-001130 */
-bool mixed_integer_real_fibers() {
+bool
+mixed_integer_real_fibers() {
   const Variable x(0), y(1);
   Shape entry(2);
   entry.add_constraint(3 * x >= 1);
@@ -138,12 +160,14 @@ bool mixed_integer_real_fibers() {
     result.drop_some_non_integer_points(selected, complexity);
     if (!result.OK() || !entry.contains(result) ||
         !includes(result, 2 * x - y, 2) ||
-        !includes(result, 4 * x + 3 * y, 2) || selected != saved)
+        !includes(result, 4 * x + 3 * y, 2) || selected != saved) {
       return false;
+    }
     result = entry;
     result.drop_some_non_integer_points(Variables_Set(), complexity);
-    if (result != entry)
+    if (result != entry) {
       return false;
+    }
   }
   for (bool empty : {false, true}) {
     Shape result(empty ? Shape(2, EMPTY) : entry);
@@ -151,16 +175,19 @@ bool mixed_integer_real_fibers() {
     bool rejected = false;
     try {
       result.drop_some_non_integer_points(Variables_Set(Variable(2)));
-    } catch (const std::invalid_argument &) {
+    } catch (const std::invalid_argument&) {
       rejected = true;
     }
-    if (!rejected || result != before || !result.OK())
+    if (!rejected || result != before || !result.OK()) {
       return false;
+    }
   }
   return selected == saved;
 }
+
 /*! @verifies PPL-SPEC-001131 */
-bool guarded_machine_results() {
+bool
+guarded_machine_results() {
 #if !defined(PPL_GMP_INTEGERS) && PPL_COEFFICIENT_BITS < 16
   const Variable x(0);
   Shape value(1);
@@ -180,7 +207,7 @@ bool guarded_machine_results() {
   guard.insert(x >= 2);
   guard.insert(x <= 3);
   const Constraint_System saved_guard(guard);
-  for (bool individually : {false, true})
+  for (bool individually : {false, true}) {
     for (unsigned threshold : {0U, 16U}) {
       Shape result(entry);
       result.wrap_assign(selected, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &guard,
@@ -188,9 +215,11 @@ bool guarded_machine_results() {
       if (!result.OK() || result.space_dimension() != 2 ||
           !includes(result, 2 * x + 11 * y) ||
           !includes(result, 3 * x + 11 * y) || guard != saved_guard ||
-          selected != saved_selected)
+          selected != saved_selected) {
         return false;
+      }
     }
+  }
   Shape within(2);
   within.add_constraint(x >= 2);
   within.add_constraint(x <= 3);
@@ -198,29 +227,34 @@ bool guarded_machine_results() {
   const Shape within_before(within);
   within.wrap_assign(selected, BITS_8, UNSIGNED, OVERFLOW_IMPOSSIBLE, &guard);
   if (!within.OK() || !includes(within, 2 * x + 11 * y) ||
-      !includes(within, 3 * x + 11 * y))
+      !includes(within, 3 * x + 11 * y)) {
     return false;
+  }
   Shape undefined(entry);
-  undefined.wrap_assign(selected, BITS_8, UNSIGNED, OVERFLOW_UNDEFINED, &guard);
+  undefined.wrap_assign(selected, BITS_8, UNSIGNED, OVERFLOW_UNDEFINED,
+                        &guard);
   if (!undefined.OK() || !includes(undefined, 2 * x + 11 * y) ||
-      !includes(undefined, 3 * x + 11 * y))
+      !includes(undefined, 3 * x + 11 * y)) {
     return false;
+  }
   Shape identity(entry);
   identity.wrap_assign(Variables_Set(), BITS_8, UNSIGNED, OVERFLOW_WRAPS);
-  if (identity != entry)
+  if (identity != entry) {
     return false;
+  }
   Constraint_System impossible;
   impossible.insert(Linear_Expression(0) >= 1);
   identity.wrap_assign(Variables_Set(), BITS_8, UNSIGNED, OVERFLOW_WRAPS,
                        &impossible);
-  if (!identity.is_empty())
+  if (!identity.is_empty()) {
     return false;
+  }
   bool rejected = false;
   Shape invalid(entry);
   try {
     invalid.wrap_assign(Variables_Set(Variable(2)), BITS_8, UNSIGNED,
                         OVERFLOW_WRAPS);
-  } catch (const std::invalid_argument &) {
+  } catch (const std::invalid_argument&) {
     rejected = true;
   }
   return rejected && invalid == entry && entry == saved &&
@@ -228,24 +262,30 @@ bool guarded_machine_results() {
          selected == saved_selected;
 #endif
 }
+
 /*! @verifies PPL-SPEC-001132 */
-bool topological_identity() {
+bool
+topological_identity() {
   const Variable x(0), y(1);
-  for (unsigned dimension : {0U, 2U})
+  for (unsigned dimension : {0U, 2U}) {
     for (auto kind : {EMPTY, UNIVERSE}) {
       Shape value(dimension, kind);
       const Shape saved(value);
       value.topological_closure_assign();
       value.topological_closure_assign();
-      if (value.space_dimension() != dimension || value != saved || !value.OK())
+      if (value.space_dimension() != dimension || value != saved ||
+          !value.OK()) {
         return false;
+      }
     }
+  }
   Shape line(2);
   line.add_constraint(x - y == 1);
   const Shape saved(line);
   line.topological_closure_assign();
-  if (line != saved || !line.OK())
+  if (line != saved || !line.OK()) {
     return false;
+  }
   Shape inconsistent(2);
   inconsistent.add_constraint(x <= 0);
   inconsistent.add_constraint(x >= 1);
@@ -253,7 +293,9 @@ bool topological_identity() {
   return inconsistent.is_empty() && inconsistent.OK();
 }
 } // namespace
-int main() {
+
+int
+main() {
 #ifdef PPL_BD_EVOLUTION_MANUAL_INITIALIZATION
   initialize();
 #endif
@@ -263,7 +305,9 @@ int main() {
 #ifdef PPL_BD_EVOLUTION_MANUAL_INITIALIZATION
   finalize();
 #endif
-  if (!result)
-    std::cerr << "Installed bounded-difference evolution interfaces failed.\n";
+  if (!result) {
+    std::cerr
+      << "Installed bounded-difference evolution interfaces failed.\n";
+  }
   return result ? 0 : 1;
 }

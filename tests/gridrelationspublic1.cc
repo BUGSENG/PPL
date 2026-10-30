@@ -18,7 +18,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #ifdef PPL_NO_AUTOMATIC_INITIALIZATION
 #define PPL_GRID_RELATIONS_MANUAL_INITIALIZATION 1
 #endif
@@ -26,20 +25,24 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <stdexcept>
 #include <type_traits>
-namespace PPL=Parma_Polyhedra_Library;
+namespace PPL = Parma_Polyhedra_Library;
+
 namespace {
+
 struct Initialization {
   Initialization() {
 #ifdef PPL_GRID_RELATIONS_MANUAL_INITIALIZATION
     PPL::initialize();
 #endif
   }
+
   ~Initialization() {
 #ifdef PPL_GRID_RELATIONS_MANUAL_INITIALIZATION
     PPL::finalize();
 #endif
   }
 };
+
 /*! @verifies PPL-SPEC-001251
  * @verifies PPL-SPEC-001252
  * @verifies PPL-SPEC-001253
@@ -49,38 +52,55 @@ struct Initialization {
  * @verifies PPL-SPEC-001257
  * @verifies PPL-SPEC-001258
  * @verifies PPL-SPEC-001259 */
-bool public_grid_values() {
+bool
+public_grid_values() {
   using namespace PPL;
-  static_assert(std::is_same_v<decltype(Grid().hash_code()),int32_t>);
-  const Variable x(0),y(1);
-  Congruence_System rows;rows.set_space_dimension(2);rows.insert((x%=1)/2);
-  const Grid odd(rows),integer(2,UNIVERSE),empty(2,EMPTY);
+  static_assert(std::is_same_v<decltype(Grid().hash_code()), int32_t>);
+  const Variable x(0), y(1);
+  Congruence_System rows;
+  rows.set_space_dimension(2);
+  rows.insert((x %= 1) / 2);
+  const Grid odd(rows), integer(2, UNIVERSE), empty(2, EMPTY);
   Grid copy(odd.grid_generators());
-  if(!(copy==odd) || copy!=odd || copy.hash_code()!=odd.hash_code() ||
-     !integer.contains(odd) || !integer.strictly_contains(odd) ||
-     odd.strictly_contains(copy) || empty.strictly_contains(odd) || !odd.contains(empty) ||
-     !empty.is_disjoint_from(odd) || odd.is_disjoint_from(odd)) return false;
-  if(odd.relation_with((x%=0)/2)!=Poly_Con_Relation::is_disjoint() ||
-     odd.relation_with(y>=0)!=Poly_Con_Relation::strictly_intersects() ||
-     odd.relation_with(grid_point(x))!=Poly_Gen_Relation::subsumes() ||
-     odd.relation_with(parameter(2*x))!=Poly_Gen_Relation::subsumes() ||
-     odd.relation_with(grid_line(x))!=Poly_Gen_Relation::nothing() ||
-     odd.relation_with(closure_point(x))!=Poly_Gen_Relation::subsumes() ||
-     odd.relation_with(ray(y))!=Poly_Gen_Relation::subsumes()) return false;
-  rows.insert((x%=0)/2);
-  for(unsigned q=0;q<2;++q) {
+  if (!(copy == odd) || copy != odd || copy.hash_code() != odd.hash_code() ||
+      !integer.contains(odd) || !integer.strictly_contains(odd) ||
+      odd.strictly_contains(copy) || empty.strictly_contains(odd) ||
+      !odd.contains(empty) || !empty.is_disjoint_from(odd) ||
+      odd.is_disjoint_from(odd)) {
+    return false;
+  }
+  if (odd.relation_with((x %= 0) / 2) != Poly_Con_Relation::is_disjoint() ||
+      odd.relation_with(y >= 0) != Poly_Con_Relation::strictly_intersects() ||
+      odd.relation_with(grid_point(x)) != Poly_Gen_Relation::subsumes() ||
+      odd.relation_with(parameter(2 * x)) != Poly_Gen_Relation::subsumes() ||
+      odd.relation_with(grid_line(x)) != Poly_Gen_Relation::nothing() ||
+      odd.relation_with(closure_point(x)) != Poly_Gen_Relation::subsumes() ||
+      odd.relation_with(ray(y)) != Poly_Gen_Relation::subsumes()) {
+    return false;
+  }
+  rows.insert((x %= 0) / 2);
+  for (unsigned q = 0; q < 2; ++q) {
     const Grid cold(rows);
-    const auto relation=q==0?cold.relation_with(parameter(y)):
-                             cold.relation_with(ray(y));
-    if(relation!=Poly_Gen_Relation::nothing() || !cold.is_empty()) return false;
+    const auto relation =
+      q == 0 ? cold.relation_with(parameter(y)) : cold.relation_with(ray(y));
+    if (relation != Poly_Gen_Relation::nothing() || !cold.is_empty()) {
+      return false;
+    }
   }
   return odd.OK() && copy.OK();
 }
-}
-int main() {
+} // namespace
+
+int
+main() {
   Initialization initialization;
-  try { if(public_grid_values()) return 0; }
-  catch(const std::exception& e) { std::cerr << e.what() << '\n'; }
+  try {
+    if (public_grid_values()) {
+      return 0;
+    }
+  } catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+  }
   std::cerr << "Public grid relation interfaces failed.\n";
   return 1;
 }

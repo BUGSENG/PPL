@@ -21,8 +21,11 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <sstream>
 #include <thread>
+
 namespace {
+
 const Variable x(0), y(1);
+
 /*! Included points and excluded closure endpoints define the open segment.
  * @verifies PPL-SPEC-001316
  * @verifies PPL-SPEC-001320
@@ -36,8 +39,9 @@ included_and_closure_points() {
   NNC_Polyhedron wanted(1);
   wanted.add_constraint(x > 0);
   wanted.add_constraint(x < 1);
-  if (actual != wanted)
+  if (actual != wanted) {
     return false;
+  }
   try {
     C_Polyhedron invalid(rows);
     return false;
@@ -51,19 +55,23 @@ included_and_closure_points() {
   }
   return NNC_Polyhedron(Generator_System()).is_empty();
 }
+
 /*! Distinguished values retain dimension and reject reserved extents.
  * @verifies PPL-SPEC-001317
  */
 bool
 dimensions_and_limits() {
-  for (dimension_type n : {0U, 1U, 3U})
+  for (dimension_type n : {0U, 1U, 3U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       C_Polyhedron c(n, kind);
       NNC_Polyhedron p(n, kind);
       if (c.space_dimension() != n || p.space_dimension() != n ||
-          c.is_empty() != (kind == EMPTY) || p.is_empty() != (kind == EMPTY))
+          c.is_empty() != (kind == EMPTY) ||
+          p.is_empty() != (kind == EMPTY)) {
         return false;
+      }
     }
+  }
   try {
     C_Polyhedron invalid(not_a_dimension());
     return false;
@@ -76,6 +84,7 @@ dimensions_and_limits() {
   }
   return C_Polyhedron().is_universe() && NNC_Polyhedron().is_universe();
 }
+
 /*! Copies and exchanges own independent values across dimension changes.
  * @verifies PPL-SPEC-001318
  */
@@ -85,21 +94,26 @@ owned_copy_assignment_exchange() {
   source.add_constraint(2 * x >= 1);
   C_Polyhedron copy(source);
   copy.add_constraint(x <= 3);
-  if (source == copy || !source.contains(copy))
+  if (source == copy || !source.contains(copy)) {
     return false;
+  }
   C_Polyhedron assigned(3);
-  if (&(assigned = source) != &assigned || assigned != source)
+  if (&(assigned = source) != &assigned || assigned != source) {
     return false;
+  }
   assigned = assigned;
-  if (assigned != source)
+  if (assigned != source) {
     return false;
+  }
   const C_Polyhedron saved(copy);
   assigned.m_swap(copy);
-  if (assigned != saved || copy != source)
+  if (assigned != saved || copy != source) {
     return false;
+  }
   swap(assigned, copy);
-  if (assigned != source || copy != saved)
+  if (assigned != source || copy != saved) {
     return false;
+  }
   NNC_Polyhedron nnc(1);
   try {
     assigned.m_swap(nnc);
@@ -108,6 +122,7 @@ owned_copy_assignment_exchange() {
   }
   return assigned == source;
 }
+
 /*! Constraint conjunction, recycling and strict topology admission.
  * @verifies PPL-SPEC-001319
  */
@@ -120,16 +135,19 @@ constraint_construction() {
   cs.ascii_dump(before);
   C_Polyhedron actual(cs);
   NNC_Polyhedron nnc(cs);
-  if (C_Polyhedron(nnc) != actual)
+  if (C_Polyhedron(nnc) != actual) {
     return false;
+  }
   std::ostringstream after;
   cs.ascii_dump(after);
-  if (before.str() != after.str())
+  if (before.str() != after.str()) {
     return false;
+  }
   Constraint_System recycled(cs);
   C_Polyhedron stolen(recycled, Recycle_Input());
-  if (stolen != actual)
+  if (stolen != actual) {
     return false;
+  }
   cs.insert(x < 2);
   try {
     C_Polyhedron invalid(cs);
@@ -139,6 +157,7 @@ constraint_construction() {
   NNC_Polyhedron open(cs);
   return open.contains(NNC_Polyhedron(Generator_System(point(x))));
 }
+
 /*! Periodic restrictions are rejected by exact convex construction.
  * @verifies PPL-SPEC-001321
  */
@@ -152,8 +171,9 @@ congruence_construction_and_capabilities() {
   NNC_Polyhedron from_const(eq);
   NNC_Polyhedron nnc(recycled, Recycle_Input());
   if (actual != expected || C_Polyhedron(nnc) != expected ||
-      from_const != NNC_Polyhedron(expected))
+      from_const != NNC_Polyhedron(expected)) {
     return false;
+  }
   Congruence_System periodic;
   periodic.insert((x %= 0) / 2);
   try {
@@ -164,6 +184,7 @@ congruence_construction_and_capabilities() {
   return Polyhedron::can_recycle_constraint_systems() &&
          !Polyhedron::can_recycle_congruence_systems();
 }
+
 /*! NNC-to-closed conversion adds exactly the missing endpoints.
  * @verifies PPL-SPEC-001322
  */
@@ -175,16 +196,20 @@ topology_conversion() {
   C_Polyhedron expected(1);
   expected.add_constraint(2 * x >= 1);
   expected.add_constraint(3 * x <= 7);
-  if (C_Polyhedron(open) != expected)
+  if (C_Polyhedron(open) != expected) {
     return false;
+  }
   C_Polyhedron closed(3);
-  if (&(closed = open) != &closed || closed != expected)
+  if (&(closed = open) != &closed || closed != expected) {
     return false;
+  }
   NNC_Polyhedron nnc(2);
-  if (&(nnc = closed) != &nnc || nnc != NNC_Polyhedron(expected))
+  if (&(nnc = closed) != &nnc || nnc != NNC_Polyhedron(expected)) {
     return false;
+  }
   return !open.is_topologically_closed();
 }
+
 /*! Axis bounds, difference/octagonal relations and grid equalities retain
  * meaning.
  * @verifies PPL-SPEC-001323
@@ -200,8 +225,9 @@ numerical_domain_conversions() {
   expected.add_constraint(2 * x > 1);
   expected.add_constraint(3 * x <= 7);
   if (NNC_Polyhedron(box) != expected ||
-      C_Polyhedron(box) != C_Polyhedron(expected))
+      C_Polyhedron(box) != C_Polyhedron(expected)) {
     return false;
+  }
   BD_Shape<mpq_class> bd(2);
   bd.add_constraint(x - y <= 2);
   bd.add_constraint(y <= 1);
@@ -209,16 +235,18 @@ numerical_domain_conversions() {
   bd_expected.add_constraint(x - y <= 2);
   bd_expected.add_constraint(y <= 1);
   if (C_Polyhedron(bd) != bd_expected ||
-      NNC_Polyhedron(bd) != NNC_Polyhedron(bd_expected))
+      NNC_Polyhedron(bd) != NNC_Polyhedron(bd_expected)) {
     return false;
+  }
   Octagonal_Shape<mpq_class> oct(2);
   oct.add_constraint(x + y <= 3);
   oct.add_constraint(x - y >= -1);
   C_Polyhedron oct_expected(2);
   oct_expected.add_constraint(x + y <= 3);
   oct_expected.add_constraint(x - y >= -1);
-  if (C_Polyhedron(oct) != oct_expected)
+  if (C_Polyhedron(oct) != oct_expected) {
     return false;
+  }
   Grid grid(2);
   grid.add_congruence((2 * x - y %= 1) / 0);
   grid.add_congruence((x %= 0) / 3);
@@ -227,7 +255,9 @@ numerical_domain_conversions() {
   return C_Polyhedron(grid) == hull &&
          NNC_Polyhedron(grid) == NNC_Polyhedron(hull);
 }
-/*! Periodic intersections depend on included endpoints, not closure witnesses.
+
+/*! Periodic intersections depend on included endpoints, not closure
+ * witnesses.
  * @verifies PPL-SPEC-001334
  */
 bool
@@ -235,12 +265,14 @@ congruence_endpoint_relations() {
   NNC_Polyhedron p(1);
   p.add_constraint(x > 0);
   p.add_constraint(x < 1);
-  if (p.relation_with((x %= 0) / 1) != Poly_Con_Relation::is_disjoint())
+  if (p.relation_with((x %= 0) / 1) != Poly_Con_Relation::is_disjoint()) {
     return false;
+  }
   p.add_generator(point());
   return p.relation_with((x %= 0) / 1) ==
          Poly_Con_Relation::strictly_intersects();
 }
+
 /*! Singleton and proper-containment predicates agree with literal sets.
  * @verifies PPL-SPEC-001329
  * @verifies PPL-SPEC-001331
@@ -276,8 +308,9 @@ default_widening_selects_h79() {
     unsigned actual_tokens = count, expected_tokens = count;
     actual.widening_assign(previous, &actual_tokens);
     expected.H79_widening_assign(previous, &expected_tokens);
-    if (actual != expected || actual_tokens != expected_tokens)
+    if (actual != expected || actual_tokens != expected_tokens) {
       return false;
+    }
   }
   return true;
 }
@@ -289,9 +322,11 @@ class Capture_Standard_Error {
 public:
   Capture_Standard_Error() : previous_(std::cerr.rdbuf(text_.rdbuf())) {
   }
+
   ~Capture_Standard_Error() {
     std::cerr.rdbuf(previous_);
   }
+
   std::string
   str() const {
     return text_.str();
@@ -310,17 +345,19 @@ standard_error_output() {
   {
     Capture_Standard_Error output;
     value.ascii_dump();
-    if (output.str() != ascii.str())
+    if (output.str() != ascii.str()) {
       return false;
+    }
   }
   {
     Capture_Standard_Error output;
     value.print();
-    if (output.str().empty())
+    if (output.str().empty()) {
       return false;
+    }
   }
   return value.relation_with(point(x, 2))
-      .implies(Poly_Gen_Relation::subsumes());
+    .implies(Poly_Gen_Relation::subsumes());
 }
 
 /*! A worker owns its initialization through destruction of its last value.
@@ -348,6 +385,7 @@ worker_initialization_lifetime() {
 }
 
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(included_and_closure_points);
 DO_TEST(dimensions_and_limits);

@@ -21,49 +21,68 @@ site: http://bugseng.com/products/ppl/ . */
 #include <ppl.hh>
 #include <cstdio>
 #include <cstdlib>
+
 namespace {
+
 using namespace Parma_Polyhedra_Library;
-Grid build(unsigned dim, unsigned kind, unsigned mode, unsigned history,
-           Representation storage, int modulus) {
+
+Grid
+build(unsigned dim, unsigned kind, unsigned mode, unsigned history,
+      Representation storage, int modulus) {
   Variable x(0), y(1);
   Congruence_System rows(dim, storage);
-  if (dim > 1)
+  if (dim > 1) {
     rows.insert((y == 2) / 0);
-  if (kind == 0)
-    rows.insert((2 *x %= 1) / modulus);
+  }
+  if (kind == 0) {
+    rows.insert((2 * x %= 1) / modulus);
+  }
   if (kind == 1) {
     rows.insert((x %= 0) / modulus);
     rows.insert((x %= 1) / modulus);
   }
-  if (kind == 2)
+  if (kind == 2) {
     rows.insert((Linear_Expression(0) %= 1) / modulus);
+  }
   if (kind == 3) {
     rows.insert((x == 0) / 0);
     rows.insert((x == 1) / 0);
   }
-  if (kind == 5)
+  if (kind == 5) {
     rows.insert((2 * x == 1) / 0);
+  }
   Grid g(dim);
-  if (mode == 0)
+  if (mode == 0) {
     g = Grid(rows);
-  if (mode == 6)
+  }
+  if (mode == 6) {
     g.grid_generators();
-  if (mode == 1 || mode == 6)
-    for (const auto &row : rows)
+  }
+  if (mode == 1 || mode == 6) {
+    for (const auto& row : rows) {
       g.add_congruence(row);
-  if (mode == 2)
+    }
+  }
+  if (mode == 2) {
     g.add_congruences(rows);
-  if (mode == 3)
+  }
+  if (mode == 3) {
     g.add_recycled_congruences(rows);
-  if (mode == 4)
-    for (const auto &row : rows)
+  }
+  if (mode == 4) {
+    for (const auto& row : rows) {
       g.refine_with_congruence(row);
-  if (mode == 5)
+    }
+  }
+  if (mode == 5) {
     g.refine_with_congruences(rows);
-  if (history == 1)
+  }
+  if (history == 1) {
     g.grid_generators();
-  if (history == 2)
+  }
+  if (history == 2) {
     g.minimized_congruences();
+  }
   return g;
 }
 } // namespace
@@ -74,48 +93,61 @@ Grid build(unsigned dim, unsigned kind, unsigned mode, unsigned history,
  * @verifies PPL-SPEC-001276
  * @verifies PPL-SPEC-001280
  */
-int main() {
+int
+main() {
   unsigned pass = 0, fail = 0, rawpass = 0, rawfail = 0, minpass = 0,
            minfail = 0;
-  for (unsigned dim : {1, 2, 3})
-    for (unsigned kind = 0; kind < 6; ++kind)
-      for (unsigned mode = 0; mode < 7; ++mode)
-        for (unsigned history = 0; history < 3; ++history)
-          for (auto storage : {DENSE, SPARSE})
-            for (int modulus : {2, 3, 5})
+  for (unsigned dim : {1, 2, 3}) {
+    for (unsigned kind = 0; kind < 6; ++kind) {
+      for (unsigned mode = 0; mode < 7; ++mode) {
+        for (unsigned history = 0; history < 3; ++history) {
+          for (auto storage : {DENSE, SPARSE}) {
+            for (int modulus : {2, 3, 5}) {
               for (bool minimized : {false, true}) {
                 Grid g = build(dim, kind, mode, history, storage, modulus);
                 const auto cs =
-                    minimized ? g.minimized_constraints() : g.constraints();
+                  minimized ? g.minimized_constraints() : g.constraints();
                 Grid expected(dim, kind >= 1 && kind <= 3 ? EMPTY : UNIVERSE);
                 if (!(kind >= 1 && kind <= 3)) {
-                  if (dim > 1)
+                  if (dim > 1) {
                     expected.add_congruence((Variable(1) == 2) / 0);
-                  if (kind == 5)
+                  }
+                  if (kind == 5) {
                     expected.add_congruence((2 * Variable(0) == 1) / 0);
+                  }
                 }
                 const bool ok =
-                    cs.space_dimension() == dim && Grid(cs) == expected;
+                  cs.space_dimension() == dim && Grid(cs) == expected;
                 if (ok) {
                   ++pass;
-                  if (minimized)
+                  if (minimized) {
                     ++minpass;
-                  else
+                  } else {
                     ++rawpass;
+                  }
                 } else {
                   ++fail;
-                  if (minimized)
+                  if (minimized) {
                     ++minfail;
-                  else
+                  } else {
                     ++rawfail;
-                  if (fail <= 8)
-                    std::fprintf(stderr,
-                                 "FAIL dim%u kind%u mode%u history%u storage%u "
-                                 "modulus%d minimized%u\n",
-                                 dim, kind, mode, history, unsigned(storage),
-                                 modulus, unsigned(minimized));
+                  }
+                  if (fail <= 8) {
+                    std::fprintf(
+                      stderr,
+                      "FAIL dim%u kind%u mode%u history%u storage%u "
+                      "modulus%d minimized%u\n",
+                      dim, kind, mode, history, unsigned(storage), modulus,
+                      unsigned(minimized));
+                  }
                 }
               }
+            }
+          }
+        }
+      }
+    }
+  }
   std::printf("pass%u fail%u raw_pass%u raw_fail%u min_pass%u min_fail%u\n",
               pass, fail, rawpass, rawfail, minpass, minfail);
   return fail ? 1 : 0;

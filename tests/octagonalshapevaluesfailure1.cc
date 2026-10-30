@@ -34,34 +34,42 @@ site: http://bugseng.com/products/ppl/ . */
 #include <unistd.h>
 #endif
 namespace {
+
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 using B = Octagonal_Shape<mpq_class>;
+
 struct Record {
   long sites;
   bool completed, valid, injected;
   std::size_t retained;
   long long microseconds;
 };
-[[maybe_unused]] void check_process_pool_cleanup() {
+
+[[maybe_unused]] void
+check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
     std::fputs("Octagonal process cleanup retained observed ownership.\n",
                stderr);
     std::_Exit(97);
   }
 }
-[[maybe_unused]] Record operation(unsigned form, bool observe, long position) {
+
+[[maybe_unused]] Record
+operation(unsigned form, bool observe, long position) {
   const unsigned n = form == 4 || form == 9 ? 2 : 1;
   std::vector<O::Linear> rows{{std::vector<int>(n), -1, 0}};
   rows[0].a[0] = 2;
-  if (n == 2)
+  if (n == 2) {
     rows.push_back({{0, 1}, 0, 0});
+  }
   const auto expected = O::V::halfspaces(n, rows);
   const auto cs = O::constraints(n, rows);
   Congruence_System cgs;
   cgs.set_space_dimension(n);
-  for (const auto& row : rows)
+  for (const auto& row : rows) {
     cgs.insert(O::congruence(row, 0));
+  }
   const auto cs_before = C::record(cs), cgs_before = C::record(cgs);
   Record record{};
   {
@@ -75,8 +83,9 @@ struct Record {
     const auto start = std::chrono::steady_clock::now();
     {
       std::optional<Box_Allocation::Observe> observation;
-      if (observe)
+      if (observe) {
         observation.emplace();
+      }
       Box_Allocation::fail_after = observe ? position : -1;
       try {
         switch (form) {
@@ -117,43 +126,52 @@ struct Record {
       } catch (const std::bad_alloc&) {
       }
       record.injected = observe && Box_Allocation::fail_after < 0;
-      if (observe && record.completed && !record.injected)
+      if (observe && record.completed && !record.injected) {
         record.sites = position - Box_Allocation::fail_after;
+      }
       Box_Allocation::fail_after = -1;
     }
-    record.microseconds = std::chrono::duration_cast<std::chrono::microseconds>(
-                              std::chrono::steady_clock::now() - start)
-                              .count();
+    record.microseconds =
+      std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - start)
+        .count();
     record.valid = source.OK() && integral.OK() &&
                    O::matches(source, n, expected) &&
                    O::matches(integral, n, expected) &&
                    C::record(cs) == cs_before && C::record(cgs) == cgs_before;
     if (record.completed) {
-      if (result)
+      if (result) {
         record.valid &= O::matches(*result, form == 0 ? 3 : n,
                                    form == 0 ? O::Halfspaces{} : expected);
-      if (form == 5)
+      }
+      if (form == 5) {
         record.valid &= O::matches(receiver, n, expected);
-      if (exported)
+      }
+      if (exported) {
         record.valid &= O::same(n, C::observe(*exported), expected);
-      if (equalities)
+      }
+      if (equalities) {
         record.valid &= O::matches(B(*equalities), n, expected);
-      if (form == 9)
+      }
+      if (form == 9) {
         record.valid &= !empty_result;
+      }
     }
   }
   record.retained = Box_Allocation::live_bytes();
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
-bool write_record(int fd, const Record& record) {
+bool
+write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
   std::size_t left = sizeof(record);
   while (left) {
     const auto n = write(fd, p, left);
     if (n < 0) {
-      if (errno == EINTR)
+      if (errno == EINTR) {
         continue;
+      }
       return false;
     }
     p += n;
@@ -161,11 +179,14 @@ bool write_record(int fd, const Record& record) {
   }
   return true;
 }
-bool child(const char* executable, unsigned family, unsigned form, bool warm,
-           long position, Record& record) {
+
+bool
+child(const char* executable, unsigned family, unsigned form, bool warm,
+      long position, Record& record) {
   int pipefd[2];
-  if (pipe(pipefd) != 0)
+  if (pipe(pipefd) != 0) {
     return false;
+  }
   const pid_t pid = fork();
   if (pid < 0) {
     close(pipefd[0]);
@@ -189,37 +210,44 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
   std::size_t left = sizeof(record);
   while (left) {
     const auto n = read(pipefd[0], p, left);
-    if (n < 0 && errno == EINTR)
+    if (n < 0 && errno == EINTR) {
       continue;
-    if (n <= 0)
+    }
+    if (n <= 0) {
       break;
+    }
     p += n;
     left -= std::size_t(n);
   }
   close(pipefd[0]);
   int status;
   while (waitpid(pid, &status, 0) < 0) {
-    if (errno != EINTR)
+    if (errno != EINTR) {
       return false;
+    }
   }
-  return !left && WIFEXITED(status) && WEXITSTATUS(status) == 0 && record.valid;
+  return !left && WIFEXITED(status) && WEXITSTATUS(status) == 0 &&
+         record.valid;
 }
 #endif
-[[maybe_unused]] Record witness_operation(unsigned form, bool observe,
-                                         long position) {
+[[maybe_unused]] Record
+witness_operation(unsigned form, bool observe, long position) {
   const unsigned n = form == 0 ? 1 : 2;
   std::vector<O::Linear> rows{{std::vector<int>(n), -1, 0}};
   rows[0].a[0] = 2;
-  if (n == 2)
+  if (n == 2) {
     rows.push_back({{0, 1}, 0, 0});
+  }
   const auto expected = O::V::halfspaces(n, rows);
   const auto cs = O::constraints(n, rows);
   const B source(cs);
-  if (source.is_empty())
+  if (source.is_empty()) {
     throw std::logic_error("Unexpected empty optimizing source.");
+  }
   Linear_Expression objective{Variable(0)};
-  if (n == 2)
+  if (n == 2) {
     objective += Variable(1);
+  }
   const Linear_Expression saved_objective(objective);
   Coefficient numerator(17), denominator(19);
   bool attained = false, found = false;
@@ -228,22 +256,25 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
   const auto start = std::chrono::steady_clock::now();
   {
     std::optional<Box_Allocation::Observe> observation;
-    if (observe)
+    if (observe) {
       observation.emplace();
+    }
     Box_Allocation::fail_after = observe ? position : -1;
     try {
-      found = source.maximize(objective, numerator, denominator, attained,
-                              witness);
+      found =
+        source.maximize(objective, numerator, denominator, attained, witness);
       record.completed = true;
     } catch (const std::bad_alloc&) {
     }
     record.injected = observe && Box_Allocation::fail_after < 0;
-    if (observe && record.completed && !record.injected)
+    if (observe && record.completed && !record.injected) {
       record.sites = position - Box_Allocation::fail_after;
+    }
     Box_Allocation::fail_after = -1;
   }
   record.microseconds = std::chrono::duration_cast<std::chrono::microseconds>(
-                            std::chrono::steady_clock::now() - start).count();
+                          std::chrono::steady_clock::now() - start)
+                          .count();
   record.valid = source.OK() && O::matches(source, n, expected) &&
                  objective.is_equal_to(saved_objective);
   if (record.completed) {
@@ -251,10 +282,12 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
                    O::rational(numerator, denominator) == mpq_class(1, 2) &&
                    witness.is_point() && witness.space_dimension() == n;
     if (record.valid) {
-      for (unsigned i = 0; i < n; ++i)
-        record.valid = record.valid &&
-            O::rational(witness.coefficient(Variable(i)), witness.divisor()) ==
-                (i == 0 ? mpq_class(1, 2) : mpq_class(0));
+      for (unsigned i = 0; i < n; ++i) {
+        record.valid =
+          record.valid &&
+          O::rational(witness.coefficient(Variable(i)), witness.divisor()) ==
+            (i == 0 ? mpq_class(1, 2) : mpq_class(0));
+      }
     }
   }
   record.retained = Box_Allocation::live_bytes();
@@ -263,17 +296,20 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
 
 /*! @verifies PPL-SPEC-001160 Checks measured optimizing-witness allocation
     frontiers, exact singleton coordinates and values on completion, source
-    preservation and owned-resource cleanup after shared pools are destroyed. */
-[[maybe_unused]] bool optimizing_witness_constructor_failure_frontiers(
-    const char* executable) {
+    preservation and owned-resource cleanup after shared pools are destroyed.
+ */
+[[maybe_unused]] bool
+optimizing_witness_constructor_failure_frontiers(const char* executable) {
 #if defined(__unix__) || defined(__APPLE__)
   const long limit = std::numeric_limits<long>::max();
   for (unsigned form = 0; form != 2; ++form) {
     for (bool warm : {false, true}) {
       Record measured{};
       if (!child(executable, 1, form, warm, limit, measured) ||
-          !measured.completed || measured.injected || measured.sites >= limit)
+          !measured.completed || measured.injected ||
+          measured.sites >= limit) {
         return false;
+      }
       std::fprintf(stderr, "witness%u warm%u sites%ld\n", form,
                    unsigned(warm), measured.sites);
       for (long position = 0; position <= measured.sites; ++position) {
@@ -281,8 +317,9 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
         if (!child(executable, 1, form, warm, position, attempt) ||
             (position < measured.sites && !attempt.injected) ||
             (position == measured.sites &&
-             (!attempt.completed || attempt.injected)))
+             (!attempt.completed || attempt.injected))) {
           return false;
+        }
       }
     }
   }
@@ -294,6 +331,7 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
 }
 
 } // namespace
+
 /*! @verifies PPL-SPEC-001146
     @verifies PPL-SPEC-001147
     @verifies PPL-SPEC-001148
@@ -303,15 +341,17 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
     @verifies PPL-SPEC-001154
  Checks complete observed C++ allocation frontiers,
    surviving source denotations and cache-aware process cleanup. */
-int main(int argc, char** argv) {
+int
+main(int argc, char** argv) {
 #if !defined(__unix__) && !defined(__APPLE__)
   (void)argc;
   (void)argv;
   return 77;
 #else
   if (argc == 7) {
-    if (std::atexit(check_process_pool_cleanup) != 0)
+    if (std::atexit(check_process_pool_cleanup) != 0) {
       return 2;
+    }
     initialize();
     const unsigned family = unsigned(std::strtoul(argv[2], nullptr, 10));
     const auto selected_operation = [family](unsigned form, bool observe,
@@ -324,8 +364,9 @@ int main(int argc, char** argv) {
     const long position = std::strtol(argv[5], nullptr, 10);
     if (warm) {
       const auto prior = selected_operation(form, false, 0);
-      if (!prior.valid || !prior.completed)
+      if (!prior.valid || !prior.completed) {
         return 6;
+      }
     }
     const auto record = selected_operation(form, true, position);
     finalize();
@@ -334,29 +375,35 @@ int main(int argc, char** argv) {
   }
   const bool measure_only = argc == 2 && std::string(argv[1]) == "--measure";
   const long limit = 1L << 28;
-  for (unsigned form = 0; form < 10; ++form)
+  for (unsigned form = 0; form < 10; ++form) {
     for (bool warm : {false, true}) {
       Record measured{};
       if (!child(argv[0], 0, form, warm, limit, measured) ||
-          !measured.completed || measured.injected || measured.sites >= limit)
+          !measured.completed || measured.injected ||
+          measured.sites >= limit) {
         return 4;
+      }
       std::fprintf(stderr,
                    "form%u warm%u sites%ld retained%zu microseconds%lld\n",
                    form, unsigned(warm), measured.sites, measured.retained,
                    measured.microseconds);
-      if (measure_only)
+      if (measure_only) {
         continue;
+      }
       for (long position = 0; position <= measured.sites; ++position) {
         Record trial{};
         if (!child(argv[0], 0, form, warm, position, trial) ||
             (position == measured.sites &&
              (!trial.completed || trial.injected)) ||
-            (position < measured.sites && !trial.injected))
+            (position < measured.sites && !trial.injected)) {
           return 5;
+        }
       }
     }
-  if (!optimizing_witness_constructor_failure_frontiers(argv[0]))
+  }
+  if (!optimizing_witness_constructor_failure_frontiers(argv[0])) {
     return 7;
+  }
   return 0;
 #endif
 }

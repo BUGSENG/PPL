@@ -19,27 +19,38 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #define PPL_NO_AUTOMATIC_INITIALIZATION
 #include <ppl.hh>
 #include <iostream>
 using namespace Parma_Polyhedra_Library;
+
 namespace {
-/*! @verifies PPL-SPEC-001220 Checks direct public invariant queries without automatic or explicit library initialization.
-    @verifies PPL-SPEC-001221 Checks direct public empty assignment without initialization, including zero dimensions and independent copies.
+
+/*! @verifies PPL-SPEC-001220 Checks direct public invariant queries without
+   automatic or explicit library initialization.
+    @verifies PPL-SPEC-001221 Checks direct public empty assignment without
+   initialization, including zero dimensions and independent copies.
 */
-bool states_without_initialization() {
+bool
+states_without_initialization() {
   Rational_Box nonempty(2, UNIVERSE), zero(0, UNIVERSE);
   const Rational_Box independent(nonempty);
-  if (!nonempty.OK() || !zero.OK() || !independent.OK()) return false;
-  nonempty.set_empty(); zero.set_empty();
-  return nonempty.OK() && zero.OK() && independent.OK()
-    && nonempty.is_empty() && zero.is_empty() && !independent.is_empty()
-    && nonempty.space_dimension() == 2 && zero.space_dimension() == 0;
+  if (!nonempty.OK() || !zero.OK() || !independent.OK()) {
+    return false;
+  }
+  nonempty.set_empty();
+  zero.set_empty();
+  return nonempty.OK() && zero.OK() && independent.OK() &&
+         nonempty.is_empty() && zero.is_empty() && !independent.is_empty() &&
+         nonempty.space_dimension() == 2 && zero.space_dimension() == 0;
 }
-}
-int main() {
+} // namespace
+
+int
+main() {
   const bool result = states_without_initialization();
-  if (!result) std::cerr << "Public Box state contracts failed.\n";
+  if (!result) {
+    std::cerr << "Public Box state contracts failed.\n";
+  }
   return result ? 0 : 1;
 }
