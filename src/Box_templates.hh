@@ -193,9 +193,7 @@ Box<ITV>::Box(const Generator_System& gs)
       const Coefficient& d = g.divisor();
       if (point_seen) {
         // This is not the first point: `seq' already contains valid values.
-        // TODO: If the variables in the expression that have coefficient 0
-        // have no effect on seq[i], this loop can be optimized using
-        // Generator::expr_type::const_iterator.
+        // Zero coordinates contribute to the coordinate hull, too.
         for (dimension_type i = space_dim; i-- > 0; ) {
           assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
           assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
@@ -208,9 +206,7 @@ Box<ITV>::Box(const Generator_System& gs)
       else {
         // This is the first point seen: initialize `seq'.
         point_seen = true;
-        // TODO: If the variables in the expression that have coefficient 0
-        // have no effect on seq[i], this loop can be optimized using
-        // Generator::expr_type::const_iterator.
+        // Zero coordinates contribute to the coordinate hull, too.
         for (dimension_type i = space_dim; i-- > 0; ) {
           assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
           assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
@@ -260,9 +256,7 @@ Box<ITV>::Box(const Generator_System& gs)
     case Generator::CLOSURE_POINT:
       {
         const Coefficient& d = g.divisor();
-        // TODO: If the variables in the expression that have coefficient 0
-        // have no effect on seq[i], this loop can be optimized using
-        // Generator::expr_type::const_iterator.
+        // Zero coordinates contribute to the coordinate hull, too.
         for (dimension_type i = space_dim; i-- > 0; ) {
           assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
           assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
@@ -1300,8 +1294,8 @@ Box<ITV>::max_min(const Linear_Expression& expr,
   PPL_DIRTY_TEMP_COEFFICIENT(denom);
   PPL_DIRTY_TEMP_COEFFICIENT(lcm);
   PPL_DIRTY_TEMP_COEFFICIENT(factor);
-  // TODO: Check if the following loop can be optimized to exploit the
-  // (possible) sparseness of expr.
+  // Every coordinate needs a feasible witness value, including coordinates
+  // absent from the objective.
   for (dimension_type i = space_dimension(); i-- > 0; ) {
     const ITV& seq_i = seq[i];
     switch (sgn(expr.coefficient(Variable(i))) * maximize_sign) {
