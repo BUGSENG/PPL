@@ -121,6 +121,49 @@ choose_test(TEST_DATA, Dim) :-
    member(TEST_DATA, Tests),
    ppl_dimension_test_data(TEST_DATA, space_dimension, Dim).
 
+% Optimization also exercises fractional bounds.  Keep this fixture local
+% to optimization: other test families still assume exactly stored bounds.
+choose_maxmin_test(TEST_DATA, Dim) :-
+   choose_test(TEST_DATA, Dim).
+choose_maxmin_test(fractional_bounded_interval_or_shifted_lattice, 1).
+
+% These domains store integral interval endpoints or difference bounds;
+% their concrete variables are still rational, so 3/2 rounds outward to 1.
+ppl_integral_bounds_class(Class) :-
+   member(Class, [ppl_Z_Box, ppl_Int8_Box, ppl_Int16_Box,
+                  ppl_Int32_Box, ppl_Int64_Box,
+                  ppl_BD_Shape_int8_t, ppl_BD_Shape_int16_t,
+                  ppl_BD_Shape_int32_t, ppl_BD_Shape_int64_t,
+                  ppl_BD_Shape_mpz_class]).
+ppl_integral_bounds_class(Class) :-
+   ppl_unsigned_box_class(Class).
+
+ppl_unsigned_box_class(Class) :-
+   member(Class, [ppl_Uint8_Box, ppl_Uint16_Box, ppl_Uint32_Box, ppl_Uint64_Box]).
+
+% Value-only optimization expectations describe the represented object.
+% In an unsigned box, {-1} is approximated by (-infinity, 0].
+ppl_maxmin_value_test_data(Class, Test, Topology, Constrainer, Operation,
+                         LE, N, D, Included, Success) :-
+   (Test == negative_unit_singleton, ppl_unsigned_box_class(Class)
+   ->
+     make_vars(1, [LE]),
+     (Operation == maximize
+     -> N = 0, D = 1, Included = true, Success = true
+     ;  Success = false)
+   ;
+     (Test == fractional_bounded_interval_or_shifted_lattice,
+      Constrainer == constraint, Operation == minimize,
+      ppl_integral_bounds_class(Class)
+     ->
+       make_vars(1, [LE]),
+       N = 1, D = 1, Included = true, Success = true
+     ;
+       ppl_maxmin_test_data(Test, Topology, Constrainer, Operation,
+                           LE, N, D, Included, _, Success)
+     )
+   ).
+
 choose_2_tests(TEST_DATA1, TEST_DATA2, Dim) :-
    all_tests(0, Tests0),
    all_tests(1, Tests1),

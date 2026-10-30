@@ -77,6 +77,10 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  The ppl_lpsol demo now suppresses GLPK's MPS-reader messages at
+   verbosity zero in assertions-enabled builds, while still reporting
+   input-file failures.
+
 o  Fixed ppl_Coefficient_min/1 and ppl_Coefficient_max/1 on Prolog engines
    with bounded integers: representable coefficient bounds are returned.
 

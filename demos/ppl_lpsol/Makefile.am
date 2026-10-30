@@ -27,6 +27,7 @@ check_output \
 check_output_test \
 check_options_test \
 check_incremental_test \
+check_quiet_test \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \
@@ -69,7 +70,8 @@ $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
 check_PROGRAMS = timings1 timings1_noassert memory1
-TESTS = $(check_PROGRAMS) check_output_test check_options_test check_incremental_test
+TESTS = $(check_PROGRAMS) check_output_test check_options_test \
+check_incremental_test check_quiet_test
 memory1_SOURCES = memory1.c dummy.cc
 memory1_CFLAGS = $(ppl_lpsol_CFLAGS)
 memory1_LDADD = $(ppl_lpsol_LDADD)

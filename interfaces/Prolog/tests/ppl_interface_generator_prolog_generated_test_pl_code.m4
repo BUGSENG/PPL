@@ -857,16 +857,16 @@ ppl_@CLASS@_has_@UPPERLOWER@_bound_5_test :-
 
 ')
 
-dnl FIXME:: The test fails for BD_Shape.
-m4_define(`ppl_@CLASS@_@MAXMIN@_codeXXXXX',
+m4_define(`ppl_@CLASS@_@MAXMIN@_code',
 `
 ppl_@CLASS@_@MAXMIN@_5_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
+   choose_maxmin_test(TEST_DATA, Space_Dim),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_maxmin_test_data(TEST_DATA, t_@TOPOLOGY@, @CONSTRAINER@, @MAXMIN@,
-                          LE, Nexptd, Dexptd, Bexptd, _, SuccessFlag),
+     ppl_maxmin_value_test_data(ppl_@CLASS@, TEST_DATA, t_@TOPOLOGY@,
+                               @CONSTRAINER@, @MAXMIN@,
+                               LE, Nexptd, Dexptd, Bexptd, SuccessFlag),
      (SuccessFlag == true
      ->
        (ppl_@CLASS@_@MAXMIN@(PS, LE, N, D, B),
@@ -882,7 +882,8 @@ ppl_@CLASS@_@MAXMIN@_5_test :-
 
 ')
 
-dnl FIXME:: The test fails for BD_Shape.
+dnl FIXME: Update the equality predicate, witness kinds and rounded-domain
+dnl expectations before restoring the optimization-with-point tests.
 m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_codeXXXXX',
 `
 ppl_@CLASS@_@MAXMIN@_with_point_6_test :-
