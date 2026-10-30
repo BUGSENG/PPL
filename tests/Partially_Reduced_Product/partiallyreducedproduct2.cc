@@ -20,23 +20,15 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "partially_reduced_product_test.hh"
 
-#define PH_IS_NNC
-// #define PH_IS_FIRST
+using namespace Parma_Polyhedra_Library::IO_Operators;
 
-#ifdef PH_IS_NNC
 typedef NNC_Polyhedron Poly;
-#else
-typedef C_Polyhedron Poly;
-#endif
-
-#ifdef PH_IS_FIRST
-typedef Domain_Product<Poly, Grid>::Smash_Product SProduct;
-typedef Domain_Product<Poly, Grid>::Constraints_Product CProduct;
-#else
-typedef Domain_Product<Grid, Poly>::Smash_Product SProduct;
-typedef Domain_Product<Grid, Poly>::Constraints_Product CProduct;
-#endif
+typedef Poly DOMAIN1;
+typedef Grid DOMAIN2;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 
 namespace {
 
@@ -48,11 +40,7 @@ smash_product_reports_ambient_dimension() {
   Variable A(0);
   Variable E(4);
 
-#ifdef PH_IS_NNC
   Constraint_System cs(A + E < 9);
-#else
-  Constraint_System cs(A + E <= 9);
-#endif
 
   SProduct sp(5);
   sp.refine_with_constraints(cs);
@@ -61,397 +49,6 @@ smash_product_reports_ambient_dimension() {
 
   print_congruences(sp, "*** sp congruences ***");
   print_constraints(sp, "*** sp constraints ***");
-
-  return smash_ok;
-}
-
-// affine_dimension()
-bool
-smash_product_affine_dimension_tracks_equalities() {
-  Variable A(0);
-  Variable B(1);
-  Variable C(2);
-
-  SProduct sp(3);
-  sp.refine_with_constraint(A - C <= 9);
-  sp.refine_with_constraint(A - C >= 9);
-  sp.refine_with_constraint(B >= 2);
-
-  bool smash_ok = sp.space_dimension() == 3;
-  smash_ok = smash_ok && sp.affine_dimension() == 2;
-
-  if (smash_ok) {
-    sp.refine_with_constraint(A - C >= 4);
-    sp.refine_with_constraint(A - C <= 4);
-
-    smash_ok = smash_ok && sp.affine_dimension() == 0;
-  }
-
-  print_congruences(sp, "*** sp congruences ***");
-  print_constraints(sp, "*** sp constraints ***");
-
-  return smash_ok;
-}
-
-// contains()
-bool
-smash_product_contains_and_strictly_contains_refinements() {
-  Variable A(0);
-
-  SProduct sp1(1);
-  sp1.refine_with_constraint(A <= 3);
-  sp1.refine_with_congruence((A %= 1) / 2);
-
-  SProduct sp2(1);
-  sp2.refine_with_constraint(A <= 3);
-  sp2.refine_with_constraint(A >= 4);
-  sp2.refine_with_congruence((A %= 0) / 2);
-
-  bool smash_ok1 = sp1.contains(sp2) && sp1.strictly_contains(sp2);
-
-  print_constraints(sp1, "*** sp1 constraints ***");
-  print_congruences(sp1, "*** sp1 congruences ***");
-
-  if (!smash_ok1)
-    return smash_ok1;
-
-  SProduct sp3(1);
-  sp3.refine_with_constraint(A <= 3);
-  sp3.refine_with_congruence((A %= 1) / 2);
-
-  SProduct sp4(1);
-  sp4.refine_with_constraint(A <= 4);
-  sp4.refine_with_congruence((A %= 0) / 2);
-  sp4.refine_with_congruence((A %= 1) / 2);
-
-  bool smash_ok2 = sp3.contains(sp4) && sp3.strictly_contains(sp4);
-
-  print_constraints(sp3, "*** sp3 constraints ***");
-  print_congruences(sp3, "*** sp3 congruences ***");
-
-  if (!smash_ok2)
-    return smash_ok2;
-
-  SProduct sp5(1);
-  sp5.refine_with_constraint(A <= 3);
-  sp5.refine_with_constraint(A >= 4);
-  sp5.refine_with_congruence((A %= 1) / 2);
-  sp5.refine_with_congruence((A %= 0) / 2);
-
-  SProduct sp6(1, EMPTY);
-
-  bool smash_ok3 = sp5.contains(sp6) && !sp5.strictly_contains(sp6);
-
-  print_constraints(sp5, "*** sp5 constraints ***");
-  print_congruences(sp5, "*** sp5 congruences ***");
-
-  return smash_ok3;
-}
-
-// intersection_assign()
-bool
-smash_product_intersection_combines_bounds_and_periods() {
-  Variable A(0);
-  Variable B(1);
-
-  SProduct sp1(3);
-  sp1.refine_with_constraint(A >= 0);
-  sp1.refine_with_congruence((A %= 0) / 2);
-
-  SProduct sp2(3);
-  sp2.refine_with_constraint(A <= 0);
-  sp2.refine_with_congruence((A %= 0) / 1);
-
-  sp1.intersection_assign(sp2);
-
-  SProduct known_sp(3);
-  known_sp.refine_with_constraint(A == 0);
-
-  bool smash_ok1 = !(sp1 == known_sp);
-  if (!smash_ok1) {
-    print_congruences(sp1, "*** sp1 congruences ***");
-    print_constraints(sp1, "*** sp1 constraints ***");
-    print_congruences(sp2, "*** sp2 congruences ***");
-    print_constraints(sp2, "*** sp2 constraints ***");
-    return smash_ok1;
-  }
-
-  sp2.refine_with_constraint(A >= 1);
-  sp1.intersection_assign(sp2);
-
-  known_sp.refine_with_constraint(A == 1);
-
-  bool smash_ok2 = (sp1 == known_sp);
-
-  print_congruences(sp1, "*** sp1 congruences ***");
-  print_constraints(sp1, "*** sp1 constraints ***");
-  print_congruences(sp2, "*** sp2 congruences ***");
-  print_constraints(sp2, "*** sp2 constraints ***");
-
-  return smash_ok2;
-}
-
-// upper_bound_assign(sp2)
-bool
-smash_product_join_combines_fixed_points() {
-  Variable A(0);
-  Variable B(1);
-
-  SProduct sp(1);
-  sp.refine_with_constraint(A <= 18);
-  sp.refine_with_constraint(A >= 18);
-
-  SProduct sp1(sp);
-
-  SProduct sp2(1);
-  sp2.refine_with_congruence((A %= 19) / 20);
-  sp2.refine_with_congruence((A %= 18) / 20);
-
-  sp1.upper_bound_assign(sp2);
-
-  bool smash_ok = (sp1 == sp);
-
-  print_congruences(sp1, "*** sp1 congruences ***");
-  print_constraints(sp1, "*** sp1 constraints ***");
-
-  if (!smash_ok)
-    return false;
-
-  sp2.upper_bound_assign(sp1);
-
-  smash_ok = (sp2 == sp);
-
-  print_congruences(sp2, "*** sp2 congruences ***");
-  print_constraints(sp2, "*** sp2 constraints ***");
-
-  return smash_ok;
-}
-
-// upper_bound_assign_if_exact()
-bool
-exact_smash_product_join_propagates_empty_grid_component() {
-  Variable A(0);
-  Variable B(1);
-
-  SProduct sp(3);
-  sp.refine_with_congruence((A %= 0) / 2);
-  sp.refine_with_congruence((B %= 0) / 2);
-
-  SProduct sp1(sp);
-
-  SProduct sp2(3);
-  sp2.refine_with_congruence((A %= 1) / 3);
-  sp2.refine_with_congruence((B %= 1) / 3);
-
-  bool smash_ok = (!sp1.upper_bound_assign_if_exact(sp2)
-                   && !sp2.upper_bound_assign_if_exact(sp1));
-
-  if (!smash_ok) {
-    print_congruences(sp1, "*** sp1 congruences ub exact ***");
-    print_constraints(sp1, "*** sp1 constraints ub exact ***");
-    print_congruences(sp2, "*** sp2 congruences ub exact ***");
-    print_constraints(sp2, "*** sp2 constraints ub exact ***");
-    return false;
-  }
-
-  smash_ok = (sp == sp1);
-
-  print_congruences(sp1, "*** sp1 congruences ***");
-  print_constraints(sp1, "*** sp1 constraints ***");
-  print_congruences(sp2, "*** sp2 congruences ***");
-  print_constraints(sp2, "*** sp2 constraints ***");
-
-  if (!smash_ok)
-    return false;
-
-  // The grid component is empty so that the smash product
-  // reduces the polyhedron component to empty.
-  sp1.refine_with_congruence((B %= 1) / 2);
-  sp1.refine_with_congruence((B %= 0) / 2);
-
-  // The polyhedron component is empty so that the smash product
-  // reduces the grid component to empty.
-  sp2.refine_with_constraint(B >= 1);
-  sp2.refine_with_constraint(B <= 0);
-
-  smash_ok = sp1.upper_bound_assign_if_exact(sp2)
-   && sp2.upper_bound_assign_if_exact(sp1);
-
-  if (!smash_ok)
-    return false;
-
-  SProduct known_sp(3, EMPTY);
-
-  smash_ok = (sp1 == known_sp) && (sp2 == known_sp);
-
-  print_congruences(sp1, "*** sp1 congruences ***");
-  print_constraints(sp1, "*** sp1 constraints ***");
-  print_congruences(sp2, "*** sp2 congruences ***");
-  print_constraints(sp2, "*** sp2 constraints ***");
-
-  return smash_ok;
-}
-
-// difference_assign(sp2)
-bool
-smash_product_difference_of_fixed_coordinate_states() {
-  Variable A(0);
-  Variable B(1);
-
-  SProduct sp(1);
-  sp.refine_with_constraint(A <= 18);
-  sp.refine_with_constraint(A >= 18);
-
-  SProduct sp1(sp);
-
-  SProduct sp2(1);
-  sp2.refine_with_congruence((A %= 19) / 20);
-  sp2.refine_with_congruence((A %= 18) / 20);
-
-  sp1.difference_assign(sp2);
-
-  bool smash_ok = (sp1 == sp);
-
-  print_congruences(sp1, "*** sp1 congruences ***");
-  print_constraints(sp1, "*** sp1 constraints ***");
-
-  if (!smash_ok)
-    return false;
-
-  sp2.difference_assign(sp1);
-
-  SProduct known_sp(1, EMPTY);
-
-  smash_ok = (sp2 == known_sp);
-
-  print_congruences(sp2, "*** sp2 congruences ***");
-  print_constraints(sp2, "*** sp2 constraints ***");
-
-  return smash_ok;
-}
-
-// time_elapse_assign(y)
-bool
-smash_product_time_elapse_preserves_remaining_lower_bound() {
-  Variable A(0);
-  Variable B(1);
-  Variable C(2);
-
-  SProduct sp1(3);
-  sp1.refine_with_constraint(A >= 0);
-  sp1.refine_with_constraint(B >= 0);
-  sp1.refine_with_constraint(A + B >= 3);
-  sp1.refine_with_constraint(2*A - B == 0);
-  sp1.refine_with_constraint(3*A + C == 0);
-  sp1.refine_with_congruence(3*A %= 0);
-
-  SProduct sp2(3);
-  sp2.refine_with_constraint(7*C == 4);
-  sp2.refine_with_constraint(7*B == -1);
-  sp2.refine_with_constraint(7*A == 3);
-
-  sp1.time_elapse_assign(sp2);
-
-  SProduct known_sp(3);
-  known_sp.refine_with_constraint(5*A - 13*B - 7*C == 0);
-  known_sp.refine_with_constraint(3*A + C >= 0);
-  known_sp.refine_with_constraint(A + B >= 3);
-  known_sp.refine_with_constraint(4*A - 3*C >= 13);
-  known_sp.refine_with_congruence((65*A - B %= 0) / 7);
-  known_sp.refine_with_congruence(21*A %= 0);
-
-  bool smash_ok = (sp1 == known_sp);
-
-  print_congruences(sp1, "*** sp1.time_elapse_assign(sp2) congruences ***");
-  print_constraints(sp1, "*** sp1.time_elapse_assign(sp2) constraints ***");
-  print_congruences(sp2, "*** sp2.time_elapse_assign(sp2) congruences ***");
-  print_constraints(sp2, "*** sp2.time_elapse_assign(sp2) constraints ***");
-
-  return smash_ok;
-}
-
-// topological_closure_assign
-bool
-smash_product_topological_closure_closes_boundary() {
-  Variable A(0);
-  Variable B(1);
-  Variable C(2);
-
-  SProduct sp(3);
-  sp.refine_with_constraint(B >= 0);
-  sp.refine_with_constraint(3*A + C == 0);
-  sp.refine_with_constraint(2*A - B == 0);
-  sp.refine_with_congruence(3*A %= 0);
-#ifdef PH_IS_NNC
-  sp.refine_with_constraint(A > 0);
-#else
-  sp.refine_with_constraint(A >= 0);
-#endif
-
-  print_congruences(sp, "*** sp congruences ***");
-  print_constraints(sp, "*** sp constraints ***");
-
-  sp.topological_closure_assign();
-
-  SProduct known_sp(3);
-  known_sp.refine_with_constraint(B >= 0);
-  known_sp.refine_with_constraint(3*A + C == 0);
-  known_sp.refine_with_constraint(2*A - B == 0);
-  known_sp.refine_with_congruence(3*A %= 0);
-  known_sp.refine_with_constraint(A >= 0);
-
-  bool smash_ok = (sp == known_sp);
-
-  print_congruences(sp, "*** sp congruences ***");
-  print_constraints(sp, "*** sp constraints ***");
-
-  return smash_ok;
-}
-
-// widening_assign
-bool
-smash_product_widening_preserves_stable_period() {
-  Variable A(0);
-  Variable B(1);
-  Variable C(2);
-
-  SProduct sp_prev(3);
-  sp_prev.refine_with_constraint(C == 0);
-  sp_prev.refine_with_constraint(A - B >= 1);
-  sp_prev.refine_with_constraint(A <= 2);
-  sp_prev.refine_with_constraint(B >= 0);
-  sp_prev.refine_with_congruence((B %= 0) / 2);
-  sp_prev.refine_with_congruence(3*A %= 0);
-
-  print_congruences(sp_prev, "*** sp_prev congruences ***");
-  print_constraints(sp_prev, "*** sp_prev constraints ***");
-
-  SProduct sp(3);
-  sp.refine_with_constraint(C == 0);
-  sp.refine_with_constraint(A <= 2);
-  sp.refine_with_constraint(B >= 0);
-  sp.refine_with_constraint(2*A - B >= 2);
-  sp.refine_with_constraint(B >= 0);
-  sp.refine_with_congruence(6*A %= 0);
-  sp.refine_with_congruence((B %= 0) / 2);
-
-  sp.upper_bound_assign(sp_prev);
-
-  print_congruences(sp, "*** sp congruences ***");
-  print_constraints(sp, "*** sp constraints ***");
-
-  sp.widening_assign(sp_prev);
-
-  SProduct known_sp(3);
-  known_sp.refine_with_constraint(C == 0);
-  known_sp.refine_with_constraint(A <= 2);
-  known_sp.refine_with_constraint(B >= 0);
-  known_sp.refine_with_congruence((B %= 0) / 2);
-
-  bool smash_ok = (sp == known_sp);
-
-  print_congruences(sp, "*** sp.widening_assign(sp_prev) congruences ***");
-  print_constraints(sp, "*** sp.widening_assign(sp_prev) constraints ***");
 
   return smash_ok;
 }
@@ -794,11 +391,7 @@ constraints_product_topological_closure_closes_boundary() {
   cp.refine_with_constraint(3*A + C == 0);
   cp.refine_with_constraint(2*A - B == 0);
   cp.refine_with_congruence(3*A %= 0);
-#ifdef PH_IS_NNC
   cp.refine_with_constraint(A > 0);
-#else
-  cp.refine_with_constraint(A >= 0);
-#endif
 
   print_congruences(cp, "*** cp congruences ***");
   print_constraints(cp, "*** cp constraints ***");
@@ -902,7 +495,6 @@ bool
 time_elapse_handles_disjoint_point_rate_components() {
   Variable A(0);
 
-
   CProduct cp1(1);
 
   print_congruences(cp1, "*** cp1 congruences ***");
@@ -935,15 +527,6 @@ time_elapse_handles_disjoint_point_rate_components() {
 
 BEGIN_MAIN
   DO_TEST(smash_product_reports_ambient_dimension);
-  DO_TEST(smash_product_affine_dimension_tracks_equalities);
-  DO_TEST(smash_product_contains_and_strictly_contains_refinements);
-  DO_TEST(smash_product_intersection_combines_bounds_and_periods);
-  DO_TEST(smash_product_join_combines_fixed_points);
-  DO_TEST(exact_smash_product_join_propagates_empty_grid_component);
-  DO_TEST(smash_product_difference_of_fixed_coordinate_states);
-  DO_TEST_F8(smash_product_time_elapse_preserves_remaining_lower_bound);
-  DO_TEST(smash_product_topological_closure_closes_boundary);
-  DO_TEST(smash_product_widening_preserves_stable_period);
   DO_TEST(constraints_product_reports_ambient_dimension);
   DO_TEST(constraints_product_affine_dimension_tracks_equalities);
   DO_TEST(constraints_product_contains_and_strictly_contains_refinements);

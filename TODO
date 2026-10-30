@@ -62,7 +62,6 @@ Enhancements for PPL 1.1 or later versions
   tidy the tests directories for these domains and ensure the code
   with all likely instantiations is fully tested;
   add the same functionaity to the C, Java, OCaml and Prolog interfaces.
-- Any_Pointset domain: check the interface for lacking or useless methods.
 
 
 Enhancements for PPL 1.2 or later versions

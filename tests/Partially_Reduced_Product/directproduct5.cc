@@ -20,41 +20,18 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "partially_reduced_product_test.hh"
 
-using namespace IO_Operators;
+using namespace Parma_Polyhedra_Library::IO_Operators;
 
-// ONE AND ONLY ONE OF THESE MUST BE 1
-#define NNC_Poly_Class 1
-#define C_Poly_Class 0
-#define BD_Shape_Class 0
-#define Octagonal_Shape_Class 0
-#define Box_Class 0
-
-#if Box_Class
-typedef TBox Poly;
+#ifndef REVERSED_TESTS
+#define PH_IS_FIRST
 #endif
 
-#if Octagonal_Shape_Class
-typedef TOctagonal_Shape Poly;
-#endif
-
-#if BD_Shape_Class
-typedef BD_Shape<mpq_class> Poly;
-#endif
-
-#if NNC_Poly_Class
 typedef NNC_Polyhedron Poly;
-#endif
-
-#if C_Poly_Class
-typedef C_Polyhedron Poly;
-#endif
-
-#ifdef PH_IS_FIRST
-typedef Domain_Product<Poly, Grid>::Direct_Product Product;
-#else
-typedef Domain_Product<Grid, Poly>::Direct_Product Product;
-#endif
+typedef Poly DOMAIN1;
+typedef Grid DOMAIN2;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 
 namespace {
 
@@ -291,7 +268,6 @@ refine_direct_product_with_period_and_difference_equality() {
   return ok;
 }
 
-#if !Box_Class
 // relation_with a generator
 bool
 universe_direct_product_subsumes_generator() {
@@ -352,9 +328,7 @@ incompatible_component_equalities_constraint_relations() {
 
   return ok;
 }
-#endif
 
-#if !Octagonal_Shape_Class && !BD_Shape_Class && !Box_Class
 // A product in 3D; relation_with a constraint.
 bool
 three_dimensional_direct_product_constraint_relations() {
@@ -571,7 +545,6 @@ strict_component_congruence_intersections_remain_conservative() {
 
   return ok;
 }
-#endif
 
 } // namespace
 
@@ -584,17 +557,13 @@ BEGIN_MAIN
   DO_TEST(refine_direct_product_with_period_and_sum_equality);
   DO_TEST(refine_direct_product_with_coupled_period);
   DO_TEST(refine_direct_product_with_period_and_difference_equality);
-#if !Box_Class
   DO_TEST(universe_direct_product_subsumes_generator);
   DO_TEST(universe_direct_product_constraint_relation_is_conservative);
   DO_TEST(incompatible_component_equalities_constraint_relations);
-#endif
-#if !BD_Shape_Class && !Octagonal_Shape_Class && !Box_Class
   DO_TEST(three_dimensional_direct_product_constraint_relations);
   DO_TEST(strict_component_constraint_intersections_remain_conservative);
   DO_TEST(universe_direct_product_congruence_relation_is_conservative);
   DO_TEST(incompatible_component_equalities_congruence_relations);
   DO_TEST(three_dimensional_direct_product_congruence_relations);
   DO_TEST(strict_component_congruence_intersections_remain_conservative);
-#endif
 END_MAIN

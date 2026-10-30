@@ -109,292 +109,89 @@ wrapped_value_guard_tightens_octagonal_residues() {
   return ok;
 }
 
-#if 0
+// The old disabled cases used x + 1024 == 8*y, which is not an
+// octagonal constraint. Use a representable difference relation instead.
+// All constants and doubled octagonal bounds below fit the selected profile.
+/*! @verifies PPL-SPEC-001225 */
 bool
-undefined_overflow_forgets_axis_but_preserves_other_interval() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-  oct.refine_with_constraint(-64 <= x);
-  oct.refine_with_constraint(x <= 448);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_UNDEFINED);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(x <= 255);
-  known_result.refine_with_constraint(y >= 120);
-  known_result.refine_with_constraint(y <= 184);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
+wrapping_policies_and_guards_on_difference_relation() {
+  typedef TOctagonal_Shape::coefficient_type_base T;
+  if ((std::numeric_limits<T>::is_bounded
+       && std::numeric_limits<T>::max() < 1024)
+      || (std::numeric_limits<Coefficient>::is_bounded
+          && std::numeric_limits<Coefficient>::max() < 1024)) {
+    nout << "Skipping exact difference wrapping: coefficient range is too small."
+         << std::endl;
+    return true;
+  }
+  const Variable x(0), y(1);
+  struct Case {
+    Bounded_Integer_Type_Overflow overflow;
+    bool bounded;
+    bool individually;
+  };
+  const Case cases[] = {
+    { OVERFLOW_UNDEFINED, true, true },
+    { OVERFLOW_IMPOSSIBLE, true, true },
+    { OVERFLOW_WRAPS, false, true },
+    { OVERFLOW_WRAPS, true, false },
+    { OVERFLOW_WRAPS, false, false }
+  };
+  bool ok = true;
+  for (const Case& test : cases) {
+    for (bool guarded : { false, true }) {
+      TOctagonal_Shape actual(2);
+      actual.add_constraint(x - y == 128);
+      if (test.bounded) {
+        actual.add_constraint(x >= -64);
+        actual.add_constraint(x <= 448);
+      }
+      const TOctagonal_Shape source(actual);
+      const Variables_Set vars(x, y);
+      Constraint_System guard;
+      guard.insert(x <= y);
+      const Constraint_System saved_guard(guard);
+      TOctagonal_Shape expected(2);
+      expected.add_constraint(x >= 0);
+      expected.add_constraint(x <= 255);
+      expected.add_constraint(y >= 0);
+      expected.add_constraint(y <= 255);
+      if (test.overflow == OVERFLOW_IMPOSSIBLE) {
+        expected.add_constraint(x - y == 128);
+      }
+      else if (test.overflow == OVERFLOW_WRAPS && test.bounded) {
+        // The wrapped difference is either +128 or -128. Its two
+        // segments have endpoint sums 128 and 382. The guard retains
+        // only the segment y = x + 128, with 0 <= x <= 127.
+        if (guarded)
+          expected.add_constraint(y - x == 128);
+        else {
+          expected.add_constraint(x - y <= 128);
+          expected.add_constraint(y - x <= 128);
+          expected.add_constraint(x + y >= 128);
+          expected.add_constraint(x + y <= 382);
+        }
+      }
+      // Undefined overflow and unbounded wrapping forget both
+      // coordinates' old relation, retaining the machine range.
+      if (guarded)
+        expected.add_constraint(x <= y);
+      actual.wrap_assign(vars, BITS_8, UNSIGNED, test.overflow,
+                         guarded ? &guard : nullptr, 32, test.individually);
+      nout << "difference wrap: overflow=" << test.overflow
+           << " bounded=" << test.bounded << " guarded=" << guarded
+           << " individually=" << test.individually << std::endl;
+      const bool case_ok = actual == expected && actual.OK()
+        && actual.space_dimension() == 2 && guard == saved_guard
+        && source.relation_with(x - y == 128)
+             .implies(Poly_Con_Relation::is_included());
+      print_constraints(actual, "*** wrapped difference ***");
+      print_constraints(expected, "*** literal expected difference ***");
+      ok = case_ok && ok;
+    }
+  }
   return ok;
 }
-
-bool
-guarded_undefined_overflow_preserves_other_interval() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-  oct.refine_with_constraint(-64 <= x);
-  oct.refine_with_constraint(x <= 448);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  Constraint_System cs;
-  cs.insert(x <= y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_UNDEFINED, &cs);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(y >= 120);
-  known_result.refine_with_constraint(y <= 184);
-  known_result.refine_with_constraint(x <= y);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-
-bool
-impossible_overflow_intersects_integer_range() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-  oct.refine_with_constraint(-64 <= x);
-  oct.refine_with_constraint(x <= 448);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_IMPOSSIBLE);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(x <= 255);
-  known_result.refine_with_constraint(x + 1024 == 8*y);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-
-bool
-guarded_impossible_overflow_tightens_finite_axis() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-  oct.refine_with_constraint(-64 <= x);
-  oct.refine_with_constraint(x <= 448);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  Constraint_System cs;
-  cs.insert(x <= y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_IMPOSSIBLE, &cs);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(7*x <= 1024);
-  known_result.refine_with_constraint(x + 1024 == 8*y);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-
-bool
-unbounded_wrap_forgets_scaled_coordinate_relation() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(x <= 255);
-  known_result.refine_with_constraint(y >= 0);
-  known_result.refine_with_constraint(y <= 255);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-
-bool
-guarded_unbounded_wrap_retains_ordering() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  Constraint_System cs;
-  cs.insert(x <= y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &cs);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(y <= 255);
-  known_result.refine_with_constraint(x <= y);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-
-bool
-joint_bounded_wrap_preserves_scaled_relation_enclosure() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-  oct.refine_with_constraint(-64 <= x);
-  oct.refine_with_constraint(x <= 448);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, 0, 32, false);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(x <= 255);
-  known_result.refine_with_constraint(x + 24*y >= 3072);
-  known_result.refine_with_constraint(193*x + 504*y <= 129792);
-  known_result.refine_with_constraint(x - 8*y >= -1280);
-  known_result.refine_with_constraint(x - 8*y <= -768);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-
-bool
-guarded_joint_wrap_tightens_scaled_relation_enclosure() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-  oct.refine_with_constraint(-64 <= x);
-  oct.refine_with_constraint(x <= 448);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  Constraint_System cs;
-  cs.insert(x <= y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &cs, 32, false);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(x <= y);
-  known_result.refine_with_constraint(x - 8*y >= -1280);
-  known_result.refine_with_constraint(x - 8*y <= -1024);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-
-bool
-joint_unbounded_wrap_forgets_scaled_relation() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, 0, 32, false);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(x <= 255);
-  known_result.refine_with_constraint(y >= 0);
-  known_result.refine_with_constraint(y <= 255);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-
-bool
-guarded_joint_unbounded_wrap_retains_ordering() {
-  Variable x(0);
-  Variable y(1);
-  TOctagonal_Shape oct(2);
-  oct.refine_with_constraint(x + 1024 == 8*y);
-
-  print_constraints(oct, "*** oct ***");
-
-  Variables_Set vars(x, y);
-
-  Constraint_System cs;
-  cs.insert(x <= y);
-
-  oct.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &cs, 32, false);
-
-  TOctagonal_Shape known_result(2);
-  known_result.refine_with_constraint(x >= 0);
-  known_result.refine_with_constraint(y <= 255);
-  known_result.refine_with_constraint(x <= y);
-
-  bool ok = (oct == known_result);
-
-  print_constraints(oct, "*** oct.wrap_assign(...) ***");
-
-  return ok;
-}
-#endif
 
 template <typename PSET>
 bool
@@ -472,4 +269,5 @@ BEGIN_MAIN
   DO_TEST_F8(unsigned_byte_wrap_preserves_octagonal_sum_and_difference_bounds);
   DO_TEST_F8(wrapped_value_guard_tightens_octagonal_residues);
   DO_TEST_F8(collective_wrap_threshold);
+  DO_TEST(wrapping_policies_and_guards_on_difference_relation);
 END_MAIN

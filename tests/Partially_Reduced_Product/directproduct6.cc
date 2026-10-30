@@ -23,41 +23,14 @@ Tests bounds_from_above(), bounds_from_below(), maximize() and minimize()
 for the product domains */
 
 #include "ppl_test.hh"
+#include "partially_reduced_product_test.hh"
 
-#define PH_IS_FIRST
+using namespace Parma_Polyhedra_Library::IO_Operators;
 
-// ONE AND ONLY ONE OF THESE MUST BE 1
-#define NNC_Poly_Class 1
-#define C_Poly_Class 0
-#define BD_Shape_Class 0
-#define Octagonal_Shape_Class 0
-#define Box_Class 0
-
-#if Box_Class
-typedef TBox Poly;
-#endif
-
-#if Octagonal_Shape_Class
-typedef TOctagonal_Shape Poly;
-#endif
-
-#if BD_Shape_Class
-typedef BD_Shape<mpq_class> Poly;
-#endif
-
-#if NNC_Poly_Class
 typedef NNC_Polyhedron Poly;
-#endif
-
-#if C_Poly_Class
-typedef C_Polyhedron Poly;
-#endif
-
-#ifdef PH_IS_FIRST
-typedef Domain_Product<Poly, Grid>::Direct_Product Product;
-#else
-typedef Domain_Product<Grid, Poly>::Direct_Product Product;
-#endif
+typedef Poly DOMAIN1;
+typedef Grid DOMAIN2;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 
 namespace {
 
@@ -130,15 +103,8 @@ direct_product_one_bounded_component_bounds_shared_linear_form() {
   Variable B(1);
 
   Product dp(2);
-#if Box_Class
-  dp.refine_with_constraint(A >= 1);
-  dp.refine_with_constraint(A <= 1);
-  dp.refine_with_constraint(B >= 1);
-  dp.refine_with_constraint(B <= 0);
-#else
   dp.refine_with_constraint(A - B >= 1);
   dp.refine_with_constraint(A - B <= 1);
-#endif
   dp.refine_with_congruence(3*B %= 2);
 
   Linear_Expression le = A - B;
@@ -272,15 +238,8 @@ direct_product_componentwise_extrema_select_tighter_available_component() {
   Variable B(1);
 
   Product dp(2);
-#if Box_Class
-  dp.refine_with_constraint(A >= 2);
-  dp.refine_with_constraint(A <= 2);
-  dp.refine_with_constraint(B >= 1);
-  dp.refine_with_constraint(B <= 1);
-#else
   dp.refine_with_constraint(A - B >= 1);
   dp.refine_with_constraint(A - B <= 1);
-#endif
   dp.refine_with_congruence(3*B %= 2);
 ;
   Linear_Expression le = A - B;
@@ -350,20 +309,8 @@ direct_product_componentwise_extrema_of_strict_difference_interval() {
 
   Product dp(2);
 
-#if NNC_Poly_Class
   dp.refine_with_constraint(A - B > 0);
   dp.refine_with_constraint(A - B < 1);
-#else
-#if !Box_Class
-  dp.refine_with_constraint(A - B >= 0);
-  dp.refine_with_constraint(A - B <= 1);
-#else
-  dp.refine_with_constraint(A >= 2);
-  dp.refine_with_constraint(A <= 2);
-  dp.refine_with_constraint(B <= 2);
-  dp.refine_with_constraint(B >= 1);
-#endif
-#endif
   dp.refine_with_congruence(3*B %= 2);
 
   Linear_Expression le = A - B;
@@ -383,11 +330,7 @@ direct_product_componentwise_extrema_of_strict_difference_interval() {
     && dp.maximize(le, max_n, max_d, max, pnt_max)
     && dp.minimize(le, min_n, min_d, min, pnt_min);
 
-#if NNC_Poly_Class
   ok = ok && !max && !min;
-#else
-  ok = ok && max && min;
-#endif
 
   ok = ok && max_n == 1 && max_d == 1 && min_n == 0 && min_d == 1;
 
@@ -399,7 +342,6 @@ direct_product_componentwise_extrema_of_strict_difference_interval() {
   return ok;
 }
 
-#if !Box_Class
 // Non-empty product. bounded_affine_image/3
 bool
 direct_product_bounded_affine_image_preserves_product_frame() {
@@ -519,7 +461,6 @@ direct_product_bounded_affine_preimage_preserves_empty_product() {
 
   return ok;
 }
-#endif
 
 typedef Domain_Product<TBox, Grid>::Direct_Product TBox_Grid;
 typedef Domain_Product<Grid, TBox>::Direct_Product Grid_TBox;
@@ -681,12 +622,10 @@ BEGIN_MAIN
   DO_TEST(direct_product_componentwise_extrema_select_tighter_available_component);
   DO_TEST(direct_product_line_product_has_no_finite_extrema);
   DO_TEST(direct_product_componentwise_extrema_of_strict_difference_interval);
-#if !Box_Class
   DO_TEST(direct_product_bounded_affine_image_preserves_product_frame);
   DO_TEST(direct_product_bounded_affine_image_preserves_empty_product_component);
   DO_TEST(direct_product_bounded_affine_preimage_preserves_product_frame);
   DO_TEST(direct_product_bounded_affine_preimage_preserves_empty_product);
-#endif
   DO_TEST(direct_product_polynomial_polyhedron_conversion_matches_box_grid_product);
   DO_TEST(direct_product_complexity_limited_copy_preserves_polyhedron_grid_product);
   DO_TEST(direct_product_convert_box_grid_product_to_polyhedron_grid_product);

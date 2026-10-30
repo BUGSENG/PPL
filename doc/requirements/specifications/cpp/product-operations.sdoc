@@ -232,7 +232,7 @@ VERIFICATION_CRITERIA: >>>
 Independently enumerate small product differences, both alternatives, empty/self inputs, no-reduction and sharing policies.
 <<<
 SOURCE: >>>
-``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/difference1.cc``.
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/difference1.cc``; ``tests/Partially_Reduced_Product/directproduct3.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -20,27 +20,16 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "partially_reduced_product_test.hh"
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
-#define PH_IS_NNC
-// #define PH_IS_FIRST
-
-#ifdef PH_IS_NNC
 typedef NNC_Polyhedron Poly;
-#else
-typedef C_Polyhedron Poly;
-#endif
-
-#ifdef PH_IS_FIRST
-typedef Domain_Product<Poly, Grid>::Direct_Product DProduct;
-typedef Domain_Product<Poly, Grid>::Smash_Product SProduct;
-typedef Domain_Product<Poly, Grid>::Constraints_Product CProduct;
-#else
-typedef Domain_Product<Grid, Poly>::Direct_Product DProduct;
-typedef Domain_Product<Grid, Poly>::Smash_Product SProduct;
-typedef Domain_Product<Grid, Poly>::Constraints_Product CProduct;
-#endif
+typedef Poly DOMAIN1;
+typedef Grid DOMAIN2;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product DProduct;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 
 namespace {
 

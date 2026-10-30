@@ -20,40 +20,16 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "partially_reduced_product_test.hh"
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
-// #define PH_IS_NNC
-// #define PH_IS_FIRST
-
-// #define PH_IS_BOX
-
-#ifdef PH_IS_NNC
-#define PH_IS_BOX_OR_NNC
-#endif
-#ifdef PH_IS_BOX
-#define PH_IS_BOX_OR_NNC
-#endif
-
-#ifdef PH_IS_BOX
-typedef TBox Poly;
-#else
-#ifdef PH_IS_NNC
-typedef NNC_Polyhedron Poly;
-#else
 typedef C_Polyhedron Poly;
-#endif
-#endif
-
-#ifdef PH_IS_FIRST
-typedef Domain_Product<Poly, Grid>::Direct_Product DProduct;
-typedef Domain_Product<Poly, Grid>::Smash_Product SProduct;
-typedef Domain_Product<Poly, Grid>::Constraints_Product CProduct;
-#else
-typedef Domain_Product<Grid, Poly>::Direct_Product DProduct;
-typedef Domain_Product<Grid, Poly>::Smash_Product SProduct;
-typedef Domain_Product<Grid, Poly>::Constraints_Product CProduct;
-#endif
+typedef Poly DOMAIN1;
+typedef Grid DOMAIN2;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product DProduct;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 
 namespace {
 
@@ -181,19 +157,11 @@ individual_constraint_and_congruence_refinements_match_literal_product() {
 
   bool ok = sp.OK() && cp.OK();
 
-#ifdef PH_IS_BOX_OR_NNC
-  known_sp.refine_with_constraint(A > 2);
-#else
   known_sp.refine_with_constraint(A >= 2);
-#endif
   known_sp.refine_with_constraint(B >= 2);
   known_sp.refine_with_congruence((B %= 2) / 4);
   known_sp.refine_with_congruence((A + B %= 6) / 0);
-#ifdef PH_IS_BOX_OR_NNC
-  known_cp.refine_with_constraint(A > 2);
-#else
   known_cp.refine_with_constraint(A >= 2);
-#endif
   known_cp.refine_with_constraint(B >= 2);
   known_cp.refine_with_congruence((B %= 2) / 4);
   known_cp.refine_with_congruence((A + B %= 6) / 0);
@@ -239,19 +207,11 @@ system_constraint_and_congruence_refinements_match_literal_product() {
 
   bool ok = sp.OK() && cp.OK();
 
-#ifdef PH_IS_BOX_OR_NNC
-  known_sp.refine_with_constraint(A > 2);
-#else
   known_sp.refine_with_constraint(A >= 2);
-#endif
   known_sp.refine_with_constraint(B >= 2);
   known_sp.refine_with_congruence((B %= 2) / 4);
   known_sp.refine_with_congruence((A + B %= 6) / 0);
-#ifdef PH_IS_BOX_OR_NNC
-  known_cp.refine_with_constraint(A > 2);
-#else
   known_cp.refine_with_constraint(A >= 2);
-#endif
   known_cp.refine_with_constraint(B >= 2);
   known_cp.refine_with_congruence((B %= 2) / 4);
   known_cp.refine_with_congruence((A + B %= 6) / 0);

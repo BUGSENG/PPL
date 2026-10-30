@@ -20,41 +20,18 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "partially_reduced_product_test.hh"
 
+using namespace Parma_Polyhedra_Library::IO_Operators;
+
+#ifndef REVERSED_TESTS
 #define PH_IS_FIRST
-
-// ONE AND ONLY ONE OF THESE MUST BE 1
-#define NNC_Poly_Class 1
-#define C_Poly_Class 0
-#define BD_Shape_Class 0
-#define Octagonal_Shape_Class 0
-#define Box_Class 0
-
-#if Box_Class
-typedef TBox Poly;
 #endif
 
-#if Octagonal_Shape_Class
-typedef TOctagonal_Shape Poly;
-#endif
-
-#if BD_Shape_Class
-typedef BD_Shape<mpq_class> Poly;
-#endif
-
-#if NNC_Poly_Class
 typedef NNC_Polyhedron Poly;
-#endif
-
-#if C_Poly_Class
-typedef C_Polyhedron Poly;
-#endif
-
-#ifdef PH_IS_FIRST
-typedef Domain_Product<Poly, Grid>::Direct_Product Product;
-#else
-typedef Domain_Product<Grid, Poly>::Direct_Product Product;
-#endif
+typedef Poly DOMAIN1;
+typedef Grid DOMAIN2;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 
 namespace {
 
@@ -64,11 +41,7 @@ direct_product_reports_ambient_dimension() {
   Variable A(0);
   Variable E(4);
 
-#if NNC_Poly_Class
   Constraint_System cs(A + E < 9);
-#else
-  Constraint_System cs(A + E <= 9);
-#endif
 
   Product dp(5);
   dp.refine_with_constraints(cs);
@@ -81,8 +54,8 @@ direct_product_reports_ambient_dimension() {
   return ok;
 }
 
-
 // affine_dimension()
+/*! @verifies PPL-SPEC-001434 */
 bool
 direct_product_affine_dimension_tracks_component_equalities() {
   Variable A(0);
@@ -90,13 +63,8 @@ direct_product_affine_dimension_tracks_component_equalities() {
   Variable C(2);
 
   Product dp(3);
-#if Box_Class
-  dp.refine_with_constraint(A <= 9);
-  dp.refine_with_constraint(A >= 9);
-#else
   dp.refine_with_constraint(A - C >= 9);
   dp.refine_with_constraint(A - C <= 9);
-#endif
   dp.refine_with_constraint(B >= 2);
 
   bool ok;
@@ -105,8 +73,8 @@ direct_product_affine_dimension_tracks_component_equalities() {
   ok = (dp.domain2().affine_dimension() == 3
         && dp.domain1().affine_dimension() == 2);
 #else
-  ok = (dp.domain1().affine_dimension() == 2
-        && dp.domain2().affine_dimension() == 3);
+  ok = (dp.domain1().affine_dimension() == 3
+        && dp.domain2().affine_dimension() == 2);
 #endif
   ok = (ok && dp.affine_dimension() == 2);
 
@@ -313,6 +281,7 @@ exact_direct_product_join_preserves_shared_coordinate_equality() {
 }
 
 // difference_assign()
+/*! @verifies PPL-SPEC-001451 */
 bool
 direct_product_difference_keeps_both_exclusion_branches() {
   Variable A(0);
@@ -700,11 +669,7 @@ BEGIN_MAIN
   DO_TEST(direct_product_strict_containment_distinguishes_equality);
   DO_TEST(direct_product_intersection_combines_component_refinements);
   DO_TEST(direct_product_join_combines_coordinate_bound_and_period);
-#if C_Poly_Class
-  DO_TEST_F8A(exact_direct_product_join_preserves_shared_coordinate_equality);
-#else
   DO_TEST(exact_direct_product_join_preserves_shared_coordinate_equality);
-#endif
   DO_TEST(direct_product_difference_keeps_both_exclusion_branches);
   DO_TEST(embed_direct_product_dimensions_as_free_coordinates);
   DO_TEST(project_new_direct_product_dimensions_to_zero);

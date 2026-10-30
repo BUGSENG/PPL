@@ -218,7 +218,8 @@ Check exact satisfying rational valuations remain enclosed and that results stay
 SOURCE: >>>
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
 ``tests/boxrefinementspec1.cc``; ``tests/boxrefinementoracle.hh``;
-``tests/boxallocationfixture.hh``; ``tests/boxpublic1.cc``.
+``tests/boxallocationfixture.hh``; ``tests/boxpublic1.cc``;
+``tests/Box/refinewithconstraints2.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -375,7 +376,8 @@ SOURCE: >>>
 ``tests/boxrefinementspec1.cc``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxallocationfixture.hh``; ``tests/boxpublic1.cc``.
 ``tests/Box/propagateconstraints1.cc``;
-``tests/Box/propagateconstraints2.cc``.
+``tests/Box/propagateconstraints2.cc``;
+``tests/Box/refinewithconstraints2.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

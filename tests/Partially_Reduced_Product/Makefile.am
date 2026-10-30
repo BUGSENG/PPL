@@ -238,3 +238,35 @@ affineborrow1_SOURCES = affineborrow1.cc
 
 TESTS += contractvalues1
 contractvalues1_SOURCES = contractvalues1.cc
+
+# Recovered product-operation and reduction histories.
+ORIGINAL_TESTS += directproduct2 directproduct3 directproduct4 directproduct5 directproduct6 partiallyreducedproduct2 partiallyreducedproduct3 partiallyreducedproduct4
+directproduct2_SOURCES = directproduct2.cc
+directproduct3_SOURCES = directproduct3.cc
+directproduct4_SOURCES = directproduct4.cc
+directproduct5_SOURCES = directproduct5.cc
+directproduct6_SOURCES = directproduct6.cc
+partiallyreducedproduct2_SOURCES = partiallyreducedproduct2.cc
+partiallyreducedproduct3_SOURCES = partiallyreducedproduct3.cc
+partiallyreducedproduct4_SOURCES = partiallyreducedproduct4.cc
+
+# Exercise both component orders for recovered histories.
+REVERSED_TESTS += reverse_directproduct2 reverse_directproduct3 reverse_directproduct4 reverse_directproduct5 reverse_directproduct6 reverse_partiallyreducedproduct2 reverse_partiallyreducedproduct3 reverse_partiallyreducedproduct4 reverse_smashproduct1
+reverse_directproduct2_SOURCES = directproduct2.cc
+reverse_directproduct2_CXXFLAGS = $(DERIVED_CXXFLAGS)
+reverse_directproduct3_SOURCES = directproduct3.cc
+reverse_directproduct3_CXXFLAGS = $(DERIVED_CXXFLAGS)
+reverse_directproduct4_SOURCES = directproduct4.cc
+reverse_directproduct4_CXXFLAGS = $(DERIVED_CXXFLAGS)
+reverse_directproduct5_SOURCES = directproduct5.cc
+reverse_directproduct5_CXXFLAGS = $(DERIVED_CXXFLAGS)
+reverse_directproduct6_SOURCES = directproduct6.cc
+reverse_directproduct6_CXXFLAGS = $(DERIVED_CXXFLAGS)
+reverse_partiallyreducedproduct2_SOURCES = partiallyreducedproduct2.cc
+reverse_partiallyreducedproduct2_CXXFLAGS = $(DERIVED_CXXFLAGS)
+reverse_partiallyreducedproduct3_SOURCES = partiallyreducedproduct3.cc
+reverse_partiallyreducedproduct3_CXXFLAGS = $(DERIVED_CXXFLAGS)
+reverse_partiallyreducedproduct4_SOURCES = partiallyreducedproduct4.cc
+reverse_partiallyreducedproduct4_CXXFLAGS = $(DERIVED_CXXFLAGS)
+reverse_smashproduct1_SOURCES = smashproduct1.cc
+reverse_smashproduct1_CXXFLAGS = $(DERIVED_CXXFLAGS)

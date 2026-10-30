@@ -27,6 +27,14 @@ o  Removed the unbuilt experimental Ask_Tell and Pointset_Ask_Tell
 o  Removed the unbuilt experimental Affine_Space implementation and its
    disabled test and printing support.
 
+o  Removed the unbuilt Any_Pointset prototype, the Python 2 interface
+   experiment, and an unused checked-arithmetic declarations header.
+
+o  Restored dormant Grid and product regression tests to the standard
+   test suite, including both product component orders.  Retired test
+   expectations for box refinement and octagonal wrapping have been
+   replaced by bounded propagation and representable wrapping cases.
+
 o  Removed the unused c_streambuf::cb_flush virtual callback.  Stream
    synchronization continues to invoke cb_sync.  Subclasses that declared
    a cb_flush override should remove it, or move any intended synchronization

@@ -323,37 +323,35 @@ zero_dimensional_empty_annihilates_concatenation() {
   return ok;
 }
 
-#if 0
-// Space dimension exception.
-/*! concatenate1 behavior checks.
- * @verifies PPL-SPEC-001297
- */
+// Empty grids retain sparse constant-false rows and no generator rows.
+// Their ambient dimension can reach the advertised limit without creating
+// a dense integrality row or allocating one generator per coordinate.
+/*! @verifies PPL-SPEC-001297 */
 bool
 concatenation_rejects_dimension_capacity_overflow() {
-  Grid gr1(7);
+  const dimension_type limit = Grid::max_space_dimension();
+  Grid wide(limit - 1, EMPTY);
+  const Grid unit(1);
+  wide.concatenate_assign(unit);
+  if (wide.space_dimension() != limit || !wide.is_empty() || !wide.OK())
+    return false;
 
-  Grid gr2(1);
-  gr2.add_congruence(Congruence::zero_dim_integrality());
-  gr2.minimized_congruences();
-  gr2.ascii_dump();
-  // This needs to allocate a lot of memory, in order to create the
-  // integrality congruence.  The presence of the integrality
-  // congruence is required by the conversion.
-
-  gr2.add_space_dimensions_and_project(Grid::max_space_dimension() - 1);
-
+  const Grid saved_wide(wide);
   try {
-    gr1.concatenate_assign(gr2);
+    wide.concatenate_assign(unit);
+    return false;
   }
-  catch (const std::length_error& e) {
-    nout << "max_space_dimension_exceeded: " << e.what() << endl;
-    return true;
+  catch (const std::length_error&) {
   }
-  catch (...) {
+  Grid first(unit);
+  try {
+    first.concatenate_assign(wide);
+    return false;
   }
-  return false;
+  catch (const std::length_error&) {
+  }
+  return wide == saved_wide && wide.OK() && first == unit && first.OK();
 }
-#endif
 
 } // namespace
 
@@ -367,5 +365,5 @@ BEGIN_MAIN
   DO_TEST(latent_empty_second_grid_makes_concatenation_empty);
   DO_TEST(zero_dimensional_universe_is_left_concatenation_identity);
   DO_TEST(zero_dimensional_empty_annihilates_concatenation);
-  // DO_TEST(concatenation_rejects_dimension_capacity_overflow);
+  DO_TEST(concatenation_rejects_dimension_capacity_overflow);
 END_MAIN

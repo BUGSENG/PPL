@@ -20,43 +20,14 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "partially_reduced_product_test.hh"
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
-#define PH_IS_FIRST
-
-// ONE AND ONLY ONE OF THESE MUST BE 1
-#define NNC_Poly_Class 1
-#define C_Poly_Class 0
-#define BD_Shape_Class 0
-#define Octagonal_Shape_Class 0
-#define Box_Class 0
-
-#if Box_Class
-typedef TBox Poly;
-#endif
-
-#if Octagonal_Shape_Class
-typedef TOctagonal_Shape Poly;
-#endif
-
-#if BD_Shape_Class
-typedef BD_Shape<mpq_class> Poly;
-#endif
-
-#if NNC_Poly_Class
 typedef NNC_Polyhedron Poly;
-#endif
-
-#if C_Poly_Class
-typedef C_Polyhedron Poly;
-#endif
-
-#ifdef PH_IS_FIRST
-typedef Domain_Product<Poly, Grid>::Direct_Product Product;
-#else
-typedef Domain_Product<Grid, Poly>::Direct_Product Product;
-#endif
+typedef Poly DOMAIN1;
+typedef Grid DOMAIN2;
+typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 
 namespace {
 
@@ -167,12 +138,7 @@ direct_product_closedness_tracks_polyhedron_boundary() {
   dp.refine_with_constraint(A < 3);
   dp.refine_with_congruence((A %= 0) / 3);
 
-#if NNC_Poly_Class || Box_Class
   bool ok = !dp.is_topologically_closed();
-#else
-  dp.refine_with_constraint(A <= 3);
-  bool ok = dp.is_topologically_closed();
-#endif
 
   print_congruences(dp, "*** dp congruences ***");
   print_constraints(dp, "*** dp constraints ***");
@@ -208,13 +174,7 @@ componentwise_closedness_uses_selected_boundary_precision() {
   dp.refine_with_congruence((A %= 0) / 4);
   dp.refine_with_constraint(A < 3);
 
-#if NNC_Poly_Class
   bool ok = !dp.is_topologically_closed();
-#else
-  dp.refine_with_constraint(A <= 2);
-
-  bool ok = dp.is_topologically_closed();
-#endif
 
   print_congruences(dp, "*** dp congruences ***");
   print_constraints(dp, "*** dp constraints ***");
@@ -331,11 +291,7 @@ relational_disjointness_depends_on_component_precision() {
   dp2.refine_with_congruence((A %= 0) / 2);
   dp2.refine_with_congruence((A %= 0) / 4);
 
-#if Box_Class
-  bool ok = !dp1.is_disjoint_from(dp2);
-#else
   bool ok = dp1.is_disjoint_from(dp2);
-#endif
 
   print_congruences(dp1, "*** dp1 congruences ***");
   print_constraints(dp1, "*** dp1 constraints ***");
