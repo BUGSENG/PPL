@@ -16,7 +16,23 @@ match($0, /^ppl_[[:alnum:]_]+_test[[:space:]]*(:-|\.)/) {
   sub(/[[:space:]]*(:-|\.)$/, "", name)
   defined[name] = 1
 }
+# These recovered families must not disappear before driver generation,
+# for example because a template key is misspelled or overwritten.
+/^all_class_dependent_predicates\(/ { in_api_list = 1 }
+in_api_list && match($0, /ppl_[[:alnum:]_]+/) {
+  name = substr($0, RSTART, RLENGTH)
+  if (name ~ /_BHZ03_.*_widening_assign$/)
+    required[name "_2_test"] = 1
+  if (name ~ /_generalized_affine_(image|preimage)_lhs_rhs$/)
+    required[name "_4_test"] = 1
+}
+in_api_list && /^[[:space:]]*\)\./ { in_api_list = 0 }
 END {
+  for (name in required)
+    if (!(name in called)) {
+      print "Selected Prolog predicate has no scheduled test: " name
+      bad = 1
+    }
   for (name in called)
     if (!(name in defined)) {
       print "Generated Prolog test has no body: " name

@@ -138,6 +138,16 @@ ppl_test_base_class(Class, Base) :-
    -> atom_concat(ppl_, Name, Inner), ppl_test_base_class(Inner, Base)
    ;  Base = Class).
 
+% Grids accept equality only. Strict relations also apply to NNC powersets.
+ppl_generalized_affine_test_relation(Class, Topology, Op) :-
+   ppl_test_base_class(Class, Base),
+   (Base == ppl_Grid
+   -> Op = (=)
+   ; (Topology == t_NNC_ ; Base == ppl_NNC_Polyhedron)
+   -> member(Op, [>=, =<, =, >, <])
+   ;  member(Op, [>=, =<, =])
+   ).
+
 % These domains store integral interval endpoints or difference bounds;
 % their concrete variables are still rational, so 3/2 rounds outward to 1.
 ppl_integral_bounds_class(Class) :-
@@ -160,6 +170,16 @@ ppl_represented_test_data(Class, Test, Represented_Test) :-
    (Test == negative_unit_singleton, ppl_unsigned_box_class(Class)
    -> Represented_Test = lower_unbounded_interval_or_even_lattice
    ;  Represented_Test = Test).
+
+% The fractional Grid fixture is the lattice 3/2 + (7/2)Z. Its convex
+% interval counterpart contains 5/2, but the lattice does not.
+ppl_relation_test_data_for_domain(Class, Test, Kind, R, Expected) :-
+   ppl_represented_test_data(Class, Test, Represented_Test),
+   (Represented_Test == fractional_bounded_interval_or_shifted_lattice,
+    Kind == generator, ppl_test_base_class(Class, ppl_Grid)
+   -> make_vars(1, [A]), R = point(5*A, 2), Expected = []
+   ;  ppl_relation_test_data(Represented_Test, Kind, R, Expected)
+   ).
 
 % Optimization expectations describe the represented object.
 ppl_maxmin_test_data_for_domain(Class, Test, Topology, Constrainer, Operation,

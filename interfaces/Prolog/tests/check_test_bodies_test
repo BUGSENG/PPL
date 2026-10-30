@@ -22,6 +22,17 @@ ppl_example_3_test :- another_case.
 (ppl_fact_1_test
  -> failed ; passed),
 ppl_fact_1_test.
+(ppl_example_BHZ03_H79_H79_widening_assign_2_test
+ -> failed ; passed),
+ppl_example_BHZ03_H79_H79_widening_assign_2_test :- fail.
+(ppl_example_generalized_affine_image_lhs_rhs_4_test
+ -> failed ; passed),
+ppl_example_generalized_affine_image_lhs_rhs_4_test :- fail.
+all_class_dependent_predicates(
+ [ppl_example_BHZ03_H79_H79_widening_assign,
+  ppl_example_generalized_affine_image_lhs_rhs,
+  ppl_delete_example]
+).
 EOF
 "$awk_program" -f "$checker" "$workdir/valid"
 
@@ -39,4 +50,23 @@ if "$awk_program" -f "$checker" "$workdir/missing" >"$workdir/diagnostic"; then
 fi
 grep 'Generated Prolog test has no body: ppl_missing_3_test' \
   "$workdir/diagnostic" >/dev/null
+
+# A body alone cannot compensate for a test omitted from the driver.
+cat >"$workdir/unscheduled" <<'EOF'
+all_class_dependent_predicates(
+ [ppl_example_BHZ03_H79_H79_widening_assign,
+  ppl_example_generalized_affine_preimage_lhs_rhs]
+).
+ppl_example_BHZ03_H79_H79_widening_assign_2_test :- fail.
+ppl_example_generalized_affine_preimage_lhs_rhs_4_test :- fail.
+EOF
+if "$awk_program" -f "$checker" "$workdir/unscheduled" >"$workdir/diagnostic"; then
+  echo 'Unscheduled recovered Prolog tests were accepted' >&2
+  exit 1
+fi
+for name in ppl_example_BHZ03_H79_H79_widening_assign_2_test \
+            ppl_example_generalized_affine_preimage_lhs_rhs_4_test; do
+  grep "Selected Prolog predicate has no scheduled test: $name" \
+    "$workdir/diagnostic" >/dev/null
+done
 echo 'Generated Prolog test-body checker regressions passed.'

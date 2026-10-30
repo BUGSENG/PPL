@@ -611,18 +611,51 @@ m4_define(`ppl_@CLASS@_linear_@PARTITION@_code',
 `dnl
 ppl_@CLASS@_linear_@PARTITION@_4_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   choose_maxmin_test(TEST_DATA1, Space_Dim),
+   choose_maxmin_test(TEST_DATA2, Space_Dim),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
      ppl_@CLASS@_linear_partition(PS1, PS2, PS3, PPS),
      ppl_@CLASS@_OK(PS3),
+     ppl_Pointset_Powerset_NNC_Polyhedron_OK(PPS),
+     ppl_@CLASS@_space_dimension(PS3, Space_Dim),
+     ppl_Pointset_Powerset_NNC_Polyhedron_space_dimension(PPS, Space_Dim),
+     % Compare both outputs with exact operations on the represented inputs.
+     ppl_@CLASS@_get_constraints(PS1, CS1),
+     ppl_@CLASS@_get_constraints(PS2, CS2),
+     ppl_@CLASS@_get_constraints(PS3, CS3),
+     clean_ppl_new_Pointset_Powerset_NNC_Polyhedron_from_space_dimension(
+       Space_Dim, universe, P),
+     clean_ppl_new_Pointset_Powerset_NNC_Polyhedron_from_space_dimension(
+       Space_Dim, universe, Q),
+     clean_ppl_new_Pointset_Powerset_NNC_Polyhedron_from_space_dimension(
+       Space_Dim, universe, Actual_Intersection),
+     ppl_Pointset_Powerset_NNC_Polyhedron_refine_with_constraints(P, CS1),
+     ppl_Pointset_Powerset_NNC_Polyhedron_refine_with_constraints(Q, CS2),
+     ppl_Pointset_Powerset_NNC_Polyhedron_refine_with_constraints(
+       Actual_Intersection, CS3),
+     clean_ppl_new_Pointset_Powerset_NNC_Polyhedron_from_Pointset_Powerset_NNC_Polyhedron(
+       Q, Expected_Intersection),
+     ppl_Pointset_Powerset_NNC_Polyhedron_intersection_assign(
+       Expected_Intersection, P),
+     ppl_Pointset_Powerset_NNC_Polyhedron_geometrically_equals_Pointset_Powerset_NNC_Polyhedron(
+       Actual_Intersection, Expected_Intersection),
+     ppl_Pointset_Powerset_NNC_Polyhedron_difference_assign(Q, P),
+     ppl_Pointset_Powerset_NNC_Polyhedron_geometrically_equals_Pointset_Powerset_NNC_Polyhedron(
+       PPS, Q),
+     ppl_@CLASS@_OK(PS1),
+     ppl_@CLASS@_OK(PS2),
+     ppl_delete_Pointset_Powerset_NNC_Polyhedron(P),
+     ppl_delete_Pointset_Powerset_NNC_Polyhedron(Q),
+     ppl_delete_Pointset_Powerset_NNC_Polyhedron(Actual_Intersection),
+     ppl_delete_Pointset_Powerset_NNC_Polyhedron(Expected_Intersection),
      ppl_delete_@CLASS@(PS1),
      ppl_delete_@CLASS@(PS2),
      ppl_delete_@CLASS@(PS3),
      ppl_delete_Pointset_Powerset_NNC_Polyhedron(PPS)
    ->
-     fail ; (class_@CLASS@ == class_BD_Shape_int8_t -> fail ; true))
+     fail ; true)
   ).
 
 ')
@@ -655,21 +688,17 @@ m4_define(`ppl_@CLASS@_relation_with_@RELATION_REPRESENT@_code',
 `
 ppl_@CLASS@_relation_with_@RELATION_REPRESENT@_3_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
+   choose_maxmin_test(TEST_DATA, Space_Dim),
    (
-     class_@CLASS@ \== class_BD_Shape_int8_t,
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_relation_test_data(TEST_DATA, @RELATION_REPRESENT@, R, Rel_Expected),
+     ppl_relation_test_data_for_domain(ppl_@CLASS@, TEST_DATA,
+                                      @RELATION_REPRESENT@, R, Rel_Expected),
      ppl_@CLASS@_relation_with_@RELATION_REPRESENT@(PS, R, Rel),
-     (class_@CLASS@ == class_Polyhedron ; class_@CLASS@ == class_Grid
-     ->
-       Rel = Rel_Expected
-     ;
-       true
-     ),
+     Rel = Rel_Expected,
+     ppl_@CLASS@_OK(PS),
      ppl_delete_@CLASS@(PS)
    ->
-     fail ; (class_@CLASS@ == class_BD_Shape_int8_t -> fail ; true))
+     fail ; true)
   ).
 
 ')
@@ -1328,37 +1357,42 @@ ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_6_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_code',
+m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_code',
 `
-ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_4_test :-
+ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_4_test :-
   (
    choose_test(TEST_DATA, Space_Dim),
    Space_Dim > 0,
-   (t_@TOPOLOGY@ == t_NNC_
-   ->
-     member(Op, [>=, =<, =, >, <])
-   ;
-     member(Op, [>=, =<, =])
-   ),
+   ppl_generalized_affine_test_relation(ppl_@CLASS@, t_@TOPOLOGY@, Op),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS_Copy, Space_Dim),
      make_vars(Space_Dim, [Var| _Var_List]),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence(PS, 2*Var, Op, 2*(Var + 2)),
+     ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs(PS, 2*Var, Op, 2*(Var + 2)),
      ppl_@CLASS@_OK(PS),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence(PS_Copy, Var, Op, Var + 2),
-     (predicate_exists(ppl_@CLASS@_equals_@CLASS@)
-     ->
-       ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy)
-     ;
-       true
-     ),
+     ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs(PS_Copy, Var, Op, Var + 2),
+     ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy),
      ppl_@CLASS@_OK(PS_Copy),
      ppl_delete_@CLASS@(PS_Copy),
      ppl_delete_@CLASS@(PS)
    ->
      fail ; true)
  ).
+
+% An independent expected value also rejects an implementation that does nothing.
+ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_4_test :-
+  (
+   ppl_@TOPOLOGY@@CLASS@_build_test_object(positive_unit_singleton, PS, 1),
+   clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(1, universe, Expected),
+   make_vars(1, [Var]),
+   ppl_@CLASS@_refine_with_constraints(Expected, [Var = 3]),
+   (@AFFIMAGE@ == affine_image -> RHS = Var + 2 ; RHS = Var - 2),
+   ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs(PS, 2*Var, =, 2*RHS),
+   ppl_@CLASS@_equals_@CLASS@(PS, Expected),
+   ppl_@CLASS@_OK(PS),
+   ppl_delete_@CLASS@(PS),
+   ppl_delete_@CLASS@(Expected)
+  -> fail ; true).
 
 ')
 
@@ -1430,9 +1464,9 @@ ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens_4_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_BHZ03_@DISJUNCT_TOPOLOGY@@DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
+m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
 `
-ppl_@CLASS@_BHZ03_@DISJUNCT_TOPOLOGY@@DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_test :-
+ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_2_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (

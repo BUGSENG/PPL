@@ -104,12 +104,15 @@ m4_procedure_list
 JAVA_END
 EOF
 
-for selection in none Grid powersets; do
+for selection in none Grid partition powersets; do
   case_dir=$work_dir/$selection
   mkdir "$case_dir"
   case $selection in
     none) classes=; cpp_classes= ;;
     Grid) classes=Grid; cpp_classes=Grid ;;
+    partition)
+      classes='Grid@BD_Shape_int8_t@Pointset_Powerset_NNC_Polyhedron'
+      cpp_classes='Grid@BD_Shape<int8_t>@Pointset_Powerset<NNC_Polyhedron>' ;;
     powersets)
       classes='Polyhedron@Grid@Rational_Box@Pointset_Powerset_C_Polyhedron@Pointset_Powerset_NNC_Polyhedron@Pointset_Powerset_Grid@Pointset_Powerset_Rational_Box'
       cpp_classes='Polyhedron@Grid@Rational_Box@Pointset_Powerset<C_Polyhedron>@Pointset_Powerset<NNC_Polyhedron>@Pointset_Powerset<Grid>@Pointset_Powerset<Rational_Box>' ;;
@@ -196,6 +199,14 @@ for selection in none Grid powersets; do
   generate_checked "$source_dir/interfaces/$generator"
   awk -f "$source_dir/interfaces/Prolog/tests/check_test_bodies.awk" \
     "$case_dir/output" >&2
+  if test "$selection" = partition; then
+    grep '^ppl_BD_Shape_int8_t_linear_partition_4_test :-' \
+      "$case_dir/output" >/dev/null
+    if grep 'ppl_Polyhedron_' "$case_dir/output" >/dev/null; then
+      echo 'Partition test requires an unselected Polyhedron interface' >&2
+      exit 1
+    fi
+  fi
   check_prolog_ranking_dependencies
   echo "Generator capabilities: $selection passed"
 done
