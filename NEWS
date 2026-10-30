@@ -19,6 +19,12 @@ o  GMP version 6.3.0 or later is now required.
 
 o  Alpha-specific platform support has been removed.
 
+o  Prolog predicates returning sets of affine ranking or quasi-ranking
+   functions are now generated only when the Polyhedron instantiation is
+   selected, so their output handles can be inspected and released.
+   Termination tests and predicates returning one ranking function remain
+   available without Polyhedron.
+
 o  Removed the unbuilt experimental Ask_Tell and Pointset_Ask_Tell
    implementations and their unused support code.  The associated C++
    members Determinate::has_nontrivial_weakening() and

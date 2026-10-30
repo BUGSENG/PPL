@@ -117,15 +117,20 @@ ppl_PIP_Tree_Node_true_child/2,
 ppl_PIP_Tree_Node_false_child/2`'dnl
 ')
 
+dnl Returned ranking-function polyhedra need the Polyhedron interface for
+dnl inspection and deletion, even when the input domain is not Polyhedron.
+m4_define(`m4_requires_polyhedron',
+          `m4_ifelse(m4_get_interface_name_counter(`Polyhedron'), `', `-all')')
+
 m4_define(`m4_procedure_list',
   `m4_echo_unquoted(`m4_common_procedure_list',
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@/1 +simple,
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@/2 +simple,
-ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@/2 +simple,
-ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@/3 +simple,
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@/2 +simple m4_requires_polyhedron,
+ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@/3 +simple m4_requires_polyhedron,
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2/2 +simple,
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2/3 +simple,
-ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2/3 +simple,
-ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2/4 +simple,
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2/3 +simple m4_requires_polyhedron,
+ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2/4 +simple m4_requires_polyhedron,
 )
 ')

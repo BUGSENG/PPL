@@ -1,5 +1,5 @@
 #!/bin/sh
-# Check Java token filtering and powerset widening capabilities.
+# Check interface capability filtering and powerset widening.
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 #
 # This file is part of the Parma Polyhedra Library (PPL).
@@ -36,6 +36,7 @@ generate() {
     -I"$source_dir/interfaces/Java/parma_polyhedra_library" \
     -I"$source_dir/interfaces/Java/jni" \
     -I"$source_dir/interfaces/Prolog" \
+    -I"$source_dir/interfaces/Prolog/tests" \
     -I"$source_dir/interfaces/Prolog/Ciao" \
     -I"$source_dir/interfaces/Prolog/GNU" \
     -I"$source_dir/interfaces/Prolog/SICStus" \
@@ -49,6 +50,43 @@ generate_checked() {
   if ! generate "$1" || test -s "$case_dir/diagnostics"; then
     cat "$case_dir/diagnostics" >&2
     exit 1
+  fi
+}
+
+check_prolog_ranking_dependencies() {
+  # Ranking predicates have no generated documentation templates yet.
+  case $generator in
+    Prolog/ppl_interface_generator_prolog_dox.m4) return ;;
+  esac
+  if test "$selection" = powersets; then
+    for name in \
+      ppl_all_affine_ranking_functions_MS_Grid \
+      ppl_all_affine_ranking_functions_PR_Grid \
+      ppl_all_affine_quasi_ranking_functions_MS_Grid; do
+      for suffix in '' _2; do
+        if ! grep -E "$name$suffix([^_[:alnum:]]|$)" "$case_dir/output" >/dev/null; then
+          echo "Prolog omitted $name$suffix ($selection, $generator)" >&2
+          exit 1
+        fi
+      done
+    done
+  elif grep -E 'ppl_all_affine_(quasi_)?ranking_functions_' \
+       "$case_dir/output" >/dev/null; then
+    echo 'Prolog generated ranking-function polyhedra without their interface' >&2
+    exit 1
+  fi
+  if test "$selection" != none; then
+    for name in \
+      ppl_termination_test_MS_Grid ppl_termination_test_PR_Grid \
+      ppl_one_affine_ranking_function_MS_Grid \
+      ppl_one_affine_ranking_function_PR_Grid; do
+      for suffix in '' _2; do
+        if ! grep -E "$name$suffix([^_[:alnum:]]|$)" "$case_dir/output" >/dev/null; then
+          echo "Prolog omitted $name$suffix ($selection, $generator)" >&2
+          exit 1
+        fi
+      done
+    done
   fi
 }
 
@@ -102,6 +140,7 @@ for selection in none Grid powersets; do
     Prolog/ppl_interface_generator_prolog_cc_files.m4 \
     Prolog/ppl_interface_generator_prolog_dox.m4; do
     generate_checked "$source_dir/interfaces/$generator"
+    check_prolog_ranking_dependencies
     if grep 'BHZ03_.*_widening_assign_with_tokens' "$case_dir/output" >/dev/null; then
       echo 'Prolog generated unsupported BHZ03 token predicates' >&2
       exit 1
@@ -134,6 +173,7 @@ for selection in none Grid powersets; do
     XSB/ppl_interface_generator_xsb_hh.m4 \
     YAP/ppl_interface_generator_yap_cc.m4; do
     generate_checked "$source_dir/interfaces/Prolog/$generator"
+    check_prolog_ranking_dependencies
     for placeholder in CLASS WIDEN DISJUNCT A_DISJUNCT EXTRAPOLATION; do
       if grep "@$placeholder" "$case_dir/output" >/dev/null; then
         echo 'Unexpanded Prolog system schema delimiter' >&2
@@ -152,6 +192,9 @@ for selection in none Grid powersets; do
       fi
     fi
   done
+  generator=Prolog/tests/ppl_interface_generator_prolog_generated_test_pl.m4
+  generate_checked "$source_dir/interfaces/$generator"
+  check_prolog_ranking_dependencies
   echo "Generator capabilities: $selection passed"
 done
 
