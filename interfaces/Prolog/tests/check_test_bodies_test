@@ -1,0 +1,42 @@
+#!/bin/sh
+# Regression checks for generated Prolog test-body validation.
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# This file is part of the Parma Polyhedra Library (PPL).
+# The PPL is free software under the GNU Affero General Public License, version 3 only. See COPYING for details.
+
+set -eu
+awk_program=$1
+checker=$2
+workdir=check-test-bodies.$$
+(umask 077 && mkdir "$workdir") || exit 1
+trap 'rm -rf "$workdir"' 0
+trap 'exit 1' 1 2 3 15
+
+cat >"$workdir/valid" <<'EOF'
+  (ppl_example_3_test
+      -> write_error(example)
+      ; write_success(example)),
+:- dynamic(ppl_example_3_test/0).
+ppl_example_3_test :- fail.
+ppl_example_3_test :- another_case.
+(ppl_fact_1_test
+ -> failed ; passed),
+ppl_fact_1_test.
+EOF
+"$awk_program" -f "$checker" "$workdir/valid"
+
+# A declaration with no clause and an obsolete, differently named body
+# reproduce the false-success mechanism of the old generated tests.
+cat >"$workdir/missing" <<'EOF'
+(ppl_missing_3_test
+ -> failed ; passed),
+:- dynamic(ppl_missing_3_test/0).
+ppl_missing_2_test :- fail.
+EOF
+if "$awk_program" -f "$checker" "$workdir/missing" >"$workdir/diagnostic"; then
+  echo 'Missing generated Prolog test body was accepted' >&2
+  exit 1
+fi
+grep 'Generated Prolog test has no body: ppl_missing_3_test' \
+  "$workdir/diagnostic" >/dev/null
+echo 'Generated Prolog test-body checker regressions passed.'

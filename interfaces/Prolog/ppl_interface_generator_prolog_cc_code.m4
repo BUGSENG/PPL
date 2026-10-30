@@ -559,11 +559,11 @@ m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
     std::pair<@CLASS@|COMMA| Pointset_Powerset<Grid> > r =
       approximate_partition(*ph, *qh, finite);
 
-    @CLASS@* rfh = new @CLASS@(EMPTY);
+    std::unique_ptr<@CLASS@> rfh(new @CLASS@(EMPTY));
     swap(*rfh, r.first);
 
-    Pointset_Powerset<Grid>* rsh =
-      new Pointset_Powerset<Grid>(EMPTY);
+    std::unique_ptr<Pointset_Powerset<Grid> > rsh
+      (new Pointset_Powerset<Grid>(EMPTY));
     swap(*rsh, r.second);
 
     Prolog_term_ref t_b = Prolog_new_term_ref();
@@ -572,13 +572,18 @@ m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
     Prolog_atom a = (finite ? a_true : a_false);
     Prolog_put_atom(t_b, a);
 
-    Prolog_put_address(t_r_first, rfh);
-    Prolog_put_address(t_r_second, rsh);
+    Prolog_put_address(t_r_first, rfh.get());
+    Prolog_put_address(t_r_second, rsh.get());
 
-    if (Prolog_unify(t_inters, t_r_first)
-        && Prolog_unify(t_pset, t_r_second
-                        && Prolog_unify(t_finite, t_b)))
+    if (Prolog_unify(t_finite, t_b)
+        && Prolog_unify(t_inters, t_r_first)
+        && Prolog_unify(t_pset, t_r_second)) {
+      PPL_REGISTER(rfh.get());
+      PPL_REGISTER(rsh.get());
+      rfh.release();
+      rsh.release();
       return PROLOG_SUCCESS;
+    }
   }
   CATCH_ALL;
 }

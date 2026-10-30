@@ -121,16 +121,28 @@ choose_test(TEST_DATA, Dim) :-
    member(TEST_DATA, Tests),
    ppl_dimension_test_data(TEST_DATA, space_dimension, Dim).
 
-% Optimization also exercises fractional bounds.  Keep this fixture local
-% to optimization: other test families still assume exactly stored bounds.
+% Optimization, bound and affine tests also exercise fractional bounds.
+% Other test families still assume exactly stored bounds.
 choose_maxmin_test(TEST_DATA, Dim) :-
    choose_test(TEST_DATA, Dim).
 choose_maxmin_test(fractional_bounded_interval_or_shifted_lattice, 1).
 
+choose_box_bound_test(Test, Dim) :- choose_maxmin_test(Test, Dim).
+choose_box_bound_test(open_unit_interval, 1).
+
+% A powerset fixture initially contains one disjunct with the same storage
+% policy as its underlying domain.
+ppl_test_base_class(Class, Base) :-
+   atom(Class),
+   (atom_concat(ppl_Pointset_Powerset_, Name, Class)
+   -> atom_concat(ppl_, Name, Inner), ppl_test_base_class(Inner, Base)
+   ;  Base = Class).
+
 % These domains store integral interval endpoints or difference bounds;
 % their concrete variables are still rational, so 3/2 rounds outward to 1.
 ppl_integral_bounds_class(Class) :-
-   member(Class, [ppl_Z_Box, ppl_Int8_Box, ppl_Int16_Box,
+   ppl_test_base_class(Class, Base),
+   member(Base, [ppl_Z_Box, ppl_Int8_Box, ppl_Int16_Box,
                   ppl_Int32_Box, ppl_Int64_Box,
                   ppl_BD_Shape_int8_t, ppl_BD_Shape_int16_t,
                   ppl_BD_Shape_int32_t, ppl_BD_Shape_int64_t,
@@ -139,7 +151,8 @@ ppl_integral_bounds_class(Class) :-
    ppl_unsigned_box_class(Class).
 
 ppl_unsigned_box_class(Class) :-
-   member(Class, [ppl_Uint8_Box, ppl_Uint16_Box, ppl_Uint32_Box, ppl_Uint64_Box]).
+   ppl_test_base_class(Class, Base),
+   member(Base, [ppl_Uint8_Box, ppl_Uint16_Box, ppl_Uint32_Box, ppl_Uint64_Box]).
 
 % In an unsigned box, {-1} is approximated by (-infinity, 0].
 % Reuse the lower half-line fixture's expectations for that represented set.
@@ -161,6 +174,66 @@ ppl_maxmin_test_data_for_domain(Class, Test, Topology, Constrainer, Operation,
    ;
      ppl_maxmin_test_data(Represented_Test, Topology, Constrainer, Operation,
                          LE, N, D, Included, Point, Success)
+   ).
+
+ppl_box_bound_test_data(Class, Test, Side, Var, N, D, Closed, Success) :-
+   (Side == lower -> Operation = minimize ; Side == upper, Operation = maximize),
+   (Test == open_unit_interval
+   ->
+     make_vars(1, [Var]),
+     (Side == lower -> N = 0 ; N = 1),
+     D = 1, Success = true,
+     (ppl_integral_bounds_class(Class) -> Closed = true ; Closed = false)
+   ;
+     ppl_maxmin_test_data_for_domain(Class, Test, t_, constraint, Operation,
+                                    Var, N, D, Closed, _, Success)
+   ).
+
+ppl_build_test_data(open_unit_interval, _, constraints, [A > 0, A < 1]) :-
+   make_vars(1, [A]).
+
+ppl_affine_singleton_test_data(affine_image, A, 4*A + 2, 2, [A = 3]) :-
+   make_vars(1, [A]).
+ppl_affine_singleton_test_data(affine_preimage, A, 4*A - 6, 2, [A = 2]) :-
+   make_vars(1, [A]).
+ppl_affine_singleton_test_data(affine_image, A, A, 2, [2*A = 1]) :-
+   make_vars(1, [A]).
+ppl_affine_singleton_test_data(affine_preimage, A, 2*A, 1, [2*A = 1]) :-
+   make_vars(1, [A]).
+
+% Integral octagons can store a half-integral unary bound, but the general
+% affine algorithm rounds its intermediate bounds to integers.  Check
+% sound containment within the unit interval while allowing better precision.
+ppl_affine_singleton_envelope(Class, [2*A = 1], [A >= 0, A =< 1]) :-
+   ppl_integral_octagon_class(Class).
+
+% Scaling the fractional fixture out and back can similarly round its
+% lower endpoint from 3/2 to 1.
+ppl_affine_roundtrip_envelope(Class,
+                            fractional_bounded_interval_or_shifted_lattice,
+                            [A >= 1, A =< 5]) :-
+   ppl_integral_octagon_class(Class),
+   make_vars(1, [A]).
+
+ppl_integral_octagon_class(Class) :-
+   ppl_test_base_class(Class, Base),
+   member(Base, [ppl_Octagonal_Shape_int8_t, ppl_Octagonal_Shape_int16_t,
+                 ppl_Octagonal_Shape_int32_t, ppl_Octagonal_Shape_int64_t,
+                 ppl_Octagonal_Shape_mpz_class]).
+
+% Unsigned interval evaluation of a negative constant can lose the lower
+% bound on a translation round trip.  Enclosing the negative constant by
+% an interval with upper bound zero permits the translated upper bound;
+% tighter results remain acceptable.
+ppl_unsigned_translation_constraints(Class, Test, Constraints) :-
+   (Test == one_dimensional_empty
+   -> Constraints = [0 = 1]
+   ;
+     ppl_maxmin_test_data_for_domain(Class, Test, t_, constraint, maximize,
+                                    A, N, D, _, _, Bounded),
+     (Bounded == true
+     -> Upper is N + 5*D, Constraints = [D*A =< Upper]
+     ;  Constraints = [])
    ).
 
 % Compare witnesses without requiring a Polyhedron interface.  Kind is part

@@ -200,16 +200,23 @@ ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_2_test :-
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code',
 `
-ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_2_test :-
+ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_3_test :-
+  (member(Complexity, [polynomial, simplex, any]),
+   member(Dim, [0, 1]),
+   member(Kind, [empty, universe]),
   (
-   clean_ppl_new_@FRIEND@_from_space_dimension(0, universe, PS),
-   clean_ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@(PS, PS1),
+   clean_ppl_new_@FRIEND@_from_space_dimension(Dim, Kind, PS),
+   clean_ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity(PS, PS1,
+                                                          Complexity),
    ppl_@FRIEND@_OK(`(PS)'),
    ppl_@CLASS@_OK(PS1),
+   ppl_@CLASS@_space_dimension(PS1, Dim),
+   (Kind == empty -> ppl_@CLASS@_is_empty(PS1)
+   ; ppl_@CLASS@_is_universe(PS1)),
    ppl_delete_@FRIEND@(`(PS)'),
    ppl_delete_@CLASS@(PS1)
   ->
-   fail ; true).
+   fail ; true)).
 
 ')
 
@@ -622,20 +629,24 @@ ppl_@CLASS@_linear_@PARTITION@_4_test :-
 
 m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
 `dnl
-ppl_@CLASS@_approximate_@PARTITION@_4_test :-
+ppl_@CLASS@_approximate_@PARTITION@_5_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (
      ppl_@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
      ppl_@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_approximate_partition(PS1, PS2, PS3, PPS, _Is_finite),
+     \+ ppl_@CLASS@_approximate_partition(PS1, PS2, not_a_boolean, _, _),
+     \+ ppl_@CLASS@_approximate_partition(PS1, PS2, _, PS1, _),
+     \+ ppl_@CLASS@_approximate_partition(PS1, PS2, _, _, PS1),
+     ppl_@CLASS@_approximate_partition(PS1, PS2, _Is_finite, PS3, PPS),
      ppl_@CLASS@_OK(PS3),
+     ppl_Pointset_Powerset_Grid_OK(PPS),
      ppl_delete_@CLASS@(PS1),
      ppl_delete_@CLASS@(PS2),
      ppl_delete_@CLASS@(PS3),
-     ppl_delete_Pointset_Powerset_NNC_Polyhedron(PPS)
+     ppl_delete_Pointset_Powerset_Grid(PPS)
    ->
-     fail ; (class_@CLASS@ == class_BD_Shape_int8_t -> fail ; true))
+     fail ; true)
   ).
 
 ')
@@ -803,27 +814,17 @@ m4_define(`ppl_@CLASS@_bounds_from_@ABOVEBELOW@_code',
 `
 ppl_@CLASS@_bounds_from_@ABOVEBELOW@_2_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
-   TEST_DATA \= negative_unit_singleton,
+   choose_maxmin_test(TEST_DATA, Space_Dim),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ((
-       class_@DISJUNCT@ \= class_Grid,
-       ppl_bounds_test_data(TEST_DATA, @CONSTRAINER@s, LE,
-                           @ABOVEBELOW@, true))
+     ppl_represented_test_data(ppl_@CLASS@, TEST_DATA, REPRESENTED_TEST_DATA),
+     ppl_bounds_test_data(REPRESENTED_TEST_DATA, @CONSTRAINER@, LE,
+                          @ABOVEBELOW@, Expected),
+     (Expected == true
      ->
        ppl_@CLASS@_bounds_from_@ABOVEBELOW@(PS, LE)
      ;
-       true
-     ),
-     ((
-       class_@DISJUNCT@ \= class_Grid,
-       ppl_bounds_test_data(TEST_DATA, @CONSTRAINER@s, LE1,
-                           @ABOVEBELOW@, false))
-     ->
-       \+ ppl_@CLASS@_bounds_from_@ABOVEBELOW@(PS, LE1)
-     ;
-       true
+       \+ ppl_@CLASS@_bounds_from_@ABOVEBELOW@(PS, LE)
      ),
      ppl_@CLASS@_OK(PS),
      ppl_delete_@CLASS@(PS)
@@ -837,7 +838,7 @@ m4_define(`ppl_@CLASS@_has_@UPPERLOWER@_bound_code',
 `
 ppl_@CLASS@_has_@UPPERLOWER@_bound_5_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
+   choose_box_bound_test(TEST_DATA, Space_Dim),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      ((
@@ -847,8 +848,16 @@ ppl_@CLASS@_has_@UPPERLOWER@_bound_5_test :-
       ) ->
        true
      ;
-       make_vars(Space_Dim, [Var| _Var_List]),
-       (ppl_@CLASS@_has_@UPPERLOWER@_bound(PS, Var, _, _, _) -> true ; true)
+       ppl_box_bound_test_data(ppl_@CLASS@, TEST_DATA, @UPPERLOWER@,
+                               Var, Expected_N, Expected_D, Expected_Closed,
+                               Success),
+       (Success == true
+       ->
+         ppl_@CLASS@_has_@UPPERLOWER@_bound(PS, Var, N, D, Closed),
+         N == Expected_N, D == Expected_D, Closed == Expected_Closed
+       ;
+         \+ ppl_@CLASS@_has_@UPPERLOWER@_bound(PS, Var, _, _, _)
+       )
      ),
      ppl_@CLASS@_OK(PS),
      ppl_delete_@CLASS@(PS)
@@ -1110,7 +1119,7 @@ m4_ifelse(m4_current_group, pointset_powerset,`dnl
 
 m4_define(`ppl_@CLASS@_simplify_using_context_assign_code',
 `
-ppl_@CLASS@_simplify_using_context_assign_2_test :-
+ppl_@CLASS@_simplify_using_context_assign_3_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (
@@ -1134,14 +1143,34 @@ ppl_@CLASS@_simplify_using_context_assign_2_test :-
 m4_define(`ppl_@CLASS@_@AFFIMAGE@_code',
 `ppl_@CLASS@_@AFFIMAGE@_4_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
+   choose_maxmin_test(TEST_DATA, Space_Dim),
    Space_Dim > 0,
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS_Copy, Space_Dim),
      make_vars(Space_Dim, [Var| _Var_List]),
-     ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var + 5, 1),
-     ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var - 5, 1),
+     % Unsigned evaluation of negative constants may lose a lower bound.
+     (@AFFIMAGE@ == affine_image
+     ->
+       ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var + 5, 1),
+       ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var - 5, 1)
+     ;
+       ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var - 5, 1),
+       ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var + 5, 1)
+     ),
+     (ppl_unsigned_box_class(ppl_@CLASS@)
+     ->
+       ppl_unsigned_translation_constraints(ppl_@CLASS@, TEST_DATA, Constraints),
+       clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Space_Dim,
+                                                         universe, Expected),
+       ppl_@CLASS@_refine_with_constraints(Expected, Constraints),
+       ppl_@CLASS@_contains_@CLASS@(PS, PS_Copy),
+       ppl_@CLASS@_contains_@CLASS@(Expected, PS),
+       ppl_delete_@CLASS@(Expected)
+     ;
+       ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy)
+     ),
+     clean_ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, Scale_Copy),
      (@AFFIMAGE@ == affine_image
      ->
        ppl_@CLASS@_@AFFIMAGE@(PS, Var, 2*Var, 1),
@@ -1150,19 +1179,71 @@ m4_define(`ppl_@CLASS@_@AFFIMAGE@_code',
        ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var, 2),
        ppl_@CLASS@_@AFFIMAGE@(PS, Var, 2*Var, 1)
      ),
-dnl  FIXME: This fails with Uint??_Box domains for many of the tests
-dnl      (predicate_exists(ppl_@CLASS@_equals_@CLASS@)
-dnl      ->
-dnl        ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy)
-dnl      ;
-dnl        true
-dnl      ),
+     (ppl_affine_roundtrip_envelope(ppl_@CLASS@, TEST_DATA, Scale_Constraints)
+     ->
+       clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Space_Dim,
+                                                         universe, Scale_Envelope),
+       ppl_@CLASS@_refine_with_constraints(Scale_Envelope, Scale_Constraints),
+       ppl_@CLASS@_contains_@CLASS@(PS, Scale_Copy),
+       ppl_@CLASS@_contains_@CLASS@(Scale_Envelope, PS),
+       ppl_delete_@CLASS@(Scale_Envelope)
+     ;
+       ppl_@CLASS@_equals_@CLASS@(PS, Scale_Copy)
+     ),
      ppl_@CLASS@_OK(PS),
      ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PS_Copy)
-   ->
-     fail ; true)
- ).
+     ppl_delete_@CLASS@(PS_Copy),
+     ppl_delete_@CLASS@(Scale_Copy)
+   -> fail ; true)
+  ).
+
+% Independent singleton expectations test a nontrivial denominator and
+% rounding of 1/2 to the closed unit interval in integral storage.
+ppl_@CLASS@_@AFFIMAGE@_4_test :-
+  (
+   ppl_affine_singleton_test_data(@AFFIMAGE@, Var, Expr, Denom, Constraints),
+   (
+     ppl_@TOPOLOGY@@CLASS@_build_test_object(positive_unit_singleton, PS, 1),
+     clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(1, universe, Expected),
+     ppl_@CLASS@_refine_with_constraints(Expected, Constraints),
+     ppl_@CLASS@_@AFFIMAGE@(PS, Var, Expr, Denom),
+     (ppl_affine_singleton_envelope(ppl_@CLASS@, Constraints, Envelope_Constraints)
+     ->
+       clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(1, universe, Envelope),
+       ppl_@CLASS@_refine_with_constraints(Envelope, Envelope_Constraints),
+       ppl_@CLASS@_contains_@CLASS@(PS, Expected),
+       ppl_@CLASS@_contains_@CLASS@(Envelope, PS),
+       ppl_delete_@CLASS@(Envelope)
+     ;
+       ppl_@CLASS@_equals_@CLASS@(PS, Expected)
+     ),
+     ppl_@CLASS@_OK(PS),
+     ppl_delete_@CLASS@(PS),
+     ppl_delete_@CLASS@(Expected)
+   -> fail ; true)
+  ).
+
+% Preserve the original unsigned preimage precision-loss scenario using
+% a rounded half-line envelope instead of an exact-inverse claim.
+ppl_@CLASS@_@AFFIMAGE@_4_test :-
+  (
+   ppl_unsigned_box_class(ppl_@CLASS@), @AFFIMAGE@ == affine_preimage,
+   (
+     ppl_@TOPOLOGY@@CLASS@_build_test_object(positive_unit_singleton, PS, 1),
+     ppl_@TOPOLOGY@@CLASS@_build_test_object(positive_unit_singleton, Original, 1),
+     clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(1, universe, Expected),
+     make_vars(1, [Var]),
+     ppl_@CLASS@_refine_with_constraints(Expected, [Var =< 6]),
+     ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var + 5, 1),
+     ppl_@CLASS@_@AFFIMAGE@(PS, Var, Var - 5, 1),
+     ppl_@CLASS@_contains_@CLASS@(PS, Original),
+     ppl_@CLASS@_contains_@CLASS@(Expected, PS),
+     ppl_@CLASS@_OK(PS),
+     ppl_delete_@CLASS@(PS),
+     ppl_delete_@CLASS@(Original),
+     ppl_delete_@CLASS@(Expected)
+   -> fail ; true)
+  ).
 
 ')
 
@@ -1371,7 +1452,7 @@ ppl_@CLASS@_BHZ03_@DISJUNCT_TOPOLOGY@@DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_
 
 m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code',
 `
-ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_test :-
+ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_3_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (
@@ -1391,7 +1472,7 @@ ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_test :-
 
 m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_EXTRAPOLATION@_extrapolation_assign_code',
 `
-ppl_@CLASS@_BGP99_@DISJUNCT_EXTRAPOLATION@_extrapolation_assign_test :-
+ppl_@CLASS@_BGP99_@DISJUNCT_EXTRAPOLATION@_extrapolation_assign_3_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (
@@ -1411,7 +1492,7 @@ ppl_@CLASS@_BGP99_@DISJUNCT_EXTRAPOLATION@_extrapolation_assign_test :-
 
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
 `
-ppl_@CLASS@_@LIMITEDBOUNDED@_@EXTRAPOLATION@_extrapolation_assign_3_test :-
+ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_3_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Dim),
    Dim > 0,
@@ -1831,7 +1912,7 @@ ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_test :-
 m4_define(
   `ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `
-ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_2_test :-
+ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_3_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (
@@ -1883,7 +1964,7 @@ ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_test :-
 m4_define(
   `ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `
-ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_2_test :-
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_3_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (

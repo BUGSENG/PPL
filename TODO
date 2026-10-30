@@ -17,8 +17,6 @@ the current implementation, requirements and tests before starting work.
 - Review and document the guarantees and remaining restrictions of
   --enable-thread-safe; extend concurrency tests where coverage is missing.
 - Modify the Makefile.am's to extend silent mode to our own rules.
-- Review the disabled bounded-box affine round-trip assertion, separating
-  exactly representable cases from precision loss and overflow.
 - Audit Java's unused signal-timeout watcher scaffolding for removal while
   preserving the unsupported signal-timeout API and deterministic timeouts.
 - Report and propagate unexpected exceptions in the OCaml timeout tests

@@ -34,6 +34,7 @@ schedule.clpq
 CLPQ_TESTS = $(CLPQ_TESTS_NONSTRICT) $(CLPQ_TESTS_STRICT)
 
 EXTRA_DIST = \
+check_test_bodies.awk check_test_bodies_test \
 clpq.pl script_clpq \
 clpq2.pl script_clpq2 script_clpq2_int8 \
 $(CLPQ_TESTS) \
@@ -53,7 +54,11 @@ expected_clpq_int32_a expected_clpq2_int32_a expected_pchk_int32_a \
 expected_clpq_int64_a expected_clpq2_int64_a expected_pchk_int64_a \
 expected_pgt
 
-check-local: ppl_prolog_generated_test.stamp
+check-local: ppl_prolog_generated_test.stamp check-generated-test-bodies
+
+.PHONY: check-generated-test-bodies
+check-generated-test-bodies:
+	$(SHELL) $(srcdir)/check_test_bodies_test "$(AWK)" $(srcdir)/check_test_bodies.awk
 
 interface_generator_dependencies = \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
@@ -64,13 +69,15 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ../ppl_interface_generator_prolog_systems.m4 \
 ../ppl_interface_generator_prolog_procedure_generators.m4 \
 ppl_interface_generator_prolog_generated_test_pl.m4 \
-ppl_interface_generator_prolog_generated_test_pl_code.m4
+ppl_interface_generator_prolog_generated_test_pl_code.m4 \
+check_test_bodies.awk
 
 ppl_prolog_generated_test.stamp: $(interface_generator_dependencies)
 	$(M4) --prefix-builtin -I../.. \
 		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
 		$(srcdir)/ppl_interface_generator_prolog_generated_test_pl.m4 \
 			> ppl_prolog_generated_test_blob
+	$(AWK) -f $(srcdir)/check_test_bodies.awk ppl_prolog_generated_test_blob >&2
 	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_prolog_generated_test_blob
 	$(top_srcdir)/utils/cm_splitter.sh ./ppl_prolog_generated_test_blob
 	rm -f ppl_prolog_generated_test_blob

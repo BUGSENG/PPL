@@ -194,6 +194,8 @@ for selection in none Grid powersets; do
   done
   generator=Prolog/tests/ppl_interface_generator_prolog_generated_test_pl.m4
   generate_checked "$source_dir/interfaces/$generator"
+  awk -f "$source_dir/interfaces/Prolog/tests/check_test_bodies.awk" \
+    "$case_dir/output" >&2
   check_prolog_ranking_dependencies
   echo "Generator capabilities: $selection passed"
 done

@@ -83,6 +83,10 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  Fixed Prolog Grid approximate_partition output unification and result
+   ownership.  Returned objects are registered for validation and deletion;
+   temporary results are released when output unification fails.
+
 o  The ppl_lpsol demo now suppresses GLPK's MPS-reader messages at
    verbosity zero in assertions-enabled builds, while still reporting
    input-file failures.
