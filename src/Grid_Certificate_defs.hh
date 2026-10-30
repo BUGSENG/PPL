@@ -54,6 +54,11 @@ public:
   /*! @satisfies PPL-SPEC-001311 */
   Grid_Certificate(const Grid_Certificate& y);
 
+  //! Copy assignment.
+  /*! @satisfies PPL-SPEC-001311 */
+  Grid_Certificate&
+  operator=(const Grid_Certificate&) = default;
+
   //! Destructor.
   /*! @satisfies PPL-SPEC-001311 */
   ~Grid_Certificate();

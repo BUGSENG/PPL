@@ -1860,3 +1860,7 @@ TESTS += intervalinactivearithmetic1
 check_PROGRAMS += intervalinactivearithmetic1
 intervalinactivearithmetic1_SOURCES = intervalinactivearithmetic1.cc
 intervalinactivearithmetic1_LDADD = $(fpu1_LDADD)
+TESTS += gridcertificateassignment1
+check_PROGRAMS += gridcertificateassignment1
+gridcertificateassignment1_SOURCES = gridcertificateassignment1.cc
+gridcertificateassignment1_LDADD = $(fpu1_LDADD)
