@@ -31,101 +31,118 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 template <typename T>
-mpz_class exact_integer(T value) {
+mpz_class
+exact_integer(T value) {
   // Decimal construction avoids platform-dependent GMP overload widths.
   return mpz_class(std::to_string(value));
 }
 
 template <typename T>
-bool product_overflow(bool negative) {
+bool
+product_overflow(bool negative) {
   using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
-  const T limit = negative ? std::numeric_limits<T>::min()
-                           : std::numeric_limits<T>::max();
+  const T limit =
+    negative ? std::numeric_limits<T>::min() : std::numeric_limits<T>::max();
   const T x_value = static_cast<T>(limit / 2);
   const T y_value = 3;
   const T initial = static_cast<T>(negative ? -1 : 1);
   Number x, y;
-  if (assign_r(x, x_value, ROUND_NOT_NEEDED) != V_EQ
-      || assign_r(y, y_value, ROUND_NOT_NEEDED) != V_EQ)
+  if (assign_r(x, x_value, ROUND_NOT_NEEDED) != V_EQ ||
+      assign_r(y, y_value, ROUND_NOT_NEEDED) != V_EQ) {
     return false;
-  const mpz_class exact = exact_integer(initial)
-    + exact_integer(x_value)*exact_integer(y_value);
+  }
+  const mpz_class exact =
+    exact_integer(initial) + exact_integer(x_value) * exact_integer(y_value);
   const mpz_class minimum = exact_integer(std::numeric_limits<T>::min());
   const mpz_class maximum = exact_integer(std::numeric_limits<T>::max());
-  if (negative ? exact >= minimum : exact <= maximum)
+  if (negative ? exact >= minimum : exact <= maximum) {
     return false;
+  }
   for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
     Number result;
-    if (assign_r(result, initial, ROUND_NOT_NEEDED) != V_EQ)
+    if (assign_r(result, initial, ROUND_NOT_NEEDED) != V_EQ) {
       return false;
+    }
     const Result status = add_mul_assign_r(result, x, y, direction);
-    const bool finite_saturation = negative ? direction == ROUND_UP
-                                            : direction == ROUND_DOWN;
+    const bool finite_saturation =
+      negative ? direction == ROUND_UP : direction == ROUND_DOWN;
     if (finite_saturation) {
       const Result expected = negative ? V_LT_INF : V_GT_SUP;
-      if (status != expected || result.raw_value() != limit)
+      if (status != expected || result.raw_value() != limit) {
         return false;
+      }
       const mpz_class bound = exact_integer(result.raw_value());
-      if (negative ? exact >= bound : exact <= bound)
+      if (negative ? exact >= bound : exact <= bound) {
         return false;
-    }
-    else {
+      }
+    } else {
       // A finite-only integer has no outward representable result. Its
       // payload is unspecified and must not be read before restoration.
-      const Result expected = (negative ? V_GT_MINUS_INFINITY
-                                         : V_LT_PLUS_INFINITY)
-        | V_UNREPRESENTABLE;
-      if (status != expected)
+      const Result expected =
+        (negative ? V_GT_MINUS_INFINITY : V_LT_PLUS_INFINITY) |
+        V_UNREPRESENTABLE;
+      if (status != expected) {
         return false;
+      }
     }
-    if (x.raw_value() != x_value || y.raw_value() != y_value
-        || assign_r(result, T(7), ROUND_NOT_NEEDED) != V_EQ
-        || add_mul_assign_r(result, T(2), T(3), ROUND_NOT_NEEDED) != V_EQ
-        || result.raw_value() != 13)
+    if (x.raw_value() != x_value || y.raw_value() != y_value ||
+        assign_r(result, T(7), ROUND_NOT_NEEDED) != V_EQ ||
+        add_mul_assign_r(result, T(2), T(3), ROUND_NOT_NEEDED) != V_EQ ||
+        result.raw_value() != 13) {
       return false;
+    }
   }
   return true;
 }
 
 template <typename T>
-bool positive_product_overflow() {
+bool
+positive_product_overflow() {
   return product_overflow<T>(false);
 }
 
 template <typename T>
-bool negative_product_overflow() {
+bool
+negative_product_overflow() {
   return product_overflow<T>(true);
 }
 
-bool signed_negative_accumulated_overflow() {
-  return negative_product_overflow<signed char>()
-    && negative_product_overflow<short>()
-    && negative_product_overflow<int>()
-    && negative_product_overflow<long>()
-    && negative_product_overflow<long long>();
+bool
+signed_negative_accumulated_overflow() {
+  return negative_product_overflow<signed char>() &&
+         negative_product_overflow<short>() &&
+         negative_product_overflow<int>() &&
+         negative_product_overflow<long>() &&
+         negative_product_overflow<long long>();
 }
-bool signed_positive_accumulated_overflow() {
-  return positive_product_overflow<signed char>()
-    && positive_product_overflow<short>()
-    && positive_product_overflow<int>()
-    && positive_product_overflow<long>()
-    && positive_product_overflow<long long>();
+
+bool
+signed_positive_accumulated_overflow() {
+  return positive_product_overflow<signed char>() &&
+         positive_product_overflow<short>() &&
+         positive_product_overflow<int>() &&
+         positive_product_overflow<long>() &&
+         positive_product_overflow<long long>();
 }
-bool unsigned_positive_accumulated_overflow() {
-  return positive_product_overflow<unsigned char>()
-    && positive_product_overflow<unsigned short>()
-    && positive_product_overflow<unsigned int>()
-    && positive_product_overflow<unsigned long>()
-    && positive_product_overflow<unsigned long long>();
+
+bool
+unsigned_positive_accumulated_overflow() {
+  return positive_product_overflow<unsigned char>() &&
+         positive_product_overflow<unsigned short>() &&
+         positive_product_overflow<unsigned int>() &&
+         positive_product_overflow<unsigned long>() &&
+         positive_product_overflow<unsigned long long>();
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 template <typename To, typename From>
-bool truncating_conversion() {
+bool
+truncating_conversion() {
   using Number = Checked_Number<To, Check_Overflow_Policy<To>>;
   for (int numerator : {-251, -15, -1, 0, 1, 15, 251}) {
-    if (!std::numeric_limits<To>::is_signed && numerator < 0)
+    if (!std::numeric_limits<To>::is_signed && numerator < 0) {
       continue;
+    }
     // These dyadic values and the conversion are within every tested range.
     const From source = static_cast<From>(numerator) / From(8);
     const From snapshot = source;
@@ -134,41 +151,48 @@ bool truncating_conversion() {
     mpz_tdiv_q(expected.get_mpz_t(), n.get_mpz_t(), d.get_mpz_t());
     Number result;
     const Result status = assign_r(result, source, ROUND_IGNORE);
-    if (status != V_LGE || exact_integer(result.raw_value()) != expected
-        || source != snapshot)
+    if (status != V_LGE || exact_integer(result.raw_value()) != expected ||
+        source != snapshot) {
       return false;
+    }
     // The lazy relation may contain several possibilities; it must include
     // the true relation between the exact dyadic source and its truncation.
     mpq_class exact(n, d);
     exact.canonicalize();
-    const Result_Relation truth = exact < expected ? VR_LT
-      : exact > expected ? VR_GT : VR_EQ;
-    if ((result_relation(status) & truth) == 0)
+    const Result_Relation truth = exact < expected   ? VR_LT
+                                  : exact > expected ? VR_GT
+                                                     : VR_EQ;
+    if ((result_relation(status) & truth) == 0) {
       return false;
+    }
   }
   return true;
 }
 
 template <typename From>
-bool signed_conversion_family() {
-  return truncating_conversion<signed char, From>()
-    && truncating_conversion<short, From>()
-    && truncating_conversion<int, From>()
-    && truncating_conversion<long, From>()
-    && truncating_conversion<long long, From>();
+bool
+signed_conversion_family() {
+  return truncating_conversion<signed char, From>() &&
+         truncating_conversion<short, From>() &&
+         truncating_conversion<int, From>() &&
+         truncating_conversion<long, From>() &&
+         truncating_conversion<long long, From>();
 }
 
 template <typename From>
-bool unsigned_conversion_family() {
-  return truncating_conversion<unsigned char, From>()
-    && truncating_conversion<unsigned short, From>()
-    && truncating_conversion<unsigned int, From>()
-    && truncating_conversion<unsigned long, From>()
-    && truncating_conversion<unsigned long long, From>();
+bool
+unsigned_conversion_family() {
+  return truncating_conversion<unsigned char, From>() &&
+         truncating_conversion<unsigned short, From>() &&
+         truncating_conversion<unsigned int, From>() &&
+         truncating_conversion<unsigned long, From>() &&
+         truncating_conversion<unsigned long long, From>();
 }
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 
-bool signed_truncating_native_conversion() {
+bool
+signed_truncating_native_conversion() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = signed_conversion_family<float>() && ok;
@@ -181,7 +205,9 @@ bool signed_truncating_native_conversion() {
 #endif // PPL_SUPPORTED_LONG_DOUBLE
   return ok;
 }
-bool unsigned_truncating_native_conversion() {
+
+bool
+unsigned_truncating_native_conversion() {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = unsigned_conversion_family<float>() && ok;
@@ -196,66 +222,77 @@ bool unsigned_truncating_native_conversion() {
 }
 
 template <typename T>
-bool unsigned_modulus_identity() {
+bool
+unsigned_modulus_identity() {
   using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
   const unsigned width = std::numeric_limits<T>::digits;
-  for (T value : {T(0), T(1), T(std::numeric_limits<T>::max()/2),
-                   std::numeric_limits<T>::max()}) {
+  for (T value : {T(0), T(1), T(std::numeric_limits<T>::max() / 2),
+                  std::numeric_limits<T>::max()}) {
     Number source;
-    if (assign_r(source, value, ROUND_NOT_NEEDED) != V_EQ)
+    if (assign_r(source, value, ROUND_NOT_NEEDED) != V_EQ) {
       return false;
+    }
     const mpz_class exact = exact_integer(value);
-    for (unsigned exponent : {width, width+1, width+7}) {
+    for (unsigned exponent : {width, width + 1, width + 7}) {
       mpz_class modulus(1), expected;
       modulus <<= exponent;
       mpz_mod(expected.get_mpz_t(), exact.get_mpz_t(), modulus.get_mpz_t());
       Number result;
-      if (umod_2exp_assign_r(result, source, exponent, ROUND_NOT_NEEDED) != V_EQ
-          || exact_integer(result.raw_value()) != expected
-          || source.raw_value() != value)
+      if (umod_2exp_assign_r(result, source, exponent, ROUND_NOT_NEEDED) !=
+            V_EQ ||
+          exact_integer(result.raw_value()) != expected ||
+          source.raw_value() != value) {
         return false;
+      }
       Number in_place(source);
       if (umod_2exp_assign_r(in_place, in_place, exponent,
-                             ROUND_NOT_NEEDED) != V_EQ
-          || exact_integer(in_place.raw_value()) != expected)
+                             ROUND_NOT_NEEDED) != V_EQ ||
+          exact_integer(in_place.raw_value()) != expected) {
         return false;
+      }
     }
   }
   return true;
 }
 
-bool unsigned_full_width_modulus() {
-  return unsigned_modulus_identity<unsigned char>()
-    && unsigned_modulus_identity<unsigned short>()
-    && unsigned_modulus_identity<unsigned int>()
-    && unsigned_modulus_identity<unsigned long>()
-    && unsigned_modulus_identity<unsigned long long>();
+bool
+unsigned_full_width_modulus() {
+  return unsigned_modulus_identity<unsigned char>() &&
+         unsigned_modulus_identity<unsigned short>() &&
+         unsigned_modulus_identity<unsigned int>() &&
+         unsigned_modulus_identity<unsigned long>() &&
+         unsigned_modulus_identity<unsigned long long>();
 }
 
 // The raw native interface uses the production transparent policy. All
 // literals and results below fit even the smallest supported native integer;
 // unchecked arithmetic is never asked to overflow or divide by zero.
 template <typename Raw, unsigned Operation>
-bool transparent_binary_native_cells() {
+bool
+transparent_binary_native_cells() {
   const int lower = std::numeric_limits<Raw>::is_signed ? -5 : 0;
   for (int x = lower; x <= 10; ++x) {
     for (int y = lower; y <= 10; ++y) {
-      if (Operation == 1 && !std::numeric_limits<Raw>::is_signed && x < y)
+      if (Operation == 1 && !std::numeric_limits<Raw>::is_signed && x < y) {
         continue;
-      const int exact = Operation == 0 ? x+y : Operation == 1 ? x-y : x*y;
+      }
+      const int exact = Operation == 0   ? x + y
+                        : Operation == 1 ? x - y
+                                         : x * y;
       for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
         for (unsigned alias = 0; alias != 3; ++alias) {
           Raw left = static_cast<Raw>(x), right = static_cast<Raw>(y);
           Raw separate = Raw(17);
           Raw& output = alias == 1 ? left : alias == 2 ? right : separate;
-          const Result status = Operation == 0
-            ? add_assign_r(output, left, right, direction)
+          const Result status =
+            Operation == 0   ? add_assign_r(output, left, right, direction)
             : Operation == 1 ? sub_assign_r(output, left, right, direction)
                              : mul_assign_r(output, left, right, direction);
-          if (status != V_EQ || exact_integer(output) != exact
-              || (alias != 1 && exact_integer(left) != x)
-              || (alias != 2 && exact_integer(right) != y))
+          if (status != V_EQ || exact_integer(output) != exact ||
+              (alias != 1 && exact_integer(left) != x) ||
+              (alias != 2 && exact_integer(right) != y)) {
             return false;
+          }
         }
       }
     }
@@ -264,116 +301,153 @@ bool transparent_binary_native_cells() {
 }
 
 template <unsigned Operation>
-bool transparent_signed_binary_family() {
-  return transparent_binary_native_cells<signed char, Operation>()
-    && transparent_binary_native_cells<short, Operation>()
-    && transparent_binary_native_cells<int, Operation>()
-    && transparent_binary_native_cells<long, Operation>()
-    && transparent_binary_native_cells<long long, Operation>();
-}
-template <unsigned Operation>
-bool transparent_unsigned_binary_family() {
-  return transparent_binary_native_cells<unsigned char, Operation>()
-    && transparent_binary_native_cells<unsigned short, Operation>()
-    && transparent_binary_native_cells<unsigned int, Operation>()
-    && transparent_binary_native_cells<unsigned long, Operation>()
-    && transparent_binary_native_cells<unsigned long long, Operation>();
+bool
+transparent_signed_binary_family() {
+  return transparent_binary_native_cells<signed char, Operation>() &&
+         transparent_binary_native_cells<short, Operation>() &&
+         transparent_binary_native_cells<int, Operation>() &&
+         transparent_binary_native_cells<long, Operation>() &&
+         transparent_binary_native_cells<long long, Operation>();
 }
 
-bool transparent_signed_addition_preserves_alias_and_source_contracts() {
+template <unsigned Operation>
+bool
+transparent_unsigned_binary_family() {
+  return transparent_binary_native_cells<unsigned char, Operation>() &&
+         transparent_binary_native_cells<unsigned short, Operation>() &&
+         transparent_binary_native_cells<unsigned int, Operation>() &&
+         transparent_binary_native_cells<unsigned long, Operation>() &&
+         transparent_binary_native_cells<unsigned long long, Operation>();
+}
+
+bool
+transparent_signed_addition_preserves_alias_and_source_contracts() {
   return transparent_signed_binary_family<0>();
 }
-bool transparent_signed_subtraction_preserves_alias_and_source_contracts() {
+
+bool
+transparent_signed_subtraction_preserves_alias_and_source_contracts() {
   return transparent_signed_binary_family<1>();
 }
-bool transparent_signed_multiplication_preserves_alias_and_source_contracts() {
+
+bool
+transparent_signed_multiplication_preserves_alias_and_source_contracts() {
   return transparent_signed_binary_family<2>();
 }
-bool transparent_unsigned_addition_preserves_alias_and_source_contracts() {
+
+bool
+transparent_unsigned_addition_preserves_alias_and_source_contracts() {
   return transparent_unsigned_binary_family<0>();
 }
-bool transparent_unsigned_subtraction_preserves_alias_and_source_contracts() {
+
+bool
+transparent_unsigned_subtraction_preserves_alias_and_source_contracts() {
   return transparent_unsigned_binary_family<1>();
 }
-bool transparent_unsigned_multiplication_preserves_alias_and_source_contracts() {
+
+bool
+transparent_unsigned_multiplication_preserves_alias_and_source_contracts() {
   return transparent_unsigned_binary_family<2>();
 }
 
 template <typename Raw, bool Absolute>
-bool transparent_unary_native_cells() {
+bool
+transparent_unary_native_cells() {
   for (int x = -17; x <= 17; ++x) {
     const int exact = Absolute && x >= 0 ? x : -x;
     for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
       const Raw source = static_cast<Raw>(x);
       Raw output = Raw(19), alias = source;
-      const Result status = Absolute ? abs_assign_r(output, source, direction)
-                                     : neg_assign_r(output, source, direction);
-      const Result in_place = Absolute ? abs_assign_r(alias, alias, direction)
-                                       : neg_assign_r(alias, alias, direction);
-      if (status != V_EQ || in_place != V_EQ || exact_integer(output) != exact
-          || exact_integer(alias) != exact || exact_integer(source) != x)
+      const Result status = Absolute
+                              ? abs_assign_r(output, source, direction)
+                              : neg_assign_r(output, source, direction);
+      const Result in_place = Absolute
+                                ? abs_assign_r(alias, alias, direction)
+                                : neg_assign_r(alias, alias, direction);
+      if (status != V_EQ || in_place != V_EQ ||
+          exact_integer(output) != exact || exact_integer(alias) != exact ||
+          exact_integer(source) != x) {
         return false;
+      }
     }
   }
   return true;
 }
+
 template <bool Absolute>
-bool transparent_signed_unary_family() {
-  return transparent_unary_native_cells<signed char, Absolute>()
-    && transparent_unary_native_cells<short, Absolute>()
-    && transparent_unary_native_cells<int, Absolute>()
-    && transparent_unary_native_cells<long, Absolute>()
-    && transparent_unary_native_cells<long long, Absolute>();
+bool
+transparent_signed_unary_family() {
+  return transparent_unary_native_cells<signed char, Absolute>() &&
+         transparent_unary_native_cells<short, Absolute>() &&
+         transparent_unary_native_cells<int, Absolute>() &&
+         transparent_unary_native_cells<long, Absolute>() &&
+         transparent_unary_native_cells<long long, Absolute>();
 }
-bool transparent_signed_negation_preserves_exact_values_and_aliases() {
+
+bool
+transparent_signed_negation_preserves_exact_values_and_aliases() {
   return transparent_signed_unary_family<false>();
 }
-bool transparent_signed_absolute_value_preserves_exact_values_and_aliases() {
+
+bool
+transparent_signed_absolute_value_preserves_exact_values_and_aliases() {
   return transparent_signed_unary_family<true>();
 }
 
 template <typename Raw>
-bool transparent_quotient_remainder_native_cells() {
+bool
+transparent_quotient_remainder_native_cells() {
   const int lower = std::numeric_limits<Raw>::is_signed ? -10 : 0;
   for (int x = lower; x <= 10; ++x) {
     for (int y = lower; y <= 10; ++y) {
-      if (y == 0) continue;
+      if (y == 0) {
+        continue;
+      }
       // C++ integer quotient truncates toward zero and the remainder has
       // the numerator's sign. The bounded int oracle cannot overflow.
-      const int quotient = x/y, remainder = x%y;
+      const int quotient = x / y, remainder = x % y;
       for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
         for (unsigned alias = 0; alias != 3; ++alias) {
           Raw left = static_cast<Raw>(x), right = static_cast<Raw>(y);
           Raw separate = Raw(19);
           Raw& output = alias == 1 ? left : alias == 2 ? right : separate;
-          if (idiv_assign_r(output, left, right, direction) != V_EQ
-              || exact_integer(output) != quotient
-              || (alias != 1 && exact_integer(left) != x)
-              || (alias != 2 && exact_integer(right) != y)) return false;
-          left = static_cast<Raw>(x); right = static_cast<Raw>(y);
-          if (rem_assign_r(output, left, right, direction) != V_EQ
-              || exact_integer(output) != remainder
-              || (alias != 1 && exact_integer(left) != x)
-              || (alias != 2 && exact_integer(right) != y)) return false;
+          if (idiv_assign_r(output, left, right, direction) != V_EQ ||
+              exact_integer(output) != quotient ||
+              (alias != 1 && exact_integer(left) != x) ||
+              (alias != 2 && exact_integer(right) != y)) {
+            return false;
+          }
+          left = static_cast<Raw>(x);
+          right = static_cast<Raw>(y);
+          if (rem_assign_r(output, left, right, direction) != V_EQ ||
+              exact_integer(output) != remainder ||
+              (alias != 1 && exact_integer(left) != x) ||
+              (alias != 2 && exact_integer(right) != y)) {
+            return false;
+          }
         }
       }
     }
   }
   return true;
 }
-bool transparent_signed_quotients_and_remainders_preserve_literal_identities() {
-  return transparent_quotient_remainder_native_cells<signed char>()
-    && transparent_quotient_remainder_native_cells<short>()
-    && transparent_quotient_remainder_native_cells<int>()
-    && transparent_quotient_remainder_native_cells<long>()
-    && transparent_quotient_remainder_native_cells<long long>();
+
+bool
+transparent_signed_quotients_and_remainders_preserve_literal_identities() {
+  return transparent_quotient_remainder_native_cells<signed char>() &&
+         transparent_quotient_remainder_native_cells<short>() &&
+         transparent_quotient_remainder_native_cells<int>() &&
+         transparent_quotient_remainder_native_cells<long>() &&
+         transparent_quotient_remainder_native_cells<long long>();
 }
-bool transparent_unsigned_quotients_and_remainders_preserve_literal_identities() {
-  return transparent_quotient_remainder_native_cells<unsigned char>()
-    && transparent_quotient_remainder_native_cells<unsigned short>()
-    && transparent_quotient_remainder_native_cells<unsigned int>()
-    && transparent_quotient_remainder_native_cells<unsigned long>()
-    && transparent_quotient_remainder_native_cells<unsigned long long>();
+
+bool
+transparent_unsigned_quotients_and_remainders_preserve_literal_identities() {
+  return transparent_quotient_remainder_native_cells<unsigned char>() &&
+         transparent_quotient_remainder_native_cells<unsigned short>() &&
+         transparent_quotient_remainder_native_cells<unsigned int>() &&
+         transparent_quotient_remainder_native_cells<unsigned long>() &&
+         transparent_quotient_remainder_native_cells<unsigned long long>();
 }
 
 } // namespace
@@ -388,23 +462,21 @@ gmp_integer_conversion_observation(const Number& result, Result status,
                                    const mpz_class& maximum,
                                    Rounding_Dir direction) {
   if (exact >= minimum && exact <= maximum) {
-    return status == V_EQ
-      && result_class(result.classify()) == VC_NORMAL
-      && exact_integer(result.raw_value()) == exact;
+    return status == V_EQ && result_class(result.classify()) == VC_NORMAL &&
+           exact_integer(result.raw_value()) == exact;
   }
   const bool negative = exact < minimum;
   const bool inward = negative ? round_up(direction) : round_down(direction);
   if (inward) {
-    return status == (negative ? V_LT_INF : V_GT_SUP)
-      && result_class(result.classify()) == VC_NORMAL
-      && exact_integer(result.raw_value()) == (negative ? minimum : maximum);
+    return status == (negative ? V_LT_INF : V_GT_SUP) &&
+           result_class(result.classify()) == VC_NORMAL &&
+           exact_integer(result.raw_value()) ==
+             (negative ? minimum : maximum);
   }
   const Result infinity = negative ? V_GT_MINUS_INFINITY : V_LT_PLUS_INFINITY;
   if constexpr (std::numeric_limits<Number>::has_infinity) {
-    return status == infinity
-      && infinity_sign(result) == (negative ? -1 : 1);
-  }
-  else {
+    return status == infinity && infinity_sign(result) == (negative ? -1 : 1);
+  } else {
     // An unrepresentable payload is not inspected before restoration.
     return status == (infinity | V_UNREPRESENTABLE);
   }
@@ -417,49 +489,64 @@ gmp_integer_conversion_cells(unsigned family) {
                                            Check_Overflow_Policy<T>>::type;
   using Number = Checked_Number<T, Policy>;
   using Source = Checked_Number<mpz_class, Extended_Number_Policy>;
-  const mpz_class minimum = exact_integer(std::numeric_limits<Number>::min().raw_value());
-  const mpz_class maximum = exact_integer(std::numeric_limits<Number>::max().raw_value());
+  const mpz_class minimum =
+    exact_integer(std::numeric_limits<Number>::min().raw_value());
+  const mpz_class maximum =
+    exact_integer(std::numeric_limits<Number>::max().raw_value());
   std::vector<mpz_class> inputs;
   if (family == 0) {
-    inputs = {mpz_class(0), mpz_class(1), mpz_class(17), minimum, minimum+1,
-              maximum-1, maximum};
+    inputs = {mpz_class(0), mpz_class(1), mpz_class(17), minimum,
+              minimum + 1,  maximum - 1,  maximum};
     // Neighboring limb powers exercise fitting and multi-limb source storage.
-    for (unsigned exponent : {1U, unsigned(sizeof(mp_limb_t)*CHAR_BIT),
+    for (unsigned exponent : {1U, unsigned(sizeof(mp_limb_t) * CHAR_BIT),
                               unsigned(std::numeric_limits<T>::digits)}) {
       const mpz_class power = mpz_class(1) << exponent;
-      for (const mpz_class& value : {mpz_class(power-1), power, mpz_class(power+1)}) {
-        if (value >= minimum && value <= maximum) inputs.push_back(value);
-        if (-value >= minimum && -value <= maximum) inputs.push_back(-value);
+      for (const mpz_class& value :
+           {mpz_class(power - 1), power, mpz_class(power + 1)}) {
+        if (value >= minimum && value <= maximum) {
+          inputs.push_back(value);
+        }
+        if (-value >= minimum && -value <= maximum) {
+          inputs.push_back(-value);
+        }
       }
     }
-  }
-  else if (family == 1) {
-    inputs = {minimum-1, minimum-2,
-              minimum-(mpz_class(1) << (std::numeric_limits<T>::digits+1))};
-  }
-  else {
-    inputs = {maximum+1, maximum+2, maximum+3,
-              maximum+(mpz_class(1) << (std::numeric_limits<T>::digits+1))};
+  } else if (family == 1) {
+    inputs = {minimum - 1, minimum - 2,
+              minimum -
+                (mpz_class(1) << (std::numeric_limits<T>::digits + 1))};
+  } else {
+    inputs = {maximum + 1, maximum + 2, maximum + 3,
+              maximum +
+                (mpz_class(1) << (std::numeric_limits<T>::digits + 1))};
   }
   for (const mpz_class& input : inputs) {
     Source checked_source;
-    if (assign_r(checked_source, input, ROUND_NOT_NEEDED) != V_EQ) return false;
+    if (assign_r(checked_source, input, ROUND_NOT_NEEDED) != V_EQ) {
+      return false;
+    }
     const mpz_class saved(input);
     for (Rounding_Dir direction : {ROUND_DOWN | ROUND_STRICT_RELATION,
                                    ROUND_UP | ROUND_STRICT_RELATION}) {
       Number result;
-      if (assign_r(result, T(7), ROUND_NOT_NEEDED) != V_EQ) return false;
+      if (assign_r(result, T(7), ROUND_NOT_NEEDED) != V_EQ) {
+        return false;
+      }
       const Result status = Extended_Source
-        ? assign_r(result, checked_source, direction)
-        : assign_r(result, input, direction);
+                              ? assign_r(result, checked_source, direction)
+                              : assign_r(result, input, direction);
       if (!gmp_integer_conversion_observation(result, status, input, minimum,
-                                               maximum, direction)
-          || input != saved || checked_source.raw_value() != saved
-          || result_class(checked_source.classify()) != VC_NORMAL) return false;
+                                              maximum, direction) ||
+          input != saved || checked_source.raw_value() != saved ||
+          result_class(checked_source.classify()) != VC_NORMAL) {
+        return false;
+      }
       // Restore before using any result that may have been unrepresentable.
-      if (assign_r(result, T(5), ROUND_NOT_NEEDED) != V_EQ
-          || add_assign_r(result, result, T(2), ROUND_NOT_NEEDED) != V_EQ
-          || result.raw_value() != T(7)) return false;
+      if (assign_r(result, T(5), ROUND_NOT_NEEDED) != V_EQ ||
+          add_assign_r(result, result, T(2), ROUND_NOT_NEEDED) != V_EQ ||
+          result.raw_value() != T(7)) {
+        return false;
+      }
     }
   }
   return true;
@@ -468,82 +555,99 @@ gmp_integer_conversion_cells(unsigned family) {
 template <bool Extended, bool Source, unsigned Family>
 bool
 signed_gmp_integer_conversion_family() {
-  return gmp_integer_conversion_cells<signed char, Extended, Source>(Family)
-    && gmp_integer_conversion_cells<short, Extended, Source>(Family)
-    && gmp_integer_conversion_cells<int, Extended, Source>(Family)
-    && gmp_integer_conversion_cells<long, Extended, Source>(Family)
-    && gmp_integer_conversion_cells<long long, Extended, Source>(Family);
+  return gmp_integer_conversion_cells<signed char, Extended, Source>(
+           Family) &&
+         gmp_integer_conversion_cells<short, Extended, Source>(Family) &&
+         gmp_integer_conversion_cells<int, Extended, Source>(Family) &&
+         gmp_integer_conversion_cells<long, Extended, Source>(Family) &&
+         gmp_integer_conversion_cells<long long, Extended, Source>(Family);
 }
 
 template <bool Extended, bool Source, unsigned Family>
 bool
 unsigned_gmp_integer_conversion_family() {
-  return gmp_integer_conversion_cells<unsigned char, Extended, Source>(Family)
-    && gmp_integer_conversion_cells<unsigned short, Extended, Source>(Family)
-    && gmp_integer_conversion_cells<unsigned int, Extended, Source>(Family)
-    && gmp_integer_conversion_cells<unsigned long, Extended, Source>(Family)
-    && gmp_integer_conversion_cells<unsigned long long, Extended, Source>(Family);
+  return gmp_integer_conversion_cells<unsigned char, Extended, Source>(
+           Family) &&
+         gmp_integer_conversion_cells<unsigned short, Extended, Source>(
+           Family) &&
+         gmp_integer_conversion_cells<unsigned int, Extended, Source>(
+           Family) &&
+         gmp_integer_conversion_cells<unsigned long, Extended, Source>(
+           Family) &&
+         gmp_integer_conversion_cells<unsigned long long, Extended, Source>(
+           Family);
 }
 
 bool
 signed_gmp_sources_preserve_finite_native_endpoints_and_limb_seams() {
-  return signed_gmp_integer_conversion_family<false, false, 0>()
-    && signed_gmp_integer_conversion_family<false, true, 0>();
+  return signed_gmp_integer_conversion_family<false, false, 0>() &&
+         signed_gmp_integer_conversion_family<false, true, 0>();
 }
+
 bool
 unsigned_gmp_sources_preserve_finite_native_endpoints_and_limb_seams() {
-  return unsigned_gmp_integer_conversion_family<false, false, 0>()
-    && unsigned_gmp_integer_conversion_family<false, true, 0>();
+  return unsigned_gmp_integer_conversion_family<false, false, 0>() &&
+         unsigned_gmp_integer_conversion_family<false, true, 0>();
 }
+
 bool
 signed_gmp_sources_respect_extended_destination_finite_endpoints() {
-  return signed_gmp_integer_conversion_family<true, false, 0>()
-    && signed_gmp_integer_conversion_family<true, true, 0>();
+  return signed_gmp_integer_conversion_family<true, false, 0>() &&
+         signed_gmp_integer_conversion_family<true, true, 0>();
 }
+
 bool
 unsigned_gmp_sources_respect_extended_destination_finite_endpoints() {
-  return unsigned_gmp_integer_conversion_family<true, false, 0>()
-    && unsigned_gmp_integer_conversion_family<true, true, 0>();
+  return unsigned_gmp_integer_conversion_family<true, false, 0>() &&
+         unsigned_gmp_integer_conversion_family<true, true, 0>();
 }
+
 bool
 negative_gmp_overflow_has_directed_finite_signed_bounds_and_recovery() {
-  return signed_gmp_integer_conversion_family<false, false, 1>()
-    && signed_gmp_integer_conversion_family<false, true, 1>();
+  return signed_gmp_integer_conversion_family<false, false, 1>() &&
+         signed_gmp_integer_conversion_family<false, true, 1>();
 }
+
 bool
 positive_gmp_overflow_has_directed_finite_signed_bounds_and_recovery() {
-  return signed_gmp_integer_conversion_family<false, false, 2>()
-    && signed_gmp_integer_conversion_family<false, true, 2>();
+  return signed_gmp_integer_conversion_family<false, false, 2>() &&
+         signed_gmp_integer_conversion_family<false, true, 2>();
 }
+
 bool
 negative_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery() {
-  return unsigned_gmp_integer_conversion_family<false, false, 1>()
-    && unsigned_gmp_integer_conversion_family<false, true, 1>();
+  return unsigned_gmp_integer_conversion_family<false, false, 1>() &&
+         unsigned_gmp_integer_conversion_family<false, true, 1>();
 }
+
 bool
 positive_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery() {
-  return unsigned_gmp_integer_conversion_family<false, false, 2>()
-    && unsigned_gmp_integer_conversion_family<false, true, 2>();
+  return unsigned_gmp_integer_conversion_family<false, false, 2>() &&
+         unsigned_gmp_integer_conversion_family<false, true, 2>();
 }
+
 bool
 negative_gmp_overflow_selects_extended_signed_bounds_or_infinity() {
-  return signed_gmp_integer_conversion_family<true, false, 1>()
-    && signed_gmp_integer_conversion_family<true, true, 1>();
+  return signed_gmp_integer_conversion_family<true, false, 1>() &&
+         signed_gmp_integer_conversion_family<true, true, 1>();
 }
+
 bool
 positive_gmp_overflow_selects_extended_signed_bounds_or_infinity() {
-  return signed_gmp_integer_conversion_family<true, false, 2>()
-    && signed_gmp_integer_conversion_family<true, true, 2>();
+  return signed_gmp_integer_conversion_family<true, false, 2>() &&
+         signed_gmp_integer_conversion_family<true, true, 2>();
 }
+
 bool
 negative_gmp_overflow_selects_extended_unsigned_bounds_or_infinity() {
-  return unsigned_gmp_integer_conversion_family<true, false, 1>()
-    && unsigned_gmp_integer_conversion_family<true, true, 1>();
+  return unsigned_gmp_integer_conversion_family<true, false, 1>() &&
+         unsigned_gmp_integer_conversion_family<true, true, 1>();
 }
+
 bool
 positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity() {
-  return unsigned_gmp_integer_conversion_family<true, false, 2>()
-    && unsigned_gmp_integer_conversion_family<true, true, 2>();
+  return unsigned_gmp_integer_conversion_family<true, false, 2>() &&
+         unsigned_gmp_integer_conversion_family<true, true, 2>();
 }
 
 template <typename T>
@@ -553,22 +657,24 @@ transparent_unsigned_gmp_endpoints() {
   using Source = Checked_Number<mpz_class, Extended_Number_Policy>;
   const mpz_class maximum = exact_integer(std::numeric_limits<T>::max());
   for (const mpz_class& input : {mpz_class(0), mpz_class(1), mpz_class(17),
-                                mpz_class(maximum-1), maximum}) {
+                                 mpz_class(maximum - 1), maximum}) {
     Source checked_source;
-    if (assign_r(checked_source, input, ROUND_NOT_NEEDED) != V_EQ)
+    if (assign_r(checked_source, input, ROUND_NOT_NEEDED) != V_EQ) {
       return false;
+    }
     for (bool wrapped : {false, true}) {
       for (Rounding_Dir direction : {ROUND_DOWN | ROUND_STRICT_RELATION,
                                      ROUND_UP | ROUND_STRICT_RELATION}) {
         Number result;
         const Result status = wrapped
-          ? assign_r(result, checked_source, direction)
-          : assign_r(result, input, direction);
-        if (status != V_EQ || exact_integer(result.raw_value()) != input
-            || checked_source.raw_value() != input
-            || assign_r(result, T(7), ROUND_NOT_NEEDED) != V_EQ
-            || result.raw_value() != T(7))
+                                ? assign_r(result, checked_source, direction)
+                                : assign_r(result, input, direction);
+        if (status != V_EQ || exact_integer(result.raw_value()) != input ||
+            checked_source.raw_value() != input ||
+            assign_r(result, T(7), ROUND_NOT_NEEDED) != V_EQ ||
+            result.raw_value() != T(7)) {
           return false;
+        }
       }
     }
   }
@@ -577,11 +683,11 @@ transparent_unsigned_gmp_endpoints() {
 
 bool
 transparent_unsigned_gmp_sources_preserve_every_native_endpoint() {
-  return transparent_unsigned_gmp_endpoints<unsigned char>()
-    && transparent_unsigned_gmp_endpoints<unsigned short>()
-    && transparent_unsigned_gmp_endpoints<unsigned int>()
-    && transparent_unsigned_gmp_endpoints<unsigned long>()
-    && transparent_unsigned_gmp_endpoints<unsigned long long>();
+  return transparent_unsigned_gmp_endpoints<unsigned char>() &&
+         transparent_unsigned_gmp_endpoints<unsigned short>() &&
+         transparent_unsigned_gmp_endpoints<unsigned int>() &&
+         transparent_unsigned_gmp_endpoints<unsigned long>() &&
+         transparent_unsigned_gmp_endpoints<unsigned long long>();
 }
 
 } // namespace
@@ -596,34 +702,41 @@ transparent_fused_cells(bool subtract) {
   const mpz_class maximum = exact_integer(std::numeric_limits<T>::max());
   const bool signed_type = std::numeric_limits<T>::is_signed;
   const std::array<int, 3> initial_values = signed_type
-    ? std::array<int, 3>{{-2, 0, 2}} : std::array<int, 3>{{0, 2, 7}};
+                                              ? std::array<int, 3>{{-2, 0, 2}}
+                                              : std::array<int, 3>{{0, 2, 7}};
   const int lower = signed_type ? -3 : 0;
   for (int initial : initial_values) {
     for (int a = lower; a <= 3; ++a) {
       for (int b = lower; b <= 3; ++b) {
-        const mpz_class product(a*b);
+        const mpz_class product(a * b);
         for (unsigned alias = 0; alias != 3; ++alias) {
           const int start = alias == 1 ? a : alias == 2 ? b : initial;
-          const mpz_class exact = mpz_class(start) + (subtract ? -product : product);
+          const mpz_class exact =
+            mpz_class(start) + (subtract ? -product : product);
           // Both the product and final accumulator must fit. In particular,
           // no unsigned subtraction is asked to cross below zero.
-          if (product < minimum || product > maximum
-              || exact < minimum || exact > maximum)
+          if (product < minimum || product > maximum || exact < minimum ||
+              exact > maximum) {
             continue;
-          for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+          }
+          for (Rounding_Dir direction :
+               {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
             Number x, y, separate;
-            if (assign_r(x, T(a), ROUND_NOT_NEEDED) != V_EQ
-                || assign_r(y, T(b), ROUND_NOT_NEEDED) != V_EQ
-                || assign_r(separate, T(initial), ROUND_NOT_NEEDED) != V_EQ)
+            if (assign_r(x, T(a), ROUND_NOT_NEEDED) != V_EQ ||
+                assign_r(y, T(b), ROUND_NOT_NEEDED) != V_EQ ||
+                assign_r(separate, T(initial), ROUND_NOT_NEEDED) != V_EQ) {
               return false;
+            }
             Number& output = alias == 1 ? x : alias == 2 ? y : separate;
-            const Result status = subtract
-              ? sub_mul_assign_r(output, x, y, direction)
-              : add_mul_assign_r(output, x, y, direction);
-            if (status != V_EQ || exact_integer(output.raw_value()) != exact
-                || (alias != 1 && x.raw_value() != T(a))
-                || (alias != 2 && y.raw_value() != T(b)))
+            const Result status =
+              subtract ? sub_mul_assign_r(output, x, y, direction)
+                       : add_mul_assign_r(output, x, y, direction);
+            if (status != V_EQ ||
+                exact_integer(output.raw_value()) != exact ||
+                (alias != 1 && x.raw_value() != T(a)) ||
+                (alias != 2 && y.raw_value() != T(b))) {
               return false;
+            }
           }
         }
       }
@@ -634,104 +747,113 @@ transparent_fused_cells(bool subtract) {
 
 bool
 transparent_signed_add_multiply_preserves_exact_accumulator_aliases() {
-  return transparent_fused_cells<signed char>(false)
-    && transparent_fused_cells<short>(false)
-    && transparent_fused_cells<int>(false)
-    && transparent_fused_cells<long>(false)
-    && transparent_fused_cells<long long>(false);
+  return transparent_fused_cells<signed char>(false) &&
+         transparent_fused_cells<short>(false) &&
+         transparent_fused_cells<int>(false) &&
+         transparent_fused_cells<long>(false) &&
+         transparent_fused_cells<long long>(false);
 }
 
 bool
 transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases() {
-  return transparent_fused_cells<signed char>(true)
-    && transparent_fused_cells<short>(true)
-    && transparent_fused_cells<int>(true)
-    && transparent_fused_cells<long>(true)
-    && transparent_fused_cells<long long>(true);
+  return transparent_fused_cells<signed char>(true) &&
+         transparent_fused_cells<short>(true) &&
+         transparent_fused_cells<int>(true) &&
+         transparent_fused_cells<long>(true) &&
+         transparent_fused_cells<long long>(true);
 }
 
 bool
 transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases() {
-  return transparent_fused_cells<unsigned char>(false)
-    && transparent_fused_cells<unsigned short>(false)
-    && transparent_fused_cells<unsigned int>(false)
-    && transparent_fused_cells<unsigned long>(false)
-    && transparent_fused_cells<unsigned long long>(false);
+  return transparent_fused_cells<unsigned char>(false) &&
+         transparent_fused_cells<unsigned short>(false) &&
+         transparent_fused_cells<unsigned int>(false) &&
+         transparent_fused_cells<unsigned long>(false) &&
+         transparent_fused_cells<unsigned long long>(false);
 }
 
 bool
 transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases() {
-  return transparent_fused_cells<unsigned char>(true)
-    && transparent_fused_cells<unsigned short>(true)
-    && transparent_fused_cells<unsigned int>(true)
-    && transparent_fused_cells<unsigned long>(true)
-    && transparent_fused_cells<unsigned long long>(true);
+  return transparent_fused_cells<unsigned char>(true) &&
+         transparent_fused_cells<unsigned short>(true) &&
+         transparent_fused_cells<unsigned int>(true) &&
+         transparent_fused_cells<unsigned long>(true) &&
+         transparent_fused_cells<unsigned long long>(true);
 }
 
-
-#if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#if PPL_CAN_CONTROL_FPU &&                                                   \
+  (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 // Each input is an exact dyadic. The integer quotient is computed by GMP,
 // independently of the implementation and std::rint. PPL operations are
 // executed under the documented library rounding mode.
 template <typename To, typename From>
-bool native_directed_integer_cells(bool seams) {
+bool
+native_directed_integer_cells(bool seams) {
   using Number = Checked_Number<To, Check_Overflow_Policy<To>>;
   std::fenv_t original;
-  if (std::fegetenv(&original) != 0) return false;
+  if (std::fegetenv(&original) != 0) {
+    return false;
+  }
   bool good = true;
   set_rounding_for_PPL();
   {
     std::vector<std::pair<From, mpq_class>> cells;
     if (!seams) {
-      for (int n : {-251, -17, -15, -9, -8, -7, -1, 0, 1, 7, 8, 9, 15, 17, 251}) {
-        if (!std::numeric_limits<To>::is_signed && n < 0) continue;
+      for (int n :
+           {-251, -17, -15, -9, -8, -7, -1, 0, 1, 7, 8, 9, 15, 17, 251}) {
+        if (!std::numeric_limits<To>::is_signed && n < 0) {
+          continue;
+        }
         mpq_class exact(n, 8);
         exact.canonicalize();
-        cells.emplace_back(From(n)/From(8), exact);
+        cells.emplace_back(From(n) / From(8), exact);
       }
-    }
-    else {
-      const int exp = std::min(std::numeric_limits<To>::digits-2,
-                               std::numeric_limits<From>::digits-2);
+    } else {
+      const int exp = std::min(std::numeric_limits<To>::digits - 2,
+                               std::numeric_limits<From>::digits - 2);
       const mpz_class power = mpz_class(1) << exp;
       for (int offset : {-3, -2, -1, 0, 1, 2, 3}) {
         const mpq_class integer(power + offset);
         const From native = std::ldexp(From(1), exp) + From(offset);
         cells.emplace_back(native, integer);
-        if (std::numeric_limits<To>::is_signed) cells.emplace_back(-native, -integer);
+        if (std::numeric_limits<To>::is_signed) {
+          cells.emplace_back(-native, -integer);
+        }
       }
     }
     for (const auto& cell : cells) {
       const From input = cell.first;
       const mpq_class& exact = cell.second;
-      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP,
-          ROUND_DOWN | ROUND_STRICT_RELATION,
-          ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+      for (Rounding_Dir direction :
+           {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+            ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
         mpz_class expected;
-        if (round_down(direction))
+        if (round_down(direction)) {
           mpz_fdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
-                      exact.get_den().get_mpz_t());
-        else if (round_up(direction))
+                     exact.get_den().get_mpz_t());
+        } else if (round_up(direction)) {
           mpz_cdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
-                      exact.get_den().get_mpz_t());
-        else
+                     exact.get_den().get_mpz_t());
+        } else {
           mpz_tdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
-                      exact.get_den().get_mpz_t());
+                     exact.get_den().get_mpz_t());
+        }
         Number output;
         const int saved_rounding = std::fegetround();
         const Result status = assign_r(output, input, direction);
         const mpz_class actual = exact_integer(output.raw_value());
-        const Result_Relation truth = exact < actual ? VR_LT
-          : exact > actual ? VR_GT : VR_EQ;
-        if (actual != expected || result_class(status) != VC_NORMAL
-            || (round_strict_relation(direction)
-                ? result_relation(status) != truth
-                : (result_relation(status) & truth) == 0)
-            || std::fegetround() != saved_rounding) {
+        const Result_Relation truth = exact < actual   ? VR_LT
+                                      : exact > actual ? VR_GT
+                                                       : VR_EQ;
+        if (actual != expected || result_class(status) != VC_NORMAL ||
+            (round_strict_relation(direction)
+               ? result_relation(status) != truth
+               : (result_relation(status) & truth) == 0) ||
+            std::fegetround() != saved_rounding) {
           nout << "directed integer cell: signed="
-               << std::numeric_limits<To>::is_signed << ", target bits="
-               << std::numeric_limits<To>::digits << ", source bits="
-               << std::numeric_limits<From>::digits
+               << std::numeric_limits<To>::is_signed
+               << ", target bits=" << std::numeric_limits<To>::digits
+               << ", source bits=" << std::numeric_limits<From>::digits
                << ", exact=" << exact << ", direction=" << direction
                << ", expected=" << expected << ", actual=" << actual
                << ", status=" << status << '\n';
@@ -744,62 +866,81 @@ bool native_directed_integer_cells(bool seams) {
 }
 
 template <typename From>
-bool native_directed_integer_targets(bool unsigned_targets, bool seams) {
-  if (unsigned_targets)
-    return native_directed_integer_cells<unsigned char, From>(seams)
-      && native_directed_integer_cells<unsigned short, From>(seams)
-      && native_directed_integer_cells<unsigned int, From>(seams)
-      && native_directed_integer_cells<unsigned long, From>(seams)
-      && native_directed_integer_cells<unsigned long long, From>(seams);
-  return native_directed_integer_cells<signed char, From>(seams)
-    && native_directed_integer_cells<short, From>(seams)
-    && native_directed_integer_cells<int, From>(seams)
-    && native_directed_integer_cells<long, From>(seams)
-    && native_directed_integer_cells<long long, From>(seams);
+bool
+native_directed_integer_targets(bool unsigned_targets, bool seams) {
+  if (unsigned_targets) {
+    return native_directed_integer_cells<unsigned char, From>(seams) &&
+           native_directed_integer_cells<unsigned short, From>(seams) &&
+           native_directed_integer_cells<unsigned int, From>(seams) &&
+           native_directed_integer_cells<unsigned long, From>(seams) &&
+           native_directed_integer_cells<unsigned long long, From>(seams);
+  }
+  return native_directed_integer_cells<signed char, From>(seams) &&
+         native_directed_integer_cells<short, From>(seams) &&
+         native_directed_integer_cells<int, From>(seams) &&
+         native_directed_integer_cells<long, From>(seams) &&
+         native_directed_integer_cells<long long, From>(seams);
 }
-#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+       // || PPL_SUPPORTED_LONG_DOUBLE)
 
-bool native_directed_integer_sources(bool unsigned_targets, bool seams) {
-  (void) unsigned_targets;
-  (void) seams;
+bool
+native_directed_integer_sources(bool unsigned_targets, bool seams) {
+  (void)unsigned_targets;
+  (void)seams;
   bool good = true;
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
-  good = native_directed_integer_targets<float>(unsigned_targets, seams) && good;
+  good =
+    native_directed_integer_targets<float>(unsigned_targets, seams) && good;
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
-  good = native_directed_integer_targets<double>(unsigned_targets, seams) && good;
+  good =
+    native_directed_integer_targets<double>(unsigned_targets, seams) && good;
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
-  good = native_directed_integer_targets<long double>(unsigned_targets, seams) && good;
+  good =
+    native_directed_integer_targets<long double>(unsigned_targets, seams) &&
+    good;
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
   return good;
 }
-bool signed_native_fraction_conversion_respects_both_directed_bounds() {
+
+bool
+signed_native_fraction_conversion_respects_both_directed_bounds() {
   return native_directed_integer_sources(false, false);
 }
-bool unsigned_native_fraction_conversion_respects_both_directed_bounds() {
+
+bool
+unsigned_native_fraction_conversion_respects_both_directed_bounds() {
   return native_directed_integer_sources(true, false);
 }
-bool signed_native_exact_integer_conversion_preserves_precision_seams() {
+
+bool
+signed_native_exact_integer_conversion_preserves_precision_seams() {
   return native_directed_integer_sources(false, true);
 }
-bool unsigned_native_exact_integer_conversion_preserves_precision_seams() {
+
+bool
+unsigned_native_exact_integer_conversion_preserves_precision_seams() {
   return native_directed_integer_sources(true, true);
 }
 
-
-#if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#if PPL_CAN_CONTROL_FPU &&                                                   \
+  (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 template <typename To, typename From, bool Extended>
 bool
 native_outside_integer_range_cells() {
   using Policy = typename std::conditional<Extended, Extended_Number_Policy,
                                            Check_Overflow_Policy<To>>::type;
   using Number = Checked_Number<To, Policy>;
-  const mpz_class minimum = exact_integer(std::numeric_limits<Number>::min().raw_value());
-  const mpz_class maximum = exact_integer(std::numeric_limits<Number>::max().raw_value());
+  const mpz_class minimum =
+    exact_integer(std::numeric_limits<Number>::min().raw_value());
+  const mpz_class maximum =
+    exact_integer(std::numeric_limits<Number>::max().raw_value());
   std::fenv_t original;
-  if (std::fegetenv(&original) != 0)
+  if (std::fegetenv(&original) != 0) {
     return false;
+  }
   set_rounding_for_PPL();
   bool good = true;
   // Powers of two are represented exactly by every supported native source.
@@ -810,9 +951,9 @@ native_outside_integer_range_cells() {
   for (int sign : {-1, 1}) {
     const From source = sign < 0 ? -magnitude : magnitude;
     const mpz_class exact = sign < 0 ? -power : power;
-    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP,
-         ROUND_DOWN | ROUND_STRICT_RELATION,
-         ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+    for (Rounding_Dir direction :
+         {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+          ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
       Number output;
       if (assign_r(output, To(7), ROUND_NOT_NEEDED) != V_EQ) {
         good = false;
@@ -821,20 +962,21 @@ native_outside_integer_range_cells() {
       const int saved_rounding = std::fegetround();
       const Result status = assign_r(output, source, direction);
       if (!gmp_integer_conversion_observation(output, status, exact, minimum,
-                                               maximum, direction)
-          || std::fegetround() != saved_rounding) {
+                                              maximum, direction) ||
+          std::fegetround() != saved_rounding) {
         nout << "outside native-to-integer range: target bits="
-             << std::numeric_limits<To>::digits << ", source bits="
-             << std::numeric_limits<From>::digits << ", extended=" << Extended
-             << ", exact=" << exact << ", direction=" << direction
-             << ", status=" << status << '\n';
+             << std::numeric_limits<To>::digits
+             << ", source bits=" << std::numeric_limits<From>::digits
+             << ", extended=" << Extended << ", exact=" << exact
+             << ", direction=" << direction << ", status=" << status << '\n';
         good = false;
       }
       // Do not inspect an unrepresentable payload. Recovery is independent.
-      if (assign_r(output, To(3), ROUND_NOT_NEEDED) != V_EQ
-          || add_assign_r(output, output, To(2), ROUND_NOT_NEEDED) != V_EQ
-          || output.raw_value() != To(5))
+      if (assign_r(output, To(3), ROUND_NOT_NEEDED) != V_EQ ||
+          add_assign_r(output, output, To(2), ROUND_NOT_NEEDED) != V_EQ ||
+          output.raw_value() != To(5)) {
         good = false;
+      }
     }
   }
   return std::fesetenv(&original) == 0 && good;
@@ -846,20 +988,23 @@ native_special_integer_conversion_cells() {
   using Policy = typename std::conditional<Extended, Extended_Number_Policy,
                                            Check_Overflow_Policy<To>>::type;
   using Number = Checked_Number<To, Policy>;
-  const mpz_class minimum = exact_integer(std::numeric_limits<Number>::min().raw_value());
-  const mpz_class maximum = exact_integer(std::numeric_limits<Number>::max().raw_value());
+  const mpz_class minimum =
+    exact_integer(std::numeric_limits<Number>::min().raw_value());
+  const mpz_class maximum =
+    exact_integer(std::numeric_limits<Number>::max().raw_value());
   std::fenv_t original;
-  if (std::fegetenv(&original) != 0)
+  if (std::fegetenv(&original) != 0) {
     return false;
+  }
   set_rounding_for_PPL();
   bool good = true;
   for (int kind : {-1, 0, 1}) {
-    const From source = kind < 0 ? -std::numeric_limits<From>::infinity()
-      : kind > 0 ? std::numeric_limits<From>::infinity()
-      : std::numeric_limits<From>::quiet_NaN();
-    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP,
-         ROUND_DOWN | ROUND_STRICT_RELATION,
-         ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
+    const From source = kind < 0   ? -std::numeric_limits<From>::infinity()
+                        : kind > 0 ? std::numeric_limits<From>::infinity()
+                                   : std::numeric_limits<From>::quiet_NaN();
+    for (Rounding_Dir direction :
+         {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+          ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE}) {
       Number output;
       if (assign_r(output, To(7), ROUND_NOT_NEEDED) != V_EQ) {
         good = false;
@@ -870,21 +1015,27 @@ native_special_integer_conversion_cells() {
       bool cell_good;
       if (kind == 0) {
         cell_good = status == (Extended ? V_NAN : V_NAN | V_UNREPRESENTABLE);
-        if constexpr (Extended)
+        if constexpr (Extended) {
           cell_good = cell_good && is_not_a_number(output);
-      }
-      else if constexpr (Extended) {
-        cell_good = status == (kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY)
-          && infinity_sign(output) == kind;
-      }
-      else {
-        const bool inward = kind < 0 ? round_up(direction) : round_down(direction);
-        const Result expected = inward ? (kind < 0 ? V_LT_INF : V_GT_SUP)
-          : ((kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY) | V_UNREPRESENTABLE);
+        }
+      } else if constexpr (Extended) {
+        cell_good =
+          status == (kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY) &&
+          infinity_sign(output) == kind;
+      } else {
+        const bool inward =
+          kind < 0 ? round_up(direction) : round_down(direction);
+        const Result expected =
+          inward ? (kind < 0 ? V_LT_INF : V_GT_SUP)
+                 : ((kind < 0 ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY) |
+                    V_UNREPRESENTABLE);
         cell_good = status == expected;
-        if (inward)
-          cell_good = cell_good && result_class(output.classify()) == VC_NORMAL
-            && exact_integer(output.raw_value()) == (kind < 0 ? minimum : maximum);
+        if (inward) {
+          cell_good = cell_good &&
+                      result_class(output.classify()) == VC_NORMAL &&
+                      exact_integer(output.raw_value()) ==
+                        (kind < 0 ? minimum : maximum);
+        }
       }
       if (!cell_good || std::fegetround() != saved_rounding) {
         nout << "special native-to-integer conversion: kind=" << kind
@@ -894,10 +1045,11 @@ native_special_integer_conversion_cells() {
              << ", status=" << status << '\n';
         good = false;
       }
-      if (assign_r(output, To(3), ROUND_NOT_NEEDED) != V_EQ
-          || add_assign_r(output, output, To(2), ROUND_NOT_NEEDED) != V_EQ
-          || output.raw_value() != To(5))
+      if (assign_r(output, To(3), ROUND_NOT_NEEDED) != V_EQ ||
+          add_assign_r(output, output, To(2), ROUND_NOT_NEEDED) != V_EQ ||
+          output.raw_value() != To(5)) {
         good = false;
+      }
     }
   }
   return std::fesetenv(&original) == 0 && good;
@@ -906,42 +1058,57 @@ native_special_integer_conversion_cells() {
 template <typename To, typename From, bool Extended, bool Special>
 bool
 native_integer_boundary_cell() {
-  if constexpr (Special)
+  if constexpr (Special) {
     return native_special_integer_conversion_cells<To, From, Extended>();
-  else
+  } else {
     return native_outside_integer_range_cells<To, From, Extended>();
+  }
 }
 
 template <typename From, bool Extended, bool Special>
 bool
 native_integer_boundary_targets(bool unsigned_targets) {
-  if (unsigned_targets)
-    return native_integer_boundary_cell<unsigned char, From, Extended, Special>()
-      && native_integer_boundary_cell<unsigned short, From, Extended, Special>()
-      && native_integer_boundary_cell<unsigned int, From, Extended, Special>()
-      && native_integer_boundary_cell<unsigned long, From, Extended, Special>()
-      && native_integer_boundary_cell<unsigned long long, From, Extended, Special>();
-  return native_integer_boundary_cell<signed char, From, Extended, Special>()
-    && native_integer_boundary_cell<short, From, Extended, Special>()
-    && native_integer_boundary_cell<int, From, Extended, Special>()
-    && native_integer_boundary_cell<long, From, Extended, Special>()
-    && native_integer_boundary_cell<long long, From, Extended, Special>();
+  if (unsigned_targets) {
+    return native_integer_boundary_cell<unsigned char, From, Extended,
+                                        Special>() &&
+           native_integer_boundary_cell<unsigned short, From, Extended,
+                                        Special>() &&
+           native_integer_boundary_cell<unsigned int, From, Extended,
+                                        Special>() &&
+           native_integer_boundary_cell<unsigned long, From, Extended,
+                                        Special>() &&
+           native_integer_boundary_cell<unsigned long long, From, Extended,
+                                        Special>();
+  }
+  return native_integer_boundary_cell<signed char, From, Extended,
+                                      Special>() &&
+         native_integer_boundary_cell<short, From, Extended, Special>() &&
+         native_integer_boundary_cell<int, From, Extended, Special>() &&
+         native_integer_boundary_cell<long, From, Extended, Special>() &&
+         native_integer_boundary_cell<long long, From, Extended, Special>();
 }
-#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+       // || PPL_SUPPORTED_LONG_DOUBLE)
 
 template <bool Extended, bool Special>
 bool
 native_integer_boundary_sources(bool unsigned_targets) {
-  (void) unsigned_targets;
+  (void)unsigned_targets;
   bool good = true;
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
-  good = native_integer_boundary_targets<float, Extended, Special>(unsigned_targets) && good;
+  good = native_integer_boundary_targets<float, Extended, Special>(
+           unsigned_targets) &&
+         good;
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
-  good = native_integer_boundary_targets<double, Extended, Special>(unsigned_targets) && good;
+  good = native_integer_boundary_targets<double, Extended, Special>(
+           unsigned_targets) &&
+         good;
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
-  good = native_integer_boundary_targets<long double, Extended, Special>(unsigned_targets) && good;
+  good = native_integer_boundary_targets<long double, Extended, Special>(
+           unsigned_targets) &&
+         good;
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
   return good;
 }
@@ -989,49 +1156,67 @@ native_special_symbols_select_extended_unsigned_integer_bounds_and_recovers() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(signed_negative_accumulated_overflow);
-  DO_TEST(signed_positive_accumulated_overflow);
-  DO_TEST(unsigned_positive_accumulated_overflow);
-  DO_TEST(signed_truncating_native_conversion);
-  DO_TEST(unsigned_truncating_native_conversion);
-  DO_TEST(unsigned_full_width_modulus);
-  DO_TEST(transparent_signed_addition_preserves_alias_and_source_contracts);
-  DO_TEST(transparent_signed_subtraction_preserves_alias_and_source_contracts);
-  DO_TEST(transparent_signed_multiplication_preserves_alias_and_source_contracts);
-  DO_TEST(transparent_unsigned_addition_preserves_alias_and_source_contracts);
-  DO_TEST(transparent_unsigned_subtraction_preserves_alias_and_source_contracts);
-  DO_TEST(transparent_unsigned_multiplication_preserves_alias_and_source_contracts);
-  DO_TEST(transparent_signed_negation_preserves_exact_values_and_aliases);
-  DO_TEST(transparent_signed_absolute_value_preserves_exact_values_and_aliases);
-  DO_TEST(transparent_signed_quotients_and_remainders_preserve_literal_identities);
-  DO_TEST(transparent_unsigned_quotients_and_remainders_preserve_literal_identities);
-  DO_TEST(signed_gmp_sources_preserve_finite_native_endpoints_and_limb_seams);
-  DO_TEST(unsigned_gmp_sources_preserve_finite_native_endpoints_and_limb_seams);
-  DO_TEST(signed_gmp_sources_respect_extended_destination_finite_endpoints);
-  DO_TEST(unsigned_gmp_sources_respect_extended_destination_finite_endpoints);
-  DO_TEST(negative_gmp_overflow_has_directed_finite_signed_bounds_and_recovery);
-  DO_TEST(positive_gmp_overflow_has_directed_finite_signed_bounds_and_recovery);
-  DO_TEST(negative_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery);
-  DO_TEST(positive_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery);
-  DO_TEST(negative_gmp_overflow_selects_extended_signed_bounds_or_infinity);
-  DO_TEST(positive_gmp_overflow_selects_extended_signed_bounds_or_infinity);
-  DO_TEST(negative_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
-  DO_TEST(positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
-  DO_TEST(transparent_unsigned_gmp_sources_preserve_every_native_endpoint);
-  DO_TEST(transparent_signed_add_multiply_preserves_exact_accumulator_aliases);
-  DO_TEST(transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases);
-  DO_TEST(transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases);
-  DO_TEST(transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases);
-  DO_TEST(signed_native_fraction_conversion_respects_both_directed_bounds);
-  DO_TEST(unsigned_native_fraction_conversion_respects_both_directed_bounds);
-  DO_TEST(signed_native_exact_integer_conversion_preserves_precision_seams);
-  DO_TEST(unsigned_native_exact_integer_conversion_preserves_precision_seams);
-  DO_TEST(native_finite_overflow_selects_finite_signed_integer_bounds_and_recovers);
-  DO_TEST(native_finite_overflow_selects_finite_unsigned_integer_bounds_and_recovers);
-  DO_TEST(native_special_symbols_select_finite_signed_integer_bounds_and_recovers);
-  DO_TEST(native_special_symbols_select_finite_unsigned_integer_bounds_and_recovers);
-  DO_TEST(native_finite_overflow_selects_extended_signed_integer_bounds_and_recovers);
-  DO_TEST(native_finite_overflow_selects_extended_unsigned_integer_bounds_and_recovers);
-  DO_TEST(native_special_symbols_select_extended_signed_integer_bounds_and_recovers);
-  DO_TEST(native_special_symbols_select_extended_unsigned_integer_bounds_and_recovers);
+DO_TEST(signed_negative_accumulated_overflow);
+DO_TEST(signed_positive_accumulated_overflow);
+DO_TEST(unsigned_positive_accumulated_overflow);
+DO_TEST(signed_truncating_native_conversion);
+DO_TEST(unsigned_truncating_native_conversion);
+DO_TEST(unsigned_full_width_modulus);
+DO_TEST(transparent_signed_addition_preserves_alias_and_source_contracts);
+DO_TEST(transparent_signed_subtraction_preserves_alias_and_source_contracts);
+DO_TEST(
+  transparent_signed_multiplication_preserves_alias_and_source_contracts);
+DO_TEST(transparent_unsigned_addition_preserves_alias_and_source_contracts);
+DO_TEST(
+  transparent_unsigned_subtraction_preserves_alias_and_source_contracts);
+DO_TEST(
+  transparent_unsigned_multiplication_preserves_alias_and_source_contracts);
+DO_TEST(transparent_signed_negation_preserves_exact_values_and_aliases);
+DO_TEST(transparent_signed_absolute_value_preserves_exact_values_and_aliases);
+DO_TEST(
+  transparent_signed_quotients_and_remainders_preserve_literal_identities);
+DO_TEST(
+  transparent_unsigned_quotients_and_remainders_preserve_literal_identities);
+DO_TEST(signed_gmp_sources_preserve_finite_native_endpoints_and_limb_seams);
+DO_TEST(unsigned_gmp_sources_preserve_finite_native_endpoints_and_limb_seams);
+DO_TEST(signed_gmp_sources_respect_extended_destination_finite_endpoints);
+DO_TEST(unsigned_gmp_sources_respect_extended_destination_finite_endpoints);
+DO_TEST(negative_gmp_overflow_has_directed_finite_signed_bounds_and_recovery);
+DO_TEST(positive_gmp_overflow_has_directed_finite_signed_bounds_and_recovery);
+DO_TEST(
+  negative_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery);
+DO_TEST(
+  positive_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery);
+DO_TEST(negative_gmp_overflow_selects_extended_signed_bounds_or_infinity);
+DO_TEST(positive_gmp_overflow_selects_extended_signed_bounds_or_infinity);
+DO_TEST(negative_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
+DO_TEST(positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity);
+DO_TEST(transparent_unsigned_gmp_sources_preserve_every_native_endpoint);
+DO_TEST(transparent_signed_add_multiply_preserves_exact_accumulator_aliases);
+DO_TEST(
+  transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases);
+DO_TEST(
+  transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases);
+DO_TEST(
+  transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases);
+DO_TEST(signed_native_fraction_conversion_respects_both_directed_bounds);
+DO_TEST(unsigned_native_fraction_conversion_respects_both_directed_bounds);
+DO_TEST(signed_native_exact_integer_conversion_preserves_precision_seams);
+DO_TEST(unsigned_native_exact_integer_conversion_preserves_precision_seams);
+DO_TEST(
+  native_finite_overflow_selects_finite_signed_integer_bounds_and_recovers);
+DO_TEST(
+  native_finite_overflow_selects_finite_unsigned_integer_bounds_and_recovers);
+DO_TEST(
+  native_special_symbols_select_finite_signed_integer_bounds_and_recovers);
+DO_TEST(
+  native_special_symbols_select_finite_unsigned_integer_bounds_and_recovers);
+DO_TEST(
+  native_finite_overflow_selects_extended_signed_integer_bounds_and_recovers);
+DO_TEST(
+  native_finite_overflow_selects_extended_unsigned_integer_bounds_and_recovers);
+DO_TEST(
+  native_special_symbols_select_extended_signed_integer_bounds_and_recovers);
+DO_TEST(
+  native_special_symbols_select_extended_unsigned_integer_bounds_and_recovers);
 END_MAIN

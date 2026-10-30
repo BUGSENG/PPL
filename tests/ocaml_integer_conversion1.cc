@@ -24,7 +24,7 @@ test_ocaml_val_long(intnat number) {
   return static_cast<value>((static_cast<uintnat>(number) << 1) | 1U);
 }
 
-#define Max_long (std::numeric_limits<intnat>::max()/2)
+#define Max_long (std::numeric_limits<intnat>::max() / 2)
 #define Is_long(v) (((v) & 1) != 0)
 #define Long_val(v) (static_cast<intnat>(v) >> 1)
 #define Val_long(v) test_ocaml_val_long(static_cast<intnat>(v))
@@ -40,8 +40,7 @@ bool
 rejects_argument(const Function& operation) {
   try {
     operation();
-  }
-  catch (const std::invalid_argument&) {
+  } catch (const std::invalid_argument&) {
     return true;
   }
   return false;
@@ -50,41 +49,49 @@ rejects_argument(const Function& operation) {
 bool
 tagged_integer_conversions() {
   const dimension_type maximum = static_cast<dimension_type>(Max_long);
-  for (dimension_type number : {dimension_type(0), dimension_type(1),
-                                maximum}) {
+  for (dimension_type number :
+       {dimension_type(0), dimension_type(1), maximum}) {
     const value tagged = ppl_dimension_to_value(number);
-    if (!Is_long(tagged) || Long_val(tagged) != static_cast<intnat>(number)
-        || value_to_ppl_dimension(tagged) != number) {
+    if (!Is_long(tagged) || Long_val(tagged) != static_cast<intnat>(number) ||
+        value_to_ppl_dimension(tagged) != number) {
       return false;
     }
   }
-  return build_ppl_Variable(Val_long(0)).id() == 0
-    && value_to_unsigned<uint8_t>(Val_long(255)) == 255
-    && value_to_unsigned<uint64_t>(Val_long(Max_long))
-         == static_cast<uint64_t>(Max_long)
-    && rejects_argument([] { value_to_unsigned<unsigned>(value(0)); })
-    && rejects_argument([] { value_to_unsigned<unsigned>(Val_long(-1)); })
-    && rejects_argument([] { value_to_unsigned<uint8_t>(Val_long(256)); })
-    && rejects_argument([] {
-         ppl_dimension_to_value(static_cast<dimension_type>(Max_long) + 1);
-       })
-    && rejects_argument([] {
-         ppl_dimension_to_value(std::numeric_limits<dimension_type>::max());
-       });
+  return build_ppl_Variable(Val_long(0)).id() == 0 &&
+         value_to_unsigned<uint8_t>(Val_long(255)) == 255 &&
+         value_to_unsigned<uint64_t>(Val_long(Max_long)) ==
+           static_cast<uint64_t>(Max_long) &&
+         rejects_argument([] {
+           value_to_unsigned<unsigned>(value(0));
+         }) &&
+         rejects_argument([] {
+           value_to_unsigned<unsigned>(Val_long(-1));
+         }) &&
+         rejects_argument([] {
+           value_to_unsigned<uint8_t>(Val_long(256));
+         }) &&
+         rejects_argument([] {
+           ppl_dimension_to_value(static_cast<dimension_type>(Max_long) + 1);
+         }) &&
+         rejects_argument([] {
+           ppl_dimension_to_value(std::numeric_limits<dimension_type>::max());
+         });
 }
 
 } // namespace
 
 #if defined(PPL_OCAML_TEST_INVALID_SIGNED)
-int main() {
+int
+main() {
   return value_to_unsigned<int>(Val_long(0));
 }
 #elif defined(PPL_OCAML_TEST_INVALID_FLOAT)
-int main() {
+int
+main() {
   return static_cast<int>(value_to_unsigned<double>(Val_long(0)));
 }
 #else
 BEGIN_MAIN
-  DO_TEST(tagged_integer_conversions);
+DO_TEST(tagged_integer_conversions);
 END_MAIN
 #endif

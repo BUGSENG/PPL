@@ -28,7 +28,7 @@ bounded(const mpq_class& lower, const mpq_class& upper,
         bool upper_open = false) {
   const I_Constraint<mpq_class, By_Value> low(GREATER_OR_EQUAL, lower);
   const I_Constraint<mpq_class, By_Value> high(
-      upper_open ? LESS_THAN : LESS_OR_EQUAL, upper);
+    upper_open ? LESS_THAN : LESS_OR_EQUAL, upper);
   Rational_Interval result(EMPTY);
   result.build(low, high);
   return result;
@@ -40,19 +40,21 @@ empty_lower_descriptor_preserves_a_literal_interval() {
   const I_Constraint<mpq_class, By_Value> empty_bound(V_NAN, unused);
   Rational_Interval descriptor_set(UNIVERSE);
   descriptor_set.build(empty_bound);
-  if (!descriptor_set.OK() || !descriptor_set.is_empty())
+  if (!descriptor_set.OK() || !descriptor_set.is_empty()) {
     return false;
+  }
   const Rational_Interval expected(bounded(low, high));
   Rational_Interval actual(expected);
   const I_Result status = actual.lower_extend(empty_bound);
-  if (!actual.OK() || actual != expected
-      || (status & I_UNCHANGED) == 0 || (status & I_EXACT) == 0)
+  if (!actual.OK() || actual != expected || (status & I_UNCHANGED) == 0 ||
+      (status & I_EXACT) == 0) {
     return false;
+  }
   // A later real extension proves the receiver remains independently usable.
   actual.lower_extend(i_constraint(GREATER_OR_EQUAL, -1));
-  return actual.OK() && actual == bounded(-1, high)
-    && expected == bounded(low, high)
-    && empty_bound.rel() == V_NAN && empty_bound.value() == unused;
+  return actual.OK() && actual == bounded(-1, high) &&
+         expected == bounded(low, high) && empty_bound.rel() == V_NAN &&
+         empty_bound.value() == unused;
 }
 
 bool
@@ -61,18 +63,20 @@ empty_upper_descriptor_preserves_open_endpoint_history() {
   const I_Constraint<mpq_class, By_Value> empty_bound(V_NAN, unused);
   Rational_Interval descriptor_set(UNIVERSE);
   descriptor_set.build(empty_bound);
-  if (!descriptor_set.OK() || !descriptor_set.is_empty())
+  if (!descriptor_set.OK() || !descriptor_set.is_empty()) {
     return false;
+  }
   const Rational_Interval expected(bounded(low, high, true));
   Rational_Interval actual(expected);
   const I_Result status = actual.upper_extend(empty_bound);
-  if (!actual.OK() || actual != expected
-      || (status & I_UNCHANGED) == 0 || (status & I_EXACT) == 0)
+  if (!actual.OK() || actual != expected || (status & I_UNCHANGED) == 0 ||
+      (status & I_EXACT) == 0) {
     return false;
+  }
   actual.upper_extend(i_constraint(LESS_THAN, 2));
-  return actual.OK() && actual == bounded(low, 2, true)
-    && expected == bounded(low, high, true)
-    && empty_bound.rel() == V_NAN && empty_bound.value() == unused;
+  return actual.OK() && actual == bounded(low, 2, true) &&
+         expected == bounded(low, high, true) && empty_bound.rel() == V_NAN &&
+         empty_bound.value() == unused;
 }
 
 template <typename Native>
@@ -81,9 +85,9 @@ ignored_overflow_for_type(bool positive) {
   typedef Checked_Number<Native, Check_Overflow_Policy<Native>> Number;
   // Every tested signed native limit fits in long; all arithmetic that can
   // exceed that limit is then performed in unbounded integers/rationals.
-  const long limit = positive
-    ? static_cast<long>(std::numeric_limits<Native>::max())
-    : static_cast<long>(std::numeric_limits<Native>::min());
+  const long limit =
+    positive ? static_cast<long>(std::numeric_limits<Native>::max())
+             : static_cast<long>(std::numeric_limits<Native>::min());
   mpz_class numerator(limit);
   numerator *= 3;
   numerator += positive ? 4 : -4;
@@ -91,8 +95,9 @@ ignored_overflow_for_type(bool positive) {
   input.canonicalize();
   const mpq_class saved(input);
   Number output;
-  if (assign_r(output, Native(7), ROUND_NOT_NEEDED) != V_EQ)
+  if (assign_r(output, Native(7), ROUND_NOT_NEEDED) != V_EQ) {
     return false;
+  }
   const Result status = assign_r(output, input, ROUND_IGNORE);
   // Truncation is max+1 or min-1. Only the independently required overflow
   // sign is asserted; no failed destination payload or optional flag is read.
@@ -102,29 +107,29 @@ ignored_overflow_for_type(bool positive) {
     return false;
   }
   // Observe the destination only after a fresh successful exact assignment.
-  return assign_r(output, Native(7), ROUND_NOT_NEEDED) == V_EQ
-    && raw_value(output) == Native(7) && input == saved;
+  return assign_r(output, Native(7), ROUND_NOT_NEEDED) == V_EQ &&
+         raw_value(output) == Native(7) && input == saved;
 }
 
 bool
 ignored_positive_overflow_reports_its_sign_and_recovers() {
-  return ignored_overflow_for_type<signed char>(true)
-    && ignored_overflow_for_type<short>(true)
-    && ignored_overflow_for_type<int>(true);
+  return ignored_overflow_for_type<signed char>(true) &&
+         ignored_overflow_for_type<short>(true) &&
+         ignored_overflow_for_type<int>(true);
 }
 
 bool
 ignored_negative_overflow_reports_its_sign_and_recovers() {
-  return ignored_overflow_for_type<signed char>(false)
-    && ignored_overflow_for_type<short>(false)
-    && ignored_overflow_for_type<int>(false);
+  return ignored_overflow_for_type<signed char>(false) &&
+         ignored_overflow_for_type<short>(false) &&
+         ignored_overflow_for_type<int>(false);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(empty_lower_descriptor_preserves_a_literal_interval);
-  DO_TEST(empty_upper_descriptor_preserves_open_endpoint_history);
-  DO_TEST(ignored_positive_overflow_reports_its_sign_and_recovers);
-  DO_TEST(ignored_negative_overflow_reports_its_sign_and_recovers);
+DO_TEST(empty_lower_descriptor_preserves_a_literal_interval);
+DO_TEST(empty_upper_descriptor_preserves_open_endpoint_history);
+DO_TEST(ignored_positive_overflow_reports_its_sign_and_recovers);
+DO_TEST(ignored_negative_overflow_reports_its_sign_and_recovers);
 END_MAIN

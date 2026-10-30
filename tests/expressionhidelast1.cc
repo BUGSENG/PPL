@@ -19,7 +19,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+
 namespace {
+
 /*! @verifies PPL-SPEC-001570 */
 bool
 zero_visible_support_uses_whole_query_sentinel() {
@@ -29,24 +31,29 @@ zero_visible_support_uses_whole_query_sentinel() {
       raw.set_space_dimension(d);
       raw.set_coefficient(Variable(d - 1), 17);
       const Expression_Hide_Last<Linear_Expression> view(raw, true);
-      if (view.last_nonzero() != 0 || view.last_nonzero(0, d) != d)
+      if (view.last_nonzero() != 0 || view.last_nonzero(0, d) != d) {
         return false;
+      }
       raw.set_inhomogeneous_term(9);
-      if (view.last_nonzero() != 0 || view.last_nonzero(0, d) != 0)
+      if (view.last_nonzero() != 0 || view.last_nonzero(0, d) != 0) {
         return false;
+      }
       if (d > 1) {
         raw.set_coefficient(Variable(0), 3);
-        if (view.last_nonzero() != 1)
+        if (view.last_nonzero() != 1) {
           return false;
+        }
       }
     }
     const Generator origin = point(Linear_Expression(Coefficient(0), rep));
-    if (origin.expression().last_nonzero() != 0)
+    if (origin.expression().last_nonzero() != 0) {
       return false;
+    }
   }
   return true;
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(zero_visible_support_uses_whole_query_sentinel);
+DO_TEST(zero_visible_support_uses_whole_query_sentinel);
 END_MAIN

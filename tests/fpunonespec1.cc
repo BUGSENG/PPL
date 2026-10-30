@@ -26,21 +26,53 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdexcept>
 #include <cstdio>
 using namespace Parma_Polyhedra_Library;
+
 /*! @verifies PPL-SPEC-001638 */
-bool unsupported_backend_throws() {
+bool
+unsupported_backend_throws() {
   const auto direction = static_cast<fpu_rounding_direction_type>(0);
   const auto token = static_cast<fpu_rounding_control_word_type>(0);
   unsigned caught = 0;
-  try { fpu_initialize_control_functions(); } catch (const std::logic_error&) { ++caught; }
-  try { fpu_get_rounding_direction(); } catch (const std::logic_error&) { ++caught; }
-  try { fpu_set_rounding_direction(direction); } catch (const std::logic_error&) { ++caught; }
-  try { fpu_save_rounding_direction(direction); } catch (const std::logic_error&) { ++caught; }
-  try { fpu_restore_rounding_direction(token); } catch (const std::logic_error&) { ++caught; }
-  try { fpu_reset_inexact(); } catch (const std::logic_error&) { ++caught; }
-  try { fpu_check_inexact(); } catch (const std::logic_error&) { ++caught; }
+  try {
+    fpu_initialize_control_functions();
+  } catch (const std::logic_error&) {
+    ++caught;
+  }
+  try {
+    fpu_get_rounding_direction();
+  } catch (const std::logic_error&) {
+    ++caught;
+  }
+  try {
+    fpu_set_rounding_direction(direction);
+  } catch (const std::logic_error&) {
+    ++caught;
+  }
+  try {
+    fpu_save_rounding_direction(direction);
+  } catch (const std::logic_error&) {
+    ++caught;
+  }
+  try {
+    fpu_restore_rounding_direction(token);
+  } catch (const std::logic_error&) {
+    ++caught;
+  }
+  try {
+    fpu_reset_inexact();
+  } catch (const std::logic_error&) {
+    ++caught;
+  }
+  try {
+    fpu_check_inexact();
+  } catch (const std::logic_error&) {
+    ++caught;
+  }
   return caught == 7;
 }
-int main() {
+
+int
+main() {
   const bool ok = unsupported_backend_throws();
   std::puts(ok ? "unsupported FPU: PASS" : "unsupported FPU: FAIL");
   return ok ? 0 : 1;

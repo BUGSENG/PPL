@@ -38,12 +38,20 @@ namespace {
 
 class Environment_Guard {
 public:
-  Environment_Guard() : held(std::feholdexcept(&saved) == 0) {}
-  ~Environment_Guard() {
-    if (held)
-      std::fesetenv(&saved);
+  Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
-  bool valid() const { return held; }
+
+  ~Environment_Guard() {
+    if (held) {
+      std::fesetenv(&saved);
+    }
+  }
+
+  bool
+  valid() const {
+    return held;
+  }
+
 private:
   std::fenv_t saved;
   bool held;
@@ -51,22 +59,22 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
-const std::array<Rounding_Dir, 8> directions{{
-  ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
-  ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
-  ROUND_IGNORE | ROUND_STRICT_RELATION, ROUND_NOT_NEEDED | ROUND_STRICT_RELATION
-}};
+const std::array<Rounding_Dir, 8> directions{
+  {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
+   ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
+   ROUND_IGNORE | ROUND_STRICT_RELATION,
+   ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
-const std::array<Rounding_Dir, 4> bound_directions{{
-  ROUND_DOWN, ROUND_UP,
-  ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION
-}};
+const std::array<Rounding_Dir, 4> bound_directions{
+  {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
+   ROUND_UP | ROUND_STRICT_RELATION}};
 
 template <typename F>
 mpq_class
 exact_native(F source) {
-  if (source == F(0))
+  if (source == F(0)) {
     return mpq_class(0);
+  }
   const bool negative = source < 0;
   int exponent;
   F mantissa = std::frexp(negative ? -source : source, &exponent);
@@ -80,15 +88,15 @@ exact_native(F source) {
       mantissa -= F(1);
     }
   }
-  if (negative)
+  if (negative) {
     significand = -significand;
+  }
   mpq_class value;
   const int power = exponent - precision;
   if (power >= 0) {
     value.get_num() = significand << power;
     value.get_den() = 1;
-  }
-  else {
+  } else {
     value.get_num() = significand;
     value.get_den() = mpz_class(1) << -power;
   }
@@ -117,11 +125,12 @@ stored(const Number& source) {
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
-  if constexpr (std::is_floating_point<Raw>::value)
-    return stored(source) == entry
-      && std::signbit(stored(source)) == std::signbit(entry);
-  else
+  if constexpr (std::is_floating_point<Raw>::value) {
+    return stored(source) == entry &&
+           std::signbit(stored(source)) == std::signbit(entry);
+  } else {
     return stored(source) == entry;
+  }
 }
 
 bool
@@ -132,54 +141,70 @@ inexact_information_available() {
 template <typename F>
 bool
 above(const F value, const mpq_class& source) {
-  return std::isinf(value) ? !std::signbit(value) : exact_native(value) > source;
+  return std::isinf(value) ? !std::signbit(value)
+                           : exact_native(value) > source;
 }
 
 template <typename F>
 bool
 below(const F value, const mpq_class& source) {
-  return std::isinf(value) ? std::signbit(value) : exact_native(value) < source;
+  return std::isinf(value) ? std::signbit(value)
+                           : exact_native(value) < source;
 }
 
 template <typename F>
 bool
 rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
               int hardware, bool source_negative) {
-  if (!std::isfinite(output))
+  if (!std::isfinite(output)) {
     return false;
+  }
   const mpq_class result(exact_native(output));
-  if (output == F(0) && std::signbit(output) != source_negative)
+  if (output == F(0) && std::signbit(output) != source_negative) {
     return false;
-  if (result == source)
+  }
+  if (result == source) {
     return true;
+  }
   int mode = round_down(direction) ? FE_DOWNWARD
-    : round_up(direction) ? FE_UPWARD : hardware;
-  if (mode == FE_TOWARDZERO)
+             : round_up(direction) ? FE_UPWARD
+                                   : hardware;
+  if (mode == FE_TOWARDZERO) {
     mode = source < 0 ? FE_UPWARD : FE_DOWNWARD;
+  }
   const F infinity = std::numeric_limits<F>::infinity();
-  if (mode == FE_DOWNWARD)
-    return result < source && above(Floating_Test_Oracle::neighbor(output, infinity), source);
-  if (mode == FE_UPWARD)
-    return result > source && below(Floating_Test_Oracle::neighbor(output, -infinity), source);
-  const F neighbor = Floating_Test_Oracle::neighbor(output, result < source ? infinity : -infinity);
+  if (mode == FE_DOWNWARD) {
+    return result < source &&
+           above(Floating_Test_Oracle::neighbor(output, infinity), source);
+  }
+  if (mode == FE_UPWARD) {
+    return result > source &&
+           below(Floating_Test_Oracle::neighbor(output, -infinity), source);
+  }
+  const F neighbor = Floating_Test_Oracle::neighbor(
+    output, result < source ? infinity : -infinity);
   if (std::isinf(neighbor)) {
-    const int power = std::numeric_limits<F>::max_exponent
-                    - std::numeric_limits<F>::digits - 1;
+    const int power = std::numeric_limits<F>::max_exponent -
+                      std::numeric_limits<F>::digits - 1;
     mpq_class half_spacing;
-    if (power >= 0)
+    if (power >= 0) {
       half_spacing = mpz_class(1) << power;
-    else {
+    } else {
       half_spacing.get_num() = 1;
       half_spacing.get_den() = mpz_class(1) << -power;
     }
     const mpq_class magnitude(source < 0 ? -source : source);
-    return magnitude < exact_native(std::numeric_limits<F>::max()) + half_spacing;
+    return magnitude <
+           exact_native(std::numeric_limits<F>::max()) + half_spacing;
   }
   const mpq_class other(exact_native(neighbor));
-  const mpq_class distance(result < source ? source - result : result - source);
-  const mpq_class other_distance(other < source ? source - other : other - source);
-  if (distance != other_distance)
+  const mpq_class distance(result < source ? source - result
+                                           : result - source);
+  const mpq_class other_distance(other < source ? source - other
+                                                : other - source);
+  if (distance != other_distance) {
     return distance < other_distance;
+  }
   const mpq_class gap(other < result ? result - other : other - result);
   const mpq_class parity(result / gap);
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
@@ -188,8 +213,9 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
 Result
 status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
            bool inexact_available) {
-  if (uniform_exact)
+  if (uniform_exact) {
     return V_EQ;
+  }
   if (round_not_needed(direction)) {
 #ifdef NDEBUG
     return V_LGE;
@@ -198,8 +224,9 @@ status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
 #endif
   }
   if (round_strict_relation(direction) && inexact_available) {
-    if (exact)
+    if (exact) {
       return V_EQ;
+    }
     return round_down(direction) ? V_GT : round_up(direction) ? V_LT : V_NE;
   }
   return round_down(direction) ? V_GE : round_up(direction) ? V_LE : V_LGE;
@@ -218,16 +245,18 @@ conversion(From_Raw entry, const mpq_class& exact, Rounding_Dir direction,
   const Result status = assign_r(output, source, direction);
   const To_Raw value = stored(output);
   const bool source_negative = [&] {
-    if constexpr (std::is_floating_point<From_Raw>::value)
+    if constexpr (std::is_floating_point<From_Raw>::value) {
       return std::signbit(entry);
-    else
+    } else {
       return entry < 0;
+    }
   }();
-  if (!rounded_value(value, exact, direction, hardware, source_negative)
-      || status != status_for(direction, exact_native(value) == exact,
-                              uniform_exact, information)
-      || !preserved(source, entry) || std::fegetround() != hardware)
+  if (!rounded_value(value, exact, direction, hardware, source_negative) ||
+      status != status_for(direction, exact_native(value) == exact,
+                           uniform_exact, information) ||
+      !preserved(source, entry) || std::fegetround() != hardware) {
     return false;
+  }
   put(output, To_Raw(13));
   return preserved(source, entry);
 }
@@ -235,8 +264,9 @@ conversion(From_Raw entry, const mpq_class& exact, Rounding_Dir direction,
 template <typename Raw, typename Function>
 bool
 both_forms(Function function) {
-  return function.template operator()<Raw>()
-    && function.template operator()<Checked_Number<Raw, Check_Overflow_Policy<Raw>>>();
+  return function.template operator()<Raw>() &&
+         function.template
+         operator()<Checked_Number<Raw, Check_Overflow_Policy<Raw>>>();
 }
 
 template <typename To_Raw, typename From_Raw, typename Function>
@@ -252,10 +282,11 @@ all_forms(Function function) {
 template <typename I>
 I
 native_integer(const mpz_class& source) {
-  if constexpr (std::is_signed<I>::value)
+  if constexpr (std::is_signed<I>::value) {
     return static_cast<I>(std::stoll(source.get_str()));
-  else
+  } else {
     return static_cast<I>(std::stoull(source.get_str()));
+  }
 }
 
 template <typename F, typename I>
@@ -264,14 +295,26 @@ integer_values() {
   const mpz_class minimum(exact_integer(std::numeric_limits<I>::min()));
   const mpz_class maximum(exact_integer(std::numeric_limits<I>::max()));
   const mpz_class power(mpz_class(1) << std::numeric_limits<F>::digits);
-  const mpz_class candidates[] = {mpz_class(0), mpz_class(1), mpz_class(-1),
-    mpz_class(7), mpz_class(-7), minimum, maximum,
-    mpz_class(power - 1), power, mpz_class(power + 1), mpz_class(power + 3),
-    mpz_class(-power + 1), mpz_class(-power), mpz_class(-power - 1)};
+  const mpz_class candidates[] = {mpz_class(0),
+                                  mpz_class(1),
+                                  mpz_class(-1),
+                                  mpz_class(7),
+                                  mpz_class(-7),
+                                  minimum,
+                                  maximum,
+                                  mpz_class(power - 1),
+                                  power,
+                                  mpz_class(power + 1),
+                                  mpz_class(power + 3),
+                                  mpz_class(-power + 1),
+                                  mpz_class(-power),
+                                  mpz_class(-power - 1)};
   std::vector<I> values;
-  for (const mpz_class& candidate : candidates)
-    if (candidate >= minimum && candidate <= maximum)
+  for (const mpz_class& candidate : candidates) {
+    if (candidate >= minimum && candidate <= maximum) {
       values.push_back(native_integer<I>(candidate));
+    }
+  }
   return values;
 }
 
@@ -280,17 +323,21 @@ bool
 integer_bounds_pair() {
   const bool uniform = std::numeric_limits<F>::digits > CHAR_BIT * sizeof(I);
   const int hardware = std::fegetround();
-  if (!uniform && hardware != FE_UPWARD)
+  if (!uniform && hardware != FE_UPWARD) {
     return true;
+  }
   for (I value : integer_values<F, I>()) {
     const mpq_class exact(exact_integer(value));
     if (!all_forms<F, I>([&]<typename To, typename From>() {
-      for (Rounding_Dir direction : bound_directions)
-        if (!conversion<To, From, F>(value, exact, direction, uniform))
-          return false;
-      return true;
-    }))
+          for (Rounding_Dir direction : bound_directions) {
+            if (!conversion<To, From, F>(value, exact, direction, uniform)) {
+              return false;
+            }
+          }
+          return true;
+        })) {
       return false;
+    }
   }
   return true;
 }
@@ -303,19 +350,23 @@ integer_lazy_pair() {
   for (I value : integer_values<F, I>()) {
     const mpq_class exact(exact_integer(value));
     if (!all_forms<F, I>([&]<typename To, typename From>() {
-      if (uniform) {
-        for (Rounding_Dir direction : directions)
-          if (!conversion<To, From, F>(value, exact, direction, true))
+          if (uniform) {
+            for (Rounding_Dir direction : directions) {
+              if (!conversion<To, From, F>(value, exact, direction, true)) {
+                return false;
+              }
+            }
+            return true;
+          }
+          if (!conversion<To, From, F>(value, exact, ROUND_IGNORE, false)) {
             return false;
-        return true;
-      }
-      if (!conversion<To, From, F>(value, exact, ROUND_IGNORE, false))
-        return false;
-      return hardware != FE_UPWARD
-        || conversion<To, From, F>(value, exact,
-             ROUND_IGNORE | ROUND_STRICT_RELATION, false);
-    }))
+          }
+          return hardware != FE_UPWARD ||
+                 conversion<To, From, F>(
+                   value, exact, ROUND_IGNORE | ROUND_STRICT_RELATION, false);
+        })) {
       return false;
+    }
   }
   return true;
 }
@@ -323,17 +374,17 @@ integer_lazy_pair() {
 template <typename F, typename Function>
 bool
 all_integer_sources(Function function) {
-  return function.template operator()<F, char>()
-    && function.template operator()<F, signed char>()
-    && function.template operator()<F, unsigned char>()
-    && function.template operator()<F, short>()
-    && function.template operator()<F, unsigned short>()
-    && function.template operator()<F, int>()
-    && function.template operator()<F, unsigned int>()
-    && function.template operator()<F, long>()
-    && function.template operator()<F, unsigned long>()
-    && function.template operator()<F, long long>()
-    && function.template operator()<F, unsigned long long>();
+  return function.template operator()<F, char>() &&
+         function.template operator()<F, signed char>() &&
+         function.template operator()<F, unsigned char>() &&
+         function.template operator()<F, short>() &&
+         function.template operator()<F, unsigned short>() &&
+         function.template operator()<F, int>() &&
+         function.template operator()<F, unsigned int>() &&
+         function.template operator()<F, long>() &&
+         function.template operator()<F, unsigned long>() &&
+         function.template operator()<F, long long>() &&
+         function.template operator()<F, unsigned long long>();
 }
 
 template <typename F>
@@ -341,13 +392,23 @@ std::vector<F>
 floating_values() {
   const int precision = std::numeric_limits<F>::digits;
   const F boundary = std::ldexp(F(1), precision);
-  return {F(0), F(-0.0), F(1), F(-1), F(1.5), F(-1.5),
+  return {F(0),
+          F(-0.0),
+          F(1),
+          F(-1),
+          F(1.5),
+          F(-1.5),
           std::numeric_limits<F>::denorm_min(),
           -std::numeric_limits<F>::denorm_min(),
-          std::numeric_limits<F>::min(), -std::numeric_limits<F>::min(),
-          Floating_Test_Oracle::neighbor(F(1), F(0)), Floating_Test_Oracle::neighbor(F(1), F(2)),
-          Floating_Test_Oracle::neighbor(boundary, F(0)), boundary, -boundary,
-          std::numeric_limits<F>::max(), std::numeric_limits<F>::lowest()};
+          std::numeric_limits<F>::min(),
+          -std::numeric_limits<F>::min(),
+          Floating_Test_Oracle::neighbor(F(1), F(0)),
+          Floating_Test_Oracle::neighbor(F(1), F(2)),
+          Floating_Test_Oracle::neighbor(boundary, F(0)),
+          boundary,
+          -boundary,
+          std::numeric_limits<F>::max(),
+          std::numeric_limits<F>::lowest()};
 }
 
 template <typename To_F, typename From_F>
@@ -360,54 +421,77 @@ narrowing_values() {
   const From_F tiny = std::ldexp(From_F(1), tiny_power - 1);
   const From_F normal = From_F(std::numeric_limits<To_F>::min());
   const From_F maximum = From_F(std::numeric_limits<To_F>::max());
-  return {From_F(0), From_F(-0.0), From_F(1), From_F(-1),
-          From_F(1.5), From_F(-1.5), From_F(1) + half,
-          -(From_F(1) + half), From_F(1) + 3 * half,
-          -(From_F(1) + 3 * half), denorm, -denorm, tiny, -tiny,
-          normal, -normal, normal - tiny, -(normal - tiny),
+  return {From_F(0),
+          From_F(-0.0),
+          From_F(1),
+          From_F(-1),
+          From_F(1.5),
+          From_F(-1.5),
+          From_F(1) + half,
+          -(From_F(1) + half),
+          From_F(1) + 3 * half,
+          -(From_F(1) + 3 * half),
+          denorm,
+          -denorm,
+          tiny,
+          -tiny,
+          normal,
+          -normal,
+          normal - tiny,
+          -(normal - tiny),
           std::numeric_limits<From_F>::denorm_min(),
-          -std::numeric_limits<From_F>::denorm_min(), maximum, -maximum};
+          -std::numeric_limits<From_F>::denorm_min(),
+          maximum,
+          -maximum};
 }
 
 template <typename To_F, typename From_F>
 bool
 exact_floating_pair() {
-  if constexpr (sizeof(From_F) > sizeof(To_F))
+  if constexpr (sizeof(From_F) > sizeof(To_F)) {
     return true;
-  else {
+  } else {
     for (From_F value : floating_values<From_F>()) {
       const mpq_class exact(exact_native(value));
       if (!all_forms<To_F, From_F>([&]<typename To, typename From>() {
-        for (Rounding_Dir direction : directions) {
-          if (!conversion<To, From, To_F>(value, exact, direction, true))
-            return false;
-          if constexpr (std::is_same<To_F, From_F>::value) {
-            if constexpr (std::is_same<To, From>::value) {
-              To alias;
-              put(alias, value);
-              if (assign_r(alias, alias, direction) != V_EQ
-                  || !preserved(alias, value))
+            for (Rounding_Dir direction : directions) {
+              if (!conversion<To, From, To_F>(value, exact, direction,
+                                              true)) {
                 return false;
+              }
+              if constexpr (std::is_same<To_F, From_F>::value) {
+                if constexpr (std::is_same<To, From>::value) {
+                  To alias;
+                  put(alias, value);
+                  if (assign_r(alias, alias, direction) != V_EQ ||
+                      !preserved(alias, value)) {
+                    return false;
+                  }
+                }
+                if constexpr (Is_Checked<To>::value &&
+                              !Is_Checked<From>::value) {
+                  To alias;
+                  put(alias, value);
+                  if (assign_r(alias, alias.raw_value(), direction) != V_EQ ||
+                      !preserved(alias, value)) {
+                    return false;
+                  }
+                }
+                if constexpr (!Is_Checked<To>::value &&
+                              Is_Checked<From>::value) {
+                  From alias;
+                  put(alias, value);
+                  if (assign_r(alias.raw_value(), alias, direction) != V_EQ ||
+                      !preserved(alias, value)) {
+                    return false;
+                  }
+                }
+              }
             }
-            if constexpr (Is_Checked<To>::value && !Is_Checked<From>::value) {
-              To alias;
-              put(alias, value);
-              if (assign_r(alias, alias.raw_value(), direction) != V_EQ
-                  || !preserved(alias, value))
-                return false;
-            }
-            if constexpr (!Is_Checked<To>::value && Is_Checked<From>::value) {
-              From alias;
-              put(alias, value);
-              if (assign_r(alias.raw_value(), alias, direction) != V_EQ
-                  || !preserved(alias, value))
-                return false;
-            }
-          }
-        }
-        return true;
-      }))
+            return true;
+          })) {
         return false;
+      }
     }
     return true;
   }
@@ -416,18 +500,22 @@ exact_floating_pair() {
 template <typename To_F, typename From_F>
 bool
 narrowing_bounds_pair() {
-  if constexpr (sizeof(From_F) <= sizeof(To_F))
+  if constexpr (sizeof(From_F) <= sizeof(To_F)) {
     return true;
-  else {
+  } else {
     for (From_F value : narrowing_values<To_F, From_F>()) {
       const mpq_class exact(exact_native(value));
       if (!all_forms<To_F, From_F>([&]<typename To, typename From>() {
-        for (Rounding_Dir direction : bound_directions)
-          if (!conversion<To, From, To_F>(value, exact, direction, false))
-            return false;
-        return true;
-      }))
+            for (Rounding_Dir direction : bound_directions) {
+              if (!conversion<To, From, To_F>(value, exact, direction,
+                                              false)) {
+                return false;
+              }
+            }
+            return true;
+          })) {
         return false;
+      }
     }
     return true;
   }
@@ -436,20 +524,24 @@ narrowing_bounds_pair() {
 template <typename To_F, typename From_F>
 bool
 narrowing_lazy_pair() {
-  if constexpr (sizeof(From_F) <= sizeof(To_F))
+  if constexpr (sizeof(From_F) <= sizeof(To_F)) {
     return true;
-  else {
+  } else {
     const int hardware = std::fegetround();
     for (From_F value : narrowing_values<To_F, From_F>()) {
       const mpq_class exact(exact_native(value));
       if (!all_forms<To_F, From_F>([&]<typename To, typename From>() {
-        if (!conversion<To, From, To_F>(value, exact, ROUND_IGNORE, false))
-          return false;
-        return hardware != FE_UPWARD
-          || conversion<To, From, To_F>(value, exact,
-               ROUND_IGNORE | ROUND_STRICT_RELATION, false);
-      }))
+            if (!conversion<To, From, To_F>(value, exact, ROUND_IGNORE,
+                                            false)) {
+              return false;
+            }
+            return hardware != FE_UPWARD ||
+                   conversion<To, From, To_F>(
+                     value, exact, ROUND_IGNORE | ROUND_STRICT_RELATION,
+                     false);
+          })) {
         return false;
+      }
     }
     return true;
   }
@@ -458,14 +550,16 @@ narrowing_lazy_pair() {
 template <typename To_F, typename From_F>
 bool
 range_pair() {
-  if constexpr (sizeof(From_F) <= sizeof(To_F))
+  if constexpr (sizeof(From_F) <= sizeof(To_F)) {
     return true;
-  else {
+  } else {
     const int hardware = std::fegetround();
     const From_F maximum = From_F(std::numeric_limits<To_F>::max());
-    const From_F spacing = std::ldexp(From_F(1),
-      std::numeric_limits<To_F>::max_exponent - std::numeric_limits<To_F>::digits);
-    const From_F sources[] = {maximum + spacing / 4, maximum + spacing / 2,
+    const From_F spacing =
+      std::ldexp(From_F(1), std::numeric_limits<To_F>::max_exponent -
+                              std::numeric_limits<To_F>::digits);
+    const From_F sources[] = {
+      maximum + spacing / 4, maximum + spacing / 2,
       std::ldexp(From_F(1), std::numeric_limits<To_F>::max_exponent),
       std::numeric_limits<From_F>::max()};
     for (From_F magnitude : sources) {
@@ -473,19 +567,24 @@ range_pair() {
         const From_F value = negative ? -magnitude : magnitude;
         const mpq_class exact(exact_native(value));
         if (!all_forms<To_F, From_F>([&]<typename To, typename From>() {
-          if (hardware == FE_UPWARD) {
-            const Rounding_Dir inward = negative ? ROUND_UP : ROUND_DOWN;
-            if (!conversion<To, From, To_F>(value, exact, inward, false)
-                || !conversion<To, From, To_F>(value, exact,
-                     inward | ROUND_STRICT_RELATION, false))
-              return false;
-          }
-          if (hardware == FE_TOWARDZERO
-              || (hardware == FE_TONEAREST && magnitude == sources[0]))
-            return conversion<To, From, To_F>(value, exact, ROUND_IGNORE, false);
-          return true;
-        }))
+              if (hardware == FE_UPWARD) {
+                const Rounding_Dir inward = negative ? ROUND_UP : ROUND_DOWN;
+                if (!conversion<To, From, To_F>(value, exact, inward,
+                                                false) ||
+                    !conversion<To, From, To_F>(
+                      value, exact, inward | ROUND_STRICT_RELATION, false)) {
+                  return false;
+                }
+              }
+              if (hardware == FE_TOWARDZERO ||
+                  (hardware == FE_TONEAREST && magnitude == sources[0])) {
+                return conversion<To, From, To_F>(value, exact, ROUND_IGNORE,
+                                                  false);
+              }
+              return true;
+            })) {
           return false;
+        }
       }
     }
     return true;
@@ -496,16 +595,19 @@ template <typename Function>
 bool
 all_formats(Function function) {
 #if PPL_SUPPORTED_FLOAT
-  if (!function.template operator()<float>())
+  if (!function.template operator()<float>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  if (!function.template operator()<double>())
+  if (!function.template operator()<double>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  if (!function.template operator()<long double>())
+  if (!function.template operator()<long double>()) {
     return false;
+  }
 #endif
   return true;
 }
@@ -524,19 +626,23 @@ template <typename Function>
 bool
 all_modes(Function function) {
   const Environment_Guard saved;
-  if (!saved.valid())
+  if (!saved.valid()) {
     return false;
+  }
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
-    if (std::fesetround(mode) != 0)
+    if (std::fesetround(mode) != 0) {
       continue;
-    if (!function() || std::fegetround() != mode)
+    }
+    if (!function() || std::fegetround() != mode) {
       return false;
+    }
   }
   return true;
 }
 
 /*! @verifies PPL-SPEC-000341 Checks native integral endpoints and precision
-    boundaries, tight directed bounds and exact/weak/strict classifications. */
+    boundaries, tight directed bounds and exact/weak/strict classifications.
+ */
 bool
 integral_directed_values() {
   return all_modes([] {
@@ -548,8 +654,9 @@ integral_directed_values() {
   });
 }
 
-/*! @verifies PPL-SPEC-000342 Checks native delegated conversions, nearest-even
-    midpoints, strict statuses and all requests for uniform exact embeddings. */
+/*! @verifies PPL-SPEC-000342 Checks native delegated conversions,
+   nearest-even midpoints, strict statuses and all requests for uniform exact
+   embeddings. */
 bool
 integral_delegated_values() {
   return all_modes([] {
@@ -562,7 +669,8 @@ integral_delegated_values() {
 }
 
 /*! @verifies PPL-SPEC-000343 Checks all exact format pairs and direction
-    requests, signed zeros, source independence and self/raw-storage aliases. */
+    requests, signed zeros, source independence and self/raw-storage aliases.
+ */
 bool
 exact_floating_values() {
   return all_modes([] {
@@ -573,18 +681,21 @@ exact_floating_values() {
 }
 
 /*! @verifies PPL-SPEC-000344 Checks adjacent directed narrowing bounds,
-    half-ULPs, subnormal/zero transitions and weak/strict relation precision. */
+    half-ULPs, subnormal/zero transitions and weak/strict relation precision.
+ */
 bool
 narrowing_directed_values() {
   const Environment_Guard saved;
-  return saved.valid() && std::fesetround(FE_UPWARD) == 0
-    && all_floating_pairs([]<typename To_F, typename From_F>() {
-      return narrowing_bounds_pair<To_F, From_F>();
-    }) && std::fegetround() == FE_UPWARD;
+  return saved.valid() && std::fesetround(FE_UPWARD) == 0 &&
+         all_floating_pairs([]<typename To_F, typename From_F>() {
+           return narrowing_bounds_pair<To_F, From_F>();
+         }) &&
+         std::fegetround() == FE_UPWARD;
 }
 
-/*! @verifies PPL-SPEC-000345 Checks delegated narrowing in every hardware mode,
-    nearest-even midpoint selection and strict exact/inexact classifications. */
+/*! @verifies PPL-SPEC-000345 Checks delegated narrowing in every hardware
+   mode, nearest-even midpoint selection and strict exact/inexact
+   classifications. */
 bool
 narrowing_delegated_values() {
   return all_modes([] {
@@ -595,7 +706,8 @@ narrowing_delegated_values() {
 }
 
 /*! @verifies PPL-SPEC-000346 Checks both inward finite endpoint choices,
-    representability and relations, plus finite delegated range-limit results. */
+    representability and relations, plus finite delegated range-limit results.
+ */
 bool
 finite_range_endpoints() {
   return all_modes([] {
@@ -607,12 +719,15 @@ finite_range_endpoints() {
 
 /*! @verifies PPL-SPEC-000342 Checks strict exactness requests for exactly
     representable native integral sources in every raw/checked format pair.
-    @verifies PPL-SPEC-000345 Checks strict no-rounding-needed narrowing retains
-    exact values and source frames independently of FPU inexact availability. */
-bool strict_no_rounding_native_format_relations() {
+    @verifies PPL-SPEC-000345 Checks strict no-rounding-needed narrowing
+   retains exact values and source frames independently of FPU inexact
+   availability. */
+bool
+strict_no_rounding_native_format_relations() {
   const Environment_Guard saved;
-  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0)
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0) {
     return false;
+  }
   if (!all_formats([]<typename F>() {
         return all_integer_sources<F>([]<typename To_F, typename I>() {
           return all_forms<To_F, I>([]<typename To, typename From>() {
@@ -621,12 +736,14 @@ bool strict_no_rounding_native_format_relations() {
             put(source, I(3));
             put(output, To_F(7));
             return assign_r(output, source,
-                            ROUND_NOT_NEEDED | ROUND_STRICT_RELATION) == V_EQ &&
+                            ROUND_NOT_NEEDED | ROUND_STRICT_RELATION) ==
+                     V_EQ &&
                    stored(output) == To_F(3) && preserved(source, I(3));
           });
         });
-      }))
+      })) {
     return false;
+  }
   return all_floating_pairs([]<typename To_F, typename From_F>() {
            return all_forms<To_F, From_F>([]<typename To, typename From>() {
              From source;
@@ -635,14 +752,16 @@ bool strict_no_rounding_native_format_relations() {
              put(output, To_F(7));
              return assign_r(output, source,
                              ROUND_NOT_NEEDED | ROUND_STRICT_RELATION) ==
-                        V_EQ &&
+                      V_EQ &&
                     stored(output) == To_F(3) && preserved(source, From_F(3));
            });
          }) &&
          std::fegetround() == FE_UPWARD;
 }
+
 template <typename F, typename Source>
-bool adjacent_extended_conversion(const Source& source, bool negative) {
+bool
+adjacent_extended_conversion(const Source& source, bool negative) {
   const int hardware = std::fegetround();
   const Source old(source);
   for (Rounding_Dir direction :
@@ -651,31 +770,39 @@ bool adjacent_extended_conversion(const Source& source, bool negative) {
     F native = F(7);
     Checked_Number<F, Check_Overflow_Policy<F>> checked;
     checked.raw_value() = F(7);
-    const Result expected = negative ? V_GT_MINUS_INFINITY : V_LT_PLUS_INFINITY;
+    const Result expected =
+      negative ? V_GT_MINUS_INFINITY : V_LT_PLUS_INFINITY;
     if (assign_r(native, source, direction) != expected ||
         assign_r(checked, source, direction) != expected ||
         !std::isinf(native) || std::signbit(native) != negative ||
         !std::isinf(checked.raw_value()) ||
         std::signbit(checked.raw_value()) != negative || source != old ||
-        std::fegetround() != hardware)
+        std::fegetround() != hardware) {
       return false;
+    }
     if (assign_r(native, Source(3), ROUND_UP) != V_EQ || native != F(3) ||
         assign_r(checked, Source(3), ROUND_UP) != V_EQ ||
-        checked.raw_value() != F(3))
+        checked.raw_value() != F(3)) {
       return false;
+    }
   }
   return source == old && std::fegetround() == hardware;
 }
+
 /*! @verifies PPL-SPEC-000202 Checks finite adjusted rational bounds with an
     independent neighboring-value inequality in each configured format.
     @verifies PPL-SPEC-000205 Checks adjacent finite-range MPZ and MPQ
-    conversion steps carry their actual signed infinity classes and allow reuse. */
-bool adjacent_exact_sources_retain_infinite_result_class() {
+    conversion steps carry their actual signed infinity classes and allow
+   reuse. */
+bool
+adjacent_exact_sources_retain_infinite_result_class() {
   const Environment_Guard saved;
-  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0)
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0) {
     return false;
+  }
   return all_formats([]<typename F>() {
-           const mpq_class maximum(exact_native(std::numeric_limits<F>::max()));
+           const mpq_class maximum(
+             exact_native(std::numeric_limits<F>::max()));
            for (bool negative : {false, true}) {
              mpz_class integer(maximum.get_num() + 1);
              mpq_class rational(maximum + mpq_class(1, 3));
@@ -684,61 +811,69 @@ bool adjacent_exact_sources_retain_infinite_result_class() {
                rational = -rational;
              }
              if (!adjacent_extended_conversion<F>(integer, negative) ||
-                 !adjacent_extended_conversion<F>(rational, negative))
+                 !adjacent_extended_conversion<F>(rational, negative)) {
                return false;
+             }
            }
            for (bool negative : {false, true}) {
              const mpq_class source =
-                 negative ? mpq_class(-1, 3) : mpq_class(1, 3);
+               negative ? mpq_class(-1, 3) : mpq_class(1, 3);
              F output = F(7);
              const Rounding_Dir direction = negative ? ROUND_DOWN : ROUND_UP;
              const Result expected = negative ? V_GT : V_LT;
              if (assign_r(output, source, direction) != expected ||
-                 !std::isfinite(output))
+                 !std::isfinite(output)) {
                return false;
+             }
              const mpq_class value(exact_native(output));
              const F neighbor = Floating_Test_Oracle::neighbor(
-                 output, negative ? std::numeric_limits<F>::infinity()
-                                  : -std::numeric_limits<F>::infinity());
+               output, negative ? std::numeric_limits<F>::infinity()
+                                : -std::numeric_limits<F>::infinity());
              if (negative
-                     ? !(value < source && exact_native(neighbor) >= source)
-                     : !(value > source && exact_native(neighbor) <= source))
+                   ? !(value < source && exact_native(neighbor) >= source)
+                   : !(value > source && exact_native(neighbor) <= source)) {
                return false;
+             }
            }
            return true;
          }) &&
          std::fegetround() == FE_UPWARD;
 }
+
 /*! @verifies PPL-SPEC-000346 Checks finite native narrowing overflows report
-    the stored signed infinity class while preserving sources and hardware mode. */
-bool native_narrowing_retains_infinite_result_class() {
+    the stored signed infinity class while preserving sources and hardware
+   mode. */
+bool
+native_narrowing_retains_infinite_result_class() {
   const Environment_Guard saved;
-  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0)
+  if (!saved.valid() || std::fesetround(FE_UPWARD) != 0) {
     return false;
+  }
   return all_floating_pairs([]<typename To_F, typename From_F>() {
            if constexpr (sizeof(From_F) > sizeof(To_F) &&
                          std::numeric_limits<From_F>::max_exponent >
-                             std::numeric_limits<To_F>::max_exponent) {
+                           std::numeric_limits<To_F>::max_exponent) {
              return all_forms<To_F, From_F>([]<typename To, typename From>() {
                for (bool negative : {false, true}) {
                  const From_F magnitude =
-                     static_cast<From_F>(std::numeric_limits<To_F>::max()) *
-                     From_F(2);
+                   static_cast<From_F>(std::numeric_limits<To_F>::max()) *
+                   From_F(2);
                  const From_F entry = negative ? -magnitude : magnitude;
                  From source;
                  To output;
                  put(source, entry);
                  put(output, To_F(7));
                  const Rounding_Dir direction =
-                     negative ? ROUND_DOWN : ROUND_UP;
+                   negative ? ROUND_DOWN : ROUND_UP;
                  const Result result = assign_r(output, source, direction);
                  if (result_class(result) !=
-                         (negative ? VC_MINUS_INFINITY : VC_PLUS_INFINITY) ||
+                       (negative ? VC_MINUS_INFINITY : VC_PLUS_INFINITY) ||
                      result_relation(result) != (negative ? VR_GE : VR_LE) ||
                      !std::isinf(stored(output)) ||
                      std::signbit(stored(output)) != negative ||
-                     !preserved(source, entry))
+                     !preserved(source, entry)) {
                    return false;
+                 }
                }
                return true;
              });
@@ -747,7 +882,6 @@ bool native_narrowing_retains_infinite_result_class() {
          }) &&
          std::fegetround() == FE_UPWARD;
 }
-
 
 #endif
 
@@ -760,7 +894,8 @@ struct Test {
 
 int
 main() {
-#if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE && !PPL_SUPPORTED_LONG_DOUBLE
+#if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \
+  !PPL_SUPPORTED_LONG_DOUBLE
   std::cout << "Native scalar-to-floating conversions are not configured.\n";
   return 77;
 #else
@@ -773,20 +908,21 @@ main() {
     {"narrowing_delegated_values", narrowing_delegated_values},
     {"finite_range_endpoints", finite_range_endpoints},
 
-    {"strict_no_rounding_native_format_relations", strict_no_rounding_native_format_relations},
-    {"adjacent_exact_sources_retain_infinite_result_class", adjacent_exact_sources_retain_infinite_result_class},
-    {"native_narrowing_retains_infinite_result_class", native_narrowing_retains_infinite_result_class},
-};
+    {"strict_no_rounding_native_format_relations",
+     strict_no_rounding_native_format_relations},
+    {"adjacent_exact_sources_retain_infinite_result_class",
+     adjacent_exact_sources_retain_infinite_result_class},
+    {"native_narrowing_retains_infinite_result_class",
+     native_narrowing_retains_infinite_result_class},
+  };
   bool all_succeeded = true;
   for (const Test& test : tests) {
     bool succeeded = false;
     try {
       succeeded = test.function();
-    }
-    catch (const std::exception& error) {
+    } catch (const std::exception& error) {
       std::cerr << test.name << ": " << error.what() << '\n';
-    }
-    catch (...) {
+    } catch (...) {
       std::cerr << test.name << ": unexpected exception\n";
     }
     if (!succeeded) {

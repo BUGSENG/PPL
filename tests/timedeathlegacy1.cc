@@ -30,12 +30,15 @@ site: http://bugseng.com/products/ppl/ . */
 #if defined(__unix__) || defined(__APPLE__)
 #include <sys/wait.h>
 #include <unistd.h>
-namespace Watchdog_Test_Library=Parma_Polyhedra_Library;
+namespace Watchdog_Test_Library = Parma_Polyhedra_Library;
+
 namespace {
+
 bool
 check(bool condition, const char* description) {
-  if (!condition)
+  if (!condition) {
     std::cerr << description << '\n';
+  }
   return condition;
 }
 
@@ -44,6 +47,7 @@ public:
   explicit Fail_Allocation(long successful_allocations) {
     Test_Allocation::countdown = successful_allocations;
   }
+
   ~Fail_Allocation() {
     Test_Allocation::countdown = -1;
   }
@@ -60,29 +64,30 @@ fatal_time_overflow(int operation) {
   std::cout.flush();
   std::cerr.flush();
   const pid_t child = fork();
-  if (child == -1)
+  if (child == -1) {
     return check(false, "cannot fork the time-overflow control");
+  }
   if (child == 0) {
-    std::set_terminate([]() { _exit(87); });
-    if (std::signal(SIGABRT, time_overflow_abort) == SIG_ERR)
+    std::set_terminate([]() {
+      _exit(87);
+    });
+    if (std::signal(SIGABRT, time_overflow_abort) == SIG_ERR) {
       _exit(88);
+    }
     using Watchdog_Test_Library::Implementation::Watchdog::Time;
     Fail_Allocation allocation(0);
     try {
       if (operation == 0) {
         const Time normalized(LONG_MAX, 1000000);
-        (void) normalized;
-      }
-      else if (operation == 1) {
+        (void)normalized;
+      } else if (operation == 1) {
         const Time sum = Time(LONG_MAX, 0) + Time(1, 0);
-        (void) sum;
-      }
-      else {
+        (void)sum;
+      } else {
         const Time sum = Time(LONG_MAX, 999999) + Time(0, 1);
-        (void) sum;
+        (void)sum;
       }
-    }
-    catch (...) {
+    } catch (...) {
       _exit(89);
     }
     _exit(90);
@@ -92,24 +97,31 @@ fatal_time_overflow(int operation) {
   do {
     waited = waitpid(child, &status, 0);
   } while (waited == -1 && errno == EINTR);
-  return check(waited == child && WIFEXITED(status) && WEXITSTATUS(status) == 85,
+  return check(waited == child && WIFEXITED(status) &&
+                 WEXITSTATUS(status) == 85,
                "unrepresentable time did not abort without allocation");
 }
 
-/*! @verifies PPL-SPEC-000823 Checks synchronous abort without allocation or C++ exception for excessive normalization and both addition-overflow forms.
+/*! @verifies PPL-SPEC-000823 Checks synchronous abort without allocation or
+   C++ exception for excessive normalization and both addition-overflow forms.
     @verifies PPL-SPEC-000827
     @verifies PPL-SPEC-000829
 */
 bool
 fatal_time_arithmetic_overflow_calls_terminate() {
-  return fatal_time_overflow(0) && fatal_time_overflow(1)
-    && fatal_time_overflow(2);
+  return fatal_time_overflow(0) && fatal_time_overflow(1) &&
+         fatal_time_overflow(2);
 }
 
 } // namespace
-int main() {
-  return fatal_time_arithmetic_overflow_calls_terminate()?0:1;
+
+int
+main() {
+  return fatal_time_arithmetic_overflow_calls_terminate() ? 0 : 1;
 }
 #else
-int main() {return 77;}
+int
+main() {
+  return 77;
+}
 #endif

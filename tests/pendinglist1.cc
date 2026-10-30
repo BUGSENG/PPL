@@ -35,7 +35,8 @@ namespace {
 struct Integer_Traits {
   typedef unsigned Threshold;
 
-  static bool less_than(Threshold x, Threshold y) {
+  static bool
+  less_than(Threshold x, Threshold y) {
     return x < y;
   }
 };
@@ -49,12 +50,14 @@ struct alignas(64) Aligned_Threshold {
 struct Aligned_Traits {
   typedef Aligned_Threshold Threshold;
 
-  static bool less_than(const Threshold& x, const Threshold& y) {
+  static bool
+  less_than(const Threshold& x, const Threshold& y) {
     return x.value < y.value;
   }
 };
 
-/*! @verifies PPL-SPEC-000806 Checks ordered pending-event ownership, alignment, exact reference identities and the selected lifecycle behavior.
+/*! @verifies PPL-SPEC-000806 Checks ordered pending-event ownership,
+   alignment, exact reference identities and the selected lifecycle behavior.
     @verifies PPL-SPEC-000812
     @verifies PPL-SPEC-000813
 */
@@ -64,7 +67,8 @@ empty_integer_list() {
   return list.empty() && list.begin() == list.end() && list.OK();
 }
 
-/*! @verifies PPL-SPEC-000801 Checks ordered pending-event ownership, alignment, exact reference identities and the selected lifecycle behavior.
+/*! @verifies PPL-SPEC-000801 Checks ordered pending-event ownership,
+   alignment, exact reference identities and the selected lifecycle behavior.
     @verifies PPL-SPEC-000806
     @verifies PPL-SPEC-000812
 */
@@ -86,7 +90,8 @@ public:
   explicit Counting_Handler(unsigned& count) : count_(count) {
   }
 
-  void act() const override {
+  void
+  act() const override {
     ++count_;
   }
 
@@ -116,7 +121,8 @@ pending_order(List& list, const std::array<unsigned, N>& expected) {
   return i == list.begin() && list.OK();
 }
 
-/*! @verifies PPL-SPEC-000807 Checks ordered pending-event ownership, alignment, exact reference identities and the selected lifecycle behavior.
+/*! @verifies PPL-SPEC-000807 Checks ordered pending-event ownership,
+   alignment, exact reference identities and the selected lifecycle behavior.
     @verifies PPL-SPEC-000808
     @verifies PPL-SPEC-000809
     @verifies PPL-SPEC-000810
@@ -146,22 +152,23 @@ pending_sorted_recycling_and_references() {
   List::iterator second20 = ++i;
   const bool last_is_thirty = ++i == i30;
   // Equal deadlines need not have any particular relative insertion order.
-  bool ok = first_is_ten && last_is_thirty && ++i == list.end()
-    && ((first20 == old20 && second20 == new20)
-        || (first20 == new20 && second20 == old20))
-    && pending_order(list, std::array<unsigned, 4>{{10, 20, 20, 30}})
-    && &old20->handler() == &handler1 && &new20->handler() == &handler2
-    && &old20->expired_flag() == &expired1
-    && &new20->expired_flag() == &expired2;
+  bool ok = first_is_ten && last_is_thirty && ++i == list.end() &&
+            ((first20 == old20 && second20 == new20) ||
+             (first20 == new20 && second20 == old20)) &&
+            pending_order(list, std::array<unsigned, 4>{{10, 20, 20, 30}}) &&
+            &old20->handler() == &handler1 &&
+            &new20->handler() == &handler2 &&
+            &old20->expired_flag() == &expired1 &&
+            &new20->expired_flag() == &expired2;
   // The free list owns erased nodes until reuse or list destruction.
   const void* const recycled_address = &*new20;
   List::iterator expected_next = new20;
   ++expected_next;
   ok = list.erase(new20) == expected_next && ok;
   List::iterator i40 = list.insert(forty, handler1, expired1);
-  ok = &*i40 == recycled_address && &i40->handler() == &handler1
-    && &i40->expired_flag() == &expired1
-    && pending_order(list, std::array<unsigned, 4>{{10, 20, 30, 40}}) && ok;
+  ok = &*i40 == recycled_address && &i40->handler() == &handler1 &&
+       &i40->expired_flag() == &expired1 &&
+       pending_order(list, std::array<unsigned, 4>{{10, 20, 30, 40}}) && ok;
   i40->handler().act();
   i40->expired_flag() = true;
   ok = called1 == 1 && called2 == 0 && expired1 && !expired2 && ok;
@@ -170,9 +177,9 @@ pending_sorted_recycling_and_references() {
   }
   ok = list.OK() && list.begin() == list.end() && ok;
   List::iterator reused = list.insert(twenty, handler2, expired2);
-  ok = &reused->handler() == &handler2
-    && &reused->expired_flag() == &expired2
-    && pending_order(list, std::array<unsigned, 1>{{20}}) && ok;
+  ok = &reused->handler() == &handler2 &&
+       &reused->expired_flag() == &expired2 &&
+       pending_order(list, std::array<unsigned, 1>{{20}}) && ok;
   reused->handler().act();
   reused->expired_flag() = true;
   return ok && called1 == 1 && called2 == 1 && expired1 && expired2;
@@ -194,7 +201,8 @@ struct Counted_Threshold {
     ++constructed;
   }
 
-  Counted_Threshold& operator=(const Counted_Threshold&) = default;
+  Counted_Threshold&
+  operator=(const Counted_Threshold&) = default;
 
   ~Counted_Threshold() {
     --live;
@@ -209,12 +217,14 @@ unsigned Counted_Threshold::destroyed = 0;
 struct Counted_Traits {
   typedef Counted_Threshold Threshold;
 
-  static bool less_than(const Threshold& x, const Threshold& y) {
+  static bool
+  less_than(const Threshold& x, const Threshold& y) {
     return x.value < y.value;
   }
 };
 
-/*! @verifies PPL-SPEC-000806 Checks ordered pending-event ownership, alignment, exact reference identities and the selected lifecycle behavior.
+/*! @verifies PPL-SPEC-000806 Checks ordered pending-event ownership,
+   alignment, exact reference identities and the selected lifecycle behavior.
     @verifies PPL-SPEC-000810
     @verifies PPL-SPEC-000812
 */
@@ -233,34 +243,33 @@ pending_active_and_free_destruction() {
       auto i10 = list.insert(ten, handler, expired);
       auto i20 = list.insert(twenty, handler, expired);
       list.insert(thirty, handler, expired);
-      ok = Counted_Threshold::live == 6
-        && Counted_Threshold::constructed == 6
-        && Counted_Threshold::destroyed == 0;
+      ok = Counted_Threshold::live == 6 &&
+           Counted_Threshold::constructed == 6 &&
+           Counted_Threshold::destroyed == 0;
       list.erase(i10);
       list.erase(i20);
-      ok = Counted_Threshold::live == 6
-        && Counted_Threshold::destroyed == 0 && list.OK() && ok;
-      // Reassignment reuses one free element, without constructing a threshold.
+      ok = Counted_Threshold::live == 6 &&
+           Counted_Threshold::destroyed == 0 && list.OK() && ok;
+      // Reassignment reuses one free element, without constructing a
+      // threshold.
       i10 = list.insert(ten, handler, expired);
-      ok = i10->deadline().value == 10
-        && Counted_Threshold::constructed == 6
-        && Counted_Threshold::destroyed == 0 && list.OK() && ok;
+      ok = i10->deadline().value == 10 &&
+           Counted_Threshold::constructed == 6 &&
+           Counted_Threshold::destroyed == 0 && list.OK() && ok;
       // Destruction must release two active elements and one free element.
     }
-    ok = Counted_Threshold::live == 3
-      && Counted_Threshold::destroyed == 3 && ok;
+    ok =
+      Counted_Threshold::live == 3 && Counted_Threshold::destroyed == 3 && ok;
   }
-  return ok && Counted_Threshold::live == 0
-    && Counted_Threshold::constructed == 6
-    && Counted_Threshold::destroyed == 6 && called == 0 && !expired;
+  return ok && Counted_Threshold::live == 0 &&
+         Counted_Threshold::constructed == 6 &&
+         Counted_Threshold::destroyed == 6 && called == 0 && !expired;
 }
 
 struct Test {
   const char* name;
   bool (*run)();
 };
-
-
 
 } // namespace
 
@@ -271,15 +280,15 @@ main() {
     {"empty_overaligned_threshold_list", empty_overaligned_threshold_list},
     {"pending_sorted_recycling_and_references",
      pending_sorted_recycling_and_references},
-    {"pending_active_and_free_destruction", pending_active_and_free_destruction},
+    {"pending_active_and_free_destruction",
+     pending_active_and_free_destruction},
   };
   bool all_ok = true;
   for (const Test& test : tests) {
     bool ok = false;
     try {
       ok = test.run();
-    }
-    catch (const std::exception& error) {
+    } catch (const std::exception& error) {
       std::cerr << test.name << ": " << error.what() << '\n';
     }
     std::cout << (ok ? "PASS: " : "FAIL: ") << test.name << '\n';

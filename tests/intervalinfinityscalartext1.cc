@@ -31,29 +31,34 @@ struct Extended_Point_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
   static constexpr bool may_contain_infinity = true;
 };
+
 struct Extended_Point_Number_Policy
   : Checked_Number_Transparent_Policy<mpq_class> {
   static constexpr bool has_infinity = true;
   static constexpr bool has_nan = true;
 };
-using Extended_Boundary = Checked_Number<mpq_class, Extended_Point_Number_Policy>;
-using Extended_Interval = Interval<Extended_Boundary,
-  Interval_Info_Bitset<unsigned, Extended_Point_Info_Policy>>;
+
+using Extended_Boundary =
+  Checked_Number<mpq_class, Extended_Point_Number_Policy>;
+using Extended_Interval =
+  Interval<Extended_Boundary,
+           Interval_Info_Bitset<unsigned, Extended_Point_Info_Policy>>;
 
 Extended_Interval
 infinity_point(int sign) {
   Extended_Interval result(EMPTY);
-  if (sign < 0)
+  if (sign < 0) {
     result.assign(MINUS_INFINITY);
-  else
+  } else {
     result.assign(PLUS_INFINITY);
+  }
   return result;
 }
 
 bool
 is_infinity_point(const Extended_Interval& value, int sign) {
-  return value.OK() && !value.is_empty() && value.is_singleton()
-    && infinity_sign(value) == sign && !value.contains(mpq_class(0));
+  return value.OK() && !value.is_empty() && value.is_singleton() &&
+         infinity_sign(value) == sign && !value.contains(mpq_class(0));
 }
 
 bool
@@ -77,13 +82,15 @@ scalar_literals_have_the_expected_point(int sign) {
   return all_ok;
 }
 
-/*! @verifies PPL-SPEC-000724 Checks an admitted signed-infinity scalar literal against its literal singleton. */
+/*! @verifies PPL-SPEC-000724 Checks an admitted signed-infinity scalar
+ * literal against its literal singleton. */
 bool
 positive_infinity_scalar_text_is_the_positive_point() {
   return scalar_literals_have_the_expected_point(1);
 }
 
-/*! @verifies PPL-SPEC-000724 Checks an admitted signed-infinity scalar literal against its literal singleton. */
+/*! @verifies PPL-SPEC-000724 Checks an admitted signed-infinity scalar
+ * literal against its literal singleton. */
 bool
 negative_infinity_scalar_text_is_the_negative_point() {
   return scalar_literals_have_the_expected_point(-1);
@@ -92,6 +99,6 @@ negative_infinity_scalar_text_is_the_negative_point() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(positive_infinity_scalar_text_is_the_positive_point);
-  DO_TEST(negative_infinity_scalar_text_is_the_negative_point);
+DO_TEST(positive_infinity_scalar_text_is_the_positive_point);
+DO_TEST(negative_infinity_scalar_text_is_the_negative_point);
 END_MAIN

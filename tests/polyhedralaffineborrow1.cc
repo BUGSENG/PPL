@@ -20,7 +20,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <type_traits>
+
 namespace {
+
 void
 operation(Polyhedron& p, const Coefficient& d, int op) {
   const Variable x(0), y(1);
@@ -45,11 +47,12 @@ operation(Polyhedron& p, const Coefficient& d, int op) {
     break;
   }
 }
+
 template <class P>
 int
 test(int op, int owner, int history, int fixture) {
   if constexpr (!std::is_reference<
-                    Coefficient_traits::const_reference>::value) {
+                  Coefficient_traits::const_reference>::value) {
     return 0;
   } else {
     const Variable x(0), y(1);
@@ -57,13 +60,16 @@ test(int op, int owner, int history, int fixture) {
     gs.insert(point(x + 3 * y, 2));
     gs.insert(point(7 * x - 2 * y, 3));
     gs.insert(point(-x + 5 * y, 2));
-    if (fixture)
+    if (fixture) {
       gs.insert(ray(x + 2 * y));
+    }
     P actual(gs);
-    if (history == 1)
+    if (history == 1) {
       actual.minimized_constraints();
-    if (history == 2)
+    }
+    if (history == 2) {
       actual.minimized_generators();
+    }
     if (history == 3) {
       actual.minimized_generators();
       actual.add_constraint(x <= 10);
@@ -85,8 +91,9 @@ test(int op, int owner, int history, int fixture) {
       }
     } else {
       for (const auto& g : actual.generators()) {
-        if (!g.is_point())
+        if (!g.is_point()) {
           continue;
+        }
         const Coefficient& q = owner == 3   ? g.divisor()
                                : owner == 4 ? g.coefficient(x)
                                             : g.coefficient(y);
@@ -96,8 +103,9 @@ test(int op, int owner, int history, int fixture) {
         }
       }
     }
-    if (!borrowed)
+    if (!borrowed) {
       return 3;
+    }
     const Coefficient saved(*borrowed);
     P expected(actual);
     operation(expected, saved, op);
@@ -111,6 +119,7 @@ test(int op, int owner, int history, int fixture) {
     return 0;
   }
 }
+
 template <class P>
 int
 minimal_test(int op) {
@@ -125,13 +134,15 @@ minimal_test(int op) {
     actual = P(Generator_System(point(x + 3 * y, 2)));
     const Coefficient* scalar = nullptr;
     if (op == 3) {
-      for (const auto& c : actual.constraints())
+      for (const auto& c : actual.constraints()) {
         if (c.coefficient(x) != 0) {
           scalar = &c.coefficient(x);
           break;
         }
-    } else
+      }
+    } else {
       scalar = &actual.generators().begin()->divisor();
+    }
     const Coefficient& d = *scalar;
     if (op == 0) {
       actual.affine_image(x, x, d);
@@ -149,8 +160,9 @@ minimal_test(int op) {
       expected.add_constraint(2 * y == 3);
     }
   }
-  if (actual.OK() && actual == expected)
+  if (actual.OK() && actual == expected) {
     return 0;
+  }
   actual.ascii_dump(std::cerr);
   expected.ascii_dump(std::cerr);
   return 1;
@@ -165,11 +177,14 @@ minimal_test(int op) {
  */
 bool
 exact_minimal_transforms() {
-  for (int op = 0; op < 4; ++op)
-    if (minimal_test<C_Polyhedron>(op) || minimal_test<NNC_Polyhedron>(op))
+  for (int op = 0; op < 4; ++op) {
+    if (minimal_test<C_Polyhedron>(op) || minimal_test<NNC_Polyhedron>(op)) {
       return false;
+    }
+  }
   return true;
 }
+
 /*! Entry denominators survive every representation route and owned scalar
  * origin.
  * @verifies PPL-SPEC-001346
@@ -181,15 +196,21 @@ exact_minimal_transforms() {
  */
 bool
 borrowed_denominators() {
-  for (int op = 0; op < 6; ++op)
-    for (int owner = 0; owner < 6; ++owner)
-      for (int history = 0; history < 5; ++history)
-        for (int fixture = 0; fixture < 2; ++fixture)
+  for (int op = 0; op < 6; ++op) {
+    for (int owner = 0; owner < 6; ++owner) {
+      for (int history = 0; history < 5; ++history) {
+        for (int fixture = 0; fixture < 2; ++fixture) {
           if (test<C_Polyhedron>(op, owner, history, fixture) ||
-              test<NNC_Polyhedron>(op, owner, history, fixture))
+              test<NNC_Polyhedron>(op, owner, history, fixture)) {
             return false;
+          }
+        }
+      }
+    }
+  }
   return true;
 }
+
 /*! Simultaneously updated coordinates obey one old-to-new relation.
  * @verifies PPL-SPEC-001350
  * @verifies PPL-SPEC-001351
@@ -203,31 +224,36 @@ expression_relations() {
       image.generalized_affine_image(x + y, EQUAL, 2 * x + y);
       NNC_Polyhedron wanted(2);
       wanted.add_constraint(x + y == 4);
-      if (image != wanted)
+      if (image != wanted) {
         return false;
+      }
       NNC_Polyhedron pre(Generator_System(point(x + 2 * y)));
       pre.generalized_affine_preimage(x + y, EQUAL, 2 * x + y);
       wanted = NNC_Polyhedron(2);
       wanted.add_constraint(2 * x + y == 3);
-      if (pre != wanted)
+      if (pre != wanted) {
         return false;
+      }
     } else {
       C_Polyhedron image(Generator_System(point(x + 2 * y)));
       image.generalized_affine_image(x + y, EQUAL, 2 * x + y);
       C_Polyhedron wanted(2);
       wanted.add_constraint(x + y == 4);
-      if (image != wanted)
+      if (image != wanted) {
         return false;
+      }
       C_Polyhedron pre(Generator_System(point(x + 2 * y)));
       pre.generalized_affine_preimage(x + y, EQUAL, 2 * x + y);
       wanted = C_Polyhedron(2);
       wanted.add_constraint(2 * x + y == 3);
-      if (pre != wanted)
+      if (pre != wanted) {
         return false;
+      }
     }
   }
   return true;
 }
+
 /*! Rejected affine arguments preserve the entry value, including empty
  * receivers.
  * @verifies PPL-SPEC-001346
@@ -239,7 +265,7 @@ expression_relations() {
  */
 bool
 invalid_affine_arguments() {
-  for (bool empty : {false, true})
+  for (bool empty : {false, true}) {
     for (int op = 0; op < 6; ++op) {
       C_Polyhedron p(2, empty ? EMPTY : UNIVERSE), before(p);
       try {
@@ -247,12 +273,15 @@ invalid_affine_arguments() {
         return false;
       } catch (const std::invalid_argument&) {
       }
-      if (p != before)
+      if (p != before) {
         return false;
+      }
     }
+  }
   return true;
 }
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(exact_minimal_transforms);
 DO_TEST(borrowed_denominators);

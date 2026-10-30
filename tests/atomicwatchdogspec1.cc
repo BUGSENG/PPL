@@ -32,24 +32,33 @@ site: http://bugseng.com/products/ppl/ . */
 
 #ifdef PPL_THREAD_SAFE
 namespace {
+
 namespace W = Parma_Polyhedra_Library::Implementation::Watchdog;
 
 struct Request : Throwable {
   unsigned& calls;
-  explicit Request(unsigned& n) : calls(n) {}
+
+  explicit Request(unsigned& n) : calls(n) {
+  }
+
   void
   throw_me() const override {
     ++calls;
   }
 };
+
 struct Other_Request : Throwable {
   unsigned& calls;
-  explicit Other_Request(unsigned& n) : calls(n) {}
+
+  explicit Other_Request(unsigned& n) : calls(n) {
+  }
+
   void
   throw_me() const override {
     ++calls;
   }
 };
+
 using Binding = W::Handler_Atomic_Timeout_Flag<Throwable>;
 using Traits = Weightwatch_Traits;
 using Hook = W::Checkpoint_Hook;
@@ -61,39 +70,46 @@ notification_idle() {
 
 bool
 unexpired_poll_matches_configuration() {
-  if constexpr (Hook::use_fast_path)
+  if constexpr (Hook::use_fast_path) {
     return Hook::load() == nullptr;
-  else
+  } else {
     return Hook::load() != nullptr;
+  }
 }
 
 bool
 worker_notification_state() {
-  if constexpr (Hook::use_fast_path)
+  if constexpr (Hook::use_fast_path) {
     return Hook::load() != nullptr;
-  else
+  } else {
     return Hook::load() == nullptr;
+  }
 }
 
 unsigned hook_calls = 0;
+
 struct State {
   const Throwable* saved = abandon_expensive_computations;
   Traits::Threshold saved_weight = Traits::weight;
   void (*saved_hook)() = Traits::check_function;
   unsigned saved_hook_calls = hook_calls;
+
   State() {
     Traits::weight = 0;
     Traits::check_function = nullptr;
     abandon_expensive_computations = nullptr;
   }
+
   ~State() {
     Traits::weight = saved_weight;
     Traits::check_function = saved_hook;
     abandon_expensive_computations = saved;
     hook_calls = saved_hook_calls;
   }
+
   State(const State&) = delete;
-  State& operator=(const State&) = delete;
+  State&
+  operator=(const State&) = delete;
 };
 
 /*! @verifies PPL-SPEC-000872 Deferred publication and persistent borrowed
@@ -105,16 +121,19 @@ deferred_notification_publishes_only_at_normal_checkpoint() {
   State state;
   {
     const std::unique_ptr<Binding> binding(
-        new Binding(abandon_expensive_computations, flag));
+      new Binding(abandon_expensive_computations, flag));
     binding->act();
-    if (abandon_expensive_computations != nullptr || calls)
+    if (abandon_expensive_computations != nullptr || calls) {
       return false;
+    }
     maybe_abandon();
-    if (abandon_expensive_computations != &flag || calls != 1)
+    if (abandon_expensive_computations != &flag || calls != 1) {
       return false;
+    }
     maybe_abandon();
-    if (calls != 2)
+    if (calls != 2) {
       return false;
+    }
   }
   // Cancellation does not withdraw an already installed borrowed request.
   const bool result = abandon_expensive_computations == &flag;
@@ -132,13 +151,14 @@ heterogeneous_existing_request_wins_without_priority_queries() {
   State state;
   {
     const std::unique_ptr<Binding> binding(
-        new Binding(abandon_expensive_computations, timeout));
+      new Binding(abandon_expensive_computations, timeout));
     abandon_expensive_computations = &existing;
     binding->act();
     maybe_abandon();
     if (abandon_expensive_computations != &existing || first_calls ||
-        second_calls != 1)
+        second_calls != 1) {
       return false;
+    }
   }
   abandon_expensive_computations = nullptr;
   return notification_idle();
@@ -152,21 +172,22 @@ cancellation_discards_unconsumed_notification_and_unlinks_any_order() {
   Request first(a), second(b);
   State state;
   std::unique_ptr<Binding> older(
-      new Binding(abandon_expensive_computations, first));
+    new Binding(abandon_expensive_computations, first));
   std::unique_ptr<Binding> newer(
-      new Binding(abandon_expensive_computations, second));
+    new Binding(abandon_expensive_computations, second));
   older->act();
   newer->act();
   older.reset();
   newer.reset();
-  if (!notification_idle())
+  if (!notification_idle()) {
     return false;
+  }
   maybe_abandon();
   return !abandon_expensive_computations && !a && !b;
 }
 
-/*! @verifies PPL-SPEC-000872 Newest due binding wins the null-only publication
- * attempt. */
+/*! @verifies PPL-SPEC-000872 Newest due binding wins the null-only
+ * publication attempt. */
 bool
 newest_due_binding_is_tried_first_and_other_requests_remain_borrowed() {
   unsigned a = 0, b = 0;
@@ -174,14 +195,15 @@ newest_due_binding_is_tried_first_and_other_requests_remain_borrowed() {
   State state;
   {
     const std::unique_ptr<Binding> older(
-        new Binding(abandon_expensive_computations, first));
+      new Binding(abandon_expensive_computations, first));
     const std::unique_ptr<Binding> newer(
-        new Binding(abandon_expensive_computations, second));
+      new Binding(abandon_expensive_computations, second));
     older->act();
     newer->act();
     maybe_abandon();
-    if (abandon_expensive_computations != &second || a || b != 1)
+    if (abandon_expensive_computations != &second || a || b != 1) {
       return false;
+    }
   }
   abandon_expensive_computations = nullptr;
   return notification_idle();
@@ -198,23 +220,25 @@ atomic_threshold_expiry_is_synchronous_and_preserves_other_dynamic_types() {
   for (bool occupied : {false, true}) {
     Traits::weight = 0;
     abandon_expensive_computations =
-        occupied ? static_cast<const Throwable*>(&existing) : nullptr;
+      occupied ? static_cast<const Throwable*>(&existing) : nullptr;
     {
-      Threshold_Watcher<Traits> watcher(
-          1, abandon_expensive_computations, flag);
+      Threshold_Watcher<Traits> watcher(1, abandon_expensive_computations,
+                                        flag);
       Traits::weight = 2;
       maybe_abandon();
       const Throwable* expected =
-          occupied ? static_cast<const Throwable*>(&existing) : &flag;
-      if (abandon_expensive_computations != expected)
+        occupied ? static_cast<const Throwable*>(&existing) : &flag;
+      if (abandon_expensive_computations != expected) {
         return false;
+      }
     }
     abandon_expensive_computations = nullptr;
   }
   return a == 1 && b == 1 && Traits::check_function == nullptr;
 }
 
-/*! @verifies PPL-SPEC-000872 Failed construction restores the checkpoint state.
+/*! @verifies PPL-SPEC-000872 Failed construction restores the checkpoint
+ * state.
  */
 bool
 failed_wall_constructor_restores_notification_hook() {
@@ -229,7 +253,7 @@ failed_wall_constructor_restores_notification_hook() {
   catch (const std::invalid_argument&) {
     caught = true;
   }
-#else // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#else  // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
   catch (const std::logic_error&) {
     caught = true;
   }
@@ -241,32 +265,39 @@ failed_wall_constructor_restores_notification_hook() {
 #if defined(SIGUSR1)
 volatile std::sig_atomic_t signal_calls = 0;
 W::Handler* signal_target = nullptr;
+
 void
 notification_signal(int) {
   signal_target->act();
   signal_calls = 1;
 }
+
 struct Signal_State {
   using Function = void (*)(int);
   Function previous;
   W::Handler* saved_target = signal_target;
   std::sig_atomic_t saved_calls = signal_calls;
+
   explicit Signal_State(W::Handler* target)
-      : previous(std::signal(SIGUSR1, notification_signal)) {
+    : previous(std::signal(SIGUSR1, notification_signal)) {
     signal_target = target;
     signal_calls = 0;
   }
+
   ~Signal_State() {
-    if (previous != SIG_ERR)
+    if (previous != SIG_ERR) {
       std::signal(SIGUSR1, previous);
+    }
     signal_target = saved_target;
     signal_calls = saved_calls;
   }
+
   bool
   valid() const {
     return previous != SIG_ERR;
   }
 };
+
 /*! @verifies PPL-SPEC-000881 Signal action records notification without
  * accessing TLS. */
 bool
@@ -276,22 +307,26 @@ signal_action_notifies_without_touching_tls_holder_or_flag() {
   State state;
   {
     const std::unique_ptr<Binding> binding(
-        new Binding(abandon_expensive_computations, flag));
+      new Binding(abandon_expensive_computations, flag));
     Signal_State signal(binding.get());
-    if (!signal.valid())
+    if (!signal.valid()) {
       return false;
+    }
     const int result = std::raise(SIGUSR1);
-    if (result || signal_calls != 1 || abandon_expensive_computations || calls)
+    if (result || signal_calls != 1 || abandon_expensive_computations ||
+        calls) {
       return false;
+    }
     maybe_abandon();
-    if (abandon_expensive_computations != &flag || calls != 1)
+    if (abandon_expensive_computations != &flag || calls != 1) {
       return false;
+    }
   }
   abandon_expensive_computations = nullptr;
   return notification_idle();
 }
 
-#else // !defined(SIGUSR1)
+#else  // !defined(SIGUSR1)
 bool
 signal_action_notifies_without_touching_tls_holder_or_flag() {
   nout << "SIGUSR1 is unavailable: signal-action control skipped.\n";
@@ -309,7 +344,7 @@ pending_owner_notifications_do_not_cross_into_another_thread() {
   bool worker_ok = false;
   {
     const std::unique_ptr<Binding> binding(
-        new Binding(abandon_expensive_computations, flag));
+      new Binding(abandon_expensive_computations, flag));
     binding->act();
     std::thread worker(make_threadable([&] {
       worker_ok = worker_notification_state() &&
@@ -319,26 +354,31 @@ pending_owner_notifications_do_not_cross_into_another_thread() {
                   worker_notification_state();
     }));
     worker.join();
-    if (!worker_ok || owner_calls || abandon_expensive_computations)
+    if (!worker_ok || owner_calls || abandon_expensive_computations) {
       return false;
+    }
     maybe_abandon();
-    if (owner_calls != 1 || abandon_expensive_computations != &flag)
+    if (owner_calls != 1 || abandon_expensive_computations != &flag) {
       return false;
+    }
   }
   abandon_expensive_computations = nullptr;
   return notification_idle();
 }
 
 struct Hook_Failure {};
+
 void
 ordinary_hook() {
   ++hook_calls;
 }
+
 void
 throwing_hook() {
   ++hook_calls;
   throw Hook_Failure{};
 }
+
 void
 self_clearing_hook() {
   ++hook_calls;
@@ -351,34 +391,40 @@ bool
 proxy_snapshots_are_local_and_global_restore_updates_gate() {
   State state;
   hook_calls = 0;
-  if (!notification_idle())
+  if (!notification_idle()) {
     return false;
+  }
   auto null_snapshot = Traits::check_function;
   null_snapshot = ordinary_hook;
-  if (!notification_idle() || Traits::check_function != nullptr)
+  if (!notification_idle() || Traits::check_function != nullptr) {
     return false;
+  }
   Traits::check_function = ordinary_hook;
   auto saved = Traits::check_function;
   saved = nullptr;
-  if (notification_idle() || Traits::check_function != ordinary_hook)
+  if (notification_idle() || Traits::check_function != ordinary_hook) {
     return false;
+  }
   saved = ordinary_hook;
   Traits::check_function = nullptr;
-  if (!notification_idle())
+  if (!notification_idle()) {
     return false;
+  }
   auto restore = saved;
   Traits::check_function = restore;
-  if (notification_idle() || Traits::check_function != ordinary_hook)
+  if (notification_idle() || Traits::check_function != ordinary_hook) {
     return false;
+  }
   maybe_abandon();
-  if (hook_calls != 1 || notification_idle())
+  if (hook_calls != 1 || notification_idle()) {
     return false;
+  }
   Traits::check_function = nullptr;
   return notification_idle();
 }
 
-/*! @verifies PPL-SPEC-000863 Throwing callbacks remain installed for subsequent
- * checkpoints. */
+/*! @verifies PPL-SPEC-000863 Throwing callbacks remain installed for
+ * subsequent checkpoints. */
 bool
 throwing_hook_remains_ready_until_explicitly_removed() {
   State state;
@@ -392,8 +438,9 @@ throwing_hook_remains_ready_until_explicitly_removed() {
       caught = true;
     }
     if (!caught || hook_calls != i + 1 || notification_idle() ||
-        Traits::check_function != throwing_hook)
+        Traits::check_function != throwing_hook) {
       return false;
+    }
   }
   Traits::check_function = nullptr;
   return notification_idle();
@@ -406,12 +453,14 @@ self_clearing_hook_resets_gate_after_one_call() {
   State state;
   hook_calls = 0;
   Traits::check_function = self_clearing_hook;
-  if (notification_idle())
+  if (notification_idle()) {
     return false;
+  }
   maybe_abandon();
   if (hook_calls != 1 || Traits::check_function != nullptr ||
-      !notification_idle())
+      !notification_idle()) {
     return false;
+  }
   maybe_abandon();
   return hook_calls == 1 && notification_idle();
 }
@@ -427,23 +476,27 @@ null_hook_refresh_and_worker_preserve_pending_owner_notification() {
   hook_calls = 0;
   {
     const std::unique_ptr<Binding> binding(
-        new Binding(abandon_expensive_computations, flag));
-    if (!unexpired_poll_matches_configuration())
+      new Binding(abandon_expensive_computations, flag));
+    if (!unexpired_poll_matches_configuration()) {
       return false;
+    }
     binding->act();
-    if (notification_idle())
+    if (notification_idle()) {
       return false;
+    }
     Traits::check_function = nullptr;
-    if (notification_idle())
+    if (notification_idle()) {
       return false;
+    }
     Traits::check_function = ordinary_hook;
     std::thread worker(make_threadable([&] {
       worker_ok = worker_notification_state() &&
                   abandon_expensive_computations == nullptr;
       maybe_abandon();
       worker_ok = worker_ok && hook_calls == 1 && worker_notification_state();
-      // This ordinary write is externally serialized with all owner PPL calls.
-      // It refreshes the shared gate in a thread having no timeout bindings.
+      // This ordinary write is externally serialized with all owner PPL
+      // calls. It refreshes the shared gate in a thread having no timeout
+      // bindings.
       Traits::check_function = nullptr;
       maybe_abandon();
       worker_ok = worker_ok && worker_notification_state() &&
@@ -451,12 +504,14 @@ null_hook_refresh_and_worker_preserve_pending_owner_notification() {
     }));
     worker.join();
     if (!worker_ok || calls || abandon_expensive_computations ||
-        notification_idle())
+        notification_idle()) {
       return false;
+    }
     maybe_abandon();
     if (calls != 1 || abandon_expensive_computations != &flag ||
-        !unexpired_poll_matches_configuration())
+        !unexpired_poll_matches_configuration()) {
       return false;
+    }
   }
   abandon_expensive_computations = nullptr;
   return notification_idle();
@@ -464,15 +519,19 @@ null_hook_refresh_and_worker_preserve_pending_owner_notification() {
 
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 volatile std::sig_atomic_t real_wall_seen = 0;
+
 void
 observe_wall_signal() {
   real_wall_seen = 1;
 }
+
 struct Wall_Observation {
   std::sig_atomic_t saved = real_wall_seen;
+
   Wall_Observation() {
     real_wall_seen = 0;
   }
+
   ~Wall_Observation() {
     real_wall_seen = saved;
   }
@@ -493,27 +552,31 @@ wall_notification_precedes_real_threshold_on_the_same_holder() {
     // The later/equal observer cannot finish dispatch before the earlier wall
     // binding has also been notified. Neither callback accesses a TLS holder.
     Watchdog observer(1, observe_wall_signal);
-    Threshold_Watcher<Traits> threshold(
-        1, abandon_expensive_computations, threshold_flag);
+    Threshold_Watcher<Traits> threshold(1, abandon_expensive_computations,
+                                        threshold_flag);
     const std::clock_t started = std::clock();
-    if (started == std::clock_t(-1))
+    if (started == std::clock_t(-1)) {
       return false;
+    }
     while (!real_wall_seen) {
       const std::clock_t now = std::clock();
-      if (now == std::clock_t(-1) || now - started > 2 * CLOCKS_PER_SEC)
+      if (now == std::clock_t(-1) || now - started > 2 * CLOCKS_PER_SEC) {
         return false;
+      }
     }
-    if (abandon_expensive_computations || wall_calls || threshold_calls)
+    if (abandon_expensive_computations || wall_calls || threshold_calls) {
       return false;
+    }
     Traits::weight = 2;
     maybe_abandon();
     if (abandon_expensive_computations != &wall_flag || wall_calls != 1 ||
         threshold_calls || Traits::check_function != nullptr ||
-        !unexpired_poll_matches_configuration())
+        !unexpired_poll_matches_configuration()) {
       return false;
+    }
   }
   abandon_expensive_computations = nullptr;
-#else // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#else  // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
   nout << "Watchdog timers are unavailable: wall/threshold order skipped.\n";
 #endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
   return notification_idle() && Traits::check_function == nullptr;
@@ -527,38 +590,43 @@ interior_and_last_cancellation_preserve_then_clear_readiness() {
   Request first(a), middle(b), last(c);
   State state;
   std::unique_ptr<Binding> oldest(
-      new Binding(abandon_expensive_computations, first));
+    new Binding(abandon_expensive_computations, first));
   std::unique_ptr<Binding> interior(
-      new Binding(abandon_expensive_computations, middle));
+    new Binding(abandon_expensive_computations, middle));
   std::unique_ptr<Binding> newest(
-      new Binding(abandon_expensive_computations, last));
-  if (!unexpired_poll_matches_configuration())
+    new Binding(abandon_expensive_computations, last));
+  if (!unexpired_poll_matches_configuration()) {
     return false;
+  }
   oldest->act();
   interior->act();
   newest->act();
   interior.reset();
-  if (notification_idle())
+  if (notification_idle()) {
     return false;
+  }
   maybe_abandon();
   if (abandon_expensive_computations != &last || a || b || c != 1 ||
-      !unexpired_poll_matches_configuration())
+      !unexpired_poll_matches_configuration()) {
     return false;
+  }
   abandon_expensive_computations = nullptr;
   oldest->act();
   newest.reset();
-  if (notification_idle())
+  if (notification_idle()) {
     return false;
+  }
   oldest.reset();
-  if (!notification_idle())
+  if (!notification_idle()) {
     return false;
+  }
   maybe_abandon();
   return !abandon_expensive_computations && !a && !b && c == 1 &&
          notification_idle();
 }
 
-/*! @verifies PPL-SPEC-000872 Unexpired watchdogs retain the selected checkpoint
- * protocol. */
+/*! @verifies PPL-SPEC-000872 Unexpired watchdogs retain the selected
+ * checkpoint protocol. */
 bool
 unexpired_watchdogs_select_configured_checkpoint_path() {
   unsigned calls = 0;
@@ -568,26 +636,33 @@ unexpired_watchdogs_select_configured_checkpoint_path() {
   for (unsigned count : {1U, 8U}) {
     {
       std::array<std::optional<Watchdog>, 8> timers;
-      for (unsigned i = 0; i != count; ++i)
+      for (unsigned i = 0; i != count; ++i) {
         timers[i].emplace(6000000, abandon_expensive_computations, flag);
-      if (!unexpired_poll_matches_configuration())
+      }
+      if (!unexpired_poll_matches_configuration()) {
         return false;
+      }
       for (unsigned i = 0; i != 8; ++i) {
         maybe_abandon();
         if (!unexpired_poll_matches_configuration() ||
-            abandon_expensive_computations || calls)
+            abandon_expensive_computations || calls) {
           return false;
+        }
       }
-      for (unsigned i = 0; i != count; ++i)
+      for (unsigned i = 0; i != count; ++i) {
         timers[i].reset();
-      if (!notification_idle())
+      }
+      if (!notification_idle()) {
         return false;
+      }
     }
-    if (!notification_idle())
+    if (!notification_idle()) {
       return false;
+    }
   }
-#else // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
-  nout << "Watchdog timers are unavailable: unexpired-timer polling skipped.\n";
+#else  // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+  nout
+    << "Watchdog timers are unavailable: unexpired-timer polling skipped.\n";
 #endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
   return !calls && !abandon_expensive_computations && notification_idle();
 }
@@ -600,26 +675,26 @@ main() {
   std::cout << "Atomic timeout checkpoints require a thread-safe build.\n";
   return 77;
 }
-#else // defined(PPL_THREAD_SAFE)
+#else  // defined(PPL_THREAD_SAFE)
 BEGIN_MAIN
-  nout << "Atomic timeout checkpoint path: "
-       << (Hook::use_fast_path ? "function pointer" : "portable fallback")
-       << '\n';
-  DO_TEST(deferred_notification_publishes_only_at_normal_checkpoint);
-  DO_TEST(heterogeneous_existing_request_wins_without_priority_queries);
-  DO_TEST(cancellation_discards_unconsumed_notification_and_unlinks_any_order);
-  DO_TEST(newest_due_binding_is_tried_first_and_other_requests_remain_borrowed);
-  DO_TEST(
-      atomic_threshold_expiry_is_synchronous_and_preserves_other_dynamic_types);
-  DO_TEST(failed_wall_constructor_restores_notification_hook);
-  DO_TEST(signal_action_notifies_without_touching_tls_holder_or_flag);
-  DO_TEST(pending_owner_notifications_do_not_cross_into_another_thread);
-  DO_TEST(proxy_snapshots_are_local_and_global_restore_updates_gate);
-  DO_TEST(throwing_hook_remains_ready_until_explicitly_removed);
-  DO_TEST(self_clearing_hook_resets_gate_after_one_call);
-  DO_TEST(null_hook_refresh_and_worker_preserve_pending_owner_notification);
-  DO_TEST(wall_notification_precedes_real_threshold_on_the_same_holder);
-  DO_TEST(interior_and_last_cancellation_preserve_then_clear_readiness);
-  DO_TEST(unexpired_watchdogs_select_configured_checkpoint_path);
+nout << "Atomic timeout checkpoint path: "
+     << (Hook::use_fast_path ? "function pointer" : "portable fallback")
+     << '\n';
+DO_TEST(deferred_notification_publishes_only_at_normal_checkpoint);
+DO_TEST(heterogeneous_existing_request_wins_without_priority_queries);
+DO_TEST(cancellation_discards_unconsumed_notification_and_unlinks_any_order);
+DO_TEST(newest_due_binding_is_tried_first_and_other_requests_remain_borrowed);
+DO_TEST(
+  atomic_threshold_expiry_is_synchronous_and_preserves_other_dynamic_types);
+DO_TEST(failed_wall_constructor_restores_notification_hook);
+DO_TEST(signal_action_notifies_without_touching_tls_holder_or_flag);
+DO_TEST(pending_owner_notifications_do_not_cross_into_another_thread);
+DO_TEST(proxy_snapshots_are_local_and_global_restore_updates_gate);
+DO_TEST(throwing_hook_remains_ready_until_explicitly_removed);
+DO_TEST(self_clearing_hook_resets_gate_after_one_call);
+DO_TEST(null_hook_refresh_and_worker_preserve_pending_owner_notification);
+DO_TEST(wall_notification_precedes_real_threshold_on_the_same_holder);
+DO_TEST(interior_and_last_cancellation_preserve_then_clear_readiness);
+DO_TEST(unexpired_watchdogs_select_configured_checkpoint_path);
 END_MAIN
 #endif // defined(PPL_THREAD_SAFE)

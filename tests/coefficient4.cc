@@ -36,10 +36,17 @@ namespace {
 
 class Coefficient_Constants {
 public:
-  Coefficient_Constants() { Coefficient_constants_initialize(); }
-  ~Coefficient_Constants() { Coefficient_constants_finalize(); }
+  Coefficient_Constants() {
+    Coefficient_constants_initialize();
+  }
+
+  ~Coefficient_Constants() {
+    Coefficient_constants_finalize();
+  }
+
   Coefficient_Constants(const Coefficient_Constants&) = delete;
-  Coefficient_Constants& operator=(const Coefficient_Constants&) = delete;
+  Coefficient_Constants&
+  operator=(const Coefficient_Constants&) = delete;
 };
 
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
@@ -63,10 +70,12 @@ sign_of(int value) {
 
 int
 small_gcd(int a, int b) {
-  if (a < 0)
+  if (a < 0) {
     a = -a;
-  if (b < 0)
+  }
+  if (b < 0) {
     b = -b;
+  }
   while (b != 0) {
     const int remainder = a % b;
     a = b;
@@ -83,49 +92,58 @@ representation_and_sign() {
   const Coefficient& constant = value;
 #ifdef PPL_GMP_INTEGERS
   static_assert(std::is_same<decltype(raw_value(value)), mpz_class&>::value);
-  static_assert(std::is_same<decltype(raw_value(constant)),
-                             const mpz_class&>::value);
-  if (&raw_value(value) != &value || &raw_value(constant) != &constant)
+  static_assert(
+    std::is_same<decltype(raw_value(constant)), const mpz_class&>::value);
+  if (&raw_value(value) != &value || &raw_value(constant) != &constant) {
     return false;
+  }
 #else
   static_assert(std::is_same<decltype(raw_value(value)), Raw&>::value);
-  static_assert(std::is_same<decltype(raw_value(constant)), const Raw&>::value);
-  if (&raw_value(value) != &value.raw_value()
-      || &raw_value(constant) != &constant.raw_value())
+  static_assert(
+    std::is_same<decltype(raw_value(constant)), const Raw&>::value);
+  if (&raw_value(value) != &value.raw_value() ||
+      &raw_value(constant) != &constant.raw_value()) {
     return false;
+  }
 #endif
   raw_value(value) = 11;
-  if (value != 11 || &raw_value(value) != &raw_value(constant))
+  if (value != 11 || &raw_value(value) != &raw_value(constant)) {
     return false;
+  }
   constexpr int small[] = {-17, -1, 0, 1, 19};
   for (int a : small) {
     const Coefficient x(a);
-    if (sgn(x) != sign_of(a))
+    if (sgn(x) != sign_of(a)) {
       return false;
+    }
     for (int b : small) {
       const Coefficient y(b);
-      if (sign_of(cmp(x, y)) != sign_of(a - b) || x != a || y != b)
+      if (sign_of(cmp(x, y)) != sign_of(a - b) || x != a || y != b) {
         return false;
+      }
     }
   }
 #ifdef PPL_GMP_INTEGERS
   const Coefficient large("340282366920938463463374607431768211507");
   const Coefficient negative(-large);
-  if (sgn(large) != 1 || sgn(negative) != -1 || cmp(large, negative) <= 0
-      || cmp(negative, large) >= 0 || cmp(large, large) != 0)
+  if (sgn(large) != 1 || sgn(negative) != -1 || cmp(large, negative) <= 0 ||
+      cmp(negative, large) >= 0 || cmp(large, large) != 0) {
     return false;
+  }
 #else
   const Coefficient low(std::numeric_limits<Raw>::min());
   const Coefficient high(std::numeric_limits<Raw>::max());
-  if (sgn(low) != -1 || sgn(high) != 1 || cmp(low, high) >= 0
-      || cmp(high, low) <= 0 || cmp(low, low) != 0)
+  if (sgn(low) != -1 || sgn(high) != 1 || cmp(low, high) >= 0 ||
+      cmp(high, low) <= 0 || cmp(low, low) != 0) {
     return false;
+  }
 #endif
   return true;
 }
 
 /*! @verifies PPL-SPEC-000052 Checks both arities of sign assignments,
-    explicit source/destination aliasing, and independent source preservation. */
+    explicit source/destination aliasing, and independent source preservation.
+ */
 bool
 negation_and_absolute_value() {
   for (int a : {-19, -1, 0, 1, 23}) {
@@ -133,47 +151,57 @@ negation_and_absolute_value() {
     const int magnitude = a < 0 ? -a : a;
     Coefficient output(17);
     neg_assign(output, source);
-    if (output != -a || source != a)
+    if (output != -a || source != a) {
       return false;
+    }
     abs_assign(output, source);
-    if (output != magnitude || source != a)
+    if (output != magnitude || source != a) {
       return false;
+    }
     output = source;
     neg_assign(output);
-    if (output != -a)
+    if (output != -a) {
       return false;
+    }
     output = source;
     abs_assign(output);
-    if (output != magnitude)
+    if (output != magnitude) {
       return false;
+    }
     output = source;
     neg_assign(output, output);
-    if (output != -a)
+    if (output != -a) {
       return false;
+    }
     output = source;
     abs_assign(output, output);
-    if (output != magnitude)
+    if (output != magnitude) {
       return false;
+    }
   }
 #ifdef PPL_GMP_INTEGERS
   const Coefficient source("-340282366920938463463374607431768211507");
   Coefficient output;
   neg_assign(output, source);
-  if (output != -source)
+  if (output != -source) {
     return false;
+  }
   abs_assign(output, output);
-  if (output != -source || source >= 0)
+  if (output != -source || source >= 0) {
     return false;
+  }
 #else
   const Coefficient high(std::numeric_limits<Raw>::max());
   const Coefficient near_low(-std::numeric_limits<Raw>::max());
   Coefficient output;
   neg_assign(output, high);
-  if (output != near_low)
+  if (output != near_low) {
     return false;
+  }
   abs_assign(output, near_low);
-  if (output != high)
+  if (output != high) {
     return false;
+  }
 #endif
   return true;
 }
@@ -187,70 +215,84 @@ remainder_and_exact_division() {
       const Coefficient x(a), y(b);
       Coefficient output(17);
       rem_assign(output, x, y);
-      if (output != a % b || x != a || y != b)
+      if (output != a % b || x != a || y != b) {
         return false;
+      }
       output = x;
       rem_assign(output, output, y);
-      if (output != a % b)
+      if (output != a % b) {
         return false;
+      }
       output = y;
       rem_assign(output, x, output);
-      if (output != a % b)
+      if (output != a % b) {
         return false;
+      }
       if (a % b == 0) {
         output = 17;
         exact_div_assign(output, x, y);
-        if (output != a / b || x != a || y != b)
+        if (output != a / b || x != a || y != b) {
           return false;
+        }
         output = x;
         exact_div_assign(output, output, y);
-        if (output != a / b)
+        if (output != a / b) {
           return false;
+        }
         output = y;
         exact_div_assign(output, x, output);
-        if (output != a / b)
+        if (output != a / b) {
           return false;
+        }
       }
     }
   }
   for (int a : {-7, 1, 11}) {
     Coefficient all(a);
     rem_assign(all, all, all);
-    if (all != 0)
+    if (all != 0) {
       return false;
+    }
     all = a;
     exact_div_assign(all, all, all);
-    if (all != 1)
+    if (all != 1) {
       return false;
+    }
   }
 #ifdef PPL_GMP_INTEGERS
   const Coefficient factor("340282366920938463463374607431768211507");
   const Coefficient dividend(-factor * 37);
   Coefficient output;
   exact_div_assign(output, dividend, factor);
-  if (output != -37)
+  if (output != -37) {
     return false;
+  }
   rem_assign(output, dividend, Coefficient(37));
-  if (output != 0 || dividend != -factor * 37)
+  if (output != 0 || dividend != -factor * 37) {
     return false;
+  }
 #else
   const Coefficient low(std::numeric_limits<Raw>::min()), minus_one(-1);
   Coefficient output;
   rem_assign(output, low, minus_one);
-  if (output != 0)
+  if (output != 0) {
     return false;
+  }
   output = low;
   rem_assign(output, output, minus_one);
-  if (output != 0)
+  if (output != 0) {
     return false;
+  }
   output = minus_one;
   rem_assign(output, low, output);
-  if (output != 0)
+  if (output != 0) {
     return false;
+  }
   const Coefficient two(2);
   exact_div_assign(output, low, two);
-  if (exact_integer(output) != exact_integer(low) / 2)
+  if (exact_integer(output) != exact_integer(low) / 2) {
     return false;
+  }
 #endif
   return true;
 }
@@ -262,67 +304,81 @@ divisors_and_multiples() {
   for (int a : {-12, -7, -1, 0, 1, 7, 12}) {
     for (int b : {-10, -7, -1, 0, 1, 7, 10}) {
       const int g = small_gcd(a, b);
-      const int l = (a == 0 || b == 0) ? 0
-        : (a / g * b < 0 ? -(a / g * b) : a / g * b);
+      const int l =
+        (a == 0 || b == 0) ? 0 : (a / g * b < 0 ? -(a / g * b) : a / g * b);
       const Coefficient x(a), y(b);
       Coefficient output(17);
       gcd_assign(output, x, y);
-      if (output != g || x != a || y != b)
+      if (output != g || x != a || y != b) {
         return false;
+      }
       output = x;
       gcd_assign(output, output, y);
-      if (output != g)
+      if (output != g) {
         return false;
+      }
       output = y;
       gcd_assign(output, x, output);
-      if (output != g)
+      if (output != g) {
         return false;
+      }
       lcm_assign(output, x, y);
-      if (output != l || x != a || y != b)
+      if (output != l || x != a || y != b) {
         return false;
+      }
       output = x;
       lcm_assign(output, output, y);
-      if (output != l)
+      if (output != l) {
         return false;
+      }
       output = y;
       lcm_assign(output, x, output);
-      if (output != l)
+      if (output != l) {
         return false;
+      }
     }
     Coefficient same(a);
     gcd_assign(same, same, same);
-    if (same != (a < 0 ? -a : a))
+    if (same != (a < 0 ? -a : a)) {
       return false;
+    }
     same = a;
     lcm_assign(same, same, same);
-    if (same != (a < 0 ? -a : a))
+    if (same != (a < 0 ? -a : a)) {
       return false;
+    }
   }
 #ifdef PPL_GMP_INTEGERS
   const Coefficient factor("340282366920938463463374607431768211507");
   const Coefficient x(-factor * 21), y(factor * 15);
   Coefficient output;
   gcd_assign(output, x, y);
-  if (output != factor * 3)
+  if (output != factor * 3) {
     return false;
+  }
   lcm_assign(output, x, y);
-  if (output != factor * 105)
+  if (output != factor * 105) {
     return false;
+  }
 #else
   const Coefficient low(std::numeric_limits<Raw>::min()), one(1), zero(0);
   Coefficient output;
   gcd_assign(output, low, one);
-  if (output != 1)
+  if (output != 1) {
     return false;
+  }
   gcd_assign(output, one, low);
-  if (output != 1)
+  if (output != 1) {
     return false;
+  }
   lcm_assign(output, low, zero);
-  if (output != 0)
+  if (output != 0) {
     return false;
+  }
   lcm_assign(output, zero, low);
-  if (output != 0)
+  if (output != 0) {
     return false;
+  }
 #endif
   return true;
 }
@@ -337,26 +393,30 @@ extended_greatest_common_divisor() {
       Coefficient g(17), s(19), t(23);
       gcdext_assign(g, s, t, x, y);
       const mpz_class identity = a * exact_integer(s) + b * exact_integer(t);
-      if (g != small_gcd(a, b) || identity != exact_integer(g)
-          || x != a || y != b)
+      if (g != small_gcd(a, b) || identity != exact_integer(g) || x != a ||
+          y != b) {
         return false;
+      }
     }
   }
   const Coefficient same(-11);
   Coefficient g, s, t;
   gcdext_assign(g, s, t, same, same);
-  if (g != 11 || -11 * exact_integer(s) - 11 * exact_integer(t) != 11)
+  if (g != 11 || -11 * exact_integer(s) - 11 * exact_integer(t) != 11) {
     return false;
+  }
 #ifdef PPL_GMP_INTEGERS
   const Coefficient a("-340282366920938463463374607431768211507");
   const Coefficient b("18446744073709551617");
   gcdext_assign(g, s, t, a, b);
-  if (g < 0 || a * s + b * t != g)
+  if (g < 0 || a * s + b * t != g) {
     return false;
+  }
   Coefficient divisor;
   gcd_assign(divisor, a, b);
-  if (g != divisor)
+  if (g != divisor) {
     return false;
+  }
 #endif
   return true;
 }
@@ -368,66 +428,82 @@ product_accumulation() {
   for (bool subtract : {false, true}) {
     Coefficient x(2), y(-3), z(4);
     const int direction = subtract ? -1 : 1;
-    if (subtract)
+    if (subtract) {
       sub_mul_assign(x, y, z);
-    else
+    } else {
       add_mul_assign(x, y, z);
-    if (x != 2 + direction * -12 || y != -3 || z != 4)
+    }
+    if (x != 2 + direction * -12 || y != -3 || z != 4) {
       return false;
+    }
     x = -3;
-    if (subtract)
+    if (subtract) {
       sub_mul_assign(x, x, z);
-    else
+    } else {
       add_mul_assign(x, x, z);
-    if (x != -3 + direction * -12 || z != 4)
+    }
+    if (x != -3 + direction * -12 || z != 4) {
       return false;
+    }
     x = 4;
-    if (subtract)
+    if (subtract) {
       sub_mul_assign(x, y, x);
-    else
+    } else {
       add_mul_assign(x, y, x);
-    if (x != 4 + direction * -12 || y != -3)
+    }
+    if (x != 4 + direction * -12 || y != -3) {
       return false;
+    }
     x = 2;
-    if (subtract)
+    if (subtract) {
       sub_mul_assign(x, y, y);
-    else
+    } else {
       add_mul_assign(x, y, y);
-    if (x != 2 + direction * 9 || y != -3)
+    }
+    if (x != 2 + direction * 9 || y != -3) {
       return false;
+    }
     x = -3;
-    if (subtract)
+    if (subtract) {
       sub_mul_assign(x, x, x);
-    else
+    } else {
       add_mul_assign(x, x, x);
-    if (x != -3 + direction * 9)
+    }
+    if (x != -3 + direction * 9) {
       return false;
+    }
     x = -7;
     const Coefficient zero(0), positive(3);
-    if (subtract)
+    if (subtract) {
       sub_mul_assign(x, zero, positive);
-    else
+    } else {
       add_mul_assign(x, zero, positive);
-    if (x != -7)
+    }
+    if (x != -7) {
       return false;
+    }
     x = -12;
-    if (subtract)
+    if (subtract) {
       sub_mul_assign(x, y, z);
-    else
+    } else {
       add_mul_assign(x, y, z);
-    if (x != -12 + direction * -12)
+    }
+    if (x != -12 + direction * -12) {
       return false;
+    }
   }
 #ifdef PPL_GMP_INTEGERS
   const Coefficient a("340282366920938463463374607431768211507");
   const Coefficient b("18446744073709551617");
   Coefficient output(-a);
   add_mul_assign(output, a, b);
-  if (output != a * (b - 1))
+  if (output != a * (b - 1)) {
     return false;
+  }
   sub_mul_assign(output, a, b);
-  if (output != -a)
+  if (output != -a) {
     return false;
+  }
 #endif
   return true;
 }
@@ -437,25 +513,29 @@ root_is_floor(const Coefficient& source) {
   Coefficient root;
   sqrt_assign(root, source);
   const mpz_class a = exact_integer(source), q = exact_integer(root);
-  if (q < 0 || q * q > a || (q + 1) * (q + 1) <= a)
+  if (q < 0 || q * q > a || (q + 1) * (q + 1) <= a) {
     return false;
+  }
   Coefficient alias(source);
   sqrt_assign(alias, alias);
   return alias == root && exact_integer(source) == a;
 }
 
 /*! @verifies PPL-SPEC-000057 Checks root inequalities using unbounded
-    arithmetic, nonsquare neighbors, maximum bounded values and self-aliasing. */
+    arithmetic, nonsquare neighbors, maximum bounded values and self-aliasing.
+ */
 bool
 integer_square_roots() {
-  for (int i = 0; i <= 127; ++i)
-    if (!root_is_floor(Coefficient(i)))
+  for (int i = 0; i <= 127; ++i) {
+    if (!root_is_floor(Coefficient(i))) {
       return false;
+    }
+  }
 #ifdef PPL_GMP_INTEGERS
   const Coefficient large("340282366920938463463374607431768211507");
   const Coefficient square(large * large);
-  return root_is_floor(Coefficient(square - 1)) && root_is_floor(square)
-    && root_is_floor(Coefficient(square + 1));
+  return root_is_floor(Coefficient(square - 1)) && root_is_floor(square) &&
+         root_is_floor(Coefficient(square + 1));
 #else
   return root_is_floor(Coefficient(std::numeric_limits<Raw>::max()));
 #endif
@@ -468,26 +548,31 @@ pair_normalization() {
   for (int a : {-12, -7, -1, 0, 1, 7, 12}) {
     for (int b : {-10, -7, -1, 0, 1, 7, 10}) {
       const int g = small_gcd(a, b);
-      if (g == 0)
+      if (g == 0) {
         continue;
+      }
       const Coefficient x(a), y(b);
       Coefficient nx(17), ny(19);
       normalize2(x, y, nx, ny);
-      if (nx != a / g || ny != b / g || x != a || y != b)
+      if (nx != a / g || ny != b / g || x != a || y != b) {
         return false;
+      }
       nx = x;
       normalize2(nx, y, nx, ny);
-      if (nx != a / g || ny != b / g || y != b)
+      if (nx != a / g || ny != b / g || y != b) {
         return false;
+      }
       ny = y;
       normalize2(x, ny, nx, ny);
-      if (nx != a / g || ny != b / g || x != a)
+      if (nx != a / g || ny != b / g || x != a) {
         return false;
+      }
       nx = x;
       ny = y;
       normalize2(nx, ny, nx, ny);
-      if (nx != a / g || ny != b / g)
+      if (nx != a / g || ny != b / g) {
         return false;
+      }
     }
   }
 #ifdef PPL_GMP_INTEGERS
@@ -495,14 +580,16 @@ pair_normalization() {
   const Coefficient a(-factor * 21), b(factor * 15);
   Coefficient nx, ny;
   normalize2(a, b, nx, ny);
-  if (nx != -7 || ny != 5)
+  if (nx != -7 || ny != 5) {
     return false;
+  }
 #else
   const Coefficient low(std::numeric_limits<Raw>::min()), one(1);
   Coefficient nx, ny;
   normalize2(low, one, nx, ny);
-  if (nx != low || ny != 1)
+  if (nx != low || ny != 1) {
     return false;
+  }
 #endif
   return true;
 }
@@ -513,52 +600,64 @@ bool
 predicates_and_extrema() {
   for (int a = -17; a <= 17; ++a) {
     const Coefficient x(a);
-    if (is_even(x) != (a % 2 == 0))
+    if (is_even(x) != (a % 2 == 0)) {
       return false;
+    }
     for (int b = -17; b <= 17; ++b) {
       const Coefficient y(b);
-      if (is_additive_inverse(x, y) != (a == -b) || x != a || y != b)
+      if (is_additive_inverse(x, y) != (a == -b) || x != a || y != b) {
         return false;
+      }
       Coefficient output(x);
       min_assign(output, y);
-      if (output != (a < b ? a : b))
+      if (output != (a < b ? a : b)) {
         return false;
+      }
       output = x;
       max_assign(output, y);
-      if (output != (a > b ? a : b))
+      if (output != (a > b ? a : b)) {
         return false;
+      }
       output = x;
       min_assign(output, output);
       max_assign(output, output);
-      if (output != a || x != a || y != b)
+      if (output != a || x != a || y != b) {
         return false;
+      }
     }
   }
 #ifdef PPL_GMP_INTEGERS
   const Coefficient a("340282366920938463463374607431768211507");
   const Coefficient negative(-a), even(a + 1);
-  if (is_even(a) || !is_even(even) || !is_additive_inverse(a, negative)
-      || is_additive_inverse(a, a))
+  if (is_even(a) || !is_even(even) || !is_additive_inverse(a, negative) ||
+      is_additive_inverse(a, a)) {
     return false;
+  }
 #else
   const Coefficient low(std::numeric_limits<Raw>::min());
   const Coefficient high(std::numeric_limits<Raw>::max());
-  if (!is_even(low) || is_even(high) || is_additive_inverse(high, low))
+  if (!is_even(low) || is_even(high) || is_additive_inverse(high, low)) {
     return false;
+  }
 #ifdef PPL_CHECKED_INTEGERS
-  for (int peer : {-1, 0, 1})
-    if (is_additive_inverse(low, Coefficient(peer)))
+  for (int peer : {-1, 0, 1}) {
+    if (is_additive_inverse(low, Coefficient(peer))) {
       return false;
-  if (is_additive_inverse(low, low) || is_additive_inverse(low, high))
+    }
+  }
+  if (is_additive_inverse(low, low) || is_additive_inverse(low, high)) {
     return false;
+  }
 #endif
   Coefficient output(high);
   min_assign(output, low);
-  if (output != low)
+  if (output != low) {
     return false;
+  }
   max_assign(output, high);
-  if (output != high)
+  if (output != high) {
     return false;
+  }
 #endif
   return true;
 }
@@ -569,13 +668,11 @@ bool
 reports_overflow(Coefficient& output, Operation operation) {
   try {
     operation();
-  }
-  catch (const std::overflow_error&) {
+  } catch (const std::overflow_error&) {
     output = 7;
     output += 1;
     return output == 8;
-  }
-  catch (...) {
+  } catch (...) {
     return false;
   }
   return false;
@@ -593,39 +690,78 @@ checked_helper_failures() {
   const Coefficient high(std::numeric_limits<Raw>::max());
   const Coefficient zero(0), one(1), two(2);
   Coefficient output, s, t;
-  if (!reports_overflow(output, [&] { neg_assign(output, low); })
-      || !reports_overflow(output, [&] { abs_assign(output, low); }))
+  if (!reports_overflow(output,
+                        [&] {
+                          neg_assign(output, low);
+                        }) ||
+      !reports_overflow(output, [&] {
+        abs_assign(output, low);
+      })) {
     return false;
+  }
   output = low;
-  if (!reports_overflow(output, [&] { neg_assign(output); }))
+  if (!reports_overflow(output, [&] {
+        neg_assign(output);
+      })) {
     return false;
+  }
   output = low;
-  if (!reports_overflow(output, [&] { abs_assign(output); })
-      || !reports_overflow(output, [&] { gcd_assign(output, low, zero); })
-      || !reports_overflow(output, [&] { lcm_assign(output, high, two); })
-      || !reports_overflow(output, [&] { lcm_assign(output, low, one); })
-      || !reports_overflow(output, [&] { lcm_assign(output, one, low); })
-      || !reports_overflow(output, [&] { gcdext_assign(output, s, t, low, zero); })
-      || !reports_overflow(output, [&] { gcdext_assign(output, s, t, low, one); })
-      || !reports_overflow(output, [&] { gcdext_assign(output, s, t, one, low); })
-      || !reports_overflow(output, [&] { normalize2(low, zero, output, s); }))
+  if (!reports_overflow(output,
+                        [&] {
+                          abs_assign(output);
+                        }) ||
+      !reports_overflow(output,
+                        [&] {
+                          gcd_assign(output, low, zero);
+                        }) ||
+      !reports_overflow(output,
+                        [&] {
+                          lcm_assign(output, high, two);
+                        }) ||
+      !reports_overflow(output,
+                        [&] {
+                          lcm_assign(output, low, one);
+                        }) ||
+      !reports_overflow(output,
+                        [&] {
+                          lcm_assign(output, one, low);
+                        }) ||
+      !reports_overflow(output,
+                        [&] {
+                          gcdext_assign(output, s, t, low, zero);
+                        }) ||
+      !reports_overflow(output,
+                        [&] {
+                          gcdext_assign(output, s, t, low, one);
+                        }) ||
+      !reports_overflow(output,
+                        [&] {
+                          gcdext_assign(output, s, t, one, low);
+                        }) ||
+      !reports_overflow(output, [&] {
+        normalize2(low, zero, output, s);
+      })) {
     return false;
+  }
   s = 11;
   t = 13;
-  if (s != 11 || t != 13)
+  if (s != 11 || t != 13) {
     return false;
+  }
   for (bool subtract : {false, true}) {
     for (int destination : {-1, 0, 1}) {
       for (bool positive_product : {false, true}) {
         output = destination;
         if (!reports_overflow(output, [&] {
               const Coefficient& factor = positive_product ? high : low;
-              if (subtract)
+              if (subtract) {
                 sub_mul_assign(output, factor, two);
-              else
+              } else {
                 add_mul_assign(output, factor, two);
-            }))
+              }
+            })) {
           return false;
+        }
       }
     }
     for (bool positive_overflow : {false, true}) {
@@ -636,11 +772,12 @@ checked_helper_failures() {
               Coefficient negated(addend);
               neg_assign(negated);
               sub_mul_assign(output, negated, one);
-            }
-            else
+            } else {
               add_mul_assign(output, addend, one);
-          }))
+            }
+          })) {
         return false;
+      }
     }
   }
   return true;
@@ -676,11 +813,9 @@ main() {
     bool succeeded = false;
     try {
       succeeded = test.function();
-    }
-    catch (const std::exception& error) {
+    } catch (const std::exception& error) {
       std::cerr << test.name << ": " << error.what() << '\n';
-    }
-    catch (...) {
+    } catch (...) {
       std::cerr << test.name << ": unexpected exception\n";
     }
     if (!succeeded) {

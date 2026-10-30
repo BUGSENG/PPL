@@ -19,7 +19,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+
 namespace {
+
 template <typename Boundary, typename Format>
 bool
 swap_constants() {
@@ -31,15 +33,17 @@ swap_constants() {
   typename Cast::FP_Interval_Abstract_Store store(0);
   typename Cast::FP_Linear_Form_Abstract_Store forms;
   typename Cast::FP_Linear_Form before_left, before_right, after_left,
-      after_right;
+    after_right;
   if (!left.linearize(store, forms, before_left) ||
-      !right.linearize(store, forms, before_right))
+      !right.linearize(store, forms, before_right)) {
     return false;
+  }
   left.m_swap(right);
   if (!left.linearize(store, forms, after_left) ||
       !right.linearize(store, forms, after_right) ||
-      after_left != before_right || after_right != before_left)
+      after_left != before_right || after_right != before_left) {
     return false;
+  }
   left.m_swap(left);
   return left.linearize(store, forms, after_left) &&
          after_left == before_right;
@@ -60,39 +64,45 @@ free_swap_disjoint_constant_casts_and_self() {
   typename Cast::FP_Linear_Form before_left, before_right;
   // Cast linearization includes rounding-error intervals even for exact
   // constants. Check the concrete witnesses, then preserve those enclosures.
-  if (!left.linearize(store, forms, before_left)
-      || !right.linearize(store, forms, before_right)
-      || !before_left.inhomogeneous_term().contains(Boundary(1))
-      || before_left.inhomogeneous_term().contains(Boundary(2))
-      || !before_right.inhomogeneous_term().contains(Boundary(2))
-      || before_right.inhomogeneous_term().contains(Boundary(1)))
+  if (!left.linearize(store, forms, before_left) ||
+      !right.linearize(store, forms, before_right) ||
+      !before_left.inhomogeneous_term().contains(Boundary(1)) ||
+      before_left.inhomogeneous_term().contains(Boundary(2)) ||
+      !before_right.inhomogeneous_term().contains(Boundary(2)) ||
+      before_right.inhomogeneous_term().contains(Boundary(1))) {
     return false;
+  }
   // The owned operands are disjoint; neither is an ancestor of the other.
   Parma_Polyhedra_Library::swap(left, right);
-  if (!left.linearize(store, forms, actual_left)
-      || !right.linearize(store, forms, actual_right)
-      || actual_left != before_right || actual_right != before_left)
+  if (!left.linearize(store, forms, actual_left) ||
+      !right.linearize(store, forms, actual_right) ||
+      actual_left != before_right || actual_right != before_left) {
     return false;
+  }
   Parma_Polyhedra_Library::swap(left, left);
-  return left.linearize(store, forms, actual_left)
-    && right.linearize(store, forms, actual_right)
-    && actual_left == before_right && actual_right == before_left;
+  return left.linearize(store, forms, actual_left) &&
+         right.linearize(store, forms, actual_right) &&
+         actual_left == before_right && actual_right == before_left;
 }
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
 
 #if PPL_SUPPORTED_FLOAT
 bool
 float_free_cast_swap() {
-  return free_swap_disjoint_constant_casts_and_self<float, float_ieee754_single>();
+  return free_swap_disjoint_constant_casts_and_self<float,
+                                                    float_ieee754_single>();
 }
+
 bool
 float_single_cast_swap() {
   return swap_constants<float, float_ieee754_single>();
 }
+
 bool
 float_double_cast_swap() {
   return swap_constants<float, float_ieee754_double>();
 }
+
 bool
 float_quad_cast_swap() {
   return swap_constants<float, float_ieee754_quad>();
@@ -101,33 +111,38 @@ float_quad_cast_swap() {
 #if PPL_SUPPORTED_DOUBLE
 bool
 double_free_cast_swap() {
-  return free_swap_disjoint_constant_casts_and_self<double, float_ieee754_double>();
+  return free_swap_disjoint_constant_casts_and_self<double,
+                                                    float_ieee754_double>();
 }
+
 bool
 double_single_cast_swap() {
   return swap_constants<double, float_ieee754_single>();
 }
+
 bool
 double_double_cast_swap() {
   return swap_constants<double, float_ieee754_double>();
 }
+
 bool
 double_quad_cast_swap() {
   return swap_constants<double, float_ieee754_quad>();
 }
 #endif // PPL_SUPPORTED_DOUBLE
-}
+} // namespace
+
 BEGIN_MAIN
 #if PPL_SUPPORTED_FLOAT
-  DO_TEST(float_free_cast_swap);
-  DO_TEST(float_single_cast_swap);
-  DO_TEST(float_double_cast_swap);
-  DO_TEST(float_quad_cast_swap);
+DO_TEST(float_free_cast_swap);
+DO_TEST(float_single_cast_swap);
+DO_TEST(float_double_cast_swap);
+DO_TEST(float_quad_cast_swap);
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
-  DO_TEST(double_free_cast_swap);
-  DO_TEST(double_single_cast_swap);
-  DO_TEST(double_double_cast_swap);
-  DO_TEST(double_quad_cast_swap);
+DO_TEST(double_free_cast_swap);
+DO_TEST(double_single_cast_swap);
+DO_TEST(double_double_cast_swap);
+DO_TEST(double_quad_cast_swap);
 #endif // PPL_SUPPORTED_DOUBLE
 END_MAIN

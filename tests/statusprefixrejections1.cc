@@ -28,8 +28,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 // These negative cases end after a recognized signed status word. They do not
-// claim that a complete dump with a currently unproduced flag can be restored.
-// A failed receiver is only destroyed: it is never queried, copied or reused.
+// claim that a complete dump with a currently unproduced flag can be
+// restored. A failed receiver is only destroyed: it is never queried, copied
+// or reused.
 
 template <std::size_t N>
 bool
@@ -39,12 +40,13 @@ signed_positions(std::istringstream& input,
                  std::array<char, N>& signs) {
   for (std::size_t i = 0; i != N; ++i) {
     input >> std::ws;
-    const std::streamoff position = static_cast<std::streamoff>(input.tellg());
+    const std::streamoff position =
+      static_cast<std::streamoff>(input.tellg());
     std::string word;
-    if (position < 0 || !(input >> word) || word.size() < 2
-        || (word[0] != '+' && word[0] != '-')
-        || word.substr(1) != names[i])
+    if (position < 0 || !(input >> word) || word.size() < 2 ||
+        (word[0] != '+' && word[0] != '-') || word.substr(1) != names[i]) {
       return false;
+    }
     positions[i] = static_cast<std::size_t>(position);
     signs[i] = word[0];
   }
@@ -55,7 +57,8 @@ std::string
 positive_prefix(const std::string& complete, std::size_t position,
                 const char* word) {
   // Both the keyword and original negative sign are checked by the caller.
-  std::string prefix = complete.substr(0, position + 1 + std::string(word).size());
+  std::string prefix =
+    complete.substr(0, position + 1 + std::string(word).size());
   prefix[position] = '+';
   prefix += ' ';
   return prefix;
@@ -79,8 +82,7 @@ roundtrip(const std::string& complete, const Domain& expected) {
 
 bool
 box_universe_status_requires_the_following_dimension_record() {
-  const std::array<const char*, 3> names
-    = {{"EUP", "EM", "UN"}};
+  const std::array<const char*, 3> names = {{"EUP", "EM", "UN"}};
   for (dimension_type dimension : {dimension_type(0), dimension_type(2)}) {
     const Rational_Box source(dimension, UNIVERSE);
     const Rational_Box expected(dimension, UNIVERSE);
@@ -91,16 +93,18 @@ box_universe_status_requires_the_following_dimension_record() {
     std::array<std::size_t, 3> positions;
     std::array<char, 3> signs;
     std::string next;
-    if (!signed_positions(input, names, positions, signs)
-        || signs != std::array<char, 3>{{'+', '-', '-'}}
-        || !(input >> next) || next != "space_dim"
-        || !roundtrip(complete, expected))
+    if (!signed_positions(input, names, positions, signs) ||
+        signs != std::array<char, 3>{{'+', '-', '-'}} || !(input >> next) ||
+        next != "space_dim" || !roundtrip(complete, expected)) {
       return false;
-    // The status invariant holds: the universe is nonempty, so EMPTY is false.
-    // The outer loader must still reject EOF before its required space_dim.
-    if (!reject_and_destroy<Rational_Box>
-          (positive_prefix(complete, positions[2], names[2]), dimension))
+    }
+    // The status invariant holds: the universe is nonempty, so EMPTY is
+    // false. The outer loader must still reject EOF before its required
+    // space_dim.
+    if (!reject_and_destroy<Rational_Box>(
+          positive_prefix(complete, positions[2], names[2]), dimension)) {
       return false;
+    }
   }
   return true;
 }
@@ -115,7 +119,7 @@ Grid
 lattice_source() {
   const Variable A(0);
   Grid source(2);
-  source.add_congruence((ambient(2*A) %= 1) / 4);
+  source.add_congruence((ambient(2 * A) %= 1) / 4);
   static_cast<void>(source.minimized_congruences());
   static_cast<void>(source.minimized_grid_generators());
   return source;
@@ -127,13 +131,13 @@ lattice_expected() {
   const Variable A(0), B(1);
   Grid_Generator_System generators(dimension_type(2));
   generators.insert(grid_point(ambient(A), 2));
-  generators.insert(parameter(ambient(2*A), 1));
+  generators.insert(parameter(ambient(2 * A), 1));
   generators.insert(grid_line(ambient(B)));
   return Grid(generators);
 }
 
-const std::array<const char*, 10> grid_names
-  = {{"ZE", "EM", "CM", "GM", "CS", "GS", "CP", "GP", "SC", "SG"}};
+const std::array<const char*, 10> grid_names = {
+  {"ZE", "EM", "CM", "GM", "CS", "GS", "CP", "GP", "SC", "SG"}};
 
 bool
 prepare_grid_record(const Grid& source, const Grid& expected,
@@ -146,14 +150,16 @@ prepare_grid_record(const Grid& source, const Grid& expected,
   std::string word;
   dimension_type dimension;
   std::array<char, 10> signs;
-  if (!(input >> word >> dimension) || word != "space_dim" || dimension != 2
-      || !signed_positions(input, grid_names, positions, signs)
-      || signs != std::array<char, 10>{{'-', '-', '+', '+', '+', '+',
-                                       '-', '-', '-', '-'}}
-      || !(input >> word) || word != "con_sys")
+  if (!(input >> word >> dimension) || word != "space_dim" ||
+      dimension != 2 ||
+      !signed_positions(input, grid_names, positions, signs) ||
+      signs != std::array<char, 10>{{'-', '-', '+', '+', '+', '+', '-', '-',
+                                     '-', '-'}} ||
+      !(input >> word) || word != "con_sys") {
     return false;
-  return source.OK() && expected.OK() && source == expected
-    && roundtrip(complete, expected);
+  }
+  return source.OK() && expected.OK() && source == expected &&
+         roundtrip(complete, expected);
 }
 
 bool
@@ -162,14 +168,17 @@ grid_pending_prefix_requires_the_remaining_status_words() {
   const Grid expected = lattice_expected();
   std::string complete;
   std::array<std::size_t, 10> positions;
-  if (!prepare_grid_record(source, expected, complete, positions))
+  if (!prepare_grid_record(source, expected, complete, positions)) {
     return false;
+  }
   // +CP is followed by missing GP, and +GP by missing SC. Both return false
   // before the status invariant check or any system payload is loaded.
   for (std::size_t field : {std::size_t(6), std::size_t(7)}) {
-    if (!reject_and_destroy<Grid>
-          (positive_prefix(complete, positions[field], grid_names[field]), 2))
+    if (!reject_and_destroy<Grid>(
+          positive_prefix(complete, positions[field], grid_names[field]),
+          2)) {
       return false;
+    }
   }
   return true;
 }
@@ -180,14 +189,17 @@ grid_saturation_prefix_requires_the_remaining_input() {
   const Grid expected = lattice_expected();
   std::string complete;
   std::array<std::size_t, 10> positions;
-  if (!prepare_grid_record(source, expected, complete, positions))
+  if (!prepare_grid_record(source, expected, complete, positions)) {
     return false;
+  }
   // +SC lacks its required SG token. Final +SG has a coherent status (both
   // systems are current, with no pending flags), but lacks outer con_sys.
   for (std::size_t field : {std::size_t(8), std::size_t(9)}) {
-    if (!reject_and_destroy<Grid>
-          (positive_prefix(complete, positions[field], grid_names[field]), 2))
+    if (!reject_and_destroy<Grid>(
+          positive_prefix(complete, positions[field], grid_names[field]),
+          2)) {
       return false;
+    }
   }
   return true;
 }
@@ -195,7 +207,7 @@ grid_saturation_prefix_requires_the_remaining_input() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(box_universe_status_requires_the_following_dimension_record);
-  DO_TEST(grid_pending_prefix_requires_the_remaining_status_words);
-  DO_TEST(grid_saturation_prefix_requires_the_remaining_input);
+DO_TEST(box_universe_status_requires_the_following_dimension_record);
+DO_TEST(grid_pending_prefix_requires_the_remaining_status_words);
+DO_TEST(grid_saturation_prefix_requires_the_remaining_input);
 END_MAIN
