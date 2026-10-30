@@ -26,18 +26,16 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 const MIP_Problem::Control_Parameter_Value pricings[] = {
-  MIP_Problem::PRICING_TEXTBOOK,
-  MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
-  MIP_Problem::PRICING_STEEPEST_EDGE_EXACT
-};
+  MIP_Problem::PRICING_TEXTBOOK, MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+  MIP_Problem::PRICING_STEEPEST_EDGE_EXACT};
 
 bool
-literal_pair(const MIP_Problem& problem, Variable a, Variable b,
-             int a_value, int b_value) {
+literal_pair(const MIP_Problem& problem, Variable a, Variable b, int a_value,
+             int b_value) {
   const Generator& p = problem.feasible_point();
-  return p.OK() && p.is_point() && p.divisor() > 0
-    && p.coefficient(a) == a_value * p.divisor()
-    && p.coefficient(b) == b_value * p.divisor();
+  return p.OK() && p.is_point() && p.divisor() > 0 &&
+         p.coefficient(a) == a_value * p.divisor() &&
+         p.coefficient(b) == b_value * p.divisor();
 }
 
 bool
@@ -57,17 +55,16 @@ first_integer_feasibility_has_literal_positive_witness() {
   const Variable A(0);
   const Variable B(1);
   Constraint_System constraints;
-  constraints.insert(2*A - B == 1);
+  constraints.insert(2 * A - B == 1);
   constraints.insert(B >= 0);
   constraints.insert(B <= 1);
   for (const auto pricing : pricings) {
     MIP_Problem problem(2, constraints, B, MAXIMIZATION);
     problem.add_to_integer_space_dimensions(Variables_Set(A));
     problem.set_control_parameter(pricing);
-    if (!problem.is_satisfiable() || !problem.is_satisfiable()
-        || !literal_pair(problem, A, B, 1, 1)
-        || !literal_optimum(problem, 1)
-        || !literal_pair(problem, A, B, 1, 1)) {
+    if (!problem.is_satisfiable() || !problem.is_satisfiable() ||
+        !literal_pair(problem, A, B, 1, 1) || !literal_optimum(problem, 1) ||
+        !literal_pair(problem, A, B, 1, 1)) {
       return false;
     }
   }
@@ -80,21 +77,20 @@ first_integer_feasibility_has_literal_negative_witness() {
   const Variable A(0);
   const Variable B(1);
   Constraint_System constraints;
-  constraints.insert(2*A + B == -1);
+  constraints.insert(2 * A + B == -1);
   constraints.insert(B >= 0);
   constraints.insert(B <= 1);
   for (const auto pricing : pricings) {
     MIP_Problem problem(2, constraints, A, MINIMIZATION);
     problem.add_to_integer_space_dimensions(Variables_Set(A));
     problem.set_control_parameter(pricing);
-    if (!problem.is_satisfiable() || !literal_pair(problem, A, B, -1, 1)
-        || !literal_optimum(problem, -1)) {
+    if (!problem.is_satisfiable() || !literal_pair(problem, A, B, -1, 1) ||
+        !literal_optimum(problem, -1)) {
       return false;
     }
     problem.set_objective_function(-A + B);
     problem.set_optimization_mode(MAXIMIZATION);
-    if (!literal_optimum(problem, 2)
-        || !literal_pair(problem, A, B, -1, 1)) {
+    if (!literal_optimum(problem, 2) || !literal_pair(problem, A, B, -1, 1)) {
       return false;
     }
   }
@@ -107,16 +103,15 @@ first_integer_feasibility_survives_sparse_coordinate_numbering() {
   const Variable A(5);
   const Variable B(2);
   Constraint_System constraints;
-  constraints.insert(2*A - B == 1);
+  constraints.insert(2 * A - B == 1);
   constraints.insert(B >= 0);
   constraints.insert(B <= 1);
   for (const auto pricing : pricings) {
     MIP_Problem problem(6, constraints, B - A, MAXIMIZATION);
     problem.add_to_integer_space_dimensions(Variables_Set(A));
     problem.set_control_parameter(pricing);
-    if (!problem.is_satisfiable() || problem.space_dimension() != 6
-        || !literal_pair(problem, A, B, 1, 1)
-        || !literal_optimum(problem, 0)) {
+    if (!problem.is_satisfiable() || problem.space_dimension() != 6 ||
+        !literal_pair(problem, A, B, 1, 1) || !literal_optimum(problem, 0)) {
       return false;
     }
   }
@@ -135,7 +130,7 @@ pending_cuts_recheck_the_first_feasibility_witness() {
   const Variable A(0);
   const Variable B(1);
   Constraint_System constraints;
-  constraints.insert(2*A - B == 1);
+  constraints.insert(2 * A - B == 1);
   constraints.insert(B >= 0);
   constraints.insert(B <= 3);
   for (const auto pricing : pricings) {
@@ -146,7 +141,7 @@ pending_cuts_recheck_the_first_feasibility_witness() {
       return false;
     }
     const Generator& p = problem.feasible_point();
-    if (!(p == point(A + B) || p == point(2*A + 3*B))) {
+    if (!(p == point(A + B) || p == point(2 * A + 3 * B))) {
       return false;
     }
     problem.add_constraint(B <= 2);
@@ -154,8 +149,8 @@ pending_cuts_recheck_the_first_feasibility_witness() {
       return false;
     }
     problem.add_constraint(B <= 0);
-    if (problem.is_satisfiable() || !problem.OK()
-        || problem.solve() != UNFEASIBLE_MIP_PROBLEM) {
+    if (problem.is_satisfiable() || !problem.OK() ||
+        problem.solve() != UNFEASIBLE_MIP_PROBLEM) {
       return false;
     }
   }
@@ -169,7 +164,7 @@ pending_integrality_rechecks_a_real_feasibility_history() {
   const Variable A(0);
   const Variable B(1);
   Constraint_System constraints;
-  constraints.insert(2*A - B == 1);
+  constraints.insert(2 * A - B == 1);
   constraints.insert(B >= 0);
   constraints.insert(B <= 1);
   for (const auto pricing : pricings) {
@@ -179,8 +174,8 @@ pending_integrality_rechecks_a_real_feasibility_history() {
       return false;
     }
     problem.add_to_integer_space_dimensions(Variables_Set(A));
-    if (!problem.is_satisfiable() || !literal_pair(problem, A, B, 1, 1)
-        || !literal_optimum(problem, 1)) {
+    if (!problem.is_satisfiable() || !literal_pair(problem, A, B, 1, 1) ||
+        !literal_optimum(problem, 1)) {
       return false;
     }
   }
@@ -198,7 +193,7 @@ first_integer_witness_is_preserved_by_owned_copy_histories() {
   const Variable A(0);
   const Variable B(1);
   Constraint_System constraints;
-  constraints.insert(2*A - B == 1);
+  constraints.insert(2 * A - B == 1);
   constraints.insert(B >= 0);
   constraints.insert(B <= 1);
   for (const auto pricing : pricings) {
@@ -214,12 +209,11 @@ first_integer_witness_is_preserved_by_owned_copy_histories() {
     MIP_Problem swapped;
     swap(swapped, copied);
     source.add_constraint(B <= 0);
-    if (source.is_satisfiable() || copied.space_dimension() != 0
-        || !assigned.is_satisfiable() || !swapped.is_satisfiable()
-        || !literal_pair(assigned, A, B, 1, 1)
-        || !literal_pair(swapped, A, B, 1, 1)
-        || !literal_optimum(assigned, 1)
-        || !literal_optimum(swapped, 1)) {
+    if (source.is_satisfiable() || copied.space_dimension() != 0 ||
+        !assigned.is_satisfiable() || !swapped.is_satisfiable() ||
+        !literal_pair(assigned, A, B, 1, 1) ||
+        !literal_pair(swapped, A, B, 1, 1) || !literal_optimum(assigned, 1) ||
+        !literal_optimum(swapped, 1)) {
       return false;
     }
   }
@@ -237,11 +231,11 @@ first_feasibility_preserves_both_free_objective_directions() {
   for (const auto pricing : pricings) {
     for (const int sign : {-1, 1}) {
       for (const auto mode : {MINIMIZATION, MAXIMIZATION}) {
-        MIP_Problem problem(2, constraints, sign*A, mode);
+        MIP_Problem problem(2, constraints, sign * A, mode);
         problem.set_control_parameter(pricing);
-        if (!problem.is_satisfiable()
-            || problem.solve() != UNBOUNDED_MIP_PROBLEM
-            || !problem.OK() || !problem.is_satisfiable()) {
+        if (!problem.is_satisfiable() ||
+            problem.solve() != UNBOUNDED_MIP_PROBLEM || !problem.OK() ||
+            !problem.is_satisfiable()) {
           return false;
         }
         const Generator& p = problem.feasible_point();
@@ -275,18 +269,18 @@ new_free_objective_coordinate_can_later_be_fixed() {
     }
     problem.add_space_dimensions_and_embed(1);
     problem.set_objective_function(C);
-    if (!problem.is_satisfiable()
-        || problem.solve() != UNBOUNDED_MIP_PROBLEM) {
+    if (!problem.is_satisfiable() ||
+        problem.solve() != UNBOUNDED_MIP_PROBLEM) {
       return false;
     }
     MIP_Problem copied(problem);
     problem.add_constraint(C == 3);
-    if (!problem.is_satisfiable() || !literal_optimum(problem, 3)
-        || copied.solve() != UNBOUNDED_MIP_PROBLEM || !copied.OK()) {
+    if (!problem.is_satisfiable() || !literal_optimum(problem, 3) ||
+        copied.solve() != UNBOUNDED_MIP_PROBLEM || !copied.OK()) {
       return false;
     }
     const Generator& p = problem.feasible_point();
-    if (p.coefficient(C) != 3*p.divisor() || p.coefficient(B) < 0) {
+    if (p.coefficient(C) != 3 * p.divisor() || p.coefficient(B) < 0) {
       return false;
     }
   }
@@ -304,18 +298,17 @@ explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment() {
   constraints.push_back(A >= 0);
   constraints.push_back(B >= 0);
   constraints.push_back(A + B == 2);
-  constraints.push_back(2*A + 2*B == 4);
+  constraints.push_back(2 * A + 2 * B == 4);
   for (const auto pricing : pricings) {
     MIP_Problem problem(2, constraints.begin(), constraints.end(), A,
                         MINIMIZATION);
     problem.set_control_parameter(pricing);
-    if (!problem.is_satisfiable() || !literal_optimum(problem, 0)
-        || !literal_pair(problem, A, B, 0, 2)) {
+    if (!problem.is_satisfiable() || !literal_optimum(problem, 0) ||
+        !literal_pair(problem, A, B, 0, 2)) {
       return false;
     }
     problem.set_optimization_mode(MAXIMIZATION);
-    if (!literal_optimum(problem, 2)
-        || !literal_pair(problem, A, B, 2, 0)) {
+    if (!literal_optimum(problem, 2) || !literal_pair(problem, A, B, 2, 0)) {
       return false;
     }
   }
@@ -335,8 +328,8 @@ explicit_constant_false_equality_invalidates_feasibility() {
     MIP_Problem initial(1, constraints.begin(), constraints.end(), A,
                         MAXIMIZATION);
     initial.set_control_parameter(pricing);
-    if (initial.is_satisfiable() || !initial.OK()
-        || initial.solve() != UNFEASIBLE_MIP_PROBLEM) {
+    if (initial.is_satisfiable() || !initial.OK() ||
+        initial.solve() != UNFEASIBLE_MIP_PROBLEM) {
       return false;
     }
     MIP_Problem pending(1);
@@ -345,25 +338,24 @@ explicit_constant_false_equality_invalidates_feasibility() {
       return false;
     }
     pending.add_constraint(contradiction);
-    if (pending.is_satisfiable() || !pending.OK()
-        || pending.solve() != UNFEASIBLE_MIP_PROBLEM) {
+    if (pending.is_satisfiable() || !pending.OK() ||
+        pending.solve() != UNFEASIBLE_MIP_PROBLEM) {
       return false;
     }
   }
   return true;
 }
 
-
 bool
 remerge_literal_optimum(MIP_Problem& mip) {
-  if (mip.solve() != OPTIMIZED_MIP_PROBLEM)
+  if (mip.solve() != OPTIMIZED_MIP_PROBLEM) {
     return false;
+  }
   Coefficient numer, denom;
   mip.optimal_value(numer, denom);
   const Generator& g = mip.optimizing_point();
-  return numer == 0 && denom > 0
-    && g.coefficient(Variable(0)) == 0
-    && g.coefficient(Variable(1)) >= g.divisor();
+  return numer == 0 && denom > 0 && g.coefficient(Variable(0)) == 0 &&
+         g.coefficient(Variable(1)) >= g.divisor();
 }
 
 bool
@@ -379,27 +371,29 @@ remerge_public_history(MIP_Problem::Control_Parameter_Value pricing,
   }
   MIP_Problem mip(2, cs, -A, MAXIMIZATION);
   mip.set_control_parameter(pricing);
-  if (fresh)
+  if (fresh) {
     return remerge_literal_optimum(mip);
-  if (mip.solve() != OPTIMIZED_MIP_PROBLEM)
+  }
+  if (mip.solve() != OPTIMIZED_MIP_PROBLEM) {
     return false;
+  }
   Coefficient numer, denom;
   mip.optimal_value(numer, denom);
   const Generator& old = mip.optimizing_point();
-  if (numer != lower_magnitude * denom
-      || old.coefficient(A) != -lower_magnitude * old.divisor())
+  if (numer != lower_magnitude * denom ||
+      old.coefficient(A) != -lower_magnitude * old.divisor()) {
     return false;
+  }
   if (staged) {
     mip.add_constraint(A >= 0);
-    if (mip.solve() != OPTIMIZED_MIP_PROBLEM)
+    if (mip.solve() != OPTIMIZED_MIP_PROBLEM) {
       return false;
+    }
     mip.add_constraint(B - A >= 1);
-  }
-  else if (reverse) {
+  } else if (reverse) {
     mip.add_constraint(B - A >= 1);
     mip.add_constraint(A >= 0);
-  }
-  else {
+  } else {
     mip.add_constraint(A >= 0);
     mip.add_constraint(B - A >= 1);
   }
@@ -408,43 +402,44 @@ remerge_public_history(MIP_Problem::Control_Parameter_Value pricing,
 
 bool
 pending_cross_row_after_negative_optimum() {
-  const std::array<MIP_Problem::Control_Parameter_Value, 3> pricing = {{
-    MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
-    MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
-    MIP_Problem::PRICING_TEXTBOOK
-  }};
+  const std::array<MIP_Problem::Control_Parameter_Value, 3> pricing = {
+    {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+     MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+     MIP_Problem::PRICING_TEXTBOOK}};
   const std::array<int, 2> lower_magnitudes = {{1, 3}};
   for (const auto p : pricing) {
     // Independent construction and staged insertion have the same region:
     // A>=0 and B>=A+1; max(-A)<=0, attained at the literal witness (0,1).
-    if (!remerge_public_history(p, 1, false, false, true)
-        || !remerge_public_history(p, 1, false, true, false))
+    if (!remerge_public_history(p, 1, false, false, true) ||
+        !remerge_public_history(p, 1, false, true, false)) {
       return false;
+    }
     for (const int k : lower_magnitudes) {
-      if (!remerge_public_history(p, k, false, false, false)
-          || !remerge_public_history(p, k, true, false, false))
+      if (!remerge_public_history(p, k, false, false, false) ||
+          !remerge_public_history(p, k, true, false, false)) {
         return false;
+      }
     }
   }
   return true;
 }
 
-
 // The retained relaxation has A=3/2, but the integer incumbent has A=1.
 // For the integer region 0<=A<=3/2, max(A)=1, attained at (A,B)=(1,0).
 bool
 incumbent_basis_literal_optimum(MIP_Problem& problem) {
-  if (problem.solve() != OPTIMIZED_MIP_PROBLEM)
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM) {
     return false;
+  }
   Coefficient numerator, denominator;
   problem.optimal_value(numerator, denominator);
   const Generator& point = problem.optimizing_point();
   const Coefficient& divisor = point.divisor();
-  return denominator > 0 && numerator == denominator
-    && point.coefficient(Variable(0)) == divisor
-    && point.coefficient(Variable(1)) >= 0
-    && point.coefficient(Variable(1)) - point.coefficient(Variable(0))
-       >= -divisor;
+  return denominator > 0 && numerator == denominator &&
+         point.coefficient(Variable(0)) == divisor &&
+         point.coefficient(Variable(1)) >= 0 &&
+         point.coefficient(Variable(1)) - point.coefficient(Variable(0)) >=
+           -divisor;
 }
 
 bool
@@ -454,78 +449,86 @@ incumbent_basis_history(MIP_Problem::Control_Parameter_Value pricing,
   Constraint_System constraints;
   constraints.insert(A >= 0);
   constraints.insert(B >= 0);
-  constraints.insert(2*A <= 3);
-  if (history == 0)
-    constraints.insert(B-A >= -1);
+  constraints.insert(2 * A <= 3);
+  if (history == 0) {
+    constraints.insert(B - A >= -1);
+  }
   MIP_Problem problem(2, constraints, A, MAXIMIZATION);
   problem.set_control_parameter(pricing);
   Variables_Set integral;
   integral.insert(A);
   problem.add_to_integer_space_dimensions(integral);
   if (history != 0) {
-    if (!incumbent_basis_literal_optimum(problem))
+    if (!incumbent_basis_literal_optimum(problem)) {
       return false;
+    }
     if (history == 1) {
       // A<=1 is implied by integrality and 2*A<=3.  Solving after this
       // valid strengthening aligns the relaxation with the incumbent.
       problem.add_constraint(A <= 1);
-      if (!incumbent_basis_literal_optimum(problem))
+      if (!incumbent_basis_literal_optimum(problem)) {
         return false;
+      }
     }
-    problem.add_constraint(B-A >= -1);
+    problem.add_constraint(B - A >= -1);
   }
   if (feasibility_entry) {
-    if (!problem.is_satisfiable())
+    if (!problem.is_satisfiable()) {
       return false;
+    }
     const Generator& point = problem.feasible_point();
     const Coefficient& divisor = point.divisor();
     const Coefficient& a = point.coefficient(A);
     const Coefficient& b = point.coefficient(B);
-    if (a < 0 || 2*a > 3*divisor || b < 0 || b-a < -divisor
-        || a % divisor != 0)
+    if (a < 0 || 2 * a > 3 * divisor || b < 0 || b - a < -divisor ||
+        a % divisor != 0) {
       return false;
+    }
   }
   return incumbent_basis_literal_optimum(problem);
 }
 
 bool
 incumbent_basis_entry(bool feasibility_entry) {
-  const std::array<MIP_Problem::Control_Parameter_Value, 3> pricing = {{
-    MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
-    MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
-    MIP_Problem::PRICING_TEXTBOOK
-  }};
+  const std::array<MIP_Problem::Control_Parameter_Value, 3> pricing = {
+    {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+     MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+     MIP_Problem::PRICING_TEXTBOOK}};
   for (const auto p : pricing) {
     for (unsigned history = 0; history != 3; ++history) {
-      if (!incumbent_basis_history(p, feasibility_entry, history))
+      if (!incumbent_basis_history(p, feasibility_entry, history)) {
         return false;
+      }
     }
   }
   return true;
 }
 
-bool pending_cross_row_after_integer_incumbent_optimization() {
+bool
+pending_cross_row_after_integer_incumbent_optimization() {
   return incumbent_basis_entry(false);
 }
 
-bool pending_cross_row_after_integer_incumbent_feasibility() {
+bool
+pending_cross_row_after_integer_incumbent_feasibility() {
   return incumbent_basis_entry(true);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(first_integer_feasibility_has_literal_positive_witness);
-  DO_TEST(first_integer_feasibility_has_literal_negative_witness);
-  DO_TEST(first_integer_feasibility_survives_sparse_coordinate_numbering);
-  DO_TEST(pending_cuts_recheck_the_first_feasibility_witness);
-  DO_TEST(pending_integrality_rechecks_a_real_feasibility_history);
-  DO_TEST(first_integer_witness_is_preserved_by_owned_copy_histories);
-  DO_TEST(first_feasibility_preserves_both_free_objective_directions);
-  DO_TEST(new_free_objective_coordinate_can_later_be_fixed);
-  DO_TEST(explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment);
-  DO_TEST(explicit_constant_false_equality_invalidates_feasibility);
-  DO_TEST(pending_cross_row_after_negative_optimum);
-  DO_TEST(pending_cross_row_after_integer_incumbent_optimization);
-  DO_TEST(pending_cross_row_after_integer_incumbent_feasibility);
+DO_TEST(first_integer_feasibility_has_literal_positive_witness);
+DO_TEST(first_integer_feasibility_has_literal_negative_witness);
+DO_TEST(first_integer_feasibility_survives_sparse_coordinate_numbering);
+DO_TEST(pending_cuts_recheck_the_first_feasibility_witness);
+DO_TEST(pending_integrality_rechecks_a_real_feasibility_history);
+DO_TEST(first_integer_witness_is_preserved_by_owned_copy_histories);
+DO_TEST(first_feasibility_preserves_both_free_objective_directions);
+DO_TEST(new_free_objective_coordinate_can_later_be_fixed);
+DO_TEST(
+  explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment);
+DO_TEST(explicit_constant_false_equality_invalidates_feasibility);
+DO_TEST(pending_cross_row_after_negative_optimum);
+DO_TEST(pending_cross_row_after_integer_incumbent_optimization);
+DO_TEST(pending_cross_row_after_integer_incumbent_feasibility);
 END_MAIN

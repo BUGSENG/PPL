@@ -23,57 +23,73 @@ site: http://bugseng.com/products/ppl/ . */
 #include <sstream>
 #include <string>
 #include <initializer_list>
+
 namespace {
-bool human_interval_extraction_replaces_open_and_infinite_history() {
+
+bool
+human_interval_extraction_replaces_open_and_infinite_history() {
   typedef TBox::interval_type ITV;
   for (unsigned history = 0; history != 4; ++history) {
     for (bool lower_open : {false, true}) {
       for (bool upper_open : {false, true}) {
         ITV value;
-        if (history == 0) value.assign(UNIVERSE);
-        else if (history == 1)
-          value.build(i_constraint(GREATER_THAN, -3), i_constraint(LESS_THAN, 4));
-        else if (history == 2) {
+        if (history == 0) {
+          value.assign(UNIVERSE);
+        } else if (history == 1) {
+          value.build(i_constraint(GREATER_THAN, -3),
+                      i_constraint(LESS_THAN, 4));
+        } else if (history == 2) {
           value.assign(EMPTY);
-          if (!value.is_empty()) return false;
-        }
-        else {
+          if (!value.is_empty()) {
+            return false;
+          }
+        } else {
           value.assign(2);
-          if (!value.is_singleton()) return false;
+          if (!value.is_singleton()) {
+            return false;
+          }
         }
-        const std::string text = std::string(lower_open ? "(" : "[")
-          + "-3/2,7/4" + (upper_open ? ")" : "]");
+        const std::string text = std::string(lower_open ? "(" : "[") +
+                                 "-3/2,7/4" + (upper_open ? ")" : "]");
         std::istringstream input(text);
         input >> value;
-        if (input.fail() || !value.OK() || value.is_empty() || !value.is_bounded()
-            || value.lower() != -1.5 || value.upper() != 1.75
-            || value.lower_is_open() != lower_open || value.upper_is_open() != upper_open
-            || value.contains(mpq_class(-3, 2)) == lower_open
-            || value.contains(mpq_class(7, 4)) == upper_open
-            || !value.contains(mpq_class(0)) || value.contains(mpq_class(2)))
+        if (input.fail() || !value.OK() || value.is_empty() ||
+            !value.is_bounded() || value.lower() != -1.5 ||
+            value.upper() != 1.75 || value.lower_is_open() != lower_open ||
+            value.upper_is_open() != upper_open ||
+            value.contains(mpq_class(-3, 2)) == lower_open ||
+            value.contains(mpq_class(7, 4)) == upper_open ||
+            !value.contains(mpq_class(0)) || value.contains(mpq_class(2))) {
           return false;
+        }
       }
     }
   }
   return true;
 }
-bool human_interval_extraction_replaces_cached_cardinality() {
+
+bool
+human_interval_extraction_replaces_cached_cardinality() {
   typedef TBox::interval_type ITV;
   ITV value(UNIVERSE);
-  if (value.is_empty()) return false;
+  if (value.is_empty()) {
+    return false;
+  }
   std::istringstream singleton("[3/2,3/2]");
   singleton >> value;
-  if (singleton.fail() || !value.OK() || !value.is_singleton()
-      || !value.contains(mpq_class(3, 2)))
+  if (singleton.fail() || !value.OK() || !value.is_singleton() ||
+      !value.contains(mpq_class(3, 2))) {
     return false;
+  }
   std::istringstream bounded("[-1,2]");
   bounded >> value;
-  return !bounded.fail() && value.OK() && !value.is_empty()
-    && !value.is_singleton() && value.contains(mpq_class(-1))
-    && value.contains(mpq_class(2)) && !value.contains(mpq_class(3));
+  return !bounded.fail() && value.OK() && !value.is_empty() &&
+         !value.is_singleton() && value.contains(mpq_class(-1)) &&
+         value.contains(mpq_class(2)) && !value.contains(mpq_class(3));
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(human_interval_extraction_replaces_open_and_infinite_history);
-  DO_TEST(human_interval_extraction_replaces_cached_cardinality);
+DO_TEST(human_interval_extraction_replaces_open_and_infinite_history);
+DO_TEST(human_interval_extraction_replaces_cached_cardinality);
 END_MAIN

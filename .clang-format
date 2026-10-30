@@ -1,0 +1,33 @@
+# PPL C/C++ formatting defaults.
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# STANDARDS is authoritative; preserve include order and specification links.
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+IndentWidth: 2
+ContinuationIndentWidth: 2
+ColumnLimit: 78
+UseTab: Never
+NamespaceIndentation: None
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+BreakBeforeBraces: Attach
+BreakAfterReturnType: All
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+InsertBraces: true
+SortIncludes: Never
+SortUsingDeclarations: Never
+ReflowComments: Always
+SeparateDefinitionBlocks: Always
+FixNamespaceComments: true
+IndentCaseLabels: false
+BreakStringLiterals: false
+AllowShortLambdasOnASingleLine: None
+AllowShortEnumsOnASingleLine: false
+BreakTemplateDeclarations: Yes
+ConstructorInitializerIndentWidth: 2
+BreakInheritanceList: BeforeColon

@@ -26,12 +26,22 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstdio>
 #include <cstdint>
 using namespace Parma_Polyhedra_Library;
+
 namespace {
-template <typename T> struct Recording : Check_Overflow_Policy<T> {
+
+template <typename T>
+struct Recording : Check_Overflow_Policy<T> {
   inline static unsigned calls = 0;
-  static void handle_result(Result) { ++calls; }
+
+  static void
+  handle_result(Result) {
+    ++calls;
+  }
 };
-template <typename T> bool check_native() {
+
+template <typename T>
+bool
+check_native() {
   using N = Checked_Number<T, Recording<T>>;
   static_assert(std::is_trivially_move_constructible_v<N>);
   static_assert(std::is_nothrow_move_constructible_v<N>);
@@ -41,48 +51,70 @@ template <typename T> bool check_native() {
   static_assert(!std::is_aggregate_v<N>);
   static_assert(std::is_trivially_destructible_v<N>);
   static_assert(std::is_standard_layout_v<N>);
-  static_assert(sizeof(N)==sizeof(T) && alignof(N)==alignof(T));
-  for (T value : {T(0), T(1), std::numeric_limits<T>::min(),std::numeric_limits<T>::max()}) {
-    N source; source.raw_value()=value;
+  static_assert(sizeof(N) == sizeof(T) && alignof(N) == alignof(T));
+  for (T value : {T(0), T(1), std::numeric_limits<T>::min(),
+                  std::numeric_limits<T>::max()}) {
+    N source;
+    source.raw_value() = value;
     N moved(std::move(source));
     N copied(source);
-    N assigned; assigned=std::move(source);
-    if (moved.raw_value()!=value || copied.raw_value()!=value
-        || assigned.raw_value()!=value || source.raw_value()!=value
-        || Recording<T>::calls != 0) return false;
+    N assigned;
+    assigned = std::move(source);
+    if (moved.raw_value() != value || copied.raw_value() != value ||
+        assigned.raw_value() != value || source.raw_value() != value ||
+        Recording<T>::calls != 0) {
+      return false;
+    }
   }
   return true;
 }
-bool unchanged_non_native() {
-  using Z=Checked_Number<mpz_class,Extended_Number_Policy>;
-  using Q=Checked_Number<mpq_class,Extended_Number_Policy>;
-  using F=Checked_Number<double,Extended_Number_Policy>;
+
+bool
+unchanged_non_native() {
+  using Z = Checked_Number<mpz_class, Extended_Number_Policy>;
+  using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
+  using F = Checked_Number<double, Extended_Number_Policy>;
   static_assert(!std::is_trivially_move_constructible_v<Z>);
   static_assert(!std::is_trivially_move_constructible_v<Q>);
   static_assert(!std::is_trivially_move_constructible_v<F>);
-  Z original; original.raw_value()=17; original.raw_value()<<=300;
+  Z original;
+  original.raw_value() = 17;
+  original.raw_value() <<= 300;
   Z copy(std::move(original));
-  if (copy.raw_value()!=original.raw_value()) return false;
-  original.raw_value()=0;
-  if(copy.raw_value()==0) return false;
-  Q rational; rational.raw_value()=mpq_class(1,7);
-  Q copied(std::move(rational)); rational.raw_value()=0;
-  return copied.raw_value()==mpq_class(1,7);
+  if (copy.raw_value() != original.raw_value()) {
+    return false;
+  }
+  original.raw_value() = 0;
+  if (copy.raw_value() == 0) {
+    return false;
+  }
+  Q rational;
+  rational.raw_value() = mpq_class(1, 7);
+  Q copied(std::move(rational));
+  rational.raw_value() = 0;
+  return copied.raw_value() == mpq_class(1, 7);
 }
+
 /*! @verifies PPL-SPEC-001639 */
-bool native_integral_moves() {
-  return check_native<char>() && check_native<signed char>()
-    && check_native<unsigned char>() && check_native<short>()
-    && check_native<unsigned short>() && check_native<int>()
-    && check_native<unsigned>() && check_native<long>()
-    && check_native<unsigned long>() && check_native<long long>()
-    && check_native<unsigned long long>();
+bool
+native_integral_moves() {
+  return check_native<char>() && check_native<signed char>() &&
+         check_native<unsigned char>() && check_native<short>() &&
+         check_native<unsigned short>() && check_native<int>() &&
+         check_native<unsigned>() && check_native<long>() &&
+         check_native<unsigned long>() && check_native<long long>() &&
+         check_native<unsigned long long>();
 }
+
 /*! @verifies PPL-SPEC-001639
     @verifies PPL-SPEC-000850 */
-bool excluded_storage_copies() { return unchanged_non_native(); }
+bool
+excluded_storage_copies() {
+  return unchanged_non_native();
 }
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(native_integral_moves);
-  DO_TEST(excluded_storage_copies);
+DO_TEST(native_integral_moves);
+DO_TEST(excluded_storage_copies);
 END_MAIN

@@ -30,20 +30,24 @@ public:
   Auxiliary_Static_Model() : model_(1) {
     model_.add_constraint(Variable(0) == 3);
   }
+
   ~Auxiliary_Static_Model() {
     try {
-      if (!ok())
+      if (!ok()) {
         std::abort();
-    }
-    catch (...) {
+      }
+    } catch (...) {
       std::abort();
     }
   }
-  bool ok() const {
+
+  bool
+  ok() const {
     C_Polyhedron expected(1);
     expected.add_constraint(Variable(0) == 3);
     return model_ == expected && model_.OK();
   }
+
 private:
   C_Polyhedron model_;
 };

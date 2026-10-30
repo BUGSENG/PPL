@@ -24,7 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include <time.h>
 
-// Select the assertion variant even when ppl-config.h describes a release core.
+// Select the assertion variant even when ppl-config.h describes a release
+// core.
 #ifdef PPL_TEST_WEIGHT_ASSERTIONS
 #undef NDEBUG
 #endif
@@ -33,8 +34,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 // Replace only this standalone fixture's clock dependency, including the
 // production implementation translation unit and its startup calibration.
-int ppl_test_weight_profiler_clock_gettime(clockid_t, struct timespec*);
+int
+ppl_test_weight_profiler_clock_gettime(clockid_t, struct timespec*);
 #define clock_gettime ppl_test_weight_profiler_clock_gettime
 #endif // defined(CLOCK_THREAD_CPUTIME_ID)
 
-#endif
+#endif // !defined(PPL_TEST_WEIGHT_PROFILER_CLOCK_HH)

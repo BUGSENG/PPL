@@ -21,10 +21,11 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 namespace {
+
 bool
-cropped_constraint_check(const char *label, Constraint actual,
-                         const Variables_Set &removed,
-                         const Constraint &expected) {
+cropped_constraint_check(const char* label, Constraint actual,
+                         const Variables_Set& removed,
+                         const Constraint& expected) {
   const Constraint saved(actual);
   const bool before = actual.OK();
   const bool returned = actual.remove_space_dimensions(removed);
@@ -45,25 +46,25 @@ crop_to_constant_keeps_constraint_invariant() {
   Variables_Set both(x);
   both.insert(y);
   for (Representation representation : {DENSE, SPARSE}) {
+    ok =
+      cropped_constraint_check(
+        "equality 0=5", Constraint(2 * x + 3 * y == 5, representation), both,
+        Constraint(Linear_Expression::zero() == 5, representation)) &&
+      ok;
+    ok =
+      cropped_constraint_check(
+        "nonstrict 0>=-5", Constraint(2 * x + 3 * y >= -5, representation),
+        both, Constraint(Linear_Expression::zero() >= -5, representation)) &&
+      ok;
     ok = cropped_constraint_check(
-             "equality 0=5", Constraint(2 * x + 3 * y == 5, representation),
-             both,
-             Constraint(Linear_Expression::zero() == 5, representation)) &&
+           "strict 0>0", Constraint(2 * x + 3 * y > 0, representation), both,
+           Constraint(Linear_Expression::zero() > 0, representation)) &&
          ok;
-    ok = cropped_constraint_check(
-             "nonstrict 0>=-5",
-             Constraint(2 * x + 3 * y >= -5, representation), both,
-             Constraint(Linear_Expression::zero() >= -5, representation)) &&
-         ok;
-    ok = cropped_constraint_check(
-             "strict 0>0", Constraint(2 * x + 3 * y > 0, representation), both,
-             Constraint(Linear_Expression::zero() > 0, representation)) &&
-         ok;
-    ok = cropped_constraint_check(
-             "strict 0>-1", Constraint(2 * x + 3 * y > -1, representation),
-             both,
-             Constraint(Linear_Expression::zero() > -1, representation)) &&
-         ok;
+    ok =
+      cropped_constraint_check(
+        "strict 0>-1", Constraint(2 * x + 3 * y > -1, representation), both,
+        Constraint(Linear_Expression::zero() > -1, representation)) &&
+      ok;
   }
   return ok;
 }
@@ -72,11 +73,12 @@ bool
 crop_equality_restores_first_coefficient_sign() {
   const Variable x(0), y(1);
   bool ok = true;
-  for (Representation representation : {DENSE, SPARSE})
+  for (Representation representation : {DENSE, SPARSE}) {
     ok = cropped_constraint_check(
-             "equality -x=0", Constraint(x - y == 0, representation),
-             Variables_Set(x), Constraint(x == 0, representation)) &&
+           "equality -x=0", Constraint(x - y == 0, representation),
+           Variables_Set(x), Constraint(x == 0, representation)) &&
          ok;
+  }
   return ok;
 }
 
@@ -84,12 +86,12 @@ bool
 nonempty_crop_restores_coefficient_gcd() {
   const Variable x(0), y(1);
   bool ok = true;
-  for (Representation representation : {DENSE, SPARSE})
-    ok =
-        cropped_constraint_check(
-            "nonstrict 2*x>=4", Constraint(2 * x + 3 * y >= 4, representation),
-            Variables_Set(y), Constraint(x >= 2, representation)) &&
-        ok;
+  for (Representation representation : {DENSE, SPARSE}) {
+    ok = cropped_constraint_check(
+           "nonstrict 2*x>=4", Constraint(2 * x + 3 * y >= 4, representation),
+           Variables_Set(y), Constraint(x >= 2, representation)) &&
+         ok;
+  }
   return ok;
 }
 
@@ -98,15 +100,15 @@ noop_and_strict_crop_controls() {
   const Variable x(0), y(1);
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
+    ok =
+      cropped_constraint_check(
+        "empty removed set", Constraint(2 * x + 3 * y >= 4, representation),
+        Variables_Set(), Constraint(2 * x + 3 * y >= 4, representation)) &&
+      ok;
     ok = cropped_constraint_check(
-             "empty removed set",
-             Constraint(2 * x + 3 * y >= 4, representation), Variables_Set(),
-             Constraint(2 * x + 3 * y >= 4, representation)) &&
-         ok;
-    ok = cropped_constraint_check(
-             "remove zero coefficient",
-             Constraint(2 * x + 0 * y >= 3, representation), Variables_Set(y),
-             Constraint(2 * x >= 3, representation)) &&
+           "remove zero coefficient",
+           Constraint(2 * x + 0 * y >= 3, representation), Variables_Set(y),
+           Constraint(2 * x >= 3, representation)) &&
          ok;
     ok = cropped_constraint_check("negative strict direction",
                                   Constraint(x - 2 * y > 0, representation),
@@ -120,8 +122,8 @@ noop_and_strict_crop_controls() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(crop_to_constant_keeps_constraint_invariant);
-  DO_TEST(crop_equality_restores_first_coefficient_sign);
-  DO_TEST(nonempty_crop_restores_coefficient_gcd);
-  DO_TEST(noop_and_strict_crop_controls);
+DO_TEST(crop_to_constant_keeps_constraint_invariant);
+DO_TEST(crop_equality_restores_first_coefficient_sign);
+DO_TEST(nonempty_crop_restores_coefficient_gcd);
+DO_TEST(noop_and_strict_crop_controls);
 END_MAIN

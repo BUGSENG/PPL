@@ -35,10 +35,11 @@ parse_exact_with_suffix(const std::string& text, const mpq_class& expected) {
   const Rational saved(actual);
   std::istringstream stream(text + ";tail");
   const Result status = input(actual, stream, ROUND_UP);
-  if (status != V_EQ || stream.fail() || stream.bad()
-      || actual.raw_value() != expected || saved.raw_value() != initial
-      || stream.peek() != ';')
+  if (status != V_EQ || stream.fail() || stream.bad() ||
+      actual.raw_value() != expected || saved.raw_value() != initial ||
+      stream.peek() != ';') {
     return false;
+  }
   std::string remaining;
   std::getline(stream, remaining);
   return remaining == ";tail";
@@ -53,13 +54,16 @@ zero_numerators_do_not_expand_uncombined_enormous_exponents() {
       // exponents exceeds ULONG_MAX. The nonzero denominator remains positive
       // or negative, and every quotient is exactly zero. input_mpq returns at
       // its empty-numerator branch before any mpz_ui_pow_ui call.
-      const std::string positive = std::string(numerator_sign) + "0e" + limit
-        + "/" + denominator_sign + "0.01e-" + limit;
-      const std::string negative = std::string(numerator_sign) + "0e-" + limit
-        + "/" + denominator_sign + "100e" + limit;
-      if (!parse_exact_with_suffix(positive, mpq_class(0))
-          || !parse_exact_with_suffix(negative, mpq_class(0)))
+      const std::string positive = std::string(numerator_sign) + "0e" +
+                                   limit + "/" + denominator_sign + "0.01e-" +
+                                   limit;
+      const std::string negative = std::string(numerator_sign) + "0e-" +
+                                   limit + "/" + denominator_sign + "100e" +
+                                   limit;
+      if (!parse_exact_with_suffix(positive, mpq_class(0)) ||
+          !parse_exact_with_suffix(negative, mpq_class(0))) {
         return false;
+      }
     }
   }
   // An ordinary fresh parse checks continued public API use, independently
@@ -74,22 +78,22 @@ nonzero_equal_exponents_cancel_before_rational_materialization() {
   // the GMP power calls, even when a fractional mantissa moves the normalized
   // magnitude two beyond the permitted explicit exponent magnitude.
   return parse_exact_with_suffix("21e" + limit + "/14e" + limit,
-                                 mpq_class(3, 2))
-    && parse_exact_with_suffix("-21e-" + limit + "/14e-" + limit,
-                               mpq_class(-3, 2))
-    && parse_exact_with_suffix("21e" + limit + "/-14e" + limit,
-                               mpq_class(-3, 2))
-    && parse_exact_with_suffix("21.00e" + limit + "/14e" + limit,
-                               mpq_class(3, 2))
-    && parse_exact_with_suffix("0.21e-" + limit + "/0.14e-" + limit,
-                               mpq_class(3, 2))
-    && parse_exact_with_suffix("-0.21e-" + limit + "/-0.14e-" + limit,
-                               mpq_class(3, 2));
+                                 mpq_class(3, 2)) &&
+         parse_exact_with_suffix("-21e-" + limit + "/14e-" + limit,
+                                 mpq_class(-3, 2)) &&
+         parse_exact_with_suffix("21e" + limit + "/-14e" + limit,
+                                 mpq_class(-3, 2)) &&
+         parse_exact_with_suffix("21.00e" + limit + "/14e" + limit,
+                                 mpq_class(3, 2)) &&
+         parse_exact_with_suffix("0.21e-" + limit + "/0.14e-" + limit,
+                                 mpq_class(3, 2)) &&
+         parse_exact_with_suffix("-0.21e-" + limit + "/-0.14e-" + limit,
+                                 mpq_class(3, 2));
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(zero_numerators_do_not_expand_uncombined_enormous_exponents);
-  DO_TEST(nonzero_equal_exponents_cancel_before_rational_materialization);
+DO_TEST(zero_numerators_do_not_expand_uncombined_enormous_exponents);
+DO_TEST(nonzero_equal_exponents_cancel_before_rational_materialization);
 END_MAIN

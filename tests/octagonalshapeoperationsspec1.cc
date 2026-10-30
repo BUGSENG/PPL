@@ -22,17 +22,22 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "octagonalshapeoperationoracle.hh"
 #include <cstdint>
+
 namespace {
+
 namespace M = Octagonal_Shape_Operation_Oracle;
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using C::Linear;
 using M::Hull;
-std::vector<std::vector<Linear>> entries(unsigned n) {
+
+std::vector<std::vector<Linear>>
+entries(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
-  if (!n)
+  if (!n) {
     return result;
+  }
   std::vector<int> x(n), minus_x(n);
   x[0] = 1;
   minus_x[0] = -1;
@@ -56,25 +61,36 @@ std::vector<std::vector<Linear>> entries(unsigned n) {
   }
   return result;
 }
-std::vector<Linear> descriptors(unsigned n) {
+
+std::vector<Linear>
+descriptors(unsigned n) {
   std::vector<Linear> result;
-  for (int b : {-1, 0, 1})
-    for (unsigned relation : {0U, 1U, 2U})
+  for (int b : {-1, 0, 1}) {
+    for (unsigned relation : {0U, 1U, 2U}) {
       result.push_back({std::vector<int>(n), b, relation});
-  for (auto normal : O::normals(n))
-    for (int scale : {-2, 3})
-      for (int b : {-1, 2})
+    }
+  }
+  for (auto normal : O::normals(n)) {
+    for (int scale : {-2, 3}) {
+      for (int b : {-1, 2}) {
         for (unsigned relation : {0U, 1U, 2U}) {
           auto a = normal;
-          for (auto& coefficient : a)
+          for (auto& coefficient : a) {
             coefficient *= scale;
+          }
           result.push_back({a, b, relation});
         }
-  if (n > 1)
-    for (unsigned relation : {0U, 1U, 2U})
+      }
+    }
+  }
+  if (n > 1) {
+    for (unsigned relation : {0U, 1U, 2U}) {
       result.push_back({{1, 2}, -1, relation});
+    }
+  }
   return result;
 }
+
 /*! @verifies PPL-SPEC-001167
     @verifies PPL-SPEC-001172
     @verifies PPL-SPEC-001173
@@ -82,37 +98,45 @@ std::vector<Linear> descriptors(unsigned n) {
     @verifies PPL-SPEC-001175
     @verifies PPL-SPEC-001176 Checks independent oracle literals before
     using them to assess any octagonal operation. */
-bool oracle_controls() {
+bool
+oracle_controls() {
   const auto half = M::conjunction<mpz_class>(1, {{{2}, -1, 0}});
   if (half.empty || !O::member(half.bounds, {V::q(1, 2)}) ||
       O::member(half.bounds, {0}) || !M::integer_points(half).empty() ||
-      M::minimum_constraint_count(half) != 1)
+      M::minimum_constraint_count(half) != 1) {
     return false;
+  }
   const auto third = M::conjunction<mpz_class>(1, {{{-3}, 1, 1}});
   const auto limit = C::project(1, third.bounds, {1});
-  if (limit.axis.upper_infinite || limit.axis.upper != V::q(1, 2))
+  if (limit.axis.upper_infinite || limit.axis.upper != V::q(1, 2)) {
     return false;
+  }
   const auto zero = M::conjunction<mpz_class>(1, {{{1}, 0, 0}});
   const auto one = M::conjunction<mpz_class>(1, {{{1}, -1, 0}});
   const auto gap = M::conjunction<mpz_class>(1, {{{1}, -2, 0}});
   if (M::union_exact(zero, one) || !M::integer_union_exact(zero, one) ||
-      M::integer_union_exact(zero, gap))
+      M::integer_union_exact(zero, gap)) {
     return false;
+  }
   const auto interval =
-      M::conjunction<mpq_class>(1, {{{1}, 0, 1}, {{-1}, 2, 1}});
+    M::conjunction<mpq_class>(1, {{{1}, 0, 1}, {{-1}, 2, 1}});
   const auto removed = M::difference<mpq_class>(interval, zero);
   if (!M::same(removed, interval) ||
-      !M::difference<mpq_class>(interval, interval).empty)
+      !M::difference<mpq_class>(interval, interval).empty) {
     return false;
+  }
   const auto square = M::conjunction<mpq_class>(
-      2, {{{1, 0}, 0, 1}, {{-1, 0}, 1, 1}, {{0, 1}, 0, 1}, {{0, -1}, 1, 1}});
+    2, {{{1, 0}, 0, 1}, {{-1, 0}, 1, 1}, {{0, 1}, 0, 1}, {{0, -1}, 1, 1}});
   return M::minimum_constraint_count(square) == 4 &&
          M::minimum_constraint_count(
-             M::conjunction<mpq_class>(2, {{{1, 1}, -1, 0}})) == 1;
+           M::conjunction<mpq_class>(2, {{{1, 1}, -1, 0}})) == 1;
 }
-template <class T, bool refine> bool constraint_cases() {
-  for (unsigned n = 0; n <= 2; ++n)
-    for (const auto& raw : entries(n))
+
+template <class T, bool refine>
+bool
+constraint_cases() {
+  for (unsigned n = 0; n <= 2; ++n) {
+    for (const auto& raw : entries(n)) {
       for (const auto& descriptor : descriptors(n)) {
         Octagonal_Shape<T> actual(O::constraints(n, raw));
         const auto entry = M::observe(actual);
@@ -126,39 +150,50 @@ template <class T, bool refine> bool constraint_cases() {
         const Constraint source = O::constraint(descriptor), saved(source);
         bool thrown = false;
         try {
-          if constexpr (refine)
+          if constexpr (refine) {
             actual.refine_with_constraint(source);
-          else
+          } else {
             actual.add_constraint(source);
+          }
         } catch (const std::invalid_argument&) {
           thrown = true;
         }
         if (thrown != rejected || source != saved ||
-            !M::matches(actual, expected))
+            !M::matches(actual, expected)) {
           return false;
+        }
       }
+    }
+  }
   return true;
 }
-template <class T, bool refine> bool congruence_cases() {
-  for (unsigned n = 0; n <= 2; ++n)
-    for (const auto& raw : entries(n))
+
+template <class T, bool refine>
+bool
+congruence_cases() {
+  for (unsigned n = 0; n <= 2; ++n) {
+    for (const auto& raw : entries(n)) {
       for (const auto& descriptor : descriptors(n)) {
-        if (descriptor.relation != 0)
+        if (descriptor.relation != 0) {
           continue;
+        }
         for (unsigned modulus : {0U, 2U, 3U}) {
           Octagonal_Shape<T> actual(O::constraints(n, raw));
           const auto entry = M::observe(actual);
           auto expected = entry;
           const bool constant =
-              std::all_of(descriptor.a.begin(), descriptor.a.end(),
-                          [](int a) { return !a; });
+            std::all_of(descriptor.a.begin(), descriptor.a.end(), [](int a) {
+              return !a;
+            });
           bool rejected = false;
           if (modulus) {
             if (constant) {
-              if (descriptor.b % int(modulus))
+              if (descriptor.b % int(modulus)) {
                 expected = {n, true, {}};
-            } else if (!refine)
+              }
+            } else if (!refine) {
               rejected = true;
+            }
           } else {
             try {
               expected = M::conjoin<T>(entry, descriptor, refine, false);
@@ -170,86 +205,107 @@ template <class T, bool refine> bool congruence_cases() {
                            saved(source);
           bool thrown = false;
           try {
-            if constexpr (refine)
+            if constexpr (refine) {
               actual.refine_with_congruence(source);
-            else
+            } else {
               actual.add_congruence(source);
+            }
           } catch (const std::invalid_argument&) {
             thrown = true;
           }
           if (thrown != rejected || source != saved ||
-              !M::matches(actual, expected))
+              !M::matches(actual, expected)) {
             return false;
+          }
         }
       }
+    }
+  }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001167 Checks signed normalization, constant truth,
     strict and unsupported rejection and independent copying descriptors. */
-bool constraint_addition() {
+bool
+constraint_addition() {
   return constraint_cases<mpq_class, false>();
 }
+
 /*! @verifies PPL-SPEC-001168 Checks scaled equality conjunction,
     constant modular truth and proper-congruence rejection. */
-bool congruence_addition() {
+bool
+congruence_addition() {
   return congruence_cases<mpq_class, false>();
 }
+
 /*! @verifies PPL-SPEC-001169 Checks exact supported conjunction,
     strict relaxation, unsupported omission and constant truth. */
-bool constraint_refinement() {
+bool
+constraint_refinement() {
   return constraint_cases<mpq_class, true>();
 }
+
 /*! @verifies PPL-SPEC-001170 Checks equality refinement and ignored
     periodic/unsupported forms, retaining inconsistent constants. */
-bool congruence_refinement() {
+bool
+congruence_refinement() {
   return congruence_cases<mpq_class, true>();
 }
-template <class X> std::string record(const X& value) {
+
+template <class X>
+std::string
+record(const X& value) {
   std::ostringstream stream;
   value.ascii_dump(stream);
   return stream.str();
 }
+
 /*! @verifies PPL-SPEC-001167
     @verifies PPL-SPEC-001168
     @verifies PPL-SPEC-001169
     @verifies PPL-SPEC-001170 Checks every copying/recycling system form,
     late rejection, ignored rows, strict relaxation and source ownership. */
-bool descriptor_systems() {
+bool
+descriptor_systems() {
   const Variable x(0), y(1);
   const std::vector<Linear> raw{
-      {{1, 1}, -1, 0}, {{1, -1}, 2, 1}, {{-1, 0}, 3, 1}};
+    {{1, 1}, -1, 0}, {{1, -1}, 2, 1}, {{-1, 0}, 3, 1}};
   const auto expected = M::conjunction<mpq_class>(2, raw);
   const auto input = O::constraints(2, raw);
   const auto saved = record(input);
   for (unsigned form = 0; form < 3; ++form) {
     Octagonal_Shape<mpq_class> value(2);
-    if (form == 0)
+    if (form == 0) {
       value.add_constraints(input);
-    else if (form == 1) {
+    } else if (form == 1) {
       Constraint_System recycled(input);
       value.add_recycled_constraints(recycled);
-    } else
+    } else {
       value.refine_with_constraints(input);
-    if (!M::matches(value, expected) || record(input) != saved)
+    }
+    if (!M::matches(value, expected) || record(input) != saved) {
       return false;
+    }
   }
   Congruence_System equalities(2);
   equalities.insert((x + y %= 1) / 0);
   equalities.insert((x - y %= 0) / 0);
   const auto equality_saved = record(equalities);
   const auto point =
-      M::conjunction<mpq_class>(2, {{{1, 1}, -1, 0}, {{1, -1}, 0, 0}});
+    M::conjunction<mpq_class>(2, {{{1, 1}, -1, 0}, {{1, -1}, 0, 0}});
   for (unsigned form = 0; form < 3; ++form) {
     Octagonal_Shape<mpq_class> value(2);
-    if (form == 0)
+    if (form == 0) {
       value.add_congruences(equalities);
-    else if (form == 1) {
+    } else if (form == 1) {
       Congruence_System recycled(equalities);
       value.add_recycled_congruences(recycled);
-    } else
+    } else {
       value.refine_with_congruences(equalities);
-    if (!M::matches(value, point) || record(equalities) != equality_saved)
+    }
+    if (!M::matches(value, point) || record(equalities) != equality_saved) {
       return false;
+    }
   }
   Constraint_System approximate;
   approximate.insert(x + y > 0);
@@ -258,16 +314,19 @@ bool descriptor_systems() {
   Octagonal_Shape<mpq_class> refined(2);
   refined.refine_with_constraints(approximate);
   if (!M::matches(refined, M::conjunction<mpq_class>(
-                               2, {{{1, 1}, 0, 1}, {{-1, 0}, 2, 1}})))
+                             2, {{{1, 1}, 0, 1}, {{-1, 0}, 2, 1}}))) {
     return false;
+  }
   Congruence_System mixed(2);
   mixed.insert((x %= 0) / 2);
   mixed.insert((x + 2 * y %= 1) / 0);
   mixed.insert((x + y %= 1) / 0);
   Octagonal_Shape<mpq_class> periodic(2);
   periodic.refine_with_congruences(mixed);
-  if (!M::matches(periodic, M::conjunction<mpq_class>(2, {{{1, 1}, -1, 0}})))
+  if (!M::matches(periodic,
+                  M::conjunction<mpq_class>(2, {{{1, 1}, -1, 0}}))) {
     return false;
+  }
   Constraint_System rejected;
   rejected.insert(x >= 1);
   rejected.insert(x + 2 * y <= 3);
@@ -279,13 +338,15 @@ bool descriptor_systems() {
       if (recycle) {
         Constraint_System donor(rejected);
         value.add_recycled_constraints(donor);
-      } else
+      } else {
         value.add_constraints(rejected);
+      }
     } catch (const std::invalid_argument&) {
       thrown = true;
     }
-    if (!thrown || record(rejected) != rejected_saved)
+    if (!thrown || record(rejected) != rejected_saved) {
       return false;
+    }
   }
   Congruence_System rejected_cgs(2);
   rejected_cgs.insert((x %= 1) / 0);
@@ -298,21 +359,32 @@ bool descriptor_systems() {
       if (recycle) {
         Congruence_System donor(rejected_cgs);
         value.add_recycled_congruences(donor);
-      } else
+      } else {
         value.add_congruences(rejected_cgs);
+      }
     } catch (const std::invalid_argument&) {
       thrown = true;
     }
-    if (!thrown || record(rejected_cgs) != rejected_cgs_saved)
+    if (!thrown || record(rejected_cgs) != rejected_cgs_saved) {
       return false;
+    }
   }
   return true;
 }
-enum Operation { INTERSECTION, JOIN, EXACT_JOIN, DIFFERENCE, CONTEXT };
+
+enum Operation {
+  INTERSECTION,
+  JOIN,
+  EXACT_JOIN,
+  DIFFERENCE,
+  CONTEXT
+};
+
 template <class T>
-bool pair_case(unsigned n, const std::vector<Linear>& left,
-               const std::vector<Linear>& right, Operation operation,
-               bool alias = false) {
+bool
+pair_case(unsigned n, const std::vector<Linear>& left,
+          const std::vector<Linear>& right, Operation operation,
+          bool alias = false) {
   Octagonal_Shape<T> actual(O::constraints(n, left));
   Octagonal_Shape<T> source(O::constraints(n, right));
   const auto entry = M::observe(actual);
@@ -338,26 +410,31 @@ bool pair_case(unsigned n, const std::vector<Linear>& left,
     break;
   }
   if (!actual.OK() || actual.space_dimension() != n ||
-      !M::matches(source, distinct))
+      !M::matches(source, distinct)) {
     return false;
+  }
   const auto result = M::observe(actual);
   switch (operation) {
   case INTERSECTION:
     return M::same(result, M::intersection(entry, other));
   case JOIN:
-    if (!M::subset(entry, result) || !M::subset(other, result))
+    if (!M::subset(entry, result) || !M::subset(other, result)) {
       return false;
-    if constexpr (std::is_same_v<T, mpq_class>)
+    }
+    if constexpr (std::is_same_v<T, mpq_class>) {
       return M::same(result, M::upper_bound(entry, other));
-    else
+    } else {
       return !(alias || entry.empty || other.empty || entry.bounds.empty() ||
                other.bounds.empty()) ||
              M::same(result, M::upper_bound(entry, other));
+    }
   case EXACT_JOIN: {
     const bool exact = M::union_exact(entry, other);
-    if constexpr (std::is_same_v<T, mpq_class>)
-      if (returned != exact)
+    if constexpr (std::is_same_v<T, mpq_class>) {
+      if (returned != exact) {
         return false;
+      }
+    }
     return returned ? exact && M::same(result, M::upper_bound(entry, other))
                     : M::same(result, entry);
   }
@@ -367,56 +444,76 @@ bool pair_case(unsigned n, const std::vector<Linear>& left,
     const auto target = M::intersection(entry, other);
     return M::same(M::intersection(result, other), target) &&
            M::minimum_constraint_count(result) <=
-               M::minimum_constraint_count(entry) &&
+             M::minimum_constraint_count(entry) &&
            (returned || target.empty);
   }
   }
   return false;
 }
-template <class T> bool pairs(Operation operation) {
-  for (unsigned n = 0; n <= 2; ++n)
+
+template <class T>
+bool
+pairs(Operation operation) {
+  for (unsigned n = 0; n <= 2; ++n) {
     for (const auto& left : entries(n)) {
-      for (const auto& right : entries(n))
-        if (!pair_case<T>(n, left, right, operation))
+      for (const auto& right : entries(n)) {
+        if (!pair_case<T>(n, left, right, operation)) {
           return false;
-      if (!pair_case<T>(n, left, {}, operation, true))
+        }
+      }
+      if (!pair_case<T>(n, left, {}, operation, true)) {
         return false;
+      }
     }
+  }
   const std::vector<Linear> left{
-      {{1, 1, 0}, -1, 0}, {{0, 1, -1}, 0, 0}, {{1, 0, 0}, 1, 1}};
+    {{1, 1, 0}, -1, 0}, {{0, 1, -1}, 0, 0}, {{1, 0, 0}, 1, 1}};
   const std::vector<Linear> right{{{1, 0, -1}, -1, 1}, {{0, -1, -1}, 2, 1}};
   return pair_case<T>(3, left, right, operation) &&
          pair_case<T>(3, right, left, operation);
 }
+
 /*! @verifies PPL-SPEC-001171 Checks exact real conjunction, all signs,
     correlated and half-integral inputs, identities and aliases. */
-bool exact_intersection() {
+bool
+exact_intersection() {
   return pairs<mpq_class>(INTERSECTION);
 }
+
 /*! @verifies PPL-SPEC-001172 Checks primitive support maxima of complete
     relational entry sets, lower dimensions, empty values and aliases. */
-bool ordinary_join() {
+bool
+ordinary_join() {
   return pairs<mpq_class>(JOIN);
 }
+
 /*! @verifies PPL-SPEC-001173 Checks every strict-complement gap and the
     complete rational exactness Boolean, including false preservation. */
-bool real_exact_join() {
+bool
+real_exact_join() {
   return pairs<mpq_class>(EXACT_JOIN);
 }
+
 /*! @verifies PPL-SPEC-001175 Checks strict complements before closure,
-    exact-empty pieces, signed support extrema and closed result boundaries. */
-bool closed_difference() {
+    exact-empty pieces, signed support extrema and closed result boundaries.
+ */
+bool
+closed_difference() {
   return pairs<mpq_class>(DIFFERENCE);
 }
+
 /*! @verifies PPL-SPEC-001176 Checks exact meet preservation and independent
     minimum affine/facet counts, with identity permitted. */
-bool context_simplification() {
+bool
+context_simplification() {
   return pairs<mpq_class>(CONTEXT);
 }
+
 template <class T>
-bool integer_pair(const std::vector<Linear>& left,
-                  const std::vector<Linear>& right, unsigned n,
-                  bool alias = false) {
+bool
+integer_pair(const std::vector<Linear>& left,
+             const std::vector<Linear>& right, unsigned n,
+             bool alias = false) {
   Octagonal_Shape<T> actual(O::constraints(n, left));
   const Octagonal_Shape<T> source(O::constraints(n, right));
   const auto entry = M::observe(actual), distinct = M::observe(source);
@@ -424,48 +521,60 @@ bool integer_pair(const std::vector<Linear>& left,
   const bool expected = M::integer_union_exact(entry, other);
   const auto hull = M::integer_union_hull(entry, other);
   const bool returned =
-      actual.integer_upper_bound_assign_if_exact(alias ? actual : source);
-  return returned == expected && actual.OK() && actual.space_dimension() == n &&
-         M::matches(source, distinct) &&
+    actual.integer_upper_bound_assign_if_exact(alias ? actual : source);
+  return returned == expected && actual.OK() &&
+         actual.space_dimension() == n && M::matches(source, distinct) &&
          M::matches(actual, returned ? hull : entry);
 }
-template <class T> bool integer_join_cases() {
+
+template <class T>
+bool
+integer_join_cases() {
   for (unsigned n = 0; n <= 2; ++n) {
     std::vector<std::vector<Linear>> bounded;
     for (const auto& raw : entries(n)) {
       const auto model = M::conjunction<T>(n, raw);
-      if (model.empty || O::bounded(n, model.bounds))
+      if (model.empty || O::bounded(n, model.bounds)) {
         bounded.push_back(raw);
+      }
     }
     for (const auto& left : bounded) {
-      for (const auto& right : bounded)
-        if (!integer_pair<T>(left, right, n))
+      for (const auto& right : bounded) {
+        if (!integer_pair<T>(left, right, n)) {
           return false;
-      if (!integer_pair<T>(left, {}, n, true))
+        }
+      }
+      if (!integer_pair<T>(left, {}, n, true)) {
         return false;
+      }
     }
   }
   const std::vector<Linear> zero{{{1}, 0, 0}}, one{{{1}, -1, 0}},
-      two{{{1}, -2, 0}};
-  if (!integer_pair<T>(zero, one, 1) || !integer_pair<T>(zero, two, 1))
+    two{{{1}, -2, 0}};
+  if (!integer_pair<T>(zero, one, 1) || !integer_pair<T>(zero, two, 1)) {
     return false;
+  }
   for (int gap : {1, 2}) {
     Octagonal_Shape<T> positive(O::constraints(1, {{{1}, 0, 1}}));
     const Octagonal_Shape<T> negative(O::constraints(1, {{{-1}, -gap, 1}}));
     const auto before = M::observe(positive), other = M::observe(negative);
     const bool returned =
-        positive.integer_upper_bound_assign_if_exact(negative);
+      positive.integer_upper_bound_assign_if_exact(negative);
     if (returned != (gap == 1) || !M::matches(negative, other) ||
-        !M::matches(positive, returned ? Hull{1, false, {}} : before))
+        !M::matches(positive, returned ? Hull{1, false, {}} : before)) {
       return false;
+    }
   }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001174 Checks whole bounded integer valuation sets,
     least integer hulls, half-integral states, real/integer distinctions,
     analytic unbounded lattice unions and false preservation. */
-bool integer_exact_join() {
-  return integer_join_cases<mpz_class>() && integer_join_cases<std::int8_t>() &&
+bool
+integer_exact_join() {
+  return integer_join_cases<mpz_class>() &&
+         integer_join_cases<std::int8_t>() &&
          integer_join_cases<std::int32_t>();
 }
 
@@ -480,8 +589,9 @@ bool integer_exact_join() {
     @verifies PPL-SPEC-001175
     @verifies PPL-SPEC-001176 Checks actual singular/system and binary
     dimension guards on empty and nonempty receivers before mutation. */
-bool dimension_validation() {
-  for (unsigned n : {0U, 2U})
+bool
+dimension_validation() {
+  for (unsigned n : {0U, 2U}) {
     for (bool empty : {false, true}) {
       for (unsigned form = 0; form < 10; ++form) {
         Octagonal_Shape<mpq_class> actual(n, empty ? EMPTY : UNIVERSE);
@@ -529,8 +639,9 @@ bool dimension_validation() {
         } catch (const std::invalid_argument&) {
           thrown = true;
         }
-        if (!thrown || !M::matches(actual, entry))
+        if (!thrown || !M::matches(actual, entry)) {
           return false;
+        }
       }
       for (unsigned form = 0; form < 6; ++form) {
         Octagonal_Shape<mpz_class> actual(n, empty ? EMPTY : UNIVERSE);
@@ -561,67 +672,92 @@ bool dimension_validation() {
         } catch (const std::invalid_argument&) {
           thrown = true;
         }
-        if (!thrown || !M::matches(actual, entry) || !M::matches(source, other))
+        if (!thrown || !M::matches(actual, entry) ||
+            !M::matches(source, other)) {
           return false;
+        }
       }
     }
+  }
   return true;
 }
-template <class T> bool scaled_profile() {
-  for (unsigned n : {1U, 2U})
-    for (auto a : O::normals(n))
-      for (int scale : {-3, 2, 5})
-        for (int b : {-2, -1, 0, 1, 2})
+
+template <class T>
+bool
+scaled_profile() {
+  for (unsigned n : {1U, 2U}) {
+    for (auto a : O::normals(n)) {
+      for (int scale : {-3, 2, 5}) {
+        for (int b : {-2, -1, 0, 1, 2}) {
           for (unsigned relation : {0U, 1U}) {
-            for (auto& value : a)
+            for (auto& value : a) {
               value *= scale;
+            }
             const Linear raw{a, b, relation};
             for (bool refine : {false, true}) {
               Octagonal_Shape<T> actual(n);
               const auto expected = M::conjoin<T>(M::observe(actual), raw);
               const auto source = O::constraint(raw);
-              if (refine)
+              if (refine) {
                 actual.refine_with_constraint(source);
-              else
+              } else {
                 actual.add_constraint(source);
-              if (!M::matches(actual, expected))
+              }
+              if (!M::matches(actual, expected)) {
                 return false;
+              }
             }
             if (relation == 0) {
               const Congruence source = O::congruence(raw, 0), saved(source);
               for (bool refine : {false, true}) {
                 Octagonal_Shape<T> actual(n);
                 const auto expected = M::conjoin<T>(M::observe(actual), raw);
-                if (refine)
+                if (refine) {
                   actual.refine_with_congruence(source);
-                else
+                } else {
                   actual.add_congruence(source);
-                if (source != saved || !M::matches(actual, expected))
+                }
+                if (source != saved || !M::matches(actual, expected)) {
                   return false;
+                }
               }
             }
-            for (auto& value : a)
+            for (auto& value : a) {
               value /= scale;
+            }
           }
+        }
+      }
+    }
+  }
   return true;
 }
-template <class T> bool numerical_pairs() {
-  const std::vector<std::pair<std::vector<Linear>, std::vector<Linear>>> cases{
-      {{{{1, 0}, 2, 1}, {{-1, 0}, 3, 1}, {{0, 1}, 1, 1}, {{0, -1}, 2, 1}}, {}},
-      {{{{1, 1}, -1, 0}, {{1, -1}, 0, 0}}, {{{1, 1}, -2, 0}, {{1, -1}, 0, 0}}},
-      {{{{1, 1}, 2, 1}, {{-1, -1}, 1, 1}, {{1, -1}, 0, 0}},
-       {{{1, -1}, 0, 0}, {{1, 0}, 0, 1}}},
-      {{{{1, 0}, 0, 1}, {{-2, 0}, 1, 1}, {{0, 1}, 0, 1}, {{0, -1}, 1, 1}},
-       {{{1, 0}, 0, 0}}}};
-  for (const auto& pair : cases)
+
+template <class T>
+bool
+numerical_pairs() {
+  const std::vector<std::pair<std::vector<Linear>, std::vector<Linear>>>
+    cases{{{{{1, 0}, 2, 1}, {{-1, 0}, 3, 1}, {{0, 1}, 1, 1}, {{0, -1}, 2, 1}},
+           {}},
+          {{{{1, 1}, -1, 0}, {{1, -1}, 0, 0}},
+           {{{1, 1}, -2, 0}, {{1, -1}, 0, 0}}},
+          {{{{1, 1}, 2, 1}, {{-1, -1}, 1, 1}, {{1, -1}, 0, 0}},
+           {{{1, -1}, 0, 0}, {{1, 0}, 0, 1}}},
+          {{{{1, 0}, 0, 1}, {{-2, 0}, 1, 1}, {{0, 1}, 0, 1}, {{0, -1}, 1, 1}},
+           {{{1, 0}, 0, 0}}}};
+  for (const auto& pair : cases) {
     for (Operation operation :
-         {INTERSECTION, JOIN, EXACT_JOIN, DIFFERENCE, CONTEXT})
+         {INTERSECTION, JOIN, EXACT_JOIN, DIFFERENCE, CONTEXT}) {
       if (!pair_case<T>(2, pair.first, pair.second, operation) ||
           !pair_case<T>(2, pair.second, pair.first, operation) ||
-          !pair_case<T>(2, pair.first, {}, operation, true))
+          !pair_case<T>(2, pair.first, {}, operation, true)) {
         return false;
+      }
+    }
+  }
   return scaled_profile<T>();
 }
+
 /*! @verifies PPL-SPEC-001167
     @verifies PPL-SPEC-001168
     @verifies PPL-SPEC-001169
@@ -633,21 +769,27 @@ template <class T> bool numerical_pairs() {
     @verifies PPL-SPEC-001176 Checks real half-integral values under integral
     storage and exact/inexact normalized bounds without integer-carrier
    inference. */
-bool integral_profiles() {
+bool
+integral_profiles() {
   return numerical_pairs<mpz_class>() && numerical_pairs<std::int8_t>() &&
          numerical_pairs<std::int32_t>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
+
   Rounding_Scope()
-      : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
+    : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
+
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }
 };
-template <class F> bool native_profile() {
+
+template <class F>
+bool
+native_profile() {
   Rounding_Scope rounding;
   return numerical_pairs<F>() &&
          fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
@@ -663,21 +805,26 @@ template <class F> bool native_profile() {
     @verifies PPL-SPEC-001175
     @verifies PPL-SPEC-001176 Checks all configured native formats under
     caller-owned saved/restored upward FPU rounding. */
-bool native_profiles() {
+bool
+native_profiles() {
 #if PPL_SUPPORTED_FLOAT
-  if (!native_profile<float>())
+  if (!native_profile<float>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  if (!native_profile<double>())
+  if (!native_profile<double>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  if (!native_profile<long double>())
+  if (!native_profile<long double>()) {
     return false;
+  }
 #endif
   return true;
 }
+
 /*! @verifies PPL-SPEC-001171
     @verifies PPL-SPEC-001172
     @verifies PPL-SPEC-001173
@@ -685,11 +832,12 @@ bool native_profiles() {
     @verifies PPL-SPEC-001175
     @verifies PPL-SPEC-001176 Checks independent result ownership after
     distinct source mutation and destruction. */
-bool source_lifetime() {
+bool
+source_lifetime() {
   const std::vector<Linear> left{
-      {{1, 1}, 0, 1}, {{-1, -1}, 2, 1}, {{1, -1}, 0, 0}};
+    {{1, 1}, 0, 1}, {{-1, -1}, 2, 1}, {{1, -1}, 0, 0}};
   const std::vector<Linear> right{
-      {{1, 0}, -1, 1}, {{-1, 0}, 2, 1}, {{0, 1}, -1, 1}, {{0, -1}, 2, 1}};
+    {{1, 0}, -1, 1}, {{-1, 0}, 2, 1}, {{0, 1}, -1, 1}, {{0, -1}, 2, 1}};
   for (Operation operation :
        {INTERSECTION, JOIN, EXACT_JOIN, DIFFERENCE, CONTEXT}) {
     Octagonal_Shape<mpq_class> result(O::constraints(2, left));
@@ -716,137 +864,165 @@ bool source_lifetime() {
       saved = M::observe(result);
       source = Octagonal_Shape<mpq_class>(2, EMPTY);
     }
-    if (!M::matches(result, saved))
+    if (!M::matches(result, saved)) {
       return false;
+    }
   }
   Octagonal_Shape<mpz_class> result(O::constraints(1, {{{1}, 0, 0}}));
   {
     Octagonal_Shape<mpz_class> source(O::constraints(1, {{{1}, -1, 0}}));
-    if (!result.integer_upper_bound_assign_if_exact(source))
+    if (!result.integer_upper_bound_assign_if_exact(source)) {
       return false;
+    }
     source = Octagonal_Shape<mpz_class>(1, EMPTY);
   }
-  return M::matches(result,
-                    M::conjunction<mpz_class>(1, {{{1}, 0, 1}, {{-1}, 1, 1}}));
+  return M::matches(
+    result, M::conjunction<mpz_class>(1, {{{1}, 0, 1}, {{-1}, 1, 1}}));
 }
 
-template <class T> bool context_residual_for_type() {
+template <class T>
+bool
+context_residual_for_type() {
   const std::vector<Linear> triangle{{{1, 0}, 0, 1},
                                      {{-2, 0}, 1, 1},
                                      {{0, 1}, 0, 1},
                                      {{0, -1}, 1, 1},
                                      {{1, -1}, 0, 1}};
   const std::vector<Linear> square{
-      {{1, 0}, 0, 1}, {{-1, 0}, 1, 1}, {{0, 1}, 0, 1}, {{0, -1}, 2, 1}};
+    {{1, 0}, 0, 1}, {{-1, 0}, 1, 1}, {{0, 1}, 0, 1}, {{0, -1}, 2, 1}};
   return pair_case<T>(2, triangle, square, CONTEXT) &&
          pair_case<T>(2, square, triangle, CONTEXT);
 }
-bool context_residual_probe() {
+
+bool
+context_residual_probe() {
   if (!context_residual_for_type<mpz_class>() ||
       !context_residual_for_type<std::int8_t>() ||
-      !context_residual_for_type<std::int32_t>())
+      !context_residual_for_type<std::int32_t>()) {
     return false;
+  }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   Rounding_Scope rounding;
 #if PPL_SUPPORTED_FLOAT
   if (!context_residual_for_type<float>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
   if (!context_residual_for_type<double>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
   if (!context_residual_for_type<long double>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #endif
   Octagonal_Shape<std::int8_t> empty(1, EMPTY);
-  const Octagonal_Shape<std::int8_t> source(O::constraints(1, {{{-1}, 63, 1}}));
+  const Octagonal_Shape<std::int8_t> source(
+    O::constraints(1, {{{-1}, 63, 1}}));
   const auto entry = M::observe(empty), other = M::observe(source);
   const bool returned = empty.simplify_using_context_assign(source);
-  const auto result = M::observe(empty), target = M::intersection(entry, other);
+  const auto result = M::observe(empty),
+             target = M::intersection(entry, other);
   return empty.OK() && M::matches(source, other) &&
          M::same(M::intersection(result, other), target) &&
          M::minimum_constraint_count(result) <=
-             M::minimum_constraint_count(entry) &&
+           M::minimum_constraint_count(entry) &&
          (returned || target.empty);
 }
 
-template <class T> bool weighted_residual_for_type() {
+template <class T>
+bool
+weighted_residual_for_type() {
   const std::vector<Linear> cover_left{{{1, -1}, 3, 1}, {{1, 1}, 1, 1}};
   const std::vector<Linear> cover_right{{{1, -1}, 3, 1}, {{-1, -1}, 0, 1}};
   if (!pair_case<T>(2, cover_left, cover_right, EXACT_JOIN) ||
-      !pair_case<T>(2, cover_right, cover_left, EXACT_JOIN))
+      !pair_case<T>(2, cover_right, cover_left, EXACT_JOIN)) {
     return false;
+  }
   const std::vector<Linear> tiny_left{{{1, 0}, 0, 1}, {{1, -1}, 0, 1}};
   const std::vector<Linear> tiny_right{{{1, 0}, 0, 1}, {{0, 1}, 1, 1}};
   if (!pair_case<T>(2, tiny_left, tiny_right, EXACT_JOIN) ||
-      !pair_case<T>(2, tiny_right, tiny_left, EXACT_JOIN))
+      !pair_case<T>(2, tiny_right, tiny_left, EXACT_JOIN)) {
     return false;
+  }
   const std::vector<std::vector<Linear>> frames{
-      {{{0, 1, 0, -1}, 0, 1}, {{0, 0, -1, -1}, 0, 1}, {{1, 0, 0, 0}, 0, 1}},
-      {{{1, 0, -1, 0}, 0, 1}, {{1, 1, 0, 0}, 0, 1}, {{0, 0, 0, -1}, 0, 1}},
-      {{{0, 1, 0, -1}, 0, 1}, {{1, 1, 0, 0}, 0, 1}, {{0, 0, -1, 0}, 0, 1}}};
+    {{{0, 1, 0, -1}, 0, 1}, {{0, 0, -1, -1}, 0, 1}, {{1, 0, 0, 0}, 0, 1}},
+    {{{1, 0, -1, 0}, 0, 1}, {{1, 1, 0, 0}, 0, 1}, {{0, 0, 0, -1}, 0, 1}},
+    {{{0, 1, 0, -1}, 0, 1}, {{1, 1, 0, 0}, 0, 1}, {{0, 0, -1, 0}, 0, 1}}};
   for (const auto& frame : frames) {
     auto left = frame, right = frame;
     left.push_back({{1, 0, 0, -1}, 0, 1});
     right.push_back({{0, 1, -1, 0}, 0, 1});
     if (!pair_case<T>(4, left, right, EXACT_JOIN) ||
-        !pair_case<T>(4, right, left, EXACT_JOIN))
+        !pair_case<T>(4, right, left, EXACT_JOIN)) {
       return false;
+    }
   }
   return true;
 }
-bool weighted_residual_probe() {
+
+bool
+weighted_residual_probe() {
   if (!weighted_residual_for_type<std::int8_t>() ||
-      !weighted_residual_for_type<std::int32_t>())
+      !weighted_residual_for_type<std::int32_t>()) {
     return false;
+  }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   Rounding_Scope rounding;
 #if PPL_SUPPORTED_FLOAT
   if (!weighted_residual_for_type<float>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
   if (!weighted_residual_for_type<double>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
   if (!weighted_residual_for_type<long double>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #endif
   return true;
 }
 
-template <class T> bool integer_residual_for_type() {
+template <class T>
+bool
+integer_residual_for_type() {
   const std::vector<Linear> left{{{1}, 0, 1}, {{-2}, 3, 1}};
   const std::vector<Linear> right{{{1}, -2, 1}, {{-2}, 5, 1}};
   return integer_pair<T>(left, right, 1) && integer_pair<T>(right, left, 1) &&
          integer_pair<T>(left, {}, 1, true);
 }
-bool integer_residual_probe() {
+
+bool
+integer_residual_probe() {
   return integer_residual_for_type<mpz_class>() &&
          integer_residual_for_type<std::int8_t>() &&
          integer_residual_for_type<std::int32_t>();
 }
 
-bool dimension_residual_probe() {
-  for (unsigned source_dimension : {0U, 1U})
-    for (bool receiver_empty : {false, true})
-      for (bool source_empty : {false, true})
+bool
+dimension_residual_probe() {
+  for (unsigned source_dimension : {0U, 1U}) {
+    for (bool receiver_empty : {false, true}) {
+      for (bool source_empty : {false, true}) {
         for (unsigned form = 0; form < 6; ++form) {
-          Octagonal_Shape<mpz_class> actual(2,
-                                            receiver_empty ? EMPTY : UNIVERSE);
+          Octagonal_Shape<mpz_class> actual(2, receiver_empty ? EMPTY
+                                                              : UNIVERSE);
           const Octagonal_Shape<mpz_class> source(
-              source_dimension, source_empty ? EMPTY : UNIVERSE);
+            source_dimension, source_empty ? EMPTY : UNIVERSE);
           const auto entry = M::observe(actual), other = M::observe(source);
           bool rejected = false;
           try {
@@ -874,41 +1050,54 @@ bool dimension_residual_probe() {
             rejected = true;
           }
           if (!rejected || !M::matches(actual, entry) ||
-              !M::matches(source, other))
+              !M::matches(source, other)) {
             return false;
+          }
         }
+      }
+    }
+  }
   return true;
 }
 
-bool dimension_type_states() {
-  for (unsigned n : {0U, 2U})
-    for (bool empty : {false, true})
-      for (int b : {0, 1})
+bool
+dimension_type_states() {
+  for (unsigned n : {0U, 2U}) {
+    for (bool empty : {false, true}) {
+      for (int b : {0, 1}) {
         for (bool refine : {false, true}) {
           const Congruence cg =
-              O::congruence({std::vector<int>(n + 1), b, 0}, 2);
+            O::congruence({std::vector<int>(n + 1), b, 0}, 2);
           const Congruence saved(cg);
-          if (cg.space_dimension() != n + 1 || !cg.is_proper_congruence())
+          if (cg.space_dimension() != n + 1 || !cg.is_proper_congruence()) {
             return false;
+          }
           Octagonal_Shape<mpq_class> actual(n, empty ? EMPTY : UNIVERSE);
           const auto entry = M::observe(actual);
           bool thrown = false;
           try {
-            if (refine)
+            if (refine) {
               actual.refine_with_congruence(cg);
-            else
+            } else {
               actual.add_congruence(cg);
+            }
           } catch (const std::invalid_argument&) {
             thrown = true;
           }
-          if (!thrown || cg != saved || !M::matches(actual, entry))
+          if (!thrown || cg != saved || !M::matches(actual, entry)) {
             return false;
+          }
         }
+      }
+    }
+  }
   return true;
 }
-#if PPL_GMP_INTEGERS &&                                                        \
-    (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
-template <class T> bool native_affine_context_for_type() {
+#if PPL_GMP_INTEGERS &&                                                      \
+  (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+template <class T>
+bool
+native_affine_context_for_type() {
   mpz_class h = 1;
   h <<= std::numeric_limits<T>::digits + 2;
   Variable x(0), y(1), z(2);
@@ -918,11 +1107,12 @@ template <class T> bool native_affine_context_for_type() {
   Octagonal_Shape<T> context(3);
   context.add_constraint(z >= -h - 1);
   const auto entry =
-      M::conjunction<mpq_class>(3, {{{1, -1, 0}, 1, 0}, {{0, 1, -1}, 0, 0}});
+    M::conjunction<mpq_class>(3, {{{1, -1, 0}, 1, 0}, {{0, 1, -1}, 0, 0}});
   const mpq_class bound = C::upper_bound<T>(mpq_class(2 * (h + 1))) / 2;
   const auto other = M::from_rows(3, {{{0, 0, -1}, bound, false}});
-  if (!M::matches(actual, entry) || !M::matches(context, other))
+  if (!M::matches(actual, entry) || !M::matches(context, other)) {
     return false;
+  }
   const bool returned = actual.simplify_using_context_assign(context);
   const auto result = M::observe(actual);
   const auto target = M::intersection(entry, other);
@@ -930,28 +1120,32 @@ template <class T> bool native_affine_context_for_type() {
          M::matches(context, other) &&
          M::same(M::intersection(result, other), target) &&
          M::minimum_constraint_count(result) <=
-             M::minimum_constraint_count(entry) &&
+           M::minimum_constraint_count(entry) &&
          (returned || target.empty);
 }
 #endif
-bool native_affine_contexts() {
-#if PPL_GMP_INTEGERS &&                                                        \
-    (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+bool
+native_affine_contexts() {
+#if PPL_GMP_INTEGERS &&                                                      \
+  (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
   Rounding_Scope rounding;
 #if PPL_SUPPORTED_FLOAT
   if (!native_affine_context_for_type<float>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
   if (!native_affine_context_for_type<double>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
   if (!native_affine_context_for_type<long double>() ||
-      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP))
+      fpu_get_rounding_direction() != round_fpu_dir(ROUND_UP)) {
     return false;
+  }
 #endif
 #endif
   return true;
@@ -967,13 +1161,15 @@ bool native_affine_contexts() {
     @verifies PPL-SPEC-001176 Checks proper-constant dimension validation,
     both binary mismatch directions, rounded context states and exactness
     certificates without requiring optional progress. */
-bool consolidated_type_states() {
+bool
+consolidated_type_states() {
   return dimension_type_states() && dimension_residual_probe() &&
          context_residual_probe() && weighted_residual_probe() &&
          integer_residual_probe() && native_affine_contexts();
 }
 
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(oracle_controls);
 DO_TEST(constraint_addition);

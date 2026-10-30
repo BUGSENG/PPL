@@ -22,17 +22,23 @@ site: http://bugseng.com/products/ppl/ . */
 #include "inactiveboundcodec.hh"
 
 namespace {
-/*! @verifies PPL-SPEC-000727 Checks inactive native endpoint placeholders in raw interval dumps.
-    @verifies PPL-SPEC-000728 Checks cached/uncached metadata and all initialized/raw histories reload the same interval states.
+
+/*! @verifies PPL-SPEC-000727 Checks inactive native endpoint placeholders in
+   raw interval dumps.
+    @verifies PPL-SPEC-000728 Checks cached/uncached metadata and all
+   initialized/raw histories reload the same interval states.
 */
 bool
 integer_interval_inactive_bound_serialization() {
-  return PPL_Test_Inactive_Bound_Codec::integer_inactive_bound_codec_control<Rational_Interval_Info>(false)
-    && PPL_Test_Inactive_Bound_Codec::integer_inactive_bound_codec_control<PPL_Test_Inactive_Bound_Codec::No_Serialized_Cardinality_Cache_Info>(false);
+  return PPL_Test_Inactive_Bound_Codec::integer_inactive_bound_codec_control<
+           Rational_Interval_Info>(false) &&
+         PPL_Test_Inactive_Bound_Codec::integer_inactive_bound_codec_control<
+           PPL_Test_Inactive_Bound_Codec::
+             No_Serialized_Cardinality_Cache_Info>(false);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(integer_interval_inactive_bound_serialization);
+DO_TEST(integer_interval_inactive_bound_serialization);
 END_MAIN

@@ -51,10 +51,11 @@ counted_reallocate(void* address, std::size_t old_bytes,
                    std::size_t new_bytes) {
   void* const result = original_reallocate(address, old_bytes, new_bytes);
   if (result != nullptr) {
-    if (address == nullptr)
+    if (address == nullptr) {
       ++gmp_blocks;
-    else
+    } else {
       gmp_bytes -= old_bytes;
+    }
     gmp_bytes += new_bytes;
     ++gmp_allocation_calls;
   }
@@ -76,8 +77,8 @@ gmp_observer_installed() {
   void* (*reallocate)(void*, std::size_t, std::size_t);
   void (*free)(void*, std::size_t);
   mp_get_memory_functions(&allocate, &reallocate, &free);
-  return allocate == counted_allocate && reallocate == counted_reallocate
-    && free == counted_free;
+  return allocate == counted_allocate && reallocate == counted_reallocate &&
+         free == counted_free;
 }
 
 bool
@@ -85,14 +86,14 @@ install_gmp_observer() {
   // Keep this allocator family installed until process exit. All GMP objects
   // observed here, including partial initializers, use this same family.
   mp_get_memory_functions(&original_allocate, &original_reallocate,
-                         &original_free);
+                          &original_free);
   mp_set_memory_functions(counted_allocate, counted_reallocate, counted_free);
   const auto before = gmp_allocation_calls;
   mpz_t probe;
   mpz_init2(probe, 64);
   mpz_clear(probe);
-  return gmp_allocation_calls != before && gmp_blocks == 0 && gmp_bytes == 0
-    && gmp_observer_installed();
+  return gmp_allocation_calls != before && gmp_blocks == 0 &&
+         gmp_bytes == 0 && gmp_observer_installed();
 }
 
 struct Storage {
@@ -101,29 +102,35 @@ struct Storage {
   std::size_t bytes;
 
   Storage()
-    : cpp(Test_Allocation::observed_outstanding()),
-      blocks(gmp_blocks), bytes(gmp_bytes) {
+    : cpp(Test_Allocation::observed_outstanding()), blocks(gmp_blocks),
+      bytes(gmp_bytes) {
   }
 
-  bool restored() const {
-    const bool ok = Test_Allocation::observed_outstanding() == cpp
-      && gmp_blocks == blocks && gmp_bytes == bytes
-      && gmp_observer_installed();
+  bool
+  restored() const {
+    const bool ok = Test_Allocation::observed_outstanding() == cpp &&
+                    gmp_blocks == blocks && gmp_bytes == bytes &&
+                    gmp_observer_installed();
     if (!ok) {
-      std::fprintf(stderr, "storage balance: C++ %ld -> %ld, GMP %zu/%zu"
-                   " -> %zu/%zu\n", cpp,
-                   Test_Allocation::observed_outstanding(), blocks, bytes,
-                   gmp_blocks, gmp_bytes);
+      std::fprintf(stderr,
+                   "storage balance: C++ %ld -> %ld, GMP %zu/%zu"
+                   " -> %zu/%zu\n",
+                   cpp, Test_Allocation::observed_outstanding(), blocks,
+                   bytes, gmp_blocks, gmp_bytes);
     }
     return ok;
   }
 };
 
-
 class Allocation_Failure {
 public:
-  explicit Allocation_Failure(long index) { Test_Allocation::countdown = index; }
-  ~Allocation_Failure() { Test_Allocation::countdown = -1; }
+  explicit Allocation_Failure(long index) {
+    Test_Allocation::countdown = index;
+  }
+
+  ~Allocation_Failure() {
+    Test_Allocation::countdown = -1;
+  }
 };
 
 Linear_Expression
@@ -137,14 +144,18 @@ source_value(Representation representation) {
 }
 
 bool
-matches_source(const Linear_Expression& value, Representation representation) {
-  if (value.representation() != representation || value.space_dimension() != 11
-      || value.inhomogeneous_term() != 7 || !value.OK())
+matches_source(const Linear_Expression& value,
+               Representation representation) {
+  if (value.representation() != representation ||
+      value.space_dimension() != 11 || value.inhomogeneous_term() != 7 ||
+      !value.OK()) {
     return false;
+  }
   for (dimension_type i = 0; i != 11; ++i) {
     const int expected = i == 0 ? 3 : i == 5 ? -5 : i == 10 ? 7 : 0;
-    if (value.coefficient(Variable(i)) != expected)
+    if (value.coefficient(Variable(i)) != expected) {
       return false;
+    }
   }
   return true;
 }
@@ -158,14 +169,20 @@ old_target(Representation representation) {
 }
 
 bool
-matches_old_target(const Linear_Expression& value, Representation representation) {
-  return value.representation() == representation && value.space_dimension() == 3
-    && value.inhomogeneous_term() == -3 && value.coefficient(Variable(0)) == 0
-    && value.coefficient(Variable(1)) == -2 && value.coefficient(Variable(2)) == 0
-    && value.OK();
+matches_old_target(const Linear_Expression& value,
+                   Representation representation) {
+  return value.representation() == representation &&
+         value.space_dimension() == 3 && value.inhomogeneous_term() == -3 &&
+         value.coefficient(Variable(0)) == 0 &&
+         value.coefficient(Variable(1)) == -2 &&
+         value.coefficient(Variable(2)) == 0 && value.OK();
 }
 
-enum class Operation { Construct, Assign, Convert };
+enum class Operation {
+  Construct,
+  Assign,
+  Convert
+};
 
 bool
 failure_positions(Operation operation, Representation source_representation,
@@ -177,10 +194,11 @@ failure_positions(Operation operation, Representation source_representation,
     bool caught = false;
     {
       std::optional<Linear_Expression> result;
-      if (operation == Operation::Assign)
+      if (operation == Operation::Assign) {
         result.emplace(old_target(destination_representation));
-      else if (operation == Operation::Convert)
+      } else if (operation == Operation::Convert) {
         result.emplace(source);
+      }
       {
         Allocation_Failure failure(index);
         try {
@@ -189,90 +207,108 @@ failure_positions(Operation operation, Representation source_representation,
             result.emplace(source, destination_representation);
             break;
           case Operation::Assign:
-            if (&(*result = source) != &*result)
+            if (&(*result = source) != &*result) {
               return false;
+            }
             break;
           case Operation::Convert:
             result->set_representation(destination_representation);
             break;
           }
-        }
-        catch (const std::bad_alloc&) {
+        } catch (const std::bad_alloc&) {
           caught = true;
         }
       }
-      if (!matches_source(source, source_representation))
+      if (!matches_source(source, source_representation)) {
         return false;
+      }
       if (caught) {
         ++failed;
         if (operation == Operation::Construct) {
-          if (result)
+          if (result) {
             return false;
-        }
-        else if (operation == Operation::Assign) {
-          if (!matches_old_target(*result, destination_representation))
+          }
+        } else if (operation == Operation::Assign) {
+          if (!matches_old_target(*result, destination_representation)) {
             return false;
+          }
           *result = source;
-          if (!matches_source(*result, source_representation))
+          if (!matches_source(*result, source_representation)) {
             return false;
-        }
-        else {
-          if (!matches_source(*result, source_representation))
+          }
+        } else {
+          if (!matches_source(*result, source_representation)) {
             return false;
+          }
           result->set_representation(destination_representation);
-          if (!matches_source(*result, destination_representation))
+          if (!matches_source(*result, destination_representation)) {
             return false;
+          }
         }
-      }
-      else {
+      } else {
         const Representation expected = operation == Operation::Assign
-          ? source_representation : destination_representation;
-        if (!result || !matches_source(*result, expected))
+                                          ? source_representation
+                                          : destination_representation;
+        if (!result || !matches_source(*result, expected)) {
           return false;
+        }
       }
     }
-    if (!storage.restored())
+    if (!storage.restored()) {
       return false;
-    if (!caught)
+    }
+    if (!caught) {
       return failed != 0;
+    }
   }
   return false;
 }
 
-/*! @verifies PPL-SPEC-000071 Checks cleanup of failed expression construction.
-    @verifies PPL-SPEC-000072 Checks source preservation and retried copying. */
+/*! @verifies PPL-SPEC-000071 Checks cleanup of failed expression
+   construction.
+    @verifies PPL-SPEC-000072 Checks source preservation and retried copying.
+ */
 bool
 copy_construction_failures() {
-  for (Representation source : {DENSE, SPARSE})
-    for (Representation destination : {DENSE, SPARSE})
-      if (!failure_positions(Operation::Construct, source, destination))
+  for (Representation source : {DENSE, SPARSE}) {
+    for (Representation destination : {DENSE, SPARSE}) {
+      if (!failure_positions(Operation::Construct, source, destination)) {
         return false;
+      }
+    }
+  }
   return true;
 }
 
-/*! @verifies PPL-SPEC-000073 Checks assignment rollback and resource cleanup. */
+/*! @verifies PPL-SPEC-000073 Checks assignment rollback and resource cleanup.
+ */
 bool
 copy_assignment_failures() {
-  for (Representation source : {DENSE, SPARSE})
-    for (Representation destination : {DENSE, SPARSE})
-      if (!failure_positions(Operation::Assign, source, destination))
+  for (Representation source : {DENSE, SPARSE}) {
+    for (Representation destination : {DENSE, SPARSE}) {
+      if (!failure_positions(Operation::Assign, source, destination)) {
         return false;
+      }
+    }
+  }
   return true;
 }
 
-/*! @verifies PPL-SPEC-000074 Checks conversion rollback and resource cleanup. */
+/*! @verifies PPL-SPEC-000074 Checks conversion rollback and resource cleanup.
+ */
 bool
 representation_conversion_failures() {
-  return failure_positions(Operation::Convert, DENSE, SPARSE)
-    && failure_positions(Operation::Convert, SPARSE, DENSE);
+  return failure_positions(Operation::Convert, DENSE, SPARSE) &&
+         failure_positions(Operation::Convert, SPARSE, DENSE);
 }
 
 } // namespace
 
 int
 main() {
-  if (!install_gmp_observer())
+  if (!install_gmp_observer()) {
     return 1;
+  }
   // Arithmetic scratch pools retain reusable items until thread/process exit.
   initialize();
   finalize();
@@ -283,8 +319,11 @@ main() {
   const bool conversion = representation_conversion_failures();
   finalize();
   const bool lifetime = library_storage.restored();
-  if (!construction || !assignment || !conversion || !lifetime)
-    std::fprintf(stderr, "Expression failure checks: construction=%d assignment=%d conversion=%d lifetime=%d\n",
-                 construction, assignment, conversion, lifetime);
+  if (!construction || !assignment || !conversion || !lifetime) {
+    std::fprintf(
+      stderr,
+      "Expression failure checks: construction=%d assignment=%d conversion=%d lifetime=%d\n",
+      construction, assignment, conversion, lifetime);
+  }
   return construction && assignment && conversion && lifetime ? 0 : 1;
 }

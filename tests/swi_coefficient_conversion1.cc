@@ -21,90 +21,122 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 // SWI ABI stubs execute the owned implementation without an installed engine.
-// PL_get_mpz's documented contract preserves its initialized output on failure.
+// PL_get_mpz's documented contract preserves its initialized output on
+// failure.
 #ifndef PLVERSION
 #define PLVERSION 90000
 #endif
 typedef unsigned Prolog_term_ref;
+
 namespace {
+
 mpz_class term_value;
 #if PLVERSION >= 50800
 bool extraction_succeeds = true;
 #endif
 mpz_ptr extracted_into = nullptr;
-bool Prolog_is_integer(Prolog_term_ref) { return true; }
+
+bool
+Prolog_is_integer(Prolog_term_ref) {
+  return true;
+}
 #if PLVERSION >= 50800
-int PL_get_mpz(Prolog_term_ref, mpz_ptr out) {
+int
+PL_get_mpz(Prolog_term_ref, mpz_ptr out) {
   extracted_into = out;
-  if (!extraction_succeeds)
+  if (!extraction_succeeds) {
     return 0;
+  }
   mpz_set(out, term_value.get_mpz_t());
   return 1;
 }
 #else
-void PL_get_mpz(Prolog_term_ref, mpz_ptr out) {
+void
+PL_get_mpz(Prolog_term_ref, mpz_ptr out) {
   extracted_into = out;
   mpz_set(out, term_value.get_mpz_t());
 }
 #endif
-int PL_unify_mpz(Prolog_term_ref, mpz_srcptr) { return 1; }
-void PL_put_variable(Prolog_term_ref) {}
+int
+PL_unify_mpz(Prolog_term_ref, mpz_srcptr) {
+  return 1;
 }
 
+void
+PL_put_variable(Prolog_term_ref) {
+}
+} // namespace
+
 namespace Parma_Polyhedra_Library {
+
 namespace Interfaces {
+
 namespace Prolog {
+
 namespace SWI {
+
 extern bool Prolog_has_unbounded_integers;
 extern long Prolog_min_integer;
 extern long Prolog_max_integer;
-void ppl_Prolog_sysdep_init();
-void ppl_Prolog_sysdep_deinit();
-int Prolog_get_Coefficient(Prolog_term_ref, Coefficient&);
-int Prolog_unify_Coefficient(Prolog_term_ref, const Coefficient&);
-int Prolog_put_Coefficient(Prolog_term_ref, const Coefficient&);
-}
-}
-}
-}
+void
+ppl_Prolog_sysdep_init();
+void
+ppl_Prolog_sysdep_deinit();
+int
+Prolog_get_Coefficient(Prolog_term_ref, Coefficient&);
+int
+Prolog_unify_Coefficient(Prolog_term_ref, const Coefficient&);
+int
+Prolog_put_Coefficient(Prolog_term_ref, const Coefficient&);
+} // namespace SWI
+} // namespace Prolog
+} // namespace Interfaces
+} // namespace Parma_Polyhedra_Library
 
 // Skip only the engine-dependent declarations, providing the ABI above.
 #define PPL_swi_efli_hh 1
 #include "../interfaces/Prolog/SWI/swi_efli.cc"
 
 namespace {
-bool conversions() {
+
+bool
+conversions() {
   using namespace Parma_Polyhedra_Library::Interfaces::Prolog::SWI;
   Coefficient output(37);
   for (long n : {0L, 1L, -1L, 127L, -128L}) {
     term_value = n;
-    if (!Prolog_get_Coefficient(1, output) || output != n)
+    if (!Prolog_get_Coefficient(1, output) || output != n) {
       return false;
+    }
 #ifdef PPL_GMP_INTEGERS
-    if (extracted_into != output.get_mpz_t())
+    if (extracted_into != output.get_mpz_t()) {
       return false;
+    }
 #endif
   }
 #ifdef PPL_GMP_INTEGERS
   mpz_ui_pow_ui(term_value.get_mpz_t(), 2, 4096);
   term_value += 17;
   for (unsigned i = 0; i < 2; ++i) {
-    if (!Prolog_get_Coefficient(1, output) || output != term_value
-        || extracted_into != output.get_mpz_t())
+    if (!Prolog_get_Coefficient(1, output) || output != term_value ||
+        extracted_into != output.get_mpz_t()) {
       return false;
+    }
     term_value = -term_value;
   }
 #endif
 #if PLVERSION >= 50800
   output = 37;
   extraction_succeeds = false;
-  if (Prolog_get_Coefficient(1, output) || output != 37)
+  if (Prolog_get_Coefficient(1, output) || output != 37) {
     return false;
+  }
   extraction_succeeds = true;
 #endif
   return true;
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(conversions);
+DO_TEST(conversions);
 END_MAIN

@@ -18,204 +18,400 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #ifndef PPL_gridvalueoracle_hh
 #define PPL_gridvalueoracle_hh 1
+
 #include <algorithm>
 #include <numeric>
 #include <sstream>
 #include <stdexcept>
 #include <vector>
+
 namespace Grid_Value_Oracle {
+
 using namespace Parma_Polyhedra_Library;
 using Q = mpq_class;
 using Vector = std::vector<Q>;
-inline Q fraction(int n,int d) { Q v(n,d); v.canonicalize(); return v; }
-struct Row { std::vector<int> a; int b, modulus; };
-struct Direction { char kind; std::vector<int> a; int divisor; };
+
+inline Q
+fraction(int n, int d) {
+  Q v(n, d);
+  v.canonicalize();
+  return v;
+}
+
+struct Row {
+  std::vector<int> a;
+  int b, modulus;
+};
+
+struct Direction {
+  char kind;
+  std::vector<int> a;
+  int divisor;
+};
+
 struct Model {
   unsigned n;
   std::vector<Row> rows;
   std::vector<Direction> generators;
   bool empty, universe, discrete, integer_point;
 };
-inline std::vector<Model> models() {
+
+inline std::vector<Model>
+models() {
   return {
-    {0, {{{},0,0},{{},3,3}}, {{'P', {}, 1}}, false, true, true, true},
+    {0, {{{}, 0, 0}, {{}, 3, 3}}, {{'P', {}, 1}}, false, true, true, true},
     {0, {{{}, 1, 0}}, {}, true, false, true, false},
-    {2, {}, {{'P', {0,0}, 1}, {'L',{1,0},1}, {'L',{0,1},1}},
-      false,true,false,true},
-    {2, {{{0,0},1,0}}, {}, true,false,true,false},
-    {2, {{{2,0},1,0},{{0,2},3,0}}, {{'P',{1,3},2}},
-      false,false,true,false},
-    {2, {{{1,0},2,0},{{0,1},-1,0}}, {{'P',{2,-1},1}},
-      false,false,true,true},
-    {1, {{{1},2,3}}, {{'P',{2},1},{'Q',{3},1}},
-      false,false,true,true},
-    {2, {{{2,0},1,4}}, {{'P',{1,0},2},{'Q',{2,0},1},{'L',{0,1},1}},
-      false,false,false,false},
-    {2, {{{2,-2},1,0}}, {{'P',{1,0},2},{'L',{1,1},1}},
-      false,false,false,false},
-    {2, {{{1,0},1,2},{{0,1},2,3}},
-      {{'P',{1,2},1},{'Q',{2,0},1},{'Q',{0,3},1}},
-      false,false,true,true},
-    {2, {{{1,-1},0,0},{{2,0},1,2}},
-      {{'P',{1,1},2},{'Q',{1,1},1}},false,false,true,false},
-    {2, {}, {{'P',{0,0},1},{'L',{1,1},1},{'L',{1,-1},1},
-             {'P',{2,0},2}},false,true,false,true},
-    {1, {{{2},1,1}}, {{'P',{1},2},{'P',{2},2},{'Q',{2},2}},
-      false,false,true,true},
-    {1, {{{1},0,2},{{1},1,2}}, {},true,false,true,false},
-    {3, {{{1,-1,0},0,0},{{2,0,0},0,1}},
-      {{'P',{0,0,0},1},{'Q',{1,1,0},2},{'L',{0,0,1},1}},
-      false,false,false,true},
-    {1, {{{0},1,2}}, {},true,false,true,false},
-    {2, {{{0,0},0,0},{{0,0},34,17}},
-      {{'P',{0,0},1},{'L',{1,0},1},{'L',{0,1},1}},false,true,false,true},
-    {1, {{{1},0,1}}, {{'P',{0},1},{'P',{1},1}},false,false,true,true},
-    {1, {{{2},1,0}}, {{'P',{1},2},{'P',{2},4}},false,false,true,false}
-  };
+    {2,
+     {},
+     {{'P', {0, 0}, 1}, {'L', {1, 0}, 1}, {'L', {0, 1}, 1}},
+     false,
+     true,
+     false,
+     true},
+    {2, {{{0, 0}, 1, 0}}, {}, true, false, true, false},
+    {2,
+     {{{2, 0}, 1, 0}, {{0, 2}, 3, 0}},
+     {{'P', {1, 3}, 2}},
+     false,
+     false,
+     true,
+     false},
+    {2,
+     {{{1, 0}, 2, 0}, {{0, 1}, -1, 0}},
+     {{'P', {2, -1}, 1}},
+     false,
+     false,
+     true,
+     true},
+    {1,
+     {{{1}, 2, 3}},
+     {{'P', {2}, 1}, {'Q', {3}, 1}},
+     false,
+     false,
+     true,
+     true},
+    {2,
+     {{{2, 0}, 1, 4}},
+     {{'P', {1, 0}, 2}, {'Q', {2, 0}, 1}, {'L', {0, 1}, 1}},
+     false,
+     false,
+     false,
+     false},
+    {2,
+     {{{2, -2}, 1, 0}},
+     {{'P', {1, 0}, 2}, {'L', {1, 1}, 1}},
+     false,
+     false,
+     false,
+     false},
+    {2,
+     {{{1, 0}, 1, 2}, {{0, 1}, 2, 3}},
+     {{'P', {1, 2}, 1}, {'Q', {2, 0}, 1}, {'Q', {0, 3}, 1}},
+     false,
+     false,
+     true,
+     true},
+    {2,
+     {{{1, -1}, 0, 0}, {{2, 0}, 1, 2}},
+     {{'P', {1, 1}, 2}, {'Q', {1, 1}, 1}},
+     false,
+     false,
+     true,
+     false},
+    {2,
+     {},
+     {{'P', {0, 0}, 1},
+      {'L', {1, 1}, 1},
+      {'L', {1, -1}, 1},
+      {'P', {2, 0}, 2}},
+     false,
+     true,
+     false,
+     true},
+    {1,
+     {{{2}, 1, 1}},
+     {{'P', {1}, 2}, {'P', {2}, 2}, {'Q', {2}, 2}},
+     false,
+     false,
+     true,
+     true},
+    {1, {{{1}, 0, 2}, {{1}, 1, 2}}, {}, true, false, true, false},
+    {3,
+     {{{1, -1, 0}, 0, 0}, {{2, 0, 0}, 0, 1}},
+     {{'P', {0, 0, 0}, 1}, {'Q', {1, 1, 0}, 2}, {'L', {0, 0, 1}, 1}},
+     false,
+     false,
+     false,
+     true},
+    {1, {{{0}, 1, 2}}, {}, true, false, true, false},
+    {2,
+     {{{0, 0}, 0, 0}, {{0, 0}, 34, 17}},
+     {{'P', {0, 0}, 1}, {'L', {1, 0}, 1}, {'L', {0, 1}, 1}},
+     false,
+     true,
+     false,
+     true},
+    {1,
+     {{{1}, 0, 1}},
+     {{'P', {0}, 1}, {'P', {1}, 1}},
+     false,
+     false,
+     true,
+     true},
+    {1,
+     {{{2}, 1, 0}},
+     {{'P', {1}, 2}, {'P', {2}, 4}},
+     false,
+     false,
+     true,
+     false}};
 }
-inline Linear_Expression expression(const std::vector<int>& a) {
+
+inline Linear_Expression
+expression(const std::vector<int>& a) {
   Linear_Expression result;
   result.set_space_dimension(a.size());
-  for (unsigned i=0;i<a.size();++i) result += a[i]*Variable(i);
+  for (unsigned i = 0; i < a.size(); ++i) {
+    result += a[i] * Variable(i);
+  }
   return result;
 }
-inline Congruence_System congruences(const Model& m) {
+
+inline Congruence_System
+congruences(const Model& m) {
   Congruence_System result;
   result.set_space_dimension(m.n);
-  for (const auto& row:m.rows)
-    result.insert((expression(row.a) %= row.b)/row.modulus);
+  for (const auto& row : m.rows) {
+    result.insert((expression(row.a) %= row.b) / row.modulus);
+  }
   return result;
 }
-inline Grid_Generator_System generators(const Model& m,
-                                        const std::vector<unsigned>& order) {
-  if (m.empty) return Grid(m.n,EMPTY).grid_generators();
+
+inline Grid_Generator_System
+generators(const Model& m, const std::vector<unsigned>& order) {
+  if (m.empty) {
+    return Grid(m.n, EMPTY).grid_generators();
+  }
   Grid_Generator_System result;
-  for (unsigned i:order) {
-    const auto& g=m.generators[i];
-    const auto e=expression(g.a);
-    if (g.kind=='P') result.insert(grid_point(e,g.divisor));
-    else if (g.kind=='Q') result.insert(parameter(e,g.divisor));
-    else result.insert(grid_line(e));
+  for (unsigned i : order) {
+    const auto& g = m.generators[i];
+    const auto e = expression(g.a);
+    if (g.kind == 'P') {
+      result.insert(grid_point(e, g.divisor));
+    } else if (g.kind == 'Q') {
+      result.insert(parameter(e, g.divisor));
+    } else {
+      result.insert(grid_line(e));
+    }
   }
   return result;
 }
-inline Grid_Generator_System generators(const Model& m) {
+
+inline Grid_Generator_System
+generators(const Model& m) {
   std::vector<unsigned> order(m.generators.size());
-  std::iota(order.begin(),order.end(),0);
-  return generators(m,order);
+  std::iota(order.begin(), order.end(), 0);
+  return generators(m, order);
 }
-inline Q rational(const Coefficient& value) {
+
+inline Q
+rational(const Coefficient& value) {
   Q result;
-  assign_r(result,value,ROUND_NOT_NEEDED);
+  assign_r(result, value, ROUND_NOT_NEEDED);
   return result;
 }
-inline Q dot(const std::vector<int>& a,const Vector& p) {
-  Q result=0;
-  for (unsigned i=0;i<a.size();++i) result += a[i]*p[i];
+
+inline Q
+dot(const std::vector<int>& a, const Vector& p) {
+  Q result = 0;
+  for (unsigned i = 0; i < a.size(); ++i) {
+    result += a[i] * p[i];
+  }
   return result;
 }
-inline bool satisfies(const Model& m,const Vector& p) {
-  for(const auto& row:m.rows) {
-    Q v=dot(row.a,p)-row.b;
-    if (row.modulus==0) { if(v!=0) return false; }
-    else { v/=row.modulus; v.canonicalize(); if(v.get_den()!=1) return false; }
+
+inline bool
+satisfies(const Model& m, const Vector& p) {
+  for (const auto& row : m.rows) {
+    Q v = dot(row.a, p) - row.b;
+    if (row.modulus == 0) {
+      if (v != 0) {
+        return false;
+      }
+    } else {
+      v /= row.modulus;
+      v.canonicalize();
+      if (v.get_den() != 1) {
+        return false;
+      }
+    }
   }
   return true;
 }
-inline bool satisfies(const Congruence_System& system,const Vector& p) {
-  for(const auto& row:system) {
-    Q v=rational(row.inhomogeneous_term());
-    for(unsigned i=0;i<p.size();++i) v+=rational(row.coefficient(Variable(i)))*p[i];
-    const Q modulus=rational(row.modulus());
-    if(modulus==0) { if(v!=0) return false; }
-    else { v/=modulus; v.canonicalize(); if(v.get_den()!=1) return false; }
+
+inline bool
+satisfies(const Congruence_System& system, const Vector& p) {
+  for (const auto& row : system) {
+    Q v = rational(row.inhomogeneous_term());
+    for (unsigned i = 0; i < p.size(); ++i) {
+      v += rational(row.coefficient(Variable(i))) * p[i];
+    }
+    const Q modulus = rational(row.modulus());
+    if (modulus == 0) {
+      if (v != 0) {
+        return false;
+      }
+    } else {
+      v /= modulus;
+      v.canonicalize();
+      if (v.get_den() != 1) {
+        return false;
+      }
+    }
   }
   return true;
 }
-inline unsigned rank(std::vector<Vector> rows,unsigned n) {
-  unsigned pivot=0;
-  for(unsigned c=0;c<n && pivot<rows.size();++c) {
-    unsigned p=pivot;
-    while(p<rows.size() && rows[p][c]==0) ++p;
-    if(p==rows.size()) continue;
-    std::swap(rows[pivot],rows[p]);
-    Q divisor=rows[pivot][c];
-    for(unsigned j=c;j<n;++j) rows[pivot][j]/=divisor;
-    for(unsigned i=pivot+1;i<rows.size();++i) {
-      Q factor=rows[i][c];
-      for(unsigned j=c;j<n;++j) rows[i][j]-=factor*rows[pivot][j];
+
+inline unsigned
+rank(std::vector<Vector> rows, unsigned n) {
+  unsigned pivot = 0;
+  for (unsigned c = 0; c < n && pivot < rows.size(); ++c) {
+    unsigned p = pivot;
+    while (p < rows.size() && rows[p][c] == 0) {
+      ++p;
+    }
+    if (p == rows.size()) {
+      continue;
+    }
+    std::swap(rows[pivot], rows[p]);
+    Q divisor = rows[pivot][c];
+    for (unsigned j = c; j < n; ++j) {
+      rows[pivot][j] /= divisor;
+    }
+    for (unsigned i = pivot + 1; i < rows.size(); ++i) {
+      Q factor = rows[i][c];
+      for (unsigned j = c; j < n; ++j) {
+        rows[i][j] -= factor * rows[pivot][j];
+      }
     }
     ++pivot;
   }
   return pivot;
 }
-inline std::vector<Vector> directions(const Model& m,bool lines_only=false) {
+
+inline std::vector<Vector>
+directions(const Model& m, bool lines_only = false) {
   std::vector<Vector> result;
   Vector origin;
-  for(const auto& g:m.generators) if(g.kind=='P') {
-    for(int a:g.a) origin.push_back(fraction(a,g.divisor));
-    break;
+  for (const auto& g : m.generators) {
+    if (g.kind == 'P') {
+      for (int a : g.a) {
+        origin.push_back(fraction(a, g.divisor));
+      }
+      break;
+    }
   }
-  for(const auto& g:m.generators) {
-    if(lines_only && g.kind!='L') continue;
+  for (const auto& g : m.generators) {
+    if (lines_only && g.kind != 'L') {
+      continue;
+    }
     Vector v;
-    for(unsigned i=0;i<m.n;++i)
-      v.push_back(fraction(g.a[i],g.divisor)-(g.kind=='P'?origin[i]:Q(0)));
+    for (unsigned i = 0; i < m.n; ++i) {
+      v.push_back(fraction(g.a[i], g.divisor) -
+                  (g.kind == 'P' ? origin[i] : Q(0)));
+    }
     result.push_back(v);
   }
   return result;
 }
-inline bool membership(const Congruence_System& observed,const Model& m,
-                       Vector& p,unsigned coordinate) {
-  if(coordinate==m.n) return satisfies(observed,p)==satisfies(m,p);
-  for(int denominator:{1,2,3}) for(int numerator=-4;numerator<=4;++numerator) {
-    p[coordinate]=fraction(numerator,denominator);
-    if(!membership(observed,m,p,coordinate+1)) return false;
+
+inline bool
+membership(const Congruence_System& observed, const Model& m, Vector& p,
+           unsigned coordinate) {
+  if (coordinate == m.n) {
+    return satisfies(observed, p) == satisfies(m, p);
+  }
+  for (int denominator : {1, 2, 3}) {
+    for (int numerator = -4; numerator <= 4; ++numerator) {
+      p[coordinate] = fraction(numerator, denominator);
+      if (!membership(observed, m, p, coordinate + 1)) {
+        return false;
+      }
+    }
   }
   return true;
 }
-inline bool views(const Grid& value,const Model& m) {
-  if(value.space_dimension()!=m.n) return false;
-  for(unsigned view=0;view<4;++view) {
+
+inline bool
+views(const Grid& value, const Model& m) {
+  if (value.space_dimension() != m.n) {
+    return false;
+  }
+  for (unsigned view = 0; view < 4; ++view) {
     Congruence_System observed;
-    if(view<2) observed=view==0?value.congruences():value.minimized_congruences();
-    else {
-      const Grid_Generator_System independent=view==2?value.grid_generators():value.minimized_grid_generators();
-      if(independent.space_dimension()!=m.n) return false;
+    if (view < 2) {
+      observed =
+        view == 0 ? value.congruences() : value.minimized_congruences();
+    } else {
+      const Grid_Generator_System independent =
+        view == 2 ? value.grid_generators()
+                  : value.minimized_grid_generators();
+      if (independent.space_dimension() != m.n) {
+        return false;
+      }
       const Grid reconstructed(independent);
-      observed=reconstructed.congruences();
+      observed = reconstructed.congruences();
     }
     Vector p(m.n);
-    if(observed.space_dimension()!=m.n || !membership(observed,m,p,0)) return false;
+    if (observed.space_dimension() != m.n || !membership(observed, m, p, 0)) {
+      return false;
+    }
   }
   return value.OK();
 }
-inline bool classify(const Grid& value,const Model& m) {
+
+inline bool
+classify(const Grid& value, const Model& m) {
   // Query discreteness before any operation that could normalize the rows.
-  if(value.is_discrete()!=m.discrete) return false;
-  const unsigned affine=m.empty?0:rank(directions(m),m.n);
-  if(value.space_dimension()!=m.n || value.affine_dimension()!=affine ||
-     value.is_empty()!=m.empty || value.is_universe()!=m.universe ||
-     value.is_bounded()!=(m.empty || affine==0) ||
-     !value.is_topologically_closed() ||
-     value.contains_integer_point()!=m.integer_point) return false;
-  const auto lines=directions(m,true);
-  const auto line_rank=rank(lines,m.n);
-  for(unsigned i=0;i<m.n;++i) {
-    auto with_axis=lines;
-    Vector axis(m.n); axis[i]=1; with_axis.push_back(axis);
-    const bool constrained=m.empty || rank(with_axis,m.n)!=line_rank;
-    if(value.constrains(Variable(i))!=constrained) return false;
+  if (value.is_discrete() != m.discrete) {
+    return false;
   }
-  try { (void)value.constrains(Variable(m.n)); return false; }
-  catch(const std::invalid_argument&) {}
+  const unsigned affine = m.empty ? 0 : rank(directions(m), m.n);
+  if (value.space_dimension() != m.n || value.affine_dimension() != affine ||
+      value.is_empty() != m.empty || value.is_universe() != m.universe ||
+      value.is_bounded() != (m.empty || affine == 0) ||
+      !value.is_topologically_closed() ||
+      value.contains_integer_point() != m.integer_point) {
+    return false;
+  }
+  const auto lines = directions(m, true);
+  const auto line_rank = rank(lines, m.n);
+  for (unsigned i = 0; i < m.n; ++i) {
+    auto with_axis = lines;
+    Vector axis(m.n);
+    axis[i] = 1;
+    with_axis.push_back(axis);
+    const bool constrained = m.empty || rank(with_axis, m.n) != line_rank;
+    if (value.constrains(Variable(i)) != constrained) {
+      return false;
+    }
+  }
+  try {
+    (void)value.constrains(Variable(m.n));
+    return false;
+  } catch (const std::invalid_argument&) {
+  }
   return value.OK();
 }
-template<class T> std::string record(const T& value) {
-  std::ostringstream out; value.ascii_dump(out); return out.str();
+
+template <class T>
+std::string
+record(const T& value) {
+  std::ostringstream out;
+  value.ascii_dump(out);
+  return out.str();
 }
 } // namespace Grid_Value_Oracle
-#endif
+#endif // !defined(PPL_gridvalueoracle_hh)

@@ -19,7 +19,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+
 namespace {
+
 /*!
  * @verifies PPL-SPEC-001375
  */
@@ -35,11 +37,13 @@ constraint_system_identity_preserves_ambient_dimension() {
     Constraint_System larger(left);
     larger.set_space_dimension(dimension + 1);
     if (!left.OK() || !larger.OK() || !(left == same) || left != same ||
-        left == larger || larger == left || !(left != larger))
+        left == larger || larger == left || !(left != larger)) {
       return false;
+    }
   }
   return true;
 }
+
 /*!
  * @verifies PPL-SPEC-001375
  */
@@ -52,8 +56,10 @@ constraint_system_identity_distinguishes_row_counts() {
     Constraint_System next(previous);
     next.insert(a >= bound);
     const Constraint_System same(next);
-    if (!next.OK() || !(next == same) || previous == next || next == previous)
+    if (!next.OK() || !(next == same) || previous == next ||
+        next == previous) {
       return false;
+    }
     previous = next;
   }
   // Inserting a different kind of row also preserves the identity
@@ -62,6 +68,7 @@ constraint_system_identity_distinguishes_row_counts() {
   extra.insert(a + b == 7);
   return extra.OK() && extra != previous && previous != extra;
 }
+
 /*!
  * @verifies PPL-SPEC-001375
  */
@@ -77,11 +84,13 @@ generator_system_identity_preserves_ambient_dimension() {
     Generator_System larger(left);
     larger.set_space_dimension(dimension + 1);
     if (!left.OK() || !larger.OK() || !(left == same) || left != same ||
-        left == larger || larger == left || !(left != larger))
+        left == larger || larger == left || !(left != larger)) {
       return false;
+    }
   }
   return true;
 }
+
 /*!
  * @verifies PPL-SPEC-001375
  */
@@ -94,8 +103,10 @@ generator_system_identity_distinguishes_row_counts() {
     Generator_System next(previous);
     next.insert(point(coordinate * a + b));
     const Generator_System same(next);
-    if (!next.OK() || !(next == same) || previous == next || next == previous)
+    if (!next.OK() || !(next == same) || previous == next ||
+        next == previous) {
       return false;
+    }
     previous = next;
   }
   Generator_System extra(previous);
@@ -103,6 +114,7 @@ generator_system_identity_distinguishes_row_counts() {
   return extra.OK() && extra != previous && previous != extra;
 }
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(constraint_system_identity_preserves_ambient_dimension);
 DO_TEST(constraint_system_identity_distinguishes_row_counts);

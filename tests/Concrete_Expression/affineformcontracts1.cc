@@ -25,13 +25,15 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-FP_Interval bounded_interval(int lower, int upper) {
+FP_Interval
+bounded_interval(int lower, int upper) {
   FP_Interval result(lower);
   result.join_assign(upper);
   return result;
 }
 
-bool interval_affine_image_with_negative_coefficient_and_uncertain_addend() {
+bool
+interval_affine_image_with_negative_coefficient_and_uncertain_addend() {
   const Variable A(0), B(1);
   FP_Interval_Abstract_Store box(2);
   box.set_interval(A, bounded_interval(1, 2));
@@ -52,7 +54,8 @@ bool interval_affine_image_with_negative_coefficient_and_uncertain_addend() {
 }
 
 template <typename Domain>
-bool empty_and_dimensions() {
+bool
+empty_and_dimensions() {
   const Variable A(0), B(1);
   for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
     Domain input(1, kind);
@@ -60,10 +63,9 @@ bool empty_and_dimensions() {
       Domain result(input);
       try {
         result.affine_form_image(invalid_form ? A : B,
-                                FP_Linear_Form(invalid_form ? B : A));
+                                 FP_Linear_Form(invalid_form ? B : A));
         return false;
-      }
-      catch (const std::invalid_argument&) {
+      } catch (const std::invalid_argument&) {
         if (!result.OK() || result != input) {
           return false;
         }
@@ -75,14 +77,16 @@ bool empty_and_dimensions() {
   return empty.OK() && empty.is_empty();
 }
 
-bool affine_form_image_checks_empty_and_dimension_contracts() {
-  return empty_and_dimensions<FP_Interval_Abstract_Store>()
-    && empty_and_dimensions<FP_BD_Shape>()
-    && empty_and_dimensions<FP_Octagonal_Shape>();
+bool
+affine_form_image_checks_empty_and_dimension_contracts() {
+  return empty_and_dimensions<FP_Interval_Abstract_Store>() &&
+         empty_and_dimensions<FP_BD_Shape>() &&
+         empty_and_dimensions<FP_Octagonal_Shape>();
 }
 
 template <typename Domain>
-bool sparse_dyadic_image() {
+bool
+sparse_dyadic_image() {
   const Variable A(0), B(1), C(2);
   Domain input(3);
   input.add_constraint(A == 2);
@@ -101,16 +105,18 @@ bool sparse_dyadic_image() {
   return input.OK() && C_Polyhedron(input) == expected;
 }
 
-bool sparse_dyadic_affine_image_normalizes_integer_expression() {
-  return sparse_dyadic_image<FP_Interval_Abstract_Store>()
-    && sparse_dyadic_image<FP_BD_Shape>()
-    && sparse_dyadic_image<FP_Octagonal_Shape>()
-    && sparse_dyadic_image<C_Polyhedron>()
-    && sparse_dyadic_image<NNC_Polyhedron>();
+bool
+sparse_dyadic_affine_image_normalizes_integer_expression() {
+  return sparse_dyadic_image<FP_Interval_Abstract_Store>() &&
+         sparse_dyadic_image<FP_BD_Shape>() &&
+         sparse_dyadic_image<FP_Octagonal_Shape>() &&
+         sparse_dyadic_image<C_Polyhedron>() &&
+         sparse_dyadic_image<NNC_Polyhedron>();
 }
 
 template <typename Poly>
-bool polyhedral_overflow() {
+bool
+polyhedral_overflow() {
   const Variable A(0), B(1);
   Poly input(2);
   input.add_constraint(B == 7);
@@ -127,15 +133,17 @@ bool polyhedral_overflow() {
   return input.OK() && input.is_universe() && input.space_dimension() == 2;
 }
 
-bool polyhedral_affine_form_overflow_is_detected() {
-  return polyhedral_overflow<C_Polyhedron>()
-    && polyhedral_overflow<NNC_Polyhedron>();
+bool
+polyhedral_affine_form_overflow_is_detected() {
+  return polyhedral_overflow<C_Polyhedron>() &&
+         polyhedral_overflow<NNC_Polyhedron>();
 }
 
-bool signed_zero_conversion_and_dyadic_inequality_refinement() {
+bool
+signed_zero_conversion_and_dyadic_inequality_refinement() {
   typedef FP_Interval::boundary_type Boundary;
-  for (Boundary zero : {static_cast<Boundary>(0.0),
-                        static_cast<Boundary>(-0.0)}) {
+  for (Boundary zero :
+       {static_cast<Boundary>(0.0), static_cast<Boundary>(-0.0)}) {
     Coefficient numerator, denominator;
     numer_denom(zero, numerator, denominator);
     if (numerator != 0 || denominator != 1) {
@@ -152,14 +160,14 @@ bool signed_zero_conversion_and_dyadic_inequality_refinement() {
   return ph.OK() && ph == expected;
 }
 
-bool subnormal_affine_coefficient_preserves_exact_rational_value() {
+bool
+subnormal_affine_coefficient_preserves_exact_rational_value() {
   typedef FP_Interval::boundary_type Boundary;
   if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
     // A native subnormal's rational denominator exceeds bounded Coefficient
     // configurations; the finite dyadic test above remains applicable there.
     return true;
-  }
-  else {
+  } else {
     const Boundary tiny = std::numeric_limits<Boundary>::denorm_min();
     if (tiny == 0) {
       return true;
@@ -174,7 +182,7 @@ bool subnormal_affine_coefficient_preserves_exact_rational_value() {
     numer_denom(tiny, numerator, denominator);
     C_Polyhedron expected(2);
     expected.add_constraint(A == 1);
-    expected.add_constraint(denominator*B == numerator);
+    expected.add_constraint(denominator * B == numerator);
     return ph.OK() && ph == expected;
   }
 }
@@ -182,10 +190,10 @@ bool subnormal_affine_coefficient_preserves_exact_rational_value() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(interval_affine_image_with_negative_coefficient_and_uncertain_addend);
-  DO_TEST(affine_form_image_checks_empty_and_dimension_contracts);
-  DO_TEST(sparse_dyadic_affine_image_normalizes_integer_expression);
-  DO_TEST(polyhedral_affine_form_overflow_is_detected);
-  DO_TEST(signed_zero_conversion_and_dyadic_inequality_refinement);
-  DO_TEST(subnormal_affine_coefficient_preserves_exact_rational_value);
+DO_TEST(interval_affine_image_with_negative_coefficient_and_uncertain_addend);
+DO_TEST(affine_form_image_checks_empty_and_dimension_contracts);
+DO_TEST(sparse_dyadic_affine_image_normalizes_integer_expression);
+DO_TEST(polyhedral_affine_form_overflow_is_detected);
+DO_TEST(signed_zero_conversion_and_dyadic_inequality_refinement);
+DO_TEST(subnormal_affine_coefficient_preserves_exact_rational_value);
 END_MAIN

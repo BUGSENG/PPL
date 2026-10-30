@@ -29,35 +29,37 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-using Transparent_Integer
-  = Checked_Number<mpz_class, Checked_Number_Transparent_Policy<mpz_class>>;
-using Debug_Integer = Checked_Number<mpz_class, Debug_WRD_Extended_Number_Policy>;
+using Transparent_Integer =
+  Checked_Number<mpz_class, Checked_Number_Transparent_Policy<mpz_class>>;
+using Debug_Integer =
+  Checked_Number<mpz_class, Debug_WRD_Extended_Number_Policy>;
 using Extended_Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
 
-#if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE \
-                            || PPL_SUPPORTED_LONG_DOUBLE)
+#if PPL_CAN_CONTROL_FPU &&                                                   \
+  (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 using Integer = Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
 
 bool
 finite_integer(const Integer& value, const mpz_class& expected) {
-  return value.raw_value() == expected && !is_not_a_number(value)
-    && !is_minus_infinity(value) && !is_plus_infinity(value);
+  return value.raw_value() == expected && !is_not_a_number(value) &&
+         !is_minus_infinity(value) && !is_plus_infinity(value);
 }
 
 template <typename Native>
 bool
 native_integer_cell(Native value, const mpz_class& floor,
                     const mpz_class& ceiling) {
-  const Checked_Number<Native, Debug_WRD_Extended_Number_Policy>
-    source(value, ROUND_NOT_NEEDED);
+  const Checked_Number<Native, Debug_WRD_Extended_Number_Policy> source(
+    value, ROUND_NOT_NEEDED);
   Integer down;
   Integer up;
-  const Result lower = assign_r(down, source, ROUND_DOWN | ROUND_STRICT_RELATION);
+  const Result lower =
+    assign_r(down, source, ROUND_DOWN | ROUND_STRICT_RELATION);
   const Result upper = assign_r(up, source, ROUND_UP | ROUND_STRICT_RELATION);
-  return lower == (floor == ceiling ? V_EQ : V_GT)
-    && upper == (floor == ceiling ? V_EQ : V_LT)
-    && finite_integer(down, floor) && finite_integer(up, ceiling)
-    && source.raw_value() == value;
+  return lower == (floor == ceiling ? V_EQ : V_GT) &&
+         upper == (floor == ceiling ? V_EQ : V_LT) &&
+         finite_integer(down, floor) && finite_integer(up, ceiling) &&
+         source.raw_value() == value;
 }
 
 template <typename Native>
@@ -70,33 +72,38 @@ native_integer_cells() {
   const std::array<int, 6> floors = {{1, -2, 1, -2, 0, -1}};
   const std::array<int, 6> ceilings = {{2, -1, 2, -1, 1, 0}};
   for (std::size_t i = 0; i < numerators.size(); ++i) {
-    const Native value
-      = static_cast<Native>(numerators[i]) / static_cast<Native>(denominators[i]);
-    if (!native_integer_cell(value, mpz_class(floors[i]), mpz_class(ceilings[i])))
+    const Native value = static_cast<Native>(numerators[i]) /
+                         static_cast<Native>(denominators[i]);
+    if (!native_integer_cell(value, mpz_class(floors[i]),
+                             mpz_class(ceilings[i]))) {
       return false;
+    }
   }
   // The successor of1 has a nonzero binary fraction in every configured
   // format, including binary128 where it exercises more than one64-bit word.
   // Its position strictly between1 and2 gives independent integer bounds.
-  const Native successor
-    = std::nextafter(static_cast<Native>(1), static_cast<Native>(2));
-  if (!(successor > static_cast<Native>(1)
-        && successor < static_cast<Native>(2))
-      || !native_integer_cell(successor, mpz_class(1), mpz_class(2))
-      || !native_integer_cell(-successor, mpz_class(-2), mpz_class(-1)))
+  const Native successor =
+    std::nextafter(static_cast<Native>(1), static_cast<Native>(2));
+  if (!(successor > static_cast<Native>(1) &&
+        successor < static_cast<Native>(2)) ||
+      !native_integer_cell(successor, mpz_class(1), mpz_class(2)) ||
+      !native_integer_cell(-successor, mpz_class(-2), mpz_class(-1))) {
     return false;
-  //2^100 is finite/exact even for binary32, and exceeds every64-bit integer.
-  // GMP's independent shift oracle never narrows the native long double.
+  }
+  // 2^100 is finite/exact even for binary32, and exceeds every64-bit integer.
+  //  GMP's independent shift oracle never narrows the native long double.
   const Native large = std::ldexp(static_cast<Native>(1), 100);
   mpz_class expected = 1;
   expected <<= 100;
   const mpz_class negative_expected = -expected;
-  return native_integer_cell(static_cast<Native>(0), mpz_class(0), mpz_class(0))
-    && native_integer_cell(large, expected, expected)
-    && native_integer_cell(-large, negative_expected, negative_expected);
+  return native_integer_cell(static_cast<Native>(0), mpz_class(0),
+                             mpz_class(0)) &&
+         native_integer_cell(large, expected, expected) &&
+         native_integer_cell(-large, negative_expected, negative_expected);
 }
 
-#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+       // || PPL_SUPPORTED_LONG_DOUBLE)
 
 bool
 directed_native_dyadics_keep_integer_bounds_beyond_machine_width() {
@@ -114,8 +121,10 @@ directed_native_dyadics_keep_integer_bounds_beyond_machine_width() {
   tested = true;
   ok = native_integer_cells<long double>() && ok;
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
-  if (!tested)
-    nout << "Native-to-GMP body requires a supported controllable FP format.\n";
+  if (!tested) {
+    nout
+      << "Native-to-GMP body requires a supported controllable FP format.\n";
+  }
   return ok;
 }
 
@@ -124,31 +133,31 @@ signed_long_long_limits_convert_without_a_signed_negation_or_narrowing_oracle() 
   // Debug_WRD reserves the raw minimum/minimum+1/maximum for special
   // values. Wrapped inputs use its finite neighbors; raw extrema below
   // remain ordinary finite Transparent-policy source values.
-  const std::array<long long, 7> values = {{
-    0, 1, -1, 37, -37,
-    std::numeric_limits<long long>::min() + 2,
-    std::numeric_limits<long long>::max() - 1
-  }};
+  const std::array<long long, 7> values = {
+    {0, 1, -1, 37, -37, std::numeric_limits<long long>::min() + 2,
+     std::numeric_limits<long long>::max() - 1}};
   for (long long value : values) {
     Checked_Number<long long, Debug_WRD_Extended_Number_Policy> source;
     Debug_Integer actual;
-    if (assign_r(source, value, ROUND_NOT_NEEDED) != V_EQ)
+    if (assign_r(source, value, ROUND_NOT_NEEDED) != V_EQ) {
       return false;
+    }
     // Standard signed decimal formatting plus GMP parsing is independent of
     // the checked integer conversion's native cast/import implementation.
     const mpz_class expected(std::to_string(value), 10);
-    if (assign_r(actual, source, ROUND_NOT_NEEDED) != V_EQ
-        || actual.raw_value() != expected || source.raw_value() != value)
+    if (assign_r(actual, source, ROUND_NOT_NEEDED) != V_EQ ||
+        actual.raw_value() != expected || source.raw_value() != value) {
       return false;
+    }
   }
   const long long raw_minimum = std::numeric_limits<long long>::min();
   const long long raw_maximum = std::numeric_limits<long long>::max();
   Debug_Integer minimum;
   Debug_Integer maximum;
-  return assign_r(minimum, raw_minimum, ROUND_NOT_NEEDED) == V_EQ
-    && assign_r(maximum, raw_maximum, ROUND_NOT_NEEDED) == V_EQ
-    && minimum.raw_value() == mpz_class(std::to_string(raw_minimum), 10)
-    && maximum.raw_value() == mpz_class(std::to_string(raw_maximum), 10);
+  return assign_r(minimum, raw_minimum, ROUND_NOT_NEEDED) == V_EQ &&
+         assign_r(maximum, raw_maximum, ROUND_NOT_NEEDED) == V_EQ &&
+         minimum.raw_value() == mpz_class(std::to_string(raw_minimum), 10) &&
+         maximum.raw_value() == mpz_class(std::to_string(raw_maximum), 10);
 }
 
 struct Unsigned_GMP_Cell {
@@ -156,17 +165,16 @@ struct Unsigned_GMP_Cell {
   const char* decimal;
 };
 
-const std::array<Unsigned_GMP_Cell, 9> unsigned_gmp_cells = {{
-  {0ULL, "0"},
-  {1ULL, "1"},
-  {37ULL, "37"},
-  {4294967295ULL, "4294967295"},
-  {4294967296ULL, "4294967296"},
-  {4294967297ULL, "4294967297"},
-  {9223372036854775808ULL, "9223372036854775808"},
-  {18446744073709551612ULL, "18446744073709551612"},
-  {18446744073709551615ULL, "18446744073709551615"}
-}};
+const std::array<Unsigned_GMP_Cell, 9> unsigned_gmp_cells = {
+  {{0ULL, "0"},
+   {1ULL, "1"},
+   {37ULL, "37"},
+   {4294967295ULL, "4294967295"},
+   {4294967296ULL, "4294967296"},
+   {4294967297ULL, "4294967297"},
+   {9223372036854775808ULL, "9223372036854775808"},
+   {18446744073709551612ULL, "18446744073709551612"},
+   {18446744073709551615ULL, "18446744073709551615"}}};
 
 bool
 unsigned_long_long_word_seams_assign_to_gmp_integers() {
@@ -176,8 +184,8 @@ unsigned_long_long_word_seams_assign_to_gmp_integers() {
   for (const Unsigned_GMP_Cell& cell : unsigned_gmp_cells) {
     mpz_class actual(seed);
     const mpz_class expected(cell.decimal, 10);
-    if (assign_r(actual, cell.value, ROUND_NOT_NEEDED) != V_EQ
-        || actual != expected) {
+    if (assign_r(actual, cell.value, ROUND_NOT_NEEDED) != V_EQ ||
+        actual != expected) {
       nout << "unsigned-to-GMP integer: input=" << cell.decimal
            << ", actual=" << actual << '\n';
       return false;
@@ -191,8 +199,8 @@ unsigned_long_long_assignment_replaces_fractional_gmp_rationals() {
   for (const Unsigned_GMP_Cell& cell : unsigned_gmp_cells) {
     mpq_class actual(7, 11);
     const mpq_class expected(cell.decimal, 10);
-    if (assign_r(actual, cell.value, ROUND_NOT_NEEDED) != V_EQ
-        || actual != expected || actual.get_den() != 1) {
+    if (assign_r(actual, cell.value, ROUND_NOT_NEEDED) != V_EQ ||
+        actual != expected || actual.get_den() != 1) {
       nout << "unsigned-to-GMP rational: input=" << cell.decimal
            << ", actual=" << actual << '\n';
       return false;
@@ -204,29 +212,32 @@ unsigned_long_long_assignment_replaces_fractional_gmp_rationals() {
 bool
 gmp_integer_word_seams_fit_unsigned_policy_ranges() {
   using Finite = Checked_Number<unsigned long long,
-    Check_Overflow_Policy<unsigned long long>>;
+                                Check_Overflow_Policy<unsigned long long>>;
   using Extended = Checked_Number<unsigned long long, Extended_Number_Policy>;
-  const unsigned long long finite_extended_maximum
-    = std::numeric_limits<unsigned long long>::max() - 3;
+  const unsigned long long finite_extended_maximum =
+    std::numeric_limits<unsigned long long>::max() - 3;
   for (const Unsigned_GMP_Cell& cell : unsigned_gmp_cells) {
     const mpz_class source(cell.decimal, 10);
     const mpz_class saved(source);
     for (const Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
       Finite actual;
-      if (assign_r(actual, 17ULL, ROUND_NOT_NEEDED) != V_EQ
-          || assign_r(actual, source, direction | ROUND_STRICT_RELATION) != V_EQ
-          || actual.raw_value() != cell.value || source != saved)
+      if (assign_r(actual, 17ULL, ROUND_NOT_NEEDED) != V_EQ ||
+          assign_r(actual, source, direction | ROUND_STRICT_RELATION) !=
+            V_EQ ||
+          actual.raw_value() != cell.value || source != saved) {
         return false;
+      }
       // The extended unsigned policy reserves the largest three native
       // values. Its largest finite value must still convert exactly.
       if (cell.value <= finite_extended_maximum) {
         Extended extended(17ULL, ROUND_NOT_NEEDED);
-        if (assign_r(extended, source,
-                      direction | ROUND_STRICT_RELATION) != V_EQ
-            || extended.raw_value() != cell.value
-            || is_not_a_number(extended) || is_minus_infinity(extended)
-            || is_plus_infinity(extended) || source != saved)
+        if (assign_r(extended, source, direction | ROUND_STRICT_RELATION) !=
+              V_EQ ||
+            extended.raw_value() != cell.value || is_not_a_number(extended) ||
+            is_minus_infinity(extended) || is_plus_infinity(extended) ||
+            source != saved) {
           return false;
+        }
       }
     }
   }
@@ -237,45 +248,52 @@ template <typename Policy>
 bool
 unsigned_gmp_out_of_range_cells() {
   using Number = Checked_Number<unsigned long long, Policy>;
-  const mpz_class above_native_maximum
-    = mpz_class(std::to_string(std::numeric_limits<unsigned long long>::max()),
-                10) + 1;
-  const std::array<mpz_class, 2> sources
-    = {{mpz_class(-1), above_native_maximum}};
-  const unsigned long long maximum
-    = std::numeric_limits<unsigned long long>::max()
-      - (Policy::has_infinity ? 3 : 0);
+  const mpz_class above_native_maximum =
+    mpz_class(std::to_string(std::numeric_limits<unsigned long long>::max()),
+              10) +
+    1;
+  const std::array<mpz_class, 2> sources = {
+    {mpz_class(-1), above_native_maximum}};
+  const unsigned long long maximum =
+    std::numeric_limits<unsigned long long>::max() -
+    (Policy::has_infinity ? 3 : 0);
   for (const mpz_class& source : sources) {
     const bool positive = source > 0;
     const mpz_class saved(source);
     for (const Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
       Number actual;
-      if (assign_r(actual, 17ULL, ROUND_NOT_NEEDED) != V_EQ)
+      if (assign_r(actual, 17ULL, ROUND_NOT_NEEDED) != V_EQ) {
         return false;
-      const Result result = assign_r(actual, source, direction);
-      const bool finite = positive ? direction == ROUND_DOWN
-                                   : direction == ROUND_UP;
-      Result expected = finite ? (positive ? V_GT_SUP : V_LT_INF)
-        : (positive ? V_LT_PLUS_INFINITY : V_GT_MINUS_INFINITY);
-      if (!finite && !Policy::has_infinity)
-        expected = expected | V_UNREPRESENTABLE;
-      if (result != expected || source != saved)
-        return false;
-      if (finite) {
-        if (actual.raw_value() != (positive ? maximum : 0ULL)
-            || is_not_a_number(actual) || is_minus_infinity(actual)
-            || is_plus_infinity(actual))
-          return false;
       }
-      else if (Policy::has_infinity
-               && !(positive ? is_plus_infinity(actual)
-                              : is_minus_infinity(actual)))
+      const Result result = assign_r(actual, source, direction);
+      const bool finite =
+        positive ? direction == ROUND_DOWN : direction == ROUND_UP;
+      Result expected =
+        finite ? (positive ? V_GT_SUP : V_LT_INF)
+               : (positive ? V_LT_PLUS_INFINITY : V_GT_MINUS_INFINITY);
+      if (!finite && !Policy::has_infinity) {
+        expected = expected | V_UNREPRESENTABLE;
+      }
+      if (result != expected || source != saved) {
         return false;
+      }
+      if (finite) {
+        if (actual.raw_value() != (positive ? maximum : 0ULL) ||
+            is_not_a_number(actual) || is_minus_infinity(actual) ||
+            is_plus_infinity(actual)) {
+          return false;
+        }
+      } else if (Policy::has_infinity &&
+                 !(positive ? is_plus_infinity(actual)
+                            : is_minus_infinity(actual))) {
+        return false;
+      }
       // An unrepresentable result has no observable payload. Recover with
       // a successful assignment before inspecting or reusing the output.
-      if (assign_r(actual, 37ULL, ROUND_NOT_NEEDED) != V_EQ
-          || actual.raw_value() != 37 || source != saved)
+      if (assign_r(actual, 37ULL, ROUND_NOT_NEEDED) != V_EQ ||
+          actual.raw_value() != 37 || source != saved) {
         return false;
+      }
     }
   }
   return true;
@@ -286,23 +304,26 @@ gmp_unsigned_out_of_range_policies_recover_after_directed_conversion() {
   // -1 is below both finite unsigned ranges; ULL_MAX+1 is above both.
   // Directed finite bounds and infinity availability determine each result.
   return unsigned_gmp_out_of_range_cells<
-           Check_Overflow_Policy<unsigned long long>>()
-    && unsigned_gmp_out_of_range_cells<Extended_Number_Policy>();
+           Check_Overflow_Policy<unsigned long long>>() &&
+         unsigned_gmp_out_of_range_cells<Extended_Number_Policy>();
 }
 
 bool
 finite_transparent_gmp_absolute_values_preserve_owned_sources() {
-  const mpz_class huge("231584178474632390847141970017375815706539969331281128078915168015826259279909", 10);
-  const std::array<mpz_class, 5> sources = {{mpz_class(0), mpz_class(37),
-                                          mpz_class(-37), huge, mpz_class(-huge)}};
-  const std::array<mpz_class, 5> expected = {{mpz_class(0), mpz_class(37),
-                                           mpz_class(37), huge, huge}};
+  const mpz_class huge(
+    "231584178474632390847141970017375815706539969331281128078915168015826259279909",
+    10);
+  const std::array<mpz_class, 5> sources = {
+    {mpz_class(0), mpz_class(37), mpz_class(-37), huge, mpz_class(-huge)}};
+  const std::array<mpz_class, 5> expected = {
+    {mpz_class(0), mpz_class(37), mpz_class(37), huge, huge}};
   Transparent_Integer actual;
   for (std::size_t i = 0; i < sources.size(); ++i) {
     const mpz_class saved(sources[i]);
-    if (abs_assign_r(actual, sources[i], ROUND_NOT_NEEDED) != V_EQ
-        || actual.raw_value() != expected[i] || sources[i] != saved)
+    if (abs_assign_r(actual, sources[i], ROUND_NOT_NEEDED) != V_EQ ||
+        actual.raw_value() != expected[i] || sources[i] != saved) {
       return false;
+    }
   }
   return true;
 }
@@ -318,39 +339,48 @@ finite_extended_rationals_round_into_unbounded_transparent_integers() {
     const Extended_Rational source(rational, ROUND_NOT_NEEDED);
     Transparent_Integer down;
     Transparent_Integer up;
-    const Result lower = assign_r(down, source, ROUND_DOWN | ROUND_STRICT_RELATION);
-    const Result upper = assign_r(up, source, ROUND_UP | ROUND_STRICT_RELATION);
-    if (lower != (floors[i] == ceilings[i] ? V_EQ : V_GT)
-        || upper != (floors[i] == ceilings[i] ? V_EQ : V_LT)
-        || down.raw_value() != floors[i] || up.raw_value() != ceilings[i]
-        || source.raw_value() != rational)
+    const Result lower =
+      assign_r(down, source, ROUND_DOWN | ROUND_STRICT_RELATION);
+    const Result upper =
+      assign_r(up, source, ROUND_UP | ROUND_STRICT_RELATION);
+    if (lower != (floors[i] == ceilings[i] ? V_EQ : V_GT) ||
+        upper != (floors[i] == ceilings[i] ? V_EQ : V_LT) ||
+        down.raw_value() != floors[i] || up.raw_value() != ceilings[i] ||
+        source.raw_value() != rational) {
       return false;
+    }
   }
   return true;
 }
 
 bool
 raw_gmp_public_output_preserves_signed_decimal_and_base_formatting() {
-  const mpz_class huge("231584178474632390847141970017375815706539969331281128078915168015826259279909", 10);
+  const mpz_class huge(
+    "231584178474632390847141970017375815706539969331281128078915168015826259279909",
+    10);
   const mpz_class negative = -huge;
   const mpz_class saved(negative);
   std::ostringstream decimal;
-  if (Parma_Polyhedra_Library::output(decimal, negative, Numeric_Format(),
-                                     ROUND_NOT_NEEDED) != V_EQ
-      || decimal.str()
-           != "-231584178474632390847141970017375815706539969331281128078915168015826259279909")
+  if (
+    Parma_Polyhedra_Library::output(decimal, negative, Numeric_Format(),
+                                    ROUND_NOT_NEEDED) != V_EQ ||
+    decimal.str() !=
+      "-231584178474632390847141970017375815706539969331281128078915168015826259279909") {
     return false;
+  }
   const mpz_class minus_forty_two(-42);
   std::ostringstream hexadecimal;
   hexadecimal << std::hex;
   std::ostringstream octal;
   octal << std::oct;
   return Parma_Polyhedra_Library::output(hexadecimal, minus_forty_two,
-                                         Numeric_Format(), ROUND_NOT_NEEDED) == V_EQ
-    && hexadecimal.str() == "-2a"
-    && Parma_Polyhedra_Library::output(octal, minus_forty_two,
-                                       Numeric_Format(), ROUND_NOT_NEEDED) == V_EQ
-    && octal.str() == "-52" && negative == saved && minus_forty_two == -42;
+                                         Numeric_Format(),
+                                         ROUND_NOT_NEEDED) == V_EQ &&
+         hexadecimal.str() == "-2a" &&
+         Parma_Polyhedra_Library::output(octal, minus_forty_two,
+                                         Numeric_Format(),
+                                         ROUND_NOT_NEEDED) == V_EQ &&
+         octal.str() == "-52" && negative == saved && minus_forty_two == -42;
 }
 
 // Global GMP swap overloads retain each complete exact value, including its
@@ -365,26 +395,28 @@ rational_swap_multilimb_values_and_independent_mutation() {
   const mpq_class first(a, 11), second(-b, 13);
   mpq_class left = first, right = second;
   ::swap(left, right);
-  if (left != second || right != first)
+  if (left != second || right != first) {
     return false;
+  }
   left += mpq_class(3, 17);
   right -= mpq_class(5, 19);
-  return left == second + mpq_class(3, 17)
-    && right == first - mpq_class(5, 19)
-    && first.get_num() == a && first.get_den() == 11
-    && second.get_num() == -b && second.get_den() == 13;
+  return left == second + mpq_class(3, 17) &&
+         right == first - mpq_class(5, 19) && first.get_num() == a &&
+         first.get_den() == 11 && second.get_num() == -b &&
+         second.get_den() == 13;
 }
 
 bool
 rational_swap_zero_preserves_signed_fraction_components() {
   mpq_class zero = 0, negative(-23, 29);
   ::swap(zero, negative);
-  if (zero.get_num() != -23 || zero.get_den() != 29
-      || negative.get_num() != 0 || negative.get_den() != 1)
+  if (zero.get_num() != -23 || zero.get_den() != 29 ||
+      negative.get_num() != 0 || negative.get_den() != 1) {
     return false;
+  }
   ::swap(zero, negative);
-  return zero.get_num() == 0 && zero.get_den() == 1
-    && negative.get_num() == -23 && negative.get_den() == 29;
+  return zero.get_num() == 0 && zero.get_den() == 1 &&
+         negative.get_num() == -23 && negative.get_den() == 29;
 }
 
 bool
@@ -392,11 +424,13 @@ rational_self_swap_retains_exact_value_and_can_be_reused() {
   for (const mpq_class& expected : {mpq_class(0), mpq_class(-31, 37)}) {
     mpq_class value = expected;
     ::swap(value, value);
-    if (value != expected)
+    if (value != expected) {
       return false;
+    }
     value += mpq_class(41, 43);
-    if (value != expected + mpq_class(41, 43))
+    if (value != expected + mpq_class(41, 43)) {
       return false;
+    }
   }
   return true;
 }
@@ -411,12 +445,14 @@ rational_swap_outlives_the_original_owner() {
   {
     mpq_class donor = expected;
     ::swap(survivor, donor);
-    if (donor != mpq_class(-7, 19))
+    if (donor != mpq_class(-7, 19)) {
       return false;
+    }
     donor *= 53;
   }
-  if (survivor != expected)
+  if (survivor != expected) {
     return false;
+  }
   survivor /= 59;
   return survivor == expected / 59;
 }
@@ -430,17 +466,18 @@ integer_swap_outlives_the_original_owner() {
   {
     mpz_class donor = expected;
     ::swap(survivor, donor);
-    if (donor != -11)
+    if (donor != -11) {
       return false;
+    }
     donor <<= 97;
   }
-  if (survivor != expected)
+  if (survivor != expected) {
     return false;
+  }
   survivor = -survivor;
   ::swap(survivor, survivor);
   return survivor == -expected;
 }
-
 
 // Declining hardware-inexact observation must not weaken numeric enclosure.
 template <typename T>
@@ -451,7 +488,8 @@ struct Deferred_Inexact_Bridge_Policy : Check_Overflow_Policy<T> {
 #if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
 
 template <typename T>
-mpq_class bridge_finite_native_value(T value) {
+mpq_class
+bridge_finite_native_value(T value) {
   // Both selected types are represented exactly by double. GMP's exact
   // native-to-rational conversion is independent of the reverse operation
   // whose directed enclosure is checked below.
@@ -462,25 +500,29 @@ template <typename T>
 bool
 bridge_native_bounds_are_adjacent(T value, const mpq_class& exact,
                                   Rounding_Dir direction, Result result) {
-  if (!std::isfinite(value) || result_class(result) != VC_NORMAL)
+  if (!std::isfinite(value) || result_class(result) != VC_NORMAL) {
     return false;
+  }
   const mpq_class actual = bridge_finite_native_value(value);
-  const Result_Relation truth = exact < actual ? VR_LT
-    : exact > actual ? VR_GT : VR_EQ;
-  if ((result_relation(result) & truth) != truth
-      || (round_down(direction) && actual > exact)
-      || (round_up(direction) && actual < exact))
+  const Result_Relation truth = exact < actual   ? VR_LT
+                                : exact > actual ? VR_GT
+                                                 : VR_EQ;
+  if ((result_relation(result) & truth) != truth ||
+      (round_down(direction) && actual > exact) ||
+      (round_up(direction) && actual < exact)) {
     return false;
+  }
   if (actual != exact) {
-    const T neighbor = std::nextafter(value, round_down(direction)
-      ? std::numeric_limits<T>::infinity()
-      : -std::numeric_limits<T>::infinity());
-    if (!std::isfinite(neighbor)
-        || (round_down(direction)
-            && bridge_finite_native_value(neighbor) <= exact)
-        || (round_up(direction)
-            && bridge_finite_native_value(neighbor) >= exact))
+    const T neighbor = std::nextafter(
+      value, round_down(direction) ? std::numeric_limits<T>::infinity()
+                                   : -std::numeric_limits<T>::infinity());
+    if (!std::isfinite(neighbor) ||
+        (round_down(direction) &&
+         bridge_finite_native_value(neighbor) <= exact) ||
+        (round_up(direction) &&
+         bridge_finite_native_value(neighbor) >= exact)) {
       return false;
+    }
   }
   return true;
 }
@@ -488,8 +530,9 @@ bridge_native_bounds_are_adjacent(T value, const mpq_class& exact,
 template <typename T, typename To>
 bool
 bridge_deferred_native_to_integer() {
-  if constexpr (std::numeric_limits<T>::radix != 2)
+  if constexpr (std::numeric_limits<T>::radix != 2) {
     return true;
+  }
   using Source = Checked_Number<T, Deferred_Inexact_Bridge_Policy<T>>;
   using Target = Checked_Number<To, Check_Overflow_Policy<To>>;
   for (int numerator : {7, -7, 1, -1, 8, -8}) {
@@ -501,24 +544,27 @@ bridge_deferred_native_to_integer() {
     for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
       Target output;
       const auto saved = fpu_get_rounding_direction();
-      const Result result = assign_r(output, source,
-        direction | ROUND_STRICT_RELATION);
+      const Result result =
+        assign_r(output, source, direction | ROUND_STRICT_RELATION);
       mpz_class expected;
-      if (round_down(direction))
+      if (round_down(direction)) {
         mpz_fdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
-                    exact.get_den().get_mpz_t());
-      else
+                   exact.get_den().get_mpz_t());
+      } else {
         mpz_cdiv_q(expected.get_mpz_t(), exact.get_num().get_mpz_t(),
-                    exact.get_den().get_mpz_t());
+                   exact.get_den().get_mpz_t());
+      }
       const long literal = expected.get_si();
-      const Result_Relation truth = exact == literal ? VR_EQ
-        : exact > literal ? VR_GT : VR_LT;
-      if (fpu_get_rounding_direction() != saved
-          || result_class(result) != VC_NORMAL
-          || (result_relation(result) & truth) != truth
-          || output.raw_value() != static_cast<To>(literal)
-          || source.raw_value() != value)
+      const Result_Relation truth = exact == literal  ? VR_EQ
+                                    : exact > literal ? VR_GT
+                                                      : VR_LT;
+      if (fpu_get_rounding_direction() != saved ||
+          result_class(result) != VC_NORMAL ||
+          (result_relation(result) & truth) != truth ||
+          output.raw_value() != static_cast<To>(literal) ||
+          source.raw_value() != value) {
         return false;
+      }
     }
   }
   return true;
@@ -527,15 +573,15 @@ bridge_deferred_native_to_integer() {
 template <typename T>
 bool
 bridge_deferred_rational_to_native() {
-  if constexpr (std::numeric_limits<T>::radix != 2)
+  if constexpr (std::numeric_limits<T>::radix != 2) {
     return true;
+  }
   using Target = Checked_Number<T, Deferred_Inexact_Bridge_Policy<T>>;
   mpz_class seam = 1;
   seam <<= std::numeric_limits<T>::digits;
-  const std::array<mpq_class, 6> cases = {{
-    mpq_class(1, 3), mpq_class(-7, 5), mpq_class(seam + 1),
-    mpq_class(-seam - 1), mpq_class(seam + 1, 3), mpq_class(-seam - 1, 3)
-  }};
+  const std::array<mpq_class, 6> cases = {
+    {mpq_class(1, 3), mpq_class(-7, 5), mpq_class(seam + 1),
+     mpq_class(-seam - 1), mpq_class(seam + 1, 3), mpq_class(-seam - 1, 3)}};
   for (const mpq_class& input : cases) {
     mpq_class exact(input);
     exact.canonicalize();
@@ -544,13 +590,14 @@ bridge_deferred_rational_to_native() {
     for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
       Target output;
       const auto saved = fpu_get_rounding_direction();
-      const Result result = assign_r(output, source,
-        direction | ROUND_STRICT_RELATION);
-      if (fpu_get_rounding_direction() != saved
-          || !bridge_native_bounds_are_adjacent(output.raw_value(), exact,
-                                                direction, result)
-          || source.raw_value() != exact)
+      const Result result =
+        assign_r(output, source, direction | ROUND_STRICT_RELATION);
+      if (fpu_get_rounding_direction() != saved ||
+          !bridge_native_bounds_are_adjacent(output.raw_value(), exact,
+                                             direction, result) ||
+          source.raw_value() != exact) {
         return false;
+      }
     }
   }
   return true;
@@ -559,27 +606,29 @@ bridge_deferred_rational_to_native() {
 template <typename T>
 bool
 bridge_deferred_integer_to_native() {
-  if constexpr (std::numeric_limits<T>::radix != 2)
+  if constexpr (std::numeric_limits<T>::radix != 2) {
     return true;
+  }
   using Target = Checked_Number<T, Deferred_Inexact_Bridge_Policy<T>>;
   mpz_class seam = 1, wide = 1;
   seam <<= std::numeric_limits<T>::digits;
   wide <<= 2 * std::numeric_limits<T>::digits + 3;
-  const std::array<mpz_class, 6> cases
-    = {{seam - 1, seam + 1, -seam - 1, wide + 3, -wide - 3, wide}};
+  const std::array<mpz_class, 6> cases = {
+    {seam - 1, seam + 1, -seam - 1, wide + 3, -wide - 3, wide}};
   for (const mpz_class& integer : cases) {
     Transparent_Integer source;
     source.raw_value() = integer;
     for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP}) {
       Target output;
       const auto saved = fpu_get_rounding_direction();
-      const Result result = assign_r(output, source,
-        direction | ROUND_STRICT_RELATION);
-      if (fpu_get_rounding_direction() != saved
-          || !bridge_native_bounds_are_adjacent(output.raw_value(),
-                              mpq_class(integer), direction, result)
-          || source.raw_value() != integer)
+      const Result result =
+        assign_r(output, source, direction | ROUND_STRICT_RELATION);
+      if (fpu_get_rounding_direction() != saved ||
+          !bridge_native_bounds_are_adjacent(
+            output.raw_value(), mpq_class(integer), direction, result) ||
+          source.raw_value() != integer) {
         return false;
+      }
     }
   }
   return true;
@@ -588,39 +637,45 @@ bridge_deferred_integer_to_native() {
 template <typename T>
 bool
 bridge_deferred_native_to_owned_rational() {
-  if constexpr (std::numeric_limits<T>::radix != 2)
+  if constexpr (std::numeric_limits<T>::radix != 2) {
     return true;
+  }
   using Source = Checked_Number<T, Deferred_Inexact_Bridge_Policy<T>>;
   std::vector<int> exponents = {0, -std::numeric_limits<T>::digits - 3,
-    std::numeric_limits<T>::digits + 3,
-    std::numeric_limits<T>::min_exponent - 1};
-  if (std::numeric_limits<T>::denorm_min() != T(0))
-    exponents.push_back(std::numeric_limits<T>::min_exponent
-                       - std::numeric_limits<T>::digits);
+                                std::numeric_limits<T>::digits + 3,
+                                std::numeric_limits<T>::min_exponent - 1};
+  if (std::numeric_limits<T>::denorm_min() != T(0)) {
+    exponents.push_back(std::numeric_limits<T>::min_exponent -
+                        std::numeric_limits<T>::digits);
+  }
   for (int exponent : exponents) {
     for (int sign : {-1, 1}) {
       mpq_class expected(sign);
-      if (exponent < 0)
+      if (exponent < 0) {
         expected.get_den() <<= static_cast<unsigned>(-exponent);
-      else
+      } else {
         expected.get_num() <<= static_cast<unsigned>(exponent);
+      }
       Extended_Rational output;
       {
         Source source;
         const T value = std::ldexp(T(sign), exponent);
         source.raw_value() = value;
         const auto saved = fpu_get_rounding_direction();
-        if (assign_r(output, source, ROUND_NOT_NEEDED) != V_EQ
-            || fpu_get_rounding_direction() != saved
-            || source.raw_value() != value || output.raw_value() != expected)
+        if (assign_r(output, source, ROUND_NOT_NEEDED) != V_EQ ||
+            fpu_get_rounding_direction() != saved ||
+            source.raw_value() != value || output.raw_value() != expected) {
           return false;
+        }
         source.raw_value() = T(0);
       }
-      if (output.raw_value() != expected)
+      if (output.raw_value() != expected) {
         return false;
+      }
       output.raw_value() += mpq_class(7, 11);
-      if (output.raw_value() != expected + mpq_class(7, 11))
+      if (output.raw_value() != expected + mpq_class(7, 11)) {
         return false;
+      }
     }
   }
   return true;
@@ -630,65 +685,75 @@ bridge_deferred_native_to_owned_rational() {
 
 bool
 deferred_inexact_bridge_family(unsigned family) {
-  (void) family;
+  (void)family;
   bool result = true;
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
-  if (family == 0)
-    result = bridge_deferred_native_to_integer<float, signed char>()
-      && bridge_deferred_native_to_integer<float, int>() && result;
-  else if (family == 1)
+  if (family == 0) {
+    result = bridge_deferred_native_to_integer<float, signed char>() &&
+             bridge_deferred_native_to_integer<float, int>() && result;
+  } else if (family == 1) {
     result = bridge_deferred_rational_to_native<float>() && result;
-  else if (family == 2)
+  } else if (family == 2) {
     result = bridge_deferred_integer_to_native<float>() && result;
-  else
+  } else {
     result = bridge_deferred_native_to_owned_rational<float>() && result;
+  }
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
-  if (family == 0)
-    result = bridge_deferred_native_to_integer<double, signed char>()
-      && bridge_deferred_native_to_integer<double, int>() && result;
-  else if (family == 1)
+  if (family == 0) {
+    result = bridge_deferred_native_to_integer<double, signed char>() &&
+             bridge_deferred_native_to_integer<double, int>() && result;
+  } else if (family == 1) {
     result = bridge_deferred_rational_to_native<double>() && result;
-  else if (family == 2)
+  } else if (family == 2) {
     result = bridge_deferred_integer_to_native<double>() && result;
-  else
+  } else {
     result = bridge_deferred_native_to_owned_rational<double>() && result;
+  }
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
   return result;
 }
 
-bool deferred_inexact_native_integer_conversion_models() {
+bool
+deferred_inexact_native_integer_conversion_models() {
   return deferred_inexact_bridge_family(0);
 }
-bool deferred_inexact_rational_native_precision_bounds() {
+
+bool
+deferred_inexact_rational_native_precision_bounds() {
   return deferred_inexact_bridge_family(1);
 }
-bool deferred_inexact_multilimb_integer_native_precision_bounds() {
+
+bool
+deferred_inexact_multilimb_integer_native_precision_bounds() {
   return deferred_inexact_bridge_family(2);
 }
-bool deferred_inexact_native_dyadic_rational_ownership() {
+
+bool
+deferred_inexact_native_dyadic_rational_ownership() {
   return deferred_inexact_bridge_family(3);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(directed_native_dyadics_keep_integer_bounds_beyond_machine_width);
-  DO_TEST(signed_long_long_limits_convert_without_a_signed_negation_or_narrowing_oracle);
-  DO_TEST(unsigned_long_long_word_seams_assign_to_gmp_integers);
-  DO_TEST(unsigned_long_long_assignment_replaces_fractional_gmp_rationals);
-  DO_TEST(gmp_integer_word_seams_fit_unsigned_policy_ranges);
-  DO_TEST(gmp_unsigned_out_of_range_policies_recover_after_directed_conversion);
-  DO_TEST(finite_transparent_gmp_absolute_values_preserve_owned_sources);
-  DO_TEST(finite_extended_rationals_round_into_unbounded_transparent_integers);
-  DO_TEST(raw_gmp_public_output_preserves_signed_decimal_and_base_formatting);
-  DO_TEST(rational_swap_multilimb_values_and_independent_mutation);
-  DO_TEST(rational_swap_zero_preserves_signed_fraction_components);
-  DO_TEST(rational_self_swap_retains_exact_value_and_can_be_reused);
-  DO_TEST(rational_swap_outlives_the_original_owner);
-  DO_TEST(integer_swap_outlives_the_original_owner);
-  DO_TEST(deferred_inexact_native_integer_conversion_models);
-  DO_TEST(deferred_inexact_rational_native_precision_bounds);
-  DO_TEST(deferred_inexact_multilimb_integer_native_precision_bounds);
-  DO_TEST(deferred_inexact_native_dyadic_rational_ownership);
+DO_TEST(directed_native_dyadics_keep_integer_bounds_beyond_machine_width);
+DO_TEST(
+  signed_long_long_limits_convert_without_a_signed_negation_or_narrowing_oracle);
+DO_TEST(unsigned_long_long_word_seams_assign_to_gmp_integers);
+DO_TEST(unsigned_long_long_assignment_replaces_fractional_gmp_rationals);
+DO_TEST(gmp_integer_word_seams_fit_unsigned_policy_ranges);
+DO_TEST(gmp_unsigned_out_of_range_policies_recover_after_directed_conversion);
+DO_TEST(finite_transparent_gmp_absolute_values_preserve_owned_sources);
+DO_TEST(finite_extended_rationals_round_into_unbounded_transparent_integers);
+DO_TEST(raw_gmp_public_output_preserves_signed_decimal_and_base_formatting);
+DO_TEST(rational_swap_multilimb_values_and_independent_mutation);
+DO_TEST(rational_swap_zero_preserves_signed_fraction_components);
+DO_TEST(rational_self_swap_retains_exact_value_and_can_be_reused);
+DO_TEST(rational_swap_outlives_the_original_owner);
+DO_TEST(integer_swap_outlives_the_original_owner);
+DO_TEST(deferred_inexact_native_integer_conversion_models);
+DO_TEST(deferred_inexact_rational_native_precision_bounds);
+DO_TEST(deferred_inexact_multilimb_integer_native_precision_bounds);
+DO_TEST(deferred_inexact_native_dyadic_rational_ownership);
 END_MAIN

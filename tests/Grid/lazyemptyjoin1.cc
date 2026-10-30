@@ -28,8 +28,8 @@ Grid
 literal_lattice() {
   const Variable A(0), B(1), C(2), D(3);
   Grid_Generator_System generators;
-  generators.insert(grid_point(A + 2*B + 6*C, 2));
-  generators.insert(parameter(2*A + 2*B));
+  generators.insert(grid_point(A + 2 * B + 6 * C, 2));
+  generators.insert(parameter(2 * A + 2 * B));
   generators.insert(grid_line(D));
   return Grid(generators);
 }
@@ -41,19 +41,16 @@ lazy_empty(unsigned family) {
   if (family == 0) {
     donor.add_congruence((A %= 0) / 2);
     donor.add_congruence((A %= 1) / 2);
-  }
-  else if (family == 1) {
-    donor.add_congruence((4*C %= 0) / 8);
-    donor.add_congruence((4*C %= 4) / 8);
-  }
-  else if (family == 2) {
+  } else if (family == 1) {
+    donor.add_congruence((4 * C %= 0) / 8);
+    donor.add_congruence((4 * C %= 4) / 8);
+  } else if (family == 2) {
     donor.add_congruence((A - B %= 0) / 2);
     donor.add_congruence((A - B %= 1) / 2);
-  }
-  else {
-    donor.add_congruence((2*B %= 0) / 4);
+  } else {
+    donor.add_congruence((2 * B %= 0) / 4);
     Grid odd(4);
-    odd.add_congruence((2*B %= 2) / 4);
+    odd.add_congruence((2 * B %= 2) / 4);
     donor.intersection_assign(odd);
   }
   // No semantic query belongs here: detecting emptiness before the join
@@ -68,19 +65,20 @@ lattice_membership(const Grid& lattice) {
   // The exact receiver is (1/2+2*k, 1+2*k, 3, d), k integral, d real.
   for (int k : {-2, -1, 0, 1, 2}) {
     for (int twice_d : {-3, 0, 5}) {
-      if (!lattice.relation_with
-            (grid_point((1+4*k)*A + (2+4*k)*B + 6*C + twice_d*D, 2))
+      if (!lattice
+             .relation_with(grid_point(
+               (1 + 4 * k) * A + (2 + 4 * k) * B + 6 * C + twice_d * D, 2))
              .implies(subsumes)) {
         return false;
       }
     }
   }
-  return !lattice.relation_with(grid_point(3*A + 4*B + 6*C, 2))
-            .implies(subsumes)
-    && !lattice.relation_with(grid_point(A + 4*B + 6*C, 2))
-          .implies(subsumes)
-    && !lattice.relation_with(grid_point(A + 2*B + 8*C, 2))
-          .implies(subsumes);
+  return !lattice.relation_with(grid_point(3 * A + 4 * B + 6 * C, 2))
+            .implies(subsumes) &&
+         !lattice.relation_with(grid_point(A + 4 * B + 6 * C, 2))
+            .implies(subsumes) &&
+         !lattice.relation_with(grid_point(A + 2 * B + 8 * C, 2))
+            .implies(subsumes);
 }
 
 bool
@@ -89,13 +87,12 @@ join_lazy_empty(unsigned family) {
   const Grid expected = literal_lattice();
   Grid actual(4);
   if (family % 2 == 0) {
-    actual.add_congruence((2*A %= 1) / 4);
-    actual.add_constraint(2*B - 2*A == 1);
+    actual.add_congruence((2 * A %= 1) / 4);
+    actual.add_constraint(2 * B - 2 * A == 1);
     actual.add_constraint(C == 3);
-  }
-  else {
+  } else {
     actual = expected;
-    (void) actual.minimized_congruences();
+    (void)actual.minimized_congruences();
   }
   Grid donor = lazy_empty(family);
   // Copying the donor does not minimize or query it.  This snapshot is
@@ -117,24 +114,31 @@ join_lazy_empty(unsigned family) {
   return preserved && empty_donor && invariants && symmetric;
 }
 
-bool join_direct_parity_contradiction() {
+bool
+join_direct_parity_contradiction() {
   return join_lazy_empty(0);
 }
-bool join_scaled_parity_contradiction() {
+
+bool
+join_scaled_parity_contradiction() {
   return join_lazy_empty(1);
 }
-bool join_difference_parity_contradiction() {
+
+bool
+join_difference_parity_contradiction() {
   return join_lazy_empty(2);
 }
-bool join_intersected_parity_contradiction() {
+
+bool
+join_intersected_parity_contradiction() {
   return join_lazy_empty(3);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(join_direct_parity_contradiction);
-  DO_TEST(join_scaled_parity_contradiction);
-  DO_TEST(join_difference_parity_contradiction);
-  DO_TEST(join_intersected_parity_contradiction);
+DO_TEST(join_direct_parity_contradiction);
+DO_TEST(join_scaled_parity_contradiction);
+DO_TEST(join_difference_parity_contradiction);
+DO_TEST(join_intersected_parity_contradiction);
 END_MAIN

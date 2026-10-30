@@ -19,15 +19,18 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+
 namespace {
-typedef void (Polyhedron::*Extrapolation)(const Polyhedron &,
-                                          const Constraint_System &,
-                                          unsigned *);
+
+typedef void (Polyhedron::*Extrapolation)(const Polyhedron&,
+                                          const Constraint_System&,
+                                          unsigned*);
+
 template <typename Domain>
 bool
-check_empty_limit_dimension(Extrapolation operation, const char *name) {
+check_empty_limit_dimension(Extrapolation operation, const char* name) {
   unsigned missing = 0;
-  for (dimension_type dim : {0U, 1U, 3U})
+  for (dimension_type dim : {0U, 1U, 3U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       Domain current(dim, kind);
       const Domain old(dim, EMPTY);
@@ -37,7 +40,7 @@ check_empty_limit_dimension(Extrapolation operation, const char *name) {
       bool caught = false;
       try {
         (current.*operation)(old, limits, &tokens);
-      } catch (const std::invalid_argument &) {
+      } catch (const std::invalid_argument&) {
         caught = true;
       }
       if (!caught) {
@@ -48,44 +51,51 @@ check_empty_limit_dimension(Extrapolation operation, const char *name) {
       }
       // The original empty fallback does not alter these literal sets.
       if (current != Domain(dim, kind) || tokens != 5 ||
-          old != Domain(dim, EMPTY))
+          old != Domain(dim, EMPTY)) {
         return false;
+      }
     }
+  }
   nout << name << " missing=" << missing << "/6" << std::endl;
   return missing == 0;
 }
+
 template <typename Domain>
 bool
 limited_h79_empty_limit_dimension_contract() {
   return check_empty_limit_dimension<Domain>(
-      &Polyhedron::limited_H79_extrapolation_assign, "limited_H79");
+    &Polyhedron::limited_H79_extrapolation_assign, "limited_H79");
 }
+
 template <typename Domain>
 bool
 limited_bhrz03_empty_limit_dimension_contract() {
   return check_empty_limit_dimension<Domain>(
-      &Polyhedron::limited_BHRZ03_extrapolation_assign, "limited_BHRZ03");
+    &Polyhedron::limited_BHRZ03_extrapolation_assign, "limited_BHRZ03");
 }
+
 template <typename Domain>
 bool
 bounded_h79_empty_limit_dimension_contract() {
   return check_empty_limit_dimension<Domain>(
-      &Polyhedron::bounded_H79_extrapolation_assign, "bounded_H79");
+    &Polyhedron::bounded_H79_extrapolation_assign, "bounded_H79");
 }
+
 template <typename Domain>
 bool
 bounded_bhrz03_empty_limit_dimension_contract() {
   return check_empty_limit_dimension<Domain>(
-      &Polyhedron::bounded_BHRZ03_extrapolation_assign, "bounded_BHRZ03");
+    &Polyhedron::bounded_BHRZ03_extrapolation_assign, "bounded_BHRZ03");
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(limited_h79_empty_limit_dimension_contract<C_Polyhedron>);
-  DO_TEST(limited_h79_empty_limit_dimension_contract<NNC_Polyhedron>);
-  DO_TEST(limited_bhrz03_empty_limit_dimension_contract<C_Polyhedron>);
-  DO_TEST(limited_bhrz03_empty_limit_dimension_contract<NNC_Polyhedron>);
-  DO_TEST(bounded_h79_empty_limit_dimension_contract<C_Polyhedron>);
-  DO_TEST(bounded_h79_empty_limit_dimension_contract<NNC_Polyhedron>);
-  DO_TEST(bounded_bhrz03_empty_limit_dimension_contract<C_Polyhedron>);
-  DO_TEST(bounded_bhrz03_empty_limit_dimension_contract<NNC_Polyhedron>);
+DO_TEST(limited_h79_empty_limit_dimension_contract<C_Polyhedron>);
+DO_TEST(limited_h79_empty_limit_dimension_contract<NNC_Polyhedron>);
+DO_TEST(limited_bhrz03_empty_limit_dimension_contract<C_Polyhedron>);
+DO_TEST(limited_bhrz03_empty_limit_dimension_contract<NNC_Polyhedron>);
+DO_TEST(bounded_h79_empty_limit_dimension_contract<C_Polyhedron>);
+DO_TEST(bounded_h79_empty_limit_dimension_contract<NNC_Polyhedron>);
+DO_TEST(bounded_bhrz03_empty_limit_dimension_contract<C_Polyhedron>);
+DO_TEST(bounded_bhrz03_empty_limit_dimension_contract<NNC_Polyhedron>);
 END_MAIN

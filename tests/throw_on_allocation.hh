@@ -25,54 +25,67 @@ site: http://bugseng.com/products/ppl/ . */
 #include <new>
 
 namespace Test_Allocation {
+
 // A negative value disables injection; zero fails the next allocation.
 static long countdown = -1;
-// Difference between successful replacement allocations and nonnull deletions.
-// Shared-library binding can expose only one end of a lifetime: this observer
-// is not a complete count of live storage or a leak/no-leak certificate.
+// Difference between successful replacement allocations and nonnull
+// deletions. Shared-library binding can expose only one end of a lifetime:
+// this observer is not a complete count of live storage or a leak/no-leak
+// certificate.
 static long outstanding = 0;
 
-inline long observed_outstanding() {
+inline long
+observed_outstanding() {
   return static_cast<const volatile long&>(outstanding);
 }
-inline long observed_countdown() {
+
+inline long
+observed_countdown() {
   return static_cast<const volatile long&>(countdown);
 }
 
-// Retain nonzero lifecycle observations without assuming uniform interposition.
-// The minimum and maximum describe only the nonzero raw deltas.
+// Retain nonzero lifecycle observations without assuming uniform
+// interposition. The minimum and maximum describe only the nonzero raw
+// deltas.
 struct Balance_Observations {
   long nonzero_count = 0;
   long minimum = 0;
   long maximum = 0;
 
-  void record(long before, long after) {
+  void
+  record(long before, long after) {
     const long delta = after - before;
-    if (delta == 0)
+    if (delta == 0) {
       return;
+    }
     if (nonzero_count++ == 0) {
       minimum = delta;
       maximum = delta;
-    }
-    else {
-      if (delta < minimum)
+    } else {
+      if (delta < minimum) {
         minimum = delta;
-      if (delta > maximum)
+      }
+      if (delta > maximum) {
         maximum = delta;
+      }
     }
   }
 };
-}
+} // namespace Test_Allocation
 
+// Keep the replacement allocation boundary visible to compiler analysis.
+#if defined(__GNUC__)
+__attribute__((__noinline__))
+#endif
 void*
 operator new(std::size_t size) {
-  if (Test_Allocation::countdown >= 0
-      && Test_Allocation::countdown-- == 0) {
+  if (Test_Allocation::countdown >= 0 && Test_Allocation::countdown-- == 0) {
     throw std::bad_alloc();
   }
   void* p = std::malloc(size != 0 ? size : 1);
-  if (p == nullptr)
+  if (p == nullptr) {
     throw std::bad_alloc();
+  }
   ++Test_Allocation::outstanding;
   return p;
 }
@@ -84,8 +97,9 @@ __attribute__((__noinline__))
 #endif
 void
 operator delete(void* p) noexcept {
-  if (p != nullptr)
+  if (p != nullptr) {
     --Test_Allocation::outstanding;
+  }
   std::free(p);
 }
 

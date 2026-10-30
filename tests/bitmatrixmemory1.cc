@@ -24,22 +24,31 @@ site: http://bugseng.com/products/ppl/ . */
 #include <new>
 
 namespace {
+
 struct Allocation {
   void* address;
   std::size_t bytes;
 };
+
 Allocation allocations[16] = {};
 bool recording = false;
 bool recorder_exhausted = false;
 
 struct Recording_Guard {
-  Recording_Guard() { recording = true; }
-  ~Recording_Guard() { recording = false; }
+  Recording_Guard() {
+    recording = true;
+  }
+
+  ~Recording_Guard() {
+    recording = false;
+  }
 };
 
-void remember(void* p, std::size_t n) {
-  if (!recording)
+void
+remember(void* p, std::size_t n) {
+  if (!recording) {
     return;
+  }
   for (Allocation& allocation : allocations) {
     if (allocation.address == nullptr) {
       allocation = {p, n};
@@ -49,60 +58,73 @@ void remember(void* p, std::size_t n) {
   recorder_exhausted = true;
 }
 
-void forget(void* p) {
+void
+forget(void* p) {
   for (Allocation& allocation : allocations) {
-    if (allocation.address == p)
+    if (allocation.address == p) {
       allocation = {nullptr, 0};
+    }
   }
 }
 
-std::size_t active_payload() {
+std::size_t
+active_payload() {
   std::size_t total = 0;
-  for (const Allocation& allocation : allocations)
+  for (const Allocation& allocation : allocations) {
     total += allocation.bytes;
+  }
   return total;
 }
-}
+} // namespace
 
-void* operator new(std::size_t n) {
+void*
+operator new(std::size_t n) {
   void* p = std::malloc(n == 0 ? 1 : n);
-  if (p == nullptr)
+  if (p == nullptr) {
     throw std::bad_alloc();
+  }
   remember(p, n);
   return p;
 }
 
-void operator delete(void* p) noexcept {
+void
+operator delete(void* p) noexcept {
   forget(p);
   std::free(p);
 }
 
-void operator delete(void* p, std::size_t) noexcept {
+void
+operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
 namespace {
+
 using namespace Parma_Polyhedra_Library;
 
-bool check_memory(const Bit_Matrix& matrix, const char* label,
-                  std::size_t vector_payload = active_payload()) {
+bool
+check_memory(const Bit_Matrix& matrix, const char* label,
+             std::size_t vector_payload = active_payload()) {
   memory_size_type limbs = 0;
-  for (dimension_type i = 0; i != matrix.num_rows(); ++i)
+  for (dimension_type i = 0; i != matrix.num_rows(); ++i) {
     limbs += matrix[i].external_memory_in_bytes();
+  }
   const memory_size_type expected = vector_payload + limbs;
   const memory_size_type actual = matrix.external_memory_in_bytes();
   std::printf("%s: vector-payload=%zu limbs=%zu expected=%zu actual=%zu\n",
               label, vector_payload, static_cast<std::size_t>(limbs),
               static_cast<std::size_t>(expected),
               static_cast<std::size_t>(actual));
-  return !recorder_exhausted && expected == actual
-    && matrix.total_memory_in_bytes() == sizeof(Bit_Matrix) + expected
-    && matrix.OK();
+  return !recorder_exhausted && expected == actual &&
+         matrix.total_memory_in_bytes() == sizeof(Bit_Matrix) + expected &&
+         matrix.OK();
 }
 
-/*! @verifies PPL-SPEC-000473 Checks exact vector-allocation payload and row-limb ownership through growth, copies, shrinkage and clear.
-*/
-bool exercise_memory() {
+/*! @verifies PPL-SPEC-000473 Checks exact vector-allocation payload and
+ * row-limb ownership through growth, copies, shrinkage and clear.
+ */
+bool
+exercise_memory() {
   bool ok = true;
   // Record the actual allocation payload: no assumption that vector
   // capacity equals its requested row count or a particular growth factor.
@@ -134,8 +156,8 @@ bool exercise_memory() {
   }
   return ok && active_payload() == 0 && !recorder_exhausted;
 }
-}
+} // namespace
 
 BEGIN_MAIN
-  DO_TEST(exercise_memory);
+DO_TEST(exercise_memory);
 END_MAIN

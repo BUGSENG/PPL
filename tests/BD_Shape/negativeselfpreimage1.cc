@@ -35,11 +35,11 @@ project_transition(const Constraint_System& post, Variable target,
   for (const Constraint& c : post) {
     Linear_Expression e(c.expression());
     const Coefficient a = c.coefficient(target);
-    e -= a*target;
-    e += a*after;
+    e -= a * target;
+    e += a * after;
     relation.add_constraint(c.is_equality() ? e == 0 : e >= 0);
   }
-  const Linear_Expression lhs = denominator*after;
+  const Linear_Expression lhs = denominator * after;
   relation.add_constraint(denominator > 0 ? lhs >= lower : lhs <= lower);
   relation.add_constraint(denominator > 0 ? lhs <= upper : lhs >= upper);
   relation.remove_higher_space_dimensions(4);
@@ -68,13 +68,11 @@ negative_self_preimage(dimension_type target_id, int post_lower,
   if (closed_history) {
     // Force a legitimate shortest-path-closed representation, then append
     // an entailed target row.  The second history retains pending closure.
-    (void) actual.minimized_constraints();
+    (void)actual.minimized_constraints();
     actual.add_constraint(target - donor <= post_upper - 1);
   }
-  const Linear_Expression lower
-    = denominator*(-2*target + donor - 1);
-  const Linear_Expression upper
-    = denominator*(-target + donor + 4);
+  const Linear_Expression lower = denominator * (-2 * target + donor - 1);
+  const Linear_Expression upper = denominator * (-target + donor + 4);
   const Linear_Expression saved_lower(lower), saved_upper(upper);
   const Coefficient divisor(denominator);
 
@@ -83,23 +81,24 @@ negative_self_preimage(dimension_type target_id, int post_lower,
   // The remaining lower<=upper condition x>=-5 is redundant here.
   C_Polyhedron literal(4);
   literal.add_constraints(frame);
-  literal.add_constraint(2*target >= -post_upper);
-  literal.add_constraint(target <= 5-post_lower);
-  const C_Polyhedron projected
-    = project_transition(post, target, lower, upper, denominator);
+  literal.add_constraint(2 * target >= -post_upper);
+  literal.add_constraint(target <= 5 - post_lower);
+  const C_Polyhedron projected =
+    project_transition(post, target, lower, upper, denominator);
   C_Polyhedron envelope(4);
   envelope.add_constraints(frame);
   // Integer-bound incarnations must round a negative half downwards.
-  envelope.add_constraint(target >= -(post_upper + 1)/2);
-  envelope.add_constraint(target <= 5-post_lower);
+  envelope.add_constraint(target >= -(post_upper + 1) / 2);
+  envelope.add_constraint(target <= 5 - post_lower);
 
   actual.bounded_affine_preimage(target, lower, upper, divisor);
   const C_Polyhedron result(actual);
   const bool oracle = projected == literal;
   const bool sound = result.contains(literal);
   const bool retained = envelope.contains(result);
-  const bool preserved = lower.is_equal_to(saved_lower)
-    && upper.is_equal_to(saved_upper) && divisor == denominator;
+  const bool preserved = lower.is_equal_to(saved_lower) &&
+                         upper.is_equal_to(saved_upper) &&
+                         divisor == denominator;
   const bool invariants = actual.space_dimension() == 4 && actual.OK();
   nout << "negative self preimage: target=" << target_id
        << " denominator=" << denominator << " oracle=" << oracle
@@ -113,32 +112,43 @@ negative_self_preimage(dimension_type target_id, int post_lower,
   return oracle && sound && retained && preserved && invariants;
 }
 
-bool first_target_negative_self_singleton() {
+bool
+first_target_negative_self_singleton() {
   return negative_self_preimage(0, 3, 3, 1, false);
 }
-bool middle_target_negative_denominator() {
+
+bool
+middle_target_negative_denominator() {
   return negative_self_preimage(1, 3, 3, -1, false);
 }
-bool last_target_scaled_negative_self() {
+
+bool
+last_target_scaled_negative_self() {
   return negative_self_preimage(3, 3, 3, 2, false);
 }
-bool first_target_closed_negative_self_window() {
+
+bool
+first_target_closed_negative_self_window() {
   return negative_self_preimage(0, 1, 3, -3, true);
 }
-bool middle_target_closed_negative_self_window() {
+
+bool
+middle_target_closed_negative_self_window() {
   return negative_self_preimage(1, 1, 3, 3, true);
 }
-bool last_target_closed_negative_post_target() {
+
+bool
+last_target_closed_negative_post_target() {
   return negative_self_preimage(3, -1, -1, -2, true);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(first_target_negative_self_singleton);
-  DO_TEST(middle_target_negative_denominator);
-  DO_TEST(last_target_scaled_negative_self);
-  DO_TEST(first_target_closed_negative_self_window);
-  DO_TEST(middle_target_closed_negative_self_window);
-  DO_TEST(last_target_closed_negative_post_target);
+DO_TEST(first_target_negative_self_singleton);
+DO_TEST(middle_target_negative_denominator);
+DO_TEST(last_target_scaled_negative_self);
+DO_TEST(first_target_closed_negative_self_window);
+DO_TEST(middle_target_closed_negative_self_window);
+DO_TEST(last_target_closed_negative_post_target);
 END_MAIN

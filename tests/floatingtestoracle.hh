@@ -30,19 +30,24 @@ namespace Floating_Test_Oracle {
 // overflow rounding and its handling of the normal/subnormal transition.
 // Every finite subtraction here is exactly representable.
 template <typename F>
-F neighbor(F value, F toward) {
-  const F maximum=std::numeric_limits<F>::max();
-  const F minimum=std::numeric_limits<F>::min();
-  const F quantum=std::numeric_limits<F>::denorm_min();
-  if(value==maximum && toward>value)
+F
+neighbor(F value, F toward) {
+  const F maximum = std::numeric_limits<F>::max();
+  const F minimum = std::numeric_limits<F>::min();
+  const F quantum = std::numeric_limits<F>::denorm_min();
+  if (value == maximum && toward > value) {
     return std::numeric_limits<F>::infinity();
-  if(value==-maximum && toward<value)
+  }
+  if (value == -maximum && toward < value) {
     return -std::numeric_limits<F>::infinity();
-  if(quantum>F(0) && value==minimum && toward<value)
-    return minimum-quantum;
-  if(quantum>F(0) && value==-minimum && toward>value)
-    return -(minimum-quantum);
-  return std::nextafter(value,toward);
+  }
+  if (quantum > F(0) && value == minimum && toward < value) {
+    return minimum - quantum;
+  }
+  if (quantum > F(0) && value == -minimum && toward > value) {
+    return -(minimum - quantum);
+  }
+  return std::nextafter(value, toward);
 }
 
 } // namespace Floating_Test_Oracle

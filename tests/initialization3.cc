@@ -41,18 +41,21 @@ using namespace Parma_Polyhedra_Library;
 
 #ifdef PPL_GMP_INTEGERS
 namespace Parma_Polyhedra_Library {
+
 extern PPL_TLS const Coefficient* Coefficient_zero_p;
 extern PPL_TLS const Coefficient* Coefficient_one_p;
-}
+} // namespace Parma_Polyhedra_Library
 #endif
 
-#if PPL_CAN_CONTROL_FPU \
-  && defined(PPL_ARM_CAN_CONTROL_FPU) && PPL_ARM_CAN_CONTROL_FPU
+#if PPL_CAN_CONTROL_FPU && defined(PPL_ARM_CAN_CONTROL_FPU) &&               \
+  PPL_ARM_CAN_CONTROL_FPU
 namespace Parma_Polyhedra_Library {
+
 namespace Implementation {
-extern PPL_TLS int (* volatile ppl_check_function_p)();
+
+extern PPL_TLS int (*volatile ppl_check_function_p)();
 }
-}
+} // namespace Parma_Polyhedra_Library
 #endif
 
 namespace {
@@ -80,10 +83,11 @@ counted_reallocate(void* address, std::size_t old_bytes,
                    std::size_t new_bytes) {
   void* const result = original_reallocate(address, old_bytes, new_bytes);
   if (result != nullptr) {
-    if (address == nullptr)
+    if (address == nullptr) {
       ++gmp_blocks;
-    else
+    } else {
       gmp_bytes -= old_bytes;
+    }
     gmp_bytes += new_bytes;
     ++gmp_allocation_calls;
   }
@@ -105,8 +109,8 @@ gmp_observer_installed() {
   void* (*reallocate)(void*, std::size_t, std::size_t);
   void (*free)(void*, std::size_t);
   mp_get_memory_functions(&allocate, &reallocate, &free);
-  return allocate == counted_allocate && reallocate == counted_reallocate
-    && free == counted_free;
+  return allocate == counted_allocate && reallocate == counted_reallocate &&
+         free == counted_free;
 }
 
 bool
@@ -114,14 +118,14 @@ install_gmp_observer() {
   // Keep this allocator family installed until process exit. All GMP objects
   // observed here, including partial initializers, use this same family.
   mp_get_memory_functions(&original_allocate, &original_reallocate,
-                         &original_free);
+                          &original_free);
   mp_set_memory_functions(counted_allocate, counted_reallocate, counted_free);
   const auto before = gmp_allocation_calls;
   mpz_t probe;
   mpz_init2(probe, 64);
   mpz_clear(probe);
-  return gmp_allocation_calls != before && gmp_blocks == 0 && gmp_bytes == 0
-    && gmp_observer_installed();
+  return gmp_allocation_calls != before && gmp_blocks == 0 &&
+         gmp_bytes == 0 && gmp_observer_installed();
 }
 
 struct Storage {
@@ -130,19 +134,21 @@ struct Storage {
   std::size_t bytes;
 
   Storage()
-    : cpp(Test_Allocation::observed_outstanding()),
-      blocks(gmp_blocks), bytes(gmp_bytes) {
+    : cpp(Test_Allocation::observed_outstanding()), blocks(gmp_blocks),
+      bytes(gmp_bytes) {
   }
 
-  bool restored() const {
-    const bool ok = Test_Allocation::observed_outstanding() == cpp
-      && gmp_blocks == blocks && gmp_bytes == bytes
-      && gmp_observer_installed();
+  bool
+  restored() const {
+    const bool ok = Test_Allocation::observed_outstanding() == cpp &&
+                    gmp_blocks == blocks && gmp_bytes == bytes &&
+                    gmp_observer_installed();
     if (!ok) {
-      std::fprintf(stderr, "storage balance: C++ %ld -> %ld, GMP %zu/%zu"
-                   " -> %zu/%zu\n", cpp,
-                   Test_Allocation::observed_outstanding(), blocks, bytes,
-                   gmp_blocks, gmp_bytes);
+      std::fprintf(stderr,
+                   "storage balance: C++ %ld -> %ld, GMP %zu/%zu"
+                   " -> %zu/%zu\n",
+                   cpp, Test_Allocation::observed_outstanding(), blocks,
+                   bytes, gmp_blocks, gmp_bytes);
     }
     return ok;
   }
@@ -169,10 +175,10 @@ prepare_preceding_state() {
 
 bool
 preceding_state_restored() {
-  return Variable::get_output_function() == preceding_formatter
-    && irrational_precision() == 72
+  return Variable::get_output_function() == preceding_formatter &&
+         irrational_precision() == 72
 #if PPL_CAN_CONTROL_FPU
-    && fpu_get_rounding_direction() == round_fpu_dir(ROUND_DOWN)
+         && fpu_get_rounding_direction() == round_fpu_dir(ROUND_DOWN)
 #endif
     ;
 }
@@ -210,8 +216,9 @@ install_signal_handlers() {
   action.sa_flags = SA_RESTART;
   sigemptyset(&action.sa_mask);
   sigaddset(&action.sa_mask, SIGUSR1);
-  if (sigaction(SIGALRM, &action, &old_alarm_action) != 0)
+  if (sigaction(SIGALRM, &action, &old_alarm_action) != 0) {
     return false;
+  }
   if (sigaction(SIGPROF, &action, &old_profile_action) != 0) {
     sigaction(SIGALRM, &old_alarm_action, nullptr);
     return false;
@@ -223,11 +230,12 @@ bool
 signal_handlers_restored() {
   for (const int signal : {SIGALRM, SIGPROF}) {
     struct sigaction action;
-    if (sigaction(signal, nullptr, &action) != 0
-        || action.sa_handler != preceding_signal_handler
-        || (action.sa_flags & SA_RESTART) == 0
-        || sigismember(&action.sa_mask, SIGUSR1) != 1)
+    if (sigaction(signal, nullptr, &action) != 0 ||
+        action.sa_handler != preceding_signal_handler ||
+        (action.sa_flags & SA_RESTART) == 0 ||
+        sigismember(&action.sa_mask, SIGUSR1) != 1) {
       return false;
+    }
   }
   return true;
 }
@@ -239,17 +247,29 @@ restore_original_signal_handlers() {
   return alarm == 0 && profile == 0;
 }
 #else
-bool install_signal_handlers() { return true; }
-bool signal_handlers_restored() { return true; }
-bool restore_original_signal_handlers() { return true; }
+bool
+install_signal_handlers() {
+  return true;
+}
+
+bool
+signal_handlers_restored() {
+  return true;
+}
+
+bool
+restore_original_signal_handlers() {
+  return true;
+}
 #endif
 
 bool
 initialized_defaults() {
-  return Variable::get_output_function() == Variable::default_output_function
-    && irrational_precision() == 128
+  return Variable::get_output_function() ==
+           Variable::default_output_function &&
+         irrational_precision() == 128
 #if PPL_CAN_CONTROL_FPU
-    && fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP)
+         && fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP)
 #endif
     ;
 }
@@ -259,7 +279,7 @@ usable_numerical_state() {
   // Only call this after initialized_defaults(): a failed retry must not
   // dereference unpublished constants merely to diagnose its failure.
   const Variable A(0);
-  const Linear_Expression expression = 2*A + Coefficient_one();
+  const Linear_Expression expression = 2 * A + Coefficient_one();
   const Linear_Expression zero;
   const Constraint constraint = A >= 0;
   const Congruence congruence = (A %= 1) / 2;
@@ -276,36 +296,39 @@ usable_numerical_state() {
   C_Polyhedron bounded(1);
   bounded.add_constraint(A >= 0);
   bounded.add_constraint(A <= 2);
-  const Generator_System origin(point(0*A));
+  const Generator_System origin(point(0 * A));
   const C_Polyhedron expected(origin);
-  return Coefficient_zero() == 0 && Coefficient_one() == 1
-    && zero.is_zero() && zero.OK() && expression.coefficient(A) == 2
-    && expression.inhomogeneous_term() == 1 && expression.OK()
-    && constraint.OK() && congruence.OK() && generator.OK()
-    && grid_generator.OK() && no_constraints.OK() && no_generators.OK()
-    && no_congruences.OK() && no_grid_generators.OK()
-    && universe.is_universe() && universe.OK() && empty.is_empty() && empty.OK()
-    && grid_universe.is_universe() && grid_universe.OK()
-    && grid_empty.is_empty() && grid_empty.OK() && bounded.OK()
-    && bounded.contains(expected) && !bounded.is_universe();
+  return Coefficient_zero() == 0 && Coefficient_one() == 1 &&
+         zero.is_zero() && zero.OK() && expression.coefficient(A) == 2 &&
+         expression.inhomogeneous_term() == 1 && expression.OK() &&
+         constraint.OK() && congruence.OK() && generator.OK() &&
+         grid_generator.OK() && no_constraints.OK() && no_generators.OK() &&
+         no_congruences.OK() && no_grid_generators.OK() &&
+         universe.is_universe() && universe.OK() && empty.is_empty() &&
+         empty.OK() && grid_universe.is_universe() && grid_universe.OK() &&
+         grid_empty.is_empty() && grid_empty.OK() && bounded.OK() &&
+         bounded.contains(expected) && !bounded.is_universe();
 }
 
 bool
 check_live_owner(bool direct) {
-  if (!initialized_defaults() || !usable_numerical_state())
+  if (!initialized_defaults() || !usable_numerical_state()) {
     return false;
+  }
   Variable::set_output_function(active_formatter);
   set_irrational_precision(96);
-  if (!direct)
+  if (!direct) {
     initialize();
+  }
   {
     const Init nested;
-    if (Variable::get_output_function() != active_formatter
-        || irrational_precision() != 96 || !usable_numerical_state())
+    if (Variable::get_output_function() != active_formatter ||
+        irrational_precision() != 96 || !usable_numerical_state()) {
       return false;
+    }
   }
-  return Variable::get_output_function() == active_formatter
-    && irrational_precision() == 96 && usable_numerical_state();
+  return Variable::get_output_function() == active_formatter &&
+         irrational_precision() == 96 && usable_numerical_state();
 }
 
 bool
@@ -326,24 +349,27 @@ attempt_library_entry(bool direct, long failure, bool& threw) {
     const bool ok = check_live_owner(direct);
     finalize();
     return ok;
-  }
-  catch (const std::bad_alloc&) {
+  } catch (const std::bad_alloc&) {
     Test_Allocation::countdown = -1;
     threw = construction;
     return construction;
-  }
-  catch (...) {
+  } catch (...) {
     Test_Allocation::countdown = -1;
     return false;
   }
 }
 
 /*! \brief Checks every observed first-owner allocation failure and retry.
-  @verifies PPL-SPEC-000031 Checks rollback, nested ownership and final-owner cleanup.
-  @verifies PPL-SPEC-000032 Checks failed explicit entry leaves no owner and permits retry.
-  @verifies PPL-SPEC-000033 Checks cleanup of partially constructed numerical state.
-  @verifies PPL-SPEC-000034 Checks rounding restoration across failed and balanced lifetimes.
-  @verifies PPL-SPEC-000047 Checks coefficient-stage acquisition rollback and retry.
+  @verifies PPL-SPEC-000031 Checks rollback, nested ownership and final-owner
+  cleanup.
+  @verifies PPL-SPEC-000032 Checks failed explicit entry leaves no owner and
+  permits retry.
+  @verifies PPL-SPEC-000033 Checks cleanup of partially constructed numerical
+  state.
+  @verifies PPL-SPEC-000034 Checks rounding restoration across failed and
+  balanced lifetimes.
+  @verifies PPL-SPEC-000047 Checks coefficient-stage acquisition rollback and
+  retry.
 */
 bool
 library_failure_retries(bool direct) {
@@ -352,19 +378,23 @@ library_failure_retries(bool direct) {
     const Storage before;
     bool threw;
     if (!attempt_library_entry(direct, failure, threw)) {
-      std::fprintf(stderr, "library entry failed: direct=%d, allocation=%ld\n",
+      std::fprintf(stderr,
+                   "library entry failed: direct=%d, allocation=%ld\n",
                    direct, failure);
       return false;
     }
-    if (threw && (!preceding_state_restored()
-                  || !coefficient_stage_unpublished())) {
-      std::fprintf(stderr, "library state not restored: direct=%d,"
-                   " allocation=%ld\n", direct, failure);
+    if (threw &&
+        (!preceding_state_restored() || !coefficient_stage_unpublished())) {
+      std::fprintf(stderr,
+                   "library state not restored: direct=%d,"
+                   " allocation=%ld\n",
+                   direct, failure);
       return false;
     }
-    if (!before.restored() || !preceding_rounding_restored()
-        || !signal_handlers_restored()) {
-      std::fprintf(stderr, "library cleanup failed: direct=%d, allocation=%ld\n",
+    if (!before.restored() || !preceding_rounding_restored() ||
+        !signal_handlers_restored()) {
+      std::fprintf(stderr,
+                   "library cleanup failed: direct=%d, allocation=%ld\n",
                    direct, failure);
       return false;
     }
@@ -375,10 +405,11 @@ library_failure_retries(bool direct) {
       return failure > 0;
     }
     bool retry_threw;
-    if (!attempt_library_entry(direct, -1, retry_threw) || retry_threw
-        || !before.restored() || !preceding_rounding_restored()
-        || !signal_handlers_restored()) {
-      std::fprintf(stderr, "library retry failed: direct=%d, allocation=%ld\n",
+    if (!attempt_library_entry(direct, -1, retry_threw) || retry_threw ||
+        !before.restored() || !preceding_rounding_restored() ||
+        !signal_handlers_restored()) {
+      std::fprintf(stderr,
+                   "library retry failed: direct=%d, allocation=%ld\n",
                    direct, failure);
       return false;
     }
@@ -388,14 +419,16 @@ library_failure_retries(bool direct) {
 
 bool
 check_live_thread(bool direct) {
-  if (!initialized_defaults() || !usable_numerical_state())
+  if (!initialized_defaults() || !usable_numerical_state()) {
     return false;
+  }
   Variable::set_output_function(active_formatter);
   set_irrational_precision(96);
-  if (!direct)
+  if (!direct) {
     thread_initialize();
-  return Variable::get_output_function() == active_formatter
-    && irrational_precision() == 96 && usable_numerical_state();
+  }
+  return Variable::get_output_function() == active_formatter &&
+         irrational_precision() == 96 && usable_numerical_state();
 }
 
 bool
@@ -416,22 +449,24 @@ attempt_thread_entry(bool direct, long failure, bool& threw) {
     const bool ok = check_live_thread(direct);
     thread_finalize();
     return ok;
-  }
-  catch (const std::bad_alloc&) {
+  } catch (const std::bad_alloc&) {
     Test_Allocation::countdown = -1;
     threw = construction;
     return construction;
-  }
-  catch (...) {
+  } catch (...) {
     Test_Allocation::countdown = -1;
     return false;
   }
 }
 
-/*! \brief Checks manual and direct thread entry after each allocation failure.
-  @verifies PPL-SPEC-000033 Checks partial-state cleanup, retry and idempotent thread entry.
-  @verifies PPL-SPEC-000034 Checks worker rounding restoration after failure and cleanup.
-  @verifies PPL-SPEC-000047 Checks coefficient-stage cleanup during failed thread entry.
+/*! \brief Checks manual and direct thread entry after each allocation
+  failure.
+  @verifies PPL-SPEC-000033 Checks partial-state cleanup, retry and idempotent
+  thread entry.
+  @verifies PPL-SPEC-000034 Checks worker rounding restoration after failure
+  and cleanup.
+  @verifies PPL-SPEC-000047 Checks coefficient-stage cleanup during failed
+  thread entry.
 */
 bool
 thread_failure_retries(bool direct) {
@@ -444,26 +479,30 @@ thread_failure_retries(bool direct) {
                    direct, failure);
       return false;
     }
-    if (threw && (!preceding_state_restored()
-                  || !coefficient_stage_unpublished())) {
-      std::fprintf(stderr, "thread state not restored: direct=%d,"
-                   " allocation=%ld\n", direct, failure);
+    if (threw &&
+        (!preceding_state_restored() || !coefficient_stage_unpublished())) {
+      std::fprintf(stderr,
+                   "thread state not restored: direct=%d,"
+                   " allocation=%ld\n",
+                   direct, failure);
       return false;
     }
     if (!before.restored() || !preceding_rounding_restored()) {
-      std::fprintf(stderr, "thread cleanup failed: direct=%d, allocation=%ld\n",
+      std::fprintf(stderr,
+                   "thread cleanup failed: direct=%d, allocation=%ld\n",
                    direct, failure);
       return false;
     }
     if (!threw) {
       std::printf("PASS: %s, %ld allocation failures followed by success\n",
                   direct ? "direct Thread_Init rollback"
-                         : "thread_initialize rollback", failure);
+                         : "thread_initialize rollback",
+                  failure);
       return failure > 0;
     }
     bool retry_threw;
-    if (!attempt_thread_entry(direct, -1, retry_threw) || retry_threw
-        || !before.restored() || !preceding_rounding_restored()) {
+    if (!attempt_thread_entry(direct, -1, retry_threw) || retry_threw ||
+        !before.restored() || !preceding_rounding_restored()) {
       std::fprintf(stderr, "thread retry failed: direct=%d, allocation=%ld\n",
                    direct, failure);
       return false;
@@ -483,23 +522,25 @@ thread_entry_failures() {
     // Normalization retains reusable Dirty_Temp pools until thread exit.
     // Establish them before measuring initializer-owned resource rollback.
     bool threw;
-    ok = attempt_thread_entry(false, -1, threw) && !threw
-      && thread_failure_retries(false) && thread_failure_retries(true);
+    ok = attempt_thread_entry(false, -1, threw) && !threw &&
+         thread_failure_retries(false) && thread_failure_retries(true);
   });
   worker.join();
-  ok = ok && Variable::get_output_function() == active_formatter
-    && irrational_precision() == 96 && usable_numerical_state();
+  ok = ok && Variable::get_output_function() == active_formatter &&
+       irrational_precision() == 96 && usable_numerical_state();
 #else
   // Retain the library owner while replacing its single thread lifetime.
   thread_finalize();
   ok = thread_failure_retries(false) && thread_failure_retries(true);
-  if (!ok)
+  if (!ok) {
     return false;
+  }
   thread_initialize();
   ok = initialized_defaults() && usable_numerical_state();
 #endif
-  if (!ok)
+  if (!ok) {
     return false;
+  }
   finalize();
   return signal_handlers_restored();
 }
@@ -512,31 +553,38 @@ struct Signal_Actions {
   bool captured;
 
   Signal_Actions()
-    : captured(sigaction(SIGALRM, nullptr, &alarm) == 0
-               && sigaction(SIGPROF, nullptr, &profile) == 0) {
+    : captured(sigaction(SIGALRM, nullptr, &alarm) == 0 &&
+               sigaction(SIGPROF, nullptr, &profile) == 0) {
   }
 
-  bool restored() const {
-    if (!captured)
+  bool
+  restored() const {
+    if (!captured) {
       return false;
+    }
     const int signals[] = {SIGALRM, SIGPROF};
     const struct sigaction* actions[] = {&alarm, &profile};
     for (unsigned i = 0; i != 2; ++i) {
       struct sigaction current;
-      if (sigaction(signals[i], nullptr, &current) != 0
-          || current.sa_handler != actions[i]->sa_handler
-          || current.sa_flags != actions[i]->sa_flags)
+      if (sigaction(signals[i], nullptr, &current) != 0 ||
+          current.sa_handler != actions[i]->sa_handler ||
+          current.sa_flags != actions[i]->sa_flags) {
         return false;
+      }
       for (int signal = 1; signal < NSIG; ++signal) {
-        if (sigismember(&current.sa_mask, signal)
-            != sigismember(&actions[i]->sa_mask, signal))
+        if (sigismember(&current.sa_mask, signal) !=
+            sigismember(&actions[i]->sa_mask, signal)) {
           return false;
+        }
       }
     }
     return true;
   }
 #else
-  bool restored() const { return true; }
+  bool
+  restored() const {
+    return true;
+  }
 #endif
 };
 
@@ -551,42 +599,36 @@ native_rounding_failure_retry(bool direct, bool library) {
     if (library) {
       if (direct) {
         const Init owner;
-      }
-      else {
+      } else {
         initialize();
         finalize();
       }
-    }
-    else if (direct) {
+    } else if (direct) {
       const Thread_Init owner;
-    }
-    else {
+    } else {
       thread_initialize();
       thread_finalize();
     }
-  }
-  catch (const std::logic_error&) {
+  } catch (const std::logic_error&) {
     threw = true;
-  }
-  catch (...) {
+  } catch (...) {
   }
   // Check the failed attempt before a successful retry can replace its state.
-  const bool restored = threw
-    && Initialization_Test::rounding_failure_was_injected()
-    && preceding_state_restored() && coefficient_stage_unpublished()
-    && before.restored()
-    && signal_actions.restored();
+  const bool restored =
+    threw && Initialization_Test::rounding_failure_was_injected() &&
+    preceding_state_restored() && coefficient_stage_unpublished() &&
+    before.restored() && signal_actions.restored();
   if (!restored) {
     std::fprintf(stderr, "FAIL: native rounding rollback, %s %s entry\n",
-                 direct ? "direct" : "manual", library ? "library" : "thread");
+                 direct ? "direct" : "manual",
+                 library ? "library" : "thread");
     return false;
   }
   bool retry_threw;
-  const bool retry = library
-    ? attempt_library_entry(direct, -1, retry_threw)
-    : attempt_thread_entry(direct, -1, retry_threw);
-  const bool ok = retry && !retry_threw && before.restored()
-    && preceding_rounding_restored() && signal_actions.restored();
+  const bool retry = library ? attempt_library_entry(direct, -1, retry_threw)
+                             : attempt_thread_entry(direct, -1, retry_threw);
+  const bool ok = retry && !retry_threw && before.restored() &&
+                  preceding_rounding_restored() && signal_actions.restored();
   std::printf("%s: native rounding failure/retry, %s %s entry\n",
               ok ? "PASS" : "FAIL", direct ? "direct" : "manual",
               library ? "library" : "thread");
@@ -594,20 +636,26 @@ native_rounding_failure_retry(bool direct, bool library) {
 }
 
 /*! \brief Checks first-owner rollback after native FPU initialization.
-  @verifies PPL-SPEC-000031 Checks late manual and direct first-owner failure releases resources.
-  @verifies PPL-SPEC-000032 Checks successful explicit entry after a late first-owner failure.
-  @verifies PPL-SPEC-000033 Checks numerical singleton cleanup after all initialization stages.
-  @verifies PPL-SPEC-000034 Checks restoration after native FPU setup changes rounding and throws.
+  @verifies PPL-SPEC-000031 Checks late manual and direct first-owner failure
+  releases resources.
+  @verifies PPL-SPEC-000032 Checks successful explicit entry after a late
+  first-owner failure.
+  @verifies PPL-SPEC-000033 Checks numerical singleton cleanup after all
+  initialization stages.
+  @verifies PPL-SPEC-000034 Checks restoration after native FPU setup changes
+  rounding and throws.
 */
 bool
 native_library_rounding_failures() {
-  return native_rounding_failure_retry(false, true)
-    && native_rounding_failure_retry(true, true);
+  return native_rounding_failure_retry(false, true) &&
+         native_rounding_failure_retry(true, true);
 }
 
 /*! \brief Checks worker rollback after native FPU initialization.
-  @verifies PPL-SPEC-000033 Checks direct and manual thread entry can retry after late failure.
-  @verifies PPL-SPEC-000034 Checks failed native FPU setup restores the worker's preceding state.
+  @verifies PPL-SPEC-000033 Checks direct and manual thread entry can retry
+  after late failure.
+  @verifies PPL-SPEC-000034 Checks failed native FPU setup restores the
+  worker's preceding state.
 */
 bool
 native_thread_rounding_failures() {
@@ -620,34 +668,41 @@ native_thread_rounding_failures() {
 #ifdef PPL_THREAD_SAFE
   std::thread worker([&manual, &direct]() {
     bool threw;
-    if (!attempt_thread_entry(false, -1, threw) || threw)
+    if (!attempt_thread_entry(false, -1, threw) || threw) {
       return;
+    }
     manual = native_rounding_failure_retry(false, false);
-    if (!manual)
+    if (!manual) {
       return;
+    }
     direct = native_rounding_failure_retry(true, false);
   });
   worker.join();
-  if (!manual || !direct)
+  if (!manual || !direct) {
     return false;
-  const bool owner_usable = Variable::get_output_function() == active_formatter
-    && irrational_precision() == 96 && usable_numerical_state();
+  }
+  const bool owner_usable =
+    Variable::get_output_function() == active_formatter &&
+    irrational_precision() == 96 && usable_numerical_state();
 #else
   // Keep the library owner while replacing its single thread lifetime.
   thread_finalize();
   manual = native_rounding_failure_retry(false, false);
-  if (!manual)
+  if (!manual) {
     return false;
+  }
   direct = native_rounding_failure_retry(true, false);
-  if (!direct)
+  if (!direct) {
     return false;
+  }
   thread_initialize();
-  const bool owner_usable = initialized_defaults() && usable_numerical_state();
+  const bool owner_usable =
+    initialized_defaults() && usable_numerical_state();
 #endif
   const bool signals_unchanged = signal_actions.restored();
   finalize();
-  return manual && direct && owner_usable && signals_unchanged
-    && signal_handlers_restored();
+  return manual && direct && owner_usable && signals_unchanged &&
+         signal_handlers_restored();
 }
 #endif // defined(PPL_TEST_ROUNDING_FAILURE) && PPL_CAN_CONTROL_FPU
 
@@ -663,13 +718,16 @@ const int timer_kind = ITIMER_PROF;
 bool
 pending_timer_signal(bool expected) {
   sigset_t pending;
-  return sigpending(&pending) == 0
-    && (sigismember(&pending, timer_signal) == 1) == expected;
+  return sigpending(&pending) == 0 &&
+         (sigismember(&pending, timer_signal) == 1) == expected;
 }
 
-/*! \brief Checks first-owner rollback preserves the preceding signal facility.
-  @verifies PPL-SPEC-000031 Checks failed setup preserves caller handler and pending signal.
-  @verifies PPL-SPEC-000032 Checks cleanup after explicit first-owner acquisition fails.
+/*! \brief Checks first-owner rollback preserves the preceding signal
+  facility.
+  @verifies PPL-SPEC-000031 Checks failed setup preserves caller handler and
+  pending signal.
+  @verifies PPL-SPEC-000032 Checks cleanup after explicit first-owner
+  acquisition fails.
 */
 /*! @verifies PPL-SPEC-000888 */
 bool
@@ -678,15 +736,17 @@ failed_entry_preserves_caller_signal() {
   sigemptyset(&one_signal);
   sigaddset(&one_signal, timer_signal);
   sigset_t old_mask;
-  if (pthread_sigmask(SIG_BLOCK, &one_signal, &old_mask) != 0)
+  if (pthread_sigmask(SIG_BLOCK, &one_signal, &old_mask) != 0) {
     return false;
+  }
   struct itimerval old_timer;
   struct itimerval timer = {};
   timer.it_value.tv_sec = 3600;
-  if (getitimer(timer_kind, &old_timer) != 0
-      || setitimer(timer_kind, &timer, nullptr) != 0
-      || std::raise(timer_signal) != 0 || !pending_timer_signal(true))
+  if (getitimer(timer_kind, &old_timer) != 0 ||
+      setitimer(timer_kind, &timer, nullptr) != 0 ||
+      std::raise(timer_signal) != 0 || !pending_timer_signal(true)) {
     return false;
+  }
   prepare_preceding_state();
   const Storage before;
   bool threw;
@@ -694,11 +754,11 @@ failed_entry_preserves_caller_signal() {
   // Thread_Init after Watchdog has installed the library's signal handler.
   const bool entry = attempt_library_entry(false, 1, threw);
   struct itimerval remaining;
-  bool ok = entry && threw && preceding_state_restored() && before.restored()
-    && signal_handlers_restored() && pending_timer_signal(true)
-    && getitimer(timer_kind, &remaining) == 0
-    && remaining.it_value.tv_sec > 3500
-    && remaining.it_value.tv_sec <= 3600;
+  bool ok =
+    entry && threw && preceding_state_restored() && before.restored() &&
+    signal_handlers_restored() && pending_timer_signal(true) &&
+    getitimer(timer_kind, &remaining) == 0 &&
+    remaining.it_value.tv_sec > 3500 && remaining.it_value.tv_sec <= 3600;
   // Consume the caller's notification while it remains blocked.
   if (pending_timer_signal(true)) {
     int signal;
@@ -719,8 +779,10 @@ unexpected_watchdog_expiration() {
 }
 
 /*! \brief Checks last-owner cleanup consumes a pending library notification.
-  @verifies PPL-SPEC-000031 Checks signal resource cleanup before returning caller ownership.
-  @verifies PPL-SPEC-000032 Checks balanced explicit finalization restores the caller handler.
+  @verifies PPL-SPEC-000031 Checks signal resource cleanup before returning
+  caller ownership.
+  @verifies PPL-SPEC-000032 Checks balanced explicit finalization restores the
+  caller handler.
 */
 /*! @verifies PPL-SPEC-000889 */
 bool
@@ -731,21 +793,23 @@ finalization_discards_library_signal() {
   sigemptyset(&one_signal);
   sigaddset(&one_signal, timer_signal);
   sigset_t old_mask;
-  if (pthread_sigmask(SIG_BLOCK, &one_signal, &old_mask) != 0)
+  if (pthread_sigmask(SIG_BLOCK, &one_signal, &old_mask) != 0) {
     return false;
+  }
   bool ok;
   {
     const Watchdog watchdog(6000, unexpected_watchdog_expiration);
-    // A blocked notification is deterministic; no real timer expiry is needed.
+    // A blocked notification is deterministic; no real timer expiry is
+    // needed.
     ok = std::raise(timer_signal) == 0 && pending_timer_signal(true);
   }
   ok = pending_timer_signal(true) && ok;
   finalize();
   sigset_t current_mask;
-  ok = pending_timer_signal(false) && signal_handlers_restored()
-    && pthread_sigmask(SIG_SETMASK, nullptr, &current_mask) == 0
-    && sigismember(&current_mask, timer_signal) == 1
-    && unexpected_expiration == 0 && preceding_rounding_restored() && ok;
+  ok = pending_timer_signal(false) && signal_handlers_restored() &&
+       pthread_sigmask(SIG_SETMASK, nullptr, &current_mask) == 0 &&
+       sigismember(&current_mask, timer_signal) == 1 &&
+       unexpected_expiration == 0 && preceding_rounding_restored() && ok;
   ok = pthread_sigmask(SIG_SETMASK, &old_mask, nullptr) == 0 && ok;
   std::printf("%s: finalization discards pending library signal\n",
               ok ? "PASS" : "FAIL");
@@ -753,18 +817,22 @@ finalization_discards_library_signal() {
 }
 #endif
 
-#if PPL_CAN_CONTROL_FPU \
-  && defined(PPL_ARM_CAN_CONTROL_FPU) && PPL_ARM_CAN_CONTROL_FPU
+#if PPL_CAN_CONTROL_FPU && defined(PPL_ARM_CAN_CONTROL_FPU) &&               \
+  PPL_ARM_CAN_CONTROL_FPU
 int
 reject_rounding_diagnostic() {
   return 1;
 }
 
 /*! \brief Forces failure after numerical setup and rounding changes.
-  @verifies PPL-SPEC-000031 Checks late first-owner failure leaves no acquired owner.
-  @verifies PPL-SPEC-000032 Checks successful retry after a rounding diagnostic failure.
-  @verifies PPL-SPEC-000033 Checks cleanup after the final thread-initialization stages.
-  @verifies PPL-SPEC-000034 Checks restoration after the rounding diagnostic changed direction.
+  @verifies PPL-SPEC-000031 Checks late first-owner failure leaves no acquired
+  owner.
+  @verifies PPL-SPEC-000032 Checks successful retry after a rounding
+  diagnostic failure.
+  @verifies PPL-SPEC-000033 Checks cleanup after the final
+  thread-initialization stages.
+  @verifies PPL-SPEC-000034 Checks restoration after the rounding diagnostic
+  changed direction.
 */
 bool
 late_rounding_failure() {
@@ -776,20 +844,19 @@ late_rounding_failure() {
   bool threw = false;
   try {
     initialize();
-  }
-  catch (const std::logic_error&) {
+  } catch (const std::logic_error&) {
     threw = true;
-  }
-  catch (...) {
+  } catch (...) {
   }
   ppl_check_function_p = saved;
-  if (!threw || !preceding_state_restored() || !before.restored()
-      || !signal_handlers_restored())
+  if (!threw || !preceding_state_restored() || !before.restored() ||
+      !signal_handlers_restored()) {
     return false;
+  }
   bool retry_threw;
-  const bool ok = attempt_library_entry(false, -1, retry_threw)
-    && !retry_threw && before.restored() && preceding_rounding_restored()
-    && signal_handlers_restored();
+  const bool ok = attempt_library_entry(false, -1, retry_threw) &&
+                  !retry_threw && before.restored() &&
+                  preceding_rounding_restored() && signal_handlers_restored();
   std::printf("%s: late rounding diagnostic failure\n", ok ? "PASS" : "FAIL");
   return ok;
 }
@@ -807,19 +874,19 @@ main() {
   // numerical operations once, then require exact storage balance for every
   // failed attempt and its subsequent successful retry.
   bool threw;
-  if (!attempt_library_entry(false, -1, threw) || threw
-      || !library_failure_retries(false) || !library_failure_retries(true)
-      || !thread_entry_failures()
+  if (!attempt_library_entry(false, -1, threw) || threw ||
+      !library_failure_retries(false) || !library_failure_retries(true) ||
+      !thread_entry_failures()
 #if defined(PPL_TEST_ROUNDING_FAILURE) && PPL_CAN_CONTROL_FPU
-      || !native_library_rounding_failures()
-      || !native_thread_rounding_failures()
+      || !native_library_rounding_failures() ||
+      !native_thread_rounding_failures()
 #endif
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
-      || !failed_entry_preserves_caller_signal()
-      || !finalization_discards_library_signal()
+      || !failed_entry_preserves_caller_signal() ||
+      !finalization_discards_library_signal()
 #endif
-#if PPL_CAN_CONTROL_FPU \
-  && defined(PPL_ARM_CAN_CONTROL_FPU) && PPL_ARM_CAN_CONTROL_FPU
+#if PPL_CAN_CONTROL_FPU && defined(PPL_ARM_CAN_CONTROL_FPU) &&               \
+  PPL_ARM_CAN_CONTROL_FPU
       || !late_rounding_failure()
 #endif
       || !restore_original_signal_handlers()) {

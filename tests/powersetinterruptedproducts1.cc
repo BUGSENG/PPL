@@ -23,11 +23,14 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 
 namespace {
+
 using Cover = Pointset_Powerset<Rational_Box>;
 
 struct Cancellation : Throwable {
   mutable unsigned throws = 0;
-  void throw_me() const override {
+
+  void
+  throw_me() const override {
     ++throws;
     throw *this;
   }
@@ -35,25 +38,27 @@ struct Cancellation : Throwable {
 
 struct Pending_Request {
   const Throwable* saved;
+
   explicit Pending_Request(const Throwable* request = nullptr)
     : saved(abandon_expensive_computations) {
     abandon_expensive_computations = request;
   }
+
   ~Pending_Request() {
     abandon_expensive_computations = saved;
   }
 };
 
 template <typename Operation>
-bool dispatched(Cancellation& request, Operation operation) {
+bool
+dispatched(Cancellation& request, Operation operation) {
   const unsigned before = request.throws;
   bool caught = false;
   {
     Pending_Request pending(&request);
     try {
       operation();
-    }
-    catch (const Cancellation&) {
+    } catch (const Cancellation&) {
       caught = true;
     }
   }
@@ -82,8 +87,9 @@ rectangle(int xmin, int xmax, int ymin, int ymax) {
 Cover
 points(const std::vector<int>& values) {
   Cover result(1, EMPTY);
-  for (int value : values)
+  for (int value : values) {
     result.add_disjunct(point(value));
+  }
   result.omega_reduce();
   return result;
 }
@@ -91,17 +97,22 @@ points(const std::vector<int>& values) {
 Cover
 exact_product(const std::vector<int>& x, const std::vector<int>& y) {
   Cover result(2, EMPTY);
-  for (int a : x)
-    for (int b : y)
+  for (int a : x) {
+    for (int b : y) {
       result.add_disjunct(rectangle(a, a, b, b));
+    }
+  }
   return result;
 }
 
-// Inspect the literal singleton union without implicitly completing reduction.
+// Inspect the literal singleton union without implicitly completing
+// reduction.
 bool
-same_singletons(const Cover& value, const std::vector<Rational_Box>& expected) {
-  if (value.size() != expected.size())
+same_singletons(const Cover& value,
+                const std::vector<Rational_Box>& expected) {
+  if (value.size() != expected.size()) {
     return false;
+  }
   std::vector<bool> seen(expected.size(), false);
   for (const auto& disjunct : value) {
     bool found = false;
@@ -112,8 +123,9 @@ same_singletons(const Cover& value, const std::vector<Rational_Box>& expected) {
         break;
       }
     }
-    if (!found)
+    if (!found) {
       return false;
+    }
   }
   return true;
 }
@@ -127,9 +139,13 @@ cartesian_product_dispatches_cancellation_and_completes_exactly() {
   Cover x = points(xs);
   const Cover y = points(ys), saved_y(y);
   const Cover exact = exact_product(xs, ys);
-  if (!dispatched(request, [&] { x.concatenate_assign(y); })
-      || !x.OK() || y != saved_y)
+  if (!dispatched(request,
+                  [&] {
+                    x.concatenate_assign(y);
+                  }) ||
+      !x.OK() || y != saved_y) {
     return false;
+  }
   // Complete from the original operands; cancellation promises no result.
   x = points(xs);
   x.concatenate_assign(y);
@@ -144,8 +160,13 @@ self_product_dispatches_cancellation_and_uses_the_original_donor() {
   const std::vector<int> values = {-5, 1, 9};
   Cover x = points(values);
   const Cover original(x), exact = exact_product(values, values);
-  if (!dispatched(request, [&] { x.concatenate_assign(x); }) || !x.OK())
+  if (!dispatched(request,
+                  [&] {
+                    x.concatenate_assign(x);
+                  }) ||
+      !x.OK()) {
     return false;
+  }
   x = original;
   x.concatenate_assign(x);
   return x == exact && x.size() == 9 && original == points(values) && x.OK();
@@ -166,10 +187,10 @@ pending_cancellation_preserves_exact_single_fibres_and_empty_products() {
     left_empty.concatenate_assign(y);
     right_empty.concatenate_assign(empty);
   }
-  return request.throws == 0 && single == expected && single.size() == 2
-    && left_empty.space_dimension() == 2 && left_empty.is_empty()
-    && right_empty.space_dimension() == 2 && right_empty.is_empty()
-    && single.OK() && left_empty.OK() && right_empty.OK();
+  return request.throws == 0 && single == expected && single.size() == 2 &&
+         left_empty.space_dimension() == 2 && left_empty.is_empty() &&
+         right_empty.space_dimension() == 2 && right_empty.is_empty() &&
+         single.OK() && left_empty.OK() && right_empty.OK();
 }
 
 /*! @verifies PPL-SPEC-001383 */
@@ -186,12 +207,17 @@ interrupted_reduction_preserves_distinct_points_in_every_order() {
       x.add_disjunct(literal.back());
     }
     const Cover original(x);
-    if (!dispatched(request, [&] { x.omega_reduce(); })
-        || !same_singletons(x, literal) || !x.OK())
+    if (!dispatched(request,
+                    [&] {
+                      x.omega_reduce();
+                    }) ||
+        !same_singletons(x, literal) || !x.OK()) {
       return false;
+    }
     x.omega_reduce();
-    if (x != original || !same_singletons(x, literal) || !x.OK())
+    if (x != original || !same_singletons(x, literal) || !x.OK()) {
       return false;
+    }
   } while (std::next_permutation(values.begin(), values.end()));
   return request.throws == 6;
 }
@@ -204,18 +230,25 @@ interrupted_reduction_preserves_coordinate_correlations() {
   std::vector<unsigned> order = {0, 1, 2};
   const std::vector<int> x = {-2, 0, 4}, y = {0, 4, 6};
   std::vector<Rational_Box> literal;
-  for (unsigned i : order)
+  for (unsigned i : order) {
     literal.push_back(rectangle(x[i], x[i], y[i], y[i]));
+  }
   do {
     Cover value(2, EMPTY);
-    for (unsigned i : order)
+    for (unsigned i : order) {
       value.add_disjunct(literal[i]);
-    if (!dispatched(request, [&] { value.omega_reduce(); })
-        || !same_singletons(value, literal) || !value.OK())
+    }
+    if (!dispatched(request,
+                    [&] {
+                      value.omega_reduce();
+                    }) ||
+        !same_singletons(value, literal) || !value.OK()) {
       return false;
+    }
     value.omega_reduce();
-    if (!same_singletons(value, literal) || !value.OK())
+    if (!same_singletons(value, literal) || !value.OK()) {
       return false;
+    }
   } while (std::next_permutation(order.begin(), order.end()));
   return request.throws == 6;
 }
@@ -232,9 +265,13 @@ interrupted_reduction_preserves_extrema_in_a_longer_union() {
     literal.push_back(rectangle(x[i], x[i], y[i], y[i]));
     value.add_disjunct(literal.back());
   }
-  if (!dispatched(request, [&] { value.omega_reduce(); })
-      || !same_singletons(value, literal) || !value.OK())
+  if (!dispatched(request,
+                  [&] {
+                    value.omega_reduce();
+                  }) ||
+      !same_singletons(value, literal) || !value.OK()) {
     return false;
+  }
   value.omega_reduce();
   return same_singletons(value, literal) && value.OK();
 }
@@ -250,8 +287,13 @@ containment_reduction_can_be_interrupted_before_completion() {
   nested.add_disjunct(rectangle(-2, 4, -3, 6));
   nested.add_disjunct(rectangle(-1, 2, 0, 5));
   const Cover expected(rectangle(-2, 4, -3, 6));
-  if (!dispatched(request, [&] { nested.omega_reduce(); }) || !nested.OK())
+  if (!dispatched(request,
+                  [&] {
+                    nested.omega_reduce();
+                  }) ||
+      !nested.OK()) {
     return false;
+  }
   nested.omega_reduce();
   Cover empty(2, EMPTY);
   empty.add_disjunct(Rational_Box(2, EMPTY));
@@ -259,9 +301,9 @@ containment_reduction_can_be_interrupted_before_completion() {
     Pending_Request pending(&request);
     empty.omega_reduce();
   }
-  return request.throws == 1 && nested == expected && nested.size() == 1
-    && empty.is_empty() && empty.space_dimension() == 2
-    && nested.OK() && empty.OK();
+  return request.throws == 1 && nested == expected && nested.size() == 1 &&
+         empty.is_empty() && empty.space_dimension() == 2 && nested.OK() &&
+         empty.OK();
 }
 
 /*! @verifies PPL-SPEC-001383 */
@@ -270,20 +312,26 @@ completed_reduction_is_stable_and_leaves_independent_copies_unchanged() {
   Pending_Request restore;
   Cancellation request;
   Cover x(1, EMPTY);
-  for (int value : {5, 0, 10})
+  for (int value : {5, 0, 10}) {
     x.add_disjunct(point(value));
+  }
   const Cover saved(x), expected = points({0, 5, 10});
-  if (!dispatched(request, [&] { x.omega_reduce(); }) || !x.OK())
+  if (!dispatched(request,
+                  [&] {
+                    x.omega_reduce();
+                  }) ||
+      !x.OK()) {
     return false;
+  }
   x.omega_reduce();
   const memory_size_type bytes = x.total_memory_in_bytes();
   {
     Pending_Request pending(&request);
     x.omega_reduce();
   }
-  return request.throws == 1 && x == expected
-    && x.total_memory_in_bytes() == bytes && saved == expected
-    && saved.size() == 3 && x.OK() && saved.OK();
+  return request.throws == 1 && x == expected &&
+         x.total_memory_in_bytes() == bytes && saved == expected &&
+         saved.size() == 3 && x.OK() && saved.OK();
 }
 
 /*! @verifies PPL-SPEC-001383 */
@@ -301,21 +349,23 @@ pending_cancellation_preserves_zero_dimensional_and_single_disjuncts() {
     zero.omega_reduce();
     single.omega_reduce();
   }
-  return request.throws == 0 && zero.space_dimension() == 0
-    && zero.size() == 1 && zero.is_universe()
-    && single == expected_single && single.size() == 1
-    && zero.OK() && single.OK();
+  return request.throws == 0 && zero.space_dimension() == 0 &&
+         zero.size() == 1 && zero.is_universe() &&
+         single == expected_single && single.size() == 1 && zero.OK() &&
+         single.OK();
 }
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(cartesian_product_dispatches_cancellation_and_completes_exactly);
-  DO_TEST(self_product_dispatches_cancellation_and_uses_the_original_donor);
-  DO_TEST(pending_cancellation_preserves_exact_single_fibres_and_empty_products);
-  DO_TEST(interrupted_reduction_preserves_distinct_points_in_every_order);
-  DO_TEST(interrupted_reduction_preserves_coordinate_correlations);
-  DO_TEST(interrupted_reduction_preserves_extrema_in_a_longer_union);
-  DO_TEST(containment_reduction_can_be_interrupted_before_completion);
-  DO_TEST(completed_reduction_is_stable_and_leaves_independent_copies_unchanged);
-  DO_TEST(pending_cancellation_preserves_zero_dimensional_and_single_disjuncts);
+DO_TEST(cartesian_product_dispatches_cancellation_and_completes_exactly);
+DO_TEST(self_product_dispatches_cancellation_and_uses_the_original_donor);
+DO_TEST(
+  pending_cancellation_preserves_exact_single_fibres_and_empty_products);
+DO_TEST(interrupted_reduction_preserves_distinct_points_in_every_order);
+DO_TEST(interrupted_reduction_preserves_coordinate_correlations);
+DO_TEST(interrupted_reduction_preserves_extrema_in_a_longer_union);
+DO_TEST(containment_reduction_can_be_interrupted_before_completion);
+DO_TEST(
+  completed_reduction_is_stable_and_leaves_independent_copies_unchanged);
+DO_TEST(pending_cancellation_preserves_zero_dimensional_and_single_disjuncts);
 END_MAIN

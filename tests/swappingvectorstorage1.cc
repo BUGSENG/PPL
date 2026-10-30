@@ -30,19 +30,22 @@ Dense_Row
 make_row(std::initializer_list<int> values) {
   Dense_Row result(values.size());
   dimension_type i = 0;
-  for (int value : values)
+  for (int value : values) {
     result[i++] = value;
+  }
   return result;
 }
 
 bool
 matches(const Dense_Row& row, std::initializer_list<int> expected) {
-  if (!row.OK() || row.size() != expected.size())
+  if (!row.OK() || row.size() != expected.size()) {
     return false;
+  }
   dimension_type i = 0;
   for (int value : expected) {
-    if (row[i++] != value)
+    if (row[i++] != value) {
       return false;
+    }
   }
   return true;
 }
@@ -50,12 +53,14 @@ matches(const Dense_Row& row, std::initializer_list<int> expected) {
 bool
 matches(const Rows& rows,
         std::initializer_list<std::initializer_list<int>> expected) {
-  if (rows.size() != expected.size())
+  if (rows.size() != expected.size()) {
     return false;
+  }
   Rows::const_iterator cursor = rows.begin();
   for (const auto& row : expected) {
-    if (cursor == rows.end() || !matches(*cursor, row))
+    if (cursor == rows.end() || !matches(*cursor, row)) {
       return false;
+    }
     ++cursor;
   }
   return cursor == rows.end();
@@ -66,26 +71,30 @@ fill_construction_and_const_back_keep_independent_rows() {
   Dense_Row donor = make_row({-7, 0, 11});
   Rows empty(0, donor);
   Rows rows(3, donor);
-  if (!empty.empty()
-      || !matches(rows, {{-7, 0, 11}, {-7, 0, 11}, {-7, 0, 11}}))
+  if (!empty.empty() ||
+      !matches(rows, {{-7, 0, 11}, {-7, 0, 11}, {-7, 0, 11}})) {
     return false;
+  }
 
   // The fill donor is a live object external to this vector throughout.
   donor[0] = 19;
-  if (!matches(donor, {19, 0, 11})
-      || !matches(rows, {{-7, 0, 11}, {-7, 0, 11}, {-7, 0, 11}}))
+  if (!matches(donor, {19, 0, 11}) ||
+      !matches(rows, {{-7, 0, 11}, {-7, 0, 11}, {-7, 0, 11}})) {
     return false;
+  }
   {
     const Rows& readable = rows;
     const Dense_Row& borrowed = readable.back();
-    if (&borrowed != &readable[2] || &rows.back() != &rows[2])
+    if (&borrowed != &readable[2] || &rows.back() != &rows[2]) {
       return false;
+    }
     rows.back()[1] = -23;
-    if (!matches(borrowed, {-7, -23, 11}))
+    if (!matches(borrowed, {-7, -23, 11})) {
       return false;
+    }
   }
-  return matches(rows, {{-7, 0, 11}, {-7, 0, 11}, {-7, -23, 11}})
-    && matches(donor, {19, 0, 11});
+  return matches(rows, {{-7, 0, 11}, {-7, 0, 11}, {-7, -23, 11}}) &&
+         matches(donor, {19, 0, 11});
 }
 
 bool
@@ -97,31 +106,43 @@ external_fill_resize_preserves_prefix_and_fills_only_new_rows() {
   rows[0][0] = -2;
   rows[0][1] = 7;
   rows.resize(7, grown);
-  if (!matches(rows, {{-2, 7}, {3, 5}, {-4, 6, 9}, {-4, 6, 9},
-                     {-4, 6, 9}, {-4, 6, 9}, {-4, 6, 9}}))
+  if (!matches(rows, {{-2, 7},
+                      {3, 5},
+                      {-4, 6, 9},
+                      {-4, 6, 9},
+                      {-4, 6, 9},
+                      {-4, 6, 9},
+                      {-4, 6, 9}})) {
     return false;
+  }
 
   grown[1] = 41;
   rows.resize(3, regrown);
-  if (!matches(rows, {{-2, 7}, {3, 5}, {-4, 6, 9}}))
+  if (!matches(rows, {{-2, 7}, {3, 5}, {-4, 6, 9}})) {
     return false;
+  }
   rows.resize(6, regrown);
-  if (!matches(rows, {{-2, 7}, {3, 5}, {-4, 6, 9}, {8, -3, 1},
-                     {8, -3, 1}, {8, -3, 1}}))
+  if (!matches(
+        rows,
+        {{-2, 7}, {3, 5}, {-4, 6, 9}, {8, -3, 1}, {8, -3, 1}, {8, -3, 1}})) {
     return false;
+  }
   regrown[0] = 29;
   rows.resize(6, regrown);
-  if (!matches(rows, {{-2, 7}, {3, 5}, {-4, 6, 9}, {8, -3, 1},
-                     {8, -3, 1}, {8, -3, 1}}))
+  if (!matches(
+        rows,
+        {{-2, 7}, {3, 5}, {-4, 6, 9}, {8, -3, 1}, {8, -3, 1}, {8, -3, 1}})) {
     return false;
+  }
 
   rows.resize(0, regrown);
-  if (!rows.empty())
+  if (!rows.empty()) {
     return false;
+  }
   rows.resize(2, regrown);
-  return matches(rows, {{29, -3, 1}, {29, -3, 1}})
-    && matches(initial, {3, 5}) && matches(grown, {-4, 41, 9})
-    && matches(regrown, {29, -3, 1});
+  return matches(rows, {{29, -3, 1}, {29, -3, 1}}) &&
+         matches(initial, {3, 5}) && matches(grown, {-4, 41, 9}) &&
+         matches(regrown, {29, -3, 1});
 }
 
 bool
@@ -133,29 +154,31 @@ owned_copies_assignment_and_swaps_preserve_distinct_snapshots() {
   Rows copied(original);
   Rows assigned;
   assigned = original;
-  if (!matches(copied, {{2, -5}, {13, -5}, {2, -17}})
-      || !matches(assigned, {{2, -5}, {13, -5}, {2, -17}}))
+  if (!matches(copied, {{2, -5}, {13, -5}, {2, -17}}) ||
+      !matches(assigned, {{2, -5}, {13, -5}, {2, -17}})) {
     return false;
+  }
 
   original[0][0] = 31;
   copied.back()[1] = 47;
   assigned[1][1] = -53;
-  if (!matches(original, {{31, -5}, {13, -5}, {2, -17}})
-      || !matches(copied, {{2, -5}, {13, -5}, {2, 47}})
-      || !matches(assigned, {{2, -5}, {13, -53}, {2, -17}}))
+  if (!matches(original, {{31, -5}, {13, -5}, {2, -17}}) ||
+      !matches(copied, {{2, -5}, {13, -5}, {2, 47}}) ||
+      !matches(assigned, {{2, -5}, {13, -53}, {2, -17}})) {
     return false;
+  }
 
   Rows other;
   other.m_swap(copied);
-  if (!copied.empty()
-      || !matches(other, {{2, -5}, {13, -5}, {2, 47}}))
+  if (!copied.empty() || !matches(other, {{2, -5}, {13, -5}, {2, 47}})) {
     return false;
+  }
   using std::swap;
   swap(other, assigned);
-  return matches(other, {{2, -5}, {13, -53}, {2, -17}})
-    && matches(assigned, {{2, -5}, {13, -5}, {2, 47}})
-    && matches(original, {{31, -5}, {13, -5}, {2, -17}})
-    && matches(donor, {2, -5});
+  return matches(other, {{2, -5}, {13, -53}, {2, -17}}) &&
+         matches(assigned, {{2, -5}, {13, -5}, {2, 47}}) &&
+         matches(original, {{31, -5}, {13, -5}, {2, -17}}) &&
+         matches(donor, {2, -5});
 }
 
 bool
@@ -166,45 +189,49 @@ range_erase_keeps_literal_order_across_prefix_middle_and_tail() {
     rows.push_back(external);
   }
   {
-    const Rows::iterator result
-      = rows.erase(rows.begin(), rows.begin() + 2);
-    if (result != rows.begin() || !matches(*result, {30, -30})
-        || !matches(rows, {{30, -30}, {40, -40}, {50, -50},
-                          {60, -60}, {70, -70}}))
+    const Rows::iterator result = rows.erase(rows.begin(), rows.begin() + 2);
+    if (result != rows.begin() || !matches(*result, {30, -30}) ||
+        !matches(rows,
+                 {{30, -30}, {40, -40}, {50, -50}, {60, -60}, {70, -70}})) {
       return false;
+    }
   }
   {
-    const Rows::iterator result
-      = rows.erase(rows.begin() + 1, rows.begin() + 3);
-    if (result != rows.begin() + 1 || !matches(*result, {60, -60})
-        || !matches(rows, {{30, -30}, {60, -60}, {70, -70}}))
+    const Rows::iterator result =
+      rows.erase(rows.begin() + 1, rows.begin() + 3);
+    if (result != rows.begin() + 1 || !matches(*result, {60, -60}) ||
+        !matches(rows, {{30, -30}, {60, -60}, {70, -70}})) {
       return false;
+    }
   }
   rows.erase(rows.begin() + 2, rows.end());
-  if (!matches(rows, {{30, -30}, {60, -60}}))
+  if (!matches(rows, {{30, -30}, {60, -60}})) {
     return false;
+  }
   {
-    const Rows::iterator result
-      = rows.erase(rows.begin() + 1, rows.begin() + 1);
-    if (result != rows.begin() + 1 || !matches(*result, {60, -60})
-        || !matches(rows, {{30, -30}, {60, -60}}))
+    const Rows::iterator result =
+      rows.erase(rows.begin() + 1, rows.begin() + 1);
+    if (result != rows.begin() + 1 || !matches(*result, {60, -60}) ||
+        !matches(rows, {{30, -30}, {60, -60}})) {
       return false;
+    }
   }
   rows.erase(rows.begin(), rows.end());
-  if (!rows.empty())
+  if (!rows.empty()) {
     return false;
+  }
 
   Dense_Row refill = make_row({-11, 13, -17});
   rows.resize(2, refill);
-  return matches(rows, {{-11, 13, -17}, {-11, 13, -17}})
-    && matches(refill, {-11, 13, -17});
+  return matches(rows, {{-11, 13, -17}, {-11, 13, -17}}) &&
+         matches(refill, {-11, 13, -17});
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(fill_construction_and_const_back_keep_independent_rows);
-  DO_TEST(external_fill_resize_preserves_prefix_and_fills_only_new_rows);
-  DO_TEST(owned_copies_assignment_and_swaps_preserve_distinct_snapshots);
-  DO_TEST(range_erase_keeps_literal_order_across_prefix_middle_and_tail);
+DO_TEST(fill_construction_and_const_back_keep_independent_rows);
+DO_TEST(external_fill_resize_preserves_prefix_and_fills_only_new_rows);
+DO_TEST(owned_copies_assignment_and_swaps_preserve_distinct_snapshots);
+DO_TEST(range_erase_keeps_literal_order_across_prefix_middle_and_tail);
 END_MAIN

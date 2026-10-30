@@ -19,7 +19,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #include "ppl_test.hh"
 
 #include <stdexcept>
@@ -45,23 +44,20 @@ rejects_without_changing_receiver(Action action) {
   bool ok = true;
   for (bool empty : {false, true}) {
     Shape receiver = empty ? Shape(2, EMPTY) : Shape(frame);
-    const C_Polyhedron expected = empty
-      ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
+    const C_Polyhedron expected =
+      empty ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
     bool rejected = false;
     try {
       action(receiver);
-    }
-    catch (const Exception&) {
+    } catch (const Exception&) {
       rejected = true;
-    }
-    catch (const std::exception& e) {
+    } catch (const std::exception& e) {
       nout << "unexpected exception: " << e.what() << '\n';
-    }
-    catch (...) {
+    } catch (...) {
       nout << "unexpected non-standard exception\n";
     }
-    const bool unchanged = receiver.space_dimension() == 2
-      && receiver.OK() && C_Polyhedron(receiver) == expected;
+    const bool unchanged = receiver.space_dimension() == 2 && receiver.OK() &&
+                           C_Polyhedron(receiver) == expected;
     if (!rejected || !unchanged) {
       nout << "empty=" << empty << ", rejected=" << rejected
            << ", unchanged=" << unchanged << '\n';
@@ -76,7 +72,9 @@ refinement_rejects_outside_constraint() {
   const Constraint constraint(outside >= 0);
   const Constraint original(constraint);
   const bool rejected = rejects_without_changing_receiver<TOctagonal_Shape>(
-    [&](TOctagonal_Shape& receiver) { receiver.refine_with_constraint(constraint); });
+    [&](TOctagonal_Shape& receiver) {
+      receiver.refine_with_constraint(constraint);
+    });
   return rejected && constraint.is_equal_to(original);
 }
 
@@ -87,7 +85,9 @@ refinement_rejects_outside_constraint_system() {
   constraints.insert(outside >= 0);
   const Constraint_System original(constraints);
   const bool rejected = rejects_without_changing_receiver<TOctagonal_Shape>(
-    [&](TOctagonal_Shape& receiver) { receiver.refine_with_constraints(constraints); });
+    [&](TOctagonal_Shape& receiver) {
+      receiver.refine_with_constraints(constraints);
+    });
   return rejected && constraints == original;
 }
 
@@ -96,7 +96,9 @@ refinement_rejects_outside_congruence() {
   const Congruence congruence((outside %= 1) / 2);
   const Congruence original(congruence);
   const bool rejected = rejects_without_changing_receiver<TOctagonal_Shape>(
-    [&](TOctagonal_Shape& receiver) { receiver.refine_with_congruence(congruence); });
+    [&](TOctagonal_Shape& receiver) {
+      receiver.refine_with_congruence(congruence);
+    });
   return rejected && congruence == original;
 }
 
@@ -107,7 +109,9 @@ refinement_rejects_outside_congruence_system() {
   congruences.insert((outside %= 1) / 2);
   const Congruence_System original(congruences);
   const bool rejected = rejects_without_changing_receiver<TOctagonal_Shape>(
-    [&](TOctagonal_Shape& receiver) { receiver.refine_with_congruences(congruences); });
+    [&](TOctagonal_Shape& receiver) {
+      receiver.refine_with_congruences(congruences);
+    });
   return rejected && congruences == original;
 }
 
@@ -117,7 +121,8 @@ generalized_image_rejects_outside_target() {
   const Linear_Expression original(expression);
   const bool rejected = rejects_without_changing_receiver<TOctagonal_Shape>(
     [&](TOctagonal_Shape& receiver) {
-      receiver.generalized_affine_image(outside, LESS_OR_EQUAL, expression, 1);
+      receiver.generalized_affine_image(outside, LESS_OR_EQUAL, expression,
+                                        1);
     });
   return rejected && expression.is_equal_to(original);
 }
@@ -134,20 +139,21 @@ integer_exact_join_rejects_mismatched_dimensions() {
   const C_Polyhedron original(donor);
   const bool rejected = rejects_without_changing_receiver<Integer_Shape>(
     [&](Integer_Shape& receiver) {
-      (void) receiver.integer_upper_bound_assign_if_exact(donor);
+      (void)receiver.integer_upper_bound_assign_if_exact(donor);
     });
-  return rejected && donor.space_dimension() == 3 && donor.OK()
-    && C_Polyhedron(donor) == original;
+  return rejected && donor.space_dimension() == 3 && donor.OK() &&
+         C_Polyhedron(donor) == original;
 }
-
 
 bool
 oversized_expansion_throws_length_error() {
   // The existing variable is valid.  With n=2 and m=M=max_space_dimension(),
   // m>M-n holds before any new dimensions can be allocated.
-  return rejects_without_changing_receiver<TOctagonal_Shape, std::length_error>(
+  return rejects_without_changing_receiver<TOctagonal_Shape,
+                                           std::length_error>(
     [](TOctagonal_Shape& receiver) {
-      receiver.expand_space_dimension(A, TOctagonal_Shape::max_space_dimension());
+      receiver.expand_space_dimension(
+        A, TOctagonal_Shape::max_space_dimension());
     });
 }
 
@@ -159,33 +165,34 @@ zero_expansion_preserves_bounded_and_empty_receivers() {
   frame.insert(B >= 1);
   frame.insert(B <= 4);
   for (bool empty : {false, true}) {
-    TOctagonal_Shape receiver = empty ? TOctagonal_Shape(2, EMPTY) : TOctagonal_Shape(frame);
-    const C_Polyhedron expected = empty
-      ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
+    TOctagonal_Shape receiver =
+      empty ? TOctagonal_Shape(2, EMPTY) : TOctagonal_Shape(frame);
+    const C_Polyhedron expected =
+      empty ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
     receiver.expand_space_dimension(B, 0);
-    if (receiver.space_dimension() != 2 || !receiver.OK()
-        || C_Polyhedron(receiver) != expected) {
+    if (receiver.space_dimension() != 2 || !receiver.OK() ||
+        C_Polyhedron(receiver) != expected) {
       return false;
     }
   }
   return true;
 }
 
-
 // All dimensions and denominators are valid. These actions reach the
 // separate documented disequality check rather than an earlier guard.
 bool
 generalized_variable_image_rejects_disequality() {
-  const Linear_Expression expression(A-B+1);
+  const Linear_Expression expression(A - B + 1);
   const Linear_Expression original(expression);
   bool ok = true;
   for (Variable target : {A, B}) {
     for (int denominator : {-3, -1, 1, 3}) {
       ok = rejects_without_changing_receiver<TOctagonal_Shape>(
-        [&](TOctagonal_Shape& receiver) {
-          receiver.generalized_affine_image(target, NOT_EQUAL, expression,
-                                             denominator);
-        }) && ok;
+             [&](TOctagonal_Shape& receiver) {
+               receiver.generalized_affine_image(target, NOT_EQUAL,
+                                                 expression, denominator);
+             }) &&
+           ok;
     }
   }
   return expression.is_equal_to(original) && ok;
@@ -193,7 +200,7 @@ generalized_variable_image_rejects_disequality() {
 
 bool
 generalized_expression_image_rejects_disequality() {
-  const Linear_Expression lhs(A+B), rhs(A-B+1);
+  const Linear_Expression lhs(A + B), rhs(A - B + 1);
   const Linear_Expression original_lhs(lhs), original_rhs(rhs);
   const bool ok = rejects_without_changing_receiver<TOctagonal_Shape>(
     [&](TOctagonal_Shape& receiver) {
@@ -204,7 +211,7 @@ generalized_expression_image_rejects_disequality() {
 
 bool
 generalized_expression_preimage_rejects_disequality() {
-  const Linear_Expression lhs(A+B), rhs(A-B+1);
+  const Linear_Expression lhs(A + B), rhs(A - B + 1);
   const Linear_Expression original_lhs(lhs), original_rhs(rhs);
   const bool ok = rejects_without_changing_receiver<TOctagonal_Shape>(
     [&](TOctagonal_Shape& receiver) {
@@ -216,15 +223,15 @@ generalized_expression_preimage_rejects_disequality() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(refinement_rejects_outside_constraint);
-  DO_TEST(refinement_rejects_outside_constraint_system);
-  DO_TEST(refinement_rejects_outside_congruence);
-  DO_TEST(refinement_rejects_outside_congruence_system);
-  DO_TEST(generalized_image_rejects_outside_target);
-  DO_TEST(integer_exact_join_rejects_mismatched_dimensions);
-  DO_TEST(oversized_expansion_throws_length_error);
-  DO_TEST(zero_expansion_preserves_bounded_and_empty_receivers);
-  DO_TEST(generalized_variable_image_rejects_disequality);
-  DO_TEST(generalized_expression_image_rejects_disequality);
-  DO_TEST(generalized_expression_preimage_rejects_disequality);
+DO_TEST(refinement_rejects_outside_constraint);
+DO_TEST(refinement_rejects_outside_constraint_system);
+DO_TEST(refinement_rejects_outside_congruence);
+DO_TEST(refinement_rejects_outside_congruence_system);
+DO_TEST(generalized_image_rejects_outside_target);
+DO_TEST(integer_exact_join_rejects_mismatched_dimensions);
+DO_TEST(oversized_expansion_throws_length_error);
+DO_TEST(zero_expansion_preserves_bounded_and_empty_receivers);
+DO_TEST(generalized_variable_image_rejects_disequality);
+DO_TEST(generalized_expression_image_rejects_disequality);
+DO_TEST(generalized_expression_preimage_rejects_disequality);
 END_MAIN

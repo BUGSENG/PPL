@@ -30,7 +30,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include <utility>
 
 namespace Parma_Polyhedra_Library {
+
 namespace Implementation {
+
 namespace Shape_Conversion_Support {
 
 /*! \brief Certifies lossless embedding of finite source bounds.
@@ -46,11 +48,10 @@ namespace Shape_Conversion_Support {
 */
 template <typename To, typename From>
 struct Lossless_Embedding {
-  static constexpr bool value
-    = std::numeric_limits<To>::is_exact
-      && !std::numeric_limits<To>::is_bounded
-      && (!std::numeric_limits<To>::is_integer
-          || std::numeric_limits<From>::is_integer);
+  static constexpr bool value = std::numeric_limits<To>::is_exact &&
+                                !std::numeric_limits<To>::is_bounded &&
+                                (!std::numeric_limits<To>::is_integer ||
+                                 std::numeric_limits<From>::is_integer);
 };
 
 /*! \brief Also admits a proved finite floating embedding for BD unary bounds.
@@ -64,12 +65,14 @@ struct Lossless_Embedding {
 */
 template <typename To, typename From>
 struct Lossless_BD_Embedding {
-  using Raw_From = std::remove_cvref_t<decltype
-    (Native_Checked_From_Wrapper<From>::raw_value(std::declval<const From&>()))>;
-  static constexpr bool value = Lossless_Embedding<To, From>::value
-    || (std::is_floating_point<To>::value
-        && std::is_floating_point<Raw_From>::value
-        && Checked::Safe_Conversion<To, Raw_From>::value);
+  using Raw_From =
+    std::remove_cvref_t<decltype(Native_Checked_From_Wrapper<From>::raw_value(
+      std::declval<const From&>()))>;
+  static constexpr bool value =
+    Lossless_Embedding<To, From>::value ||
+    (std::is_floating_point<To>::value &&
+     std::is_floating_point<Raw_From>::value &&
+     Checked::Safe_Conversion<To, Raw_From>::value);
 };
 
 /*! \brief Computes exact signed supports of a minimized grid affine space.
@@ -119,7 +122,8 @@ public:
 
   /*! @satisfies PPL-SPEC-001075
       @satisfies PPL-SPEC-001165 */
-  bool empty() const {
+  bool
+  empty() const {
     return generators.empty();
   }
 
@@ -133,8 +137,9 @@ public:
       @satisfies PPL-SPEC-001075
       @satisfies PPL-SPEC-001165
   */
-  bool bound(dimension_type i, int si, dimension_type j, int sj,
-             mpq_class& result) const {
+  bool
+  bound(dimension_type i, int si, dimension_type j, int sj,
+        mpq_class& result) const {
     PPL_ASSERT(!empty() && i <= dimension && j <= dimension);
     auto direction = generators.begin();
     for (++direction; direction != generators.end(); ++direction) {
@@ -143,13 +148,11 @@ public:
         if (j < dimension && g.coefficient(Variable(j)) != 0) {
           return false;
         }
-      }
-      else if (j == dimension) {
+      } else if (j == dimension) {
         if (g.coefficient(Variable(i)) != 0) {
           return false;
         }
-      }
-      else {
+      } else {
         const auto& a = g.coefficient(Variable(i));
         const auto& b = g.coefficient(Variable(j));
         if (si == sj ? !is_additive_inverse(a, b) : a != b) {
@@ -164,8 +167,7 @@ public:
     if (j < dimension) {
       if (sj > 0) {
         result += point[j];
-      }
-      else {
+      } else {
         result -= point[j];
       }
     }
@@ -184,9 +186,9 @@ public:
 template <typename Interval>
 class Box_Support {
 public:
-  using value_type = std::conditional_t
-    <std::numeric_limits<typename Interval::boundary_type>::is_integer,
-     mpz_class, mpq_class>;
+  using value_type = std::conditional_t<
+    std::numeric_limits<typename Interval::boundary_type>::is_integer,
+    mpz_class, mpq_class>;
 
 private:
   dimension_type dimension;
@@ -235,7 +237,8 @@ public:
       @satisfies PPL-SPEC-001074
       @satisfies PPL-SPEC-001164
   */
-  bool has_finite_bound() const {
+  bool
+  has_finite_bound() const {
     return !lower.empty();
   }
 
@@ -249,8 +252,9 @@ public:
       @satisfies PPL-SPEC-001074
       @satisfies PPL-SPEC-001164
   */
-  bool bound(dimension_type i, int si, dimension_type j, int sj,
-             value_type& result) const {
+  bool
+  bound(dimension_type i, int si, dimension_type j, int sj,
+        value_type& result) const {
     result = 0;
     for (unsigned term = 0; term < 2; ++term) {
       const dimension_type k = term == 0 ? i : j;
@@ -263,8 +267,7 @@ public:
           return false;
         }
         result += upper[k];
-      }
-      else {
+      } else {
         if (!finite_lower[k]) {
           return false;
         }
@@ -278,9 +281,9 @@ public:
 /*! \brief Installs outward-rounded exact supported difference bounds.
     \param matrix A universe-initialized native DB matrix of dimension+1 rows.
     \param dimension The coordinate dimension, validated by its owning shape.
-    \param support Supplies exact finite support or false for an unbounded normal.
-    Diagonal +infinity storage is retained. Native numerical/rounding and
-    resource prerequisites apply. Each installed value is the least native
+    \param support Supplies exact finite support or false for an unbounded
+   normal. Diagonal +infinity storage is retained. Native numerical/rounding
+   and resource prerequisites apply. Each installed value is the least native
     upper bound of its exact support. Any sound native closure candidate
     is another representable upper bound, so cannot improve that value.
     The caller may certify closure after installing all supported normals.
@@ -288,14 +291,14 @@ public:
     @satisfies PPL-SPEC-001075
 */
 template <typename Matrix, typename Support>
-void assign_bd_bounds(Matrix& matrix, dimension_type dimension,
-                      const Support& support) {
+void
+assign_bd_bounds(Matrix& matrix, dimension_type dimension,
+                 const Support& support) {
   PPL_DIRTY_TEMP(typename Support::value_type, exact);
   for (dimension_type i = 0; i <= dimension; ++i) {
     for (dimension_type j = 0; j <= dimension; ++j) {
-      if (i != j
-          && support.bound(i == 0 ? dimension : i - 1, -1,
-                           j == 0 ? dimension : j - 1, 1, exact)) {
+      if (i != j && support.bound(i == 0 ? dimension : i - 1, -1,
+                                  j == 0 ? dimension : j - 1, 1, exact)) {
         assign_r(matrix[i][j], exact, ROUND_UP);
       }
     }
@@ -305,8 +308,8 @@ void assign_bd_bounds(Matrix& matrix, dimension_type dimension,
 /*! \brief Installs outward-rounded exact signed octagonal supports.
     \param matrix A universe-initialized coherent octagonal matrix.
     \param dimension The validated coordinate dimension.
-    \param support Supplies exact finite support or false for an unbounded normal.
-    Unary entries use the exact doubled source support before rounding.
+    \param support Supplies exact finite support or false for an unbounded
+   normal. Unary entries use the exact doubled source support before rounding.
     Native numerical/rounding and resource prerequisites apply. Every
     entry is the least native upper bound of its exact support. A sound
     path or half-sum candidate is another representable upper bound, so
@@ -316,14 +319,14 @@ void assign_bd_bounds(Matrix& matrix, dimension_type dimension,
     @satisfies PPL-SPEC-001165
 */
 template <typename Matrix, typename Support>
-void assign_octagonal_bounds(Matrix& matrix, dimension_type dimension,
-                             const Support& support) {
+void
+assign_octagonal_bounds(Matrix& matrix, dimension_type dimension,
+                        const Support& support) {
   PPL_DIRTY_TEMP(typename Support::value_type, exact);
   for (dimension_type i = 0; i < 2 * dimension; ++i) {
     for (dimension_type j = 0; j < matrix.row_size(i); ++j) {
-      if (i != j
-          && support.bound(i / 2, i % 2 != 0 ? 1 : -1,
-                           j / 2, j % 2 != 0 ? -1 : 1, exact)) {
+      if (i != j && support.bound(i / 2, i % 2 != 0 ? 1 : -1, j / 2,
+                                  j % 2 != 0 ? -1 : 1, exact)) {
         assign_r(matrix[i][j], exact, ROUND_UP);
       }
     }

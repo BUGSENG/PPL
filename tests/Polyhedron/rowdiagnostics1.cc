@@ -28,11 +28,11 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 class Diagnostic_Capture {
-  std::streambuf *previous;
+  std::streambuf* previous;
 
 public:
-  explicit Diagnostic_Capture(std::ostream &destination)
-      : previous(std::cerr.rdbuf(destination.rdbuf())) {
+  explicit Diagnostic_Capture(std::ostream& destination)
+    : previous(std::cerr.rdbuf(destination.rdbuf())) {
   }
 
   ~Diagnostic_Capture() {
@@ -41,7 +41,7 @@ public:
 };
 
 std::string
-size_diagnostic(const char *name, dimension_type actual,
+size_diagnostic(const char* name, dimension_type actual,
                 dimension_type claimed) {
   std::ostringstream expected;
 #ifndef NDEBUG
@@ -58,8 +58,8 @@ size_diagnostic(const char *name, dimension_type actual,
 }
 
 bool
-dense_values(const Dense_Row &row, dimension_type capacity,
-             const std::vector<int> &literal) {
+dense_values(const Dense_Row& row, dimension_type capacity,
+             const std::vector<int>& literal) {
   if (row.size() != literal.size() || !row.OK()) {
     return false;
   }
@@ -75,12 +75,12 @@ dense_values(const Dense_Row &row, dimension_type capacity,
 }
 
 bool
-dense_query(const Dense_Row &row, dimension_type capacity,
-            const std::vector<int> &literal, dimension_type claimed) {
+dense_query(const Dense_Row& row, dimension_type capacity,
+            const std::vector<int>& literal, dimension_type claimed) {
   if (!dense_values(row, capacity, literal)) {
     return false;
   }
-  const Coefficient *const first = literal.empty() ? nullptr : &row[0];
+  const Coefficient* const first = literal.empty() ? nullptr : &row[0];
   const memory_size_type bytes = row.external_memory_in_bytes();
   std::ostringstream diagnostic;
   bool accepted;
@@ -91,15 +91,15 @@ dense_query(const Dense_Row &row, dimension_type capacity,
   const bool expected = claimed == literal.size();
   return accepted == expected &&
          diagnostic.str() ==
-             size_diagnostic("Dense_Row", literal.size(), claimed) &&
+           size_diagnostic("Dense_Row", literal.size(), claimed) &&
          dense_values(row, capacity, literal) &&
          row.external_memory_in_bytes() == bytes &&
          (literal.empty() || &row[0] == first);
 }
 
 bool
-dense_queries(const Dense_Row &row, dimension_type capacity,
-              const std::vector<int> &literal) {
+dense_queries(const Dense_Row& row, dimension_type capacity,
+              const std::vector<int>& literal) {
   return dense_query(row, capacity, literal, literal.size()) &&
          dense_query(row, capacity, literal, literal.size() + 1) &&
          dense_query(row, capacity, literal, literal.empty() ? 9 : 0);
@@ -155,8 +155,8 @@ struct Entry {
 };
 
 bool
-checked_values(const Checked_Row &row, dimension_type capacity,
-               const std::vector<Entry> &literal) {
+checked_values(const Checked_Row& row, dimension_type capacity,
+               const std::vector<Entry>& literal) {
   if (row.size() != literal.size() || !row.OK(literal.size(), capacity)) {
     return false;
   }
@@ -170,12 +170,12 @@ checked_values(const Checked_Row &row, dimension_type capacity,
 }
 
 bool
-checked_query(const Checked_Row &row, dimension_type capacity,
-              const std::vector<Entry> &literal, dimension_type claimed) {
+checked_query(const Checked_Row& row, dimension_type capacity,
+              const std::vector<Entry>& literal, dimension_type claimed) {
   if (!checked_values(row, capacity, literal)) {
     return false;
   }
-  const Number *const first = literal.empty() ? nullptr : &row[0];
+  const Number* const first = literal.empty() ? nullptr : &row[0];
   const memory_size_type bytes = row.external_memory_in_bytes(capacity);
   std::ostringstream diagnostic;
   bool accepted;
@@ -188,15 +188,15 @@ checked_query(const Checked_Row &row, dimension_type capacity,
   const bool expected = claimed == literal.size();
   return accepted == expected &&
          diagnostic.str() ==
-             size_diagnostic("DB_Row", literal.size(), claimed) &&
+           size_diagnostic("DB_Row", literal.size(), claimed) &&
          checked_values(row, capacity, literal) &&
          row.external_memory_in_bytes(capacity) == bytes &&
          (literal.empty() || &row[0] == first);
 }
 
 bool
-checked_queries(const Checked_Row &row, dimension_type capacity,
-                const std::vector<Entry> &literal) {
+checked_queries(const Checked_Row& row, dimension_type capacity,
+                const std::vector<Entry>& literal) {
   return checked_query(row, capacity, literal, literal.size()) &&
          checked_query(row, capacity, literal, literal.size() + 1) &&
          checked_query(row, capacity, literal, literal.empty() ? 9 : 0);
@@ -218,7 +218,7 @@ checked_copy_shrink_and_regrowth_queries_preserve_literal_values() {
   assign_r(row[1], -4, ROUND_NOT_NEEDED);
   assign_r(row[3], 11, ROUND_NOT_NEEDED);
   const std::vector<Entry> initial = {
-      {false, 7}, {false, -4}, {true, 0}, {false, 11}};
+    {false, 7}, {false, -4}, {true, 0}, {false, 11}};
   Checked_Row copy(row, 8);
   if (!checked_queries(row, 6, initial) ||
       !checked_queries(copy, 8, initial)) {
@@ -231,7 +231,7 @@ checked_copy_shrink_and_regrowth_queries_preserve_literal_values() {
   }
   row.expand_within_capacity(4);
   const std::vector<Entry> regrown = {
-      {false, 7}, {false, -4}, {true, 0}, {true, 0}};
+    {false, 7}, {false, -4}, {true, 0}, {true, 0}};
   if (!checked_queries(row, 6, regrown)) {
     return false;
   }

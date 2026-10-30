@@ -19,7 +19,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #include "ppl_test.hh"
 
 #include <stdexcept>
@@ -45,23 +44,20 @@ rejects_without_changing_receiver(Action action) {
   bool ok = true;
   for (bool empty : {false, true}) {
     Shape receiver = empty ? Shape(2, EMPTY) : Shape(frame);
-    const C_Polyhedron expected = empty
-      ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
+    const C_Polyhedron expected =
+      empty ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
     bool rejected = false;
     try {
       action(receiver);
-    }
-    catch (const Exception&) {
+    } catch (const Exception&) {
       rejected = true;
-    }
-    catch (const std::exception& e) {
+    } catch (const std::exception& e) {
       nout << "unexpected exception: " << e.what() << '\n';
-    }
-    catch (...) {
+    } catch (...) {
       nout << "unexpected non-standard exception\n";
     }
-    const bool unchanged = receiver.space_dimension() == 2
-      && receiver.OK() && C_Polyhedron(receiver) == expected;
+    const bool unchanged = receiver.space_dimension() == 2 && receiver.OK() &&
+                           C_Polyhedron(receiver) == expected;
     if (!rejected || !unchanged) {
       nout << "empty=" << empty << ", rejected=" << rejected
            << ", unchanged=" << unchanged << '\n';
@@ -76,8 +72,10 @@ bool
 refinement_rejects_outside_constraint() {
   const Constraint constraint(outside >= 0);
   const Constraint original(constraint);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) { receiver.refine_with_constraint(constraint); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
+      receiver.refine_with_constraint(constraint);
+    });
   return rejected && constraint.is_equal_to(original);
 }
 
@@ -88,8 +86,10 @@ refinement_rejects_outside_constraint_system() {
   constraints.insert(A >= 1);
   constraints.insert(outside >= 0);
   const Constraint_System original(constraints);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) { receiver.refine_with_constraints(constraints); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
+      receiver.refine_with_constraints(constraints);
+    });
   return rejected && constraints == original;
 }
 
@@ -98,8 +98,10 @@ bool
 refinement_rejects_outside_congruence() {
   const Congruence congruence((outside %= 1) / 2);
   const Congruence original(congruence);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) { receiver.refine_with_congruence(congruence); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
+      receiver.refine_with_congruence(congruence);
+    });
   return rejected && congruence == original;
 }
 
@@ -110,8 +112,10 @@ refinement_rejects_outside_congruence_system() {
   congruences.insert((A %= 0) / 0);
   congruences.insert((outside %= 1) / 2);
   const Congruence_System original(congruences);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) { receiver.refine_with_congruences(congruences); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
+      receiver.refine_with_congruences(congruences);
+    });
   return rejected && congruences == original;
 }
 
@@ -119,9 +123,10 @@ bool
 generalized_image_rejects_outside_target() {
   const Linear_Expression expression(A + 1);
   const Linear_Expression original(expression);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) {
-      receiver.generalized_affine_image(outside, LESS_OR_EQUAL, expression, 1);
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
+      receiver.generalized_affine_image(outside, LESS_OR_EQUAL, expression,
+                                        1);
     });
   return rejected && expression.is_equal_to(original);
 }
@@ -130,8 +135,8 @@ bool
 affine_preimage_rejects_outside_target() {
   const Linear_Expression expression(A + 1);
   const Linear_Expression original(expression);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) {
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
       receiver.affine_preimage(outside, expression, 1);
     });
   return rejected && expression.is_equal_to(original);
@@ -140,9 +145,10 @@ affine_preimage_rejects_outside_target() {
 /*! @verifies PPL-SPEC-001107 */
 bool
 expand_rejects_outside_variable() {
-  return rejects_without_changing_receiver<TBD_Shape>([](TBD_Shape& receiver) {
-    receiver.expand_space_dimension(outside, 1);
-  });
+  return rejects_without_changing_receiver<TBD_Shape>(
+    [](TBD_Shape& receiver) {
+      receiver.expand_space_dimension(outside, 1);
+    });
 }
 
 /*! @verifies PPL-SPEC-001108 */
@@ -151,8 +157,8 @@ fold_rejects_outside_destination() {
   Variables_Set sources;
   sources.insert(A);
   const Variables_Set original(sources);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) {
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
       receiver.fold_space_dimensions(sources, outside);
     });
   return rejected && sources == original;
@@ -164,8 +170,10 @@ fold_rejects_outside_source() {
   Variables_Set sources;
   sources.insert(outside);
   const Variables_Set original(sources);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) { receiver.fold_space_dimensions(sources, A); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
+      receiver.fold_space_dimensions(sources, A);
+    });
   return rejected && sources == original;
 }
 
@@ -175,8 +183,10 @@ fold_rejects_destination_in_sources() {
   Variables_Set sources;
   sources.insert(A);
   const Variables_Set original(sources);
-  const bool rejected = rejects_without_changing_receiver<TBD_Shape>(
-    [&](TBD_Shape& receiver) { receiver.fold_space_dimensions(sources, A); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBD_Shape>([&](TBD_Shape& receiver) {
+      receiver.fold_space_dimensions(sources, A);
+    });
   return rejected && sources == original;
 }
 
@@ -193,12 +203,11 @@ integer_exact_join_rejects_mismatched_dimensions() {
   const C_Polyhedron original(donor);
   const bool rejected = rejects_without_changing_receiver<Integer_Shape>(
     [&](Integer_Shape& receiver) {
-      (void) receiver.integer_upper_bound_assign_if_exact(donor);
+      (void)receiver.integer_upper_bound_assign_if_exact(donor);
     });
-  return rejected && donor.space_dimension() == 3 && donor.OK()
-    && C_Polyhedron(donor) == original;
+  return rejected && donor.space_dimension() == 3 && donor.OK() &&
+         C_Polyhedron(donor) == original;
 }
-
 
 /*! @verifies PPL-SPEC-001107 */
 bool
@@ -221,11 +230,11 @@ zero_expansion_preserves_bounded_and_empty_receivers() {
   frame.insert(B <= 4);
   for (bool empty : {false, true}) {
     TBD_Shape receiver = empty ? TBD_Shape(2, EMPTY) : TBD_Shape(frame);
-    const C_Polyhedron expected = empty
-      ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
+    const C_Polyhedron expected =
+      empty ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
     receiver.expand_space_dimension(B, 0);
-    if (receiver.space_dimension() != 2 || !receiver.OK()
-        || C_Polyhedron(receiver) != expected) {
+    if (receiver.space_dimension() != 2 || !receiver.OK() ||
+        C_Polyhedron(receiver) != expected) {
       return false;
     }
   }
@@ -235,17 +244,17 @@ zero_expansion_preserves_bounded_and_empty_receivers() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(refinement_rejects_outside_constraint);
-  DO_TEST(refinement_rejects_outside_constraint_system);
-  DO_TEST(refinement_rejects_outside_congruence);
-  DO_TEST(refinement_rejects_outside_congruence_system);
-  DO_TEST(generalized_image_rejects_outside_target);
-  DO_TEST(affine_preimage_rejects_outside_target);
-  DO_TEST(expand_rejects_outside_variable);
-  DO_TEST(fold_rejects_outside_destination);
-  DO_TEST(fold_rejects_outside_source);
-  DO_TEST(fold_rejects_destination_in_sources);
-  DO_TEST(integer_exact_join_rejects_mismatched_dimensions);
-  DO_TEST(oversized_expansion_throws_length_error);
-  DO_TEST(zero_expansion_preserves_bounded_and_empty_receivers);
+DO_TEST(refinement_rejects_outside_constraint);
+DO_TEST(refinement_rejects_outside_constraint_system);
+DO_TEST(refinement_rejects_outside_congruence);
+DO_TEST(refinement_rejects_outside_congruence_system);
+DO_TEST(generalized_image_rejects_outside_target);
+DO_TEST(affine_preimage_rejects_outside_target);
+DO_TEST(expand_rejects_outside_variable);
+DO_TEST(fold_rejects_outside_destination);
+DO_TEST(fold_rejects_outside_source);
+DO_TEST(fold_rejects_destination_in_sources);
+DO_TEST(integer_exact_join_rejects_mismatched_dimensions);
+DO_TEST(oversized_expansion_throws_length_error);
+DO_TEST(zero_expansion_preserves_bounded_and_empty_receivers);
 END_MAIN

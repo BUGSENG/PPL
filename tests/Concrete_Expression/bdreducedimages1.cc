@@ -53,23 +53,22 @@ cartesian_frame(Variable target, bool omit_target) {
 // both kinds of BD image transformer.
 C_Polyhedron
 project_image(const Constraint_System& input, Variable target,
-               Image_Route route) {
+              Image_Route route) {
   const Variable B(1), C(2), old_target(4);
   C_Polyhedron relation(5);
   for (const Constraint& c : input) {
     Linear_Expression e(c.expression());
     const Coefficient a = c.coefficient(target);
-    e -= a*target;
-    e += a*old_target;
+    e -= a * target;
+    e += a * old_target;
     relation.add_constraint(c.is_equality() ? e == 0 : e >= 0);
   }
   if (route == CONSTANT_IMAGE) {
     relation.add_constraint(target == 2);
-  }
-  else {
+  } else {
     Linear_Expression difference(target);
-    if (route == UNIT_DONOR_INTERVAL_IMAGE
-        || route == TWO_DONOR_INTERVAL_IMAGE) {
+    if (route == UNIT_DONOR_INTERVAL_IMAGE ||
+        route == TWO_DONOR_INTERVAL_IMAGE) {
       difference -= B;
     }
     if (route == TWO_DONOR_INTERVAL_IMAGE) {
@@ -95,21 +94,18 @@ image_after_public_reduction(Variable target, Image_Route route) {
   if (route == CONSTANT_IMAGE) {
     literal.add_constraint(target == 2);
     envelope.add_constraint(target == 2);
-  }
-  else if (route == CONSTANT_INTERVAL_IMAGE) {
+  } else if (route == CONSTANT_INTERVAL_IMAGE) {
     literal.add_constraint(target >= -2);
     literal.add_constraint(target <= 3);
     envelope.add_constraint(target >= -2);
     envelope.add_constraint(target <= 3);
-  }
-  else if (route == UNIT_DONOR_INTERVAL_IMAGE) {
+  } else if (route == UNIT_DONOR_INTERVAL_IMAGE) {
     literal.add_constraint(target - B >= -2);
     literal.add_constraint(target - B <= 3);
     // B in [1,4] and the independent offset in [-2,3] imply [-1,7].
     envelope.add_constraint(target >= -1);
     envelope.add_constraint(target <= 7);
-  }
-  else {
+  } else {
     // C=5 translates the independent offset to [3,8].
     literal.add_constraint(target - B >= 3);
     literal.add_constraint(target - B <= 8);
@@ -120,8 +116,8 @@ image_after_public_reduction(Variable target, Image_Route route) {
   FP_Interval offset(-2);
   offset.join_assign(3);
   FP_Linear_Form form(offset);
-  if (route == UNIT_DONOR_INTERVAL_IMAGE
-      || route == TWO_DONOR_INTERVAL_IMAGE) {
+  if (route == UNIT_DONOR_INTERVAL_IMAGE ||
+      route == TWO_DONOR_INTERVAL_IMAGE) {
     form += B;
   }
   if (route == TWO_DONOR_INTERVAL_IMAGE) {
@@ -143,8 +139,7 @@ image_after_public_reduction(Variable target, Image_Route route) {
   }
   if (route == CONSTANT_IMAGE) {
     actual.affine_image(target, Linear_Expression(2));
-  }
-  else {
+  } else {
     actual.affine_form_image(target, form);
   }
   const C_Polyhedron result(actual);
@@ -156,8 +151,8 @@ image_after_public_reduction(Variable target, Image_Route route) {
   // The affine-form contract permits nonminimal overapproximation.  Check
   // a native interval/frame envelope, not optimal binary constraints.
   const bool retained = envelope.contains(result);
-  const bool cache_semantics = result == reduced_output_geometry
-    && C_Polyhedron(actual) == result;
+  const bool cache_semantics =
+    result == reduced_output_geometry && C_Polyhedron(actual) == result;
   const bool preserved = form == saved_form;
   const bool invariants = actual.space_dimension() == 4 && actual.OK();
   nout << "reduced BD image: target=" << target.id() << " route=" << route
@@ -170,44 +165,59 @@ image_after_public_reduction(Variable target, Image_Route route) {
     print_constraints(envelope, "*** native outer envelope ***");
     print_constraints(reduced_output_geometry, "*** reduced output ***");
   }
-  return oracle && sound && retained && cache_semantics
-    && preserved && invariants;
+  return oracle && sound && retained && cache_semantics && preserved &&
+         invariants;
 }
 
-bool reduced_first_target_constant_image() {
+bool
+reduced_first_target_constant_image() {
   return image_after_public_reduction(Variable(0), CONSTANT_IMAGE);
 }
-bool reduced_last_target_constant_image() {
+
+bool
+reduced_last_target_constant_image() {
   return image_after_public_reduction(Variable(3), CONSTANT_IMAGE);
 }
-bool reduced_first_target_interval_image() {
+
+bool
+reduced_first_target_interval_image() {
   return image_after_public_reduction(Variable(0), CONSTANT_INTERVAL_IMAGE);
 }
-bool reduced_last_target_interval_image() {
+
+bool
+reduced_last_target_interval_image() {
   return image_after_public_reduction(Variable(3), CONSTANT_INTERVAL_IMAGE);
 }
-bool reduced_first_target_unit_donor_image() {
+
+bool
+reduced_first_target_unit_donor_image() {
   return image_after_public_reduction(Variable(0), UNIT_DONOR_INTERVAL_IMAGE);
 }
-bool reduced_last_target_unit_donor_image() {
+
+bool
+reduced_last_target_unit_donor_image() {
   return image_after_public_reduction(Variable(3), UNIT_DONOR_INTERVAL_IMAGE);
 }
-bool reduced_first_target_two_donor_image() {
+
+bool
+reduced_first_target_two_donor_image() {
   return image_after_public_reduction(Variable(0), TWO_DONOR_INTERVAL_IMAGE);
 }
-bool reduced_last_target_two_donor_image() {
+
+bool
+reduced_last_target_two_donor_image() {
   return image_after_public_reduction(Variable(3), TWO_DONOR_INTERVAL_IMAGE);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(reduced_first_target_constant_image);
-  DO_TEST(reduced_last_target_constant_image);
-  DO_TEST(reduced_first_target_interval_image);
-  DO_TEST(reduced_last_target_interval_image);
-  DO_TEST(reduced_first_target_unit_donor_image);
-  DO_TEST(reduced_last_target_unit_donor_image);
-  DO_TEST(reduced_first_target_two_donor_image);
-  DO_TEST(reduced_last_target_two_donor_image);
+DO_TEST(reduced_first_target_constant_image);
+DO_TEST(reduced_last_target_constant_image);
+DO_TEST(reduced_first_target_interval_image);
+DO_TEST(reduced_last_target_interval_image);
+DO_TEST(reduced_first_target_unit_donor_image);
+DO_TEST(reduced_last_target_unit_donor_image);
+DO_TEST(reduced_first_target_two_donor_image);
+DO_TEST(reduced_last_target_two_donor_image);
 END_MAIN

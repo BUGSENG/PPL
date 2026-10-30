@@ -37,22 +37,14 @@ struct Case {
 };
 
 const Case cases[] = {
-  {true, 1, false, 0, -2, -1},
-  {false, 0, true, -1, 1, 2},
-  {true, 1, false, 0, -2, 0},
-  {false, 0, true, -1, 0, 2},
-  {true, 1, false, 0, 0, 2},
-  {false, 0, true, -1, -2, 0},
-  {false, 0, false, 0, -2, 0},
-  {false, 0, false, 0, 0, 2},
-  {false, 0, false, 0, -2, 1},
-  {true, 1, true, 3, -2, -1},
-  {true, -3, true, -1, 1, 2},
-  {true, -3, true, 2, -2, 1},
-  {true, 1, false, 0, 0, 0},
-  {true, 1, false, 0, -1, -1},
-  {false, 0, true, -1, 1, 1}
-};
+  {true, 1, false, 0, -2, -1}, {false, 0, true, -1, 1, 2},
+  {true, 1, false, 0, -2, 0},  {false, 0, true, -1, 0, 2},
+  {true, 1, false, 0, 0, 2},   {false, 0, true, -1, -2, 0},
+  {false, 0, false, 0, -2, 0}, {false, 0, false, 0, 0, 2},
+  {false, 0, false, 0, -2, 1}, {true, 1, true, 3, -2, -1},
+  {true, -3, true, -1, 1, 2},  {true, -3, true, 2, -2, 1},
+  {true, 1, false, 0, 0, 0},   {true, 1, false, 0, -1, -1},
+  {false, 0, true, -1, 1, 1}};
 
 // Fixing each coefficient corner leaves a scalar linear objective. Its sign
 // chooses the maximizing variable endpoint; zero gives zero even without a
@@ -67,8 +59,7 @@ exact_product_supremum(const Case& c, int& supremum) {
         return false;
       }
       endpoint_value = coefficient * c.upper;
-    }
-    else if (coefficient < 0) {
+    } else if (coefficient < 0) {
       if (!c.lower_finite) {
         return false;
       }
@@ -109,7 +100,8 @@ product_endpoint_profile(bool refine) {
   using I = Interval<T, Floating_Real_Open_Interval_Info>;
   using F = Linear_Form<I>;
   const Variable x(0), y(1);
-  for (unsigned index = 0; index != sizeof(cases) / sizeof(cases[0]); ++index) {
+  for (unsigned index = 0; index != sizeof(cases) / sizeof(cases[0]);
+       ++index) {
     const Case& c = cases[index];
     BD_Shape<T> value(2);
     C_Polyhedron frame(2);
@@ -130,12 +122,11 @@ product_endpoint_profile(bool refine) {
     const std::string selected_before = record(selected);
     if (refine) {
       value.refine_with_linear_form_inequality(selected, form);
-    }
-    else {
+    } else {
       value.affine_form_image(y, form);
     }
-    if (!value.OK() || value.space_dimension() != 2
-        || record(form) != form_before || record(selected) != selected_before) {
+    if (!value.OK() || value.space_dimension() != 2 ||
+        record(form) != form_before || record(selected) != selected_before) {
       return false;
     }
     C_Polyhedron observed(2);
@@ -147,9 +138,10 @@ product_endpoint_profile(bool refine) {
     const bool expected_bounded = exact_product_supremum(c, supremum);
     Coefficient numerator(11), denominator(13);
     bool included = false;
-    const bool bounded = observed.maximize(y, numerator, denominator, included);
-    if (bounded != expected_bounded
-        || (bounded && (numerator != supremum * denominator || !included))) {
+    const bool bounded =
+      observed.maximize(y, numerator, denominator, included);
+    if (bounded != expected_bounded ||
+        (bounded && (numerator != supremum * denominator || !included))) {
       nout << "product endpoint: case=" << index << ", refine=" << refine
            << '\n';
       return false;
@@ -158,30 +150,28 @@ product_endpoint_profile(bool refine) {
     std::vector<int> source_points{0};
     if (c.lower_finite) {
       source_points.push_back(c.lower);
-    }
-    else {
+    } else {
       source_points.push_back(c.upper_finite ? c.upper - 8 : -8);
     }
     if (c.upper_finite) {
       source_points.push_back(c.upper);
-    }
-    else {
+    } else {
       source_points.push_back(c.lower_finite ? c.lower + 8 : 8);
     }
     for (int coordinate : source_points) {
-      if ((c.lower_finite && coordinate < c.lower)
-          || (c.upper_finite && coordinate > c.upper)) {
+      if ((c.lower_finite && coordinate < c.lower) ||
+          (c.upper_finite && coordinate > c.upper)) {
         continue;
       }
       for (int multiplier : {c.coefficient_lower, c.coefficient_upper}) {
         const int image = coordinate * multiplier;
         if (!observed.relation_with(point(coordinate * x + image * y))
-              .implies(Poly_Gen_Relation::subsumes())) {
+               .implies(Poly_Gen_Relation::subsumes())) {
           return false;
         }
-        if (refine
-            && !observed.relation_with(point(coordinate * x + (image - 1) * y))
-                  .implies(Poly_Gen_Relation::subsumes())) {
+        if (refine &&
+            !observed.relation_with(point(coordinate * x + (image - 1) * y))
+               .implies(Poly_Gen_Relation::subsumes())) {
           return false;
         }
       }
@@ -227,11 +217,12 @@ native_inequality_refinement_preserves_unbounded_product_suprema() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(native_affine_images_preserve_unbounded_product_suprema);
-  DO_TEST(native_inequality_refinement_preserves_unbounded_product_suprema);
+DO_TEST(native_affine_images_preserve_unbounded_product_suprema);
+DO_TEST(native_inequality_refinement_preserves_unbounded_product_suprema);
 END_MAIN
 #else
-int main() {
+int
+main() {
   return 77;
 }
 #endif

@@ -23,7 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "polyhedroncachefixture.hh"
 
 namespace {
-NNC_Polyhedron pending_generator_cache_source() {
+
+NNC_Polyhedron
+pending_generator_cache_source() {
   const Variable x(0), y(1);
   NNC_Polyhedron source(2);
   source.add_constraint(x + y > 1);
@@ -39,7 +41,8 @@ NNC_Polyhedron pending_generator_cache_source() {
   return source;
 }
 
-C_Polyhedron constraint_cache_source(bool pending_constraint) {
+C_Polyhedron
+constraint_cache_source(bool pending_constraint) {
   const Variable x(0);
   C_Polyhedron source(2);
   source.add_constraint(x >= 0);
@@ -57,34 +60,44 @@ C_Polyhedron constraint_cache_source(bool pending_constraint) {
   return source;
 }
 
-bool pending_generator_cache_allocation_preservation() {
-  const auto operation = [](const NNC_Polyhedron& source, const NNC_Polyhedron&,
-                            bool& completed) {
+bool
+pending_generator_cache_allocation_preservation() {
+  const auto operation = [](const NNC_Polyhedron& source,
+                            const NNC_Polyhedron&, bool& completed) {
     (void)source.constraints();
     completed = true;
   };
   return Polyhedron_Cache_Fixture::frontier<bool>(
-      "pending generator cache", pending_generator_cache_source, operation,
-      [](bool completed) { return completed; });
+    "pending generator cache", pending_generator_cache_source, operation,
+    [](bool completed) {
+      return completed;
+    });
 }
 
-bool constraint_cache_allocation_preservation() {
+bool
+constraint_cache_allocation_preservation() {
   for (bool pending_constraint : {false, true}) {
     const auto make = [pending_constraint] {
       return constraint_cache_source(pending_constraint);
     };
     const auto operation = [](const C_Polyhedron& source,
-                              const C_Polyhedron& peer,
-                              bool& equal) { equal = source == peer; };
+                              const C_Polyhedron& peer, bool& equal) {
+      equal = source == peer;
+    };
     if (!Polyhedron_Cache_Fixture::frontier<bool>(
-            pending_constraint ? "constraint cache from pending constraints"
-                               : "constraint cache from generators",
-            make, operation, [](bool equal) { return equal; }))
+          pending_constraint ? "constraint cache from pending constraints"
+                             : "constraint cache from generators",
+          make, operation, [](bool equal) {
+            return equal;
+          })) {
       return false;
+    }
   }
   return true;
 }
-C_Polyhedron duplicate_pending_generator_cache_source() {
+
+C_Polyhedron
+duplicate_pending_generator_cache_source() {
   const Variable x(0);
   C_Polyhedron source(2);
   source.add_constraint(x >= 0);
@@ -99,16 +112,18 @@ C_Polyhedron duplicate_pending_generator_cache_source() {
   return source;
 }
 
-bool duplicate_pending_generator_cache_allocation_preservation() {
+bool
+duplicate_pending_generator_cache_allocation_preservation() {
   const auto operation = [](const C_Polyhedron& source, const C_Polyhedron&,
                             bool& completed) {
     (void)source.constraints();
     completed = true;
   };
   return Polyhedron_Cache_Fixture::frontier<bool>(
-      "duplicate pending generator cache",
-      duplicate_pending_generator_cache_source, operation,
-      [](bool completed) { return completed; });
+    "duplicate pending generator cache",
+    duplicate_pending_generator_cache_source, operation, [](bool completed) {
+      return completed;
+    });
 }
 } // namespace
 

@@ -35,12 +35,20 @@ namespace {
 
 class Environment_Guard {
 public:
-  Environment_Guard() : held(std::feholdexcept(&saved) == 0) {}
-  ~Environment_Guard() {
-    if (held)
-      std::fesetenv(&saved);
+  Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
-  bool valid() const { return held; }
+
+  ~Environment_Guard() {
+    if (held) {
+      std::fesetenv(&saved);
+    }
+  }
+
+  bool
+  valid() const {
+    return held;
+  }
+
 private:
   std::fenv_t saved;
   bool held;
@@ -48,17 +56,18 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
-const std::array<Rounding_Dir, 8> directions{{
-  ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
-  ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
-  ROUND_IGNORE | ROUND_STRICT_RELATION, ROUND_NOT_NEEDED | ROUND_STRICT_RELATION
-}};
+const std::array<Rounding_Dir, 8> directions{
+  {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
+   ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
+   ROUND_IGNORE | ROUND_STRICT_RELATION,
+   ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
 template <typename F>
 mpq_class
 exact_native(F source) {
-  if (source == F(0))
+  if (source == F(0)) {
     return mpq_class(0);
+  }
   const bool negative = source < 0;
   int exponent;
   F mantissa = std::frexp(negative ? -source : source, &exponent);
@@ -72,15 +81,15 @@ exact_native(F source) {
       mantissa -= F(1);
     }
   }
-  if (negative)
+  if (negative) {
     significand = -significand;
+  }
   mpq_class value;
   const int power = exponent - precision;
   if (power >= 0) {
     value.get_num() = significand << power;
     value.get_den() = 1;
-  }
-  else {
+  } else {
     value.get_num() = significand;
     value.get_den() = mpz_class(1) << -power;
   }
@@ -93,15 +102,27 @@ std::vector<F>
 values() {
   const int precision = std::numeric_limits<F>::digits;
   const F boundary = std::ldexp(F(1), precision);
-  return {F(0), F(-0.0), F(1), F(-1), F(0.25), F(-0.25),
-          F(1.5), F(-1.5), F(7.75), F(-7.75),
+  return {F(0),
+          F(-0.0),
+          F(1),
+          F(-1),
+          F(0.25),
+          F(-0.25),
+          F(1.5),
+          F(-1.5),
+          F(7.75),
+          F(-7.75),
           std::numeric_limits<F>::denorm_min(),
           -std::numeric_limits<F>::denorm_min(),
           std::numeric_limits<F>::min(),
           -std::numeric_limits<F>::min(),
-          std::nextafter(F(1), F(0)), std::nextafter(F(1), F(2)),
-          std::nextafter(boundary, F(0)), boundary, -boundary,
-          std::numeric_limits<F>::max(), std::numeric_limits<F>::lowest()};
+          std::nextafter(F(1), F(0)),
+          std::nextafter(F(1), F(2)),
+          std::nextafter(boundary, F(0)),
+          boundary,
+          -boundary,
+          std::numeric_limits<F>::max(),
+          std::numeric_limits<F>::lowest()};
 }
 
 template <typename Number, typename F>
@@ -119,22 +140,25 @@ stored(const Number& source) {
 template <typename Number, typename F>
 bool
 preserved(const Number& source, F entry) {
-  return stored(source) == entry
-    && std::signbit(stored(source)) == std::signbit(entry);
+  return stored(source) == entry &&
+         std::signbit(stored(source)) == std::signbit(entry);
 }
 
 mpq_class
 unary_oracle(const mpq_class& source, unsigned operation) {
-  if (operation == 3)
+  if (operation == 3) {
     return mpq_class(-source);
-  if (operation == 4)
+  }
+  if (operation == 4) {
     return source < 0 ? mpq_class(-source) : source;
+  }
   mpz_class integer(source.get_num() / source.get_den());
   const mpz_class remainder(source.get_num() - integer * source.get_den());
-  if (operation == 0 && remainder < 0)
+  if (operation == 0 && remainder < 0) {
     --integer;
-  else if (operation == 1 && remainder > 0)
+  } else if (operation == 1 && remainder > 0) {
     ++integer;
+  }
   return mpq_class(integer);
 }
 
@@ -143,11 +167,16 @@ Result
 unary(unsigned operation, To& output, const From& source,
       Rounding_Dir direction) {
   switch (operation) {
-  case 0: return floor_assign_r(output, source, direction);
-  case 1: return ceil_assign_r(output, source, direction);
-  case 2: return trunc_assign_r(output, source, direction);
-  case 3: return neg_assign_r(output, source, direction);
-  default: return abs_assign_r(output, source, direction);
+  case 0:
+    return floor_assign_r(output, source, direction);
+  case 1:
+    return ceil_assign_r(output, source, direction);
+  case 2:
+    return trunc_assign_r(output, source, direction);
+  case 3:
+    return neg_assign_r(output, source, direction);
+  default:
+    return abs_assign_r(output, source, direction);
   }
 }
 
@@ -155,12 +184,15 @@ template <typename Number, typename F>
 bool
 unary_result(const Number& output, const mpq_class& expected, F entry,
              unsigned operation) {
-  if (exact_native(stored(output)) != expected)
+  if (exact_native(stored(output)) != expected) {
     return false;
-  if (expected != 0)
+  }
+  if (expected != 0) {
     return true;
-  const bool expected_sign = operation == 3 ? !std::signbit(entry)
-    : operation == 4 ? false : std::signbit(entry);
+  }
+  const bool expected_sign = operation == 3   ? !std::signbit(entry)
+                             : operation == 4 ? false
+                                              : std::signbit(entry);
   return std::signbit(stored(output)) == expected_sign;
 }
 
@@ -170,8 +202,10 @@ unary_pair(unsigned first_operation, unsigned end_operation) {
   for (F value : values<F>()) {
     const mpq_class exact(exact_native(value));
     const int hardware = std::fegetround();
-    if (first_operation == 0 && exact.get_den() != 1 && hardware != FE_UPWARD)
+    if (first_operation == 0 && exact.get_den() != 1 &&
+        hardware != FE_UPWARD) {
       continue;
+    }
     From source;
     put(source, value);
     for (unsigned operation = first_operation; operation != end_operation;
@@ -180,33 +214,38 @@ unary_pair(unsigned first_operation, unsigned end_operation) {
       for (Rounding_Dir direction : directions) {
         To output;
         put(output, F(7));
-        if (unary(operation, output, source, direction) != V_EQ
-            || !unary_result(output, expected, value, operation)
-            || !preserved(source, value) || std::fegetround() != hardware)
+        if (unary(operation, output, source, direction) != V_EQ ||
+            !unary_result(output, expected, value, operation) ||
+            !preserved(source, value) || std::fegetround() != hardware) {
           return false;
+        }
         if constexpr (std::is_same<To, From>::value) {
           To alias;
           put(alias, value);
-          if (unary(operation, alias, alias, direction) != V_EQ
-              || !unary_result(alias, expected, value, operation))
+          if (unary(operation, alias, alias, direction) != V_EQ ||
+              !unary_result(alias, expected, value, operation)) {
             return false;
+          }
         }
         if constexpr (Is_Checked<To>::value && std::is_same<From, F>::value) {
           To alias;
           put(alias, value);
-          if (unary(operation, alias, alias.raw_value(), direction) != V_EQ
-              || !unary_result(alias, expected, value, operation))
+          if (unary(operation, alias, alias.raw_value(), direction) != V_EQ ||
+              !unary_result(alias, expected, value, operation)) {
             return false;
+          }
         }
         if constexpr (std::is_same<To, F>::value && Is_Checked<From>::value) {
           From alias;
           put(alias, value);
-          if (unary(operation, alias.raw_value(), alias, direction) != V_EQ
-              || !unary_result(alias, expected, value, operation))
+          if (unary(operation, alias.raw_value(), alias, direction) != V_EQ ||
+              !unary_result(alias, expected, value, operation)) {
             return false;
+          }
         }
-        if (std::fegetround() != hardware)
+        if (std::fegetround() != hardware) {
           return false;
+        }
       }
     }
   }
@@ -216,11 +255,13 @@ unary_pair(unsigned first_operation, unsigned end_operation) {
 template <typename F, typename Function>
 bool
 all_types(Function function) {
-  return function.template operator()<F>()
-    && function.template operator()<Checked_Number<F, Check_Overflow_Policy<F>>>()
-    && function.template operator()<Checked_Number<F,
-         Checked_Number_Transparent_Policy<F>>>()
-    && function.template operator()<Checked_Number<F, Extended_Number_Policy>>();
+  return function.template operator()<F>() &&
+         function.template
+         operator()<Checked_Number<F, Check_Overflow_Policy<F>>>() &&
+         function.template operator()<
+           Checked_Number<F, Checked_Number_Transparent_Policy<F>>>() &&
+         function
+           .template operator()<Checked_Number<F, Extended_Number_Policy>>();
 }
 
 template <typename F, typename Function>
@@ -251,9 +292,10 @@ sign_type() {
       Number source;
       put(source, value);
       const int hardware = std::fegetround();
-      if (Parma_Polyhedra_Library::sgn(source) != expected
-          || !preserved(source, value) || std::fegetround() != hardware)
+      if (Parma_Polyhedra_Library::sgn(source) != expected ||
+          !preserved(source, value) || std::fegetround() != hardware) {
         return false;
+      }
     }
     return true;
   });
@@ -263,24 +305,26 @@ template <typename Left, typename Right>
 bool
 ordering(const Left& left, const Right& right, int expected) {
   const int comparison = cmp(left, right);
-  if ((comparison < 0) != (expected < 0)
-      || (comparison == 0) != (expected == 0)
-      || (comparison > 0) != (expected > 0)
-      || equal(left, right) != (expected == 0)
-      || not_equal(left, right) != (expected != 0)
-      || less_than(left, right) != (expected < 0)
-      || less_or_equal(left, right) != (expected <= 0)
-      || greater_than(left, right) != (expected > 0)
-      || greater_or_equal(left, right) != (expected >= 0))
+  if ((comparison < 0) != (expected < 0) ||
+      (comparison == 0) != (expected == 0) ||
+      (comparison > 0) != (expected > 0) ||
+      equal(left, right) != (expected == 0) ||
+      not_equal(left, right) != (expected != 0) ||
+      less_than(left, right) != (expected < 0) ||
+      less_or_equal(left, right) != (expected <= 0) ||
+      greater_than(left, right) != (expected > 0) ||
+      greater_or_equal(left, right) != (expected >= 0)) {
     return false;
+  }
   if constexpr (Is_Checked<Left>::value || Is_Checked<Right>::value) {
-    if ((left == right) != (expected == 0)
-        || (left != right) != (expected != 0)
-        || (left < right) != (expected < 0)
-        || (left <= right) != (expected <= 0)
-        || (left > right) != (expected > 0)
-        || (left >= right) != (expected >= 0))
+    if ((left == right) != (expected == 0) ||
+        (left != right) != (expected != 0) ||
+        (left < right) != (expected < 0) ||
+        (left <= right) != (expected <= 0) ||
+        (left > right) != (expected > 0) ||
+        (left >= right) != (expected >= 0)) {
       return false;
+    }
   }
   return true;
 }
@@ -290,26 +334,32 @@ bool
 ordering_pair() {
   const std::vector<F> sources(values<F>());
   std::vector<mpq_class> exact;
-  for (F value : sources)
+  for (F value : sources) {
     exact.push_back(exact_native(value));
+  }
   const int hardware = std::fegetround();
   for (unsigned i = 0; i != sources.size(); ++i) {
     Left left;
     put(left, sources[i]);
-    if (!ordering(left, left, 0))
+    if (!ordering(left, left, 0)) {
       return false;
+    }
     if constexpr (Is_Checked<Left>::value) {
-      if (!ordering(left, left.raw_value(), 0)
-          || !ordering(left.raw_value(), left, 0))
+      if (!ordering(left, left.raw_value(), 0) ||
+          !ordering(left.raw_value(), left, 0)) {
         return false;
+      }
     }
     for (unsigned j = 0; j != sources.size(); ++j) {
       Right right;
       put(right, sources[j]);
-      const int expected = exact[i] < exact[j] ? -1 : exact[i] > exact[j] ? 1 : 0;
-      if (!ordering(left, right, expected) || !preserved(left, sources[i])
-          || !preserved(right, sources[j]) || std::fegetround() != hardware)
+      const int expected = exact[i] < exact[j]   ? -1
+                           : exact[i] > exact[j] ? 1
+                                                 : 0;
+      if (!ordering(left, right, expected) || !preserved(left, sources[i]) ||
+          !preserved(right, sources[j]) || std::fegetround() != hardware) {
         return false;
+      }
     }
   }
   return true;
@@ -327,16 +377,19 @@ template <typename Function>
 bool
 all_formats(Function function) {
 #if PPL_SUPPORTED_FLOAT
-  if (!function.template operator()<float>())
+  if (!function.template operator()<float>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  if (!function.template operator()<double>())
+  if (!function.template operator()<double>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  if (!function.template operator()<long double>())
+  if (!function.template operator()<long double>()) {
     return false;
+  }
 #endif
   return true;
 }
@@ -345,43 +398,57 @@ template <typename Function>
 bool
 all_modes(Function function) {
   const Environment_Guard saved;
-  if (!saved.valid())
+  if (!saved.valid()) {
     return false;
+  }
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
-    if (std::fesetround(mode) != 0)
+    if (std::fesetround(mode) != 0) {
       continue;
-    if (!all_formats(function) || std::fegetround() != mode)
+    }
+    if (!all_formats(function) || std::fegetround() != mode) {
       return false;
+    }
   }
   return true;
 }
 
 /*! @verifies PPL-SPEC-000325 Checks floor/ceiling/truncation against exact
-    rational integer oracles, result statuses, zero signs and storage aliases. */
+    rational integer oracles, result statuses, zero signs and storage aliases.
+ */
 bool
 integer_valued_rounding() {
-  return all_modes([]<typename F>() { return unary_type<F, 0, 3>(); });
+  return all_modes([]<typename F>() {
+    return unary_type<F, 0, 3>();
+  });
 }
 
 /*! @verifies PPL-SPEC-000326 Checks exact negation and absolute value for
-    finite extrema/subnormals, all policies, zero signs, directions and aliases. */
+    finite extrema/subnormals, all policies, zero signs, directions and
+   aliases. */
 bool
 sign_assignments() {
-  return all_modes([]<typename F>() { return unary_type<F, 3, 5>(); });
+  return all_modes([]<typename F>() {
+    return unary_type<F, 3, 5>();
+  });
 }
 
 /*! @verifies PPL-SPEC-000327 Checks finite signs independently of coefficient
-    width and hardware direction, including both signed zeros and subnormals. */
+    width and hardware direction, including both signed zeros and subnormals.
+ */
 bool
 finite_signs() {
-  return all_modes([]<typename F>() { return sign_type<F>(); });
+  return all_modes([]<typename F>() {
+    return sign_type<F>();
+  });
 }
 
-/*! @verifies PPL-SPEC-000328 Checks all finite operand-policy pairs, cmp sign,
-    six named/checked comparisons and self/raw-storage aliases. */
+/*! @verifies PPL-SPEC-000328 Checks all finite operand-policy pairs, cmp
+   sign, six named/checked comparisons and self/raw-storage aliases. */
 bool
 finite_ordering() {
-  return all_modes([]<typename F>() { return ordering_type<F>(); });
+  return all_modes([]<typename F>() {
+    return ordering_type<F>();
+  });
 }
 
 #endif
@@ -395,7 +462,8 @@ struct Test {
 
 int
 main() {
-#if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE && !PPL_SUPPORTED_LONG_DOUBLE
+#if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \
+  !PPL_SUPPORTED_LONG_DOUBLE
   std::cout << "Native floating-point unary operations are not configured.\n";
   return 77;
 #else
@@ -410,11 +478,9 @@ main() {
     bool succeeded = false;
     try {
       succeeded = test.function();
-    }
-    catch (const std::exception& error) {
+    } catch (const std::exception& error) {
       std::cerr << test.name << ": " << error.what() << '\n';
-    }
-    catch (...) {
+    } catch (...) {
       std::cerr << test.name << ": unexpected exception\n";
     }
     if (!succeeded) {

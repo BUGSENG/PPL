@@ -20,15 +20,18 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "watchdogtimerfixture.hh"
 
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION \
-  && PPL_HAVE_PTHREAD_SIGMASK
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION &&                    \
+  PPL_HAVE_PTHREAD_SIGMASK
 
 namespace {
+
+namespace Timer = PPL_Test_Timer;
 
 using Watchdog_Test_Library::Watchdog;
 
 struct Flag {
-  int priority() const {
+  int
+  priority() const {
     return 0;
   }
 };
@@ -60,8 +63,9 @@ existing_interrupt() {
 
 bool
 check(bool condition, const char* description) {
-  if (!condition)
+  if (!condition) {
     std::cerr << description << '\n';
+  }
   return condition;
 }
 
@@ -71,19 +75,22 @@ public:
     sigset_t requested;
     sigemptyset(&requested);
     sigaddset(&requested, signal_number);
-    if (Timer::mask(SIG_BLOCK, &requested, &previous) != 0)
+    if (Timer::mask(SIG_BLOCK, &requested, &previous) != 0) {
       throw std::runtime_error("cannot block the model signal");
+    }
   }
 
   ~Caller_Mask() {
     restore();
   }
 
-  void restore() {
+  void
+  restore() {
     if (active) {
       active = false;
-      if (Timer::mask(SIG_SETMASK, &previous, nullptr) != 0)
+      if (Timer::mask(SIG_SETMASK, &previous, nullptr) != 0) {
         std::terminate();
+      }
     }
   }
 
@@ -97,6 +104,7 @@ public:
   explicit Fail_Allocation(long successful_allocations) {
     Test_Allocation::countdown = successful_allocations;
   }
+
   ~Fail_Allocation() {
     Test_Allocation::countdown = -1;
   }
@@ -105,20 +113,22 @@ public:
 template <bool Flag_Handler>
 Watchdog
 make_watchdog(long csecs, const Flag* volatile& holder, Flag& flag) {
-  if constexpr (Flag_Handler)
+  if constexpr (Flag_Handler) {
     return Watchdog(csecs, holder, flag);
-  else
+  } else {
     return Watchdog(csecs, new_interrupt);
+  }
 }
 
 template <bool Flag_Handler>
 void
 make_optional_watchdog(std::optional<Watchdog>& watchdog, long csecs,
                        const Flag* volatile& holder, Flag& flag) {
-  if constexpr (Flag_Handler)
+  if constexpr (Flag_Handler) {
     watchdog.emplace(csecs, holder, flag);
-  else
+  } else {
     watchdog.emplace(csecs, new_interrupt);
+  }
 }
 
 template <bool Flag_Handler>
@@ -129,15 +139,17 @@ retry(bool expire) {
   new_interrupts = 0;
   {
     auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
-    if (!check(Timer::remaining(5), "retry armed the wrong interval"))
+    if (!check(Timer::remaining(5), "retry armed the wrong interval")) {
       return false;
-    if (expire)
+    }
+    if (expire) {
       Timer::fire();
+    }
   }
-  return check(Timer::remaining(0), "retry left an active timer")
-    && check(Flag_Handler ? holder == (expire ? &flag : nullptr)
-                         : new_interrupts == (expire ? 1 : 0),
-             "retry did not expire or cancel as requested");
+  return check(Timer::remaining(0), "retry left an active timer") &&
+         check(Flag_Handler ? holder == (expire ? &flag : nullptr)
+                            : new_interrupts == (expire ? 1 : 0),
+               "retry did not expire or cancel as requested");
 }
 
 bool
@@ -151,16 +163,15 @@ calibrate_virtual_handler_allocation_accounting() {
   using namespace Watchdog_Test_Library::Implementation::Watchdog;
   const long before = Timer::allocations();
   // Explicit allocation avoids permitted new-expression elision.
-  Handler* function
-    = new (::operator new(sizeof(Handler_Function)))
-      Handler_Function(new_interrupt);
+  Handler* function = new (::operator new(sizeof(Handler_Function)))
+    Handler_Function(new_interrupt);
   bool ok = Timer::allocations() == before + 1;
   delete function;
   ok &= Timer::allocations() == before;
   Flag flag;
   const Flag* volatile holder = nullptr;
-  Handler* flag_handler
-    = new (::operator new(sizeof(Handler_Flag<Flag, Flag>)))
+  Handler* flag_handler =
+    new (::operator new(sizeof(Handler_Flag<Flag, Flag>)))
       Handler_Flag<Flag, Flag>(holder, flag);
   ok &= Timer::allocations() == before + 1;
   delete flag_handler;
@@ -179,15 +190,14 @@ rejected_duration(long csecs) {
     // Keep this a run-time constructor argument, including rejected paths.
     const volatile long requested = csecs;
     auto watchdog = make_watchdog<Flag_Handler>(requested, holder, flag);
-  }
-  catch (const std::invalid_argument&) {
+  } catch (const std::invalid_argument&) {
     rejected = true;
   }
-  return check(rejected, "non-positive duration was not rejected")
-    && check(Timer::allocations() == before,
-             "rejected duration retained its handler")
-    && check(Timer::remaining(0), "rejected duration armed a timer")
-    && check(holder == nullptr, "rejected duration installed its flag");
+  return check(rejected, "non-positive duration was not rejected") &&
+         check(Timer::allocations() == before,
+               "rejected duration retained its handler") &&
+         check(Timer::remaining(0), "rejected duration armed a timer") &&
+         check(holder == nullptr, "rejected duration installed its flag");
 }
 
 /*! @verifies PPL-SPEC-000872
@@ -205,9 +215,9 @@ reject_zero_watchdog_duration() {
     @verifies PPL-SPEC-000878 */
 bool
 reject_negative_watchdog_durations() {
-  return rejected_duration<false>(-1) && rejected_duration<true>(-1)
-    && rejected_duration<false>(LONG_MIN)
-    && rejected_duration<true>(LONG_MIN);
+  return rejected_duration<false>(-1) && rejected_duration<true>(-1) &&
+         rejected_duration<false>(LONG_MIN) &&
+         rejected_duration<true>(LONG_MIN);
 }
 
 template <bool Flag_Handler>
@@ -220,14 +230,13 @@ failed_allocation(long countdown) {
   try {
     Fail_Allocation failure(countdown);
     auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
-  }
-  catch (const std::bad_alloc&) {
+  } catch (const std::bad_alloc&) {
     rejected = true;
   }
-  return check(rejected, "allocation failure was not propagated")
-    && check(Timer::allocations() == before,
-             "allocation failure retained its handler")
-    && check(Timer::remaining(0), "allocation failure armed a timer");
+  return check(rejected, "allocation failure was not propagated") &&
+         check(Timer::allocations() == before,
+               "allocation failure retained its handler") &&
+         check(Timer::remaining(0), "allocation failure armed a timer");
 }
 
 /*! @verifies PPL-SPEC-000878 */
@@ -235,15 +244,15 @@ bool
 first_pending_node_allocation_failure_rolls_back() {
   // Run both first-node failures before a successful registration has
   // populated the pending queue's free list.
-  return failed_allocation<false>(1) && failed_allocation<true>(1)
-    && retry<false>(true) && retry<true>(false);
+  return failed_allocation<false>(1) && failed_allocation<true>(1) &&
+         retry<false>(true) && retry<true>(false);
 }
 
 /*! @verifies PPL-SPEC-000878 */
 bool
 handler_allocation_failure_rolls_back() {
-  return failed_allocation<false>(0) && failed_allocation<true>(0)
-    && retry<false>(false) && retry<true>(true);
+  return failed_allocation<false>(0) && failed_allocation<true>(0) &&
+         retry<false>(false) && retry<true>(true);
 }
 
 template <bool Flag_Handler>
@@ -256,15 +265,14 @@ failed_initial_set() {
   bool rejected = false;
   try {
     auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
-  }
-  catch (const std::runtime_error& error) {
+  } catch (const std::runtime_error& error) {
     rejected = std::strncmp(error.what(), "setitimer:", 10) == 0;
   }
-  return check(rejected, "initial setitimer failure was not propagated")
-    && check(Timer::allocations() == before,
-             "initial setitimer failure retained its handler")
-    && check(Timer::remaining(0), "failed setitimer changed the timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+  return check(rejected, "initial setitimer failure was not propagated") &&
+         check(Timer::allocations() == before,
+               "initial setitimer failure retained its handler") &&
+         check(Timer::remaining(0), "failed setitimer changed the timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000878 */
@@ -272,8 +280,8 @@ bool
 initial_timer_set_failure_releases_handler() {
   // The one cached node makes handler ownership measurable independently
   // of the pending queue's intentional node cache.
-  return warm_up() && failed_initial_set<false>()
-    && failed_initial_set<true>();
+  return warm_up() && failed_initial_set<false>() &&
+         failed_initial_set<true>();
 }
 
 template <bool Flag_Handler>
@@ -291,45 +299,45 @@ failed_existing(bool node_allocation, bool expire) {
       if (node_allocation) {
         Fail_Allocation failure(1);
         auto second = make_watchdog<Flag_Handler>(20, holder, flag);
-      }
-      else {
+      } else {
         Timer::fail_get = true;
         auto second = make_watchdog<Flag_Handler>(20, holder, flag);
       }
-    }
-    catch (const std::bad_alloc&) {
+    } catch (const std::bad_alloc&) {
       rejected = node_allocation;
+    } catch (const std::runtime_error& error) {
+      rejected =
+        !node_allocation && std::strncmp(error.what(), "getitimer:", 10) == 0;
     }
-    catch (const std::runtime_error& error) {
-      rejected = !node_allocation
-        && std::strncmp(error.what(), "getitimer:", 10) == 0;
-    }
-    if (!check(rejected, "existing-watcher failure was not propagated")
-        || !check(Timer::allocations() == before,
-                  "existing-watcher failure retained its handler")
-        || !check(Timer::remaining(7),
-                  "existing-watcher failure changed its timer"))
+    if (!check(rejected, "existing-watcher failure was not propagated") ||
+        !check(Timer::allocations() == before,
+               "existing-watcher failure retained its handler") ||
+        !check(Timer::remaining(7),
+               "existing-watcher failure changed its timer")) {
       return false;
+    }
     if (expire) {
       Timer::fire();
       if (!check(existing_interrupts == 1,
-                 "existing watcher did not expire after failure"))
+                 "existing watcher did not expire after failure")) {
         return false;
+      }
     }
   }
   return check(existing_interrupts == (expire ? 1 : 0),
-               "cancelled existing watcher expired")
-    && check(Timer::remaining(0), "existing watcher left an active timer")
-    && check(holder == nullptr, "failed watcher installed its flag")
-    && retry<Flag_Handler>(true);
+               "cancelled existing watcher expired") &&
+         check(Timer::remaining(0),
+               "existing watcher left an active timer") &&
+         check(holder == nullptr, "failed watcher installed its flag") &&
+         retry<Flag_Handler>(true);
 }
 
 /*! @verifies PPL-SPEC-000878
     @verifies PPL-SPEC-000887 */
 bool
 existing_timer_failure_preserves_registered_watchdog() {
-  return failed_existing<false>(false, true)
-    && failed_existing<true>(false, false);
+  return failed_existing<false>(false, true) &&
+         failed_existing<true>(false, false);
 }
 
 /*! @verifies PPL-SPEC-000876
@@ -338,8 +346,8 @@ bool
 second_pending_node_failure_preserves_registered_watchdog() {
   // Until this point successful registrations need only one cached node.
   // The existing watcher consumes it, so the next node must be allocated.
-  return failed_existing<false>(true, true)
-    && failed_existing<true>(true, false);
+  return failed_existing<false>(true, true) &&
+         failed_existing<true>(true, false);
 }
 
 template <bool Flag_Handler>
@@ -356,42 +364,45 @@ failed_earlier_set(bool expire) {
     bool rejected = false;
     try {
       auto second = make_watchdog<Flag_Handler>(2, holder, flag);
-    }
-    catch (const std::runtime_error& error) {
+    } catch (const std::runtime_error& error) {
       rejected = std::strncmp(error.what(), "setitimer:", 10) == 0;
     }
     // A newly allocated node can remain cached; the failed handler must
     // be released, and its provisional event must not remain active.
-    if (!check(rejected, "earlier setitimer failure was not propagated")
-        || !check(Timer::allocations()
-                    == Timer::allocations_at_failure - 1,
-                  "earlier setitimer failure retained its handler")
-        || !check(Timer::remaining(7),
-                  "earlier setitimer failure changed the timer"))
+    if (!check(rejected, "earlier setitimer failure was not propagated") ||
+        !check(Timer::allocations() == Timer::allocations_at_failure - 1,
+               "earlier setitimer failure retained its handler") ||
+        !check(Timer::remaining(7),
+               "earlier setitimer failure changed the timer")) {
       return false;
+    }
     {
       // Three centiseconds have elapsed. This deadline must occur two
       // centiseconds after the original watcher, despite the failed set.
       auto later = make_watchdog<Flag_Handler>(9, holder, flag);
-      if (!check(Timer::remaining(7), "later retry changed the first timer"))
+      if (!check(Timer::remaining(7),
+                 "later retry changed the first timer")) {
         return false;
+      }
       Timer::fire();
       if (!check(existing_interrupts == 1,
-                 "first watcher did not expire after failed set")
-          || !check(Timer::remaining(2),
-                    "failed set corrupted the later watcher's deadline")
-          || !check(new_interrupts == 0 && holder == nullptr,
-                    "later watcher expired too early"))
+                 "first watcher did not expire after failed set") ||
+          !check(Timer::remaining(2),
+                 "failed set corrupted the later watcher's deadline") ||
+          !check(new_interrupts == 0 && holder == nullptr,
+                 "later watcher expired too early")) {
         return false;
-      if (expire)
+      }
+      if (expire) {
         Timer::fire();
+      }
     }
   }
-  return check(Timer::remaining(0), "later retry left an active timer")
-    && check(Flag_Handler ? holder == (expire ? &flag : nullptr)
-                         : new_interrupts == (expire ? 1 : 0),
-             "later retry did not expire or cancel as requested")
-    && retry<Flag_Handler>(true);
+  return check(Timer::remaining(0), "later retry left an active timer") &&
+         check(Flag_Handler ? holder == (expire ? &flag : nullptr)
+                            : new_interrupts == (expire ? 1 : 0),
+               "later retry did not expire or cancel as requested") &&
+         retry<Flag_Handler>(true);
 }
 
 /*! @verifies PPL-SPEC-000876
@@ -399,8 +410,7 @@ failed_earlier_set(bool expire) {
     @verifies PPL-SPEC-000878 */
 bool
 earlier_deadline_timer_set_failure_rolls_back() {
-  return failed_earlier_set<false>(true)
-    && failed_earlier_set<true>(false);
+  return failed_earlier_set<false>(true) && failed_earlier_set<true>(false);
 }
 
 template <bool Flag_Handler>
@@ -415,22 +425,26 @@ successful_rearm(bool expire) {
     Timer::elapse(7);
     {
       auto earlier = make_watchdog<Flag_Handler>(2, holder, flag);
-      if (!check(Timer::remaining(2), "earlier watcher did not rearm timer"))
+      if (!check(Timer::remaining(2),
+                 "earlier watcher did not rearm timer")) {
         return false;
-      if (expire)
+      }
+      if (expire) {
         Timer::fire();
+      }
     }
-    if (!check(existing_interrupts == 0, "original watcher expired early")
-        || !check(Timer::remaining(expire ? 5 : 7),
-                  "earlier watcher changed the original deadline")
-        || !check(Flag_Handler ? holder == (expire ? &flag : nullptr)
-                              : new_interrupts == (expire ? 1 : 0),
-                  "earlier watcher did not expire or cancel as requested"))
+    if (!check(existing_interrupts == 0, "original watcher expired early") ||
+        !check(Timer::remaining(expire ? 5 : 7),
+               "earlier watcher changed the original deadline") ||
+        !check(Flag_Handler ? holder == (expire ? &flag : nullptr)
+                            : new_interrupts == (expire ? 1 : 0),
+               "earlier watcher did not expire or cancel as requested")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(existing_interrupts == 1, "original watcher did not expire")
-    && check(Timer::remaining(0), "rearm left an active timer");
+  return check(existing_interrupts == 1, "original watcher did not expire") &&
+         check(Timer::remaining(0), "rearm left an active timer");
 }
 
 template <bool Flag_Handler>
@@ -444,14 +458,15 @@ equal_deadlines() {
     Watchdog first(10, existing_interrupt);
     Timer::elapse(7);
     auto second = make_watchdog<Flag_Handler>(7, holder, flag);
-    if (!check(Timer::remaining(7), "equal deadline changed the timer"))
+    if (!check(Timer::remaining(7), "equal deadline changed the timer")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(existing_interrupts == 1
-                 && (Flag_Handler ? holder == &flag : new_interrupts == 1),
-               "equal-deadline watchers did not expire together")
-    && check(Timer::remaining(0), "equal deadlines left an active timer");
+  return check(existing_interrupts == 1 &&
+                 (Flag_Handler ? holder == &flag : new_interrupts == 1),
+               "equal-deadline watchers did not expire together") &&
+         check(Timer::remaining(0), "equal deadlines left an active timer");
 }
 
 /*! @verifies PPL-SPEC-000876
@@ -459,9 +474,9 @@ equal_deadlines() {
     @verifies PPL-SPEC-000884 */
 bool
 successful_rearm_preserves_pending_order() {
-  return successful_rearm<false>(true) && successful_rearm<true>(true)
-    && successful_rearm<false>(false) && successful_rearm<true>(false)
-    && equal_deadlines<false>() && equal_deadlines<true>();
+  return successful_rearm<false>(true) && successful_rearm<true>(true) &&
+         successful_rearm<false>(false) && successful_rearm<true>(false) &&
+         equal_deadlines<false>() && equal_deadlines<true>();
 }
 
 // Code review found that timer-call failures during destruction escaped
@@ -478,42 +493,48 @@ failed_last_stop(bool replace_before_expiration, long replacement_duration) {
     auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
     Timer::fail_set = true;
   }
-  if (!check(!Timer::fail_set, "last cancellation did not attempt timer stop")
-      || !check(Timer::allocations() == before,
-                "failed last cancellation retained its handler")
-      || !check(Timer::remaining(5), "failed stop changed the timer")
-      || !check(new_interrupts == 0 && holder == nullptr,
-                "cancellation invoked its handler"))
+  if (!check(!Timer::fail_set,
+             "last cancellation did not attempt timer stop") ||
+      !check(Timer::allocations() == before,
+             "failed last cancellation retained its handler") ||
+      !check(Timer::remaining(5), "failed stop changed the timer") ||
+      !check(new_interrupts == 0 && holder == nullptr,
+             "cancellation invoked its handler")) {
     return false;
+  }
   if (replace_before_expiration) {
     // An empty pending queue can still have the cancelled event's timer.
     // A new deadline must be measured from this registration, whether it
     // precedes or follows the old remaining interval.
-    auto replacement
-      = make_watchdog<Flag_Handler>(replacement_duration, holder, flag);
+    auto replacement =
+      make_watchdog<Flag_Handler>(replacement_duration, holder, flag);
     const bool old_checkpoint = replacement_duration > 5;
     if (!check(Timer::remaining(old_checkpoint ? 5 : replacement_duration),
-               "replacement armed the wrong interval"))
+               "replacement armed the wrong interval")) {
       return false;
+    }
     Timer::fire();
     if (old_checkpoint) {
       if (!check(new_interrupts == 0 && holder == nullptr,
-                 "old expiration invoked the replacement early")
-          || !check(Timer::remaining(replacement_duration - 5),
-                    "old expiration changed the replacement deadline"))
+                 "old expiration invoked the replacement early") ||
+          !check(Timer::remaining(replacement_duration - 5),
+                 "old expiration changed the replacement deadline")) {
         return false;
+      }
       Timer::fire();
     }
     if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-               "replacement did not expire at its deadline"))
+               "replacement did not expire at its deadline")) {
       return false;
-  }
-  else {
+    }
+  } else {
     Timer::fire();
-    if (!check(Timer::remaining(0), "stale expiration rearmed an empty queue")
-        || !check(new_interrupts == 0 && holder == nullptr,
-                  "stale expiration invoked a cancelled handler"))
+    if (!check(Timer::remaining(0),
+               "stale expiration rearmed an empty queue") ||
+        !check(new_interrupts == 0 && holder == nullptr,
+               "stale expiration invoked a cancelled handler")) {
       return false;
+    }
   }
   return retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
@@ -522,13 +543,12 @@ failed_last_stop(bool replace_before_expiration, long replacement_duration) {
     @verifies PPL-SPEC-000880 */
 bool
 failed_last_timer_stop_has_safe_fallback() {
-  return warm_up()
-    && failed_last_stop<false>(false, 0)
-    && failed_last_stop<true>(false, 0)
-    && failed_last_stop<false>(true, 2)
-    && failed_last_stop<true>(true, 2)
-    && failed_last_stop<false>(true, 20)
-    && failed_last_stop<true>(true, 20);
+  return warm_up() && failed_last_stop<false>(false, 0) &&
+         failed_last_stop<true>(false, 0) &&
+         failed_last_stop<false>(true, 2) &&
+         failed_last_stop<true>(true, 2) &&
+         failed_last_stop<false>(true, 20) &&
+         failed_last_stop<true>(true, 20);
 }
 
 template <bool Flag_Handler>
@@ -548,42 +568,44 @@ failed_first_cancellation(bool fail_read) {
     Timer::fail_set = !fail_read;
     first.reset();
     if (!check(!Timer::fail_get && !Timer::fail_set,
-               "cancellation did not consume the timer failure")
-        || !check(Timer::allocations() == before - 1,
-                  "failed cancellation retained its handler")
-        || !check(Timer::remaining(7),
-                  "failed cancellation changed the old timer"))
+               "cancellation did not consume the timer failure") ||
+        !check(Timer::allocations() == before - 1,
+               "failed cancellation retained its handler") ||
+        !check(Timer::remaining(7),
+               "failed cancellation changed the old timer")) {
       return false;
+    }
     Timer::fire();
     if (!check(new_interrupts == 0 && holder == nullptr,
-               "old expiration invoked a cancelled handler")
-        || !check(existing_interrupts == 0,
-                  "old expiration invoked a later handler early")
-        || !check(Timer::remaining(10),
-                  "old expiration changed the later deadline"))
+               "old expiration invoked a cancelled handler") ||
+        !check(existing_interrupts == 0,
+               "old expiration invoked a later handler early") ||
+        !check(Timer::remaining(10),
+               "old expiration changed the later deadline")) {
       return false;
+    }
     Timer::fire();
   }
   return check(existing_interrupts == 1,
-               "later watcher did not expire at its deadline")
-    && check(Timer::remaining(0), "later watcher left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+               "later watcher did not expire at its deadline") &&
+         check(Timer::remaining(0), "later watcher left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000877
     @verifies PPL-SPEC-000880 */
 bool
 failed_first_cancellation_restores_earlier_expiration() {
-  return failed_first_cancellation<false>(true)
-    && failed_first_cancellation<true>(true);
+  return failed_first_cancellation<false>(true) &&
+         failed_first_cancellation<true>(true);
 }
 
 /*! @verifies PPL-SPEC-000877
     @verifies PPL-SPEC-000880 */
 bool
 failed_first_cancellation_preserves_later_expiration() {
-  return failed_first_cancellation<false>(false)
-    && failed_first_cancellation<true>(false);
+  return failed_first_cancellation<false>(false) &&
+         failed_first_cancellation<true>(false);
 }
 
 template <bool Flag_Handler>
@@ -598,37 +620,37 @@ cancel_without_timer_change(bool equal_deadline) {
     Watchdog retained(10, existing_interrupt);
     // A newly inserted equal deadline precedes the existing event, so
     // this covers first-event removal with an equal-deadline successor.
-    make_optional_watchdog<Flag_Handler>(cancelled,
-                                        equal_deadline ? 10 : 20, holder, flag);
+    make_optional_watchdog<Flag_Handler>(cancelled, equal_deadline ? 10 : 20,
+                                         holder, flag);
     const unsigned int gets_before = Timer::get_calls;
     const unsigned int sets_before = Timer::set_calls;
     const long allocations_before = Timer::allocations();
     cancelled.reset();
-    if (!check(Timer::get_calls == gets_before
-                 && Timer::set_calls == sets_before,
-               "non-earliest cancellation called a timer syscall")
-        || !check(Timer::allocations() == allocations_before - 1,
-                  "non-earliest cancellation retained its handler")
-        || !check(Timer::remaining(10),
-                  "non-earliest cancellation changed the deadline"))
+    if (!check(Timer::get_calls == gets_before &&
+                 Timer::set_calls == sets_before,
+               "non-earliest cancellation called a timer syscall") ||
+        !check(Timer::allocations() == allocations_before - 1,
+               "non-earliest cancellation retained its handler") ||
+        !check(Timer::remaining(10),
+               "non-earliest cancellation changed the deadline")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(existing_interrupts == 1,
-               "retained watcher did not expire")
-    && check(new_interrupts == 0 && holder == nullptr,
-             "non-earliest cancellation invoked its handler")
-    && check(Timer::remaining(0), "retained watcher left an active timer");
+  return check(existing_interrupts == 1, "retained watcher did not expire") &&
+         check(new_interrupts == 0 && holder == nullptr,
+               "non-earliest cancellation invoked its handler") &&
+         check(Timer::remaining(0), "retained watcher left an active timer");
 }
 
 /*! @verifies PPL-SPEC-000876
     @verifies PPL-SPEC-000879 */
 bool
 nonleading_cancellation_does_not_rearm_timer() {
-  return cancel_without_timer_change<false>(false)
-    && cancel_without_timer_change<true>(false)
-    && cancel_without_timer_change<false>(true)
-    && cancel_without_timer_change<true>(true);
+  return cancel_without_timer_change<false>(false) &&
+         cancel_without_timer_change<true>(false) &&
+         cancel_without_timer_change<false>(true) &&
+         cancel_without_timer_change<true>(true);
 }
 
 template <bool Flag_Handler>
@@ -647,44 +669,49 @@ chained_cancellation(bool fail_second_read) {
     Watchdog later(15, existing_interrupt);
     Timer::fail_get = true;
     first.reset();
-    if (!check(!Timer::fail_get, "first cancellation did not read the timer"))
+    if (!check(!Timer::fail_get,
+               "first cancellation did not read the timer")) {
       return false;
+    }
     Timer::elapse(2);
     Timer::fail_get = fail_second_read;
     second.reset();
     if (!check(!Timer::fail_get,
-               "second cancellation did not consume the timer failure")
-        || !check(Timer::remaining(fail_second_read ? 2 : 12),
-                  "chained cancellation changed the later deadline"))
+               "second cancellation did not consume the timer failure") ||
+        !check(Timer::remaining(fail_second_read ? 2 : 12),
+               "chained cancellation changed the later deadline")) {
       return false;
+    }
     if (fail_second_read) {
       Timer::fire();
-      if (!check(existing_interrupts == 0 && new_interrupts == 0
-                   && first_holder == nullptr && second_holder == nullptr,
-                 "old expiration invoked a cancelled or future handler")
-          || !check(Timer::remaining(10),
-                    "repeated read failure changed the later deadline"))
+      if (!check(existing_interrupts == 0 && new_interrupts == 0 &&
+                   first_holder == nullptr && second_holder == nullptr,
+                 "old expiration invoked a cancelled or future handler") ||
+          !check(Timer::remaining(10),
+                 "repeated read failure changed the later deadline")) {
         return false;
+      }
     }
     Timer::fire();
   }
   return check(existing_interrupts == 1,
-               "later watcher did not expire after chained cancellation")
-    && check(new_interrupts == 0
-               && first_holder == nullptr && second_holder == nullptr,
-             "chained cancellation invoked a cancelled handler")
-    && check(Timer::remaining(0), "chained cancellation left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+               "later watcher did not expire after chained cancellation") &&
+         check(new_interrupts == 0 && first_holder == nullptr &&
+                 second_holder == nullptr,
+               "chained cancellation invoked a cancelled handler") &&
+         check(Timer::remaining(0),
+               "chained cancellation left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000877
     @verifies PPL-SPEC-000880 */
 bool
 chained_cancellation_preserves_pending_deadlines() {
-  return chained_cancellation<false>(false)
-    && chained_cancellation<true>(false)
-    && chained_cancellation<false>(true)
-    && chained_cancellation<true>(true);
+  return chained_cancellation<false>(false) &&
+         chained_cancellation<true>(false) &&
+         chained_cancellation<false>(true) &&
+         chained_cancellation<true>(true);
 }
 
 template <bool Flag_Handler>
@@ -699,33 +726,35 @@ failed_stop_while_unwinding() {
     auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
     Timer::fail_set = true;
     throw 7;
-  }
-  catch (int value) {
+  } catch (int value) {
     caught = value == 7;
   }
-  if (!check(caught, "failed stop lost the original exception")
-      || !check(!Timer::fail_set, "unwinding did not attempt timer stop")
-      || !check(Timer::allocations() == before,
-                "failed stop during unwinding retained its handler"))
+  if (!check(caught, "failed stop lost the original exception") ||
+      !check(!Timer::fail_set, "unwinding did not attempt timer stop") ||
+      !check(Timer::allocations() == before,
+             "failed stop during unwinding retained its handler")) {
     return false;
+  }
   Timer::fire();
-  return check(new_interrupts == 0 && holder == nullptr,
-               "stale expiration invoked a handler destroyed during unwinding")
-    && check(Timer::remaining(0), "unwinding left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+  return check(
+           new_interrupts == 0 && holder == nullptr,
+           "stale expiration invoked a handler destroyed during unwinding") &&
+         check(Timer::remaining(0), "unwinding left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000879
     @verifies PPL-SPEC-000880 */
 bool
 timer_stop_failure_during_unwinding_is_contained() {
-  return warm_up() && failed_stop_while_unwinding<false>()
-    && failed_stop_while_unwinding<true>();
+  return warm_up() && failed_stop_while_unwinding<false>() &&
+         failed_stop_while_unwinding<true>();
 }
 
 // Code review found that a zero timer snapshot could be paired with a
 // newer span when its queued notification was delivered during cancellation.
-// This precision regression originated in the cancellation repair in commit 47fd944b3.
+// This precision regression originated in the cancellation repair in commit
+// 47fd944b3.
 template <bool Flag_Handler>
 bool
 queued_cancellation() {
@@ -742,26 +771,28 @@ queued_cancellation() {
     Timer::deliver_after_get = true;
     first.reset();
     if (!check(!Timer::deliver_after_get,
-               "cancellation did not read the expired timer")
-        || !check(Timer::remaining(5),
-                  "queued cancellation changed the second deadline")
-        || !check(existing_interrupts == 0 && new_interrupts == 0
-                    && holder == nullptr,
-                  "queued alarm invoked a handler during cancellation"))
+               "cancellation did not read the expired timer") ||
+        !check(Timer::remaining(5),
+               "queued cancellation changed the second deadline") ||
+        !check(existing_interrupts == 0 && new_interrupts == 0 &&
+                 holder == nullptr,
+               "queued alarm invoked a handler during cancellation")) {
       return false;
+    }
     Timer::fire();
     if (!check(existing_interrupts == 1 && new_interrupts == 0,
-               "second watchdog did not expire after cancellation")
-        || !check(Timer::remaining(5),
-                  "queued cancellation changed the later deadline"))
+               "second watchdog did not expire after cancellation") ||
+        !check(Timer::remaining(5),
+               "queued cancellation changed the later deadline")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(existing_interrupts == 1 && new_interrupts == 1
-                 && holder == nullptr,
-               "queued cancellation lost an event or invoked its handler")
-    && check(Timer::remaining(0), "cancellation left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+  return check(existing_interrupts == 1 && new_interrupts == 1 &&
+                 holder == nullptr,
+               "queued cancellation lost an event or invoked its handler") &&
+         check(Timer::remaining(0), "cancellation left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000879
@@ -781,11 +812,9 @@ error_message_allocation_is_interceptable(bool& interceptable) {
     try {
       // This is the exact helper and input used by the failed timer stop.
       throw_syscall_error("setitimer", EIO);
-    }
-    catch (const std::bad_alloc&) {
+    } catch (const std::bad_alloc&) {
       reported = true;
-    }
-    catch (const std::runtime_error&) {
+    } catch (const std::runtime_error&) {
       reported = true;
     }
     remaining = Test_Allocation::observed_countdown();
@@ -799,8 +828,9 @@ template <bool Flag_Handler>
 bool
 failed_error_allocation() {
   bool interceptable = false;
-  if (!error_message_allocation_is_interceptable(interceptable))
+  if (!error_message_allocation_is_interceptable(interceptable)) {
     return false;
+  }
   Flag flag;
   const Flag* volatile holder = nullptr;
   new_interrupts = 0;
@@ -819,24 +849,29 @@ failed_error_allocation() {
   }
   // Record the handler lifetime before any diagnostic output can allocate.
   const long after = Timer::allocations();
-  if (!check(remaining == -1 || remaining == 0,
-             "error reporting corrupted the one-shot allocation observer")
-      || !check(!interceptable || remaining == -1,
-                "error reporting did not consume an interceptable allocation failure")
-      || !check(!Timer::fail_set, "cancellation did not attempt timer stop")
-      || !check(after == before - 1,
-                "failed error reporting retained its handler"))
+  if (
+    !check(remaining == -1 || remaining == 0,
+           "error reporting corrupted the one-shot allocation observer") ||
+    !check(
+      !interceptable || remaining == -1,
+      "error reporting did not consume an interceptable allocation failure") ||
+    !check(!Timer::fail_set, "cancellation did not attempt timer stop") ||
+    !check(after == before - 1,
+           "failed error reporting retained its handler")) {
     return false;
-  if (remaining == 0)
+  }
+  if (remaining == 0) {
     std::cout << "Error-message allocations were not intercepted ("
               << (Flag_Handler ? "flag" : "function")
               << " handler); cancellation and handler-lifetime checks"
                  " remain active.\n";
+  }
   Timer::fire();
   return check(new_interrupts == 0 && holder == nullptr,
-               "stale expiration invoked the failed-error handler")
-    && check(Timer::remaining(0), "failed error reporting left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+               "stale expiration invoked the failed-error handler") &&
+         check(Timer::remaining(0),
+               "failed error reporting left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000878 */
@@ -859,24 +894,27 @@ preserved_caller_mask() {
     Timer::expire();
     auto second = make_watchdog<Flag_Handler>(5, holder, flag);
     if (!check(Timer::blocked(Timer::signum) && Timer::blocked(SIGUSR1),
-               "construction changed the caller's blocked signals")
-        || !check(Timer::queued_signal && existing_interrupts == 0
-                    && new_interrupts == 0 && holder == nullptr,
-                  "construction delivered the caller's blocked signal"))
+               "construction changed the caller's blocked signals") ||
+        !check(Timer::queued_signal && existing_interrupts == 0 &&
+                 new_interrupts == 0 && holder == nullptr,
+               "construction delivered the caller's blocked signal")) {
       return false;
+    }
     blocked_timer.restore();
     if (!check(!Timer::blocked(Timer::signum) && Timer::blocked(SIGUSR1),
-               "unblocking the timer changed an unrelated blocked signal")
-        || !check(existing_interrupts == 1 && Timer::remaining(5),
-                  "unblocking did not process the expired first event"))
+               "unblocking the timer changed an unrelated blocked signal") ||
+        !check(existing_interrupts == 1 && Timer::remaining(5),
+               "unblocking did not process the expired first event")) {
       return false;
+    }
     Timer::fire();
   }
   return check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-               "preserving the caller mask lost the second event")
-    && check(Timer::remaining(0), "mask preservation left an active timer")
-    && check(!Timer::blocked(Timer::signum) && Timer::blocked(SIGUSR1),
-             "destruction changed the caller's blocked signals");
+               "preserving the caller mask lost the second event") &&
+         check(Timer::remaining(0),
+               "mask preservation left an active timer") &&
+         check(!Timer::blocked(Timer::signum) && Timer::blocked(SIGUSR1),
+               "destruction changed the caller's blocked signals");
 }
 
 /*! @verifies PPL-SPEC-000881
@@ -900,39 +938,50 @@ stale_notification(bool retime, bool coalesce) {
   std::optional<Watchdog> old;
   make_optional_watchdog<Flag_Handler>(old, 10, old_holder, flag);
   std::optional<Watchdog> current;
-  if (retime)
+  if (retime) {
     make_optional_watchdog<Flag_Handler>(current, 20, holder, flag);
+  }
   Timer::expire();
   old.reset();
-  if (!retime)
+  if (!retime) {
     make_optional_watchdog<Flag_Handler>(current, 20, holder, flag);
+  }
   const long expected_interval = retime ? 10 : 20;
-  if (!check(Timer::queued_signal, "timer stop consumed a queued notification")
-      || !check(Timer::remaining(expected_interval),
-                "replacement armed the wrong interval"))
+  if (!check(Timer::queued_signal,
+             "timer stop consumed a queued notification") ||
+      !check(Timer::remaining(expected_interval),
+             "replacement armed the wrong interval")) {
     return false;
-  if (coalesce)
+  }
+  if (coalesce) {
     Timer::expire();
+  }
   errno = EDOM;
   Timer::clobber_get_errno = !coalesce;
   caller_mask.restore();
   const int after_delivery = errno;
-  if (!check(after_delivery == EDOM, "timer sampling changed errno")
-      || !check(!Timer::queued_signal, "delivery retained the queued signal")
-      || !check(old_holder == nullptr, "old notification installed a cancelled flag"))
+  if (!check(after_delivery == EDOM, "timer sampling changed errno") ||
+      !check(!Timer::queued_signal, "delivery retained the queued signal") ||
+      !check(old_holder == nullptr,
+             "old notification installed a cancelled flag")) {
     return false;
+  }
   if (!coalesce) {
     if (!check(new_interrupts == 0 && holder == nullptr,
-               "old notification invoked a future handler")
-        || !check(Timer::remaining(expected_interval),
-                  "old notification changed the physical timer"))
+               "old notification invoked a future handler") ||
+        !check(Timer::remaining(expected_interval),
+               "old notification changed the physical timer")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-               "current expiration did not invoke its handler exactly once")
-    && check(old_holder == nullptr, "current expiration installed a cancelled flag")
-    && check(Timer::remaining(0), "current expiration retained an active timer");
+  return check(
+           Flag_Handler ? holder == &flag : new_interrupts == 1,
+           "current expiration did not invoke its handler exactly once") &&
+         check(old_holder == nullptr,
+               "current expiration installed a cancelled flag") &&
+         check(Timer::remaining(0),
+               "current expiration retained an active timer");
 }
 
 /*! @verifies PPL-SPEC-000883 */
@@ -940,19 +989,19 @@ bool
 stale_notification_does_not_expire_replacement() {
   // Repeated stale deliveries come from successive timer generations;
   // a one-shot expiration itself can leave only one pending instance.
-  return stale_notification<false>(false, false)
-    && stale_notification<true>(false, false)
-    && stale_notification<false>(false, false)
-    && stale_notification<true>(false, false);
+  return stale_notification<false>(false, false) &&
+         stale_notification<true>(false, false) &&
+         stale_notification<false>(false, false) &&
+         stale_notification<true>(false, false);
 }
 
 /*! @verifies PPL-SPEC-000883 */
 bool
 delayed_stale_notification_does_not_expire_replacement() {
-  return stale_notification<false>(true, false)
-    && stale_notification<true>(true, false)
-    && stale_notification<false>(true, false)
-    && stale_notification<true>(true, false);
+  return stale_notification<false>(true, false) &&
+         stale_notification<true>(true, false) &&
+         stale_notification<false>(true, false) &&
+         stale_notification<true>(true, false);
 }
 
 /*! @verifies PPL-SPEC-000883
@@ -961,10 +1010,10 @@ bool
 coalesced_stale_and_current_notification_expires_once() {
   // The old and current expirations coalesce into a single pending signal.
   // Sampling zero must still allow the current event to expire once.
-  return stale_notification<false>(false, true)
-    && stale_notification<true>(false, true)
-    && stale_notification<false>(true, true)
-    && stale_notification<true>(true, true);
+  return stale_notification<false>(false, true) &&
+         stale_notification<true>(false, true) &&
+         stale_notification<false>(true, true) &&
+         stale_notification<true>(true, true);
 }
 
 template <bool Flag_Handler>
@@ -981,22 +1030,25 @@ sample_expiration(bool fail_read) {
     Timer::fire();
     const int after_expiration = errno;
     if (!check(!Timer::fail_get && !Timer::clobber_get_errno,
-               "expiration did not sample the physical timer")
-        || !check(after_expiration == EDOM, "expiration sampling changed errno")
-        || !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-                  "timer-read failure lost a genuine expiration"))
+               "expiration did not sample the physical timer") ||
+        !check(after_expiration == EDOM,
+               "expiration sampling changed errno") ||
+        !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "timer-read failure lost a genuine expiration")) {
       return false;
+    }
   }
-  return check(Timer::remaining(0), "expiration sampling left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+  return check(Timer::remaining(0),
+               "expiration sampling left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000882
     @verifies PPL-SPEC-000884 */
 bool
 timer_sample_expiration_is_dispatched_once() {
-  return sample_expiration<false>(false) && sample_expiration<true>(false)
-    && sample_expiration<false>(true) && sample_expiration<true>(true);
+  return sample_expiration<false>(false) && sample_expiration<true>(false) &&
+         sample_expiration<false>(true) && sample_expiration<true>(true);
 }
 
 // A physical expiration between setitimer success and span publication
@@ -1017,20 +1069,21 @@ publication_expiration() {
     Timer::expire_after_set = true;
     auto second = make_watchdog<Flag_Handler>(2, holder, flag);
     if (!check(!Timer::expire_after_set && Timer::now == start + 5,
-               "replacement did not expire before span publication")
-        || !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-                  "unblocking did not process the replacement expiration")
-        || !check(existing_interrupts == 0 && Timer::remaining(5),
-                  "span publication changed the original deadline")
-        || !check(!Timer::blocked(Timer::signum) && callback_context,
-                  "expiration escaped the normal signal-handler context"))
+               "replacement did not expire before span publication") ||
+        !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "unblocking did not process the replacement expiration") ||
+        !check(existing_interrupts == 0 && Timer::remaining(5),
+               "span publication changed the original deadline") ||
+        !check(!Timer::blocked(Timer::signum) && callback_context,
+               "expiration escaped the normal signal-handler context")) {
       return false;
+    }
     Timer::fire();
   }
   return check(existing_interrupts == 1 && existing_time == start + 10,
-               "the original event did not expire at its deadline")
-    && check(Timer::remaining(0), "publication left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+               "the original event did not expire at its deadline") &&
+         check(Timer::remaining(0), "publication left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000882
@@ -1057,31 +1110,33 @@ construction_failure_with_pending_expiration() {
     bool caught = false;
     try {
       auto failed = make_watchdog<Flag_Handler>(2, holder, flag);
-    }
-    catch (const std::runtime_error&) {
+    } catch (const std::runtime_error&) {
       caught = true;
     }
     if (!check(caught && !Timer::fail_get,
-               "failed construction did not report its timer read")
-        || !check(Timer::allocations() == before,
-                  "failed construction retained its handler")
-        || !check(existing_interrupts == 1 && new_interrupts == 0
-                    && holder == nullptr && !Timer::queued_signal,
-                  "failed construction lost or misdirected a pending expiration")
-        || !check(!Timer::blocked(Timer::signum) && callback_context,
-                  "failed construction did not restore signal delivery"))
+               "failed construction did not report its timer read") ||
+        !check(Timer::allocations() == before,
+               "failed construction retained its handler") ||
+        !check(
+          existing_interrupts == 1 && new_interrupts == 0 &&
+            holder == nullptr && !Timer::queued_signal,
+          "failed construction lost or misdirected a pending expiration") ||
+        !check(!Timer::blocked(Timer::signum) && callback_context,
+               "failed construction did not restore signal delivery")) {
       return false;
+    }
   }
-  return check(Timer::remaining(0), "failed construction left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+  return check(Timer::remaining(0),
+               "failed construction left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000878
     @verifies PPL-SPEC-000884 */
 bool
 constructor_failure_preserves_pending_expiration() {
-  return warm_up() && construction_failure_with_pending_expiration<false>()
-    && construction_failure_with_pending_expiration<true>();
+  return warm_up() && construction_failure_with_pending_expiration<false>() &&
+         construction_failure_with_pending_expiration<true>();
 }
 
 template <bool Flag_Handler>
@@ -1102,35 +1157,35 @@ failed_constructor_block() {
     bool caught = false;
     try {
       auto failed = make_watchdog<Flag_Handler>(2, holder, flag);
-    }
-    catch (const std::runtime_error& error) {
-      caught = std::strstr(error.what(), "pthread_sigmask") != nullptr
-        && std::strstr(error.what(), std::strerror(EIO)) != nullptr;
+    } catch (const std::runtime_error& error) {
+      caught = std::strstr(error.what(), "pthread_sigmask") != nullptr &&
+               std::strstr(error.what(), std::strerror(EIO)) != nullptr;
     }
     if (!check(caught && !Timer::fail_block,
-               "failed signal block did not report pthread_sigmask")
-        || !check(Timer::get_calls == gets_before
-                    && Timer::set_calls == sets_before,
-                  "failed signal block performed timer work")
-        || !check(Timer::allocations() == before,
-                  "failed signal block retained its handler")
-        || !check(!Timer::blocked(Timer::signum) && Timer::remaining(7)
-                    && holder == nullptr && new_interrupts == 0,
-                  "failed signal block changed the existing watcher"))
+               "failed signal block did not report pthread_sigmask") ||
+        !check(Timer::get_calls == gets_before &&
+                 Timer::set_calls == sets_before,
+               "failed signal block performed timer work") ||
+        !check(Timer::allocations() == before,
+               "failed signal block retained its handler") ||
+        !check(!Timer::blocked(Timer::signum) && Timer::remaining(7) &&
+                 holder == nullptr && new_interrupts == 0,
+               "failed signal block changed the existing watcher")) {
       return false;
+    }
     Timer::fire();
   }
   return check(existing_interrupts == 1 && Timer::remaining(0),
-               "signal block failure lost the existing expiration")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+               "signal block failure lost the existing expiration") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000878
     @verifies PPL-SPEC-000882 */
 bool
 constructor_signal_block_failure_rolls_back() {
-  return warm_up() && failed_constructor_block<false>()
-    && failed_constructor_block<true>();
+  return warm_up() && failed_constructor_block<false>() &&
+         failed_constructor_block<true>();
 }
 
 template <bool Flag_Handler>
@@ -1148,13 +1203,14 @@ expiration_before_destructor_block() {
   Timer::deliver_before_block = true;
   watchdog.reset();
   return check(!Timer::deliver_before_block && !Timer::queued_signal,
-               "destruction did not encounter the queued expiration")
-    && check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-             "the pre-block expiration did not run exactly once")
-    && check(!Timer::blocked(Timer::signum) && callback_context,
-             "destruction changed signal delivery or callback context")
-    && check(Timer::remaining(0), "expired destruction left an active timer")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+               "destruction did not encounter the queued expiration") &&
+         check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "the pre-block expiration did not run exactly once") &&
+         check(!Timer::blocked(Timer::signum) && callback_context,
+               "destruction changed signal delivery or callback context") &&
+         check(Timer::remaining(0),
+               "expired destruction left an active timer") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000879
@@ -1162,8 +1218,8 @@ expiration_before_destructor_block() {
     @verifies PPL-SPEC-000884 */
 bool
 expiration_before_destructor_block_is_safe() {
-  return expiration_before_destructor_block<false>()
-    && expiration_before_destructor_block<true>();
+  return expiration_before_destructor_block<false>() &&
+         expiration_before_destructor_block<true>();
 }
 
 enum class Fatal_Mask_Failure {
@@ -1181,28 +1237,28 @@ fatal_mask_failure(Fatal_Mask_Failure failure) {
   std::cout.flush();
   std::cerr.flush();
   const pid_t child = fork();
-  if (child == -1)
+  if (child == -1) {
     return check(false, "cannot fork the mask-failure control");
+  }
   if (child == 0) {
-    std::set_terminate([]() { _exit(77); });
+    std::set_terminate([]() {
+      _exit(77);
+    });
     Flag flag;
     const Flag* volatile holder = nullptr;
     if (failure == Fatal_Mask_Failure::constructor_restore) {
       Timer::fail_restore = true;
       auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
-    }
-    else if (failure == Fatal_Mask_Failure::unwinding_restore) {
+    } else if (failure == Fatal_Mask_Failure::unwinding_restore) {
       Watchdog first(10, existing_interrupt);
       Timer::fail_get = true;
       Timer::fail_restore = true;
       try {
         auto watchdog = make_watchdog<Flag_Handler>(2, holder, flag);
-      }
-      catch (...) {
+      } catch (...) {
         _exit(0);
       }
-    }
-    else {
+    } else {
       auto watchdog = make_watchdog<Flag_Handler>(5, holder, flag);
       Timer::fail_block = failure == Fatal_Mask_Failure::destructor_block;
       Timer::fail_restore = failure == Fatal_Mask_Failure::destructor_restore;
@@ -1214,38 +1270,39 @@ fatal_mask_failure(Fatal_Mask_Failure failure) {
   do {
     waited = waitpid(child, &status, 0);
   } while (waited == -1 && errno == EINTR);
-  return check(waited == child && WIFEXITED(status) && WEXITSTATUS(status) == 77,
+  return check(waited == child && WIFEXITED(status) &&
+                 WEXITSTATUS(status) == 77,
                "an unsafe mask failure did not terminate its child");
 }
 
 /*! @verifies PPL-SPEC-000882 */
 bool
 fatal_destructor_block_failure_calls_terminate() {
-  return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_block)
-    && fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_block);
+  return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_block) &&
+         fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_block);
 }
 
 /*! @verifies PPL-SPEC-000882 */
 bool
 fatal_destructor_mask_restore_failure_calls_terminate() {
-  return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_restore)
-    && fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_restore);
+  return fatal_mask_failure<false>(Fatal_Mask_Failure::destructor_restore) &&
+         fatal_mask_failure<true>(Fatal_Mask_Failure::destructor_restore);
 }
 
 /*! @verifies PPL-SPEC-000878
     @verifies PPL-SPEC-000882 */
 bool
 fatal_constructor_mask_restore_failure_calls_terminate() {
-  return fatal_mask_failure<false>(Fatal_Mask_Failure::constructor_restore)
-    && fatal_mask_failure<true>(Fatal_Mask_Failure::constructor_restore);
+  return fatal_mask_failure<false>(Fatal_Mask_Failure::constructor_restore) &&
+         fatal_mask_failure<true>(Fatal_Mask_Failure::constructor_restore);
 }
 
 /*! @verifies PPL-SPEC-000878
     @verifies PPL-SPEC-000882 */
 bool
 fatal_unwinding_mask_restore_failure_calls_terminate() {
-  return fatal_mask_failure<false>(Fatal_Mask_Failure::unwinding_restore)
-    && fatal_mask_failure<true>(Fatal_Mask_Failure::unwinding_restore);
+  return fatal_mask_failure<false>(Fatal_Mask_Failure::unwinding_restore) &&
+         fatal_mask_failure<true>(Fatal_Mask_Failure::unwinding_restore);
 }
 
 // Returning from a signal handler must preserve the interrupted code's
@@ -1261,34 +1318,38 @@ dispatch_errno(bool survivor) {
   {
     auto first = make_watchdog<Flag_Handler>(5, holder, flag);
     std::optional<Watchdog> later;
-    if (survivor)
+    if (survivor) {
       later.emplace(10, existing_interrupt);
+    }
     Timer::clobber_set_errno = survivor;
     clobber_callback_errno = !Flag_Handler;
     errno = EDOM;
     Timer::fire();
-    if (!check(errno == EDOM, "dispatch changed the interrupted code's errno")
-        || !check(!Timer::clobber_set_errno && !clobber_callback_errno,
-                  "dispatch did not exercise the requested errno changes")
-        || !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-                  "dispatch did not invoke the due handler exactly once")
-        || !check(existing_interrupts == 0 && Timer::remaining(survivor ? 5 : 0),
-                  "dispatch changed the next event's deadline"))
+    if (!check(errno == EDOM,
+               "dispatch changed the interrupted code's errno") ||
+        !check(!Timer::clobber_set_errno && !clobber_callback_errno,
+               "dispatch did not exercise the requested errno changes") ||
+        !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "dispatch did not invoke the due handler exactly once") ||
+        !check(existing_interrupts == 0 && Timer::remaining(survivor ? 5 : 0),
+               "dispatch changed the next event's deadline")) {
       return false;
-    if (survivor)
+    }
+    if (survivor) {
       Timer::fire();
+    }
   }
   return check(existing_interrupts == (survivor ? 1 : 0) && callback_context,
-               "dispatch lost an event or changed callback context")
-    && check(Timer::remaining(0), "dispatch retained an unexpected timer");
+               "dispatch lost an event or changed callback context") &&
+         check(Timer::remaining(0), "dispatch retained an unexpected timer");
 }
 
 /*! @verifies PPL-SPEC-000884
     @verifies PPL-SPEC-000890 */
 bool
 signal_dispatch_preserves_errno() {
-  return dispatch_errno<false>(false) && dispatch_errno<true>(false)
-    && dispatch_errno<false>(true) && dispatch_errno<true>(true);
+  return dispatch_errno<false>(false) && dispatch_errno<true>(false) &&
+         dispatch_errno<false>(true) && dispatch_errno<true>(true);
 }
 
 // Access checking does not apply to explicit template-instantiation
@@ -1301,20 +1362,22 @@ struct Critical_Access {
 
 template <typename Tag, typename Tag::type Address>
 struct Private_Access {
-  friend typename Tag::type critical_flag(Tag) {
+  friend typename Tag::type
+  critical_flag(Tag) {
     return Address;
   }
 };
 
 template struct Private_Access<Critical_Access,
-                              &Watchdog::in_critical_section>;
+                               &Watchdog::in_critical_section>;
 
 class Legacy_Critical_State {
 public:
   explicit Legacy_Critical_State(bool enable)
     : flag(critical_flag(Critical_Access{})), previous(*flag) {
-    if (enable)
+    if (enable) {
       *flag = true;
+    }
   }
 
   ~Legacy_Critical_State() {
@@ -1335,10 +1398,10 @@ void
 dispatch_abort(int) {
   // abort raises this signal synchronously. Only observe the prepared
   // single-threaded model state and exit, avoiding a core file.
-  const bool first_due = abort_flag_handler ? *abort_holder == abort_flag
-                                           : new_interrupts == 1;
-  const bool ok = !Timer::fail_set && Test_Allocation::countdown == 0
-    && existing_interrupts == 0 && first_due == abort_first_due;
+  const bool first_due =
+    abort_flag_handler ? *abort_holder == abort_flag : new_interrupts == 1;
+  const bool ok = !Timer::fail_set && Test_Allocation::countdown == 0 &&
+                  existing_interrupts == 0 && first_due == abort_first_due;
   _exit(ok ? 78 : 81);
 }
 
@@ -1348,12 +1411,16 @@ failed_dispatch_rearm(bool legacy_critical) {
   std::cout.flush();
   std::cerr.flush();
   const pid_t child = fork();
-  if (child == -1)
+  if (child == -1) {
     return check(false, "cannot fork the dispatcher-failure control");
+  }
   if (child == 0) {
-    std::set_terminate([]() { _exit(79); });
-    if (std::signal(SIGABRT, dispatch_abort) == SIG_ERR)
+    std::set_terminate([]() {
+      _exit(79);
+    });
+    if (std::signal(SIGABRT, dispatch_abort) == SIG_ERR) {
       _exit(82);
+    }
     Flag flag;
     const Flag* volatile holder = nullptr;
     new_interrupts = 0;
@@ -1369,14 +1436,14 @@ failed_dispatch_rearm(bool legacy_critical) {
     // reschedule branch unreachable. The compatibility fixture deliberately
     // prepares that private state with the model signal unblocked, then
     // expires one genuinely armed one-shot timer. No callback reenters PPL.
-    if (Timer::blocked(Timer::signum) || !Timer::remaining(5))
+    if (Timer::blocked(Timer::signum) || !Timer::remaining(5)) {
       _exit(83);
+    }
     Fail_Allocation allocation(0);
     Timer::fail_set = true;
     try {
       Timer::fire();
-    }
-    catch (...) {
+    } catch (...) {
       _exit(80);
     }
     _exit(84);
@@ -1386,7 +1453,8 @@ failed_dispatch_rearm(bool legacy_critical) {
   do {
     waited = waitpid(child, &status, 0);
   } while (waited == -1 && errno == EINTR);
-  return check(waited == child && WIFEXITED(status) && WEXITSTATUS(status) == 78,
+  return check(waited == child && WIFEXITED(status) &&
+                 WEXITSTATUS(status) == 78,
                "signal-side rearm failure did not abort without allocation");
 }
 
@@ -1394,8 +1462,8 @@ failed_dispatch_rearm(bool legacy_critical) {
     @verifies PPL-SPEC-000886 */
 bool
 dispatch_rearm_failure_preserves_timer_progress() {
-  return failed_dispatch_rearm<false>(false)
-    && failed_dispatch_rearm<true>(false);
+  return failed_dispatch_rearm<false>(false) &&
+         failed_dispatch_rearm<true>(false);
 }
 
 template <bool Flag_Handler>
@@ -1414,18 +1482,21 @@ legacy_dispatch_rearm() {
       errno = EDOM;
       Timer::fire();
       if (!check(errno == EDOM && !Timer::clobber_set_errno,
-                 "legacy reschedule changed errno or did not rearm")
-          || !check(Timer::remaining(1) && holder == nullptr
-                      && new_interrupts == 0 && existing_interrupts == 0,
-                    "legacy reschedule invoked a handler or lost its interval"))
+                 "legacy reschedule changed errno or did not rearm") ||
+          !check(
+            Timer::remaining(1) && holder == nullptr && new_interrupts == 0 &&
+              existing_interrupts == 0,
+            "legacy reschedule invoked a handler or lost its interval")) {
         return false;
+      }
     }
     Timer::fire();
     if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-               "the deferred first event did not expire")
-        || !check(Timer::remaining(4),
-                  "legacy reschedule changed the later deadline"))
+               "the deferred first event did not expire") ||
+        !check(Timer::remaining(4),
+               "legacy reschedule changed the later deadline")) {
       return false;
+    }
     Timer::fire();
   }
   return check(existing_interrupts == 1 && Timer::remaining(0),
@@ -1437,16 +1508,15 @@ legacy_dispatch_rearm() {
     @verifies PPL-SPEC-000886 */
 bool
 legacy_dispatch_rearm_uses_correct_callback() {
-  return legacy_dispatch_rearm<false>() && legacy_dispatch_rearm<true>()
-    && failed_dispatch_rearm<false>(true)
-    && failed_dispatch_rearm<true>(true);
+  return legacy_dispatch_rearm<false>() && legacy_dispatch_rearm<true>() &&
+         failed_dispatch_rearm<false>(true) &&
+         failed_dispatch_rearm<true>(true);
 }
 
 const Timer::Malformed_Get malformed_values[] = {
   Timer::Malformed_Get::negative_seconds,
   Timer::Malformed_Get::negative_microseconds,
-  Timer::Malformed_Get::large_microseconds
-};
+  Timer::Malformed_Get::large_microseconds};
 
 bool
 valid_upper_fraction() {
@@ -1465,13 +1535,15 @@ valid_upper_fraction() {
     Timer::value.it_value.tv_usec = 999999;
     mask.restore();
     Watchdog later(200, existing_interrupt);
-    if (!check(new_interrupts == 0 && existing_interrupts == 0
-                 && Timer::value.it_value.tv_sec == 0
-                 && Timer::value.it_value.tv_usec == 999999,
-               "a valid upper fractional snapshot was rejected or changed"))
+    if (!check(new_interrupts == 0 && existing_interrupts == 0 &&
+                 Timer::value.it_value.tv_sec == 0 &&
+                 Timer::value.it_value.tv_usec == 999999,
+               "a valid upper fractional snapshot was rejected or changed")) {
       return false;
+    }
   }
-  return check(Timer::remaining(0), "valid snapshot retained an active timer");
+  return check(Timer::remaining(0),
+               "valid snapshot retained an active timer");
 }
 
 template <bool Flag_Handler>
@@ -1491,42 +1563,47 @@ malformed_registration(Timer::Malformed_Get kind) {
     bool rejected = false;
     try {
       auto invalid = make_watchdog<Flag_Handler>(2, holder, flag);
-    }
-    catch (const std::runtime_error& error) {
-      rejected = std::strcmp(error.what(),
-                             "getitimer returned an invalid timer interval") == 0;
+    } catch (const std::runtime_error& error) {
+      rejected =
+        std::strcmp(error.what(),
+                    "getitimer returned an invalid timer interval") == 0;
     }
     if (!check(rejected && Timer::malformed_get == Timer::Malformed_Get::none,
-               "malformed read did not reject the new registration")
-        || !check(Timer::allocations() == before && holder == nullptr,
-                  "malformed read retained the rejected handler")
-        || !check(Timer::remaining(7) && Timer::set_calls == sets,
-                  "malformed read changed the existing timer"))
+               "malformed read did not reject the new registration") ||
+        !check(Timer::allocations() == before && holder == nullptr,
+               "malformed read retained the rejected handler") ||
+        !check(Timer::remaining(7) && Timer::set_calls == sets,
+               "malformed read changed the existing timer")) {
       return false;
+    }
     auto second = make_watchdog<Flag_Handler>(2, holder, flag);
     Timer::fire();
     if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-               "registration did not recover after a malformed read")
-        || !check(existing_interrupts == 0 && Timer::remaining(5),
-                  "registration retry changed the original deadline"))
+               "registration did not recover after a malformed read") ||
+        !check(existing_interrupts == 0 && Timer::remaining(5),
+               "registration retry changed the original deadline")) {
       return false;
+    }
     Timer::fire();
   }
   return check(existing_interrupts == 1 && existing_time == start + 10,
-               "malformed read or retry lost the original expiration")
-    && check(Timer::remaining(0), "malformed registration retained a timer");
+               "malformed read or retry lost the original expiration") &&
+         check(Timer::remaining(0),
+               "malformed registration retained a timer");
 }
 
 /*! @verifies PPL-SPEC-000878
     @verifies PPL-SPEC-000887 */
 bool
 malformed_registration_timeval_is_rejected() {
-  if (!warm_up() || !valid_upper_fraction())
+  if (!warm_up() || !valid_upper_fraction()) {
     return false;
+  }
   for (const auto kind : malformed_values) {
-    if (!malformed_registration<false>(kind)
-        || !malformed_registration<true>(kind))
+    if (!malformed_registration<false>(kind) ||
+        !malformed_registration<true>(kind)) {
       return false;
+    }
   }
   return true;
 }
@@ -1547,21 +1624,24 @@ malformed_cancellation(Timer::Malformed_Get kind) {
     const unsigned int sets = Timer::set_calls;
     Timer::malformed_get = kind;
     first.reset();
-    if (!check(Timer::malformed_get == Timer::Malformed_Get::none
-                 && Timer::remaining(2) && Timer::set_calls == sets,
-               "malformed cancellation did not retain the old checkpoint"))
+    if (!check(Timer::malformed_get == Timer::Malformed_Get::none &&
+                 Timer::remaining(2) && Timer::set_calls == sets,
+               "malformed cancellation did not retain the old checkpoint")) {
       return false;
+    }
     Timer::fire();
-    if (!check(new_interrupts == 0 && holder == nullptr
-                 && existing_interrupts == 0 && Timer::remaining(5),
-               "retained checkpoint invoked a cancelled or future handler"))
+    if (!check(new_interrupts == 0 && holder == nullptr &&
+                 existing_interrupts == 0 && Timer::remaining(5),
+               "retained checkpoint invoked a cancelled or future handler")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(new_interrupts == 0 && holder == nullptr
-                 && existing_interrupts == 1 && existing_time == start + 10,
-               "malformed cancellation lost the later deadline")
-    && check(Timer::remaining(0), "malformed cancellation retained a timer");
+  return check(new_interrupts == 0 && holder == nullptr &&
+                 existing_interrupts == 1 && existing_time == start + 10,
+               "malformed cancellation lost the later deadline") &&
+         check(Timer::remaining(0),
+               "malformed cancellation retained a timer");
 }
 
 /*! @verifies PPL-SPEC-000880
@@ -1569,9 +1649,10 @@ malformed_cancellation(Timer::Malformed_Get kind) {
 bool
 malformed_cancellation_timeval_is_contained() {
   for (const auto kind : malformed_values) {
-    if (!malformed_cancellation<false>(kind)
-        || !malformed_cancellation<true>(kind))
+    if (!malformed_cancellation<false>(kind) ||
+        !malformed_cancellation<true>(kind)) {
       return false;
+    }
   }
   return true;
 }
@@ -1587,8 +1668,9 @@ malformed_expiration(Timer::Malformed_Get kind, bool survivor) {
   {
     auto first = make_watchdog<Flag_Handler>(5, holder, flag);
     std::optional<Watchdog> later;
-    if (survivor)
+    if (survivor) {
       later.emplace(10, existing_interrupt);
+    }
     Timer::malformed_get = kind;
     Timer::clobber_get_errno = true;
     Timer::clobber_set_errno = survivor;
@@ -1600,22 +1682,26 @@ malformed_expiration(Timer::Malformed_Get kind, bool survivor) {
       Timer::fire();
       allocation_free = Test_Allocation::countdown == 0;
     }
-    if (!check(allocation_free && errno == EDOM
-                 && Timer::malformed_get == Timer::Malformed_Get::none
-                 && !Timer::clobber_get_errno && !Timer::clobber_set_errno
-                 && !clobber_callback_errno,
-               "malformed signal read allocated or failed to preserve errno")
-        || !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-                  "malformed signal read lost a genuine expiration")
-        || !check(existing_interrupts == 0 && Timer::remaining(survivor ? 5 : 0),
-                  "malformed signal read lost its later event"))
+    if (!check(
+          allocation_free && errno == EDOM &&
+            Timer::malformed_get == Timer::Malformed_Get::none &&
+            !Timer::clobber_get_errno && !Timer::clobber_set_errno &&
+            !clobber_callback_errno,
+          "malformed signal read allocated or failed to preserve errno") ||
+        !check(Flag_Handler ? holder == &flag : new_interrupts == 1,
+               "malformed signal read lost a genuine expiration") ||
+        !check(existing_interrupts == 0 && Timer::remaining(survivor ? 5 : 0),
+               "malformed signal read lost its later event")) {
       return false;
-    if (survivor)
+    }
+    if (survivor) {
       Timer::fire();
+    }
   }
-  return check(existing_interrupts == (survivor ? 1 : 0) && callback_context,
-               "malformed signal read changed callback context or delivery")
-    && check(Timer::remaining(0), "malformed expiration retained a timer");
+  return check(
+           existing_interrupts == (survivor ? 1 : 0) && callback_context,
+           "malformed signal read changed callback context or delivery") &&
+         check(Timer::remaining(0), "malformed expiration retained a timer");
 }
 
 template <bool Flag_Handler>
@@ -1642,15 +1728,16 @@ unavailable_stale_snapshot() {
   // An unusable snapshot follows the existing failed-read policy. With an
   // old notification, that fallback can invoke a future handler early;
   // it cannot promise the timing guarantees of a valid positive snapshot.
-  const bool ok = allocation_free && errno == EDOM
-    && Timer::malformed_get == Timer::Malformed_Get::none
-    && !Timer::clobber_get_errno && Timer::remaining(20)
-    && (Flag_Handler ? holder == &flag : new_interrupts == 1);
+  const bool ok = allocation_free && errno == EDOM &&
+                  Timer::malformed_get == Timer::Malformed_Get::none &&
+                  !Timer::clobber_get_errno && Timer::remaining(20) &&
+                  (Flag_Handler ? holder == &flag : new_interrupts == 1);
   // Delivery never clears the new physical timer, even when the fallback
   // has marked its event expired. Explicitly disarm it for fixture cleanup.
   itimerval stopped = {};
   Timer::set(0, &stopped, nullptr);
-  return check(ok, "unavailable stale snapshot did not follow failed-read policy");
+  return check(
+    ok, "unavailable stale snapshot did not follow failed-read policy");
 }
 
 /*! @verifies PPL-SPEC-000883
@@ -1660,14 +1747,15 @@ unavailable_stale_snapshot() {
 bool
 malformed_expiration_snapshots_are_contained() {
   for (const auto kind : malformed_values) {
-    if (!malformed_expiration<false>(kind, false)
-        || !malformed_expiration<true>(kind, false)
-        || !malformed_expiration<false>(kind, true)
-        || !malformed_expiration<true>(kind, true))
+    if (!malformed_expiration<false>(kind, false) ||
+        !malformed_expiration<true>(kind, false) ||
+        !malformed_expiration<false>(kind, true) ||
+        !malformed_expiration<true>(kind, true)) {
       return false;
+    }
   }
-  return unavailable_stale_snapshot<false>()
-    && unavailable_stale_snapshot<true>();
+  return unavailable_stale_snapshot<false>() &&
+         unavailable_stale_snapshot<true>();
 }
 
 // Long logical deadlines are reached through bounded physical checkpoints.
@@ -1677,15 +1765,17 @@ const long timer_chunk = 86400L * 100;
 
 bool
 chunk_clock_room() {
-  return check(Timer::now >= 0 && Timer::now <= LONG_MAX - 3 * timer_chunk - 20,
+  return check(Timer::now >= 0 &&
+                 Timer::now <= LONG_MAX - 3 * timer_chunk - 20,
                "the bounded timer fixture has exhausted its clock range");
 }
 
 template <bool Flag_Handler>
 bool
 chunk_boundary(long duration) {
-  if (!chunk_clock_room())
+  if (!chunk_clock_room()) {
     return false;
+  }
   Flag flag;
   const Flag* volatile holder = nullptr;
   new_interrupts = 0;
@@ -1697,36 +1787,42 @@ chunk_boundary(long duration) {
     // Check before advancing: the old full-duration implementation must
     // fail cleanly, without overflowing the independent model clock.
     if (!check(Timer::remaining(first_arm),
-               "the boundary duration armed the wrong physical interval"))
+               "the boundary duration armed the wrong physical interval")) {
       return false;
+    }
     long remaining = duration;
     while (remaining > timer_chunk) {
       Timer::fire();
       remaining -= timer_chunk;
-      if (!check(new_interrupts == 0 && holder == nullptr
-                   && Timer::now == start + duration - remaining
-                   && Timer::remaining(remaining > timer_chunk
-                                         ? timer_chunk : remaining),
-                 "a physical checkpoint expired the logical deadline early"))
+      if (!check(
+            new_interrupts == 0 && holder == nullptr &&
+              Timer::now == start + duration - remaining &&
+              Timer::remaining(remaining > timer_chunk ? timer_chunk
+                                                       : remaining),
+            "a physical checkpoint expired the logical deadline early")) {
         return false;
+      }
     }
     Timer::fire();
     if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-               "the boundary event did not expire exactly once")
-        || !check(Timer::now == start + duration
-                    && (Flag_Handler || new_time == start + duration),
-                  "the boundary event expired at the wrong time"))
+               "the boundary event did not expire exactly once") ||
+        !check(Timer::now == start + duration &&
+                 (Flag_Handler || new_time == start + duration),
+               "the boundary event expired at the wrong time")) {
       return false;
+    }
   }
-  return check(Timer::remaining(0) && callback_context,
-               "the boundary event retained a timer or changed callback context");
+  return check(
+    Timer::remaining(0) && callback_context,
+    "the boundary event retained a timer or changed callback context");
 }
 
 template <bool Flag_Handler>
 bool
 huge_pending_duration() {
-  if (!chunk_clock_room())
+  if (!chunk_clock_room()) {
     return false;
+  }
   Flag flag;
   const Flag* volatile holder = nullptr;
   new_interrupts = 0;
@@ -1736,8 +1832,9 @@ huge_pending_duration() {
     auto current = make_watchdog<Flag_Handler>(LONG_MAX, holder, flag);
     for (int checkpoint = 0; checkpoint != 2; ++checkpoint) {
       if (!check(Timer::remaining(timer_chunk),
-                 "the huge duration armed an unbounded physical interval"))
+                 "the huge duration armed an unbounded physical interval")) {
         return false;
+      }
       Timer::clobber_get_errno = true;
       Timer::clobber_set_errno = true;
       errno = EDOM;
@@ -1747,44 +1844,49 @@ huge_pending_duration() {
         Timer::fire();
         allocation_free = Test_Allocation::countdown == 0;
       }
-      if (!check(allocation_free && errno == EDOM
-                   && !Timer::clobber_get_errno && !Timer::clobber_set_errno,
-                 "a huge-duration checkpoint allocated or changed errno")
-          || !check(new_interrupts == 0 && holder == nullptr
-                      && Timer::now == start + (checkpoint + 1) * timer_chunk,
-                    "a checkpoint expired the huge logical deadline"))
+      if (!check(allocation_free && errno == EDOM &&
+                   !Timer::clobber_get_errno && !Timer::clobber_set_errno,
+                 "a huge-duration checkpoint allocated or changed errno") ||
+          !check(new_interrupts == 0 && holder == nullptr &&
+                   Timer::now == start + (checkpoint + 1) * timer_chunk,
+                 "a checkpoint expired the huge logical deadline")) {
         return false;
+      }
     }
   }
-  return check(Timer::remaining(0) && Timer::allocations() == before
-                 && new_interrupts == 0 && holder == nullptr,
-               "huge-duration cancellation retained its timer or handler")
-    && retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
+  return check(Timer::remaining(0) && Timer::allocations() == before &&
+                 new_interrupts == 0 && holder == nullptr,
+               "huge-duration cancellation retained its timer or handler") &&
+         retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
 }
 
 /*! @verifies PPL-SPEC-000874
     @verifies PPL-SPEC-000877 */
 bool
 chunk_boundary_and_huge_durations_remain_representable() {
-  return warm_up()
-    && chunk_boundary<false>(timer_chunk - 1)
-    && chunk_boundary<true>(timer_chunk - 1)
-    && chunk_boundary<false>(timer_chunk)
-    && chunk_boundary<true>(timer_chunk)
-    && chunk_boundary<false>(timer_chunk + 1)
-    && chunk_boundary<true>(timer_chunk + 1)
-    && chunk_boundary<false>(2 * timer_chunk + 1)
-    && chunk_boundary<true>(2 * timer_chunk + 1)
-    && huge_pending_duration<false>() && huge_pending_duration<true>();
+  return warm_up() && chunk_boundary<false>(timer_chunk - 1) &&
+         chunk_boundary<true>(timer_chunk - 1) &&
+         chunk_boundary<false>(timer_chunk) &&
+         chunk_boundary<true>(timer_chunk) &&
+         chunk_boundary<false>(timer_chunk + 1) &&
+         chunk_boundary<true>(timer_chunk + 1) &&
+         chunk_boundary<false>(2 * timer_chunk + 1) &&
+         chunk_boundary<true>(2 * timer_chunk + 1) &&
+         huge_pending_duration<false>() && huge_pending_duration<true>();
 }
 
-enum class Chunk_Insertion { earlier, equal, later };
+enum class Chunk_Insertion {
+  earlier,
+  equal,
+  later
+};
 
 template <bool Flag_Handler>
 bool
 chunk_insertion(Chunk_Insertion order) {
-  if (!chunk_clock_room())
+  if (!chunk_clock_room()) {
     return false;
+  }
   Flag flag;
   const Flag* volatile holder = nullptr;
   new_interrupts = 0;
@@ -1794,62 +1896,68 @@ chunk_insertion(Chunk_Insertion order) {
   {
     Watchdog first(timer_chunk + 5, existing_interrupt);
     if (!check(Timer::remaining(timer_chunk),
-               "the insertion fixture armed an unbounded interval"))
+               "the insertion fixture armed an unbounded interval")) {
       return false;
+    }
     std::optional<Watchdog> huge;
     huge.emplace(LONG_MAX, existing_interrupt);
     Timer::elapse(timer_chunk - 3);
     const long duration = order == Chunk_Insertion::earlier ? 2
-      : order == Chunk_Insertion::equal ? timer_chunk + 2 : timer_chunk + 7;
+                          : order == Chunk_Insertion::equal ? timer_chunk + 2
+                                                            : timer_chunk + 7;
     auto inserted = make_watchdog<Flag_Handler>(duration, holder, flag);
-    if (!check(Timer::remaining(order == Chunk_Insertion::earlier
-                                 ? 2 : timer_chunk - 3),
-               "insertion changed the physical checkpoint incorrectly"))
+    if (!check(Timer::remaining(
+                 order == Chunk_Insertion::earlier ? 2 : timer_chunk - 3),
+               "insertion changed the physical checkpoint incorrectly")) {
       return false;
+    }
     Timer::fire();
     if (order == Chunk_Insertion::earlier) {
       if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-                 "the earlier event did not expire")
-          || !check(existing_interrupts == 0 && Timer::now == start + 5
-                      && (Flag_Handler || new_time == start + 5)
-                      && Timer::remaining(timer_chunk),
-                    "the earlier event changed the original deadline"))
+                 "the earlier event did not expire") ||
+          !check(existing_interrupts == 0 && Timer::now == start + 5 &&
+                   (Flag_Handler || new_time == start + 5) &&
+                   Timer::remaining(timer_chunk),
+                 "the earlier event changed the original deadline")) {
         return false;
-    }
-    else {
-      if (!check(new_interrupts == 0 && holder == nullptr
-                   && existing_interrupts == 0
-                   && Timer::now == start + timer_chunk && Timer::remaining(5),
-                 "a checkpoint expired an equal or later event early"))
+      }
+    } else {
+      if (!check(new_interrupts == 0 && holder == nullptr &&
+                   existing_interrupts == 0 &&
+                   Timer::now == start + timer_chunk && Timer::remaining(5),
+                 "a checkpoint expired an equal or later event early")) {
         return false;
+      }
     }
     Timer::fire();
     const bool later = order == Chunk_Insertion::later;
-    if (!check(existing_interrupts == 1
-                 && existing_time == start + timer_chunk + 5,
-               "the original event missed its logical deadline")
-        || !check(Flag_Handler ? holder == (later ? nullptr : &flag)
-                              : new_interrupts == (later ? 0 : 1),
-                  "equal or later insertion changed callback ordering")
-        || !check(order != Chunk_Insertion::equal || Flag_Handler
-                    || new_time == start + timer_chunk + 5,
-                  "the equal event missed the original event's deadline")
-        || !check(Timer::remaining(later ? 5 : timer_chunk),
-                  "the insertion lost its later physical checkpoint"))
+    if (!check(existing_interrupts == 1 &&
+                 existing_time == start + timer_chunk + 5,
+               "the original event missed its logical deadline") ||
+        !check(Flag_Handler ? holder == (later ? nullptr : &flag)
+                            : new_interrupts == (later ? 0 : 1),
+               "equal or later insertion changed callback ordering") ||
+        !check(order != Chunk_Insertion::equal || Flag_Handler ||
+                 new_time == start + timer_chunk + 5,
+               "the equal event missed the original event's deadline") ||
+        !check(Timer::remaining(later ? 5 : timer_chunk),
+               "the insertion lost its later physical checkpoint")) {
       return false;
+    }
     if (later) {
       Timer::fire();
       if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-                 "the later event did not expire")
-          || !check(Timer::now == start + timer_chunk + 10
-                      && (Flag_Handler || new_time == Timer::now),
-                    "the later event missed its logical deadline"))
+                 "the later event did not expire") ||
+          !check(Timer::now == start + timer_chunk + 10 &&
+                   (Flag_Handler || new_time == Timer::now),
+                 "the later event missed its logical deadline")) {
         return false;
+      }
     }
     huge.reset();
   }
-  return check(existing_interrupts == 1 && Timer::remaining(0)
-                 && callback_context,
+  return check(existing_interrupts == 1 && Timer::remaining(0) &&
+                 callback_context,
                "insertion expired the huge sentinel or retained a timer");
 }
 
@@ -1857,19 +1965,20 @@ chunk_insertion(Chunk_Insertion order) {
     @verifies PPL-SPEC-000877 */
 bool
 insert_earlier_equal_and_later_chunked_deadlines() {
-  return chunk_insertion<false>(Chunk_Insertion::earlier)
-    && chunk_insertion<true>(Chunk_Insertion::earlier)
-    && chunk_insertion<false>(Chunk_Insertion::equal)
-    && chunk_insertion<true>(Chunk_Insertion::equal)
-    && chunk_insertion<false>(Chunk_Insertion::later)
-    && chunk_insertion<true>(Chunk_Insertion::later);
+  return chunk_insertion<false>(Chunk_Insertion::earlier) &&
+         chunk_insertion<true>(Chunk_Insertion::earlier) &&
+         chunk_insertion<false>(Chunk_Insertion::equal) &&
+         chunk_insertion<true>(Chunk_Insertion::equal) &&
+         chunk_insertion<false>(Chunk_Insertion::later) &&
+         chunk_insertion<true>(Chunk_Insertion::later);
 }
 
 template <bool Flag_Handler>
 bool
 retained_chunk(bool fail_read) {
-  if (!chunk_clock_room())
+  if (!chunk_clock_room()) {
     return false;
+  }
   Flag flag;
   const Flag* volatile holder = nullptr;
   new_interrupts = 0;
@@ -1877,39 +1986,44 @@ retained_chunk(bool fail_read) {
   const long start = Timer::now;
   {
     std::optional<Watchdog> first;
-    make_optional_watchdog<Flag_Handler>(first, timer_chunk + 2, holder, flag);
+    make_optional_watchdog<Flag_Handler>(first, timer_chunk + 2, holder,
+                                         flag);
     Watchdog later(timer_chunk + 7, existing_interrupt);
     if (!check(Timer::remaining(timer_chunk),
-               "the cancellation fixture armed an unbounded interval"))
+               "the cancellation fixture armed an unbounded interval")) {
       return false;
+    }
     Timer::elapse(timer_chunk - 1);
     Timer::fail_get = fail_read;
     Timer::fail_set = !fail_read;
     first.reset();
-    if (!check(!Timer::fail_get && !Timer::fail_set
-                 && Timer::remaining(timer_chunk - 1),
-               "failed cancellation did not retain its physical checkpoint"))
+    if (!check(
+          !Timer::fail_get && !Timer::fail_set &&
+            Timer::remaining(timer_chunk - 1),
+          "failed cancellation did not retain its physical checkpoint")) {
       return false;
+    }
     Timer::fire();
-    if (!check(new_interrupts == 0 && holder == nullptr
-                 && existing_interrupts == 0 && Timer::remaining(7)
-                 && Timer::now == start + timer_chunk,
-               "the retained checkpoint corrupted the successor deadline"))
+    if (!check(new_interrupts == 0 && holder == nullptr &&
+                 existing_interrupts == 0 && Timer::remaining(7) &&
+                 Timer::now == start + timer_chunk,
+               "the retained checkpoint corrupted the successor deadline")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(existing_interrupts == 1
-                 && existing_time == start + timer_chunk + 7
-                 && new_interrupts == 0 && holder == nullptr
-                 && Timer::remaining(0),
-               "checkpoint cancellation lost a successor or invoked a cancelled event");
+  return check(
+    existing_interrupts == 1 && existing_time == start + timer_chunk + 7 &&
+      new_interrupts == 0 && holder == nullptr && Timer::remaining(0),
+    "checkpoint cancellation lost a successor or invoked a cancelled event");
 }
 
 template <bool Flag_Handler>
 bool
 masked_chunk(bool coalesce) {
-  if (!chunk_clock_room())
+  if (!chunk_clock_room()) {
     return false;
+  }
   Flag flag;
   const Flag* volatile cancelled_holder = nullptr;
   const Flag* volatile holder = nullptr;
@@ -1920,23 +2034,27 @@ masked_chunk(bool coalesce) {
   {
     std::optional<Watchdog> first;
     make_optional_watchdog<Flag_Handler>(first, timer_chunk + 2,
-                                        cancelled_holder, flag);
+                                         cancelled_holder, flag);
     Watchdog later(timer_chunk + 7, existing_interrupt);
     if (!check(Timer::remaining(timer_chunk),
-               "the masked fixture armed an unbounded interval"))
+               "the masked fixture armed an unbounded interval")) {
       return false;
+    }
     Caller_Mask mask(Timer::signum);
     Timer::expire();
     first.reset();
     if (!check(Timer::remaining(7),
-               "masked cancellation did not publish the consumed chunk"))
+               "masked cancellation did not publish the consumed chunk")) {
       return false;
+    }
     auto replacement = make_watchdog<Flag_Handler>(2, holder, flag);
     if (!check(Timer::remaining(2) && Timer::queued_signal,
-               "the masked replacement lost its arm or old notification"))
+               "the masked replacement lost its arm or old notification")) {
       return false;
-    if (coalesce)
+    }
+    if (coalesce) {
       Timer::expire();
+    }
     Timer::clobber_get_errno = true;
     errno = EDOM;
     bool allocation_free;
@@ -1945,37 +2063,44 @@ masked_chunk(bool coalesce) {
       mask.restore();
       allocation_free = Test_Allocation::countdown == 0;
     }
-    if (!check(allocation_free && errno == EDOM && !Timer::clobber_get_errno
-                 && !Timer::queued_signal && cancelled_holder == nullptr
-                 && existing_interrupts == 0,
-               "masked chunk delivery allocated, changed errno or ran a cancelled event"))
+    if (
+      !check(
+        allocation_free && errno == EDOM && !Timer::clobber_get_errno &&
+          !Timer::queued_signal && cancelled_holder == nullptr &&
+          existing_interrupts == 0,
+        "masked chunk delivery allocated, changed errno or ran a cancelled event")) {
       return false;
+    }
     if (!coalesce) {
-      if (!check(new_interrupts == 0 && holder == nullptr && Timer::remaining(2),
-                 "the old chunk notification expired its replacement early"))
+      if (!check(
+            new_interrupts == 0 && holder == nullptr && Timer::remaining(2),
+            "the old chunk notification expired its replacement early")) {
         return false;
+      }
       Timer::fire();
     }
     if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-               "the masked replacement did not expire exactly once")
-        || !check(Timer::now == start + timer_chunk + 2
-                    && (Flag_Handler || new_time == Timer::now)
-                    && Timer::remaining(5),
-                  "masked chunk accounting changed a logical deadline"))
+               "the masked replacement did not expire exactly once") ||
+        !check(Timer::now == start + timer_chunk + 2 &&
+                 (Flag_Handler || new_time == Timer::now) &&
+                 Timer::remaining(5),
+               "masked chunk accounting changed a logical deadline")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(existing_interrupts == 1
-                 && existing_time == start + timer_chunk + 7
-                 && Timer::remaining(0) && callback_context,
-               "masked chunk delivery lost its successor or callback context");
+  return check(
+    existing_interrupts == 1 && existing_time == start + timer_chunk + 7 &&
+      Timer::remaining(0) && callback_context,
+    "masked chunk delivery lost its successor or callback context");
 }
 
 template <bool Flag_Handler>
 bool
 deferred_chunk() {
-  if (!chunk_clock_room())
+  if (!chunk_clock_room()) {
     return false;
+  }
   Flag flag;
   const Flag* volatile holder = nullptr;
   new_interrupts = 0;
@@ -1985,8 +2110,9 @@ deferred_chunk() {
     auto first = make_watchdog<Flag_Handler>(timer_chunk + 3, holder, flag);
     Watchdog later(timer_chunk + 8, existing_interrupt);
     if (!check(Timer::remaining(timer_chunk),
-               "the deferred fixture armed an unbounded interval"))
+               "the deferred fixture armed an unbounded interval")) {
       return false;
+    }
     {
       Legacy_Critical_State critical(true);
       Timer::clobber_set_errno = true;
@@ -1997,31 +2123,35 @@ deferred_chunk() {
         Timer::fire();
         allocation_free = Test_Allocation::countdown == 0;
       }
-      if (!check(allocation_free && errno == EDOM && !Timer::clobber_set_errno
-                   && Timer::remaining(1) && new_interrupts == 0
-                   && holder == nullptr && existing_interrupts == 0,
-                 "deferred chunk delivery lost its short physical arm"))
+      if (!check(allocation_free && errno == EDOM &&
+                   !Timer::clobber_set_errno && Timer::remaining(1) &&
+                   new_interrupts == 0 && holder == nullptr &&
+                   existing_interrupts == 0,
+                 "deferred chunk delivery lost its short physical arm")) {
         return false;
+      }
     }
     Timer::fire();
-    if (!check(Timer::now == start + timer_chunk + 1 && Timer::remaining(2)
-                 && new_interrupts == 0 && holder == nullptr
-                 && existing_interrupts == 0,
-               "deferral lost the consumed chunk's elapsed time"))
+    if (!check(Timer::now == start + timer_chunk + 1 && Timer::remaining(2) &&
+                 new_interrupts == 0 && holder == nullptr &&
+                 existing_interrupts == 0,
+               "deferral lost the consumed chunk's elapsed time")) {
       return false;
+    }
     Timer::fire();
     if (!check(Flag_Handler ? holder == &flag : new_interrupts == 1,
-               "the deferred first event did not expire")
-        || !check(Timer::now == start + timer_chunk + 3
-                    && (Flag_Handler || new_time == Timer::now)
-                    && existing_interrupts == 0 && Timer::remaining(5),
-                  "deferral changed the first or later logical deadline"))
+               "the deferred first event did not expire") ||
+        !check(Timer::now == start + timer_chunk + 3 &&
+                 (Flag_Handler || new_time == Timer::now) &&
+                 existing_interrupts == 0 && Timer::remaining(5),
+               "deferral changed the first or later logical deadline")) {
       return false;
+    }
     Timer::fire();
   }
-  return check(existing_interrupts == 1
-                 && existing_time == start + timer_chunk + 8
-                 && Timer::remaining(0),
+  return check(existing_interrupts == 1 &&
+                 existing_time == start + timer_chunk + 8 &&
+                 Timer::remaining(0),
                "the deferred chunk lost its later event");
 }
 
@@ -2031,11 +2161,11 @@ deferred_chunk() {
     @verifies PPL-SPEC-000890 */
 bool
 retained_masked_and_deferred_chunks_preserve_expiration() {
-  return retained_chunk<false>(true) && retained_chunk<true>(true)
-    && retained_chunk<false>(false) && retained_chunk<true>(false)
-    && masked_chunk<false>(false) && masked_chunk<true>(false)
-    && masked_chunk<false>(true) && masked_chunk<true>(true)
-    && deferred_chunk<false>() && deferred_chunk<true>();
+  return retained_chunk<false>(true) && retained_chunk<true>(true) &&
+         retained_chunk<false>(false) && retained_chunk<true>(false) &&
+         masked_chunk<false>(false) && masked_chunk<true>(false) &&
+         masked_chunk<false>(true) && masked_chunk<true>(true) &&
+         deferred_chunk<false>() && deferred_chunk<true>();
 }
 
 } // namespace
@@ -2045,11 +2175,16 @@ main(int argc, char** argv) {
   sigemptyset(&Timer::blocked_signals);
   sigemptyset(&Timer::signal_action.sa_mask);
   Watchdog::initialize();
+
   struct Test_Entry {
     const char* name;
     bool (*function)();
   };
-#define WATCHDOG_TEST_ENTRY(name) {#name, name}
+
+#define WATCHDOG_TEST_ENTRY(name)                                            \
+  {                                                                          \
+    #name, name                                                              \
+  }
   const Test_Entry tests[] = {
     WATCHDOG_TEST_ENTRY(calibrate_virtual_handler_allocation_accounting),
     WATCHDOG_TEST_ENTRY(reject_zero_watchdog_duration),
@@ -2058,29 +2193,37 @@ main(int argc, char** argv) {
     WATCHDOG_TEST_ENTRY(handler_allocation_failure_rolls_back),
     WATCHDOG_TEST_ENTRY(initial_timer_set_failure_releases_handler),
     WATCHDOG_TEST_ENTRY(existing_timer_failure_preserves_registered_watchdog),
-    WATCHDOG_TEST_ENTRY(second_pending_node_failure_preserves_registered_watchdog),
+    WATCHDOG_TEST_ENTRY(
+      second_pending_node_failure_preserves_registered_watchdog),
     WATCHDOG_TEST_ENTRY(earlier_deadline_timer_set_failure_rolls_back),
     WATCHDOG_TEST_ENTRY(successful_rearm_preserves_pending_order),
     WATCHDOG_TEST_ENTRY(failed_last_timer_stop_has_safe_fallback),
-    WATCHDOG_TEST_ENTRY(failed_first_cancellation_restores_earlier_expiration),
+    WATCHDOG_TEST_ENTRY(
+      failed_first_cancellation_restores_earlier_expiration),
     WATCHDOG_TEST_ENTRY(failed_first_cancellation_preserves_later_expiration),
     WATCHDOG_TEST_ENTRY(nonleading_cancellation_does_not_rearm_timer),
     WATCHDOG_TEST_ENTRY(chained_cancellation_preserves_pending_deadlines),
     WATCHDOG_TEST_ENTRY(timer_stop_failure_during_unwinding_is_contained),
     WATCHDOG_TEST_ENTRY(queued_expiration_survives_other_cancellation),
-    WATCHDOG_TEST_ENTRY(error_reporting_with_allocation_failure_armed_preserves_ownership),
+    WATCHDOG_TEST_ENTRY(
+      error_reporting_with_allocation_failure_armed_preserves_ownership),
     WATCHDOG_TEST_ENTRY(watchdog_transactions_preserve_caller_signal_mask),
     WATCHDOG_TEST_ENTRY(stale_notification_does_not_expire_replacement),
-    WATCHDOG_TEST_ENTRY(delayed_stale_notification_does_not_expire_replacement),
-    WATCHDOG_TEST_ENTRY(coalesced_stale_and_current_notification_expires_once),
+    WATCHDOG_TEST_ENTRY(
+      delayed_stale_notification_does_not_expire_replacement),
+    WATCHDOG_TEST_ENTRY(
+      coalesced_stale_and_current_notification_expires_once),
     WATCHDOG_TEST_ENTRY(timer_sample_expiration_is_dispatched_once),
-    WATCHDOG_TEST_ENTRY(expiration_during_timer_publication_is_dispatched_once),
+    WATCHDOG_TEST_ENTRY(
+      expiration_during_timer_publication_is_dispatched_once),
     WATCHDOG_TEST_ENTRY(constructor_failure_preserves_pending_expiration),
     WATCHDOG_TEST_ENTRY(constructor_signal_block_failure_rolls_back),
     WATCHDOG_TEST_ENTRY(expiration_before_destructor_block_is_safe),
     WATCHDOG_TEST_ENTRY(fatal_destructor_block_failure_calls_terminate),
-    WATCHDOG_TEST_ENTRY(fatal_destructor_mask_restore_failure_calls_terminate),
-    WATCHDOG_TEST_ENTRY(fatal_constructor_mask_restore_failure_calls_terminate),
+    WATCHDOG_TEST_ENTRY(
+      fatal_destructor_mask_restore_failure_calls_terminate),
+    WATCHDOG_TEST_ENTRY(
+      fatal_constructor_mask_restore_failure_calls_terminate),
     WATCHDOG_TEST_ENTRY(fatal_unwinding_mask_restore_failure_calls_terminate),
     WATCHDOG_TEST_ENTRY(signal_dispatch_preserves_errno),
     WATCHDOG_TEST_ENTRY(dispatch_rearm_failure_preserves_timer_progress),
@@ -2088,22 +2231,28 @@ main(int argc, char** argv) {
     WATCHDOG_TEST_ENTRY(malformed_registration_timeval_is_rejected),
     WATCHDOG_TEST_ENTRY(malformed_cancellation_timeval_is_contained),
     WATCHDOG_TEST_ENTRY(malformed_expiration_snapshots_are_contained),
-    WATCHDOG_TEST_ENTRY(chunk_boundary_and_huge_durations_remain_representable),
+    WATCHDOG_TEST_ENTRY(
+      chunk_boundary_and_huge_durations_remain_representable),
     WATCHDOG_TEST_ENTRY(insert_earlier_equal_and_later_chunked_deadlines),
-    WATCHDOG_TEST_ENTRY(retained_masked_and_deferred_chunks_preserve_expiration),
+    WATCHDOG_TEST_ENTRY(
+      retained_masked_and_deferred_chunks_preserve_expiration),
   };
 #undef WATCHDOG_TEST_ENTRY
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;
-  if (argc == 2)
+  if (argc == 2) {
     selected = std::atoi(argv[1]);
-  if (argc > 2 || selected < 0 || selected > count)
+  }
+  if (argc > 2 || selected < 0 || selected > count) {
     return 2;
+  }
   for (int i = 0; i != count; ++i) {
-    if (selected != 0 && selected != i + 1)
+    if (selected != 0 && selected != i + 1) {
       continue;
-    if (std::getenv("PPL_NOISY_TESTS") != nullptr)
+    }
+    if (std::getenv("PPL_NOISY_TESTS") != nullptr) {
       std::cout << "=== " << tests[i].name << " ===\n";
+    }
     // Stop after a failure: an old implementation can leave an event
     // referring to the failed constructor's already unwound stack.
     if (!tests[i].function()) {
@@ -2115,11 +2264,13 @@ main(int argc, char** argv) {
   return 0;
 }
 
-#else // !(PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK)
+#else // !(PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION &&
+      // PPL_HAVE_PTHREAD_SIGMASK)
 
 int
 main() {
   return 77;
 }
 
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION &&
+       // PPL_HAVE_PTHREAD_SIGMASK

@@ -38,11 +38,13 @@ bounded_factor() {
 
 bool
 all_empty_projections(const TBox& box) {
-  if (!box.is_empty() || !box.OK())
+  if (!box.is_empty() || !box.OK()) {
     return false;
+  }
   for (dimension_type i = 0; i < box.space_dimension(); ++i) {
-    if (!box.get_interval(Variable(i)).is_empty())
+    if (!box.get_interval(Variable(i)).is_empty()) {
       return false;
+    }
   }
   return true;
 }
@@ -51,8 +53,9 @@ bool
 explicit_empty_boxes_have_empty_coordinate_projections() {
   for (dimension_type dimension : {1U, 2U, 4U}) {
     const TBox box(dimension, EMPTY);
-    if (!all_empty_projections(box))
+    if (!all_empty_projections(box)) {
       return false;
+    }
   }
   return true;
 }
@@ -64,8 +67,8 @@ empty_interval_update_empties_all_coordinate_projections() {
   box.add_constraint(B <= 3);
   const TBox::interval_type empty(EMPTY);
   box.set_interval(B, empty);
-  return all_empty_projections(box) && empty.is_empty()
-    && box.space_dimension() == 3;
+  return all_empty_projections(box) && empty.is_empty() &&
+         box.space_dimension() == 3;
 }
 
 bool
@@ -76,8 +79,8 @@ one_dimensional_replacement_restores_a_bounded_factor() {
   TBox receiver(1, EMPTY);
   receiver.set_interval(A, replacement);
   // There is only one Cartesian factor, so replacing it determines the box.
-  return receiver == saved && receiver.OK() && donor == saved
-    && replacement == donor.get_interval(A);
+  return receiver == saved && receiver.OK() && donor == saved &&
+         replacement == donor.get_interval(A);
 }
 
 bool
@@ -85,8 +88,8 @@ one_dimensional_replacement_restores_an_unbounded_factor() {
   TBox receiver(1, EMPTY);
   const TBox::interval_type replacement(UNIVERSE);
   receiver.set_interval(A, replacement);
-  return receiver.is_universe() && receiver.OK()
-    && receiver.space_dimension() == 1 && replacement.is_universe();
+  return receiver.is_universe() && receiver.OK() &&
+         receiver.space_dimension() == 1 && replacement.is_universe();
 }
 
 bool
@@ -100,9 +103,10 @@ multidimensional_replacements_leave_an_empty_product() {
       receiver.set_interval(Variable(i), replacement);
       // Each coordinate projection of the empty product is empty. Replacing
       // one coordinate still leaves at least one other empty factor.
-      if (!all_empty_projections(receiver)
-          || receiver.space_dimension() != dimension)
+      if (!all_empty_projections(receiver) ||
+          receiver.space_dimension() != dimension) {
         return false;
+      }
     }
   }
   return donor == saved && replacement == donor.get_interval(A);
@@ -171,8 +175,8 @@ zero_dimensional_empty_refinement_preserves_the_empty_tuple_set() {
   receiver.refine_with_constraints(constraints);
   receiver.refine_with_congruence(congruence);
   receiver.refine_with_congruences(congruences);
-  return receiver.space_dimension() == 0 && receiver.is_empty()
-    && !receiver.is_universe() && receiver.OK();
+  return receiver.space_dimension() == 0 && receiver.is_empty() &&
+         !receiver.is_universe() && receiver.OK();
 }
 
 bool
@@ -185,23 +189,23 @@ restored_factor_can_be_emptied_again_by_refinement() {
   Constraint_System rows;
   rows.insert(A >= 4);
   receiver.refine_with_constraints(rows);
-  return all_empty_projections(receiver) && donor == saved
-    && replacement == donor.get_interval(A);
+  return all_empty_projections(receiver) && donor == saved &&
+         replacement == donor.get_interval(A);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(explicit_empty_boxes_have_empty_coordinate_projections);
-  DO_TEST(empty_interval_update_empties_all_coordinate_projections);
-  DO_TEST(one_dimensional_replacement_restores_a_bounded_factor);
-  DO_TEST(one_dimensional_replacement_restores_an_unbounded_factor);
-  DO_TEST(multidimensional_replacements_leave_an_empty_product);
-  DO_TEST(replacing_one_nonempty_factor_by_empty_empties_the_product);
-  DO_TEST(constraint_system_refinement_absorbs_empty_boxes);
-  DO_TEST(equality_congruence_refinement_absorbs_empty_boxes);
-  DO_TEST(proper_congruence_refinement_absorbs_empty_boxes);
-  DO_TEST(congruence_system_refinement_absorbs_empty_boxes);
-  DO_TEST(zero_dimensional_empty_refinement_preserves_the_empty_tuple_set);
-  DO_TEST(restored_factor_can_be_emptied_again_by_refinement);
+DO_TEST(explicit_empty_boxes_have_empty_coordinate_projections);
+DO_TEST(empty_interval_update_empties_all_coordinate_projections);
+DO_TEST(one_dimensional_replacement_restores_a_bounded_factor);
+DO_TEST(one_dimensional_replacement_restores_an_unbounded_factor);
+DO_TEST(multidimensional_replacements_leave_an_empty_product);
+DO_TEST(replacing_one_nonempty_factor_by_empty_empties_the_product);
+DO_TEST(constraint_system_refinement_absorbs_empty_boxes);
+DO_TEST(equality_congruence_refinement_absorbs_empty_boxes);
+DO_TEST(proper_congruence_refinement_absorbs_empty_boxes);
+DO_TEST(congruence_system_refinement_absorbs_empty_boxes);
+DO_TEST(zero_dimensional_empty_refinement_preserves_the_empty_tuple_set);
+DO_TEST(restored_factor_can_be_emptied_again_by_refinement);
 END_MAIN

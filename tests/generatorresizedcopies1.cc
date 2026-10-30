@@ -27,7 +27,7 @@ Object
 resized_copy(const Object& source, dimension_type dimension,
              Representation representation, bool force_representation) {
   return force_representation ? Object(source, dimension, representation)
-    : Object(source, dimension);
+                              : Object(source, dimension);
 }
 
 Representation
@@ -41,26 +41,31 @@ check_copies(const Generator& source, dimension_type dimension,
   const Generator saved(source);
   bool ok = true;
   for (bool force : {false, true}) {
-    const Representation representation
-      = force ? opposite(source.representation()) : source.representation();
-    const Generator copy = resized_copy(source, dimension, representation, force);
-    bool same = copy.OK() && copy.space_dimension() == dimension
-      && copy.representation() == representation && copy.type() == expected.type()
-      && copy == expected;
+    const Representation representation =
+      force ? opposite(source.representation()) : source.representation();
+    const Generator copy =
+      resized_copy(source, dimension, representation, force);
+    bool same = copy.OK() && copy.space_dimension() == dimension &&
+                copy.representation() == representation &&
+                copy.type() == expected.type() && copy == expected;
     for (dimension_type i = 0; i < dimension; ++i) {
       if (copy.is_point() || copy.is_closure_point()) {
-        same = copy.coefficient(Variable(i))*expected.divisor()
-          == expected.coefficient(Variable(i))*copy.divisor() && same;
+        same = copy.coefficient(Variable(i)) * expected.divisor() ==
+                 expected.coefficient(Variable(i)) * copy.divisor() &&
+               same;
       }
-      if (require_canonical_coefficients)
-        same = copy.coefficient(Variable(i)) == expected.coefficient(Variable(i))
-          && same;
+      if (require_canonical_coefficients) {
+        same = copy.coefficient(Variable(i)) ==
+                 expected.coefficient(Variable(i)) &&
+               same;
+      }
     }
-    if (require_canonical_coefficients
-        && (copy.is_point() || copy.is_closure_point()))
+    if (require_canonical_coefficients &&
+        (copy.is_point() || copy.is_closure_point())) {
       same = copy.divisor() == expected.divisor() && same;
-    ok = same && source == saved && source.representation() == saved.representation()
-      && ok;
+    }
+    ok = same && source == saved &&
+         source.representation() == saved.representation() && ok;
   }
   return ok;
 }
@@ -70,17 +75,22 @@ closed_point_prefix_copies_normalize_rational_coordinates() {
   const Variable A(0), B(1);
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
-    const Generator source(point(2*A + 3*B, 4), representation);
+    const Generator source(point(2 * A + 3 * B, 4), representation);
     for (dimension_type dimension : {0U, 1U, 2U, 4U}) {
       Linear_Expression literal;
-      if (dimension > 0) literal += 2*A;
-      if (dimension > 1) literal += 3*B;
+      if (dimension > 0) {
+        literal += 2 * A;
+      }
+      if (dimension > 1) {
+        literal += 3 * B;
+      }
       literal.set_space_dimension(dimension);
       const Generator expected(point(literal, 4));
       // Retaining only A gives2/4=1/2, not a noncanonical2/4 row.
-      if (dimension == 1
-          && (expected.coefficient(A) != 1 || expected.divisor() != 2))
+      if (dimension == 1 &&
+          (expected.coefficient(A) != 1 || expected.divisor() != 2)) {
         return false;
+      }
       ok = check_copies(source, dimension, expected, true) && ok;
     }
   }
@@ -95,14 +105,15 @@ live_nnc_prefix_copies(bool closure) {
   NNC_Polyhedron owner(3);
   owner.add_constraint(A > 0);
   owner.add_constraint(A <= 1);
-  owner.add_constraint(4*B == 3);
-  owner.add_constraint(4*C == 5);
+  owner.add_constraint(4 * B == 3);
+  owner.add_constraint(4 * C == 5);
   const Generator_System& generators = owner.minimized_generators();
   bool found = false;
   bool ok = true;
   for (const Generator& generator : generators) {
-    if (closure ? !generator.is_closure_point() : !generator.is_point())
+    if (closure ? !generator.is_closure_point() : !generator.is_point()) {
       continue;
+    }
     found = true;
     // All uses of the borrowed generator range finish while owner is live;
     // source and saved copies below own independent coefficient payloads.
@@ -110,12 +121,18 @@ live_nnc_prefix_copies(bool closure) {
       const Generator source(generator, representation);
       for (dimension_type dimension : {0U, 1U, 3U, 5U}) {
         Linear_Expression literal;
-        if (dimension > 0 && !closure) literal += 4*A;
-        if (dimension > 1) literal += 3*B;
-        if (dimension > 2) literal += 5*C;
+        if (dimension > 0 && !closure) {
+          literal += 4 * A;
+        }
+        if (dimension > 1) {
+          literal += 3 * B;
+        }
+        if (dimension > 2) {
+          literal += 5 * C;
+        }
         literal.set_space_dimension(dimension);
-        const Generator expected = closure ? closure_point(literal, 4)
-          : point(literal, 4);
+        const Generator expected =
+          closure ? closure_point(literal, 4) : point(literal, 4);
         // NNC epsilon may affect syntactic normalization; the rational
         // coordinate oracle uses exact cross-products, not its scale.
         ok = check_copies(source, dimension, expected, false) && ok;
@@ -141,11 +158,14 @@ nonzero_ray_and_line_prefix_copies_keep_the_retained_direction() {
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
     for (bool line_kind : {false, true}) {
-      const Generator source = line_kind ? line(-2*A + 3*B, representation)
-        : ray(2*A + 3*B, representation);
+      const Generator source = line_kind
+                                 ? line(-2 * A + 3 * B, representation)
+                                 : ray(2 * A + 3 * B, representation);
       for (dimension_type dimension : {1U, 2U, 4U}) {
-        Linear_Expression literal(line_kind ? -2*A : 2*A);
-        if (dimension > 1) literal += 3*B;
+        Linear_Expression literal(line_kind ? -2 * A : 2 * A);
+        if (dimension > 1) {
+          literal += 3 * B;
+        }
         literal.set_space_dimension(dimension);
         const Generator expected = line_kind ? line(literal) : ray(literal);
         ok = check_copies(source, dimension, expected, true) && ok;
@@ -162,13 +182,14 @@ zero_dimensional_point_kinds_extend_at_the_origin() {
   bool ok = true;
   for (Representation representation : {DENSE, SPARSE}) {
     for (bool closure : {false, true}) {
-      const Generator source = closure ? closure_point(Linear_Expression(), 1,
-                                                        representation)
-        : point(Linear_Expression(), 1, representation);
+      const Generator source =
+        closure ? closure_point(Linear_Expression(), 1, representation)
+                : point(Linear_Expression(), 1, representation);
       for (dimension_type dimension : {0U, 1U, 4U}) {
         Linear_Expression literal;
         literal.set_space_dimension(dimension);
-        const Generator expected = closure ? closure_point(literal) : point(literal);
+        const Generator expected =
+          closure ? closure_point(literal) : point(literal);
         ok = check_copies(source, dimension, expected, true) && ok;
       }
     }
@@ -188,8 +209,9 @@ original_live_nnc_point_extension_preserves_its_kind_and_zero_coordinates() {
   literal.set_space_dimension(4);
   const Generator expected(point(literal));
   for (const Generator& generator : generators) {
-    if (!generator.is_point())
+    if (!generator.is_point()) {
       continue;
+    }
     found = true;
     for (Representation representation : {DENSE, SPARSE}) {
       const Generator source(generator, representation);
@@ -202,10 +224,11 @@ original_live_nnc_point_extension_preserves_its_kind_and_zero_coordinates() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(closed_point_prefix_copies_normalize_rational_coordinates);
-  DO_TEST(live_nnc_included_points_preserve_membership_after_resizing);
-  DO_TEST(live_nnc_closure_points_preserve_boundary_kind_after_resizing);
-  DO_TEST(nonzero_ray_and_line_prefix_copies_keep_the_retained_direction);
-  DO_TEST(zero_dimensional_point_kinds_extend_at_the_origin);
-  DO_TEST(original_live_nnc_point_extension_preserves_its_kind_and_zero_coordinates);
+DO_TEST(closed_point_prefix_copies_normalize_rational_coordinates);
+DO_TEST(live_nnc_included_points_preserve_membership_after_resizing);
+DO_TEST(live_nnc_closure_points_preserve_boundary_kind_after_resizing);
+DO_TEST(nonzero_ray_and_line_prefix_copies_keep_the_retained_direction);
+DO_TEST(zero_dimensional_point_kinds_extend_at_the_origin);
+DO_TEST(
+  original_live_nnc_point_extension_preserves_its_kind_and_zero_coordinates);
 END_MAIN

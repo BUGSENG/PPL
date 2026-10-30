@@ -19,8 +19,11 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "compoundaffinefixture.hh"
+
 namespace {
+
 using namespace Compound_Affine_Fixture;
+
 /*! Every component uses the entry denominator, including borrowed storage.
  * @verifies PPL-SPEC-001452
  * @verifies PPL-SPEC-001453
@@ -33,8 +36,8 @@ template <typename Poly>
 bool
 borrowed_denominators() {
   using Product = typename Domain_Product<Poly, Poly>::Direct_Product;
-  for (unsigned operation = 0; operation != 6; ++operation)
-    for (unsigned origin = 0; origin != 4; ++origin)
+  for (unsigned operation = 0; operation != 6; ++operation) {
+    for (unsigned origin = 0; origin != 4; ++origin) {
       for (unsigned side = 0; side != 2; ++side) {
         Product actual(component<Poly>(0)), expected(component<Poly>(0));
         const Poly& source = side == 0 ? actual.domain1() : actual.domain2();
@@ -42,19 +45,25 @@ borrowed_denominators() {
         const Coefficient owned(borrowed);
         transform(expected, operation, owned);
         transform(actual, operation, borrowed);
-        if (actual != expected)
+        if (actual != expected) {
           return false;
+        }
       }
+    }
+  }
   return true;
 }
+
 bool
 closed_borrowing() {
   return borrowed_denominators<C_Polyhedron>();
 }
+
 bool
 nnc_borrowing() {
   return borrowed_denominators<NNC_Polyhedron>();
 }
+
 /*! Empty values retain their dimension through every transfer.
  * @verifies PPL-SPEC-001452
  * @verifies PPL-SPEC-001453
@@ -69,12 +78,14 @@ empty_transfers() {
   for (unsigned operation = 0; operation != 6; ++operation) {
     Domain actual(1, EMPTY);
     transform(actual, operation, Coefficient_one());
-    if (!actual.is_empty() || actual.space_dimension() != 1)
+    if (!actual.is_empty() || actual.space_dimension() != 1) {
       return false;
+    }
   }
   return true;
 }
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(closed_borrowing);
 DO_TEST(nnc_borrowing);

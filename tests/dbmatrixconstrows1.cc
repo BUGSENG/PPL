@@ -33,10 +33,11 @@ void
 fill(DB_Matrix<Number>& matrix, const Literal_Matrix& model) {
   for (dimension_type i = 0; i < model.size(); ++i) {
     for (dimension_type j = 0; j < model[i].size(); ++j) {
-      if (model[i][j] == infinity_marker)
+      if (model[i][j] == infinity_marker) {
         assign_r(matrix[i][j], PLUS_INFINITY, ROUND_NOT_NEEDED);
-      else
+      } else {
         assign_r(matrix[i][j], model[i][j], ROUND_NOT_NEEDED);
+      }
     }
   }
 }
@@ -45,40 +46,49 @@ template <typename Number>
 bool
 matches_const_rows(const DB_Matrix<Number>& matrix,
                    const Literal_Matrix& model) {
-  if (!matrix.OK() || matrix.num_rows() != model.size()
-      || std::distance(matrix.begin(), matrix.end())
-         != static_cast<std::ptrdiff_t>(model.size()))
+  if (!matrix.OK() || matrix.num_rows() != model.size() ||
+      std::distance(matrix.begin(), matrix.end()) !=
+        static_cast<std::ptrdiff_t>(model.size())) {
     return false;
+  }
   typename DB_Matrix<Number>::const_iterator cursor = matrix.begin();
   for (dimension_type i = 0; i < model.size(); ++i) {
-    if (cursor == matrix.end())
+    if (cursor == matrix.end()) {
       return false;
+    }
     const typename DB_Matrix<Number>::const_iterator saved(cursor);
     const typename DB_Matrix<Number>::const_iterator old = cursor++;
-    if (old != saved || old == cursor)
+    if (old != saved || old == cursor) {
       return false;
+    }
     typename DB_Matrix<Number>::const_iterator assigned;
     assigned = saved;
-    if (assigned != saved || &(++assigned) != &assigned || assigned != cursor)
+    if (assigned != saved || &(++assigned) != &assigned ||
+        assigned != cursor) {
       return false;
+    }
     const DB_Row<Number>& row = *saved;
-    if (&row != &matrix[i] || saved.operator->() != &row
-        || row.size() != model[i].size())
+    if (&row != &matrix[i] || saved.operator->() != &row ||
+        row.size() != model[i].size()) {
       return false;
+    }
     typename DB_Row<Number>::const_iterator element = row.begin();
     for (dimension_type j = 0; j < model[i].size(); ++j) {
-      if (element == row.end() || &*element != &row[j])
+      if (element == row.end() || &*element != &row[j]) {
         return false;
-      if (model[i][j] == infinity_marker) {
-        if (!is_plus_infinity(*element))
-          return false;
       }
-      else if (*element != model[i][j])
+      if (model[i][j] == infinity_marker) {
+        if (!is_plus_infinity(*element)) {
+          return false;
+        }
+      } else if (*element != model[i][j]) {
         return false;
+      }
       ++element;
     }
-    if (element != row.end())
+    if (element != row.end()) {
       return false;
+    }
   }
   return cursor == matrix.end();
 }
@@ -89,22 +99,26 @@ empty_and_singleton() {
   using Number = Checked_Number<T, Extended_Number_Policy>;
   const DB_Matrix<Number> empty;
   const DB_Matrix<Number> explicit_empty(0);
-  if (!matches_const_rows(empty, {}) || !matches_const_rows(explicit_empty, {}))
+  if (!matches_const_rows(empty, {}) ||
+      !matches_const_rows(explicit_empty, {})) {
     return false;
+  }
   DB_Matrix<Number> singleton(1);
-  if (!matches_const_rows(singleton, {{infinity_marker}}))
+  if (!matches_const_rows(singleton, {{infinity_marker}})) {
     return false;
+  }
   fill(singleton, {{-7}});
   return matches_const_rows(singleton, {{-7}});
 }
 
-/*! @verifies PPL-SPEC-000752 Checks literal row values, row/entry addresses and independent const traversal histories.
+/*! @verifies PPL-SPEC-000752 Checks literal row values, row/entry addresses
+   and independent const traversal histories.
     @verifies PPL-SPEC-000758
 */
 bool
 empty_and_singleton_ranges() {
-  return empty_and_singleton<int>() && empty_and_singleton<mpz_class>()
-    && empty_and_singleton<mpq_class>();
+  return empty_and_singleton<int>() && empty_and_singleton<mpz_class>() &&
+         empty_and_singleton<mpq_class>();
 }
 
 template <typename T>
@@ -117,13 +131,14 @@ ordered_rows() {
   return matches_const_rows(matrix, model);
 }
 
-/*! @verifies PPL-SPEC-000757 Checks literal row values, row/entry addresses and independent const traversal histories.
+/*! @verifies PPL-SPEC-000757 Checks literal row values, row/entry addresses
+   and independent const traversal histories.
     @verifies PPL-SPEC-000758
 */
 bool
 const_rows_are_multipass_and_preserve_cell_order() {
-  return ordered_rows<int>() && ordered_rows<mpz_class>()
-    && ordered_rows<mpq_class>();
+  return ordered_rows<int>() && ordered_rows<mpz_class>() &&
+         ordered_rows<mpq_class>();
 }
 
 template <typename T>
@@ -133,8 +148,9 @@ grown_rows() {
   const Literal_Matrix initial = {{3, -2}, {17, 5}};
   DB_Matrix<Number> matrix(2);
   fill(matrix, initial);
-  if (!matches_const_rows(matrix, initial))
+  if (!matches_const_rows(matrix, initial)) {
     return false;
+  }
   // Every iterator in the preceding query is destroyed before growth.
   matrix.grow(5);
   Literal_Matrix grown(5, std::vector<int>(5, infinity_marker));
@@ -142,19 +158,21 @@ grown_rows() {
   grown[0][1] = -2;
   grown[1][0] = 17;
   grown[1][1] = 5;
-  if (!matches_const_rows(matrix, grown))
+  if (!matches_const_rows(matrix, grown)) {
     return false;
+  }
   matrix.grow(5);
   return matches_const_rows(matrix, grown);
 }
 
-/*! @verifies PPL-SPEC-000758 Checks literal row values, row/entry addresses and independent const traversal histories.
+/*! @verifies PPL-SPEC-000758 Checks literal row values, row/entry addresses
+   and independent const traversal histories.
     @verifies PPL-SPEC-000759
 */
 bool
 growth_preserves_old_cells_and_initializes_new_cells() {
-  return grown_rows<int>() && grown_rows<mpz_class>()
-    && grown_rows<mpq_class>();
+  return grown_rows<int>() && grown_rows<mpz_class>() &&
+         grown_rows<mpq_class>();
 }
 
 template <typename T>
@@ -168,35 +186,40 @@ copied_swapped_and_refilled_rows() {
   assign_r(original[1][2], -37, ROUND_NOT_NEEDED);
   Literal_Matrix changed(initial);
   changed[1][2] = -37;
-  if (!matches_const_rows(original, changed) || !matches_const_rows(copy, initial))
+  if (!matches_const_rows(original, changed) ||
+      !matches_const_rows(copy, initial)) {
     return false;
+  }
   DB_Matrix<Number> assigned(1);
   assigned = copy;
   const Literal_Matrix alternate = {{-3, 41}, {29, -17}};
   DB_Matrix<Number> other(2);
   fill(other, alternate);
   assigned.m_swap(other);
-  if (!matches_const_rows(assigned, alternate)
-      || !matches_const_rows(other, initial)
-      || !matches_const_rows(copy, initial))
+  if (!matches_const_rows(assigned, alternate) ||
+      !matches_const_rows(other, initial) ||
+      !matches_const_rows(copy, initial)) {
     return false;
+  }
   // resize_no_copy promises no particular preservation of old cells.
-  // Initialize every new logical cell before observing it through a fresh range.
+  // Initialize every new logical cell before observing it through a fresh
+  // range.
   other.resize_no_copy(1);
   fill(other, {{31}});
-  if (!matches_const_rows(other, {{31}}))
+  if (!matches_const_rows(other, {{31}})) {
     return false;
+  }
   const Literal_Matrix refilled = {
-    {1, -2, 3, -4}, {5, -6, 7, -8}, {9, -10, 11, -12}, {13, -14, 15, -16}
-  };
+    {1, -2, 3, -4}, {5, -6, 7, -8}, {9, -10, 11, -12}, {13, -14, 15, -16}};
   other.resize_no_copy(4);
   fill(other, refilled);
-  return matches_const_rows(other, refilled)
-    && matches_const_rows(assigned, alternate)
-    && matches_const_rows(copy, initial);
+  return matches_const_rows(other, refilled) &&
+         matches_const_rows(assigned, alternate) &&
+         matches_const_rows(copy, initial);
 }
 
-/*! @verifies PPL-SPEC-000753 Checks literal row values, row/entry addresses and independent const traversal histories.
+/*! @verifies PPL-SPEC-000753 Checks literal row values, row/entry addresses
+   and independent const traversal histories.
     @verifies PPL-SPEC-000755
     @verifies PPL-SPEC-000756
     @verifies PPL-SPEC-000758
@@ -204,16 +227,16 @@ copied_swapped_and_refilled_rows() {
 */
 bool
 copy_swap_and_discarding_resize_create_independent_ranges() {
-  return copied_swapped_and_refilled_rows<int>()
-    && copied_swapped_and_refilled_rows<mpz_class>()
-    && copied_swapped_and_refilled_rows<mpq_class>();
+  return copied_swapped_and_refilled_rows<int>() &&
+         copied_swapped_and_refilled_rows<mpz_class>() &&
+         copied_swapped_and_refilled_rows<mpq_class>();
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(empty_and_singleton_ranges);
-  DO_TEST(const_rows_are_multipass_and_preserve_cell_order);
-  DO_TEST(growth_preserves_old_cells_and_initializes_new_cells);
-  DO_TEST(copy_swap_and_discarding_resize_create_independent_ranges);
+DO_TEST(empty_and_singleton_ranges);
+DO_TEST(const_rows_are_multipass_and_preserve_cell_order);
+DO_TEST(growth_preserves_old_cells_and_initializes_new_cells);
+DO_TEST(copy_swap_and_discarding_resize_create_independent_ranges);
 END_MAIN

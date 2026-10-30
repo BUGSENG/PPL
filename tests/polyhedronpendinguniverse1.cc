@@ -23,7 +23,12 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-enum class Added_Kind { POINT, RAY, LINE, CLOSURE_POINT };
+enum class Added_Kind {
+  POINT,
+  RAY,
+  LINE,
+  CLOSURE_POINT
+};
 
 // At dimensions 1, 2 and 4 the direction is respectively
 // (2), (2,-3), and (2,-3,4,-5), so every ray and line is nonzero.
@@ -52,12 +57,13 @@ literal_generator(dimension_type dimension, Representation representation,
 template <typename PH>
 bool
 all_coordinates_are_free(const PH& actual, dimension_type dimension) {
-  if (actual.space_dimension() != dimension)
+  if (actual.space_dimension() != dimension) {
     return false;
+  }
   for (dimension_type i = 0; i != dimension; ++i) {
     if (actual.constrains(Variable(i))) {
-      nout << "Unexpected constrained coordinate " << i
-           << " in dimension " << dimension << '\n';
+      nout << "Unexpected constrained coordinate " << i << " in dimension "
+           << dimension << '\n';
       return false;
     }
   }
@@ -66,8 +72,8 @@ all_coordinates_are_free(const PH& actual, dimension_type dimension) {
 
 template <typename PH>
 bool
-one_contained_addition(dimension_type dimension, Representation representation,
-                       Added_Kind kind) {
+one_contained_addition(dimension_type dimension,
+                       Representation representation, Added_Kind kind) {
   PH actual(dimension, UNIVERSE);
   // Finish the public minimization before the redundant addition. Do not
   // retain a borrowed generator-system reference across that mutation.
@@ -81,22 +87,24 @@ one_contained_addition(dimension_type dimension, Representation representation,
   PH copied(actual);
   PH assigned(dimension + 1, EMPTY);
   assigned = actual;
-  if (!all_coordinates_are_free(actual, dimension)
-      || !all_coordinates_are_free(copied, dimension)
-      || !all_coordinates_are_free(assigned, dimension))
+  if (!all_coordinates_are_free(actual, dimension) ||
+      !all_coordinates_are_free(copied, dimension) ||
+      !all_coordinates_are_free(assigned, dimension)) {
     return false;
+  }
 
   const PH universe(dimension, UNIVERSE);
-  if (actual != universe || copied != universe || assigned != universe
-      || added != saved_added)
+  if (actual != universe || copied != universe || assigned != universe ||
+      added != saved_added) {
     return false;
+  }
 
   // Refine the two owned copies in different coordinates. In dimension 1
   // these are disjoint half-lines; in larger dimensions they are independent
   // half-spaces, with every unmentioned coordinate still free.
   const Variable first(0), last(dimension - 1);
-  copied.add_constraint(3*first >= 1);
-  assigned.add_constraint(2*last <= -1);
+  copied.add_constraint(3 * first >= 1);
+  assigned.add_constraint(2 * last <= -1);
   // Independent generator descriptions of the two exact half-spaces.
   // The bases carry the full ambient dimension even when it is 1.
   Linear_Expression lower_base(first), upper_base(-last);
@@ -108,30 +116,36 @@ one_contained_addition(dimension_type dimension, Representation representation,
   upper_generators.insert(point(upper_base, 2));
   upper_generators.insert(ray(-last));
   for (dimension_type i = 0; i != dimension; ++i) {
-    if (i != 0)
+    if (i != 0) {
       lower_generators.insert(line(Variable(i)));
-    if (i != dimension - 1)
+    }
+    if (i != dimension - 1) {
       upper_generators.insert(line(Variable(i)));
+    }
   }
   const PH expected_copy(lower_generators);
   const PH expected_assigned(upper_generators);
   for (dimension_type i = 0; i != dimension; ++i) {
-    if (copied.constrains(Variable(i)) != (i == 0)
-        || assigned.constrains(Variable(i)) != (i == dimension - 1))
+    if (copied.constrains(Variable(i)) != (i == 0) ||
+        assigned.constrains(Variable(i)) != (i == dimension - 1)) {
       return false;
+    }
   }
-  return actual == universe && all_coordinates_are_free(actual, dimension)
-    && copied == expected_copy && assigned == expected_assigned
-    && actual.OK() && copied.OK() && assigned.OK() && added == saved_added;
+  return actual == universe && all_coordinates_are_free(actual, dimension) &&
+         copied == expected_copy && assigned == expected_assigned &&
+         actual.OK() && copied.OK() && assigned.OK() && added == saved_added;
 }
 
 template <typename PH>
 bool
 contained_additions(Added_Kind kind) {
-  for (const dimension_type dimension : {1u, 2u, 4u})
-    for (const Representation representation : {DENSE, SPARSE})
-      if (!one_contained_addition<PH>(dimension, representation, kind))
+  for (const dimension_type dimension : {1u, 2u, 4u}) {
+    for (const Representation representation : {DENSE, SPARSE}) {
+      if (!one_contained_addition<PH>(dimension, representation, kind)) {
         return false;
+      }
+    }
+  }
   return true;
 }
 
@@ -152,8 +166,8 @@ closed_universe_keeps_free_coordinates_after_lines() {
 
 bool
 nnc_universe_keeps_free_coordinates_after_points_and_closure_points() {
-  return contained_additions<NNC_Polyhedron>(Added_Kind::POINT)
-    && contained_additions<NNC_Polyhedron>(Added_Kind::CLOSURE_POINT);
+  return contained_additions<NNC_Polyhedron>(Added_Kind::POINT) &&
+         contained_additions<NNC_Polyhedron>(Added_Kind::CLOSURE_POINT);
 }
 
 bool
@@ -169,10 +183,10 @@ nnc_universe_keeps_free_coordinates_after_lines() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(closed_universe_keeps_free_coordinates_after_rational_points);
-  DO_TEST(closed_universe_keeps_free_coordinates_after_rays);
-  DO_TEST(closed_universe_keeps_free_coordinates_after_lines);
-  DO_TEST(nnc_universe_keeps_free_coordinates_after_points_and_closure_points);
-  DO_TEST(nnc_universe_keeps_free_coordinates_after_rays);
-  DO_TEST(nnc_universe_keeps_free_coordinates_after_lines);
+DO_TEST(closed_universe_keeps_free_coordinates_after_rational_points);
+DO_TEST(closed_universe_keeps_free_coordinates_after_rays);
+DO_TEST(closed_universe_keeps_free_coordinates_after_lines);
+DO_TEST(nnc_universe_keeps_free_coordinates_after_points_and_closure_points);
+DO_TEST(nnc_universe_keeps_free_coordinates_after_rays);
+DO_TEST(nnc_universe_keeps_free_coordinates_after_lines);
 END_MAIN

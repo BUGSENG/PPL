@@ -34,9 +34,9 @@ size_t
 storage_bytes(dimension_type capacity) {
   // sizeof(Impl) includes the inline coefficient in the one-element
   // fallback. With a zero-length tail it includes no coefficient storage.
-  return sizeof(Row_Impl<Number>) + capacity*sizeof(Number)
+  return sizeof(Row_Impl<Number>) + capacity * sizeof(Number)
 #if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
-    - sizeof(Number)
+         - sizeof(Number)
 #endif // !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
     ;
 }
@@ -47,6 +47,7 @@ class Allocation {
   dimension_type capacity_;
   void* storage_;
   Impl* object_;
+
 public:
   explicit Allocation(dimension_type capacity)
     : capacity_(capacity),
@@ -54,7 +55,8 @@ public:
   }
 
   Allocation(const Allocation&) = delete;
-  Allocation& operator=(const Allocation&) = delete;
+  Allocation&
+  operator=(const Allocation&) = delete;
 
   ~Allocation() {
     if (object_ != nullptr) {
@@ -65,11 +67,13 @@ public:
     Impl::operator delete(storage_, capacity_);
   }
 
-  void* storage() const {
+  void*
+  storage() const {
     return storage_;
   }
 
-  Impl& construct() {
+  Impl&
+  construct() {
     // Retain the pointer returned after the object's lifetime has begun.
     // No pointer to a pre-existing object or C++20 implicit creation is used.
     object_ = ::new (storage_) Impl();
@@ -88,8 +92,8 @@ raw_capacity_contract() {
     // std::align preserves capability pointers on CHERI. No address is
     // narrowed to uintptr_t, and no uninitialized object bytes are read.
     if (std::align(alignof(Row_Impl<Number>), sizeof(Row_Impl<Number>),
-                   aligned, available) != allocation.storage()
-        || aligned != allocation.storage() || available != original_available) {
+                   aligned, available) != allocation.storage() ||
+        aligned != allocation.storage() || available != original_available) {
       return false;
     }
   }
@@ -99,8 +103,8 @@ raw_capacity_contract() {
   Allocation<Number> empty(0);
   void* aligned = empty.storage();
   size_t available = sizeof(Row_Impl<Number>);
-  if (std::align(alignof(Row_Impl<Number>), sizeof(Row_Impl<Number>),
-                 aligned, available) != empty.storage()) {
+  if (std::align(alignof(Row_Impl<Number>), sizeof(Row_Impl<Number>), aligned,
+                 available) != empty.storage()) {
     return false;
   }
 #endif // PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
@@ -141,7 +145,7 @@ constructed_capacity_contract(Make_Number make_number) {
 #if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
     const Number* const physical_first = &row[0];
 #endif
-    const dimension_type retained = capacity/2;
+    const dimension_type retained = capacity / 2;
     row.shrink(retained);
     external = 0;
     for (dimension_type i = 0; i < retained; ++i) {
@@ -150,12 +154,13 @@ constructed_capacity_contract(Make_Number make_number) {
       }
       external += external_memory_in_bytes(row[i]);
     }
-    bool retained_memory_ok
-      = row.total_memory_in_bytes(capacity) == raw_bytes + external;
+    bool retained_memory_ok =
+      row.total_memory_in_bytes(capacity) == raw_bytes + external;
 #if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
     if (retained == 0) {
-      retained_memory_ok = row.total_memory_in_bytes()
-        <= raw_bytes + external_memory_in_bytes(*physical_first);
+      retained_memory_ok =
+        row.total_memory_in_bytes() <=
+        raw_bytes + external_memory_in_bytes(*physical_first);
     }
 #endif
     if (row.size() != retained || !retained_memory_ok) {
@@ -166,13 +171,15 @@ constructed_capacity_contract(Make_Number make_number) {
       return false;
     }
 #if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
-    if (row.external_memory_in_bytes() != 0
-        || row.total_memory_in_bytes(capacity) != raw_bytes)
+    if (row.external_memory_in_bytes() != 0 ||
+        row.total_memory_in_bytes(capacity) != raw_bytes) {
       return false;
+    }
 #else
-    if (row.total_memory_in_bytes()
-        > raw_bytes + external_memory_in_bytes(*physical_first))
+    if (row.total_memory_in_bytes() >
+        raw_bytes + external_memory_in_bytes(*physical_first)) {
       return false;
+    }
 #endif
     // Destruction now sees a live, empty Impl and then frees its original
     // raw allocation once, including on any early false return above.
@@ -184,59 +191,71 @@ using Rational_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 using Integer_Number = Checked_Number<mpz_class, Extended_Number_Policy>;
 using Native_Number = Checked_Number<long long, Extended_Number_Policy>;
 
-/*! @verifies PPL-SPEC-000660 Checks raw backing allocation spans and alignment for rational storage.
-*/
-bool rational_raw_storage_has_the_promised_capacity_and_alignment() {
+/*! @verifies PPL-SPEC-000660 Checks raw backing allocation spans and
+ * alignment for rational storage.
+ */
+bool
+rational_raw_storage_has_the_promised_capacity_and_alignment() {
   return raw_capacity_contract<Rational_Number>();
 }
-/*! @verifies PPL-SPEC-000660 Checks raw backing allocation spans and alignment for integer storage.
-*/
-bool integer_raw_storage_has_the_promised_capacity_and_alignment() {
+
+/*! @verifies PPL-SPEC-000660 Checks raw backing allocation spans and
+ * alignment for integer storage.
+ */
+bool
+integer_raw_storage_has_the_promised_capacity_and_alignment() {
   return raw_capacity_contract<Integer_Number>();
 }
-/*! @verifies PPL-SPEC-000660 Checks raw backing allocation spans and alignment for native storage.
-*/
-bool native_raw_storage_has_the_promised_capacity_and_alignment() {
+
+/*! @verifies PPL-SPEC-000660 Checks raw backing allocation spans and
+ * alignment for native storage.
+ */
+bool
+native_raw_storage_has_the_promised_capacity_and_alignment() {
   return raw_capacity_contract<Native_Number>();
 }
 
-/*! @verifies PPL-SPEC-000652 Checks construction occupies every promised coefficient slot.
+/*! @verifies PPL-SPEC-000652 Checks construction occupies every promised
+   coefficient slot.
     @verifies PPL-SPEC-000656 Checks prefix preservation through shrinkage.
-    @verifies PPL-SPEC-000658 Checks known-capacity rational storage and live payload accounting.
+    @verifies PPL-SPEC-000658 Checks known-capacity rational storage and live
+   payload accounting.
 */
-bool rational_impl_capacity_preserves_fractional_values_and_ownership() {
-  return constructed_capacity_contract<Rational_Number>(
-    [](dimension_type i) {
-      return Rational_Number(mpq_class(2*i + 1, i + 1), ROUND_NOT_NEEDED);
-    });
+bool
+rational_impl_capacity_preserves_fractional_values_and_ownership() {
+  return constructed_capacity_contract<Rational_Number>([](dimension_type i) {
+    return Rational_Number(mpq_class(2 * i + 1, i + 1), ROUND_NOT_NEEDED);
+  });
 }
 
 /*! @verifies PPL-SPEC-000652 Checks every integer slot is usable.
-    @verifies PPL-SPEC-000656 Checks large owned integer prefixes survive shrinkage.
+    @verifies PPL-SPEC-000656 Checks large owned integer prefixes survive
+   shrinkage.
     @verifies PPL-SPEC-000658 Checks known-capacity owned payload accounting.
 */
-bool integer_impl_capacity_preserves_owned_large_values() {
-  return constructed_capacity_contract<Integer_Number>(
-    [](dimension_type i) {
-      mpz_class value(1);
-      value <<= 256;
-      value += i;
-      if (i % 2 != 0) {
-        value = -value;
-      }
-      return Integer_Number(value, ROUND_NOT_NEEDED);
-    });
+bool
+integer_impl_capacity_preserves_owned_large_values() {
+  return constructed_capacity_contract<Integer_Number>([](dimension_type i) {
+    mpz_class value(1);
+    value <<= 256;
+    value += i;
+    if (i % 2 != 0) {
+      value = -value;
+    }
+    return Integer_Number(value, ROUND_NOT_NEEDED);
+  });
 }
 
 /*! @verifies PPL-SPEC-000652 Checks every native coefficient slot is usable.
     @verifies PPL-SPEC-000656 Checks retained exact native prefixes.
-    @verifies PPL-SPEC-000658 Checks metadata/slot accounting at known capacity.
+    @verifies PPL-SPEC-000658 Checks metadata/slot accounting at known
+   capacity.
 */
-bool native_impl_capacity_preserves_exact_small_values() {
-  return constructed_capacity_contract<Native_Number>(
-    [](dimension_type i) {
-      return Native_Number(3*static_cast<int>(i) - 7, ROUND_NOT_NEEDED);
-    });
+bool
+native_impl_capacity_preserves_exact_small_values() {
+  return constructed_capacity_contract<Native_Number>([](dimension_type i) {
+    return Native_Number(3 * static_cast<int>(i) - 7, ROUND_NOT_NEEDED);
+  });
 }
 
 class Lifetime_Number : public Native_Number {
@@ -250,22 +269,26 @@ public:
     ++live;
     ++constructions;
   }
+
   Lifetime_Number(const Plus_Infinity& value, Rounding_Dir direction)
     : Native_Number(value, direction) {
     ++live;
     ++constructions;
   }
+
   [[maybe_unused]] Lifetime_Number(const Lifetime_Number& value)
     : Native_Number(value) {
     ++live;
     ++copies;
     ++constructions;
   }
+
   ~Lifetime_Number() {
     --live;
     ++destructions;
   }
 };
+
 unsigned Lifetime_Number::live = 0;
 unsigned Lifetime_Number::constructions = 0;
 unsigned Lifetime_Number::destructions = 0;
@@ -277,12 +300,14 @@ unsigned Lifetime_Number::copies = 0;
 [[maybe_unused]] Result
 assign_r(Lifetime_Number& to, const Plus_Infinity& value,
          Rounding_Dir direction) {
-  return Parma_Polyhedra_Library::assign_r(
-    static_cast<Native_Number&>(to), value, direction);
+  return Parma_Polyhedra_Library::assign_r(static_cast<Native_Number&>(to),
+                                           value, direction);
 }
 
-/*! @verifies PPL-SPEC-000656 Checks exact construction/destruction counts through shrink/regrowth.
-    @verifies PPL-SPEC-000660 Checks fallback first-object and complete-owner lifetime balance.
+/*! @verifies PPL-SPEC-000656 Checks exact construction/destruction counts
+   through shrink/regrowth.
+    @verifies PPL-SPEC-000660 Checks fallback first-object and complete-owner
+   lifetime balance.
 */
 bool
 impl_capacity_growth_balances_every_coefficient_lifetime() {
@@ -307,18 +332,18 @@ impl_capacity_growth_balances_every_coefficient_lifetime() {
     row.shrink(0);
     ok = ok && row.size() == 0 && Lifetime_Number::live == inline_live;
   }
-  return ok && Lifetime_Number::live == 0 && Lifetime_Number::copies == 0
-    && Lifetime_Number::constructions == Lifetime_Number::destructions;
+  return ok && Lifetime_Number::live == 0 && Lifetime_Number::copies == 0 &&
+         Lifetime_Number::constructions == Lifetime_Number::destructions;
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(rational_raw_storage_has_the_promised_capacity_and_alignment);
-  DO_TEST(integer_raw_storage_has_the_promised_capacity_and_alignment);
-  DO_TEST(native_raw_storage_has_the_promised_capacity_and_alignment);
-  DO_TEST(rational_impl_capacity_preserves_fractional_values_and_ownership);
-  DO_TEST(integer_impl_capacity_preserves_owned_large_values);
-  DO_TEST(native_impl_capacity_preserves_exact_small_values);
-  DO_TEST(impl_capacity_growth_balances_every_coefficient_lifetime);
+DO_TEST(rational_raw_storage_has_the_promised_capacity_and_alignment);
+DO_TEST(integer_raw_storage_has_the_promised_capacity_and_alignment);
+DO_TEST(native_raw_storage_has_the_promised_capacity_and_alignment);
+DO_TEST(rational_impl_capacity_preserves_fractional_values_and_ownership);
+DO_TEST(integer_impl_capacity_preserves_owned_large_values);
+DO_TEST(native_impl_capacity_preserves_exact_small_values);
+DO_TEST(impl_capacity_growth_balances_every_coefficient_lifetime);
 END_MAIN

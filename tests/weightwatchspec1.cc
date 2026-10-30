@@ -24,221 +24,449 @@ site: http://bugseng.com/products/ppl/ . */
 #include <limits>
 #include <type_traits>
 #include <stdexcept>
+
 namespace {
-using Traits=Parma_Polyhedra_Library::Weightwatch_Traits;
-using Weight=Traits::Threshold;
-using Delta=Traits::Delta;
-const unsigned bits=std::numeric_limits<Weight>::digits;
-const Weight maximum=std::numeric_limits<Weight>::max();
-mpz_class integer(Weight n) {
-  mpz_class value;mpz_import(value.get_mpz_t(),1,1,sizeof(n),0,0,&n);return value;
+
+using Traits = Parma_Polyhedra_Library::Weightwatch_Traits;
+using Weight = Traits::Threshold;
+using Delta = Traits::Delta;
+const unsigned bits = std::numeric_limits<Weight>::digits;
+const Weight maximum = std::numeric_limits<Weight>::max();
+
+mpz_class
+integer(Weight n) {
+  mpz_class value;
+  mpz_import(value.get_mpz_t(), 1, 1, sizeof(n), 0, 0, &n);
+  return value;
 }
-mpz_class modulus(){mpz_class n=1;return n<<bits;}
-Weight native_modulo(mpz_class value) {
-  value%=modulus();if(value<0)value+=modulus();
-  Weight result=0;std::size_t count=0;
-  mpz_export(&result,&count,1,sizeof(result),0,0,value.get_mpz_t());return result;
+
+mpz_class
+modulus() {
+  mpz_class n = 1;
+  return n << bits;
 }
+
+Weight
+native_modulo(mpz_class value) {
+  value %= modulus();
+  if (value < 0) {
+    value += modulus();
+  }
+  Weight result = 0;
+  std::size_t count = 0;
+  mpz_export(&result, &count, 1, sizeof(result), 0, 0, value.get_mpz_t());
+  return result;
+}
+
 struct State {
-  Weight old_weight=Traits::weight;
-  void(*old_hook)()=Traits::check_function;
-  const Throwable* old_request=abandon_expensive_computations;
-  State(){Traits::weight=0;Traits::check_function=nullptr;abandon_expensive_computations=nullptr;}
-  ~State(){Traits::weight=old_weight;Traits::check_function=old_hook;abandon_expensive_computations=old_request;}
+  Weight old_weight = Traits::weight;
+  void (*old_hook)() = Traits::check_function;
+  const Throwable* old_request = abandon_expensive_computations;
+
+  State() {
+    Traits::weight = 0;
+    Traits::check_function = nullptr;
+    abandon_expensive_computations = nullptr;
+  }
+
+  ~State() {
+    Traits::weight = old_weight;
+    Traits::check_function = old_hook;
+    abandon_expensive_computations = old_request;
+  }
 };
-std::array<unsigned,64> events{};unsigned used=0;
-void event(unsigned n){if(used<events.size())events[used++]=n;}
-void notification(){event(1);}
-struct Failure{unsigned identity;};
-struct Request:Throwable {
-  mutable unsigned calls=0;
-  unsigned identity;
-  bool fails=false;
-  static inline unsigned destroyed=0;
-  explicit Request(unsigned n):identity(n){}
-  void throw_me() const override {++calls;event(identity);if(fails)throw Failure{identity};}
-  ~Request() override {++destroyed;}
-};
-Request* publish=nullptr;
-bool clear_request=false,fail_hook=false;
-void checkpoint_hook(){
+
+std::array<unsigned, 64> events{};
+unsigned used = 0;
+
+void
+event(unsigned n) {
+  if (used < events.size()) {
+    events[used++] = n;
+  }
+}
+
+void
+notification() {
   event(1);
-  if(clear_request)abandon_expensive_computations=nullptr;
-  else if(publish)abandon_expensive_computations=publish;
-  if(fail_hook)throw Failure{77};
+}
+
+struct Failure {
+  unsigned identity;
+};
+
+struct Request : Throwable {
+  mutable unsigned calls = 0;
+  unsigned identity;
+  bool fails = false;
+  static inline unsigned destroyed = 0;
+
+  explicit Request(unsigned n) : identity(n) {
+  }
+
+  void
+  throw_me() const override {
+    ++calls;
+    event(identity);
+    if (fails) {
+      throw Failure{identity};
+    }
+  }
+
+  ~Request() override {
+    ++destroyed;
+  }
+};
+
+Request* publish = nullptr;
+bool clear_request = false, fail_hook = false;
+
+void
+checkpoint_hook() {
+  event(1);
+  if (clear_request) {
+    abandon_expensive_computations = nullptr;
+  } else if (publish) {
+    abandon_expensive_computations = publish;
+  }
+  if (fail_hook) {
+    throw Failure{77};
+  }
 }
 
 /*! @verifies PPL-SPEC-000863
-    @verifies PPL-SPEC-000864 Checks complete representability boundaries against exact shifted integers and preservation of current/hook state.
+    @verifies PPL-SPEC-000864 Checks complete representability boundaries
+   against exact shifted integers and preservation of current/hook state.
 */
-bool scaled_deltas_match_arbitrary_precision_shifts() {
-  static_assert(std::is_same<Weight,unsigned long long>::value);
-  static_assert(std::is_same<Delta,unsigned long long>::value);
-  static_assert(std::is_same<decltype(Traits::get()),const Weight&>::value);
-  State state;Traits::weight=19;Traits::check_function=notification;
-  const Weight& borrowed=Traits::get();
-  if(&borrowed!=&Traits::weight||borrowed!=19)return false;
-  Traits::weight=23;if(borrowed!=23)return false;
-  const unsigned long largest=std::numeric_limits<unsigned long>::max();
-  for(unsigned long unscaled:{0UL,1UL,2UL,3UL,7UL,largest/2,largest})
-    for(unsigned scale=0;scale<=bits+1;++scale) {
-      const mpz_class expected=mpz_class(unscaled)<<scale;
-      const bool representable=expected<modulus();bool caught=false;Delta result=0;
-      try{result=Traits::compute_delta(unscaled,scale);}
-      catch(const std::invalid_argument&){caught=true;}
-      if(caught==representable||(!caught&&integer(result)!=expected)
-          ||borrowed!=23||Traits::check_function!=notification)return false;
+bool
+scaled_deltas_match_arbitrary_precision_shifts() {
+  static_assert(std::is_same<Weight, unsigned long long>::value);
+  static_assert(std::is_same<Delta, unsigned long long>::value);
+  static_assert(std::is_same<decltype(Traits::get()), const Weight&>::value);
+  State state;
+  Traits::weight = 19;
+  Traits::check_function = notification;
+  const Weight& borrowed = Traits::get();
+  if (&borrowed != &Traits::weight || borrowed != 19) {
+    return false;
+  }
+  Traits::weight = 23;
+  if (borrowed != 23) {
+    return false;
+  }
+  const unsigned long largest = std::numeric_limits<unsigned long>::max();
+  for (unsigned long unscaled :
+       {0UL, 1UL, 2UL, 3UL, 7UL, largest / 2, largest}) {
+    for (unsigned scale = 0; scale <= bits + 1; ++scale) {
+      const mpz_class expected = mpz_class(unscaled) << scale;
+      const bool representable = expected < modulus();
+      bool caught = false;
+      Delta result = 0;
+      try {
+        result = Traits::compute_delta(unscaled, scale);
+      } catch (const std::invalid_argument&) {
+        caught = true;
+      }
+      if (caught == representable ||
+          (!caught && integer(result) != expected) || borrowed != 23 ||
+          Traits::check_function != notification) {
+        return false;
+      }
     }
-  if(Traits::compute_delta(0,std::numeric_limits<unsigned>::max())!=0)return false;
-  bool rejected=false;
-  try{(void)Traits::compute_delta(1,std::numeric_limits<unsigned>::max());}
-  catch(const std::invalid_argument&){rejected=true;}
-  return rejected&&borrowed==23&&Traits::check_function==notification;
+  }
+  if (Traits::compute_delta(0, std::numeric_limits<unsigned>::max()) != 0) {
+    return false;
+  }
+  bool rejected = false;
+  try {
+    (void)Traits::compute_delta(1, std::numeric_limits<unsigned>::max());
+  } catch (const std::invalid_argument&) {
+    rejected = true;
+  }
+  return rejected && borrowed == 23 && Traits::check_function == notification;
 }
 
 /*! @verifies PPL-SPEC-000863
-    @verifies PPL-SPEC-000865 Checks exact modular sums, preserved operands and output/delta/current aliases including wraparound.
+    @verifies PPL-SPEC-000865 Checks exact modular sums, preserved operands
+   and output/delta/current aliases including wraparound.
 */
-bool threshold_conversion_preserves_modular_alias_meaning() {
-  State state;used=0;Traits::check_function=notification;
-  for(Weight current:{0ULL,1ULL,7ULL,maximum/2,maximum-1,maximum})
-    for(Weight delta:{0ULL,1ULL,3ULL,maximum/2,maximum-1,maximum}) {
-      const Weight expected=native_modulo(integer(current)+integer(delta));
-      Traits::weight=current;Delta increment=delta;Weight out=91;
-      Traits::from_delta(out,increment);
-      if(out!=expected||increment!=delta||Traits::weight!=current)return false;
-      Traits::from_delta(increment,increment);
-      if(increment!=expected||Traits::weight!=current)return false;
-      increment=delta;Traits::from_delta(Traits::weight,increment);
-      if(Traits::weight!=expected||increment!=delta)return false;
-      Traits::weight=current;
-      Traits::from_delta(Traits::weight,Traits::weight);
-      if(Traits::weight!=native_modulo(integer(current)*2))return false;
+bool
+threshold_conversion_preserves_modular_alias_meaning() {
+  State state;
+  used = 0;
+  Traits::check_function = notification;
+  for (Weight current :
+       {0ULL, 1ULL, 7ULL, maximum / 2, maximum - 1, maximum}) {
+    for (Weight delta :
+         {0ULL, 1ULL, 3ULL, maximum / 2, maximum - 1, maximum}) {
+      const Weight expected =
+        native_modulo(integer(current) + integer(delta));
+      Traits::weight = current;
+      Delta increment = delta;
+      Weight out = 91;
+      Traits::from_delta(out, increment);
+      if (out != expected || increment != delta ||
+          Traits::weight != current) {
+        return false;
+      }
+      Traits::from_delta(increment, increment);
+      if (increment != expected || Traits::weight != current) {
+        return false;
+      }
+      increment = delta;
+      Traits::from_delta(Traits::weight, increment);
+      if (Traits::weight != expected || increment != delta) {
+        return false;
+      }
+      Traits::weight = current;
+      Traits::from_delta(Traits::weight, Traits::weight);
+      if (Traits::weight != native_modulo(integer(current) * 2)) {
+        return false;
+      }
     }
-  return used==0&&Traits::check_function==notification;
+  }
+  return used == 0 && Traits::check_function == notification;
 }
 
-/*! @verifies PPL-SPEC-000866 Checks distinct values, exact half-range ambiguity and wrapping modular-distance boundaries independently of native subtraction.
-*/
-bool distinct_weight_order_uses_modular_distance() {
-  State state;const Weight half=Weight(1)<<(bits-1);
-  for(Weight a:{0ULL,1ULL,7ULL,half-1,half,maximum-1,maximum})
-    for(Weight distance:{1ULL,2ULL,half-1,half,half+1,maximum-1,maximum}) {
-      const Weight b=native_modulo(integer(a)+integer(distance));
-      const bool expected=integer(distance)<integer(half);
-      const Weight old_a=a,old_b=b;
-      if(Traits::less_than(a,b)!=expected||a!=old_a||b!=old_b)return false;
+/*! @verifies PPL-SPEC-000866 Checks distinct values, exact half-range
+ * ambiguity and wrapping modular-distance boundaries independently of native
+ * subtraction.
+ */
+bool
+distinct_weight_order_uses_modular_distance() {
+  State state;
+  const Weight half = Weight(1) << (bits - 1);
+  for (Weight a : {0ULL, 1ULL, 7ULL, half - 1, half, maximum - 1, maximum}) {
+    for (Weight distance :
+         {1ULL, 2ULL, half - 1, half, half + 1, maximum - 1, maximum}) {
+      const Weight b = native_modulo(integer(a) + integer(distance));
+      const bool expected = integer(distance) < integer(half);
+      const Weight old_a = a, old_b = b;
+      if (Traits::less_than(a, b) != expected || a != old_a || b != old_b) {
+        return false;
+      }
     }
-  return Traits::weight==0&&Traits::check_function==nullptr;
+  }
+  return Traits::weight == 0 && Traits::check_function == nullptr;
 }
 
-/*! @verifies PPL-SPEC-000867 Checks normal direct/product increments against modular arithmetic, each argument evaluation count and no implicit notification.
-*/
-bool instrumentation_adds_weights_without_dispatch() {
+/*! @verifies PPL-SPEC-000867 Checks normal direct/product increments against
+ * modular arithmetic, each argument evaluation count and no implicit
+ * notification.
+ */
+bool
+instrumentation_adds_weights_without_dispatch() {
 #if PPL_PROFILE_ADD_WEIGHT
   return true;
 #else
-  State state;used=0;Traits::check_function=notification;
-  for(Weight initial:{0ULL,7ULL,maximum-2,maximum})
-    for(Weight a:{0ULL,1ULL,3ULL,maximum/2,maximum})
-      for(Weight b:{0ULL,1ULL,5ULL,maximum/2,maximum}) {
-        Traits::weight=initial;WEIGHT_BEGIN();
-        if(Traits::weight!=initial)return false;
-        unsigned first_calls=0,second_calls=0;
-        WEIGHT_ADD((++first_calls,a));
-        const Weight first_sum=native_modulo(integer(initial)+integer(a));
-        if(first_calls!=1||Traits::weight!=first_sum)return false;
-        WEIGHT_ADD_MUL((++first_calls,a),(++second_calls,b));
-        const Weight expected=native_modulo(integer(first_sum)+integer(a)*integer(b));
-        if(first_calls!=2||second_calls!=1||Traits::weight!=expected||used)return false;
+  State state;
+  used = 0;
+  Traits::check_function = notification;
+  for (Weight initial : {0ULL, 7ULL, maximum - 2, maximum}) {
+    for (Weight a : {0ULL, 1ULL, 3ULL, maximum / 2, maximum}) {
+      for (Weight b : {0ULL, 1ULL, 5ULL, maximum / 2, maximum}) {
+        Traits::weight = initial;
+        WEIGHT_BEGIN();
+        if (Traits::weight != initial) {
+          return false;
+        }
+        unsigned first_calls = 0, second_calls = 0;
+        WEIGHT_ADD((++first_calls, a));
+        const Weight first_sum = native_modulo(integer(initial) + integer(a));
+        if (first_calls != 1 || Traits::weight != first_sum) {
+          return false;
+        }
+        WEIGHT_ADD_MUL((++first_calls, a), (++second_calls, b));
+        const Weight expected =
+          native_modulo(integer(first_sum) + integer(a) * integer(b));
+        if (first_calls != 2 || second_calls != 1 ||
+            Traits::weight != expected || used) {
+          return false;
+        }
       }
-  Traits::weight=10;
-  {
-    Threshold_Watcher<Traits> watcher(Delta(3),notification);
-    WEIGHT_ADD(2);if(Traits::weight!=12||used)return false;
-    maybe_abandon();if(used||!Traits::check_function)return false;
-    WEIGHT_ADD_MUL(1,2);if(Traits::weight!=14||used)return false;
-    maybe_abandon();if(used!=1||Traits::check_function)return false;
+    }
   }
-  return used==1&&!Traits::check_function;
+  Traits::weight = 10;
+  {
+    Threshold_Watcher<Traits> watcher(Delta(3), notification);
+    WEIGHT_ADD(2);
+    if (Traits::weight != 12 || used) {
+      return false;
+    }
+    maybe_abandon();
+    if (used || !Traits::check_function) {
+      return false;
+    }
+    WEIGHT_ADD_MUL(1, 2);
+    if (Traits::weight != 14 || used) {
+      return false;
+    }
+    maybe_abandon();
+    if (used != 1 || Traits::check_function) {
+      return false;
+    }
+  }
+  return used == 1 && !Traits::check_function;
 #endif
 }
 
 /*! @verifies PPL-SPEC-000869
-    @verifies PPL-SPEC-000870 Checks null/present hook/request ordering, borrowed persistent requests, serial publication/clearing, exception identity and virtual deletion.
+    @verifies PPL-SPEC-000870 Checks null/present hook/request ordering,
+   borrowed persistent requests, serial publication/clearing, exception
+   identity and virtual deletion.
 */
-bool checkpoints_observe_current_requests_after_weight_hooks() {
-  Request first(2),second(3);
-  State state;used=0;publish=nullptr;clear_request=fail_hook=false;
-  maybe_abandon();if(used)return false;
-  Traits::check_function=checkpoint_hook;maybe_abandon();
-  if(used!=1||events[0]!=1)return false;
-  used=0;Traits::check_function=nullptr;abandon_expensive_computations=&first;
-  maybe_abandon();maybe_abandon();
-  if(used!=2||events[0]!=2||events[1]!=2||first.calls!=2
-      ||abandon_expensive_computations!=&first)return false;
-  used=0;Traits::check_function=checkpoint_hook;maybe_abandon();
-  if(used!=2||events[0]!=1||events[1]!=2)return false;
-  used=0;publish=&second;maybe_abandon();
-  if(used!=2||events[0]!=1||events[1]!=3||abandon_expensive_computations!=&second)return false;
-  used=0;publish=nullptr;clear_request=true;maybe_abandon();
-  if(used!=1||events[0]!=1||abandon_expensive_computations)return false;
-  clear_request=false;abandon_expensive_computations=&first;
-  used=0;fail_hook=true;bool caught=false;const unsigned previous=first.calls;
-  try{maybe_abandon();}catch(const Failure& f){caught=f.identity==77;}
-  fail_hook=false;
-  if(!caught||used!=1||events[0]!=1||first.calls!=previous
-      ||abandon_expensive_computations!=&first)return false;
-  used=0;Traits::check_function=nullptr;first.fails=true;caught=false;
-  try{maybe_abandon();}catch(const Failure& f){caught=f.identity==2;}
-  if(!caught||used!=1||events[0]!=2||first.calls!=previous+1
-      ||abandon_expensive_computations!=&first)return false;
-  first.fails=false;maybe_abandon();
-  if(first.calls!=previous+2||abandon_expensive_computations!=&first)return false;
-  abandon_expensive_computations=nullptr;
-  const unsigned before=Request::destroyed;
-  Throwable* owned=new Request(4);delete owned;
-  return Request::destroyed==before+1;
+bool
+checkpoints_observe_current_requests_after_weight_hooks() {
+  Request first(2), second(3);
+  State state;
+  used = 0;
+  publish = nullptr;
+  clear_request = fail_hook = false;
+  maybe_abandon();
+  if (used) {
+    return false;
+  }
+  Traits::check_function = checkpoint_hook;
+  maybe_abandon();
+  if (used != 1 || events[0] != 1) {
+    return false;
+  }
+  used = 0;
+  Traits::check_function = nullptr;
+  abandon_expensive_computations = &first;
+  maybe_abandon();
+  maybe_abandon();
+  if (used != 2 || events[0] != 2 || events[1] != 2 || first.calls != 2 ||
+      abandon_expensive_computations != &first) {
+    return false;
+  }
+  used = 0;
+  Traits::check_function = checkpoint_hook;
+  maybe_abandon();
+  if (used != 2 || events[0] != 1 || events[1] != 2) {
+    return false;
+  }
+  used = 0;
+  publish = &second;
+  maybe_abandon();
+  if (used != 2 || events[0] != 1 || events[1] != 3 ||
+      abandon_expensive_computations != &second) {
+    return false;
+  }
+  used = 0;
+  publish = nullptr;
+  clear_request = true;
+  maybe_abandon();
+  if (used != 1 || events[0] != 1 || abandon_expensive_computations) {
+    return false;
+  }
+  clear_request = false;
+  abandon_expensive_computations = &first;
+  used = 0;
+  fail_hook = true;
+  bool caught = false;
+  const unsigned previous = first.calls;
+  try {
+    maybe_abandon();
+  } catch (const Failure& f) {
+    caught = f.identity == 77;
+  }
+  fail_hook = false;
+  if (!caught || used != 1 || events[0] != 1 || first.calls != previous ||
+      abandon_expensive_computations != &first) {
+    return false;
+  }
+  used = 0;
+  Traits::check_function = nullptr;
+  first.fails = true;
+  caught = false;
+  try {
+    maybe_abandon();
+  } catch (const Failure& f) {
+    caught = f.identity == 2;
+  }
+  if (!caught || used != 1 || events[0] != 2 || first.calls != previous + 1 ||
+      abandon_expensive_computations != &first) {
+    return false;
+  }
+  first.fails = false;
+  maybe_abandon();
+  if (first.calls != previous + 2 ||
+      abandon_expensive_computations != &first) {
+    return false;
+  }
+  abandon_expensive_computations = nullptr;
+  const unsigned before = Request::destroyed;
+  Throwable* owned = new Request(4);
+  delete owned;
+  return Request::destroyed == before + 1;
 }
 
 /*! @verifies PPL-SPEC-000867
     @verifies PPL-SPEC-000868
-    @verifies PPL-SPEC-000870 Checks nested assertion scopes suppress weight-expression side effects and both notification mechanisms, including exception unwinding.
+    @verifies PPL-SPEC-000870 Checks nested assertion scopes suppress
+   weight-expression side effects and both notification mechanisms, including
+   exception unwinding.
 */
-bool assertion_scopes_suppress_instrumentation_and_abandonment() {
-  // ppl_header.hh restores caller NDEBUG; use the configured library assertion API.
+bool
+assertion_scopes_suppress_instrumentation_and_abandonment() {
+  // ppl_header.hh restores caller NDEBUG; use the configured library
+  // assertion API.
 #ifndef PPL_NDEBUG
   Request request(2);
-  State state;used=0;publish=nullptr;clear_request=fail_hook=false;
-  abandon_expensive_computations=&request;
-  Traits::check_function=checkpoint_hook;Traits::weight=19;
-  unsigned effects=0,factors=0;
-  if(In_Assert::asserting())return false;
+  State state;
+  used = 0;
+  publish = nullptr;
+  clear_request = fail_hook = false;
+  abandon_expensive_computations = &request;
+  Traits::check_function = checkpoint_hook;
+  Traits::weight = 19;
+  unsigned effects = 0, factors = 0;
+  if (In_Assert::asserting()) {
+    return false;
+  }
   try {
     In_Assert outer;
-    if(!In_Assert::asserting())return false;
-    WEIGHT_ADD((++effects,3));WEIGHT_ADD_MUL((++effects,2),(++factors,7));
+    if (!In_Assert::asserting()) {
+      return false;
+    }
+    WEIGHT_ADD((++effects, 3));
+    WEIGHT_ADD_MUL((++effects, 2), (++factors, 7));
     maybe_abandon();
     {
       In_Assert inner;
-      if(!In_Assert::asserting())return false;
-      WEIGHT_ADD((++effects,1));maybe_abandon();
+      if (!In_Assert::asserting()) {
+        return false;
+      }
+      WEIGHT_ADD((++effects, 1));
+      maybe_abandon();
     }
-    if(!In_Assert::asserting()||effects||factors||used||Traits::weight!=19||request.calls)return false;
+    if (!In_Assert::asserting() || effects || factors || used ||
+        Traits::weight != 19 || request.calls) {
+      return false;
+    }
     throw Failure{91};
+  } catch (const Failure& failure) {
+    if (failure.identity != 91) {
+      return false;
+    }
   }
-  catch(const Failure& failure){if(failure.identity!=91)return false;}
-  if(In_Assert::asserting()||effects||factors||used||Traits::weight!=19)return false;
+  if (In_Assert::asserting() || effects || factors || used ||
+      Traits::weight != 19) {
+    return false;
+  }
   maybe_abandon();
-  return used==2&&events[0]==1&&events[1]==2&&request.calls==1;
+  return used == 2 && events[0] == 1 && events[1] == 2 && request.calls == 1;
 #else
   return true;
 #endif // !defined(PPL_NDEBUG)
 }
+
 /*! @verifies PPL-SPEC-000867
     @verifies PPL-SPEC-000868 Checks unparenthesized expression arguments as
     values, exact modular additions and nested assertion-scope suppression. */
-bool product_instrumentation_uses_argument_values() {
+bool
+product_instrumentation_uses_argument_values() {
 #if PPL_PROFILE_ADD_WEIGHT
   return true;
 #else
@@ -252,28 +480,34 @@ bool product_instrumentation_uses_argument_values() {
     };
     Traits::weight = initial;
     WEIGHT_ADD_MUL(2, 3);
-    if (!expected(6))
+    if (!expected(6)) {
       return false;
+    }
     Traits::weight = initial;
     WEIGHT_ADD_MUL(2 + 3, 5);
-    if (!expected(25))
+    if (!expected(25)) {
       return false;
+    }
     Traits::weight = initial;
     WEIGHT_ADD_MUL(5, 2 + 3);
-    if (!expected(25))
+    if (!expected(25)) {
       return false;
+    }
     Traits::weight = initial;
     WEIGHT_ADD_MUL(2 + 3, 4 + 5);
-    if (!expected(45))
+    if (!expected(45)) {
       return false;
+    }
     Traits::weight = initial;
     WEIGHT_ADD_MUL(2 + 3, 0);
-    if (!expected(0))
+    if (!expected(0)) {
       return false;
+    }
     Traits::weight = initial;
     WEIGHT_ADD_MUL(1 << 2, 3);
-    if (!expected(12))
+    if (!expected(12)) {
       return false;
+    }
   }
 #ifndef PPL_NDEBUG
   Traits::weight = 19;
@@ -284,43 +518,54 @@ bool product_instrumentation_uses_argument_values() {
       In_Assert inner;
       WEIGHT_ADD_MUL(1 << 2, 3);
     }
-    if (!In_Assert::asserting() || Traits::weight != 19 || used != 0)
+    if (!In_Assert::asserting() || Traits::weight != 19 || used != 0) {
       return false;
+    }
   }
-  if (In_Assert::asserting() || Traits::weight != 19 || used != 0)
+  if (In_Assert::asserting() || Traits::weight != 19 || used != 0) {
     return false;
+  }
 #endif // !defined(PPL_NDEBUG)
   return Traits::check_function == notification;
 #endif
 }
 
 /*! @verifies PPL-SPEC-000866 Checks equal weights and modular half-window
-    boundaries against an independent arbitrary-precision strict-distance oracle. */
-bool equal_weight_order_is_strict() {
+    boundaries against an independent arbitrary-precision strict-distance
+   oracle. */
+bool
+equal_weight_order_is_strict() {
   State state;
   const Weight half = Weight(1) << (bits - 1);
-  for (Weight a : {0ULL, 1ULL, 7ULL, half - 1, half, maximum - 1, maximum})
+  for (Weight a : {0ULL, 1ULL, 7ULL, half - 1, half, maximum - 1, maximum}) {
     for (Weight distance : {0ULL, 1ULL, half - 1, half, half + 1, maximum}) {
       const Weight b = native_modulo(integer(a) + integer(distance));
       const mpz_class d = (integer(b) - integer(a) + modulus()) % modulus();
       const bool expected = d > 0 && d < integer(half);
       if (Traits::less_than(a, b) != expected || Traits::less_than(a, a) ||
-          Traits::weight != 0 || Traits::check_function != nullptr)
+          Traits::weight != 0 || Traits::check_function != nullptr) {
         return false;
+      }
     }
+  }
   return true;
 }
 
-void first_equal_deadline() {
+void
+first_equal_deadline() {
   event(11);
 }
-void second_equal_deadline() {
+
+void
+second_equal_deadline() {
   event(12);
 }
 
 /*! @verifies PPL-SPEC-000866 Checks zero-delay refusal, equal-deadline
-    multiplicity and exact-deadline dispatch within an admitted circular window. */
-bool equal_deadlines_expire_at_the_reached_weight() {
+    multiplicity and exact-deadline dispatch within an admitted circular
+   window. */
+bool
+equal_deadlines_expire_at_the_reached_weight() {
   State state;
   for (Weight start : {Weight(0), maximum - 1}) {
     Traits::weight = start;
@@ -331,41 +576,47 @@ bool equal_deadlines_expire_at_the_reached_weight() {
     } catch (const std::invalid_argument&) {
       rejected = true;
     }
-    if (!rejected || Traits::check_function != nullptr || used != 0)
+    if (!rejected || Traits::check_function != nullptr || used != 0) {
       return false;
+    }
     {
       Threshold_Watcher<Traits> first(Delta(3), first_equal_deadline);
       Threshold_Watcher<Traits> second(Delta(3), second_equal_deadline);
       Traits::weight = native_modulo(integer(start) + 2);
       maybe_abandon();
-      if (used != 0 || Traits::check_function == nullptr)
+      if (used != 0 || Traits::check_function == nullptr) {
         return false;
+      }
       Traits::weight = native_modulo(integer(start) + 3);
       maybe_abandon();
       if (used != 2 || Traits::check_function != nullptr ||
           !((events[0] == 11 && events[1] == 12) ||
-            (events[0] == 12 && events[1] == 11)))
+            (events[0] == 12 && events[1] == 11))) {
         return false;
+      }
       maybe_abandon();
-      if (used != 2)
+      if (used != 2) {
         return false;
+      }
     }
     if (Traits::weight != native_modulo(integer(start) + 3) ||
-        Traits::check_function != nullptr)
+        Traits::check_function != nullptr) {
       return false;
+    }
   }
   return true;
 }
 
 } // namespace
+
 BEGIN_MAIN
-  DO_TEST(scaled_deltas_match_arbitrary_precision_shifts);
-  DO_TEST(threshold_conversion_preserves_modular_alias_meaning);
-  DO_TEST(distinct_weight_order_uses_modular_distance);
-  DO_TEST(instrumentation_adds_weights_without_dispatch);
-  DO_TEST(checkpoints_observe_current_requests_after_weight_hooks);
-  DO_TEST(assertion_scopes_suppress_instrumentation_and_abandonment);
-  DO_TEST(product_instrumentation_uses_argument_values);
-  DO_TEST(equal_weight_order_is_strict);
-  DO_TEST(equal_deadlines_expire_at_the_reached_weight);
+DO_TEST(scaled_deltas_match_arbitrary_precision_shifts);
+DO_TEST(threshold_conversion_preserves_modular_alias_meaning);
+DO_TEST(distinct_weight_order_uses_modular_distance);
+DO_TEST(instrumentation_adds_weights_without_dispatch);
+DO_TEST(checkpoints_observe_current_requests_after_weight_hooks);
+DO_TEST(assertion_scopes_suppress_instrumentation_and_abandonment);
+DO_TEST(product_instrumentation_uses_argument_values);
+DO_TEST(equal_weight_order_is_strict);
+DO_TEST(equal_deadlines_expire_at_the_reached_weight);
 END_MAIN

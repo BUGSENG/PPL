@@ -18,126 +18,231 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #ifndef PPL_gridrelationoracle_hh
 #define PPL_gridrelationoracle_hh 1
+
 #include "gridvalueoracle.hh"
 #include <array>
+
 namespace Grid_Relation_Oracle {
+
 using namespace Parma_Polyhedra_Library;
 using Q = mpq_class;
 using Grid_Value_Oracle::fraction;
+
 // The Cartesian factors are empty, R, {p}, or p + h Z, with h positive.
-struct Factor { char kind; Q p,h; };
-struct Product {
-  Factor first,second;
-  const Factor& operator[](unsigned i) const { return i==0?first:second; }
+struct Factor {
+  char kind;
+  Q p, h;
 };
-inline std::vector<Product> products() {
-  const Factor e{'E',0,0},r{'R',0,0},z{'Z',0,1};
-  return {{r,r},{e,r},{{'P',fraction(1,2),0},r},
-    {{'Z',0,2},r},{{'Z',1,2},r},
-    {{'Z',fraction(1,2),fraction(3,2)},{'P',fraction(2,3),0}},
-    {{'Z',fraction(-1,2),fraction(1,2)},{'Z',1,3}},
-    {{'P',fraction(1,2),0},{'P',fraction(2,3),0}},
-    {r,{'Z',fraction(2,3),fraction(4,3)}},
-    {{'Z',0,fraction(1,3)},{'Z',-1,fraction(2,3)}},
-    {{'Z',fraction(1,2),1},z},{{'P',0,0},{'Z',0,2}}};
+
+struct Product {
+  Factor first, second;
+
+  const Factor&
+  operator[](unsigned i) const {
+    return i == 0 ? first : second;
+  }
+};
+
+inline std::vector<Product>
+products() {
+  const Factor e{'E', 0, 0}, r{'R', 0, 0}, z{'Z', 0, 1};
+  return {{r, r},
+          {e, r},
+          {{'P', fraction(1, 2), 0}, r},
+          {{'Z', 0, 2}, r},
+          {{'Z', 1, 2}, r},
+          {{'Z', fraction(1, 2), fraction(3, 2)}, {'P', fraction(2, 3), 0}},
+          {{'Z', fraction(-1, 2), fraction(1, 2)}, {'Z', 1, 3}},
+          {{'P', fraction(1, 2), 0}, {'P', fraction(2, 3), 0}},
+          {r, {'Z', fraction(2, 3), fraction(4, 3)}},
+          {{'Z', 0, fraction(1, 3)}, {'Z', -1, fraction(2, 3)}},
+          {{'Z', fraction(1, 2), 1}, z},
+          {{'P', 0, 0}, {'Z', 0, 2}}};
 }
-inline bool integral(Q q) { q.canonicalize(); return q.get_den()==1; }
-inline bool member(const Factor& f,const Q& q) {
-  return f.kind=='R' || (f.kind=='P'?q==f.p:
-         f.kind=='Z' && integral((q-f.p)/f.h));
+
+inline bool
+integral(Q q) {
+  q.canonicalize();
+  return q.get_den() == 1;
 }
-inline bool contains(const Factor& a,const Factor& b) {
-  if(b.kind=='E' || a.kind=='R') return true;
-  if(a.kind=='E' || b.kind=='R') return false;
-  if(a.kind=='P') return b.kind=='P' && a.p==b.p;
-  return member(a,b.p) && (b.kind=='P' || integral(b.h/a.h));
+
+inline bool
+member(const Factor& f, const Q& q) {
+  return f.kind == 'R' ||
+         (f.kind == 'P' ? q == f.p
+                        : f.kind == 'Z' && integral((q - f.p) / f.h));
 }
-inline bool intersects(const Factor& a,const Factor& b) {
-  if(a.kind=='E' || b.kind=='E') return false;
-  if(a.kind=='R' || b.kind=='R') return true;
-  if(a.kind=='P') return member(b,a.p);
-  if(b.kind=='P') return member(a,b.p);
+
+inline bool
+contains(const Factor& a, const Factor& b) {
+  if (b.kind == 'E' || a.kind == 'R') {
+    return true;
+  }
+  if (a.kind == 'E' || b.kind == 'R') {
+    return false;
+  }
+  if (a.kind == 'P') {
+    return b.kind == 'P' && a.p == b.p;
+  }
+  return member(a, b.p) && (b.kind == 'P' || integral(b.h / a.h));
+}
+
+inline bool
+intersects(const Factor& a, const Factor& b) {
+  if (a.kind == 'E' || b.kind == 'E') {
+    return false;
+  }
+  if (a.kind == 'R' || b.kind == 'R') {
+    return true;
+  }
+  if (a.kind == 'P') {
+    return member(b, a.p);
+  }
+  if (b.kind == 'P') {
+    return member(a, b.p);
+  }
   mpz_class denominator;
-  mpz_lcm(denominator.get_mpz_t(),a.h.get_den().get_mpz_t(),b.h.get_den().get_mpz_t());
-  const Q qx=a.h*denominator,qy=b.h*denominator;
-  const mpz_class x=qx.get_num(),y=qy.get_num();
-  mpz_class gcd; mpz_gcd(gcd.get_mpz_t(),x.get_mpz_t(),y.get_mpz_t());
-  Q step(gcd,denominator); step.canonicalize();
-  return integral((a.p-b.p)/step);
+  mpz_lcm(denominator.get_mpz_t(), a.h.get_den().get_mpz_t(),
+          b.h.get_den().get_mpz_t());
+  const Q qx = a.h * denominator, qy = b.h * denominator;
+  const mpz_class x = qx.get_num(), y = qy.get_num();
+  mpz_class gcd;
+  mpz_gcd(gcd.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+  Q step(gcd, denominator);
+  step.canonicalize();
+  return integral((a.p - b.p) / step);
 }
-inline bool empty(const Product& a) { return a[0].kind=='E' || a[1].kind=='E'; }
-inline bool contains(const Product& a,const Product& b) {
-  return empty(b) || (!empty(a) && contains(a[0],b[0]) && contains(a[1],b[1]));
+
+inline bool
+empty(const Product& a) {
+  return a[0].kind == 'E' || a[1].kind == 'E';
 }
-inline bool intersects(const Product& a,const Product& b) {
-  return intersects(a[0],b[0]) && intersects(a[1],b[1]);
+
+inline bool
+contains(const Product& a, const Product& b) {
+  return empty(b) ||
+         (!empty(a) && contains(a[0], b[0]) && contains(a[1], b[1]));
 }
-inline Coefficient coefficient(const mpz_class& n) {
-  Coefficient c; assign_r(c,n,ROUND_NOT_NEEDED); return c;
+
+inline bool
+intersects(const Product& a, const Product& b) {
+  return intersects(a[0], b[0]) && intersects(a[1], b[1]);
 }
-inline Linear_Expression numerators(const std::array<Q,2>& p,mpz_class& denominator) {
-  mpz_lcm(denominator.get_mpz_t(),p[0].get_den().get_mpz_t(),p[1].get_den().get_mpz_t());
-  Linear_Expression e(0*Variable(1));
-  for(unsigned i=0;i<2;++i) { const Q q=p[i]*denominator; e+=coefficient(q.get_num())*Variable(i); }
+
+inline Coefficient
+coefficient(const mpz_class& n) {
+  Coefficient c;
+  assign_r(c, n, ROUND_NOT_NEEDED);
+  return c;
+}
+
+inline Linear_Expression
+numerators(const std::array<Q, 2>& p, mpz_class& denominator) {
+  mpz_lcm(denominator.get_mpz_t(), p[0].get_den().get_mpz_t(),
+          p[1].get_den().get_mpz_t());
+  Linear_Expression e(0 * Variable(1));
+  for (unsigned i = 0; i < 2; ++i) {
+    const Q q = p[i] * denominator;
+    e += coefficient(q.get_num()) * Variable(i);
+  }
   return e;
 }
-inline std::array<Q,2> inverse(const Q& u,const Q& v,bool coupled) {
-  if(!coupled) return {u,v};
-  return {(u+2*v)/7,(3*u-v)/7};
+
+inline std::array<Q, 2>
+inverse(const Q& u, const Q& v, bool coupled) {
+  if (!coupled) {
+    return {u, v};
+  }
+  return {(u + 2 * v) / 7, (3 * u - v) / 7};
 }
-inline Congruence_System congruences(const Product& a,bool coupled) {
-  Congruence_System rows;rows.set_space_dimension(2);
-  if(empty(a)) { rows.insert((Linear_Expression(0)%=1)/0);return rows; }
-  const Variable x(0),y(1);
-  const std::array<Linear_Expression,2> forms=coupled?
-    std::array<Linear_Expression,2>{x+2*y,3*x-y}:
-    std::array<Linear_Expression,2>{Linear_Expression(x),Linear_Expression(y)};
-  for(unsigned i=0;i<2;++i) {
-    const auto& f=a[i];if(f.kind=='R') continue;
+
+inline Congruence_System
+congruences(const Product& a, bool coupled) {
+  Congruence_System rows;
+  rows.set_space_dimension(2);
+  if (empty(a)) {
+    rows.insert((Linear_Expression(0) %= 1) / 0);
+    return rows;
+  }
+  const Variable x(0), y(1);
+  const std::array<Linear_Expression, 2> forms =
+    coupled ? std::array<Linear_Expression, 2>{x + 2 * y, 3 * x - y}
+            : std::array<Linear_Expression, 2>{Linear_Expression(x),
+                                               Linear_Expression(y)};
+  for (unsigned i = 0; i < 2; ++i) {
+    const auto& f = a[i];
+    if (f.kind == 'R') {
+      continue;
+    }
     mpz_class denominator;
-    mpz_lcm(denominator.get_mpz_t(),f.p.get_den().get_mpz_t(),f.h.get_den().get_mpz_t());
-    const Q rhs=f.p*denominator,modulus=f.h*denominator;
-    rows.insert((coefficient(denominator)*forms[i] %= coefficient(rhs.get_num()))/
-                coefficient(modulus.get_num()));
+    mpz_lcm(denominator.get_mpz_t(), f.p.get_den().get_mpz_t(),
+            f.h.get_den().get_mpz_t());
+    const Q rhs = f.p * denominator, modulus = f.h * denominator;
+    rows.insert(
+      (coefficient(denominator) * forms[i] %= coefficient(rhs.get_num())) /
+      coefficient(modulus.get_num()));
   }
   return rows;
 }
-inline Grid_Generator_System generators(const Product& a,bool coupled,bool redundant=false) {
-  if(empty(a)) return Grid(2,EMPTY).grid_generators();
-  Grid_Generator_System gs;mpz_class d;
-  const auto p=inverse(a[0].p,a[1].p,coupled);
-  const auto origin=numerators(p,d);
-  gs.insert(grid_point(origin,coefficient(d)));
-  for(unsigned i=0;i<2;++i) {
-    if(a[i].kind=='P') continue;
-    const Q step=a[i].kind=='Z'?a[i].h:Q(1);
-    auto v=inverse(i==0?step:Q(0),i==1?step:Q(0),coupled);
-    const auto e=numerators(v,d);
-    if(a[i].kind=='R') gs.insert(grid_line(e));
-    else {
-      gs.insert(parameter(e,coefficient(d)));
-      if(redundant) gs.insert(parameter(2*e,coefficient(d)));
+
+inline Grid_Generator_System
+generators(const Product& a, bool coupled, bool redundant = false) {
+  if (empty(a)) {
+    return Grid(2, EMPTY).grid_generators();
+  }
+  Grid_Generator_System gs;
+  mpz_class d;
+  const auto p = inverse(a[0].p, a[1].p, coupled);
+  const auto origin = numerators(p, d);
+  gs.insert(grid_point(origin, coefficient(d)));
+  for (unsigned i = 0; i < 2; ++i) {
+    if (a[i].kind == 'P') {
+      continue;
     }
-    if(redundant) {
-      v[0]+=p[0];v[1]+=p[1];
-      const auto q=numerators(v,d);gs.insert(grid_point(q,coefficient(d)));
+    const Q step = a[i].kind == 'Z' ? a[i].h : Q(1);
+    auto v = inverse(i == 0 ? step : Q(0), i == 1 ? step : Q(0), coupled);
+    const auto e = numerators(v, d);
+    if (a[i].kind == 'R') {
+      gs.insert(grid_line(e));
+    } else {
+      gs.insert(parameter(e, coefficient(d)));
+      if (redundant) {
+        gs.insert(parameter(2 * e, coefficient(d)));
+      }
+    }
+    if (redundant) {
+      v[0] += p[0];
+      v[1] += p[1];
+      const auto q = numerators(v, d);
+      gs.insert(grid_point(q, coefficient(d)));
     }
   }
   return gs;
 }
-inline Grid value(const Product& a,bool coupled,unsigned history) {
-  Grid result=history<2?Grid(congruences(a,coupled)):Grid(generators(a,coupled,history==4));
-  if(history==1) result.minimized_congruences();
-  if(history==3) result.minimized_grid_generators();
-  if(history==5) {
-    std::ostringstream out;result.ascii_dump(out);std::istringstream in(out.str());
-    Grid loaded(0,EMPTY);if(!loaded.ascii_load(in)) throw std::logic_error("Grid reload failed.");
-    result=loaded;
+
+inline Grid
+value(const Product& a, bool coupled, unsigned history) {
+  Grid result = history < 2 ? Grid(congruences(a, coupled))
+                            : Grid(generators(a, coupled, history == 4));
+  if (history == 1) {
+    result.minimized_congruences();
+  }
+  if (history == 3) {
+    result.minimized_grid_generators();
+  }
+  if (history == 5) {
+    std::ostringstream out;
+    result.ascii_dump(out);
+    std::istringstream in(out.str());
+    Grid loaded(0, EMPTY);
+    if (!loaded.ascii_load(in)) {
+      throw std::logic_error("Grid reload failed.");
+    }
+    result = loaded;
   }
   return result;
 }
-}
-#endif
+} // namespace Grid_Relation_Oracle
+#endif // !defined(PPL_gridrelationoracle_hh)

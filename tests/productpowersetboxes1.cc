@@ -31,14 +31,14 @@ using Boxes = Pointset_Powerset<Rational_Box>;
 C_Polyhedron
 literal_point() {
   const Variable A(0), B(1);
-  return C_Polyhedron(Generator_System(point(5*A - 6*B, 15)));
+  return C_Polyhedron(Generator_System(point(5 * A - 6 * B, 15)));
 }
 
 C_Polyhedron
 literal_cylinder() {
   const Variable A(0), B(1), C(2);
   Generator_System generators;
-  generators.insert(point(5*A - 6*C, 15));
+  generators.insert(point(5 * A - 6 * C, 15));
   generators.insert(line(B));
   return C_Polyhedron(generators);
 }
@@ -47,31 +47,31 @@ Congruence_System
 cylinder_equalities() {
   const Variable A(0), C(2);
   Congruence_System constraints;
-  constraints.insert((3*A %= 1) / 0);
-  constraints.insert((5*C %= -2) / 0);
+  constraints.insert((3 * A %= 1) / 0);
+  constraints.insert((5 * C %= -2) / 0);
   return constraints;
 }
 
 bool
 matches(const Boxes& boxes, const C_Polyhedron& literal) {
   const Boxes expected(literal);
-  return boxes.space_dimension() == literal.space_dimension()
-    && boxes.geometrically_equals(expected) && boxes.OK();
+  return boxes.space_dimension() == literal.space_dimension() &&
+         boxes.geometrically_equals(expected) && boxes.OK();
 }
 
 bool
 const_congruence_products_construct_exact_rational_singleton_powersets() {
   const Variable A(0), B(1);
   Congruence_System equations;
-  equations.insert((3*A %= 1) / 0);
-  equations.insert((5*B %= -2) / 0);
+  equations.insert((3 * A %= 1) / 0);
+  equations.insert((5 * B %= -2) / 0);
   const Congruence_System frozen(equations);
   const Poly_Grid_Product product(frozen);
   const C_Polyhedron literal = literal_point();
   const Boxes actual(product);
-  return matches(actual, literal) && actual.size() == 1
-    && product.domain1() == literal && product.domain2() == Grid(literal)
-    && Grid(frozen) == Grid(literal) && product.OK();
+  return matches(actual, literal) && actual.size() == 1 &&
+         product.domain1() == literal && product.domain2() == Grid(literal) &&
+         Grid(frozen) == Grid(literal) && product.OK();
 }
 
 bool
@@ -82,9 +82,9 @@ bounded_complexity_conversion_preserves_coordinate_aligned_cylinders() {
   // is the same cylinder, without any relational optimization requirement.
   const Boxes actual(product, POLYNOMIAL_COMPLEXITY);
   const C_Polyhedron literal = literal_cylinder();
-  return matches(actual, literal) && actual.size() == 1
-    && product.domain1() == literal && product.domain2() == Grid(literal)
-    && product.OK();
+  return matches(actual, literal) && actual.size() == 1 &&
+         product.domain1() == literal && product.domain2() == Grid(literal) &&
+         product.OK();
 }
 
 bool
@@ -98,9 +98,9 @@ contradictory_const_systems_preserve_bottom_in_both_constructor_paths() {
   const Poly_Grid_Product product(frozen);
   const Boxes eager(product, ANY_COMPLEXITY);
   const Boxes bounded(product, POLYNOMIAL_COMPLEXITY);
-  return eager.is_empty() && bounded.is_empty()
-    && eager.space_dimension() == 3 && bounded.space_dimension() == 3
-    && eager.OK() && bounded.OK() && product.is_empty() && product.OK();
+  return eager.is_empty() && bounded.is_empty() &&
+         eager.space_dimension() == 3 && bounded.space_dimension() == 3 &&
+         eager.OK() && bounded.OK() && product.is_empty() && product.OK();
 }
 
 bool
@@ -109,17 +109,19 @@ degenerate_products_retain_scalar_and_positive_dimension_identities() {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       const Poly_Grid_Product product(dimension, kind);
       const Boxes expected(dimension, kind);
-      for (Complexity_Class complexity : {ANY_COMPLEXITY,
-                                         POLYNOMIAL_COMPLEXITY}) {
+      for (Complexity_Class complexity :
+           {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY}) {
         const Boxes actual(product, complexity);
-        if (actual.space_dimension() != dimension
-            || !actual.geometrically_equals(expected) || !actual.OK()
-            || actual.is_empty() != (kind == EMPTY)
-            || actual.is_universe() != (kind == UNIVERSE))
+        if (actual.space_dimension() != dimension ||
+            !actual.geometrically_equals(expected) || !actual.OK() ||
+            actual.is_empty() != (kind == EMPTY) ||
+            actual.is_universe() != (kind == UNIVERSE)) {
           return false;
+        }
       }
-      if (!product.OK())
+      if (!product.OK()) {
         return false;
+      }
     }
   }
   return true;
@@ -130,54 +132,59 @@ converted_powersets_own_independent_component_and_disjunct_histories() {
   const Variable A(0), B(1), C(2);
   const Congruence_System equations = cylinder_equalities();
   Poly_Grid_Product source(equations);
-  if (source.is_empty())
+  if (source.is_empty()) {
     return false;
+  }
   Boxes converted(source);
   const Boxes retained(converted);
   source.refine_with_constraint(A == 2);
   converted.unconstrain(Variables_Set(A));
   Generator_System generators;
-  generators.insert(point(-2*C, 5));
+  generators.insert(point(-2 * C, 5));
   generators.insert(line(A));
   generators.insert(line(B));
-  return source.is_empty() && source.OK() && matches(converted,
-    C_Polyhedron(generators)) && matches(retained, literal_cylinder());
+  return source.is_empty() && source.OK() &&
+         matches(converted, C_Polyhedron(generators)) &&
+         matches(retained, literal_cylinder());
 }
 
 bool
 proper_rational_cosets_convert_to_their_exact_box_hull() {
   const Variable A(0), B(1);
   Congruence_System equations;
-  equations.insert((2*A %= 1) / 4);
-  equations.insert((2*B %= -3) / 0);
+  equations.insert((2 * A %= 1) / 4);
+  equations.insert((2 * B %= -3) / 0);
   const Congruence_System frozen(equations);
   const Grid_Product source(frozen);
   const Boxes actual(source);
   // A=1/2+2Z has unbounded extrema in both directions; B stays -3/2.
   // A single box deliberately contains the intervening non-lattice points.
   Generator_System hull_generators;
-  hull_generators.insert(point(-3*B, 2));
+  hull_generators.insert(point(-3 * B, 2));
   hull_generators.insert(line(A));
   Grid_Generator_System lattice_generators;
-  lattice_generators.insert(grid_point(A - 3*B, 2));
-  lattice_generators.insert(parameter(2*A));
+  lattice_generators.insert(grid_point(A - 3 * B, 2));
+  lattice_generators.insert(parameter(2 * A));
   const Grid lattice(lattice_generators);
-  return matches(actual, C_Polyhedron(hull_generators)) && actual.size() == 1
-    && source.domain1() == lattice && source.domain2() == lattice
-    && actual.relation_with(point(-3*B, 2))
-      .implies(Poly_Gen_Relation::subsumes())
-    && !source.relation_with(point(-3*B, 2))
-      .implies(Poly_Gen_Relation::subsumes())
-    && source.OK();
+  return matches(actual, C_Polyhedron(hull_generators)) &&
+         actual.size() == 1 && source.domain1() == lattice &&
+         source.domain2() == lattice &&
+         actual.relation_with(point(-3 * B, 2))
+           .implies(Poly_Gen_Relation::subsumes()) &&
+         !source.relation_with(point(-3 * B, 2))
+            .implies(Poly_Gen_Relation::subsumes()) &&
+         source.OK();
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(const_congruence_products_construct_exact_rational_singleton_powersets);
-  DO_TEST(bounded_complexity_conversion_preserves_coordinate_aligned_cylinders);
-  DO_TEST(contradictory_const_systems_preserve_bottom_in_both_constructor_paths);
-  DO_TEST(degenerate_products_retain_scalar_and_positive_dimension_identities);
-  DO_TEST(converted_powersets_own_independent_component_and_disjunct_histories);
-  DO_TEST(proper_rational_cosets_convert_to_their_exact_box_hull);
+DO_TEST(
+  const_congruence_products_construct_exact_rational_singleton_powersets);
+DO_TEST(bounded_complexity_conversion_preserves_coordinate_aligned_cylinders);
+DO_TEST(
+  contradictory_const_systems_preserve_bottom_in_both_constructor_paths);
+DO_TEST(degenerate_products_retain_scalar_and_positive_dimension_identities);
+DO_TEST(converted_powersets_own_independent_component_and_disjunct_histories);
+DO_TEST(proper_rational_cosets_convert_to_their_exact_box_hull);
 END_MAIN

@@ -28,15 +28,15 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
-const std::array<Bounded_Integer_Type_Width, 5> widths
-  = {{BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}};
-const std::array<Bounded_Integer_Type_Representation, 2> representations
-  = {{UNSIGNED, SIGNED_2_COMPLEMENT}};
-const std::array<Bounded_Integer_Type_Overflow, 3> overflows
-  = {{OVERFLOW_WRAPS, OVERFLOW_UNDEFINED, OVERFLOW_IMPOSSIBLE}};
-const std::array<Floating_Point_Format, 7> formats
-  = {{IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
-      INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE}};
+const std::array<Bounded_Integer_Type_Width, 5> widths = {
+  {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}};
+const std::array<Bounded_Integer_Type_Representation, 2> representations = {
+  {UNSIGNED, SIGNED_2_COMPLEMENT}};
+const std::array<Bounded_Integer_Type_Overflow, 3> overflows = {
+  {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED, OVERFLOW_IMPOSSIBLE}};
+const std::array<Floating_Point_Format, 7> formats = {
+  {IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
+   INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE}};
 
 bool
 matches_integer(const Concrete_Expression_Type& type,
@@ -44,17 +44,17 @@ matches_integer(const Concrete_Expression_Type& type,
                 const Bounded_Integer_Type_Representation representation,
                 const Bounded_Integer_Type_Overflow overflow) {
   // The matching-kind precondition is checked before querying the getters.
-  return type.is_bounded_integer() && !type.is_floating_point()
-    && type.bounded_integer_type_width() == width
-    && type.bounded_integer_type_representation() == representation
-    && type.bounded_integer_type_overflow() == overflow && type.OK();
+  return type.is_bounded_integer() && !type.is_floating_point() &&
+         type.bounded_integer_type_width() == width &&
+         type.bounded_integer_type_representation() == representation &&
+         type.bounded_integer_type_overflow() == overflow && type.OK();
 }
 
 bool
 matches_floating(const Concrete_Expression_Type& type,
                  const Floating_Point_Format format) {
-  return type.is_floating_point() && !type.is_bounded_integer()
-    && type.floating_point_format() == format && type.OK();
+  return type.is_floating_point() && !type.is_bounded_integer() &&
+         type.floating_point_format() == format && type.OK();
 }
 
 /*! @verifies PPL-SPEC-000981 */
@@ -66,8 +66,8 @@ bounded_integer_metadata() {
         const auto type = Concrete_Expression_Type::bounded_integer(
           width, representation, overflow);
         const Concrete_Expression_Type copy(type);
-        if (!matches_integer(type, width, representation, overflow)
-            || !matches_integer(copy, width, representation, overflow)) {
+        if (!matches_integer(type, width, representation, overflow) ||
+            !matches_integer(copy, width, representation, overflow)) {
           return false;
         }
       }
@@ -102,15 +102,15 @@ assignment_replaces_the_discriminator() {
       const auto floating = Concrete_Expression_Type::floating_point(format);
       auto changed(integer);
       changed = floating;
-      if (!matches_floating(changed, format)
-          || !matches_integer(integer, width,
-                              SIGNED_2_COMPLEMENT, OVERFLOW_IMPOSSIBLE)) {
+      if (!matches_floating(changed, format) ||
+          !matches_integer(integer, width, SIGNED_2_COMPLEMENT,
+                           OVERFLOW_IMPOSSIBLE)) {
         return false;
       }
       changed = integer;
-      if (!matches_integer(changed, width,
-                           SIGNED_2_COMPLEMENT, OVERFLOW_IMPOSSIBLE)
-          || !matches_floating(floating, format)) {
+      if (!matches_integer(changed, width, SIGNED_2_COMPLEMENT,
+                           OVERFLOW_IMPOSSIBLE) ||
+          !matches_floating(floating, format)) {
         return false;
       }
     }
@@ -127,18 +127,18 @@ copied_values_are_independent() {
   const auto second(first);
   first = Concrete_Expression_Type::bounded_integer(
     BITS_128, SIGNED_2_COMPLEMENT, OVERFLOW_UNDEFINED);
-  if (!matches_integer(first, BITS_128,
-                       SIGNED_2_COMPLEMENT, OVERFLOW_UNDEFINED)
-      || !matches_integer(original, BITS_8, UNSIGNED, OVERFLOW_WRAPS)
-      || !matches_integer(second, BITS_8, UNSIGNED, OVERFLOW_WRAPS)) {
+  if (!matches_integer(first, BITS_128, SIGNED_2_COMPLEMENT,
+                       OVERFLOW_UNDEFINED) ||
+      !matches_integer(original, BITS_8, UNSIGNED, OVERFLOW_WRAPS) ||
+      !matches_integer(second, BITS_8, UNSIGNED, OVERFLOW_WRAPS)) {
     return false;
   }
   first = Concrete_Expression_Type::floating_point(IEEE754_QUAD);
   const auto floating_copy(first);
   first = original;
-  return matches_floating(floating_copy, IEEE754_QUAD)
-    && matches_integer(first, BITS_8, UNSIGNED, OVERFLOW_WRAPS)
-    && matches_integer(original, BITS_8, UNSIGNED, OVERFLOW_WRAPS);
+  return matches_floating(floating_copy, IEEE754_QUAD) &&
+         matches_integer(first, BITS_8, UNSIGNED, OVERFLOW_WRAPS) &&
+         matches_integer(original, BITS_8, UNSIGNED, OVERFLOW_WRAPS);
 }
 
 // These are diagnostic tests, not numerical expression types.  An unnamed
@@ -153,8 +153,8 @@ unnamed_integer_widths_fail_the_invariant_check() {
   const unsigned int invalid_widths[] = {0, 24, 255};
   for (const unsigned int width : invalid_widths) {
     const auto type = Concrete_Expression_Type::bounded_integer(
-      static_cast<Bounded_Integer_Type_Width>(width),
-      SIGNED_2_COMPLEMENT, OVERFLOW_IMPOSSIBLE);
+      static_cast<Bounded_Integer_Type_Width>(width), SIGNED_2_COMPLEMENT,
+      OVERFLOW_IMPOSSIBLE);
     const Concrete_Expression_Type copy(type);
     if (type.OK() || copy.OK()) {
       return false;
@@ -192,30 +192,25 @@ struct Test {
 
 int
 main() {
-  const std::array<Test, 7> tests = {{
-    {"bounded_integer_metadata",
-     bounded_integer_metadata},
-    {"floating_format_metadata",
-     floating_format_metadata},
-    {"assignment_replaces_the_discriminator",
-     assignment_replaces_the_discriminator},
-    {"copied_values_are_independent",
-     copied_values_are_independent},
-    {"unnamed_integer_widths_fail_the_invariant_check",
-     unnamed_integer_widths_fail_the_invariant_check},
-    {"unnamed_integer_overflow_fails_the_invariant_check",
-     unnamed_integer_overflow_fails_the_invariant_check},
-    {"unnamed_floating_format_fails_the_invariant_check",
-     unnamed_floating_format_fails_the_invariant_check}
-  }};
+  const std::array<Test, 7> tests = {
+    {{"bounded_integer_metadata", bounded_integer_metadata},
+     {"floating_format_metadata", floating_format_metadata},
+     {"assignment_replaces_the_discriminator",
+      assignment_replaces_the_discriminator},
+     {"copied_values_are_independent", copied_values_are_independent},
+     {"unnamed_integer_widths_fail_the_invariant_check",
+      unnamed_integer_widths_fail_the_invariant_check},
+     {"unnamed_integer_overflow_fails_the_invariant_check",
+      unnamed_integer_overflow_fails_the_invariant_check},
+     {"unnamed_floating_format_fails_the_invariant_check",
+      unnamed_floating_format_fails_the_invariant_check}}};
   initialize();
   bool ok = true;
   for (const Test& test : tests) {
     bool passed = false;
     try {
       passed = test.run();
-    }
-    catch (const std::exception& error) {
+    } catch (const std::exception& error) {
       std::cerr << test.name << ": " << error.what() << '\n';
     }
     std::cout << (passed ? "PASS: " : "FAIL: ") << test.name << '\n';

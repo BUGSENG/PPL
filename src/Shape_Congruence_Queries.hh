@@ -38,18 +38,17 @@ namespace Shape_Congruence_Queries {
     @satisfies PPL-SPEC-001158 */
 inline Poly_Con_Relation
 empty_relation() {
-  return Poly_Con_Relation::is_disjoint()
-    && Poly_Con_Relation::is_included()
-    && Poly_Con_Relation::saturates();
+  return Poly_Con_Relation::is_disjoint() &&
+         Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates();
 }
 
 /*! @satisfies PPL-SPEC-001068
     @satisfies PPL-SPEC-001158 */
 inline Poly_Con_Relation
 constant_relation(const Coefficient& value, const Coefficient& modulus) {
-  return value % modulus == 0
-    ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
-    : Poly_Con_Relation::is_disjoint();
+  return value % modulus == 0 ? Poly_Con_Relation::is_included() &&
+                                  Poly_Con_Relation::saturates()
+                              : Poly_Con_Relation::is_disjoint();
 }
 
 /*! @satisfies PPL-SPEC-001068
@@ -147,8 +146,7 @@ cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
     if (binary_octagonal) {
       if (is_plus_infinity(bound(from, from ^ 1))) {
         assign_r(alpha, 0, ROUND_NOT_NEEDED);
-      }
-      else {
+      } else {
         sub_assign_r(alpha, bound(from, from ^ 1), bound(from, to), ROUND_UP);
         if (is_plus_infinity(alpha) || is_minus_infinity(alpha)) {
           return false;
@@ -163,17 +161,16 @@ cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
           potential[j] = candidate;
         }
       }
-      if (is_plus_infinity(potential[j])
-          || is_minus_infinity(potential[j])) {
+      if (is_plus_infinity(potential[j]) || is_minus_infinity(potential[j])) {
         return false;
       }
     }
     // Exact unbounded integer octagons retain triangle inequalities after
     // upward-rounded strengthening. Each shifted row is therefore feasible,
     // as is their pointwise minimum. Other types still need certification.
-    if constexpr (!octagonal || !std::numeric_limits<N>::is_exact
-                  || std::numeric_limits<N>::is_bounded
-                  || !std::numeric_limits<N>::is_integer) {
+    if constexpr (!octagonal || !std::numeric_limits<N>::is_exact ||
+                  std::numeric_limits<N>::is_bounded ||
+                  !std::numeric_limits<N>::is_integer) {
       for (dimension_type i = 0; i < size; ++i) {
         for (dimension_type j = 0; j < size; ++j) {
           const N& edge = bound(i, j);
@@ -217,8 +214,8 @@ template <typename Shape>
 Poly_Con_Relation
 mip_relation(const Shape& shape, const Linear_Expression& expr,
              const Coefficient& modulus) {
-  MIP_Problem problem(shape.space_dimension(), shape.constraints(),
-                      expr, MINIMIZATION);
+  MIP_Problem problem(shape.space_dimension(), shape.constraints(), expr,
+                      MINIMIZATION);
   MIP_Problem_Status result = problem.solve();
   if (result == UNFEASIBLE_MIP_PROBLEM) {
     return empty_relation();
@@ -239,7 +236,8 @@ mip_relation(const Shape& shape, const Linear_Expression& expr,
   PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
   PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
   problem.optimal_value(max_numer, max_denom);
-  return bounded_relation(min_numer, min_denom, max_numer, max_denom, modulus);
+  return bounded_relation(min_numer, min_denom, max_numer, max_denom,
+                          modulus);
 }
 
 // The getter reads the native matrix without copying it. Its diagonal is
@@ -265,9 +263,10 @@ struct Exact_Feasibility {
 */
 template <typename Get_Bound>
 bool
-relax_exact_feasible_potential(dimension_type size, const Get_Bound& get_bound,
-                              std::vector<mpq_class>& potential,
-                              mpq_class& weight, mpq_class& candidate) {
+relax_exact_feasible_potential(dimension_type size,
+                               const Get_Bound& get_bound,
+                               std::vector<mpq_class>& potential,
+                               mpq_class& weight, mpq_class& candidate) {
   const auto get_edge = [&](dimension_type i, dimension_type j) {
     if (i == j || is_plus_infinity(get_bound(i, j))) {
       return false;
@@ -332,7 +331,7 @@ exact_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
 template <typename Get_Bound>
 Exact_Feasibility
 exact_feasible_potential(dimension_type size, const Get_Bound& get_bound,
-                        mpq_class& weight, mpq_class& candidate) {
+                         mpq_class& weight, mpq_class& candidate) {
   Exact_Feasibility result = {std::vector<mpq_class>(size), false};
   result.feasible = relax_exact_feasible_potential(
     size, get_bound, result.potential, weight, candidate);
@@ -360,9 +359,9 @@ exact_feasible_potential(dimension_type size, const Get_Bound& get_bound,
 template <typename Get_Bound>
 bool
 finite_reachability(dimension_type size, const Get_Bound& get_bound,
-                   dimension_type source, dimension_type target,
-                   std::vector<bool>& reached,
-                   std::vector<dimension_type>& pending) {
+                    dimension_type source, dimension_type target,
+                    std::vector<bool>& reached,
+                    std::vector<dimension_type>& pending) {
   reached.assign(size, false);
   pending.clear();
   pending.reserve(size);
@@ -412,9 +411,9 @@ struct Exact_Distances {
 template <typename Get_Bound>
 Exact_Distances
 exact_shortest_paths(dimension_type size, const Get_Bound& get_bound,
-                      const std::vector<mpq_class>& potential,
-                      dimension_type source,
-                      mpq_class& weight, mpq_class& candidate) {
+                     const std::vector<mpq_class>& potential,
+                     dimension_type source, mpq_class& weight,
+                     mpq_class& candidate) {
   const auto get_edge = [&](dimension_type i, dimension_type j) {
     if (i == j || is_plus_infinity(get_bound(i, j))) {
       return false;
@@ -432,8 +431,8 @@ exact_shortest_paths(dimension_type size, const Get_Bound& get_bound,
   for (dimension_type step = 0; step < size; ++step) {
     dimension_type best = size;
     for (dimension_type v = 0; v < size; ++v) {
-      if (row.reached[v] && !settled[v]
-          && (best == size || key[v] < key[best])) {
+      if (row.reached[v] && !settled[v] &&
+          (best == size || key[v] < key[best])) {
         best = v;
       }
     }
@@ -510,17 +509,17 @@ graph_contains_from(dimension_type size, const Get_Outer& outer_bound,
   PPL_DIRTY_TEMP(mpq_class, bound);
   PPL_DIRTY_TEMP(mpq_class, weight);
   PPL_DIRTY_TEMP(mpq_class, candidate);
-  for (dimension_type i = first_row + 1; i-- > 0; ) {
+  for (dimension_type i = first_row + 1; i-- > 0;) {
     Exact_Distances paths;
     bool have_paths = false;
     const dimension_type columns = i == first_row ? first_column + 1 : size;
-    for (dimension_type j = columns; j-- > 0; ) {
+    for (dimension_type j = columns; j-- > 0;) {
       if (i == j || !(outer_bound(i, j) < inner_bound(i, j))) {
         continue;
       }
       if (!have_paths) {
-        paths = exact_shortest_paths(size, inner_bound, potential, i,
-                                     weight, candidate);
+        paths = exact_shortest_paths(size, inner_bound, potential, i, weight,
+                                     candidate);
         have_paths = true;
       }
       if (!paths.reached[j]) {
@@ -568,13 +567,13 @@ graph_equal_from(dimension_type size, const Get_X& x_bound,
   PPL_DIRTY_TEMP(mpq_class, bound);
   PPL_DIRTY_TEMP(mpq_class, weight);
   PPL_DIRTY_TEMP(mpq_class, candidate);
-  for (dimension_type i = first_row + 1; i-- > 0; ) {
+  for (dimension_type i = first_row + 1; i-- > 0;) {
     Exact_Distances x_paths;
     Exact_Distances y_paths;
     bool have_x_paths = false;
     bool have_y_paths = false;
     const dimension_type columns = i == first_row ? first_column + 1 : size;
-    for (dimension_type j = columns; j-- > 0; ) {
+    for (dimension_type j = columns; j-- > 0;) {
       if (x_bound(i, j) == y_bound(i, j)) {
         continue;
       }
@@ -595,8 +594,7 @@ graph_equal_from(dimension_type size, const Get_X& x_bound,
         if (y_paths.value[j] > bound) {
           return false;
         }
-      }
-      else {
+      } else {
         if (!have_x_potential) {
           x_potential = make_x_potential();
           have_x_potential = true;
@@ -621,7 +619,8 @@ graph_equal_from(dimension_type size, const Get_X& x_bound,
 
 /*! \brief Classifies exact affine endpoints of a real difference graph.
 
-  \tparam stop_at_unbounded Return through relate as soon as an end is unbounded.
+  \tparam stop_at_unbounded Return through relate as soon as an end is
+  unbounded.
   \param size       Graph dimension.
   \param get_bound  Getter for coherent native bounds.
   \param potential Feasible exact potential for the native graph.
@@ -635,7 +634,8 @@ graph_equal_from(dimension_type size, const Get_X& x_bound,
   \param candidate  Distinct scratch for path sums and later half-sums.
   \param lower      Distinct scratch for the lower endpoint.
   \param upper      Distinct scratch for the upper endpoint.
-  \param scaling    Distinct scaling scratch, unused and null when stopping at an unbounded end.
+  \param scaling    Distinct scaling scratch, unused and null when stopping at
+  an unbounded end.
   \return The empty-set relation or the endpoint classifier's exact flags.
 
   The supplied potential certifies feasibility. With stop_at_unbounded, an
@@ -648,16 +648,16 @@ graph_equal_from(dimension_type size, const Get_X& x_bound,
 
   @satisfies PPL-SPEC-001157
 */
-template <bool octagonal, bool stop_at_unbounded = false,
-          typename Get_Bound, typename Relate>
+template <bool octagonal, bool stop_at_unbounded = false, typename Get_Bound,
+          typename Relate>
 Poly_Con_Relation
 graph_endpoint_relation_from_potential(
   dimension_type size, const Get_Bound& get_bound,
-  const std::vector<mpq_class>& potential,
-  dimension_type num_vars, dimension_type from, dimension_type to,
-  const Coefficient& magnitude, const Coefficient& constant,
-  const Relate& relate, mpq_class& weight, mpq_class& candidate,
-  mpq_class& lower, mpq_class& upper, mpq_class* scaling) {
+  const std::vector<mpq_class>& potential, dimension_type num_vars,
+  dimension_type from, dimension_type to, const Coefficient& magnitude,
+  const Coefficient& constant, const Relate& relate, mpq_class& weight,
+  mpq_class& candidate, mpq_class& lower, mpq_class& upper,
+  mpq_class* scaling) {
   std::vector<dimension_type> sources;
   std::vector<Exact_Distances> rows;
   const dimension_type max_sources = octagonal ? 4 : 2;
@@ -726,8 +726,7 @@ graph_endpoint_relation_from_potential(
     assign_r(factor, constant, ROUND_NOT_NEEDED);
     upper += factor;
     lower += factor;
-  }
-  else {
+  } else {
     mpq_class& factor = *scaling;
     assign_r(factor, magnitude, ROUND_NOT_NEEDED);
     if (upper_finite) {
@@ -751,7 +750,7 @@ graph_endpoint_relation_from_potential(
     }
   }
   return relate(lower_finite ? &lower : nullptr,
-                 upper_finite ? &upper : nullptr);
+                upper_finite ? &upper : nullptr);
 }
 
 /*! \brief Classifies graph endpoints with query-owned exact scratch.
@@ -774,13 +773,12 @@ graph_endpoint_relation_from_potential(
   @satisfies PPL-SPEC-001068
   @satisfies PPL-SPEC-001158
 */
-template <bool octagonal, bool stop_at_unbounded = false,
-          typename Get_Bound, typename Relate>
+template <bool octagonal, bool stop_at_unbounded = false, typename Get_Bound,
+          typename Relate>
 Poly_Con_Relation
 graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
-                        dimension_type num_vars,
-                        dimension_type from, dimension_type to,
-                        const Coefficient& magnitude,
+                        dimension_type num_vars, dimension_type from,
+                        dimension_type to, const Coefficient& magnitude,
                         const Coefficient& constant, const Relate& relate) {
   Exact_Feasibility feasibility = exact_feasible_potential(size, get_bound);
   if (!feasibility.feasible) {
@@ -803,18 +801,18 @@ graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
   PPL_DIRTY_TEMP(mpq_class, upper);
   if constexpr (stop_at_unbounded) {
     return graph_endpoint_relation_from_potential<octagonal, true>(
-      size, get_bound, feasibility.potential, num_vars, from, to,
-      magnitude, constant, relate, weight, candidate, lower, upper, nullptr);
-  }
-  else {
+      size, get_bound, feasibility.potential, num_vars, from, to, magnitude,
+      constant, relate, weight, candidate, lower, upper, nullptr);
+  } else {
     PPL_DIRTY_TEMP(mpq_class, factor);
     return graph_endpoint_relation_from_potential<octagonal, false>(
-      size, get_bound, feasibility.potential, num_vars, from, to,
-      magnitude, constant, relate, weight, candidate, lower, upper, &factor);
+      size, get_bound, feasibility.potential, num_vars, from, to, magnitude,
+      constant, relate, weight, candidate, lower, upper, &factor);
   }
 }
 
-/*! \brief Classifies graph endpoints with five exclusive caller scratch values.
+/*! \brief Classifies graph endpoints with five exclusive caller scratch
+  values.
 
   \param size       Graph dimension.
   \param get_bound  Getter for coherent native bounds.
@@ -836,18 +834,18 @@ graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
 
   @satisfies PPL-SPEC-001157
 */
-template <bool octagonal, bool stop_at_unbounded = false,
-          typename Get_Bound, typename Relate>
+template <bool octagonal, bool stop_at_unbounded = false, typename Get_Bound,
+          typename Relate>
 Poly_Con_Relation
 graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
-                        dimension_type num_vars,
-                        dimension_type from, dimension_type to,
-                        const Coefficient& magnitude,
+                        dimension_type num_vars, dimension_type from,
+                        dimension_type to, const Coefficient& magnitude,
                         const Coefficient& constant, const Relate& relate,
                         mpq_class& weight, mpq_class& candidate,
-                        mpq_class& lower, mpq_class& upper, mpq_class& factor) {
-  Exact_Feasibility feasibility
-    = exact_feasible_potential(size, get_bound, weight, candidate);
+                        mpq_class& lower, mpq_class& upper,
+                        mpq_class& factor) {
+  Exact_Feasibility feasibility =
+    exact_feasible_potential(size, get_bound, weight, candidate);
   if (!feasibility.feasible) {
     return empty_relation();
   }
@@ -856,8 +854,8 @@ graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
     return relate(&lower, &lower);
   }
   return graph_endpoint_relation_from_potential<octagonal, stop_at_unbounded>(
-    size, get_bound, feasibility.potential, num_vars, from, to,
-    magnitude, constant, relate, weight, candidate, lower, upper, &factor);
+    size, get_bound, feasibility.potential, num_vars, from, to, magnitude,
+    constant, relate, weight, candidate, lower, upper, &factor);
 }
 
 /*! \brief Classifies a proper congruence from exact graph extrema.
@@ -881,9 +879,9 @@ graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
 template <bool octagonal, typename Get_Bound>
 Poly_Con_Relation
 graph_relation(dimension_type size, const Get_Bound& get_bound,
-               dimension_type num_vars, dimension_type from, dimension_type to,
-               const Coefficient& magnitude, const Coefficient& constant,
-               const Coefficient& modulus) {
+               dimension_type num_vars, dimension_type from,
+               dimension_type to, const Coefficient& magnitude,
+               const Coefficient& constant, const Coefficient& modulus) {
   const auto relate = [&](const mpq_class* lower, const mpq_class* upper) {
     if (!lower || !upper) {
       return Poly_Con_Relation::strictly_intersects();
@@ -894,10 +892,11 @@ graph_relation(dimension_type size, const Get_Bound& get_bound,
     PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
     numer_denom(*lower, min_numer, min_denom);
     numer_denom(*upper, max_numer, max_denom);
-    return bounded_relation(min_numer, min_denom, max_numer, max_denom, modulus);
+    return bounded_relation(min_numer, min_denom, max_numer, max_denom,
+                            modulus);
   };
-  return graph_endpoint_relation<octagonal, true>(size, get_bound, num_vars, from, to,
-                                             magnitude, constant, relate);
+  return graph_endpoint_relation<octagonal, true>(
+    size, get_bound, num_vars, from, to, magnitude, constant, relate);
 }
 
 /*! \brief Classifies a linear constraint from exact closed-set endpoints.
@@ -916,16 +915,16 @@ graph_relation(dimension_type size, const Get_Bound& get_bound,
 */
 inline Poly_Con_Relation
 constraint_endpoint_relation(const mpq_class* lower, const mpq_class* upper,
-                              bool equality, bool strict) {
+                             bool equality, bool strict) {
   if (lower && upper && *lower == 0 && *upper == 0) {
-    return Poly_Con_Relation::saturates()
-      && (strict ? Poly_Con_Relation::is_disjoint()
-                 : Poly_Con_Relation::is_included());
+    return Poly_Con_Relation::saturates() &&
+           (strict ? Poly_Con_Relation::is_disjoint()
+                   : Poly_Con_Relation::is_included());
   }
   if (equality) {
     return (lower && *lower > 0) || (upper && *upper < 0)
-      ? Poly_Con_Relation::is_disjoint()
-      : Poly_Con_Relation::strictly_intersects();
+             ? Poly_Con_Relation::is_disjoint()
+             : Poly_Con_Relation::strictly_intersects();
   }
   if (lower && (strict ? *lower > 0 : *lower >= 0)) {
     return Poly_Con_Relation::is_included();
@@ -972,7 +971,7 @@ cached_integer_octagonal_constraint_relation(
   mpq_class& upper, mpq_class& lower, mpq_class& first, mpq_class& second,
   bool equality, bool strict) {
   const auto refine_endpoint = [&](dimension_type i, dimension_type j,
-                                    bool finite, mpq_class& out) {
+                                   bool finite, mpq_class& out) {
     const auto& left = get_bound(i, i ^ 1);
     const auto& right = get_bound(j ^ 1, j);
     if (!is_plus_infinity(left) && !is_plus_infinity(right)) {
@@ -996,8 +995,8 @@ cached_integer_octagonal_constraint_relation(
     lower += threshold;
   }
   return constraint_endpoint_relation(upper_finite ? &upper : nullptr,
-                                        lower_finite ? &lower : nullptr,
-                                        equality, strict);
+                                      lower_finite ? &lower : nullptr,
+                                      equality, strict);
 }
 
 } // namespace Shape_Congruence_Queries

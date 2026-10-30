@@ -38,19 +38,22 @@ h79_assignment_copies_both_rank_components() {
   const H79_Certificate line_rank(line), scalar_rank(scalar);
   H79_Certificate value;
   // Literal ranks are interval(1,2), ray(1,1), line(1,0), scalar(0,0).
-  if (&(value = interval_rank) != &value
-      || value.compare(interval_rank) != 0 || value.compare(ray_rank) != 1)
+  if (&(value = interval_rank) != &value ||
+      value.compare(interval_rank) != 0 || value.compare(ray_rank) != 1) {
     return false;
+  }
   value = ray_rank;
-  if (value.compare(ray_rank) != 0 || value.compare(interval_rank) != -1
-      || value.compare(line_rank) != 1)
+  if (value.compare(ray_rank) != 0 || value.compare(interval_rank) != -1 ||
+      value.compare(line_rank) != 1) {
     return false;
+  }
   value = line_rank;
-  if (value.compare(line_rank) != 0 || value.compare(ray_rank) != -1)
+  if (value.compare(line_rank) != 0 || value.compare(ray_rank) != -1) {
     return false;
+  }
   value = scalar_rank;
-  return value.compare(scalar_rank) == 0 && value.compare(line_rank) == -1
-    && interval_rank.compare(ray_rank) == 1;
+  return value.compare(scalar_rank) == 0 && value.compare(line_rank) == -1 &&
+         interval_rank.compare(ray_rank) == 1;
 }
 
 bool
@@ -61,19 +64,22 @@ h79_self_and_chained_assignment_preserve_owned_snapshots() {
   interval.add_constraint(A <= 1);
   const H79_Certificate original_rank(interval);
   H79_Certificate first, second;
-  if (&(first = (second = original_rank)) != &first
-      || first.compare(original_rank) != 0
-      || second.compare(original_rank) != 0)
+  if (&(first = (second = original_rank)) != &first ||
+      first.compare(original_rank) != 0 ||
+      second.compare(original_rank) != 0) {
     return false;
+  }
   const H79_Certificate& same_object = first;
-  if (&(first = same_object) != &first || first.compare(original_rank) != 0)
+  if (&(first = same_object) != &first || first.compare(original_rank) != 0) {
     return false;
+  }
   // Changing the geometry to {0} changes its rank to(0,1), but not snapshots.
   interval.add_constraint(A <= 0);
   const H79_Certificate point_rank(interval);
   second = point_rank;
-  return first.compare(original_rank) == 0 && first.compare(point_rank) == 1
-    && second.compare(point_rank) == 0 && second.compare(original_rank) == -1;
+  return first.compare(original_rank) == 0 &&
+         first.compare(point_rank) == 1 && second.compare(point_rank) == 0 &&
+         second.compare(original_rank) == -1;
 }
 
 bool
@@ -95,16 +101,19 @@ certificate_sorting_preserves_total_order_and_equivalence() {
   std::sort(certificates.begin(), certificates.end(), before);
   unsigned equivalent_pairs = 0;
   for (std::size_t i = 0; i != certificates.size(); ++i) {
-    if (before(certificates[i], certificates[i]))
+    if (before(certificates[i], certificates[i])) {
       return false;
+    }
     for (std::size_t j = i + 1; j != certificates.size(); ++j) {
       const int forward = certificates[i].compare(certificates[j]);
       const int backward = certificates[j].compare(certificates[i]);
-      if (forward != -backward || before(certificates[j], certificates[i])
-          || before(certificates[i], certificates[j]) != (forward == 1))
+      if (forward != -backward || before(certificates[j], certificates[i]) ||
+          before(certificates[i], certificates[j]) != (forward == 1)) {
         return false;
-      if (forward == 0)
+      }
+      if (forward == 0) {
         ++equivalent_pairs;
+      }
     }
   }
   // Only the default and explicit zero-dimensional universe coincide.
@@ -114,7 +123,7 @@ certificate_sorting_preserves_total_order_and_equivalence() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(h79_assignment_copies_both_rank_components);
-  DO_TEST(h79_self_and_chained_assignment_preserve_owned_snapshots);
-  DO_TEST(certificate_sorting_preserves_total_order_and_equivalence);
+DO_TEST(h79_assignment_copies_both_rank_components);
+DO_TEST(h79_self_and_chained_assignment_preserve_owned_snapshots);
+DO_TEST(certificate_sorting_preserves_total_order_and_equivalence);
 END_MAIN

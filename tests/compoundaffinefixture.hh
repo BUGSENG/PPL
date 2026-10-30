@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 namespace Compound_Affine_Fixture {
+
 const Variable x(0);
 
 template <typename Poly>
@@ -43,20 +44,25 @@ const Coefficient&
 scalar(const Poly& p, unsigned origin) {
   if (origin >= 2) {
     const Generator_System& gs = p.generators();
-    for (auto i = gs.begin(); i != gs.end(); ++i)
+    for (auto i = gs.begin(); i != gs.end(); ++i) {
       if (i->is_point()) {
-        if (origin == 2)
+        if (origin == 2) {
           return i->divisor();
-        if (i->coefficient(x) != 0)
+        }
+        if (i->coefficient(x) != 0) {
           return i->coefficient(x);
+        }
       }
+    }
   } else {
     const Constraint_System& cs = p.constraints();
     for (auto i = cs.begin(); i != cs.end(); ++i) {
-      if (origin == 0 && i->coefficient(x) == 2)
+      if (origin == 0 && i->coefficient(x) == 2) {
         return i->coefficient(x);
-      if (origin == 1 && i->inhomogeneous_term() != 0)
+      }
+      if (origin == 1 && i->inhomogeneous_term() != 0) {
         return i->inhomogeneous_term();
+      }
     }
   }
   throw std::logic_error("Missing borrowed scalar in compound fixture.");
@@ -83,11 +89,12 @@ transform(Domain& p, unsigned operation,
     p.bounded_affine_image(x, Linear_Expression(2), Linear_Expression(4), d);
     break;
   case 5:
-    p.bounded_affine_preimage(x, Linear_Expression(2), Linear_Expression(4), d);
+    p.bounded_affine_preimage(x, Linear_Expression(2), Linear_Expression(4),
+                              d);
     break;
   default:
     throw std::logic_error("Invalid fixture operation.");
   }
 }
 } // namespace Compound_Affine_Fixture
-#endif
+#endif // !defined(PPL_TESTS_COMPOUND_AFFINE_FIXTURE_HH)

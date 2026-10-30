@@ -28,18 +28,21 @@ template <typename Row>
 bool
 matches(const Matrix<Row>& matrix, dimension_type columns,
         std::initializer_list<std::initializer_list<int>> expected) {
-  if (!matrix.OK() || matrix.num_rows() != expected.size()
-      || matrix.num_columns() != columns)
+  if (!matrix.OK() || matrix.num_rows() != expected.size() ||
+      matrix.num_columns() != columns) {
     return false;
+  }
   dimension_type i = 0;
   for (const auto& values : expected) {
     const Row& row = matrix[i++];
-    if (!row.OK() || row.size() != columns || values.size() != columns)
+    if (!row.OK() || row.size() != columns || values.size() != columns) {
       return false;
+    }
     dimension_type j = 0;
     for (int value : values) {
-      if (row[j++] != value)
+      if (row[j++] != value) {
         return false;
+      }
     }
   }
   return true;
@@ -53,9 +56,11 @@ fill(Matrix<Row>& matrix,
   for (const auto& row : values) {
     dimension_type j = 0;
     for (int value : row) {
-      // Construction already supplies zeroes; do not force sparse zero entries.
-      if (value != 0)
+      // Construction already supplies zeroes; do not force sparse zero
+      // entries.
+      if (value != 0) {
         matrix[i][j] = value;
+      }
       ++j;
     }
     ++i;
@@ -66,24 +71,31 @@ template <typename Row>
 bool
 column_history() {
   Matrix<Row> matrix(3, 5);
-  fill(matrix, {{0, -3, 5, 0, 11}, {13, 0, -17, 19, 0},
-                {-23, 29, 0, -31, 37}});
+  fill(matrix,
+       {{0, -3, 5, 0, 11}, {13, 0, -17, 19, 0}, {-23, 29, 0, -31, 37}});
   matrix.swap_columns(0, 4);
-  if (!matches(matrix, 5, {{11, -3, 5, 0, 0}, {0, 0, -17, 19, 13},
-                           {37, 29, 0, -31, -23}}))
+  if (!matches(
+        matrix, 5,
+        {{11, -3, 5, 0, 0}, {0, 0, -17, 19, 13}, {37, 29, 0, -31, -23}})) {
     return false;
+  }
   matrix.swap_columns(1, 3);
-  if (!matches(matrix, 5, {{11, 0, 5, -3, 0}, {0, 19, -17, 0, 13},
-                           {37, -31, 0, 29, -23}}))
+  if (!matches(
+        matrix, 5,
+        {{11, 0, 5, -3, 0}, {0, 19, -17, 0, 13}, {37, -31, 0, 29, -23}})) {
     return false;
+  }
   matrix.swap_columns(2, 2);
-  if (!matches(matrix, 5, {{11, 0, 5, -3, 0}, {0, 19, -17, 0, 13},
-                           {37, -31, 0, 29, -23}}))
+  if (!matches(
+        matrix, 5,
+        {{11, 0, 5, -3, 0}, {0, 19, -17, 0, 13}, {37, -31, 0, 29, -23}})) {
     return false;
+  }
   matrix.swap_columns(3, 1);
   matrix.swap_columns(4, 0);
-  return matches(matrix, 5, {{0, -3, 5, 0, 11}, {13, 0, -17, 19, 0},
-                             {-23, 29, 0, -31, 37}});
+  return matches(
+    matrix, 5,
+    {{0, -3, 5, 0, 11}, {13, 0, -17, 19, 0}, {-23, 29, 0, -31, 37}});
 }
 
 bool
@@ -95,32 +107,36 @@ template <typename Row>
 bool
 range_history() {
   Matrix<Row> matrix(5, 3);
-  fill(matrix, {{2, 0, -3}, {5, -7, 0}, {0, 11, -13},
-                {17, 0, -19}, {0, -23, 29}});
+  fill(matrix,
+       {{2, 0, -3}, {5, -7, 0}, {0, 11, -13}, {17, 0, -19}, {0, -23, 29}});
   matrix.remove_rows(matrix.begin() + 1, matrix.begin() + 3);
-  if (!matches(matrix, 3, {{2, 0, -3}, {17, 0, -19}, {0, -23, 29}}))
+  if (!matches(matrix, 3, {{2, 0, -3}, {17, 0, -19}, {0, -23, 29}})) {
     return false;
+  }
   matrix.remove_rows(matrix.begin(), matrix.begin() + 1);
-  if (!matches(matrix, 3, {{17, 0, -19}, {0, -23, 29}}))
+  if (!matches(matrix, 3, {{17, 0, -19}, {0, -23, 29}})) {
     return false;
+  }
   matrix.remove_rows(matrix.begin() + 1, matrix.begin() + 1);
-  if (!matches(matrix, 3, {{17, 0, -19}, {0, -23, 29}}))
+  if (!matches(matrix, 3, {{17, 0, -19}, {0, -23, 29}})) {
     return false;
+  }
   matrix.remove_rows(matrix.begin() + 1, matrix.end());
-  if (!matches(matrix, 3, {{17, 0, -19}}))
+  if (!matches(matrix, 3, {{17, 0, -19}})) {
     return false;
+  }
   matrix.remove_rows(matrix.begin(), matrix.end());
-  if (!matrix.has_no_rows() || !matches(matrix, 3, {}))
+  if (!matrix.has_no_rows() || !matches(matrix, 3, {})) {
     return false;
+  }
 
   Row external(3);
   external[0] = -31;
   external[2] = 37;
   matrix.add_row(external);
   external[0] = 41;
-  return matches(matrix, 3, {{-31, 0, 37}})
-    && external.OK() && external[0] == 41 && external[1] == 0
-    && external[2] == 37;
+  return matches(matrix, 3, {{-31, 0, 37}}) && external.OK() &&
+         external[0] == 41 && external[1] == 0 && external[2] == 37;
 }
 
 bool
@@ -132,23 +148,28 @@ template <typename Row>
 bool
 row_count_history() {
   Matrix<Row> matrix(0, 5);
-  if (!matrix.has_no_rows() || !matches(matrix, 5, {}))
+  if (!matrix.has_no_rows() || !matches(matrix, 5, {})) {
     return false;
+  }
   matrix.resize(2, 5);
-  if (matrix.has_no_rows()
-      || !matches(matrix, 5, {{0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}}))
+  if (matrix.has_no_rows() ||
+      !matches(matrix, 5, {{0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}})) {
     return false;
+  }
   matrix.resize(2, 0);
-  if (matrix.has_no_rows() || !matches(matrix, 0, {{}, {}}))
+  if (matrix.has_no_rows() || !matches(matrix, 0, {{}, {}})) {
     return false;
-  // Limit queries must accommodate these small successfully constructed sizes;
-  // no enormous allocation or exact platform-specific capacity is assumed.
-  if (Matrix<Row>::max_num_rows() < 2
-      || Matrix<Row>::max_num_columns() < 5)
+  }
+  // Limit queries must accommodate these small successfully constructed
+  // sizes; no enormous allocation or exact platform-specific capacity is
+  // assumed.
+  if (Matrix<Row>::max_num_rows() < 2 || Matrix<Row>::max_num_columns() < 5) {
     return false;
+  }
   matrix.resize(0, 7);
-  if (!matrix.has_no_rows() || !matches(matrix, 7, {}))
+  if (!matrix.has_no_rows() || !matches(matrix, 7, {})) {
     return false;
+  }
   matrix.clear();
   return matrix.has_no_rows() && matches(matrix, 0, {});
 }
@@ -163,13 +184,14 @@ bool
 memory_partition(const Matrix<Row>& matrix) {
   // The matrix owns one reserved array of Row objects and each live row's
   // external allocation. Do not compare capacities of independent copies.
-  memory_size_type owned
-    = static_cast<memory_size_type>(matrix.capacity())*sizeof(Row);
+  memory_size_type owned =
+    static_cast<memory_size_type>(matrix.capacity()) * sizeof(Row);
   for (typename Matrix<Row>::const_iterator i = matrix.begin();
-       i != matrix.end(); ++i)
+       i != matrix.end(); ++i) {
     owned += i->external_memory_in_bytes();
-  return matrix.external_memory_in_bytes() == owned
-    && matrix.total_memory_in_bytes() == sizeof(matrix) + owned;
+  }
+  return matrix.external_memory_in_bytes() == owned &&
+         matrix.total_memory_in_bytes() == sizeof(matrix) + owned;
 }
 
 template <typename Row>
@@ -177,32 +199,39 @@ bool
 memory_history() {
   Matrix<Row> matrix(2, 3);
   fill(matrix, {{-43, 0, 47}, {0, 53, -59}});
-  if (!matches(matrix, 3, {{-43, 0, 47}, {0, 53, -59}})
-      || !memory_partition(matrix))
+  if (!matches(matrix, 3, {{-43, 0, 47}, {0, 53, -59}}) ||
+      !memory_partition(matrix)) {
     return false;
+  }
   Matrix<Row> saved(matrix);
   matrix.resize(4, 5);
-  if (!matches(matrix, 5, {{-43, 0, 47, 0, 0}, {0, 53, -59, 0, 0},
-                          {0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}})
-      || !memory_partition(matrix)
-      || !matches(saved, 3, {{-43, 0, 47}, {0, 53, -59}})
-      || !memory_partition(saved))
+  if (!matches(matrix, 5,
+               {{-43, 0, 47, 0, 0},
+                {0, 53, -59, 0, 0},
+                {0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0}}) ||
+      !memory_partition(matrix) ||
+      !matches(saved, 3, {{-43, 0, 47}, {0, 53, -59}}) ||
+      !memory_partition(saved)) {
     return false;
+  }
   matrix[2][4] = 61;
   matrix.resize(3, 2);
-  if (!matches(matrix, 2, {{-43, 0}, {0, 53}, {0, 0}})
-      || !memory_partition(matrix))
+  if (!matches(matrix, 2, {{-43, 0}, {0, 53}, {0, 0}}) ||
+      !memory_partition(matrix)) {
     return false;
+  }
   Matrix<Row> no_rows(0, 7);
   matrix.m_swap(no_rows);
-  if (!matches(matrix, 7, {}) || !matrix.has_no_rows()
-      || !matches(no_rows, 2, {{-43, 0}, {0, 53}, {0, 0}})
-      || !memory_partition(matrix) || !memory_partition(no_rows))
+  if (!matches(matrix, 7, {}) || !matrix.has_no_rows() ||
+      !matches(no_rows, 2, {{-43, 0}, {0, 53}, {0, 0}}) ||
+      !memory_partition(matrix) || !memory_partition(no_rows)) {
     return false;
+  }
   matrix.clear();
-  return matches(matrix, 0, {}) && memory_partition(matrix)
-    && matches(saved, 3, {{-43, 0, 47}, {0, 53, -59}})
-    && memory_partition(saved);
+  return matches(matrix, 0, {}) && memory_partition(matrix) &&
+         matches(saved, 3, {{-43, 0, 47}, {0, 53, -59}}) &&
+         memory_partition(saved);
 }
 
 bool
@@ -213,8 +242,9 @@ memory_queries_partition_owned_rows_without_changing_literal_values() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(column_swaps_move_signed_values_and_zeroes_in_rectangular_rows);
-  DO_TEST(iterator_range_removal_preserves_columns_order_and_refill_independence);
-  DO_TEST(no_rows_is_distinct_from_zero_width_across_resize_and_clear);
-  DO_TEST(memory_queries_partition_owned_rows_without_changing_literal_values);
+DO_TEST(column_swaps_move_signed_values_and_zeroes_in_rectangular_rows);
+DO_TEST(
+  iterator_range_removal_preserves_columns_order_and_refill_independence);
+DO_TEST(no_rows_is_distinct_from_zero_width_across_resize_and_clear);
+DO_TEST(memory_queries_partition_owned_rows_without_changing_literal_values);
 END_MAIN

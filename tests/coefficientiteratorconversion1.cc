@@ -32,8 +32,9 @@ const Literal_Row initial = {{7, -5, 11}};
 template <typename Number>
 void
 fill(DB_Row<Number>& row) {
-  for (dimension_type i = 0; i != initial.size(); ++i)
+  for (dimension_type i = 0; i != initial.size(); ++i) {
     assign_r(row[i], initial[i], ROUND_NOT_NEEDED);
+  }
 }
 
 template <typename T>
@@ -48,8 +49,9 @@ positions() {
   static_assert(std::is_same<decltype(std::declval<Read_Only>().operator->()),
                              const Number*>::value,
                 "Converted iterator must expose a const pointer.");
-  static_assert(!std::is_assignable<Reference, Number>::value,
-                "The coefficient must not be writable through the const view.");
+  static_assert(
+    !std::is_assignable<Reference, Number>::value,
+    "The coefficient must not be writable through the const view.");
   DB_Matrix<Number> matrix(3);
   DB_Row<Number>& row = matrix[1];
   fill(row);
@@ -57,14 +59,16 @@ positions() {
   for (dimension_type i = 0; i <= initial.size(); ++i) {
     const Mutable source = row.begin() + i;
     const Read_Only converted(source);
-    if (converted != constant.begin() + i || converted != source
-        || converted - row.begin() != static_cast<std::ptrdiff_t>(i))
+    if (converted != constant.begin() + i || converted != source ||
+        converted - row.begin() != static_cast<std::ptrdiff_t>(i)) {
       return false;
+    }
     // End participates only in comparison and same-array arithmetic.
-    if (i != initial.size()
-        && (*converted != initial[i] || &*converted != &row[i]
-            || converted.operator->() != source.operator->()))
+    if (i != initial.size() &&
+        (*converted != initial[i] || &*converted != &row[i] ||
+         converted.operator->() != source.operator->())) {
       return false;
+    }
   }
   return Read_Only(row.end()) == constant.end();
 }
@@ -85,8 +89,8 @@ live_view() {
   const typename DB_Row<Number>::const_iterator middle(row.begin() + 1);
   const Number snapshot(*middle);
   assign_r(row[1], -41, ROUND_NOT_NEEDED);
-  return *first == 7 && first[2] == 11 && *middle == -41
-    && snapshot == -5 && &*middle == &row[1] && matrix.OK();
+  return *first == 7 && first[2] == 11 && *middle == -41 && snapshot == -5 &&
+         &*middle == &row[1] && matrix.OK();
 }
 
 bool
@@ -103,8 +107,9 @@ singleton() {
   assign_r(row[0], -17, ROUND_NOT_NEEDED);
   typename DB_Row<Number>::const_iterator cursor(row.begin());
   const typename DB_Row<Number>::const_iterator finish(row.end());
-  if (cursor == finish || *cursor != -17 || &*cursor != &row[0])
+  if (cursor == finish || *cursor != -17 || &*cursor != &row[0]) {
     return false;
+  }
   const typename DB_Row<Number>::const_iterator saved = cursor++;
   return *saved == -17 && cursor == finish && finish - saved == 1;
 }
@@ -117,7 +122,7 @@ singleton_conversion_keeps_the_distinct_end_position() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(begin_middle_and_end_preserve_position_and_constness);
-  DO_TEST(converted_const_views_follow_legal_owner_updates);
-  DO_TEST(singleton_conversion_keeps_the_distinct_end_position);
+DO_TEST(begin_middle_and_end_preserve_position_and_constness);
+DO_TEST(converted_const_views_follow_legal_owner_updates);
+DO_TEST(singleton_conversion_keeps_the_distinct_end_position);
 END_MAIN

@@ -19,7 +19,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #include "ppl-config.h"
 #include "Rational_Interval.hh"
 #include "Integer_Interval.hh"
@@ -31,281 +30,436 @@ site: http://bugseng.com/products/ppl/ . */
 #include <type_traits>
 #include <vector>
 using namespace Parma_Polyhedra_Library;
+
 namespace {
 
 struct Closed_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
-using Closed = Interval<mpq_class,Interval_Info_Bitset<unsigned,Closed_Policy>>;
+
+using Closed =
+  Interval<mpq_class, Interval_Info_Bitset<unsigned, Closed_Policy>>;
+
 struct Native_Closed_Policy : Closed_Policy {
   static constexpr bool store_special = false;
 };
 
-template <typename I> I bounded(int lower, int upper, bool lower_open=false,
-                              bool upper_open=false) {
+template <typename I>
+I
+bounded(int lower, int upper, bool lower_open = false,
+        bool upper_open = false) {
   I value;
-  value.build(i_constraint(lower_open ? GREATER_THAN : GREATER_OR_EQUAL,lower),
-              i_constraint(upper_open ? LESS_THAN : LESS_OR_EQUAL,upper));
+  value.build(
+    i_constraint(lower_open ? GREATER_THAN : GREATER_OR_EQUAL, lower),
+    i_constraint(upper_open ? LESS_THAN : LESS_OR_EQUAL, upper));
   return value;
 }
 
-/*! @verifies PPL-SPEC-000701 Checks configured aliases, defined construction and independent owned copies. */
-bool construction_copy_and_assignment() {
-  static_assert(std::is_same<Rational_Interval::boundary_type,mpq_class>::value);
-  static_assert(std::is_same<Integer_Interval::boundary_type,mpz_class>::value);
+/*! @verifies PPL-SPEC-000701 Checks configured aliases, defined construction
+ * and independent owned copies. */
+bool
+construction_copy_and_assignment() {
+  static_assert(
+    std::is_same<Rational_Interval::boundary_type, mpq_class>::value);
+  static_assert(
+    std::is_same<Integer_Interval::boundary_type, mpz_class>::value);
   static_assert(Rational_Interval::info_type::store_open);
   static_assert(!Integer_Interval::info_type::store_open);
   Rational_Interval unassigned;
   unassigned.assign(EMPTY);
-  if (!unassigned.OK() || !unassigned.is_empty()) return false;
-  Rational_Interval original=bounded<Rational_Interval>(-3,5,true,false);
-  Rational_Interval copy(original), assigned(EMPTY);
-  if (&(assigned=original)!=&assigned || copy!=original || assigned!=original)
+  if (!unassigned.OK() || !unassigned.is_empty()) {
     return false;
-  Rational_Interval& same=assigned;
-  if (&(assigned=same)!=&assigned || assigned!=original) return false;
-  original.assign(7);
-  if (copy.lower()!=-3 || !copy.lower_is_open() || copy.upper()!=5
-      || assigned!=copy || original.lower()!=7 || !original.is_singleton())
-    return false;
-  {
-    Rational_Interval temporary=bounded<Rational_Interval>(1,4,false,true);
-    assigned=temporary;
   }
-  return assigned.lower()==1 && assigned.upper()==4 && assigned.upper_is_open()
-    && copy.lower()==-3 && copy.upper()==5;
+  Rational_Interval original = bounded<Rational_Interval>(-3, 5, true, false);
+  Rational_Interval copy(original), assigned(EMPTY);
+  if (&(assigned = original) != &assigned || copy != original ||
+      assigned != original) {
+    return false;
+  }
+  Rational_Interval& same = assigned;
+  if (&(assigned = same) != &assigned || assigned != original) {
+    return false;
+  }
+  original.assign(7);
+  if (copy.lower() != -3 || !copy.lower_is_open() || copy.upper() != 5 ||
+      assigned != copy || original.lower() != 7 || !original.is_singleton()) {
+    return false;
+  }
+  {
+    Rational_Interval temporary =
+      bounded<Rational_Interval>(1, 4, false, true);
+    assigned = temporary;
+  }
+  return assigned.lower() == 1 && assigned.upper() == 4 &&
+         assigned.upper_is_open() && copy.lower() == -3 && copy.upper() == 5;
 }
 
-/*! @verifies PPL-SPEC-000702 Checks endpoint/metadata reference identity and valid caller mutation.
-    @verifies PPL-SPEC-000707 Checks borrowed cutoff identity and relation snapshots.
+/*! @verifies PPL-SPEC-000702 Checks endpoint/metadata reference identity and
+   valid caller mutation.
+    @verifies PPL-SPEC-000707 Checks borrowed cutoff identity and relation
+   snapshots.
 */
-bool endpoint_references_and_constraints() {
-  Rational_Interval value=bounded<Rational_Interval>(1,4,true,false);
-  auto& lower=value.lower(); auto& upper=value.upper(); auto& info=value.info();
-  const Rational_Interval& source=value;
-  if (&source.lower()!=&lower || &source.upper()!=&upper || &source.info()!=&info)
+bool
+endpoint_references_and_constraints() {
+  Rational_Interval value = bounded<Rational_Interval>(1, 4, true, false);
+  auto& lower = value.lower();
+  auto& upper = value.upper();
+  auto& info = value.info();
+  const Rational_Interval& source = value;
+  if (&source.lower() != &lower || &source.upper() != &upper ||
+      &source.info() != &info) {
     return false;
-  auto lower_constraint=source.lower_constraint();
-  auto upper_constraint=source.upper_constraint();
-  if (lower_constraint.rel()!=V_GT || upper_constraint.rel()!=V_LE
-      || &lower_constraint.value()!=&lower || &upper_constraint.value()!=&upper)
+  }
+  auto lower_constraint = source.lower_constraint();
+  auto upper_constraint = source.upper_constraint();
+  if (lower_constraint.rel() != V_GT || upper_constraint.rel() != V_LE ||
+      &lower_constraint.value() != &lower ||
+      &upper_constraint.value() != &upper) {
     return false;
-  lower=mpq_class(3,2); upper=5;
-  info.set_boundary_property(LOWER,OPEN,false);
-  if (!value.OK() || lower_constraint.value()!=mpq_class(3,2)
-      || lower_constraint.rel()!=V_GT || upper_constraint.value()!=5
-      || value.lower_is_open()) return false;
+  }
+  lower = mpq_class(3, 2);
+  upper = 5;
+  info.set_boundary_property(LOWER, OPEN, false);
+  if (!value.OK() || lower_constraint.value() != mpq_class(3, 2) ||
+      lower_constraint.rel() != V_GT || upper_constraint.value() != 5 ||
+      value.lower_is_open()) {
+    return false;
+  }
   value.assign(2);
-  return &value.lower()==&lower && &value.upper()==&upper && &value.info()==&info
-    && lower==2 && upper==2 && value.is_singleton();
+  return &value.lower() == &lower && &value.upper() == &upper &&
+         &value.info() == &info && lower == 2 && upper == 2 &&
+         value.is_singleton();
 }
 
 struct Exact_Set {
-  int lo,hi;
-  bool open_lo,open_hi,empty;
+  int lo, hi;
+  bool open_lo, open_hi, empty;
 };
-bool included(const Exact_Set& set,const mpq_class& x) {
-  return !set.empty && (x>set.lo || (x==set.lo && !set.open_lo))
-    && (x<set.hi || (x==set.hi && !set.open_hi));
-}
-std::vector<Exact_Set> finite_sets() {
-  std::vector<Exact_Set> result{{0,0,false,false,true}};
-  for (int lo=-2;lo<=2;++lo) for(int hi=lo;hi<=2;++hi)
-    for(bool ol:{false,true}) for(bool ou:{false,true})
-      result.push_back({lo,hi,ol,ou,lo==hi && (ol||ou)});
-  return result;
-}
-Rational_Interval interval(const Exact_Set& set) {
-  return set.empty ? Rational_Interval(EMPTY)
-    : bounded<Rational_Interval>(set.lo,set.hi,set.open_lo,set.open_hi);
+
+bool
+included(const Exact_Set& set, const mpq_class& x) {
+  return !set.empty && (x > set.lo || (x == set.lo && !set.open_lo)) &&
+         (x < set.hi || (x == set.hi && !set.open_hi));
 }
 
-/*! @verifies PPL-SPEC-000703 Checks empty/singleton/bounded/universe classification and endpoint openness. */
-bool classifications() {
-  for(bool lower_open:{false,true}) for(bool upper_open:{false,true}) {
-    Rational_Interval equal(0);
-    equal.info().set_boundary_property(LOWER,OPEN,lower_open);
-    equal.info().set_boundary_property(UPPER,OPEN,upper_open);
-    if(!equal.OK() || equal.is_empty()!=(lower_open||upper_open)
-        || equal.is_singleton()==(lower_open||upper_open)) return false;
+std::vector<Exact_Set>
+finite_sets() {
+  std::vector<Exact_Set> result{{0, 0, false, false, true}};
+  for (int lo = -2; lo <= 2; ++lo) {
+    for (int hi = lo; hi <= 2; ++hi) {
+      for (bool ol : {false, true}) {
+        for (bool ou : {false, true}) {
+          result.push_back({lo, hi, ol, ou, lo == hi && (ol || ou)});
+        }
+      }
+    }
   }
-  for(const Exact_Set& set:finite_sets()) {
-    const Rational_Interval value=interval(set);
-    if (!value.OK() || value.is_empty()!=set.empty
-        || value.is_singleton()!=(!set.empty && set.lo==set.hi)
-        || value.is_universe() || !value.is_bounded()) return false;
-    if (!set.empty && (value.lower_is_open()!=set.open_lo
-        || value.upper_is_open()!=set.open_hi || value.lower_is_boundary_infinity()
-        || value.upper_is_boundary_infinity() || value.lower_is_domain_inf()
-        || value.upper_is_domain_sup() || value.infinity_sign()!=0)) return false;
+  return result;
+}
+
+Rational_Interval
+interval(const Exact_Set& set) {
+  return set.empty ? Rational_Interval(EMPTY)
+                   : bounded<Rational_Interval>(set.lo, set.hi, set.open_lo,
+                                                set.open_hi);
+}
+
+/*! @verifies PPL-SPEC-000703 Checks empty/singleton/bounded/universe
+ * classification and endpoint openness. */
+bool
+classifications() {
+  for (bool lower_open : {false, true}) {
+    for (bool upper_open : {false, true}) {
+      Rational_Interval equal(0);
+      equal.info().set_boundary_property(LOWER, OPEN, lower_open);
+      equal.info().set_boundary_property(UPPER, OPEN, upper_open);
+      if (!equal.OK() || equal.is_empty() != (lower_open || upper_open) ||
+          equal.is_singleton() == (lower_open || upper_open)) {
+        return false;
+      }
+    }
+  }
+  for (const Exact_Set& set : finite_sets()) {
+    const Rational_Interval value = interval(set);
+    if (!value.OK() || value.is_empty() != set.empty ||
+        value.is_singleton() != (!set.empty && set.lo == set.hi) ||
+        value.is_universe() || !value.is_bounded()) {
+      return false;
+    }
+    if (!set.empty &&
+        (value.lower_is_open() != set.open_lo ||
+         value.upper_is_open() != set.open_hi ||
+         value.lower_is_boundary_infinity() ||
+         value.upper_is_boundary_infinity() || value.lower_is_domain_inf() ||
+         value.upper_is_domain_sup() || value.infinity_sign() != 0)) {
+      return false;
+    }
   }
   Rational_Interval universe(UNIVERSE), upper(UNIVERSE), lower(UNIVERSE);
-  upper.add_constraint(i_constraint(LESS_THAN,3));
-  lower.add_constraint(i_constraint(GREATER_OR_EQUAL,-2));
-  if (!universe.is_universe() || universe.is_bounded() || universe.is_empty()
-      || universe.is_singleton() || !universe.lower_is_boundary_infinity()
-      || !universe.upper_is_boundary_infinity() || !universe.lower_is_domain_inf()
-      || !universe.upper_is_domain_sup() || upper.is_bounded() || upper.is_universe()
-      || lower.is_bounded() || lower.is_universe()) return false;
-  return upper.lower_is_boundary_infinity() && !upper.upper_is_boundary_infinity()
-    && !lower.lower_is_boundary_infinity() && lower.upper_is_boundary_infinity();
+  upper.add_constraint(i_constraint(LESS_THAN, 3));
+  lower.add_constraint(i_constraint(GREATER_OR_EQUAL, -2));
+  if (!universe.is_universe() || universe.is_bounded() ||
+      universe.is_empty() || universe.is_singleton() ||
+      !universe.lower_is_boundary_infinity() ||
+      !universe.upper_is_boundary_infinity() ||
+      !universe.lower_is_domain_inf() || !universe.upper_is_domain_sup() ||
+      upper.is_bounded() || upper.is_universe() || lower.is_bounded() ||
+      lower.is_universe()) {
+    return false;
+  }
+  return upper.lower_is_boundary_infinity() &&
+         !upper.upper_is_boundary_infinity() &&
+         !lower.lower_is_boundary_infinity() &&
+         lower.upper_is_boundary_infinity();
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 struct Extended_Policy : Native_Closed_Policy {
-  static constexpr bool store_open=true;
-  static constexpr bool may_contain_infinity=true;
+  static constexpr bool store_open = true;
+  static constexpr bool may_contain_infinity = true;
 };
-template <typename F> bool extended_infinity_shapes() {
-  using I=Interval<F,Interval_Info_Bitset<unsigned,Extended_Policy>>;
-  I plus(EMPTY),minus(EMPTY);
-  plus.lower()=plus.upper()=std::numeric_limits<F>::infinity();
-  minus.lower()=minus.upper()=-std::numeric_limits<F>::infinity();
-  if(!plus.OK() || !minus.OK() || plus.is_empty() || minus.is_empty()
-      || !plus.is_singleton() || !minus.is_singleton()
-      || plus.infinity_sign()!=1 || minus.infinity_sign()!=-1
-      || plus.is_universe() || minus.is_universe()
-      || !plus.is_disjoint_from(minus) || plus==minus) return false;
-  return !plus.lower_is_domain_inf() && plus.upper_is_domain_sup()
-    && minus.lower_is_domain_inf() && !minus.upper_is_domain_sup();
+
+template <typename F>
+bool
+extended_infinity_shapes() {
+  using I = Interval<F, Interval_Info_Bitset<unsigned, Extended_Policy>>;
+  I plus(EMPTY), minus(EMPTY);
+  plus.lower() = plus.upper() = std::numeric_limits<F>::infinity();
+  minus.lower() = minus.upper() = -std::numeric_limits<F>::infinity();
+  if (!plus.OK() || !minus.OK() || plus.is_empty() || minus.is_empty() ||
+      !plus.is_singleton() || !minus.is_singleton() ||
+      plus.infinity_sign() != 1 || minus.infinity_sign() != -1 ||
+      plus.is_universe() || minus.is_universe() ||
+      !plus.is_disjoint_from(minus) || plus == minus) {
+    return false;
+  }
+  return !plus.lower_is_domain_inf() && plus.upper_is_domain_sup() &&
+         minus.lower_is_domain_inf() && !minus.upper_is_domain_sup();
 }
-/*! @verifies PPL-SPEC-000703 Checks admitted extended infinity singleton classification and signs.
-    @verifies PPL-SPEC-000704 Checks disjointness of opposite extended infinity singletons.
+
+/*! @verifies PPL-SPEC-000703 Checks admitted extended infinity singleton
+   classification and signs.
+    @verifies PPL-SPEC-000704 Checks disjointness of opposite extended
+   infinity singletons.
 */
-bool extended_infinity_values() {
+bool
+extended_infinity_values() {
 #if PPL_SUPPORTED_FLOAT
-  if(!extended_infinity_shapes<float>()) return false;
+  if (!extended_infinity_shapes<float>()) {
+    return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  if(!extended_infinity_shapes<double>()) return false;
+  if (!extended_infinity_shapes<double>()) {
+    return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  if(!extended_infinity_shapes<long double>()) return false;
+  if (!extended_infinity_shapes<long double>()) {
+    return false;
+  }
 #endif
   return true;
 }
 #endif
 
-/*! @verifies PPL-SPEC-000704 Checks set inclusion, proper inclusion, equality and disjointness against independent exact predicates. */
-bool finite_set_relations() {
-  const auto sets=finite_sets();
-  for(const Exact_Set& a:sets) for(const Exact_Set& b:sets) {
-    const Rational_Interval x=interval(a),y=interval(b);
-    bool contains=true,reverse=true,disjoint=true;
-    for(int n=-12;n<=12;++n) {
-      mpq_class candidate(n,4);candidate.canonicalize();
-      const bool in_a=included(a,candidate),in_b=included(b,candidate);
-      contains=contains && (!in_b || in_a);
-      reverse=reverse && (!in_a || in_b);
-      disjoint=disjoint && !(in_a && in_b);
-    }
-    if(x.contains(y)!=contains || x.strictly_contains(y)!=(contains&&!reverse)
-        || x.is_disjoint_from(y)!=disjoint || (x==y)!=(contains&&reverse)
-        || (x!=y)==(contains&&reverse)) return false;
-    for(int n=-12;n<=12;++n) {
-      mpq_class candidate(n,4);candidate.canonicalize();
-      if(x.contains(candidate)!=included(a,candidate)
-          || x.is_disjoint_from(candidate)==included(a,candidate)) return false;
+/*! @verifies PPL-SPEC-000704 Checks set inclusion, proper inclusion, equality
+ * and disjointness against independent exact predicates. */
+bool
+finite_set_relations() {
+  const auto sets = finite_sets();
+  for (const Exact_Set& a : sets) {
+    for (const Exact_Set& b : sets) {
+      const Rational_Interval x = interval(a), y = interval(b);
+      bool contains = true, reverse = true, disjoint = true;
+      for (int n = -12; n <= 12; ++n) {
+        mpq_class candidate(n, 4);
+        candidate.canonicalize();
+        const bool in_a = included(a, candidate),
+                   in_b = included(b, candidate);
+        contains = contains && (!in_b || in_a);
+        reverse = reverse && (!in_a || in_b);
+        disjoint = disjoint && !(in_a && in_b);
+      }
+      if (x.contains(y) != contains ||
+          x.strictly_contains(y) != (contains && !reverse) ||
+          x.is_disjoint_from(y) != disjoint ||
+          (x == y) != (contains && reverse) ||
+          (x != y) == (contains && reverse)) {
+        return false;
+      }
+      for (int n = -12; n <= 12; ++n) {
+        mpq_class candidate(n, 4);
+        candidate.canonicalize();
+        if (x.contains(candidate) != included(a, candidate) ||
+            x.is_disjoint_from(candidate) == included(a, candidate)) {
+          return false;
+        }
+      }
     }
   }
-  const Rational_Interval open=bounded<Rational_Interval>(0,2,true,false);
-  const Integer_Interval integer=bounded<Integer_Interval>(1,2);
-  const Closed closed=bounded<Closed>(0,2);
-  return open.contains(integer) && closed.strictly_contains(open)
-    && !open.contains(closed) && integer.contains(mpq_class(3,2))
-    && open.contains(1) && !open.contains(0) && open.is_disjoint_from(0);
+  const Rational_Interval open =
+    bounded<Rational_Interval>(0, 2, true, false);
+  const Integer_Interval integer = bounded<Integer_Interval>(1, 2);
+  const Closed closed = bounded<Closed>(0, 2);
+  return open.contains(integer) && closed.strictly_contains(open) &&
+         !open.contains(closed) && integer.contains(mpq_class(3, 2)) &&
+         open.contains(1) && !open.contains(0) && open.is_disjoint_from(0);
 }
 
-/*! @verifies PPL-SPEC-000705 Checks finite-boundary closure, empty/ray/universe cases and closure idempotence. */
-bool closure_and_endpoint_removal() {
-  if (Rational_Interval::is_always_topologically_closed()
-      || !Closed::is_always_topologically_closed()) return false;
-  for(const Exact_Set& set:finite_sets()) {
-    Rational_Interval value=interval(set);
-    if(value.is_topologically_closed()!=(set.empty||(!set.open_lo&&!set.open_hi)))
+/*! @verifies PPL-SPEC-000705 Checks finite-boundary closure,
+ * empty/ray/universe cases and closure idempotence. */
+bool
+closure_and_endpoint_removal() {
+  if (Rational_Interval::is_always_topologically_closed() ||
+      !Closed::is_always_topologically_closed()) {
+    return false;
+  }
+  for (const Exact_Set& set : finite_sets()) {
+    Rational_Interval value = interval(set);
+    if (value.is_topologically_closed() !=
+        (set.empty || (!set.open_lo && !set.open_hi))) {
       return false;
+    }
     value.topological_closure_assign();
-    if(!value.is_topologically_closed() || value.is_empty()!=set.empty) return false;
-    if(!set.empty && (value.lower()!=set.lo || value.upper()!=set.hi
-        || value.lower_is_open() || value.upper_is_open())) return false;
+    if (!value.is_topologically_closed() || value.is_empty() != set.empty) {
+      return false;
+    }
+    if (!set.empty && (value.lower() != set.lo || value.upper() != set.hi ||
+                       value.lower_is_open() || value.upper_is_open())) {
+      return false;
+    }
     const Rational_Interval closed(value);
     value.topological_closure_assign();
-    if(value!=closed) return false;
+    if (value != closed) {
+      return false;
+    }
   }
   Rational_Interval universe(UNIVERSE);
   universe.topological_closure_assign();
-  if(!universe.is_universe() || !universe.is_topologically_closed()) return false;
-  Rational_Interval lower=bounded<Rational_Interval>(0,2),upper(lower);
-  lower.remove_inf(); upper.remove_sup();
-  if(lower.contains(0) || !lower.contains(2) || !lower.lower_is_open()
-      || upper.contains(2) || !upper.contains(0) || !upper.upper_is_open()) return false;
-  Closed closed=bounded<Closed>(0,2);
+  if (!universe.is_universe() || !universe.is_topologically_closed()) {
+    return false;
+  }
+  Rational_Interval lower = bounded<Rational_Interval>(0, 2), upper(lower);
+  lower.remove_inf();
+  upper.remove_sup();
+  if (lower.contains(0) || !lower.contains(2) || !lower.lower_is_open() ||
+      upper.contains(2) || !upper.contains(0) || !upper.upper_is_open()) {
+    return false;
+  }
+  Closed closed = bounded<Closed>(0, 2);
   const Closed before(closed);
-  closed.remove_inf(); closed.remove_sup();
-  return closed==before && closed.is_topologically_closed();
+  closed.remove_inf();
+  closed.remove_sup();
+  return closed == before && closed.is_topologically_closed();
 }
 
-/*! @verifies PPL-SPEC-000706 Checks value/metadata exchange, retained references and owned endpoint storage-size queries. */
-bool swap_and_memory() {
-  Rational_Interval left=bounded<Rational_Interval>(-2,3,true,false);
+/*! @verifies PPL-SPEC-000706 Checks value/metadata exchange, retained
+ * references and owned endpoint storage-size queries. */
+bool
+swap_and_memory() {
+  Rational_Interval left = bounded<Rational_Interval>(-2, 3, true, false);
   Rational_Interval right(UNIVERSE);
-  auto& l=left.lower();auto& u=left.upper();auto& info=left.info();
+  auto& l = left.lower();
+  auto& u = left.upper();
+  auto& info = left.info();
   const Rational_Interval old_left(left);
   left.m_swap(right);
-  if(!left.is_universe() || right!=old_left || &left.lower()!=&l
-      || &left.upper()!=&u || &left.info()!=&info) return false;
-  swap(left,right);
-  Rational_Interval& alias=left;
+  if (!left.is_universe() || right != old_left || &left.lower() != &l ||
+      &left.upper() != &u || &left.info() != &info) {
+    return false;
+  }
+  swap(left, right);
+  Rational_Interval& alias = left;
   left.m_swap(alias);
-  if(left!=old_left || !right.is_universe()) return false;
-  mpz_class large(1);large<<=2049;
-  left.lower()=mpq_class(-large);left.upper()=mpq_class(large,3);
-  const auto expected=external_memory_in_bytes(left.lower())
-    +external_memory_in_bytes(left.upper());
-  if(!left.OK() || left.external_memory_in_bytes()!=expected
-      || left.total_memory_in_bytes()!=sizeof(left)+expected) return false;
-  return expected>0 && left.lower()==mpq_class(-large)
-    && left.upper()==mpq_class(large,3);
+  if (left != old_left || !right.is_universe()) {
+    return false;
+  }
+  mpz_class large(1);
+  large <<= 2049;
+  left.lower() = mpq_class(-large);
+  left.upper() = mpq_class(large, 3);
+  const auto expected = external_memory_in_bytes(left.lower()) +
+                        external_memory_in_bytes(left.upper());
+  if (!left.OK() || left.external_memory_in_bytes() != expected ||
+      left.total_memory_in_bytes() != sizeof(left) + expected) {
+    return false;
+  }
+  return expected > 0 && left.lower() == mpq_class(-large) &&
+         left.upper() == mpq_class(large, 3);
 }
 
-template <typename B> bool native_values() {
-  using I=Interval<B,Interval_Info_Bitset<unsigned,Native_Closed_Policy>>;
-  I value=bounded<I>(1,4),copy(value),universe(UNIVERSE);
-  const auto constraint=value.lower_constraint();
-  value.lower()=B(2);
-  if (!value.OK() || constraint.value()!=B(1) || copy.lower()!=B(1)
-      || !copy.contains(value) || !copy.strictly_contains(value)
-      || value.contains(copy) || copy.is_disjoint_from(value)
-      || !universe.is_universe() || universe.is_bounded()==std::numeric_limits<B>::has_infinity)
+template <typename B>
+bool
+native_values() {
+  using I = Interval<B, Interval_Info_Bitset<unsigned, Native_Closed_Policy>>;
+  I value = bounded<I>(1, 4), copy(value), universe(UNIVERSE);
+  const auto constraint = value.lower_constraint();
+  value.lower() = B(2);
+  if (!value.OK() || constraint.value() != B(1) || copy.lower() != B(1) ||
+      !copy.contains(value) || !copy.strictly_contains(value) ||
+      value.contains(copy) || copy.is_disjoint_from(value) ||
+      !universe.is_universe() ||
+      universe.is_bounded() == std::numeric_limits<B>::has_infinity) {
     return false;
-  if (value.external_memory_in_bytes()!=0
-      || value.total_memory_in_bytes()!=sizeof(I)) return false;
+  }
+  if (value.external_memory_in_bytes() != 0 ||
+      value.total_memory_in_bytes() != sizeof(I)) {
+    return false;
+  }
   value.m_swap(copy);
-  if (value.lower()!=B(1) || copy.lower()!=B(2)
-      || !value.is_topologically_closed()) return false;
-  value.remove_inf();value.remove_sup();
+  if (value.lower() != B(1) || copy.lower() != B(2) ||
+      !value.is_topologically_closed()) {
+    return false;
+  }
+  value.remove_inf();
+  value.remove_sup();
   value.topological_closure_assign();
-  return value.lower()==B(1) && value.upper()==B(4) && !value.is_empty()
-    && !value.is_singleton() && value.is_bounded() && !value.is_universe();
+  return value.lower() == B(1) && value.upper() == B(4) &&
+         !value.is_empty() && !value.is_singleton() && value.is_bounded() &&
+         !value.is_universe();
 }
-/*! @verifies PPL-SPEC-000701 Checks initialized native storage and independent copies.
-    @verifies PPL-SPEC-000702 Checks native endpoint mutation without rebinding.
-    @verifies PPL-SPEC-000703 Checks bounded native universes versus infinite endpoints.
+
+/*! @verifies PPL-SPEC-000701 Checks initialized native storage and
+   independent copies.
+    @verifies PPL-SPEC-000702 Checks native endpoint mutation without
+   rebinding.
+    @verifies PPL-SPEC-000703 Checks bounded native universes versus infinite
+   endpoints.
     @verifies PPL-SPEC-000704 Checks native exact inclusion and disjointness.
     @verifies PPL-SPEC-000705 Checks closed-only native topology.
     @verifies PPL-SPEC-000706 Checks native swaps and exact memory metrics.
     @verifies PPL-SPEC-000707 Checks independent copied native cutoffs.
 */
-bool native_value_types() {
-  const int previous=std::fegetround();
-  struct Restore {int mode;~Restore(){std::fesetround(mode);}} restore{previous};
-  if (previous==-1 || std::fesetround(FE_UPWARD)!=0) return false;
-#define CHECK_NATIVE(T) if(!native_values<T>()) return false
-  CHECK_NATIVE(char);CHECK_NATIVE(signed char);CHECK_NATIVE(unsigned char);
-  CHECK_NATIVE(short);CHECK_NATIVE(unsigned short);
-  CHECK_NATIVE(int);CHECK_NATIVE(unsigned int);
-  CHECK_NATIVE(long);CHECK_NATIVE(unsigned long);
-  CHECK_NATIVE(long long);CHECK_NATIVE(unsigned long long);
+bool
+native_value_types() {
+  const int previous = std::fegetround();
+
+  struct Restore {
+    int mode;
+
+    ~Restore() {
+      std::fesetround(mode);
+    }
+  } restore{previous};
+
+  if (previous == -1 || std::fesetround(FE_UPWARD) != 0) {
+    return false;
+  }
+#define CHECK_NATIVE(T)                                                      \
+  if (!native_values<T>())                                                   \
+  return false
+  CHECK_NATIVE(char);
+  CHECK_NATIVE(signed char);
+  CHECK_NATIVE(unsigned char);
+  CHECK_NATIVE(short);
+  CHECK_NATIVE(unsigned short);
+  CHECK_NATIVE(int);
+  CHECK_NATIVE(unsigned int);
+  CHECK_NATIVE(long);
+  CHECK_NATIVE(unsigned long);
+  CHECK_NATIVE(long long);
+  CHECK_NATIVE(unsigned long long);
 #if PPL_SUPPORTED_FLOAT
   CHECK_NATIVE(float);
 #endif
@@ -316,77 +470,106 @@ bool native_value_types() {
   CHECK_NATIVE(long double);
 #endif
 #undef CHECK_NATIVE
-  return std::fegetround()==FE_UPWARD;
+  return std::fegetround() == FE_UPWARD;
 }
 
-/*! @verifies PPL-SPEC-000707 Checks unconstrained special-endpoint views without reading inactive numeric payloads. */
-bool unbounded_constraint_views() {
+/*! @verifies PPL-SPEC-000707 Checks unconstrained special-endpoint views
+ * without reading inactive numeric payloads. */
+bool
+unbounded_constraint_views() {
   const Rational_Interval universe(UNIVERSE);
-  const auto lower=universe.lower_constraint(),upper=universe.upper_constraint();
-  int first=17,second=19;
-  if (lower.rel()!=V_LGE || upper.rel()!=V_LGE
-      || lower.convert_real(first)!=V_LGE || first!=17
-      || upper.convert_real(second)!=V_LGE || second!=19) return false;
+  const auto lower = universe.lower_constraint(),
+             upper = universe.upper_constraint();
+  int first = 17, second = 19;
+  if (lower.rel() != V_LGE || upper.rel() != V_LGE ||
+      lower.convert_real(first) != V_LGE || first != 17 ||
+      upper.convert_real(second) != V_LGE || second != 19) {
+    return false;
+  }
   Rational_Interval ray(UNIVERSE);
-  ray.add_constraint(i_constraint(GREATER_THAN,1));
-  return ray.lower_constraint().rel()==V_GT && ray.lower_constraint().value()==1
-    && ray.upper_constraint().rel()==V_LGE;
+  ray.add_constraint(i_constraint(GREATER_THAN, 1));
+  return ray.lower_constraint().rel() == V_GT &&
+         ray.lower_constraint().value() == 1 &&
+         ray.upper_constraint().rel() == V_LGE;
 }
 
-/*! @verifies PPL-SPEC-000708 Checks explicit logical shape claims and deferred endpoint emptiness with unrelated status flags. */
-bool logical_emptiness_queries() {
-  const std::array<Rational_Interval,3> values{{Rational_Interval(EMPTY),
-    bounded<Rational_Interval>(1,4),Rational_Interval(UNIVERSE)}};
-  for (unsigned i=0;i!=values.size();++i) {
-    const bool empty=i==0;
-    for(I_Result status:{I_EXACT,I_INEXACT,I_CHANGED,I_UNCHANGED,I_SINGULARITIES,
-                        I_EXACT|I_UNCHANGED}) {
-      if(values[i].check_empty(status)!=empty
-          || values[i].check_empty(I_ANY|status)!=empty
-          || values[i].check_empty((I_EMPTY|I_SINGLETON)|status)!=empty)
+/*! @verifies PPL-SPEC-000708 Checks explicit logical shape claims and
+ * deferred endpoint emptiness with unrelated status flags. */
+bool
+logical_emptiness_queries() {
+  const std::array<Rational_Interval, 3> values{
+    {Rational_Interval(EMPTY), bounded<Rational_Interval>(1, 4),
+     Rational_Interval(UNIVERSE)}};
+  for (unsigned i = 0; i != values.size(); ++i) {
+    const bool empty = i == 0;
+    for (I_Result status : {I_EXACT, I_INEXACT, I_CHANGED, I_UNCHANGED,
+                            I_SINGULARITIES, I_EXACT | I_UNCHANGED}) {
+      if (values[i].check_empty(status) != empty ||
+          values[i].check_empty(I_ANY | status) != empty ||
+          values[i].check_empty((I_EMPTY | I_SINGLETON) | status) != empty) {
         return false;
-      if(empty) {
-        if(!values[i].check_empty(I_EMPTY|status)) return false;
       }
-      else if(values[i].check_empty(I_NOT_EMPTY|status)) return false;
+      if (empty) {
+        if (!values[i].check_empty(I_EMPTY | status)) {
+          return false;
+        }
+      } else if (values[i].check_empty(I_NOT_EMPTY | status)) {
+        return false;
+      }
     }
   }
-  return values[0].is_empty() && !values[1].is_empty() && values[2].is_universe();
+  return values[0].is_empty() && !values[1].is_empty() &&
+         values[2].is_universe();
 }
-struct Nonempty_Policy : Closed_Policy {
-  static constexpr bool may_be_empty=false;
-};
-using Nonempty=Interval<mpq_class,Interval_Info_Bitset<unsigned,Nonempty_Policy>>;
 
-/*! @verifies PPL-SPEC-000702 Checks valid upper storage and metadata mutation.
-    @verifies PPL-SPEC-000704 Checks admitted nonempty-only interval comparisons.
-    @verifies PPL-SPEC-000707 Checks open-upper borrowed identity and relation snapshots.
+struct Nonempty_Policy : Closed_Policy {
+  static constexpr bool may_be_empty = false;
+};
+
+using Nonempty =
+  Interval<mpq_class, Interval_Info_Bitset<unsigned, Nonempty_Policy>>;
+
+/*! @verifies PPL-SPEC-000702 Checks valid upper storage and metadata
+   mutation.
+    @verifies PPL-SPEC-000704 Checks admitted nonempty-only interval
+   comparisons.
+    @verifies PPL-SPEC-000707 Checks open-upper borrowed identity and relation
+   snapshots.
 */
-bool open_upper_view_and_nonempty_policy() {
-  Rational_Interval donor=bounded<Rational_Interval>(1,4,false,true);
-  const auto view=donor.upper_constraint();
-  if(view.rel()!=V_LT || &view.value()!=&donor.upper() || view.value()!=4)
+bool
+open_upper_view_and_nonempty_policy() {
+  Rational_Interval donor = bounded<Rational_Interval>(1, 4, false, true);
+  const auto view = donor.upper_constraint();
+  if (view.rel() != V_LT || &view.value() != &donor.upper() ||
+      view.value() != 4) {
     return false;
-  donor.upper()=5;
-  donor.info().set_boundary_property(UPPER,OPEN,false);
-  if(!donor.OK() || view.rel()!=V_LT || view.value()!=5
-      || donor.upper_constraint().rel()!=V_LE
-      || donor.lower_constraint().rel()!=V_GE) return false;
-  const Nonempty outer=bounded<Nonempty>(-2,2),inner=bounded<Nonempty>(-1,1);
-  return outer.OK() && inner.OK() && outer.contains(inner)
-    && outer.strictly_contains(inner) && !inner.contains(outer)
-    && !outer.is_disjoint_from(inner) && inner.contains(0)
-    && inner.is_disjoint_from(3) && outer!=inner && outer==outer;
+  }
+  donor.upper() = 5;
+  donor.info().set_boundary_property(UPPER, OPEN, false);
+  if (!donor.OK() || view.rel() != V_LT || view.value() != 5 ||
+      donor.upper_constraint().rel() != V_LE ||
+      donor.lower_constraint().rel() != V_GE) {
+    return false;
+  }
+  const Nonempty outer = bounded<Nonempty>(-2, 2),
+                 inner = bounded<Nonempty>(-1, 1);
+  return outer.OK() && inner.OK() && outer.contains(inner) &&
+         outer.strictly_contains(inner) && !inner.contains(outer) &&
+         !outer.is_disjoint_from(inner) && inner.contains(0) &&
+         inner.is_disjoint_from(3) && outer != inner && outer == outer;
 }
+
 struct Carrier_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
+
 struct Carrier_Nonempty_Policy : Carrier_Open_Policy {
   static constexpr bool may_be_empty = false;
 };
 
 template <typename I>
-bool universe_query_keeps_record(const I& value, bool expected) {
+bool
+universe_query_keeps_record(const I& value, bool expected) {
   std::ostringstream before, after;
   value.ascii_dump(before);
   const bool result = value.is_universe();
@@ -394,32 +577,41 @@ bool universe_query_keeps_record(const I& value, bool expected) {
   return result == expected && before.str() == after.str();
 }
 
-template <typename B, typename Policy> bool finite_carrier_extent_membership() {
+template <typename B, typename Policy>
+bool
+finite_carrier_extent_membership() {
   using I = Interval<B, Interval_Info_Bitset<unsigned, Policy>>;
-  for (bool lower_open : {false, true})
+  for (bool lower_open : {false, true}) {
     for (bool upper_open : {false, true}) {
       I value(UNIVERSE);
-      if (lower_open)
+      if (lower_open) {
         value.remove_inf();
-      if (upper_open)
+      }
+      if (upper_open) {
         value.remove_sup();
+      }
       if (!value.OK() ||
           !universe_query_keeps_record(value, !lower_open && !upper_open) ||
           value.contains(std::numeric_limits<B>::min()) == lower_open ||
           value.contains(std::numeric_limits<B>::max()) == upper_open ||
           value.lower() != std::numeric_limits<B>::min() ||
-          value.upper() != std::numeric_limits<B>::max())
+          value.upper() != std::numeric_limits<B>::max()) {
         return false;
+      }
     }
+  }
   return true;
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
-template <typename F> bool floating_carrier_extent_membership() {
+template <typename F>
+bool
+floating_carrier_extent_membership() {
   using Ordinary =
-      Interval<F, Interval_Info_Bitset<unsigned, Carrier_Open_Policy>>;
-  using Extended = Interval<F, Interval_Info_Bitset<unsigned, Extended_Policy>>;
-  for (bool lower_open : {false, true})
+    Interval<F, Interval_Info_Bitset<unsigned, Carrier_Open_Policy>>;
+  using Extended =
+    Interval<F, Interval_Info_Bitset<unsigned, Extended_Policy>>;
+  for (bool lower_open : {false, true}) {
     for (bool upper_open : {false, true}) {
       Ordinary ordinary(UNIVERSE);
       Extended extended(UNIVERSE);
@@ -432,24 +624,32 @@ template <typename F> bool floating_carrier_extent_membership() {
         extended.remove_sup();
       }
       if (!universe_query_keeps_record(ordinary, true) ||
-          !universe_query_keeps_record(extended, !lower_open && !upper_open) ||
+          !universe_query_keeps_record(extended,
+                                       !lower_open && !upper_open) ||
           extended.contains(-std::numeric_limits<F>::infinity()) ==
-              lower_open ||
-          extended.contains(std::numeric_limits<F>::infinity()) == upper_open)
+            lower_open ||
+          extended.contains(std::numeric_limits<F>::infinity()) ==
+            upper_open) {
         return false;
+      }
     }
+  }
   return true;
 }
 #endif
 
-/*! @verifies PPL-SPEC-000703 Checks carrier extrema membership for finite open
-    domains, admitted infinities, ordinary unbounded and closed-only policies. */
-bool universe_requires_every_carrier_extent_member() {
+/*! @verifies PPL-SPEC-000703 Checks carrier extrema membership for finite
+   open domains, admitted infinities, ordinary unbounded and closed-only
+   policies. */
+bool
+universe_requires_every_carrier_extent_member() {
   if (!finite_carrier_extent_membership<int, Carrier_Open_Policy>() ||
-      !finite_carrier_extent_membership<unsigned int, Carrier_Open_Policy>() ||
+      !finite_carrier_extent_membership<unsigned int,
+                                        Carrier_Open_Policy>() ||
       !finite_carrier_extent_membership<signed char, Carrier_Open_Policy>() ||
-      !finite_carrier_extent_membership<int, Carrier_Nonempty_Policy>())
+      !finite_carrier_extent_membership<int, Carrier_Nonempty_Policy>()) {
     return false;
+  }
   const Rational_Interval rational(UNIVERSE);
   const Integer_Interval integer(UNIVERSE);
   const Closed closed(UNIVERSE);
@@ -457,29 +657,37 @@ bool universe_requires_every_carrier_extent_member() {
   if (!universe_query_keeps_record(rational, true) ||
       !universe_query_keeps_record(integer, true) ||
       !universe_query_keeps_record(closed, true) ||
-      !universe_query_keeps_record(nonempty, true))
+      !universe_query_keeps_record(nonempty, true)) {
     return false;
+  }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   const int incoming = std::fegetround();
+
   struct Restore {
     int mode;
+
     ~Restore() {
       std::fesetround(mode);
     }
   } restore{incoming};
-  if (incoming == -1 || std::fesetround(FE_UPWARD) != 0)
+
+  if (incoming == -1 || std::fesetround(FE_UPWARD) != 0) {
     return false;
+  }
 #if PPL_SUPPORTED_FLOAT
-  if (!floating_carrier_extent_membership<float>())
+  if (!floating_carrier_extent_membership<float>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  if (!floating_carrier_extent_membership<double>())
+  if (!floating_carrier_extent_membership<double>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  if (!floating_carrier_extent_membership<long double>())
+  if (!floating_carrier_extent_membership<long double>()) {
     return false;
+  }
 #endif
   return std::fegetround() == FE_UPWARD;
 #else
@@ -488,8 +696,16 @@ bool universe_requires_every_carrier_extent_member() {
 }
 
 } // namespace
-int main() {
-#define RUN_CASE(name) do { if(!name()) {std::cerr<<#name<<" failed\n";return 1;} } while(false)
+
+int
+main() {
+#define RUN_CASE(name)                                                       \
+  do {                                                                       \
+    if (!name()) {                                                           \
+      std::cerr << #name << " failed\n";                                     \
+      return 1;                                                              \
+    }                                                                        \
+  } while (false)
   RUN_CASE(construction_copy_and_assignment);
   RUN_CASE(endpoint_references_and_constraints);
   RUN_CASE(classifications);

@@ -27,8 +27,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 // Compile the optional startup verifier inside this Init replacement when
 // its C99 backend is available. Respect an explicit user setting.
-#if PPL_CAN_CONTROL_FPU && defined(PPL_fpu_c99_inlines_hh) \
-  && defined(PPL_HAVE_FENV_H) && !defined(PPL_ARM_CAN_CONTROL_FPU)
+#if PPL_CAN_CONTROL_FPU && defined(PPL_fpu_c99_inlines_hh) &&                \
+  defined(PPL_HAVE_FENV_H) && !defined(PPL_ARM_CAN_CONTROL_FPU)
 #include <fenv.h>
 #if defined(FE_DOWNWARD) && defined(FE_UPWARD)
 #define PPL_ARM_CAN_CONTROL_FPU 1
@@ -38,9 +38,11 @@ site: http://bugseng.com/products/ppl/ . */
 
 #if PPL_CAN_CONTROL_FPU
 namespace Parma_Polyhedra_Library {
+
 namespace Initialization_Test {
 
 namespace {
+
 PPL_TLS bool failure_armed;
 PPL_TLS bool failure_injected;
 PPL_TLS fpu_rounding_direction_type preceding_direction;
@@ -65,12 +67,10 @@ initialize_rounding() {
   // Use the configured backend, including its real initialization checks.
   fpu_initialize_control_functions();
   if (fail) {
-    const auto changed_direction
-      = round_fpu_dir(preceding_direction == round_fpu_dir(ROUND_UP)
-                      ? ROUND_DOWN : ROUND_UP);
+    const auto changed_direction = round_fpu_dir(
+      preceding_direction == round_fpu_dir(ROUND_UP) ? ROUND_DOWN : ROUND_UP);
     fpu_set_rounding_direction(changed_direction);
-    failure_injected
-      = fpu_get_rounding_direction() != preceding_direction;
+    failure_injected = fpu_get_rounding_direction() != preceding_direction;
     throw std::logic_error("injected failure after native FPU setup");
   }
 }
@@ -80,7 +80,8 @@ initialize_rounding() {
 
 // The native FPU header has already been parsed: redirect only Init.cc's
 // call site, leaving every native inline definition unchanged.
-#define fpu_initialize_control_functions Initialization_Test::initialize_rounding
+#define fpu_initialize_control_functions                                     \
+  Initialization_Test::initialize_rounding
 #include "../src/Init.cc"
 #undef fpu_initialize_control_functions
 #else

@@ -19,41 +19,50 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+
 namespace {
+
 /*! @verifies PPL-SPEC-000923 */
 bool
 exact_variable_difference_coefficients() {
-  for (dimension_type a : {0U, 2U, 7U, 65U})
+  for (dimension_type a : {0U, 2U, 7U, 65U}) {
     for (dimension_type b : {0U, 2U, 7U, 65U}) {
       const Linear_Form<rt_r_oc> difference =
-          Parma_Polyhedra_Library::operator-
-          <rt_r_oc>(Variable(a), Variable(b));
+        Parma_Polyhedra_Library::operator-
+        <rt_r_oc>(Variable(a), Variable(b));
       if (!difference.OK() ||
-          difference.space_dimension() != std::max(a, b) + 1)
+          difference.space_dimension() != std::max(a, b) + 1) {
         return false;
+      }
       for (dimension_type i = 0; i != difference.space_dimension(); ++i) {
         const int expected = (i == a ? 1 : 0) - (i == b ? 1 : 0);
         if (difference.coefficient(Variable(i)).lower() != expected ||
-            difference.coefficient(Variable(i)).upper() != expected)
+            difference.coefficient(Variable(i)).upper() != expected) {
           return false;
+        }
       }
       if (difference.inhomogeneous_term().lower() != 0 ||
-          difference.inhomogeneous_term().upper() != 0)
+          difference.inhomogeneous_term().upper() != 0) {
         return false;
+      }
     }
+  }
   return true;
 }
+
 /*! @verifies PPL-SPEC-000923 */
 bool
 unsigned_interval_contains_negative_unit() {
   using I = Interval<unsigned int, Rational_Interval_Info>;
   const auto difference =
-      Parma_Polyhedra_Library::operator- <I>(Variable(0), Variable(2));
-  return difference.OK() && difference.coefficient(Variable(2)).contains(-1) &&
+    Parma_Polyhedra_Library::operator- <I>(Variable(0), Variable(2));
+  return difference.OK() &&
+         difference.coefficient(Variable(2)).contains(-1) &&
          difference.coefficient(Variable(0)).contains(1);
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(exact_variable_difference_coefficients);
-  DO_TEST(unsigned_interval_contains_negative_unit);
+DO_TEST(exact_variable_difference_coefficients);
+DO_TEST(unsigned_interval_contains_negative_unit);
 END_MAIN

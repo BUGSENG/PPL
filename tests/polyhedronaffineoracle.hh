@@ -20,20 +20,26 @@ site: http://bugseng.com/products/ppl/ . */
 
 #ifndef PPL_TEST_POLYHEDRON_AFFINE_ORACLE_HH
 #define PPL_TEST_POLYHEDRON_AFFINE_ORACLE_HH 1
+
 #include "boxaffinetransferoracle.hh"
+
 namespace Polyhedron_Affine_Oracle {
+
 using namespace Box_Affine_Oracle;
+
 inline Coefficient
 coefficient(const mpz_class& n) {
   Coefficient result;
   assign_r(result, n, ROUND_NOT_NEEDED);
   return result;
 }
+
 inline Constraint
 halfspace(const Halfspace& h, unsigned n, unsigned offset) {
   mpz_class scale = h.b.get_den();
-  for (const auto& a : h.a)
+  for (const auto& a : h.a) {
     mpz_lcm(scale.get_mpz_t(), scale.get_mpz_t(), a.get_den_mpz_t());
+  }
   const mpq_class b = h.b * scale;
   Linear_Expression e(coefficient(b.get_num()));
   e.set_space_dimension(n);
@@ -43,6 +49,7 @@ halfspace(const Halfspace& h, unsigned n, unsigned offset) {
   }
   return h.strict ? e > 0 : e >= 0;
 }
+
 inline std::vector<Halfspace>
 bounds(const Product& p, unsigned full, unsigned offset) {
   std::vector<Halfspace> hs;
@@ -61,63 +68,80 @@ bounds(const Product& p, unsigned full, unsigned offset) {
   }
   return hs;
 }
+
 inline bool
 closed(const Product& p) {
-  for (const Axis& a : p.axes)
+  for (const Axis& a : p.axes) {
     if ((!a.lower_infinite && a.lower_open) ||
-        (!a.upper_infinite && a.upper_open))
+        (!a.upper_infinite && a.upper_open)) {
       return false;
+    }
+  }
   return true;
 }
+
 template <class P>
 P
 value(const Product& p, unsigned history = 0) {
   const unsigned n = unsigned(p.axes.size());
   P result(n, empty(p) ? EMPTY : UNIVERSE);
-  if (!empty(p))
-    for (const auto& h : bounds(p, n, 0))
+  if (!empty(p)) {
+    for (const auto& h : bounds(p, n, 0)) {
       result.add_constraint(halfspace(h, n, 0));
+    }
+  }
   if (history == 1) {
     result.minimized_constraints();
     result.minimized_generators();
   }
-  if (history == 2)
+  if (history == 2) {
     result = P(result.generators());
+  }
   return result;
 }
+
 template <class P>
 P
-project(const Product& p, const std::vector<Linear>& relation, bool backward) {
+project(const Product& p, const std::vector<Linear>& relation,
+        bool backward) {
   const unsigned n = unsigned(p.axes.size());
-  if (empty(p))
+  if (empty(p)) {
     return P(n, EMPTY);
+  }
   std::vector<Halfspace> hs = bounds(p, 2 * n, backward ? n : 0);
   for (const auto& c : relation) {
-    Halfspace h{std::vector<mpq_class>(2 * n), mpq_class(c.b), c.relation == 2};
-    for (unsigned j = 0; j < 2 * n; ++j)
+    Halfspace h{std::vector<mpq_class>(2 * n), mpq_class(c.b),
+                c.relation == 2};
+    for (unsigned j = 0; j < 2 * n; ++j) {
       h.a[j] = -c.a[j];
+    }
     hs.push_back(h);
     if (c.relation == 0) {
-      for (auto& a : h.a)
+      for (auto& a : h.a) {
         a = -a;
+      }
       h.b = -h.b;
       hs.push_back(h);
     }
   }
-  for (unsigned j = 0; j < n; ++j)
+  for (unsigned j = 0; j < n; ++j) {
     hs = eliminate(hs, backward ? n + j : j);
+  }
   P result(n);
-  for (const auto& h : hs)
+  for (const auto& h : hs) {
     result.add_constraint(halfspace(h, n, backward ? 0 : n));
+  }
   return result;
 }
+
 inline std::vector<Linear>
 compact_expressions(unsigned n) {
   const auto all = expressions(n);
   std::vector<Linear> out;
-  for (unsigned i : {0U, 1U, 3U, unsigned(all.size() - 1)})
+  for (unsigned i : {0U, 1U, 3U, unsigned(all.size() - 1)}) {
     out.push_back(all[i]);
+  }
   return out;
 }
 } // namespace Polyhedron_Affine_Oracle
-#endif
+#endif // !defined(PPL_TEST_POLYHEDRON_AFFINE_ORACLE_HH)

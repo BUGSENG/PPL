@@ -29,73 +29,139 @@ site: http://bugseng.com/products/ppl/ . */
 #ifdef PPL_THREAD_SAFE
 #include <atomic>
 #endif // defined(PPL_THREAD_SAFE)
-namespace PPL=Parma_Polyhedra_Library;
+namespace PPL = Parma_Polyhedra_Library;
+
 namespace {
-volatile std::sig_atomic_t callbacks=0;
-void callback(){callbacks=1;}
-struct Flag{int priority()const noexcept{return 1;}};
-/*! @verifies PPL-SPEC-000871 Uses the installed platform-conditional watchdog interface.
-    @verifies PPL-SPEC-000872 Constructs/cancels public volatile and atomic flag forms without notification.
-    @verifies PPL-SPEC-000873 Constructs/cancels the public function form without notification.
+
+volatile std::sig_atomic_t callbacks = 0;
+
+void
+callback() {
+  callbacks = 1;
+}
+
+struct Flag {
+  int
+  priority() const noexcept {
+    return 1;
+  }
+};
+
+/*! @verifies PPL-SPEC-000871 Uses the installed platform-conditional watchdog
+   interface.
+    @verifies PPL-SPEC-000872 Constructs/cancels public volatile and atomic
+   flag forms without notification.
+    @verifies PPL-SPEC-000873 Constructs/cancels the public function form
+   without notification.
     @verifies PPL-SPEC-000874 Checks public duration failure channels.
-    @verifies PPL-SPEC-000875 Checks unavailable copy/move operations in the timer-capable interface.
-    @verifies PPL-SPEC-000879 Exercises supported positive-lifetime cancellation.
-    @verifies PPL-SPEC-000881 Uses a signal-safe function and serial owner lifetimes.
+    @verifies PPL-SPEC-000875 Checks unavailable copy/move operations in the
+   timer-capable interface.
+    @verifies PPL-SPEC-000879 Exercises supported positive-lifetime
+   cancellation.
+    @verifies PPL-SPEC-000881 Uses a signal-safe function and serial owner
+   lifetimes.
 */
-bool installed_watchdog_interface(){
-  Flag flag;const Flag* volatile holder=nullptr;
+bool
+installed_watchdog_interface() {
+  Flag flag;
+  const Flag* volatile holder = nullptr;
 #ifdef PPL_THREAD_SAFE
-  struct Atomic_Flag {} atomic_flag;
+  struct Atomic_Flag {
+  } atomic_flag;
+
   std::atomic<const Atomic_Flag*> atomic_holder(nullptr);
 #endif // defined(PPL_THREAD_SAFE)
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION &&                    \
+  PPL_HAVE_PTHREAD_SIGMASK
   static_assert(!std::is_copy_constructible<PPL::Watchdog>::value);
   static_assert(!std::is_move_constructible<PPL::Watchdog>::value);
   static_assert(!std::is_copy_assignable<PPL::Watchdog>::value);
   static_assert(!std::is_move_assignable<PPL::Watchdog>::value);
   static_assert(std::is_nothrow_destructible<PPL::Watchdog>::value);
-  for(long duration:{0L,-1L}){
-    bool caught=false;
-    try{PPL::Watchdog invalid(duration,callback);}catch(const std::invalid_argument&){caught=true;}
-    if(!caught||callbacks||holder)return false;
-    caught=false;
-    try{PPL::Watchdog invalid(duration,holder,flag);}catch(const std::invalid_argument&){caught=true;}
-    if(!caught||callbacks||holder)return false;
+  for (long duration : {0L, -1L}) {
+    bool caught = false;
+    try {
+      PPL::Watchdog invalid(duration, callback);
+    } catch (const std::invalid_argument&) {
+      caught = true;
+    }
+    if (!caught || callbacks || holder) {
+      return false;
+    }
+    caught = false;
+    try {
+      PPL::Watchdog invalid(duration, holder, flag);
+    } catch (const std::invalid_argument&) {
+      caught = true;
+    }
+    if (!caught || callbacks || holder) {
+      return false;
+    }
 #ifdef PPL_THREAD_SAFE
-    caught=false;
-    try { PPL::Watchdog invalid(duration,atomic_holder,atomic_flag); }
-    catch(const std::invalid_argument&) { caught=true; }
-    if(!caught||atomic_holder.load()!=nullptr)return false;
+    caught = false;
+    try {
+      PPL::Watchdog invalid(duration, atomic_holder, atomic_flag);
+    } catch (const std::invalid_argument&) {
+      caught = true;
+    }
+    if (!caught || atomic_holder.load() != nullptr) {
+      return false;
+    }
 #endif // defined(PPL_THREAD_SAFE)
   }
 #ifdef PPL_THREAD_SAFE
-  { PPL::Watchdog atomic(60000,atomic_holder,atomic_flag); }
-  if(atomic_holder.load()!=nullptr)return false;
+  {
+    PPL::Watchdog atomic(60000, atomic_holder, atomic_flag);
+  }
+  if (atomic_holder.load() != nullptr) {
+    return false;
+  }
 #endif // defined(PPL_THREAD_SAFE)
-  {PPL::Watchdog first(60000,callback);PPL::Watchdog second(60001,holder,flag);}
-  return !callbacks&&!holder;
+  {
+    PPL::Watchdog first(60000, callback);
+    PPL::Watchdog second(60001, holder, flag);
+  }
+  return !callbacks && !holder;
 #else
-  bool function=false,flag_form=false;
-  try{PPL::Watchdog invalid(1,callback);}catch(const std::logic_error&){function=true;}
-  try{PPL::Watchdog invalid(1,holder,flag);}catch(const std::logic_error&){flag_form=true;}
+  bool function = false, flag_form = false;
+  try {
+    PPL::Watchdog invalid(1, callback);
+  } catch (const std::logic_error&) {
+    function = true;
+  }
+  try {
+    PPL::Watchdog invalid(1, holder, flag);
+  } catch (const std::logic_error&) {
+    flag_form = true;
+  }
 #ifdef PPL_THREAD_SAFE
-  bool atomic_form=false;
-  try { PPL::Watchdog invalid(1,atomic_holder,atomic_flag); }
-  catch(const std::logic_error&) { atomic_form=true; }
-  if(!atomic_form||atomic_holder.load()!=nullptr)return false;
+  bool atomic_form = false;
+  try {
+    PPL::Watchdog invalid(1, atomic_holder, atomic_flag);
+  } catch (const std::logic_error&) {
+    atomic_form = true;
+  }
+  if (!atomic_form || atomic_holder.load() != nullptr) {
+    return false;
+  }
 #endif // defined(PPL_THREAD_SAFE)
-  return function&&flag_form&&!callbacks&&!holder;
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+  return function && flag_form && !callbacks && !holder;
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION &&
+       // PPL_HAVE_PTHREAD_SIGMASK
 }
-}
-int main(){
+} // namespace
+
+int
+main() {
 #ifdef PPL_WATCHDOG_MANUAL_INITIALIZATION
   PPL::initialize();
 #endif // defined(PPL_WATCHDOG_MANUAL_INITIALIZATION)
-  const bool result=installed_watchdog_interface();
+  const bool result = installed_watchdog_interface();
 #ifdef PPL_WATCHDOG_MANUAL_INITIALIZATION
   PPL::finalize();
 #endif // defined(PPL_WATCHDOG_MANUAL_INITIALIZATION)
-  if(!result)std::cerr<<"Installed watchdog interface failed.\n";
-  return result?0:1;
+  if (!result) {
+    std::cerr << "Installed watchdog interface failed.\n";
+  }
+  return result ? 0 : 1;
 }

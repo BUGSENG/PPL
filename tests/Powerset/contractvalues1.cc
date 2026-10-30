@@ -20,9 +20,12 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <sstream>
+
 namespace {
+
 const Variable x(0), y(1);
 using Set = Pointset_Powerset<NNC_Polyhedron>;
+
 NNC_Polyhedron
 interval(int lower, int upper) {
   NNC_Polyhedron p(1);
@@ -30,6 +33,7 @@ interval(int lower, int upper) {
   p.add_constraint(x <= upper);
   return p;
 }
+
 /*! Exact base conversion retains union; inexact conversion removes stale
  * reduction.
  * @verifies PPL-SPEC-001396
@@ -41,8 +45,9 @@ cross_base_values() {
   closed.omega_reduce();
   Set nnc(closed), assigned(0);
   assigned = closed;
-  if (!nnc.geometrically_equals(assigned) || nnc.space_dimension() != 1)
+  if (!nnc.geometrically_equals(assigned) || nnc.space_dimension() != 1) {
     return false;
+  }
   Grid first(1), second(1);
   first.add_congruence((x %= 0) / 2);
   second.add_congruence((x %= 1) / 2);
@@ -53,6 +58,7 @@ cross_base_values() {
   hulls.omega_reduce();
   return hulls.size() == 1 && hulls.is_universe() && closed.size() == 2;
 }
+
 template <class Base>
 bool
 converted_product() {
@@ -66,6 +72,7 @@ converted_product() {
   expected.add_constraint(y == 1);
   return actual == Pointset_Powerset<Base>(Base(expected));
 }
+
 /*! Both product components contribute to conversion into every simple base
  * family.
  * @verifies PPL-SPEC-001397
@@ -78,6 +85,7 @@ product_conversion() {
          converted_product<BD_Shape<mpq_class>>() &&
          converted_product<Octagonal_Shape<mpq_class>>();
 }
+
 /*! Projection frees the selected coordinate in every disjunct.
  * @verifies PPL-SPEC-001409
  */
@@ -96,6 +104,7 @@ cylindrification() {
   return one.geometrically_equals(Set(expected)) &&
          many.geometrically_equals(one);
 }
+
 /*! Wrapping and integer restriction preserve literal admitted outcomes.
  * @verifies PPL-SPEC-001425
  */
@@ -107,8 +116,9 @@ integer_restriction_and_wrapping() {
   expected.add_constraint(x >= 0);
   expected.add_constraint(x <= 255);
   // Each base disjunct is convexified; the wrap therefore fills the gap.
-  if (!s.geometrically_equals(Set(expected)))
+  if (!s.geometrically_equals(Set(expected))) {
     return false;
+  }
   NNC_Polyhedron fractional(2);
   fractional.add_constraint(2 * x >= 1);
   fractional.add_constraint(2 * x <= 5);
@@ -122,6 +132,7 @@ integer_restriction_and_wrapping() {
   wanted.add_constraint(2 * y == 1);
   return selected.geometrically_equals(Set(wanted)) && all.is_empty();
 }
+
 /*! Exact merging closes adjacent pieces but retains a genuine hole.
  * @verifies PPL-SPEC-001426
  */
@@ -137,13 +148,14 @@ pairwise_exact_reduction() {
   return s.size() == 2 && s.geometrically_equals(expected) &&
          retained.size() == 3;
 }
+
 /*! Stored nonreduced decomposition and dimension round-trip as a value.
  * @verifies PPL-SPEC-001431
  * @verifies PPL-SPEC-001432
  */
 bool
 persistence_and_hash() {
-  for (dimension_type n : {0U, 1U, 3U})
+  for (dimension_type n : {0U, 1U, 3U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       Set source(n, kind), loaded(2);
       std::ostringstream out;
@@ -151,9 +163,11 @@ persistence_and_hash() {
       std::istringstream in(out.str());
       if (!loaded.ascii_load(in) || loaded.space_dimension() != n ||
           !loaded.geometrically_equals(source) ||
-          loaded.hash_code() != source.hash_code())
+          loaded.hash_code() != source.hash_code()) {
         return false;
+      }
     }
+  }
   Set source(interval(0, 1));
   source.add_disjunct(interval(0, 1));
   source.add_disjunct(NNC_Polyhedron(1, EMPTY));
@@ -162,12 +176,15 @@ persistence_and_hash() {
   std::istringstream in(out.str());
   Set loaded(0);
   if (!loaded.ascii_load(in) || loaded.size() != 3 ||
-      !loaded.geometrically_equals(source))
+      !loaded.geometrically_equals(source)) {
     return false;
+  }
   return loaded.OK() && loaded.total_memory_in_bytes() ==
-                            sizeof(loaded) + loaded.external_memory_in_bytes();
+                          sizeof(loaded) + loaded.external_memory_in_bytes();
 }
-/*! Malformed powerset extents and mismatching disjunct dimensions are rejected.
+
+/*! Malformed powerset extents and mismatching disjunct dimensions are
+ * rejected.
  * @verifies PPL-SPEC-001431
  */
 bool
@@ -178,15 +195,17 @@ malformed_representations() {
        {std::string("size -1\nspace_dim 1\n"),
         std::string("size 1\nspace_dim -1\n"),
         std::string("size 1\nspace_dim 2\n"),
-        std::string("size 0\nspace_dim ") + std::to_string(not_a_dimension()) +
-            "\n"}) {
+        std::string("size 0\nspace_dim ") +
+          std::to_string(not_a_dimension()) + "\n"}) {
     Set loaded(0);
     std::istringstream input(prefix + component.str());
-    if (loaded.ascii_load(input))
+    if (loaded.ascii_load(input)) {
       return false;
+    }
   }
   return true;
 }
+
 /*! Every token is required, while a complete representation leaves trailing
  * input.
  * @verifies PPL-SPEC-001431
@@ -201,15 +220,18 @@ token_boundaries() {
   const std::string valid = output.str();
   for (std::string::size_type i = 0; i < valid.size(); ++i) {
     if (valid[i] == ' ' || valid[i] == '\n' || valid[i] == '\t' ||
-        valid[i] == '\r')
+        valid[i] == '\r') {
       continue;
+    }
     if (i != 0 && valid[i - 1] != ' ' && valid[i - 1] != '\n' &&
-        valid[i - 1] != '\t' && valid[i - 1] != '\r')
+        valid[i - 1] != '\t' && valid[i - 1] != '\r') {
       continue;
+    }
     Value destination(0);
     std::istringstream truncated(valid.substr(0, i));
-    if (destination.ascii_load(truncated))
+    if (destination.ascii_load(truncated)) {
       return false;
+    }
   }
   Value destination(0);
   std::istringstream complete(valid + " sentinel");
@@ -218,6 +240,7 @@ token_boundaries() {
          bool(complete >> sentinel) && sentinel == "sentinel";
 }
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(cross_base_values);
 DO_TEST(product_conversion);

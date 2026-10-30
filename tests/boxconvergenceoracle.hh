@@ -19,104 +19,209 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #ifndef PPL_TEST_BOX_CONVERGENCE_ORACLE_HH
 #define PPL_TEST_BOX_CONVERGENCE_ORACLE_HH 1
+
 #include "boxsetoracle.hh"
 #include <sstream>
+
 namespace Box_Convergence_Oracle {
+
 using namespace Box_Set_Oracle;
-inline bool subset(const Product& a, const Product& b) {
-  return empty(a) || (!empty(b) && same(intersect(a,b),a));
+
+inline bool
+subset(const Product& a, const Product& b) {
+  return empty(a) || (!empty(b) && same(intersect(a, b), a));
 }
-inline Product widening(const Product& current, const Product& previous,
-                        const std::vector<mpq_class>& thresholds) {
-  if (empty(previous)) return current;
-  Product result=current;
-  for (std::size_t i=0;i<result.axes.size();++i) {
-    Axis& r=result.axes[i]; const Axis& p=previous.axes[i];
-    if (!r.lower_infinite && p.lower>r.lower) {
-      bool found=false; mpq_class selected;
-      for (const auto& t:thresholds)
-        if (t<=r.lower && (!found || selected<t)) {selected=t;found=true;}
-      if (found) r.lower=selected; else r.lower_infinite=true;
+
+inline Product
+widening(const Product& current, const Product& previous,
+         const std::vector<mpq_class>& thresholds) {
+  if (empty(previous)) {
+    return current;
+  }
+  Product result = current;
+  for (std::size_t i = 0; i < result.axes.size(); ++i) {
+    Axis& r = result.axes[i];
+    const Axis& p = previous.axes[i];
+    if (!r.lower_infinite && p.lower > r.lower) {
+      bool found = false;
+      mpq_class selected;
+      for (const auto& t : thresholds) {
+        if (t <= r.lower && (!found || selected < t)) {
+          selected = t;
+          found = true;
+        }
+      }
+      if (found) {
+        r.lower = selected;
+      } else {
+        r.lower_infinite = true;
+      }
     }
-    if (!r.upper_infinite && p.upper<r.upper) {
-      bool found=false; mpq_class selected;
-      for (const auto& t:thresholds)
-        if (r.upper<=t && (!found || t<selected)) {selected=t;found=true;}
-      if (found) r.upper=selected; else r.upper_infinite=true;
+    if (!r.upper_infinite && p.upper < r.upper) {
+      bool found = false;
+      mpq_class selected;
+      for (const auto& t : thresholds) {
+        if (r.upper <= t && (!found || t < selected)) {
+          selected = t;
+          found = true;
+        }
+      }
+      if (found) {
+        r.upper = selected;
+      } else {
+        r.upper_infinite = true;
+      }
     }
   }
   return result;
 }
-inline const std::vector<mpq_class>& defaults() {
-  static const std::vector<mpq_class> values={-2,-1,0,1,2}; return values;
+
+inline const std::vector<mpq_class>&
+defaults() {
+  static const std::vector<mpq_class> values = {-2, -1, 0, 1, 2};
+  return values;
 }
-inline Product delayed(const Product& current,const Product& previous,
-                       unsigned& tokens) {
-  const Product next=widening(current,previous,defaults());
-  if (tokens==0) return next;
-  if (!same(next,current)) --tokens;
+
+inline Product
+delayed(const Product& current, const Product& previous, unsigned& tokens) {
+  const Product next = widening(current, previous, defaults());
+  if (tokens == 0) {
+    return next;
+  }
+  if (!same(next, current)) {
+    --tokens;
+  }
   return current;
 }
-inline Product narrowing(const Product& current,const Product& previous) {
-  if (empty(current)) return current;
-  Product result=current;
-  for (std::size_t i=0;i<result.axes.size();++i) {
-    Axis& r=result.axes[i];const Axis& p=previous.axes[i];
-    if (!p.lower_infinite) {r.lower_infinite=false;r.lower=p.lower;r.lower_open=p.lower_open;}
-    if (!p.upper_infinite) {r.upper_infinite=false;r.upper=p.upper;r.upper_open=p.upper_open;}
+
+inline Product
+narrowing(const Product& current, const Product& previous) {
+  if (empty(current)) {
+    return current;
   }
-  return result;
-}
-struct Row {std::vector<int> a; int b; bool equality;};
-inline Constraint_System constraints(unsigned dimension,const std::vector<Row>& rows) {
-  Constraint_System result;result.set_space_dimension(dimension);
-  for (const auto& row:rows) {
-    Linear_Expression expression(row.b);
-    for (unsigned i=0;i<row.a.size();++i) if(row.a[i]) expression+=row.a[i]*Variable(i);
-    result.insert(row.equality ? expression==0 : expression>=0);
-  }
-  return result;
-}
-inline Product limiting(const Product& entry,const std::vector<Row>& rows) {
-  Product result{std::vector<Axis>(entry.axes.size()),false};
-  for (const auto& row:rows) {
-    unsigned count=0,coordinate=0;
-    for(unsigned i=0;i<row.a.size();++i) if(row.a[i]) {++count;coordinate=i;}
-    if(count!=1) continue;
-    const Axis range=affine_range(entry,row.a,row.b);
-    const bool all=row.equality
-      ? !range.lower_infinite&&!range.upper_infinite&&range.lower==0&&range.upper==0
-      : !range.lower_infinite&&range.lower>=0;
-    if (!all) continue;
-    const mpq_class boundary=-mpq_class(row.b)/row.a[coordinate];
-    Axis selected;
-    if(row.equality || row.a[coordinate]>0) {selected.lower_infinite=false;selected.lower=boundary;selected.lower_open=false;}
-    if(row.equality || row.a[coordinate]<0) {selected.upper_infinite=false;selected.upper=boundary;selected.upper_open=false;}
-    result.axes[coordinate]=intersect(result.axes[coordinate],selected);
-  }
-  return result;
-}
-inline Product limited(const Product& current,const Product& previous,
-                       const std::vector<Row>& rows,unsigned& tokens) {
-  if (empty(current)||empty(previous)||current.axes.empty()) return current;
-  return intersect(delayed(current,previous,tokens),limiting(current,rows));
-}
-inline std::vector<Row> limits(unsigned n) {
-  std::vector<Row> result;
-  for(unsigned j=0;j<n;++j) {
-    for(int b:{-3,-1,0,1,3}) for(int a:{-2,-1,1,2}) {
-      Row row{std::vector<int>(n),b,false};row.a[j]=a;result.push_back(row);
+  Product result = current;
+  for (std::size_t i = 0; i < result.axes.size(); ++i) {
+    Axis& r = result.axes[i];
+    const Axis& p = previous.axes[i];
+    if (!p.lower_infinite) {
+      r.lower_infinite = false;
+      r.lower = p.lower;
+      r.lower_open = p.lower_open;
     }
-    Row equation{std::vector<int>(n),0,true};equation.a[j]=2;result.push_back(equation);
+    if (!p.upper_infinite) {
+      r.upper_infinite = false;
+      r.upper = p.upper;
+      r.upper_open = p.upper_open;
+    }
   }
-  result.push_back({std::vector<int>(n),1,false});
-  result.push_back({std::vector<int>(n),-1,false});
-  if(n>1) {Row relational{std::vector<int>(n),-1,false};relational.a[0]=1;relational.a[n-1]=-2;result.push_back(relational);}
   return result;
 }
-template<typename T>std::string record(const T& value) {std::ostringstream stream;value.ascii_dump(stream);return stream.str();}
+
+struct Row {
+  std::vector<int> a;
+  int b;
+  bool equality;
+};
+
+inline Constraint_System
+constraints(unsigned dimension, const std::vector<Row>& rows) {
+  Constraint_System result;
+  result.set_space_dimension(dimension);
+  for (const auto& row : rows) {
+    Linear_Expression expression(row.b);
+    for (unsigned i = 0; i < row.a.size(); ++i) {
+      if (row.a[i]) {
+        expression += row.a[i] * Variable(i);
+      }
+    }
+    result.insert(row.equality ? expression == 0 : expression >= 0);
+  }
+  return result;
 }
-#endif
+
+inline Product
+limiting(const Product& entry, const std::vector<Row>& rows) {
+  Product result{std::vector<Axis>(entry.axes.size()), false};
+  for (const auto& row : rows) {
+    unsigned count = 0, coordinate = 0;
+    for (unsigned i = 0; i < row.a.size(); ++i) {
+      if (row.a[i]) {
+        ++count;
+        coordinate = i;
+      }
+    }
+    if (count != 1) {
+      continue;
+    }
+    const Axis range = affine_range(entry, row.a, row.b);
+    const bool all = row.equality
+                       ? !range.lower_infinite && !range.upper_infinite &&
+                           range.lower == 0 && range.upper == 0
+                       : !range.lower_infinite && range.lower >= 0;
+    if (!all) {
+      continue;
+    }
+    const mpq_class boundary = -mpq_class(row.b) / row.a[coordinate];
+    Axis selected;
+    if (row.equality || row.a[coordinate] > 0) {
+      selected.lower_infinite = false;
+      selected.lower = boundary;
+      selected.lower_open = false;
+    }
+    if (row.equality || row.a[coordinate] < 0) {
+      selected.upper_infinite = false;
+      selected.upper = boundary;
+      selected.upper_open = false;
+    }
+    result.axes[coordinate] = intersect(result.axes[coordinate], selected);
+  }
+  return result;
+}
+
+inline Product
+limited(const Product& current, const Product& previous,
+        const std::vector<Row>& rows, unsigned& tokens) {
+  if (empty(current) || empty(previous) || current.axes.empty()) {
+    return current;
+  }
+  return intersect(delayed(current, previous, tokens),
+                   limiting(current, rows));
+}
+
+inline std::vector<Row>
+limits(unsigned n) {
+  std::vector<Row> result;
+  for (unsigned j = 0; j < n; ++j) {
+    for (int b : {-3, -1, 0, 1, 3}) {
+      for (int a : {-2, -1, 1, 2}) {
+        Row row{std::vector<int>(n), b, false};
+        row.a[j] = a;
+        result.push_back(row);
+      }
+    }
+    Row equation{std::vector<int>(n), 0, true};
+    equation.a[j] = 2;
+    result.push_back(equation);
+  }
+  result.push_back({std::vector<int>(n), 1, false});
+  result.push_back({std::vector<int>(n), -1, false});
+  if (n > 1) {
+    Row relational{std::vector<int>(n), -1, false};
+    relational.a[0] = 1;
+    relational.a[n - 1] = -2;
+    result.push_back(relational);
+  }
+  return result;
+}
+
+template <typename T>
+std::string
+record(const T& value) {
+  std::ostringstream stream;
+  value.ascii_dump(stream);
+  return stream.str();
+}
+} // namespace Box_Convergence_Oracle
+#endif // !defined(PPL_TEST_BOX_CONVERGENCE_ORACLE_HH)

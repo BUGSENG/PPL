@@ -30,14 +30,18 @@ namespace PPL = Parma_Polyhedra_Library;
 
 bool
 has_expected_pairs(const PPL::Partial_Function& f) {
-  if (f.has_empty_codomain() || f.max_in_codomain() != 2)
+  if (f.has_empty_codomain() || f.max_in_codomain() != 2) {
     return false;
+  }
   for (PPL::dimension_type index = 0; index != 28; ++index) {
     PPL::dimension_type image = 99;
     const bool mapped = index == 0 || index == 26;
-    const PPL::dimension_type expected = index == 0 ? 2 : index == 26 ? 0 : 99;
-    if (f.maps(index, image) != mapped || image != expected)
+    const PPL::dimension_type expected = index == 0    ? 2
+                                         : index == 26 ? 0
+                                                       : 99;
+    if (f.maps(index, image) != mapped || image != expected) {
       return false;
+    }
   }
   PPL::dimension_type image = 99;
   return !f.maps(PPL::not_a_dimension(), image) && image == 99;
@@ -46,14 +50,14 @@ has_expected_pairs(const PPL::Partial_Function& f) {
 bool
 is_empty(const PPL::Partial_Function& f) {
   PPL::dimension_type image = 99;
-  if (!f.has_empty_codomain() || f.maps(0, image)
-      || f.maps(26, image) || f.maps(PPL::not_a_dimension(), image) || image != 99)
-    return false;
-  try {
-    (void) f.max_in_codomain();
+  if (!f.has_empty_codomain() || f.maps(0, image) || f.maps(26, image) ||
+      f.maps(PPL::not_a_dimension(), image) || image != 99) {
     return false;
   }
-  catch (const std::runtime_error&) {
+  try {
+    (void)f.max_in_codomain();
+    return false;
+  } catch (const std::runtime_error&) {
     return true;
   }
 }
@@ -67,50 +71,61 @@ is_empty(const PPL::Partial_Function& f) {
   @verifies PPL-SPEC-000004 Checks exact and absent lookups.
   @verifies PPL-SPEC-000005 Checks empty and nonempty codomain queries.
   @verifies PPL-SPEC-000006 Checks the maximum and its empty-map exception.
-  @verifies PPL-SPEC-000007 Checks copying, assignment and independent storage.
-  @verifies PPL-SPEC-000008 Checks linkage and output of the non-inline print member.
+  @verifies PPL-SPEC-000007 Checks copying, assignment and independent
+  storage.
+  @verifies PPL-SPEC-000008 Checks linkage and output of the non-inline print
+  member.
   @verifies PPL-SPEC-000009 Checks move construction and source reuse.
-  @verifies PPL-SPEC-000010 Checks move assignment and returned target identity.
+  @verifies PPL-SPEC-000010 Checks move assignment and returned target
+  identity.
 */
 bool
 partial_function_installed_interface() {
   const PPL::Partial_Function empty;
-  if (!is_empty(empty))
+  if (!is_empty(empty)) {
     return false;
+  }
   std::ostringstream empty_output;
   empty.print(empty_output);
-  if (empty_output.str() != "empty\n")
+  if (empty_output.str() != "empty\n") {
     return false;
+  }
 
   PPL::Partial_Function original;
   original.insert(26, 0);
   original.insert(0, 2);
-  if (!has_expected_pairs(original))
+  if (!has_expected_pairs(original)) {
     return false;
+  }
   PPL::Partial_Function copied(original);
   PPL::Partial_Function assigned;
   assigned.insert(7, 4);
-  if (&(assigned = original) != &assigned
-      || !has_expected_pairs(copied) || !has_expected_pairs(assigned))
+  if (&(assigned = original) != &assigned || !has_expected_pairs(copied) ||
+      !has_expected_pairs(assigned)) {
     return false;
+  }
   original.insert(1, 3);
-  if (original.max_in_codomain() != 3
-      || !has_expected_pairs(copied) || !has_expected_pairs(assigned))
+  if (original.max_in_codomain() != 3 || !has_expected_pairs(copied) ||
+      !has_expected_pairs(assigned)) {
     return false;
+  }
 
   PPL::Partial_Function moved(std::move(copied));
-  if (!is_empty(copied) || !has_expected_pairs(moved))
+  if (!is_empty(copied) || !has_expected_pairs(moved)) {
     return false;
+  }
   PPL::Partial_Function move_assigned;
   move_assigned.insert(7, 4);
-  if (&(move_assigned = std::move(moved)) != &move_assigned
-      || !is_empty(moved) || !has_expected_pairs(move_assigned))
+  if (&(move_assigned = std::move(moved)) != &move_assigned ||
+      !is_empty(moved) || !has_expected_pairs(move_assigned)) {
     return false;
+  }
   copied.insert(3, 4);
   moved.insert(4, 5);
-  if (copied.max_in_codomain() != 4 || moved.max_in_codomain() != 5
-      || !has_expected_pairs(assigned) || !has_expected_pairs(move_assigned))
+  if (copied.max_in_codomain() != 4 || moved.max_in_codomain() != 5 ||
+      !has_expected_pairs(assigned) || !has_expected_pairs(move_assigned)) {
     return false;
+  }
 
   std::ostringstream pairs;
   move_assigned.print(pairs);
@@ -124,8 +139,7 @@ main() {
   try {
     Parma_Polyhedra_Library::Init init;
     return partial_function_installed_interface() ? 0 : 1;
-  }
-  catch (const std::exception& failure) {
+  } catch (const std::exception& failure) {
     std::cerr << failure.what() << '\n';
     return 1;
   }

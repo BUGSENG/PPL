@@ -34,37 +34,47 @@ using namespace Parma_Polyhedra_Library;
 namespace {
 
 template <typename Policy>
-constexpr bool no_defaults() {
-  return !requires { Policy::ROUND_DEFAULT_CONSTRUCTOR; }
-    && !requires { Policy::ROUND_DEFAULT_OPERATOR; }
-    && !requires { Policy::ROUND_DEFAULT_FUNCTION; }
-    && !requires { Policy::ROUND_DEFAULT_INPUT; }
-    && !requires { Policy::ROUND_DEFAULT_OUTPUT; };
+constexpr bool
+no_defaults() {
+  return !requires { Policy::ROUND_DEFAULT_CONSTRUCTOR; } && !requires {
+    Policy::ROUND_DEFAULT_OPERATOR;
+  } && !requires { Policy::ROUND_DEFAULT_FUNCTION; } && !requires {
+    Policy::ROUND_DEFAULT_INPUT;
+  } && !requires { Policy::ROUND_DEFAULT_OUTPUT; };
 }
 
 template <typename Policy>
-constexpr bool has_output_default() {
+constexpr bool
+has_output_default() {
   return requires { Policy::ROUND_DEFAULT_OUTPUT; };
 }
 
 template <typename Policy>
-constexpr bool native_defaults() {
-  return Policy::ROUND_DEFAULT_CONSTRUCTOR == ROUND_NATIVE
-    && Policy::ROUND_DEFAULT_OPERATOR == ROUND_NATIVE
-    && Policy::ROUND_DEFAULT_FUNCTION == ROUND_NATIVE
-    && Policy::ROUND_DEFAULT_INPUT == ROUND_NATIVE
-    && Policy::ROUND_DEFAULT_OUTPUT == ROUND_NATIVE;
+constexpr bool
+native_defaults() {
+  return Policy::ROUND_DEFAULT_CONSTRUCTOR == ROUND_NATIVE &&
+         Policy::ROUND_DEFAULT_OPERATOR == ROUND_NATIVE &&
+         Policy::ROUND_DEFAULT_FUNCTION == ROUND_NATIVE &&
+         Policy::ROUND_DEFAULT_INPUT == ROUND_NATIVE &&
+         Policy::ROUND_DEFAULT_OUTPUT == ROUND_NATIVE;
 }
 
 template <typename Policy>
-constexpr bool no_invalid_operation_checks() {
-  return !Policy::check_inf_add_inf && !Policy::check_inf_sub_inf
-    && !Policy::check_inf_mul_zero && !Policy::check_div_zero
-    && !Policy::check_inf_div_inf && !Policy::check_inf_mod
-    && !Policy::check_sqrt_neg;
+constexpr bool
+no_invalid_operation_checks() {
+  return !Policy::check_inf_add_inf && !Policy::check_inf_sub_inf &&
+         !Policy::check_inf_mul_zero && !Policy::check_div_zero &&
+         !Policy::check_inf_div_inf && !Policy::check_inf_mod &&
+         !Policy::check_sqrt_neg;
 }
 
-enum class Exception { None, Domain, Overflow, Logic, Other };
+enum class Exception {
+  None,
+  Domain,
+  Overflow,
+  Logic,
+  Other
+};
 
 struct Outcome {
   Result value;
@@ -103,97 +113,126 @@ const Outcome outcomes[] = {
 };
 
 template <typename Policy>
-Exception handled(Result value) {
-  try { Policy::handle_result(value); }
-  catch (const std::domain_error&) { return Exception::Domain; }
-  catch (const std::overflow_error&) { return Exception::Overflow; }
-  catch (const std::logic_error&) { return Exception::Logic; }
-  catch (...) { return Exception::Other; }
+Exception
+handled(Result value) {
+  try {
+    Policy::handle_result(value);
+  } catch (const std::domain_error&) {
+    return Exception::Domain;
+  } catch (const std::overflow_error&) {
+    return Exception::Overflow;
+  } catch (const std::logic_error&) {
+    return Exception::Logic;
+  } catch (...) {
+    return Exception::Other;
+  }
   return Exception::None;
 }
 
 template <typename T>
-bool transparent_type() {
+bool
+transparent_type() {
   using Policy = Checked_Number_Transparent_Policy<T>;
-  if (Policy::check_overflow || !no_invalid_operation_checks<Policy>()
-      || bool(Policy::has_nan) != std::numeric_limits<T>::has_quiet_NaN
-      || bool(Policy::has_infinity) != std::numeric_limits<T>::has_infinity
-      || !Policy::convertible || Policy::check_fpu_inexact
-      || Policy::check_fpu_nan_result || !native_defaults<Policy>())
+  if (Policy::check_overflow || !no_invalid_operation_checks<Policy>() ||
+      bool(Policy::has_nan) != std::numeric_limits<T>::has_quiet_NaN ||
+      bool(Policy::has_infinity) != std::numeric_limits<T>::has_infinity ||
+      !Policy::convertible || Policy::check_fpu_inexact ||
+      Policy::check_fpu_nan_result || !native_defaults<Policy>()) {
     return false;
-  for (const Outcome& item : outcomes)
-    if (handled<Policy>(item.value) != Exception::None
-        || handled<Policy>(item.value | V_UNREPRESENTABLE) != Exception::None)
+  }
+  for (const Outcome& item : outcomes) {
+    if (handled<Policy>(item.value) != Exception::None ||
+        handled<Policy>(item.value | V_UNREPRESENTABLE) != Exception::None) {
       return false;
+    }
+  }
   return true;
 }
 
 template <typename T>
-bool overflow_traits() {
+bool
+overflow_traits() {
   using Policy = Check_Overflow_Policy<T>;
   static_assert(no_defaults<Policy>());
   static_assert(!requires { Policy::handle_result(V_EQ); });
-  if (!Policy::check_overflow || !no_invalid_operation_checks<Policy>()
-      || bool(Policy::has_nan) != std::numeric_limits<T>::has_quiet_NaN
-      || bool(Policy::has_infinity) != std::numeric_limits<T>::has_infinity
-      || !Policy::convertible || !Policy::check_fpu_inexact
-      || !Policy::check_fpu_nan_result)
+  if (!Policy::check_overflow || !no_invalid_operation_checks<Policy>() ||
+      bool(Policy::has_nan) != std::numeric_limits<T>::has_quiet_NaN ||
+      bool(Policy::has_infinity) != std::numeric_limits<T>::has_infinity ||
+      !Policy::convertible || !Policy::check_fpu_inexact ||
+      !Policy::check_fpu_nan_result) {
     return false;
+  }
   return true;
 }
 
 template <typename T>
-bool overflow_type() {
+bool
+overflow_type() {
   using Policy = Check_Overflow_Policy<T>;
-  if (!overflow_traits<T>())
+  if (!overflow_traits<T>()) {
     return false;
+  }
   Checked_Number<T, Policy> value;
-  if (value.raw_value() != T(0)
-      || assign_r(value, static_cast<signed char>(7), ROUND_UP) != V_EQ
-      || value.raw_value() != T(7))
+  if (value.raw_value() != T(0) ||
+      assign_r(value, static_cast<signed char>(7), ROUND_UP) != V_EQ ||
+      value.raw_value() != T(7)) {
     return false;
+  }
   const Checked_Number<T, Policy> copy(value);
   return copy.raw_value() == T(7);
 }
 
 template <typename Function>
-bool scalar_types(Function function) {
-  if (!function.template operator()<char>()
-      || !function.template operator()<signed char>()
-      || !function.template operator()<unsigned char>()
-      || !function.template operator()<short>()
-      || !function.template operator()<unsigned short>()
-      || !function.template operator()<int>()
-      || !function.template operator()<unsigned int>()
-      || !function.template operator()<long>()
-      || !function.template operator()<unsigned long>()
-      || !function.template operator()<long long>()
-      || !function.template operator()<unsigned long long>()
-      || !function.template operator()<mpz_class>()
-      || !function.template operator()<mpq_class>())
+bool
+scalar_types(Function function) {
+  if (!function.template operator()<char>() ||
+      !function.template operator()<signed char>() ||
+      !function.template operator()<unsigned char>() ||
+      !function.template operator()<short>() ||
+      !function.template operator()<unsigned short>() ||
+      !function.template operator()<int>() ||
+      !function.template operator()<unsigned int>() ||
+      !function.template operator()<long>() ||
+      !function.template operator()<unsigned long>() ||
+      !function.template operator()<long long>() ||
+      !function.template operator()<unsigned long long>() ||
+      !function.template operator()<mpz_class>() ||
+      !function.template operator()<mpq_class>()) {
     return false;
+  }
 #if PPL_SUPPORTED_FLOAT
-  if (!function.template operator()<float>()) return false;
+  if (!function.template operator()<float>()) {
+    return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  if (!function.template operator()<double>()) return false;
+  if (!function.template operator()<double>()) {
+    return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  if (!function.template operator()<long double>()) return false;
+  if (!function.template operator()<long double>()) {
+    return false;
+  }
 #endif
   return true;
 }
 
 /*! @verifies PPL-SPEC-000552 Checks the transparent policy's capabilities,
     defaults, no-op handler and valid finite convenience interfaces. */
-bool transparent_policy() {
-  if (!scalar_types([]<typename T>() { return transparent_type<T>(); }))
+bool
+transparent_policy() {
+  if (!scalar_types([]<typename T>() {
+        return transparent_type<T>();
+      })) {
     return false;
+  }
 #if defined(__SIZEOF_INT128__)
-  if constexpr (std::numeric_limits<__int128_t>::is_specialized
-                && std::numeric_limits<__uint128_t>::is_specialized) {
-    if (!transparent_type<__int128_t>() || !transparent_type<__uint128_t>())
+  if constexpr (std::numeric_limits<__int128_t>::is_specialized &&
+                std::numeric_limits<__uint128_t>::is_specialized) {
+    if (!transparent_type<__int128_t>() || !transparent_type<__uint128_t>()) {
       return false;
+    }
   }
 #endif
   using Number = Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
@@ -202,54 +241,67 @@ bool transparent_policy() {
   Number product(first * second);
   Number quotient(first / second);
   neg_assign(sum, sum);
-  if (int(sum) != -9 || int(product) != 14 || int(quotient) != 3)
+  if (int(sum) != -9 || int(product) != 14 || int(quotient) != 3) {
     return false;
+  }
   std::istringstream input_stream("11!");
   input_stream >> sum;
   std::ostringstream output_stream;
   output_stream << sum;
-  return !input_stream.fail() && int(sum) == 11 && output_stream.str() == "11";
+  return !input_stream.fail() && int(sum) == 11 &&
+         output_stream.str() == "11";
 }
 
 /*! @verifies PPL-SPEC-000553 Checks all overflow-policy traits and the
     result-returning interface without defaults or a handler. */
-bool overflow_policy() {
-  if (!scalar_types([]<typename T>() { return overflow_type<T>(); }))
+bool
+overflow_policy() {
+  if (!scalar_types([]<typename T>() {
+        return overflow_type<T>();
+      })) {
     return false;
+  }
 #if defined(__SIZEOF_INT128__)
-  if constexpr (std::numeric_limits<__int128_t>::is_specialized
-                && std::numeric_limits<__uint128_t>::is_specialized) {
-    if (!overflow_traits<__int128_t>() || !overflow_traits<__uint128_t>())
+  if constexpr (std::numeric_limits<__int128_t>::is_specialized &&
+                std::numeric_limits<__uint128_t>::is_specialized) {
+    if (!overflow_traits<__int128_t>() || !overflow_traits<__uint128_t>()) {
       return false;
+    }
   }
 #endif
   Checked_Number<signed char, Check_Overflow_Policy<signed char>> value;
-  const mpz_class above = mpz_class(std::numeric_limits<signed char>::max()) + 1;
-  const mpz_class below = mpz_class(std::numeric_limits<signed char>::min()) - 1;
-  return assign_r(value, above, ROUND_UP)
-      == (V_LT_PLUS_INFINITY | V_UNREPRESENTABLE)
-    && assign_r(value, below, ROUND_DOWN)
-      == (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE);
+  const mpz_class above =
+    mpz_class(std::numeric_limits<signed char>::max()) + 1;
+  const mpz_class below =
+    mpz_class(std::numeric_limits<signed char>::min()) - 1;
+  return assign_r(value, above, ROUND_UP) ==
+           (V_LT_PLUS_INFINITY | V_UNREPRESENTABLE) &&
+         assign_r(value, below, ROUND_DOWN) ==
+           (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE);
 }
 
 template <typename Policy>
-constexpr bool extended_members() {
-  return !requires { Policy::convertible; } && no_defaults<Policy>()
-    && Policy::check_overflow && Policy::has_nan && Policy::has_infinity
-    && Policy::check_fpu_inexact && Policy::check_fpu_nan_result
-    && no_invalid_operation_checks<Policy>();
+constexpr bool
+extended_members() {
+  return !requires { Policy::convertible; } && no_defaults<Policy>() &&
+         Policy::check_overflow && Policy::has_nan && Policy::has_infinity &&
+         Policy::check_fpu_inexact && Policy::check_fpu_nan_result &&
+         no_invalid_operation_checks<Policy>();
 }
 
 /*! @verifies PPL-SPEC-000554 Checks extended-policy capabilities and
     NaN-only handler dispatch for every named outcome and flag variant. */
-bool extended_policy() {
+bool
+extended_policy() {
   static_assert(extended_members<Extended_Number_Policy>());
   for (const Outcome& item : outcomes) {
-    const Exception expected = item.nan_class ? item.category : Exception::None;
-    if (handled<Extended_Number_Policy>(item.value) != expected
-        || handled<Extended_Number_Policy>(item.value | V_UNREPRESENTABLE)
-           != expected)
+    const Exception expected =
+      item.nan_class ? item.category : Exception::None;
+    if (handled<Extended_Number_Policy>(item.value) != expected ||
+        handled<Extended_Number_Policy>(item.value | V_UNREPRESENTABLE) !=
+          expected) {
       return false;
+    }
   }
   Checked_Number<int, Extended_Number_Policy> value(7, ROUND_UP);
   return value.raw_value() == 7;
@@ -258,25 +310,28 @@ bool extended_policy() {
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
 /*! @verifies PPL-SPEC-000555 Checks bounded-profile traits and defaults,
     and the checked-only handler's overflow-or-NaN decision. */
-bool bounded_coefficient_policy() {
+bool
+bounded_coefficient_policy() {
   using Policy = Bounded_Integer_Coefficient_Policy;
-  if (!Policy::check_overflow || !Policy::convertible
-      || !Policy::check_fpu_nan_result || Policy::has_nan
-      || Policy::has_infinity || Policy::check_fpu_inexact
-      || !no_invalid_operation_checks<Policy>() || !native_defaults<Policy>())
+  if (!Policy::check_overflow || !Policy::convertible ||
+      !Policy::check_fpu_nan_result || Policy::has_nan ||
+      Policy::has_infinity || Policy::check_fpu_inexact ||
+      !no_invalid_operation_checks<Policy>() || !native_defaults<Policy>()) {
     return false;
+  }
 #ifdef PPL_CHECKED_INTEGERS
   for (const Outcome& item : outcomes) {
-    const Exception expected = item.nan_class || item.overflow
-      ? item.category : Exception::None;
-    const bool infinity_class = item.value == V_EQ_MINUS_INFINITY
-      || item.value == V_EQ_PLUS_INFINITY || item.value == V_GT_MINUS_INFINITY
-      || item.value == V_LT_PLUS_INFINITY;
-    const Exception flagged_expected = item.nan_class || infinity_class
-      ? item.category : Exception::None;
-    if (handled<Policy>(item.value) != expected
-        || handled<Policy>(item.value | V_UNREPRESENTABLE) != flagged_expected)
+    const Exception expected =
+      item.nan_class || item.overflow ? item.category : Exception::None;
+    const bool infinity_class =
+      item.value == V_EQ_MINUS_INFINITY || item.value == V_EQ_PLUS_INFINITY ||
+      item.value == V_GT_MINUS_INFINITY || item.value == V_LT_PLUS_INFINITY;
+    const Exception flagged_expected =
+      item.nan_class || infinity_class ? item.category : Exception::None;
+    if (handled<Policy>(item.value) != expected ||
+        handled<Policy>(item.value | V_UNREPRESENTABLE) != flagged_expected) {
       return false;
+    }
   }
 #endif
   return true;
@@ -287,9 +342,14 @@ struct Handler_Only_Policy : Check_Overflow_Policy<int> {
   inline static unsigned calls = 0;
   inline static Result last = V_EMPTY;
   inline static bool reject = false;
-  static void handle_result(Result value) {
-    ++calls; last = value;
-    if (reject) throw std::runtime_error("policy result");
+
+  static void
+  handle_result(Result value) {
+    ++calls;
+    last = value;
+    if (reject) {
+      throw std::runtime_error("policy result");
+    }
   }
 };
 
@@ -307,7 +367,8 @@ struct Rational_Input_Policy {
 
 /*! @verifies PPL-SPEC-000551 Checks minimal and handler-only policies,
     operation-specific defaults, handler call counts and thrown results. */
-bool operation_capabilities() {
+bool
+operation_capabilities() {
   static_assert(no_defaults<Handler_Only_Policy>());
   static_assert(!has_output_default<Observed_Policy>());
   using Explicit = Checked_Number<int, Handler_Only_Policy>;
@@ -315,58 +376,75 @@ bool operation_capabilities() {
   Handler_Only_Policy::reject = false;
   const mpq_class fraction(7, 2);
   Explicit explicit_direction(fraction, ROUND_DOWN);
-  if (explicit_direction.raw_value() != 3 || Handler_Only_Policy::calls != 1
-      || Handler_Only_Policy::last != V_GT)
+  if (explicit_direction.raw_value() != 3 ||
+      Handler_Only_Policy::calls != 1 || Handler_Only_Policy::last != V_GT) {
     return false;
+  }
   const Explicit copy(explicit_direction);
   explicit_direction = copy;
-  if (assign_r(explicit_direction, 7, ROUND_UP) != V_EQ
-      || explicit_direction.raw_value() != 7 || Handler_Only_Policy::calls != 1)
+  if (assign_r(explicit_direction, 7, ROUND_UP) != V_EQ ||
+      explicit_direction.raw_value() != 7 ||
+      Handler_Only_Policy::calls != 1) {
     return false;
+  }
   using Number = Checked_Number<int, Observed_Policy>;
   Handler_Only_Policy::calls = 0;
   Number constructed(fraction);
-  if (constructed.raw_value() != 4 || Handler_Only_Policy::calls != 1
-      || Handler_Only_Policy::last != V_LT)
+  if (constructed.raw_value() != 4 || Handler_Only_Policy::calls != 1 ||
+      Handler_Only_Policy::last != V_LT) {
     return false;
+  }
   Number seven, two, output;
-  seven.raw_value() = 7; two.raw_value() = 2;
+  seven.raw_value() = 7;
+  two.raw_value() = 2;
   output = seven / two;
-  if (output.raw_value() != 3 || Handler_Only_Policy::calls != 2
-      || Handler_Only_Policy::last != V_GT)
+  if (output.raw_value() != 3 || Handler_Only_Policy::calls != 2 ||
+      Handler_Only_Policy::last != V_GT) {
     return false;
+  }
   div_2exp_assign(output, seven, 1);
-  if (output.raw_value() != 4 || Handler_Only_Policy::calls != 3
-      || Handler_Only_Policy::last != V_LT)
+  if (output.raw_value() != 4 || Handler_Only_Policy::calls != 3 ||
+      Handler_Only_Policy::last != V_LT) {
     return false;
+  }
   std::istringstream input_stream("7/2!");
   input_stream >> output;
-  if (output.raw_value() != 3 || Handler_Only_Policy::calls != 4
-      || Handler_Only_Policy::last != V_GT)
+  if (output.raw_value() != 3 || Handler_Only_Policy::calls != 4 ||
+      Handler_Only_Policy::last != V_GT) {
     return false;
+  }
   std::ostringstream output_stream;
   output_stream << output;
-  if (output_stream.str() != "3" || Handler_Only_Policy::calls != 5
-      || Handler_Only_Policy::last != V_EQ)
+  if (output_stream.str() != "3" || Handler_Only_Policy::calls != 5 ||
+      Handler_Only_Policy::last != V_EQ) {
     return false;
+  }
   Handler_Only_Policy::reject = true;
   bool caught = false;
-  try { Explicit rejected(7, ROUND_UP); }
-  catch (const std::runtime_error&) { caught = true; }
+  try {
+    Explicit rejected(7, ROUND_UP);
+  } catch (const std::runtime_error&) {
+    caught = true;
+  }
   Handler_Only_Policy::reject = false;
-  if (!caught || Handler_Only_Policy::calls != 6)
+  if (!caught || Handler_Only_Policy::calls != 6) {
     return false;
+  }
   Checked_Number<mpq_class, Rational_Input_Policy> rational;
   std::istringstream rational_stream("7/2!");
-  return input(rational, rational_stream, ROUND_UP) == V_EQ
-    && rational.raw_value() == fraction;
+  return input(rational, rational_stream, ROUND_UP) == V_EQ &&
+         rational.raw_value() == fraction;
 }
 
-struct Test { const char* name; bool (*function)(); };
+struct Test {
+  const char* name;
+  bool (*function)();
+};
 
 } // namespace
 
-int main() {
+int
+main() {
   const Test tests[] = {
     {"transparent_policy", transparent_policy},
     {"overflow_policy", overflow_policy},
@@ -379,11 +457,14 @@ int main() {
   const int original = std::fegetround();
   bool passed = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
-    if (std::fesetround(mode) != 0) return 1;
+    if (std::fesetround(mode) != 0) {
+      return 1;
+    }
     for (const Test& test : tests) {
       bool result = false;
-      try { result = test.function(); }
-      catch (const std::exception& error) {
+      try {
+        result = test.function();
+      } catch (const std::exception& error) {
         std::cerr << test.name << ": " << error.what() << '\n';
       }
       if (!result || std::fegetround() != mode) {
@@ -392,6 +473,8 @@ int main() {
       }
     }
   }
-  if (std::fesetround(original) != 0) return 1;
+  if (std::fesetround(original) != 0) {
+    return 1;
+  }
   return passed ? 0 : 1;
 }

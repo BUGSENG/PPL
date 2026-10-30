@@ -21,7 +21,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "fpu_gradual_underflow.hh"
 
-extern "C" int ppl_test_gradual_underflow(void);
+extern "C" int
+ppl_test_gradual_underflow(void);
 
 extern "C" int
 ppl_test_gradual_underflow(void) {

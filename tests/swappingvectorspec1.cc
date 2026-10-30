@@ -31,359 +31,701 @@ site: http://bugseng.com/products/ppl/ . */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+
 struct Element_Failure {};
+
 // Count actual owned payloads, including those acquired before a constructor
 // body throws and before Owned::live can be incremented.
 long live_payloads = 0;
-int* make_payload(int value) {
+
+int*
+make_payload(int value) {
   int* const p = new int(value);
   ++live_payloads;
   return p;
 }
+
 struct Payload_Delete {
-  void operator()(int* p) const noexcept {
+  void
+  operator()(int* p) const noexcept {
     if (p != nullptr) {
       --live_payloads;
       delete p;
     }
   }
 };
+
 using Payload = std::unique_ptr<int, Payload_Delete>;
+
 struct Owned {
   Payload payload;
-  static long live,copies,assignments,moves;
-  static long fail_default,fail_copy,fail_assignment;
-  static void check(long& countdown) {
-    if(countdown>=0&&countdown--==0)throw Element_Failure{};
-  }
-  Owned():payload(make_payload(0)) {check(fail_default);++live;}
-  explicit Owned(int value):payload(make_payload(value)){++live;}
-  Owned(const Owned& other):payload(make_payload(other.value())) {
-    check(fail_copy);++copies;++live;
-  }
-  Owned(Owned&& other)noexcept:payload(std::move(other.payload)){++moves;++live;}
-  Owned& operator=(const Owned& other) {
-    check(fail_assignment);
-    if(this!=&other) {
-      Payload replacement(make_payload(other.value()));payload.swap(replacement);
+  static long live, copies, assignments, moves;
+  static long fail_default, fail_copy, fail_assignment;
+
+  static void
+  check(long& countdown) {
+    if (countdown >= 0 && countdown-- == 0) {
+      throw Element_Failure{};
     }
-    ++assignments;return *this;
   }
-  Owned& operator=(Owned&& other)noexcept {
-    if(this!=&other)payload=std::move(other.payload);
-    ++moves;return *this;
+
+  Owned() : payload(make_payload(0)) {
+    check(fail_default);
+    ++live;
   }
-  ~Owned(){--live;}
-  int value()const{return payload?*payload:0;}
-  memory_size_type external_memory_in_bytes()const{return payload?sizeof(int):0;}
+
+  explicit Owned(int value) : payload(make_payload(value)) {
+    ++live;
+  }
+
+  Owned(const Owned& other) : payload(make_payload(other.value())) {
+    check(fail_copy);
+    ++copies;
+    ++live;
+  }
+
+  Owned(Owned&& other) noexcept : payload(std::move(other.payload)) {
+    ++moves;
+    ++live;
+  }
+
+  Owned&
+  operator=(const Owned& other) {
+    check(fail_assignment);
+    if (this != &other) {
+      Payload replacement(make_payload(other.value()));
+      payload.swap(replacement);
+    }
+    ++assignments;
+    return *this;
+  }
+
+  Owned&
+  operator=(Owned&& other) noexcept {
+    if (this != &other) {
+      payload = std::move(other.payload);
+    }
+    ++moves;
+    return *this;
+  }
+
+  ~Owned() {
+    --live;
+  }
+
+  int
+  value() const {
+    return payload ? *payload : 0;
+  }
+
+  memory_size_type
+  external_memory_in_bytes() const {
+    return payload ? sizeof(int) : 0;
+  }
 };
-long Owned::live=0,Owned::copies=0,Owned::assignments=0,Owned::moves=0;
-long Owned::fail_default=-1,Owned::fail_copy=-1,Owned::fail_assignment=-1;
-void swap(Owned& x,Owned& y)noexcept{x.payload.swap(y.payload);}
-using Rows=Swapping_Vector<Owned>;
-std::vector<int> values(const Rows& rows) {
-  std::vector<int> result;
-  for(const auto& row:rows)result.push_back(row.value());
-  return result;
-}
-std::vector<const void*> owners(const Rows& rows) {
-  std::vector<const void*> result;
-  for(const auto& row:rows)result.push_back(row.payload.get());
-  return result;
-}
-void fill(Rows& rows) {
-  for(dimension_type i=0;i<rows.size();++i)*rows[i].payload=int(i)*7-11;
-}
-bool matches(const Rows& rows,const std::vector<int>& expected) {
-  if(rows.size()!=expected.size()||rows.empty()!=expected.empty()||rows.capacity()<rows.size()
-      ||rows.end()-rows.begin()!=std::ptrdiff_t(expected.size()))return false;
-  memory_size_type payload=0;
-  for(dimension_type i=0;i<rows.size();++i) {
-    if(!rows[i].payload||rows[i].value()!=expected[i]
-        ||(rows.begin()+i)->value()!=expected[i])return false;
-    payload+=rows[i].external_memory_in_bytes();
-  }
-  if(!rows.empty()&&(&rows.back()!=&rows[rows.size()-1]||rows.back().value()!=expected.back()))return false;
-  return rows.external_memory_in_bytes()==rows.capacity()*sizeof(Owned)+payload;
+
+long Owned::live = 0, Owned::copies = 0, Owned::assignments = 0,
+     Owned::moves = 0;
+long Owned::fail_default = -1, Owned::fail_copy = -1,
+     Owned::fail_assignment = -1;
+
+void
+swap(Owned& x, Owned& y) noexcept {
+  x.payload.swap(y.payload);
 }
 
-/*! @verifies PPL-SPEC-000581 Checks exact owned sequences without element-independent initialization stages.
-    @verifies PPL-SPEC-000582 Checks empty, value-initialized and independently filled construction.
-    @verifies PPL-SPEC-000584 Checks extents, borrowed views and complete random-access iterator ranges.
-    @verifies PPL-SPEC-000591 Checks allocated capacity plus every live element payload.
-*/
-bool construction_views_and_accounting() {
-  Rows empty;
-  if(!matches(empty,{})||empty.max_num_rows()<100)return false;
-  for(dimension_type count:{dimension_type(0),dimension_type(1),dimension_type(3),dimension_type(19)}) {
-    Rows defaults(count);
-    if(!matches(defaults,std::vector<int>(count,0)))return false;
-    Owned source(31);Rows filled(count,source);
-    if(!matches(filled,std::vector<int>(count,31))||source.value()!=31)return false;
-    for(const Owned& row:filled)if(row.payload.get()==source.payload.get())return false;
-    fill(defaults);std::vector<int> expected;
-    for(dimension_type i=0;i<count;++i)expected.push_back(int(i)*7-11);
-    if(!matches(defaults,expected))return false;
-    const Rows& view=defaults;
-    for(dimension_type i=0;i<count;++i) {
-      if(&view[i]!=&defaults[i]||&*(view.begin()+i)!=&defaults[i])return false;
-      if((view.end()-(i+1))->value()!=expected[count-i-1])return false;
-      *defaults[i].payload+=3;expected[i]+=3;
+using Rows = Swapping_Vector<Owned>;
+
+std::vector<int>
+values(const Rows& rows) {
+  std::vector<int> result;
+  for (const auto& row : rows) {
+    result.push_back(row.value());
+  }
+  return result;
+}
+
+std::vector<const void*>
+owners(const Rows& rows) {
+  std::vector<const void*> result;
+  for (const auto& row : rows) {
+    result.push_back(row.payload.get());
+  }
+  return result;
+}
+
+void
+fill(Rows& rows) {
+  for (dimension_type i = 0; i < rows.size(); ++i) {
+    *rows[i].payload = int(i) * 7 - 11;
+  }
+}
+
+bool
+matches(const Rows& rows, const std::vector<int>& expected) {
+  if (rows.size() != expected.size() || rows.empty() != expected.empty() ||
+      rows.capacity() < rows.size() ||
+      rows.end() - rows.begin() != std::ptrdiff_t(expected.size())) {
+    return false;
+  }
+  memory_size_type payload = 0;
+  for (dimension_type i = 0; i < rows.size(); ++i) {
+    if (!rows[i].payload || rows[i].value() != expected[i] ||
+        (rows.begin() + i)->value() != expected[i]) {
+      return false;
     }
-    if(!matches(defaults,expected))return false;
+    payload += rows[i].external_memory_in_bytes();
+  }
+  if (!rows.empty() && (&rows.back() != &rows[rows.size() - 1] ||
+                        rows.back().value() != expected.back())) {
+    return false;
+  }
+  return rows.external_memory_in_bytes() ==
+         rows.capacity() * sizeof(Owned) + payload;
+}
+
+/*! @verifies PPL-SPEC-000581 Checks exact owned sequences without
+   element-independent initialization stages.
+    @verifies PPL-SPEC-000582 Checks empty, value-initialized and
+   independently filled construction.
+    @verifies PPL-SPEC-000584 Checks extents, borrowed views and complete
+   random-access iterator ranges.
+    @verifies PPL-SPEC-000591 Checks allocated capacity plus every live
+   element payload.
+*/
+bool
+construction_views_and_accounting() {
+  Rows empty;
+  if (!matches(empty, {}) || empty.max_num_rows() < 100) {
+    return false;
+  }
+  for (dimension_type count : {dimension_type(0), dimension_type(1),
+                               dimension_type(3), dimension_type(19)}) {
+    Rows defaults(count);
+    if (!matches(defaults, std::vector<int>(count, 0))) {
+      return false;
+    }
+    Owned source(31);
+    Rows filled(count, source);
+    if (!matches(filled, std::vector<int>(count, 31)) ||
+        source.value() != 31) {
+      return false;
+    }
+    for (const Owned& row : filled) {
+      if (row.payload.get() == source.payload.get()) {
+        return false;
+      }
+    }
+    fill(defaults);
+    std::vector<int> expected;
+    for (dimension_type i = 0; i < count; ++i) {
+      expected.push_back(int(i) * 7 - 11);
+    }
+    if (!matches(defaults, expected)) {
+      return false;
+    }
+    const Rows& view = defaults;
+    for (dimension_type i = 0; i < count; ++i) {
+      if (&view[i] != &defaults[i] || &*(view.begin() + i) != &defaults[i]) {
+        return false;
+      }
+      if ((view.end() - (i + 1))->value() != expected[count - i - 1]) {
+        return false;
+      }
+      *defaults[i].payload += 3;
+      expected[i] += 3;
+    }
+    if (!matches(defaults, expected)) {
+      return false;
+    }
   }
   Swapping_Vector<int> integers(5);
-  return std::all_of(integers.begin(),integers.end(),[](int value){return value==0;});
+  return std::all_of(integers.begin(), integers.end(), [](int value) {
+    return value == 0;
+  });
 }
 
-/*! @verifies PPL-SPEC-000583 Checks deep copies, source destruction, implicit moves and self-assignment reuse.
-    @verifies PPL-SPEC-000590 Checks complete owner/capacity exchanges and self-swaps without copies.
+/*! @verifies PPL-SPEC-000583 Checks deep copies, source destruction, implicit
+   moves and self-assignment reuse.
+    @verifies PPL-SPEC-000590 Checks complete owner/capacity exchanges and
+   self-swaps without copies.
 */
-bool copies_moves_and_owner_exchanges() {
-  for(dimension_type count:{dimension_type(0),dimension_type(1),dimension_type(7)}) {
-    Rows source(count);fill(source);const auto expected=values(source);
-    Rows copy(source),assigned(3);assigned=source;
-    Rows& same=assigned;
-    if(&(assigned=same)!=&assigned||!matches(copy,expected)||!matches(assigned,expected))return false;
-    for(dimension_type i=0;i<count;++i) {
-      if(copy[i].payload.get()==source[i].payload.get()
-          ||assigned[i].payload.get()==source[i].payload.get())return false;
-      *source[i].payload+=99;
+bool
+copies_moves_and_owner_exchanges() {
+  for (dimension_type count :
+       {dimension_type(0), dimension_type(1), dimension_type(7)}) {
+    Rows source(count);
+    fill(source);
+    const auto expected = values(source);
+    Rows copy(source), assigned(3);
+    assigned = source;
+    Rows& same = assigned;
+    if (&(assigned = same) != &assigned || !matches(copy, expected) ||
+        !matches(assigned, expected)) {
+      return false;
     }
-    if(!matches(copy,expected)||!matches(assigned,expected))return false;
-    Rows survivor;
-    {Rows local(copy);survivor=local;}
-    if(!matches(survivor,expected))return false;
-    const auto old_owners=owners(copy);
-    Rows moved(std::move(copy));
-    if(!matches(moved,expected)||owners(moved)!=old_owners)return false;
-    copy.clear();copy.resize(2);
-    if(!matches(copy,{0,0}))return false;
-    Rows target(11);target=std::move(moved);
-    if(!matches(target,expected)||owners(target)!=old_owners)return false;
-    moved.clear();moved.resize(1);
-    if(!matches(moved,{0}))return false;
-    Rows& self_move=target;target=std::move(self_move);
-    target.clear();target.resize(3);
-    if(!matches(target,{0,0,0}))return false;
-    Rows other(2);*other[0].payload=81;*other[1].payload=-7;
-    const auto left_capacity=target.capacity(),right_capacity=other.capacity();
-    const long before=Owned::copies+Owned::assignments;
-    target.m_swap(other);
-    if(!matches(target,{81,-7})||!matches(other,{0,0,0})
-        ||target.capacity()!=right_capacity||other.capacity()!=left_capacity)return false;
-    swap(target,other);target.m_swap(target);swap(other,other);
-    if(!matches(target,{0,0,0})||!matches(other,{81,-7})
-        ||Owned::copies+Owned::assignments!=before)return false;
-  }
-  return true;
-}
-
-/*! @verifies PPL-SPEC-000585 Checks no-op borrowing and swap-based relocation preserving owners without copies.
-    @verifies PPL-SPEC-000591 Checks memory accounting across spare capacity and relocation.
-*/
-bool reservation_preserves_values_and_owned_resources() {
-  Rows rows(7);fill(rows);const auto expected=values(rows);const auto addresses=owners(rows);
-  for(dimension_type request:{dimension_type(0),dimension_type(1),rows.capacity()}) {
-    const auto capacity=rows.capacity();const Owned* position=&rows[0];
-    rows.reserve(request);
-    if(rows.capacity()!=capacity||&rows[0]!=position||!matches(rows,expected)||owners(rows)!=addresses)return false;
-  }
-  for(unsigned step=0;step!=4;++step) {
-    const auto requested=rows.capacity()+3;
-    const auto copies=Owned::copies,assignments=Owned::assignments,moves=Owned::moves;
-    rows.reserve(requested);
-    if(rows.capacity()<requested||!matches(rows,expected)||owners(rows)!=addresses
-        ||Owned::copies!=copies||Owned::assignments!=assignments||Owned::moves!=moves)return false;
-  }
-  return true;
-}
-
-/*! @verifies PPL-SPEC-000586 Checks default/fill resize histories, retained prefixes and spare-capacity borrowed fills.
-    @verifies PPL-SPEC-000587 Checks independent append copies, spare-capacity aliases and pop suffixes.
-    @verifies PPL-SPEC-000590 Checks clear retains capacity and admits rebuilding.
-*/
-bool resizing_appending_and_reuse() {
-  Rows rows;std::vector<int> expected;
-  for(dimension_type count:{dimension_type(0),dimension_type(1),dimension_type(3),dimension_type(17),
-      dimension_type(2),dimension_type(23),dimension_type(0),dimension_type(9)}) {
-    rows.resize(count);expected.resize(count,0);
-    if(!matches(rows,expected))return false;
-    for(dimension_type i=0;i<count;++i){*rows[i].payload=int(i)-7;expected[i]=int(i)-7;}
-    Owned fill_value(51);
-    rows.resize(count+5,fill_value);expected.resize(count+5,51);
-    if(!matches(rows,expected)||fill_value.value()!=51)return false;
-    for(dimension_type i=count;i<count+5;++i)
-      if(rows[i].payload.get()==fill_value.payload.get())return false;
-  }
-  rows.clear();expected.clear();const auto retained=rows.capacity();
-  if(!matches(rows,{})||rows.capacity()!=retained)return false;
-  for(int i=0;i<67;++i) {
-    Owned source(i*3-17);rows.push_back(source);expected.push_back(source.value());
-    if(!matches(rows,expected)||rows.back().payload.get()==source.payload.get())return false;
-    *source.payload=99;
-    if(!matches(rows,expected))return false;
-  }
-  rows.reserve(rows.size()+17);
-  const int old=rows[1].value();const auto original_owner=rows[1].payload.get();
-  rows.push_back(rows[1]);expected.push_back(old);
-  if(!matches(rows,expected)||rows.back().payload.get()==original_owner)return false;
-  const auto previous=rows.size();rows.resize(previous+5,rows[1]);expected.resize(previous+5,old);
-  if(!matches(rows,expected))return false;
-  for(dimension_type i=previous;i<rows.size();++i)
-    if(rows[i].payload.get()==original_owner)return false;
-  while(!rows.empty()) {
-    const auto capacity=rows.capacity();rows.pop_back();expected.pop_back();
-    if(rows.capacity()!=capacity||!matches(rows,expected))return false;
-  }
-  return true;
-}
-
-/*! @verifies PPL-SPEC-000588 Checks each single erase, exact successor and ownership-preserving survivor shifts.
-    @verifies PPL-SPEC-000589 Checks every half-open range, empty/full erasure and returned continuation.
-*/
-bool every_erase_position_and_range() {
-  for(dimension_type count=0;count!=9;++count) {
-    for(dimension_type first=0;first<=count;++first)
-      for(dimension_type last=first;last<=count;++last) {
-        Rows rows(count);fill(rows);auto expected=values(rows);auto addresses=owners(rows);
-        const auto capacity=rows.capacity();const long copies=Owned::copies,assignments=Owned::assignments;
-        const auto result=rows.erase(rows.begin()+first,rows.begin()+last);
-        expected.erase(expected.begin()+first,expected.begin()+last);
-        addresses.erase(addresses.begin()+first,addresses.begin()+last);
-        if(result!=rows.begin()+first||!matches(rows,expected)||owners(rows)!=addresses
-            ||rows.capacity()!=capacity||Owned::copies!=copies||Owned::assignments!=assignments)return false;
+    for (dimension_type i = 0; i < count; ++i) {
+      if (copy[i].payload.get() == source[i].payload.get() ||
+          assigned[i].payload.get() == source[i].payload.get()) {
+        return false;
       }
-    for(dimension_type removed=0;removed<count;++removed) {
-      Rows rows(count);fill(rows);auto expected=values(rows);auto addresses=owners(rows);
-      const auto capacity=rows.capacity();const long copies=Owned::copies,assignments=Owned::assignments;
-      const auto result=rows.erase(rows.begin()+removed);
-      expected.erase(expected.begin()+removed);addresses.erase(addresses.begin()+removed);
-      if(result!=rows.begin()+removed||!matches(rows,expected)||owners(rows)!=addresses
-          ||rows.capacity()!=capacity||Owned::copies!=copies||Owned::assignments!=assignments)return false;
+      *source[i].payload += 99;
+    }
+    if (!matches(copy, expected) || !matches(assigned, expected)) {
+      return false;
+    }
+    Rows survivor;
+    {
+      Rows local(copy);
+      survivor = local;
+    }
+    if (!matches(survivor, expected)) {
+      return false;
+    }
+    const auto old_owners = owners(copy);
+    Rows moved(std::move(copy));
+    if (!matches(moved, expected) || owners(moved) != old_owners) {
+      return false;
+    }
+    copy.clear();
+    copy.resize(2);
+    if (!matches(copy, {0, 0})) {
+      return false;
+    }
+    Rows target(11);
+    target = std::move(moved);
+    if (!matches(target, expected) || owners(target) != old_owners) {
+      return false;
+    }
+    moved.clear();
+    moved.resize(1);
+    if (!matches(moved, {0})) {
+      return false;
+    }
+    Rows& self_move = target;
+    target = std::move(self_move);
+    target.clear();
+    target.resize(3);
+    if (!matches(target, {0, 0, 0})) {
+      return false;
+    }
+    Rows other(2);
+    *other[0].payload = 81;
+    *other[1].payload = -7;
+    const auto left_capacity = target.capacity(),
+               right_capacity = other.capacity();
+    const long before = Owned::copies + Owned::assignments;
+    target.m_swap(other);
+    if (!matches(target, {81, -7}) || !matches(other, {0, 0, 0}) ||
+        target.capacity() != right_capacity ||
+        other.capacity() != left_capacity) {
+      return false;
+    }
+    swap(target, other);
+    target.m_swap(target);
+    swap(other, other);
+    if (!matches(target, {0, 0, 0}) || !matches(other, {81, -7}) ||
+        Owned::copies + Owned::assignments != before) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000585 Checks no-op borrowing and swap-based relocation
+   preserving owners without copies.
+    @verifies PPL-SPEC-000591 Checks memory accounting across spare capacity
+   and relocation.
+*/
+bool
+reservation_preserves_values_and_owned_resources() {
+  Rows rows(7);
+  fill(rows);
+  const auto expected = values(rows);
+  const auto addresses = owners(rows);
+  for (dimension_type request :
+       {dimension_type(0), dimension_type(1), rows.capacity()}) {
+    const auto capacity = rows.capacity();
+    const Owned* position = &rows[0];
+    rows.reserve(request);
+    if (rows.capacity() != capacity || &rows[0] != position ||
+        !matches(rows, expected) || owners(rows) != addresses) {
+      return false;
+    }
+  }
+  for (unsigned step = 0; step != 4; ++step) {
+    const auto requested = rows.capacity() + 3;
+    const auto copies = Owned::copies, assignments = Owned::assignments,
+               moves = Owned::moves;
+    rows.reserve(requested);
+    if (rows.capacity() < requested || !matches(rows, expected) ||
+        owners(rows) != addresses || Owned::copies != copies ||
+        Owned::assignments != assignments || Owned::moves != moves) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000586 Checks default/fill resize histories, retained
+   prefixes and spare-capacity borrowed fills.
+    @verifies PPL-SPEC-000587 Checks independent append copies, spare-capacity
+   aliases and pop suffixes.
+    @verifies PPL-SPEC-000590 Checks clear retains capacity and admits
+   rebuilding.
+*/
+bool
+resizing_appending_and_reuse() {
+  Rows rows;
+  std::vector<int> expected;
+  for (dimension_type count :
+       {dimension_type(0), dimension_type(1), dimension_type(3),
+        dimension_type(17), dimension_type(2), dimension_type(23),
+        dimension_type(0), dimension_type(9)}) {
+    rows.resize(count);
+    expected.resize(count, 0);
+    if (!matches(rows, expected)) {
+      return false;
+    }
+    for (dimension_type i = 0; i < count; ++i) {
+      *rows[i].payload = int(i) - 7;
+      expected[i] = int(i) - 7;
+    }
+    Owned fill_value(51);
+    rows.resize(count + 5, fill_value);
+    expected.resize(count + 5, 51);
+    if (!matches(rows, expected) || fill_value.value() != 51) {
+      return false;
+    }
+    for (dimension_type i = count; i < count + 5; ++i) {
+      if (rows[i].payload.get() == fill_value.payload.get()) {
+        return false;
+      }
+    }
+  }
+  rows.clear();
+  expected.clear();
+  const auto retained = rows.capacity();
+  if (!matches(rows, {}) || rows.capacity() != retained) {
+    return false;
+  }
+  for (int i = 0; i < 67; ++i) {
+    Owned source(i * 3 - 17);
+    rows.push_back(source);
+    expected.push_back(source.value());
+    if (!matches(rows, expected) ||
+        rows.back().payload.get() == source.payload.get()) {
+      return false;
+    }
+    *source.payload = 99;
+    if (!matches(rows, expected)) {
+      return false;
+    }
+  }
+  rows.reserve(rows.size() + 17);
+  const int old = rows[1].value();
+  const auto original_owner = rows[1].payload.get();
+  rows.push_back(rows[1]);
+  expected.push_back(old);
+  if (!matches(rows, expected) ||
+      rows.back().payload.get() == original_owner) {
+    return false;
+  }
+  const auto previous = rows.size();
+  rows.resize(previous + 5, rows[1]);
+  expected.resize(previous + 5, old);
+  if (!matches(rows, expected)) {
+    return false;
+  }
+  for (dimension_type i = previous; i < rows.size(); ++i) {
+    if (rows[i].payload.get() == original_owner) {
+      return false;
+    }
+  }
+  while (!rows.empty()) {
+    const auto capacity = rows.capacity();
+    rows.pop_back();
+    expected.pop_back();
+    if (rows.capacity() != capacity || !matches(rows, expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000588 Checks each single erase, exact successor and
+   ownership-preserving survivor shifts.
+    @verifies PPL-SPEC-000589 Checks every half-open range, empty/full erasure
+   and returned continuation.
+*/
+bool
+every_erase_position_and_range() {
+  for (dimension_type count = 0; count != 9; ++count) {
+    for (dimension_type first = 0; first <= count; ++first) {
+      for (dimension_type last = first; last <= count; ++last) {
+        Rows rows(count);
+        fill(rows);
+        auto expected = values(rows);
+        auto addresses = owners(rows);
+        const auto capacity = rows.capacity();
+        const long copies = Owned::copies, assignments = Owned::assignments;
+        const auto result =
+          rows.erase(rows.begin() + first, rows.begin() + last);
+        expected.erase(expected.begin() + first, expected.begin() + last);
+        addresses.erase(addresses.begin() + first, addresses.begin() + last);
+        if (result != rows.begin() + first || !matches(rows, expected) ||
+            owners(rows) != addresses || rows.capacity() != capacity ||
+            Owned::copies != copies || Owned::assignments != assignments) {
+          return false;
+        }
+      }
+    }
+    for (dimension_type removed = 0; removed < count; ++removed) {
+      Rows rows(count);
+      fill(rows);
+      auto expected = values(rows);
+      auto addresses = owners(rows);
+      const auto capacity = rows.capacity();
+      const long copies = Owned::copies, assignments = Owned::assignments;
+      const auto result = rows.erase(rows.begin() + removed);
+      expected.erase(expected.begin() + removed);
+      addresses.erase(addresses.begin() + removed);
+      if (result != rows.begin() + removed || !matches(rows, expected) ||
+          owners(rows) != addresses || rows.capacity() != capacity ||
+          Owned::copies != copies || Owned::assignments != assignments) {
+        return false;
+      }
     }
   }
   return true;
 }
 
 /*! @verifies PPL-SPEC-000582 Checks partial constructor allocation cleanup.
-    @verifies PPL-SPEC-000585 Checks every observable reserve-allocation failure leaves the old owner intact.
-    @verifies PPL-SPEC-000587 Checks failed append preserves the preceding logical sequence.
-    @verifies PPL-SPEC-000592 Checks temporary resource balance at each allocation before a successful operation.
+    @verifies PPL-SPEC-000585 Checks every observable reserve-allocation
+   failure leaves the old owner intact.
+    @verifies PPL-SPEC-000587 Checks failed append preserves the preceding
+   logical sequence.
+    @verifies PPL-SPEC-000592 Checks temporary resource balance at each
+   allocation before a successful operation.
 */
-bool construction_reserve_and_append_allocation_failures() {
-  Owned fill_value(91);Rows source(9);fill(source);const auto source_values=values(source);
-  for(unsigned operation=0;operation!=5;++operation) {
-    bool completed=false;
-    for(long stop=0;stop!=64;++stop) {
-      Rows target(3);fill(target);
-      if(operation==4)target.resize(target.capacity());
-      const auto expected=values(target);const auto addresses=owners(target);
-      const auto old_capacity=target.capacity();
-      const long baseline=Test_Allocation::observed_outstanding(),live=Owned::live;
-      bool failed=false;Test_Allocation::countdown=stop;
+bool
+construction_reserve_and_append_allocation_failures() {
+  Owned fill_value(91);
+  Rows source(9);
+  fill(source);
+  const auto source_values = values(source);
+  for (unsigned operation = 0; operation != 5; ++operation) {
+    bool completed = false;
+    for (long stop = 0; stop != 64; ++stop) {
+      Rows target(3);
+      fill(target);
+      if (operation == 4) {
+        target.resize(target.capacity());
+      }
+      const auto expected = values(target);
+      const auto addresses = owners(target);
+      const auto old_capacity = target.capacity();
+      const long baseline = Test_Allocation::observed_outstanding(),
+                 live = Owned::live;
+      bool failed = false;
+      Test_Allocation::countdown = stop;
       try {
-        if(operation==0){Rows incomplete(5);}
-        else if(operation==1){Rows incomplete(5,fill_value);}
-        else if(operation==2){Rows incomplete(source);}
-        else if(operation==3)target.reserve(old_capacity+5);
-        else target.push_back(fill_value);
-      }
-      catch(const std::bad_alloc&){failed=true;}
-      catch(...){Test_Allocation::countdown=-1;throw;}
-      const long remaining=Test_Allocation::observed_countdown();Test_Allocation::countdown=-1;
-      if(!matches(source,source_values)||fill_value.value()!=91)return false;
-      if(failed) {
-        if(remaining!=-1||Test_Allocation::observed_outstanding()!=baseline||Owned::live!=live
-            ||!matches(target,expected)||owners(target)!=addresses
-            ||(operation==3&&target.capacity()!=old_capacity))return false;
-      }
-      else {
-        completed=true;
-        if(operation<4) {
-          if(!matches(target,expected)||owners(target)!=addresses)return false;
+        if (operation == 0) {
+          Rows incomplete(5);
+        } else if (operation == 1) {
+          Rows incomplete(5, fill_value);
+        } else if (operation == 2) {
+          Rows incomplete(source);
+        } else if (operation == 3) {
+          target.reserve(old_capacity + 5);
+        } else {
+          target.push_back(fill_value);
         }
-        else {
-          auto result=expected;
-          result.resize(expected.size()+1,91);
-          if(!matches(target,result))return false;
+      } catch (const std::bad_alloc&) {
+        failed = true;
+      } catch (...) {
+        Test_Allocation::countdown = -1;
+        throw;
+      }
+      const long remaining = Test_Allocation::observed_countdown();
+      Test_Allocation::countdown = -1;
+      if (!matches(source, source_values) || fill_value.value() != 91) {
+        return false;
+      }
+      if (failed) {
+        if (remaining != -1 ||
+            Test_Allocation::observed_outstanding() != baseline ||
+            Owned::live != live || !matches(target, expected) ||
+            owners(target) != addresses ||
+            (operation == 3 && target.capacity() != old_capacity)) {
+          return false;
+        }
+      } else {
+        completed = true;
+        if (operation < 4) {
+          if (!matches(target, expected) || owners(target) != addresses) {
+            return false;
+          }
+        } else {
+          auto result = expected;
+          result.resize(expected.size() + 1, 91);
+          if (!matches(target, result)) {
+            return false;
+          }
         }
         break;
       }
     }
-    if(!completed)return false;
+    if (!completed) {
+      return false;
+    }
   }
   return true;
 }
 
-/*! @verifies PPL-SPEC-000586 Checks failure before a new tail element is installed preserves the preceding logical sequence.
-    @verifies PPL-SPEC-000592 Checks throws after partial element acquisition, valid partial assignment and reuse.
+/*! @verifies PPL-SPEC-000586 Checks failure before a new tail element is
+   installed preserves the preceding logical sequence.
+    @verifies PPL-SPEC-000592 Checks throws after partial element acquisition,
+   valid partial assignment and reuse.
 */
-bool element_failures_preserve_owners_and_allow_reuse() {
-  const long initial_live=Owned::live, initial_payloads=live_payloads;
-  // Global allocation observation need not interpose every runtime allocation.
-  // Keep its changes diagnostic here; owned objects and payloads remain exact.
+bool
+element_failures_preserve_owners_and_allow_reuse() {
+  const long initial_live = Owned::live, initial_payloads = live_payloads;
+  // Global allocation observation need not interpose every runtime
+  // allocation. Keep its changes diagnostic here; owned objects and payloads
+  // remain exact.
   Test_Allocation::Balance_Observations observations;
   {
     Owned fill_value(71);
-    for(bool copy:{false,true}) {
-      const long before=Test_Allocation::observed_outstanding(),live=Owned::live, payloads=live_payloads;
-      if(copy)Owned::fail_copy=2;else Owned::fail_default=2;
-      bool caught=false;
-      try {if(copy){Rows incomplete(7,fill_value);}else{Rows incomplete(7);}}
-      catch(const Element_Failure&){caught=true;}
-      Owned::fail_copy=Owned::fail_default=-1;
+    for (bool copy : {false, true}) {
+      const long before = Test_Allocation::observed_outstanding(),
+                 live = Owned::live, payloads = live_payloads;
+      if (copy) {
+        Owned::fail_copy = 2;
+      } else {
+        Owned::fail_default = 2;
+      }
+      bool caught = false;
+      try {
+        if (copy) {
+          Rows incomplete(7, fill_value);
+        } else {
+          Rows incomplete(7);
+        }
+      } catch (const Element_Failure&) {
+        caught = true;
+      }
+      Owned::fail_copy = Owned::fail_default = -1;
       observations.record(before, Test_Allocation::observed_outstanding());
-      if(!caught||live_payloads!=payloads||Owned::live!=live)return false;
+      if (!caught || live_payloads != payloads || Owned::live != live) {
+        return false;
+      }
     }
-    Rows rows(3);fill(rows);const auto expected=values(rows);const auto addresses=owners(rows);
-    const auto old_capacity=rows.capacity();const long before=Test_Allocation::observed_outstanding(),live=Owned::live, payloads=live_payloads;
-    Owned::fail_default=1;bool caught=false;
-    try {rows.reserve(old_capacity+4);}catch(const Element_Failure&){caught=true;}
-    Owned::fail_default=-1;
+    Rows rows(3);
+    fill(rows);
+    const auto expected = values(rows);
+    const auto addresses = owners(rows);
+    const auto old_capacity = rows.capacity();
+    const long before = Test_Allocation::observed_outstanding(),
+               live = Owned::live, payloads = live_payloads;
+    Owned::fail_default = 1;
+    bool caught = false;
+    try {
+      rows.reserve(old_capacity + 4);
+    } catch (const Element_Failure&) {
+      caught = true;
+    }
+    Owned::fail_default = -1;
     observations.record(before, Test_Allocation::observed_outstanding());
-    if(!caught||live_payloads!=payloads||Owned::live!=live
-        ||rows.capacity()!=old_capacity||!matches(rows,expected)||owners(rows)!=addresses)return false;
+    if (!caught || live_payloads != payloads || Owned::live != live ||
+        rows.capacity() != old_capacity || !matches(rows, expected) ||
+        owners(rows) != addresses) {
+      return false;
+    }
     // Reservation creates one default replacement per old element; then
     // resize constructs its newly added elements in the replacement buffer.
-    Owned::fail_default=rows.size();caught=false;
-    try {rows.resize(rows.capacity()+4);}catch(const Element_Failure&){caught=true;}
-    Owned::fail_default=-1;
+    Owned::fail_default = rows.size();
+    caught = false;
+    try {
+      rows.resize(rows.capacity() + 4);
+    } catch (const Element_Failure&) {
+      caught = true;
+    }
+    Owned::fail_default = -1;
     observations.record(before, Test_Allocation::observed_outstanding());
-    if(!caught||live_payloads!=payloads||Owned::live!=live
-        ||!matches(rows,expected)||owners(rows)!=addresses)return false;
-    Owned::fail_copy=0;caught=false;
-    try {rows.resize(rows.capacity()+4,fill_value);}catch(const Element_Failure&){caught=true;}
-    Owned::fail_copy=-1;
+    if (!caught || live_payloads != payloads || Owned::live != live ||
+        !matches(rows, expected) || owners(rows) != addresses) {
+      return false;
+    }
+    Owned::fail_copy = 0;
+    caught = false;
+    try {
+      rows.resize(rows.capacity() + 4, fill_value);
+    } catch (const Element_Failure&) {
+      caught = true;
+    }
+    Owned::fail_copy = -1;
     observations.record(before, Test_Allocation::observed_outstanding());
-    if(!caught||live_payloads!=payloads||Owned::live!=live
-        ||!matches(rows,expected)||owners(rows)!=addresses)return false;
-    Owned::fail_copy=0;caught=false;
-    try {rows.push_back(fill_value);}catch(const Element_Failure&){caught=true;}
-    Owned::fail_copy=-1;
+    if (!caught || live_payloads != payloads || Owned::live != live ||
+        !matches(rows, expected) || owners(rows) != addresses) {
+      return false;
+    }
+    Owned::fail_copy = 0;
+    caught = false;
+    try {
+      rows.push_back(fill_value);
+    } catch (const Element_Failure&) {
+      caught = true;
+    }
+    Owned::fail_copy = -1;
     observations.record(before, Test_Allocation::observed_outstanding());
-    if(!caught||live_payloads!=payloads||Owned::live!=live
-        ||!matches(rows,expected)||owners(rows)!=addresses)return false;
-    Rows source(3);fill(source);Rows assigned(3,fill_value);
-    const auto source_values=values(source);const long assignment_live=Owned::live;
-    Owned::fail_assignment=1;caught=false;
-    try {assigned=source;}catch(const Element_Failure&){caught=true;}
-    Owned::fail_assignment=-1;
-    if(!caught||Owned::live!=assignment_live||!matches(source,source_values))return false;
-    for(const Owned& row:assigned)if(!row.payload)return false;
-    assigned.clear();assigned.resize(2);
-    if(!matches(assigned,{0,0}))return false;
+    if (!caught || live_payloads != payloads || Owned::live != live ||
+        !matches(rows, expected) || owners(rows) != addresses) {
+      return false;
+    }
+    Rows source(3);
+    fill(source);
+    Rows assigned(3, fill_value);
+    const auto source_values = values(source);
+    const long assignment_live = Owned::live;
+    Owned::fail_assignment = 1;
+    caught = false;
+    try {
+      assigned = source;
+    } catch (const Element_Failure&) {
+      caught = true;
+    }
+    Owned::fail_assignment = -1;
+    if (!caught || Owned::live != assignment_live ||
+        !matches(source, source_values)) {
+      return false;
+    }
+    for (const Owned& row : assigned) {
+      if (!row.payload) {
+        return false;
+      }
+    }
+    assigned.clear();
+    assigned.resize(2);
+    if (!matches(assigned, {0, 0})) {
+      return false;
+    }
   }
-  if(observations.nonzero_count!=0)
-    std::cerr << "element failure raw observer deltas: count=" << observations.nonzero_count
-              << " minimum=" << observations.minimum << " maximum=" << observations.maximum << '\n';
-  return Owned::live==initial_live&&live_payloads==initial_payloads;
+  if (observations.nonzero_count != 0) {
+    std::cerr << "element failure raw observer deltas: count="
+              << observations.nonzero_count
+              << " minimum=" << observations.minimum
+              << " maximum=" << observations.maximum << '\n';
+  }
+  return Owned::live == initial_live && live_payloads == initial_payloads;
 }
+
 /*! @verifies PPL-SPEC-000586 Checks borrowed and independent fill values
     through reallocation and spare-capacity resize, with independent copies.
     @verifies PPL-SPEC-000587 Checks retained-element append donors through
     reallocation and spare capacity without changing their entry values. */
-bool borrowed_arguments_across_growth() {
+bool
+borrowed_arguments_across_growth() {
   const long initial_live = Owned::live, initial_payloads = live_payloads;
   for (bool resize : {false, true}) {
     for (bool growth : {false, true}) {
@@ -392,8 +734,9 @@ bool borrowed_arguments_across_growth() {
         fill(rows);
         Owned source(37);
         if (growth) {
-          while (rows.size() < rows.capacity())
+          while (rows.size() < rows.capacity()) {
             rows.push_back(source);
+          }
         } else {
           rows.reserve(rows.capacity() + 4);
         }
@@ -401,24 +744,30 @@ bool borrowed_arguments_across_growth() {
         const dimension_type old_size = rows.size();
         const int entry = borrowed ? rows[1].value() : source.value();
         const Owned& donor = borrowed ? rows[1] : source;
-        if (resize)
+        if (resize) {
           rows.resize(old_size + 2, donor);
-        else
+        } else {
           rows.push_back(donor);
+        }
         expected.resize(old_size + (resize ? 2 : 1), entry);
-        if (!matches(rows, expected) || source.value() != 37)
+        if (!matches(rows, expected) || source.value() != 37) {
           return false;
+        }
         for (dimension_type i = old_size; i < rows.size(); ++i) {
-          if (rows[i].payload.get() == source.payload.get())
+          if (rows[i].payload.get() == source.payload.get()) {
             return false;
-          for (dimension_type j = 0; j < i; ++j)
-            if (rows[i].payload.get() == rows[j].payload.get())
+          }
+          for (dimension_type j = 0; j < i; ++j) {
+            if (rows[i].payload.get() == rows[j].payload.get()) {
               return false;
+            }
+          }
         }
         *rows.back().payload = 91;
         expected.back() = 91;
-        if (!matches(rows, expected) || source.value() != 37)
+        if (!matches(rows, expected) || source.value() != 37) {
           return false;
+        }
       }
     }
   }
@@ -429,7 +778,8 @@ bool borrowed_arguments_across_growth() {
     during default and filled resize, including installed partial tails.
     @verifies PPL-SPEC-000592 Checks every element-construction failure in
     the bounded resize histories, owned-resource cleanup and later reuse. */
-bool resize_construction_frontiers_preserve_sequence() {
+bool
+resize_construction_frontiers_preserve_sequence() {
   const long initial_live = Owned::live, initial_payloads = live_payloads;
   for (bool filled : {false, true}) {
     for (bool growth : {false, true}) {
@@ -438,22 +788,25 @@ bool resize_construction_frontiers_preserve_sequence() {
         Rows rows(3);
         fill(rows);
         Owned source(71);
-        const dimension_type target = growth ? rows.capacity() + 4
-                                              : rows.size() + 4;
-        if (!growth)
+        const dimension_type target =
+          growth ? rows.capacity() + 4 : rows.size() + 4;
+        if (!growth) {
           rows.reserve(target);
+        }
         const auto entry = values(rows);
         const long live = Owned::live, payloads = live_payloads;
         bool caught = false;
-        if (filled)
+        if (filled) {
           Owned::fail_copy = stop;
-        else
+        } else {
           Owned::fail_default = stop;
+        }
         try {
-          if (filled)
+          if (filled) {
             rows.resize(target, source);
-          else
+          } else {
             rows.resize(target);
+          }
         } catch (const Element_Failure&) {
           caught = true;
         } catch (...) {
@@ -461,28 +814,34 @@ bool resize_construction_frontiers_preserve_sequence() {
           throw;
         }
         Owned::fail_copy = Owned::fail_default = -1;
-        if (source.value() != 71)
+        if (source.value() != 71) {
           return false;
+        }
         if (caught) {
           if (!matches(rows, entry) || Owned::live != live ||
-              live_payloads != payloads)
+              live_payloads != payloads) {
             return false;
-          if (filled)
+          }
+          if (filled) {
             rows.resize(target, source);
-          else
+          } else {
             rows.resize(target);
+          }
         } else {
           completed = true;
         }
         auto expected = entry;
         expected.resize(target, filled ? 71 : 0);
-        if (!matches(rows, expected) || source.value() != 71)
+        if (!matches(rows, expected) || source.value() != 71) {
           return false;
-        if (completed)
+        }
+        if (completed) {
           break;
+        }
       }
-      if (!completed)
+      if (!completed) {
         return false;
+      }
     }
   }
   {
@@ -501,32 +860,44 @@ bool resize_construction_frontiers_preserve_sequence() {
     }
     Test_Allocation::countdown = -1;
     if ((caught ? integers.size() != 3 : integers.size() != target) ||
-        integers[0] != 17 || integers[1] != 0 || integers[2] != 0)
+        integers[0] != 17 || integers[1] != 0 || integers[2] != 0) {
       return false;
+    }
     integers.resize(target);
-    for (dimension_type i = 1; i < integers.size(); ++i)
-      if (integers[i] != 0)
+    for (dimension_type i = 1; i < integers.size(); ++i) {
+      if (integers[i] != 0) {
         return false;
+      }
+    }
   }
   return Owned::live == initial_live && live_payloads == initial_payloads;
 }
 
 } // namespace
 
-int main() {
-  struct Case {const char* name;bool (*run)();};
-  const Case cases[]={{"construction/views/accounting",construction_views_and_accounting},
-    {"copies/moves/exchanges",copies_moves_and_owner_exchanges},
-    {"reservation",reservation_preserves_values_and_owned_resources},
-    {"resize/append/reuse",resizing_appending_and_reuse},
-    {"erase positions/ranges",every_erase_position_and_range},
-    {"allocation failures",construction_reserve_and_append_allocation_failures},
-    {"element failures",element_failures_preserve_owners_and_allow_reuse},
-    {"borrowed growth",borrowed_arguments_across_growth},
-    {"resize construction frontiers",resize_construction_frontiers_preserve_sequence}};
-  for(const Case& test:cases) {
-    if(!test.run()||Owned::live!=0||live_payloads!=0) {
-      std::cerr<<test.name<<" failed.\n";return 1;
+int
+main() {
+  struct Case {
+    const char* name;
+    bool (*run)();
+  };
+
+  const Case cases[] = {
+    {"construction/views/accounting", construction_views_and_accounting},
+    {"copies/moves/exchanges", copies_moves_and_owner_exchanges},
+    {"reservation", reservation_preserves_values_and_owned_resources},
+    {"resize/append/reuse", resizing_appending_and_reuse},
+    {"erase positions/ranges", every_erase_position_and_range},
+    {"allocation failures",
+     construction_reserve_and_append_allocation_failures},
+    {"element failures", element_failures_preserve_owners_and_allow_reuse},
+    {"borrowed growth", borrowed_arguments_across_growth},
+    {"resize construction frontiers",
+     resize_construction_frontiers_preserve_sequence}};
+  for (const Case& test : cases) {
+    if (!test.run() || Owned::live != 0 || live_payloads != 0) {
+      std::cerr << test.name << " failed.\n";
+      return 1;
     }
   }
   return 0;

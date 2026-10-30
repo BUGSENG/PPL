@@ -31,14 +31,15 @@ wrapping_selected_coordinates_respects_a_false_constant_guard() {
   Constraint_System guard;
   guard.insert(Linear_Expression(0) == 1);
   for (const auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
-    for (const auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
-                               OVERFLOW_IMPOSSIBLE}) {
+    for (const auto overflow :
+         {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED, OVERFLOW_IMPOSSIBLE}) {
       TBox actual(2);
       actual.add_constraint(A == 1);
       actual.add_constraint(B == 7);
       actual.wrap_assign(Variables_Set(A), BITS_8, representation, overflow,
                          &guard);
-      if (!actual.OK() || actual.space_dimension() != 2 || !actual.is_empty()) {
+      if (!actual.OK() || actual.space_dimension() != 2 ||
+          !actual.is_empty()) {
         return false;
       }
     }
@@ -60,8 +61,8 @@ wrapping_filters_true_constant_guards_before_modular_reduction() {
     source_value.assign(mpq_class(257));
     actual.set_interval(A, source_value);
     actual.add_constraint(B == 7);
-    actual.wrap_assign(Variables_Set(A), BITS_8, representation, OVERFLOW_WRAPS,
-                       &guard);
+    actual.wrap_assign(Variables_Set(A), BITS_8, representation,
+                       OVERFLOW_WRAPS, &guard);
     Rational_Box expected(2);
     expected.add_constraint(A == 1);
     expected.add_constraint(B == 7);
@@ -93,7 +94,7 @@ wrapping_rejects_a_guard_excluding_every_selected_coordinate_value() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(wrapping_selected_coordinates_respects_a_false_constant_guard);
-  DO_TEST(wrapping_filters_true_constant_guards_before_modular_reduction);
-  DO_TEST(wrapping_rejects_a_guard_excluding_every_selected_coordinate_value);
+DO_TEST(wrapping_selected_coordinates_respects_a_false_constant_guard);
+DO_TEST(wrapping_filters_true_constant_guards_before_modular_reduction);
+DO_TEST(wrapping_rejects_a_guard_excluding_every_selected_coordinate_value);
 END_MAIN

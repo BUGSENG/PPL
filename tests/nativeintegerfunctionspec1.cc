@@ -33,13 +33,19 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
-enum class Operation { Gcd, Lcm, SquareRoot };
+enum class Operation {
+  Gcd,
+  Lcm,
+  SquareRoot
+};
 
 template <typename I, bool Infinity, bool Nan>
 struct Function_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
   static constexpr bool has_nan = Nan;
-  static void handle_result(Result) {
+
+  static void
+  handle_result(Result) {
     throw std::runtime_error("unexpected arithmetic handler");
   }
 };
@@ -48,37 +54,56 @@ template <typename I>
 struct Number_Info {
   using Type = I;
   static constexpr bool overflow = true, infinity = false, nan = false;
-  static I& value(I& number) { return number; }
-  static const I& value(const I& number) { return number; }
+
+  static I&
+  value(I& number) {
+    return number;
+  }
+
+  static const I&
+  value(const I& number) {
+    return number;
+  }
 };
 
 template <typename I, typename Policy>
 struct Number_Info<Checked_Number<I, Policy>> {
   using Type = I;
   static constexpr bool overflow = Policy::check_overflow;
-  static constexpr bool infinity = Policy::has_infinity, nan = Policy::has_nan;
-  static I& value(Checked_Number<I, Policy>& number) { return number.raw_value(); }
-  static const I& value(const Checked_Number<I, Policy>& number) {
+  static constexpr bool infinity = Policy::has_infinity,
+                        nan = Policy::has_nan;
+
+  static I&
+  value(Checked_Number<I, Policy>& number) {
+    return number.raw_value();
+  }
+
+  static const I&
+  value(const Checked_Number<I, Policy>& number) {
     return number.raw_value();
   }
 };
 
 template <typename I>
-mpz_class integer(I source) {
+mpz_class
+integer(I source) {
   using U = std::make_unsigned_t<I>;
   const bool negative = std::numeric_limits<I>::is_signed && source < I(0);
   const U bits = static_cast<U>(source);
   U magnitude = negative ? static_cast<U>(U(0) - bits) : bits;
   mpz_class value(0);
   for (int bit = 0; bit != std::numeric_limits<U>::digits; ++bit) {
-    if ((magnitude & U(1)) != 0) mpz_setbit(value.get_mpz_t(), bit);
+    if ((magnitude & U(1)) != 0) {
+      mpz_setbit(value.get_mpz_t(), bit);
+    }
     magnitude = static_cast<U>(magnitude >> 1);
   }
   return negative ? mpz_class(-value) : value;
 }
 
 template <typename Number>
-const std::pair<mpz_class, mpz_class>& bounds() {
+const std::pair<mpz_class, mpz_class>&
+bounds() {
   using Info = Number_Info<Number>;
   using I = typename Info::Type;
   static const std::pair<mpz_class, mpz_class> endpoints = [] {
@@ -87,77 +112,106 @@ const std::pair<mpz_class, mpz_class>& bounds() {
     if constexpr (std::numeric_limits<I>::is_signed) {
       lower += unsigned(Info::infinity) + unsigned(Info::nan);
       upper -= unsigned(Info::infinity);
+    } else {
+      upper -= 2 * unsigned(Info::infinity) + unsigned(Info::nan);
     }
-    else upper -= 2 * unsigned(Info::infinity) + unsigned(Info::nan);
     return std::pair<mpz_class, mpz_class>{lower, upper};
   }();
   return endpoints;
 }
 
 template <typename I>
-bool equals_integer(I actual, const mpz_class& expected) {
-  if constexpr (std::numeric_limits<I>::is_signed && sizeof(I) <= sizeof(long))
+bool
+equals_integer(I actual, const mpz_class& expected) {
+  if constexpr (std::numeric_limits<I>::is_signed &&
+                sizeof(I) <= sizeof(long)) {
     return mpz_cmp_si(expected.get_mpz_t(), static_cast<long>(actual)) == 0;
-  else if constexpr (!std::numeric_limits<I>::is_signed
-                     && sizeof(I) <= sizeof(unsigned long))
-    return mpz_cmp_ui(expected.get_mpz_t(), static_cast<unsigned long>(actual)) == 0;
-  else return integer(actual) == expected;
+  } else if constexpr (!std::numeric_limits<I>::is_signed &&
+                       sizeof(I) <= sizeof(unsigned long)) {
+    return mpz_cmp_ui(expected.get_mpz_t(),
+                      static_cast<unsigned long>(actual)) == 0;
+  } else {
+    return integer(actual) == expected;
+  }
 }
 
 template <typename Number>
-std::vector<typename Number_Info<Number>::Type> corpus() {
+std::vector<typename Number_Info<Number>::Type>
+corpus() {
   using Info = Number_Info<Number>;
   using I = typename Info::Type;
   I lower = std::numeric_limits<I>::min();
   I upper = std::numeric_limits<I>::max();
   if constexpr (std::numeric_limits<I>::is_signed) {
-    lower = static_cast<I>(lower + unsigned(Info::infinity) + unsigned(Info::nan));
+    lower =
+      static_cast<I>(lower + unsigned(Info::infinity) + unsigned(Info::nan));
     upper = static_cast<I>(upper - unsigned(Info::infinity));
+  } else {
+    upper = static_cast<I>(upper - 2 * unsigned(Info::infinity) -
+                           unsigned(Info::nan));
   }
-  else upper = static_cast<I>(upper - 2 * unsigned(Info::infinity) - unsigned(Info::nan));
   std::vector<I> values;
   for (I candidate : {I(0), I(1), I(2), I(3), I(7), lower, I(lower + 1),
-                      I(upper - 1), upper, I(upper / 2), I(upper / 2 + 1)})
-    if (std::find(values.begin(), values.end(), candidate) == values.end())
+                      I(upper - 1), upper, I(upper / 2), I(upper / 2 + 1)}) {
+    if (std::find(values.begin(), values.end(), candidate) == values.end()) {
       values.push_back(candidate);
-  if constexpr (std::numeric_limits<I>::is_signed)
-    for (I candidate : {I(-1), I(-2), I(-3), I(-7), I(lower / 2), I(lower / 2 - 1)})
-      if (std::find(values.begin(), values.end(), candidate) == values.end())
+    }
+  }
+  if constexpr (std::numeric_limits<I>::is_signed) {
+    for (I candidate :
+         {I(-1), I(-2), I(-3), I(-7), I(lower / 2), I(lower / 2 - 1)}) {
+      if (std::find(values.begin(), values.end(), candidate) ==
+          values.end()) {
         values.push_back(candidate);
+      }
+    }
+  }
   return values;
 }
 
-constexpr Rounding_Dir strict(Rounding_Dir direction) {
-  return static_cast<Rounding_Dir>(static_cast<unsigned>(direction)
-                                  | static_cast<unsigned>(ROUND_STRICT_RELATION));
+constexpr Rounding_Dir
+strict(Rounding_Dir direction) {
+  return static_cast<Rounding_Dir>(
+    static_cast<unsigned>(direction) |
+    static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
 const std::array<Rounding_Dir, 8> exact_requests = {
-  ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
-  strict(ROUND_DOWN), strict(ROUND_UP), strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)
-};
+  ROUND_DOWN,           ROUND_UP,
+  ROUND_IGNORE,         ROUND_NOT_NEEDED,
+  strict(ROUND_DOWN),   strict(ROUND_UP),
+  strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
 const std::array<Rounding_Dir, 8> root_requests = {
-  ROUND_DOWN, ROUND_UP, strict(ROUND_DOWN), strict(ROUND_UP),
-  ROUND_IGNORE, ROUND_NOT_NEEDED,
-  strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)
-};
+  ROUND_DOWN,           ROUND_UP,
+  strict(ROUND_DOWN),   strict(ROUND_UP),
+  ROUND_IGNORE,         ROUND_NOT_NEEDED,
+  strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
 template <typename To, typename X, typename Y>
-Result apply(Operation operation, To& to, const X& x, const Y& y,
-             Rounding_Dir direction) {
+Result
+apply(Operation operation, To& to, const X& x, const Y& y,
+      Rounding_Dir direction) {
   switch (operation) {
-  case Operation::Gcd: return gcd_assign_r(to, x, y, direction);
-  case Operation::Lcm: return lcm_assign_r(to, x, y, direction);
-  case Operation::SquareRoot: return sqrt_assign_r(to, x, direction);
+  case Operation::Gcd:
+    return gcd_assign_r(to, x, y, direction);
+  case Operation::Lcm:
+    return lcm_assign_r(to, x, y, direction);
+  case Operation::SquareRoot:
+    return sqrt_assign_r(to, x, direction);
   }
   throw std::logic_error("unknown integer function");
 }
 
-struct Expected { mpz_class value; bool exact_root; int relation; };
+struct Expected {
+  mpz_class value;
+  bool exact_root;
+  int relation;
+};
 
-Expected oracle(Operation operation, const mpz_class& x, const mpz_class& y,
-                Rounding_Dir direction) {
+Expected
+oracle(Operation operation, const mpz_class& x, const mpz_class& y,
+       Rounding_Dir direction) {
   mpz_class result;
   if (operation == Operation::Gcd) {
     mpz_gcd(result.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
@@ -170,65 +224,97 @@ Expected oracle(Operation operation, const mpz_class& x, const mpz_class& y,
   mpz_class remainder;
   mpz_sqrtrem(result.get_mpz_t(), remainder.get_mpz_t(), x.get_mpz_t());
   const bool exact = remainder == 0;
-  if (!exact && round_up(direction)) ++result;
+  if (!exact && round_up(direction)) {
+    ++result;
+  }
   return {result, exact, exact ? 0 : round_up(direction) ? -1 : 1};
 }
 
 template <typename Number>
-bool matches(Operation operation, Number& output, Result result,
-             const Expected& expected, Rounding_Dir direction) {
+bool
+matches(Operation operation, Number& output, Result result,
+        const Expected& expected, Rounding_Dir direction) {
   using Info = Number_Info<Number>;
   const auto& [lower, upper] = bounds<Number>();
   if (expected.value > upper) {
     Result code;
     if (round_down(direction)) {
       code = V_GT_SUP;
-      if (!equals_integer(Info::value(output), upper)) return false;
-    }
-    else {
+      if (!equals_integer(Info::value(output), upper)) {
+        return false;
+      }
+    } else {
       code = V_LT_PLUS_INFINITY;
       if constexpr (Info::infinity) {
-        if (!is_plus_infinity(output)) return false;
+        if (!is_plus_infinity(output)) {
+          return false;
+        }
+      } else {
+        code = code | V_UNREPRESENTABLE;
       }
-      else code = code | V_UNREPRESENTABLE;
     }
-    if (result != code) return false;
+    if (result != code) {
+      return false;
+    }
     Info::value(output) = 7;
     return Info::value(output) == 7;
   }
-  if (expected.value < lower || !equals_integer(Info::value(output), expected.value))
+  if (expected.value < lower ||
+      !equals_integer(Info::value(output), expected.value)) {
     return false;
-  if (operation != Operation::SquareRoot) return result == V_EQ;
-  if (result_class(result) != VC_NORMAL
-      || (static_cast<unsigned>(result) & static_cast<unsigned>(V_UNREPRESENTABLE)) != 0)
+  }
+  if (operation != Operation::SquareRoot) {
+    return result == V_EQ;
+  }
+  if (result_class(result) != VC_NORMAL ||
+      (static_cast<unsigned>(result) &
+       static_cast<unsigned>(V_UNREPRESENTABLE)) != 0) {
     return false;
-  const auto relation = expected.relation < 0 ? VR_LT : expected.relation > 0 ? VR_GT : VR_EQ;
-  if ((static_cast<unsigned>(result_relation(result)) & static_cast<unsigned>(relation)) == 0)
+  }
+  const auto relation = expected.relation < 0   ? VR_LT
+                        : expected.relation > 0 ? VR_GT
+                                                : VR_EQ;
+  if ((static_cast<unsigned>(result_relation(result)) &
+       static_cast<unsigned>(relation)) == 0) {
     return false;
-  if (round_strict_relation(direction))
-    return result == (expected.relation < 0 ? V_LT : expected.relation > 0 ? V_GT : V_EQ);
+  }
+  if (round_strict_relation(direction)) {
+    return result == (expected.relation < 0   ? V_LT
+                      : expected.relation > 0 ? V_GT
+                                              : V_EQ);
+  }
   return true;
 }
 
 template <typename Number>
-bool value_case(Operation operation, typename Number_Info<Number>::Type x,
-                typename Number_Info<Number>::Type y, Rounding_Dir direction) {
+bool
+value_case(Operation operation, typename Number_Info<Number>::Type x,
+           typename Number_Info<Number>::Type y, Rounding_Dir direction) {
   using Info = Number_Info<Number>;
-  const Expected expected = oracle(operation, integer(x), integer(y), direction);
+  const Expected expected =
+    oracle(operation, integer(x), integer(y), direction);
   const auto& [lower, upper] = bounds<Number>();
   const bool in_range = expected.value >= lower && expected.value <= upper;
-  if ((!Info::overflow || round_not_needed(direction)) && !in_range) return true;
-  if (round_not_needed(direction) && !expected.exact_root) return true;
+  if ((!Info::overflow || round_not_needed(direction)) && !in_range) {
+    return true;
+  }
+  if (round_not_needed(direction) && !expected.exact_root) {
+    return true;
+  }
   for (int alias = 0; alias != (x == y ? 5 : 3); ++alias) {
     Number first, second, output;
-    Info::value(first) = x; Info::value(second) = y; Info::value(output) = 11;
+    Info::value(first) = x;
+    Info::value(second) = y;
+    Info::value(output) = 11;
     Number* destination = alias == 1 || alias == 3 ? &first
-      : alias == 2 ? &second : &output;
+                          : alias == 2             ? &second
+                                                   : &output;
     const Number* second_source = alias >= 3 ? &first : &second;
-    const Result result = apply(operation, *destination, first, *second_source, direction);
-    if ((destination != &first && Info::value(first) != x)
-        || (destination != &second && Info::value(second) != y)
-        || !matches(operation, *destination, result, expected, direction)) {
+    const Result result =
+      apply(operation, *destination, first, *second_source, direction);
+    if ((destination != &first && Info::value(first) != x) ||
+        (destination != &second && Info::value(second) != y) ||
+        !matches(operation, *destination, result, expected, direction)) {
       std::cerr << __PRETTY_FUNCTION__ << " operation=" << int(operation)
                 << " values=" << integer(x) << ',' << integer(y)
                 << " dir=" << unsigned(direction) << " alias=" << alias
@@ -240,179 +326,264 @@ bool value_case(Operation operation, typename Number_Info<Number>::Type x,
 }
 
 template <typename I>
-I from_nonnegative(const mpz_class& value) {
+I
+from_nonnegative(const mpz_class& value) {
   using U = std::make_unsigned_t<I>;
   U bits = 0;
-  for (unsigned bit = 0; bit < std::numeric_limits<U>::digits; ++bit)
-    if (mpz_tstbit(value.get_mpz_t(), bit))
+  for (unsigned bit = 0; bit < std::numeric_limits<U>::digits; ++bit) {
+    if (mpz_tstbit(value.get_mpz_t(), bit)) {
       bits = static_cast<U>(bits | static_cast<U>(U(1) << bit));
+    }
+  }
   return static_cast<I>(bits);
 }
 
 template <typename Number>
-std::vector<typename Number_Info<Number>::Type> root_corpus() {
+std::vector<typename Number_Info<Number>::Type>
+root_corpus() {
   using I = typename Number_Info<Number>::Type;
   const auto& [lower, upper] = bounds<Number>();
-  (void) lower;
+  (void)lower;
   std::vector<I> values;
   if constexpr (sizeof(I) == 1) {
-    for (unsigned i = 0; mpz_cmp_ui(upper.get_mpz_t(), i) >= 0; ++i)
+    for (unsigned i = 0; mpz_cmp_ui(upper.get_mpz_t(), i) >= 0; ++i) {
       values.push_back(static_cast<I>(i));
-  }
-  else {
-    for (I value : corpus<Number>())
-      if (value >= I(0)) values.push_back(value);
+    }
+  } else {
+    for (I value : corpus<Number>()) {
+      if (value >= I(0)) {
+        values.push_back(value);
+      }
+    }
     mpz_class root;
     mpz_sqrt(root.get_mpz_t(), upper.get_mpz_t());
-    for (const mpz_class& base : {mpz_class(0), mpz_class(1), mpz_class(2),
-                                 mpz_class(3), mpz_class(7), mpz_class(root - 1), root})
+    for (const mpz_class& base :
+         {mpz_class(0), mpz_class(1), mpz_class(2), mpz_class(3),
+          mpz_class(7), mpz_class(root - 1), root}) {
       for (int neighbor : {-1, 0, 1}) {
         const mpz_class value(base * base + neighbor);
-        if (value < 0 || value > upper) continue;
+        if (value < 0 || value > upper) {
+          continue;
+        }
         const I literal = from_nonnegative<I>(value);
-        if (!equals_integer(literal, value)) throw std::logic_error("integer oracle range");
+        if (!equals_integer(literal, value)) {
+          throw std::logic_error("integer oracle range");
+        }
         values.push_back(literal);
       }
+    }
   }
   return values;
 }
 
 template <typename Number>
-bool root_number() {
+bool
+root_number() {
   using I = typename Number_Info<Number>::Type;
-  for (I literal : root_corpus<Number>())
-    for (Rounding_Dir direction : root_requests)
-      if (!value_case<Number>(Operation::SquareRoot, literal, I(1), direction)) return false;
+  for (I literal : root_corpus<Number>()) {
+    for (Rounding_Dir direction : root_requests) {
+      if (!value_case<Number>(Operation::SquareRoot, literal, I(1),
+                              direction)) {
+        return false;
+      }
+    }
+  }
   return true;
 }
 
 template <typename I>
-bool least_common_multiple_pair(I x, I y) {
-  if constexpr (std::is_same_v<I, char> && !std::numeric_limits<I>::is_signed) {
+bool
+least_common_multiple_pair(I x, I y) {
+  if constexpr (std::is_same_v<I, char> &&
+                !std::numeric_limits<I>::is_signed) {
     using Wide = typename Checked::Larger<I>::type_for_mul;
     mpz_class multiple;
     const mpz_class first(integer(x)), second(integer(y));
     mpz_lcm(multiple.get_mpz_t(), first.get_mpz_t(), second.get_mpz_t());
     return multiple <= integer(std::numeric_limits<Wide>::max());
+  } else {
+    return true;
   }
-  else return true;
 }
 
 template <typename Number>
-bool number_theory_number() {
-  for (const auto x : corpus<Number>())
-    for (const auto y : corpus<Number>())
-      for (Operation operation : {Operation::Gcd, Operation::Lcm})
-        if (operation != Operation::Lcm || least_common_multiple_pair(x, y))
-          for (Rounding_Dir direction : exact_requests)
-            if (!value_case<Number>(operation, x, y, direction)) return false;
+bool
+number_theory_number() {
+  for (const auto x : corpus<Number>()) {
+    for (const auto y : corpus<Number>()) {
+      for (Operation operation : {Operation::Gcd, Operation::Lcm}) {
+        if (operation != Operation::Lcm || least_common_multiple_pair(x, y)) {
+          for (Rounding_Dir direction : exact_requests) {
+            if (!value_case<Number>(operation, x, y, direction)) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
   return true;
 }
 
 template <typename I, typename Function>
-bool storage_forms(Function function) {
-  return function.template operator()<I>()
-    && function.template operator()<Checked_Number<I, Check_Overflow_Policy<I>>>()
-    && function.template operator()<Checked_Number<I, Checked_Number_Transparent_Policy<I>>>()
-    && function.template operator()<Checked_Number<I, Function_Policy<I, false, false>>>()
-    && function.template operator()<Checked_Number<I, Function_Policy<I, true, false>>>()
-    && function.template operator()<Checked_Number<I, Function_Policy<I, false, true>>>()
-    && function.template operator()<Checked_Number<I, Function_Policy<I, true, true>>>();
+bool
+storage_forms(Function function) {
+  return function.template operator()<I>() &&
+         function.template
+         operator()<Checked_Number<I, Check_Overflow_Policy<I>>>() &&
+         function.template operator()<
+           Checked_Number<I, Checked_Number_Transparent_Policy<I>>>() &&
+         function.template
+         operator()<Checked_Number<I, Function_Policy<I, false, false>>>() &&
+         function.template
+         operator()<Checked_Number<I, Function_Policy<I, true, false>>>() &&
+         function.template
+         operator()<Checked_Number<I, Function_Policy<I, false, true>>>() &&
+         function.template
+         operator()<Checked_Number<I, Function_Policy<I, true, true>>>();
 }
 
 template <typename Function>
-bool integer_types(Function function) {
-  return storage_forms<char>(function) && storage_forms<signed char>(function)
-    && storage_forms<unsigned char>(function) && storage_forms<short>(function)
-    && storage_forms<unsigned short>(function) && storage_forms<int>(function)
-    && storage_forms<unsigned int>(function) && storage_forms<long>(function)
-    && storage_forms<unsigned long>(function) && storage_forms<long long>(function)
-    && storage_forms<unsigned long long>(function);
+bool
+integer_types(Function function) {
+  return storage_forms<char>(function) &&
+         storage_forms<signed char>(function) &&
+         storage_forms<unsigned char>(function) &&
+         storage_forms<short>(function) &&
+         storage_forms<unsigned short>(function) &&
+         storage_forms<int>(function) &&
+         storage_forms<unsigned int>(function) &&
+         storage_forms<long>(function) &&
+         storage_forms<unsigned long>(function) &&
+         storage_forms<long long>(function) &&
+         storage_forms<unsigned long long>(function);
 }
 
 /*! @verifies PPL-SPEC-000840 Checks directed native square roots against
     exact unbounded root/remainder oracles, all eight-bit nonnegative inputs,
     large square neighbors, finite maxima and permitted aliases. */
-bool native_square_roots() {
-  return integer_types([]<typename Number>() { return root_number<Number>(); });
+bool
+native_square_roots() {
+  return integer_types([]<typename Number>() {
+    return root_number<Number>();
+  });
 }
 
 /*! @verifies PPL-SPEC-000841 Checks exact native gcd/lcm, all source signs,
-    zero shortcuts, positive range outcomes, policy reservations and aliases. */
-bool native_gcd_and_lcm() {
-  return integer_types([]<typename Number>() { return number_theory_number<Number>(); });
+    zero shortcuts, positive range outcomes, policy reservations and aliases.
+ */
+bool
+native_gcd_and_lcm() {
+  return integer_types([]<typename Number>() {
+    return number_theory_number<Number>();
+  });
 }
 
 template <typename To, typename X, typename Y, typename I>
-bool cross_case(Operation operation, I x, I y, Rounding_Dir direction) {
-  const Expected expected = oracle(operation, integer(x), integer(y), direction);
+bool
+cross_case(Operation operation, I x, I y, Rounding_Dir direction) {
+  const Expected expected =
+    oracle(operation, integer(x), integer(y), direction);
   const auto& [lower, upper] = bounds<To>();
-  if (round_not_needed(direction)
-      && (!expected.exact_root || expected.value < lower || expected.value > upper))
+  if (round_not_needed(direction) &&
+      (!expected.exact_root || expected.value < lower ||
+       expected.value > upper)) {
     return true;
+  }
   To output;
   X first;
   Y second;
-  Number_Info<X>::value(first) = x; Number_Info<Y>::value(second) = y;
+  Number_Info<X>::value(first) = x;
+  Number_Info<Y>::value(second) = y;
   const Result result = apply(operation, output, first, second, direction);
-  return Number_Info<X>::value(first) == x && Number_Info<Y>::value(second) == y
-    && matches(operation, output, result, expected, direction);
+  return Number_Info<X>::value(first) == x &&
+         Number_Info<Y>::value(second) == y &&
+         matches(operation, output, result, expected, direction);
 }
 
 template <typename I, bool Infinity, bool Nan>
-bool cross_configuration() {
+bool
+cross_configuration() {
   using Number = Checked_Number<I, Function_Policy<I, Infinity, Nan>>;
   const auto values = corpus<Number>();
   const I minimum = *std::min_element(values.begin(), values.end());
   const I maximum = *std::max_element(values.begin(), values.end());
-  const std::array<std::pair<I, I>, 9> pairs = {{
-    {minimum, I(0)}, {minimum, I(1)}, {maximum, I(1)}, {minimum, I(7)},
-    {minimum, minimum}, {maximum, maximum}, {I(7), I(3)}, {I(0), I(0)}, {I(2), I(2)}
-  }};
-  for (const auto& [x, y] : pairs)
-    for (Operation operation : {Operation::Gcd, Operation::Lcm, Operation::SquareRoot}) {
-      if (operation == Operation::Lcm && !least_common_multiple_pair(x, y)) continue;
-      if (operation == Operation::SquareRoot && x < I(0)) continue;
+  const std::array<std::pair<I, I>, 9> pairs = {{{minimum, I(0)},
+                                                 {minimum, I(1)},
+                                                 {maximum, I(1)},
+                                                 {minimum, I(7)},
+                                                 {minimum, minimum},
+                                                 {maximum, maximum},
+                                                 {I(7), I(3)},
+                                                 {I(0), I(0)},
+                                                 {I(2), I(2)}}};
+  for (const auto& [x, y] : pairs) {
+    for (Operation operation :
+         {Operation::Gcd, Operation::Lcm, Operation::SquareRoot}) {
+      if (operation == Operation::Lcm && !least_common_multiple_pair(x, y)) {
+        continue;
+      }
+      if (operation == Operation::SquareRoot && x < I(0)) {
+        continue;
+      }
       const auto check = [&](Rounding_Dir direction) {
-        return cross_case<Number, I, I>(operation, x, y, direction)
-          && cross_case<Number, I, Number>(operation, x, y, direction)
-          && cross_case<Number, Number, I>(operation, x, y, direction)
-          && cross_case<I, Number, Number>(operation, x, y, direction)
-          && cross_case<I, Number, I>(operation, x, y, direction)
-          && cross_case<I, I, Number>(operation, x, y, direction);
+        return cross_case<Number, I, I>(operation, x, y, direction) &&
+               cross_case<Number, I, Number>(operation, x, y, direction) &&
+               cross_case<Number, Number, I>(operation, x, y, direction) &&
+               cross_case<I, Number, Number>(operation, x, y, direction) &&
+               cross_case<I, Number, I>(operation, x, y, direction) &&
+               cross_case<I, I, Number>(operation, x, y, direction);
       };
       if (operation == Operation::SquareRoot) {
-        for (Rounding_Dir direction : root_requests)
-          if (!check(direction)) return false;
+        for (Rounding_Dir direction : root_requests) {
+          if (!check(direction)) {
+            return false;
+          }
+        }
+      } else {
+        for (Rounding_Dir direction : exact_requests) {
+          if (!check(direction)) {
+            return false;
+          }
+        }
       }
-      else
-        for (Rounding_Dir direction : exact_requests)
-          if (!check(direction)) return false;
     }
+  }
   return true;
 }
 
 /*! @verifies PPL-SPEC-000840 Checks raw/checked root argument forms.
     @verifies PPL-SPEC-000841 Checks every raw/checked gcd/lcm argument
     position, destination-selected finite range and unchanged sources. */
-bool mixed_storage_forms() {
+bool
+mixed_storage_forms() {
   const auto check = []<typename I>() {
-    return cross_configuration<I, false, false>()
-      && cross_configuration<I, true, false>()
-      && cross_configuration<I, false, true>()
-      && cross_configuration<I, true, true>();
+    return cross_configuration<I, false, false>() &&
+           cross_configuration<I, true, false>() &&
+           cross_configuration<I, false, true>() &&
+           cross_configuration<I, true, true>();
   };
-  return check.template operator()<char>() && check.template operator()<signed char>()
-    && check.template operator()<unsigned char>() && check.template operator()<short>()
-    && check.template operator()<unsigned short>() && check.template operator()<int>()
-    && check.template operator()<unsigned int>() && check.template operator()<long>()
-    && check.template operator()<unsigned long>() && check.template operator()<long long>()
-    && check.template operator()<unsigned long long>();
+  return check.template operator()<char>() &&
+         check.template operator()<signed char>() &&
+         check.template operator()<unsigned char>() &&
+         check.template operator()<short>() &&
+         check.template operator()<unsigned short>() &&
+         check.template operator()<int>() &&
+         check.template operator()<unsigned int>() &&
+         check.template operator()<long>() &&
+         check.template operator()<unsigned long>() &&
+         check.template operator()<long long>() &&
+         check.template operator()<unsigned long long>();
 }
 
-struct Test { const char* name; bool (*function)(); };
+struct Test {
+  const char* name;
+  bool (*function)();
+};
 
-template <typename Number> bool plain_character_product_type() {
+template <typename Number>
+bool
+plain_character_product_type() {
   using Info = Number_Info<Number>;
   const auto [lower, upper] = bounds<Number>();
   (void)lower;
@@ -427,13 +598,15 @@ template <typename Number> bool plain_character_product_type() {
     for (bool multiple : {false, true}) {
       mpz_class expected;
       const mpz_class first(integer(a)), second(integer(b));
-      if (multiple)
+      if (multiple) {
         mpz_lcm(expected.get_mpz_t(), first.get_mpz_t(), second.get_mpz_t());
-      else
+      } else {
         expected = first * second;
+      }
       if constexpr (!Info::overflow) {
-        if (expected > upper)
+        if (expected > upper) {
           continue;
+        }
       }
       for (Rounding_Dir direction :
            {ROUND_DOWN, ROUND_UP, strict(ROUND_DOWN), strict(ROUND_UP)}) {
@@ -442,14 +615,15 @@ template <typename Number> bool plain_character_product_type() {
           Info::value(x) = a;
           Info::value(y) = b;
           Info::value(output) = char(11);
-          Number &to = alias == 1 ? x : alias == 2 ? y : output;
+          Number& to = alias == 1 ? x : alias == 2 ? y : output;
           const Result code = multiple ? lcm_assign_r(to, x, y, direction)
                                        : mul_assign_r(to, x, y, direction);
           if ((alias != 1 && Info::value(x) != a) ||
               (alias != 2 && Info::value(y) != b) ||
               !matches(Operation::Lcm, to, code, {expected, true, 0},
-                       direction))
+                       direction)) {
             return false;
+          }
         }
       }
     }
@@ -460,27 +634,35 @@ template <typename Number> bool plain_character_product_type() {
 /*! @verifies PPL-SPEC-000831
     @verifies PPL-SPEC-000834
     @verifies PPL-SPEC-000841 Checks plain-character products and lcm against
-    unbounded integer results, destination limits, aliases and source frames. */
-bool plain_character_product_ranges() {
-  return storage_forms<char>(
-      []<typename Number>() { return plain_character_product_type<Number>(); });
+    unbounded integer results, destination limits, aliases and source frames.
+ */
+bool
+plain_character_product_ranges() {
+  return storage_forms<char>([]<typename Number>() {
+    return plain_character_product_type<Number>();
+  });
 }
 
 } // namespace
 
-int main() {
-  const Test tests[] = {{"native_square_roots", native_square_roots},
-                        {"native_gcd_and_lcm", native_gcd_and_lcm},
-                        {"mixed_storage_forms", mixed_storage_forms},
-                        {"plain_character_product_ranges", plain_character_product_ranges}};
+int
+main() {
+  const Test tests[] = {
+    {"native_square_roots", native_square_roots},
+    {"native_gcd_and_lcm", native_gcd_and_lcm},
+    {"mixed_storage_forms", mixed_storage_forms},
+    {"plain_character_product_ranges", plain_character_product_ranges}};
   const int original = std::fegetround();
   bool passed = true;
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
-    if (std::fesetround(mode) != 0) return 1;
+    if (std::fesetround(mode) != 0) {
+      return 1;
+    }
     for (const Test& test : tests) {
       bool result = false;
-      try { result = test.function(); }
-      catch (const std::exception& error) {
+      try {
+        result = test.function();
+      } catch (const std::exception& error) {
         std::cerr << test.name << ": " << error.what() << '\n';
       }
       if (!result || std::fegetround() != mode) {
@@ -489,6 +671,8 @@ int main() {
       }
     }
   }
-  if (std::fesetround(original) != 0) return 1;
+  if (std::fesetround(original) != 0) {
+    return 1;
+  }
   return passed ? 0 : 1;
 }

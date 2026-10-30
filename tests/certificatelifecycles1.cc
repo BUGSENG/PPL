@@ -36,10 +36,10 @@ h79_default_is_the_zero_dimensional_universe_certificate() {
   const H79_Certificate closed(scalar);
   const H79_Certificate nnc(nnc_scalar);
   const H79_Certificate::Compare before;
-  return initial.compare(closed) == 0 && closed.compare(initial) == 0
-    && copied.compare(initial) == 0 && initial.compare(nnc) == 0
-    && initial.compare(scalar) == 0 && initial.compare(nnc_scalar) == 0
-    && !before(initial, copied) && !before(copied, initial);
+  return initial.compare(closed) == 0 && closed.compare(initial) == 0 &&
+         copied.compare(initial) == 0 && initial.compare(nnc) == 0 &&
+         initial.compare(scalar) == 0 && initial.compare(nnc_scalar) == 0 &&
+         !before(initial, copied) && !before(copied, initial);
 }
 
 bool
@@ -49,11 +49,11 @@ grid_default_is_the_zero_dimensional_universe_certificate() {
   const Grid scalar(0, UNIVERSE);
   const Grid_Certificate explicit_scalar(scalar);
   const Grid_Certificate::Compare before;
-  return initial.OK() && copied.OK() && explicit_scalar.OK()
-    && initial.compare(explicit_scalar) == 0
-    && explicit_scalar.compare(initial) == 0
-    && copied.compare(scalar) == 0 && !initial.is_stabilizing(scalar)
-    && !before(initial, copied) && !before(copied, initial);
+  return initial.OK() && copied.OK() && explicit_scalar.OK() &&
+         initial.compare(explicit_scalar) == 0 &&
+         explicit_scalar.compare(initial) == 0 &&
+         copied.compare(scalar) == 0 && !initial.is_stabilizing(scalar) &&
+         !before(initial, copied) && !before(copied, initial);
 }
 
 /*! @verifies PPL-SPEC-001371 */
@@ -71,14 +71,13 @@ h79_affine_growth_certifies_a_containing_chain() {
   const C_Polyhedron plane(2);
   // The compare(Polyhedron) overload is a convergence query on an
   // ascending chain; each argument here contains the original geometry.
-  return line.contains(point) && plane.contains(line)
-    && point.affine_dimension() == 0 && line.affine_dimension() == 1
-    && plane.affine_dimension() == 2
-    && point_certificate.compare(line) == 1
-    && point_certificate.compare(plane) == 1
-    && line_certificate.compare(plane) == 1
-    && saved.compare(point_certificate) == 0
-    && saved.compare(point) == 0;
+  return line.contains(point) && plane.contains(line) &&
+         point.affine_dimension() == 0 && line.affine_dimension() == 1 &&
+         plane.affine_dimension() == 2 &&
+         point_certificate.compare(line) == 1 &&
+         point_certificate.compare(plane) == 1 &&
+         line_certificate.compare(plane) == 1 &&
+         saved.compare(point_certificate) == 0 && saved.compare(point) == 0;
 }
 
 /*! @verifies PPL-SPEC-001371 */
@@ -97,12 +96,12 @@ h79_dropping_facets_differs_from_moving_facets() {
   ray.add_constraint(A >= -2);
   const H79_Certificate ray_certificate(ray);
   const C_Polyhedron universe(1);
-  return extended.contains(interval) && ray.contains(extended)
-    && universe.contains(ray) && certificate.compare(extended) == 0
-    && certificate.compare(ray) == 1
-    && ray_certificate.compare(universe) == 1
-    && snapshot.compare(certificate) == 0
-    && snapshot.compare(interval) == 0;
+  return extended.contains(interval) && ray.contains(extended) &&
+         universe.contains(ray) && certificate.compare(extended) == 0 &&
+         certificate.compare(ray) == 1 &&
+         ray_certificate.compare(universe) == 1 &&
+         snapshot.compare(certificate) == 0 &&
+         snapshot.compare(interval) == 0;
 }
 
 /*! @verifies PPL-SPEC-001371 */
@@ -110,45 +109,45 @@ bool
 h79_closed_box_adapters_preserve_the_same_certificate() {
   const Variable A(0);
   Rational_Box interval(1);
-  interval.add_constraint(2*A >= -3);
-  interval.add_constraint(2*A <= 5);
+  interval.add_constraint(2 * A >= -3);
+  interval.add_constraint(2 * A <= 5);
   const Rational_Box saved(interval);
   const H79_Certificate adapted(interval);
   C_Polyhedron literal(1);
-  literal.add_constraint(2*A >= -3);
-  literal.add_constraint(2*A <= 5);
+  literal.add_constraint(2 * A >= -3);
+  literal.add_constraint(2 * A <= 5);
   const H79_Certificate direct(literal);
   Rational_Box larger(1);
-  larger.add_constraint(2*A >= -3);
-  larger.add_constraint(2*A <= 11);
+  larger.add_constraint(2 * A >= -3);
+  larger.add_constraint(2 * A <= 11);
   Rational_Box ray(1);
-  ray.add_constraint(2*A >= -3);
-  return adapted.compare(direct) == 0 && direct.compare(adapted) == 0
-    && adapted.compare(interval) == 0 && adapted.compare(larger) == 0
-    && adapted.compare(ray) == 1 && interval == saved;
+  ray.add_constraint(2 * A >= -3);
+  return adapted.compare(direct) == 0 && direct.compare(adapted) == 0 &&
+         adapted.compare(interval) == 0 && adapted.compare(larger) == 0 &&
+         adapted.compare(ray) == 1 && interval == saved;
 }
 
 bool
 grid_losing_equalities_certifies_affine_growth() {
   const Variable A(0), B(1);
   Grid point(2);
-  point.add_constraint(2*A == 1);
-  point.add_constraint(3*B == -1);
+  point.add_constraint(2 * A == 1);
+  point.add_constraint(3 * B == -1);
   const Grid_Certificate point_certificate(point);
   const Grid_Certificate snapshot(point_certificate);
   Grid line(2);
-  line.add_constraint(2*A == 1);
+  line.add_constraint(2 * A == 1);
   const Grid_Certificate line_certificate(line);
   const Grid plane(2);
-  return line.contains(point) && plane.contains(line)
-    && point.affine_dimension() == 0 && line.affine_dimension() == 1
-    && plane.affine_dimension() == 2
-    && point_certificate.compare(line) == 1
-    && point_certificate.is_stabilizing(line)
-    && line_certificate.compare(plane) == 1
-    && line_certificate.is_stabilizing(plane)
-    && snapshot.compare(point_certificate) == 0
-    && snapshot.compare(point) == 0 && snapshot.OK();
+  return line.contains(point) && plane.contains(line) &&
+         point.affine_dimension() == 0 && line.affine_dimension() == 1 &&
+         plane.affine_dimension() == 2 &&
+         point_certificate.compare(line) == 1 &&
+         point_certificate.is_stabilizing(line) &&
+         line_certificate.compare(plane) == 1 &&
+         line_certificate.is_stabilizing(plane) &&
+         snapshot.compare(point_certificate) == 0 &&
+         snapshot.compare(point) == 0 && snapshot.OK();
 }
 
 bool
@@ -165,14 +164,14 @@ grid_modulus_changes_and_losing_discreteness_are_distinct() {
   // 2Z is properly contained in Z, which is properly contained in Q.
   // Both discrete grids have one independent proper congruence. Changing
   // its modulus alone does not certify progress; dropping it does.
-  return integers.strictly_contains(evens)
-    && rational_line.strictly_contains(integers)
-    && certificate.compare(integer_certificate) == 0
-    && certificate.compare(integers) == 0
-    && !certificate.is_stabilizing(integers)
-    && certificate.compare(rational_line) == 1
-    && certificate.is_stabilizing(rational_line)
-    && snapshot.compare(certificate) == 0 && snapshot.compare(evens) == 0;
+  return integers.strictly_contains(evens) &&
+         rational_line.strictly_contains(integers) &&
+         certificate.compare(integer_certificate) == 0 &&
+         certificate.compare(integers) == 0 &&
+         !certificate.is_stabilizing(integers) &&
+         certificate.compare(rational_line) == 1 &&
+         certificate.is_stabilizing(rational_line) &&
+         snapshot.compare(certificate) == 0 && snapshot.compare(evens) == 0;
 }
 
 /*! @verifies PPL-SPEC-001371 */
@@ -195,16 +194,19 @@ certificate_sorting_preserves_total_order_and_equivalence() {
   std::sort(certificates.begin(), certificates.end(), before);
   unsigned equivalent_pairs = 0;
   for (std::size_t i = 0; i != certificates.size(); ++i) {
-    if (before(certificates[i], certificates[i]))
+    if (before(certificates[i], certificates[i])) {
       return false;
+    }
     for (std::size_t j = i + 1; j != certificates.size(); ++j) {
       const int forward = certificates[i].compare(certificates[j]);
       const int backward = certificates[j].compare(certificates[i]);
-      if (forward != -backward || before(certificates[j], certificates[i])
-          || before(certificates[i], certificates[j]) != (forward == 1))
+      if (forward != -backward || before(certificates[j], certificates[i]) ||
+          before(certificates[i], certificates[j]) != (forward == 1)) {
         return false;
-      if (forward == 0)
+      }
+      if (forward == 0) {
         ++equivalent_pairs;
+      }
     }
   }
   // Only the default and explicit zero-dimensional universe coincide.
@@ -214,12 +216,12 @@ certificate_sorting_preserves_total_order_and_equivalence() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(h79_default_is_the_zero_dimensional_universe_certificate);
-  DO_TEST(grid_default_is_the_zero_dimensional_universe_certificate);
-  DO_TEST(h79_affine_growth_certifies_a_containing_chain);
-  DO_TEST(h79_dropping_facets_differs_from_moving_facets);
-  DO_TEST(h79_closed_box_adapters_preserve_the_same_certificate);
-  DO_TEST(grid_losing_equalities_certifies_affine_growth);
-  DO_TEST(grid_modulus_changes_and_losing_discreteness_are_distinct);
-  DO_TEST(certificate_sorting_preserves_total_order_and_equivalence);
+DO_TEST(h79_default_is_the_zero_dimensional_universe_certificate);
+DO_TEST(grid_default_is_the_zero_dimensional_universe_certificate);
+DO_TEST(h79_affine_growth_certifies_a_containing_chain);
+DO_TEST(h79_dropping_facets_differs_from_moving_facets);
+DO_TEST(h79_closed_box_adapters_preserve_the_same_certificate);
+DO_TEST(grid_losing_equalities_certifies_affine_growth);
+DO_TEST(grid_modulus_changes_and_losing_discreteness_are_distinct);
+DO_TEST(certificate_sorting_preserves_total_order_and_equivalence);
 END_MAIN

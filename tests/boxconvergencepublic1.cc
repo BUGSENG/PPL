@@ -25,47 +25,89 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <list>
 using namespace Parma_Polyhedra_Library;
+
 namespace {
-Rational_Interval interval(int lower,int upper) {
-  Rational_Interval result(lower);result.join_assign(upper);return result;
+
+Rational_Interval
+interval(int lower, int upper) {
+  Rational_Interval result(lower);
+  result.join_assign(upper);
+  return result;
 }
-Rational_Box box(int lower,int upper) {
-  Rational_Box result(1);result.set_interval(Variable(0),interval(lower,upper));return result;
+
+Rational_Box
+box(int lower, int upper) {
+  Rational_Box result(1);
+  result.set_interval(Variable(0), interval(lower, upper));
+  return result;
 }
-/*! @verifies PPL-SPEC-000721 Uses a direct interval widening with bidirectional list thresholds.
-    @verifies PPL-SPEC-001034 Uses threshold widening through the installed Box interface.
+
+/*! @verifies PPL-SPEC-000721 Uses a direct interval widening with
+   bidirectional list thresholds.
+    @verifies PPL-SPEC-001034 Uses threshold widening through the installed
+   Box interface.
     @verifies PPL-SPEC-001035 Checks a delay token and the default wrapper.
     @verifies PPL-SPEC-001036 Checks selected fixed limits after widening.
-    @verifies PPL-SPEC-001037 Checks complete previous bounds and unbounded-side recovery. */
-bool installed_convergence() {
-  const Variable x(0);const std::list<mpq_class> thresholds={-4,0,4};
-  Rational_Interval factor=interval(-3,3);
-  factor.CC76_widening_assign(interval(-1,1),thresholds.begin(),thresholds.end());
-  if(factor!=interval(-4,4))return false;
-  const Rational_Box previous=box(-1,1);Rational_Box result=box(-3,3);
-  result.CC76_widening_assign(previous,thresholds.begin(),thresholds.end());
-  if(result.get_interval(x)!=interval(-4,4))return false;
-  unsigned tokens=1;result=box(-3,3);result.CC76_widening_assign(previous,&tokens);
-  if(tokens!=0||result.get_interval(x)!=interval(-3,3))return false;
-  result.widening_assign(previous,&tokens);
-  if(!result.is_universe()||tokens!=0)return false;
-  tokens=2;result=box(-1,1);result.widening_assign(box(0,0),&tokens);
-  if(tokens!=2||result.get_interval(x)!=interval(-1,1))return false;
-  Constraint_System limits;limits.insert(x>=-5);limits.insert(x<=5);
-  result=box(-3,3);result.limited_CC76_extrapolation_assign(previous,limits);
-  if(result.get_interval(x)!=interval(-5,5))return false;
-  result=box(-3,3);result.CC76_narrowing_assign(box(-5,5));
-  if(result.get_interval(x)!=interval(-5,5))return false;
-  result=box(-3,3);result.CC76_narrowing_assign(Rational_Box(1));
-  return result.OK()&&result.get_interval(x)==interval(-3,3)
-    &&previous.get_interval(x)==interval(-1,1);
+    @verifies PPL-SPEC-001037 Checks complete previous bounds and
+   unbounded-side recovery. */
+bool
+installed_convergence() {
+  const Variable x(0);
+  const std::list<mpq_class> thresholds = {-4, 0, 4};
+  Rational_Interval factor = interval(-3, 3);
+  factor.CC76_widening_assign(interval(-1, 1), thresholds.begin(),
+                              thresholds.end());
+  if (factor != interval(-4, 4)) {
+    return false;
+  }
+  const Rational_Box previous = box(-1, 1);
+  Rational_Box result = box(-3, 3);
+  result.CC76_widening_assign(previous, thresholds.begin(), thresholds.end());
+  if (result.get_interval(x) != interval(-4, 4)) {
+    return false;
+  }
+  unsigned tokens = 1;
+  result = box(-3, 3);
+  result.CC76_widening_assign(previous, &tokens);
+  if (tokens != 0 || result.get_interval(x) != interval(-3, 3)) {
+    return false;
+  }
+  result.widening_assign(previous, &tokens);
+  if (!result.is_universe() || tokens != 0) {
+    return false;
+  }
+  tokens = 2;
+  result = box(-1, 1);
+  result.widening_assign(box(0, 0), &tokens);
+  if (tokens != 2 || result.get_interval(x) != interval(-1, 1)) {
+    return false;
+  }
+  Constraint_System limits;
+  limits.insert(x >= -5);
+  limits.insert(x <= 5);
+  result = box(-3, 3);
+  result.limited_CC76_extrapolation_assign(previous, limits);
+  if (result.get_interval(x) != interval(-5, 5)) {
+    return false;
+  }
+  result = box(-3, 3);
+  result.CC76_narrowing_assign(box(-5, 5));
+  if (result.get_interval(x) != interval(-5, 5)) {
+    return false;
+  }
+  result = box(-3, 3);
+  result.CC76_narrowing_assign(Rational_Box(1));
+  return result.OK() && result.get_interval(x) == interval(-3, 3) &&
+         previous.get_interval(x) == interval(-1, 1);
 }
+
 /*! @verifies PPL-SPEC-001034
     @verifies PPL-SPEC-001035
     @verifies PPL-SPEC-001036 */
-bool installed_convergence_entry_contracts() {
+bool
+installed_convergence_entry_contracts() {
   const std::list<mpq_class> thresholds = {-4, 0, 4};
-  for (unsigned n : {0U, 1U})
+  for (unsigned n : {0U, 1U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       Rational_Box result(n, kind);
       const Rational_Box source(1 - n, kind);
@@ -89,9 +131,11 @@ bool installed_convergence_entry_contracts() {
         ++rejected;
       }
       if (rejected != 3 || tokens != 3 || result != saved ||
-          source != saved_source || !result.OK() || !source.OK())
+          source != saved_source || !result.OK() || !source.OK()) {
         return false;
+      }
     }
+  }
   const Variable x(0);
   Constraint_System contradictory;
   contradictory.insert(x >= 1);
@@ -102,8 +146,9 @@ bool installed_convergence_entry_contracts() {
   lazy.set_interval(x, Rational_Interval(EMPTY));
   lazy.limited_CC76_extrapolation_assign(lazy, contradictory, &tokens);
   if (tokens != 3 || !lazy.is_empty() || lazy.space_dimension() != 1 ||
-      !lazy.OK())
+      !lazy.OK()) {
     return false;
+  }
   Rational_Box current = box(-4, 4);
   const Rational_Box previous = box(-1, 1);
   Constraint_System strict;
@@ -117,15 +162,20 @@ bool installed_convergence_entry_contracts() {
   return current.get_interval(x) == expected && current.OK() &&
          previous.get_interval(x) == interval(-1, 1);
 }
-}
-int main() {
+} // namespace
+
+int
+main() {
 #ifdef PPL_BOX_CONVERGENCE_MANUAL_INITIALIZATION
   initialize();
 #endif
-  const bool result=installed_convergence()&&installed_convergence_entry_contracts();
+  const bool result =
+    installed_convergence() && installed_convergence_entry_contracts();
 #ifdef PPL_BOX_CONVERGENCE_MANUAL_INITIALIZATION
   finalize();
 #endif
-  if(!result)std::cerr<<"Installed Box convergence interfaces failed.\n";
-  return result?0:1;
+  if (!result) {
+    std::cerr << "Installed Box convergence interfaces failed.\n";
+  }
+  return result ? 0 : 1;
 }

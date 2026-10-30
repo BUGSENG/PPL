@@ -23,14 +23,18 @@ site: http://bugseng.com/products/ppl/ . */
 #include "bdshapeoperationoracle.hh"
 #include "boxallocationfixture.hh"
 #include <cstdint>
+
 namespace {
+
 namespace O = BD_Shape_Operation_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using Linear = C::Linear;
+
 template <typename T>
-void apply(unsigned operation, BD_Shape<T> &value, const BD_Shape<T> &donor,
-           Constraint_System &cs, Congruence_System &cgs) {
+void
+apply(unsigned operation, BD_Shape<T>& value, const BD_Shape<T>& donor,
+      Constraint_System& cs, Congruence_System& cgs) {
   const Variable x(0), y(1);
   switch (operation) {
   case 0:
@@ -43,7 +47,7 @@ void apply(unsigned operation, BD_Shape<T> &value, const BD_Shape<T> &donor,
     value.add_recycled_constraints(cs);
     break;
   case 3:
-    value.add_congruence((2 *x %= 3) / 0);
+    value.add_congruence((2 * x %= 3) / 0);
     break;
   case 4:
     value.add_congruences(cgs);
@@ -58,7 +62,7 @@ void apply(unsigned operation, BD_Shape<T> &value, const BD_Shape<T> &donor,
     value.refine_with_constraints(cs);
     break;
   case 8:
-    value.refine_with_congruence((2 *x %= 3) / 0);
+    value.refine_with_congruence((2 * x %= 3) / 0);
     break;
   case 9:
     value.refine_with_congruences(cgs);
@@ -79,8 +83,9 @@ void apply(unsigned operation, BD_Shape<T> &value, const BD_Shape<T> &donor,
     (void)value.upper_bound_assign_if_exact(donor);
     break;
   case 15:
-    if constexpr (std::numeric_limits<T>::is_integer)
+    if constexpr (std::numeric_limits<T>::is_integer) {
       (void)value.integer_upper_bound_assign_if_exact(donor);
+    }
     break;
   case 16:
     value.difference_assign(donor);
@@ -90,26 +95,31 @@ void apply(unsigned operation, BD_Shape<T> &value, const BD_Shape<T> &donor,
     break;
   }
 }
-template <typename T> bool exercise() {
+
+template <typename T>
+bool
+exercise() {
   const std::vector<Linear> left{
-      {{1, 0}, 0, 1}, {{-1, 0}, 3, 1}, {{1, -1}, -1, 0}};
+    {{1, 0}, 0, 1}, {{-1, 0}, 3, 1}, {{1, -1}, -1, 0}};
   const std::vector<Linear> right{
-      {{1, 0}, 0, 1}, {{-1, 0}, 2, 1}, {{0, 1}, 0, 1}, {{0, -1}, 3, 1}};
+    {{1, 0}, 0, 1}, {{-1, 0}, 2, 1}, {{0, 1}, 0, 1}, {{0, -1}, 3, 1}};
   const BD_Shape<T> seed(V::constraints(2, left)),
-      other(V::constraints(2, right));
+    other(V::constraints(2, right));
   const Variable x(0), y(1);
   Constraint_System cs;
   cs.insert(x <= 2);
   cs.insert(y >= -1);
   Congruence_System cgs;
   cgs.insert((x - y %= 1) / 0);
-  cgs.insert((2 *x %= 3) / 0);
+  cgs.insert((2 * x %= 3) / 0);
   for (unsigned operation = 0; operation < 18; ++operation) {
-    if (operation == 15 && !std::numeric_limits<T>::is_integer)
+    if (operation == 15 && !std::numeric_limits<T>::is_integer) {
       continue;
+    }
     for (bool alias : {false, true}) {
-      if (alias && operation < 12)
+      if (alias && operation < 12) {
         continue;
+      }
       // Warm shared scratch on disposable owners, preserving the uncached
       // receiver and donor histories used by every subsequent trial.
       {
@@ -117,8 +127,9 @@ template <typename T> bool exercise() {
         Constraint_System input(cs);
         Congruence_System congruences(cgs);
         apply(operation, warm, alias ? warm : source, input, congruences);
-        if (!warm.OK() || !source.OK())
+        if (!warm.OK() || !source.OK()) {
           return false;
+        }
       }
       const long limit = std::numeric_limits<long>::max();
       long allocations = 0;
@@ -139,17 +150,18 @@ template <typename T> bool exercise() {
                                          : allocations;
               Box_Allocation::fail_after = -1;
               completed = true;
-            } catch (const std::bad_alloc &) {
+            } catch (const std::bad_alloc&) {
             }
             Box_Allocation::fail_after = -1;
           }
           if (!value.OK() || !source.OK()) {
-            std::cerr << "invalid state op " << operation << " alias " << alias
-                      << " position " << position << "\n";
+            std::cerr << "invalid state op " << operation << " alias "
+                      << alias << " position " << position << "\n";
             return false;
           }
-          if (!C::matches(source, O::conjunction<T>(2, right)))
+          if (!C::matches(source, O::conjunction<T>(2, right))) {
             return false;
+          }
         }
         // All trial owners have died; source-owned cache growth therefore
         // cannot be confused with orphaned operation allocations.
@@ -174,6 +186,7 @@ template <typename T> bool exercise() {
   }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001090
     @verifies PPL-SPEC-001091
     @verifies PPL-SPEC-001092
@@ -186,7 +199,11 @@ template <typename T> bool exercise() {
     @verifies PPL-SPEC-001100
     @verifies PPL-SPEC-001101 Checks recoverable allocation failures and
     surviving value ownership with exact rational boundaries. */
-bool rational_allocation_failures() { return exercise<mpq_class>(); }
+bool
+rational_allocation_failures() {
+  return exercise<mpq_class>();
+}
+
 /*! @verifies PPL-SPEC-001090
     @verifies PPL-SPEC-001091
     @verifies PPL-SPEC-001092
@@ -200,8 +217,12 @@ bool rational_allocation_failures() { return exercise<mpq_class>(); }
     @verifies PPL-SPEC-001100
     @verifies PPL-SPEC-001101 Checks allocation failure cleanup and terminal
     successful calls with bounded integral boundaries. */
-bool integral_allocation_failures() { return exercise<std::int8_t>(); }
+bool
+integral_allocation_failures() {
+  return exercise<std::int8_t>();
+}
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(rational_allocation_failures);
 DO_TEST(integral_allocation_failures);

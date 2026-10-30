@@ -30,9 +30,11 @@ public:
   Precision_Guard() : saved(irrational_precision()) {
     set_irrational_precision(16);
   }
+
   ~Precision_Guard() {
     set_irrational_precision(saved);
   }
+
 private:
   unsigned saved;
 };
@@ -42,16 +44,18 @@ private:
 // computation can borrow the endpoints while retaining separate workspaces.
 bool
 metric(unsigned norm, Metric_Number& result, const Rational_Box& x,
-       const Rational_Box& y, Rounding_Dir dir,
-       mpq_class& running, mpq_class& first, mpq_class& second) {
-  if (norm == 0)
-    return rectilinear_distance_assign(result, x, y, dir,
-                                       running, first, second);
-  if (norm == 1)
-    return euclidean_distance_assign(result, x, y, dir,
-                                     running, first, second);
-  return l_infinity_distance_assign(result, x, y, dir,
-                                    running, first, second);
+       const Rational_Box& y, Rounding_Dir dir, mpq_class& running,
+       mpq_class& first, mpq_class& second) {
+  if (norm == 0) {
+    return rectilinear_distance_assign(result, x, y, dir, running, first,
+                                       second);
+  }
+  if (norm == 1) {
+    return euclidean_distance_assign(result, x, y, dir, running, first,
+                                     second);
+  }
+  return l_infinity_distance_assign(result, x, y, dir, running, first,
+                                    second);
 }
 
 // Box metrics compare the vectors of numerical lower and upper endpoints.
@@ -71,10 +75,9 @@ finite_metrics(const Rational_Box& x, const Rational_Box& y,
     const Rational_Box& right = reverse ? x : y;
     for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
       for (unsigned norm = 0; norm != 3; ++norm) {
-        if (!metric(norm, result, left, right, dir,
-                    running, first, second)
-            || infinity_sign(result) != 0 || is_not_a_number(result)
-            || result.raw_value() != expected[norm]) {
+        if (!metric(norm, result, left, right, dir, running, first, second) ||
+            infinity_sign(result) != 0 || is_not_a_number(result) ||
+            result.raw_value() != expected[norm]) {
           nout << "metric=" << norm << ", reverse=" << reverse
                << ", direction=" << dir << ", value=" << result << '\n';
           return false;
@@ -111,11 +114,11 @@ exact_dyadic_metrics_keep_a_shared_rational_frame() {
   Rational_Box x(2), y(2);
   x.add_constraint(A >= -2);
   x.add_constraint(A <= -1);
-  y.add_constraint(4*A >= -5);
+  y.add_constraint(4 * A >= -5);
   y.add_constraint(A <= 0);
   for (Rational_Box* box : {&x, &y}) {
-    box->add_constraint(2*B >= 1);
-    box->add_constraint(2*B <= 3);
+    box->add_constraint(2 * B >= 1);
+    box->add_constraint(2 * B <= 3);
   }
   // Endpoint differences are 3/4, 1, 0, 0; the root is exactly 5/4.
   return finite_metrics(x, y, mpq_class(7, 4), mpq_class(5, 4), 1);
@@ -153,11 +156,12 @@ negative_endpoints_keep_symmetric_metrics_and_owned_sources() {
   y.add_constraint(A >= -3);
   y.add_constraint(A <= 0);
   const Rational_Box saved_x(x), saved_y(y);
-  if (!finite_metrics(x, y, 7, 5, 4))
+  if (!finite_metrics(x, y, 7, 5, 4)) {
     return false;
+  }
   x.add_constraint(A <= -4);
-  return saved_x != x && saved_y == y
-    && finite_metrics(saved_x, saved_y, 7, 5, 4);
+  return saved_x != x && saved_y == y &&
+         finite_metrics(saved_x, saved_y, 7, 5, 4);
 }
 
 /*! @verifies PPL-SPEC-001052
@@ -186,40 +190,45 @@ reused_rational_workspaces_handle_infinity_empty_and_rejected_dimensions() {
   Metric_Number result(31, ROUND_NOT_NEEDED);
   for (unsigned norm = 0; norm != 3; ++norm) {
     for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP}) {
-      if (!metric(norm, result, bounded, unbounded, dir,
-                  running, first, second) || !is_plus_infinity(result)
-          || !metric(norm, result, empty, bounded, dir,
-                     running, first, second) || !is_plus_infinity(result)
-          || !metric(norm, result, empty, empty, dir,
-                     running, first, second) || infinity_sign(result) != 0
-          || is_not_a_number(result) || result.raw_value() != 0
-          || !metric(norm, result, zero, zero, dir,
-                     running, first, second) || infinity_sign(result) != 0
-          || is_not_a_number(result) || result.raw_value() != 0)
+      if (!metric(norm, result, bounded, unbounded, dir, running, first,
+                  second) ||
+          !is_plus_infinity(result) ||
+          !metric(norm, result, empty, bounded, dir, running, first,
+                  second) ||
+          !is_plus_infinity(result) ||
+          !metric(norm, result, empty, empty, dir, running, first, second) ||
+          infinity_sign(result) != 0 || is_not_a_number(result) ||
+          result.raw_value() != 0 ||
+          !metric(norm, result, zero, zero, dir, running, first, second) ||
+          infinity_sign(result) != 0 || is_not_a_number(result) ||
+          result.raw_value() != 0) {
         return false;
-      if (metric(norm, result, zero, bounded, dir,
-                 running, first, second))
+      }
+      if (metric(norm, result, zero, bounded, dir, running, first, second)) {
         return false;
+      }
       // A later valid call must replace the result using the same
       // separate workspaces.
-      if (!metric(norm, result, bounded, bounded, dir,
-                  running, first, second)
-          || infinity_sign(result) != 0 || is_not_a_number(result)
-          || result.raw_value() != 0)
+      if (!metric(norm, result, bounded, bounded, dir, running, first,
+                  second) ||
+          infinity_sign(result) != 0 || is_not_a_number(result) ||
+          result.raw_value() != 0) {
         return false;
+      }
     }
   }
-  return bounded.OK() && unbounded.OK() && empty.OK() && zero.OK()
-    && bounded == saved_bounded && unbounded == saved_unbounded;
+  return bounded.OK() && unbounded.OK() && empty.OK() && zero.OK() &&
+         bounded == saved_bounded && unbounded == saved_unbounded;
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(integer_endpoints_form_a_three_four_five_triangle);
-  DO_TEST(exact_dyadic_metrics_keep_a_shared_rational_frame);
-  DO_TEST(multiple_coordinates_form_a_three_four_twelve_thirteen_norm);
-  DO_TEST(negative_endpoints_keep_symmetric_metrics_and_owned_sources);
-  DO_TEST(matching_unbounded_faces_leave_only_the_finite_endpoint_difference);
-  DO_TEST(reused_rational_workspaces_handle_infinity_empty_and_rejected_dimensions);
+DO_TEST(integer_endpoints_form_a_three_four_five_triangle);
+DO_TEST(exact_dyadic_metrics_keep_a_shared_rational_frame);
+DO_TEST(multiple_coordinates_form_a_three_four_twelve_thirteen_norm);
+DO_TEST(negative_endpoints_keep_symmetric_metrics_and_owned_sources);
+DO_TEST(matching_unbounded_faces_leave_only_the_finite_endpoint_difference);
+DO_TEST(
+  reused_rational_workspaces_handle_infinity_empty_and_rejected_dimensions);
 END_MAIN

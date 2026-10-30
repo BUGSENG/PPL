@@ -23,8 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 // Compile the optional startup verifier only when its C99 backend is
 // available. Respect an explicit user setting and leave runtime tests alone.
-#if PPL_CAN_CONTROL_FPU && defined(PPL_fpu_c99_inlines_hh) \
-  && defined(PPL_HAVE_FENV_H) && !defined(PPL_ARM_CAN_CONTROL_FPU)
+#if PPL_CAN_CONTROL_FPU && defined(PPL_fpu_c99_inlines_hh) &&                \
+  defined(PPL_HAVE_FENV_H) && !defined(PPL_ARM_CAN_CONTROL_FPU)
 #include <fenv.h>
 #if defined(FE_DOWNWARD) && defined(FE_UPWARD)
 #define PPL_ARM_CAN_CONTROL_FPU 1

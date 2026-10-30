@@ -33,24 +33,30 @@ site: http://bugseng.com/products/ppl/ . */
 #include <unistd.h>
 #endif
 namespace {
+
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace H = Octagonal_Shape_Conversion_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 using B = Octagonal_Shape<mpq_class>;
+
 struct Record {
   long sites;
   bool completed, valid, injected;
   std::size_t retained;
   long long microseconds;
 };
-[[maybe_unused]] void check_process_pool_cleanup() {
+
+[[maybe_unused]] void
+check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
     std::fputs("Octagonal process cleanup retained observed ownership.\n",
                stderr);
     std::_Exit(97);
   }
 }
-[[maybe_unused]] Record operation(unsigned form, bool observe, long position) {
+
+[[maybe_unused]] Record
+operation(unsigned form, bool observe, long position) {
   const unsigned n = 1;
   const std::vector<O::Linear> rows{{{2}, -1, 0}};
   const auto expected = O::V::halfspaces(n, rows);
@@ -60,8 +66,9 @@ struct Record {
     const auto gs = C::generators(n, {{C::POINT, {1}, 2}});
     const auto gs_before = H::generator_source(gs);
     NNC_Polyhedron ph(cs);
-    if (form == 1)
+    if (form == 1) {
       (void)ph.generators();
+    }
     const Rational_Box box(cs), box_saved(box);
     const Grid grid = C::grid(n, {{C::POINT, {1}, 2}}), grid_saved(grid);
     const BD_Shape<mpq_class> bd(cs);
@@ -70,8 +77,9 @@ struct Record {
     const auto start = std::chrono::steady_clock::now();
     {
       std::optional<Box_Allocation::Observe> observation;
-      if (observe)
+      if (observe) {
         observation.emplace();
+      }
       Box_Allocation::fail_after = observe ? position : -1;
       try {
         switch (form) {
@@ -103,34 +111,39 @@ struct Record {
       } catch (const std::bad_alloc&) {
       }
       record.injected = observe && Box_Allocation::fail_after < 0;
-      if (observe && record.completed && !record.injected)
+      if (observe && record.completed && !record.injected) {
         record.sites = position - Box_Allocation::fail_after;
+      }
       Box_Allocation::fail_after = -1;
     }
-    record.microseconds = std::chrono::duration_cast<std::chrono::microseconds>(
-                              std::chrono::steady_clock::now() - start)
-                              .count();
-    record.valid = gs.OK() && O::same(n, gs_before, H::generator_source(gs)) &&
-                   ph.OK() && H::polyhedron_preserved(ph, n, expected) &&
-                   box.OK() && box == box_saved && grid.OK() &&
-                   grid == grid_saved && bd.OK() &&
-                   O::same(n, bd_before, H::difference_source(bd));
-    if (record.completed)
+    record.microseconds =
+      std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - start)
+        .count();
+    record.valid =
+      gs.OK() && O::same(n, gs_before, H::generator_source(gs)) && ph.OK() &&
+      H::polyhedron_preserved(ph, n, expected) && box.OK() &&
+      box == box_saved && grid.OK() && grid == grid_saved && bd.OK() &&
+      O::same(n, bd_before, H::difference_source(bd));
+    if (record.completed) {
       record.valid &=
-          result && H::matches(*result, H::hull<mpq_class>(n, expected));
+        result && H::matches(*result, H::hull<mpq_class>(n, expected));
+    }
   }
   record.retained = Box_Allocation::live_bytes();
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
-bool write_record(int fd, const Record& record) {
+bool
+write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
   std::size_t left = sizeof(record);
   while (left) {
     const auto n = write(fd, p, left);
     if (n < 0) {
-      if (errno == EINTR)
+      if (errno == EINTR) {
         continue;
+      }
       return false;
     }
     p += n;
@@ -138,11 +151,14 @@ bool write_record(int fd, const Record& record) {
   }
   return true;
 }
-bool child(const char* executable, unsigned family, unsigned form, bool warm,
-           long position, Record& record) {
+
+bool
+child(const char* executable, unsigned family, unsigned form, bool warm,
+      long position, Record& record) {
   int pipefd[2];
-  if (pipe(pipefd) != 0)
+  if (pipe(pipefd) != 0) {
     return false;
+  }
   const pid_t pid = fork();
   if (pid < 0) {
     close(pipefd[0]);
@@ -166,23 +182,28 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
   std::size_t left = sizeof(record);
   while (left) {
     const auto n = read(pipefd[0], p, left);
-    if (n < 0 && errno == EINTR)
+    if (n < 0 && errno == EINTR) {
       continue;
-    if (n <= 0)
+    }
+    if (n <= 0) {
       break;
+    }
     p += n;
     left -= std::size_t(n);
   }
   close(pipefd[0]);
   int status;
   while (waitpid(pid, &status, 0) < 0) {
-    if (errno != EINTR)
+    if (errno != EINTR) {
       return false;
+    }
   }
-  return !left && WIFEXITED(status) && WEXITSTATUS(status) == 0 && record.valid;
+  return !left && WIFEXITED(status) && WEXITSTATUS(status) == 0 &&
+         record.valid;
 }
 #endif
 } // namespace
+
 /*! @verifies PPL-SPEC-001162
     @verifies PPL-SPEC-001163
     @verifies PPL-SPEC-001164
@@ -190,23 +211,26 @@ bool child(const char* executable, unsigned family, unsigned form, bool warm,
     @verifies PPL-SPEC-001166
     Checks complete observed allocation frontiers, source-set preservation
     and cache-aware process cleanup for all five constructor families. */
-int main(int argc, char** argv) {
+int
+main(int argc, char** argv) {
 #if !defined(__unix__) && !defined(__APPLE__)
   (void)argc;
   (void)argv;
   return 77;
 #else
   if (argc == 7) {
-    if (std::atexit(check_process_pool_cleanup) != 0)
+    if (std::atexit(check_process_pool_cleanup) != 0) {
       return 2;
+    }
     initialize();
     const unsigned form = unsigned(std::strtoul(argv[3], nullptr, 10));
     const bool warm = std::strtoul(argv[4], nullptr, 10) != 0;
     const long position = std::strtol(argv[5], nullptr, 10);
     if (warm) {
       const auto prior = operation(form, false, 0);
-      if (!prior.valid || !prior.completed)
+      if (!prior.valid || !prior.completed) {
         return 6;
+      }
     }
     const auto record = operation(form, true, position);
     finalize();
@@ -215,27 +239,32 @@ int main(int argc, char** argv) {
   }
   const bool measure_only = argc == 2 && std::string(argv[1]) == "--measure";
   const long limit = 1L << 28;
-  for (unsigned form = 0; form < 7; ++form)
+  for (unsigned form = 0; form < 7; ++form) {
     for (bool warm : {false, true}) {
       Record measured{};
       if (!child(argv[0], 0, form, warm, limit, measured) ||
-          !measured.completed || measured.injected || measured.sites >= limit)
+          !measured.completed || measured.injected ||
+          measured.sites >= limit) {
         return 4;
+      }
       std::fprintf(stderr,
                    "form%u warm%u sites%ld retained%zu microseconds%lld\n",
                    form, unsigned(warm), measured.sites, measured.retained,
                    measured.microseconds);
-      if (measure_only)
+      if (measure_only) {
         continue;
+      }
       for (long position = 0; position <= measured.sites; ++position) {
         Record trial{};
         if (!child(argv[0], 0, form, warm, position, trial) ||
             (position == measured.sites &&
              (!trial.completed || trial.injected)) ||
-            (position < measured.sites && !trial.injected))
+            (position < measured.sites && !trial.injected)) {
           return 5;
+        }
       }
     }
+  }
   return 0;
 #endif
 }

@@ -51,28 +51,24 @@ recycle_generators(Generator_Family family) {
     expected.add_constraint(B >= 0);
     expected.add_constraint(A + B <= 2);
     expected.add_constraint(C == 3);
-  }
-  else if (family == RATIONAL_SEGMENT) {
-    expected.add_constraint(2*A >= 1);
-    expected.add_constraint(2*A <= 7);
-    expected.add_constraint(3*B == -1);
-    expected.add_constraint(5*C == 2);
-  }
-  else if (family == CLOSED_RAY || family == AFFINE_LINE) {
+  } else if (family == RATIONAL_SEGMENT) {
+    expected.add_constraint(2 * A >= 1);
+    expected.add_constraint(2 * A <= 7);
+    expected.add_constraint(3 * B == -1);
+    expected.add_constraint(5 * C == 2);
+  } else if (family == CLOSED_RAY || family == AFFINE_LINE) {
     // (A,B,C)=(1/2,-1/3,2/5)+lambda*(2,1,0).
-    expected.add_constraint(6*A - 12*B == 7);
-    expected.add_constraint(5*C == 2);
+    expected.add_constraint(6 * A - 12 * B == 7);
+    expected.add_constraint(5 * C == 2);
     if (family == CLOSED_RAY) {
-      expected.add_constraint(3*B >= -1);
+      expected.add_constraint(3 * B >= -1);
     }
-  }
-  else {
+  } else {
     expected.add_constraint(B == 1);
     expected.add_constraint(C == 3);
     if (family == HALF_OPEN_SEGMENT) {
       expected.add_constraint(A >= 0);
-    }
-    else {
+    } else {
       expected.add_constraint(A > 0);
     }
     if (family != OPEN_RAY) {
@@ -83,35 +79,29 @@ recycle_generators(Generator_Family family) {
     const Domain actual = [&]() {
       Generator_System input(representation);
       if (family == CLOSED_TRIANGLE) {
-        input.insert(point(3*C));
-        input.insert(point(2*A + 3*C));
-        input.insert(point(2*B + 3*C));
-      }
-      else if (family == RATIONAL_SEGMENT) {
-        input.insert(point(15*A - 10*B + 12*C, 30));
-        input.insert(point(105*A - 10*B + 12*C, 30));
-      }
-      else if (family == CLOSED_RAY || family == AFFINE_LINE) {
-        input.insert(point(15*A - 10*B + 12*C, 30));
+        input.insert(point(3 * C));
+        input.insert(point(2 * A + 3 * C));
+        input.insert(point(2 * B + 3 * C));
+      } else if (family == RATIONAL_SEGMENT) {
+        input.insert(point(15 * A - 10 * B + 12 * C, 30));
+        input.insert(point(105 * A - 10 * B + 12 * C, 30));
+      } else if (family == CLOSED_RAY || family == AFFINE_LINE) {
+        input.insert(point(15 * A - 10 * B + 12 * C, 30));
         if (family == CLOSED_RAY) {
-          input.insert(ray(2*A + B));
+          input.insert(ray(2 * A + B));
+        } else {
+          input.insert(line(2 * A + B));
         }
-        else {
-          input.insert(line(2*A + B));
-        }
-      }
-      else if (family == OPEN_SEGMENT) {
-        input.insert(closure_point(B + 3*C));
-        input.insert(closure_point(2*A + B + 3*C));
-        input.insert(point(A + B + 3*C));
-      }
-      else if (family == HALF_OPEN_SEGMENT) {
-        input.insert(point(B + 3*C));
-        input.insert(closure_point(2*A + B + 3*C));
-      }
-      else {
-        input.insert(closure_point(B + 3*C));
-        input.insert(point(A + B + 3*C));
+      } else if (family == OPEN_SEGMENT) {
+        input.insert(closure_point(B + 3 * C));
+        input.insert(closure_point(2 * A + B + 3 * C));
+        input.insert(point(A + B + 3 * C));
+      } else if (family == HALF_OPEN_SEGMENT) {
+        input.insert(point(B + 3 * C));
+        input.insert(closure_point(2 * A + B + 3 * C));
+      } else {
+        input.insert(closure_point(B + 3 * C));
+        input.insert(point(A + B + 3 * C));
         input.insert(ray(A));
       }
       Domain constructed(input, Recycle_Input());
@@ -119,7 +109,7 @@ recycle_generators(Generator_Family family) {
       // and destroy the donor before observing the resulting polyhedron;
       // its coefficients must be independently owned throughout.
       input.clear();
-      input.insert(point(17*A - 19*B + 23*C));
+      input.insert(point(17 * A - 19 * B + 23 * C));
       return constructed;
     }();
     if (actual.space_dimension() != 3 || actual != expected || !actual.OK()) {
@@ -151,7 +141,8 @@ recycle_zero_dimensional_constraints() {
         return constructed;
       }();
       const Domain expected(0, inconsistent ? EMPTY : UNIVERSE);
-      if (actual.space_dimension() != 0 || actual != expected || !actual.OK()) {
+      if (actual.space_dimension() != 0 || actual != expected ||
+          !actual.OK()) {
         return false;
       }
     }
@@ -171,7 +162,7 @@ recycle_zero_dimensional_generators() {
       input.insert(point());
       Domain constructed(input, Recycle_Input());
       input.clear();
-      input.insert(point(17*Variable(0)));
+      input.insert(point(17 * Variable(0)));
       return constructed;
     }();
     const Domain expected(0, UNIVERSE);
@@ -194,7 +185,7 @@ recycle_dimensioned_empty_generators() {
       input.set_space_dimension(3);
       Domain constructed(input, Recycle_Input());
       input.clear();
-      input.insert(point(17*Variable(0)));
+      input.insert(point(17 * Variable(0)));
       return constructed;
     }();
     const Domain expected(3, EMPTY);
@@ -217,11 +208,11 @@ bool
 read_dump_row_state(const std::string& dump, Dump_Row_State& state) {
   std::istringstream input(dump);
   std::string topology_key, times, representation, pending_key;
-  return bool(input >> topology_key >> state.topology >> state.rows
-                    >> times >> state.dimensions >> representation
-                    >> state.sortedness >> pending_key >> state.first_pending)
-    && topology_key == "topology" && times == "x"
-    && pending_key == "index_first_pending";
+  return bool(input >> topology_key >> state.topology >> state.rows >>
+              times >> state.dimensions >> representation >>
+              state.sortedness >> pending_key >> state.first_pending) &&
+         topology_key == "topology" && times == "x" &&
+         pending_key == "index_first_pending";
 }
 
 template <typename System>
@@ -231,14 +222,14 @@ retains_public_dump_pending_rows(const std::string& before,
   std::ostringstream after;
   loaded.ascii_dump(after);
   Dump_Row_State source{}, restored{};
-  return read_dump_row_state(before, source)
-    && read_dump_row_state(after.str(), restored)
-    && source.first_pending < source.rows
-    && source.topology == restored.topology
-    && source.sortedness == restored.sortedness
-    && source.rows == restored.rows
-    && source.dimensions == restored.dimensions
-    && source.first_pending == restored.first_pending;
+  return read_dump_row_state(before, source) &&
+         read_dump_row_state(after.str(), restored) &&
+         source.first_pending < source.rows &&
+         source.topology == restored.topology &&
+         source.sortedness == restored.sortedness &&
+         source.rows == restored.rows &&
+         source.dimensions == restored.dimensions &&
+         source.first_pending == restored.first_pending;
 }
 
 // A current public system can carry pending rows in its machine dump.
@@ -264,7 +255,7 @@ recycle_dumped_pending_constraints() {
       donor.add_constraint(A <= 3);
       donor.add_constraint(B >= -2);
       donor.add_constraint(B <= 2);
-      (void) donor.minimized_generators();
+      (void)donor.minimized_generators();
       donor.add_constraint(A - B == 1);
       std::stringstream dump;
       donor.constraints().ascii_dump(dump);
@@ -306,8 +297,7 @@ recycle_dumped_pending_generators() {
   expected.add_constraint(B == 0);
   if constexpr (std::is_same<Domain, C_Polyhedron>::value) {
     expected.add_constraint(A <= 3);
-  }
-  else {
+  } else {
     expected.add_constraint(A < 3);
   }
   for (Representation representation : {DENSE, SPARSE}) {
@@ -317,12 +307,11 @@ recycle_dumped_pending_generators() {
       donor.add_constraint(A >= 0);
       donor.add_constraint(A <= 1);
       donor.add_constraint(B == 0);
-      (void) donor.minimized_constraints();
+      (void)donor.minimized_constraints();
       if constexpr (std::is_same<Domain, C_Polyhedron>::value) {
-        donor.add_generator(point(3*A));
-      }
-      else {
-        donor.add_generator(closure_point(3*A));
+        donor.add_generator(point(3 * A));
+      } else {
+        donor.add_generator(closure_point(3 * A));
       }
       std::stringstream dump;
       donor.generators().ascii_dump(dump);
@@ -336,7 +325,7 @@ recycle_dumped_pending_generators() {
       }
       Domain constructed(input, Recycle_Input());
       input.clear();
-      input.insert(point(17*A - 19*B));
+      input.insert(point(17 * A - 19 * B));
       donor = Domain(0, EMPTY);
       if (!constructed.OK()) {
         return false;
@@ -350,75 +339,105 @@ recycle_dumped_pending_generators() {
   return true;
 }
 
-bool recycled_dumped_pending_constraints_keep_the_literal_intersection() {
-  return recycle_dumped_pending_constraints<C_Polyhedron>()
-    && recycle_dumped_pending_constraints<NNC_Polyhedron>();
-}
-bool recycled_dumped_pending_generators_keep_open_and_closed_endpoints() {
-  return recycle_dumped_pending_generators<C_Polyhedron>()
-    && recycle_dumped_pending_generators<NNC_Polyhedron>();
+bool
+recycled_dumped_pending_constraints_keep_the_literal_intersection() {
+  return recycle_dumped_pending_constraints<C_Polyhedron>() &&
+         recycle_dumped_pending_constraints<NNC_Polyhedron>();
 }
 
-bool recycled_closed_rational_segment() {
+bool
+recycled_dumped_pending_generators_keep_open_and_closed_endpoints() {
+  return recycle_dumped_pending_generators<C_Polyhedron>() &&
+         recycle_dumped_pending_generators<NNC_Polyhedron>();
+}
+
+bool
+recycled_closed_rational_segment() {
   return recycle_generators<C_Polyhedron>(RATIONAL_SEGMENT);
 }
-bool recycled_closed_triangle() {
+
+bool
+recycled_closed_triangle() {
   return recycle_generators<C_Polyhedron>(CLOSED_TRIANGLE);
 }
-bool recycled_closed_ray() {
+
+bool
+recycled_closed_ray() {
   return recycle_generators<C_Polyhedron>(CLOSED_RAY);
 }
-bool recycled_closed_affine_line() {
+
+bool
+recycled_closed_affine_line() {
   return recycle_generators<C_Polyhedron>(AFFINE_LINE);
 }
-bool recycled_nnc_closed_rational_segment() {
+
+bool
+recycled_nnc_closed_rational_segment() {
   return recycle_generators<NNC_Polyhedron>(RATIONAL_SEGMENT);
 }
-bool recycled_nnc_open_segment() {
+
+bool
+recycled_nnc_open_segment() {
   return recycle_generators<NNC_Polyhedron>(OPEN_SEGMENT);
 }
-bool recycled_nnc_half_open_segment() {
+
+bool
+recycled_nnc_half_open_segment() {
   return recycle_generators<NNC_Polyhedron>(HALF_OPEN_SEGMENT);
 }
-bool recycled_nnc_open_ray() {
+
+bool
+recycled_nnc_open_ray() {
   return recycle_generators<NNC_Polyhedron>(OPEN_RAY);
 }
-bool recycled_closed_zero_dimensional_constraints() {
+
+bool
+recycled_closed_zero_dimensional_constraints() {
   return recycle_zero_dimensional_constraints<C_Polyhedron>();
 }
-bool recycled_nnc_zero_dimensional_constraints() {
+
+bool
+recycled_nnc_zero_dimensional_constraints() {
   return recycle_zero_dimensional_constraints<NNC_Polyhedron>();
 }
-bool recycled_closed_zero_dimensional_generators() {
+
+bool
+recycled_closed_zero_dimensional_generators() {
   return recycle_zero_dimensional_generators<C_Polyhedron>();
 }
-bool recycled_nnc_zero_dimensional_generators() {
+
+bool
+recycled_nnc_zero_dimensional_generators() {
   return recycle_zero_dimensional_generators<NNC_Polyhedron>();
 }
-bool recycled_closed_dimensioned_empty_generators() {
+
+bool
+recycled_closed_dimensioned_empty_generators() {
   return recycle_dimensioned_empty_generators<C_Polyhedron>();
 }
-bool recycled_nnc_dimensioned_empty_generators() {
+
+bool
+recycled_nnc_dimensioned_empty_generators() {
   return recycle_dimensioned_empty_generators<NNC_Polyhedron>();
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(recycled_closed_rational_segment);
-  DO_TEST(recycled_closed_triangle);
-  DO_TEST(recycled_closed_ray);
-  DO_TEST(recycled_closed_affine_line);
-  DO_TEST(recycled_nnc_closed_rational_segment);
-  DO_TEST(recycled_nnc_open_segment);
-  DO_TEST(recycled_nnc_half_open_segment);
-  DO_TEST(recycled_nnc_open_ray);
-  DO_TEST(recycled_closed_zero_dimensional_constraints);
-  DO_TEST(recycled_nnc_zero_dimensional_constraints);
-  DO_TEST(recycled_closed_zero_dimensional_generators);
-  DO_TEST(recycled_nnc_zero_dimensional_generators);
-  DO_TEST(recycled_closed_dimensioned_empty_generators);
-  DO_TEST(recycled_nnc_dimensioned_empty_generators);
-  DO_TEST(recycled_dumped_pending_constraints_keep_the_literal_intersection);
-  DO_TEST(recycled_dumped_pending_generators_keep_open_and_closed_endpoints);
+DO_TEST(recycled_closed_rational_segment);
+DO_TEST(recycled_closed_triangle);
+DO_TEST(recycled_closed_ray);
+DO_TEST(recycled_closed_affine_line);
+DO_TEST(recycled_nnc_closed_rational_segment);
+DO_TEST(recycled_nnc_open_segment);
+DO_TEST(recycled_nnc_half_open_segment);
+DO_TEST(recycled_nnc_open_ray);
+DO_TEST(recycled_closed_zero_dimensional_constraints);
+DO_TEST(recycled_nnc_zero_dimensional_constraints);
+DO_TEST(recycled_closed_zero_dimensional_generators);
+DO_TEST(recycled_nnc_zero_dimensional_generators);
+DO_TEST(recycled_closed_dimensioned_empty_generators);
+DO_TEST(recycled_nnc_dimensioned_empty_generators);
+DO_TEST(recycled_dumped_pending_constraints_keep_the_literal_intersection);
+DO_TEST(recycled_dumped_pending_generators_keep_open_and_closed_endpoints);
 END_MAIN

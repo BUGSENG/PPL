@@ -28,19 +28,28 @@ using namespace Parma_Polyhedra_Library;
 
 /*! @verifies PPL-SPEC-001639
     @verifies PPL-SPEC-001644 */
-bool scalar_helpers_without_initialization() {
-  using Number=Checked_Number<long,Check_Overflow_Policy<long>>;
-  Number source;source.raw_value()=std::numeric_limits<long>::min();
+bool
+scalar_helpers_without_initialization() {
+  using Number = Checked_Number<long, Check_Overflow_Policy<long>>;
+  Number source;
+  source.raw_value() = std::numeric_limits<long>::min();
   Number moved(static_cast<Number&&>(source));
-  if (moved.raw_value()!=std::numeric_limits<long>::min()
-      || source.raw_value()!=std::numeric_limits<long>::min()
-      || check_space_dimension_overflow(7,7,"D","::m","reason")!=7) return false;
-  try { check_space_dimension_overflow(8,7,"D","::m","reason"); }
-  catch (const std::length_error& e) {
-    return std::string(e.what())=="D::m:\nreason."
-      && max_space_dimension()!=not_a_dimension()
-      && max_space_dimension()==max_space_dimension();
+  if (moved.raw_value() != std::numeric_limits<long>::min() ||
+      source.raw_value() != std::numeric_limits<long>::min() ||
+      check_space_dimension_overflow(7, 7, "D", "::m", "reason") != 7) {
+    return false;
+  }
+  try {
+    check_space_dimension_overflow(8, 7, "D", "::m", "reason");
+  } catch (const std::length_error& e) {
+    return std::string(e.what()) == "D::m:\nreason." &&
+           max_space_dimension() != not_a_dimension() &&
+           max_space_dimension() == max_space_dimension();
   }
   return false;
 }
-int main() {return scalar_helpers_without_initialization()?0:1;}
+
+int
+main() {
+  return scalar_helpers_without_initialization() ? 0 : 1;
+}

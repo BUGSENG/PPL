@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 
 namespace {
+
 template <class T>
 std::string
 dump(const T& value) {
@@ -32,12 +33,14 @@ dump(const T& value) {
   value.ascii_dump(out);
   return out.str();
 }
+
 std::string
 replace_token(std::string text, const std::string& key,
               const std::string& value, unsigned skip = 0) {
   auto at = text.find(key);
-  if (at == std::string::npos)
+  if (at == std::string::npos) {
     throw std::logic_error("Missing serialized test field.");
+  }
   at += key.size();
   do {
     at = text.find_first_not_of(" \t\n\r", at);
@@ -49,6 +52,7 @@ replace_token(std::string text, const std::string& key,
     at = end;
   } while (true);
 }
+
 PIP_Problem
 problem(unsigned state) {
   const Variable x(0), p(1);
@@ -56,35 +60,44 @@ problem(unsigned state) {
   rows.insert(3 * x >= p);
   rows.insert(p <= 6);
   PIP_Problem value(2, rows.begin(), rows.end(), Variables_Set(p));
-  if (state == 0)
+  if (state == 0) {
     return value;
-  if (state == 2)
+  }
+  if (state == 2) {
     value.add_constraint(x <= (-1));
+  }
   value.solve();
-  if (state == 3)
+  if (state == 3) {
     value.add_constraint(p <= 3);
+  }
   return value;
 }
+
 Coefficient
 evaluate(const Linear_Expression& e, const std::vector<Coefficient>& values) {
   Coefficient result = e.inhomogeneous_term();
-  for (auto i = e.begin(); i != e.end(); ++i)
+  for (auto i = e.begin(); i != e.end(); ++i) {
     result += *i * values.at(i.variable().id());
+  }
   return result;
 }
+
 bool
 answer(const PIP_Tree_Node* node, std::vector<Coefficient> values,
        Coefficient& x) {
-  if (!node)
+  if (!node) {
     return false;
+  }
   for (auto i = node->art_parameter_begin(); i != node->art_parameter_end();
        ++i) {
     const Coefficient n = evaluate(*i, values), d = i->denominator();
-    if (d <= 0)
+    if (d <= 0) {
       return false;
+    }
     Coefficient q = n / d;
-    if (n < 0 && n % d != 0)
+    if (n < 0 && n % d != 0) {
       --q;
+    }
     values.push_back(q);
   }
   bool guard = true;
@@ -94,29 +107,37 @@ answer(const PIP_Tree_Node* node, std::vector<Coefficient> values,
                       : c.is_strict_inequality() ? n > 0
                                                  : n >= 0);
   }
-  if (const auto* d = node->as_decision())
+  if (const auto* d = node->as_decision()) {
     return answer(d->child_node(guard), values, x);
-  if (!guard || !node->as_solution())
+  }
+  if (!guard || !node->as_solution()) {
     return false;
+  }
   x = evaluate(node->as_solution()->parametric_values(Variable(0)), values);
   return true;
 }
+
 bool
 literal_answers(PIP_Problem& value, unsigned state) {
-  if (state == 2)
+  if (state == 2) {
     return value.solve() == UNFEASIBLE_PIP_PROBLEM && !value.solution();
-  if (value.solve() != OPTIMIZED_PIP_PROBLEM || !value.OK())
+  }
+  if (value.solve() != OPTIMIZED_PIP_PROBLEM || !value.OK()) {
     return false;
+  }
   for (int p = 0; p <= 6; ++p) {
     Coefficient x;
-    if (state == 3 && p > 3)
+    if (state == 3 && p > 3) {
       continue;
+    }
     if (!answer(value.solution(), {Coefficient(0), Coefficient(p)}, x) ||
-        x != (p + 2) / 3)
+        x != (p + 2) / 3) {
       return false;
+    }
   }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001483
     @verifies PPL-SPEC-001485
     @verifies PPL-SPEC-001489
@@ -136,12 +157,14 @@ populated_pip_reloads_replace_constraints_tree_and_pending_state() {
       std::string suffix;
       if (!restored.ascii_load(input) || !restored.OK() ||
           dump(restored) != serialized || !(input >> suffix) ||
-          suffix != "frame_end" || !literal_answers(restored, state))
+          suffix != "frame_end" || !literal_answers(restored, state)) {
         return false;
+      }
     }
   }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001494
     @verifies PPL-SPEC-001491
     @verifies PPL-SPEC-001495
@@ -150,24 +173,26 @@ bool
 pip_rejects_inconsistent_extents_controls_and_solution_status() {
   const std::string valid = dump(problem(1));
   for (const auto& f : std::vector<std::pair<std::string, std::string>>{
-           {"external_space_dim:", "-1"},
-           {"internal_space_dim:", "3"},
-           {"input_cs(", "-1"},
-           {"first_pending_constraint:", "999"},
-           {"control_parameters", "PIVOT_ROW_STRATEGY_FIRST"},
-           {"big_parameter_dimension:", "0"},
-           {"current_solution:", "BOTTOM"},
-           {"status:", "UNSATISFIABLE"}}) {
+         {"external_space_dim:", "-1"},
+         {"internal_space_dim:", "3"},
+         {"input_cs(", "-1"},
+         {"first_pending_constraint:", "999"},
+         {"control_parameters", "PIVOT_ROW_STRATEGY_FIRST"},
+         {"big_parameter_dimension:", "0"},
+         {"current_solution:", "BOTTOM"},
+         {"status:", "UNSATISFIABLE"}}) {
     PIP_Problem rejected = problem(1);
     std::istringstream input(replace_token(valid, f.first, f.second));
-    if (rejected.ascii_load(input))
+    if (rejected.ascii_load(input)) {
       return false;
+    }
   }
   PIP_Problem rejected;
   std::istringstream input(
-      replace_token(valid, "control_parameters", "CUTTING_STRATEGY_FIRST", 1));
+    replace_token(valid, "control_parameters", "CUTTING_STRATEGY_FIRST", 1));
   return !rejected.ascii_load(input);
 }
+
 /*! @verifies PPL-SPEC-001488 */
 bool
 empty_constraint_system_dimensions_are_checked() {
@@ -182,6 +207,7 @@ empty_constraint_system_dimensions_are_checked() {
   return value.space_dimension() == 1 &&
          value.constraints_begin() == value.constraints_end() && value.OK();
 }
+
 /*! @verifies PPL-SPEC-001497
     @verifies PPL-SPEC-001498
     @verifies PPL-SPEC-001499
@@ -193,35 +219,40 @@ bool
 owned_tree_reload_replaces_artificial_parameters_and_retains_context() {
   PIP_Problem owner = problem(1);
   const PIP_Tree_Node* root = owner.solution();
-  if (!root || root->art_parameter_count() == 0)
+  if (!root || root->art_parameter_count() == 0) {
     return false;
+  }
   std::unique_ptr<PIP_Tree_Node> copy(root->clone());
   const std::string serialized = root->as_solution()
-                                     ? dump(*root->as_solution())
-                                     : dump(*root->as_decision());
+                                   ? dump(*root->as_solution())
+                                   : dump(*root->as_decision());
   for (unsigned repetition = 0; repetition != 3; ++repetition) {
     std::istringstream in(serialized);
     const bool loaded =
-        copy->as_solution()
-            ? static_cast<PIP_Solution_Node*>(copy.get())->ascii_load(in)
-            : static_cast<PIP_Decision_Node*>(copy.get())->ascii_load(in);
+      copy->as_solution()
+        ? static_cast<PIP_Solution_Node*>(copy.get())->ascii_load(in)
+        : static_cast<PIP_Decision_Node*>(copy.get())->ascii_load(in);
     if (!loaded || !copy->OK() ||
-        copy->art_parameter_count() != root->art_parameter_count())
+        copy->art_parameter_count() != root->art_parameter_count()) {
       return false;
+    }
     for (int p = 0; p <= 6; ++p) {
       Coefficient x;
       if (!answer(copy.get(), {Coefficient(0), Coefficient(p)}, x) ||
-          x != (p + 2) / 3)
+          x != (p + 2) / 3) {
         return false;
+      }
     }
     std::ostringstream printed;
     copy->print(printed);
     if (printed.str().empty() ||
-        copy->total_memory_in_bytes() < copy->external_memory_in_bytes())
+        copy->total_memory_in_bytes() < copy->external_memory_in_bytes()) {
       return false;
+    }
   }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001502
     @verifies PPL-SPEC-001505
 */
@@ -229,21 +260,24 @@ bool
 tree_load_rejects_invalid_mapping_and_tableau_metadata() {
   PIP_Problem owner = problem(1);
   const auto* leaf = owner.solution()->as_solution();
-  if (!leaf)
+  if (!leaf) {
     return false;
+  }
   const std::string valid = dump(*leaf);
   for (const auto& f : std::vector<std::pair<std::string, std::string>>{
-           {"mapping", "999"},
-           {"special_equality_row", "999"},
-           {"big_dimension", "999"}}) {
+         {"mapping", "999"},
+         {"special_equality_row", "999"},
+         {"big_dimension", "999"}}) {
     std::unique_ptr<PIP_Tree_Node> copy(leaf->clone());
     const unsigned skip = f.first == "mapping" ? 1 : 0;
     std::istringstream in(replace_token(valid, f.first, f.second, skip));
-    if (static_cast<PIP_Solution_Node*>(copy.get())->ascii_load(in))
+    if (static_cast<PIP_Solution_Node*>(copy.get())->ascii_load(in)) {
       return false;
+    }
   }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001500
     @verifies PPL-SPEC-001501
 */
@@ -252,20 +286,23 @@ artificial_parameters_preserve_stored_factors_and_reject_nonpositive_denominator
   using AP = PIP_Tree_Node::Artificial_Parameter;
   const Variable p(1);
   const AP normalized(2 * p + 2, 4);
-  if (normalized.denominator() != 2 || !normalized.is_equal_to(p + 1))
+  if (normalized.denominator() != 2 || !normalized.is_equal_to(p + 1)) {
     return false;
+  }
   for (const char* d : {"0", "-1"}) {
     AP rejected;
     std::istringstream in(replace_token(dump(normalized), "/", d));
-    if (rejected.ascii_load(in))
+    if (rejected.ascii_load(in)) {
       return false;
+    }
   }
   const AP numerator(2 * p + 2, 1);
   AP loaded;
   std::istringstream in(replace_token(dump(numerator), "/", "4"));
   if (!loaded.ascii_load(in) || !loaded.OK() || loaded.denominator() != 4 ||
-      !loaded.is_equal_to(2 * p + 2) || loaded == normalized)
+      !loaded.is_equal_to(2 * p + 2) || loaded == normalized) {
     return false;
+  }
   AP copied(loaded), assigned;
   assigned = loaded;
   AP exchanged;
@@ -273,39 +310,47 @@ artificial_parameters_preserve_stored_factors_and_reject_nonpositive_denominator
   return copied == loaded && exchanged == loaded && assigned != loaded &&
          loaded.total_memory_in_bytes() >= loaded.external_memory_in_bytes();
 }
+
 std::vector<std::string>
 vector_field(const std::string& text, const std::string& key) {
   const auto start = text.find(key);
-  if (start == std::string::npos)
+  if (start == std::string::npos) {
     throw std::logic_error("Missing counted vector.");
+  }
   std::istringstream input(text.substr(start + key.size()));
   unsigned count;
   input >> count;
   std::vector<std::string> values(count);
-  for (auto& value : values)
+  for (auto& value : values) {
     input >> value;
+  }
   return values;
 }
+
 std::string
 replace_vector(std::string text, const std::string& key,
                const std::vector<std::string>& values) {
   auto start = text.find(key);
-  if (start == std::string::npos)
+  if (start == std::string::npos) {
     throw std::logic_error("Missing counted vector.");
+  }
   start += key.size();
   auto end = text.find_first_not_of(" \t\n\r", start);
   const unsigned old_count = unsigned(std::stoul(text.substr(end)));
   for (unsigned i = 0; i <= old_count; ++i) {
     end = text.find_first_of(" \t\n\r", end);
-    if (i != old_count)
+    if (i != old_count) {
       end = text.find_first_not_of(" \t\n\r", end);
+    }
   }
   std::string replacement = " " + std::to_string(values.size());
-  for (const auto& value : values)
+  for (const auto& value : values) {
     replacement += " " + value;
+  }
   text.replace(start, end - start, replacement);
   return text;
 }
+
 /*! @verifies PPL-SPEC-001502
     @verifies PPL-SPEC-001505
 */
@@ -313,15 +358,17 @@ bool
 leaf_vectors_are_checked_before_mapping_access() {
   PIP_Problem owner = problem(1);
   const auto* leaf = owner.solution()->as_solution();
-  if (!leaf)
+  if (!leaf) {
     return false;
+  }
   const std::string valid = dump(*leaf);
   const auto basis = vector_field(valid, "basis ");
   const auto mapping = vector_field(valid, "mapping ");
   const auto rows = vector_field(valid, "var_row ");
   const auto columns = vector_field(valid, "var_column ");
-  if (basis.empty() || rows.empty() || columns.empty())
+  if (basis.empty() || rows.empty() || columns.empty()) {
     return false;
+  }
   std::vector<std::string> malformed;
   auto changed = basis;
   changed.pop_back();
@@ -331,8 +378,8 @@ leaf_vectors_are_checked_before_mapping_access() {
   malformed.push_back(replace_vector(valid, "var_row ", changed));
   auto moved = columns;
   moved.push_back(rows.back());
-  malformed.push_back(replace_vector(replace_vector(valid, "var_row ", changed),
-                                     "var_column ", moved));
+  malformed.push_back(replace_vector(
+    replace_vector(valid, "var_row ", changed), "var_column ", moved));
   // Enlarge the row-side vectors together: only the tableau row count
   // disagrees.
   changed = rows;
@@ -341,9 +388,9 @@ leaf_vectors_are_checked_before_mapping_access() {
   extended_basis.push_back("false");
   extended_mapping.push_back("0");
   malformed.push_back(
-      replace_vector(replace_vector(replace_vector(valid, "var_row ", changed),
-                                    "basis ", extended_basis),
-                     "mapping ", extended_mapping));
+    replace_vector(replace_vector(replace_vector(valid, "var_row ", changed),
+                                  "basis ", extended_basis),
+                   "mapping ", extended_mapping));
   for (unsigned i = 0; i < mapping.size(); ++i) {
     changed = mapping;
     changed[i] = "999";
@@ -354,8 +401,9 @@ leaf_vectors_are_checked_before_mapping_access() {
     changed[0] = "999";
     malformed.push_back(replace_vector(valid, key, changed));
   }
-  for (const auto& d : {"0", "-1"})
+  for (const auto& d : {"0", "-1"}) {
     malformed.push_back(replace_token(valid, "denominator", d));
+  }
   changed = vector_field(valid, "sign ");
   changed.pop_back();
   malformed.push_back(replace_vector(valid, "sign ", changed));
@@ -363,11 +411,13 @@ leaf_vectors_are_checked_before_mapping_access() {
   for (const auto& broken : malformed) {
     std::unique_ptr<PIP_Tree_Node> rejected(leaf->clone());
     std::istringstream input(broken);
-    if (static_cast<PIP_Solution_Node*>(rejected.get())->ascii_load(input))
+    if (static_cast<PIP_Solution_Node*>(rejected.get())->ascii_load(input)) {
       return false;
+    }
   }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001502
     @verifies PPL-SPEC-001504
     @verifies PPL-SPEC-001505
@@ -379,14 +429,16 @@ decision_load_requires_a_true_child_and_a_single_complement_guard() {
   rows.insert(x >= p - q);
   PIP_Problem owner(3, rows.begin(), rows.end(), Variables_Set(p, q));
   const auto* decision = owner.solution()->as_decision();
-  if (!decision || !decision->child_node(false))
+  if (!decision || !decision->child_node(false)) {
     return false;
+  }
   const std::string valid = dump(*decision);
   auto missing_true = valid;
   const auto first = missing_true.find("true_child:");
   const auto last = missing_true.find("false_child:", first);
-  if (first == std::string::npos || last == std::string::npos)
+  if (first == std::string::npos || last == std::string::npos) {
     return false;
+  }
   missing_true.replace(first, last - first, "true_child: BOTTOM\n");
   auto missing_guard = valid;
   const auto start = missing_guard.find("constraints_\n") +
@@ -397,8 +449,9 @@ decision_load_requires_a_true_child_and_a_single_complement_guard() {
   for (const auto& broken : {missing_true, missing_guard}) {
     std::unique_ptr<PIP_Tree_Node> rejected(decision->clone());
     std::istringstream input(broken);
-    if (static_cast<PIP_Decision_Node*>(rejected.get())->ascii_load(input))
+    if (static_cast<PIP_Decision_Node*>(rejected.get())->ascii_load(input)) {
       return false;
+    }
   }
   return true;
 }
@@ -407,12 +460,14 @@ std::string
 replace_section(std::string text, const std::string& first,
                 const std::string& last, const std::string& value) {
   auto begin = text.find(first);
-  if (begin == std::string::npos)
+  if (begin == std::string::npos) {
     throw std::logic_error("Missing serialized test section.");
+  }
   begin += first.size();
   const auto end = text.find(last, begin);
-  if (end == std::string::npos)
+  if (end == std::string::npos) {
     throw std::logic_error("Missing serialized test section terminator.");
+  }
   text.replace(begin, end - begin, value + "\n");
   return text;
 }
@@ -425,11 +480,11 @@ pip_component_extents_and_optimized_prefixes_are_checked() {
   const Variable z(2);
   const std::string valid = dump(problem(1));
   std::vector<std::string> malformed;
-  malformed.push_back(replace_section(
-      replace_token(valid, "input_cs(", "1"), "input_cs( 1 )\n",
-      "first_pending_constraint:", dump(Constraint(z >= 0))));
-  malformed.push_back(replace_section(valid, "parameters",
-                                      "initial_context", dump(Variables_Set(z))));
+  malformed.push_back(
+    replace_section(replace_token(valid, "input_cs(", "1"), "input_cs( 1 )\n",
+                    "first_pending_constraint:", dump(Constraint(z >= 0))));
+  malformed.push_back(replace_section(valid, "parameters", "initial_context",
+                                      dump(Variables_Set(z))));
   malformed.push_back(replace_section(valid, "initial_context\n",
                                       "control_parameters", "0 x 3\n"));
 #if PPL_PIP_PROBLEM_USE_SPARSE_MATRIX
@@ -437,36 +492,40 @@ pip_component_extents_and_optimized_prefixes_are_checked() {
 #else
   const Matrix<Dense_Row> no_columns(1, 0);
 #endif
-  malformed.push_back(replace_section(valid, "initial_context\n",
-                                      "control_parameters", dump(no_columns)));
+  malformed.push_back(replace_section(
+    valid, "initial_context\n", "control_parameters", dump(no_columns)));
   malformed.push_back(replace_token(valid, "internal_space_dim:", "1"));
   malformed.push_back(replace_token(valid, "first_pending_constraint:", "0"));
   for (const auto& text : malformed) {
     PIP_Problem rejected = problem(1);
     std::istringstream input(text);
-    if (rejected.ascii_load(input))
+    if (rejected.ascii_load(input)) {
       return false;
+    }
   }
   // Exercise both admitted pivot controls with each cutting control.  The
   // same serialized solution must keep its literal context-relative values.
-  for (const char* cutting : {"CUTTING_STRATEGY_FIRST",
-                              "CUTTING_STRATEGY_DEEPEST", "CUTTING_STRATEGY_ALL"}) {
-    for (const char* pivot : {"PIVOT_ROW_STRATEGY_FIRST",
-                              "PIVOT_ROW_STRATEGY_MAX_COLUMN"}) {
-      const auto text = replace_token(
-          replace_token(valid, "control_parameters", cutting),
-          "control_parameters", pivot, 1);
+  for (const char* cutting :
+       {"CUTTING_STRATEGY_FIRST", "CUTTING_STRATEGY_DEEPEST",
+        "CUTTING_STRATEGY_ALL"}) {
+    for (const char* pivot :
+         {"PIVOT_ROW_STRATEGY_FIRST", "PIVOT_ROW_STRATEGY_MAX_COLUMN"}) {
+      const auto text =
+        replace_token(replace_token(valid, "control_parameters", cutting),
+                      "control_parameters", pivot, 1);
       PIP_Problem restored;
       std::istringstream input(text);
-      if (!restored.ascii_load(input) || !restored.OK()
-          || !literal_answers(restored, 1))
+      if (!restored.ascii_load(input) || !restored.OK() ||
+          !literal_answers(restored, 1)) {
         return false;
+      }
     }
   }
   return true;
 }
 
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(populated_pip_reloads_replace_constraints_tree_and_pending_state);
 DO_TEST(pip_rejects_inconsistent_extents_controls_and_solution_status);
@@ -474,7 +533,7 @@ DO_TEST(empty_constraint_system_dimensions_are_checked);
 DO_TEST(owned_tree_reload_replaces_artificial_parameters_and_retains_context);
 DO_TEST(tree_load_rejects_invalid_mapping_and_tableau_metadata);
 DO_TEST(
-    artificial_parameters_preserve_stored_factors_and_reject_nonpositive_denominators);
+  artificial_parameters_preserve_stored_factors_and_reject_nonpositive_denominators);
 DO_TEST(leaf_vectors_are_checked_before_mapping_access);
 DO_TEST(decision_load_requires_a_true_child_and_a_single_complement_guard);
 DO_TEST(pip_component_extents_and_optimized_prefixes_are_checked);

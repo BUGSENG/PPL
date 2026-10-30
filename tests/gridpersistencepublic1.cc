@@ -18,7 +18,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #ifdef PPL_NO_AUTOMATIC_INITIALIZATION
 #define PPL_GRID_PERSISTENCE_MANUAL_INITIALIZATION 1
 #endif
@@ -27,41 +26,62 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdexcept>
 #include <type_traits>
 #include <sstream>
-namespace PPL=Parma_Polyhedra_Library;
+namespace PPL = Parma_Polyhedra_Library;
+
 namespace {
+
 struct Initialization {
   Initialization() {
 #ifdef PPL_GRID_PERSISTENCE_MANUAL_INITIALIZATION
     PPL::initialize();
 #endif
   }
+
   ~Initialization() {
 #ifdef PPL_GRID_PERSISTENCE_MANUAL_INITIALIZATION
     PPL::finalize();
 #endif
   }
 };
+
 /*! @verifies PPL-SPEC-001260
  * @verifies PPL-SPEC-001261
  * @verifies PPL-SPEC-001262
  * @verifies PPL-SPEC-001263
  * @verifies PPL-SPEC-001264 */
-bool public_grid_values() {
+bool
+public_grid_values() {
   using namespace PPL;
   using namespace IO_Operators;
-  const Variable x(0);Grid value(2);value.add_congruence((2*x%=1)/4);
-  std::ostringstream out;value.ascii_dump(out);
-  Grid copy;std::istringstream input(out.str());
-  if(!copy.ascii_load(input) || copy!=value || !copy.OK(true) ||
-     copy.space_dimension()!=2 || copy.total_memory_in_bytes()!=sizeof(Grid)+copy.external_memory_in_bytes()) return false;
-  std::ostringstream display;display<<Grid(2,EMPTY);
-  return display.str()=="false";
+  const Variable x(0);
+  Grid value(2);
+  value.add_congruence((2 * x %= 1) / 4);
+  std::ostringstream out;
+  value.ascii_dump(out);
+  Grid copy;
+  std::istringstream input(out.str());
+  if (!copy.ascii_load(input) || copy != value || !copy.OK(true) ||
+      copy.space_dimension() != 2 ||
+      copy.total_memory_in_bytes() !=
+        sizeof(Grid) + copy.external_memory_in_bytes()) {
+    return false;
+  }
+  std::ostringstream display;
+  display << Grid(2, EMPTY);
+  return display.str() == "false";
 }
-}
-int main() {
+} // namespace
+
+int
+main() {
   Initialization initialization;
-  try { if(public_grid_values()) return 0; }
-  catch(const std::exception& e) { std::cerr << e.what() << '\n'; }
+  try {
+    if (public_grid_values()) {
+      return 0;
+    }
+  } catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+  }
   std::cerr << "Public grid persistence interfaces failed.\n";
   return 1;
 }

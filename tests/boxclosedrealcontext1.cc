@@ -23,8 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
-#if PPL_CAN_CONTROL_FPU \
-  && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#if PPL_CAN_CONTROL_FPU &&                                                   \
+  (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 
 // Closed finite endpoints and empty intervals are both documented Interval
 // features. Retain the ordinary real policy's exclusion of actual infinities.
@@ -59,9 +59,9 @@ closed_context_search_has_no_false_nonempty_complement() {
   // Any nonempty closed interval disjoint from [lowest,max] needs a
   // finite cutoff outside that representable range. With no actual
   // infinities, neither complement component has such a cutoff.
-  if (empty_result.simplify_using_context_assign(saturated_context)
-      || !empty_result.is_empty() || !empty_result.OK()
-      || saturated_context != saved_saturated_context) {
+  if (empty_result.simplify_using_context_assign(saturated_context) ||
+      !empty_result.is_empty() || !empty_result.OK() ||
+      saturated_context != saved_saturated_context) {
     return false;
   }
 
@@ -74,11 +74,11 @@ closed_context_search_has_no_false_nonempty_complement() {
   Closed_Box enlarged_empty(3, EMPTY);
   // The saturated first coordinate cannot separate the boxes, but the
   // second coordinate has nonempty representable closed complements.
-  if (enlarged_empty.simplify_using_context_assign(later_separator)
-      || enlarged_empty.is_empty() || !enlarged_empty.OK()
-      || later_separator != saved_later_separator
-      || !enlarged_empty.get_interval(A).is_universe()
-      || !enlarged_empty.get_interval(C).is_universe()) {
+  if (enlarged_empty.simplify_using_context_assign(later_separator) ||
+      enlarged_empty.is_empty() || !enlarged_empty.OK() ||
+      later_separator != saved_later_separator ||
+      !enlarged_empty.get_interval(A).is_universe() ||
+      !enlarged_empty.get_interval(C).is_universe()) {
     return false;
   }
   NNC_Polyhedron meet(enlarged_empty);
@@ -86,7 +86,8 @@ closed_context_search_has_no_false_nonempty_complement() {
   return meet.is_empty();
 }
 
-#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+       // || PPL_SUPPORTED_LONG_DOUBLE)
 
 bool
 closed_real_context_search_preserves_the_empty_meet() {
@@ -101,18 +102,22 @@ closed_real_context_search_preserves_the_empty_meet() {
   }
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_DOUBLE
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
-  if (!closed_context_search_has_no_false_nonempty_complement<long double>()) {
+  if (!closed_context_search_has_no_false_nonempty_complement<
+        long double>()) {
     return false;
   }
 #endif // PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_LONG_DOUBLE
-#if !(PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE))
-  nout << "No supported native floating type: closed-real context body inactive.\n";
-#endif // !(PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE))
+#if !(PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || \
+                              PPL_SUPPORTED_LONG_DOUBLE))
+  nout
+    << "No supported native floating type: closed-real context body inactive.\n";
+#endif // !(PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT ||
+       // PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE))
   return true;
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(closed_real_context_search_preserves_the_empty_meet);
+DO_TEST(closed_real_context_search_preserves_the_empty_meet);
 END_MAIN

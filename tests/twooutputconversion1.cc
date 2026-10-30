@@ -30,19 +30,36 @@ namespace {
 class Environment_Guard {
   std::fenv_t saved;
   bool held;
+
 public:
-  Environment_Guard() : held(std::feholdexcept(&saved) == 0) {}
-  ~Environment_Guard() { if (held) std::fesetenv(&saved); }
-  bool valid() const { return held; }
+  Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
+  }
+
+  ~Environment_Guard() {
+    if (held) {
+      std::fesetenv(&saved);
+    }
+  }
+
+  bool
+  valid() const {
+    return held;
+  }
 };
 
 // Recover the exact rational value independently of the library's raw-format
-// codecs. Each binary scaling/subtraction below is exact, including subnormals.
+// codecs. Each binary scaling/subtraction below is exact, including
+// subnormals.
 template <typename T>
-mpq_class exact_binary_value(T value) {
-  if (value == 0) return mpq_class(0);
+mpq_class
+exact_binary_value(T value) {
+  if (value == 0) {
+    return mpq_class(0);
+  }
   const bool negative = std::signbit(value);
-  if (negative) value = -value;
+  if (negative) {
+    value = -value;
+  }
   int exponent;
   T fraction = std::frexp(value, &exponent);
   mpz_class numerator(0), denominator(1);
@@ -55,87 +72,107 @@ mpq_class exact_binary_value(T value) {
     }
   }
   const int shift = exponent - std::numeric_limits<T>::digits;
-  if (shift >= 0) numerator <<= static_cast<unsigned>(shift);
-  else denominator <<= static_cast<unsigned>(-shift);
-  if (negative) numerator = -numerator;
+  if (shift >= 0) {
+    numerator <<= static_cast<unsigned>(shift);
+  } else {
+    denominator <<= static_cast<unsigned>(-shift);
+  }
+  if (negative) {
+    numerator = -numerator;
+  }
   mpq_class result(numerator, denominator);
   result.canonicalize();
   return result;
 }
 
 template <typename To, typename From>
-bool equality_bracket(const From& source, const mpq_class& exact,
-                      bool precise_relation) {
+bool
+equality_bracket(const From& source, const mpq_class& exact,
+                 bool precise_relation) {
   To lower = To(17), upper = To(19);
   Result upper_relation = V_EMPTY;
   const I_Constraint<From, By_Ref> constraint(V_EQ, source, true);
-  const Result lower_relation
-    = constraint.convert_real(lower, upper_relation, upper);
+  const Result lower_relation =
+    constraint.convert_real(lower, upper_relation, upper);
   // V_LGE disables the first output. Its payload is deliberately not read.
   if (lower_relation == V_LGE) {
-    return upper_relation == V_EQ && std::isfinite(upper)
-      && exact_binary_value(upper) == exact;
+    return upper_relation == V_EQ && std::isfinite(upper) &&
+           exact_binary_value(upper) == exact;
   }
   const bool lower_infinity = std::isinf(lower);
   const bool upper_infinity = std::isinf(upper);
   if (lower_infinity) {
-    return lower < 0 && !upper_infinity && std::isfinite(upper)
-      && lower_relation == V_GT_MINUS_INFINITY
-      && (upper_relation == V_LT || (!precise_relation && upper_relation == V_LE))
-      && upper == -std::numeric_limits<To>::max()
-      && exact < exact_binary_value(upper);
+    return lower < 0 && !upper_infinity && std::isfinite(upper) &&
+           lower_relation == V_GT_MINUS_INFINITY &&
+           (upper_relation == V_LT ||
+            (!precise_relation && upper_relation == V_LE)) &&
+           upper == -std::numeric_limits<To>::max() &&
+           exact < exact_binary_value(upper);
   }
   if (upper_infinity) {
-    return upper > 0 && std::isfinite(lower)
-      && upper_relation == V_LT_PLUS_INFINITY
-      && (lower_relation == V_GT || (!precise_relation && lower_relation == V_GE))
-      && lower == std::numeric_limits<To>::max()
-      && exact_binary_value(lower) < exact;
+    return upper > 0 && std::isfinite(lower) &&
+           upper_relation == V_LT_PLUS_INFINITY &&
+           (lower_relation == V_GT ||
+            (!precise_relation && lower_relation == V_GE)) &&
+           lower == std::numeric_limits<To>::max() &&
+           exact_binary_value(lower) < exact;
   }
-  if (!std::isfinite(lower) || !std::isfinite(upper)
-      || !(exact_binary_value(lower) < exact)
-      || !(exact < exact_binary_value(upper))
-      || std::nextafter(lower, std::numeric_limits<To>::infinity()) != upper)
+  if (!std::isfinite(lower) || !std::isfinite(upper) ||
+      !(exact_binary_value(lower) < exact) ||
+      !(exact < exact_binary_value(upper)) ||
+      std::nextafter(lower, std::numeric_limits<To>::infinity()) != upper) {
     return false;
-  return (lower_relation == V_GT || (!precise_relation && lower_relation == V_GE))
-    && (upper_relation == V_LT || (!precise_relation && upper_relation == V_LE));
+  }
+  return (lower_relation == V_GT ||
+          (!precise_relation && lower_relation == V_GE)) &&
+         (upper_relation == V_LT ||
+          (!precise_relation && upper_relation == V_LE));
 }
 
 template <typename To>
-bool rational_cells(unsigned scenario) {
+bool
+rational_cells(unsigned scenario) {
   Environment_Guard environment;
-  if (!environment.valid()) return false;
+  if (!environment.valid()) {
+    return false;
+  }
   if (scenario == 0) {
-    for (const mpq_class& exact : {mpq_class(0), mpq_class(3, 2),
-                                  mpq_class(-5, 8), mpq_class(17)}) {
-      if (!equality_bracket<To>(exact, exact, true)) return false;
+    for (const mpq_class& exact :
+         {mpq_class(0), mpq_class(3, 2), mpq_class(-5, 8), mpq_class(17)}) {
+      if (!equality_bracket<To>(exact, exact, true)) {
+        return false;
+      }
     }
     return true;
   }
   if (scenario < 3) {
-    for (mpq_class exact : {mpq_class(1, 3), mpq_class(2, 7),
-                            mpq_class(10, 11)}) {
-      if (scenario == 2) exact = -exact;
-      if (!equality_bracket<To>(exact, exact, true)) return false;
+    for (mpq_class exact :
+         {mpq_class(1, 3), mpq_class(2, 7), mpq_class(10, 11)}) {
+      if (scenario == 2) {
+        exact = -exact;
+      }
+      if (!equality_bracket<To>(exact, exact, true)) {
+        return false;
+      }
     }
     return true;
   }
   mpq_class exact(1, 3);
   if (scenario == 3) {
-    exact.get_den()
-      <<= static_cast<unsigned>(std::numeric_limits<To>::digits
-                                - std::numeric_limits<To>::min_exponent + 4);
-  }
-  else {
-    exact.get_num()
-      <<= static_cast<unsigned>(std::numeric_limits<To>::max_exponent + 4);
+    exact.get_den() <<=
+      static_cast<unsigned>(std::numeric_limits<To>::digits -
+                            std::numeric_limits<To>::min_exponent + 4);
+  } else {
+    exact.get_num() <<=
+      static_cast<unsigned>(std::numeric_limits<To>::max_exponent + 4);
   }
   exact.canonicalize();
-  return equality_bracket<To>(exact, exact, true)
-    && equality_bracket<To>(mpq_class(-exact), mpq_class(-exact), true);
+  return equality_bracket<To>(exact, exact, true) &&
+         equality_bracket<To>(mpq_class(-exact), mpq_class(-exact), true);
 }
 
-bool all_rational_cells(unsigned scenario) {
+bool
+all_rational_cells(unsigned scenario) {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = rational_cells<float>(scenario) && ok;
@@ -150,28 +187,36 @@ bool all_rational_cells(unsigned scenario) {
 }
 
 template <typename To, typename From>
-bool native_cells(unsigned scenario) {
+bool
+native_cells(unsigned scenario) {
   Environment_Guard environment;
-  if (!environment.valid()) return false;
+  if (!environment.valid()) {
+    return false;
+  }
   if (scenario == 0) {
     for (From value : {From(0), From(1.5), From(-0.625), From(17)}) {
-      if (!equality_bracket<To>(value, exact_binary_value(value), false))
+      if (!equality_bracket<To>(value, exact_binary_value(value), false)) {
         return false;
+      }
     }
     return true;
   }
-  if (std::numeric_limits<From>::digits <= std::numeric_limits<To>::digits)
+  if (std::numeric_limits<From>::digits <= std::numeric_limits<To>::digits) {
     return true;
+  }
   // This source point lies exactly halfway between 1 and its destination
   // successor. The source type has enough bits to represent the midpoint.
-  From value = From(1)
-    + std::ldexp(From(1), -std::numeric_limits<To>::digits);
-  if (scenario == 2) value = -value;
+  From value =
+    From(1) + std::ldexp(From(1), -std::numeric_limits<To>::digits);
+  if (scenario == 2) {
+    value = -value;
+  }
   return equality_bracket<To>(value, exact_binary_value(value), false);
 }
 
 template <typename From>
-bool native_destinations(unsigned scenario) {
+bool
+native_destinations(unsigned scenario) {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = native_cells<float, From>(scenario) && ok;
@@ -185,7 +230,8 @@ bool native_destinations(unsigned scenario) {
   return ok;
 }
 
-bool all_native_cells(unsigned scenario) {
+bool
+all_native_cells(unsigned scenario) {
   bool ok = true;
 #if PPL_SUPPORTED_FLOAT
   ok = native_destinations<float>(scenario) && ok;
@@ -198,84 +244,117 @@ bool all_native_cells(unsigned scenario) {
 #endif // PPL_SUPPORTED_LONG_DOUBLE
   return ok;
 }
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 
-bool exact_rational_equalities_use_one_active_output() {
+bool
+exact_rational_equalities_use_one_active_output() {
   // This nonnative control runs even when no native format is supported.
-  for (const mpq_class& exact : {mpq_class(0), mpq_class(1, 3), mpq_class(-2, 7)}) {
+  for (const mpq_class& exact :
+       {mpq_class(0), mpq_class(1, 3), mpq_class(-2, 7)}) {
     mpq_class lower(17), upper(19);
     Result upper_relation = V_EMPTY;
     const I_Constraint<mpq_class, By_Ref> constraint(V_EQ, exact, true);
-    if (constraint.convert_real(lower, upper_relation, upper) != V_LGE
-        || upper_relation != V_EQ || upper != exact)
+    if (constraint.convert_real(lower, upper_relation, upper) != V_LGE ||
+        upper_relation != V_EQ || upper != exact) {
       return false;
+    }
   }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   return all_rational_cells(0);
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else  // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE)
   return true;
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 }
 
-bool positive_rational_equalities_have_adjacent_outward_bounds() {
+bool
+positive_rational_equalities_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   return all_rational_cells(1);
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else  // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE)
   return true;
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 }
-bool negative_rational_equalities_have_adjacent_outward_bounds() {
+
+bool
+negative_rational_equalities_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   return all_rational_cells(2);
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else  // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE)
   return true;
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 }
-bool subnormal_rational_equalities_have_adjacent_outward_bounds() {
+
+bool
+subnormal_rational_equalities_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   return all_rational_cells(3);
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else  // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE)
   return true;
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 }
-bool overflowing_rational_equalities_have_extreme_outward_bounds() {
+
+bool
+overflowing_rational_equalities_have_extreme_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   return all_rational_cells(4);
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else  // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE)
   return true;
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 }
-bool exact_native_equalities_collapse_coincident_bounds() {
+
+bool
+exact_native_equalities_collapse_coincident_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   return all_native_cells(0);
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else  // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE)
   return true;
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 }
-bool positive_native_midpoints_have_adjacent_outward_bounds() {
+
+bool
+positive_native_midpoints_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   return all_native_cells(1);
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else  // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE)
   return true;
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 }
-bool negative_native_midpoints_have_adjacent_outward_bounds() {
+
+bool
+negative_native_midpoints_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   return all_native_cells(2);
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else  // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE)
   return true;
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(exact_rational_equalities_use_one_active_output);
-  DO_TEST(positive_rational_equalities_have_adjacent_outward_bounds);
-  DO_TEST(negative_rational_equalities_have_adjacent_outward_bounds);
-  DO_TEST(subnormal_rational_equalities_have_adjacent_outward_bounds);
-  DO_TEST(overflowing_rational_equalities_have_extreme_outward_bounds);
-  DO_TEST(exact_native_equalities_collapse_coincident_bounds);
-  DO_TEST(positive_native_midpoints_have_adjacent_outward_bounds);
-  DO_TEST(negative_native_midpoints_have_adjacent_outward_bounds);
+DO_TEST(exact_rational_equalities_use_one_active_output);
+DO_TEST(positive_rational_equalities_have_adjacent_outward_bounds);
+DO_TEST(negative_rational_equalities_have_adjacent_outward_bounds);
+DO_TEST(subnormal_rational_equalities_have_adjacent_outward_bounds);
+DO_TEST(overflowing_rational_equalities_have_extreme_outward_bounds);
+DO_TEST(exact_native_equalities_collapse_coincident_bounds);
+DO_TEST(positive_native_midpoints_have_adjacent_outward_bounds);
+DO_TEST(negative_native_midpoints_have_adjacent_outward_bounds);
 END_MAIN

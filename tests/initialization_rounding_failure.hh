@@ -22,10 +22,13 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_initialization_rounding_failure_hh 1
 
 namespace Parma_Polyhedra_Library {
+
 namespace Initialization_Test {
 
-void arm_rounding_failure();
-bool rounding_failure_was_injected();
+void
+arm_rounding_failure();
+bool
+rounding_failure_was_injected();
 
 } // namespace Initialization_Test
 } // namespace Parma_Polyhedra_Library

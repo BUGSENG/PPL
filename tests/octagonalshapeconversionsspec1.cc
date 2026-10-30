@@ -22,7 +22,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include "octagonalshapeconversionoracle.hh"
 #include <cstdint>
+
 namespace {
+
 namespace H = Octagonal_Shape_Conversion_Oracle;
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
@@ -37,10 +39,13 @@ using O::Halfspaces;
 using O::Linear;
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
-std::vector<std::vector<Vector>> generators(unsigned n) {
+
+std::vector<std::vector<Vector>>
+generators(unsigned n) {
   std::vector<std::vector<Vector>> result{{}, {{POINT, {}}}};
-  if (!n)
+  if (!n) {
     return result;
+  }
   std::vector<int> x(n), minus(n);
   x[0] = 1;
   minus[0] = -2;
@@ -48,8 +53,8 @@ std::vector<std::vector<Vector>> generators(unsigned n) {
   result.push_back({{POINT, minus, 2}, {CLOSURE, x, 2}});
   result.push_back({{POINT, {}}, {RAY, x}});
   result.push_back({{POINT, x, 2}, {LINE, minus}});
-  if (n > 1)
-    for (int sx : {-1, 1})
+  if (n > 1) {
+    for (int sx : {-1, 1}) {
       for (int sy : {-1, 1}) {
         std::vector<int> direction(n), other(n);
         direction[0] = sx;
@@ -59,9 +64,11 @@ std::vector<std::vector<Vector>> generators(unsigned n) {
         result.push_back({{POINT, {}}, {RAY, direction}});
         result.push_back({{POINT, x, 2}, {LINE, direction}});
         result.push_back(
-            {{POINT, {}}, {POINT, direction, 2}, {CLOSURE, other, 2}});
+          {{POINT, {}}, {POINT, direction, 2}, {CLOSURE, other, 2}});
         result.push_back({{POINT, {}}, {RAY, direction}, {RAY, other}});
       }
+    }
+  }
   if (n > 1) {
     std::vector<int> diagonal(n);
     diagonal[0] = diagonal[1] = 1;
@@ -69,12 +76,15 @@ std::vector<std::vector<Vector>> generators(unsigned n) {
     diagonal[1] = -1;
     result.push_back({{POINT, {}}, {LINE, diagonal}});
   }
-  if (n > 2)
+  if (n > 2) {
     result.push_back(
-        {{POINT, {1, 0, -1}, 2}, {RAY, {1, 0, 2}}, {RAY, {-1, 0, 1}}});
+      {{POINT, {1, 0, -1}, 2}, {RAY, {1, 0, 2}}, {RAY, {-1, 0, 1}}});
+  }
   return result;
 }
-std::vector<std::vector<Linear>> polyhedra(unsigned n) {
+
+std::vector<std::vector<Linear>>
+polyhedra(unsigned n) {
   auto result = O::systems(n);
   if (n > 1) {
     std::vector<int> a(n), b(n), c(n);
@@ -89,10 +99,13 @@ std::vector<std::vector<Linear>> polyhedra(unsigned n) {
   }
   return result;
 }
-std::vector<std::vector<Linear>> boxes(unsigned n) {
+
+std::vector<std::vector<Linear>>
+boxes(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
-  if (!n)
+  if (!n) {
     return result;
+  }
   std::vector<int> x(n), nx(n);
   x[0] = 1;
   nx[0] = -1;
@@ -110,10 +123,13 @@ std::vector<std::vector<Linear>> boxes(unsigned n) {
   }
   return result;
 }
-std::vector<std::vector<Vector>> lattices(unsigned n) {
+
+std::vector<std::vector<Vector>>
+lattices(unsigned n) {
   std::vector<std::vector<Vector>> result{{}, {{POINT, {}}}};
-  if (!n)
+  if (!n) {
     return result;
+  }
   std::vector<int> x(n);
   x[0] = 1;
   result.push_back({{POINT, x, 2}});
@@ -131,7 +147,9 @@ std::vector<std::vector<Vector>> lattices(unsigned n) {
   }
   return result;
 }
-std::vector<std::vector<Linear>> differences(unsigned n) {
+
+std::vector<std::vector<Linear>>
+differences(unsigned n) {
   auto result = boxes(n);
   if (n > 1) {
     std::vector<int> d(n), x(n), y(n);
@@ -150,33 +168,44 @@ std::vector<std::vector<Linear>> differences(unsigned n) {
   }
   return result;
 }
-template <class T> bool generated_cases() {
-  for (unsigned n = 0; n <= 3; ++n)
+
+template <class T>
+bool
+generated_cases() {
+  for (unsigned n = 0; n <= 3; ++n) {
     for (const auto& model : generators(n)) {
       const auto source = C::generators(n, model);
       const auto before = H::generator_source(source);
       const Octagonal_Shape<T> actual(source);
       if (!H::matches(actual, H::generated<T>(n, model)) || !source.OK() ||
-          !O::same(n, before, H::generator_source(source)))
+          !O::same(n, before, H::generator_source(source))) {
         return false;
+      }
     }
+  }
   return true;
 }
-template <class T> bool polyhedral_cases() {
-  for (unsigned n = 0; n <= 3; ++n)
-    for (const auto& rows : polyhedra(n))
-      for (unsigned history = 0; history < 3; ++history)
+
+template <class T>
+bool
+polyhedral_cases() {
+  for (unsigned n = 0; n <= 3; ++n) {
+    for (const auto& rows : polyhedra(n)) {
+      for (unsigned history = 0; history < 3; ++history) {
         for (auto complexity : complexities) {
           std::optional<NNC_Polyhedron> owner(std::in_place,
                                               O::constraints(n, rows));
           try {
-            if (history == 1)
+            if (history == 1) {
               (void)owner->generators();
-            if (history == 2)
+            }
+            if (history == 2) {
               (void)owner->minimized_constraints();
+            }
           } catch (const std::overflow_error&) {
-            if constexpr (!std::numeric_limits<Coefficient>::is_bounded)
+            if constexpr (!std::numeric_limits<Coefficient>::is_bounded) {
               throw;
+            }
             owner.reset();
             owner.emplace(O::constraints(n, rows));
           }
@@ -187,81 +216,116 @@ template <class T> bool polyhedral_cases() {
           try {
             actual.emplace(source, complexity);
           } catch (const std::overflow_error&) {
-            if constexpr (!std::numeric_limits<Coefficient>::is_bounded)
+            if constexpr (!std::numeric_limits<Coefficient>::is_bounded) {
               throw;
-            if (source.space_dimension() != n)
+            }
+            if (source.space_dimension() != n) {
               return false;
+            }
             continue;
           }
           if ((complexity != POLYNOMIAL_COMPLEXITY &&
                !H::matches(*actual, expected)) ||
               !H::encloses(*actual, n, expected_source) ||
-              !H::polyhedron_preserved(source, n, expected_source))
+              !H::polyhedron_preserved(source, n, expected_source)) {
             return false;
+          }
         }
+      }
+    }
+  }
   return true;
 }
-template <class T> bool box_cases() {
-  for (unsigned n = 0; n <= 3; ++n)
-    for (const auto& rows : boxes(n))
+
+template <class T>
+bool
+box_cases() {
+  for (unsigned n = 0; n <= 3; ++n) {
+    for (const auto& rows : boxes(n)) {
       for (auto complexity : complexities) {
         const Rational_Box source(O::constraints(n, rows)), saved(source);
         const auto expected = H::hull<T>(n, V::halfspaces(n, rows));
         const Octagonal_Shape<T> actual(source, complexity);
-        if (!H::matches(actual, expected) || source != saved || !source.OK())
+        if (!H::matches(actual, expected) || source != saved ||
+            !source.OK()) {
           return false;
+        }
       }
+    }
+  }
   return true;
 }
-template <class T> bool grid_cases() {
-  for (unsigned n = 0; n <= 3; ++n)
-    for (const auto& model : lattices(n))
-      for (unsigned history = 0; history < 3; ++history)
+
+template <class T>
+bool
+grid_cases() {
+  for (unsigned n = 0; n <= 3; ++n) {
+    for (const auto& model : lattices(n)) {
+      for (unsigned history = 0; history < 3; ++history) {
         for (auto complexity : complexities) {
           const Grid source = C::grid(n, model), saved(source);
-          if (history == 1)
+          if (history == 1) {
             (void)source.minimized_congruences();
-          if (history == 2)
+          }
+          if (history == 2) {
             (void)source.minimized_grid_generators();
+          }
           const Octagonal_Shape<T> actual(source, complexity);
           if (!H::matches(actual, H::generated<T>(n, model, true)) ||
-              source != saved || !source.OK())
+              source != saved || !source.OK()) {
             return false;
+          }
         }
+      }
+    }
+  }
   return true;
 }
-template <class T, class U = mpq_class> bool difference_cases() {
-  for (unsigned n = 0; n <= 3; ++n)
-    for (const auto& rows : differences(n))
-      for (unsigned history = 0; history < 3; ++history)
+
+template <class T, class U = mpq_class>
+bool
+difference_cases() {
+  for (unsigned n = 0; n <= 3; ++n) {
+    for (const auto& rows : differences(n)) {
+      for (unsigned history = 0; history < 3; ++history) {
         for (auto complexity : complexities) {
           const auto entry = V::halfspaces(n, rows);
           // The source is closed; reject open model rows before constructing
           // its public bounded-difference descriptor.
-          if (std::any_of(entry.begin(), entry.end(),
-                          [](const auto& h) { return h.strict; }))
+          if (std::any_of(entry.begin(), entry.end(), [](const auto& h) {
+                return h.strict;
+              })) {
             continue;
+          }
           const BD_Shape<U> source(O::constraints(n, rows));
           const auto before = H::difference_source(source);
-          if (history == 1)
+          if (history == 1) {
             (void)source.is_empty();
-          if (history == 2)
+          }
+          if (history == 2) {
             (void)source.minimized_constraints();
+          }
           const auto expected = H::hull<T>(n, before);
           const Octagonal_Shape<T> actual(source, complexity);
           if (!H::matches(actual, expected) || !source.OK() ||
-              !O::same(n, before, H::difference_source(source)))
+              !O::same(n, before, H::difference_source(source))) {
             return false;
+          }
         }
+      }
+    }
+  }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001162
     @verifies PPL-SPEC-001163
     @verifies PPL-SPEC-001164
     @verifies PPL-SPEC-001165
     @verifies PPL-SPEC-001166 Checks independently derived primitive normals,
     exact supports and the doubled-unary target representation. */
-bool oracle_controls() {
+bool
+oracle_controls() {
   const Halfspaces point{{{2, 0}, 1, false},
                          {{-2, 0}, -1, false},
                          {{0, 1}, 0, false},
@@ -273,36 +337,48 @@ bool oracle_controls() {
          C::project(2, H::denotation(h), {1, 1}).axis.upper == O::q(1, 2) &&
          !O::bounded_integer_point(2, H::denotation(h));
 }
+
 /*! @verifies PPL-SPEC-001162 Checks signed supports of points, closure
     limits, one-sided rays, lines and mixed recession directions. */
-bool generator_conversion() {
+bool
+generator_conversion() {
   return generated_cases<mpq_class>();
 }
+
 /*! @verifies PPL-SPEC-001163 Checks exact supports and conservative
     polynomial enclosures across valid public representation histories. */
-bool polyhedral_conversion() {
+bool
+polyhedral_conversion() {
   return polyhedral_cases<mpq_class>();
 }
+
 /*! @verifies PPL-SPEC-001164 Checks Cartesian extrema, open limits, whole
     product emptiness and discarded coordinates. */
-bool box_conversion() {
+bool
+box_conversion() {
   return box_cases<mpq_class>();
 }
+
 /*! @verifies PPL-SPEC-001165 Checks fixed and unbounded affine-lattice
     supports independently of the source congruence basis. */
-bool grid_conversion() {
+bool
+grid_conversion() {
   return grid_cases<mpq_class>();
 }
+
 /*! @verifies PPL-SPEC-001166 Checks exact real difference conjunctions and
     independently projected signed-sum consequences. */
-bool difference_conversion() {
+bool
+difference_conversion() {
   return difference_cases<mpq_class>();
 }
+
 /*! @verifies PPL-SPEC-001162 Checks point-free nonempty rejection with
     independent source ownership. */
-bool point_free_rejection() {
+bool
+point_free_rejection() {
   for (const auto& model : std::vector<std::vector<Vector>>{
-           {{RAY, {1, 0}}}, {{LINE, {0, 1}}}, {{CLOSURE, {1, 1}, 2}}}) {
+         {{RAY, {1, 0}}}, {{LINE, {0, 1}}}, {{CLOSURE, {1, 1}, 2}}}) {
     const auto source = C::generators(2, model);
     std::ostringstream before;
     source.ascii_dump(before);
@@ -313,18 +389,21 @@ bool point_free_rejection() {
     }
     std::ostringstream after;
     source.ascii_dump(after);
-    if (before.str() != after.str() || !source.OK())
+    if (before.str() != after.str() || !source.OK()) {
       return false;
+    }
   }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001162
     @verifies PPL-SPEC-001163
     @verifies PPL-SPEC-001164
     @verifies PPL-SPEC-001165
     @verifies PPL-SPEC-001166 Checks finite integral storage with real
     half-integral points and outward-rounded binary primitives. */
-bool integral_profiles() {
+bool
+integral_profiles() {
   return generated_cases<mpz_class>() && polyhedral_cases<mpz_class>() &&
          box_cases<mpz_class>() && grid_cases<mpz_class>() &&
          difference_cases<mpz_class>() && generated_cases<std::int8_t>() &&
@@ -334,14 +413,19 @@ bool integral_profiles() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
+
   Rounding_Scope()
-      : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
+    : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
+
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }
 };
-template <class F> bool native_degenerate_values() {
+
+template <class F>
+bool
+native_degenerate_values() {
   Variable x(0), y(1);
   for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
     const Rational_Box box(2, kind);
@@ -349,15 +433,17 @@ template <class F> bool native_degenerate_values() {
     const Grid grid(2, kind);
     const NNC_Polyhedron ph(2, kind);
     const auto gs =
-        kind == EMPTY
-            ? C::generators(2, {})
-            : C::generators(2, {{POINT, {}}, {LINE, {1, 0}}, {LINE, {0, 1}}});
+      kind == EMPTY
+        ? C::generators(2, {})
+        : C::generators(2, {{POINT, {}}, {LINE, {1, 0}}, {LINE, {0, 1}}});
     for (const auto& value : std::vector<Octagonal_Shape<F>>{
-             Octagonal_Shape<F>(box), Octagonal_Shape<F>(bd),
-             Octagonal_Shape<F>(grid), Octagonal_Shape<F>(ph),
-             Octagonal_Shape<F>(gs)})
-      if (value.affine_dimension() != (kind == EMPTY ? 0U : 2U))
+           Octagonal_Shape<F>(box), Octagonal_Shape<F>(bd),
+           Octagonal_Shape<F>(grid), Octagonal_Shape<F>(ph),
+           Octagonal_Shape<F>(gs)}) {
+      if (value.affine_dimension() != (kind == EMPTY ? 0U : 2U)) {
         return false;
+      }
+    }
   }
   const auto cs = O::constraints(2, {{{2, 0}, -1, 0}, {{0, 1}, 0, 0}});
   const Rational_Box box(cs);
@@ -366,16 +452,22 @@ template <class F> bool native_degenerate_values() {
   const NNC_Polyhedron ph(cs);
   const auto gs = C::generators(2, {{POINT, {1, 0}, 2}});
   for (const auto& value : std::vector<Octagonal_Shape<F>>{
-           Octagonal_Shape<F>(box), Octagonal_Shape<F>(bd),
-           Octagonal_Shape<F>(grid), Octagonal_Shape<F>(ph),
-           Octagonal_Shape<F>(gs)})
+         Octagonal_Shape<F>(box), Octagonal_Shape<F>(bd),
+         Octagonal_Shape<F>(grid), Octagonal_Shape<F>(ph),
+         Octagonal_Shape<F>(gs)}) {
     if (value.affine_dimension() != 0 ||
-        !H::matches(value, H::hull<F>(2, V::halfspaces(2, {{{2, 0}, -1, 0},
-                                                           {{0, 1}, 0, 0}}))))
+        !H::matches(
+          value, H::hull<F>(
+                   2, V::halfspaces(2, {{{2, 0}, -1, 0}, {{0, 1}, 0, 0}})))) {
       return false;
+    }
+  }
   return true;
 }
-template <class F> bool native_profile() {
+
+template <class F>
+bool
+native_profile() {
   Rounding_Scope rounding;
   return native_degenerate_values<F>() && generated_cases<F>() &&
          polyhedral_cases<F>() && box_cases<F>() && grid_cases<F>() &&
@@ -389,24 +481,30 @@ template <class F> bool native_profile() {
     @verifies PPL-SPEC-001165
     @verifies PPL-SPEC-001166 Checks configured native profiles under saved
     caller-owned upward FPU rounding. */
-bool native_profiles() {
+bool
+native_profiles() {
 #if PPL_SUPPORTED_FLOAT
-  if (!native_profile<float>())
+  if (!native_profile<float>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  if (!native_profile<double>())
+  if (!native_profile<double>()) {
     return false;
+  }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  if (!native_profile<long double>())
+  if (!native_profile<long double>()) {
     return false;
+  }
 #endif
   return true;
 }
+
 /*! @verifies PPL-SPEC-001163 Checks minimized and redundant constraint
     histories without requiring precision from polynomial conversion. */
-bool cache_and_redundant_rows() {
+bool
+cache_and_redundant_rows() {
   const Variable x(0);
   const auto half_interval = V::halfspaces(1, {{{2}, -1, 1}, {{-1}, 1, 1}});
   for (auto complexity : {SIMPLEX_COMPLEXITY, POLYNOMIAL_COMPLEXITY}) {
@@ -419,8 +517,9 @@ bool cache_and_redundant_rows() {
     if (!H::encloses(actual, 1, half_interval) ||
         (complexity == SIMPLEX_COMPLEXITY &&
          !H::matches(actual, H::hull<mpq_class>(1, half_interval))) ||
-        !H::polyhedron_preserved(source, 1, half_interval))
+        !H::polyhedron_preserved(source, 1, half_interval)) {
       return false;
+    }
   }
   NNC_Polyhedron source(1);
   source.add_constraint(x >= 0);
@@ -429,8 +528,9 @@ bool cache_and_redundant_rows() {
   const auto unit_interval = V::halfspaces(1, {{{1}, 0, 1}, {{-1}, 1, 1}});
   const Octagonal_Shape<mpq_class> actual(source, POLYNOMIAL_COMPLEXITY);
   if (!H::encloses(actual, 1, unit_interval) ||
-      !H::polyhedron_preserved(source, 1, unit_interval))
+      !H::polyhedron_preserved(source, 1, unit_interval)) {
     return false;
+  }
   const auto point_model = V::halfspaces(1, {{{1}, -1, 0}});
   NNC_Polyhedron repeated(1);
   repeated.add_constraint(x == 1);
@@ -438,14 +538,17 @@ bool cache_and_redundant_rows() {
   const Octagonal_Shape<mpq_class> repeated_result(repeated,
                                                    POLYNOMIAL_COMPLEXITY);
   if (!H::encloses(repeated_result, 1, point_model) ||
-      !H::polyhedron_preserved(repeated, 1, point_model))
+      !H::polyhedron_preserved(repeated, 1, point_model)) {
     return false;
+  }
   return true;
 }
 
 /*! @verifies PPL-SPEC-001163 Checks public pending and minimized NNC
-    histories, finite strict limits and permitted closed-relaxation results. */
-bool polyhedral_histories() {
+    histories, finite strict limits and permitted closed-relaxation results.
+ */
+bool
+polyhedral_histories() {
   Variable x(0);
   for (auto complexity : complexities) {
     NNC_Polyhedron pending(1);
@@ -458,8 +561,9 @@ bool polyhedral_histories() {
     if (!H::encloses(result, 1, model) ||
         (complexity != POLYNOMIAL_COMPLEXITY &&
          !H::matches(result, H::hull<mpq_class>(1, model))) ||
-        !H::polyhedron_preserved(pending, 1, model))
+        !H::polyhedron_preserved(pending, 1, model)) {
       return false;
+    }
     NNC_Polyhedron minimized(1);
     minimized.add_constraint(2 * x > 1);
     minimized.add_constraint(x <= 1);
@@ -468,27 +572,32 @@ bool polyhedral_histories() {
     const Octagonal_Shape<mpq_class> projected(minimized, complexity);
     if (!H::encloses(projected, 1, strict) ||
         (complexity != POLYNOMIAL_COMPLEXITY &&
-         !H::matches(projected, H::hull<mpq_class>(1, strict))))
+         !H::matches(projected, H::hull<mpq_class>(1, strict)))) {
       return false;
+    }
     NNC_Polyhedron contradictory(1);
     contradictory.add_constraint(x > 0);
     contradictory.add_constraint(x <= 0);
     const Octagonal_Shape<mpq_class> relaxed(contradictory, complexity);
     if (!relaxed.OK() || relaxed.space_dimension() != 1 ||
-        (complexity == ANY_COMPLEXITY && !relaxed.is_empty()))
+        (complexity == ANY_COMPLEXITY && !relaxed.is_empty())) {
       return false;
+    }
   }
-  if (!cache_and_redundant_rows())
+  if (!cache_and_redundant_rows()) {
     return false;
+  }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001162
     @verifies PPL-SPEC-001163
     @verifies PPL-SPEC-001164
     @verifies PPL-SPEC-001165
     @verifies PPL-SPEC-001166 Checks independent result ownership after each
     source is mutated and destroyed. */
-bool source_lifetime() {
+bool
+source_lifetime() {
   Variable x(0), y(1);
   const auto model = V::halfspaces(2, {{{1, 0}, -1, 0}, {{0, 1}, -2, 0}});
   std::vector<Octagonal_Shape<mpq_class>> results;
@@ -509,20 +618,25 @@ bool source_lifetime() {
     grid.add_grid_generator(parameter(x));
     bd.add_constraint(y <= 1);
   }
-  for (const auto& result : results)
-    if (!H::matches(result, H::hull<mpq_class>(2, model)))
+  for (const auto& result : results) {
+    if (!H::matches(result, H::hull<mpq_class>(2, model))) {
       return false;
+    }
+  }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001166 Checks integral source storage as a real
     difference conjunction, including fractional defining inputs. */
-bool integral_source_profiles() {
+bool
+integral_source_profiles() {
   return difference_cases<mpq_class, mpz_class>() &&
          difference_cases<mpq_class, std::int8_t>() &&
          difference_cases<mpz_class, mpz_class>() &&
          difference_cases<std::int8_t, std::int8_t>();
 }
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(oracle_controls);
 DO_TEST(generator_conversion);
