@@ -141,27 +141,26 @@ ppl_integral_bounds_class(Class) :-
 ppl_unsigned_box_class(Class) :-
    member(Class, [ppl_Uint8_Box, ppl_Uint16_Box, ppl_Uint32_Box, ppl_Uint64_Box]).
 
-% Value-only optimization expectations describe the represented object.
 % In an unsigned box, {-1} is approximated by (-infinity, 0].
+% Reuse the lower half-line fixture's expectations for that represented set.
+ppl_represented_test_data(Class, Test, Represented_Test) :-
+   (Test == negative_unit_singleton, ppl_unsigned_box_class(Class)
+   -> Represented_Test = lower_unbounded_interval_or_even_lattice
+   ;  Represented_Test = Test).
+
+% Value-only optimization expectations describe the represented object.
 ppl_maxmin_value_test_data(Class, Test, Topology, Constrainer, Operation,
                          LE, N, D, Included, Success) :-
-   (Test == negative_unit_singleton, ppl_unsigned_box_class(Class)
+   ppl_represented_test_data(Class, Test, Represented_Test),
+   (Represented_Test == fractional_bounded_interval_or_shifted_lattice,
+    Constrainer == constraint, Operation == minimize,
+    ppl_integral_bounds_class(Class)
    ->
      make_vars(1, [LE]),
-     (Operation == maximize
-     -> N = 0, D = 1, Included = true, Success = true
-     ;  Success = false)
+     N = 1, D = 1, Included = true, Success = true
    ;
-     (Test == fractional_bounded_interval_or_shifted_lattice,
-      Constrainer == constraint, Operation == minimize,
-      ppl_integral_bounds_class(Class)
-     ->
-       make_vars(1, [LE]),
-       N = 1, D = 1, Included = true, Success = true
-     ;
-       ppl_maxmin_test_data(Test, Topology, Constrainer, Operation,
-                           LE, N, D, Included, _, Success)
-     )
+     ppl_maxmin_test_data(Represented_Test, Topology, Constrainer, Operation,
+                         LE, N, D, Included, _, Success)
    ).
 
 choose_2_tests(TEST_DATA1, TEST_DATA2, Dim) :-

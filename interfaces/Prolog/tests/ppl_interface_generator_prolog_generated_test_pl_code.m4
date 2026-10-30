@@ -670,7 +670,8 @@ ppl_@CLASS@_@HAS_PROPERTY@_1_test :-
    choose_test(TEST_DATA, Space_Dim),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-    (ppl_property_test_data(TEST_DATA, t_@TOPOLOGY@,
+    ppl_represented_test_data(ppl_@CLASS@, TEST_DATA, REPRESENTED_TEST_DATA),
+    (ppl_property_test_data(REPRESENTED_TEST_DATA, t_@TOPOLOGY@,
                             @CONSTRAINER@, @HAS_PROPERTY@)
     ->
       ppl_@CLASS@_@HAS_PROPERTY@(PS)
@@ -937,7 +938,8 @@ ppl_@CLASS@_frequency_6_test :-
    choose_test(TEST_DATA, Space_Dim),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_frequency_test_data(TEST_DATA, t_@TOPOLOGY@, @CONSTRAINER@,
+     ppl_represented_test_data(ppl_@CLASS@, TEST_DATA, REPRESENTED_TEST_DATA),
+     ppl_frequency_test_data(REPRESENTED_TEST_DATA, t_@TOPOLOGY@, @CONSTRAINER@,
                              LE, F_Nexptd, F_Dexptd, V_Nexptd, V_Dexptd,
                              SuccessFlag),
      (SuccessFlag == true
