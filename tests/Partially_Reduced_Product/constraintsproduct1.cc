@@ -1,4 +1,4 @@
-/* Test Partially_Reduced_Product<>:: Shrink_Using_Congruences_Reduction()
+/* Test Partially_Reduced_Product<>::Constraints_Product.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -319,6 +319,166 @@ constraint_reduction_preserves_ambient_dimension() {
   return cons_ok;
 }
 
+/*! Copies and assignments preserve a pending equality-sharing reduction.
+ * @verifies PPL-SPEC-001435
+ * @verifies PPL-SPEC-001439
+ */
+bool
+copies_preserve_pending_constraint_reduction() {
+  const Variable A(0), B(1);
+  Constraint_System cs(A + B <= 9);
+  PolyGrid source(2);
+  source.refine_with_constraints(cs);
+  source.refine_with_constraint(A >= 9);
+  source.refine_with_constraint(A <= 9);
+
+  const PolyGrid copied(source);
+  PolyGrid assigned(2, EMPTY);
+  assigned = source;
+  source.refine_with_constraint(B <= -1);
+
+  NNC_Polyhedron expected_poly(2);
+  expected_poly.add_constraint(A == 9);
+  expected_poly.add_constraint(B <= 0);
+  const PolyGrid expected(expected_poly);
+  return copied == expected && assigned == expected && source != expected
+    && copied.OK() && assigned.OK() && source.OK();
+}
+
+/*! Both congruence accessors share equalities implied by opposing bounds.
+ * @verifies PPL-SPEC-001434
+ * @verifies PPL-SPEC-001439
+ * @verifies PPL-SPEC-001443
+ */
+bool
+congruence_queries_share_implied_affine_equalities() {
+  const Variable A(0), B(1), C(2);
+  Grid_Generator_System generators;
+  generators.insert(grid_point(9*A + 2*B));
+  generators.insert(grid_line(A + C));
+  const Grid expected(generators);
+
+  for (unsigned minimized = 0; minimized != 2; ++minimized) {
+    PolyGrid product(3);
+    product.refine_with_constraint(A - C <= 9);
+    product.refine_with_constraint(A - C >= 9);
+    product.refine_with_constraint(B == 2);
+    const Congruence_System cgs = minimized
+      ? product.minimized_congruences() : product.congruences();
+    if (Grid(cgs) != expected || product.affine_dimension() != 1
+        || product.domain1().affine_dimension() != 1
+        || product.domain2().affine_dimension() != 1 || !product.OK())
+      return false;
+  }
+  return true;
+}
+
+/*! Constraint accessors propagate a fixed coordinate through a shared equality.
+ * @verifies PPL-SPEC-001439
+ * @verifies PPL-SPEC-001443
+ */
+bool
+constraint_queries_propagate_coupled_fixed_coordinates() {
+  const Variable A(0), B(1), C(2);
+  NNC_Polyhedron expected(3);
+  expected.add_constraint(A > 9);
+  expected.add_constraint(B == 11);
+  expected.add_constraint(C == -8);
+
+  for (unsigned minimized = 0; minimized != 2; ++minimized) {
+    PolyGrid product(3);
+    product.refine_with_congruence((B + C %= 3) / 0);
+    product.refine_with_constraint(A > 9);
+    product.refine_with_constraint(B <= 11);
+    product.refine_with_constraint(B >= 11);
+    const Constraint_System cs = minimized
+      ? product.minimized_constraints() : product.constraints();
+    if (NNC_Polyhedron(cs) != expected || !product.OK())
+      return false;
+  }
+  return true;
+}
+
+/*! Reduction exposes incompatible fixed values through either descriptor view.
+ * @verifies PPL-SPEC-001439
+ * @verifies PPL-SPEC-001443
+ * @verifies PPL-SPEC-001444
+ */
+bool
+constraint_queries_propagate_incompatible_fixed_values() {
+  const Variable A(0);
+  PolyGrid product(2);
+  product.refine_with_constraint(A >= 1);
+  product.refine_with_constraint(A <= 1);
+  product.refine_with_congruence((A %= 3) / 0);
+  if (!product.OK())
+    return false;
+
+  const Constraint_System cs = product.constraints();
+  return NNC_Polyhedron(cs).is_empty() && Grid(cs).is_empty()
+    && Grid(product.congruences()).is_empty() && product.is_empty()
+    && product.is_bounded() && product.domain1().is_empty()
+    && product.domain2().is_empty() && product.OK();
+}
+
+/*! Opposing bounds and a grid equality determine a bounded singleton.
+ * @verifies PPL-SPEC-001439
+ * @verifies PPL-SPEC-001443
+ * @verifies PPL-SPEC-001444
+ */
+bool
+constraint_queries_preserve_a_bounded_singleton() {
+  const Variable A(0), B(1);
+  PolyGrid product(2);
+  product.refine_with_constraint(A >= 1);
+  product.refine_with_constraint(A <= 1);
+  product.refine_with_congruence((A %= 1) / 3);
+  product.refine_with_congruence((B %= 1) / 0);
+  if (!product.OK())
+    return false;
+
+  Grid_Generator_System generators;
+  generators.insert(grid_point(A + B));
+  const Grid expected(generators);
+  const Constraint_System cs = product.constraints();
+  return Grid(cs) == expected && !product.is_empty() && product.is_bounded()
+    && product.affine_dimension() == 0 && product.OK();
+}
+
+/*! A fixed slice closes an otherwise open polyhedral component.
+ * @verifies PPL-SPEC-001439
+ * @verifies PPL-SPEC-001444
+ */
+bool
+constraint_reduction_closes_a_fixed_slice() {
+  const Variable A(0);
+  PolyGrid product(3);
+  product.refine_with_constraint(A < 3);
+  if (product.is_topologically_closed())
+    return false;
+  product.refine_with_congruence((A %= 2) / 0);
+  return product.is_topologically_closed() && !product.is_empty()
+    && product.affine_dimension() == 2 && product.OK();
+}
+
+/*! Congruence-system construction preserves an affine line and fixed values.
+ * @verifies PPL-SPEC-001436
+ */
+bool
+construct_constraint_product_from_affine_line_congruences() {
+  const Variable A(0), B(1), C(2);
+  Congruence_System cgs;
+  cgs.insert(A - C == 9);
+  cgs.insert(B == 21);
+  const PolyGrid product(cgs);
+
+  Grid_Generator_System generators;
+  generators.insert(grid_point(9*A + 21*B));
+  generators.insert(grid_line(A + C));
+  const PolyGrid expected{Grid(generators)};
+  return product == expected && product.affine_dimension() == 1 && product.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -331,4 +491,11 @@ BEGIN_MAIN
   DO_TEST(constraint_query_triggers_constraints_product_reduction);
   DO_TEST(relational_constraints_reduce_coupled_product_components);
   DO_TEST(constraint_reduction_preserves_ambient_dimension);
+  DO_TEST(copies_preserve_pending_constraint_reduction);
+  DO_TEST(congruence_queries_share_implied_affine_equalities);
+  DO_TEST(constraint_queries_propagate_coupled_fixed_coordinates);
+  DO_TEST(constraint_queries_propagate_incompatible_fixed_values);
+  DO_TEST(constraint_queries_preserve_a_bounded_singleton);
+  DO_TEST(constraint_reduction_closes_a_fixed_slice);
+  DO_TEST(construct_constraint_product_from_affine_line_congruences);
 END_MAIN

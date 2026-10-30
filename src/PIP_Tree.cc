@@ -37,9 +37,10 @@ namespace Parma_Polyhedra_Library {
 
 namespace {
 
-// A helper for exception safety issues.
-// (An abridged replacement for the deprecated std::auto_ptr;
-// should be using a std::unique_ptr as soon as switching to C++11).
+// Protect a subtree while solving may delete it or transfer its ownership.
+// release_and_reset relinquishes the old pointer without deleting it, then
+// protects the replacement. Any modernization of this guard must preserve
+// that ownership-transfer protocol rather than use std::unique_ptr::reset.
 template <typename T>
 struct Safe_Ptr {
   /*! @satisfies PPL-SPEC-001499 */

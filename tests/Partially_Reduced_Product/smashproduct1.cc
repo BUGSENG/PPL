@@ -69,11 +69,13 @@ assignment_preserves_latent_empty_smash_product() {
   SProduct sp1(2);
   sp1.refine_with_congruence((A %= 9) / 19);
   sp1.refine_with_congruence((A %= 8) / 19);
-  SProduct sp2 = sp1;
+  const SProduct copied(sp1);
+  SProduct sp2(2);
+  sp2 = sp1;
 
-  bool ok =  (sp1 == sp2);
+  bool ok = (sp1 == sp2 && copied == sp2);
 
-  ok = ok && sp1.OK() && sp2.OK();
+  ok = ok && sp1.OK() && sp2.OK() && copied.OK();
 
   print_congruences(sp1, "*** sp1 congruences ***");
   print_constraints(sp1, "*** sp1 constraints ***");
@@ -102,30 +104,33 @@ unreduced_empty_smash_product_passes_invariant_check() {
   return ok;
 }
 
-// ok(), is reduced.
+/*! Each descriptor accessor must propagate a latent empty component.
+ * @verifies PPL-SPEC-001438
+ * @verifies PPL-SPEC-001443
+ * @verifies PPL-SPEC-001444
+ */
 bool
-constraint_query_propagates_smash_product_emptiness() {
-  Variable A(0);
-  Variable B(1);
+descriptor_queries_propagate_smash_product_emptiness() {
+  const Variable A(0);
+  for (unsigned query = 0; query != 4; ++query) {
+    SProduct product(2);
+    product.refine_with_constraint(A >= 1);
+    product.refine_with_constraint(A <= 0);
+    product.refine_with_congruence((A %= 1) / 3);
+    if (!product.OK())
+      return false;
 
-  bool ok;
-
-  SProduct sp(2);
-  sp.refine_with_constraint(A >= 1);
-  sp.refine_with_constraint(A <= 0);
-  sp.refine_with_congruence((A %= 1) / 3);
-
-  // reduce the product
-  Constraint_System sp_cs = sp.constraints();
-
-  ok = sp.OK();
-
-  print_constraints(sp_cs, "*** sp.constraints(); ***");
-
-  Grid sp_gr(sp_cs);
-  ok = sp_gr.is_empty();
-
-  return ok;
+    const Grid extracted = query < 2
+      ? Grid(query == 0 ? product.congruences()
+                        : product.minimized_congruences())
+      : Grid(query == 2 ? product.constraints()
+                        : product.minimized_constraints());
+    if (!extracted.is_empty() || !product.is_empty() || !product.is_bounded()
+        || !product.is_topologically_closed() || !product.domain1().is_empty()
+        || !product.domain2().is_empty() || !product.OK())
+      return false;
+  }
+  return true;
 }
 
 // Building from inequality constraints()
@@ -634,13 +639,109 @@ smash_product_widening_preserves_stable_period() {
   return smash_ok;
 }
 
+/*! Only constraint sharing exposes disjointness across opposite components.
+ * @verifies PPL-SPEC-001438
+ * @verifies PPL-SPEC-001439
+ * @verifies PPL-SPEC-001444
+ */
+bool
+disjointness_distinguishes_smash_and_constraint_reduction() {
+  const Variable B(1);
+  SProduct sp1(4), sp2(4);
+  CProduct cp1(4), cp2(4);
+  sp1.refine_with_constraint(B <= 3);
+  sp1.refine_with_constraint(B >= 3);
+  cp1.refine_with_constraint(B <= 3);
+  cp1.refine_with_constraint(B >= 3);
+  sp2.refine_with_congruence((B %= 1) / 3);
+  cp2.refine_with_congruence((B %= 1) / 3);
+  return !sp1.is_disjoint_from(sp2) && cp1.is_disjoint_from(cp2)
+    && sp1.OK() && sp2.OK() && cp1.OK() && cp2.OK();
+}
+
+template <typename Product>
+bool
+refine_coupled_congruences() {
+  const Variable A(0), B(1);
+  Congruence_System cgs;
+  cgs.insert((A %= 0) / 2);
+  cgs.insert((A + B %= 0) / 2);
+  cgs.insert((B %= 0) / 2);
+  cgs.insert(A + B == 0);
+  Product product(2);
+  product.refine_with_congruences(cgs);
+
+  Grid_Generator_System generators;
+  generators.insert(grid_point(0*B));
+  generators.insert(parameter(2*A - 2*B));
+  const Product expected{Grid(generators)};
+  return product == expected && product.OK();
+}
+
+/*! Coupled refinement keeps the even lattice on an affine line.
+ * @verifies PPL-SPEC-001448
+ */
+bool
+both_product_policies_refine_coupled_congruences() {
+  return refine_coupled_congruences<SProduct>()
+    && refine_coupled_congruences<CProduct>();
+}
+
+template <typename Product>
+bool
+recycle_coupled_congruences(bool redundant) {
+  const Variable A(0), B(1);
+  Product product(2);
+  {
+    Congruence_System donor;
+    if (redundant) {
+      donor.insert((B %= 0) / 2);
+      donor.insert((A %= 0) / 2);
+      donor.insert((A %= 0) / 1);
+      donor.insert(A - B == 0);
+    }
+    else {
+      donor.insert((A + B %= 0) / 2);
+      donor.insert(A == 0);
+    }
+    product.add_recycled_congruences(donor);
+  }
+
+  Grid_Generator_System generators;
+  generators.insert(grid_point(0*B));
+  if (redundant)
+    generators.insert(parameter(2*A + 2*B));
+  else
+    generators.insert(parameter(2*B));
+  const Product expected{Grid(generators)};
+  return product == expected && product.OK();
+}
+
+/*! Recycling mixed periodic/equality rows preserves the even free axis.
+ * @verifies PPL-SPEC-001448
+ */
+bool
+both_product_policies_recycle_periodic_and_equality_rows() {
+  return recycle_coupled_congruences<SProduct>(false)
+    && recycle_coupled_congruences<CProduct>(false);
+}
+
+/*! Redundant recycled rows preserve the even diagonal lattice.
+ * @verifies PPL-SPEC-001448
+ */
+bool
+both_product_policies_recycle_redundant_coupled_periods() {
+  return recycle_coupled_congruences<SProduct>(true)
+    && recycle_coupled_congruences<CProduct>(true);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(incompatible_residues_make_smash_product_empty);
   DO_TEST(assignment_preserves_latent_empty_smash_product);
   DO_TEST(unreduced_empty_smash_product_passes_invariant_check);
-  DO_TEST(constraint_query_propagates_smash_product_emptiness);
+  DO_TEST(descriptor_queries_propagate_smash_product_emptiness);
   DO_TEST(construct_smash_product_from_inequality_system);
   DO_TEST(construct_smash_product_from_equality_congruences);
   DO_TEST(refine_smash_product_with_coupled_congruence_system);
@@ -655,4 +756,8 @@ BEGIN_MAIN
   DO_TEST_F8(smash_product_time_elapse_preserves_remaining_lower_bound);
   DO_TEST(smash_product_topological_closure_closes_boundary);
   DO_TEST(smash_product_widening_preserves_stable_period);
+  DO_TEST(disjointness_distinguishes_smash_and_constraint_reduction);
+  DO_TEST(both_product_policies_refine_coupled_congruences);
+  DO_TEST(both_product_policies_recycle_periodic_and_equality_rows);
+  DO_TEST(both_product_policies_recycle_redundant_coupled_periods);
 END_MAIN
