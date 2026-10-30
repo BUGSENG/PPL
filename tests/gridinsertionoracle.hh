@@ -18,67 +18,123 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #ifndef PPL_gridinsertionoracle_hh
 #define PPL_gridinsertionoracle_hh 1
+
 #include "gridrelationoracle.hh"
+
 namespace Grid_Insertion_Oracle {
-namespace R=Grid_Relation_Oracle;namespace V=Grid_Value_Oracle;
-using R::Q;using R::Factor;
-struct Input { char kind; Q value; };
-inline Q rational_gcd(const std::vector<Q>& values) {
-  mpz_class denominator=1,numerator=0;
-  for(const Q& q:values) mpz_lcm(denominator.get_mpz_t(),denominator.get_mpz_t(),q.get_den_mpz_t());
-  for(const Q& q:values) {
-    mpz_class n=q.get_num()*(denominator/q.get_den());
-    mpz_gcd(numerator.get_mpz_t(),numerator.get_mpz_t(),n.get_mpz_t());
+
+namespace R = Grid_Relation_Oracle;
+namespace V = Grid_Value_Oracle;
+using R::Q;
+using R::Factor;
+
+struct Input {
+  char kind;
+  Q value;
+};
+
+inline Q
+rational_gcd(const std::vector<Q>& values) {
+  mpz_class denominator = 1, numerator = 0;
+  for (const Q& q : values) {
+    mpz_lcm(denominator.get_mpz_t(), denominator.get_mpz_t(),
+            q.get_den_mpz_t());
   }
-  Q result(numerator,denominator);result.canonicalize();return result;
-}
-inline Factor inserted(Factor base,const std::vector<Input>& input) {
-  if(input.empty()) return base;
-  bool anchored=base.kind!='E',continuous=base.kind=='R';
-  Q origin=base.p;std::vector<Q> periods;
-  if(base.kind=='Z') periods.push_back(base.h);
-  for(const auto& g:input) {
-    if(g.kind=='L') continuous=true;
-    else if(g.kind=='Q') periods.push_back(g.value);
-    else if(anchored) periods.push_back(g.value-origin);
-    else {origin=g.value;anchored=true;}
+  for (const Q& q : values) {
+    mpz_class n = q.get_num() * (denominator / q.get_den());
+    mpz_gcd(numerator.get_mpz_t(), numerator.get_mpz_t(), n.get_mpz_t());
   }
-  if(!anchored) throw std::invalid_argument("No supporting point.");
-  const Q period=rational_gcd(periods);
-  return continuous?Factor{'R',0,0}:period==0?Factor{'P',origin,0}:Factor{'Z',origin,period};
+  Q result(numerator, denominator);
+  result.canonicalize();
+  return result;
 }
-inline Grid_Generator_System generators(const std::vector<Input>& input,bool coupled,Representation storage) {
-  Grid_Generator_System gs(dimension_type(2),storage);mpz_class denominator;
-  for(const auto& g:input) {
-    const auto coordinates=R::inverse(g.value,g.kind=='P'?V::fraction(2,3):Q(0),coupled);
-    const auto e=R::numerators(coordinates,denominator);
-    if(g.kind=='P') gs.insert(grid_point(e,R::coefficient(denominator)));
-    else if(g.kind=='Q') gs.insert(parameter(e,R::coefficient(denominator)));
-    else gs.insert(grid_line(e));
+
+inline Factor
+inserted(Factor base, const std::vector<Input>& input) {
+  if (input.empty()) {
+    return base;
+  }
+  bool anchored = base.kind != 'E', continuous = base.kind == 'R';
+  Q origin = base.p;
+  std::vector<Q> periods;
+  if (base.kind == 'Z') {
+    periods.push_back(base.h);
+  }
+  for (const auto& g : input) {
+    if (g.kind == 'L') {
+      continuous = true;
+    } else if (g.kind == 'Q') {
+      periods.push_back(g.value);
+    } else if (anchored) {
+      periods.push_back(g.value - origin);
+    } else {
+      origin = g.value;
+      anchored = true;
+    }
+  }
+  if (!anchored) {
+    throw std::invalid_argument("No supporting point.");
+  }
+  const Q period = rational_gcd(periods);
+  return continuous    ? Factor{'R', 0, 0}
+         : period == 0 ? Factor{'P', origin, 0}
+                       : Factor{'Z', origin, period};
+}
+
+inline Grid_Generator_System
+generators(const std::vector<Input>& input, bool coupled,
+           Representation storage) {
+  Grid_Generator_System gs(dimension_type(2), storage);
+  mpz_class denominator;
+  for (const auto& g : input) {
+    const auto coordinates =
+      R::inverse(g.value, g.kind == 'P' ? V::fraction(2, 3) : Q(0), coupled);
+    const auto e = R::numerators(coordinates, denominator);
+    if (g.kind == 'P') {
+      gs.insert(grid_point(e, R::coefficient(denominator)));
+    } else if (g.kind == 'Q') {
+      gs.insert(parameter(e, R::coefficient(denominator)));
+    } else {
+      gs.insert(grid_line(e));
+    }
   }
   return gs;
 }
-inline std::vector<std::vector<Input>> inputs() {
-  return {{},{{'P',V::fraction(-1,3)}},{{'Q',V::fraction(2,3)}},{{'L',1}},
-    {{'P',V::fraction(1,2)},{'Q',V::fraction(3,4)}},
-    {{'Q',V::fraction(2,3)},{'P',V::fraction(-1,3)}},
-    {{'P',0},{'P',V::fraction(1,3)}},
-    {{'P',V::fraction(1,2)},{'Q',V::fraction(2,3)},{'L',1}},
-    {{'P',0},{'Q',V::fraction(1,2)},{'Q',1},{'P',1}}};
+
+inline std::vector<std::vector<Input>>
+inputs() {
+  return {{},
+          {{'P', V::fraction(-1, 3)}},
+          {{'Q', V::fraction(2, 3)}},
+          {{'L', 1}},
+          {{'P', V::fraction(1, 2)}, {'Q', V::fraction(3, 4)}},
+          {{'Q', V::fraction(2, 3)}, {'P', V::fraction(-1, 3)}},
+          {{'P', 0}, {'P', V::fraction(1, 3)}},
+          {{'P', V::fraction(1, 2)}, {'Q', V::fraction(2, 3)}, {'L', 1}},
+          {{'P', 0}, {'Q', V::fraction(1, 2)}, {'Q', 1}, {'P', 1}}};
 }
-inline bool observes(const Grid& value,const Factor& expected,bool coupled) {
-  const R::Product product{expected,{'P',V::fraction(2,3),0}};
-  const auto observed=value.congruences();
-  for(int u=-5;u<=5;++u) for(int d:{2,3,4}) for(int v:{-1,0,2,3}) {
-    const Q first=V::fraction(u,d),second=V::fraction(v,3);
-    const auto coordinates=R::inverse(first,second,coupled);
-    if(V::satisfies(observed,V::Vector{coordinates[0],coordinates[1]})!=
-       (R::member(product[0],first) && R::member(product[1],second))) return false;
+
+inline bool
+observes(const Grid& value, const Factor& expected, bool coupled) {
+  const R::Product product{expected, {'P', V::fraction(2, 3), 0}};
+  const auto observed = value.congruences();
+  for (int u = -5; u <= 5; ++u) {
+    for (int d : {2, 3, 4}) {
+      for (int v : {-1, 0, 2, 3}) {
+        const Q first = V::fraction(u, d), second = V::fraction(v, 3);
+        const auto coordinates = R::inverse(first, second, coupled);
+        if (V::satisfies(observed,
+                         V::Vector{coordinates[0], coordinates[1]}) !=
+            (R::member(product[0], first) && R::member(product[1], second))) {
+          return false;
+        }
+      }
+    }
   }
-  return value.space_dimension()==2 && value==Grid(R::congruences(product,coupled)) && value.OK();
+  return value.space_dimension() == 2 &&
+         value == Grid(R::congruences(product, coupled)) && value.OK();
 }
-}
-#endif
+} // namespace Grid_Insertion_Oracle
+#endif // !defined(PPL_gridinsertionoracle_hh)

@@ -28,17 +28,19 @@ site: http://bugseng.com/products/ppl/ . */
 // floating-point type satisfies the configured support requirements.
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 #define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
-#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+#else // !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+      // PPL_SUPPORTED_LONG_DOUBLE)
 #define PPL_TEST_UNUSED_WITHOUT_NATIVE_FP [[maybe_unused]]
-#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+#endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
+       // PPL_SUPPORTED_LONG_DOUBLE
 
 namespace {
 
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_gradual_underflow(const char* type) {
-  if constexpr (std::numeric_limits<T>::radix == 2
-                && std::numeric_limits<T>::has_denorm == std::denorm_present) {
+  if constexpr (std::numeric_limits<T>::radix == 2 &&
+                std::numeric_limits<T>::has_denorm == std::denorm_present) {
     // Volatile operands/results force runtime arithmetic and storage in T.
     // Every result is exact, so no particular rounding direction is needed.
     volatile T normal = std::numeric_limits<T>::min();
@@ -51,12 +53,13 @@ check_gradual_underflow(const char* type) {
     // A subnormal input must remain nonzero, rather than becoming zero/zero.
     volatile T positive_ratio = denormal / denormal;
     volatile T negative_ratio = -denormal / denormal;
-    const bool results = positive_half > T(0) && positive_half < normal
-      && negative_half < T(0) && negative_half > -normal
-      && positive_restored >= normal && positive_restored <= normal
-      && negative_restored >= -normal && negative_restored <= -normal;
-    const bool inputs = positive_ratio >= T(1) && positive_ratio <= T(1)
-      && negative_ratio >= T(-1) && negative_ratio <= T(-1);
+    const bool results =
+      positive_half > T(0) && positive_half < normal &&
+      negative_half < T(0) && negative_half > -normal &&
+      positive_restored >= normal && positive_restored <= normal &&
+      negative_restored >= -normal && negative_restored <= -normal;
+    const bool inputs = positive_ratio >= T(1) && positive_ratio <= T(1) &&
+                        negative_ratio >= T(-1) && negative_ratio <= T(-1);
     if (!results || !inputs) {
       std::cerr << type << " gradual underflow: results=" << results
                 << ", inputs=" << inputs << std::endl;

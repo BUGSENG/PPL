@@ -21,11 +21,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 #ifndef PPL_TEST_POLYHEDRON_CACHE_FIXTURE_HH
 #define PPL_TEST_POLYHEDRON_CACHE_FIXTURE_HH 1
+
 #include "boxallocationfixture.hh"
 #include <limits>
 #include <optional>
 
 namespace Polyhedron_Cache_Fixture {
+
 struct Result {
   long sites = 0;
   bool completed = false;
@@ -35,8 +37,9 @@ struct Result {
 
 // Keep preparation and every observer outside the injected operation.
 template <class Value, class Make, class Operation, class Check>
-Result trial(Make make, Operation operation, Check check, bool observe,
-             long position) {
+Result
+trial(Make make, Operation operation, Check check, bool observe,
+      long position) {
   Result outcome;
   {
     auto source = make();
@@ -44,8 +47,9 @@ Result trial(Make make, Operation operation, Check check, bool observe,
     Value value{};
     {
       std::optional<Box_Allocation::Observe> observation;
-      if (observe)
+      if (observe) {
         observation.emplace();
+      }
       Box_Allocation::fail_after = observe ? position : -1;
       try {
         operation(source, saved, value);
@@ -53,18 +57,20 @@ Result trial(Make make, Operation operation, Check check, bool observe,
       } catch (const std::bad_alloc&) {
       }
       outcome.injected = observe && Box_Allocation::fail_after < 0;
-      if (observe && outcome.completed && !outcome.injected)
+      if (observe && outcome.completed && !outcome.injected) {
         outcome.sites = position - Box_Allocation::fail_after;
+      }
       Box_Allocation::fail_after = -1;
     }
     outcome.valid = source.OK() && saved.OK() && source == saved;
-    if (outcome.completed)
+    if (outcome.completed) {
       outcome.valid = outcome.valid && check(value);
+    }
     if (outcome.valid) {
       value = Value{};
       operation(source, saved, value);
       outcome.valid =
-          source.OK() && saved.OK() && source == saved && check(value);
+        source.OK() && saved.OK() && source == saved && check(value);
     }
   }
   outcome.valid = outcome.valid && !Box_Allocation::exhausted &&
@@ -72,17 +78,21 @@ Result trial(Make make, Operation operation, Check check, bool observe,
   return outcome;
 }
 
-// Sweep every measured C++ allocation, including successful internal recovery.
+// Sweep every measured C++ allocation, including successful internal
+// recovery.
 template <class Value, class Make, class Operation, class Check>
-bool frontier(const char* name, Make make, Operation operation, Check check) {
+bool
+frontier(const char* name, Make make, Operation operation, Check check) {
   const long limit = std::numeric_limits<long>::max();
   const auto warm = trial<Value>(make, operation, check, false, 0);
-  if (!warm.completed || !warm.valid)
+  if (!warm.completed || !warm.valid) {
     return false;
+  }
   const auto measured = trial<Value>(make, operation, check, true, limit);
   if (!measured.completed || !measured.valid || measured.injected ||
-      measured.sites >= limit)
+      measured.sites >= limit) {
     return false;
+  }
   nout << name << ": " << measured.sites << " allocation sites" << std::endl;
   for (long position = 0; position <= measured.sites; ++position) {
     const auto attempt = trial<Value>(make, operation, check, true, position);
@@ -97,4 +107,4 @@ bool frontier(const char* name, Make make, Operation operation, Check check) {
   return true;
 }
 } // namespace Polyhedron_Cache_Fixture
-#endif
+#endif // !defined(PPL_TEST_POLYHEDRON_CACHE_FIXTURE_HH)
