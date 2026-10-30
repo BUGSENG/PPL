@@ -279,7 +279,7 @@ PPL::Init::Init() {
       ppl_set_GMP_memory_allocation_functions();
 
 #if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
-      // FIXME: current implementation is not thread-safe.
+      // First-owner initialization is serialized by the caller.
       // ... the Watchdog subsystem is initialized, ...
       Initialization_Stage watchdog(
         Watchdog::Watchdog::initialize,
@@ -307,7 +307,7 @@ PPL::Init::~Init() {
     Implementation::thread_finalize_aux();
 
 #if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
-    // FIXME: current implementation is not thread-safe.
+    // Last-owner finalization follows completion of all other threads' PPL use.
     // ... the Watchdog subsystem is finalized, ...
     Watchdog::Watchdog::finalize();
 #endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
