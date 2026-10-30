@@ -289,8 +289,7 @@ PPL::Dense_Row::init(const Sparse_Row& row) {
 PPL::Dense_Row&
 PPL::Dense_Row::operator=(const Sparse_Row& row) {
   if (size() > row.size()) {
-    // TODO: If the shrink() is modified to reallocate a smaller chunk,
-    // this can be optimized.
+    // Shrink retains the coefficient allocation; overwrite the live prefix.
     shrink(row.size());
     Sparse_Row::const_iterator itr = row.begin();
     const Sparse_Row::const_iterator itr_end = row.end();

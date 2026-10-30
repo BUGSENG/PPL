@@ -733,8 +733,7 @@ private:
   //! \name Flags coercion methods
   //@{
 
-  // TODO: Consider setting the epsilon dimension in this method.
-  //! Sets to \p x the topological kind of \p *this row.
+  //! Sets the topology to \p x, adding or removing the hidden epsilon coordinate.
   void set_topology(Topology x);
 
   //@} // Flags coercion methods

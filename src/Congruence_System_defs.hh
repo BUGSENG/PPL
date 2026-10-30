@@ -239,8 +239,6 @@ public:
   */
   void insert(const Constraint& c);
 
-  // TODO: Consider adding a insert(cg, Recycle_Input).
-
   /*! \brief
     Inserts in \p *this a copy of the congruences in \p y,
     increasing the number of space dimensions if needed.
