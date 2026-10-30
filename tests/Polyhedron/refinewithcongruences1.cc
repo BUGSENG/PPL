@@ -353,9 +353,94 @@ inconsistent_scalar_equality_congruence_empties_universe() {
   return ok;
 }
 
+template <typename Poly>
+bool
+equality_system_refinement_owns_transferred_rows_vectors() {
+  const Variable x(0), y(1), z(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (unsigned history = 0; history != 3; ++history) {
+      Poly actual(3);
+      actual.add_constraint(z >= 0);
+      actual.add_constraint(z <= 3);
+      if (history == 1)
+        (void) actual.minimized_constraints();
+      else if (history == 2)
+        actual = Poly(actual.generators());
+      Congruence_System input(3, representation);
+      input.insert((2*x %= 2) / 0);
+      input.insert((x+y %= 2) / 0);
+      input.insert((6*y %= 6) / 0);
+      // Proper congruences are ignored even when they contradict the equalities.
+      input.insert((y %= 0) / 2);
+      std::ostringstream before;
+      input.ascii_dump(before);
+      actual.refine_with_congruences(input);
+      std::ostringstream after;
+      input.ascii_dump(after);
+      if (before.str() != after.str() || input.representation() != representation)
+        return false;
+      Poly expected(3);
+      expected.add_constraint(x == 1);
+      expected.add_constraint(y == 1);
+      expected.add_constraint(z >= 0);
+      expected.add_constraint(z <= 3);
+      if (actual != expected || !actual.OK())
+        return false;
+      // Reusing the source cannot change the rows owned by the result.
+      input.clear();
+      input.insert((x %= 7) / 0);
+      if (actual != expected || actual.space_dimension() != 3 || !actual.OK())
+        return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001339 Checks source preservation and independent
+    ownership for repeated equalities, dense/sparse inputs and cache histories. */
+bool
+equality_system_refinement_owns_transferred_rows() {
+  return equality_system_refinement_owns_transferred_rows_vectors<C_Polyhedron>()
+    && equality_system_refinement_owns_transferred_rows_vectors<NNC_Polyhedron>();
+}
+
+template <typename Poly>
+bool
+unused_source_dimension_refinement_rejection_preserves_inputs_vectors() {
+  const Variable x(0), z(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    Poly actual(3);
+    actual.add_constraint(z >= 0);
+    actual.add_constraint(z <= 3);
+    const Poly saved(actual);
+    Congruence_System input(4, representation);
+    input.insert((x %= 1) / 0);
+    std::ostringstream before;
+    input.ascii_dump(before);
+    bool rejected = false;
+    try { actual.refine_with_congruences(input); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    std::ostringstream after;
+    input.ascii_dump(after);
+    if (!rejected || actual != saved || !actual.OK()
+        || before.str() != after.str() || input.representation() != representation)
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001339 Checks declared dimensions including unused trailing coordinates. */
+bool
+unused_source_dimension_refinement_rejection_preserves_inputs() {
+  return unused_source_dimension_refinement_rejection_preserves_inputs_vectors<C_Polyhedron>()
+    && unused_source_dimension_refinement_rejection_preserves_inputs_vectors<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(unused_source_dimension_refinement_rejection_preserves_inputs);
+  DO_TEST(equality_system_refinement_owns_transferred_rows);
   DO_TEST(proper_congruence_refinement_preserves_universe);
   DO_TEST(inconsistent_constant_congruence_refinement_empties_halfspace);
   DO_TEST(proper_single_congruence_does_not_constrain_universe);

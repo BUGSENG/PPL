@@ -1708,10 +1708,8 @@ PPL::Polyhedron::add_congruences(const Congruence_System& cgs) {
     const Congruence& cg = *i;
     if (cg.is_equality()) {
       Linear_Expression le(cg.expression());
-      const Constraint c(le, Constraint::EQUALITY, NECESSARILY_CLOSED);
-
-      // TODO: Consider stealing the row in c when adding it to cs.
-      cs.insert(c);
+      Constraint c(le, Constraint::EQUALITY, NECESSARILY_CLOSED);
+      cs.insert(c, Recycle_Input());
       inserted = true;
     }
     else {
@@ -1879,10 +1877,8 @@ PPL::Polyhedron::refine_with_congruences(const Congruence_System& cgs) {
          cgs_end = cgs.end(); i != cgs_end; ++i) {
     if (i->is_equality()) {
       Linear_Expression le(i->expression());
-      const Constraint c(le, Constraint::EQUALITY, NECESSARILY_CLOSED);
-
-      // TODO: Consider stealing the row in c when adding it to cs.
-      cs.insert(c);
+      Constraint c(le, Constraint::EQUALITY, NECESSARILY_CLOSED);
+      cs.insert(c, Recycle_Input());
       inserted = true;
     }
     else if (i->is_inconsistent()) {
