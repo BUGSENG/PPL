@@ -1972,7 +1972,7 @@ ppl_Coefficient_min(Prolog_term_ref t_min) {
       PPL_DIRTY_TEMP_COEFFICIENT(min);
       min = std::numeric_limits<Coefficient>::min();
       if (Prolog_has_unbounded_integers
-          || (min >= Prolog_min_integer && min <= Prolog_min_integer))
+          || (min >= Prolog_min_integer && min <= Prolog_max_integer))
         return Prolog_unify_Coefficient(t_min, min)
           ? PROLOG_SUCCESS : PROLOG_FAILURE;
     }
@@ -1987,7 +1987,7 @@ ppl_Coefficient_max(Prolog_term_ref t_max) {
       PPL_DIRTY_TEMP_COEFFICIENT(max);
       max = std::numeric_limits<Coefficient>::max();
       if (Prolog_has_unbounded_integers
-          || (max >= Prolog_min_integer && max <= Prolog_min_integer))
+          || (max >= Prolog_min_integer && max <= Prolog_max_integer))
         return Prolog_unify_Coefficient(t_max, max)
           ? PROLOG_SUCCESS : PROLOG_FAILURE;
     }

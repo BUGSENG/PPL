@@ -77,6 +77,9 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  Fixed ppl_Coefficient_min/1 and ppl_Coefficient_max/1 on Prolog engines
+   with bounded integers: representable coefficient bounds are returned.
+
 o  Checked floating-point multiply-accumulate operations now classify
    incompatible infinities when the corresponding policy checks are enabled.
    Native floating-point integer division is available through the checked

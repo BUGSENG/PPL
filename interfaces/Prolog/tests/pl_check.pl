@@ -282,24 +282,31 @@ max_dimension :-
 % coefficient_bounds/0
 % This is mainly to check ppl_Coefficient_is_bounded/0,
 % ppl_Coefficient_max/1, ppl_Coefficient_min/1.
-% But it has to catch the case when the numeric bounds in the
-% prolog system are smaller than any finite bounds in C++
-% As the test does not know the configuration, all that can be tested
-% here is that the results are consistent and the bounds are
-% in a list of possible bounds.
+% Each signed C++ coefficient endpoint must be reported exactly when
+% representable by a Prolog integer. Build the expected endpoints from the
+% configured bit width without overflowing a bounded Prolog runtime.
 
 coefficient_bounds :-
     (pl_check_prolog_flag(bounded, true) ->
-     (pl_check_prolog_flag(max_integer, PLMax),
+     (PLBounded = true,
+      pl_check_prolog_flag(max_integer, PLMax),
       pl_check_prolog_flag(min_integer, PLMin))
    ;
-     PLMax = 0, PLMin = 0
+     PLBounded = false, PLMax = 0, PLMin = 0
   ),
   (ppl_Coefficient_is_bounded ->
-     (cpp_bounded_values(Max, Min) -> true
-      ;
-       (Max = PLMax, Min = PLMin)
-     )
+     (ppl_Coefficient_bits(Bits),
+      Digits is Bits - 1,
+      (coefficient_max_value(Digits, PLBounded, PLMax, 0, ExpectedMax) ->
+         (ppl_Coefficient_max(Max), Max =:= ExpectedMax)
+       ;
+         (\+ ppl_Coefficient_max(_), Max = PLMax)
+      ),
+      (coefficient_min_value(Digits, PLBounded, PLMin, -1, ExpectedMin) ->
+         (ppl_Coefficient_min(Min), Min =:= ExpectedMin)
+       ;
+         (\+ ppl_Coefficient_min(_), Min = PLMin)
+      ))
   ;
      (cpp_unbounded_check, Max = PLMax, Min = PLMin)
   ),
@@ -312,9 +319,21 @@ cpp_unbounded_check :-
   \+ ppl_Coefficient_max(_),
   \+ ppl_Coefficient_min(_).
 
-cpp_bounded_values(Max, Min) :-
-  ppl_Coefficient_max(Max),
-  ppl_Coefficient_min(Min).
+coefficient_max_value(0, _, _, Value, Value).
+coefficient_max_value(Digits, Bounded, Limit, Value, Max) :-
+  Digits > 0,
+  (Bounded == true -> Value =< (Limit - 1) // 2 ; true),
+  Next is 2 * Value + 1,
+  Remaining is Digits - 1,
+  coefficient_max_value(Remaining, Bounded, Limit, Next, Max).
+
+coefficient_min_value(0, _, _, Value, Value).
+coefficient_min_value(Digits, Bounded, Limit, Value, Min) :-
+  Digits > 0,
+  (Bounded == true -> Value >= Limit - Value ; true),
+  Next is 2 * Value,
+  Remaining is Digits - 1,
+  coefficient_min_value(Remaining, Bounded, Limit, Next, Min).
 
 set_restore_rounding :-
   ppl_set_rounding_for_PPL,

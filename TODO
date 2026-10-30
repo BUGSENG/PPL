@@ -22,8 +22,6 @@ the current implementation, requirements and tests before starting work.
 - Improve the OCaml interface by supporting dynamic loading.
 - Enhance the support for systems not providing support for the IEEE
   inexact flag.
-- `make check' in ppl_lpsol must run also the incremental version
-  of the simplex solver.
 - Ensure the tests in tests/MIP_Problem/* cover every line of
   code in MIP_Problem.*.
 - Suppose we want to sum three numbers, and suppose we do it by
