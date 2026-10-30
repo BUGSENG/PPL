@@ -309,17 +309,6 @@ fatal(const char* format, ...) {
   my_exit(1);
 }
 
-#if 0
-static void
-warning(const char* format, ...) {
-  va_list ap;
-  va_start(ap, format);
-  fprintf(stderr, "%s: warning: ", program_name);
-  vfprintf(stderr, format, ap);
-  fprintf(stderr, "\n");
-  va_end(ap);
-}
-#endif
 
 /* Avoid unused function warning in multi-threaded mode. */
 #ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION

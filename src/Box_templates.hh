@@ -1752,12 +1752,6 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
                       const Constraint_System* cs_p,
                       unsigned complexity_threshold,
                       bool wrap_individually) {
-#if 0 // Generic implementation commented out.
-  Implementation::wrap_assign(*this,
-                              vars, w, r, o, cs_p,
-                              complexity_threshold, wrap_individually,
-                              "Box");
-#else // Specialized implementation.
   PPL_USED(wrap_individually);
   PPL_USED(complexity_threshold);
   Box& x = *this;
@@ -1927,7 +1921,6 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
   }
   x.reset_empty_up_to_date();
   PPL_ASSERT(x.OK());
-#endif
 }
 
 template <typename ITV>

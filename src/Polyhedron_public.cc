@@ -632,11 +632,6 @@ PPL::Polyhedron::contains_integer_point() const {
     }
   }
   const Constraint_System& cs = constraints();
-#if 0 // TEMPORARILY DISABLED.
-  MIP_Problem mip(space_dim,
-                  cs.begin(), cs.end(),
-                  Variables_Set(Variable(0), Variable(space_dim-1)));
-#else
   // MIP accepts equalities and non-strict inequalities. Convert strict
   // integer constraints to non-strict ones and use the homogeneous GCD
   // to tighten inequalities or reject incompatible equalities.
@@ -732,7 +727,6 @@ PPL::Polyhedron::contains_integer_point() const {
       }
     }
   }
-#endif // TEMPORARY WORKAROUND.
   return mip.is_satisfiable();
 }
 

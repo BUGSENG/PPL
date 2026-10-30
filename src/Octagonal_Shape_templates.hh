@@ -9052,59 +9052,12 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     }
     else {
       // Some variables in `lhs' also occur in `rhs'.
-
-#if 1 // Simplified computation (see the TODO note below).
-
+      // TODO: Approximate their relation to retain octagonal
+      // consequences when possible.
       for (dimension_type i = lhs_vars.size(); i-- > 0; ) {
         dimension_type lhs_vars_i = lhs_vars[i].id();
         forget_all_octagonal_constraints(lhs_vars_i);
       }
-
-#else // Currently unnecessarily complex computation.
-
-      // More accurate computation that is worth doing only if
-      // the following TODO note is accurately dealt with.
-
-      // To ease the computation, we add an additional dimension.
-      const Variable new_var(space_dim);
-      add_space_dimensions_and_embed(1);
-      // Constrain the new dimension to be equal to `rhs'.
-      // NOTE: calling affine_image() instead of refine_no_check()
-      // ensures some approximation is tried even when the constraint
-      // is not an octagonal constraint.
-      affine_image(new_var, rhs);
-      // Existentially quantify all variables in the lhs.
-      // NOTE: enforce strong closure for precision.
-      strong_closure_assign();
-      PPL_ASSERT(!marked_empty());
-      for (dimension_type i = lhs_vars.size(); i-- > 0; ) {
-        dimension_type lhs_vars_i = lhs_vars[i].id();
-        forget_all_octagonal_constraints(lhs_vars_i);
-      }
-      // Constrain the new dimension so that it is related to
-      // the left hand side as dictated by `relsym'.
-      // TODO: each one of the following constraints is definitely NOT
-      // an octagonal difference (since it has 3 variables at least).
-      // Thus, the method refine_no_check() will simply ignore it.
-      // Should we compute approximations for this constraint?
-      switch (relsym) {
-      case LESS_OR_EQUAL:
-        refine_no_check(lhs <= new_var);
-        break;
-      case EQUAL:
-        refine_no_check(lhs == new_var);
-        break;
-      case GREATER_OR_EQUAL:
-        refine_no_check(lhs >= new_var);
-        break;
-      default:
-        // We already dealt with the other cases.
-        PPL_UNREACHABLE;
-        break;
-      }
-      // Remove the temporarily added dimension.
-      remove_higher_space_dimensions(space_dim-1);
-#endif // Currently unnecessarily complex computation.
     }
   }
 

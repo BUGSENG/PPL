@@ -4,6 +4,9 @@ Enhancements for PPL 1.1 or later versions
 
 - Make all the *affine*image() methods uniform as far as the
   specification is concerned.
+- Improve precision of generalized affine images in BD_Shape and
+  Octagonal_Shape when a multi-variable left expression overlaps the
+  right expression, by approximating relations not representable exactly.
 - Add the domain of bounded integers.
 - Intervals are best instantiated with checked numbers with
   particular policies: review all the interfaced boxes,
