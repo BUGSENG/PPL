@@ -865,9 +865,9 @@ ppl_@CLASS@_@MAXMIN@_5_test :-
    choose_maxmin_test(TEST_DATA, Space_Dim),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_maxmin_value_test_data(ppl_@CLASS@, TEST_DATA, t_@TOPOLOGY@,
-                               @CONSTRAINER@, @MAXMIN@,
-                               LE, Nexptd, Dexptd, Bexptd, SuccessFlag),
+     ppl_maxmin_test_data_for_domain(ppl_@CLASS@, TEST_DATA, t_@TOPOLOGY@,
+                                    @CONSTRAINER@, @MAXMIN@,
+                                    LE, Nexptd, Dexptd, Bexptd, _, SuccessFlag),
      (SuccessFlag == true
      ->
        (ppl_@CLASS@_@MAXMIN@(PS, LE, N, D, B),
@@ -883,46 +883,24 @@ ppl_@CLASS@_@MAXMIN@_5_test :-
 
 ')
 
-dnl FIXME: Update the equality predicate, witness kinds and rounded-domain
-dnl expectations before restoring the optimization-with-point tests.
-m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_codeXXXXX',
+m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_code',
 `
 ppl_@CLASS@_@MAXMIN@_with_point_6_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
+   choose_maxmin_test(TEST_DATA, Space_Dim),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_maxmin_test_data(TEST_DATA, t_@TOPOLOGY@, @CONSTRAINER@, @MAXMIN@,
-                          LE, Nexptd, Dexptd, Bexptd, Gexptd, SuccessFlag),
+     ppl_maxmin_test_data_for_domain(ppl_@CLASS@, TEST_DATA, t_@TOPOLOGY@,
+                                    @CONSTRAINER@, @MAXMIN@,
+                                    LE, Nexptd, Dexptd, Bexptd, Gexptd,
+                                    SuccessFlag),
      (SuccessFlag == true
      ->
        (ppl_@CLASS@_@MAXMIN@_with_point(PS, LE, N, D, B, G),
         B == Bexptd, N == Nexptd, D == Dexptd,
-        (predicate_exists(ppl_Polyhedron_add_generator)
-        ->
-          clean_ppl_new_C_Polyhedron_from_space_dimension(Space_Dim,
-                                                             empty, PSG),
-          clean_ppl_new_C_Polyhedron_from_space_dimension(Space_Dim,
-                                                             empty, PSGexptd),
-          (G =.. [closure_point|CP]
-          ->
-            Gexptd =.. [closure_point|CPexptd],
-            G_Point =.. [point|CP],
-            Gexptd_Point =.. [point|CPexptd],
-            ppl_Polyhedron_add_generator(PSG, G_Point),
-            ppl_Polyhedron_add_generator(PSGexptd, Gexptd_Point)
-          ;
-            (ppl_Polyhedron_add_generator(PSG, G),
-             ppl_Polyhedron_add_generator(PSGexptd, Gexptd))
-          ),
-          ppl_C_Polyhedron_equals_C_Polyhedron(PSG, PSGexptd),
-          ppl_delete_Polyhedron(PSG),
-          ppl_delete_Polyhedron(PSGexptd)
-        ;
-          true
-        ))
+        ppl_maxmin_points_equal(Space_Dim, G, Gexptd))
      ;
-        \+ ppl_@CLASS@_@MAXMIN@_with_point(PS, LE, N, _, _, _)
+        \+ ppl_@CLASS@_@MAXMIN@_with_point(PS, LE, _, _, _, _)
      ),
      ppl_@CLASS@_OK(PS),
      ppl_delete_@CLASS@(PS)

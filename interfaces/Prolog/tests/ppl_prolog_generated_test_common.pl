@@ -148,20 +148,61 @@ ppl_represented_test_data(Class, Test, Represented_Test) :-
    -> Represented_Test = lower_unbounded_interval_or_even_lattice
    ;  Represented_Test = Test).
 
-% Value-only optimization expectations describe the represented object.
-ppl_maxmin_value_test_data(Class, Test, Topology, Constrainer, Operation,
-                         LE, N, D, Included, Success) :-
+% Optimization expectations describe the represented object.
+ppl_maxmin_test_data_for_domain(Class, Test, Topology, Constrainer, Operation,
+                               LE, N, D, Included, Point, Success) :-
    ppl_represented_test_data(Class, Test, Represented_Test),
    (Represented_Test == fractional_bounded_interval_or_shifted_lattice,
     Constrainer == constraint, Operation == minimize,
     ppl_integral_bounds_class(Class)
    ->
      make_vars(1, [LE]),
-     N = 1, D = 1, Included = true, Success = true
+     N = 1, D = 1, Included = true, Point = point(LE), Success = true
    ;
      ppl_maxmin_test_data(Represented_Test, Topology, Constrainer, Operation,
-                         LE, N, D, Included, _, Success)
+                         LE, N, D, Included, Point, Success)
    ).
+
+% Compare witnesses without requiring a Polyhedron interface.  Kind is part
+% of the contract: an attained optimum uses point, otherwise closure_point.
+% Equivalent homogeneous expressions and divisors denote the same point.
+ppl_maxmin_points_equal(Dim, Point1, Point2) :-
+   ground(Point1), ground(Point2),
+   ppl_maxmin_point_data(Point1, Kind, Expr1, D1),
+   ppl_maxmin_point_data(Point2, Kind, Expr2, D2),
+   ppl_maxmin_coordinates_equal(0, Dim, Expr1, D1, Expr2, D2).
+
+ppl_maxmin_point_data(point(Expr), point, Expr, 1).
+ppl_maxmin_point_data(closure_point(Expr), closure_point, Expr, 1).
+ppl_maxmin_point_data(point(Expr, D), point, Expr, D) :-
+   integer(D), D > 0.
+ppl_maxmin_point_data(closure_point(Expr, D), closure_point, Expr, D) :-
+   integer(D), D > 0.
+
+ppl_maxmin_coordinates_equal(I, Dim, Expr1, D1, Expr2, D2) :-
+   ppl_maxmin_coefficient(Expr1, Dim, I, N1),
+   ppl_maxmin_coefficient(Expr2, Dim, I, N2),
+   N1 * D2 =:= N2 * D1,
+   Next is I + 1,
+   (Next < Dim
+   -> ppl_maxmin_coordinates_equal(Next, Dim, Expr1, D1, Expr2, D2)
+   ;  true).
+
+% Homogeneous expressions emitted by the interface contain zero, variables,
+% integer multiples and sums.  Check once even in dimension zero, so a
+% nonzero or out-of-dimension coordinate cannot masquerade as the origin.
+ppl_maxmin_coefficient(0, _, _, 0).
+ppl_maxmin_coefficient('$VAR'(J), Dim, I, N) :-
+   integer(J), J >= 0, J < Dim,
+   (I == J -> N = 1 ; N = 0).
+ppl_maxmin_coefficient(C * Expr, Dim, I, N) :-
+   integer(C),
+   ppl_maxmin_coefficient(Expr, Dim, I, M),
+   N is C * M.
+ppl_maxmin_coefficient(Expr1 + Expr2, Dim, I, N) :-
+   ppl_maxmin_coefficient(Expr1, Dim, I, N1),
+   ppl_maxmin_coefficient(Expr2, Dim, I, N2),
+   N is N1 + N2.
 
 choose_2_tests(TEST_DATA1, TEST_DATA2, Dim) :-
    all_tests(0, Tests0),
@@ -317,7 +358,7 @@ ppl_bounds_test_data(zero_dimensional_universe, _, 0, _, true).
 ppl_maxmin_test_data(zero_dimensional_universe, _Topology, constraint, _, 0, 0, 1, true,
                      point(0), true).
 ppl_maxmin_test_data(zero_dimensional_universe, _Topology, congruence, _, 0, 0, 1, true,
-                     grid_point(0), true).
+                     point(0), true).
 
 ppl_frequency_test_data(zero_dimensional_universe, _Topology, _, 0, 0, 1, 0, 1, true).
 
@@ -398,7 +439,7 @@ ppl_maxmin_test_data(positive_unit_singleton, _Topology, constraint, _, A, 1, 1,
                      point(A), true) :-
    make_vars(1, [A]).
 ppl_maxmin_test_data(positive_unit_singleton, _Topology, congruence, _, A, 1, 1, true,
-             grid_point(A), true) :-
+             point(A), true) :-
    make_vars(1, [A]).
 
 ppl_frequency_test_data(positive_unit_singleton, _Topology, _, A, 0, 1, 1, 1, true) :-
@@ -441,7 +482,7 @@ ppl_maxmin_test_data(negative_unit_singleton, _Topology, constraint, _, A, -1, 1
                      point(-1*A), true) :-
    make_vars(1, [A]).
 ppl_maxmin_test_data(negative_unit_singleton, _Topology, congruence, _, A, -1, 1, true,
-             grid_point(-1*A), true) :-
+             point(-1*A), true) :-
    make_vars(1, [A]).
 
 ppl_frequency_test_data(negative_unit_singleton, _Topology, _, A, 0, 1, -1, 1, true) :-
