@@ -79,7 +79,12 @@ DB_Row_Impl_Handler<T>::Impl::total_memory_in_bytes() const {
 template <typename T>
 inline dimension_type
 DB_Row_Impl_Handler<T>::Impl::max_size() {
-  return (std::numeric_limits<size_t>::max() - sizeof(Impl)
+  constexpr size_t max_bytes
+    = std::numeric_limits<ptrdiff_t>::digits
+        < std::numeric_limits<size_t>::digits
+      ? static_cast<size_t>(std::numeric_limits<ptrdiff_t>::max())
+      : std::numeric_limits<size_t>::max();
+  return (max_bytes - sizeof(Impl)
 #if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
           + sizeof(T)
 #endif // !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS

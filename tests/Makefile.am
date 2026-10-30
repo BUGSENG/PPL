@@ -1852,6 +1852,10 @@ shapequerycertificatespec1_SOURCES = shapequerycertificatespec1.cc
 shapequerycertificatespec1_LDADD = $(float1_LDADD)
 
 # Independent regression controls for native storage and value contracts.
+TESTS += dbrowobjectlimits1
+check_PROGRAMS += dbrowobjectlimits1
+dbrowobjectlimits1_SOURCES = dbrowobjectlimits1.cc
+dbrowobjectlimits1_LDADD = $(fpu1_LDADD)
 TESTS += intervalinactivearithmetic1
 check_PROGRAMS += intervalinactivearithmetic1
 intervalinactivearithmetic1_SOURCES = intervalinactivearithmetic1.cc
