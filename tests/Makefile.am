@@ -1850,3 +1850,9 @@ TESTS += shapequerycertificatespec1
 check_PROGRAMS += shapequerycertificatespec1
 shapequerycertificatespec1_SOURCES = shapequerycertificatespec1.cc
 shapequerycertificatespec1_LDADD = $(float1_LDADD)
+
+# Independent regression controls for native storage and value contracts.
+TESTS += intervalinactivearithmetic1
+check_PROGRAMS += intervalinactivearithmetic1
+intervalinactivearithmetic1_SOURCES = intervalinactivearithmetic1.cc
+intervalinactivearithmetic1_LDADD = $(fpu1_LDADD)

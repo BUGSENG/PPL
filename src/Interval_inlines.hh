@@ -771,7 +771,9 @@ Interval<To_Boundary, To_Info>::neg_assign(const From& x) {
   PPL_DIRTY_TEMP(To_Boundary, to_lower);
   rl = Boundary_NS::neg_assign(LOWER, to_lower, to_info, UPPER, f_upper(x), f_info(x));
   ru = Boundary_NS::neg_assign(UPPER, upper(), to_info, LOWER, f_lower(x), f_info(x));
-  assign_or_swap(lower(), to_lower);
+  if (!to_info.get_boundary_property(LOWER, SPECIAL)) {
+    assign_or_swap(lower(), to_lower);
+  }
   assign_or_swap(info(), to_info);
   PPL_ASSERT(OK());
   return combine(rl, ru);
@@ -855,7 +857,9 @@ Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
   ru = Boundary_NS::sub_assign(UPPER, upper(), to_info,
                                UPPER, f_upper(x), f_info(x),
                                LOWER, f_lower(y), f_info(y));
-  assign_or_swap(lower(), to_lower);
+  if (!to_info.get_boundary_property(LOWER, SPECIAL)) {
+    assign_or_swap(lower(), to_lower);
+  }
   assign_or_swap(info(), to_info);
   PPL_ASSERT(OK());
   return combine(rl, ru);
@@ -1161,7 +1165,9 @@ Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
     assign(UNIVERSE);
     return I_UNIVERSE | I_SINGULARITIES;
   }
-  assign_or_swap(lower(), to_lower);
+  if (!to_info.get_boundary_property(LOWER, SPECIAL)) {
+    assign_or_swap(lower(), to_lower);
+  }
   assign_or_swap(info(), to_info);
   PPL_ASSERT(OK());
   return combine(rl, ru);
