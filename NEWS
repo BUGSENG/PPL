@@ -24,6 +24,9 @@ o  Removed the unbuilt experimental Ask_Tell and Pointset_Ask_Tell
    members Determinate::has_nontrivial_weakening() and
    Determinate::weakening_assign() have also been removed.
 
+o  Removed the unbuilt experimental Affine_Space implementation and its
+   disabled test and printing support.
+
 o  Removed the unused c_streambuf::cb_flush virtual callback.  Stream
    synchronization continues to invoke cb_sync.  Subclasses that declared
    a cb_flush override should remove it, or move any intended synchronization

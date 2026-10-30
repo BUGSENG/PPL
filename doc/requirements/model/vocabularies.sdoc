@@ -36,7 +36,7 @@ C++ requirements use the domain or subject component; there is no generic C++
 component. Classify tests by their subject, not their directory. Domain-owned
 private structures stay with that domain; reusable structure contracts use
 CORE_DATA_STRUCTURES. Experimental files do not establish supported product
-capabilities: no Python interface or AffineSpace component is assumed.
+capabilities: no Python interface component is assumed.
 <<<
 
 [TEXT]

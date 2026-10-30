@@ -4,7 +4,7 @@ Enhancements for PPL 1.1 or later versions
 
 - Make all the *affine*image() methods uniform as far as the
   specification is concerned.
-- Add the domains of bounded integers and affine spaces.
+- Add the domain of bounded integers.
 - Intervals are best instantiated with checked numbers with
   particular policies: review all the interfaced boxes,
   augment the testsuite, and update the documentation.
