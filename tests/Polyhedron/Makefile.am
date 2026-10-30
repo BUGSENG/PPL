@@ -380,6 +380,11 @@ mc91_SOURCES = mc91.cc
 membytes1_SOURCES = membytes1.cc
 
 memory2_SOURCES = memory2.cc
+# The executable's GMP initialization hook must override the library default.
+# Prefer static binding where available, including on two-level-namespace hosts.
+if ENABLE_STATIC
+memory2_LDFLAGS = -static
+endif ENABLE_STATIC
 
 minconstraints1_SOURCES = minconstraints1.cc
 minconstraints2_SOURCES = minconstraints2.cc
@@ -678,43 +683,13 @@ nnc_wrap2_CXXFLAGS = $(DERIVED_CXXFLAGS)
 nnc_writepolyhedron1_SOURCES = writepolyhedron1.cc
 nnc_writepolyhedron1_CXXFLAGS = $(DERIVED_CXXFLAGS)
 
-#
-# Sources for the special tests.
-#
-
-memory1_SRCS = memory1.cc
-
-
-if !VALGRIND_TESTS_ENABLED
-# The `memory1' test is currently disabled.  The reason is that there
-# is currently no reliable way to make it work, at least on Linux.
-# The reason is that memory is limited using RLIMIT_AS, which limits
-# brk, mmap and the stack: when we run out of stack, then of course
-# we crash.  So RLIMIT_AS cannot be used.  In principle, we could use
-# RLIMIT_DATA, which limits brk only.  However, glibc uses mmap when
-# it cannot obtain memory from brk (and perhaps in other cases as well),
-# but mmap is not limited by RLIMIT_DATA.  In summary, RLIMIT_AS limits
-# too much (in particular the stack, that should not be limited);
-# RLIMIT_DATA limits too little (it does not limit mmap, as we would like
-# it to).
-
-#VALGRIND_BRITTLE_TESTS = memory1
-
-#memory1_SOURCES = $(memory1_SRCS)
-
-endif !VALGRIND_TESTS_ENABLED
-
-
 TESTS = \
 $(ORIGINAL_TESTS) \
-$(DERIVED_TESTS) \
-$(VALGRIND_BRITTLE_TESTS)
+$(DERIVED_TESTS)
 
 XFAIL_TESTS =
 
 check_PROGRAMS = $(TESTS) $(BUGS)
-
-EXTRA_DIST = $(memory1_SRCS)
 
 BUGS =
 

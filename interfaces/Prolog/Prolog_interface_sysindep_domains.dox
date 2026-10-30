@@ -761,6 +761,111 @@ and
   function.</EM>
 
 
+<H2>Termination and affine ranking functions</H2>
+These predicates analyze the rational transition relation described by the
+constraints of the input domain objects.  The suffixes \c MS and \c PR
+select the methods of Mesnard and Serebrenik and of Podelski and Rybalchenko.
+A failed termination test or witness search is inconclusive; it does not
+prove that a loop fails to terminate.
+<P>In the single-input form, \c Handle describes a relation of space
+dimension 2n: dimensions 0 through n-1 are the values after the transition,
+and dimensions n through 2n-1 are the values before it.
+<P>The two-input forms have suffix \c _2.  \c Before has dimension n and
+describes the values before the transition in dimensions 0 through n-1.
+\c After has dimension 2n and uses the same layout as the single-input
+relation.  Its before-state dimensions are aligned with \c Before and
+the two descriptions are conjoined.  Input handles are borrowed and are
+not deleted by these operations.
+<P>A ranking function is an affine function
+\f$f(x)=\mu_0+\sum_{i=1}^n\mu_i x_i\f$.
+Its coefficient point has dimension n+1: dimensions 0 through n-1 encode
+\f$\mu_1,\ldots,\mu_n\f$, and dimension n encodes
+\f$\mu_0\f$.  A witness is a Prolog point term with these rational
+coordinates, rather than a newly allocated domain handle.
+<P>Termination tests and single-witness predicates need only the selected
+input domain.  Predicates returning polyhedral coefficient spaces also
+require the \c Polyhedron instantiation.  MS computes normalized functions
+with \f$f(x)-f(x^{\prime})\geq 1\f$ and \f$f(x)\geq 0\f$ on every transition.
+PR computes functions with a uniformly positive decrease and a finite lower
+bound, with an unrestricted additive constant.
+
+<P><CODE>ppl_termination_test_MS_C_Polyhedron(+Handle)</CODE><BR>
+Succeeds when the MS method proves termination for the relation
+referenced by \c Handle; fails when the test is inconclusive.
+
+<P><CODE>ppl_termination_test_PR_C_Polyhedron(+Handle)</CODE><BR>
+Succeeds when the PR method proves termination for the relation
+referenced by \c Handle; fails when the test is inconclusive.
+
+<P><CODE>ppl_one_affine_ranking_function_MS_C_Polyhedron(+Handle, -Point)</CODE><BR>
+On success, unifies \c Point with a Prolog point term encoding one
+ranking function found by the MS method.  Fails if no witness
+is found.  The point term requires no explicit deletion.
+
+<P><CODE>ppl_one_affine_ranking_function_PR_C_Polyhedron(+Handle, -Point)</CODE><BR>
+On success, unifies \c Point with a Prolog point term encoding one
+ranking function found by the PR method.  Fails if no witness
+is found.  The point term requires no explicit deletion.
+
+<P><CODE>ppl_all_affine_ranking_functions_MS_C_Polyhedron(+Handle, -Ranking_Space)</CODE><BR>
+Unifies \c Ranking_Space with a newly allocated C_Polyhedron
+handle describing the MS coefficient space of dimension n+1.
+An empty space means that this method found no affine ranking function.
+The caller owns the output and must eventually call
+<CODE>ppl_delete_Polyhedron(Ranking_Space)</CODE>.  This predicate requires
+the \c Polyhedron instantiation.
+
+<P><CODE>ppl_all_affine_ranking_functions_PR_C_Polyhedron(+Handle, -Ranking_Space)</CODE><BR>
+Unifies \c Ranking_Space with a newly allocated NNC_Polyhedron
+handle describing the PR coefficient space of dimension n+1.
+An empty space means that this method found no affine ranking function.
+The caller owns the output and must eventually call
+<CODE>ppl_delete_Polyhedron(Ranking_Space)</CODE>.  This predicate requires
+the \c Polyhedron instantiation.
+
+<P><CODE>ppl_all_affine_quasi_ranking_functions_MS_C_Polyhedron(+Handle, -Decreasing, -Bounded)</CODE><BR>
+Unifies the two outputs with independently owned C_Polyhedron handles of
+coefficient-space dimension n+1.  \c Decreasing describes functions with
+\f$f(x)-f(x^{\prime})\geq 1\f$, and \c Bounded describes functions with
+\f$f(x)\geq 0\f$ on every transition.  Their intersection is the normalized
+MS ranking-function space.  The caller must delete both handles using
+\c ppl_delete_Polyhedron/1.  This predicate requires \c Polyhedron.
+
+<P><CODE>ppl_termination_test_MS_C_Polyhedron_2(+Before, +After)</CODE><BR>
+The two-input termination test using the MS method,
+with the input layout and conjunction described above.
+
+<P><CODE>ppl_termination_test_PR_C_Polyhedron_2(+Before, +After)</CODE><BR>
+The two-input termination test using the PR method,
+with the input layout and conjunction described above.
+
+<P><CODE>ppl_one_affine_ranking_function_MS_C_Polyhedron_2(+Before, +After, -Point)</CODE><BR>
+The two-input witness search using the MS method,
+with the input layout above.  \c Point is a Prolog point term and requires
+no explicit deletion.
+
+<P><CODE>ppl_one_affine_ranking_function_PR_C_Polyhedron_2(+Before, +After, -Point)</CODE><BR>
+The two-input witness search using the PR method,
+with the input layout above.  \c Point is a Prolog point term and requires
+no explicit deletion.
+
+<P><CODE>ppl_all_affine_ranking_functions_MS_C_Polyhedron_2(+Before, +After, -Ranking_Space)</CODE><BR>
+The two-input coefficient-space computation using the MS
+method.  \c Ranking_Space is a newly allocated C_Polyhedron
+handle owned by the caller; release it with \c ppl_delete_Polyhedron/1.
+This predicate requires the \c Polyhedron instantiation.
+
+<P><CODE>ppl_all_affine_ranking_functions_PR_C_Polyhedron_2(+Before, +After, -Ranking_Space)</CODE><BR>
+The two-input coefficient-space computation using the PR
+method.  \c Ranking_Space is a newly allocated NNC_Polyhedron
+handle owned by the caller; release it with \c ppl_delete_Polyhedron/1.
+This predicate requires the \c Polyhedron instantiation.
+
+<P><CODE>ppl_all_affine_quasi_ranking_functions_MS_C_Polyhedron_2(+Before, +After, -Decreasing, -Bounded)</CODE><BR>
+The two-input version of the preceding computation.  Both outputs are
+independently owned C_Polyhedron handles; the caller must delete each
+using \c ppl_delete_Polyhedron/1.  This predicate requires \c Polyhedron.
+
 \anchor other_domains_predicates
 <H1>Ad hoc Predicates for Other Domains</H1>
 <H2>Extra Predicates Specifically for the Pointset Powerset Domains</H2>

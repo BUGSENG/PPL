@@ -115,6 +115,10 @@ m4_one_subcategory($1)`'dnl
 m4_define(`m4_ext', spacemod)`'dnl
 m4_one_subcategory($1)`'dnl
 m4_finalize_category_varspace`'dnl
+m4_ifelse(m4_filter_one_procedure($1, `ppl_termination_test +simple'), 1,
+`m4_define(`m4_ext', ranking)`'dnl
+m4_one_subcategory($1)`'dnl
+')`'dnl
 ')
 
 dnl -----------------------------------------------------------------

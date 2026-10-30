@@ -83,6 +83,19 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  OCaml timeout tests now fail on missing or unexpected timeouts and other
+   exceptions, after resetting timer state.  Reset tests also check subsequent
+   computation.
+
+o  The disabled Polyhedron process-memory-limit driver has been replaced by
+   deterministic failure-injection tests of strict generator conversion.
+   GMP allocation tests report a skip when their hooks are unavailable.
+
+o  Prolog manuals now document termination and ranking-function predicates,
+   including coefficient layouts, result ownership and interface dependencies.
+   Configured C, Prolog and Java developer references include the selected
+   generated implementations and track them as rebuild dependencies.
+
 o  Typed powerset disjunct operations in C, Java/JNI and OCaml are generated
    only when their underlying interface is selected.  Java powersets can
    now be selected without that standalone interface.  OCaml ranking

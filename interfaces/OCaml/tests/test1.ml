@@ -400,100 +400,65 @@ with Invalid_argument what ->
   print_string_if_noisy what;
   print_string_if_noisy "\n";;
 
-(* Testing timeouts *)
-let lower = Coefficient(Gmp.Z.of_int 0)
-and upper = Coefficient(Gmp.Z.of_int 1)
-in let rec hypercube_cs dim =
-  if dim < 0
-  then []
-  else Greater_Or_Equal(Variable dim, lower)
-         :: Less_Or_Equal(Variable dim, upper)
-           :: hypercube_cs (dim-1)
-and hypercube_ph dim =
-  ppl_new_C_Polyhedron_from_constraints (hypercube_cs dim)
-and compute_timeout_hypercube dim_in dim_out =
-  if dim_in < dim_out then (
-    let _ = ppl_Polyhedron_get_minimized_constraints (hypercube_ph dim_in)
-    in (
-        print_string_if_noisy "Built hypercube of dimension ";
-        print_int_if_noisy dim_in;
-        print_string_if_noisy "\n"
-    );
-    compute_timeout_hypercube (dim_in + 1) dim_out
-  )
-in (
-  begin
-    (* The success path and both exception handlers reset the timeout. *)
-    try
-      print_string_if_noisy "\nStarting ppl_reset_timeout test:\n";
-      ppl_set_timeout 100;
-      compute_timeout_hypercube 0 2;
-      ppl_reset_timeout ();
-      print_string_if_noisy "ppl_reset_timeout test succeeded.\n"
-    with
-    | PPL_timeout_exception ->
-      ppl_reset_timeout ();
-      print_string_if_noisy "ppl_reset_timeout test seems to be failed:\n";
-      print_string_if_noisy "Unexpected PPL timeout exception caught.\n"
-    | _ ->
-      ppl_reset_timeout ();
-      print_string_if_noisy "ppl_reset_timeout test seems to be failed.";
-      (* FIXME: print the contents of the exception. *)
-      print_string_if_noisy "\n"
-  end;
-  begin
-    try
-      print_string_if_noisy "\nStarting ppl_set_timeout test:\n";
-      ppl_set_timeout 100;
-      compute_timeout_hypercube 0 100;
-      ppl_reset_timeout ();
-      print_string_if_noisy "ppl_set_timeout test seems to be failed!\n"
-    with
-    | PPL_timeout_exception ->
-      ppl_reset_timeout ();
-      print_string_if_noisy "ppl_set_timeout test succeded\n";
-      print_string_if_noisy "Expected PPL timeout exception caught.\n"
-    | _ ->
-      ppl_reset_timeout ();
-      print_string_if_noisy "ppl_set_timeout test failed:\n";
-      print_string_if_noisy "generic exception caught.\n"
-  end;
-  begin
-    try
-      print_string_if_noisy "\nStarting ppl_reset_deterministic_timeout test:\n";
-      ppl_set_deterministic_timeout 2000 0;
-      compute_timeout_hypercube 0 2;
-      ppl_reset_deterministic_timeout ();
-      print_string_if_noisy "ppl_reset_deterministic_timeout test succeeded.\n"
-    with
-    | PPL_timeout_exception ->
-      ppl_reset_deterministic_timeout ();
-      print_string_if_noisy "ppl_reset_deterministic_timeout test seems to be failed:\n";
-      print_string_if_noisy "Unexpected PPL timeout exception caught.\n"
-    | _ ->
-      ppl_reset_deterministic_timeout ();
-      print_string_if_noisy "ppl_reset_deterministic_timeout test seems to be failed.";
-      (* FIXME: print the contents of the exception. *)
-      print_string_if_noisy "\n"
-  end;
-  begin
-    try
-      print_string_if_noisy "\nStarting ppl_set_deterministic_timeout test:\n";
-      ppl_set_deterministic_timeout 2000 0;
-      compute_timeout_hypercube 0 100;
-      ppl_reset_deterministic_timeout ();
-      print_string_if_noisy "ppl_set_deterministic_timeout test seems to be failed!\n"
-    with
-    | PPL_timeout_exception ->
-      ppl_reset_deterministic_timeout ();
-      print_string_if_noisy "ppl_set_deterministic_timeout test succeded\n";
-      print_string_if_noisy "Expected PPL timeout exception caught.\n"
-    | _ ->
-      ppl_reset_deterministic_timeout ();
-      print_string_if_noisy "ppl_set_deterministic_timeout test failed:\n";
-      print_string_if_noisy "generic exception caught.\n"
-  end
-);;
+(* Testing timeouts.  Record the outcome before cleanup so a cleanup
+   exception cannot be mistaken for the expected computation timeout. *)
+let check_timeout name setup reset expect_timeout compute =
+  try
+    let outcome = try setup (); compute (); None with exn -> Some exn in
+    begin
+      try reset () with exn ->
+        begin match outcome with
+        | Some original ->
+          eprintf "%s: computation raised %s before cleanup failed\n%!"
+            name (Printexc.to_string original)
+        | None -> ()
+        end;
+        raise exn
+    end;
+    begin match outcome with
+    | Some PPL_timeout_exception when expect_timeout -> ()
+    | None when not expect_timeout -> ()
+    | None -> failwith "expected PPL timeout exception was not raised"
+    | Some exn -> raise exn
+    end;
+    print_string_if_noisy (name ^ " succeeded.\n")
+  with exn ->
+    eprintf "%s: %s\n%!" name (Printexc.to_string exn);
+    raise exn
+;;
+
+let timeout_workload () =
+  let lower = Coefficient (Gmp.Z.of_int 0)
+  and upper = Coefficient (Gmp.Z.of_int 1) in
+  let rec hypercube_cs dim =
+    if dim = 0 then []
+    else Greater_Or_Equal (Variable (dim - 1), lower)
+      :: Less_Or_Equal (Variable (dim - 1), upper)
+      :: hypercube_cs (dim - 1)
+  in
+  (* Repeated small conversions bound space use.  The CPU-time budget also
+     makes the reset test outlast the one-centisecond signal timeout. *)
+  let deadline = Sys.time () +. 0.05 in
+  let rec compute () =
+    let ph = ppl_new_C_Polyhedron_from_constraints (hypercube_cs 4) in
+    ignore (ppl_Polyhedron_get_minimized_generators ph);
+    if Sys.time () < deadline then compute ()
+  in compute ()
+;;
+
+check_timeout "ppl_reset_timeout"
+  (fun () -> ppl_set_timeout 1; ppl_reset_timeout ())
+  ppl_reset_timeout false timeout_workload;;
+check_timeout "ppl_set_timeout"
+  (fun () -> ppl_set_timeout 1)
+  ppl_reset_timeout true timeout_workload;;
+check_timeout "ppl_reset_deterministic_timeout"
+  (fun () -> ppl_set_deterministic_timeout 1 0;
+    ppl_reset_deterministic_timeout ())
+  ppl_reset_deterministic_timeout false timeout_workload;;
+check_timeout "ppl_set_deterministic_timeout"
+  (fun () -> ppl_set_deterministic_timeout 1 0)
+  ppl_reset_deterministic_timeout true timeout_workload;;
 
 
 print_string_if_noisy "\nStarting PIP_Problem \n";;

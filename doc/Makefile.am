@@ -170,12 +170,18 @@ USER_CONFIGURED_C_INTERFACE_STUFF = \
 $(COMMON_C_INTERFACE_STUFF) \
 $(top_builddir)/interfaces/C/ppl_c.h
 
+CONFIGURED_C_IMPLEMENTATION_FILES = \
+$(addprefix $(top_builddir)/interfaces/C/, \
+  @required_instantiations_c_cxx_headers@ \
+  @required_instantiations_c_cxx_sources@)
+
 DEVREF_CONFIGURED_C_INTERFACE_STUFF = \
 $(COMMON_C_INTERFACE_STUFF) \
 $(top_builddir)/interfaces/C/ppl_c.h \
 ../interfaces/C/ppl_c_implementation_common_defs.hh \
 ../interfaces/C/ppl_c_implementation_common_inlines.hh \
-../interfaces/C/ppl_c_implementation_common.cc
+../interfaces/C/ppl_c_implementation_common.cc \
+$(CONFIGURED_C_IMPLEMENTATION_FILES)
 
 endif BUILD_C_INTERFACE
 
@@ -256,7 +262,13 @@ $(DOX_LICENSE_FILES) \
 user-language-interface.tex \
 ppl.sty \
 ../interfaces/Prolog/Prolog_configured_interface.dox \
-$(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES)
+$(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES) \
+$(top_builddir)/interfaces/Prolog/Prolog_configured_domains.dox
+
+CONFIGURED_PROLOG_IMPLEMENTATION_FILES = \
+$(addprefix $(top_builddir)/interfaces/Prolog/, \
+  @required_instantiations_prolog_cxx_headers@ \
+  @required_instantiations_prolog_cxx_sources@)
 
 DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF = \
 $(DOX_LICENSE_FILES) \
@@ -268,7 +280,9 @@ $(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES) \
 ../interfaces/Prolog/ppl_prolog_common_inlines.hh \
 ../interfaces/Prolog/ppl_prolog_common.cc \
 $(top_builddir)/interfaces/Prolog/ppl_prolog_domains.hh \
-$(top_builddir)/interfaces/Prolog/ppl_prolog_domains.cc.stamp
+$(top_builddir)/interfaces/Prolog/ppl_prolog_domains.cc.stamp \
+$(top_builddir)/interfaces/Prolog/Prolog_configured_domains.dox \
+$(CONFIGURED_PROLOG_IMPLEMENTATION_FILES)
 
 endif BUILD_SOME_PROLOG_INTERFACES
 
@@ -454,10 +468,25 @@ DEVREF_CONFIGURED_JAVA_INTERFACE_HTML_DIR = \
 ppl-devref-configured-java-interface-@VERSION@-html
 
 USER_CONFIGURED_JAVA_INTERFACE_STUFF = \
-$(USER_JAVA_INTERFACE_STUFF)
+$(USER_JAVA_INTERFACE_STUFF) \
+$(CONFIGURED_JAVA_FILES)
+
+CONFIGURED_JAVA_FILES = \
+$(top_builddir)/interfaces/Java/parma_polyhedra_library/Termination.java \
+$(addprefix $(top_builddir)/interfaces/Java/parma_polyhedra_library/, \
+  @required_instantiations_java_sources@)
+
+# Developer references include the selected native implementations as well
+# as Java declarations.  Keep these explicit so rebuilding tracks both.
+CONFIGURED_JAVA_IMPLEMENTATION_FILES = \
+$(top_builddir)/interfaces/Java/jni/ppl_java_Termination.cc \
+$(addprefix $(top_builddir)/interfaces/Java/jni/, \
+  @required_instantiations_java_cxx_sources@)
 
 DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF = \
-$(DEVREF_JAVA_INTERFACE_STUFF)
+$(DEVREF_JAVA_INTERFACE_STUFF) \
+$(CONFIGURED_JAVA_FILES) \
+$(CONFIGURED_JAVA_IMPLEMENTATION_FILES)
 
 endif BUILD_JAVA_INTERFACE
 
@@ -1291,8 +1320,8 @@ $(srcdir)/../interfaces/C/C_interface.dox \
 ../interfaces/C/ppl_c.h \
 $(srcdir)/../interfaces/C/ppl_c_implementation_common.cc \
 $(srcdir)/../interfaces/C/ppl_c_implementation_common_defs.hh \
-$(srcdir)/../interfaces/C/ppl_c_implementation_common_inlines.hh
-# FIXME add generated files
+$(srcdir)/../interfaces/C/ppl_c_implementation_common_inlines.hh \
+$(CONFIGURED_C_IMPLEMENTATION_FILES)
 
 user-configured-c-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1384,8 +1413,8 @@ $(srcdir)/../interfaces/Prolog/Prolog_interface_compilation.dox \
 $(srcdir)/../interfaces/Prolog/Prolog_interface_sysdep.dox \
 $(srcdir)/../interfaces/Prolog/ppl_prolog_common_defs.hh \
 $(srcdir)/../interfaces/Prolog/ppl_prolog_common_inlines.hh \
-$(srcdir)/../interfaces/Prolog/ppl_prolog_common.cc
-# FIXME: add appropriate generated files.
+$(srcdir)/../interfaces/Prolog/ppl_prolog_common.cc \
+$(CONFIGURED_PROLOG_IMPLEMENTATION_FILES)
 
 user-configured-prolog-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1560,12 +1589,12 @@ SED_CONFIGURED_JAVA_OPTION = \
 
 SED_CONFIGURED_JAVA_INPUT_USER = \
 $(SED_JAVA_INPUT_USER) \
-../interfaces/Java/parma_polyhedra_library
+$(CONFIGURED_JAVA_FILES)
 
 SED_CONFIGURED_JAVA_INPUT_DEVREF = \
 $(SED_JAVA_INPUT_DEVREF) \
-../interfaces/Java/parma_polyhedra_library
-# FIXME add generated files
+$(CONFIGURED_JAVA_FILES) \
+$(CONFIGURED_JAVA_IMPLEMENTATION_FILES)
 
 # NOTE: as an exception to the common policy,
 # for the user-configured-java case we override the setting

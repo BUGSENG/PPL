@@ -504,6 +504,72 @@ allocation_failures_restore_nnc_minimization_topology() {
   return failures > 0 && completed;
 }
 
+NNC_Polyhedron
+open_cube() {
+  NNC_Polyhedron ph(3);
+  for (dimension_type i = 0; i < 3; ++i) {
+    ph.add_constraint(Variable(i) > 0);
+    ph.add_constraint(Variable(i) < 1);
+  }
+  return ph;
+}
+
+bool
+open_cube_conversion_control() {
+  NNC_Polyhedron ph = open_cube();
+  NNC_Polyhedron converted(ph.generators());
+  return ph.OK() && converted.OK() && converted == ph;
+}
+
+bool
+allocation_failures_during_strict_generator_conversion() {
+  // Warm retained temporaries before sweeping C++ allocation failures.  GMP
+  // malloc/realloc failures in this scenario are covered by memory2.
+  if (!open_cube_conversion_control())
+    return false;
+  long failures = 0;
+  bool completed = false;
+  const long maximum_calls = 2048;
+  for (long index = 0; index <= maximum_calls; ++index) {
+    {
+      NNC_Polyhedron ph = open_cube();
+      Test_Allocation::countdown = index;
+      try {
+        const Generator_System& gs = ph.generators();
+        const long remaining = Test_Allocation::observed_countdown();
+        Test_Allocation::countdown = -1;
+        if (remaining < 0 || remaining > index)
+          return false;
+        NNC_Polyhedron converted(gs);
+        if (!ph.OK() || !converted.OK() || converted != open_cube())
+          return false;
+        completed = true;
+      }
+      catch (const std::bad_alloc&) {
+        const long remaining = Test_Allocation::observed_countdown();
+        Test_Allocation::countdown = -1;
+        if (remaining != -1)
+          return false;
+        ++failures;
+        // Only destruction is required after failure.  Do not assume a
+        // stronger representation or geometry guarantee for this receiver.
+      }
+      catch (...) {
+        Test_Allocation::countdown = -1;
+        throw;
+      }
+    }
+    // A fresh conversion must still succeed after each failed computation.
+    if (!open_cube_conversion_control())
+      return false;
+    if (completed)
+      break;
+  }
+  nout << "strict generator conversion: injected C++ failures=" << failures
+       << ", completed=" << completed << endl;
+  return failures > 0 && completed;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -515,4 +581,5 @@ BEGIN_MAIN
   DO_TEST(redundant_strict_bound_is_removed_from_closed_subinterval);
   DO_TEST(coincident_points_and_closure_points_minimize_to_endpoints);
   DO_TEST(allocation_failures_restore_nnc_minimization_topology);
+  DO_TEST(allocation_failures_during_strict_generator_conversion);
 END_MAIN

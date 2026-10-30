@@ -30,7 +30,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 int
 main() TRY {
-  return 0;
+  std::cerr << "GMP does not support allocation exceptions; skipping memory2."
+            << std::endl;
+  return 77;
 }
 CATCH
 
@@ -182,9 +184,11 @@ matrix_construction_allocation_failure_releases_storage() {
 }
 
 enum Threshold { Malloc, Realloc };
+enum Allocation_Fixture { Dense_Chain, Open_Hypercube };
 
 void
-test_every_allocation(const dimension_type d, const Threshold threshold) {
+test_every_allocation(const dimension_type d, const Threshold threshold,
+                      const Allocation_Fixture fixture = Dense_Chain) {
   // Keep large coefficients to exercise GMP allocations and reallocations.
   // Use a unit multiplier for bounded coefficients: the point coordinates
   // are powers of this value, so a representable larger value could overflow
@@ -209,43 +213,77 @@ test_every_allocation(const dimension_type d, const Threshold threshold) {
     else
       reset_allocators(ULONG_MAX, k);
     try {
-      C_Polyhedron ph(d);
-      ph.add_constraint(Variable(0) == multiplier);
-      for (dimension_type i = 1; i < d; ++i)
-        ph.add_constraint(Variable(i) == multiplier*Variable(i-1));
+      if (fixture == Open_Hypercube) {
+        NNC_Polyhedron ph(d);
+        for (dimension_type i = 0; i < d; ++i) {
+          ph.add_constraint(Variable(i) > 0);
+          ph.add_constraint(Variable(i) < multiplier);
+        }
+        const Generator_System& gs = ph.generators();
+        // Only construction and conversion are subject to injection.  Verify
+        // the resulting open set with injection disabled.
+        malloc_threshold = realloc_threshold = ULONG_MAX;
+        NNC_Polyhedron converted(gs);
+        NNC_Polyhedron expected(d);
+        for (dimension_type i = 0; i < d; ++i) {
+          expected.add_constraint(Variable(i) > 0);
+          expected.add_constraint(Variable(i) < multiplier);
+        }
+        if (!ph.OK() || !converted.OK() || converted != expected)
+          throw std::runtime_error("Incorrect open-hypercube generators.");
+      }
+      else {
+        C_Polyhedron ph(d);
+        ph.add_constraint(Variable(0) == multiplier);
+        for (dimension_type i = 1; i < d; ++i)
+          ph.add_constraint(Variable(i) == multiplier*Variable(i-1));
 
-      const Generator_System& gs = ph.minimized_generators();
+        const Generator_System& gs = ph.minimized_generators();
 #if PPL_COEFFICIENT_BITS != 0
-      // Check that the bounded fixture completed with its exact singleton.
-      Generator_System::const_iterator i = gs.begin();
-      if (i == gs.end() || !i->is_point() || i->divisor() != 1)
-        throw std::runtime_error("Unexpected bounded allocation-test point.");
-      for (dimension_type j = 0; j < d; ++j)
-        if (i->coefficient(Variable(j)) != 1)
-          throw std::runtime_error("Incorrect bounded allocation-test point.");
-      if (++i != gs.end())
-        throw std::runtime_error("Extra bounded allocation-test generator.");
-      nout << "Verified bounded singleton in dimension " << d << endl;
+        // Check that the bounded fixture completed with its exact singleton.
+        Generator_System::const_iterator i = gs.begin();
+        if (i == gs.end() || !i->is_point() || i->divisor() != 1)
+          throw std::runtime_error("Unexpected bounded allocation-test point.");
+        for (dimension_type j = 0; j < d; ++j)
+          if (i->coefficient(Variable(j)) != 1)
+            throw std::runtime_error("Incorrect bounded allocation-test point.");
+        if (++i != gs.end())
+          throw std::runtime_error("Extra bounded allocation-test generator.");
+        nout << "Verified bounded singleton in dimension " << d << endl;
 #else
-      (void) gs;
+        (void) gs;
 #endif
+      }
     }
     catch (const std::bad_alloc&) {
       nout << "std::bad_alloc caught" << endl;
       fail_if_leaked();
       go_ahead = true;
       ++k;
+      if (fixture == Open_Hypercube && k > 4096)
+        throw std::runtime_error("Open-hypercube allocation sweep exhausted.");
     }
     catch (...) {
       nout << "exception different from std::bad_alloc caught" << endl;
       fail_if_leaked();
       throw;
     }
+    // The dry run may retain coefficient temporaries.  Once warmed, every
+    // GMP allocation of the strict-conversion fixture must be released.
+    if (fixture == Open_Hypercube && !dry_run)
+      fail_if_leaked();
     if (dry_run) {
       dry_run = false;
       k = 0;
     }
   } while (go_ahead);
+  if (fixture == Open_Hypercube) {
+    nout << "Open-hypercube injected GMP failures=" << k << endl;
+#if PPL_COEFFICIENT_BITS == 0
+    if (threshold == Malloc && k == 0)
+      throw std::runtime_error("No open-hypercube GMP allocation was exercised.");
+#endif
+  }
 }
 
 void
@@ -361,11 +399,30 @@ main() TRY {
     throw std::runtime_error("Cannot register allocator logging cleanup.");
   before_main = false;
 
+  // Some shared-library linkers bind the initialization hook inside the
+  // library instead of interposing this executable's definition.  Such a
+  // run cannot exercise allocation failures: report it as skipped.
+  void* (*allocate)(size_t);
+  void* (*reallocate)(void*, size_t, size_t);
+  void (*release)(void*, size_t);
+  mp_get_memory_functions(&allocate, &reallocate, &release);
+  if (allocate != cxx_malloc || reallocate != cxx_realloc || release != cxx_free) {
+    std::cerr << "GMP allocation hooks are not installed; use a static core "
+                 "to run memory2." << std::endl;
+    return 77;
+  }
+
   set_handlers();
 
   matrix_construction_allocation_failure_releases_storage();
   exhaust_malloc_failures_in_dense_matrix_growth();
   exhaust_realloc_failures_in_dense_matrix_growth();
+  // Recover the useful strict constraint-to-generator scenario of memory1
+  // without process resource limits or an unbounded dimension search.
+  nout << "Open-hypercube GMP malloc failure sweep" << endl;
+  test_every_allocation(3, Malloc, Open_Hypercube);
+  nout << "Open-hypercube GMP realloc failure sweep" << endl;
+  test_every_allocation(3, Realloc, Open_Hypercube);
   dense_row_shift_failure_preserves_live_coefficients();
 
   return 0;

@@ -25,6 +25,108 @@ dnl site: http://bugseng.com/products/ppl/ .
 dnl category and subcategory headers and descriptions
 
 dnl -----------------------------------------------------------------
+dnl Termination and affine ranking functions for simple domains.
+dnl -----------------------------------------------------------------
+m4_define(`m4_subcategory_ranking', `dnl
+<H2>Termination and affine ranking functions</H2>
+These predicates analyze the rational transition relation described by the
+constraints of the input domain objects.  The suffixes \c MS and \c PR
+select the methods of Mesnard and Serebrenik and of Podelski and Rybalchenko.
+A failed termination test or witness search is inconclusive; it does not
+prove that a loop fails to terminate.
+<P>In the single-input form, \c Handle describes a relation of space
+dimension 2n: dimensions 0 through n-1 are the values after the transition,
+and dimensions n through 2n-1 are the values before it.
+<P>The two-input forms have suffix \c _2.  \c Before has dimension n and
+describes the values before the transition in dimensions 0 through n-1.
+\c After has dimension 2n and uses the same layout as the single-input
+relation.  Its before-state dimensions are aligned with \c Before and
+the two descriptions are conjoined.  Input handles are borrowed and are
+not deleted by these operations.
+<P>A ranking function is an affine function
+\f$f(x)=\mu_0+\sum_{i=1}^n\mu_i x_i\f$.
+Its coefficient point has dimension n+1: dimensions 0 through n-1 encode
+\f$\mu_1,\ldots,\mu_n\f$, and dimension n encodes
+\f$\mu_0\f$.  A witness is a Prolog point term with these rational
+coordinates, rather than a newly allocated domain handle.
+<P>Termination tests and single-witness predicates need only the selected
+input domain.  Predicates returning polyhedral coefficient spaces also
+require the \c Polyhedron instantiation.  MS computes normalized functions
+with \f$f(x)-f(x^{\prime})\geq 1\f$ and \f$f(x)\geq 0\f$ on every transition.
+PR computes functions with a uniformly positive decrease and a finite lower
+bound, with an unrestricted additive constant.
+')
+
+m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_ranking_doc', `dnl
+<P><CODE>ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(+Handle)</CODE><BR>
+Succeeds when the @TERMINATION_ID@ method proves termination for the relation
+referenced by \c Handle; fails when the test is inconclusive.
+
+')
+
+m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_ranking_doc', `dnl
+<P><CODE>ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(+Before, +After)</CODE><BR>
+The two-input termination test using the @TERMINATION_ID@ method|COMMA|
+with the input layout and conjunction described above.
+
+')
+
+m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_ranking_doc', `dnl
+<P><CODE>ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(+Handle, -Point)</CODE><BR>
+On success|COMMA| unifies \c Point with a Prolog point term encoding one
+ranking function found by the @TERMINATION_ID@ method.  Fails if no witness
+is found.  The point term requires no explicit deletion.
+
+')
+
+m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_ranking_doc', `dnl
+<P><CODE>ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(+Before, +After, -Point)</CODE><BR>
+The two-input witness search using the @TERMINATION_ID@ method|COMMA|
+with the input layout above.  \c Point is a Prolog point term and requires
+no explicit deletion.
+
+')
+
+m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_ranking_doc', `dnl
+<P><CODE>ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(+Handle, -Ranking_Space)</CODE><BR>
+Unifies \c Ranking_Space with a newly allocated @A_TERMINATION_ID@Polyhedron
+handle describing the @TERMINATION_ID@ coefficient space of dimension n+1.
+An empty space means that this method found no affine ranking function.
+The caller owns the output and must eventually call
+<CODE>ppl_delete_Polyhedron(Ranking_Space)</CODE>.  This predicate requires
+the \c Polyhedron instantiation.
+
+')
+
+m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_ranking_doc', `dnl
+<P><CODE>ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(+Before, +After, -Ranking_Space)</CODE><BR>
+The two-input coefficient-space computation using the @TERMINATION_ID@
+method.  \c Ranking_Space is a newly allocated @A_TERMINATION_ID@Polyhedron
+handle owned by the caller; release it with \c ppl_delete_Polyhedron/1.
+This predicate requires the \c Polyhedron instantiation.
+
+')
+
+m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_ranking_doc', `dnl
+<P><CODE>ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@(+Handle, -Decreasing, -Bounded)</CODE><BR>
+Unifies the two outputs with independently owned C_Polyhedron handles of
+coefficient-space dimension n+1.  \c Decreasing describes functions with
+\f$f(x)-f(x^{\prime})\geq 1\f$|COMMA| and \c Bounded describes functions with
+\f$f(x)\geq 0\f$ on every transition.  Their intersection is the normalized
+MS ranking-function space.  The caller must delete both handles using
+\c ppl_delete_Polyhedron/1.  This predicate requires \c Polyhedron.
+
+')
+
+m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_ranking_doc', `dnl
+<P><CODE>ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2(+Before, +After, -Decreasing, -Bounded)</CODE><BR>
+The two-input version of the preceding computation.  Both outputs are
+independently owned C_Polyhedron handles; the caller must delete each
+using \c ppl_delete_Polyhedron/1.  This predicate requires \c Polyhedron.
+
+')
+
+dnl -----------------------------------------------------------------
 dnl *** The constructor, copy, convert and destructor predicates. ***
 dnl -----------------------------------------------------------------
 m4_define(`m4_category_constr_destr', `dnl
