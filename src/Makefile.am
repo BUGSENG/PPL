@@ -464,15 +464,7 @@ Threshold_Watcher_inlines.hh \
 Threshold_Watcher_templates.hh
 #Any_Pointset_types.hh \
 #Any_Pointset_defs.hh \
-#Any_Pointset_inlines.hh \
-#Ask_Tell_types.hh \
-#Ask_Tell_defs.hh \
-#Ask_Tell_inlines.hh \
-#Ask_Tell_templates.hh \
-#Pointset_Ask_Tell_types.hh \
-#Pointset_Ask_Tell_defs.hh \
-#Pointset_Ask_Tell_inlines.hh \
-#Pointset_Ask_Tell_templates.hh
+#Any_Pointset_inlines.hh
 
 NESTED_INCLUDE_FILES = \
 Ph_Status_idefs.hh \
@@ -557,7 +549,6 @@ wrap_string.cc \
 Time.cc \
 Watchdog.cc \
 Threshold_Watcher.cc
-#Pointset_Ask_Tell.cc
 
 if NO_UNDEFINED
 

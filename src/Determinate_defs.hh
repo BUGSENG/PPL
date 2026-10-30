@@ -85,8 +85,7 @@ operator<<(std::ostream&, const Determinate<PSET>&);
 
   The implementation uses a copy-on-write optimization, making the
   class suitable for constructions, like the <EM>finite powerset</EM>
-  and <EM>ask-and-tell</EM> of \ref Bag98 "[Bag98]", that are likely
-  to perform many copies.
+  of \ref Bag98 "[Bag98]", that are likely to perform many copies.
 
   \ingroup PPL_CXX_interface
 */
@@ -199,15 +198,6 @@ public:
   */
   memory_size_type external_memory_in_bytes() const;
 
-  /*!
-    Returns <CODE>true</CODE> if and only if this domain
-    has a nontrivial weakening operator.
-  */
-  /*!
-    @satisfies PPL-SPEC-001389
-  */
-  static bool has_nontrivial_weakening();
-
   //! Checks if all the invariants are satisfied.
   /*!
     @satisfies PPL-SPEC-001391
@@ -231,12 +221,6 @@ public:
     @satisfies PPL-SPEC-001390
   */
   void meet_assign(const Determinate& y);
-
-  //! Assigns to \p *this the result of weakening \p *this with \p y.
-  /*!
-    @satisfies PPL-SPEC-001390
-  */
-  void weakening_assign(const Determinate& y);
 
   /*! \brief
     Assigns to \p *this the \ref Concatenating_Polyhedra "concatenation"

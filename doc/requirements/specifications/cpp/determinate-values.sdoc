@@ -89,8 +89,6 @@ Entailment shall mean that the receiver's embedded pointset is contained
 in ``y``; definite equivalence and equality shall use base equality. Shared
 representations may short-circuit these tests. Top and bottom shall mean base
 universe and empty, respectively. Inequality shall negate equality.
-``has_nontrivial_weakening()`` shall return false; it shall not advertise a
-precision property for the difference-based weakening member.
 
 The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
 Unless dimension-changing behavior is specified, ambient dimension shall be
@@ -106,7 +104,6 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
    bool definitely_entails(const Determinate&) const;
    bool is_definitely_equivalent_to(const Determinate&) const;
    bool is_top() const; bool is_bottom() const;
-   static bool has_nontrivial_weakening();
    template <typename PSET> bool operator==(const Determinate<PSET>&, const Determinate<PSET>&);
    template <typename PSET> bool operator!=(const Determinate<PSET>&, const Determinate<PSET>&);
 <<<
@@ -114,7 +111,7 @@ RATIONALE: >>>
 The adapter must preserve the ordering direction expected by the powerset construction.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check equal shared and unshared values, proper inclusion in both directions, empty/universe and weakening advertisement.
+Check equal shared and unshared values, proper inclusion in both directions and empty/universe.
 <<<
 SOURCE: >>>
 ``src/Determinate_defs.hh``; ``src/Determinate_inlines.hh``; ``src/Determinate_types.hh``; ``tests/Powerset/entails1.cc``; ``tests/Powerset/equals1.cc``; ``tests/determinatehistories1.cc``.
@@ -149,8 +146,8 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-Upper bound, meet, weakening and concatenation shall detach as needed
-and delegate to base upper bound, intersection, difference and concatenation,
+Upper bound, meet and concatenation shall detach as needed
+and delegate to base upper bound, intersection and concatenation,
 respectively. Their mathematical precision and argument admission shall follow
 the corresponding base member. ``lift_op_assign(f)`` shall return a function
 object which invokes ``f`` on a writable detached first pointset and a const
@@ -170,7 +167,6 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
 
    void upper_bound_assign(const Determinate&);
    void meet_assign(const Determinate&);
-   void weakening_assign(const Determinate&);
    void concatenate_assign(const Determinate&);
    template <typename Binary_Operator_Assign>
    class Binary_Operator_Assign_Lifter;

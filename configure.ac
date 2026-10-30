@@ -1861,7 +1861,6 @@ AC_CONFIG_FILES(Makefile
                 interfaces/Prolog/YAP/Makefile
                 interfaces/Prolog/tests/Makefile
                 )
-#               tests/Ask_Tell/Makefile
 AC_OUTPUT
 
 if test x"$gmp_supports_exceptions" = xno

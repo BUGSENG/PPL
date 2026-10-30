@@ -729,8 +729,8 @@ such raw coordinates while recording their separate explanations.
 A source file without emitted mappings needs a different review. Many headers
 only declare members whose bodies are defined in other headers or translation
 units, or contain types, traits and compile-time constants. Find the actual
-implementation before looking for missing tests. Unbuilt prototype families
-such as Affine_Space and Ask_Tell cannot be enabled by varying numerical input;
+implementation before looking for missing tests. Unbuilt prototypes
+such as Affine_Space cannot be enabled by varying numerical input;
 check the source lists and configure choices before treating them as supported
 configuration alternatives. Alternative FPU backends need their actual target
 ABI and configuration. Do not force architecture macros in one test client.

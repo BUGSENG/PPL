@@ -178,24 +178,6 @@ Determinate<PSET>::meet_assign(const Determinate& y) {
 }
 
 template <typename PSET>
-inline bool
-Determinate<PSET>::has_nontrivial_weakening() {
-  // FIXME: the following should be turned into a query to PSET.  This
-  // can be postponed until the time the ask-and-tell construction is
-  // revived.
-  return false;
-}
-
-template <typename PSET>
-inline void
-Determinate<PSET>::weakening_assign(const Determinate& y) {
-  // FIXME: the following should be turned into a proper
-  // implementation.  This can be postponed until the time the
-  // ask-and-tell construction is revived.
-  pointset().difference_assign(y.pointset());
-}
-
-template <typename PSET>
 inline void
 Determinate<PSET>::concatenate_assign(const Determinate& y) {
   pointset().concatenate_assign(y.pointset());

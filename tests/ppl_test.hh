@@ -881,8 +881,6 @@ public:
 
   explicit FCAIBVP(const Variables_Set& y);
 
-  FCAIBVP(const FCAIBVP& y, unsigned offset);
-
   memory_size_type total_memory_in_bytes() const;
 
   memory_size_type external_memory_in_bytes() const;
@@ -895,13 +893,7 @@ public:
 
   void upper_bound_assign(const FCAIBVP& y);
 
-  void difference_assign(const FCAIBVP& y);
-
   void meet_assign(const FCAIBVP& y);
-
-  void weakening_assign(const FCAIBVP& y);
-
-  static bool has_nontrivial_weakening();
 
   bool OK() const;
 
@@ -927,14 +919,6 @@ FCAIBVP::FCAIBVP(const Variables_Set& y)
   for (Variables_Set::const_iterator i = y.begin(),
          y_end = y.end(); i != y_end; ++i)
     set.insert(*i);
-}
-
-inline
-FCAIBVP::FCAIBVP(const FCAIBVP& y, unsigned offset)
-  : set() {
-  for (Set::const_iterator i = y.set.begin(),
-         y_set_end = y.set.end(); i != y_set_end; ++i)
-    set.insert(*i + offset);
 }
 
 inline memory_size_type
@@ -971,29 +955,8 @@ FCAIBVP::upper_bound_assign(const FCAIBVP& y) {
 }
 
 inline void
-FCAIBVP::difference_assign(const FCAIBVP& y) {
-  FCAIBVP& x = *this;
-  FCAIBVP z;
-  std::set_difference(x.set.begin(), x.set.end(),
-                      y.set.begin(), y.set.end(),
-                      std::inserter(z.set, z.set.begin()));
-  using std::swap;
-  swap(x, z);
-}
-
-inline void
 FCAIBVP::meet_assign(const FCAIBVP& y) {
   set.insert(y.set.begin(), y.set.end());
-}
-
-inline void
-FCAIBVP::weakening_assign(const FCAIBVP& y) {
-  difference_assign(y);
-}
-
-inline bool
-FCAIBVP::has_nontrivial_weakening() {
-  return true;
 }
 
 inline bool
@@ -1087,19 +1050,6 @@ print_congruences(const Pointset_Powerset<PH>& pps,
   using IO_Operators::operator<<;
   s << pps << std::endl;
 }
-
-/*
-template <typename PH>
-void
-print_constraints(const Pointset_Ask_Tell<PH>& pat,
-                  const std::string& intro = "",
-                  std::ostream& s = nout) {
-  if (!intro.empty())
-    s << intro << std::endl;
-  using IO_Operators::operator<<;
-  s << pat << std::endl;
-}
-*/
 
 void
 print_congruence(const Congruence& c,

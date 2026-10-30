@@ -45,8 +45,8 @@ namespace Parma_Polyhedra_Library {
 */
 inline dimension_type
 max_space_dimension() {
-  // Note: we assume that the powerset and the ask-and-tell construction
-  // do not limit the space dimension more than their parameters.
+  // Note: we assume that the powerset construction does not limit the
+  // space dimension more than its parameter.
   static PPL_TLS bool computed = false;
   static PPL_TLS dimension_type d = not_a_dimension();
   if (!computed) {

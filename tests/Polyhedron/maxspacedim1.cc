@@ -125,11 +125,6 @@ supported_domains_advertise_constructible_maximum_dimensions() {
   supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_CLASS(Pointset_Powerset, Grid);
   supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_WRD(Pointset_Powerset, BD_Shape);
   supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_WRD(Pointset_Powerset, Octagonal_Shape);
-  //supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_CLASS(Pointset_Ask_Tell, C_Polyhedron);
-  //supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_CLASS(Pointset_Ask_Tell, NNC_Polyhedron);
-  //supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_CLASS(Pointset_Ask_Tell, Grid);
-  //supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_WRD(Pointset_Ask_Tell, BD_Shape);
-  //supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_WRD(Pointset_Ask_Tell, Octagonal_Shape);
 
   nout << "Parma_Polyhedra_Library::max_space_dimension() = "
        << max_space_dimension() << endl;
