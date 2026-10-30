@@ -33,17 +33,18 @@ using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::C;
 
 namespace {
+
 bool fail_new = false;
 bool fail_strdup = false;
 unsigned notifications = 0;
 int notified = 0;
 
-#define CHECK(c) \
-  do { \
-    if (!(c)) { \
-      std::fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #c); \
-      std::abort(); \
-    } \
+#define CHECK(c)                                                             \
+  do {                                                                       \
+    if (!(c)) {                                                              \
+      std::fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #c);           \
+      std::abort();                                                          \
+    }                                                                        \
   } while (false)
 #define OK(c) CHECK((c) == 0)
 
@@ -61,7 +62,7 @@ failed_formatter(ppl_dimension_type) {
   errno = EIO;
   return nullptr;
 }
-}
+} // namespace
 
 // Fail one allocation and disable injection before the error handler runs.
 void*
@@ -70,19 +71,38 @@ operator new(std::size_t n) {
     fail_new = false;
     throw std::bad_alloc();
   }
-  if (void* p = std::malloc(n != 0 ? n : 1))
+  if (void* p = std::malloc(n != 0 ? n : 1)) {
     return p;
+  }
   throw std::bad_alloc();
 }
-void* operator new[](std::size_t n) { return ::operator new(n); }
+
+void*
+operator new[](std::size_t n) {
+  return ::operator new(n);
+}
 #if defined(__GNUC__)
 __attribute__((__noinline__))
 #endif
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { ::operator delete(p); }
+void
+operator delete(void* p) noexcept {
+  std::free(p);
+}
+
+void
+operator delete[](void* p) noexcept {
+  ::operator delete(p);
+}
 #if __cplusplus >= 201402L
-void operator delete(void* p, std::size_t) noexcept { ::operator delete(p); }
-void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
+void
+operator delete(void* p, std::size_t) noexcept {
+  ::operator delete(p);
+}
+
+void
+operator delete[](void* p, std::size_t) noexcept {
+  ::operator delete(p);
+}
 #endif
 
 extern "C" char*
@@ -94,40 +114,52 @@ strdup(const char* s) noexcept(noexcept(::strdup(s))) {
   }
   const std::size_t n = std::strlen(s) + 1;
   char* const p = static_cast<char*>(std::malloc(n));
-  if (p != nullptr)
+  if (p != nullptr) {
     std::memcpy(p, s, n);
+  }
   return p;
 }
 
 namespace {
+
 /*! @verifies PPL-SPEC-001516
-*/
+ */
 int
 translated_exception(unsigned which) try {
   switch (which) {
-  case 0: throw std::bad_alloc();
-  case 1: throw std::invalid_argument("invalid argument");
-  case 2: throw std::domain_error("domain error");
-  case 3: throw std::length_error("length error");
-  case 4: throw std::logic_error("logic error");
-  case 5: throw std::overflow_error("overflow error");
-  case 6: throw std::runtime_error("runtime error");
-  case 7: throw std::exception();
-  default: throw 1;
+  case 0:
+    throw std::bad_alloc();
+  case 1:
+    throw std::invalid_argument("invalid argument");
+  case 2:
+    throw std::domain_error("domain error");
+  case 3:
+    throw std::length_error("length error");
+  case 4:
+    throw std::logic_error("logic error");
+  case 5:
+    throw std::overflow_error("overflow error");
+  case 6:
+    throw std::runtime_error("runtime error");
+  case 7:
+    throw std::exception();
+  default:
+    throw 1;
   }
 }
+
 CATCH_ALL
 
 /*! @verifies PPL-SPEC-001516
-*/
+ */
 void
 exception_categories() {
   const int expected[] = {
-    PPL_ERROR_OUT_OF_MEMORY, PPL_ERROR_INVALID_ARGUMENT,
-    PPL_ERROR_DOMAIN_ERROR, PPL_ERROR_LENGTH_ERROR, PPL_ERROR_LOGIC_ERROR,
-    PPL_ARITHMETIC_OVERFLOW, PPL_ERROR_INTERNAL_ERROR,
-    PPL_ERROR_UNKNOWN_STANDARD_EXCEPTION, PPL_ERROR_UNEXPECTED_ERROR
-  };
+    PPL_ERROR_OUT_OF_MEMORY,   PPL_ERROR_INVALID_ARGUMENT,
+    PPL_ERROR_DOMAIN_ERROR,    PPL_ERROR_LENGTH_ERROR,
+    PPL_ERROR_LOGIC_ERROR,     PPL_ARITHMETIC_OVERFLOW,
+    PPL_ERROR_INTERNAL_ERROR,  PPL_ERROR_UNKNOWN_STANDARD_EXCEPTION,
+    PPL_ERROR_UNEXPECTED_ERROR};
   for (unsigned i = 0; i != sizeof(expected) / sizeof(expected[0]); ++i) {
     notifications = 0;
     CHECK(translated_exception(i) == expected[i]);
@@ -182,8 +214,7 @@ formatter_failures() {
   if (!fail_strdup) {
     CHECK(status == PPL_ERROR_OUT_OF_MEMORY && text == nullptr);
     CHECK(notifications == 1 && notified == status && errno == ENOMEM);
-  }
-  else {
+  } else {
     fail_strdup = false;
     CHECK(status == 0 && text != nullptr && notifications == 0);
     std::free(text);
@@ -206,17 +237,16 @@ formatter_failures() {
 */
 void
 allocation_failures() {
-  const char* const input
-    = "This input exceeds the small string buffer so that text wrapping "
-      "requires allocation without an excessively large input.";
+  const char* const input =
+    "This input exceeds the small string buffer so that text wrapping "
+    "requires allocation without an excessively large input.";
   notifications = 0;
   fail_new = true;
   char* text = nullptr;
   bool escaped = false;
   try {
     text = ppl_io_wrap_string(input, 2, 24, 24);
-  }
-  catch (...) {
+  } catch (...) {
     escaped = true;
   }
   fail_new = false;
@@ -231,8 +261,7 @@ allocation_failures() {
   if (!fail_strdup) {
     CHECK(status == PPL_ERROR_OUT_OF_MEMORY && text == nullptr);
     CHECK(notifications == 1 && notified == status && errno == ENOMEM);
-  }
-  else {
+  } else {
     fail_strdup = false;
     CHECK(status == 0 && text != nullptr && notifications == 0);
     std::free(text);
@@ -244,8 +273,7 @@ allocation_failures() {
   if (!fail_strdup) {
     CHECK(text == nullptr && notifications == 1);
     CHECK(notified == PPL_ERROR_OUT_OF_MEMORY && errno == ENOMEM);
-  }
-  else {
+  } else {
     fail_strdup = false;
     CHECK(text != nullptr && notifications == 0);
     std::free(text);
@@ -334,7 +362,8 @@ finalization_cleanup() {
   Weightwatch_Traits::weight += 10;
   CHECK(abandon_expensive_computations == nullptr);
   maybe_abandon();
-  // Reinstalling timers must also work after finalization and reinitialization.
+  // Reinstalling timers must also work after finalization and
+  // reinitialization.
   OK(ppl_set_deterministic_timeout(1, 0));
   OK(ppl_reset_deterministic_timeout());
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
@@ -343,7 +372,7 @@ finalization_cleanup() {
 #endif
 }
 #endif
-}
+} // namespace
 
 int
 main() {
