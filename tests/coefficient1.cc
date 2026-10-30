@@ -569,7 +569,8 @@ infinity_factory_for_type() {
     return false;
   }
   for (int literal : {0, 1, 19}) {
-    const Number finite(literal, ROUND_NOT_NEEDED);
+    Number finite;
+    finite.raw_value() = static_cast<Raw>(literal);
     if (!(minus < finite) || !(finite < plus) || !(minus < plus) ||
         !(minus_copy == minus) || !(plus_copy == plus) ||
         is_not_a_number(finite) || infinity_sign(finite) != 0) {
@@ -660,7 +661,8 @@ native_limits_capability_for_type() {
     return false;
   }
   for (int literal : {0, 1, 19}) {
-    const Number finite(literal, ROUND_NOT_NEEDED);
+    Number finite;
+    finite.raw_value() = static_cast<Raw>(literal);
     if (!(low <= finite) || !(finite <= high)) {
       return false;
     }

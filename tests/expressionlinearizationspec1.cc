@@ -181,8 +181,8 @@ struct Model {
 
   static bool
   contains(const I& i, const mpq_class& q) {
-    return !i.is_empty() && (!i.is_bounded() ||
-                             exact(i.lower()) <= q && q <= exact(i.upper()));
+    return !i.is_empty() && (!i.is_bounded() || (exact(i.lower()) <= q &&
+                                                 q <= exact(i.upper())));
   }
 
   static bool

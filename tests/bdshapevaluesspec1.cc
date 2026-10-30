@@ -1068,7 +1068,7 @@ rounded_profile_exports_and_relations_for_type() {
       return false;
     }
   }
-  for (const Congruence_System cg :
+  for (const Congruence_System& cg :
        {source.congruences(), source.minimized_congruences()}) {
     const B affine(cg);
     if (cg.space_dimension() != 2 || affine.affine_dimension() != 1 ||

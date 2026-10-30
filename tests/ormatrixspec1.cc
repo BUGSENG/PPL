@@ -203,7 +203,8 @@ upward_conversion_matches_independent_signed_ceilings() {
     for (dimension_type r = 0; r < 2 * dim; ++r) {
       for (dimension_type c = 0; c < width(r); ++c) {
         mpz_class z;
-        const mpq_class& q = raw_value(source[r][c]);
+        const auto row = source[r];
+        const mpq_class& q = row[c].raw_value();
         mpz_cdiv_q(z.get_mpz_t(), q.get_num_mpz_t(), q.get_den_mpz_t());
         if (rounded[r][c] != z) {
           return false;

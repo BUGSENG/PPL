@@ -968,8 +968,9 @@ grid_system_counts_and_sorted_claim_rejection() {
           continue;
         }
         if (!loaded.ascii_load(input) || !loaded.OK() ||
-            loaded.num_rows() !=
-              ((mask & 1U) != 0) + ((mask & 2U) != 0) + ((mask & 4U) != 0) ||
+            loaded.num_rows() != unsigned((mask & 1U) != 0) +
+                                   unsigned((mask & 2U) != 0) +
+                                   unsigned((mask & 4U) != 0) ||
             loaded.num_lines() != ((mask & 1U) != 0) ||
             loaded.num_parameters() != ((mask & 2U) != 0) ||
             loaded.has_points() != ((mask & 4U) != 0) ||

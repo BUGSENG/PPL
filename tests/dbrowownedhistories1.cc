@@ -482,7 +482,8 @@ upward_checked_row_type() {
 
   struct Restore {
     ~Restore() {
-      Source_Policy::reject = To_Policy::reject = false;
+      Source_Policy::reject = false;
+      To_Policy::reject = false;
     }
   } restore;
 
@@ -490,7 +491,8 @@ upward_checked_row_type() {
        {dimension_type(0), dimension_type(1), dimension_type(4)}) {
     DB_Row<To_Number> destination;
     {
-      Source_Policy::reject = To_Policy::reject = false;
+      Source_Policy::reject = false;
+      To_Policy::reject = false;
       DB_Row<Source_Number> source(count, count + 2);
       const mpq_class values[] = {mpq_class(1, 3), mpq_class(2, 3),
                                   mpq_class(-3, 2)};
@@ -501,8 +503,10 @@ upward_checked_row_type() {
           source[i].raw_value() = values[i];
         }
       }
-      Source_Policy::calls = To_Policy::calls = 0;
-      Source_Policy::reject = To_Policy::reject = true;
+      Source_Policy::calls = 0;
+      To_Policy::calls = 0;
+      Source_Policy::reject = true;
+      To_Policy::reject = true;
       destination.construct_upward_approximation(source, count + 3);
       if (destination.size() != count || Source_Policy::calls != 0 ||
           To_Policy::calls != 0 || source.size() != count) {
