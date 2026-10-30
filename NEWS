@@ -83,6 +83,14 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  OCaml MIP/PIP predicates now return correctly encoded Boolean values, and
+   PIP construction with no parameter dimensions returns a valid problem.
+   Legacy OCaml and Prolog tests retain their common MIP/PIP checks with any
+   interface selection and run Polyhedron fixtures only when it is selected.
+   Incorrect and print-only OCaml optimization expectations have been repaired.
+   Prolog common declarations are generated correctly for an empty interface
+   selection, and GNU Prolog now retains all generated test fixtures.
+
 o  OCaml timeout tests now fail on missing or unexpected timeouts and other
    exceptions, after resetting timer state.  Reset tests also check subsequent
    computation.

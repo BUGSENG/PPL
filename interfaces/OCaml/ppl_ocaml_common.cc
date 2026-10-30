@@ -958,7 +958,7 @@ CAMLprim value
 ppl_MIP_Problem_is_satisfiable(value caml_mip) try {
   CAMLparam1(caml_mip);
   MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  CAMLreturn(ppl_mip.is_satisfiable());
+  CAMLreturn(Val_bool(ppl_mip.is_satisfiable()));
 }
 CATCH_ALL
 
@@ -1088,7 +1088,7 @@ CAMLprim value
 ppl_MIP_Problem_OK(value caml_mip) try {
   CAMLparam1(caml_mip);
   MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  CAMLreturn(ppl_mip.OK());
+  CAMLreturn(Val_bool(ppl_mip.OK()));
 }
 CATCH_ALL
 
@@ -1170,15 +1170,7 @@ ppl_new_PIP_Problem(value d, value caml_cs, value caml_vset) try {
   CAMLparam3(d, caml_cs, caml_vset);
   const dimension_type dd = value_to_ppl_dimension(d);
   const Constraint_System ppl_cs = build_ppl_Constraint_System(caml_cs);
-  Variables_Set ppl_vset;
-  if (Int_val(caml_vset) == 0)
-    CAMLreturn(Val_unit);
-  while (true) {
-    ppl_vset.insert(Int_val(Field(caml_vset, 0)));
-    if (Int_val(Field(caml_vset, 1)) == 0)
-      break;
-    caml_vset = Field(caml_vset, 1);
-  }
+  const Variables_Set ppl_vset = build_ppl_Variables_Set(caml_vset);
   PIP_Problem& ppl_pip = *new PIP_Problem(dd, ppl_cs.begin(), ppl_cs.end(),
                                           ppl_vset);
   CAMLreturn(unregistered_value_p_PIP_Problem(ppl_pip));
@@ -1317,7 +1309,7 @@ CAMLprim value
 ppl_PIP_Problem_is_satisfiable(value caml_pip) try {
   CAMLparam1(caml_pip);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  CAMLreturn(ppl_pip.is_satisfiable());
+  CAMLreturn(Val_bool(ppl_pip.is_satisfiable()));
 }
 CATCH_ALL
 

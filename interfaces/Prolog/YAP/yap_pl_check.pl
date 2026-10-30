@@ -20,7 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 :- ensure_loaded('ppl_yap.pl').
-:- ensure_loaded('../tests/pl_check.pl').
+:- ensure_loaded('pl_check.pl').
 
 prolog_system('YAP').
 

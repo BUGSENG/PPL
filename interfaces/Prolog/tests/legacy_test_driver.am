@@ -1,0 +1,28 @@
+# Shared selection and generation of the legacy Prolog test driver.
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# Distributed under the GNU Affero General Public License, version 3 only.
+
+if HAS_POLYHEDRON_INTERFACE
+LEGACY_POLYHEDRON_TESTS = clpq_test clpq2_test
+LEGACY_EXPECTED_PCHK = $(EXPECTED_PCHK)
+else !HAS_POLYHEDRON_INTERFACE
+LEGACY_POLYHEDRON_TESTS =
+if USE_INT8
+LEGACY_EXPECTED_PCHK = $(top_srcdir)/interfaces/Prolog/tests/expected_pchk_common_int8
+else !USE_INT8
+LEGACY_EXPECTED_PCHK = $(top_srcdir)/interfaces/Prolog/tests/expected_pchk_common
+endif !USE_INT8
+endif !HAS_POLYHEDRON_INTERFACE
+
+LEGACY_TEST_SELECTOR = $(top_srcdir)/interfaces/Prolog/tests/select_test_driver.awk
+LEGACY_TEST_DRIVER_CLEAN = $(LEGACY_TEST_DRIVER) $(LEGACY_TEST_DRIVER).tmp \
+$(basename $(LEGACY_TEST_DRIVER)).xwam \
+$(basename $(LEGACY_TEST_DRIVER)).po $(basename $(LEGACY_TEST_DRIVER)).itf
+
+$(LEGACY_TEST_DRIVER): $(srcdir)/$(LEGACY_TEST_DRIVER_SOURCE) $(LEGACY_TEST_SELECTOR) Makefile
+	$(AWK) -v polyhedron=@has_polyhedron_interface@ \
+	  -f $(LEGACY_TEST_SELECTOR) $(srcdir)/$(LEGACY_TEST_DRIVER_SOURCE) >$@.tmp
+	mv -f $@.tmp $@
+
+../tests/pl_check_selected.pl: $(top_srcdir)/interfaces/Prolog/tests/pl_check.pl $(LEGACY_TEST_SELECTOR) Makefile
+	$(MAKE) $(AM_MAKEFLAGS) -C ../tests pl_check_selected.pl

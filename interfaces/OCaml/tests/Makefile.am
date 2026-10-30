@@ -56,7 +56,8 @@ ppl_ocaml_tests_common
 # we need to include them to invoke the Automake OCaml build system.
 EXTRA_DIST = \
 $(interface_generator_files) \
-ppl_ocaml_tests_common
+ppl_ocaml_tests_common \
+ppl_ocaml_test_common.ml
 
 OCAMLC_ENV = OCAMLRUNPARAM='l=1M'
 
@@ -93,7 +94,7 @@ PPL_DLOPEN = -dlopen ../../../src/libppl.la
 if HAVE_OCAMLC
 
 OCAMLC_TESTS = \
-test1 \
+test1 optimization1 \
 ppl_ocaml_generated_test
 
 endif HAVE_OCAMLC
@@ -101,31 +102,87 @@ endif HAVE_OCAMLC
 if HAVE_OCAMLOPT
 
 OCAMLOPT_TESTS = \
-test1_opt \
+test1_opt optimization1_opt \
 ppl_ocaml_generated_test_opt
 
 endif HAVE_OCAMLOPT
+
+if HAS_POLYHEDRON_INTERFACE
+if HAVE_OCAMLC
+OCAMLC_TESTS += polyhedron1
+endif HAVE_OCAMLC
+if HAVE_OCAMLOPT
+OCAMLOPT_TESTS += polyhedron1_opt
+endif HAVE_OCAMLOPT
+endif HAS_POLYHEDRON_INTERFACE
 
 TESTS = $(OCAMLC_TESTS) $(OCAMLOPT_TESTS)
 
 check_PROGRAMS = $(TESTS)
 
+# The selected interface changes the OCaml module signature.  Recompile the
+# legacy objects as well as the generated tests when that signature changes.
+test1.cmo test1.cmx optimization1.cmo optimization1.cmx \
+polyhedron1.cmo polyhedron1.cmx \
+ppl_ocaml_test_common.cmo ppl_ocaml_test_common.cmx: ../ppl_ocaml.cmi
+
 test1_SOURCES = test1.ml
 
-test1$(EXEEXT): test1.cmo ../ppl_ocaml.cma
+test1.cmo: ppl_ocaml_test_common.cmo
+test1.cmx: ppl_ocaml_test_common.cmx
+if HAVE_OCAMLC
+ppl_ocaml_test_common.cmx: ppl_ocaml_test_common.cmo
+endif HAVE_OCAMLC
+
+test1$(EXEEXT): ppl_ocaml_test_common.cmo test1.cmo ../ppl_ocaml.cma
 	$(OCAMLC_ENV) $(OCAMLC) -o $@ \
 		-cc "$(CXX)" $(OCAMLC_COMPILE_FLAGS) \
 		$(BUILT_PPL_FLAGS) $(OCAMLC_LINK_FLAGS) \
-		ppl_ocaml.cma gmp.cma test1.cmo
+		ppl_ocaml.cma gmp.cma ppl_ocaml_test_common.cmo test1.cmo
 
 test1_opt_SOURCES = test1.ml
 
-test1_opt$(EXEEXT): test1.cmx ../ppl_ocaml.cmxa
+test1_opt$(EXEEXT): ppl_ocaml_test_common.cmx test1.cmx ../ppl_ocaml.cmxa
 	$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ \
 		-cc "$(CXX)" $(OCAMLOPT_COMPILE_FLAGS) \
 		$(BUILT_PPL_FLAGS) $(OCAMLOPT_LINK_FLAGS) \
-		ppl_ocaml.cmxa gmp.cmxa test1.cmx
+		ppl_ocaml.cmxa gmp.cmxa ppl_ocaml_test_common.cmx test1.cmx
 
+
+optimization1_SOURCES = optimization1.ml
+optimization1_opt_SOURCES = optimization1.ml
+
+optimization1$(EXEEXT): optimization1.cmo ../ppl_ocaml.cma
+	$(OCAMLC_ENV) $(OCAMLC) -o $@ \
+		-cc "$(CXX)" $(OCAMLC_COMPILE_FLAGS) \
+		$(BUILT_PPL_FLAGS) $(OCAMLC_LINK_FLAGS) \
+		ppl_ocaml.cma gmp.cma optimization1.cmo
+
+optimization1_opt$(EXEEXT): optimization1.cmx ../ppl_ocaml.cmxa
+	$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ \
+		-cc "$(CXX)" $(OCAMLOPT_COMPILE_FLAGS) \
+		$(BUILT_PPL_FLAGS) $(OCAMLOPT_LINK_FLAGS) \
+		ppl_ocaml.cmxa gmp.cmxa optimization1.cmx
+
+if HAS_POLYHEDRON_INTERFACE
+polyhedron1_SOURCES = polyhedron1.ml
+polyhedron1_opt_SOURCES = polyhedron1.ml
+
+polyhedron1.cmo: ppl_ocaml_test_common.cmo
+polyhedron1.cmx: ppl_ocaml_test_common.cmx
+
+polyhedron1$(EXEEXT): ppl_ocaml_test_common.cmo polyhedron1.cmo ../ppl_ocaml.cma
+	$(OCAMLC_ENV) $(OCAMLC) -o $@ \
+		-cc "$(CXX)" $(OCAMLC_COMPILE_FLAGS) \
+		$(BUILT_PPL_FLAGS) $(OCAMLC_LINK_FLAGS) \
+		ppl_ocaml.cma gmp.cma ppl_ocaml_test_common.cmo polyhedron1.cmo
+
+polyhedron1_opt$(EXEEXT): ppl_ocaml_test_common.cmx polyhedron1.cmx ../ppl_ocaml.cmxa
+	$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ \
+		-cc "$(CXX)" $(OCAMLOPT_COMPILE_FLAGS) \
+		$(BUILT_PPL_FLAGS) $(OCAMLOPT_LINK_FLAGS) \
+		ppl_ocaml.cmxa gmp.cmxa ppl_ocaml_test_common.cmx polyhedron1.cmx
+endif HAS_POLYHEDRON_INTERFACE
 
 nodist_ppl_ocaml_generated_test_SOURCES = ppl_ocaml_generated_test.ml
 
@@ -152,6 +209,12 @@ ppl_ocaml_generated_test.cmx ../ppl_ocaml.cmxa
 		ppl_ocaml.cmxa gmp.cmxa ppl_ocaml_generated_test.cmx
 
 MOSTLYCLEANFILES = \
+ppl_ocaml_test_common.cmi ppl_ocaml_test_common.cmo \
+ppl_ocaml_test_common.cmx ppl_ocaml_test_common.o \
+optimization1.cmi optimization1.cmo optimization1.cmx optimization1.o \
+optimization1 optimization1_opt \
+polyhedron1.cmi polyhedron1.cmo polyhedron1.cmx polyhedron1.o \
+polyhedron1 polyhedron1_opt \
 test1.cmi \
 test1.cmo \
 test1.cmx \
@@ -166,6 +229,9 @@ ppl_ocaml_generated_test \
 ppl_ocaml_generated_test_opt
 
 CLEANFILES = ppl_ocaml_generated_test.ml
+
+../ppl_ocaml.cmi:
+	$(MAKE) $(AM_MAKEFLAGS) -C .. ppl_ocaml.cmi
 
 ../ppl_ocaml.cma:
 	$(MAKE) $(AM_MAKEFLAGS) -C .. ppl_ocaml.cma

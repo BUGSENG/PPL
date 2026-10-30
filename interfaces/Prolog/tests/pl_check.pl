@@ -30,6 +30,9 @@ site: http://bugseng.com/products/ppl/ . */
 % for the polyhedron to be displayed.
 % noisy/1 can be reset by calling make_noisy/0 or make_quiet/0.
 
+% The build selector replaces this default for a partial interface selection.
+legacy_polyhedron_interface(yes). % PPL_TEST_CAPABILITIES
+
 :- dynamic(noisy/1).
 
 % check_all/0
@@ -149,6 +152,19 @@ run_one(numeric_bounds) :-
   set_restore_rounding,
   set_restore_irrational_precision.
 
+run_one(linear_expressions) :-
+   A = '$VAR'(0), B = '$VAR'(1),
+   compare_lin_expressions(2*A + B + 3, A + B + A + 3),
+   compare_lin_expressions(-(A-B), B-A),
+   compare_lin_expressions(2*(A+1), 2*A+2),
+   \+ compare_lin_expressions(A, 2*A),
+   \+ compare_lin_expressions(1, 2),
+   compare_constraint_systems([2*A >= 4, A+B=1], [2 =< A, 2*A+2*B=2]),
+   \+ compare_constraint_systems([A >= 1], [A >= 2]),
+   compare_points(point(2*A+4*B, 2), point(A+2*B)),
+   \+ compare_points(point(A), point(2*A)).
+
+% PPL_BEGIN_POLYHEDRON
 run_one(new_polyhedron_from_dimension) :-
   new_polyhedron_from_dim.
 
@@ -245,12 +261,15 @@ run_one(compare_polyhedra) :-
 run_one(catch_time) :-
    time_out.
 
+% PPL_END_POLYHEDRON
+
 run_one(mip_problem) :-
    mip_problem.
 
 run_one(pip_problem) :-
    pip_problem.
 
+% PPL_BEGIN_POLYHEDRON
 run_one(termination_test) :-
    termination_test.
 
@@ -266,6 +285,8 @@ run_one(large_integers) :-
    ;
      true
    ).
+
+% PPL_END_POLYHEDRON
 
 % Checks the handling of exceptions.
 run_one(handle_exceptions) :-
@@ -350,6 +371,7 @@ set_restore_irrational_precision :-
   ppl_irrational_precision(Restored),
   Restored == Default.
 
+% PPL_BEGIN_POLYHEDRON
 %%%%%%%%%%%%%%%%% New Polyhedron %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Note that throughout the tests, all "new_Polyhedron_from_...(...,P)" calls
@@ -2068,6 +2090,8 @@ time_out(T) :-
   !,
   ppl_delete_Polyhedron(Q).
 
+% PPL_END_POLYHEDRON
+
 %%%%%%%%%%%%%%%%% MIP_Problem tests %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 mip_problem :-
@@ -2091,13 +2115,8 @@ mip_from_cons :-
   ppl_MIP_Problem_objective_function(MIP, Obj),
   compare_lin_expressions(Obj, C),
   ppl_MIP_Problem_optimization_mode(MIP, max),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
-  clean_ppl_new_Polyhedron_from_constraints(c,
-       [A >= -1, B >= 5, C >= 0, C =< 3], Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  compare_constraint_systems(CS, [A >= -1, B >= 5, C >= 0, C =< 3]),
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_MIP_Problem(MIP).
 
 mip_from_mip :-
@@ -2109,13 +2128,9 @@ mip_from_mip :-
   compare_lin_expressions(Obj, C),
   ppl_MIP_Problem_optimization_mode(MIP, max),
   ppl_MIP_Problem_constraints(MIP, CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
   ppl_MIP_Problem_constraints(MIP1, Expect_CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, Expect_CS, Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  compare_constraint_systems(CS, Expect_CS),
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_MIP_Problem(MIP1),
   ppl_delete_MIP_Problem(MIP).
 
@@ -2127,16 +2142,9 @@ mip_swap :-
   ppl_MIP_Problem_swap(MIP, MIP1),
   ppl_MIP_Problem_constraints(MIP, CS),
   ppl_MIP_Problem_constraints(MIP1, CS1),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS1, PH1),
-  ppl_Polyhedron_is_universe(PH1),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
-  clean_ppl_new_Polyhedron_from_constraints(c,
-       [A >= -1, B >= 5, C >= 0, C =< 3], Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  CS1 == [],
+  compare_constraint_systems(CS, [A >= -1, B >= 5, C >= 0, C =< 3]),
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(PH1),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_MIP_Problem(MIP1),
   ppl_delete_MIP_Problem(MIP).
 
@@ -2153,17 +2161,12 @@ mip_get :-
 
   clean_ppl_new_MIP_Problem(3, [A >= -1, B >= 5, C >= 0, C =< 3], C, max, MIP),
   ppl_MIP_Problem_constraints(MIP, CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
-  clean_ppl_new_Polyhedron_from_constraints(c,
-       [A >= -1, B >= 5, C >= 0, C =< 3], Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  compare_constraint_systems(CS, [A >= -1, B >= 5, C >= 0, C =< 3]),
   ppl_MIP_Problem_objective_function(MIP, Obj),
   compare_lin_expressions(Obj, C),
   ppl_MIP_Problem_optimization_mode(MIP, Opt),
   Opt = max,
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_MIP_Problem(MIP0),
   ppl_delete_MIP_Problem(MIP1),
   ppl_delete_MIP_Problem(MIP).
@@ -2197,14 +2200,12 @@ mip_clear :-
   ppl_MIP_Problem_space_dimension(MIP, D),
   D == 0,
   ppl_MIP_Problem_constraints(MIP, CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
-  ppl_Polyhedron_is_universe(PH),
+  CS == [],
   ppl_MIP_Problem_objective_function(MIP, Obj),
   compare_lin_expressions(Obj, 0),
   ppl_MIP_Problem_optimization_mode(MIP, Opt),
   Opt == max,
   !,
-  ppl_delete_Polyhedron(PH),
   ppl_delete_MIP_Problem(MIP).
 
 mip_satisfiable :-
@@ -2234,13 +2235,9 @@ mip_add :-
   N == 0,
   D == 1,
   ppl_MIP_Problem_constraints(MIP, CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
   ppl_MIP_Problem_constraints(MIP1, Expect_CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, Expect_CS, Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  compare_constraint_systems(CS, Expect_CS),
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_MIP_Problem(MIP),
   ppl_delete_MIP_Problem(MIP1).
 
@@ -2284,9 +2281,7 @@ mip_eval :-
   ppl_MIP_Problem_optimizing_point(MIP, Point),
   ppl_MIP_Problem_feasible_point(MIP, Point),
   \+ ppl_MIP_Problem_feasible_point(MIP, point(B)),
-  clean_ppl_new_Polyhedron_from_generators(c, [Point], PH),
-  clean_ppl_new_Polyhedron_from_generators(c, [point(5*B+5*C)], Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  compare_points(Point, point(5*B+5*C)),
   \+ ppl_MIP_Problem_optimal_value(MIP, 2, 1),
   ppl_MIP_Problem_optimal_value(MIP, N, D),
   \+ ppl_MIP_Problem_evaluate_objective_function(MIP, Point, 2, 1),
@@ -2295,9 +2290,7 @@ mip_eval :-
   D == D1,
   ppl_MIP_Problem_OK(MIP),
   !,
-  ppl_delete_MIP_Problem(MIP),
-  ppl_delete_Polyhedron(Expect_PH),
-  ppl_delete_Polyhedron(PH).
+  ppl_delete_MIP_Problem(MIP).
 
 %%%%%%%%%%%%%%%%% PIP_Problem tests %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -2322,13 +2315,8 @@ pip_from_cons :-
   ppl_PIP_Problem_space_dimension(PIP, 3),
   ppl_PIP_Problem_parameter_space_dimensions(PIP, [C]),
   ppl_PIP_Problem_constraints(PIP, CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
-  clean_ppl_new_Polyhedron_from_constraints(c,
-       [A >= -1, B >= 5, C >= 0, C =< 3], Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  compare_constraint_systems(CS, [A >= -1, B >= 5, C >= 0, C =< 3]),
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_PIP_Problem(PIP1),
   ppl_delete_PIP_Problem(PIP).
 
@@ -2338,13 +2326,9 @@ pip_from_pip :-
     3, [A >= -1, B >= 5, C >= 0, C =< 3], [C], PIP1),
   clean_ppl_new_PIP_Problem_from_PIP_Problem(PIP1, PIP),
   ppl_PIP_Problem_constraints(PIP, CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
   ppl_PIP_Problem_constraints(PIP1, Expect_CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, Expect_CS, Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  compare_constraint_systems(CS, Expect_CS),
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_PIP_Problem(PIP1),
   ppl_delete_PIP_Problem(PIP).
 
@@ -2356,16 +2340,9 @@ pip_swap :-
   ppl_PIP_Problem_swap(PIP, PIP1),
   ppl_PIP_Problem_constraints(PIP, CS),
   ppl_PIP_Problem_constraints(PIP1, CS1),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS1, PH1),
-  ppl_Polyhedron_is_universe(PH1),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
-  clean_ppl_new_Polyhedron_from_constraints(c,
-       [A >= -1, B >= 5, C >= 0, C =< 3], Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  CS1 == [],
+  compare_constraint_systems(CS, [A >= -1, B >= 5, C >= 0, C =< 3]),
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(PH1),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_PIP_Problem(PIP1),
   ppl_delete_PIP_Problem(PIP).
 
@@ -2409,10 +2386,8 @@ pip_clear :-
   ppl_PIP_Problem_space_dimension(PIP, D),
   D == 0,
   ppl_PIP_Problem_constraints(PIP, CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
-  ppl_Polyhedron_is_universe(PH),
+  CS == [],
   !,
-  ppl_delete_Polyhedron(PH),
   ppl_delete_PIP_Problem(PIP).
 
 pip_satisfiable :-
@@ -2435,13 +2410,9 @@ pip_add :-
   clean_ppl_new_PIP_Problem(
     4, [A >= 0, A =< 3, A + B + C >= 9, B >= 5, C =< 5], [D], PIP1),
   ppl_PIP_Problem_constraints(PIP, CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, CS, PH),
   ppl_PIP_Problem_constraints(PIP1, Expect_CS),
-  clean_ppl_new_Polyhedron_from_constraints(c, Expect_CS, Expect_PH),
-  ppl_Polyhedron_equals_Polyhedron(PH, Expect_PH),
+  compare_constraint_systems(CS, Expect_CS),
   !,
-  ppl_delete_Polyhedron(PH),
-  ppl_delete_Polyhedron(Expect_PH),
   ppl_delete_PIP_Problem(PIP),
   ppl_delete_PIP_Problem(PIP1).
 
@@ -2517,17 +2488,121 @@ pip_solution :-
 % are semantically the same.
 %
 % If we need to compare 2 linear expressions, then this is better
-% than a syntactic check- since we want 1*C equal to C.
+% than a syntactic check, since we want 1*C equal to C.
 
 compare_lin_expressions(LE1, LE2) :-
-  clean_ppl_new_Polyhedron_from_constraints(c, [LE1 = 0], PH1),
-  clean_ppl_new_Polyhedron_from_constraints(c, [LE2 = 0], PH2),
-  ppl_Polyhedron_equals_Polyhedron(PH1, PH2),
-  !,
-  ppl_delete_Polyhedron(PH1),
-  ppl_delete_Polyhedron(PH2).
+  expression_coefficients(LE1, 1, [], Coefficients),
+  expression_coefficients(LE2, 1, [], Coefficients).
 
-%%%%%%%%%%%%%%%% Check C++ <--> Prolog numbers %%%%%%%%%%%%%%%%%%%%%%%
+% Normalize integer affine expressions without any domain interface.  Key -1
+% denotes the constant; nonnegative keys denote variable dimensions.  Unlike
+% comparing zero sets, this distinguishes A from 2*A and 1 from 2.
+expression_coefficients(N, Scale, In, Out) :-
+  integer(N), !,
+  Value is Scale*N,
+  add_expression_coefficient(-1, Value, In, Out).
+expression_coefficients('$VAR'(Dimension), Scale, In, Out) :- !,
+  add_expression_coefficient(Dimension, Scale, In, Out).
+expression_coefficients(A+B, Scale, In, Out) :- !,
+  expression_coefficients(A, Scale, In, Middle),
+  expression_coefficients(B, Scale, Middle, Out).
+expression_coefficients(A-B, Scale, In, Out) :- !,
+  expression_coefficients(A, Scale, In, Middle),
+  Negative is -Scale,
+  expression_coefficients(B, Negative, Middle, Out).
+expression_coefficients(-A, Scale, In, Out) :- !,
+  Negative is -Scale,
+  expression_coefficients(A, Negative, In, Out).
+expression_coefficients(N*A, Scale, In, Out) :-
+  integer(N), !,
+  Product is Scale*N,
+  expression_coefficients(A, Product, In, Out).
+expression_coefficients(A*N, Scale, In, Out) :-
+  integer(N),
+  Product is Scale*N,
+  expression_coefficients(A, Product, In, Out).
+
+add_expression_coefficient(_, 0, Coefficients, Coefficients) :- !.
+add_expression_coefficient(Key, Value, [], [Key-Value]).
+add_expression_coefficient(Key, Value, [Key-Previous|Rest], Out) :- !,
+  Sum is Value+Previous,
+  (Sum =:= 0 -> Out = Rest ; Out = [Key-Sum|Rest]).
+add_expression_coefficient(Key, Value, [Other-Previous|Rest], Out) :-
+  (Key < Other ->
+      Out = [Key-Value,Other-Previous|Rest]
+  ;
+      Out = [Other-Previous|Tail],
+      add_expression_coefficient(Key, Value, Rest, Tail)
+  ).
+
+% Compare primitive constraint rows, ignoring order and duplicate insertions.
+% These getter fixtures retain their input constraints; they do not require
+% general geometric equivalence or redundancy elimination.
+compare_constraint_systems(Left, Right) :-
+  canonical_constraints(Left, L),
+  canonical_constraints(Right, R),
+  same_constraint_rows(L, R),
+  same_constraint_rows(R, L).
+
+canonical_constraints([], []).
+canonical_constraints([Constraint|Constraints], [Row|Rows]) :-
+  constraint_row(Constraint, Row),
+  canonical_constraints(Constraints, Rows).
+
+constraint_row(A >= B, geq-Coefficients) :- !,
+  constraint_coefficients(A, B, Raw),
+  primitive_coefficients(Raw, Coefficients).
+constraint_row(A =< B, geq-Coefficients) :- !,
+  constraint_coefficients(B, A, Raw),
+  primitive_coefficients(Raw, Coefficients).
+constraint_row(A = B, eq-Coefficients) :-
+  constraint_coefficients(A, B, Raw),
+  primitive_coefficients(Raw, Primitive),
+  (Primitive = [_-First|_], First < 0 ->
+      divide_coefficients(Primitive, -1, Coefficients)
+  ;
+      Coefficients = Primitive
+  ).
+
+constraint_coefficients(A, B, Coefficients) :-
+  expression_coefficients(A, 1, [], First),
+  expression_coefficients(B, -1, First, Coefficients).
+
+primitive_coefficients([], []).
+primitive_coefficients([Key-Value|Rest], Primitive) :-
+  coefficient_gcd([Key-Value|Rest], 0, Divisor),
+  divide_coefficients([Key-Value|Rest], Divisor, Primitive).
+
+coefficient_gcd([], GCD, GCD).
+coefficient_gcd([_-Value|Rest], Previous, GCD) :-
+  Absolute is abs(Value),
+  integer_gcd(Previous, Absolute, Next),
+  coefficient_gcd(Rest, Next, GCD).
+integer_gcd(A, 0, A) :- !.
+integer_gcd(A, B, GCD) :-
+  Remainder is A mod B,
+  integer_gcd(B, Remainder, GCD).
+
+divide_coefficients([], _, []).
+divide_coefficients([Key-Value|Rest], Divisor, [Key-Quotient|Tail]) :-
+  Quotient is Value // Divisor,
+  divide_coefficients(Rest, Divisor, Tail).
+
+same_constraint_rows([], _).
+same_constraint_rows([Row|Rows], Other) :-
+  member(Row, Other),
+  same_constraint_rows(Rows, Other).
+
+compare_points(Left, Right) :-
+  point_coordinates(Left, LE1, D1),
+  point_coordinates(Right, LE2, D2),
+  expression_coefficients(LE1, D2, [], Coefficients),
+  expression_coefficients(LE2, D1, [], Coefficients).
+point_coordinates(point(LE), LE, 1).
+point_coordinates(point(LE, Divisor), LE, Divisor).
+
+% PPL_BEGIN_POLYHEDRON
+%%%%%%%%%%%%%%% Check C++ <--> Prolog numbers %%%%%%%%%%%%%%%%%%%%%%%
 
 /*
  This test checks the transfer of large numbers between Prolog and C++.
@@ -2651,6 +2726,8 @@ large_integers_affine_transform_loop(Exp, P, A) :-
   Exp1 is Exp - 1,
   large_integers_affine_transform_loop(Exp1, P, A).
 
+% PPL_END_POLYHEDRON
+
 %%%%%%%%%%%%%%%%% Exceptions %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % exceptions/0 tests both Prolog and C++ exceptions using:
@@ -2671,16 +2748,19 @@ large_integers_affine_transform_loop(Exp, P, A) :-
 % has a wrong exception message, then exceptions/0 will fail.
 
 exceptions :-
+% PPL_BEGIN_POLYHEDRON
    pl_check_prolog_flag(bounded, Y),
    make_vars(3, V),
    exception_prolog(V),
    ((Y == true,\+prolog_system('XSB'))  -> exception_sys_prolog(V) ; true),
    exception_cplusplus(V),
+% PPL_END_POLYHEDRON
+% PPL_NO_POLYHEDRON:   exception_prolog(3, []),
+% PPL_NO_POLYHEDRON:   exception_prolog(13, []),
+% PPL_NO_POLYHEDRON:   exception_prolog(14, []),
    !.
-exceptions :-
-   prolog_system('XSB').
-
 %% TEST: Prolog_unsigned_out_of_range
+% PPL_BEGIN_POLYHEDRON
 exception_yap :-
      I = 21474836470, J = 3, K = 0,
      ppl_new_C_Polyhedron_from_generators(
@@ -2694,9 +2774,12 @@ exception_yap :-
      ppl_delete_Polyhedron(P),
      ppl_delete_Polyhedron(P1).
 
+% PPL_END_POLYHEDRON
+
 % exception_prolog(+N, +V) checks exceptions thrown by the Prolog interface.
 % It does not check those that are dependent on a specific Prolog system.
 
+% PPL_BEGIN_POLYHEDRON
 exception_prolog(V) :-
    exception_prolog1(14, V).
 
@@ -2737,6 +2820,8 @@ exception_prolog(2, _) :-
   must_catch(ppl_new_C_Polyhedron_from_generators([point('$VAR'(-1))], _),
              ppl_invalid_argument).
 
+% PPL_END_POLYHEDRON
+
 %% TEST: timeout_arguments
 exception_prolog(3, _) :-
   must_catch(ppl_set_timeout(-1), ppl_invalid_argument),
@@ -2758,6 +2843,7 @@ exception_prolog(3, _) :-
     true
   ).
 
+% PPL_BEGIN_POLYHEDRON
 %% TEST: not_unsigned_integer
 exception_prolog(4, _) :-
   clean_ppl_new_Polyhedron_from_space_dimension(c, 3, universe, P),
@@ -2887,6 +2973,8 @@ exception_prolog(12, [A, B, C]) :-
   ppl_delete_Polyhedron(P),
   ppl_delete_Polyhedron(Q).
 
+% PPL_END_POLYHEDRON
+
 %% TEST: not_an_mip_problem_handle
 exception_prolog(13, _) :-
   must_catch(ppl_MIP_Problem_space_dimension(_, _N), ppl_invalid_argument),
@@ -2925,6 +3013,7 @@ timeout_range_boundaries :-
   ppl_set_timeout(Maximum),
   ppl_reset_timeout.
 
+% PPL_BEGIN_POLYHEDRON
 % exception_sys_prolog(+N, +V) checks exceptions thrown by Prolog interfaces
 % that are dependent on a specific Prolog system.
 % These are only checked if current_prolog_flag(bounded, true) holds.
@@ -3083,6 +3172,8 @@ exception_cplusplus(10, [A, B, C]) :-
   !,
   ppl_delete_Polyhedron(P).
 
+% PPL_END_POLYHEDRON
+
 % must_catch(+Call) calls Call using catch and checks exception.
 % If expected exception is caught, it succeeds and fails if not.
 
@@ -3149,6 +3240,7 @@ make_var_list(I,Dim,['$VAR'(I)|Var_List]):-
 
 %%%%%%%%%%%% predicate for safely deleting polyhedra on failure %
 
+% PPL_BEGIN_POLYHEDRON
 cleanup_ppl_Polyhedron(_).
 cleanup_ppl_Polyhedron(P) :-
   out(cs, P),
@@ -3165,6 +3257,8 @@ delete_all_ppl_Polyhedra([P|Ps]) :-
   ppl_delete_Polyhedron(P),
   delete_all_ppl_Polyhedra(Ps).
 
+% PPL_END_POLYHEDRON
+
 cleanup_ppl_MIP_Problem(_).
 cleanup_ppl_MIP_Problem(MIP) :-
   out(mip, MIP),
@@ -3175,6 +3269,7 @@ cleanup_ppl_PIP_Problem(PIP) :-
   out(pip, PIP),
   ppl_delete_PIP_Problem(PIP), fail.
 
+% PPL_BEGIN_POLYHEDRON
 out(cs, P):-
   ((noisy(N), N < 2) -> true ;
     ppl_Polyhedron_get_constraints(P, CS),
@@ -3186,6 +3281,8 @@ out(gs, P):-
     ppl_Polyhedron_get_generators(P, GS),
     nl, write(GS), nl
   ).
+
+% PPL_END_POLYHEDRON
 
 out(mip, MIP):-
   ((noisy(N), N < 2) -> true ;
@@ -3241,6 +3338,7 @@ out(large_int, Num, Sign, Add, Exp):-
 
 %%% predicates for ensuring new polyhedra are always deleted on failure %
 
+% PPL_BEGIN_POLYHEDRON
 clean_ppl_new_Polyhedron_from_space_dimension(T, D, Universe_or_Empty, P) :-
   (T = c ->
     ppl_new_C_Polyhedron_from_space_dimension(D, Universe_or_Empty, P)
@@ -3296,6 +3394,8 @@ clean_ppl_new_Polyhedron_from_Polyhedron_with_complexity(C, TQ, Q, TP, P) :-
     )
   ),
   cleanup_ppl_Polyhedron(P).
+
+% PPL_END_POLYHEDRON
 
 clean_ppl_new_MIP_Problem_from_space_dimension(Dim, MIP) :-
   ppl_new_MIP_Problem_from_space_dimension(Dim, MIP),
@@ -3458,10 +3558,32 @@ write_all([Phrase|Phrases]):-
 % The interface predicates are partitioned into related sets called
 % groups and here is a list of the groups.
 
-list_groups( [
+list_groups(Groups) :-
+   all_groups(All),
+   selected_groups(All, Groups).
+
+selected_groups([], []).
+selected_groups([Group|Groups], Selected) :-
+   (legacy_polyhedron_interface(no), polyhedron_group(Group) ->
+       Selected = Rest
+   ;
+       Selected = [Group|Rest]
+   ),
+   selected_groups(Groups, Rest).
+
+polyhedron_group(Group) :-
+   member(Group, [large_integers, new_polyhedron_from_dimension,
+      new_polyhedron_from_polyhedron, new_polyhedron_from_representations,
+      swap_polyhedra, polyhedron_dimension, basic_operators,
+      extrapolation_operators, get_system, revise_dimensions, check_polyhedron,
+      minmax_polyhedron, compare_polyhedra, transform_polyhedron, add_to_system,
+      catch_time, termination_test]).
+
+all_groups( [
    large_integers,
    all_versions_and_banner,
    numeric_bounds,
+   linear_expressions,
    new_polyhedron_from_dimension,
    new_polyhedron_from_polyhedron,
    new_polyhedron_from_representations,
@@ -3498,6 +3620,8 @@ group_predicates(all_versions_and_banner,
    ppl_banner/1
   ]).
 
+group_predicates(linear_expressions, ['integer affine-expression normalization']).
+
 group_predicates(numeric_bounds,
   [ppl_max_space_dimension/1,
    ppl_Coefficient_is_bounded/0,
@@ -3507,6 +3631,7 @@ group_predicates(numeric_bounds,
    ppl_restore_pre_PPL_rounding/0
   ]).
 
+% PPL_BEGIN_POLYHEDRON
 group_predicates(new_polyhedron_from_dimension,
   [ppl_new_C_Polyhedron_from_space_dimension/4,
    ppl_new_NNC_Polyhedron_from_space_dimension/4,
@@ -3638,6 +3763,8 @@ group_predicates(catch_time,
    ppl_reset_timeout/0
   ]).
 
+% PPL_END_POLYHEDRON
+
 group_predicates(mip_problem,
   ['all MIP_Prolog predicates'
   ]).
@@ -3646,9 +3773,12 @@ group_predicates(pip_problem,
   ['all PIP_Prolog predicates'
   ]).
 
+% PPL_BEGIN_POLYHEDRON
 group_predicates(large_integers,
   ['large integer tests '
   ]).
+
+% PPL_END_POLYHEDRON
 
 group_predicates(handle_exceptions,
   'all predicates'' exception handling.'

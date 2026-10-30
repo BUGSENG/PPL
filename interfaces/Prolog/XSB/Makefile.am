@@ -230,7 +230,13 @@ endif !ASSERTIONS_ENABLED
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
 
-check-local: libppl_xsb.la xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq xsb_clpq2.P ../tests/clpq2.pl ../tests/script_clpq2 pl_check_test ppl_prolog_generated_test integer_bounds_test $(CLPQ_TESTS)
+LEGACY_TEST_DRIVER_SOURCE = xsb_pl_check.P
+LEGACY_TEST_DRIVER = xsb_pl_check_selected.P
+include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
+
+check-local: pl_check_test ppl_prolog_generated_test integer_bounds_test $(LEGACY_POLYHEDRON_TESTS)
+
+clpq_test: libppl_xsb.la ppl_xsb.xwam xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  cp -f $(srcdir)/xsb_clpq.P . ; \
 	fi
@@ -245,6 +251,8 @@ check-local: libppl_xsb.la xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq xsb_
 	  rm -f xsb_clpq.P; \
 	fi
 	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
+
+clpq2_test: libppl_xsb.la ppl_xsb.xwam xsb_clpq2.P ../tests/clpq2.pl ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  cp -f $(srcdir)/xsb_clpq2.P . ; \
 	fi
@@ -260,21 +268,15 @@ check-local: libppl_xsb.la xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq xsb_
 	fi
 	diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
-pl_check_test: libppl_xsb.la ppl_xsb.xwam xsb_pl_check.P ../tests/pl_check.pl
-	if [ $(abs_srcdir) != `pwd` ]; then \
-	  cp -f $(srcdir)/xsb_pl_check.P . ; \
-	fi
-	cp -f $(srcdir)/../tests/pl_check.pl .
-	rm -f xsb_pl_check.xwam
+pl_check_test: libppl_xsb.la ppl_xsb.xwam $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
+	cp -f ../tests/pl_check_selected.pl pl_check.pl
+	rm -f $(basename $(LEGACY_TEST_DRIVER)).xwam
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
-		"$(XSB_PROLOG)" xsb_pl_check \
-			>obtained_pchk
+		"$(XSB_PROLOG)" $(basename $(LEGACY_TEST_DRIVER)) \
+			</dev/null >obtained_pchk
 	rm -f pl_check.pl
-	if [ $(abs_srcdir) != `pwd` ]; then \
-	  rm -f xsb_pl_check.P; \
-	fi
-	diff -u --ignore-all-space $(EXPECTED_PCHK) obtained_pchk
+	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 ppl_prolog_generated_test: libppl_xsb.la ppl_xsb.xwam xsb_prolog_generated_test.P ../tests/ppl_prolog_generated_test_main.pl ../tests/expected_pgt
 	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
@@ -305,6 +307,7 @@ integer_bounds_test: $(srcdir)/xsb_integer_bounds.cc $(srcdir)/xsb_cfli.hh Makef
 
 
 CLEANFILES = \
+$(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_xsb.H \
 ppl_xsb.hh \
 ppl_xsb.cc \

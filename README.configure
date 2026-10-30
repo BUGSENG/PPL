@@ -432,6 +432,12 @@ They are generated only when both `Polyhedron' and the input domain are selected
 The Prolog and OCaml quasi-ranking-function operations have the same requirement.
 Termination tests and functions that compute one affine ranking function
 remain available without `Polyhedron'.
+
+The legacy OCaml and Prolog tests select their domain-specific fixtures
+from the configured interfaces.  Common MIP/PIP and basic-object tests still
+run without any numerical-domain instantiation.  The legacy CLP(Q) Prolog
+drivers require the standalone `Polyhedron' interface.
+
 The `ppl_lpsol' demo also requires this instantiation; use
 `--disable-ppl_lpsol' when omitting it.
 

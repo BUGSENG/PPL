@@ -46,6 +46,7 @@ site: http://bugseng.com/products/ppl/ . */
         ppl_reset_timeout/0,
         ppl_set_rounding_for_PPL/0,
         ppl_restore_pre_PPL_rounding/0,
+% PPL_BEGIN_POLYHEDRON
         ppl_new_C_Polyhedron_from_space_dimension/3,
         ppl_new_NNC_Polyhedron_from_space_dimension/3,
         ppl_new_C_Polyhedron_from_C_Polyhedron/2,
@@ -124,8 +125,11 @@ site: http://bugseng.com/products/ppl/ . */
         ppl_Polyhedron_constrains/2,
         ppl_Polyhedron_unconstrain_space_dimension/2,
         ppl_Polyhedron_unconstrain_space_dimensions/2,
-        ppl_termination_test_C_Polyhedron_MS/1,
-        ppl_termination_test_C_Polyhedron_PR/1,
+        ppl_termination_test_MS_C_Polyhedron/1,
+        ppl_termination_test_PR_C_Polyhedron/1,
+        ppl_termination_test_MS_NNC_Polyhedron/1,
+        ppl_termination_test_PR_NNC_Polyhedron/1,
+% PPL_END_POLYHEDRON
         ppl_new_MIP_Problem_from_space_dimension/2,
         ppl_new_MIP_Problem/5,
         ppl_new_MIP_Problem_from_MIP_Problem/2,

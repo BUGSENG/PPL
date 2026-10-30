@@ -295,7 +295,11 @@ EXPECTED_PCHK = $(srcdir)/../tests/expected_pchk_$(COEFFICIENT_MNEMONIC)
 
 endif !ASSERTIONS_ENABLED
 
-check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test swi_unit_tests
+LEGACY_TEST_DRIVER_SOURCE = swi_pl_check.pl
+LEGACY_TEST_DRIVER = swi_pl_check_selected.pl
+include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
+
+check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test swi_unit_tests
 
 .PHONY: swi_unit_tests
 
@@ -309,15 +313,15 @@ swi_unit_tests: swi_test_driver.pl $(SWI_UNIT_TESTS) ppl_pl$(EXEEXT)
 		./ppl_pl -q -f none -s "$(srcdir)/swi_test_driver.pl" \
 		-t '(swi_run_tests -> halt(0); halt(1))' -- "$$@"
 
-pl_check_test: swi_pl_check.pl ../tests/pl_check.pl $(EXPECTED_PCHK)
-	cp -f $(srcdir)/../tests/pl_check.pl .
-	echo "ensure_loaded('$(srcdir)/swi_pl_check'). main." > script_pchk
+pl_check_test: $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
+	cp -f ../tests/pl_check_selected.pl pl_check.pl
+	echo "ensure_loaded('$(LEGACY_TEST_DRIVER)'). main." > script_pchk
 	$(CHECKER) $(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
                 ./ppl_pl < script_pchk
 	rm -f pl_check.pl
-	diff -u --ignore-all-space $(EXPECTED_PCHK) obtained_pchk
+	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
@@ -349,6 +353,7 @@ ppl_prolog_generated_test: swi_prolog_generated_test.pl ../tests/ppl_prolog_gene
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
+$(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_swiprolog.cc
 
 MOSTLYCLEANFILES = \

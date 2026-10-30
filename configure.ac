@@ -1560,6 +1560,15 @@ bool valid = ${instantiation}::valid_instantiation();
   ;;
 esac
 
+# Legacy domain-specific fixtures require their standalone interface.
+case "@${required_instantiations_canonical_names}@" in
+  *@Polyhedron@*) has_polyhedron_interface=yes ;;
+  *) has_polyhedron_interface=no ;;
+esac
+AM_CONDITIONAL(HAS_POLYHEDRON_INTERFACE,
+               test x$has_polyhedron_interface = xyes)
+AC_SUBST(has_polyhedron_interface)
+
 enableval=no
 AC_MSG_CHECKING([whether tests should be run under Valgrind])
 AC_ARG_ENABLE(valgrind-tests,

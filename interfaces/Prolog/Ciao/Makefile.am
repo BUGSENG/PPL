@@ -209,17 +209,15 @@ ppl_ciao.po: libppl_ciao.la ppl_ciao.pl Makefile
 # This is why we make `ciao_clpq' and `ciao_clpq2' depend on `ciao_pl_check':
 # building the latter will build the glue files once and for all;  after
 # that, `ciao_clpq' and `ciao_clpq2' can be built in parallel.
-ciao_pl_check: libppl_ciao.la ppl_ciao.po ciao_pl_check.pl ../tests/pl_check.pl
-	if [ $(abs_srcdir) != `pwd` ]; then \
-	  cp -f $(srcdir)/ciao_pl_check.pl .; \
-	fi
-	cp -f $(srcdir)/../tests/pl_check.pl .
+LEGACY_TEST_DRIVER_SOURCE = ciao_pl_check.pl
+LEGACY_TEST_DRIVER = ciao_pl_check_selected.pl
+include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
+
+ciao_pl_check: libppl_ciao.la ppl_ciao.po $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl
+	cp -f ../tests/pl_check_selected.pl pl_check.pl
 	rm -f $@
-	"$(CIAOC)" -S -o $@ ciao_pl_check.pl
+	"$(CIAOC)" -S -o $@ $(LEGACY_TEST_DRIVER)
 	test -f $@
-	if [ $(abs_srcdir) != `pwd` ]; then \
-	  rm -f ciao_pl_check.pl; \
-	fi
 	rm -f pl_check.pl
 
 ciao_clpq: libppl_ciao.la ppl_ciao.po ciao_clpq.pl ../tests/clpq.pl | ciao_pl_check
@@ -288,15 +286,15 @@ EXPECTED_PCHK = $(srcdir)/../tests/expected_pchk_$(COEFFICIENT_MNEMONIC)
 
 endif !ASSERTIONS_ENABLED
 
-check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test
+check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
 
-pl_check_test: ciao_pl_check$(EXEEXT) libppl_ciao.la $(EXPECTED_PCHK)
+pl_check_test: ciao_pl_check$(EXEEXT) libppl_ciao.la $(LEGACY_EXPECTED_PCHK)
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_ciao.la \
 		./ciao_pl_check \
 			 >obtained_pchk
-	diff -u --ignore-all-space $(EXPECTED_PCHK) obtained_pchk
+	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
@@ -330,6 +328,7 @@ ppl_prolog_generated_test: ciao_prolog_generated_test$(EXEEXT) libppl_ciao.la ..
 endif ENABLE_SHARED
 
 CLEANFILES = \
+$(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_ciao.pl
 
 MOSTLYCLEANFILES = \

@@ -35,6 +35,8 @@ CLPQ_TESTS = $(CLPQ_TESTS_NONSTRICT) $(CLPQ_TESTS_STRICT)
 
 EXTRA_DIST = \
 check_test_bodies.awk check_test_bodies_test \
+select_test_driver.awk check_test_driver_selector legacy_test_driver.am \
+expected_pchk_common expected_pchk_common_int8 \
 clpq.pl script_clpq \
 clpq2.pl script_clpq2 script_clpq2_int8 \
 $(CLPQ_TESTS) \
@@ -54,11 +56,19 @@ expected_clpq_int32_a expected_clpq2_int32_a expected_pchk_int32_a \
 expected_clpq_int64_a expected_clpq2_int64_a expected_pchk_int64_a \
 expected_pgt
 
-check-local: ppl_prolog_generated_test.stamp check-generated-test-bodies
+check-local: ppl_prolog_generated_test.stamp pl_check_selected.pl check-generated-test-bodies check-legacy-test-selector
 
-.PHONY: check-generated-test-bodies
+.PHONY: check-generated-test-bodies check-legacy-test-selector
 check-generated-test-bodies:
 	$(SHELL) $(srcdir)/check_test_bodies_test "$(AWK)" $(srcdir)/check_test_bodies.awk
+
+check-legacy-test-selector:
+	$(SHELL) $(srcdir)/check_test_driver_selector "$(AWK)" $(srcdir)
+
+pl_check_selected.pl: pl_check.pl select_test_driver.awk Makefile
+	$(AWK) -v polyhedron=@has_polyhedron_interface@ \
+	  -f $(srcdir)/select_test_driver.awk $(srcdir)/pl_check.pl >$@.tmp
+	mv -f $@.tmp $@
 
 interface_generator_dependencies = \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
@@ -84,6 +94,7 @@ ppl_prolog_generated_test.stamp: $(interface_generator_dependencies)
 	echo timestamp >$@
 
 CLEANFILES = \
+pl_check_selected.pl pl_check_selected.pl.tmp \
 @required_instantiations_prolog_generated_test_sources@ \
 ppl_prolog_generated_test.stamp \
 ppl_prolog_generated_test_main.pl

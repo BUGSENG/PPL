@@ -244,17 +244,21 @@ EXPECTED_PCHK = $(srcdir)/../tests/expected_pchk_$(COEFFICIENT_MNEMONIC)
 
 endif !ASSERTIONS_ENABLED
 
-check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test
+LEGACY_TEST_DRIVER_SOURCE = gnu_pl_check.pl
+LEGACY_TEST_DRIVER = gnu_pl_check_selected.pl
+include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
 
-pl_check_test: gnu_pl_check.pl ../tests/pl_check.pl $(EXPECTED_PCHK)
-	echo "['$(srcdir)/../tests/pl_check.pl', '$(srcdir)/gnu_pl_check.pl']." \
+check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
+
+pl_check_test: $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
+	echo "['../tests/pl_check_selected.pl', '$(LEGACY_TEST_DRIVER)']." \
 		>script_pchk
 	echo "main." >>script_pchk
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_gprolog.la \
 		./ppl_gprolog <script_pchk
-	diff -u --ignore-all-space $(EXPECTED_PCHK) obtained_pchk
+	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
@@ -294,6 +298,7 @@ ppl_prolog_generated_test: gnu_prolog_generated_test.pl  ../tests/ppl_prolog_gen
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
+$(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_gprolog.pl
 
 MOSTLYCLEANFILES = \

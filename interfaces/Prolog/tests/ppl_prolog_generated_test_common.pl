@@ -19,6 +19,18 @@
 % For the most up-to-date information see the Parma Polyhedra Library
 % site: http://bugseng.com/products/ppl/ .
 
+% GNU Prolog needs these declarations before the first fixture clause.
+:- discontiguous(ppl_build_test_data/4).
+:- discontiguous(ppl_dimension_test_data/3).
+:- discontiguous(ppl_relation_test_data/4).
+:- discontiguous(ppl_property_test_data/4).
+:- discontiguous(ppl_bounds_test_data/5).
+:- discontiguous(ppl_maxmin_test_data/10).
+:- discontiguous(ppl_frequency_test_data/9).
+:- discontiguous(ppl_constrains_test_data/3).
+:- dynamic(all_class_dependent_predicates/1).
+:- discontiguous(all_class_dependent_predicates/1).
+
 :- dynamic(noisy/1).
 
 % check_noisy
@@ -308,17 +320,6 @@ choose_2_tests(TEST_DATA1, TEST_DATA2, Dim) :-
    ),
    ppl_dimension_test_data(TEST_DATA1, space_dimension, Dim),
    ppl_dimension_test_data(TEST_DATA2, space_dimension, Dim).
-
-:- discontiguous(ppl_build_test_data/4).
-:- discontiguous(ppl_dimension_test_data/3).
-:- discontiguous(ppl_relation_test_data/4).
-:- discontiguous(ppl_property_test_data/4).
-:- discontiguous(ppl_bounds_test_data/5).
-:- discontiguous(ppl_maxmin_test_data/10).
-:- discontiguous(ppl_frequency_test_data/9).
-:- discontiguous(ppl_constrains_test_data/3).
-:- dynamic(all_class_dependent_predicates/1).
-:- discontiguous(all_class_dependent_predicates/1).
 
 ppl_initial_test_system(constraint, universe).
 ppl_initial_test_system(congruence, universe).

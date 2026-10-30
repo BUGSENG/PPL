@@ -296,17 +296,21 @@ EXPECTED_PCHK = $(srcdir)/../tests/expected_pchk_$(COEFFICIENT_MNEMONIC)
 
 endif !ASSERTIONS_ENABLED
 
-check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test
+LEGACY_TEST_DRIVER_SOURCE = sp_pl_check.pl
+LEGACY_TEST_DRIVER = sp_pl_check_selected.pl
+include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
 
-pl_check_test: ppl_sicstus ppl_sicstus.pl sp_pl_check.pl ../tests/pl_check.pl $(EXPECTED_PCHK)
-	cp -f $(srcdir)/../tests/pl_check.pl .
+check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
+
+pl_check_test: ppl_sicstus ppl_sicstus.pl $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
+	cp -f ../tests/pl_check_selected.pl pl_check.pl
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
-		./ppl_sicstus -l $(srcdir)/sp_pl_check.pl \
+		./ppl_sicstus -l $(LEGACY_TEST_DRIVER) \
         --goal "main."  \
 			>obtained_pchk
 	rm -f pl_check.pl
-	diff -u --ignore-all-space $(EXPECTED_PCHK) obtained_pchk
+	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
@@ -344,6 +348,7 @@ ppl_prolog_generated_test: ppl_sicstus ppl_sicstus.pl sp_prolog_generated_test.p
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
+$(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_sicstus_sd.cc \
 ppl_sicstus_static_glue.c ppl_sicstus_static_glue.h \
 ppl_sicstus_shared_glue.c ppl_sicstus_shared_glue.h

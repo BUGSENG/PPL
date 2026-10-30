@@ -200,16 +200,22 @@ EXPECTED_PCHK = $(srcdir)/../tests/expected_pchk_$(COEFFICIENT_MNEMONIC)
 
 endif !ASSERTIONS_ENABLED
 
-check-local: pl_check_test clpq_test clpq2_test ppl_prolog_generated_test
+LEGACY_TEST_DRIVER_SOURCE = yap_pl_check.pl
+LEGACY_TEST_DRIVER = yap_pl_check_selected.pl
+include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
 
-pl_check_test: yap_pl_check.pl ppl_yap.pl ../tests/pl_check.pl $(EXPECTED_PCHK)
+check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
+
+pl_check_test: $(LEGACY_TEST_DRIVER) ppl_yap.pl ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
+	cp -f ../tests/pl_check_selected.pl pl_check.pl
 	echo "main." >script_pchk
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen ppl_yap.la \
-		$(YAP_PROLOG) -l $(srcdir)/yap_pl_check.pl \
+		$(YAP_PROLOG) -l $(LEGACY_TEST_DRIVER) \
 			<script_pchk >obtained_pchk
-	diff -u --ignore-all-space $(EXPECTED_PCHK) obtained_pchk
+	rm -f pl_check.pl
+	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
@@ -258,6 +264,7 @@ ppl_prolog_generated_test: yap_prolog_generated_test.pl ppl_yap.pl  ../tests/exp
 endif ENABLE_SHARED
 
 CLEANFILES = \
+$(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_yap.cc
 
 MOSTLYCLEANFILES = \
