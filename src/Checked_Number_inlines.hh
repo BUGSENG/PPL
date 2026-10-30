@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <sstream>
 #include <memory>
 #include <new>
+#include <cstring>
 
 namespace Parma_Polyhedra_Library {
 
@@ -75,6 +76,15 @@ template <typename T, typename Policy>
 inline
 Checked_Number<T, Policy>::Checked_Number()
  : v(0) {
+}
+
+/*! @satisfies PPL-SPEC-000578 */
+template <typename T, typename Policy>
+inline
+Checked_Number<T, Policy>
+::Checked_Number(Representation_Tag, const T& source)
+  requires std::is_floating_point_v<T> {
+  std::memcpy(&v, &source, sizeof(T));
 }
 
 template <typename T, typename Policy>
@@ -273,6 +283,15 @@ struct Checked_Number_Construct {
 /*! \brief Provides exact-type access to private complete-wrapper construction. */
 template <typename T, typename Policy>
 struct Checked_Number_Construct<Checked_Number<T, Policy>> {
+  /*! \brief Returns a directly constructed admitted floating representation.
+      @satisfies PPL-SPEC-000578 */
+  static Checked_Number<T, Policy>
+  from_representation(const T& source)
+    requires std::is_floating_point_v<T> {
+    return Checked_Number<T, Policy>(
+      typename Checked_Number<T, Policy>::Representation_Tag{}, source);
+  }
+
   /*! \brief Placement-constructs the exact complete checked destination.
 
     \param to   Suitably aligned storage with no live destination wrapper.

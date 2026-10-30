@@ -128,7 +128,13 @@ PPL_SPECIALIZE_LIMITS_INT(unsigned long long)
     PPL_CHECKED_LIMITS_FACTORY(denorm_min, numeric_limits<PPL_U(T)>::denorm_min()) \
     PPL_CHECKED_LIMITS_FACTORY(infinity, numeric_limits<PPL_U(T)>::infinity()) \
     PPL_CHECKED_LIMITS_FACTORY(quiet_NaN, numeric_limits<PPL_U(T)>::quiet_NaN()) \
-    PPL_CHECKED_LIMITS_FACTORY(signaling_NaN, numeric_limits<PPL_U(T)>::signaling_NaN()) \
+    /*! @satisfies PPL-SPEC-000578 Preserves the native signaling payload. */ \
+    static Type                                                        \
+    signaling_NaN() {                                                   \
+      static constexpr PPL_U(T) native                                  \
+        = numeric_limits<PPL_U(T)>::signaling_NaN();                     \
+      return Checked_Number_Construct<Type>::from_representation(native); \
+    }                                                                  \
 };
 
 #if PPL_SUPPORTED_FLOAT

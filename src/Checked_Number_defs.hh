@@ -566,6 +566,13 @@ private:
   friend struct Checked_Number_Construct<Checked_Number<T, Policy>>;
   struct Construct_Tag {};
 
+  struct Representation_Tag {};
+
+  /*! \brief Copies an admitted floating representation without arithmetic.
+      @satisfies PPL-SPEC-000578 */
+  Checked_Number(Representation_Tag, const T& source)
+    requires std::is_floating_point_v<T>;
+
   /*! \brief Initializes owned scalar storage and converts without a handler.
 
     The source \p x is a live admitted source or a typed special marker.

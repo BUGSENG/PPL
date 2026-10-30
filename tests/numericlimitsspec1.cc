@@ -193,7 +193,7 @@ same_finite(F actual, F expected) {
 
 template <typename F>
 bool
-signaling_kind(F value, bool expected) {
+signaling_kind(const volatile F& value, bool expected) {
   std::fenv_t environment;
   if (std::feholdexcept(&environment) != 0) {
     return false;
