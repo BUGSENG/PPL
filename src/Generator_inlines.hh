@@ -522,16 +522,16 @@ Generator::ascii_load(std::istream& s) {
   if (!(s >> str2)) {
     return false;
   }
+  // The serialized expression already has its complete coefficient storage.
+  // Reinterpret the epsilon column without adding or removing coefficients.
   if (str2 == "(C)") {
     if (is_not_necessarily_closed()) {
-      // TODO: Avoid using the mark_as_*() methods if possible.
       mark_as_necessarily_closed();
     }
   }
   else {
     if (str2 == "(NNC)") {
       if (is_necessarily_closed()) {
-        // TODO: Avoid using the mark_as_*() methods if possible.
         mark_as_not_necessarily_closed();
       }
     }
