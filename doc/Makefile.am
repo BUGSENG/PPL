@@ -866,7 +866,8 @@ install-txt:
 	for file in $(srcdir)/*.txt $(srcdir)/README.doc; do \
 	  $(INSTALL_DATA) $$file $(DESTDIR)$(txtdir)/`basename $$file`; \
 	done
-	for file in BUGS COPYING CREDITS ChangeLog NEWS README README.configure TODO ; do \
+	for file in BUGS COPYING CREDITS ChangeLog NEWS README README.configure \
+	    README.packaging TODO ; do \
 	  $(INSTALL_DATA) $(srcdir)/../$$file $(DESTDIR)$(txtdir)/$$file; \
 	done
 
@@ -875,7 +876,8 @@ installdirs-txt:
 
 uninstall-txt:
 	rm -f $(DESTDIR)$(txtdir)/*.txt $(DESTDIR)$(txtdir)/README.doc
-	for file in BUGS COPYING CREDITS ChangeLog NEWS README README.configure TODO ; do \
+	for file in BUGS COPYING CREDITS ChangeLog NEWS README README.configure \
+	    README.packaging TODO ; do \
 	  rm -f $(DESTDIR)$(txtdir)/$$file; \
 	done
 
@@ -1728,6 +1730,7 @@ $(BIBLIOGRAPHIES) \
 $(DIST_DOCS) \
 $(DOX_FILES) \
 README.doc \
+downstream-patches.txt \
 bugseng_logo.pdf \
 devref-language-interface.tex \
 devref.tex \

@@ -19,6 +19,12 @@ o  GMP version 6.3.0 or later is now required.
 
 o  Alpha-specific platform support has been removed.
 
+o  Retired the obsolete in-tree Debian and Fedora packaging recipes.
+   README.packaging now documents upstream build, staging, multiarch and
+   testing behavior for packagers; doc/downstream-patches.txt records a
+   dated review of current downstream patches and remaining upstream work.
+   Package recipes remain in the distributions' canonical repositories.
+
 o  Prolog predicates returning sets of affine ranking or quasi-ranking
    functions are now generated only when the Polyhedron instantiation is
    selected, so their output handles can be inspected and released.

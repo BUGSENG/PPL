@@ -63,6 +63,7 @@ The Parma Polyhedra Library is:
 See the file COPYING for licensing information.
 See the file INSTALL for generic build and installation instructions.
 See the file README.configure for more specific configuration instructions.
+See the file README.packaging for downstream packaging guidance and patch review.
 See the file NEWS for recent project news.
 See the file BUGS for known bugs and how to report new ones.
 See the file CREDITS for a list of people, projects and organizations

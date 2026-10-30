@@ -31,7 +31,6 @@ libtool
 ppl-config.h
 ppl-config.h.in
 ppl.lsm
-ppl.spec
 stamp-h
 stamp-h.in
 stamp-h1

@@ -55,6 +55,8 @@ summary of all the available configuration options, run the command
 
 The PPL-specific aspects of the configuration, compilation and
 installation process are discussed in the following sections.
+Distribution packagers should also read README.packaging for explicit
+interface selection, staged installation, testing and ABI transition guidance.
 
 Browsable requirements are built automatically when StrictDoc version 0.30.3
 or later is available.  Configure searches PATH; to use an executable outside

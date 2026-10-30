@@ -75,6 +75,7 @@ ChangeLog_2001-2008 \
 README.arm \
 README.configure \
 README.gmp-relocation \
+README.packaging \
 README.solaris \
 patches/gmp-6.3.0-relocation.patch \
 STANDARDS \

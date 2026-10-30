@@ -1,0 +1,263 @@
+Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+See below for the copying conditions.
+
+
+Packaging the Parma Polyhedra Library
+====================================
+
+This guide covers the development version leading to PPL 1.3.  It describes
+upstream build and installation behavior; package names, dependency syntax,
+subpackage divisions and distribution policy belong in downstream recipes.
+See README.configure for the complete configuration instructions and NEWS
+for source and binary compatibility changes.
+
+The old debian/ and fedora/ recipe copies have been retired.  They targeted
+PPL 0.9 and 0.10.2, respectively, and no longer described the build layout.
+Use the canonical downstream repositories linked below.  A dated review of
+patches and recipe workarounds is in doc/downstream-patches.txt.  Reassess
+those findings against the exact upstream and downstream revisions in use.
+
+
+1. Source, toolchain and dependencies
+------------------------------------
+
+Use an upstream release archive made with `make dist' for a distribution
+release.  It contains generated configure and Makefile.in files.  A Git
+checkout needs the bootstrap tools and procedure in README.configure;
+`autoreconf -fi' regenerates the Autoconf, Automake and Libtool files.
+Record the source checksum, downstream changes and build configuration.
+Do not require downloads during configuration, compilation or tests.
+
+The current library requires a C17 (also called C18) compiler and a C++20
+compiler.  Configure checks the language modes and floating-point controls.
+Old recipes forcing C++03, C++11 or C++14 are unsuitable for this version.
+Use matching C/C++ toolchains and the distribution's normal ABI settings.
+
+GMP 6.3.0 or later, including its C++ interface, is required.  Stock GMP is
+supported.  The integer relocation extension described in
+README.gmp-relocation is optional; it is not a packaging prerequisite.
+GMP headers and libraries must describe the same configuration, and its
+C++ ABI must be compatible with the PPL compiler.  When cross-compiling,
+configure cannot run the GMP library-version probe; the builder must check
+the target installation.  Exception support in GMP is needed for the
+out-of-memory handling tests described in README.configure.
+
+Foreign language bindings and demonstration programs add their own build
+and runtime dependencies.  Select them explicitly instead of letting the
+runtimes installed on the build host determine the package contents.
+Documentation regeneration uses a separate toolchain: see doc/README.doc
+for Doxygen, Graphviz, TeX and related requirements.  StrictDoc is optional
+for browsable requirements; README.configure describes its selection.
+
+
+2. Choose the package contents explicitly
+----------------------------------------
+
+For example, an out-of-tree build of the C++ and C libraries can use:
+
+  mkdir build
+  cd build
+  ../configure --prefix=/usr \
+    --enable-interfaces='c cxx' --enable-check=quick \
+    --disable-documentation --without-strictdoc \
+    --disable-ppl_lpsol --disable-ppl_lcdd --disable-ppl_pips
+  make -j4
+  make check
+
+Set CC, CXX, CPPFLAGS, CFLAGS, CXXFLAGS and LDFLAGS through the usual
+configure interface to carry distribution optimization, hardening and
+reproducibility flags.  Preserve the floating-point semantics selected by
+configure.  Options such as -ffast-math can invalidate the required rounding
+and exception behavior.  Test LTO and hardening on the actual target rather
+than inheriting old compiler-specific workarounds from PPL 1.2 recipes.
+
+Choose --enable-shared/--disable-shared and --enable-static/--disable-static
+according to policy.  The example does not choose an assertion or thread
+safety policy; see README.configure for those independent choices.
+
+--enable-interfaces accepts the binding names documented by configure
+--help.  For instance, add swi_prolog only when that binding is intended
+and its runtime is a declared dependency.  Select interface instantiations
+with --enable-instantiations when a reduced foreign API is wanted.  This
+controls generated bindings, not the domains in the C++ library.  Record
+both selections so downstream users know which constructors and operations
+are available.  An omitted instantiation is not a runtime feature probe.
+
+The normal system library uses GMP coefficients.  Alternative coefficient
+configurations affect the public ABI; do not install incompatible variants
+under the same library and header identities.  Do not assume that a local
+configuration of one binding is compatible with every other PPL package.
+
+
+3. Staging, multiarch and documentation
+---------------------------------------
+
+Configure the final installation prefix, not the packaging staging path:
+
+  make DESTDIR="$stage" install
+
+Here $stage is an absolute directory owned by the package build.  Choose
+the final prefix for the target platform; /usr in the example is a Linux
+distribution convention, whereas macOS packages normally use another prefix.
+Use --libdir and --includedir for the distribution's library and header layout,
+for example a target triplet directory.  DESTDIR is prepended at install
+time and must not be embedded in installed runtime paths or discovery data.
+Check the resulting file manifest before splitting packages.
+
+The generated public headers ppl.hh and ppl_c.h contain configuration and
+architecture-dependent definitions.  Do not assume that headers from two
+architectures or coefficient configurations are byte-identical.  A
+multiarch include directory, or a downstream-maintained dispatch header,
+can avoid collisions.  Any dispatch must cover that distribution's actual
+supported targets.  The retired Fedora wrappers' historical architecture
+list is not a supported-target list for PPL 1.3.
+
+Split runtime libraries, development headers, selected bindings and manuals
+according to downstream policy.  Libtool .la files and static archives may
+be removed by that policy, but run the current C++ installcheck before
+removing libppl.la: it uses that file to locate the installed library.
+RPATH policy and loader paths also need checking in the final package.
+
+--disable-documentation suppresses automatic documentation generation.
+It does NOT guarantee a documentation-free install: doc/Makefile.am has
+unconditional documentation install hooks, which can install prebuilt
+manuals present in a release archive.  With generation disabled, absent
+manuals are skipped.  Inspect both release-archive and Git builds; account
+for existing manuals when producing architecture-only packages.  This
+behavior is a known upstream packaging issue, not a reason to silently
+rename or discard files without checking the final manifest.
+
+Do not infer reproducibility from --disable-documentation alone.  Existing
+file-input gzip rules do not suppress the input name and timestamp; HTML
+archives additionally need an audit of tar ordering and metadata.  The
+patch census records the remaining work.  Compare independently built
+artifacts under the distribution's reproducible-build environment.
+
+
+4. Test the build and the installed interface
+--------------------------------------------
+
+--enable-check=quick selects a reduced set of numeric instantiations in the
+C++ regression suites.  --enable-check=thorough selects the broader set.
+Foreign-interface tests and demonstration tests are not reduced by that
+switch.  The Git tree defaults to thorough; make dist changes the release
+archive default to quick.  Set the option explicitly and report it with
+test results.  Measure current runtimes instead of relying on historical
+comments in PPL 1.2 recipes.
+
+Run make check for the selected configuration and enforce its exit status.
+Keep test-suite.log and failed-test logs.  A blanket `make check || true'
+hides regressions.  Report any target-specific omission with its exact test,
+configuration, failure and tracking issue; several downstream omissions
+still need reproduction against the current tree.
+
+When the cxx interface is selected, upstream also provides staged tests:
+
+  make DESTDIR="$stage" install
+  make DESTDIR="$stage" installcheck
+
+These compile and run external C++ clients against the staged public header
+and library, including manual-initialization variants.  They cover public
+operations across several domains.  They currently require libppl.la and
+are not a substitute for the numerical regression suites.  Add an installed
+consumer check for each other binding shipped by the distribution: the
+upstream installcheck does not currently cover C or the foreign runtimes.
+
+Check the installed headers, SONAMEs, dependency closure and a small external
+application in addition to in-build-tree tests.  Test package splitting and
+loader paths after installation.  A native test on one architecture does
+not settle a historical PPC64, 32-bit, Windows or LTO failure.
+
+For cross builds, distinguish build tools from target programs and provide
+--build/--host and the target GMP paths.  Do not try to execute a target
+ppl-config on the build host.  Cross compilation cannot establish runtime
+floating-point or binding behavior; run those checks on the target or an
+appropriate emulator and record what could not be tested.
+
+
+5. Discovery and the 1.3 transition
+-----------------------------------
+
+The installed ppl-config executable reports the configured installation:
+
+  ppl-config --version --coefficients --includedir --libdir
+  ppl-config --interface=C++ --application --cppflags --cxxflags --ldflags
+  ppl-config --interface=C --application --cppflags --cflags --ldflags
+
+It links the PPL library and is a target executable.  --prefix and
+--exec-prefix can override directory expansion, but arbitrary configured
+flag strings are not fully relocated by those options.  Conda-forge carries
+additional flag-token expansion and prefix rewriting; see the census.
+Inspect emitted flags for build or staging paths.  Upstream currently
+provides neither pkg-config .pc files nor CMake imported targets.
+
+The development branch declares a core libtool ABI change from 14 to 15
+and a C interface ABI change from 4 to 6.  Do not treat 1.3 as a drop-in
+binary replacement for 1.2.  NEWS also describes intentional C API
+constructor, getter and ownership changes and the Java drop_disjunct return
+type change.  Rebuild reverse dependencies and bindings, check public API
+migration, and update runtime dependency names according to local policy.
+The C++20 and GMP 6.3.0 minimums can require coordinated toolchain updates.
+
+
+6. Canonical downstream recipes and feedback
+--------------------------------------------
+
+Debian Science: https://salsa.debian.org/science-team/ppl
+Fedora: https://src.fedoraproject.org/rpms/ppl
+openSUSE: https://build.opensuse.org/package/show/openSUSE:Factory/ppl
+Arch: https://gitlab.archlinux.org/archlinux/packaging/packages/ppl
+Gentoo: https://gitweb.gentoo.org/repo/gentoo.git/tree/dev-libs/ppl
+Nixpkgs: https://github.com/NixOS/nixpkgs/tree/master/pkgs/by-name/pp/ppl
+Guix: https://codeberg.org/guix/guix/src/branch/master/gnu/packages/maths.scm
+Void: https://github.com/void-linux/void-packages/tree/master/srcpkgs/ppl
+OpenMandriva: https://github.com/OpenMandrivaAssociation/ppl
+FreeBSD: https://cgit.freebsd.org/ports/tree/devel/ppl
+pkgsrc: https://github.com/NetBSD/pkgsrc/tree/trunk/math/ppl
+Homebrew: https://github.com/Homebrew/homebrew-core/blob/master/Formula/p/ppl.rb
+MacPorts: https://github.com/macports/macports-ports/tree/master/devel/ppl
+MSYS2: https://github.com/msys2/MINGW-packages/tree/master/mingw-w64-ppl
+Conda-forge: https://github.com/conda-forge/ppl-feedstock
+Spack: https://github.com/spack/spack-packages/tree/develop/repos/spack_repo/builtin/packages/ppl
+
+These links identify package sources, not a promise of availability for
+every release or architecture.  Ubuntu also distributes PPL based on Debian
+packaging; check its source version and any Ubuntu changes separately.
+
+Send reusable build, installation and test fixes upstream with the compiler,
+architecture, dependencies, configure command, failing logs and a minimal
+reproducer.  Keep package naming and policy changes with the distribution.
+Maintain additional package formats in their canonical registries; adding
+another untested recipe copy here would recreate the maintenance problem.
+
+
+--------
+
+Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
+This document describes the Parma Polyhedra Library (PPL).
+
+Permission is granted to copy, distribute and/or modify this document
+under the terms of the GNU Free Documentation License, Version 1.2
+or any later version published by the Free Software Foundation;
+with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+The license is included, in various formats, in the `doc' subdirectory
+of each distribution of the PPL in files named `fdl.*'.
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.  The license is included, in various
+formats, in the `doc' subdirectory of each distribution of the PPL in
+files named `agpl.*'.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+If you have not received a copy of one or both the above mentioned
+licenses along with the PPL, write to the Free Software Foundation,
+Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ .

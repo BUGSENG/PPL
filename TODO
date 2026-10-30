@@ -17,8 +17,15 @@ the current implementation, requirements and tests before starting work.
 - Review and document the guarantees and remaining restrictions of
   --enable-thread-safe; extend concurrency tests where coverage is missing.
 - Modify the Makefile.am's to extend silent mode to our own rules.
-- Refresh the in-tree Debian recipe for the current build layout before
-  deciding whether to package demo input files.
+- Follow up the downstream patch census in doc/downstream-patches.txt:
+  make documentation compression reproducible and audit HTML tar metadata;
+  make prebuilt-manual installation explicit for architecture-only builds;
+  replace the CPU-dependent C watchdog test budget and reproduce reported
+  test/link failures on the affected downstream targets.
+- Improve ppl-config flag-token expansion and provide tested pkg-config
+  metadata for C/C++, including static dependencies and cross builds;
+  extend installed-consumer checks beyond C++ and remove their dependence
+  on libppl.la.  See README.packaging for the current limitations.
 - Establish the minimum supported XSB version and validate whether the
   CLP(Q) arithmetic wrapper is still needed at that version.
 - Validate SICStus loader ordering with the oldest supported version
