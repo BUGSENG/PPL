@@ -27,262 +27,323 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+using Parma_Polyhedra_Library::Implementation::Test_DB_Row::Throwing_Number;
+
 template <typename T>
-bool repeated_growth() {
+bool
+repeated_growth() {
   using Number = Checked_Number<T, Extended_Number_Policy>;
   DB_Matrix<Number> matrix(0);
   dimension_type old_size = 0;
   for (dimension_type size : {1U, 2U, 3U, 4U, 7U, 8U, 17U, 33U}) {
     matrix.grow(size);
-    if (!matrix.OK() || matrix.num_rows() != size)
+    if (!matrix.OK() || matrix.num_rows() != size) {
       return false;
-    for (dimension_type i = 0; i < size; ++i)
+    }
+    for (dimension_type i = 0; i < size; ++i) {
       for (dimension_type j = 0; j < size; ++j) {
         if (i < old_size && j < old_size) {
-          if (matrix[i][j] != static_cast<int>(i*3+j))
+          if (matrix[i][j] != static_cast<int>(i * 3 + j)) {
             return false;
-        }
-        else {
-          if (!is_plus_infinity(matrix[i][j]))
+          }
+        } else {
+          if (!is_plus_infinity(matrix[i][j])) {
             return false;
-          assign_r(matrix[i][j], static_cast<int>(i*3+j), ROUND_NOT_NEEDED);
+          }
+          assign_r(matrix[i][j], static_cast<int>(i * 3 + j),
+                   ROUND_NOT_NEEDED);
         }
       }
+    }
     old_size = size;
   }
   matrix.grow(old_size);
   return matrix.OK();
 }
 
-/*! @verifies PPL-SPEC-000751 Checks exact upper-left cells and newly infinite coordinates across numeric representations.
+/*! @verifies PPL-SPEC-000751 Checks exact upper-left cells and newly infinite
+   coordinates across numeric representations.
     @verifies PPL-SPEC-000752
     @verifies PPL-SPEC-000759
 */
-bool growth_values() {
-  bool result = repeated_growth<mpq_class>() && repeated_growth<mpz_class>()
-    && repeated_growth<int>();
+bool
+growth_values() {
+  bool result = repeated_growth<mpq_class>() &&
+                repeated_growth<mpz_class>() && repeated_growth<int>();
 #if PPL_SUPPORTED_DOUBLE
   result = result && repeated_growth<double>();
 #endif // PPL_SUPPORTED_DOUBLE
   return result;
 }
 
-bool allocation_failures(const dimension_type old_size,
-                         const dimension_type new_size,
-                         const bool reserve_rows,
-                         const bool no_copy,
-                         const unsigned min_failures,
-                         const bool empty_constructor = false) {
+bool
+allocation_failures(const dimension_type old_size,
+                    const dimension_type new_size, const bool reserve_rows,
+                    const bool no_copy, const unsigned min_failures,
+                    const bool empty_constructor = false) {
   using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
   using Matrix = DB_Matrix<Number>;
   bool reached_success = false;
   unsigned failed = 0;
   for (long step = 0; step < 100; ++step) {
-    Matrix matrix(reserve_rows
-                  ? (empty_constructor ? Matrix(0) : Matrix())
-                  : Matrix(old_size));
-    if (reserve_rows)
+    Matrix matrix(reserve_rows ? (empty_constructor ? Matrix(0) : Matrix())
+                               : Matrix(old_size));
+    if (reserve_rows) {
       matrix.grow(old_size);
-    for (dimension_type i = 0; i < old_size; ++i)
-      for (dimension_type j = 0; j < old_size; ++j)
-        assign_r(matrix[i][j], static_cast<int>(i*3+j), ROUND_NOT_NEEDED);
+    }
+    for (dimension_type i = 0; i < old_size; ++i) {
+      for (dimension_type j = 0; j < old_size; ++j) {
+        assign_r(matrix[i][j], static_cast<int>(i * 3 + j), ROUND_NOT_NEEDED);
+      }
+    }
     const long before = Test_Allocation::outstanding;
     bool caught = false;
     Test_Allocation::countdown = step;
     try {
-      if (no_copy)
+      if (no_copy) {
         matrix.resize_no_copy(new_size);
-      else
+      } else {
         matrix.grow(new_size);
+      }
+    } catch (const std::bad_alloc&) {
+      caught = true;
     }
-    catch (const std::bad_alloc&) { caught = true; }
     Test_Allocation::countdown = -1;
     if (!caught) {
       reached_success = matrix.OK() && matrix.num_rows() == new_size;
       break;
     }
     ++failed;
-    if (!matrix.OK() || matrix.num_rows() != old_size
-        || Test_Allocation::outstanding != before)
+    if (!matrix.OK() || matrix.num_rows() != old_size ||
+        Test_Allocation::outstanding != before) {
       return false;
-    for (dimension_type i = 0; i < old_size; ++i)
-      for (dimension_type j = 0; j < old_size; ++j)
-        if (matrix[i][j] != static_cast<int>(i*3+j))
+    }
+    for (dimension_type i = 0; i < old_size; ++i) {
+      for (dimension_type j = 0; j < old_size; ++j) {
+        if (matrix[i][j] != static_cast<int>(i * 3 + j)) {
           return false;
-    if (no_copy)
+        }
+      }
+    }
+    if (no_copy) {
       matrix.resize_no_copy(new_size);
-    else
+    } else {
       matrix.grow(new_size);
-    if (!matrix.OK() || matrix.num_rows() != new_size)
+    }
+    if (!matrix.OK() || matrix.num_rows() != new_size) {
       return false;
+    }
   }
   return reached_success && failed >= min_failures;
 }
 
-/*! @verifies PPL-SPEC-000759 Checks rollback, allocation balance and retry while row-container capacity is retained.
+/*! @verifies PPL-SPEC-000759 Checks rollback, allocation balance and retry
+   while row-container capacity is retained.
     @verifies PPL-SPEC-000766
 */
-bool in_place_allocation_failures() {
+bool
+in_place_allocation_failures() {
   // Growing from an empty matrix leaves room for more row objects.
   // Exercise failure in both the first and a later newly appended row.
-  return allocation_failures(1, 2, true, false, 1, true)
-    && allocation_failures(1, 3, true, false, 2);
+  return allocation_failures(1, 2, true, false, 1, true) &&
+         allocation_failures(1, 3, true, false, 2);
 }
 
-/*! @verifies PPL-SPEC-000759 Checks rollback and retry when the owning row container needs replacement.
+/*! @verifies PPL-SPEC-000759 Checks rollback and retry when the owning row
+   container needs replacement.
     @verifies PPL-SPEC-000766
 */
-bool row_vector_allocation_failures() {
+bool
+row_vector_allocation_failures() {
   // Direct construction has spare columns but no spare row objects.
   return allocation_failures(1, 3, false, false, 3);
 }
 
-/*! @verifies PPL-SPEC-000759 Checks replacement-growth allocation failure before value mutation.
+/*! @verifies PPL-SPEC-000759 Checks replacement-growth allocation failure
+   before value mutation.
     @verifies PPL-SPEC-000766
 */
-bool allocation_failures() {
+bool
+allocation_failures() {
   // Exhausting column capacity must allocate and copy the entire matrix.
   return allocation_failures(4, 19, false, false, 19);
 }
 
-/*! @verifies PPL-SPEC-000760 Checks discarding-resize allocation failure and successful retry.
+/*! @verifies PPL-SPEC-000760 Checks discarding-resize allocation failure and
+   successful retry.
     @verifies PPL-SPEC-000766
 */
-bool resize_allocation_failures() {
-  return allocation_failures(1, 2, true, true, 1, true)
-    && allocation_failures(1, 3, true, true, 2)
-    && allocation_failures(1, 3, false, true, 3)
-    && allocation_failures(4, 19, false, true, 19);
+bool
+resize_allocation_failures() {
+  return allocation_failures(1, 2, true, true, 1, true) &&
+         allocation_failures(1, 3, true, true, 2) &&
+         allocation_failures(1, 3, false, true, 3) &&
+         allocation_failures(4, 19, false, true, 19);
 }
 
-bool coefficient_construction_failures(const dimension_type old_size,
-                                       const bool reserve_rows,
-                                       const bool no_copy) {
+bool
+coefficient_construction_failures(const dimension_type old_size,
+                                  const bool reserve_rows,
+                                  const bool no_copy) {
   using Matrix = DB_Matrix<Throwing_Number>;
   const dimension_type new_size = old_size + 2;
-  const int constructions = static_cast<int>(new_size*new_size
-                                             - old_size*old_size);
+  const int constructions =
+    static_cast<int>(new_size * new_size - old_size * old_size);
   // Fail in each new row, then during expansion of the existing rows.
   for (int step = 0; step <= constructions; ++step) {
     {
       Matrix matrix(reserve_rows ? Matrix() : Matrix(old_size));
-      if (reserve_rows)
+      if (reserve_rows) {
         matrix.grow(old_size);
-      for (dimension_type i = 0; i < old_size; ++i)
-        for (dimension_type j = 0; j < old_size; ++j)
-          matrix[i][j].raw_value() = static_cast<int>(i*3+j);
+      }
+      for (dimension_type i = 0; i < old_size; ++i) {
+        for (dimension_type j = 0; j < old_size; ++j) {
+          matrix[i][j].raw_value() = static_cast<int>(i * 3 + j);
+        }
+      }
       const unsigned live_before = Throwing_Number::live;
       const long allocations_before = Test_Allocation::outstanding;
       bool caught = false;
       Throwing_Number::remaining_constructions = step;
       try {
-        if (no_copy)
+        if (no_copy) {
           matrix.resize_no_copy(new_size);
-        else
+        } else {
           matrix.grow(new_size);
+        }
+      } catch (const std::runtime_error&) {
+        caught = true;
       }
-      catch (const std::runtime_error&) { caught = true; }
       Throwing_Number::remaining_constructions = -1;
-      if (caught != (step < constructions))
+      if (caught != (step < constructions)) {
         return false;
-      if (caught) {
-        if (!matrix.OK() || matrix.num_rows() != old_size
-            || Throwing_Number::live != live_before
-            || Test_Allocation::outstanding != allocations_before)
-          return false;
-        for (dimension_type i = 0; i < old_size; ++i)
-          for (dimension_type j = 0; j < old_size; ++j)
-            if (matrix[i][j].raw_value() != static_cast<int>(i*3+j))
-              return false;
-        if (no_copy)
-          matrix.resize_no_copy(new_size);
-        else
-          matrix.grow(new_size);
       }
-      if (!matrix.OK() || matrix.num_rows() != new_size
-          || Throwing_Number::live != new_size*new_size)
+      if (caught) {
+        if (!matrix.OK() || matrix.num_rows() != old_size ||
+            Throwing_Number::live != live_before ||
+            Test_Allocation::outstanding != allocations_before) {
+          return false;
+        }
+        for (dimension_type i = 0; i < old_size; ++i) {
+          for (dimension_type j = 0; j < old_size; ++j) {
+            if (matrix[i][j].raw_value() != static_cast<int>(i * 3 + j)) {
+              return false;
+            }
+          }
+        }
+        if (no_copy) {
+          matrix.resize_no_copy(new_size);
+        } else {
+          matrix.grow(new_size);
+        }
+      }
+      if (!matrix.OK() || matrix.num_rows() != new_size ||
+          Throwing_Number::live != new_size * new_size) {
         return false;
-      for (dimension_type i = 0; i < new_size; ++i)
+      }
+      for (dimension_type i = 0; i < new_size; ++i) {
         for (dimension_type j = 0; j < new_size; ++j) {
           if (i < old_size && j < old_size) {
-            if (matrix[i][j].raw_value() != static_cast<int>(i*3+j))
+            if (matrix[i][j].raw_value() != static_cast<int>(i * 3 + j)) {
               return false;
+            }
+          } else if (!is_plus_infinity(matrix[i][j])) {
+            return false;
           }
-          else if (!is_plus_infinity(matrix[i][j]))
-              return false;
         }
+      }
     }
-    if (Throwing_Number::live != 0)
+    if (Throwing_Number::live != 0) {
       return false;
+    }
   }
   return true;
 }
 
-/*! @verifies PPL-SPEC-000759 Checks every newly constructed coefficient failure and cleanup in existing and appended rows.
+/*! @verifies PPL-SPEC-000759 Checks every newly constructed coefficient
+   failure and cleanup in existing and appended rows.
     @verifies PPL-SPEC-000766
 */
-bool coefficient_construction_failures() {
-  for (dimension_type size : {1U, 2U})
-    if (!coefficient_construction_failures(size, true, false)
-        || !coefficient_construction_failures(size, false, false)
-        || !coefficient_construction_failures(size, true, true)
-        || !coefficient_construction_failures(size, false, true))
+bool
+coefficient_construction_failures() {
+  for (dimension_type size : {1U, 2U}) {
+    if (!coefficient_construction_failures(size, true, false) ||
+        !coefficient_construction_failures(size, false, false) ||
+        !coefficient_construction_failures(size, true, true) ||
+        !coefficient_construction_failures(size, false, true)) {
       return false;
+    }
+  }
   return true;
 }
 
-/*! @verifies PPL-SPEC-000753 Checks source preservation and cleanup when copying rows into replacement storage fails.
+/*! @verifies PPL-SPEC-000753 Checks source preservation and cleanup when
+   copying rows into replacement storage fails.
     @verifies PPL-SPEC-000759
     @verifies PPL-SPEC-000766
 */
-bool coefficient_copy_failures() {
+bool
+coefficient_copy_failures() {
   for (int step = 0; step < 16; ++step) {
     {
       DB_Matrix<Throwing_Number> matrix(4);
-      for (dimension_type i = 0; i < 4; ++i)
-        for (dimension_type j = 0; j < 4; ++j)
-          matrix[i][j].raw_value() = static_cast<int>(i*3+j);
+      for (dimension_type i = 0; i < 4; ++i) {
+        for (dimension_type j = 0; j < 4; ++j) {
+          matrix[i][j].raw_value() = static_cast<int>(i * 3 + j);
+        }
+      }
       const unsigned live_before = Throwing_Number::live;
       bool caught = false;
       Throwing_Number::remaining_copies = step;
-      try { matrix.grow(19); }
-      catch (const std::runtime_error&) { caught = true; }
+      try {
+        matrix.grow(19);
+      } catch (const std::runtime_error&) {
+        caught = true;
+      }
       Throwing_Number::remaining_copies = -1;
-      if (!caught || !matrix.OK() || matrix.num_rows() != 4
-          || Throwing_Number::live != live_before)
+      if (!caught || !matrix.OK() || matrix.num_rows() != 4 ||
+          Throwing_Number::live != live_before) {
         return false;
-      for (dimension_type i = 0; i < 4; ++i)
-        for (dimension_type j = 0; j < 4; ++j)
-          if (matrix[i][j].raw_value() != static_cast<int>(i*3+j))
+      }
+      for (dimension_type i = 0; i < 4; ++i) {
+        for (dimension_type j = 0; j < 4; ++j) {
+          if (matrix[i][j].raw_value() != static_cast<int>(i * 3 + j)) {
             return false;
+          }
+        }
+      }
       matrix.grow(19);
-      if (!matrix.OK())
+      if (!matrix.OK()) {
         return false;
+      }
     }
-    if (Throwing_Number::live != 0)
+    if (Throwing_Number::live != 0) {
       return false;
+    }
   }
   return true;
 }
 
-
-/*! @verifies PPL-SPEC-000762 Checks rejected headers and complete valid-load recovery.
-*/
+/*! @verifies PPL-SPEC-000762 Checks rejected headers and complete valid-load
+ * recovery.
+ */
 bool
 matrix_text_rejects_missing_dimension_and_allows_fresh_recovery() {
   using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
   for (const char* text : {"", " \t\n", "not-a-dimension"}) {
     DB_Matrix<Number> matrix(2);
     std::istringstream malformed(text);
-    if (matrix.ascii_load(malformed))
+    if (matrix.ascii_load(malformed)) {
       return false;
+    }
     // A rejected parse has no value promise. Restore through a separate,
     // complete stream and compare every entry with the literal matrix.
     std::istringstream valid("2\n 3 -5\n 7 11\n");
-    if (!matrix.ascii_load(valid) || !matrix.OK() || matrix.num_rows() != 2
-        || matrix[0][0] != 3 || matrix[0][1] != -5
-        || matrix[1][0] != 7 || matrix[1][1] != 11)
+    if (!matrix.ascii_load(valid) || !matrix.OK() || matrix.num_rows() != 2 ||
+        matrix[0][0] != 3 || matrix[0][1] != -5 || matrix[1][0] != 7 ||
+        matrix[1][1] != 11) {
       return false;
+    }
   }
   return true;
 }
@@ -293,27 +354,30 @@ using Text_DB_Matrix = DB_Matrix<Text_DB_Number>;
 bool
 matches_literal_rational_db(const Text_DB_Matrix& matrix) {
   // These are literal scalar expectations, not a second matrix conversion.
-  return matrix.OK() && matrix.num_rows() == 2
-    && matrix[0][0] == mpq_class(1, 3)
-    && matrix[0][1] == mpq_class(-5, 7)
-    && is_plus_infinity(matrix[1][0])
-    && matrix[1][1] == mpq_class(11, 13);
+  return matrix.OK() && matrix.num_rows() == 2 &&
+         matrix[0][0] == mpq_class(1, 3) &&
+         matrix[0][1] == mpq_class(-5, 7) && is_plus_infinity(matrix[1][0]) &&
+         matrix[1][1] == mpq_class(11, 13);
 }
 
-/*! @verifies PPL-SPEC-000762 Checks every incomplete or forbidden scalar position without observing failed values.
-*/
+/*! @verifies PPL-SPEC-000762 Checks every incomplete or forbidden scalar
+ * position without observing failed values.
+ */
 bool
 db_text_rejects_each_incomplete_or_forbidden_payload_position() {
-  const std::array<const char*, 4> payload = {{"1/3", "-5/7", "+inf", "11/13"}};
+  const std::array<const char*, 4> payload = {
+    {"1/3", "-5/7", "+inf", "11/13"}};
   for (unsigned prefix = 0; prefix != payload.size(); ++prefix) {
     Text_DB_Matrix target(1);
     std::ostringstream text;
     text << "2 ";
-    for (unsigned i = 0; i != prefix; ++i)
+    for (unsigned i = 0; i != prefix; ++i) {
       text << payload.at(i) << ' ';
+    }
     std::istringstream input(text.str());
-    if (target.ascii_load(input))
+    if (target.ascii_load(input)) {
       return false;
+    }
     // Failure promises no reusable matrix value. Only destruction follows.
   }
   for (const char* forbidden : {"not-a-coefficient", "-inf"}) {
@@ -321,11 +385,13 @@ db_text_rejects_each_incomplete_or_forbidden_payload_position() {
       Text_DB_Matrix target(1);
       std::ostringstream text;
       text << "2 ";
-      for (unsigned i = 0; i != payload.size(); ++i)
+      for (unsigned i = 0; i != payload.size(); ++i) {
         text << (i == bad ? forbidden : payload.at(i)) << ' ';
+      }
       std::istringstream input(text.str());
-      if (target.ascii_load(input))
+      if (target.ascii_load(input)) {
         return false;
+      }
     }
   }
   // A fresh complete load establishes recovery without a failure guarantee.
@@ -334,23 +400,26 @@ db_text_rejects_each_incomplete_or_forbidden_payload_position() {
   return fresh.ascii_load(complete) && matches_literal_rational_db(fresh);
 }
 
-/*! @verifies PPL-SPEC-000761 Checks exact rational/infinity frames, empty records and the following token.
+/*! @verifies PPL-SPEC-000761 Checks exact rational/infinity frames, empty
+   records and the following token.
     @verifies PPL-SPEC-000762
 */
 bool
 db_text_rational_and_infinite_records_preserve_the_next_frame() {
   Text_DB_Matrix empty(3), rational(0), singleton(2);
   std::istringstream input("0\n2\n1/3 -5/7\n+inf 11/13\n1 -17/19 FRAME");
-  if (!empty.ascii_load(input) || !empty.OK() || empty.num_rows() != 0
-      || !rational.ascii_load(input) || !matches_literal_rational_db(rational)
-      || !singleton.ascii_load(input) || !singleton.OK()
-      || singleton.num_rows() != 1 || singleton[0][0] != mpq_class(-17, 19))
+  if (!empty.ascii_load(input) || !empty.OK() || empty.num_rows() != 0 ||
+      !rational.ascii_load(input) || !matches_literal_rational_db(rational) ||
+      !singleton.ascii_load(input) || !singleton.OK() ||
+      singleton.num_rows() != 1 || singleton[0][0] != mpq_class(-17, 19)) {
     return false;
+  }
   std::string frame;
   return bool(input >> frame) && frame == "FRAME";
 }
 
-/*! @verifies PPL-SPEC-000753 Checks independent loaded values across assignment and destruction.
+/*! @verifies PPL-SPEC-000753 Checks independent loaded values across
+   assignment and destruction.
     @verifies PPL-SPEC-000755
     @verifies PPL-SPEC-000762
 */
@@ -360,38 +429,43 @@ db_loaded_rationals_own_coefficients_across_replacement_and_destruction() {
   {
     Text_DB_Matrix source(1);
     std::istringstream first("2 1/3 -5/7 +inf 11/13");
-    if (!source.ascii_load(first) || !matches_literal_rational_db(source))
+    if (!source.ascii_load(first) || !matches_literal_rational_db(source)) {
       return false;
+    }
     survivor = source;
     const Text_DB_Matrix saved(source);
     std::istringstream replacement("1 -17/19");
-    if (!source.ascii_load(replacement) || !source.OK()
-        || source.num_rows() != 1 || source[0][0] != mpq_class(-17, 19)
-        || !matches_literal_rational_db(saved)
-        || !matches_literal_rational_db(survivor))
+    if (!source.ascii_load(replacement) || !source.OK() ||
+        source.num_rows() != 1 || source[0][0] != mpq_class(-17, 19) ||
+        !matches_literal_rational_db(saved) ||
+        !matches_literal_rational_db(survivor)) {
       return false;
+    }
     // The copy must not share its finite GMP numerator/denominator storage.
     assign_r(survivor[0][0], mpq_class(23, 29), ROUND_NOT_NEEDED);
-    if (!matches_literal_rational_db(saved))
+    if (!matches_literal_rational_db(saved)) {
       return false;
+    }
   }
-  return survivor.OK() && survivor.num_rows() == 2
-    && survivor[0][0] == mpq_class(23, 29)
-    && survivor[0][1] == mpq_class(-5, 7)
-    && is_plus_infinity(survivor[1][0])
-    && survivor[1][1] == mpq_class(11, 13);
+  return survivor.OK() && survivor.num_rows() == 2 &&
+         survivor[0][0] == mpq_class(23, 29) &&
+         survivor[0][1] == mpq_class(-5, 7) &&
+         is_plus_infinity(survivor[1][0]) &&
+         survivor[1][1] == mpq_class(11, 13);
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(growth_values);
-  DO_TEST(in_place_allocation_failures);
-  DO_TEST(row_vector_allocation_failures);
-  DO_TEST(allocation_failures);
-  DO_TEST(resize_allocation_failures);
-  DO_TEST(coefficient_construction_failures);
-  DO_TEST(coefficient_copy_failures);
-  DO_TEST(matrix_text_rejects_missing_dimension_and_allows_fresh_recovery);
-  DO_TEST(db_text_rejects_each_incomplete_or_forbidden_payload_position);
-  DO_TEST(db_text_rational_and_infinite_records_preserve_the_next_frame);
-  DO_TEST(db_loaded_rationals_own_coefficients_across_replacement_and_destruction);
+DO_TEST(growth_values);
+DO_TEST(in_place_allocation_failures);
+DO_TEST(row_vector_allocation_failures);
+DO_TEST(allocation_failures);
+DO_TEST(resize_allocation_failures);
+DO_TEST(coefficient_construction_failures);
+DO_TEST(coefficient_copy_failures);
+DO_TEST(matrix_text_rejects_missing_dimension_and_allows_fresh_recovery);
+DO_TEST(db_text_rejects_each_incomplete_or_forbidden_payload_position);
+DO_TEST(db_text_rational_and_infinite_records_preserve_the_next_frame);
+DO_TEST(
+  db_loaded_rationals_own_coefficients_across_replacement_and_destruction);
 END_MAIN

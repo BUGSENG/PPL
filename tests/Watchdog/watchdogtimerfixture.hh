@@ -34,17 +34,18 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 #include "throw_on_allocation.hh"
 
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION \
-  && PPL_HAVE_PTHREAD_SIGMASK
+#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION &&                    \
+  PPL_HAVE_PTHREAD_SIGMASK
 
 #include <pthread.h>
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
-namespace {
+namespace Parma_Polyhedra_Library::Implementation::Test_Watchdog {
 
 namespace Timer {
+
 itimerval value = {};
 struct sigaction signal_action = {};
 void (*handler)(int) = nullptr;
@@ -56,7 +57,10 @@ bool in_handler = false;
 bool clobber_get_errno = false;
 bool clobber_set_errno = false;
 enum class Malformed_Get {
-  none, negative_seconds, negative_microseconds, large_microseconds
+  none,
+  negative_seconds,
+  negative_microseconds,
+  large_microseconds
 };
 Malformed_Get malformed_get = Malformed_Get::none;
 bool expire_after_set = false;
@@ -81,8 +85,10 @@ allocations() {
   return static_cast<const volatile long&>(Test_Allocation::outstanding);
 }
 
-void fire();
-void deliver();
+void
+fire();
+void
+deliver();
 
 bool
 blocked(int signal_number) {
@@ -93,8 +99,8 @@ int
 mask(int how, const sigset_t* next, sigset_t* previous) {
   ++mask_calls;
   // pthread_sigmask returns an error number without changing errno.
-  if ((how == SIG_BLOCK && fail_block)
-      || (how == SIG_SETMASK && fail_restore)) {
+  if ((how == SIG_BLOCK && fail_block) ||
+      (how == SIG_SETMASK && fail_restore)) {
     fail_block = false;
     fail_restore = false;
     return EIO;
@@ -103,25 +109,28 @@ mask(int how, const sigset_t* next, sigset_t* previous) {
     deliver_before_block = false;
     deliver();
   }
-  if (previous != nullptr)
+  if (previous != nullptr) {
     *previous = blocked_signals;
-  if (next == nullptr)
+  }
+  if (next == nullptr) {
     return 0;
+  }
   const int saved_errno = errno;
-  if (how == SIG_SETMASK)
+  if (how == SIG_SETMASK) {
     blocked_signals = *next;
-  else if (how == SIG_BLOCK || how == SIG_UNBLOCK) {
+  } else if (how == SIG_BLOCK || how == SIG_UNBLOCK) {
     for (int signal_number = 1; signal_number < NSIG; ++signal_number) {
       if (sigismember(next, signal_number) == 1) {
-        if (how == SIG_BLOCK)
+        if (how == SIG_BLOCK) {
           sigaddset(&blocked_signals, signal_number);
-        else
+        } else {
           sigdelset(&blocked_signals, signal_number);
+        }
       }
     }
-  }
-  else
+  } else {
     return EINVAL;
+  }
   errno = saved_errno;
   // Unblocking delivers a pending instance before returning to the caller.
   deliver();
@@ -173,12 +182,13 @@ set(int, const itimerval* next, itimerval* previous) {
     errno = EIO;
     return -1;
   }
-  if (previous != nullptr)
+  if (previous != nullptr) {
     *previous = value;
+  }
   // Stop/rearm does not consume an already queued notification.
   value = *next;
-  if (expire_after_set && !in_handler
-      && (value.it_value.tv_sec != 0 || value.it_value.tv_usec != 0)) {
+  if (expire_after_set && !in_handler &&
+      (value.it_value.tv_sec != 0 || value.it_value.tv_usec != 0)) {
     expire_after_set = false;
     fire();
   }
@@ -197,14 +207,16 @@ action(int signal_number, const struct sigaction* next,
     errno = EIO;
     return -1;
   }
-  if (previous != nullptr)
+  if (previous != nullptr) {
     *previous = signal_action;
+  }
   if (next != nullptr) {
     signal_action = *next;
     signum = signal_number;
     handler = next->sa_handler;
-    if (handler == SIG_IGN)
+    if (handler == SIG_IGN) {
       queued_signal = false;
+    }
   }
   if (clobber_action_errno) {
     errno = ERANGE;
@@ -214,14 +226,14 @@ action(int signal_number, const struct sigaction* next,
 
 bool
 remaining(long csecs) {
-  return value.it_value.tv_sec == csecs / 100
-    && value.it_value.tv_usec == (csecs % 100) * 10000;
+  return value.it_value.tv_sec == csecs / 100 &&
+         value.it_value.tv_usec == (csecs % 100) * 10000;
 }
 
 void
 elapse(long remaining_csecs) {
-  const long before = value.it_value.tv_sec * 100
-    + value.it_value.tv_usec / 10000;
+  const long before =
+    value.it_value.tv_sec * 100 + value.it_value.tv_usec / 10000;
   now += before - remaining_csecs;
   value.it_value.tv_sec = remaining_csecs / 100;
   value.it_value.tv_usec = (remaining_csecs % 100) * 10000;
@@ -238,10 +250,12 @@ deliver() {
   // sigaction blocks its own signal while the handler is running.
   while (queued_signal && !in_handler && !blocked(signum)) {
     queued_signal = false;
-    if (handler == SIG_IGN)
+    if (handler == SIG_IGN) {
       continue;
-    if (handler == SIG_DFL)
+    }
+    if (handler == SIG_DFL) {
       std::abort();
+    }
     const sigset_t previous = blocked_signals;
     sigaddset(&blocked_signals, signum);
     in_handler = true;
@@ -258,16 +272,22 @@ fire() {
 }
 } // namespace Timer
 
-} // namespace
+} // namespace Parma_Polyhedra_Library::Implementation::Test_Watchdog
+
+namespace PPL_Test_Timer =
+  Parma_Polyhedra_Library::Implementation::Test_Watchdog::Timer;
 
 // Compile the unchanged implementation in its own namespace. This keeps
 // allocation interception reliable without replacing symbols in libppl.
 // Parse the system headers before redirecting only the system-call sites.
 #define Parma_Polyhedra_Library Watchdog_Test_Library
-#define getitimer(which, result) Timer::get(which, result)
-#define setitimer(which, next, previous) Timer::set(which, next, previous)
-#define sigaction(signum, next, previous) Timer::action(signum, next, previous)
-#define pthread_sigmask(how, next, previous) Timer::mask(how, next, previous)
+#define getitimer(which, result) PPL_Test_Timer::get(which, result)
+#define setitimer(which, next, previous)                                     \
+  PPL_Test_Timer::set(which, next, previous)
+#define sigaction(signum, next, previous)                                    \
+  PPL_Test_Timer::action(signum, next, previous)
+#define pthread_sigmask(how, next, previous)                                 \
+  PPL_Test_Timer::mask(how, next, previous)
 #include "../../src/Watchdog.cc"
 #undef pthread_sigmask
 #undef sigaction
@@ -279,12 +299,14 @@ fire() {
 
 #ifdef PPL_THREAD_SAFE
 namespace Watchdog_Test_Library {
+
 // Handler.cc uses the shared hook, but this isolated fixture does not link
 // globals.cc or the main library's separately named global objects.
 constinit Implementation::Watchdog::Checkpoint_Hook
-Weightwatch_Traits::check_function;
+  Weightwatch_Traits::check_function;
 } // namespace Watchdog_Test_Library
 #endif // defined(PPL_THREAD_SAFE)
 
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
+#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION &&
+       // PPL_HAVE_PTHREAD_SIGMASK
 #endif // !defined(PPL_TEST_WATCHDOG_TIMER_FIXTURE_HH)
