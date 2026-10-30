@@ -138,15 +138,11 @@ public:
   }
 };
 
-extern Parma_Polyhedra_Library::Watchdog* p_timeout_object;
-
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher
 <Parma_Polyhedra_Library::Weightwatch_Traits> Weightwatch;
 
 extern Weightwatch* p_deterministic_timeout_object;
-
-void reset_timeout();
 
 void reset_deterministic_timeout();
 

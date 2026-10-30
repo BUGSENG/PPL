@@ -35,6 +35,8 @@ generate() {
     -I"$source_dir/interfaces/Java" \
     -I"$source_dir/interfaces/Java/parma_polyhedra_library" \
     -I"$source_dir/interfaces/Java/jni" \
+    -I"$source_dir/interfaces/Java/tests" \
+    -I"$source_dir/interfaces/OCaml" \
     -I"$source_dir/interfaces/Prolog" \
     -I"$source_dir/interfaces/Prolog/tests" \
     -I"$source_dir/interfaces/Prolog/Ciao" \
@@ -225,6 +227,43 @@ for selection in none Grid partition isolated-powersets powersets; do
         exit 1
       fi
     fi
+  done
+  # Typed bindings must not expose an unselected disjunct/result type.
+  for generator in \
+    C/ppl_interface_generator_c_h.m4 \
+    C/ppl_interface_generator_c_cc_files.m4 \
+    Java/parma_polyhedra_library/ppl_interface_generator_java_classes_java.m4 \
+    Java/jni/ppl_interface_generator_java_classes_cc_files.m4 \
+    Java/tests/ppl_interface_generator_java_test_java.m4 \
+    OCaml/ppl_interface_generator_ocaml_ml.m4 \
+    OCaml/ppl_interface_generator_ocaml_mli.m4 \
+    OCaml/ppl_interface_generator_ocaml_cc_files.m4; do
+    generate_checked "$source_dir/interfaces/$generator"
+    if grep -i 'm4_interface_class' "$case_dir/output" >/dev/null; then
+      echo "Unresolved typed interface name in $generator" >&2
+      exit 1
+    fi
+    case $selection in
+      partition|isolated-powersets)
+        if grep -E '(_get_disjunct|_add_disjunct|_iterator_dereference|_const_iterator_dereference| get_disjunct\(| add_disjunct\(|_get_1disjunct|_add_1disjunct)' \
+            "$case_dir/output" >/dev/null; then
+          echo "Typed disjunct API without its source interface in $generator" >&2
+          exit 1
+        fi ;;
+    esac
+    case $generator in
+      OCaml/*)
+        if test "$selection" != powersets && \
+            grep -E 'ppl_all_affine_(quasi_)?ranking_functions_' \
+              "$case_dir/output" >/dev/null; then
+          echo "OCaml ranking result without Polyhedron in $generator" >&2
+          exit 1
+        fi
+        if test "$selection" = powersets; then
+          grep 'ppl_all_affine_ranking_functions_MS_Grid' \
+            "$case_dir/output" >/dev/null
+        fi ;;
+    esac
   done
   generator=Prolog/tests/ppl_interface_generator_prolog_generated_test_pl.m4
   generate_checked "$source_dir/interfaces/$generator"

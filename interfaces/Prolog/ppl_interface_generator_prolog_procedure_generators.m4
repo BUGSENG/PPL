@@ -31,6 +31,9 @@ m4_include(ppl_interface_generator_common.m4)
 m4_include(ppl_interface_generator_common_dat.m4)
 m4_include(ppl_interface_generator_common_procedure_generators.m4)
 
+dnl Prolog can exchange borrowed disjunct handles without a typed subdomain API.
+m4_define(`m4_check_disjunct_interface', `1')
+
 dnl Library predicate list.
 m4_define(`m4_library_predicate_list', `dnl
 ppl_version_major/1,

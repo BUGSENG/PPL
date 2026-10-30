@@ -121,21 +121,15 @@ ppl_new_@CLASS@_iterator_from_iterator/2 +pointset_powerset,
 ppl_@CLASS@_@BEGINEND@_iterator/2 +pointset_powerset,
 ppl_@CLASS@_iterator_equals_iterator/2 +pointset_powerset,
 ppl_@CLASS@_@INCDEC@_iterator/1 +pointset_powerset,
-ppl_@CLASS@_get_disjunct/2 +pointset_powerset,
+ppl_@CLASS@_get_disjunct/2 *disjunct_interface +pointset_powerset,
 ppl_delete_@CLASS@_iterator/1 +pointset_powerset,
-ppl_@CLASS@_add_disjunct/2 *nofail +pointset_powerset,
+ppl_@CLASS@_add_disjunct/2 *nofail *disjunct_interface +pointset_powerset,
 ppl_@CLASS@_drop_disjunct/2 +pointset_powerset,
 ppl_@CLASS@_drop_disjuncts/3 +pointset_powerset,
 ppl_@CLASS@_linear_@PARTITION@/4 +simple -grid,
 ppl_@CLASS@_approximate_@PARTITION@/5  +grid,
 ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign/2 +pointset_powerset \box,
 ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign/3 +pointset_powerset \box,
-dnl
-dnl This schema is disabled: it has no positive domain group.
-dnl Prolog templates exist; enabling it requires matching backend and
-dnl documentation coverage.
-dnl
-ppl_@CLASS@_BGP99_@DISJUNCT_EXTRAPOLATION@_extrapolation_assign/3 -pointset_powerset,
 ppl_@CLASS@_wrap_assign/8 +simple,
 
 ')

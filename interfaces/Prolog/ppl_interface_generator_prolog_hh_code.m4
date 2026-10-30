@@ -435,15 +435,6 @@ m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code',
 
 ')
 
-m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_EXTRAPOLATION@_extrapolation_assign_code',
-  `extern "C" Prolog_foreign_return_type
-
-  ppl_@CLASS@_BGP99_@DISJUNCT_EXTRAPOLATION@_extrapolation_assign(
-								  Prolog_term_ref t_lhs, Prolog_term_ref t_rhs,
-								  Prolog_term_ref t_d);
-
-')
-
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens_code',
   `extern "C" Prolog_foreign_return_type
   ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens

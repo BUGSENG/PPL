@@ -532,7 +532,6 @@ point,
 constrainer,
 disjunct,
 disjunct_topology,
-disjunct_extrapolation,
 termination_id')
 
 dnl ---------------------------------------------------------------------
@@ -806,17 +805,6 @@ m4_define(`m4_a_disjunct_widen_replacements',
     `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_a_widen_replacements)',
     `m4_errprint(`Box domains do not provide a BHZ03 widening certificate.
 ')m4_m4exit(1)')')
-
-dnl ---------------------------------------------------------------------
-dnl pattern == disjunct_extrapolation
-dnl ---------------------------------------------------------------------
-
-m4_define(`m4_disjunct_extrapolation_replacements',
-  `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_extrapolation_replacements)')
-
-m4_define(`m4_a_disjunct_extrapolation_replacements',
-  `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_a_extrapolation_replacements)')
-
 
 dnl ---------------------------------------------------------------------
 dnl pattern == relation_represent

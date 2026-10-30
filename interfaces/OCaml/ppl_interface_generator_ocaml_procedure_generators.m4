@@ -39,17 +39,21 @@ dnl in the ppl_interface_generator_*_code.m4 file.
 dnl The <name> must be exactly as written here.
 dnl
 
+dnl Ranking results need their Polyhedron interface for inspection/deletion.
+m4_define(`m4_requires_polyhedron',
+          `m4_ifelse(m4_get_interface_name_counter(`Polyhedron'), `', `-all')')
+
 m4_define(`m4_procedure_list',
   `m4_echo_unquoted(ppl_new_@CLASS@_iterator +pointset_powerset,
 `m4_common_procedure_list',
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ +simple,
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ +simple,
-ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ +simple,
-ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@ +simple,
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ +simple m4_requires_polyhedron,
+ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@ +simple m4_requires_polyhedron,
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 +simple,
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 +simple,
-ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 +simple,
-ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2 +simple,
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 +simple m4_requires_polyhedron,
+ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2 +simple m4_requires_polyhedron,
 )
 ')
 

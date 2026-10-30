@@ -591,6 +591,16 @@ m4_ifelse($#, 0, 0, $#, 1, 0, $#, 2, 0, $#, 3, 0,
 ')
 
 dnl LOCAL
+dnl m4_check_disjunct_interface(Class_Counter, Procedure_Spec)
+dnl
+dnl Typed disjunct arguments/results require the underlying interface.
+dnl Untyped bindings may override this check when raw handles suffice.
+m4_define(`m4_check_disjunct_interface', `dnl
+m4_ifelse(m4_index(`$2', `*disjunct_interface'), -1, 1,
+          m4_class_body_counter$1, `', 0, 1)`'dnl
+')
+
+dnl LOCAL
 dnl m4_filter_one_procedure(Class_Counter, Procedure_Spec)
 dnl
 dnl Class_Counter   - The current class counter;
@@ -606,7 +616,8 @@ dnl if so, it expands to Procedure_Spec.
 m4_define(`m4_filter_one_procedure', `dnl
 m4_define(`m4_proc_info_string',
        `m4_patsubst(`$2', `[ ]*ppl_[^ ]+ \(.*\)', \1)')`'dnl
-m4_ifelse(m4_keep_or_throw(m4_class_kind$1,
+m4_ifelse(m4_check_disjunct_interface($1, `$2'), 0, 0,
+  m4_keep_or_throw(m4_class_kind$1,
                            m4_proc_info_string, -,
                            m4_group_names),
   1, 0,

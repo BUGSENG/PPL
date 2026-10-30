@@ -417,18 +417,19 @@ without any topology `C_' or `NNC_' as they are added automatically
 and both the domains `C_Polyhedron' and `NNC_Polyhedron' will be
 generated.
 
-For the Java interface, selecting `Pointset_Powerset<T>' also requires
-selecting its disjunct domain `T': constructors, `add_disjunct' and
-iterator access use that Java class.  For example, use
-`--enable-instantiations=Grid@Pointset_Powerset<Grid>'.  For either
-`Pointset_Powerset<C_Polyhedron>' or `Pointset_Powerset<NNC_Polyhedron>',
-select `Polyhedron' as the disjunct domain.  Configure reports an error
-if a required Java disjunct class is missing.
+Powersets can be selected independently of their disjunct domains.
+In the C, Java and OCaml interfaces, retrieving or adding a typed disjunct
+also requires selecting its domain.  For example, use
+`--enable-instantiations=Grid@Pointset_Powerset<Grid>' to enable these
+operations for Grid powersets.  For C or NNC polyhedron disjuncts, select
+`Polyhedron'.  Powerset copy constructors and operations using only the
+powerset remain available without that standalone interface.  Prolog's
+handle-based disjunct operations also remain available.
 
-In the C and Prolog interfaces, functions that compute all affine ranking
+In the C, Prolog and OCaml interfaces, functions that compute all affine ranking
 functions require the `Polyhedron' instantiation for their output objects.
 They are generated only when both `Polyhedron' and the input domain are selected.
-The Prolog quasi-ranking-function predicates have the same requirement.
+The Prolog and OCaml quasi-ranking-function operations have the same requirement.
 Termination tests and functions that compute one affine ranking function
 remain available without `Polyhedron'.
 The `ppl_lpsol' demo also requires this instantiation; use

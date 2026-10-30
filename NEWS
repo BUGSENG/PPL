@@ -83,6 +83,11 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  Typed powerset disjunct operations in C, Java/JNI and OCaml are generated
+   only when their underlying interface is selected.  Java powersets can
+   now be selected without that standalone interface.  OCaml ranking
+   operations returning polyhedra require the Polyhedron interface.
+
 o  Powerset constructors from underlying domains are generated only when
    the source interface is selected.  This fixes malformed constructor
    names and Prolog tests when powersets are selected without Polyhedron.

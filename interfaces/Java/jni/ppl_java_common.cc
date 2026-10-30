@@ -320,7 +320,6 @@ handle_exception(JNIEnv* env, const std::exception& e) {
 
 void
 handle_exception(JNIEnv* env, const timeout_exception&) {
-  reset_timeout();
   jclass newExcCls
     = env->FindClass("parma_polyhedra_library/Timeout_Exception");
   CHECK_RESULT_ASSERT(env, newExcCls);
@@ -347,21 +346,7 @@ handle_exception(JNIEnv* env) {
 }
 
 // FIXME: current implementation is not thread-safe.
-Parma_Polyhedra_Library::Watchdog* p_timeout_object = nullptr;
-
-// FIXME: current implementation is not thread-safe.
 Weightwatch* p_deterministic_timeout_object = nullptr;
-
-void
-reset_timeout() {
-#ifndef PPL_THREAD_SAFE
-  if (p_timeout_object) {
-    delete p_timeout_object;
-    p_timeout_object = nullptr;
-    abandon_expensive_computations = nullptr;
-  }
-#endif // !defined(PPL_THREAD_SAFE)
-}
 
 void
 reset_deterministic_timeout() {
