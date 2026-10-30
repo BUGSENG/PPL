@@ -17,7 +17,23 @@ the current implementation, requirements and tests before starting work.
 - Review and document the guarantees and remaining restrictions of
   --enable-thread-safe; extend concurrency tests where coverage is missing.
 - Modify the Makefile.am's to extend silent mode to our own rules.
-- Review remaining FIXMEs and turn actionable items into specific work items.
+- Restore the generated Prolog optimization tests with current predicate
+  names and domain-specific expected results; their disabled templates
+  currently suppress both optimization test families for every domain.
+- Review the disabled bounded-box affine round-trip assertion, separating
+  exactly representable cases from precision loss and overflow.
+- Make ppl_lpsol verbosity zero suppress GLPK's MPS-reader output while
+  preserving useful parse-failure diagnostics.
+- Audit Java's unused signal-timeout watcher scaffolding for removal while
+  preserving the unsupported signal-timeout API and deterministic timeouts.
+- Report and propagate unexpected exceptions in the OCaml timeout tests
+  after restoring timer state.
+- Refresh the in-tree Debian recipe for the current build layout before
+  deciding whether to package demo input files.
+- Review coverage of selected generated implementation sources in the
+  configured C, Prolog and Java developer references.
+- Validate the historical XSB arithmetic, SWI prompt, SICStus loader-order
+  and Ciao timeout workarounds against the supported runtime versions.
 - Base the OCaml interface on Zarith instead of MLGMP.
 - Improve the OCaml interface by supporting dynamic loading.
 - Enhance the support for systems not providing support for the IEEE
