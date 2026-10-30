@@ -19,7 +19,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-
 #include "ppl_test.hh"
 
 #include <stdexcept>
@@ -45,23 +44,20 @@ rejects_without_changing_receiver(Action action) {
   bool ok = true;
   for (bool empty : {false, true}) {
     Shape receiver = empty ? Shape(2, EMPTY) : Shape(frame);
-    const C_Polyhedron expected = empty
-      ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
+    const C_Polyhedron expected =
+      empty ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
     bool rejected = false;
     try {
       action(receiver);
-    }
-    catch (const Exception&) {
+    } catch (const Exception&) {
       rejected = true;
-    }
-    catch (const std::exception& e) {
+    } catch (const std::exception& e) {
       nout << "unexpected exception: " << e.what() << '\n';
-    }
-    catch (...) {
+    } catch (...) {
       nout << "unexpected non-standard exception\n";
     }
-    const bool unchanged = receiver.space_dimension() == 2
-      && receiver.OK() && C_Polyhedron(receiver) == expected;
+    const bool unchanged = receiver.space_dimension() == 2 && receiver.OK() &&
+                           C_Polyhedron(receiver) == expected;
     if (!rejected || !unchanged) {
       nout << "empty=" << empty << ", rejected=" << rejected
            << ", unchanged=" << unchanged << '\n';
@@ -74,7 +70,7 @@ rejects_without_changing_receiver(Action action) {
 bool
 get_interval_rejects_outside_variable() {
   return rejects_without_changing_receiver<TBox>([](TBox& receiver) {
-    (void) receiver.get_interval(outside);
+    (void)receiver.get_interval(outside);
   });
 }
 
@@ -82,8 +78,10 @@ bool
 set_interval_rejects_outside_variable() {
   const TBox::interval_type interval(2);
   const TBox::interval_type original(interval);
-  const bool rejected = rejects_without_changing_receiver<TBox>(
-    [&](TBox& receiver) { receiver.set_interval(outside, interval); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBox>([&](TBox& receiver) {
+      receiver.set_interval(outside, interval);
+    });
   return rejected && interval == original;
 }
 
@@ -98,8 +96,10 @@ bool
 propagation_rejects_outside_constraint() {
   const Constraint constraint(outside >= 0);
   const Constraint original(constraint);
-  const bool rejected = rejects_without_changing_receiver<TBox>(
-    [&](TBox& receiver) { receiver.propagate_constraint(constraint); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBox>([&](TBox& receiver) {
+      receiver.propagate_constraint(constraint);
+    });
   return rejected && constraint.is_equal_to(original);
 }
 
@@ -109,11 +109,12 @@ propagation_rejects_outside_constraint_system() {
   constraints.insert(A >= 1);
   constraints.insert(outside >= 0);
   const Constraint_System original(constraints);
-  const bool rejected = rejects_without_changing_receiver<TBox>(
-    [&](TBox& receiver) { receiver.propagate_constraints(constraints, 1); });
+  const bool rejected =
+    rejects_without_changing_receiver<TBox>([&](TBox& receiver) {
+      receiver.propagate_constraints(constraints, 1);
+    });
   return rejected && constraints == original;
 }
-
 
 bool
 oversized_expansion_throws_length_error() {
@@ -134,11 +135,11 @@ zero_expansion_preserves_bounded_and_empty_receivers() {
   frame.insert(B <= 4);
   for (bool empty : {false, true}) {
     TBox receiver = empty ? TBox(2, EMPTY) : TBox(frame);
-    const C_Polyhedron expected = empty
-      ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
+    const C_Polyhedron expected =
+      empty ? C_Polyhedron(2, EMPTY) : C_Polyhedron(frame);
     receiver.expand_space_dimension(B, 0);
-    if (receiver.space_dimension() != 2 || !receiver.OK()
-        || C_Polyhedron(receiver) != expected) {
+    if (receiver.space_dimension() != 2 || !receiver.OK() ||
+        C_Polyhedron(receiver) != expected) {
       return false;
     }
   }
@@ -148,11 +149,11 @@ zero_expansion_preserves_bounded_and_empty_receivers() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(get_interval_rejects_outside_variable);
-  DO_TEST(set_interval_rejects_outside_variable);
-  DO_TEST(expand_rejects_outside_variable);
-  DO_TEST(propagation_rejects_outside_constraint);
-  DO_TEST(propagation_rejects_outside_constraint_system);
-  DO_TEST(oversized_expansion_throws_length_error);
-  DO_TEST(zero_expansion_preserves_bounded_and_empty_receivers);
+DO_TEST(get_interval_rejects_outside_variable);
+DO_TEST(set_interval_rejects_outside_variable);
+DO_TEST(expand_rejects_outside_variable);
+DO_TEST(propagation_rejects_outside_constraint);
+DO_TEST(propagation_rejects_outside_constraint_system);
+DO_TEST(oversized_expansion_throws_length_error);
+DO_TEST(zero_expansion_preserves_bounded_and_empty_receivers);
 END_MAIN

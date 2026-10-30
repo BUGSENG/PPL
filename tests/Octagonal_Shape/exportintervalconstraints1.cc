@@ -30,12 +30,17 @@ typedef TOctagonal_Shape::coefficient_type_base Native;
 
 // Record calls without accepting implicit conversions from Checked_Number.
 // Deleted overloads make the documented native-bound contract a compile-time
-// requirement, including the mpq_class, floating and bounded integer instances.
+// requirement, including the mpq_class, floating and bounded integer
+// instances.
 class Captured_Destination {
   dimension_type dimension;
 
 public:
-  enum Rejection { NONE, UPPER, LOWER };
+  enum Rejection {
+    NONE,
+    UPPER,
+    LOWER
+  };
 
   struct Bound {
     dimension_type variable;
@@ -47,14 +52,15 @@ private:
   Rejection rejection;
   dimension_type rejected_variable;
 
-  bool restrict_bound(dimension_type variable, const Native& value,
-                      bool is_lower) {
+  bool
+  restrict_bound(dimension_type variable, const Native& value,
+                 bool is_lower) {
     if (variable >= dimension) {
       throw std::logic_error("exported bound exceeds destination dimension");
     }
     bounds.push_back(Bound{variable, is_lower, value});
-    if (variable == rejected_variable
-        && rejection == (is_lower ? LOWER : UPPER)) {
+    if (variable == rejected_variable &&
+        rejection == (is_lower ? LOWER : UPPER)) {
       empty = true;
       return false;
     }
@@ -66,36 +72,40 @@ public:
   unsigned empty_notifications;
   std::vector<Bound> bounds;
 
-  explicit Captured_Destination(dimension_type dim,
-                                Rejection reject = NONE,
+  explicit Captured_Destination(dimension_type dim, Rejection reject = NONE,
                                 dimension_type reject_variable = 0)
-    : dimension(dim), rejection(reject),
-      rejected_variable(reject_variable), empty(false),
-      empty_notifications(0), bounds() {
+    : dimension(dim), rejection(reject), rejected_variable(reject_variable),
+      empty(false), empty_notifications(0), bounds() {
   }
 
-  dimension_type space_dimension() const {
+  dimension_type
+  space_dimension() const {
     return dimension;
   }
 
-  void set_empty() {
+  void
+  set_empty() {
     empty = true;
     ++empty_notifications;
   }
 
-  bool restrict_upper(dimension_type variable, const Native& value) {
+  bool
+  restrict_upper(dimension_type variable, const Native& value) {
     return restrict_bound(variable, value, false);
   }
 
-  bool restrict_lower(dimension_type variable, const Native& value) {
+  bool
+  restrict_lower(dimension_type variable, const Native& value) {
     return restrict_bound(variable, value, true);
   }
 
   template <typename Other>
-  bool restrict_upper(dimension_type, const Other&) = delete;
+  bool
+  restrict_upper(dimension_type, const Other&) = delete;
 
   template <typename Other>
-  bool restrict_lower(dimension_type, const Other&) = delete;
+  bool
+  restrict_lower(dimension_type, const Other&) = delete;
 };
 
 /*! @verifies PPL-SPEC-001240 */
@@ -108,8 +118,8 @@ has_bound(const Captured_Destination& dest, dimension_type variable,
       mpq_class actual;
       assign_r(actual, bound.value, ROUND_NOT_NEEDED);
       if (actual != expected) {
-        nout << "Unexpected exported bound for dimension " << variable
-             << ": " << actual << " instead of " << expected << std::endl;
+        nout << "Unexpected exported bound for dimension " << variable << ": "
+             << actual << " instead of " << expected << std::endl;
         return false;
       }
       ++matches;
@@ -130,10 +140,10 @@ export_finite_unary_bounds_without_touching_extra_destination_coordinates() {
   // A larger destination must receive no bounds for its extra dimension.
   Captured_Destination dest(4);
   oct.export_interval_constraints(dest);
-  return oct.OK() && !dest.empty && dest.empty_notifications == 0
-    && dest.bounds.size() == 4
-    && has_bound(dest, 0, true, -3) && has_bound(dest, 0, false, 7)
-    && has_bound(dest, 1, false, 4) && has_bound(dest, 2, true, -2);
+  return oct.OK() && !dest.empty && dest.empty_notifications == 0 &&
+         dest.bounds.size() == 4 && has_bound(dest, 0, true, -3) &&
+         has_bound(dest, 0, false, 7) && has_bound(dest, 1, false, 4) &&
+         has_bound(dest, 2, true, -2);
 }
 
 /*! @verifies PPL-SPEC-001240 */
@@ -143,23 +153,29 @@ export_half_integer_bounds_outward_for_integral_coefficients() {
   TOctagonal_Shape oct(3);
   // Odd unary matrix entries represent half-integer bounds. Export rounds
   // them outward when the native coefficient type is integral.
-  oct.add_constraint(2*A >= -3);
-  oct.add_constraint(2*A <= 3);
-  oct.add_constraint(2*B >= 1);
-  oct.add_constraint(2*B <= 5);
-  oct.add_constraint(2*C >= -5);
-  oct.add_constraint(2*C <= -1);
+  oct.add_constraint(2 * A >= -3);
+  oct.add_constraint(2 * A <= 3);
+  oct.add_constraint(2 * B >= 1);
+  oct.add_constraint(2 * B <= 5);
+  oct.add_constraint(2 * C >= -5);
+  oct.add_constraint(2 * C <= -1);
   Captured_Destination dest(3);
   oct.export_interval_constraints(dest);
   const bool integral = std::numeric_limits<Native>::is_integer;
-  return oct.OK() && !dest.empty && dest.empty_notifications == 0
-    && dest.bounds.size() == 6
-    && has_bound(dest, 0, true, integral ? mpq_class(-2) : mpq_class(-3, 2))
-    && has_bound(dest, 0, false, integral ? mpq_class(2) : mpq_class(3, 2))
-    && has_bound(dest, 1, true, integral ? mpq_class(0) : mpq_class(1, 2))
-    && has_bound(dest, 1, false, integral ? mpq_class(3) : mpq_class(5, 2))
-    && has_bound(dest, 2, true, integral ? mpq_class(-3) : mpq_class(-5, 2))
-    && has_bound(dest, 2, false, integral ? mpq_class(0) : mpq_class(-1, 2));
+  return oct.OK() && !dest.empty && dest.empty_notifications == 0 &&
+         dest.bounds.size() == 6 &&
+         has_bound(dest, 0, true,
+                   integral ? mpq_class(-2) : mpq_class(-3, 2)) &&
+         has_bound(dest, 0, false,
+                   integral ? mpq_class(2) : mpq_class(3, 2)) &&
+         has_bound(dest, 1, true,
+                   integral ? mpq_class(0) : mpq_class(1, 2)) &&
+         has_bound(dest, 1, false,
+                   integral ? mpq_class(3) : mpq_class(5, 2)) &&
+         has_bound(dest, 2, true,
+                   integral ? mpq_class(-3) : mpq_class(-5, 2)) &&
+         has_bound(dest, 2, false,
+                   integral ? mpq_class(0) : mpq_class(-1, 2));
 }
 
 /*! @verifies PPL-SPEC-001240 */
@@ -171,8 +187,8 @@ export_universe_without_sending_infinite_bounds() {
     oct.export_interval_constraints(dest);
     // Unbounded coordinates are omitted, rather than exporting a special
     // infinity encoding belonging to the internal Checked_Number policy.
-    if (!oct.OK() || dest.empty || dest.empty_notifications != 0
-        || !dest.bounds.empty()) {
+    if (!oct.OK() || dest.empty || dest.empty_notifications != 0 ||
+        !dest.bounds.empty()) {
       return false;
     }
   }
@@ -186,8 +202,8 @@ export_empty_with_exactly_one_empty_notification() {
     TOctagonal_Shape oct(dim, EMPTY);
     Captured_Destination dest(dim);
     oct.export_interval_constraints(dest);
-    if (!oct.OK() || !dest.empty || dest.empty_notifications != 1
-        || !dest.bounds.empty()) {
+    if (!oct.OK() || !dest.empty || dest.empty_notifications != 1 ||
+        !dest.bounds.empty()) {
       return false;
     }
   }
@@ -205,8 +221,8 @@ export_detects_a_negative_cycle_before_sending_bounds() {
   // Export must compute closure and detect this negative cycle before
   // passing any coordinate bounds to the destination.
   oct.export_interval_constraints(dest);
-  return oct.OK() && oct.is_empty() && dest.empty
-    && dest.empty_notifications == 1 && dest.bounds.empty();
+  return oct.OK() && oct.is_empty() && dest.empty &&
+         dest.empty_notifications == 1 && dest.bounds.empty();
 }
 
 /*! @verifies PPL-SPEC-001240 */
@@ -222,8 +238,8 @@ rejected_upper_bound_stops_export_before_the_matching_lower_bound() {
   oct.export_interval_constraints(dest);
   // Rejecting the first upper bound must suppress its matching lower bound
   // and all remaining dimensions. The destination has already marked empty.
-  return oct.OK() && dest.empty && dest.empty_notifications == 0
-    && dest.bounds.size() == 1 && has_bound(dest, 1, false, 4);
+  return oct.OK() && dest.empty && dest.empty_notifications == 0 &&
+         dest.bounds.size() == 1 && has_bound(dest, 1, false, 4);
 }
 
 /*! @verifies PPL-SPEC-001240 */
@@ -237,9 +253,9 @@ rejected_lower_bound_stops_export_before_remaining_coordinates() {
   oct.add_constraint(B <= 4);
   Captured_Destination dest(2, Captured_Destination::LOWER, 1);
   oct.export_interval_constraints(dest);
-  return oct.OK() && dest.empty && dest.empty_notifications == 0
-    && dest.bounds.size() == 2
-    && has_bound(dest, 1, false, 4) && has_bound(dest, 1, true, -2);
+  return oct.OK() && dest.empty && dest.empty_notifications == 0 &&
+         dest.bounds.size() == 2 && has_bound(dest, 1, false, 4) &&
+         has_bound(dest, 1, true, -2);
 }
 
 /*! @verifies PPL-SPEC-001240 */
@@ -251,11 +267,10 @@ export_rejects_a_smaller_destination_before_notifications() {
     try {
       oct.export_interval_constraints(dest);
       return false;
-    }
-    catch (const std::invalid_argument&) {
+    } catch (const std::invalid_argument&) {
       // Dimension rejection precedes both export and empty notification.
-      if (!oct.OK() || dest.empty || dest.empty_notifications != 0
-          || !dest.bounds.empty()) {
+      if (!oct.OK() || dest.empty || dest.empty_notifications != 0 ||
+          !dest.bounds.empty()) {
         return false;
       }
     }
@@ -274,22 +289,23 @@ export_computes_implied_unary_bounds_by_closure() {
   Captured_Destination dest(2);
   // Closure also supplies the implied A <= 3 and B >= -2 bounds.
   oct.export_interval_constraints(dest);
-  return oct.OK() && !dest.empty && dest.empty_notifications == 0
-    && dest.bounds.size() == 4
-    && has_bound(dest, 0, true, -1) && has_bound(dest, 0, false, 3)
-    && has_bound(dest, 1, true, -2) && has_bound(dest, 1, false, 2);
+  return oct.OK() && !dest.empty && dest.empty_notifications == 0 &&
+         dest.bounds.size() == 4 && has_bound(dest, 0, true, -1) &&
+         has_bound(dest, 0, false, 3) && has_bound(dest, 1, true, -2) &&
+         has_bound(dest, 1, false, 2);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(export_finite_unary_bounds_without_touching_extra_destination_coordinates);
-  DO_TEST(export_half_integer_bounds_outward_for_integral_coefficients);
-  DO_TEST(export_universe_without_sending_infinite_bounds);
-  DO_TEST(export_empty_with_exactly_one_empty_notification);
-  DO_TEST(export_detects_a_negative_cycle_before_sending_bounds);
-  DO_TEST(rejected_upper_bound_stops_export_before_the_matching_lower_bound);
-  DO_TEST(rejected_lower_bound_stops_export_before_remaining_coordinates);
-  DO_TEST(export_rejects_a_smaller_destination_before_notifications);
-  DO_TEST(export_computes_implied_unary_bounds_by_closure);
+DO_TEST(
+  export_finite_unary_bounds_without_touching_extra_destination_coordinates);
+DO_TEST(export_half_integer_bounds_outward_for_integral_coefficients);
+DO_TEST(export_universe_without_sending_infinite_bounds);
+DO_TEST(export_empty_with_exactly_one_empty_notification);
+DO_TEST(export_detects_a_negative_cycle_before_sending_bounds);
+DO_TEST(rejected_upper_bound_stops_export_before_the_matching_lower_bound);
+DO_TEST(rejected_lower_bound_stops_export_before_remaining_coordinates);
+DO_TEST(export_rejects_a_smaller_destination_before_notifications);
+DO_TEST(export_computes_implied_unary_bounds_by_closure);
 END_MAIN

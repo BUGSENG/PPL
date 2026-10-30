@@ -37,19 +37,24 @@ using Expression = Concrete_Expression<C_Expr>;
 using Constant = Integer_Constant<C_Expr>;
 using Reference = Approximable_Reference<C_Expr>;
 
+static_assert(
+  std::is_same<decltype(std::declval<Expression&>().as<Integer_Constant>()),
+               Constant*>::value,
+  "A mutable expression view must retain mutable payload access.");
+static_assert(
+  std::is_same<
+    decltype(std::declval<const Expression&>().as<Integer_Constant>()),
+    const Constant*>::value,
+  "A const expression view must not grant mutable payload access.");
 static_assert(std::is_same<decltype(std::declval<Expression&>()
-                            .as<Integer_Constant>()), Constant*>::value,
-              "A mutable expression view must retain mutable payload access.");
-static_assert(std::is_same<decltype(std::declval<const Expression&>()
-                            .as<Integer_Constant>()), const Constant*>::value,
-              "A const expression view must not grant mutable payload access.");
-static_assert(std::is_same<decltype(std::declval<Expression&>()
-                            .as<Approximable_Reference>()), Reference*>::value,
+                                      .as<Approximable_Reference>()),
+                           Reference*>::value,
               "A mutable reference view must retain mutable payload access.");
-static_assert(std::is_same<decltype(std::declval<const Expression&>()
-                            .as<Approximable_Reference>()),
-                            const Reference*>::value,
-              "A const reference view must not grant mutable payload access.");
+static_assert(
+  std::is_same<
+    decltype(std::declval<const Expression&>().as<Approximable_Reference>()),
+    const Reference*>::value,
+  "A const reference view must not grant mutable payload access.");
 
 class Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
@@ -62,28 +67,34 @@ public:
     store.set_interval(Variable(1), b);
   }
 
-  bool get_interval(dimension_type dim, FP_Interval& result) const override {
-    if (dim >= store.space_dimension())
+  bool
+  get_interval(dimension_type dim, FP_Interval& result) const override {
+    if (dim >= store.space_dimension()) {
       return false;
+    }
     result = store.get_interval(Variable(dim));
     return true;
   }
 
-  bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
-                             FP_Interval&) const override {
+  bool
+  get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
+                        FP_Interval&) const override {
     return false;
   }
 
-  bool get_integer_expr_value(const Expression& expr,
-                              FP_Interval& result) const override {
-    if (!expr.is<Integer_Constant>())
+  bool
+  get_integer_expr_value(const Expression& expr,
+                         FP_Interval& result) const override {
+    if (!expr.is<Integer_Constant>()) {
       return false;
+    }
     result = FP_Interval(expr.as<Integer_Constant>()->value);
     return true;
   }
 
-  bool get_associated_dimensions(const Reference& expr,
-                                std::set<dimension_type>& result) const override {
+  bool
+  get_associated_dimensions(const Reference& expr,
+                            std::set<dimension_type>& result) const override {
     result = expr.dimensions;
     return true;
   }
@@ -99,20 +110,21 @@ floating_type() {
 
 bool
 mutable_integer_view_updates_a_live_cast_and_preserves_a_saved_owner() {
-  const Concrete_Expression_Type integer_type
-    = Concrete_Expression_Type::bounded_integer(BITS_32,
-                                                SIGNED_2_COMPLEMENT,
-                                                OVERFLOW_WRAPS);
+  const Concrete_Expression_Type integer_type =
+    Concrete_Expression_Type::bounded_integer(BITS_32, SIGNED_2_COMPLEMENT,
+                                              OVERFLOW_WRAPS);
   Constant node(integer_type, Integer_Interval(mpz_class(0)));
   const Constant saved(integer_type, node.value);
   Expression& base = node;
   const Expression& read_only = node;
-  if (!base.is<Integer_Constant>() || base.is<Approximable_Reference>()
-      || !read_only.is<Integer_Constant>())
+  if (!base.is<Integer_Constant>() || base.is<Approximable_Reference>() ||
+      !read_only.is<Integer_Constant>()) {
     return false;
+  }
   Constant* const writable = base.as<Integer_Constant>();
-  if (writable != &node || read_only.as<Integer_Constant>() != &node)
+  if (writable != &node || read_only.as<Integer_Constant>() != &node) {
     return false;
+  }
 
   // Integer constants enter floating analysis through an actual cast node.
   // Both zero and one are exact in every configured destination format.
@@ -121,18 +133,20 @@ mutable_integer_view_updates_a_live_cast_and_preserves_a_saved_owner() {
   const Oracle oracle;
   const FP_Linear_Form_Abstract_Store store;
   FP_Linear_Form result;
-  if (!linearize(cast, oracle, store, result)
-      || result != FP_Linear_Form(FP_Interval(0)))
+  if (!linearize(cast, oracle, store, result) ||
+      result != FP_Linear_Form(FP_Interval(0))) {
     return false;
+  }
 
   writable->value = Integer_Interval(mpz_class(1));
-  if (node.value != Integer_Interval(mpz_class(1))
-      || saved.value != Integer_Interval(mpz_class(0))
-      || !linearize(cast, oracle, store, result)
-      || result != FP_Linear_Form(FP_Interval(1))
-      || !linearize(saved_cast, oracle, store, result)
-      || result != FP_Linear_Form(FP_Interval(0)))
+  if (node.value != Integer_Interval(mpz_class(1)) ||
+      saved.value != Integer_Interval(mpz_class(0)) ||
+      !linearize(cast, oracle, store, result) ||
+      result != FP_Linear_Form(FP_Interval(1)) ||
+      !linearize(saved_cast, oracle, store, result) ||
+      result != FP_Linear_Form(FP_Interval(0))) {
     return false;
+  }
   return read_only.as<Integer_Constant>() == writable && store.empty();
 }
 
@@ -143,50 +157,57 @@ mutable_reference_view_retargets_single_and_multiple_dimensions() {
   const Reference saved(floating_type(), node.value, 0);
   Expression& base = node;
   const Expression& read_only = node;
-  if (!base.is<Approximable_Reference>() || base.is<Integer_Constant>()
-      || !read_only.is<Approximable_Reference>())
+  if (!base.is<Approximable_Reference>() || base.is<Integer_Constant>() ||
+      !read_only.is<Approximable_Reference>()) {
     return false;
+  }
   Reference* const writable = base.as<Approximable_Reference>();
-  if (writable != &node || read_only.as<Approximable_Reference>() != &node)
+  if (writable != &node || read_only.as<Approximable_Reference>() != &node) {
     return false;
+  }
   const Oracle oracle;
   const FP_Linear_Form_Abstract_Store store;
   FP_Linear_Form result;
-  if (!linearize(base, oracle, store, result)
-      || result != FP_Linear_Form(A))
+  if (!linearize(base, oracle, store, result) ||
+      result != FP_Linear_Form(A)) {
     return false;
+  }
 
   writable->dimensions = {1};
-  if (!linearize(base, oracle, store, result)
-      || result != FP_Linear_Form(B))
+  if (!linearize(base, oracle, store, result) ||
+      result != FP_Linear_Form(B)) {
     return false;
+  }
   writable->dimensions.insert(0);
   FP_Interval hull(-2);
   hull.join_assign(6);
-  if (!linearize(base, oracle, store, result)
-      || result != FP_Linear_Form(hull))
+  if (!linearize(base, oracle, store, result) ||
+      result != FP_Linear_Form(hull)) {
     return false;
+  }
 
   writable->dimensions.clear();
-  if (linearize(base, oracle, store, result))
+  if (linearize(base, oracle, store, result)) {
     return false;
+  }
   // The failed analysis result is not inspected. Reestablish a valid
   // association and require the next successful call to replace it.
   writable->dimensions.insert(0);
-  if (!linearize(base, oracle, store, result)
-      || result != FP_Linear_Form(A)
-      || !linearize(saved, oracle, store, result)
-      || result != FP_Linear_Form(A))
+  if (!linearize(base, oracle, store, result) ||
+      result != FP_Linear_Form(A) ||
+      !linearize(saved, oracle, store, result) ||
+      result != FP_Linear_Form(A)) {
     return false;
-  return saved.dimensions == std::set<dimension_type>{0}
-    && read_only.as<Approximable_Reference>() == writable && store.empty();
+  }
+  return saved.dimensions == std::set<dimension_type>{0} &&
+         read_only.as<Approximable_Reference>() == writable && store.empty();
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(mutable_integer_view_updates_a_live_cast_and_preserves_a_saved_owner);
-  DO_TEST(mutable_reference_view_retargets_single_and_multiple_dimensions);
+DO_TEST(mutable_integer_view_updates_a_live_cast_and_preserves_a_saved_owner);
+DO_TEST(mutable_reference_view_retargets_single_and_multiple_dimensions);
 END_MAIN
 
 #endif // defined(ANALYZER_FP_FORMAT) && defined(ANALYZED_FP_FORMAT)

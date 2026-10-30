@@ -1,5 +1,5 @@
-/* Test rational grid-line elimination through the public Linear_System template.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+/* Test rational grid-line elimination through the public Linear_System
+template. Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -46,16 +46,16 @@ bool
 eliminate_lines(unsigned family) {
   const Variable A(0), B(1), C(2);
   for (Representation representation : {DENSE, SPARSE}) {
-    Linear_System<Grid_Generator> system(NECESSARILY_CLOSED, 3, representation);
+    Linear_System<Grid_Generator> system(NECESSARILY_CLOSED, 3,
+                                         representation);
     system.insert(grid_line(A + B + C, representation));
     if (family == 1) {
-      system.insert(grid_line(2*A + B - C, representation));
-      system.insert(grid_line(A + 2*B + 3*C, representation));
-    }
-    else {
-      system.insert(grid_line(A + 2*B + C, representation));
+      system.insert(grid_line(2 * A + B - C, representation));
+      system.insert(grid_line(A + 2 * B + 3 * C, representation));
+    } else {
+      system.insert(grid_line(A + 2 * B + C, representation));
       if (family == 2) {
-        system.insert(grid_line(5*A + 7*B + 5*C, representation));
+        system.insert(grid_line(5 * A + 7 * B + 5 * C, representation));
       }
     }
     Grid expected(3);
@@ -63,13 +63,13 @@ eliminate_lines(unsigned family) {
     if (family != 1) {
       expected.add_constraint(A == C);
     }
-    if (!system.OK() || system.num_pending_rows() != 0
-        || line_span(system) != expected) {
+    if (!system.OK() || system.num_pending_rows() != 0 ||
+        line_span(system) != expected) {
       return false;
     }
     const dimension_type rank = system.gauss(system.num_rows());
-    if (rank != expected_rank || !system.OK()
-        || line_span(system) != expected) {
+    if (rank != expected_rank || !system.OK() ||
+        line_span(system) != expected) {
       return false;
     }
     system.back_substitute(rank);
@@ -80,20 +80,25 @@ eliminate_lines(unsigned family) {
   return true;
 }
 
-bool grid_line_elimination_preserves_a_literal_plane() {
+bool
+grid_line_elimination_preserves_a_literal_plane() {
   return eliminate_lines(0);
 }
-bool grid_line_elimination_preserves_a_full_rank_space() {
+
+bool
+grid_line_elimination_preserves_a_full_rank_space() {
   return eliminate_lines(1);
 }
-bool grid_line_elimination_preserves_dependent_direction_spans() {
+
+bool
+grid_line_elimination_preserves_dependent_direction_spans() {
   return eliminate_lines(2);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(grid_line_elimination_preserves_a_literal_plane);
-  DO_TEST(grid_line_elimination_preserves_a_full_rank_space);
-  DO_TEST(grid_line_elimination_preserves_dependent_direction_spans);
+DO_TEST(grid_line_elimination_preserves_a_literal_plane);
+DO_TEST(grid_line_elimination_preserves_a_full_rank_space);
+DO_TEST(grid_line_elimination_preserves_dependent_direction_spans);
 END_MAIN

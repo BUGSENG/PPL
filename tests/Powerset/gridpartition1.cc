@@ -19,30 +19,37 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+
 namespace {
+
 const Variable x(0);
+
 bool
 member(const Grid& g, const Generator& p) {
   return g.relation_with(p).implies(Poly_Gen_Relation::subsumes());
 }
+
 bool
 member(const Pointset_Powerset<Grid>& s, const Generator& p) {
-  for (auto i = s.begin(); i != s.end(); ++i)
-    if (member(i->pointset(), p))
+  for (auto i = s.begin(); i != s.end(); ++i) {
+    if (member(i->pointset(), p)) {
       return true;
+    }
+  }
   return false;
 }
+
 /*! Rational coset differences retain every residue and pairwise disjointness.
  * @verifies PPL-SPEC-001430
  */
 bool
 rational_residues() {
   unsigned cases = 0, bad = 0;
-  for (int ps = 1; ps <= 3; ++ps)
-    for (int qs = 1; qs <= 3; ++qs)
-      for (int pm = 1; pm <= 4; ++pm)
-        for (int qm = 1; qm <= 4; ++qm)
-          for (int pv = -1; pv <= 1; ++pv)
+  for (int ps = 1; ps <= 3; ++ps) {
+    for (int qs = 1; qs <= 3; ++qs) {
+      for (int pm = 1; pm <= 4; ++pm) {
+        for (int qm = 1; qm <= 4; ++qm) {
+          for (int pv = -1; pv <= 1; ++pv) {
             for (int qv = -1; qv <= 1; ++qv) {
               Grid p(1), q(1);
               p.add_congruence((ps* x %= pv) / pm);
@@ -57,18 +64,28 @@ rational_residues() {
                 ok &= member(part.first, a) == (in_p && in_q);
                 ok &= member(part.second, a) == (!in_p && in_q);
               }
-              for (auto i = part.second.begin(); i != part.second.end(); ++i) {
-                if (!i->pointset().is_disjoint_from(p))
+              for (auto i = part.second.begin(); i != part.second.end();
+                   ++i) {
+                if (!i->pointset().is_disjoint_from(p)) {
                   ok = false;
+                }
                 auto j = i;
-                for (++j; j != part.second.end(); ++j)
-                  if (!i->pointset().is_disjoint_from(j->pointset()))
+                for (++j; j != part.second.end(); ++j) {
+                  if (!i->pointset().is_disjoint_from(j->pointset())) {
                     ok = false;
+                  }
+                }
               }
               ++cases;
-              if (!ok)
+              if (!ok) {
                 ++bad;
+              }
             }
+          }
+        }
+      }
+    }
+  }
   nout << cases << " " << bad << "\n";
   return bad == 0;
 }
@@ -86,14 +103,16 @@ half_integer_difference() {
   Pointset_Powerset<Grid> whole(halves), removed(integers), residue(whole);
   residue.difference_assign(removed);
   if (!residue.geometrically_equals(Pointset_Powerset<Grid>(odd_halves)) ||
-      removed.geometrically_covers(whole))
+      removed.geometrically_covers(whole)) {
     return false;
+  }
   removed.add_disjunct(odd_halves);
   removed.add_disjunct(Grid(1, EMPTY));
   return removed.geometrically_equals(whole);
 }
 
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(rational_residues);
 DO_TEST(half_integer_difference);

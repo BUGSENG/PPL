@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <string>
 
 namespace {
+
 std::size_t large_requests = 0;
 std::size_t largest_request = 0;
 const std::size_t allocation_limit = std::size_t(1) << 20;
@@ -38,32 +39,44 @@ const std::size_t allocation_limit = std::size_t(1) << 20;
 
 // This executable is isolated and linked statically. Bound every replacement
 // new request before malloc, including construction of a descriptor donor.
-void* operator new(std::size_t n) {
-  if (n > largest_request)
+void*
+operator new(std::size_t n) {
+  if (n > largest_request) {
     largest_request = n;
+  }
   if (n > allocation_limit) {
     ++large_requests;
     throw std::bad_alloc();
   }
   void* p = std::malloc(n ? n : 1);
-  if (!p)
+  if (!p) {
     throw std::bad_alloc();
+  }
   return p;
 }
-void* operator new[](std::size_t n) {
+
+void*
+operator new[](std::size_t n) {
   return ::operator new(n);
 }
-void operator delete(void* p) noexcept {
+
+void
+operator delete(void* p) noexcept {
   std::free(p);
 }
-void operator delete[](void* p) noexcept {
+
+void
+operator delete[](void* p) noexcept {
   ::operator delete(p);
 }
 #if __cplusplus >= 201402L
-void operator delete(void* p, std::size_t) noexcept {
+void
+operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
-void operator delete[](void* p, std::size_t) noexcept {
+
+void
+operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 #endif
@@ -71,13 +84,18 @@ void operator delete[](void* p, std::size_t) noexcept {
 using namespace Parma_Polyhedra_Library;
 
 namespace {
-template <typename T> std::string record(const T& value) {
+
+template <typename T>
+std::string
+record(const T& value) {
   std::ostringstream s;
   value.ascii_dump(s);
   return s.str();
 }
 
-template <typename Action> bool rejects_before_allocation(Action action) {
+template <typename Action>
+bool
+rejects_before_allocation(Action action) {
   const std::size_t before = large_requests;
   bool rejected = false;
   try {
@@ -91,16 +109,24 @@ template <typename Action> bool rejects_before_allocation(Action action) {
 }
 
 /*! @verifies PPL-SPEC-001057 */
-template <typename T> bool dimensioned_rejections() {
+template <typename T>
+bool
+dimensioned_rejections() {
   using Shape = BD_Shape<T>;
   const dimension_type maximum = Shape::max_space_dimension();
   const dimension_type reserved = std::numeric_limits<dimension_type>::max();
-  if (maximum >= reserved)
+  if (maximum >= reserved) {
     return false;
-  for (dimension_type d : {maximum + 1, reserved - 1, reserved})
-    for (Degenerate_Element kind : {EMPTY, UNIVERSE})
-      if (!rejects_before_allocation([&] { Shape result(d, kind); }))
+  }
+  for (dimension_type d : {maximum + 1, reserved - 1, reserved}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      if (!rejects_before_allocation([&] {
+            Shape result(d, kind);
+          })) {
         return false;
+      }
+    }
+  }
   return true;
 }
 
@@ -109,90 +135,119 @@ template <typename T> bool dimensioned_rejections() {
 /*! @verifies PPL-SPEC-001061
  *  @verifies PPL-SPEC-001062
  *  @verifies PPL-SPEC-001072 */
-bool descriptor_rejections() {
+bool
+descriptor_rejections() {
   using Shape = BD_Shape<mpq_class>;
   const dimension_type d = Shape::max_space_dimension() + 1;
   if (d <= Constraint_System::max_space_dimension()) {
     Constraint_System source(SPARSE);
     source.set_space_dimension(d);
     const std::string before = record(source);
-    if (!rejects_before_allocation([&] { Shape result(source); }) ||
-        source.space_dimension() != d || record(source) != before)
+    if (!rejects_before_allocation([&] {
+          Shape result(source);
+        }) ||
+        source.space_dimension() != d || record(source) != before) {
       return false;
+    }
   }
   if (d <= Congruence_System::max_space_dimension()) {
     Congruence_System source(SPARSE);
     source.set_space_dimension(d);
     const std::string before = record(source);
-    if (!rejects_before_allocation([&] { Shape result(source); }) ||
-        source.space_dimension() != d || record(source) != before)
+    if (!rejects_before_allocation([&] {
+          Shape result(source);
+        }) ||
+        source.space_dimension() != d || record(source) != before) {
       return false;
+    }
   }
   if (d <= Generator_System::max_space_dimension()) {
     Generator_System source(SPARSE);
     source.set_space_dimension(d);
     const std::string before = record(source);
-    if (!rejects_before_allocation([&] { Shape result(source); }) ||
-        source.space_dimension() != d || record(source) != before)
+    if (!rejects_before_allocation([&] {
+          Shape result(source);
+        }) ||
+        source.space_dimension() != d || record(source) != before) {
       return false;
+    }
   }
   return true;
 }
 
 /*! @verifies PPL-SPEC-001073 */
-template <typename Poly> bool polyhedron_rejections() {
+template <typename Poly>
+bool
+polyhedron_rejections() {
   using Shape = BD_Shape<mpq_class>;
   const dimension_type d = Shape::max_space_dimension() + 1;
-  if (d > Poly::max_space_dimension())
+  if (d > Poly::max_space_dimension()) {
     return true;
+  }
   const Poly source(d, EMPTY);
   const std::string before = record(source);
   for (Complexity_Class complexity :
-       {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY, POLYNOMIAL_COMPLEXITY})
-    if (!rejects_before_allocation([&] { Shape result(source, complexity); }) ||
-        source.space_dimension() != d || record(source) != before)
+       {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY, POLYNOMIAL_COMPLEXITY}) {
+    if (!rejects_before_allocation([&] {
+          Shape result(source, complexity);
+        }) ||
+        source.space_dimension() != d || record(source) != before) {
       return false;
+    }
+  }
   return true;
 }
 
 /*! @verifies PPL-SPEC-001075 */
-bool grid_rejections() {
+bool
+grid_rejections() {
   using Shape = BD_Shape<mpq_class>;
   const dimension_type d = Shape::max_space_dimension() + 1;
-  if (d > Grid::max_space_dimension())
+  if (d > Grid::max_space_dimension()) {
     return true;
+  }
   const Grid source(d, EMPTY);
   // The sparse empty grid owns no dimension-sized matrix. Its text exporter
   // still enumerates every ambient coefficient, so observe its empty set and
   // structural state directly instead.
-  if (!source.OK() || !source.is_empty())
+  if (!source.OK() || !source.is_empty()) {
     return false;
+  }
   for (Complexity_Class complexity :
-       {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY, POLYNOMIAL_COMPLEXITY})
-    if (!rejects_before_allocation([&] { Shape result(source, complexity); }) ||
-        source.space_dimension() != d || !source.OK() || !source.is_empty())
+       {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY, POLYNOMIAL_COMPLEXITY}) {
+    if (!rejects_before_allocation([&] {
+          Shape result(source, complexity);
+        }) ||
+        source.space_dimension() != d || !source.OK() || !source.is_empty()) {
       return false;
+    }
+  }
   return true;
 }
 
 template <typename T, typename Source>
-bool preserves_point_source(const Source& source) {
+bool
+preserves_point_source(const Source& source) {
   C_Polyhedron expected(2);
   expected.add_constraint(Variable(0) == 1);
   expected.add_constraint(Variable(1) == 2);
-  if (C_Polyhedron(source) != expected)
+  if (C_Polyhedron(source) != expected) {
     return false;
+  }
   for (Complexity_Class complexity :
        {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY, POLYNOMIAL_COMPLEXITY}) {
     BD_Shape<T> result(source, complexity);
     if (result.space_dimension() != 2 || !result.OK() ||
-        C_Polyhedron(result) != expected)
+        C_Polyhedron(result) != expected) {
       return false;
+    }
     // A logically const cache may normalize during a successful conversion.
     // Repeating the conversion must retain the same mathematical point.
     BD_Shape<T> second(source, complexity);
-    if (C_Polyhedron(second) != expected || C_Polyhedron(source) != expected)
+    if (C_Polyhedron(second) != expected ||
+        C_Polyhedron(source) != expected) {
       return false;
+    }
   }
   return true;
 }
@@ -205,7 +260,9 @@ bool preserves_point_source(const Source& source) {
  *  @verifies PPL-SPEC-001074
  *  @verifies PPL-SPEC-001075
  *  @verifies PPL-SPEC-001076 */
-template <typename T> bool valid_conversions() {
+template <typename T>
+bool
+valid_conversions() {
   const Variable x(0), y(1);
   Constraint_System cs(SPARSE);
   cs.insert(x == 1);
@@ -217,10 +274,12 @@ template <typename T> bool valid_conversions() {
   gs.insert(point(x + 2 * y));
   BD_Shape<T> from_cs(cs), from_cgs(cgs), from_gs(gs);
   C_Polyhedron expected(cs);
-  if (C_Polyhedron(from_cs) != expected || C_Polyhedron(from_cgs) != expected ||
+  if (C_Polyhedron(from_cs) != expected ||
+      C_Polyhedron(from_cgs) != expected ||
       C_Polyhedron(from_gs) != expected || C_Polyhedron(cs) != expected ||
-      C_Polyhedron(cgs) != expected || C_Polyhedron(gs) != expected)
+      C_Polyhedron(cgs) != expected || C_Polyhedron(gs) != expected) {
     return false;
+  }
   const Rational_Box box(cs);
   const Grid grid(cgs);
   const Octagonal_Shape<mpq_class> oct(cs);
@@ -233,45 +292,55 @@ template <typename T> bool valid_conversions() {
 }
 
 /*! @verifies PPL-SPEC-001058 */
-bool ordinary_copy() {
-  for (dimension_type n : {dimension_type(0), dimension_type(2)})
+bool
+ordinary_copy() {
+  for (dimension_type n : {dimension_type(0), dimension_type(2)}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       const BD_Shape<mpq_class> source(n, kind);
       const C_Polyhedron expected(source);
       BD_Shape<mpq_class> copy(source);
       if (source.space_dimension() != n || copy.space_dimension() != n ||
-          C_Polyhedron(source) != expected || C_Polyhedron(copy) != expected ||
-          !copy.OK())
+          C_Polyhedron(source) != expected ||
+          C_Polyhedron(copy) != expected || !copy.OK()) {
         return false;
+      }
     }
+  }
   return true;
 }
 
 /*! @verifies PPL-SPEC-001102
  *  @verifies PPL-SPEC-001103 */
-bool growth_rejections() {
+bool
+growth_rejections() {
   using Shape = BD_Shape<mpq_class>;
   const dimension_type maximum = Shape::max_space_dimension();
   const dimension_type reserved = std::numeric_limits<dimension_type>::max();
   for (dimension_type n :
-       {dimension_type(0), dimension_type(1), dimension_type(2)})
-    for (Degenerate_Element kind : {EMPTY, UNIVERSE})
-      for (unsigned operation = 0; operation != 2; ++operation)
+       {dimension_type(0), dimension_type(1), dimension_type(2)}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      for (unsigned operation = 0; operation != 2; ++operation) {
         for (dimension_type m : {maximum - n + 1, reserved - 1, reserved}) {
           Shape receiver(n, kind);
-          if (n && kind == UNIVERSE)
+          if (n && kind == UNIVERSE) {
             receiver.add_constraint(Variable(0) == 2);
+          }
           const C_Polyhedron expected(receiver);
           if (!rejects_before_allocation([&] {
-                if (operation == 0)
+                if (operation == 0) {
                   receiver.add_space_dimensions_and_embed(m);
-                else
+                } else {
                   receiver.add_space_dimensions_and_project(m);
+                }
               }) ||
               receiver.space_dimension() != n || !receiver.OK() ||
-              C_Polyhedron(receiver) != expected)
+              C_Polyhedron(receiver) != expected) {
             return false;
+          }
         }
+      }
+    }
+  }
   return true;
 }
 
@@ -279,33 +348,38 @@ bool growth_rejections() {
  *  @verifies PPL-SPEC-001103
  *  @verifies PPL-SPEC-001104
  *  @verifies PPL-SPEC-001107 */
-bool valid_growth() {
+bool
+valid_growth() {
   using Shape = BD_Shape<mpq_class>;
   const Variable x(0), y(1);
-  for (dimension_type n : {dimension_type(0), dimension_type(1)})
+  for (dimension_type n : {dimension_type(0), dimension_type(1)}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       Shape value(n, kind);
       const C_Polyhedron before(value);
       value.add_space_dimensions_and_embed(0);
       value.add_space_dimensions_and_project(0);
       if (value.space_dimension() != n || !value.OK() ||
-          C_Polyhedron(value) != before)
+          C_Polyhedron(value) != before) {
         return false;
+      }
       Shape embedded(value), projected(value);
       embedded.add_space_dimensions_and_embed(1);
       projected.add_space_dimensions_and_project(1);
       if (embedded.space_dimension() != n + 1 ||
           projected.space_dimension() != n + 1 ||
           embedded.is_empty() != (kind == EMPTY) ||
-          projected.is_empty() != (kind == EMPTY))
+          projected.is_empty() != (kind == EMPTY)) {
         return false;
+      }
       if (kind == UNIVERSE) {
         C_Polyhedron expected(n + 1);
         expected.add_constraint(Variable(n) == 0);
-        if (!embedded.is_universe() || C_Polyhedron(projected) != expected)
+        if (!embedded.is_universe() || C_Polyhedron(projected) != expected) {
           return false;
+        }
       }
     }
+  }
   Shape point_x(1);
   point_x.add_constraint(x == 2);
   Shape same(point_x);
@@ -313,39 +387,46 @@ bool valid_growth() {
   C_Polyhedron expected(2);
   expected.add_constraint(x == 2);
   expected.add_constraint(y == 2);
-  if (C_Polyhedron(same) != expected)
+  if (C_Polyhedron(same) != expected) {
     return false;
+  }
   Shape empty(0, EMPTY);
   empty.concatenate_assign(point_x);
   if (empty.space_dimension() != 1 || !empty.is_empty() ||
-      point_x.space_dimension() != 1)
+      point_x.space_dimension() != 1) {
     return false;
+  }
   Shape expanded(point_x);
   expanded.expand_space_dimension(x, 1);
-  if (C_Polyhedron(expanded) != expected)
+  if (C_Polyhedron(expanded) != expected) {
     return false;
+  }
   const C_Polyhedron before(point_x);
   for (dimension_type m : {Shape::max_space_dimension(),
-                           std::numeric_limits<dimension_type>::max()})
-    if (!rejects_before_allocation(
-            [&] { point_x.expand_space_dimension(x, m); }) ||
+                           std::numeric_limits<dimension_type>::max()}) {
+    if (!rejects_before_allocation([&] {
+          point_x.expand_space_dimension(x, m);
+        }) ||
         point_x.space_dimension() != 1 || !point_x.OK() ||
-        C_Polyhedron(point_x) != before)
+        C_Polyhedron(point_x) != before) {
       return false;
+    }
+  }
   return true;
 }
 } // namespace
 
-int main() {
+int
+main() {
   bool okay = true;
   initialize();
   try {
-#define CHECK(call)                                                            \
-  do {                                                                         \
-    const bool result = (call);                                                \
-    if (!result)                                                               \
-      std::cerr << #call << " failed\n";                                       \
-    okay = result && okay;                                                     \
+#define CHECK(call)                                                          \
+  do {                                                                       \
+    const bool result = (call);                                              \
+    if (!result)                                                             \
+      std::cerr << #call << " failed\n";                                     \
+    okay = result && okay;                                                   \
   } while (false)
     CHECK(dimensioned_rejections<mpq_class>());
     CHECK(dimensioned_rejections<mpz_class>());

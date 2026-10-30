@@ -34,15 +34,17 @@ latent_empty_bounded_image() {
     input.add_constraint(C == 1);
     input.add_constraint(C == 2);
     // Preserve the pending contradiction until the image operation.
-    if (Case == 0)
+    if (Case == 0) {
       input.bounded_affine_image(A, scale * (B + 4), scale * (A + B), scale);
-    else if (Case == 1)
+    } else if (Case == 1) {
       input.bounded_affine_image(A, scale * (A + B), scale * (B + 4), scale);
-    else
+    } else {
       input.bounded_affine_image(A, scale * (A + B), scale * (A + B + 1),
                                  scale);
-    if (!input.is_empty() || !input.OK() || input.space_dimension() != 3)
+    }
+    if (!input.is_empty() || !input.OK() || input.space_dimension() != 3) {
       return false;
+    }
   }
   return true;
 }
@@ -68,10 +70,10 @@ both_bounds_use_assigned_coordinate() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(upper_bound_uses_assigned_coordinate<C_Polyhedron>);
-  DO_TEST(upper_bound_uses_assigned_coordinate<NNC_Polyhedron>);
-  DO_TEST(lower_bound_uses_assigned_coordinate<C_Polyhedron>);
-  DO_TEST(lower_bound_uses_assigned_coordinate<NNC_Polyhedron>);
-  DO_TEST(both_bounds_use_assigned_coordinate<C_Polyhedron>);
-  DO_TEST(both_bounds_use_assigned_coordinate<NNC_Polyhedron>);
+DO_TEST(upper_bound_uses_assigned_coordinate<C_Polyhedron>);
+DO_TEST(upper_bound_uses_assigned_coordinate<NNC_Polyhedron>);
+DO_TEST(lower_bound_uses_assigned_coordinate<C_Polyhedron>);
+DO_TEST(lower_bound_uses_assigned_coordinate<NNC_Polyhedron>);
+DO_TEST(both_bounds_use_assigned_coordinate<C_Polyhedron>);
+DO_TEST(both_bounds_use_assigned_coordinate<NNC_Polyhedron>);
 END_MAIN

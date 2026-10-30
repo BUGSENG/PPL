@@ -40,9 +40,9 @@ literal_bound(const Domain& value, const Linear_Expression& expression,
   Coefficient d;
   bool included = !attained;
   const bool bounded = upper ? value.maximize(expression, n, d, included)
-                            : value.minimize(expression, n, d, included);
-  return bounded && d > 0 && n*denominator == numerator*d
-    && included == attained;
+                             : value.minimize(expression, n, d, included);
+  return bounded && d > 0 && n * denominator == numerator * d &&
+         included == attained;
 }
 
 template <typename Domain>
@@ -51,8 +51,8 @@ free_coordinate(const Domain& value, Variable variable) {
   Coefficient n;
   Coefficient d;
   bool included = false;
-  return !value.minimize(variable, n, d, included)
-    && !value.maximize(variable, n, d, included);
+  return !value.minimize(variable, n, d, included) &&
+         !value.maximize(variable, n, d, included);
 }
 
 // The base is A=0, B free. The pending point makes the closed strip 0<=A<=1.
@@ -64,7 +64,7 @@ closed_pending_strip(Representation representation) {
   generators.insert(point());
   generators.insert(line(Linear_Expression(B, representation)));
   Domain value(generators);
-  (void) value.minimized_constraints();
+  (void)value.minimized_constraints();
   value.add_generator(point(Linear_Expression(A, representation)));
   return value;
 }
@@ -77,7 +77,7 @@ half_open_pending_strip(Representation representation) {
   generators.insert(point(Linear_Expression(A, representation)));
   generators.insert(line(Linear_Expression(B, representation)));
   NNC_Polyhedron value(generators);
-  (void) value.minimized_constraints();
+  (void)value.minimized_constraints();
   value.add_generator(closure_point());
   return value;
 }
@@ -87,24 +87,26 @@ bool
 closed_rational_strip_case(Representation representation) {
   const Variable A(0), B(1);
   Domain value = closed_pending_strip<Domain>(representation);
-  if (!has_public_pending_generators(value))
+  if (!has_public_pending_generators(value)) {
     return false;
-  value.affine_preimage(A, 2*B + 1, 2);
+  }
+  value.affine_preimage(A, 2 * B + 1, 2);
   Domain expected(2);
-  expected.add_constraint(2*B >= -1);
-  expected.add_constraint(2*B <= 1);
-  return value.OK() && value == expected
-    && literal_bound(value, B, false, -1, 2, true)
-    && literal_bound(value, B, true, 1, 2, true)
-    && free_coordinate(value, A);
+  expected.add_constraint(2 * B >= -1);
+  expected.add_constraint(2 * B <= 1);
+  return value.OK() && value == expected &&
+         literal_bound(value, B, false, -1, 2, true) &&
+         literal_bound(value, B, true, 1, 2, true) &&
+         free_coordinate(value, A);
 }
 
 bool
 pending_closed_strip_has_literal_rational_preimage() {
   for (Representation representation : {DENSE, SPARSE}) {
-    if (!closed_rational_strip_case<C_Polyhedron>(representation)
-        || !closed_rational_strip_case<NNC_Polyhedron>(representation))
+    if (!closed_rational_strip_case<C_Polyhedron>(representation) ||
+        !closed_rational_strip_case<NNC_Polyhedron>(representation)) {
       return false;
+    }
   }
   return true;
 }
@@ -114,17 +116,19 @@ pending_half_open_strip_reverses_negative_denominator_facets() {
   const Variable A(0), B(1);
   for (Representation representation : {DENSE, SPARSE}) {
     NNC_Polyhedron value = half_open_pending_strip(representation);
-    if (!has_public_pending_generators(value))
+    if (!has_public_pending_generators(value)) {
       return false;
-    value.affine_preimage(A, 3*B + 2, -2);
+    }
+    value.affine_preimage(A, 3 * B + 2, -2);
     NNC_Polyhedron expected(2);
-    expected.add_constraint(3*B >= -4);
-    expected.add_constraint(3*B < -2);
-    if (!value.OK() || value != expected
-        || !literal_bound(value, B, false, -4, 3, true)
-        || !literal_bound(value, B, true, -2, 3, false)
-        || !free_coordinate(value, A))
+    expected.add_constraint(3 * B >= -4);
+    expected.add_constraint(3 * B < -2);
+    if (!value.OK() || value != expected ||
+        !literal_bound(value, B, false, -4, 3, true) ||
+        !literal_bound(value, B, true, -2, 3, false) ||
+        !free_coordinate(value, A)) {
       return false;
+    }
   }
   return true;
 }
@@ -137,28 +141,31 @@ correlated_cylinder_case(Representation representation) {
   generators.insert(point());
   generators.insert(line(Linear_Expression(B + C, representation)));
   Domain value(generators);
-  (void) value.minimized_constraints();
-  value.add_generator(point(Linear_Expression(2*A + 6*C, representation)));
-  if (!has_public_pending_generators(value))
+  (void)value.minimized_constraints();
+  value.add_generator(
+    point(Linear_Expression(2 * A + 6 * C, representation)));
+  if (!has_public_pending_generators(value)) {
     return false;
+  }
   // The postcondition is 0<=A<=2, C=3*A+B. Substitute A'=B-1.
   value.affine_preimage(A, B - 1);
   Domain expected(3);
   expected.add_constraint(B >= 1);
   expected.add_constraint(B <= 3);
-  expected.add_constraint(C - 4*B == -3);
-  return value.OK() && value == expected
-    && literal_bound(value, C, false, 1, 1, true)
-    && literal_bound(value, C, true, 9, 1, true)
-    && free_coordinate(value, A);
+  expected.add_constraint(C - 4 * B == -3);
+  return value.OK() && value == expected &&
+         literal_bound(value, C, false, 1, 1, true) &&
+         literal_bound(value, C, true, 9, 1, true) &&
+         free_coordinate(value, A);
 }
 
 bool
 pending_correlated_cylinder_keeps_its_substituted_affine_equation() {
   for (Representation representation : {DENSE, SPARSE}) {
-    if (!correlated_cylinder_case<C_Polyhedron>(representation)
-        || !correlated_cylinder_case<NNC_Polyhedron>(representation))
+    if (!correlated_cylinder_case<C_Polyhedron>(representation) ||
+        !correlated_cylinder_case<NNC_Polyhedron>(representation)) {
       return false;
+    }
   }
   return true;
 }
@@ -169,32 +176,36 @@ closed_constant_case(Representation representation) {
   const Variable A(0);
   Domain inside = closed_pending_strip<Domain>(representation);
   Domain outside = closed_pending_strip<Domain>(representation);
-  if (!has_public_pending_generators(inside)
-      || !has_public_pending_generators(outside))
+  if (!has_public_pending_generators(inside) ||
+      !has_public_pending_generators(outside)) {
     return false;
+  }
   inside.affine_preimage(A, Linear_Expression(1), 2);
   outside.affine_preimage(A, Linear_Expression(2));
-  return inside.OK() && outside.OK()
-    && inside.is_universe() && outside.is_empty();
+  return inside.OK() && outside.OK() && inside.is_universe() &&
+         outside.is_empty();
 }
 
 bool
 pending_constant_substitutions_distinguish_open_and_closed_boundaries() {
   const Variable A(0);
   for (Representation representation : {DENSE, SPARSE}) {
-    if (!closed_constant_case<C_Polyhedron>(representation)
-        || !closed_constant_case<NNC_Polyhedron>(representation))
+    if (!closed_constant_case<C_Polyhedron>(representation) ||
+        !closed_constant_case<NNC_Polyhedron>(representation)) {
       return false;
+    }
     NNC_Polyhedron excluded = half_open_pending_strip(representation);
     NNC_Polyhedron included = half_open_pending_strip(representation);
-    if (!has_public_pending_generators(excluded)
-        || !has_public_pending_generators(included))
+    if (!has_public_pending_generators(excluded) ||
+        !has_public_pending_generators(included)) {
       return false;
+    }
     excluded.affine_preimage(A, Linear_Expression(0));
     included.affine_preimage(A, Linear_Expression(1));
-    if (!excluded.OK() || !included.OK()
-        || !excluded.is_empty() || !included.is_universe())
+    if (!excluded.OK() || !included.OK() || !excluded.is_empty() ||
+        !included.is_universe()) {
       return false;
+    }
   }
   return true;
 }
@@ -205,31 +216,34 @@ sparse_coordinate_case(Representation representation) {
   const Variable B(1), C(3), F(5);
   Generator_System generators(representation);
   generators.insert(point());
-  for (dimension_type i = 0; i != 5; ++i)
+  for (dimension_type i = 0; i != 5; ++i) {
     generators.insert(line(Linear_Expression(Variable(i), representation)));
+  }
   generators.set_space_dimension(6);
   Domain value(generators);
-  (void) value.minimized_constraints();
+  (void)value.minimized_constraints();
   value.add_generator(point(Linear_Expression(F, representation), 2));
-  if (!has_public_pending_generators(value))
+  if (!has_public_pending_generators(value)) {
     return false;
+  }
   // 0<=F<=1/2 with F'=(-3*B+1)/2 gives 0<=B<=1/3.
-  value.affine_preimage(F, -3*B + 1, 2);
+  value.affine_preimage(F, -3 * B + 1, 2);
   Domain expected(6);
   expected.add_constraint(B >= 0);
-  expected.add_constraint(3*B <= 1);
-  return value.space_dimension() == 6 && value.OK() && value == expected
-    && literal_bound(value, B, false, 0, 1, true)
-    && literal_bound(value, B, true, 1, 3, true)
-    && free_coordinate(value, F) && free_coordinate(value, C);
+  expected.add_constraint(3 * B <= 1);
+  return value.space_dimension() == 6 && value.OK() && value == expected &&
+         literal_bound(value, B, false, 0, 1, true) &&
+         literal_bound(value, B, true, 1, 3, true) &&
+         free_coordinate(value, F) && free_coordinate(value, C);
 }
 
 bool
 pending_high_coordinate_strip_retains_all_free_dimensions() {
   for (Representation representation : {DENSE, SPARSE}) {
-    if (!sparse_coordinate_case<C_Polyhedron>(representation)
-        || !sparse_coordinate_case<NNC_Polyhedron>(representation))
+    if (!sparse_coordinate_case<C_Polyhedron>(representation) ||
+        !sparse_coordinate_case<NNC_Polyhedron>(representation)) {
       return false;
+    }
   }
   return true;
 }
@@ -239,34 +253,38 @@ bool
 successive_history_case(Representation representation) {
   const Variable A(0), B(1);
   Domain value = closed_pending_strip<Domain>(representation);
-  if (!has_public_pending_generators(value))
+  if (!has_public_pending_generators(value)) {
     return false;
+  }
   value.affine_preimage(A, B);
   Domain first(2);
   first.add_constraint(B >= 0);
   first.add_constraint(B <= 1);
-  if (!value.OK() || value != first)
+  if (!value.OK() || value != first) {
     return false;
-  (void) value.minimized_constraints();
-  value.add_generator(point(Linear_Expression(3*B, representation)));
-  if (!has_public_pending_generators(value))
+  }
+  (void)value.minimized_constraints();
+  value.add_generator(point(Linear_Expression(3 * B, representation)));
+  if (!has_public_pending_generators(value)) {
     return false;
+  }
   value.affine_preimage(B, A - 1);
   Domain expected(2);
   expected.add_constraint(A >= 1);
   expected.add_constraint(A <= 4);
-  return value.OK() && value == expected
-    && literal_bound(value, A, false, 1, 1, true)
-    && literal_bound(value, A, true, 4, 1, true)
-    && free_coordinate(value, B);
+  return value.OK() && value == expected &&
+         literal_bound(value, A, false, 1, 1, true) &&
+         literal_bound(value, A, true, 4, 1, true) &&
+         free_coordinate(value, B);
 }
 
 bool
 successive_pending_updates_recompute_each_preimage_from_the_new_strip() {
   for (Representation representation : {DENSE, SPARSE}) {
-    if (!successive_history_case<C_Polyhedron>(representation)
-        || !successive_history_case<NNC_Polyhedron>(representation))
+    if (!successive_history_case<C_Polyhedron>(representation) ||
+        !successive_history_case<NNC_Polyhedron>(representation)) {
       return false;
+    }
   }
   return true;
 }
@@ -280,11 +298,13 @@ opposite_ray_case(Representation representation) {
   generators.insert(ray(Linear_Expression(A, representation)));
   generators.insert(line(Linear_Expression(B, representation)));
   Domain value(generators);
-  (void) value.minimized_constraints();
+  (void)value.minimized_constraints();
   value.add_generator(ray(Linear_Expression(-A, representation)));
-  if (!has_public_pending_generators(value))
+  if (!has_public_pending_generators(value)) {
     return false;
-  // Opposite A rays and the B line span the plane, so every prestate is valid.
+  }
+  // Opposite A rays and the B line span the plane, so every prestate is
+  // valid.
   value.affine_preimage(A, B + 3);
   return value.OK() && value.is_universe() && value.space_dimension() == 2;
 }
@@ -292,9 +312,10 @@ opposite_ray_case(Representation representation) {
 bool
 pending_opposite_recession_ray_removes_the_old_one_sided_bound() {
   for (Representation representation : {DENSE, SPARSE}) {
-    if (!opposite_ray_case<C_Polyhedron>(representation)
-        || !opposite_ray_case<NNC_Polyhedron>(representation))
+    if (!opposite_ray_case<C_Polyhedron>(representation) ||
+        !opposite_ray_case<NNC_Polyhedron>(representation)) {
       return false;
+    }
   }
   return true;
 }
@@ -307,21 +328,23 @@ independent_line_case(Representation representation) {
   generators.insert(point(Linear_Expression(A, representation)));
   generators.insert(line(Linear_Expression(B, representation)));
   Domain value(generators);
-  (void) value.minimized_constraints();
+  (void)value.minimized_constraints();
   value.add_generator(line(Linear_Expression(A + B, representation)));
-  if (!has_public_pending_generators(value))
+  if (!has_public_pending_generators(value)) {
     return false;
+  }
   // The B and A+B lines are independent; translating a plane leaves a plane.
-  value.affine_preimage(A, 3*B - 2, -5);
+  value.affine_preimage(A, 3 * B - 2, -5);
   return value.OK() && value.is_universe() && value.space_dimension() == 2;
 }
 
 bool
 pending_independent_line_removes_the_old_affine_equation() {
   for (Representation representation : {DENSE, SPARSE}) {
-    if (!independent_line_case<C_Polyhedron>(representation)
-        || !independent_line_case<NNC_Polyhedron>(representation))
+    if (!independent_line_case<C_Polyhedron>(representation) ||
+        !independent_line_case<NNC_Polyhedron>(representation)) {
       return false;
+    }
   }
   return true;
 }
@@ -329,12 +352,14 @@ pending_independent_line_removes_the_old_affine_equation() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(pending_closed_strip_has_literal_rational_preimage);
-  DO_TEST(pending_half_open_strip_reverses_negative_denominator_facets);
-  DO_TEST(pending_correlated_cylinder_keeps_its_substituted_affine_equation);
-  DO_TEST(pending_constant_substitutions_distinguish_open_and_closed_boundaries);
-  DO_TEST(pending_high_coordinate_strip_retains_all_free_dimensions);
-  DO_TEST(successive_pending_updates_recompute_each_preimage_from_the_new_strip);
-  DO_TEST(pending_opposite_recession_ray_removes_the_old_one_sided_bound);
-  DO_TEST(pending_independent_line_removes_the_old_affine_equation);
+DO_TEST(pending_closed_strip_has_literal_rational_preimage);
+DO_TEST(pending_half_open_strip_reverses_negative_denominator_facets);
+DO_TEST(pending_correlated_cylinder_keeps_its_substituted_affine_equation);
+DO_TEST(
+  pending_constant_substitutions_distinguish_open_and_closed_boundaries);
+DO_TEST(pending_high_coordinate_strip_retains_all_free_dimensions);
+DO_TEST(
+  successive_pending_updates_recompute_each_preimage_from_the_new_strip);
+DO_TEST(pending_opposite_recession_ray_removes_the_old_one_sided_bound);
+DO_TEST(pending_independent_line_removes_the_old_affine_equation);
 END_MAIN

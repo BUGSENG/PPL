@@ -19,52 +19,66 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+
 namespace {
+
 struct Request : Throwable {
   void
   throw_me() const override {
     throw 17;
   }
 };
+
 struct D {
   unsigned bits;
+
   explicit D(unsigned p) : bits(1U << p) {
   }
+
   bool
   is_bottom() const {
     return bits == 0;
   }
+
   bool
   definitely_entails(const D& y) const {
     return (bits & ~y.bits) == 0;
   }
+
   bool
   OK() const {
     return true;
   }
+
   void
   upper_bound_assign(const D& y) {
     bits |= y.bits;
     unsigned first = 0, last = 7;
-    while (!(bits & (1U << first)))
+    while (!(bits & (1U << first))) {
       ++first;
-    while (!(bits & (1U << last)))
+    }
+    while (!(bits & (1U << last))) {
       --last;
-    for (unsigned i = first; i <= last; ++i)
+    }
+    for (unsigned i = first; i <= last; ++i) {
       bits |= 1U << i;
+    }
   }
 };
 
 struct Pending_Request {
   const Throwable* previous;
+
   explicit Pending_Request(const Throwable* request)
-      : previous(abandon_expensive_computations) {
+    : previous(abandon_expensive_computations) {
     abandon_expensive_computations = request;
   }
+
   ~Pending_Request() {
     abandon_expensive_computations = previous;
   }
 };
+
 /*! Exact reduction dispatches cancellation instead of convexifying a suffix.
  * @verifies PPL-SPEC-001383
  */
@@ -82,6 +96,7 @@ reduction_cancellation() {
   }
   return false;
 }
+
 /*! Concatenation dispatches cancellation before replacing a Cartesian product
  * by hulls.
  * @verifies PPL-SPEC-001423
@@ -96,8 +111,8 @@ concatenation_cancellation() {
   Set a(p);
   a.add_disjunct(q);
   Set b(a);
-  // Establish reduction before requesting cancellation so concatenation itself
-  // is exercised.
+  // Establish reduction before requesting cancellation so concatenation
+  // itself is exercised.
   a.omega_reduce();
   b.omega_reduce();
   Request request;
@@ -111,6 +126,7 @@ concatenation_cancellation() {
 }
 
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(reduction_cancellation);
 DO_TEST(concatenation_cancellation);

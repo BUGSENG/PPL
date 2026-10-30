@@ -31,7 +31,8 @@ namespace {
 // Read only the documented human constraint notation needed below.  This is
 // deliberately separate from ascii_load(), whose input is a machine dump.
 // Fractions and finite decimals are converted to exact rational coefficients.
-bool read_bound(const std::string& text, mpq_class& value) {
+bool
+read_bound(const std::string& text, mpq_class& value) {
   const std::string::size_type dot = text.find('.');
   if (dot == std::string::npos) {
     return value.set_str(text, 10) == 0;
@@ -51,7 +52,8 @@ bool read_bound(const std::string& text, mpq_class& value) {
   return true;
 }
 
-bool add_printed_constraint(C_Polyhedron& parsed, const std::string& text) {
+bool
+add_printed_constraint(C_Polyhedron& parsed, const std::string& text) {
   std::istringstream words(text);
   std::string token;
   Linear_Expression lhs;
@@ -80,8 +82,8 @@ bool add_printed_constraint(C_Polyhedron& parsed, const std::string& text) {
   }
   std::string bound, extra;
   mpq_class value;
-  if (relation.empty() || !(words >> bound) || words >> extra
-      || !read_bound(bound, value)) {
+  if (relation.empty() || !(words >> bound) || words >> extra ||
+      !read_bound(bound, value)) {
     return false;
   }
   value.canonicalize();
@@ -89,23 +91,23 @@ bool add_printed_constraint(C_Polyhedron& parsed, const std::string& text) {
   const Coefficient rhs(value.get_num());
   if (relation == "=") {
     parsed.add_constraint(lhs == rhs);
-  }
-  else if (relation == "<=") {
+  } else if (relation == "<=") {
     parsed.add_constraint(lhs <= rhs);
-  }
-  else {
+  } else {
     parsed.add_constraint(lhs >= rhs);
   }
   return true;
 }
 
-bool output_means(const Constraint_System& constraints) {
+bool
+output_means(const Constraint_System& constraints) {
   TOctagonal_Shape octagon(4);
   octagon.add_constraints(constraints);
   const C_Polyhedron expected(constraints);
   std::ostringstream output;
   output << octagon;
-  nout << "*** human octagonal constraints ***" << endl << output.str() << endl;
+  nout << "*** human octagonal constraints ***" << endl
+       << output.str() << endl;
 
   C_Polyhedron parsed(4);
   const std::string text(output.str());
@@ -120,66 +122,74 @@ bool output_means(const Constraint_System& constraints) {
     }
     start = comma + 1;
   } while (start < text.size());
-  return octagon.OK() && !expected.is_empty()
-    && C_Polyhedron(octagon) == expected && parsed == expected;
+  return octagon.OK() && !expected.is_empty() &&
+         C_Polyhedron(octagon) == expected && parsed == expected;
 }
 
-bool half_integral_equalities() {
+bool
+half_integral_equalities() {
   const Variable A(0), B(1);
   Constraint_System cs;
   cs.set_space_dimension(4);
-  cs.insert(2*A == 3);
-  cs.insert(2*B == -5);
+  cs.insert(2 * A == 3);
+  cs.insert(2 * B == -5);
   return output_means(cs);
 }
 
-bool half_integral_lower_bounds() {
+bool
+half_integral_lower_bounds() {
   const Variable A(0), B(1);
   Constraint_System cs;
   cs.set_space_dimension(4);
-  cs.insert(2*A >= -3);
-  cs.insert(2*B >= 5);
+  cs.insert(2 * A >= -3);
+  cs.insert(2 * B >= 5);
   return output_means(cs);
 }
 
-bool half_integral_upper_bounds() {
+bool
+half_integral_upper_bounds() {
   const Variable A(0), B(1);
   Constraint_System cs;
   cs.set_space_dimension(4);
-  cs.insert(2*A <= 5);
-  cs.insert(2*B <= -7);
+  cs.insert(2 * A <= 5);
+  cs.insert(2 * B <= -7);
   return output_means(cs);
 }
 
-bool signed_difference_equalities() {
+bool
+signed_difference_equalities() {
   const Variable A(0), B(1), C(2), D(3);
   Constraint_System cs(A - B == 2);
   cs.insert(C - D == -2);
   return output_means(cs);
 }
 
-bool signed_sum_equalities() {
+bool
+signed_sum_equalities() {
   const Variable A(0), B(1), C(2), D(3);
   Constraint_System cs(A + B == 3);
   cs.insert(C + D == -3);
   return output_means(cs);
 }
 
-bool signed_difference_upper_bounds() {
+bool
+signed_difference_upper_bounds() {
   const Variable A(0), B(1), C(2), D(3);
   Constraint_System cs(A - B <= -2);
   cs.insert(C - D <= 2);
   return output_means(cs);
 }
 
-bool signed_difference_lower_bounds() {
+bool
+signed_difference_lower_bounds() {
   const Variable A(0), B(1), C(2), D(3);
   Constraint_System cs(A - B >= -2);
   cs.insert(C - D >= 2);
   return output_means(cs);
 }
 
-bool signed_sum_bounds() {
+bool
+signed_sum_bounds() {
   const Variable A(0), B(1), C(2), D(3);
   Constraint_System cs(A + B >= -3);
   cs.insert(C + D <= 3);
@@ -189,12 +199,12 @@ bool signed_sum_bounds() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(half_integral_equalities);
-  DO_TEST(half_integral_lower_bounds);
-  DO_TEST(half_integral_upper_bounds);
-  DO_TEST(signed_difference_equalities);
-  DO_TEST(signed_sum_equalities);
-  DO_TEST(signed_difference_upper_bounds);
-  DO_TEST(signed_difference_lower_bounds);
-  DO_TEST(signed_sum_bounds);
+DO_TEST(half_integral_equalities);
+DO_TEST(half_integral_lower_bounds);
+DO_TEST(half_integral_upper_bounds);
+DO_TEST(signed_difference_equalities);
+DO_TEST(signed_sum_equalities);
+DO_TEST(signed_difference_upper_bounds);
+DO_TEST(signed_difference_lower_bounds);
+DO_TEST(signed_sum_bounds);
 END_MAIN

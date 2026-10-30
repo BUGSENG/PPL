@@ -31,8 +31,8 @@ subsumes(const Domain& ph, const Generator& g) {
 
 template <typename Domain>
 bool
-omitted_witness(const Domain& left, const Domain& right,
-                const Domain& hull, const Generator& g) {
+omitted_witness(const Domain& left, const Domain& right, const Domain& hull,
+                const Generator& g) {
   return subsumes(hull, g) && !subsumes(left, g) && !subsumes(right, g);
 }
 
@@ -41,20 +41,20 @@ template <typename Domain>
  * @verifies PPL-SPEC-001342
  */
 bool
-check_pair(const Domain& left, const Domain& right,
-           bool exact, const Domain& literal_hull) {
+check_pair(const Domain& left, const Domain& right, bool exact,
+           const Domain& literal_hull) {
   const Domain saved_left(left), saved_right(right);
   Domain forward(left), backward(right), ordinary(left);
   const bool forward_exact = forward.upper_bound_assign_if_exact(right);
   const bool backward_exact = backward.upper_bound_assign_if_exact(left);
   ordinary.upper_bound_assign(right);
-  const bool ok = forward_exact == exact && backward_exact == exact
-    && ordinary == literal_hull
-    && forward == (exact ? literal_hull : saved_left)
-    && backward == (exact ? literal_hull : saved_right)
-    && left == saved_left && right == saved_right
-    && forward.OK() && backward.OK() && ordinary.OK()
-    && left.OK() && right.OK() && literal_hull.OK();
+  const bool ok = forward_exact == exact && backward_exact == exact &&
+                  ordinary == literal_hull &&
+                  forward == (exact ? literal_hull : saved_left) &&
+                  backward == (exact ? literal_hull : saved_right) &&
+                  left == saved_left && right == saved_right &&
+                  forward.OK() && backward.OK() && ordinary.OK() &&
+                  left.OK() && right.OK() && literal_hull.OK();
   if (!ok) {
     print_constraints(forward, "*** forward exact-hull result ***");
     print_constraints(backward, "*** backward exact-hull result ***");
@@ -85,13 +85,13 @@ partial_shared_closed_edge_is_inexact() {
   NNC_Polyhedron hull(2, UNIVERSE);
   hull.add_constraint(A >= 0);
   hull.add_constraint(A + B <= 2);
-  hull.add_constraint(A - 2*B <= 2);
+  hull.add_constraint(A - 2 * B <= 2);
   // (1,-1/2) is the midpoint of (2,0) and (0,-1), but belongs
   // to neither triangle. The literal triangle has precisely those
   // two points and (0,2) as its vertices.
-  const Generator gap = point(2*A - B, 2);
-  return omitted_witness(left, right, hull, gap)
-    && check_pair(left, right, false, hull);
+  const Generator gap = point(2 * A - B, 2);
+  return omitted_witness(left, right, hull, gap) &&
+         check_pair(left, right, false, hull);
 }
 
 bool
@@ -128,8 +128,8 @@ vertex_touching_triangles_are_inexact() {
   hull.add_constraint(A - B <= 1);
   // The four signed coordinate unit vectors generate this diamond.
   // Their midpoint (1/2,-1/2) lies in neither operand.
-  return omitted_witness(left, right, hull, point(A - B, 2))
-    && check_pair(left, right, false, hull);
+  return omitted_witness(left, right, hull, point(A - B, 2)) &&
+         check_pair(left, right, false, hull);
 }
 
 NNC_Polyhedron
@@ -138,8 +138,9 @@ cube(bool left, bool include_middle) {
   NNC_Polyhedron ph(3, UNIVERSE);
   ph.add_constraint(A >= (left ? 0 : 1));
   ph.add_constraint(A <= (left ? 1 : 2));
-  if (!include_middle)
+  if (!include_middle) {
     ph.add_constraint(left ? A < 1 : A > 1);
+  }
   ph.add_constraint(B >= 0);
   ph.add_constraint(B <= 1);
   ph.add_constraint(C >= 0);
@@ -175,8 +176,8 @@ cube_split_omits_the_middle_face() {
   const NNC_Polyhedron hull = literal_double_cube();
   // The missing (1,1/2,1/2) lies halfway between the interior points
   // (1/2,1/2,1/2) and (3/2,1/2,1/2).
-  return omitted_witness(left, right, hull, point(2*A + B + C, 2))
-    && check_pair(left, right, false, hull);
+  return omitted_witness(left, right, hull, point(2 * A + B + C, 2)) &&
+         check_pair(left, right, false, hull);
 }
 
 NNC_Polyhedron
@@ -224,8 +225,8 @@ facet_edge_does_not_close_the_tetrahedron_exactly() {
   // The included vertices are 0,A,B; C is a closure vertex. Thus the
   // least NNC hull is the literal tetrahedron minus the C vertex.
   // Its facet point (0,1/3,1/3) is absent from the operands.
-  return omitted_witness(left, edge, hull, point(B + C, 3))
-    && check_pair(left, edge, false, hull);
+  return omitted_witness(left, edge, hull, point(B + C, 3)) &&
+         check_pair(left, edge, false, hull);
 }
 
 bool
@@ -241,8 +242,8 @@ facet_interior_point_does_not_complete_the_facet() {
   // On A=0 these three strict inequalities select the relative
   // interior of the missing facet; the lone supplied point cannot
   // supply its other points, such as (0,1/4,1/4).
-  return omitted_witness(left, one_point, hull, point(B + C, 4))
-    && check_pair(left, one_point, false, hull);
+  return omitted_witness(left, one_point, hull, point(B + C, 4)) &&
+         check_pair(left, one_point, false, hull);
 }
 
 bool
@@ -272,8 +273,8 @@ open_unbounded_wedges_omit_the_positive_diagonal() {
   hull.add_constraint(A + B > 0);
   // Positive coordinate axes generate this hull; the origin is absent.
   // The midpoint (1,1) of (0,2) and (2,0) is missing from the union.
-  return omitted_witness(left, right, hull, point(A + B))
-    && check_pair(left, right, false, hull);
+  return omitted_witness(left, right, hull, point(A + B)) &&
+         check_pair(left, right, false, hull);
 }
 
 bool
@@ -284,8 +285,8 @@ transverse_affine_planes_have_inexact_universe_hull() {
   right.add_constraint(B == 0);
   // Every (a,b,c) is the midpoint of (0,2b,2c) and (2a,0,0).
   // In particular (1,1,0) lies in the hull but in neither plane.
-  return omitted_witness(left, right, hull, point(A + B))
-    && check_pair(left, right, false, hull);
+  return omitted_witness(left, right, hull, point(A + B)) &&
+         check_pair(left, right, false, hull);
 }
 
 bool
@@ -300,8 +301,8 @@ parallel_one_sided_rays_have_inexact_halfstrip_hull() {
   hull.add_constraint(B >= 0);
   hull.add_constraint(B <= 1);
   // The hull has two endpoint vertices and the shared positive A ray.
-  return omitted_witness(left, right, hull, point(B, 2))
-    && check_pair(left, right, false, hull);
+  return omitted_witness(left, right, hull, point(B, 2)) &&
+         check_pair(left, right, false, hull);
 }
 
 bool
@@ -338,8 +339,8 @@ partial_unbounded_boundary_ray_is_not_an_exact_nnc_hull() {
   // A valid strict inequality has a nonnegative limit at the origin
   // and is positive at (1,0). Its A coefficient is nonnegative, so it
   // is positive at every (a,0) with a>0. Thus the hull adds (1/2,0).
-  return omitted_witness(left, right, hull, point(A, 2))
-    && check_pair(left, right, false, hull);
+  return omitted_witness(left, right, hull, point(A, 2)) &&
+         check_pair(left, right, false, hull);
 }
 
 bool
@@ -382,10 +383,10 @@ quadrant_and_extending_boundary_ray_have_inexact_halfplane_hull() {
   // (-1,1) is the midpoint of the included points (-2,0) and (0,2).
   // The opposite horizontal recession directions and the positive
   // vertical ray generate the complete upper halfplane as the hull.
-  return subsumes(boundary, point(-2*A))
-    && subsumes(quadrant, point(2*B))
-    && omitted_witness(quadrant, boundary, hull, point(-A + B))
-    && check_pair(quadrant, boundary, false, hull);
+  return subsumes(boundary, point(-2 * A)) &&
+         subsumes(quadrant, point(2 * B)) &&
+         omitted_witness(quadrant, boundary, hull, point(-A + B)) &&
+         check_pair(quadrant, boundary, false, hull);
 }
 
 bool
@@ -403,10 +404,10 @@ quadrant_and_boundary_line_have_inexact_halfplane_hull() {
   hull.add_constraint(B >= 0);
   // Adding the full horizontal line to the quadrant allows every A
   // at every nonnegative B. Their union still omits (-1,1).
-  return subsumes(boundary, point(-2*A))
-    && subsumes(quadrant, point(2*B))
-    && omitted_witness(quadrant, boundary, hull, point(-A + B))
-    && check_pair(quadrant, boundary, false, hull);
+  return subsumes(boundary, point(-2 * A)) &&
+         subsumes(quadrant, point(2 * B)) &&
+         omitted_witness(quadrant, boundary, hull, point(-A + B)) &&
+         check_pair(quadrant, boundary, false, hull);
 }
 
 bool
@@ -426,10 +427,10 @@ shared_lineality_preserves_the_missing_recession_wedge() {
   // This is the preceding two-dimensional union times a free C axis.
   // A shared line does not fill the missing (-1,1,3), although the hull
   // contains it as the midpoint of (-2,0,6) and (0,2,0).
-  return subsumes(boundary, point(-2*A + 6*C))
-    && subsumes(quadrant, point(2*B))
-    && omitted_witness(quadrant, boundary, hull, point(-A + B + 3*C))
-    && check_pair(quadrant, boundary, false, hull);
+  return subsumes(boundary, point(-2 * A + 6 * C)) &&
+         subsumes(quadrant, point(2 * B)) &&
+         omitted_witness(quadrant, boundary, hull, point(-A + B + 3 * C)) &&
+         check_pair(quadrant, boundary, false, hull);
 }
 
 bool
@@ -450,8 +451,8 @@ bounded_boundary_segment_cannot_complete_an_open_quadrant() {
   // validity at the origin makes its constant nonnegative too. It therefore
   // cannot exclude (0,2). A strict inequality also valid at the origin
   // has a positive constant, so cannot exclude that point either.
-  return omitted_witness(interior, segment, hull, point(2*B))
-    && check_pair(interior, segment, false, hull);
+  return omitted_witness(interior, segment, hull, point(2 * B)) &&
+         check_pair(interior, segment, false, hull);
 }
 
 bool
@@ -466,8 +467,8 @@ boundary_origin_cannot_complete_an_open_quadrant() {
   // Even the single origin makes every valid strict inequality positive
   // there; no such inequality can cut off another positive point on the
   // vertical axis while retaining the whole open quadrant.
-  return omitted_witness(interior, origin, hull, point(B))
-    && check_pair(interior, origin, false, hull);
+  return omitted_witness(interior, origin, hull, point(B)) &&
+         check_pair(interior, origin, false, hull);
 }
 
 bool
@@ -497,39 +498,39 @@ closed_exact_hull_rejects_an_extending_lower_rank_operand() {
   // The full-dimensional operand has no equality; the second operand's
   // equality B=0 excludes the quadrant. The same midpoint disproves
   // convexity with either a leftward boundary ray or a whole line.
-  return subsumes(quadrant, point(2*B))
-    && subsumes(boundary_ray, point(-2*A))
-    && subsumes(boundary_line, point(-2*A))
-    && omitted_witness(quadrant, boundary_ray, hull, point(-A + B))
-    && omitted_witness(quadrant, boundary_line, hull, point(-A + B))
-    && check_pair(quadrant, boundary_ray, false, hull)
-    && check_pair(quadrant, boundary_line, false, hull);
+  return subsumes(quadrant, point(2 * B)) &&
+         subsumes(boundary_ray, point(-2 * A)) &&
+         subsumes(boundary_line, point(-2 * A)) &&
+         omitted_witness(quadrant, boundary_ray, hull, point(-A + B)) &&
+         omitted_witness(quadrant, boundary_line, hull, point(-A + B)) &&
+         check_pair(quadrant, boundary_ray, false, hull) &&
+         check_pair(quadrant, boundary_line, false, hull);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(partial_shared_closed_edge_is_inexact);
-  DO_TEST(full_shared_closed_edge_is_exact);
-  DO_TEST(vertex_touching_triangles_are_inexact);
-  DO_TEST(cube_split_supplies_the_complete_middle_face);
-  DO_TEST(cube_split_omits_the_middle_face);
-  DO_TEST(complete_facet_closes_the_tetrahedron);
-  DO_TEST(facet_edge_does_not_close_the_tetrahedron_exactly);
-  DO_TEST(facet_interior_point_does_not_complete_the_facet);
-  DO_TEST(closed_unbounded_wedges_partition_the_quadrant);
-  DO_TEST(open_unbounded_wedges_omit_the_positive_diagonal);
-  DO_TEST(transverse_affine_planes_have_inexact_universe_hull);
-  DO_TEST(parallel_one_sided_rays_have_inexact_halfstrip_hull);
-  DO_TEST(complete_unbounded_boundary_ray_makes_the_hull_exact);
-  DO_TEST(partial_unbounded_boundary_ray_is_not_an_exact_nnc_hull);
-  DO_TEST(positive_axis_completes_the_punctured_quadrant);
-  DO_TEST(complementary_relative_halfplanes_complete_an_affine_plane);
-  DO_TEST(quadrant_and_extending_boundary_ray_have_inexact_halfplane_hull);
-  DO_TEST(quadrant_and_boundary_line_have_inexact_halfplane_hull);
-  DO_TEST(shared_lineality_preserves_the_missing_recession_wedge);
-  DO_TEST(bounded_boundary_segment_cannot_complete_an_open_quadrant);
-  DO_TEST(boundary_origin_cannot_complete_an_open_quadrant);
-  DO_TEST(complete_closed_boundary_ray_completes_the_open_quadrant);
-  DO_TEST(closed_exact_hull_rejects_an_extending_lower_rank_operand);
+DO_TEST(partial_shared_closed_edge_is_inexact);
+DO_TEST(full_shared_closed_edge_is_exact);
+DO_TEST(vertex_touching_triangles_are_inexact);
+DO_TEST(cube_split_supplies_the_complete_middle_face);
+DO_TEST(cube_split_omits_the_middle_face);
+DO_TEST(complete_facet_closes_the_tetrahedron);
+DO_TEST(facet_edge_does_not_close_the_tetrahedron_exactly);
+DO_TEST(facet_interior_point_does_not_complete_the_facet);
+DO_TEST(closed_unbounded_wedges_partition_the_quadrant);
+DO_TEST(open_unbounded_wedges_omit_the_positive_diagonal);
+DO_TEST(transverse_affine_planes_have_inexact_universe_hull);
+DO_TEST(parallel_one_sided_rays_have_inexact_halfstrip_hull);
+DO_TEST(complete_unbounded_boundary_ray_makes_the_hull_exact);
+DO_TEST(partial_unbounded_boundary_ray_is_not_an_exact_nnc_hull);
+DO_TEST(positive_axis_completes_the_punctured_quadrant);
+DO_TEST(complementary_relative_halfplanes_complete_an_affine_plane);
+DO_TEST(quadrant_and_extending_boundary_ray_have_inexact_halfplane_hull);
+DO_TEST(quadrant_and_boundary_line_have_inexact_halfplane_hull);
+DO_TEST(shared_lineality_preserves_the_missing_recession_wedge);
+DO_TEST(bounded_boundary_segment_cannot_complete_an_open_quadrant);
+DO_TEST(boundary_origin_cannot_complete_an_open_quadrant);
+DO_TEST(complete_closed_boundary_ray_completes_the_open_quadrant);
+DO_TEST(closed_exact_hull_rejects_an_extending_lower_rank_operand);
 END_MAIN

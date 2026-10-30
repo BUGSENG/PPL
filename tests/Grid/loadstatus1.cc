@@ -29,7 +29,8 @@ struct Grid_Status_Test_Access {
   // Check the predicate itself, rather than placing inconsistent flags in
   // a domain or passing a forged record to its loader. Each of the nine
   // assertions is constructed through its existing individual setter.
-  static bool exhaustive_conjunctions() {
+  static bool
+  exhaustive_conjunctions() {
     typedef Grid::Status Status;
     unsigned accepted = 0;
     for (unsigned conjunction = 0; conjunction != 512; ++conjunction) {
@@ -45,42 +46,56 @@ struct Grid_Status_Test_Access {
       // Independent propositional specification of the documented rules:
       // minimal implies current; saturation implies both current; at most
       // one pending kind; pending implies both minimal and some saturation.
-      const bool expected = empty ? conjunction == 1
-        : (!constraints_minimal || constraints_current)
-          && (!generators_minimal || generators_current)
-          && (!(constraints_saturation || generators_saturation)
-              || (constraints_current && generators_current))
-          && !(constraints_pending && generators_pending)
-          && (!(constraints_pending || generators_pending)
-              || (constraints_minimal && generators_minimal
-                  && (constraints_saturation || generators_saturation)));
+      const bool expected =
+        empty ? conjunction == 1
+              : (!constraints_minimal || constraints_current) &&
+                  (!generators_minimal || generators_current) &&
+                  (!(constraints_saturation || generators_saturation) ||
+                   (constraints_current && generators_current)) &&
+                  !(constraints_pending && generators_pending) &&
+                  (!(constraints_pending || generators_pending) ||
+                   (constraints_minimal && generators_minimal &&
+                    (constraints_saturation || generators_saturation)));
       Status status;
-      if (empty)
+      if (empty) {
         status.set_empty();
-      if (constraints_current)
+      }
+      if (constraints_current) {
         status.set_c_up_to_date();
-      if (generators_current)
+      }
+      if (generators_current) {
         status.set_g_up_to_date();
-      if (constraints_minimal)
+      }
+      if (constraints_minimal) {
         status.set_c_minimized();
-      if (generators_minimal)
+      }
+      if (generators_minimal) {
         status.set_g_minimized();
-      if (constraints_saturation)
+      }
+      if (constraints_saturation) {
         status.set_sat_c_up_to_date();
-      if (generators_saturation)
+      }
+      if (generators_saturation) {
         status.set_sat_g_up_to_date();
-      if (constraints_pending)
+      }
+      if (constraints_pending) {
         status.set_c_pending();
-      if (generators_pending)
+      }
+      if (generators_pending) {
         status.set_g_pending();
+      }
       std::ostringstream diagnostic;
       bool actual;
       {
         // Restore cerr even if a future checker starts throwing.
         struct Restore {
           std::streambuf* previous;
-          ~Restore() { std::cerr.rdbuf(previous); }
+
+          ~Restore() {
+            std::cerr.rdbuf(previous);
+          }
         } restore = {std::cerr.rdbuf(diagnostic.rdbuf())};
+
         actual = status.OK();
       }
       bool diagnostic_matches = diagnostic.str().empty();
@@ -101,41 +116,41 @@ struct Grid_Status_Test_Access {
     return accepted == 28;
   }
 
-  static bool conjunctions() {
+  static bool
+  conjunctions() {
     typedef Grid::Status Status;
     Status status;
-    if (!status.OK() || !status.test_all(0)
-        || status.test_all(Status::EMPTY)
-        || status.test_all(Status::C_UP_TO_DATE | Status::G_UP_TO_DATE)) {
+    if (!status.OK() || !status.test_all(0) ||
+        status.test_all(Status::EMPTY) ||
+        status.test_all(Status::C_UP_TO_DATE | Status::G_UP_TO_DATE)) {
       return false;
     }
     status.set_empty();
-    if (!status.OK() || !status.test_all(Status::EMPTY)
-        || status.test_all(Status::EMPTY | Status::C_UP_TO_DATE)) {
+    if (!status.OK() || !status.test_all(Status::EMPTY) ||
+        status.test_all(Status::EMPTY | Status::C_UP_TO_DATE)) {
       return false;
     }
     status.set_zero_dim_univ();
     status.set_c_up_to_date();
     status.set_g_up_to_date();
     status.set_c_minimized();
-    const Status::flags_t present = Status::C_UP_TO_DATE
-      | Status::G_UP_TO_DATE | Status::C_MINIMIZED;
-    return status.OK() && status.test_all(0)
-      && status.test_all(present)
-      && status.test_all(Status::C_UP_TO_DATE | Status::C_MINIMIZED)
-      && !status.test_all(present | Status::G_MINIMIZED)
-      && !status.test_all(Status::EMPTY);
+    const Status::flags_t present =
+      Status::C_UP_TO_DATE | Status::G_UP_TO_DATE | Status::C_MINIMIZED;
+    return status.OK() && status.test_all(0) && status.test_all(present) &&
+           status.test_all(Status::C_UP_TO_DATE | Status::C_MINIMIZED) &&
+           !status.test_all(present | Status::G_MINIMIZED) &&
+           !status.test_all(Status::EMPTY);
   }
 
-  static bool reset_zero_dimensional_universe() {
+  static bool
+  reset_zero_dimensional_universe() {
     typedef Grid::Status Status;
     Status status;
     if (!status.OK() || !status.test_zero_dim_univ()) {
       return false;
     }
     status.reset_zero_dim_univ();
-    if (!status.OK() || !status.test_empty()
-        || status.test_zero_dim_univ()) {
+    if (!status.OK() || !status.test_empty() || status.test_zero_dim_univ()) {
       return false;
     }
     const Status::flags_t empty_flags = status.flags;
@@ -154,9 +169,9 @@ struct Grid_Status_Test_Access {
     }
     const Status::flags_t ordinary_flags = status.flags;
     status.reset_zero_dim_univ();
-    return status.OK() && status.flags == ordinary_flags
-      && status.test_c_minimized() && status.test_g_minimized()
-      && status.test_sat_c_up_to_date() && !status.test_empty();
+    return status.OK() && status.flags == ordinary_flags &&
+           status.test_c_minimized() && status.test_g_minimized() &&
+           status.test_sat_c_up_to_date() && !status.test_empty();
   }
 };
 
@@ -183,41 +198,48 @@ private_grid_status_checker_matches_every_documented_conjunction() {
 }
 
 template <typename Domain>
-bool replaces_empty_domain_and_zero_dimensional_history() {
+bool
+replaces_empty_domain_and_zero_dimensional_history() {
   const Variable A(0);
   Domain affine_plane(2);
   affine_plane.add_constraint(A == 1);
   const std::vector<Domain> sources = {
-    affine_plane, Domain(0, EMPTY), Domain(0), Domain(3, EMPTY),
-    affine_plane, Domain(3), Domain(0), Domain(0, EMPTY), affine_plane
-  };
+    affine_plane,     Domain(0, EMPTY), Domain(0),
+    Domain(3, EMPTY), affine_plane,     Domain(3),
+    Domain(0),        Domain(0, EMPTY), affine_plane};
   Domain destination(2, EMPTY);
   for (const Domain& source : sources) {
     std::ostringstream output;
     source.ascii_dump(output);
     Domain fresh;
     std::istringstream control(output.str());
-    if (!fresh.ascii_load(control) || !fresh.OK() || fresh != source)
+    if (!fresh.ascii_load(control) || !fresh.OK() || fresh != source) {
       return false;
+    }
     std::istringstream input(output.str());
-    if (!destination.ascii_load(input) || !destination.OK() || destination != source)
+    if (!destination.ascii_load(input) || !destination.OK() ||
+        destination != source) {
       return false;
+    }
   }
   // The last source is A=1, so its image is the nonempty plane A=3.
-  destination.affine_image(A, 2*A+1);
+  destination.affine_image(A, 2 * A + 1);
   Domain expected(2);
   expected.add_constraint(A == 3);
   return destination.OK() && destination == expected;
 }
+
 /*! @verifies PPL-SPEC-001262
  * @verifies PPL-SPEC-001264 */
-bool grid_load_replaces_previous_empty_status() {
+bool
+grid_load_replaces_previous_empty_status() {
   return replaces_empty_domain_and_zero_dimensional_history<Grid>();
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(grid_load_replaces_previous_empty_status);
-  DO_TEST(private_grid_status_tests_conjunctions_of_legal_flags);
-  DO_TEST(private_grid_status_zero_dimensional_reset_preserves_other_states);
-  DO_TEST(private_grid_status_checker_matches_every_documented_conjunction);
+DO_TEST(grid_load_replaces_previous_empty_status);
+DO_TEST(private_grid_status_tests_conjunctions_of_legal_flags);
+DO_TEST(private_grid_status_zero_dimensional_reset_preserves_other_states);
+DO_TEST(private_grid_status_checker_matches_every_documented_conjunction);
 END_MAIN

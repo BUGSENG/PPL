@@ -31,19 +31,21 @@ zero_dimension_identity() {
     Domain value(0, kind);
     const Domain expected(0, kind);
     value.map_space_dimensions(identity);
-    if (value.space_dimension() != 0 || !value.OK() || value != expected)
+    if (value.space_dimension() != 0 || !value.OK() || value != expected) {
       return false;
+    }
     value.map_space_dimensions(identity);
-    if (value.space_dimension() != 0 || !value.OK() || value != expected)
+    if (value.space_dimension() != 0 || !value.OK() || value != expected) {
       return false;
+    }
   }
   return true;
 }
 
 bool
 empty_mapping_is_an_identity_on_both_zero_dimensional_sets() {
-  return zero_dimension_identity<C_Polyhedron>()
-    && zero_dimension_identity<NNC_Polyhedron>();
+  return zero_dimension_identity<C_Polyhedron>() &&
+         zero_dimension_identity<NNC_Polyhedron>();
 }
 
 template <typename Domain>
@@ -51,13 +53,14 @@ bool
 pending_closed_projection(dimension_type dimension, bool empty) {
   const Variable last(dimension - 1);
   Domain value(dimension);
-  (void) value.minimized_generators();
+  (void)value.minimized_generators();
   value.add_constraint(last >= 1);
   value.add_constraint(last <= (empty ? 0 : 2));
   std::ostringstream before;
   value.ascii_dump(before);
-  if (before.str().find("+CP") == std::string::npos || !value.OK())
+  if (before.str().find("+CP") == std::string::npos || !value.OK()) {
     return false;
+  }
   // The existential projection onto no coordinates is {()} iff P is nonempty.
   const Partial_Function erase_all;
   value.map_space_dimensions(erase_all);
@@ -69,16 +72,18 @@ bool
 pending_strict_projection(bool empty) {
   const Variable A(0);
   NNC_Polyhedron value(2);
-  (void) value.minimized_generators();
+  (void)value.minimized_generators();
   value.add_constraint(A > 0);
-  if (empty)
+  if (empty) {
     value.add_constraint(A <= 0);
-  else
+  } else {
     value.add_constraint(A < 1);
+  }
   std::ostringstream before;
   value.ascii_dump(before);
-  if (before.str().find("+CP") == std::string::npos || !value.OK())
+  if (before.str().find("+CP") == std::string::npos || !value.OK()) {
     return false;
+  }
   const Partial_Function erase_all;
   value.map_space_dimensions(erase_all);
   const NNC_Polyhedron expected(0, empty ? EMPTY : UNIVERSE);
@@ -89,9 +94,10 @@ bool
 erasing_every_coordinate_preserves_pending_emptiness() {
   for (const dimension_type dimension : {2U, 6U}) {
     for (bool empty : {false, true}) {
-      if (!pending_closed_projection<C_Polyhedron>(dimension, empty)
-          || !pending_closed_projection<NNC_Polyhedron>(dimension, empty))
+      if (!pending_closed_projection<C_Polyhedron>(dimension, empty) ||
+          !pending_closed_projection<NNC_Polyhedron>(dimension, empty)) {
         return false;
+      }
     }
   }
   return pending_strict_projection(false) && pending_strict_projection(true);
@@ -100,6 +106,6 @@ erasing_every_coordinate_preserves_pending_emptiness() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(empty_mapping_is_an_identity_on_both_zero_dimensional_sets);
-  DO_TEST(erasing_every_coordinate_preserves_pending_emptiness);
+DO_TEST(empty_mapping_is_an_identity_on_both_zero_dimensional_sets);
+DO_TEST(erasing_every_coordinate_preserves_pending_emptiness);
 END_MAIN

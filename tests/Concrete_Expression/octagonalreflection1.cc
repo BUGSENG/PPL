@@ -24,8 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 namespace {
 
 template <typename Domain>
-void add_reflection_input(Domain& input, dimension_type target,
-                          dimension_type old_target) {
+void
+add_reflection_input(Domain& input, dimension_type target,
+                     dimension_type old_target) {
   const Variable old(old_target);
   input.add_constraint(old >= -4);
   input.add_constraint(old <= 6);
@@ -45,7 +46,8 @@ void add_reflection_input(Domain& input, dimension_type target,
 }
 
 /*! @verifies PPL-SPEC-001236 */
-bool reflection(dimension_type target, bool close_first) {
+bool
+reflection(dimension_type target, bool close_first) {
   const Variable changed(target);
   FP_Octagonal_Shape result(4);
   add_reflection_input(result, target, target);
@@ -80,8 +82,8 @@ bool reflection(dimension_type target, bool close_first) {
     literal.add_constraint(changed - other >= -9 - index);
   }
 
-  // An independent relational projection keeps the old target as coordinate E.
-  // All remaining coordinates retain their original meaning.
+  // An independent relational projection keeps the old target as coordinate
+  // E. All remaining coordinates retain their original meaning.
   const Variable old(4);
   C_Polyhedron relation(5);
   add_reflection_input(relation, target, 4);
@@ -92,29 +94,60 @@ bool reflection(dimension_type target, bool close_first) {
   C_Polyhedron original(4);
   add_reflection_input(original, target, target);
   print_constraints(result, "*** reflected interval affine image ***");
-  return result.OK() && offset.lower() == -2 && offset.upper() == 3
-    && before == original && relation == literal
-    && C_Polyhedron(result) == literal;
+  return result.OK() && offset.lower() == -2 && offset.upper() == 3 &&
+         before == original && relation == literal &&
+         C_Polyhedron(result) == literal;
 }
 
-bool first_unclosed() { return reflection(0, false); }
-bool first_closed() { return reflection(0, true); }
-bool lower_middle_unclosed() { return reflection(1, false); }
-bool lower_middle_closed() { return reflection(1, true); }
-bool upper_middle_unclosed() { return reflection(2, false); }
-bool upper_middle_closed() { return reflection(2, true); }
-bool last_unclosed() { return reflection(3, false); }
-bool last_closed() { return reflection(3, true); }
+bool
+first_unclosed() {
+  return reflection(0, false);
+}
+
+bool
+first_closed() {
+  return reflection(0, true);
+}
+
+bool
+lower_middle_unclosed() {
+  return reflection(1, false);
+}
+
+bool
+lower_middle_closed() {
+  return reflection(1, true);
+}
+
+bool
+upper_middle_unclosed() {
+  return reflection(2, false);
+}
+
+bool
+upper_middle_closed() {
+  return reflection(2, true);
+}
+
+bool
+last_unclosed() {
+  return reflection(3, false);
+}
+
+bool
+last_closed() {
+  return reflection(3, true);
+}
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(first_unclosed);
-  DO_TEST(first_closed);
-  DO_TEST(lower_middle_unclosed);
-  DO_TEST(lower_middle_closed);
-  DO_TEST(upper_middle_unclosed);
-  DO_TEST(upper_middle_closed);
-  DO_TEST(last_unclosed);
-  DO_TEST(last_closed);
+DO_TEST(first_unclosed);
+DO_TEST(first_closed);
+DO_TEST(lower_middle_unclosed);
+DO_TEST(lower_middle_closed);
+DO_TEST(upper_middle_unclosed);
+DO_TEST(upper_middle_closed);
+DO_TEST(last_unclosed);
+DO_TEST(last_closed);
 END_MAIN

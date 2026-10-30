@@ -19,8 +19,11 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "compoundaffinefixture.hh"
+
 namespace {
+
 using namespace Compound_Affine_Fixture;
+
 /*! Every disjunct uses the entry denominator, including borrowed storage.
  * @verifies PPL-SPEC-001413
  * @verifies PPL-SPEC-001414
@@ -33,8 +36,8 @@ template <typename Poly>
 bool
 borrowed_denominators() {
   using Set = Pointset_Powerset<Poly>;
-  for (unsigned operation = 0; operation != 6; ++operation)
-    for (unsigned origin = 0; origin != 4; ++origin)
+  for (unsigned operation = 0; operation != 6; ++operation) {
+    for (unsigned origin = 0; origin != 4; ++origin) {
       for (unsigned count : {1U, 2U, 4U}) {
         Set actual(1, EMPTY), expected(1, EMPTY);
         for (unsigned i = 0; i != count; ++i) {
@@ -42,23 +45,29 @@ borrowed_denominators() {
           expected.add_disjunct(component<Poly>(i));
         }
         const Coefficient& borrowed =
-            scalar(actual.begin()->pointset(), origin);
+          scalar(actual.begin()->pointset(), origin);
         const Coefficient owned(borrowed);
         transform(expected, operation, owned);
         transform(actual, operation, borrowed);
-        if (!actual.geometrically_equals(expected))
+        if (!actual.geometrically_equals(expected)) {
           return false;
+        }
       }
+    }
+  }
   return true;
 }
+
 bool
 closed_borrowing() {
   return borrowed_denominators<C_Polyhedron>();
 }
+
 bool
 nnc_borrowing() {
   return borrowed_denominators<NNC_Polyhedron>();
 }
+
 /*! Empty values retain their dimension through every transfer.
  * @verifies PPL-SPEC-001413
  * @verifies PPL-SPEC-001414
@@ -73,12 +82,14 @@ empty_transfers() {
   for (unsigned operation = 0; operation != 6; ++operation) {
     Domain actual(1, EMPTY);
     transform(actual, operation, Coefficient_one());
-    if (!actual.is_empty() || actual.space_dimension() != 1)
+    if (!actual.is_empty() || actual.space_dimension() != 1) {
       return false;
+    }
   }
   return true;
 }
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(closed_borrowing);
 DO_TEST(nnc_borrowing);

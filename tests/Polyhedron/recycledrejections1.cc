@@ -28,8 +28,7 @@ rejects_closed_constraints(Constraint_System& input) {
   try {
     const C_Polyhedron unexpected(input, Recycle_Input());
     PPL_USED(unexpected);
-  }
-  catch (const std::invalid_argument&) {
+  } catch (const std::invalid_argument&) {
     return input.OK();
   }
   return false;
@@ -41,8 +40,7 @@ rejects_recycled_generators(Generator_System& input) {
   try {
     const Domain unexpected(input, Recycle_Input());
     PPL_USED(unexpected);
-  }
-  catch (const std::invalid_argument&) {
+  } catch (const std::invalid_argument&) {
     return input.OK();
   }
   return false;
@@ -61,9 +59,9 @@ literal_bound(const Domain& value, const Linear_Expression& expression,
   Coefficient d;
   bool included = !attained;
   const bool bounded = upper ? value.maximize(expression, n, d, included)
-                            : value.minimize(expression, n, d, included);
-  return bounded && d > 0 && n*denominator == numerator*d
-    && included == attained;
+                             : value.minimize(expression, n, d, included);
+  return bounded && d > 0 && n * denominator == numerator * d &&
+         included == attained;
 }
 
 bool
@@ -76,9 +74,9 @@ recovers_closed_unit_segment(Generator_System& input) {
   C_Polyhedron expected(1);
   expected.add_constraint(A >= 0);
   expected.add_constraint(A <= 1);
-  return actual.OK() && actual == expected
-    && literal_bound(actual, A, false, 0, 1, true)
-    && literal_bound(actual, A, true, 1, 1, true);
+  return actual.OK() && actual == expected &&
+         literal_bound(actual, A, false, 0, 1, true) &&
+         literal_bound(actual, A, true, 1, 1, true);
 }
 
 // A strict facet is not representable by a necessarily closed polyhedron.
@@ -90,7 +88,7 @@ strict_half_open_constraints_reject_closed_recycling() {
     Constraint_System input(representation);
     input.insert(A > 0);
     input.insert(A <= 1);
-    input.insert(B == 2*A + 1);
+    input.insert(B == 2 * A + 1);
     if (!rejects_closed_constraints(input)) {
       return false;
     }
@@ -108,17 +106,17 @@ strict_half_open_constraints_reject_closed_recycling() {
     Constraint_System open_input(representation);
     open_input.insert(A > 0);
     open_input.insert(A <= 1);
-    open_input.insert(B == 2*A + 1);
+    open_input.insert(B == 2 * A + 1);
     const NNC_Polyhedron actual(open_input, Recycle_Input());
     NNC_Polyhedron expected(2);
     expected.add_constraint(A > 0);
     expected.add_constraint(A <= 1);
-    expected.add_constraint(B == 2*A + 1);
-    if (!actual.OK() || actual != expected
-        || !literal_bound(actual, A, false, 0, 1, false)
-        || !literal_bound(actual, A, true, 1, 1, true)
-        || !literal_bound(actual, B, false, 1, 1, false)
-        || !literal_bound(actual, B, true, 3, 1, true)) {
+    expected.add_constraint(B == 2 * A + 1);
+    if (!actual.OK() || actual != expected ||
+        !literal_bound(actual, A, false, 0, 1, false) ||
+        !literal_bound(actual, A, true, 1, 1, true) ||
+        !literal_bound(actual, B, false, 1, 1, false) ||
+        !literal_bound(actual, B, true, 3, 1, true)) {
       return false;
     }
   }
@@ -131,8 +129,8 @@ strict_sparse_rational_band_has_nnc_positive_control() {
   const Variable A(5), B(1);
   for (const Representation representation : {DENSE, SPARSE}) {
     Constraint_System input(representation);
-    input.insert(2*A - B > 0);
-    input.insert(2*A - B < 2);
+    input.insert(2 * A - B > 0);
+    input.insert(2 * A - B < 2);
     input.insert(B == 1);
     if (!rejects_closed_constraints(input)) {
       return false;
@@ -148,17 +146,17 @@ strict_sparse_rational_band_has_nnc_positive_control() {
       return false;
     }
     Constraint_System open_input(representation);
-    open_input.insert(2*A - B > 0);
-    open_input.insert(2*A - B < 2);
+    open_input.insert(2 * A - B > 0);
+    open_input.insert(2 * A - B < 2);
     open_input.insert(B == 1);
     const NNC_Polyhedron actual(open_input, Recycle_Input());
     NNC_Polyhedron expected(6);
-    expected.add_constraint(2*A > 1);
-    expected.add_constraint(2*A < 3);
+    expected.add_constraint(2 * A > 1);
+    expected.add_constraint(2 * A < 3);
     expected.add_constraint(B == 1);
-    if (!actual.OK() || actual != expected
-        || !literal_bound(actual, A, false, 1, 2, false)
-        || !literal_bound(actual, A, true, 3, 2, false)) {
+    if (!actual.OK() || actual != expected ||
+        !literal_bound(actual, A, false, 1, 2, false) ||
+        !literal_bound(actual, A, true, 3, 2, false)) {
       return false;
     }
   }
@@ -171,21 +169,21 @@ point_free_cone_case(Representation representation) {
   const Variable A(0), B(1);
   Generator_System input(representation);
   input.insert(ray(A));
-  input.insert(ray(2*A + B));
+  input.insert(ray(2 * A + B));
   if (!rejects_recycled_generators<Domain>(input)) {
     return false;
   }
   input.clear();
   input.insert(point());
   input.insert(ray(A));
-  input.insert(ray(2*A + B));
+  input.insert(ray(2 * A + B));
   const Domain actual(input, Recycle_Input());
   Domain expected(2);
   expected.add_constraint(B >= 0);
-  expected.add_constraint(A >= 2*B);
-  return actual.OK() && actual == expected
-    && literal_bound(actual, A, false, 0, 1, true)
-    && literal_bound(actual, B, false, 0, 1, true);
+  expected.add_constraint(A >= 2 * B);
+  return actual.OK() && actual == expected &&
+         literal_bound(actual, A, false, 0, 1, true) &&
+         literal_bound(actual, B, false, 0, 1, true);
 }
 
 // Rays specify recession directions, but a nonempty generator system must
@@ -193,8 +191,8 @@ point_free_cone_case(Representation representation) {
 bool
 point_free_rays_require_a_supporting_point() {
   for (const Representation representation : {DENSE, SPARSE}) {
-    if (!point_free_cone_case<C_Polyhedron>(representation)
-        || !point_free_cone_case<NNC_Polyhedron>(representation)) {
+    if (!point_free_cone_case<C_Polyhedron>(representation) ||
+        !point_free_cone_case<NNC_Polyhedron>(representation)) {
       return false;
     }
   }
@@ -206,22 +204,22 @@ bool
 point_free_plane_case(Representation representation) {
   const Variable A(0), B(1), C(2);
   Generator_System input(representation);
-  input.insert(line(A - 2*B));
+  input.insert(line(A - 2 * B));
   input.insert(line(C));
   if (!rejects_recycled_generators<Domain>(input)) {
     return false;
   }
   input.clear();
   input.insert(point());
-  input.insert(line(A - 2*B));
+  input.insert(line(A - 2 * B));
   input.insert(line(C));
   const Domain actual(input, Recycle_Input());
   Domain expected(3);
-  expected.add_constraint(2*A + B == 0);
-  return actual.OK() && actual == expected
-    && literal_bound(actual, 2*A + B, false, 0, 1, true)
-    && literal_bound(actual, 2*A + B, true, 0, 1, true)
-    && !actual.bounds_from_above(A) && !actual.bounds_from_below(C);
+  expected.add_constraint(2 * A + B == 0);
+  return actual.OK() && actual == expected &&
+         literal_bound(actual, 2 * A + B, false, 0, 1, true) &&
+         literal_bound(actual, 2 * A + B, true, 0, 1, true) &&
+         !actual.bounds_from_above(A) && !actual.bounds_from_below(C);
 }
 
 // Lines have no implicit supporting point either. Adding the origin makes
@@ -229,8 +227,8 @@ point_free_plane_case(Representation representation) {
 bool
 point_free_lines_require_a_supporting_point() {
   for (const Representation representation : {DENSE, SPARSE}) {
-    if (!point_free_plane_case<C_Polyhedron>(representation)
-        || !point_free_plane_case<NNC_Polyhedron>(representation)) {
+    if (!point_free_plane_case<C_Polyhedron>(representation) ||
+        !point_free_plane_case<NNC_Polyhedron>(representation)) {
       return false;
     }
   }
@@ -243,7 +241,7 @@ point_free_closure_case(Representation representation) {
   const Variable A(0);
   Generator_System input(representation);
   input.insert(closure_point(A));
-  input.insert(closure_point(2*A));
+  input.insert(closure_point(2 * A));
   if (!rejects_recycled_generators<Domain>(input)) {
     return false;
   }
@@ -256,21 +254,21 @@ bool
 closure_endpoints_still_require_an_included_point() {
   const Variable A(0);
   for (const Representation representation : {DENSE, SPARSE}) {
-    if (!point_free_closure_case<C_Polyhedron>(representation)
-        || !point_free_closure_case<NNC_Polyhedron>(representation)) {
+    if (!point_free_closure_case<C_Polyhedron>(representation) ||
+        !point_free_closure_case<NNC_Polyhedron>(representation)) {
       return false;
     }
     Generator_System input(representation);
     input.insert(closure_point(A));
-    input.insert(point(3*A, 2));
-    input.insert(closure_point(2*A));
+    input.insert(point(3 * A, 2));
+    input.insert(closure_point(2 * A));
     const NNC_Polyhedron actual(input, Recycle_Input());
     NNC_Polyhedron expected(1);
     expected.add_constraint(A > 1);
     expected.add_constraint(A < 2);
-    if (!actual.OK() || actual != expected
-        || !literal_bound(actual, A, false, 1, 1, false)
-        || !literal_bound(actual, A, true, 2, 1, false)) {
+    if (!actual.OK() || actual != expected ||
+        !literal_bound(actual, A, false, 1, 1, false) ||
+        !literal_bound(actual, A, true, 2, 1, false)) {
       return false;
     }
   }
@@ -285,8 +283,8 @@ half_open_generator_segment_rejects_closed_recycling() {
     Generator_System input(representation);
     input.insert(point(A));
     input.insert(closure_point(Linear_Expression(0)));
-    if (!rejects_closed_generators(input)
-        || !recovers_closed_unit_segment(input)) {
+    if (!rejects_closed_generators(input) ||
+        !recovers_closed_unit_segment(input)) {
       return false;
     }
     Generator_System open_input(representation);
@@ -296,9 +294,9 @@ half_open_generator_segment_rejects_closed_recycling() {
     NNC_Polyhedron expected(1);
     expected.add_constraint(A > 0);
     expected.add_constraint(A <= 1);
-    if (!actual.OK() || actual != expected
-        || !literal_bound(actual, A, false, 0, 1, false)
-        || !literal_bound(actual, A, true, 1, 1, true)) {
+    if (!actual.OK() || actual != expected ||
+        !literal_bound(actual, A, false, 0, 1, false) ||
+        !literal_bound(actual, A, true, 1, 1, true)) {
       return false;
     }
   }
@@ -334,9 +332,9 @@ open_generator_ray_rejects_closed_recycling() {
     const NNC_Polyhedron actual(open_input, Recycle_Input());
     NNC_Polyhedron expected(1);
     expected.add_constraint(A > 0);
-    if (!actual.OK() || actual != expected
-        || !literal_bound(actual, A, false, 0, 1, false)
-        || actual.bounds_from_above(A)) {
+    if (!actual.OK() || actual != expected ||
+        !literal_bound(actual, A, false, 0, 1, false) ||
+        actual.bounds_from_above(A)) {
       return false;
     }
   }
@@ -350,38 +348,38 @@ rational_open_generator_cylinder_rejects_closed_recycling() {
   const Variable A(0), B(1), C(2);
   for (const Representation representation : {DENSE, SPARSE}) {
     Generator_System input(representation);
-    input.insert(closure_point(A + 2*B, 3));
-    input.insert(point(4*A - B, 3));
+    input.insert(closure_point(A + 2 * B, 3));
+    input.insert(point(4 * A - B, 3));
     input.insert(line(C));
     if (!rejects_closed_generators(input)) {
       return false;
     }
     input.clear();
-    input.insert(point(A + 2*B, 3));
-    input.insert(point(4*A - B, 3));
+    input.insert(point(A + 2 * B, 3));
+    input.insert(point(4 * A - B, 3));
     input.insert(line(C));
     const C_Polyhedron recovered(input, Recycle_Input());
     C_Polyhedron closed_expected(3);
     closed_expected.add_constraint(A + B == 1);
-    closed_expected.add_constraint(3*A >= 1);
-    closed_expected.add_constraint(3*A <= 4);
+    closed_expected.add_constraint(3 * A >= 1);
+    closed_expected.add_constraint(3 * A <= 4);
     if (!recovered.OK() || recovered != closed_expected) {
       return false;
     }
     Generator_System open_input(representation);
-    open_input.insert(closure_point(A + 2*B, 3));
-    open_input.insert(point(4*A - B, 3));
+    open_input.insert(closure_point(A + 2 * B, 3));
+    open_input.insert(point(4 * A - B, 3));
     open_input.insert(line(C));
     const NNC_Polyhedron actual(open_input, Recycle_Input());
     NNC_Polyhedron expected(3);
     expected.add_constraint(A + B == 1);
-    expected.add_constraint(3*A > 1);
-    expected.add_constraint(3*A <= 4);
-    if (!actual.OK() || actual != expected
-        || !literal_bound(actual, A, false, 1, 3, false)
-        || !literal_bound(actual, A, true, 4, 3, true)
-        || !literal_bound(actual, A + B, false, 1, 1, true)
-        || actual.bounds_from_below(C) || actual.bounds_from_above(C)) {
+    expected.add_constraint(3 * A > 1);
+    expected.add_constraint(3 * A <= 4);
+    if (!actual.OK() || actual != expected ||
+        !literal_bound(actual, A, false, 1, 3, false) ||
+        !literal_bound(actual, A, true, 4, 3, true) ||
+        !literal_bound(actual, A + B, false, 1, 1, true) ||
+        actual.bounds_from_below(C) || actual.bounds_from_above(C)) {
       return false;
     }
   }
@@ -391,12 +389,12 @@ rational_open_generator_cylinder_rejects_closed_recycling() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(strict_half_open_constraints_reject_closed_recycling);
-  DO_TEST(strict_sparse_rational_band_has_nnc_positive_control);
-  DO_TEST(point_free_rays_require_a_supporting_point);
-  DO_TEST(point_free_lines_require_a_supporting_point);
-  DO_TEST(closure_endpoints_still_require_an_included_point);
-  DO_TEST(half_open_generator_segment_rejects_closed_recycling);
-  DO_TEST(open_generator_ray_rejects_closed_recycling);
-  DO_TEST(rational_open_generator_cylinder_rejects_closed_recycling);
+DO_TEST(strict_half_open_constraints_reject_closed_recycling);
+DO_TEST(strict_sparse_rational_band_has_nnc_positive_control);
+DO_TEST(point_free_rays_require_a_supporting_point);
+DO_TEST(point_free_lines_require_a_supporting_point);
+DO_TEST(closure_endpoints_still_require_an_included_point);
+DO_TEST(half_open_generator_segment_rejects_closed_recycling);
+DO_TEST(open_generator_ray_rejects_closed_recycling);
+DO_TEST(rational_open_generator_cylinder_rejects_closed_recycling);
 END_MAIN

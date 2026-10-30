@@ -21,24 +21,29 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 
 namespace {
+
 template <class P>
 bool
 empty_pairs(bool strict) {
   const Variable next(0), old(1);
-  for (int k : {-2, 0, 3})
+  for (int k : {-2, 0, 3}) {
     for (bool bind : {false, true}) {
       P before(1), after(2);
       before.add_constraint(strict ? next > k : next >= k + 1);
       after.add_constraint(old <= k);
-      if (bind)
+      if (bind) {
         after.add_constraint(next == old);
+      }
       NNC_Polyhedron result(0);
       all_affine_ranking_functions_PR_2(before, after, result);
-      if (result.space_dimension() != 2 || !result.is_universe())
+      if (result.space_dimension() != 2 || !result.is_universe()) {
         return false;
+      }
     }
+  }
   return true;
 }
+
 /*! @verifies PPL-SPEC-001506
     @verifies PPL-SPEC-001513
 */
@@ -48,6 +53,7 @@ closed_and_strict_incompatible_pairs_have_all_coefficients() {
          empty_pairs<NNC_Polyhedron>(false) &&
          empty_pairs<NNC_Polyhedron>(true);
 }
+
 template <class P>
 bool
 translations() {
@@ -58,17 +64,20 @@ translations() {
   NNC_Polyhedron result(0), expected(2);
   expected.add_constraint(slope > 0);
   all_affine_ranking_functions_PR_2(before, after, result);
-  if (result != expected)
+  if (result != expected) {
     return false;
+  }
   after.add_constraint(old <= 3);
   all_affine_ranking_functions_PR_2(before, after, result);
   return result == expected;
 }
+
 /*! @verifies PPL-SPEC-001513 */
 bool
 nonempty_translation_pairs_preserve_exact_coefficient_space() {
   return translations<C_Polyhedron>() && translations<NNC_Polyhedron>();
 }
+
 /*! @verifies PPL-SPEC-001506
     @verifies PPL-SPEC-001513
 */
@@ -83,6 +92,7 @@ empty_conjunction_respects_two_coordinate_alignment() {
   return result.space_dimension() == 3 && result.is_universe();
 }
 } // namespace
+
 BEGIN_MAIN
 DO_TEST(closed_and_strict_incompatible_pairs_have_all_coefficients);
 DO_TEST(nonempty_translation_pairs_preserve_exact_coefficient_space);

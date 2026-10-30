@@ -37,38 +37,75 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <stdexcept>
 #include <type_traits>
-namespace PPL=Parma_Polyhedra_Library;
+namespace PPL = Parma_Polyhedra_Library;
+
 namespace {
-unsigned calls=0;
-void callback(){++calls;}
-struct Flag{mutable unsigned queries=0;int priority()const{++queries;return 1;}};
-template<class T>concept Has_Initialize=requires{T::initialize();};
-/*! @verifies PPL-SPEC-000871 Checks each controlled missing-capability configuration and both unavailable constructor forms.
-    @verifies PPL-SPEC-000872 Checks flag/holder objects remain unmodified on unavailable construction.
-    @verifies PPL-SPEC-000873 Checks unavailable construction does not invoke callbacks.
-    @verifies PPL-SPEC-000874 Checks unavailable-configuration logic_error precedence over duration validation.
+
+unsigned calls = 0;
+
+void
+callback() {
+  ++calls;
+}
+
+struct Flag {
+  mutable unsigned queries = 0;
+
+  int
+  priority() const {
+    ++queries;
+    return 1;
+  }
+};
+template <class T>
+concept Has_Initialize = requires { T::initialize(); };
+
+/*! @verifies PPL-SPEC-000871 Checks each controlled missing-capability
+   configuration and both unavailable constructor forms.
+    @verifies PPL-SPEC-000872 Checks flag/holder objects remain unmodified on
+   unavailable construction.
+    @verifies PPL-SPEC-000873 Checks unavailable construction does not invoke
+   callbacks.
+    @verifies PPL-SPEC-000874 Checks unavailable-configuration logic_error
+   precedence over duration validation.
 */
-bool unavailable_watchdogs_reject_without_notification() {
+bool
+unavailable_watchdogs_reject_without_notification() {
   static_assert(!Has_Initialize<PPL::Watchdog>);
   static_assert(std::is_nothrow_destructible<PPL::Watchdog>::value);
-  Flag old,flag;const Flag* volatile holder=&old;
-  for(long duration:{LONG_MIN,-1L,0L,1L,100L,LONG_MAX}) {
-    bool caught=false;
-    try{PPL::Watchdog watchdog(duration,callback);}
-    catch(const std::invalid_argument&){}
-    catch(const std::logic_error& error){caught=error.what()[0]!='\0';}
-    if(!caught||calls||holder!=&old||old.queries||flag.queries)return false;
-    caught=false;
-    try{PPL::Watchdog watchdog(duration,holder,flag);}
-    catch(const std::invalid_argument&){}
-    catch(const std::logic_error& error){caught=error.what()[0]!='\0';}
-    if(!caught||calls||holder!=&old||old.queries||flag.queries)return false;
+  Flag old, flag;
+  const Flag* volatile holder = &old;
+  for (long duration : {LONG_MIN, -1L, 0L, 1L, 100L, LONG_MAX}) {
+    bool caught = false;
+    try {
+      PPL::Watchdog watchdog(duration, callback);
+    } catch (const std::invalid_argument&) {
+    } catch (const std::logic_error& error) {
+      caught = error.what()[0] != '\0';
+    }
+    if (!caught || calls || holder != &old || old.queries || flag.queries) {
+      return false;
+    }
+    caught = false;
+    try {
+      PPL::Watchdog watchdog(duration, holder, flag);
+    } catch (const std::invalid_argument&) {
+    } catch (const std::logic_error& error) {
+      caught = error.what()[0] != '\0';
+    }
+    if (!caught || calls || holder != &old || old.queries || flag.queries) {
+      return false;
+    }
   }
   return true;
 }
-}
-int main(){
-  const bool result=unavailable_watchdogs_reject_without_notification();
-  if(!result)std::cerr<<"Unavailable watchdog contract failed.\n";
-  return result?0:1;
+} // namespace
+
+int
+main() {
+  const bool result = unavailable_watchdogs_reject_without_notification();
+  if (!result) {
+    std::cerr << "Unavailable watchdog contract failed.\n";
+  }
+  return result ? 0 : 1;
 }

@@ -19,7 +19,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+
 namespace {
+
 template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001347
@@ -34,6 +36,7 @@ pending_empty_noninvertible_preimage() {
   input.affine_preimage(A, B + 1);
   return input.is_empty() && input.space_dimension() == 2 && input.OK();
 }
+
 template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001347
@@ -51,12 +54,13 @@ nonempty_noninvertible_preimage_keeps_free_assigned_coordinate() {
   expected.add_constraint(B <= 1);
   return input == expected && input.OK();
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(pending_empty_noninvertible_preimage<C_Polyhedron>);
-  DO_TEST(pending_empty_noninvertible_preimage<NNC_Polyhedron>);
-  DO_TEST(nonempty_noninvertible_preimage_keeps_free_assigned_coordinate<
-          C_Polyhedron>);
-  DO_TEST(nonempty_noninvertible_preimage_keeps_free_assigned_coordinate<
-          NNC_Polyhedron>);
+DO_TEST(pending_empty_noninvertible_preimage<C_Polyhedron>);
+DO_TEST(pending_empty_noninvertible_preimage<NNC_Polyhedron>);
+DO_TEST(nonempty_noninvertible_preimage_keeps_free_assigned_coordinate<
+        C_Polyhedron>);
+DO_TEST(nonempty_noninvertible_preimage_keeps_free_assigned_coordinate<
+        NNC_Polyhedron>);
 END_MAIN

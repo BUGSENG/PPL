@@ -38,10 +38,10 @@ void
 prime_reduction(BD_Shape<T>& value, unsigned cache) {
   switch (cache) {
   case 1:
-    (void) value.constraints();
+    (void)value.constraints();
     break;
   case 2:
-    (void) value.minimized_constraints();
+    (void)value.minimized_constraints();
     break;
   case 3: {
     BD_Shape<T> recipient(value);
@@ -59,8 +59,8 @@ general_expression_profile() {
   const Variable x(0), y(1), z(2);
   for (unsigned cache = 0; cache != 4; ++cache) {
     for (unsigned form = 0; form != 3; ++form) {
-      for (Relation_Symbol relation : {EQUAL, LESS_OR_EQUAL,
-                                       GREATER_OR_EQUAL}) {
+      for (Relation_Symbol relation :
+           {EQUAL, LESS_OR_EQUAL, GREATER_OR_EQUAL}) {
         // Zero-weight equality and nonnegative bounds admit unsigned as well
         // as signed carriers without a negative finite matrix coefficient.
         BD_Shape<T> value(3);
@@ -73,13 +73,14 @@ general_expression_profile() {
           return false;
         }
         const Linear_Expression lhs = form == 1 ? x - y : x + y + 2;
-        const Linear_Expression rhs = form == 0 ? Linear_Expression(y)
-          : form == 1 ? Linear_Expression(0) : Linear_Expression(z);
+        const Linear_Expression rhs = form == 0   ? Linear_Expression(y)
+                                      : form == 1 ? Linear_Expression(0)
+                                                  : Linear_Expression(z);
         const std::string lhs_before = record(lhs);
         const std::string rhs_before = record(rhs);
         value.generalized_affine_image(lhs, relation, rhs);
-        if (!value.OK() || value.space_dimension() != 3
-            || record(lhs) != lhs_before || record(rhs) != rhs_before) {
+        if (!value.OK() || value.space_dimension() != 3 ||
+            record(lhs) != lhs_before || record(rhs) != rhs_before) {
           return false;
         }
 
@@ -91,23 +92,21 @@ general_expression_profile() {
         if (form == 1) {
           if (relation == EQUAL) {
             expected.add_constraint(x == y);
-          }
-          else if (relation == LESS_OR_EQUAL) {
+          } else if (relation == LESS_OR_EQUAL) {
             expected.add_constraint(x <= y);
-          }
-          else {
+          } else {
             expected.add_constraint(x >= y);
           }
         }
         C_Polyhedron observed(3);
         observed.add_constraints(value.constraints());
         if (observed != expected) {
-          nout << "general expression: cache=" << cache << ", form="
-               << form << ", relation=" << relation << '\n';
+          nout << "general expression: cache=" << cache << ", form=" << form
+               << ", relation=" << relation << '\n';
           return false;
         }
         // Exercise consumers of the newly rebuilt certificate as well.
-        (void) value.minimized_constraints();
+        (void)value.minimized_constraints();
         if (!value.OK()) {
           return false;
         }
@@ -122,8 +121,7 @@ bool
 optional_general_expression_profile() {
   if constexpr (Is_Native<T>::value) {
     return general_expression_profile<T>();
-  }
-  else {
+  } else {
     return true;
   }
 }
@@ -192,8 +190,8 @@ unit_interval_image_profile() {
       }
       const std::string expression_before = record(expression);
       value.affine_form_image(x, expression);
-      if (!value.OK() || value.space_dimension() != 3
-          || record(expression) != expression_before) {
+      if (!value.OK() || value.space_dimension() != 3 ||
+          record(expression) != expression_before) {
         return false;
       }
       C_Polyhedron expected(3);
@@ -205,16 +203,13 @@ unit_interval_image_profile() {
         const int upper_difference = form == 0 ? 3 : lower_difference;
         expected.add_constraint(x - y >= lower_difference);
         expected.add_constraint(x - y <= upper_difference);
-      }
-      else if (form == 3) {
+      } else if (form == 3) {
         expected.add_constraint(x >= -3);
         expected.add_constraint(x <= 0);
-      }
-      else if (form == 4) {
+      } else if (form == 4) {
         expected.add_constraint(x >= 1);
         expected.add_constraint(x <= 2);
-      }
-      else {
+      } else {
         expected.add_constraint(x >= -1);
         expected.add_constraint(x <= 2);
       }
@@ -225,7 +220,7 @@ unit_interval_image_profile() {
              << '\n';
         return false;
       }
-      (void) value.minimized_constraints();
+      (void)value.minimized_constraints();
       if (!value.OK()) {
         return false;
       }
@@ -238,19 +233,19 @@ unit_interval_image_profile() {
 /*! @verifies PPL-SPEC-001115 */
 bool
 general_expression_images_invalidate_old_reduction() {
-  bool okay = general_expression_profile<mpq_class>()
-    && general_expression_profile<mpz_class>()
-    && general_expression_profile<char>()
-    && general_expression_profile<signed char>()
-    && general_expression_profile<unsigned char>()
-    && general_expression_profile<short>()
-    && general_expression_profile<unsigned short>()
-    && general_expression_profile<int>()
-    && general_expression_profile<unsigned int>()
-    && general_expression_profile<long>()
-    && general_expression_profile<unsigned long>()
-    && general_expression_profile<long long>()
-    && general_expression_profile<unsigned long long>();
+  bool okay = general_expression_profile<mpq_class>() &&
+              general_expression_profile<mpz_class>() &&
+              general_expression_profile<char>() &&
+              general_expression_profile<signed char>() &&
+              general_expression_profile<unsigned char>() &&
+              general_expression_profile<short>() &&
+              general_expression_profile<unsigned short>() &&
+              general_expression_profile<int>() &&
+              general_expression_profile<unsigned int>() &&
+              general_expression_profile<long>() &&
+              general_expression_profile<unsigned long>() &&
+              general_expression_profile<long long>() &&
+              general_expression_profile<unsigned long long>();
 #if defined(__SIZEOF_INT128__)
   okay = optional_general_expression_profile<__int128_t>() && okay;
   okay = optional_general_expression_profile<__uint128_t>() && okay;
@@ -294,6 +289,6 @@ native_interval_images_invalidate_old_reduction() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(general_expression_images_invalidate_old_reduction);
-  DO_TEST(native_interval_images_invalidate_old_reduction);
+DO_TEST(general_expression_images_invalidate_old_reduction);
+DO_TEST(native_interval_images_invalidate_old_reduction);
 END_MAIN

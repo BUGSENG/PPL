@@ -47,8 +47,8 @@ unchanged_axes() {
 
 bool
 matches(const TBox& actual, const Rational_Box& expected) {
-  const bool equal = actual.OK() && actual.space_dimension() == 3
-    && NNC_Polyhedron(actual) == NNC_Polyhedron(expected);
+  const bool equal = actual.OK() && actual.space_dimension() == 3 &&
+                     NNC_Polyhedron(actual) == NNC_Polyhedron(expected);
   if (!equal) {
     print_constraints(actual, "actual affine boundary result");
     print_constraints(expected, "expected affine boundary result");
@@ -59,7 +59,7 @@ matches(const TBox& actual, const Rational_Box& expected) {
 bool
 equality_preimage_translates_open_and_closed_endpoints() {
   TBox actual(strip());
-  actual.generalized_affine_preimage(A, EQUAL, 2*A + 2, 2);
+  actual.generalized_affine_preimage(A, EQUAL, 2 * A + 2, 2);
   Rational_Box expected(unchanged_axes());
   expected.add_constraint(A > -3);
   expected.add_constraint(A <= 3);
@@ -69,7 +69,7 @@ equality_preimage_translates_open_and_closed_endpoints() {
 bool
 equality_preimage_reverses_openness_with_negative_numerator() {
   TBox actual(strip());
-  actual.generalized_affine_preimage(A, EQUAL, -2*A + 2, 2);
+  actual.generalized_affine_preimage(A, EQUAL, -2 * A + 2, 2);
   Rational_Box expected(unchanged_axes());
   expected.add_constraint(A >= -3);
   expected.add_constraint(A < 3);
@@ -79,7 +79,7 @@ equality_preimage_reverses_openness_with_negative_numerator() {
 bool
 equality_preimage_reverses_openness_with_negative_denominator() {
   TBox actual(strip());
-  actual.generalized_affine_preimage(A, EQUAL, 2*A + 2, -2);
+  actual.generalized_affine_preimage(A, EQUAL, 2 * A + 2, -2);
   Rational_Box expected(unchanged_axes());
   expected.add_constraint(A >= -5);
   expected.add_constraint(A < 1);
@@ -94,7 +94,7 @@ equality_preimage_projects_a_different_coordinate_soundly() {
   actual.add_constraint(B >= -4);
   actual.add_constraint(B <= 4);
   actual.add_constraint(C == -3);
-  actual.generalized_affine_preimage(A, EQUAL, 2*B, 2);
+  actual.generalized_affine_preimage(A, EQUAL, 2 * B, 2);
   NNC_Polyhedron exact(3);
   exact.add_constraint(B >= 1);
   exact.add_constraint(B <= 3);
@@ -107,8 +107,8 @@ equality_preimage_projects_a_different_coordinate_soundly() {
   // Box operation may approximate that transfer, but must preserve all exact
   // preimage points and may not enlarge an unchanged coordinate.
   const NNC_Polyhedron result(actual);
-  return actual.OK() && actual.space_dimension() == 3
-    && result.contains(exact) && frame.contains(result);
+  return actual.OK() && actual.space_dimension() == 3 &&
+         result.contains(exact) && frame.contains(result);
 }
 
 bool
@@ -128,7 +128,7 @@ equality_preimage_rejects_a_constant_at_an_excluded_endpoint() {
 bool
 equality_preimage_preserves_empty_sets() {
   TBox actual(3, EMPTY);
-  actual.generalized_affine_preimage(A, EQUAL, -2*A + B, -2);
+  actual.generalized_affine_preimage(A, EQUAL, -2 * A + B, -2);
   return matches(actual, Rational_Box(3, EMPTY));
 }
 
@@ -212,20 +212,20 @@ bounded_preimage_of_an_inconsistent_window_is_empty() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(equality_preimage_translates_open_and_closed_endpoints);
-  DO_TEST(equality_preimage_reverses_openness_with_negative_numerator);
-  DO_TEST(equality_preimage_reverses_openness_with_negative_denominator);
-  DO_TEST(equality_preimage_projects_a_different_coordinate_soundly);
-  DO_TEST(equality_preimage_of_an_attained_constant_forgets_old_coordinate);
-  DO_TEST(equality_preimage_rejects_a_constant_at_an_excluded_endpoint);
-  DO_TEST(equality_preimage_preserves_empty_sets);
-  DO_TEST(bounded_image_preserves_empty_sets);
-  DO_TEST(bounded_preimage_preserves_empty_sets);
-  DO_TEST(bounded_image_adds_a_closed_error_window);
-  DO_TEST(bounded_image_reflects_a_negative_denominator_window);
-  DO_TEST(bounded_preimage_adds_a_closed_error_window);
-  DO_TEST(bounded_preimage_preserves_open_extreme_witnesses);
-  DO_TEST(bounded_preimage_reflects_a_negative_denominator_window);
-  DO_TEST(bounded_image_of_an_inconsistent_window_is_empty);
-  DO_TEST(bounded_preimage_of_an_inconsistent_window_is_empty);
+DO_TEST(equality_preimage_translates_open_and_closed_endpoints);
+DO_TEST(equality_preimage_reverses_openness_with_negative_numerator);
+DO_TEST(equality_preimage_reverses_openness_with_negative_denominator);
+DO_TEST(equality_preimage_projects_a_different_coordinate_soundly);
+DO_TEST(equality_preimage_of_an_attained_constant_forgets_old_coordinate);
+DO_TEST(equality_preimage_rejects_a_constant_at_an_excluded_endpoint);
+DO_TEST(equality_preimage_preserves_empty_sets);
+DO_TEST(bounded_image_preserves_empty_sets);
+DO_TEST(bounded_preimage_preserves_empty_sets);
+DO_TEST(bounded_image_adds_a_closed_error_window);
+DO_TEST(bounded_image_reflects_a_negative_denominator_window);
+DO_TEST(bounded_preimage_adds_a_closed_error_window);
+DO_TEST(bounded_preimage_preserves_open_extreme_witnesses);
+DO_TEST(bounded_preimage_reflects_a_negative_denominator_window);
+DO_TEST(bounded_image_of_an_inconsistent_window_is_empty);
+DO_TEST(bounded_preimage_of_an_inconsistent_window_is_empty);
 END_MAIN

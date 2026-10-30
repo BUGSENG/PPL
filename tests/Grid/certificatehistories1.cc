@@ -35,10 +35,10 @@ certificate_from_box_generators(unsigned fixed_coordinates) {
   for (dimension_type i = 0; i != 4; ++i) {
     const Variable coordinate(i);
     if (i < fixed_coordinates) {
-      box.add_constraint(denominators.at(i)*coordinate == numerators.at(i));
-      literal.add_constraint(denominators.at(i)*coordinate == numerators.at(i));
-    }
-    else {
+      box.add_constraint(denominators.at(i) * coordinate == numerators.at(i));
+      literal.add_constraint(denominators.at(i) * coordinate ==
+                             numerators.at(i));
+    } else {
       // A nondegenerate interval generates the entire real coordinate
       // line in the least containing grid, including points outside it.
       box.add_constraint(coordinate > -3);
@@ -49,7 +49,8 @@ certificate_from_box_generators(unsigned fixed_coordinates) {
   Grid actual(box);
   // Grid(box) builds both systems without claiming either minimized.
   // Query only the generators, retaining current nonminimal congruences.
-  const Grid_Generator_System& generators = actual.minimized_grid_generators();
+  const Grid_Generator_System& generators =
+    actual.minimized_grid_generators();
   const Grid generator_geometry(generators);
   if (generator_geometry != literal) {
     return false;
@@ -60,9 +61,10 @@ certificate_from_box_generators(unsigned fixed_coordinates) {
   Grid universe(4);
   const Grid_Certificate universe_certificate(universe);
   const int expected_order = fixed_coordinates == 0 ? 0 : 1;
-  const bool certificates = certificate.compare(reference) == 0
-    && reference.compare(actual) == 0 && copy.compare(certificate) == 0
-    && certificate.compare(universe_certificate) == expected_order;
+  const bool certificates =
+    certificate.compare(reference) == 0 && reference.compare(actual) == 0 &&
+    copy.compare(certificate) == 0 &&
+    certificate.compare(universe_certificate) == expected_order;
   // Exercise the complementary public history: minimize only congruences,
   // then let a geometric query minimize the already current generators.
   Grid reverse(box);
@@ -71,33 +73,40 @@ certificate_from_box_generators(unsigned fixed_coordinates) {
   const bool lower_bound = reverse.bounds_from_below(Variable(0));
   const bool expected_bound = fixed_coordinates != 0;
   const Grid_Certificate reverse_certificate(reverse);
-  const bool reverse_history = congruence_geometry == literal
-    && upper_bound == expected_bound && lower_bound == expected_bound
-    && reverse_certificate.compare(reference) == 0;
-  const bool preserved = actual == literal && reverse == literal
-    && box == saved_box;
-  const bool invariants = certificate.OK() && actual.OK() && reverse.OK()
-    && actual.space_dimension() == 4 && reverse.space_dimension() == 4;
+  const bool reverse_history = congruence_geometry == literal &&
+                               upper_bound == expected_bound &&
+                               lower_bound == expected_bound &&
+                               reverse_certificate.compare(reference) == 0;
+  const bool preserved =
+    actual == literal && reverse == literal && box == saved_box;
+  const bool invariants = certificate.OK() && actual.OK() && reverse.OK() &&
+                          actual.space_dimension() == 4 &&
+                          reverse.space_dimension() == 4;
   nout << "certificate dual history: fixed=" << fixed_coordinates
        << " certificates=" << certificates << " reverse=" << reverse_history
-       << " preserved=" << preserved
-       << " invariants=" << invariants << '\n';
+       << " preserved=" << preserved << " invariants=" << invariants << '\n';
   return certificates && reverse_history && preserved && invariants;
 }
 
-bool dual_history_universe_certificate() {
+bool
+dual_history_universe_certificate() {
   return certificate_from_box_generators(0);
 }
-bool dual_history_rational_hyperplane_certificate() {
+
+bool
+dual_history_rational_hyperplane_certificate() {
   return certificate_from_box_generators(1);
 }
-bool dual_history_rational_plane_certificate() {
+
+bool
+dual_history_rational_plane_certificate() {
   return certificate_from_box_generators(2);
 }
-bool dual_history_rational_point_certificate() {
+
+bool
+dual_history_rational_point_certificate() {
   return certificate_from_box_generators(4);
 }
-
 
 bool
 box_grid_is_certified_before_either_current_system_is_minimized() {
@@ -107,10 +116,9 @@ box_grid_is_certified_before_either_current_system_is_minimized() {
     for (dimension_type i = 0; i != 4; ++i) {
       const Variable coordinate(i);
       if (i < fixed) {
-        box.add_constraint((int(i) + 2)*coordinate == 2*int(i) + 1);
-        literal.add_constraint((int(i) + 2)*coordinate == 2*int(i) + 1);
-      }
-      else {
+        box.add_constraint((int(i) + 2) * coordinate == 2 * int(i) + 1);
+        literal.add_constraint((int(i) + 2) * coordinate == 2 * int(i) + 1);
+      } else {
         box.add_constraint(coordinate > -2);
         box.add_constraint(coordinate < 3);
       }
@@ -120,10 +128,11 @@ box_grid_is_certified_before_either_current_system_is_minimized() {
     // representations and neither has been declared minimized.
     const Grid_Certificate actual_certificate(actual);
     const Grid_Certificate literal_certificate(literal);
-    if (actual_certificate.compare(literal_certificate) != 0
-        || literal_certificate.compare(actual) != 0
-        || actual != literal || !actual.OK() || !literal.OK())
+    if (actual_certificate.compare(literal_certificate) != 0 ||
+        literal_certificate.compare(actual) != 0 || actual != literal ||
+        !actual.OK() || !literal.OK()) {
       return false;
+    }
   }
   return true;
 }
@@ -133,11 +142,12 @@ literal_rank_grid(unsigned equalities, unsigned discrete_axes) {
   Grid value(4);
   for (dimension_type i = 0; i != 4; ++i) {
     const Variable coordinate(i);
-    if (i < equalities)
-      value.add_constraint((int(i) + 2)*coordinate == 2*int(i) + 1);
-    else if (i < equalities + discrete_axes)
-      value.add_congruence(((int(i) + 2)*coordinate %= 1)
-                          / (2*int(i) + 3));
+    if (i < equalities) {
+      value.add_constraint((int(i) + 2) * coordinate == 2 * int(i) + 1);
+    } else if (i < equalities + discrete_axes) {
+      value.add_congruence(((int(i) + 2)* coordinate %= 1) /
+                           (2 * int(i) + 3));
+    }
   }
   return value;
 }
@@ -156,12 +166,14 @@ certificate_comparisons_follow_affine_codimension_then_discrete_rank() {
   }
   for (unsigned i = 0; i != ranks.size(); ++i) {
     for (unsigned j = 0; j != ranks.size(); ++j) {
-      const int expected = ranks[i] < ranks[j] ? -1
-        : ranks[i] == ranks[j] ? 0 : 1;
-      if (certificates[i].compare(certificates[j]) != expected
-          || certificates[i].compare(grids[j]) != expected
-          || certificates[j].compare(certificates[i]) != -expected)
+      const int expected = ranks[i] < ranks[j]    ? -1
+                           : ranks[i] == ranks[j] ? 0
+                                                  : 1;
+      if (certificates[i].compare(certificates[j]) != expected ||
+          certificates[i].compare(grids[j]) != expected ||
+          certificates[j].compare(certificates[i]) != -expected) {
         return false;
+      }
     }
   }
   return true;
@@ -170,10 +182,10 @@ certificate_comparisons_follow_affine_codimension_then_discrete_rank() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(dual_history_universe_certificate);
-  DO_TEST(dual_history_rational_hyperplane_certificate);
-  DO_TEST(dual_history_rational_plane_certificate);
-  DO_TEST(dual_history_rational_point_certificate);
-  DO_TEST(box_grid_is_certified_before_either_current_system_is_minimized);
-  DO_TEST(certificate_comparisons_follow_affine_codimension_then_discrete_rank);
+DO_TEST(dual_history_universe_certificate);
+DO_TEST(dual_history_rational_hyperplane_certificate);
+DO_TEST(dual_history_rational_plane_certificate);
+DO_TEST(dual_history_rational_point_certificate);
+DO_TEST(box_grid_is_certified_before_either_current_system_is_minimized);
+DO_TEST(certificate_comparisons_follow_affine_codimension_then_discrete_rank);
 END_MAIN

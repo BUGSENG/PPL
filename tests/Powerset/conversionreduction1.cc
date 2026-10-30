@@ -35,7 +35,8 @@ public:
     : Pointset_Powerset<Domain>(source, complexity) {
   }
 
-  bool reduction_is_known() const {
+  bool
+  reduction_is_known() const {
     return this->reduced;
   }
 };
@@ -63,7 +64,7 @@ public:
     const Variable A(0);
     for (unsigned value = 0; value < 8; ++value) {
       if ((points & (1U << value)) != 0) {
-        add_generator(point(value*A));
+        add_generator(point(value * A));
       }
     }
   }
@@ -72,18 +73,21 @@ public:
     : C_Polyhedron(dim, kind), points(0), universal(kind == UNIVERSE) {
   }
 
-  bool contains(const Finite_Set& other) const {
-    return universal
-      || (!other.universal && (points & other.points) == other.points);
+  bool
+  contains(const Finite_Set& other) const {
+    return universal ||
+           (!other.universal && (points & other.points) == other.points);
   }
 
-  bool operator==(const Finite_Set& other) const {
-    return space_dimension() == other.space_dimension()
-      && universal == other.universal && points == other.points;
+  bool
+  operator==(const Finite_Set& other) const {
+    return space_dimension() == other.space_dimension() &&
+           universal == other.universal && points == other.points;
   }
 };
 
-bool inexact_convex_conversion_invalidates_reduction() {
+bool
+inexact_convex_conversion_invalidates_reduction() {
   // {0,2} and {1} are incomparable finite sets. Their convex hulls are
   // [0,2] and {1}, so the second destination disjunct becomes redundant.
   Reduction_Probe<Finite_Set> source(1, EMPTY);
@@ -91,8 +95,8 @@ bool inexact_convex_conversion_invalidates_reduction() {
   source.add_disjunct(disconnected);
   source.add_disjunct(Finite_Set(1U << 1));
   source.omega_reduce();
-  if (!source.OK() || !source.reduction_is_known() || source.size() != 2
-      || !(source.begin()->pointset() == disconnected)) {
+  if (!source.OK() || !source.reduction_is_known() || source.size() != 2 ||
+      !(source.begin()->pointset() == disconnected)) {
     return false;
   }
   Reduction_Probe<NNC_Polyhedron> converted(source);
@@ -104,12 +108,13 @@ bool inexact_convex_conversion_invalidates_reduction() {
   NNC_Polyhedron hull(1);
   hull.add_constraint(A >= 0);
   hull.add_constraint(A <= 2);
-  return converted.OK() && converted.size() == 1
-    && converted.begin()->pointset() == hull;
+  return converted.OK() && converted.size() == 1 &&
+         converted.begin()->pointset() == hull;
 }
 
 template <typename Domain>
-bool exact_conversion(bool preserves_reduction) {
+bool
+exact_conversion(bool preserves_reduction) {
   const Variable A(0);
   Domain first(1), second(1);
   first.add_constraint(A == 0);
@@ -131,53 +136,55 @@ bool exact_conversion(bool preserves_reduction) {
   Pointset_Powerset<NNC_Polyhedron> expected(1, EMPTY);
   expected.add_disjunct(NNC_Polyhedron(first));
   expected.add_disjunct(NNC_Polyhedron(second));
-  for (Complexity_Class complexity : {ANY_COMPLEXITY,
-                                      POLYNOMIAL_COMPLEXITY,
-                                      SIMPLEX_COMPLEXITY}) {
+  for (Complexity_Class complexity :
+       {ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY}) {
     Reduction_Probe<NNC_Polyhedron> converted(source, complexity);
-    if (!converted.OK()
-        || converted.reduction_is_known() != preserves_reduction) {
+    if (!converted.OK() ||
+        converted.reduction_is_known() != preserves_reduction) {
       return false;
     }
     converted.omega_reduce();
-    if (!converted.OK() || !converted.reduction_is_known()
-        || converted.size() != 2 || converted != expected) {
+    if (!converted.OK() || !converted.reduction_is_known() ||
+        converted.size() != 2 || converted != expected) {
       return false;
     }
   }
   Reduction_Probe<Domain> empty(1, EMPTY);
   Reduction_Probe<NNC_Polyhedron> converted_empty(empty);
-  if (!empty.reduction_is_known()
-      || converted_empty.reduction_is_known() != preserves_reduction) {
+  if (!empty.reduction_is_known() ||
+      converted_empty.reduction_is_known() != preserves_reduction) {
     return false;
   }
   converted_empty.omega_reduce();
   return converted_empty.OK() && converted_empty.size() == 0;
 }
 
-bool exact_conversion_trait_controls_reduction_state() {
-  return exact_conversion<C_Polyhedron>(true)
-    && exact_conversion<NNC_Polyhedron>(true)
-    && exact_conversion<Rational_Box>(true)
-    && exact_conversion<BD_Shape<mpq_class>>(true)
-    && exact_conversion<Octagonal_Shape<mpq_class>>(true)
-    && exact_conversion<Grid>(false)
-    && exact_conversion<Box<Integer_Interval>>(false)
-    && exact_conversion<Derived_Rational_Box>(false);
+bool
+exact_conversion_trait_controls_reduction_state() {
+  return exact_conversion<C_Polyhedron>(true) &&
+         exact_conversion<NNC_Polyhedron>(true) &&
+         exact_conversion<Rational_Box>(true) &&
+         exact_conversion<BD_Shape<mpq_class>>(true) &&
+         exact_conversion<Octagonal_Shape<mpq_class>>(true) &&
+         exact_conversion<Grid>(false) &&
+         exact_conversion<Box<Integer_Interval>>(false) &&
+         exact_conversion<Derived_Rational_Box>(false);
 }
 
 template <typename T>
-bool native_shape_conversions() {
-  return exact_conversion<BD_Shape<T>>(true)
-    && exact_conversion<Octagonal_Shape<T>>(true);
+bool
+native_shape_conversions() {
+  return exact_conversion<BD_Shape<T>>(true) &&
+         exact_conversion<Octagonal_Shape<T>>(true);
 }
 
-bool native_shape_conversion_preserves_only_proven_reduction() {
-  bool result = native_shape_conversions<mpz_class>()
-    && native_shape_conversions<int8_t>()
-    && native_shape_conversions<int16_t>()
-    && native_shape_conversions<int32_t>()
-    && native_shape_conversions<int64_t>();
+bool
+native_shape_conversion_preserves_only_proven_reduction() {
+  bool result = native_shape_conversions<mpz_class>() &&
+                native_shape_conversions<int8_t>() &&
+                native_shape_conversions<int16_t>() &&
+                native_shape_conversions<int32_t>() &&
+                native_shape_conversions<int64_t>();
 #if PPL_SUPPORTED_FLOAT
   result = result && native_shape_conversions<float>();
 #endif
@@ -190,7 +197,8 @@ bool native_shape_conversion_preserves_only_proven_reduction() {
   return result;
 }
 
-bool rational_box_conversion_preserves_open_disjuncts_and_reduction() {
+bool
+rational_box_conversion_preserves_open_disjuncts_and_reduction() {
   const Variable A(0);
   Rational_Box open(2);
   open.add_constraint(A > 0);
@@ -207,8 +215,8 @@ bool rational_box_conversion_preserves_open_disjuncts_and_reduction() {
   expected_open.add_constraint(A < 1);
   NNC_Polyhedron expected_separated(2);
   expected_separated.add_constraint(A == 3);
-  if (!converted.OK() || !converted.reduction_is_known()
-      || converted.size() != 2) {
+  if (!converted.OK() || !converted.reduction_is_known() ||
+      converted.size() != 2) {
     return false;
   }
   auto i = converted.begin();
@@ -221,8 +229,8 @@ bool rational_box_conversion_preserves_open_disjuncts_and_reduction() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(inexact_convex_conversion_invalidates_reduction);
-  DO_TEST(exact_conversion_trait_controls_reduction_state);
-  DO_TEST(native_shape_conversion_preserves_only_proven_reduction);
-  DO_TEST(rational_box_conversion_preserves_open_disjuncts_and_reduction);
+DO_TEST(inexact_convex_conversion_invalidates_reduction);
+DO_TEST(exact_conversion_trait_controls_reduction_state);
+DO_TEST(native_shape_conversion_preserves_only_proven_reduction);
+DO_TEST(rational_box_conversion_preserves_open_disjuncts_and_reduction);
 END_MAIN

@@ -27,8 +27,9 @@ Coefficient
 evaluate(const Linear_Expression& expression,
          const std::vector<Coefficient>& values) {
   Coefficient result = expression.inhomogeneous_term();
-  for (auto i = expression.begin(), end = expression.end(); i != end; ++i)
+  for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
     result += *i * values.at(i.variable().id());
+  }
   return result;
 }
 
@@ -36,23 +37,26 @@ evaluate(const Linear_Expression& expression,
 bool
 answer(const PIP_Tree_Node* node, std::vector<Coefficient> values,
        Coefficient& result) {
-  if (node == nullptr)
+  if (node == nullptr) {
     return false;
+  }
   for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
        i != end; ++i) {
     const Coefficient numerator = evaluate(*i, values);
     const Coefficient& denominator = i->denominator();
-    if (denominator <= 0)
+    if (denominator <= 0) {
       return false;
+    }
     Coefficient quotient = numerator / denominator;
-    if (numerator < 0 && numerator % denominator != 0)
+    if (numerator < 0 && numerator % denominator != 0) {
       --quotient;
+    }
     values.push_back(quotient);
   }
   bool guard = true;
   for (const Constraint& c : node->constraints()) {
-    const Coefficient value
-      = evaluate(Linear_Expression(c.expression()), values);
+    const Coefficient value =
+      evaluate(Linear_Expression(c.expression()), values);
     if (c.is_equality()            ? value != 0
         : c.is_strict_inequality() ? value <= 0
                                    : value < 0) {
@@ -60,11 +64,13 @@ answer(const PIP_Tree_Node* node, std::vector<Coefficient> values,
       break;
     }
   }
-  if (const auto* decision = node->as_decision())
+  if (const auto* decision = node->as_decision()) {
     return answer(decision->child_node(guard), values, result);
+  }
   const auto* solution = node->as_solution();
-  if (!guard || solution == nullptr)
+  if (!guard || solution == nullptr) {
     return false;
+  }
   result = evaluate(solution->parametric_values(Variable(0)), values);
   return true;
 }
@@ -78,20 +84,23 @@ bool
 nonnegative_origin_is_a_feasible_parameter_boundary() {
   const Variable x(0), p(1);
   Constraint_System rows;
-  rows.insert(x + 3*p == 0);
+  rows.insert(x + 3 * p == 0);
   rows.insert(x >= 0);
   rows.insert(p >= 0);
   const C_Polyhedron exact(rows);
   MIP_Problem mip(2, rows.begin(), rows.end());
   PIP_Problem pip(2, rows.begin(), rows.end(), Variables_Set(p));
-  if (exact.is_empty() || !mip.is_satisfiable()
-      || !exact.relation_with(x == 0).implies(Poly_Con_Relation::is_included())
-      || !exact.relation_with(p == 0).implies(Poly_Con_Relation::is_included())
-      || pip.solve() != OPTIMIZED_PIP_PROBLEM || !pip.is_satisfiable())
+  if (exact.is_empty() || !mip.is_satisfiable() ||
+      !exact.relation_with(x == 0).implies(
+        Poly_Con_Relation::is_included()) ||
+      !exact.relation_with(p == 0).implies(
+        Poly_Con_Relation::is_included()) ||
+      pip.solve() != OPTIMIZED_PIP_PROBLEM || !pip.is_satisfiable()) {
     return false;
+  }
   Coefficient result = -1;
-  return answer(pip.solution(), {0, 0}, result) && result == 0
-    && !answer(pip.solution(), {0, 1}, result) && pip.OK();
+  return answer(pip.solution(), {0, 0}, result) && result == 0 &&
+         !answer(pip.solution(), {0, 1}, result) && pip.OK();
 }
 
 /*! @verifies PPL-SPEC-001483
@@ -105,42 +114,54 @@ zero_faces_respect_context_and_big_parameters() {
   const Variable x(0), p(1), q(2);
   for (unsigned scenario = 0; scenario != 8; ++scenario) {
     Constraint_System rows;
-    rows.insert(x + 3*p + (scenario == 7 ? Linear_Expression(q)
-                                         : Linear_Expression(0))
-                <= (scenario == 2 ? -1 : 0));
-    if (scenario == 1)
+    rows.insert(
+      x + 3 * p +
+        (scenario == 7 ? Linear_Expression(q) : Linear_Expression(0)) <=
+      (scenario == 2 ? -1 : 0));
+    if (scenario == 1) {
       rows.insert(p >= 1);
-    if (scenario == 3)
+    }
+    if (scenario == 3) {
       rows.insert(p == 0);
-    if (scenario == 6)
+    }
+    if (scenario == 6) {
       rows.insert(x >= 1);
-    if (scenario == 7)
+    }
+    if (scenario == 7) {
       rows.insert(q <= 4);
+    }
     PIP_Problem problem(3, rows.begin(), rows.end(), Variables_Set(p, q));
-    if (scenario == 4)
+    if (scenario == 4) {
       problem.set_big_parameter_dimension(p.id());
-    if (scenario == 5)
+    }
+    if (scenario == 5) {
       problem.set_big_parameter_dimension(q.id());
-    const bool feasible = scenario != 1 && scenario != 2
-      && scenario != 4 && scenario != 6;
-    if ((problem.solve() == OPTIMIZED_PIP_PROBLEM) != feasible
-        || problem.is_satisfiable() != feasible || !problem.OK())
+    }
+    const bool feasible =
+      scenario != 1 && scenario != 2 && scenario != 4 && scenario != 6;
+    if ((problem.solve() == OPTIMIZED_PIP_PROBLEM) != feasible ||
+        problem.is_satisfiable() != feasible || !problem.OK()) {
       return false;
+    }
     // Big-parameter trees have asymptotic, rather than arbitrary finite, use.
-    if (scenario == 4 || scenario == 5)
+    if (scenario == 4 || scenario == 5) {
       continue;
-    for (int pv = 0; pv <= 2; ++pv)
+    }
+    for (int pv = 0; pv <= 2; ++pv) {
       for (int qv = 0; qv <= 2; ++qv) {
-        if ((scenario == 1 && pv == 0) || (scenario == 3 && pv != 0))
+        if ((scenario == 1 && pv == 0) || (scenario == 3 && pv != 0)) {
           continue;
-        const bool expected = feasible && pv == 0
-          && (scenario != 7 || qv == 0);
+        }
+        const bool expected =
+          feasible && pv == 0 && (scenario != 7 || qv == 0);
         Coefficient result = -1;
-        const bool found = answer(problem.solution(),
-                                  {0, Coefficient(pv), Coefficient(qv)}, result);
-        if (found != expected || (found && result != 0))
+        const bool found = answer(
+          problem.solution(), {0, Coefficient(pv), Coefficient(qv)}, result);
+        if (found != expected || (found && result != 0)) {
           return false;
+        }
       }
+    }
   }
   return true;
 }
@@ -154,28 +175,28 @@ bool
 parametric_equations_match_divisibility_and_nonnegativity() {
   const Variable x(0), p(1);
   unsigned checks = 0;
-  for (int a = 1; a <= 8; ++a)
-    for (int b = -3; b <= 3; ++b)
+  for (int a = 1; a <= 8; ++a) {
+    for (int b = -3; b <= 3; ++b) {
       for (int c = -3; c <= 3; ++c) {
         Constraint_System rows;
-        rows.insert(a*x == b*p + c);
+        rows.insert(a * x == b * p + c);
         rows.insert(p <= 12);
         PIP_Problem problem(2, rows.begin(), rows.end(), Variables_Set(p));
         const PIP_Problem_Status status = problem.solve();
         bool any_feasible = false;
         // Nonnegative x exists exactly when a divides the nonnegative RHS.
         for (int value = 0; value <= 12; ++value) {
-          const int numerator = b*value + c;
+          const int numerator = b * value + c;
           const bool feasible = numerator >= 0 && numerator % a == 0;
           any_feasible = any_feasible || feasible;
           for (bool optimizing : {false, true}) {
             Coefficient actual = -1;
-            const bool found = answer(optimizing ? problem.optimizing_solution()
-                                                 : problem.solution(),
-                                      {0, Coefficient(value)}, actual);
-            if (found != feasible || (found && actual != numerator/a)) {
+            const bool found = answer(
+              optimizing ? problem.optimizing_solution() : problem.solution(),
+              {0, Coefficient(value)}, actual);
+            if (found != feasible || (found && actual != numerator / a)) {
               nout << "a,b,c,p=" << a << ',' << b << ',' << c << ',' << value
-                   << " expected=" << feasible << ',' << numerator/a
+                   << " expected=" << feasible << ',' << numerator / a
                    << " actual=" << found << ',' << actual << '\n';
               return false;
             }
@@ -183,10 +204,13 @@ parametric_equations_match_divisibility_and_nonnegativity() {
           ++checks;
         }
         if (status != (any_feasible ? OPTIMIZED_PIP_PROBLEM
-                                    : UNFEASIBLE_PIP_PROBLEM)
-            || problem.is_satisfiable() != any_feasible || !problem.OK())
+                                    : UNFEASIBLE_PIP_PROBLEM) ||
+            problem.is_satisfiable() != any_feasible || !problem.OK()) {
           return false;
+        }
       }
+    }
+  }
   nout << "Exact equation parameter assignments: " << checks << '\n';
   return checks == 5096;
 }
@@ -194,7 +218,7 @@ parametric_equations_match_divisibility_and_nonnegativity() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(nonnegative_origin_is_a_feasible_parameter_boundary);
-  DO_TEST(zero_faces_respect_context_and_big_parameters);
-  DO_TEST(parametric_equations_match_divisibility_and_nonnegativity);
+DO_TEST(nonnegative_origin_is_a_feasible_parameter_boundary);
+DO_TEST(zero_faces_respect_context_and_big_parameters);
+DO_TEST(parametric_equations_match_divisibility_and_nonnegativity);
 END_MAIN

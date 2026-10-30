@@ -48,17 +48,16 @@ reject_outside_expression(Query query) {
     bool caught = false;
     try {
       query(receiver, outside);
-    }
-    catch (const std::invalid_argument&) {
+    } catch (const std::invalid_argument&) {
       caught = true;
-    }
-    catch (...) {
+    } catch (...) {
       return false;
     }
     // A coordinate with index 2 needs ambient dimension at least 3.
     // Emptiness does not make that expression valid in dimension 2.
-    if (!caught || receiver != saved || !receiver.OK())
+    if (!caught || receiver != saved || !receiver.OK()) {
       return false;
+    }
   }
   return true;
 }
@@ -66,8 +65,8 @@ reject_outside_expression(Query query) {
 template <typename Query>
 bool
 both_topologies_reject(Query query) {
-  return reject_outside_expression<C_Polyhedron>(query)
-    && reject_outside_expression<NNC_Polyhedron>(query);
+  return reject_outside_expression<C_Polyhedron>(query) &&
+         reject_outside_expression<NNC_Polyhedron>(query);
 }
 
 /*!
@@ -75,12 +74,12 @@ both_topologies_reject(Query query) {
  */
 bool
 maximize_rejects_outside_expression() {
-  return both_topologies_reject([](const auto& receiver,
-                                   const Linear_Expression& outside) {
-    Coefficient numerator = 13, denominator = 17;
-    bool attained = false;
-    receiver.maximize(outside, numerator, denominator, attained);
-  });
+  return both_topologies_reject(
+    [](const auto& receiver, const Linear_Expression& outside) {
+      Coefficient numerator = 13, denominator = 17;
+      bool attained = false;
+      receiver.maximize(outside, numerator, denominator, attained);
+    });
 }
 
 /*!
@@ -88,12 +87,12 @@ maximize_rejects_outside_expression() {
  */
 bool
 minimize_rejects_outside_expression() {
-  return both_topologies_reject([](const auto& receiver,
-                                   const Linear_Expression& outside) {
-    Coefficient numerator = 13, denominator = 17;
-    bool attained = false;
-    receiver.minimize(outside, numerator, denominator, attained);
-  });
+  return both_topologies_reject(
+    [](const auto& receiver, const Linear_Expression& outside) {
+      Coefficient numerator = 13, denominator = 17;
+      bool attained = false;
+      receiver.minimize(outside, numerator, denominator, attained);
+    });
 }
 
 /*!
@@ -101,13 +100,13 @@ minimize_rejects_outside_expression() {
  */
 bool
 maximize_with_generator_rejects_outside_expression() {
-  return both_topologies_reject([](const auto& receiver,
-                                   const Linear_Expression& outside) {
-    Coefficient numerator = 13, denominator = 17;
-    bool attained = false;
-    Generator witness = point();
-    receiver.maximize(outside, numerator, denominator, attained, witness);
-  });
+  return both_topologies_reject(
+    [](const auto& receiver, const Linear_Expression& outside) {
+      Coefficient numerator = 13, denominator = 17;
+      bool attained = false;
+      Generator witness = point();
+      receiver.maximize(outside, numerator, denominator, attained, witness);
+    });
 }
 
 /*!
@@ -115,13 +114,13 @@ maximize_with_generator_rejects_outside_expression() {
  */
 bool
 minimize_with_generator_rejects_outside_expression() {
-  return both_topologies_reject([](const auto& receiver,
-                                   const Linear_Expression& outside) {
-    Coefficient numerator = 13, denominator = 17;
-    bool attained = false;
-    Generator witness = point();
-    receiver.minimize(outside, numerator, denominator, attained, witness);
-  });
+  return both_topologies_reject(
+    [](const auto& receiver, const Linear_Expression& outside) {
+      Coefficient numerator = 13, denominator = 17;
+      bool attained = false;
+      Generator witness = point();
+      receiver.minimize(outside, numerator, denominator, attained, witness);
+    });
 }
 
 /*!
@@ -129,11 +128,11 @@ minimize_with_generator_rejects_outside_expression() {
  */
 bool
 frequency_rejects_outside_expression() {
-  return both_topologies_reject([](const auto& receiver,
-                                   const Linear_Expression& outside) {
-    Coefficient freq_n = 13, freq_d = 17, val_n = 19, val_d = 23;
-    receiver.frequency(outside, freq_n, freq_d, val_n, val_d);
-  });
+  return both_topologies_reject(
+    [](const auto& receiver, const Linear_Expression& outside) {
+      Coefficient freq_n = 13, freq_d = 17, val_n = 19, val_d = 23;
+      receiver.frequency(outside, freq_n, freq_d, val_n, val_d);
+    });
 }
 
 template <typename Shape>
@@ -148,16 +147,15 @@ reject_typed_hull_dimension_mismatch() {
       bool caught = false;
       try {
         receiver.poly_hull_assign_if_exact(donor);
-      }
-      catch (const std::invalid_argument&) {
+      } catch (const std::invalid_argument&) {
         caught = true;
-      }
-      catch (...) {
+      } catch (...) {
         return false;
       }
-      if (!caught || receiver != saved || donor != saved_donor
-          || !receiver.OK() || !donor.OK())
+      if (!caught || receiver != saved || donor != saved_donor ||
+          !receiver.OK() || !donor.OK()) {
         return false;
+      }
     }
   }
   return true;
@@ -165,8 +163,8 @@ reject_typed_hull_dimension_mismatch() {
 
 bool
 typed_exact_hull_rejects_ambient_dimension_mismatch() {
-  return reject_typed_hull_dimension_mismatch<C_Polyhedron>()
-    && reject_typed_hull_dimension_mismatch<NNC_Polyhedron>();
+  return reject_typed_hull_dimension_mismatch<C_Polyhedron>() &&
+         reject_typed_hull_dimension_mismatch<NNC_Polyhedron>();
 }
 
 template <typename Shape>
@@ -176,31 +174,33 @@ ambient_dimension_distinguishes_polyhedra() {
     const Shape left(1, empty ? EMPTY : UNIVERSE);
     const Shape right(2, empty ? EMPTY : UNIVERSE);
     // Elements of these two domains are vectors of different lengths.
-    if (left == right || right == left || !left.OK() || !right.OK())
+    if (left == right || right == left || !left.OK() || !right.OK()) {
       return false;
+    }
   }
   return true;
 }
 
 bool
 equality_distinguishes_ambient_dimensions() {
-  return ambient_dimension_distinguishes_polyhedra<C_Polyhedron>()
-    && ambient_dimension_distinguishes_polyhedra<NNC_Polyhedron>();
+  return ambient_dimension_distinguishes_polyhedra<C_Polyhedron>() &&
+         ambient_dimension_distinguishes_polyhedra<NNC_Polyhedron>();
 }
 
 } // namespace
-
 
 namespace {
 
 bool
 polyhedron_equality_distinguishes_topology_even_for_the_same_closed_geometry() {
-  for (dimension_type dim : {0U, 1U, 3U})
+  for (dimension_type dim : {0U, 1U, 3U}) {
     for (unsigned kind = 0; kind != 3; ++kind) {
       C_Polyhedron closed(dim, kind == 0 ? EMPTY : UNIVERSE);
-      if (kind == 2 && dim != 0)
-        for (dimension_type i = 0; i != dim; ++i)
-          closed.add_constraint(2*Variable(i) == int(i)+1);
+      if (kind == 2 && dim != 0) {
+        for (dimension_type i = 0; i != dim; ++i) {
+          closed.add_constraint(2 * Variable(i) == int(i) + 1);
+        }
+      }
       const NNC_Polyhedron nnc(closed);
       const C_Polyhedron saved_closed(closed);
       const NNC_Polyhedron saved_nnc(nnc);
@@ -209,26 +209,28 @@ polyhedron_equality_distinguishes_topology_even_for_the_same_closed_geometry() {
       // This operator compares elements of the same polyhedral domain.
       // Its documented cross-topology result is false, even when conversion
       // between the two domains preserves every represented point.
-      if (closed_base == nnc_base || nnc_base == closed_base
-          || !(closed_base != nnc_base) || !(nnc_base != closed_base)
-          || C_Polyhedron(nnc) != saved_closed
-          || NNC_Polyhedron(closed) != saved_nnc
-          || closed != saved_closed || nnc != saved_nnc
-          || !closed.OK() || !nnc.OK())
+      if (closed_base == nnc_base || nnc_base == closed_base ||
+          !(closed_base != nnc_base) || !(nnc_base != closed_base) ||
+          C_Polyhedron(nnc) != saved_closed ||
+          NNC_Polyhedron(closed) != saved_nnc || closed != saved_closed ||
+          nnc != saved_nnc || !closed.OK() || !nnc.OK()) {
         return false;
+      }
     }
+  }
   return true;
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(maximize_rejects_outside_expression);
-  DO_TEST(minimize_rejects_outside_expression);
-  DO_TEST(maximize_with_generator_rejects_outside_expression);
-  DO_TEST(minimize_with_generator_rejects_outside_expression);
-  DO_TEST(frequency_rejects_outside_expression);
-  DO_TEST(typed_exact_hull_rejects_ambient_dimension_mismatch);
-  DO_TEST(equality_distinguishes_ambient_dimensions);
-  DO_TEST(polyhedron_equality_distinguishes_topology_even_for_the_same_closed_geometry);
+DO_TEST(maximize_rejects_outside_expression);
+DO_TEST(minimize_rejects_outside_expression);
+DO_TEST(maximize_with_generator_rejects_outside_expression);
+DO_TEST(minimize_with_generator_rejects_outside_expression);
+DO_TEST(frequency_rejects_outside_expression);
+DO_TEST(typed_exact_hull_rejects_ambient_dimension_mismatch);
+DO_TEST(equality_distinguishes_ambient_dimensions);
+DO_TEST(
+  polyhedron_equality_distinguishes_topology_even_for_the_same_closed_geometry);
 END_MAIN

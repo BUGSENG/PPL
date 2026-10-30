@@ -25,49 +25,56 @@ namespace {
 
 const Variable A(0), B(1), C(2);
 
-bool congruence_coset_times_zero_dimensional_universe() {
+bool
+congruence_coset_times_zero_dimensional_universe() {
   Grid actual(3);
-  actual.add_congruence((2*A %= 1) / 4);
-  actual.add_congruence((B-A %= 1) / 3);
-  actual.add_constraint(C-B == 2);
+  actual.add_congruence((2 * A %= 1) / 4);
+  actual.add_congruence((B - A %= 1) / 3);
+  actual.add_constraint(C - B == 2);
   Grid expected(3);
-  expected.add_congruence((2*A %= 1) / 4);
-  expected.add_congruence((B-A %= 1) / 3);
-  expected.add_constraint(C-B == 2);
+  expected.add_congruence((2 * A %= 1) / 4);
+  expected.add_congruence((B - A %= 1) / 3);
+  expected.add_constraint(C - B == 2);
   const Grid unit(0);
   actual.concatenate_assign(unit);
   return actual.OK() && actual == expected && unit == Grid(0);
 }
-bool generator_coset_times_zero_dimensional_universe() {
+
+bool
+generator_coset_times_zero_dimensional_universe() {
   Grid_Generator_System generators;
-  generators.insert(grid_point(A+2*B, 2));
-  generators.insert(parameter(3*A+3*B, 2));
+  generators.insert(grid_point(A + 2 * B, 2));
+  generators.insert(parameter(3 * A + 3 * B, 2));
   generators.insert(grid_line(C));
   Grid actual(generators);
   const Grid unit(0);
   actual.concatenate_assign(unit);
   // a=1/2+3k/2, b=1+3k/2 and c unrestricted.
   Grid expected(3);
-  expected.add_congruence((2*A %= 1) / 3);
-  expected.add_constraint(2*(B-A) == 1);
+  expected.add_congruence((2 * A %= 1) / 3);
+  expected.add_constraint(2 * (B - A) == 1);
   return actual.OK() && actual == expected && unit == Grid(0);
 }
-bool tautological_single_constraints_preserve_periodic_residues() {
+
+bool
+tautological_single_constraints_preserve_periodic_residues() {
   Grid actual(3);
   actual.add_congruence((A %= 1) / 3);
   actual.add_congruence((B %= 2) / 5);
-  actual.add_constraint(C-A == -2);
+  actual.add_constraint(C - A == -2);
   Grid expected(3);
   expected.add_congruence((A %= 1) / 3);
   expected.add_congruence((B %= 2) / 5);
-  expected.add_constraint(C-A == -2);
+  expected.add_constraint(C - A == -2);
   actual.add_constraint(Linear_Expression(7) > 0);
   actual.add_constraint(Linear_Expression(0) >= 0);
   return actual.OK() && actual == expected;
 }
-bool tautological_constraint_system_preserves_rational_plane() {
+
+bool
+tautological_constraint_system_preserves_rational_plane() {
   Grid_Generator_System generators;
-  generators.insert(grid_point(A+2*B, 2));
+  generators.insert(grid_point(A + 2 * B, 2));
   generators.insert(grid_line(C));
   Grid actual(generators);
   Constraint_System tautologies;
@@ -75,15 +82,16 @@ bool tautological_constraint_system_preserves_rational_plane() {
   tautologies.insert(Linear_Expression(3) > 0);
   actual.add_constraints(tautologies);
   Grid expected(3);
-  expected.add_constraint(2*A == 1);
+  expected.add_constraint(2 * A == 1);
   expected.add_constraint(B == 1);
   return actual.OK() && actual == expected;
 }
 
 } // namespace
+
 BEGIN_MAIN
-  DO_TEST(congruence_coset_times_zero_dimensional_universe);
-  DO_TEST(generator_coset_times_zero_dimensional_universe);
-  DO_TEST(tautological_single_constraints_preserve_periodic_residues);
-  DO_TEST(tautological_constraint_system_preserves_rational_plane);
+DO_TEST(congruence_coset_times_zero_dimensional_universe);
+DO_TEST(generator_coset_times_zero_dimensional_universe);
+DO_TEST(tautological_single_constraints_preserve_periodic_residues);
+DO_TEST(tautological_constraint_system_preserves_rational_plane);
 END_MAIN

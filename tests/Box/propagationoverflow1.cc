@@ -52,8 +52,7 @@ sound_refinement(const Constraint& constraint, unsigned shape = 0) {
   input.add_constraint(C <= 1);
   if (shape == 1) {
     input.add_constraint(B == 0);
-  }
-  else if (shape == 2) {
+  } else if (shape == 2) {
     input.add_constraint(B >= 0);
     input.add_constraint(C <= 0);
   }
@@ -79,80 +78,80 @@ sound_refinement(const Constraint& constraint, unsigned shape = 0) {
 
 bool
 huge_positive_pivot_lower_bound_is_sound() {
-  return sound_refinement(wide_coefficient()*A + B + C >= 1);
+  return sound_refinement(wide_coefficient() * A + B + C >= 1);
 }
 
 bool
 huge_negative_pivot_upper_bound_is_sound() {
-  return sound_refinement(-wide_coefficient()*A + B + C >= 1);
+  return sound_refinement(-wide_coefficient() * A + B + C >= 1);
 }
 
 bool
 huge_positive_pivot_strict_lower_bound_is_sound() {
-  return sound_refinement(wide_coefficient()*A + B + C > 1);
+  return sound_refinement(wide_coefficient() * A + B + C > 1);
 }
 
 bool
 huge_negative_pivot_strict_upper_bound_is_sound() {
-  return sound_refinement(-wide_coefficient()*A + B + C > 1);
+  return sound_refinement(-wide_coefficient() * A + B + C > 1);
 }
 
 bool
 huge_positive_donor_lower_contribution_is_sound() {
-  return sound_refinement(A + wide_coefficient()*B + C >= 1);
+  return sound_refinement(A + wide_coefficient() * B + C >= 1);
 }
 
 bool
 huge_negative_donor_upper_contribution_is_sound() {
-  return sound_refinement(A - wide_coefficient()*B + C >= 1);
+  return sound_refinement(A - wide_coefficient() * B + C >= 1);
 }
 
 bool
 huge_positive_donor_upper_contribution_is_sound() {
-  return sound_refinement(A + wide_coefficient()*B + C <= 1);
+  return sound_refinement(A + wide_coefficient() * B + C <= 1);
 }
 
 bool
 huge_negative_donor_lower_contribution_is_sound() {
-  return sound_refinement(A - wide_coefficient()*B + C <= 1);
+  return sound_refinement(A - wide_coefficient() * B + C <= 1);
 }
 
 bool
 opposing_huge_coefficients_preserve_the_exact_feasible_set() {
   const Coefficient wide(wide_coefficient());
-  return sound_refinement(wide*A - wide*B + C >= 1);
+  return sound_refinement(wide * A - wide * B + C >= 1);
 }
 
 bool
 huge_coefficient_on_a_fixed_zero_donor_preserves_feasible_points() {
-  return sound_refinement(A + wide_coefficient()*B + C >= 1, 1);
+  return sound_refinement(A + wide_coefficient() * B + C >= 1, 1);
 }
 
 bool
 negative_huge_coefficient_on_zero_preserves_feasible_points() {
-  return sound_refinement(A - wide_coefficient()*B + C <= 1, 1);
+  return sound_refinement(A - wide_coefficient() * B + C <= 1, 1);
 }
 
 bool
 opposite_one_sided_donor_bounds_remain_sound_after_overflow() {
-  return sound_refinement(A - wide_coefficient()*B + C >= -1, 2);
+  return sound_refinement(A - wide_coefficient() * B + C >= -1, 2);
 }
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(huge_positive_pivot_lower_bound_is_sound);
-  DO_TEST(huge_negative_pivot_upper_bound_is_sound);
-  DO_TEST(huge_positive_pivot_strict_lower_bound_is_sound);
-  DO_TEST(huge_negative_pivot_strict_upper_bound_is_sound);
-  DO_TEST(huge_positive_donor_lower_contribution_is_sound);
-  DO_TEST(huge_negative_donor_upper_contribution_is_sound);
-  DO_TEST(huge_positive_donor_upper_contribution_is_sound);
-  DO_TEST(huge_negative_donor_lower_contribution_is_sound);
-  DO_TEST(opposing_huge_coefficients_preserve_the_exact_feasible_set);
-  DO_TEST(huge_coefficient_on_a_fixed_zero_donor_preserves_feasible_points);
-  DO_TEST(negative_huge_coefficient_on_zero_preserves_feasible_points);
-  DO_TEST(opposite_one_sided_donor_bounds_remain_sound_after_overflow);
+DO_TEST(huge_positive_pivot_lower_bound_is_sound);
+DO_TEST(huge_negative_pivot_upper_bound_is_sound);
+DO_TEST(huge_positive_pivot_strict_lower_bound_is_sound);
+DO_TEST(huge_negative_pivot_strict_upper_bound_is_sound);
+DO_TEST(huge_positive_donor_lower_contribution_is_sound);
+DO_TEST(huge_negative_donor_upper_contribution_is_sound);
+DO_TEST(huge_positive_donor_upper_contribution_is_sound);
+DO_TEST(huge_negative_donor_lower_contribution_is_sound);
+DO_TEST(opposing_huge_coefficients_preserve_the_exact_feasible_set);
+DO_TEST(huge_coefficient_on_a_fixed_zero_donor_preserves_feasible_points);
+DO_TEST(negative_huge_coefficient_on_zero_preserves_feasible_points);
+DO_TEST(opposite_one_sided_donor_bounds_remain_sound_after_overflow);
 END_MAIN
 
 #else

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 // A shared public entry can call its own module's private implementation,
-// bypassing executable-local allocation sites. Keep the unchanged public entry
-// here along with the private implementation and MIP allocation companion.
+// bypassing executable-local allocation sites. Keep the unchanged public
+// entry here along with the private implementation and MIP allocation
+// companion.
 #include "../../src/Polyhedron_public.cc"

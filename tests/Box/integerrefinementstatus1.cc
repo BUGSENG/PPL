@@ -23,56 +23,71 @@ site: http://bugseng.com/products/ppl/ . */
 #include <sstream>
 #include <string>
 #include <initializer_list>
+
 namespace {
-bool integer_drop_all_coordinates_keeps_a_valid_empty_result() {
+
+bool
+integer_drop_all_coordinates_keeps_a_valid_empty_result() {
   const Variable A(0), B(1);
   TBox original(2);
-  original.add_constraint(4*A >= 1);
-  original.add_constraint(4*A <= 3);
+  original.add_constraint(4 * A >= 1);
+  original.add_constraint(4 * A <= 3);
   original.add_constraint(B >= -2);
   original.add_constraint(B <= 2);
-  if (original.is_empty()) return false;
+  if (original.is_empty()) {
+    return false;
+  }
   TBox value(original);
   value.drop_some_non_integer_points();
-  return value.OK() && value.space_dimension() == 2
-    && original.contains(value) && !value.contains_integer_point();
+  return value.OK() && value.space_dimension() == 2 &&
+         original.contains(value) && !value.contains_integer_point();
 }
-bool integer_drop_selected_coordinate_keeps_a_valid_empty_result() {
+
+bool
+integer_drop_selected_coordinate_keeps_a_valid_empty_result() {
   const Variable A(0), B(1);
   TBox original(2);
   original.add_constraint(A >= -2);
   original.add_constraint(A <= 2);
-  original.add_constraint(4*B >= 1);
-  original.add_constraint(4*B <= 3);
-  if (original.is_empty()) return false;
+  original.add_constraint(4 * B >= 1);
+  original.add_constraint(4 * B <= 3);
+  if (original.is_empty()) {
+    return false;
+  }
   TBox value(original);
   value.drop_some_non_integer_points(Variables_Set(B));
-  return value.OK() && value.space_dimension() == 2
-    && original.contains(value) && !value.contains_integer_point();
+  return value.OK() && value.space_dimension() == 2 &&
+         original.contains(value) && !value.contains_integer_point();
 }
-bool integer_drop_preserves_nonempty_selected_real_fibers() {
+
+bool
+integer_drop_preserves_nonempty_selected_real_fibers() {
   const Variable A(0), B(1);
   TBox value(2);
-  value.add_constraint(4*A >= 1);
-  value.add_constraint(4*A <= 7);
-  value.add_constraint(2*B >= -3);
-  value.add_constraint(2*B <= 5);
-  if (value.is_empty()) return false;
+  value.add_constraint(4 * A >= 1);
+  value.add_constraint(4 * A <= 7);
+  value.add_constraint(2 * B >= -3);
+  value.add_constraint(2 * B <= 5);
+  if (value.is_empty()) {
+    return false;
+  }
   const NNC_Polyhedron original(value);
   value.drop_some_non_integer_points(Variables_Set(A));
   NNC_Polyhedron expected(2);
   expected.add_constraint(A == 1);
-  expected.add_constraint(2*B >= -3);
-  expected.add_constraint(2*B <= 5);
+  expected.add_constraint(2 * B >= -3);
+  expected.add_constraint(2 * B <= 5);
   // Refinement may retain additional fractional A values: optimality is not
-  // promised.  Every point on this integral-A fiber must nevertheless survive.
+  // promised.  Every point on this integral-A fiber must nevertheless
+  // survive.
   const NNC_Polyhedron result(value);
-  return value.OK() && value.space_dimension() == 2
-    && original.contains(result) && result.contains(expected);
+  return value.OK() && value.space_dimension() == 2 &&
+         original.contains(result) && result.contains(expected);
 }
-}
+} // namespace
+
 BEGIN_MAIN
-  DO_TEST(integer_drop_all_coordinates_keeps_a_valid_empty_result);
-  DO_TEST(integer_drop_selected_coordinate_keeps_a_valid_empty_result);
-  DO_TEST(integer_drop_preserves_nonempty_selected_real_fibers);
+DO_TEST(integer_drop_all_coordinates_keeps_a_valid_empty_result);
+DO_TEST(integer_drop_selected_coordinate_keeps_a_valid_empty_result);
+DO_TEST(integer_drop_preserves_nonempty_selected_real_fibers);
 END_MAIN

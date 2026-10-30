@@ -29,120 +29,153 @@ namespace {
 using Values = std::array<mpq_class, 4>;
 using Weights = std::array<int, 5>;
 
-mpq_class ratio(int numerator, int denominator) {
+mpq_class
+ratio(int numerator, int denominator) {
   mpq_class result(numerator, denominator);
   result.canonicalize();
   return result;
 }
 
 enum class Model {
-  ODD_CYCLE, SET_PACKING, FACILITY_LINKING, WEIGHTED_CAPACITY,
-  EXACT_RESOURCES, BALANCED_FLOW, SIGNED_BALANCE, PARITY_CUT,
-  MIXED_CAPACITY, MIXED_WINDOW
+  ODD_CYCLE,
+  SET_PACKING,
+  FACILITY_LINKING,
+  WEIGHTED_CAPACITY,
+  EXACT_RESOURCES,
+  BALANCED_FLOW,
+  SIGNED_BALANCE,
+  PARITY_CUT,
+  MIXED_CAPACITY,
+  MIXED_WINDOW
 };
 
-int lower(Model model) {
+int
+lower(Model model) {
   return model == Model::SIGNED_BALANCE ? -2
-    : model == Model::MIXED_WINDOW ? -1 : 0;
+         : model == Model::MIXED_WINDOW ? -1
+                                        : 0;
 }
 
-int upper(Model model) {
-  return model == Model::ODD_CYCLE || model == Model::SET_PACKING
-    || model == Model::FACILITY_LINKING ? 1
-    : model == Model::SIGNED_BALANCE || model == Model::MIXED_CAPACITY
-      || model == Model::MIXED_WINDOW ? 2 : 3;
+int
+upper(Model model) {
+  return model == Model::ODD_CYCLE || model == Model::SET_PACKING ||
+             model == Model::FACILITY_LINKING
+           ? 1
+         : model == Model::SIGNED_BALANCE || model == Model::MIXED_CAPACITY ||
+             model == Model::MIXED_WINDOW
+           ? 2
+           : 3;
 }
 
 // Scalar predicates are evaluated directly over exact rationals. They do not
 // inspect PPL constraints, its tableau, branch choices or selected vertices.
-bool admitted(Model model, const Values& v, bool cut) {
+bool
+admitted(Model model, const Values& v, bool cut) {
   const auto& a = v.at(0);
   const auto& b = v.at(1);
   const auto& c = v.at(2);
   const auto& d = v.at(3);
   switch (model) {
   case Model::ODD_CYCLE:
-    return a+b >= 1 && b+c >= 1 && c+a >= 1 && d == 0;
+    return a + b >= 1 && b + c >= 1 && c + a >= 1 && d == 0;
   case Model::SET_PACKING:
-    return a+b <= 1 && b+c <= 1 && c+d <= 1 && d+a <= 1;
+    return a + b <= 1 && b + c <= 1 && c + d <= 1 && d + a <= 1;
   case Model::FACILITY_LINKING:
-    return c <= a && d <= a+b && c+d >= 1 && a+b <= 1;
+    return c <= a && d <= a + b && c + d >= 1 && a + b <= 1;
   case Model::WEIGHTED_CAPACITY:
-    return 2*a+3*b+5*c+7*d <= 13 && a+b+c+d >= 2;
+    return 2 * a + 3 * b + 5 * c + 7 * d <= 13 && a + b + c + d >= 2;
   case Model::EXACT_RESOURCES:
-    return 2*a+3*b+5*c+7*d == 17 && a+c >= 1;
+    return 2 * a + 3 * b + 5 * c + 7 * d == 17 && a + c >= 1;
   case Model::BALANCED_FLOW:
-    return a+b == c+d && 2*a+c == b+4 && b+d >= 2;
+    return a + b == c + d && 2 * a + c == b + 4 && b + d >= 2;
   case Model::SIGNED_BALANCE:
-    return a-b+c-d == 1 && 2*a+3*b-c <= 4 && a+d >= -1;
+    return a - b + c - d == 1 && 2 * a + 3 * b - c <= 4 && a + d >= -1;
   case Model::PARITY_CUT:
-    return 2*a+2*b+4*c+4*d == 6 && (!cut || a+b == 2);
+    return 2 * a + 2 * b + 4 * c + 4 * d == 6 && (!cut || a + b == 2);
   case Model::MIXED_CAPACITY:
-    return 3*a+4*b+5*c+2*d <= 11 && 2*a+b+c >= 1;
+    return 3 * a + 4 * b + 5 * c + 2 * d <= 11 && 2 * a + b + c >= 1;
   case Model::MIXED_WINDOW:
-    return 2*d >= a-2*b+c+1 && 3*d <= 7-2*a+b-c && a+b-c <= 2;
+    return 2 * d >= a - 2 * b + c + 1 && 3 * d <= 7 - 2 * a + b - c &&
+           a + b - c <= 2;
   }
   return false;
 }
 
-Constraint_System rows(Model model) {
+Constraint_System
+rows(Model model) {
   const Variable a(0), b(1), c(2), d(3);
   Constraint_System result;
   for (const Variable variable : {a, b, c, d}) {
     const int lo = variable.id() == d.id() && model == Model::MIXED_WINDOW
-      ? -2 : lower(model);
-    const int hi = variable.id() == d.id()
-      && (model == Model::MIXED_CAPACITY || model == Model::MIXED_WINDOW)
-      ? 3 : upper(model);
+                     ? -2
+                     : lower(model);
+    const int hi =
+      variable.id() == d.id() &&
+          (model == Model::MIXED_CAPACITY || model == Model::MIXED_WINDOW)
+        ? 3
+        : upper(model);
     result.insert(variable >= lo);
     result.insert(variable <= hi);
   }
   switch (model) {
   case Model::ODD_CYCLE:
-    result.insert(a+b >= 1); result.insert(b+c >= 1);
-    result.insert(c+a >= 1); result.insert(d == 0);
+    result.insert(a + b >= 1);
+    result.insert(b + c >= 1);
+    result.insert(c + a >= 1);
+    result.insert(d == 0);
     break;
   case Model::SET_PACKING:
-    result.insert(a+b <= 1); result.insert(b+c <= 1);
-    result.insert(c+d <= 1); result.insert(d+a <= 1);
+    result.insert(a + b <= 1);
+    result.insert(b + c <= 1);
+    result.insert(c + d <= 1);
+    result.insert(d + a <= 1);
     break;
   case Model::FACILITY_LINKING:
-    result.insert(c <= a); result.insert(d <= a+b);
-    result.insert(c+d >= 1); result.insert(a+b <= 1);
+    result.insert(c <= a);
+    result.insert(d <= a + b);
+    result.insert(c + d >= 1);
+    result.insert(a + b <= 1);
     break;
   case Model::WEIGHTED_CAPACITY:
-    result.insert(2*a+3*b+5*c+7*d <= 13);
-    result.insert(a+b+c+d >= 2);
+    result.insert(2 * a + 3 * b + 5 * c + 7 * d <= 13);
+    result.insert(a + b + c + d >= 2);
     break;
   case Model::EXACT_RESOURCES:
-    result.insert(2*a+3*b+5*c+7*d == 17); result.insert(a+c >= 1);
+    result.insert(2 * a + 3 * b + 5 * c + 7 * d == 17);
+    result.insert(a + c >= 1);
     break;
   case Model::BALANCED_FLOW:
-    result.insert(a+b == c+d); result.insert(2*a+c == b+4);
-    result.insert(b+d >= 2);
+    result.insert(a + b == c + d);
+    result.insert(2 * a + c == b + 4);
+    result.insert(b + d >= 2);
     break;
   case Model::SIGNED_BALANCE:
-    result.insert(a-b+c-d == 1); result.insert(2*a+3*b-c <= 4);
-    result.insert(a+d >= -1);
+    result.insert(a - b + c - d == 1);
+    result.insert(2 * a + 3 * b - c <= 4);
+    result.insert(a + d >= -1);
     break;
   case Model::PARITY_CUT:
-    result.insert(2*a+2*b+4*c+4*d == 6);
+    result.insert(2 * a + 2 * b + 4 * c + 4 * d == 6);
     break;
   case Model::MIXED_CAPACITY:
-    result.insert(3*a+4*b+5*c+2*d <= 11); result.insert(2*a+b+c >= 1);
+    result.insert(3 * a + 4 * b + 5 * c + 2 * d <= 11);
+    result.insert(2 * a + b + c >= 1);
     break;
   case Model::MIXED_WINDOW:
-    result.insert(2*d >= a-2*b+c+1); result.insert(3*d <= 7-2*a+b-c);
-    result.insert(a+b-c <= 2);
+    result.insert(2 * d >= a - 2 * b + c + 1);
+    result.insert(3 * d <= 7 - 2 * a + b - c);
+    result.insert(a + b - c <= 2);
     break;
   }
   return result;
 }
 
-mpq_class objective(const Values& values, const Weights& weights) {
+mpq_class
+objective(const Values& values, const Weights& weights) {
   mpq_class result(weights.at(4));
-  for (std::size_t i = 0; i != values.size(); ++i)
-    result += values.at(i)*weights.at(i);
+  for (std::size_t i = 0; i != values.size(); ++i) {
+    result += values.at(i) * weights.at(i);
+  }
   return result;
 }
 
@@ -151,49 +184,55 @@ struct Oracle {
   mpq_class value;
 };
 
-void consider(Oracle& result, const Values& values, const Weights& weights,
-              Optimization_Mode mode) {
+void
+consider(Oracle& result, const Values& values, const Weights& weights,
+         Optimization_Mode mode) {
   const mpq_class value = objective(values, weights);
-  if (!result.feasible || (mode == MAXIMIZATION ? value > result.value
-                                               : value < result.value))
+  if (!result.feasible ||
+      (mode == MAXIMIZATION ? value > result.value : value < result.value)) {
     result.value = value;
+  }
   result.feasible = true;
 }
 
 // The four integer-coordinate bounds make this enumeration complete.
 // For the two mixed models, fixing a,b,c leaves the exact closed interval
 // below for d. A linear function attains an extremum at an endpoint.
-Oracle exact_oracle(Model model, const Weights& weights,
-                     Optimization_Mode mode, bool cut, bool fourth_integer) {
+Oracle
+exact_oracle(Model model, const Weights& weights, Optimization_Mode mode,
+             bool cut, bool fourth_integer) {
   Oracle result;
   for (int a = lower(model); a <= upper(model); ++a) {
     for (int b = lower(model); b <= upper(model); ++b) {
       for (int c = lower(model); c <= upper(model); ++c) {
         if (fourth_integer) {
           const int lo = model == Model::MIXED_WINDOW ? -2 : lower(model);
-          const int hi = model == Model::MIXED_CAPACITY
-            || model == Model::MIXED_WINDOW ? 3 : upper(model);
+          const int hi =
+            model == Model::MIXED_CAPACITY || model == Model::MIXED_WINDOW
+              ? 3
+              : upper(model);
           for (int d = lo; d <= hi; ++d) {
             const Values values = {{a, b, c, d}};
-            if (admitted(model, values, cut))
+            if (admitted(model, values, cut)) {
               consider(result, values, weights, mode);
+            }
           }
-        }
-        else {
+        } else {
           mpq_class lo(0), hi(3);
           if (model == Model::MIXED_CAPACITY) {
-            hi = std::min(hi, ratio(11-3*a-4*b-5*c, 2));
+            hi = std::min(hi, ratio(11 - 3 * a - 4 * b - 5 * c, 2));
+          } else {
+            lo = std::max(mpq_class(-2), ratio(a - 2 * b + c + 1, 2));
+            hi = std::min(hi, ratio(7 - 2 * a + b - c, 3));
           }
-          else {
-            lo = std::max(mpq_class(-2), ratio(a-2*b+c+1, 2));
-            hi = std::min(hi, ratio(7-2*a+b-c, 3));
-          }
-          if (lo > hi)
+          if (lo > hi) {
             continue;
+          }
           for (const mpq_class& d : {lo, hi}) {
             const Values values = {{a, b, c, d}};
-            if (admitted(model, values, cut))
+            if (admitted(model, values, cut)) {
               consider(result, values, weights, mode);
+            }
           }
         }
       }
@@ -202,113 +241,157 @@ Oracle exact_oracle(Model model, const Weights& weights,
   return result;
 }
 
-bool check_result(MIP_Problem& problem, Model model, const Weights& weights,
-                   Optimization_Mode mode, bool cut, bool fourth_integer) {
-  const Oracle expected = exact_oracle(model, weights, mode, cut, fourth_integer);
+bool
+check_result(MIP_Problem& problem, Model model, const Weights& weights,
+             Optimization_Mode mode, bool cut, bool fourth_integer) {
+  const Oracle expected =
+    exact_oracle(model, weights, mode, cut, fourth_integer);
   const MIP_Problem_Status status = problem.solve();
-  if (!problem.OK() || problem.space_dimension() != 4)
+  if (!problem.OK() || problem.space_dimension() != 4) {
     return false;
-  if (!expected.feasible)
+  }
+  if (!expected.feasible) {
     return status == UNFEASIBLE_MIP_PROBLEM && !problem.is_satisfiable();
-  if (status != OPTIMIZED_MIP_PROBLEM || !problem.is_satisfiable())
+  }
+  if (status != OPTIMIZED_MIP_PROBLEM || !problem.is_satisfiable()) {
     return false;
+  }
   const Generator& answer = problem.optimizing_point();
-  if (!answer.is_point() || answer.space_dimension() != 4 || !answer.OK())
+  if (!answer.is_point() || answer.space_dimension() != 4 || !answer.OK()) {
     return false;
+  }
   Values values;
   for (std::size_t i = 0; i != values.size(); ++i) {
     if (assign_r(values.at(i).get_num(), answer.coefficient(Variable(i)),
-                 ROUND_NOT_NEEDED) != V_EQ
-        || assign_r(values.at(i).get_den(), answer.divisor(),
-                    ROUND_NOT_NEEDED) != V_EQ)
+                 ROUND_NOT_NEEDED) != V_EQ ||
+        assign_r(values.at(i).get_den(), answer.divisor(),
+                 ROUND_NOT_NEEDED) != V_EQ) {
       return false;
+    }
     values.at(i).canonicalize();
     const int lo = i == 3 && model == Model::MIXED_WINDOW ? -2 : lower(model);
-    const int hi = i == 3
-      && (model == Model::MIXED_CAPACITY || model == Model::MIXED_WINDOW)
-      ? 3 : upper(model);
-    if (values.at(i) < lo || values.at(i) > hi
-        || ((i != 3 || fourth_integer) && values.at(i).get_den() != 1))
+    const int hi = i == 3 && (model == Model::MIXED_CAPACITY ||
+                              model == Model::MIXED_WINDOW)
+                     ? 3
+                     : upper(model);
+    if (values.at(i) < lo || values.at(i) > hi ||
+        ((i != 3 || fourth_integer) && values.at(i).get_den() != 1)) {
       return false;
+    }
   }
   // Several models and constant objectives have many optima. Accept every
   // feasible integral witness attaining the exact optimum, not one tie order.
-  if (!admitted(model, values, cut)
-      || objective(values, weights) != expected.value)
+  if (!admitted(model, values, cut) ||
+      objective(values, weights) != expected.value) {
     return false;
+  }
   Coefficient numerator, denominator;
   problem.optimal_value(numerator, denominator);
-  if (denominator <= 0 || numerator*expected.value.get_den()
-      != denominator*expected.value.get_num())
+  if (denominator <= 0 || numerator * expected.value.get_den() !=
+                            denominator * expected.value.get_num()) {
     return false;
+  }
   Coefficient evaluated_numerator, evaluated_denominator;
   problem.evaluate_objective_function(answer, evaluated_numerator,
-                                       evaluated_denominator);
-  return evaluated_denominator > 0
-    && evaluated_numerator*expected.value.get_den()
-       == evaluated_denominator*expected.value.get_num();
+                                      evaluated_denominator);
+  return evaluated_denominator > 0 &&
+         evaluated_numerator * expected.value.get_den() ==
+           evaluated_denominator * expected.value.get_num();
 }
 
-bool check_model(Model model) {
+bool
+check_model(Model model) {
   const Variable a(0), b(1), c(2), d(3);
   const Constraint_System constraints = rows(model);
-  const bool mixed = model == Model::MIXED_CAPACITY || model == Model::MIXED_WINDOW;
-  const std::array<Weights, 3> objectives = {{{{2, -3, 5, 1, 7}},
-                                             {{-5, 4, -1, 3, -2}},
-                                             {{0, 0, 0, 0, 11}}}};
+  const bool mixed =
+    model == Model::MIXED_CAPACITY || model == Model::MIXED_WINDOW;
+  const std::array<Weights, 3> objectives = {
+    {{{2, -3, 5, 1, 7}}, {{-5, 4, -1, 3, -2}}, {{0, 0, 0, 0, 11}}}};
   for (const auto pricing : {MIP_Problem::PRICING_TEXTBOOK,
                              MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
                              MIP_Problem::PRICING_STEEPEST_EDGE_EXACT}) {
     MIP_Problem problem(4, constraints, Linear_Expression(0), MAXIMIZATION);
     Variables_Set integers(a, c);
-    if (!mixed)
+    if (!mixed) {
       integers.insert(d);
+    }
     problem.add_to_integer_space_dimensions(integers);
     problem.set_control_parameter(pricing);
     for (const bool fourth_integer : {false, true}) {
-      if (!mixed && !fourth_integer)
+      if (!mixed && !fourth_integer) {
         continue;
-      if (fourth_integer)
+      }
+      if (fourth_integer) {
         problem.add_to_integer_space_dimensions(Variables_Set(d));
+      }
       for (const Weights& weights : objectives) {
         Linear_Expression expression(weights.at(4));
-        for (std::size_t i = 0; i != 4; ++i)
-          expression += weights.at(i)*Variable(i);
+        for (std::size_t i = 0; i != 4; ++i) {
+          expression += weights.at(i) * Variable(i);
+        }
         problem.set_objective_function(expression);
         for (const auto mode : {MAXIMIZATION, MINIMIZATION}) {
           problem.set_optimization_mode(mode);
-          if (!check_result(problem, model, weights, mode, false, fourth_integer)) {
-            nout << "model=" << static_cast<int>(model) << " pricing=" << pricing
-                 << " mode=" << mode << " fourth integral=" << fourth_integer
-                 << std::endl;
+          if (!check_result(problem, model, weights, mode, false,
+                            fourth_integer)) {
+            nout << "model=" << static_cast<int>(model)
+                 << " pricing=" << pricing << " mode=" << mode
+                 << " fourth integral=" << fourth_integer << std::endl;
             return false;
           }
         }
-        if (!problem.objective_function().is_equal_to(expression))
+        if (!problem.objective_function().is_equal_to(expression)) {
           return false;
+        }
       }
     }
     if (model == Model::PARITY_CUT) {
       // Before the cut, (3,0,0,0) is feasible. Afterwards, substitution
       // gives 4+4(c+d)=6, impossible for integral c,d.
-      problem.add_constraint(a+b == 2);
-      if (!check_result(problem, model, objectives.at(0), MINIMIZATION,
-                         true, true))
+      problem.add_constraint(a + b == 2);
+      if (!check_result(problem, model, objectives.at(0), MINIMIZATION, true,
+                        true)) {
         return false;
+      }
     }
-    if (problem.get_control_parameter(MIP_Problem::PRICING) != pricing
-        || !problem.OK())
+    if (problem.get_control_parameter(MIP_Problem::PRICING) != pricing ||
+        !problem.OK()) {
       return false;
+    }
   }
   return true;
 }
 
-bool binary_odd_cycle_cover_optima() { return check_model(Model::ODD_CYCLE); }
-bool binary_set_packing_optima() { return check_model(Model::SET_PACKING); }
-bool binary_facility_linking_optima() { return check_model(Model::FACILITY_LINKING); }
-bool integer_weighted_capacity_optima() { return check_model(Model::WEIGHTED_CAPACITY); }
-bool integer_exact_resource_residues() { return check_model(Model::EXACT_RESOURCES); }
-bool integer_balanced_flow_optima() { return check_model(Model::BALANCED_FLOW); }
+bool
+binary_odd_cycle_cover_optima() {
+  return check_model(Model::ODD_CYCLE);
+}
+
+bool
+binary_set_packing_optima() {
+  return check_model(Model::SET_PACKING);
+}
+
+bool
+binary_facility_linking_optima() {
+  return check_model(Model::FACILITY_LINKING);
+}
+
+bool
+integer_weighted_capacity_optima() {
+  return check_model(Model::WEIGHTED_CAPACITY);
+}
+
+bool
+integer_exact_resource_residues() {
+  return check_model(Model::EXACT_RESOURCES);
+}
+
+bool
+integer_balanced_flow_optima() {
+  return check_model(Model::BALANCED_FLOW);
+}
+
 /*!
   @verifies PPL-SPEC-001466
   @verifies PPL-SPEC-001467
@@ -318,9 +401,21 @@ bool integer_balanced_flow_optima() { return check_model(Model::BALANCED_FLOW); 
   @verifies PPL-SPEC-001479
   @verifies PPL-SPEC-001480
 */
-bool integer_signed_balance_optima() { return check_model(Model::SIGNED_BALANCE); }
-bool integer_infeasible_parity_after_feasible_cut() { return check_model(Model::PARITY_CUT); }
-bool mixed_weighted_capacity_endpoints() { return check_model(Model::MIXED_CAPACITY); }
+bool
+integer_signed_balance_optima() {
+  return check_model(Model::SIGNED_BALANCE);
+}
+
+bool
+integer_infeasible_parity_after_feasible_cut() {
+  return check_model(Model::PARITY_CUT);
+}
+
+bool
+mixed_weighted_capacity_endpoints() {
+  return check_model(Model::MIXED_CAPACITY);
+}
+
 /*!
   @verifies PPL-SPEC-001466
   @verifies PPL-SPEC-001467
@@ -330,13 +425,17 @@ bool mixed_weighted_capacity_endpoints() { return check_model(Model::MIXED_CAPAC
   @verifies PPL-SPEC-001479
   @verifies PPL-SPEC-001480
 */
-bool mixed_two_sided_window_endpoints() { return check_model(Model::MIXED_WINDOW); }
+bool
+mixed_two_sided_window_endpoints() {
+  return check_model(Model::MIXED_WINDOW);
+}
 
 // A bounded two-dimensional half-plane model has an independent exact oracle:
 // continuous optima occur at intersections of two boundary lines; fixing one
 // integral coordinate leaves a closed interval; two integral coordinates need
 // only the 25 points in [-2,2]^2. Extra PPL coordinates are unconstrained and
-// absent from the objective, so they cannot affect feasibility or the optimum.
+// absent from the objective, so they cannot affect feasibility or the
+// optimum.
 struct Plane_Row {
   int a, b, c;
 };
@@ -346,26 +445,54 @@ using Plane_Objective = std::array<int, 3>;
 
 std::vector<Plane_Row>
 plane_rows(unsigned family, int c) {
-  std::vector<Plane_Row> result = {{1,0,2}, {-1,0,2}, {0,1,2}, {0,-1,2}};
+  std::vector<Plane_Row> result = {
+    {1, 0, 2}, {-1, 0, 2}, {0, 1, 2}, {0, -1, 2}};
   switch (family) {
-  case 0: result.push_back({2,3,c}); result.push_back({3,-2,c+1}); break;
-  case 1: result.push_back({3,-2,c}); result.push_back({-2,-3,1-c}); break;
-  case 2: result.push_back({1,2,c}); result.push_back({2,4,2*c+1}); break;
-  case 3: result.push_back({2,-3,c}); result.push_back({-2,3,-c+1}); break;
+  case 0:
+    result.push_back({2, 3, c});
+    result.push_back({3, -2, c + 1});
+    break;
+  case 1:
+    result.push_back({3, -2, c});
+    result.push_back({-2, -3, 1 - c});
+    break;
+  case 2:
+    result.push_back({1, 2, c});
+    result.push_back({2, 4, 2 * c + 1});
+    break;
+  case 3:
+    result.push_back({2, -3, c});
+    result.push_back({-2, 3, -c + 1});
+    break;
   case 4:
-    result.push_back({2,3,c}); result.push_back({-2,-3,-c});
-    result.push_back({1,-1,1}); break;
+    result.push_back({2, 3, c});
+    result.push_back({-2, -3, -c});
+    result.push_back({1, -1, 1});
+    break;
   case 5:
-    result.push_back({1,1,c}); result.push_back({-2,-2,-2*c});
-    result.push_back({0,0,0}); break;
-  case 6: result.push_back({0,0,c}); result.push_back({1,-2,1}); break;
+    result.push_back({1, 1, c});
+    result.push_back({-2, -2, -2 * c});
+    result.push_back({0, 0, 0});
+    break;
+  case 6:
+    result.push_back({0, 0, c});
+    result.push_back({1, -2, 1});
+    break;
   case 7:
-    result.push_back({2,0,c}); result.push_back({-2,0,-c});
-    result.push_back({0,3,c+1}); result.push_back({0,-3,-c-1}); break;
-  case 8: result.push_back({3,2,c}); result.push_back({5,3,c+1}); break;
+    result.push_back({2, 0, c});
+    result.push_back({-2, 0, -c});
+    result.push_back({0, 3, c + 1});
+    result.push_back({0, -3, -c - 1});
+    break;
+  case 8:
+    result.push_back({3, 2, c});
+    result.push_back({5, 3, c + 1});
+    break;
   case 9:
-    result.push_back({1,0,c}); result.push_back({0,-2,c+1});
-    result.push_back({2,-3,2-c}); break;
+    result.push_back({1, 0, c});
+    result.push_back({0, -2, c + 1});
+    result.push_back({2, -3, 2 - c});
+    break;
   }
   return result;
 }
@@ -382,15 +509,17 @@ plane_ratio(int n, int d) {
 bool
 plane_admitted(const std::vector<Plane_Row>& rows, const Plane_Point& p) {
   for (const auto& r : rows) {
-    if (r.a*p.at(0) + r.b*p.at(1) > r.c)
+    if (r.a * p.at(0) + r.b * p.at(1) > r.c) {
       return false;
+    }
   }
   return true;
 }
 
 mpq_class
 plane_value(const Plane_Point& p, const Plane_Objective& objective) {
-  return objective.at(0)*p.at(0) + objective.at(1)*p.at(1) + objective.at(2);
+  return objective.at(0) * p.at(0) + objective.at(1) * p.at(1) +
+         objective.at(2);
 }
 
 Oracle
@@ -398,32 +527,35 @@ plane_oracle(const std::vector<Plane_Row>& rows, unsigned integer_mask,
              const Plane_Objective& objective, Optimization_Mode mode) {
   Oracle result;
   const auto consider_point = [&](const Plane_Point& p) {
-    if (!plane_admitted(rows, p))
+    if (!plane_admitted(rows, p)) {
       return;
+    }
     const mpq_class value = plane_value(p, objective);
     if (!result.feasible || (mode == MAXIMIZATION ? value > result.value
-                                                 : value < result.value))
+                                                  : value < result.value)) {
       result.value = value;
+    }
     result.feasible = true;
   };
   if (integer_mask == 0) {
     for (std::size_t i = 0; i != rows.size(); ++i) {
-      for (std::size_t j = i+1; j != rows.size(); ++j) {
+      for (std::size_t j = i + 1; j != rows.size(); ++j) {
         const Plane_Row& r = rows.at(i);
         const Plane_Row& s = rows.at(j);
-        const int determinant = r.a*s.b - s.a*r.b;
-        if (determinant != 0)
-          consider_point({{plane_ratio(r.c*s.b-s.c*r.b, determinant),
-                            plane_ratio(r.a*s.c-s.a*r.c, determinant)}});
+        const int determinant = r.a * s.b - s.a * r.b;
+        if (determinant != 0) {
+          consider_point({{plane_ratio(r.c * s.b - s.c * r.b, determinant),
+                           plane_ratio(r.a * s.c - s.a * r.c, determinant)}});
+        }
       }
     }
-  }
-  else if (integer_mask == 3) {
-    for (int x = -2; x <= 2; ++x)
-      for (int y = -2; y <= 2; ++y)
+  } else if (integer_mask == 3) {
+    for (int x = -2; x <= 2; ++x) {
+      for (int y = -2; y <= 2; ++y) {
         consider_point({{x, y}});
-  }
-  else {
+      }
+    }
+  } else {
     const bool x_integer = integer_mask == 1;
     for (int fixed = -2; fixed <= 2; ++fixed) {
       mpq_class lo(-2), hi(2);
@@ -432,23 +564,24 @@ plane_oracle(const std::vector<Plane_Row>& rows, unsigned integer_mask,
         const int a = x_integer ? r.a : r.b;
         const int b = x_integer ? r.b : r.a;
         if (b == 0) {
-          if (a*fixed > r.c) {
+          if (a * fixed > r.c) {
             feasible = false;
             break;
           }
-        }
-        else {
-          const mpq_class bound = plane_ratio(r.c-a*fixed, b);
-          if (b > 0)
+        } else {
+          const mpq_class bound = plane_ratio(r.c - a * fixed, b);
+          if (b > 0) {
             hi = std::min(hi, bound);
-          else
+          } else {
             lo = std::max(lo, bound);
+          }
         }
       }
       if (feasible && lo <= hi) {
-        for (const mpq_class& free : {lo, hi})
+        for (const mpq_class& free : {lo, hi}) {
           consider_point(x_integer ? Plane_Point{{fixed, free}}
                                    : Plane_Point{{free, fixed}});
+        }
       }
     }
   }
@@ -463,49 +596,57 @@ plane_coefficient(mpq_class& out, const Coefficient& value) {
 bool
 check_plane_result(MIP_Problem& problem, const std::vector<Plane_Row>& rows,
                    unsigned integer_mask, const Plane_Objective& objective,
-                   Optimization_Mode mode, const Variable& x, const Variable& y,
-                   dimension_type dimension) {
+                   Optimization_Mode mode, const Variable& x,
+                   const Variable& y, dimension_type dimension) {
   const Oracle expected = plane_oracle(rows, integer_mask, objective, mode);
   const MIP_Problem_Status status = problem.solve();
-  if (!problem.OK() || problem.space_dimension() != dimension)
+  if (!problem.OK() || problem.space_dimension() != dimension) {
     return false;
-  if (!expected.feasible)
+  }
+  if (!expected.feasible) {
     return status == UNFEASIBLE_MIP_PROBLEM && !problem.is_satisfiable();
-  if (status != OPTIMIZED_MIP_PROBLEM || !problem.is_satisfiable())
+  }
+  if (status != OPTIMIZED_MIP_PROBLEM || !problem.is_satisfiable()) {
     return false;
+  }
   const Generator& point = problem.optimizing_point();
   mpq_class divisor, px, py;
-  if (!point.is_point() || !point.OK() || point.space_dimension() != dimension
-      || !plane_coefficient(divisor, point.divisor()) || divisor <= 0
-      || !plane_coefficient(px, point.coefficient(x))
-      || !plane_coefficient(py, point.coefficient(y)))
+  if (!point.is_point() || !point.OK() ||
+      point.space_dimension() != dimension ||
+      !plane_coefficient(divisor, point.divisor()) || divisor <= 0 ||
+      !plane_coefficient(px, point.coefficient(x)) ||
+      !plane_coefficient(py, point.coefficient(y))) {
     return false;
+  }
   px /= divisor;
   py /= divisor;
-  if (((integer_mask & 1) != 0 && px.get_den() != 1)
-      || ((integer_mask & 2) != 0 && py.get_den() != 1)
-      || !plane_admitted(rows, {{px, py}})
-      || plane_value({{px, py}}, objective) != expected.value)
+  if (((integer_mask & 1) != 0 && px.get_den() != 1) ||
+      ((integer_mask & 2) != 0 && py.get_den() != 1) ||
+      !plane_admitted(rows, {{px, py}}) ||
+      plane_value({{px, py}}, objective) != expected.value) {
     return false;
+  }
   Coefficient numerator, denominator;
   mpq_class n, d;
   problem.optimal_value(numerator, denominator);
-  if (!plane_coefficient(n, numerator) || !plane_coefficient(d, denominator)
-      || d <= 0 || n/d != expected.value)
+  if (!plane_coefficient(n, numerator) ||
+      !plane_coefficient(d, denominator) || d <= 0 ||
+      n / d != expected.value) {
     return false;
+  }
   problem.evaluate_objective_function(point, numerator, denominator);
-  return plane_coefficient(n, numerator) && plane_coefficient(d, denominator)
-    && d > 0 && n/d == expected.value;
+  return plane_coefficient(n, numerator) &&
+         plane_coefficient(d, denominator) && d > 0 &&
+         n / d == expected.value;
 }
 
 bool
 bounded_plane_pricing_matrix(unsigned family) {
-  const std::array<Plane_Objective, 4> objectives = {{{{1,-1,1}}, {{2,3,-2}},
-                                                     {{-3,2,0}}, {{0,0,3}}}};
+  const std::array<Plane_Objective, 4> objectives = {
+    {{{1, -1, 1}}, {{2, 3, -2}}, {{-3, 2, 0}}, {{0, 0, 3}}}};
   const MIP_Problem::Control_Parameter_Value pricings[] = {
     MIP_Problem::PRICING_TEXTBOOK, MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
-    MIP_Problem::PRICING_STEEPEST_EDGE_EXACT
-  };
+    MIP_Problem::PRICING_STEEPEST_EDGE_EXACT};
   for (int c = -2; c <= 2; ++c) {
     const std::vector<Plane_Row> rows = plane_rows(family, c);
     const bool padded = c % 2 != 0;
@@ -519,29 +660,32 @@ bounded_plane_pricing_matrix(unsigned family) {
         // rows and integrality are pending. All three histories are public.
         for (std::size_t i = 0; i != 4; ++i) {
           const Plane_Row& r = rows.at(i);
-          problem.add_constraint(r.a*x + r.b*y <= r.c);
+          problem.add_constraint(r.a * x + r.b * y <= r.c);
         }
-        if ((c+2) % 3 == 1) {
-          problem.set_objective_function(x-y);
-          if (problem.solve() != OPTIMIZED_MIP_PROBLEM)
+        if ((c + 2) % 3 == 1) {
+          problem.set_objective_function(x - y);
+          if (problem.solve() != OPTIMIZED_MIP_PROBLEM) {
             return false;
-        }
-        else if ((c+2) % 3 == 2 && !problem.is_satisfiable())
+          }
+        } else if ((c + 2) % 3 == 2 && !problem.is_satisfiable()) {
           return false;
+        }
         Variables_Set integers;
-        if ((integer_mask & 1) != 0)
+        if ((integer_mask & 1) != 0) {
           integers.insert(x);
-        if ((integer_mask & 2) != 0)
+        }
+        if ((integer_mask & 2) != 0) {
           integers.insert(y);
+        }
         problem.add_to_integer_space_dimensions(integers);
         // Alternate insertion direction without changing the scalar model.
         for (std::size_t i = 4; i != rows.size(); ++i) {
-          const Plane_Row& r = rows.at(c < 0 ? rows.size()+3-i : i);
-          problem.add_constraint(r.a*x + r.b*y <= r.c);
+          const Plane_Row& r = rows.at(c < 0 ? rows.size() + 3 - i : i);
+          problem.add_constraint(r.a * x + r.b * y <= r.c);
         }
         for (const Plane_Objective& objective : objectives) {
-          problem.set_objective_function(objective.at(0)*x
-                                         + objective.at(1)*y + objective.at(2));
+          problem.set_objective_function(
+            objective.at(0) * x + objective.at(1) * y + objective.at(2));
           for (const auto mode : {MAXIMIZATION, MINIMIZATION}) {
             problem.set_optimization_mode(mode);
             if (!check_plane_result(problem, rows, integer_mask, objective,
@@ -549,51 +693,92 @@ bounded_plane_pricing_matrix(unsigned family) {
               nout << "half-plane family=" << family << " c=" << c
                    << " integers=" << integer_mask << " pricing=" << pricing
                    << " mode=" << mode << " objective=" << objective.at(0)
-                   << ',' << objective.at(1) << ',' << objective.at(2) << endl;
+                   << ',' << objective.at(1) << ',' << objective.at(2)
+                   << endl;
               return false;
             }
           }
         }
-        if (problem.get_control_parameter(MIP_Problem::PRICING) != pricing)
+        if (problem.get_control_parameter(MIP_Problem::PRICING) != pricing) {
           return false;
+        }
       }
     }
   }
   return true;
 }
 
-bool oblique_plane_optima_match_exact_vertex_and_slice_oracles() { return bounded_plane_pricing_matrix(0); }
-bool reflected_plane_optima_match_exact_vertex_and_slice_oracles() { return bounded_plane_pricing_matrix(1); }
-bool parallel_rows_preserve_mixed_integer_pricing_answers() { return bounded_plane_pricing_matrix(2); }
-bool thin_strips_preserve_mixed_integer_pricing_answers() { return bounded_plane_pricing_matrix(3); }
-bool oblique_equalities_preserve_mixed_integer_pricing_answers() { return bounded_plane_pricing_matrix(4); }
-bool dependent_equalities_preserve_mixed_integer_pricing_answers() { return bounded_plane_pricing_matrix(5); }
-bool constant_rows_preserve_mixed_integer_pricing_answers() { return bounded_plane_pricing_matrix(6); }
-bool fractional_singletons_preserve_mixed_integer_pricing_answers() { return bounded_plane_pricing_matrix(7); }
-bool near_parallel_rows_preserve_mixed_integer_pricing_answers() { return bounded_plane_pricing_matrix(8); }
-bool axis_cuts_preserve_mixed_integer_pricing_answers() { return bounded_plane_pricing_matrix(9); }
+bool
+oblique_plane_optima_match_exact_vertex_and_slice_oracles() {
+  return bounded_plane_pricing_matrix(0);
+}
+
+bool
+reflected_plane_optima_match_exact_vertex_and_slice_oracles() {
+  return bounded_plane_pricing_matrix(1);
+}
+
+bool
+parallel_rows_preserve_mixed_integer_pricing_answers() {
+  return bounded_plane_pricing_matrix(2);
+}
+
+bool
+thin_strips_preserve_mixed_integer_pricing_answers() {
+  return bounded_plane_pricing_matrix(3);
+}
+
+bool
+oblique_equalities_preserve_mixed_integer_pricing_answers() {
+  return bounded_plane_pricing_matrix(4);
+}
+
+bool
+dependent_equalities_preserve_mixed_integer_pricing_answers() {
+  return bounded_plane_pricing_matrix(5);
+}
+
+bool
+constant_rows_preserve_mixed_integer_pricing_answers() {
+  return bounded_plane_pricing_matrix(6);
+}
+
+bool
+fractional_singletons_preserve_mixed_integer_pricing_answers() {
+  return bounded_plane_pricing_matrix(7);
+}
+
+bool
+near_parallel_rows_preserve_mixed_integer_pricing_answers() {
+  return bounded_plane_pricing_matrix(8);
+}
+
+bool
+axis_cuts_preserve_mixed_integer_pricing_answers() {
+  return bounded_plane_pricing_matrix(9);
+}
 
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(binary_odd_cycle_cover_optima);
-  DO_TEST(binary_set_packing_optima);
-  DO_TEST(binary_facility_linking_optima);
-  DO_TEST(integer_weighted_capacity_optima);
-  DO_TEST(integer_exact_resource_residues);
-  DO_TEST(integer_balanced_flow_optima);
-  DO_TEST(integer_signed_balance_optima);
-  DO_TEST(integer_infeasible_parity_after_feasible_cut);
-  DO_TEST(mixed_weighted_capacity_endpoints);
-  DO_TEST(mixed_two_sided_window_endpoints);
-  DO_TEST(oblique_plane_optima_match_exact_vertex_and_slice_oracles);
-  DO_TEST(reflected_plane_optima_match_exact_vertex_and_slice_oracles);
-  DO_TEST(parallel_rows_preserve_mixed_integer_pricing_answers);
-  DO_TEST(thin_strips_preserve_mixed_integer_pricing_answers);
-  DO_TEST(oblique_equalities_preserve_mixed_integer_pricing_answers);
-  DO_TEST(dependent_equalities_preserve_mixed_integer_pricing_answers);
-  DO_TEST(constant_rows_preserve_mixed_integer_pricing_answers);
-  DO_TEST(fractional_singletons_preserve_mixed_integer_pricing_answers);
-  DO_TEST(near_parallel_rows_preserve_mixed_integer_pricing_answers);
-  DO_TEST(axis_cuts_preserve_mixed_integer_pricing_answers);
+DO_TEST(binary_odd_cycle_cover_optima);
+DO_TEST(binary_set_packing_optima);
+DO_TEST(binary_facility_linking_optima);
+DO_TEST(integer_weighted_capacity_optima);
+DO_TEST(integer_exact_resource_residues);
+DO_TEST(integer_balanced_flow_optima);
+DO_TEST(integer_signed_balance_optima);
+DO_TEST(integer_infeasible_parity_after_feasible_cut);
+DO_TEST(mixed_weighted_capacity_endpoints);
+DO_TEST(mixed_two_sided_window_endpoints);
+DO_TEST(oblique_plane_optima_match_exact_vertex_and_slice_oracles);
+DO_TEST(reflected_plane_optima_match_exact_vertex_and_slice_oracles);
+DO_TEST(parallel_rows_preserve_mixed_integer_pricing_answers);
+DO_TEST(thin_strips_preserve_mixed_integer_pricing_answers);
+DO_TEST(oblique_equalities_preserve_mixed_integer_pricing_answers);
+DO_TEST(dependent_equalities_preserve_mixed_integer_pricing_answers);
+DO_TEST(constant_rows_preserve_mixed_integer_pricing_answers);
+DO_TEST(fractional_singletons_preserve_mixed_integer_pricing_answers);
+DO_TEST(near_parallel_rows_preserve_mixed_integer_pricing_answers);
+DO_TEST(axis_cuts_preserve_mixed_integer_pricing_answers);
 END_MAIN
