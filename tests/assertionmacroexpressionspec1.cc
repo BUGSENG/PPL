@@ -23,17 +23,24 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <cstring>
 
-#if PPL_CXX_SUPPORTS_ATTRIBUTE_WEAK \
-  && !(defined(__CYGWIN__) && defined(__x86_64__)) && !defined(__MINGW32__)
+#if PPL_CXX_SUPPORTS_ATTRIBUTE_WEAK &&                                       \
+  !(defined(__CYGWIN__) && defined(__x86_64__)) && !defined(__MINGW32__)
 namespace {
+
 struct Diagnostic_Call {};
+
 unsigned expressions = 0, calls = 0;
 const char* message = nullptr;
 const char* file = nullptr;
 const char* function = nullptr;
 unsigned location = 0;
-const char* text() { ++expressions; return "computed marker"; }
+
+[[maybe_unused]] const char*
+text() {
+  ++expressions;
+  return "computed marker";
 }
+} // namespace
 #if defined(__has_attribute)
 #if __has_attribute(no_profile_instrument_function)
 #define PPL_TEST_NO_PROFILE __attribute__((no_profile_instrument_function))
@@ -44,57 +51,87 @@ const char* text() { ++expressions; return "computed marker"; }
 #endif
 /// @cond PPL_TEST_DIAGNOSTIC_REPLACEMENTS
 namespace Parma_Polyhedra_Library {
-// Strong test replacements exercise the documented weak-replacement interface.
-// The default abort definitions are tested in assertionsspec1.cc.
+
+// Strong test replacements exercise the documented weak-replacement
+// interface. The default abort definitions are tested in assertionsspec1.cc.
 // Exclude these replacements from profiling: identical library symbol names
 // must not attribute replacement execution to the default abort bodies.
-[[noreturn]] PPL_TEST_NO_PROFILE void ppl_unreachable() {
+[[noreturn]] PPL_TEST_NO_PROFILE void
+ppl_unreachable() {
   ++calls;
   throw Diagnostic_Call();
 }
-[[noreturn]] PPL_TEST_NO_PROFILE void ppl_unreachable_msg(const char* msg, const char* path,
-                                     unsigned line, const char* fun) {
-  ++calls; message = msg; file = path; location = line; function = fun;
+
+[[noreturn]] PPL_TEST_NO_PROFILE void
+ppl_unreachable_msg(const char* msg, const char* path, unsigned line,
+                    const char* fun) {
+  ++calls;
+  message = msg;
+  file = path;
+  location = line;
+  function = fun;
   throw Diagnostic_Call();
 }
-}
+} // namespace Parma_Polyhedra_Library
+
 /// @endcond
 namespace {
+
 /*! @verifies PPL-SPEC-001590
     @verifies PPL-SPEC-001592 */
-bool unreachable_macro_evaluates_only_the_selected_message() {
-  constexpr unsigned line = __LINE__+2;
+bool
+unreachable_macro_evaluates_only_the_selected_message() {
+  [[maybe_unused]] constexpr unsigned line = __LINE__ + 3;
   bool caught = false;
-  try { PPL_UNREACHABLE_MSG(text()); }
-  catch (const Diagnostic_Call&) { caught = true; }
-  if (!caught || calls != 1) return false;
+  try {
+    PPL_UNREACHABLE_MSG(text());
+  } catch (const Diagnostic_Call&) {
+    caught = true;
+  }
+  if (!caught || calls != 1) {
+    return false;
+  }
 #ifdef NDEBUG
-  if (expressions != 0 || message || file || function || location) return false;
+  if (expressions != 0 || message || file || function || location) {
+    return false;
+  }
 #else
-  if (expressions != 1 || std::strcmp(message, "computed marker")
-      || std::strcmp(file, __FILE__) || location != line
-      || std::strcmp(function, __func__)) return false;
+  if (expressions != 1 || std::strcmp(message, "computed marker") ||
+      std::strcmp(file, __FILE__) || location != line ||
+      std::strcmp(function, __func__)) {
+    return false;
+  }
 #endif
   caught = false;
-  try { PPL_UNREACHABLE; }
-  catch (const Diagnostic_Call&) { caught = true; }
-  if (!caught || calls != 2) return false;
+  try {
+    PPL_UNREACHABLE;
+  } catch (const Diagnostic_Call&) {
+    caught = true;
+  }
+  if (!caught || calls != 2) {
+    return false;
+  }
 #ifndef NDEBUG
-  if (std::strcmp(message, "unreachable")) return false;
+  if (std::strcmp(message, "unreachable")) {
+    return false;
+  }
 #endif
   return true;
 }
-}
+} // namespace
 #else
 namespace {
+
 /*! @verifies PPL-SPEC-001590
     @verifies PPL-SPEC-001592 */
-bool unreachable_macro_evaluates_only_the_selected_message() {
-  nout << "Weak diagnostic replacement is unavailable in this configuration.\n";
+bool
+unreachable_macro_evaluates_only_the_selected_message() {
+  nout
+    << "Weak diagnostic replacement is unavailable in this configuration.\n";
   return true;
 }
-}
+} // namespace
 #endif
 BEGIN_MAIN
-  DO_TEST(unreachable_macro_evaluates_only_the_selected_message);
+DO_TEST(unreachable_macro_evaluates_only_the_selected_message);
 END_MAIN
