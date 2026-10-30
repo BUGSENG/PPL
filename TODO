@@ -19,10 +19,10 @@ the current implementation, requirements and tests before starting work.
 - Modify the Makefile.am's to extend silent mode to our own rules.
 - Refresh the in-tree Debian recipe for the current build layout before
   deciding whether to package demo input files.
-- Review coverage of selected generated implementation sources in the
-  configured C, Prolog and Java developer references.
-- Validate the historical XSB arithmetic, SWI prompt, SICStus loader-order
-  and Ciao timeout workarounds against the supported runtime versions.
+- Establish the minimum supported XSB version and validate whether the
+  CLP(Q) arithmetic wrapper is still needed at that version.
+- Validate SICStus loader ordering with the oldest supported version
+  before removing the order-only test prerequisites.
 - Base the OCaml interface on Zarith instead of MLGMP.
 - Improve the OCaml interface by supporting dynamic loading.
 - Enhance the support for systems not providing support for the IEEE
@@ -47,10 +47,6 @@ the current implementation, requirements and tests before starting work.
     or we are otherwise 100% sure that the changed argument and the
     argument that is read afterward are not aliases (in the latter
     case an assert(&to != &z) shall be added).
-- Improve the handling of the --enable-instantiations configure
-  option so that "closure by subdomain" is automatically implemented
-  (e.g., if Pointset_Powerset(X) is specified, X should be automatically
-  added in case it is not already present).
 - Add a "quick assign" function to checked numbers that allows
   to efficiently assign small integer constants (like those in
   the range [-2, 2]) that are guaranteed not to cause any

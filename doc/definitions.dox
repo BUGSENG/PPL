@@ -3018,52 +3018,23 @@ Please see the methods' documentation for more information.
 
 \subsection A_Note_on_the_Implementation_of_the_Operators A Note on the Implementation of the Operators
 
-When adopting the double description method for the representation of
-convex polyhedra, the implementation of most of the operators may
-require an explicit conversion from one of the two representations
-into the other one, leading to algorithms having a worst-case
-exponential complexity.  However, thanks to the adoption of lazy and
-incremental computation techniques, the library turns out to be rather
-efficient in many practical cases.
+Operations on convex polyhedra may require converting between constraint
+and generator representations, with worst-case exponential complexity.
+The library performs these computations lazily and incrementally whenever
+possible, so a sequence of operations can share the required work.
 
-In earlier versions of the library, a number of operators were introduced
-in two flavors: a <EM>lazy</EM> version and an <EM>eager</EM> version,
-the latter having the operator name ending with <CODE>_and_minimize</CODE>.
-In principle, only the lazy versions should be used.
-The eager versions were added to help a knowledgeable user obtain better
-performance in particular cases. Basically, by invoking the eager version
-of an operator, the user is trading laziness to better exploit the
-incrementality of the inner library computations.
-Starting from version 0.5, the lazy and incremental computation techniques
-have been refined to achieve a better integration: as a consequence,
-the lazy versions of the operators are now almost always more efficient
-than the eager versions.
+When an application needs to detect an empty intersection early, it can
+call <CODE>intersection_assign()</CODE> followed by <CODE>is_empty()</CODE>
+after each step. This makes the emptiness check explicit while preserving
+the lazy behavior of the intersection operation.
 
-One of the cases when an eager computation might still make sense
-is when the well-known <EM>fail-first</EM> principle comes into play.
-For instance, if you have to compute the intersection of several
-polyhedra and you strongly suspect that the result will become empty
-after a few of these intersections, then you may obtain a better
-performance by calling the eager version of the intersection operator,
-since the minimization process also enforces an emptiness check.
-Note anyway that the same effect can be obtained by interleaving
-the calls of the lazy operator with explicit emptiness checks.
-
-\warning
-For the reasons mentioned above, starting from version 0.10 of the
-library, the usage of the eager versions (i.e., the ones having a
-name ending with <CODE>_and_minimize</CODE>) of these operators is
-\em deprecated; this is in preparation of their complete removal,
-which will occur starting from version 0.11.
+Request a minimized representation through <CODE>minimized_constraints()</CODE>
+or <CODE>minimized_generators()</CODE> when the application needs it. These
+queries perform the required conversion and minimization. The former eager
+operators with names ending in <CODE>_and_minimize</CODE> have been removed;
+use the current operations and explicit queries instead.
 
 \subsection On_Pointset_Powerset_and_Partially_Reduced_Product_Domains_A_Warning On Pointset_Powerset and Partially_Reduced_Product Domains: A Warning
-
-  For future versions of the PPL library all practical instantiations
-for the disjuncts for a pointset_powerset and component domains for
-the partially_reduced_product domains will be fully
-supported. However, for version 0.10, these compound domains should
-not themselves occur as one of their argument domains.  Therefore their
-use comes with the following warning.
 
 \warning
 The <CODE>Pointset_Powerset<PSET></CODE> and

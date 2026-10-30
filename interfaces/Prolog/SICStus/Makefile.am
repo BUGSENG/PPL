@@ -315,7 +315,7 @@ pl_check_test: ppl_sicstus ppl_sicstus.pl $(LEGACY_TEST_DRIVER) ../tests/pl_chec
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
 
-# FIXME: the last prerequisite is to get around a bug of `spld': see
+# Keep the order-only prerequisite for historical spld loader compatibility; see
 # http://www.cs.unipr.it/pipermail/ppl-devel/2006-January/007610.html
 clpq_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq.pl ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS) | pl_check_test
 	$(LIBTOOL) --mode=execute \
@@ -325,7 +325,7 @@ clpq_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq.pl ../tests/scrip
 	      <$(srcdir)/../tests/script_clpq >obtained_clpq
 	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
-# FIXME: the last prerequisite is to get around a bug of `spld': see
+# Keep the order-only prerequisite for historical spld loader compatibility; see
 # http://www.cs.unipr.it/pipermail/ppl-devel/2006-January/007610.html
 clpq2_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq2.pl ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS) | clpq_test
 	$(LIBTOOL) --mode=execute \

@@ -2011,10 +2011,6 @@ minimize_with_point(T, CS, LE, N, D, Min, Point) :-
 %
 
 time_out :-
-  %% FIXME!
-  %% Ciao does not throw a timeout exception.
-  prolog_system('Ciao'), !.
-time_out :-
   time_out(c), time_out(nnc).
 
 add_constraints_and_get_minimized_constraints(P, CS) :-
@@ -2063,10 +2059,10 @@ time_out(T) :-
   ppl_reset_timeout,
   (Catch_Exception == ok ->
       display_message(['while testing time_out, polyhedron with topology',
-                 T, 'timeout after', N1, ms])
+                 T, 'timeout after', N1, centiseconds])
   ;
       display_message(['while testing time_out, polyhedron with topology',
-                 T, 'no timeout after', N1, ms]),
+                 T, 'no timeout after', N1, centiseconds]),
       fail
   ),
   ppl_Polyhedron_OK(P),
@@ -2080,11 +2076,11 @@ time_out(T) :-
   ppl_reset_timeout,
   (Catch_Exception == not_ok ->
       display_message(['while testing time_out, polyhedron with topology',
-                 T, 'timeout after', N2, ms]),
+                 T, 'timeout after', N2, centiseconds]),
       fail
   ;
       display_message(['while testing time_out, polyhedron with topology',
-                 T, 'no timeout after', N2, ms])
+                 T, 'no timeout after', N2, centiseconds])
   ),
   ppl_Polyhedron_OK(Q),
   !,

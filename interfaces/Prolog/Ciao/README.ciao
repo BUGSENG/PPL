@@ -36,8 +36,11 @@ with your Ciao installation, PPL source directory, and GMP prefix:
   $ make -C interfaces/Prolog check
 
 Shared libraries must remain enabled for this interface.  The checks
-run the hand-written predicate checker, the generated interface tests
-for the configured domains, and both CLP(Q) suites.
+run the hand-written predicate checker and the generated interface tests
+for the configured domains. With the standalone Polyhedron interface selected,
+the legacy checker also exercises timeout delivery and reset for both closed
+and NNC polyhedra, and both CLP(Q) suites run. Timeout tests require watchdog
+support. See README.configure for interface selection.
 
 Select compatible C and C++ compilers and GMP as described in
 README.configure.  Ciao compiles the generated C glue using its own
