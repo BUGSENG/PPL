@@ -39,6 +39,9 @@ const std::size_t allocation_limit = std::size_t(1) << 20;
 
 // This executable is isolated and linked statically. Bound every replacement
 // new request before malloc, including construction of a descriptor donor.
+#if defined(__GNUC__)
+__attribute__((__noinline__))
+#endif
 void*
 operator new(std::size_t n) {
   if (n > largest_request) {
@@ -59,7 +62,9 @@ void*
 operator new[](std::size_t n) {
   return ::operator new(n);
 }
-
+#if defined(__GNUC__)
+__attribute__((__noinline__))
+#endif
 void
 operator delete(void* p) noexcept {
   std::free(p);
