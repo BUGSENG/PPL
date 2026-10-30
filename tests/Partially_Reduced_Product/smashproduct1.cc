@@ -553,7 +553,9 @@ smash_product_time_elapse_preserves_remaining_lower_bound() {
   return smash_ok;
 }
 
-// topological_closure_assign
+/*! Closure admits the missing boundary of a strict polyhedral component.
+ * @verifies PPL-SPEC-001461
+ */
 bool
 smash_product_topological_closure_closes_boundary() {
   Variable A(0);
@@ -565,11 +567,10 @@ smash_product_topological_closure_closes_boundary() {
   sp.refine_with_constraint(3*A + C == 0);
   sp.refine_with_constraint(2*A - B == 0);
   sp.refine_with_congruence(3*A %= 0);
-#ifdef PH_IS_NNC
   sp.refine_with_constraint(A > 0);
-#else
-  sp.refine_with_constraint(A >= 0);
-#endif
+
+  if (sp.is_empty() || sp.is_topologically_closed())
+    return false;
 
   print_congruences(sp, "*** sp congruences ***");
   print_constraints(sp, "*** sp constraints ***");
@@ -583,7 +584,7 @@ smash_product_topological_closure_closes_boundary() {
   known_sp.refine_with_congruence(3*A %= 0);
   known_sp.refine_with_constraint(A >= 0);
 
-  bool smash_ok = (sp == known_sp);
+  bool smash_ok = sp == known_sp && sp.is_topologically_closed() && sp.OK();
 
   print_congruences(sp, "*** sp congruences ***");
   print_constraints(sp, "*** sp constraints ***");

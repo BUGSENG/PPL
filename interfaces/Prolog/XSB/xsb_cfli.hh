@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PCFLI_xsb_cfli_hh
 #define PCFLI_xsb_cfli_hh 1
 
+#include <cstdio>
 #include <cinterf.h>
 
 // In XSB versions up to and including 2.7.1, <error_xsb.h> does not
@@ -31,6 +32,7 @@ extern "C" {
 }
 
 #include <cassert>
+#include <limits>
 
 typedef prolog_term Prolog_term_ref;
 typedef char* Prolog_atom;
@@ -39,16 +41,14 @@ typedef xsbBool Prolog_foreign_return_type;
 const Prolog_foreign_return_type PROLOG_SUCCESS = TRUE;
 const Prolog_foreign_return_type PROLOG_FAILURE = FALSE;
 
-// XSB people claim XSB supports 32-bit integers.  However, experiments
-// suggest this is not the case.
-// See http://sourceforge.net/tracker/index.php?func=detail&aid=1400271&group_id=1176&atid=101176
-#if 0
-#define XSB_min_integer (-2147483647-1)
-#define XSB_max_integer  2147483647
-#else
-#define XSB_min_integer -268435456
-#define XSB_max_integer  268435455
-#endif
+// Use XSB's declared integer range, restricted to this interface's long API.
+// Boxed integers can extend beyond the range of XSB's immediate integer tags.
+const long XSB_min_integer
+  = XSB_MININT < std::numeric_limits<long>::min()
+    ? std::numeric_limits<long>::min() : static_cast<long>(XSB_MININT);
+const long XSB_max_integer
+  = XSB_MAXINT > std::numeric_limits<long>::max()
+    ? std::numeric_limits<long>::max() : static_cast<long>(XSB_MAXINT);
 
 /*!
   Return a new term reference.
@@ -279,7 +279,11 @@ Prolog_is_cons(Prolog_term_ref t) {
 inline int
 Prolog_get_long(Prolog_term_ref t, long* lp) {
   assert(Prolog_is_integer(t));
-  *lp = p2c_int(t);
+  const prolog_int value = p2c_int(t);
+  if (value < std::numeric_limits<long>::min()
+      || value > std::numeric_limits<long>::max())
+    return 0;
+  *lp = static_cast<long>(value);
   return 1;
 }
 

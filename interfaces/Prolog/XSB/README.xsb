@@ -39,7 +39,14 @@ The usual compiler and linker options, including the configured GMP
 include and library paths, are passed to XSB's foreign-module build.
 Select compatible C and C++ compilers and GMP as described in
 README.configure.  The checks above run the hand-written predicate
-checker, the generated interface tests and both CLP(Q) suites.
+checker, the generated interface tests, both CLP(Q) suites and native
+integer-conversion boundary checks.
+
+The integer adapter uses the XSB headers' XSB_MININT and XSB_MAXINT limits,
+restricted to values representable by C++ long. It supports boxed integers
+beyond the immediate integer-tag range. The boundary checks run inside XSB
+and verify signed and unsigned round trips, the declared limits and rejection
+of values outside the adapter's output range.
 
 Compiler and linker options are written to response files in the build
 directory and passed to the C++ compiler using its `@file' syntax.  This

@@ -3642,21 +3642,6 @@ group_predicates(handle_exceptions,
 % or (if the 1st argument is 'max_integer' or  'min_integer')
 % the maximum or minimum integer for Prolog
 % systems that have bounded integers.
-% Note that 268435456 is 2^28.
 
-pl_check_prolog_flag(bounded, TF) :-
-  current_prolog_flag(bounded, TF).
-
-pl_check_prolog_flag(max_integer, Max_Int) :-
-  \+ prolog_system('XSB'),
-  current_prolog_flag(max_integer, Max_Int).
-
-pl_check_prolog_flag(max_integer, Max_Int) :-
-  prolog_system('XSB'), Max_Int is 268435455.
-
-pl_check_prolog_flag(min_integer, Min_Int) :-
-  \+ prolog_system('XSB'),
-  current_prolog_flag(min_integer, Min_Int).
-
-pl_check_prolog_flag(min_integer, Min_Int) :-
-  prolog_system('XSB'), Min_Int is -268435456.
+pl_check_prolog_flag(Flag, Value) :-
+  current_prolog_flag(Flag, Value).

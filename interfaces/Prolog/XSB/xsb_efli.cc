@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "xsb_efli.hh"
 #include "ppl_prolog_common_defs.hh"
+#include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
 
@@ -49,10 +50,10 @@ ppl_Prolog_sysdep_deinit() {
 
 int
 Prolog_get_Coefficient(Prolog_term_ref t, Coefficient& n) {
-  // XSB supports only 32-bit integers.
-  long l;
-  Prolog_get_long(t, &l);
-  n = l;
+  long value;
+  if (!Prolog_get_long(t, &value))
+    throw std::overflow_error("XSB integer does not fit a C++ long");
+  n = value;
   return 1;
 }
 

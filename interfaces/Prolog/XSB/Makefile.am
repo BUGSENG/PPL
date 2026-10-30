@@ -28,6 +28,7 @@ ppl_interface_generator_xsb_cc.m4 \
 ppl_interface_generator_xsb_hh.m4 \
 ppl_interface_generator_xsb_H.m4 \
 $(XSB_CFLI_FILES) \
+xsb_integer_bounds.cc \
 xsb_clpq.P \
 xsb_clpq2.P \
 xsb_pl_check.P \
@@ -229,7 +230,7 @@ endif !ASSERTIONS_ENABLED
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
 
-check-local: libppl_xsb.la xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq xsb_clpq2.P ../tests/clpq2.pl ../tests/script_clpq2 pl_check_test ppl_prolog_generated_test $(CLPQ_TESTS)
+check-local: libppl_xsb.la xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq xsb_clpq2.P ../tests/clpq2.pl ../tests/script_clpq2 pl_check_test ppl_prolog_generated_test integer_bounds_test $(CLPQ_TESTS)
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  cp -f $(srcdir)/xsb_clpq.P . ; \
 	fi
@@ -287,6 +288,21 @@ ppl_prolog_generated_test: libppl_xsb.la ppl_xsb.xwam xsb_prolog_generated_test.
 	rm -f ppl_prolog_generated_test_main.pl
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
+# Exercise the adapter inside XSB, including boxed integers and declared limits.
+integer_bounds_test: $(srcdir)/xsb_integer_bounds.cc $(srcdir)/xsb_cfli.hh Makefile
+	rm -f xsb_integer_bounds.xwam xsb_integer_bounds.so xsb_integer_bounds.dylib xsb_integer_bounds.dll
+	cp -f $(srcdir)/xsb_integer_bounds.cc xsb_integer_bounds.c
+	printf '%s\n' ':- export ppl_xsb_integer_bounds_test/0.' >xsb_integer_bounds.H
+	printf '%s\n' "$(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -fPIC" >xsb_integer_bounds_cc.rsp
+	printf '%s\n' "$(AM_LDFLAGS) $(LDFLAGS)" >xsb_integer_bounds_ld.rsp
+	echo "catch((consult(xsb_integer_bounds," \
+	  "[cc('$(CXX)'), cc_opts('@xsb_integer_bounds_cc.rsp'), " \
+	    "ld_opts('@xsb_integer_bounds_ld.rsp')]), " \
+	  "xsb_integer_bounds:ppl_xsb_integer_bounds_test " \
+	    "-> halt(0); halt(1)), Error, (writeln(Error), halt(1)))." \
+	  | "$(XSB_PROLOG)" --nobanner --quietload --noprompt
+	rm -f xsb_integer_bounds.c
+
 
 CLEANFILES = \
 ppl_xsb.H \
@@ -295,6 +311,8 @@ ppl_xsb.cc \
 ppl_xsb.c \
 ppl_xsb_cc.rsp \
 ppl_xsb_ld.rsp \
+xsb_integer_bounds.c xsb_integer_bounds.H \
+xsb_integer_bounds_cc.rsp xsb_integer_bounds_ld.rsp \
 xsb_prolog_generated_test.P
 
 MOSTLYCLEANFILES = \
@@ -302,6 +320,7 @@ MOSTLYCLEANFILES = \
 ppl_xsb.xwam ppl_xsb.so ppl_xsb.dylib ppl_xsb.dll \
 xsb_efli.lo xsb_efli.o \
 xsb_clpq.xwam xsb_clpq2.xwam xsb_pl_check.xwam xsb_prolog_generated_test.xwam \
+xsb_integer_bounds.xwam xsb_integer_bounds.so xsb_integer_bounds.dylib xsb_integer_bounds.dll \
 $(CLPQ_TESTS) obtained_clpq obtained_clpq2 obtained_pchk obtained_pgt
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:

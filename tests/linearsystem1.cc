@@ -37,15 +37,7 @@ randomized_linear_system_serialization_roundtrip() {
   Variable A(0);
   Variable B(1);
 
-#if 0
-  // Using this seed and the checked 8-bit integer coefficients,
-  // the random number generator produces the minimum value during
-  // the following computations.
-  unsigned long problematic_seed = 1141853716;
-  Random_Number_Generator rng(problematic_seed);
-#else
   Random_Number_Generator rng;
-#endif
 
 #define ROWS 7
 #define COLS 3
