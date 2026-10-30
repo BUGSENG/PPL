@@ -83,6 +83,10 @@ o  The C interface distinguishes borrowed domain systems from independent,
 Bugfixes
 ========
 
+o  Powerset constructors from underlying domains are generated only when
+   the source interface is selected.  This fixes malformed constructor
+   names and Prolog tests when powersets are selected without Polyhedron.
+
 o  Fixed Prolog Grid approximate_partition output unification and result
    ownership.  Returned objects are registered for validation and deletion;
    temporary results are released when output unification fails.

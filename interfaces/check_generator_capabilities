@@ -75,7 +75,7 @@ check_prolog_ranking_dependencies() {
     echo 'Prolog generated ranking-function polyhedra without their interface' >&2
     exit 1
   fi
-  if test "$selection" != none; then
+  if test "$selection" != none && test "$selection" != isolated-powersets; then
     for name in \
       ppl_termination_test_MS_Grid ppl_termination_test_PR_Grid \
       ppl_one_affine_ranking_function_MS_Grid \
@@ -88,6 +88,32 @@ check_prolog_ranking_dependencies() {
       done
     done
   fi
+}
+
+check_powerset_constructors() {
+  if grep 'm4_interface_class' "$case_dir/output" >/dev/null; then
+    echo 'Unresolved interface name in generated Prolog code' >&2
+    exit 1
+  fi
+  case $selection in
+    partition) domains=NNC_Polyhedron ;;
+    isolated-powersets|powersets) domains='C_Polyhedron NNC_Polyhedron Grid' ;;
+    *) return ;;
+  esac
+  for domain in $domains; do
+    class=Pointset_Powerset_$domain
+    for suffix in '' _with_complexity; do
+      grep -E "ppl_new_${class}_from_${class}${suffix}([^_[:alnum:]]|$)" \
+        "$case_dir/output" >/dev/null
+      source_constructor="ppl_new_${class}_from_${domain}${suffix}([^_[:alnum:]]|$)"
+      if test "$selection" = powersets; then
+        grep -E "$source_constructor" "$case_dir/output" >/dev/null
+      elif grep -E "$source_constructor" "$case_dir/output" >/dev/null; then
+        echo 'Powerset constructor uses an unselected source interface' >&2
+        exit 1
+      fi
+    done
+  done
 }
 
 cat >"$work_dir/java-schemas.m4" <<'EOF'
@@ -104,7 +130,7 @@ m4_procedure_list
 JAVA_END
 EOF
 
-for selection in none Grid partition powersets; do
+for selection in none Grid partition isolated-powersets powersets; do
   case_dir=$work_dir/$selection
   mkdir "$case_dir"
   case $selection in
@@ -113,6 +139,9 @@ for selection in none Grid partition powersets; do
     partition)
       classes='Grid@BD_Shape_int8_t@Pointset_Powerset_NNC_Polyhedron'
       cpp_classes='Grid@BD_Shape<int8_t>@Pointset_Powerset<NNC_Polyhedron>' ;;
+    isolated-powersets)
+      classes='Pointset_Powerset_C_Polyhedron@Pointset_Powerset_NNC_Polyhedron@Pointset_Powerset_Grid'
+      cpp_classes='Pointset_Powerset<C_Polyhedron>@Pointset_Powerset<NNC_Polyhedron>@Pointset_Powerset<Grid>' ;;
     powersets)
       classes='Polyhedron@Grid@Rational_Box@Pointset_Powerset_C_Polyhedron@Pointset_Powerset_NNC_Polyhedron@Pointset_Powerset_Grid@Pointset_Powerset_Rational_Box'
       cpp_classes='Polyhedron@Grid@Rational_Box@Pointset_Powerset<C_Polyhedron>@Pointset_Powerset<NNC_Polyhedron>@Pointset_Powerset<Grid>@Pointset_Powerset<Rational_Box>' ;;
@@ -143,6 +172,7 @@ for selection in none Grid partition powersets; do
     Prolog/ppl_interface_generator_prolog_cc_files.m4 \
     Prolog/ppl_interface_generator_prolog_dox.m4; do
     generate_checked "$source_dir/interfaces/$generator"
+    check_powerset_constructors
     check_prolog_ranking_dependencies
     if grep 'BHZ03_.*_widening_assign_with_tokens' "$case_dir/output" >/dev/null; then
       echo 'Prolog generated unsupported BHZ03 token predicates' >&2
@@ -176,6 +206,7 @@ for selection in none Grid partition powersets; do
     XSB/ppl_interface_generator_xsb_hh.m4 \
     YAP/ppl_interface_generator_yap_cc.m4; do
     generate_checked "$source_dir/interfaces/Prolog/$generator"
+    check_powerset_constructors
     check_prolog_ranking_dependencies
     for placeholder in CLASS WIDEN DISJUNCT A_DISJUNCT EXTRAPOLATION; do
       if grep "@$placeholder" "$case_dir/output" >/dev/null; then
@@ -197,6 +228,7 @@ for selection in none Grid partition powersets; do
   done
   generator=Prolog/tests/ppl_interface_generator_prolog_generated_test_pl.m4
   generate_checked "$source_dir/interfaces/$generator"
+  check_powerset_constructors
   awk -f "$source_dir/interfaces/Prolog/tests/check_test_bodies.awk" \
     "$case_dir/output" >&2
   if test "$selection" = partition; then

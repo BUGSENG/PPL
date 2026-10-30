@@ -471,13 +471,8 @@ m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `
 ppl_new_@CLASS@_iterator_from_iterator_2_test :-
   (
-   TEST_DATA = upper_unbounded_interval_or_unit_lattice, TEST_DATA1 = lower_unbounded_interval_or_even_lattice,
-   ppl_build_test_data(TEST_DATA, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS),
-   ppl_build_test_data(TEST_DATA1, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS1),
    (
-     clean_ppl_new_@CLASS@_from_@CONSTRAINER@s(RS, PPS),
-     clean_ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_@CONSTRAINER@s(RS1, PS),
-     ppl_@CLASS@_add_disjunct(PPS, PS),
+     ppl_@CLASS@_build_two_disjunct_test_object(PPS),
      ppl_@CLASS@_begin_iterator(PPS, It_begin),
      ppl_new_@CLASS@_iterator_from_iterator(It_begin, It1),
      ppl_@CLASS@_increment_iterator(It1),
@@ -485,8 +480,7 @@ ppl_new_@CLASS@_iterator_from_iterator_2_test :-
      ppl_@CLASS@_OK(PPS),
      ppl_delete_@CLASS@_iterator(It_begin),
      ppl_delete_@CLASS@_iterator(It1),
-     ppl_delete_@CLASS@(PPS),
-     ppl_delete_@DISJUNCT@(PS)
+     ppl_delete_@CLASS@(PPS)
    ->
      fail ; true)
   ).
@@ -497,13 +491,8 @@ m4_define(`ppl_@CLASS@_drop_disjunct_code',
 `
 ppl_@CLASS@_drop_disjunct_2_test :-
   (
-   TEST_DATA = upper_unbounded_interval_or_unit_lattice, TEST_DATA1 = lower_unbounded_interval_or_even_lattice,
-   ppl_build_test_data(TEST_DATA, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS),
-   ppl_build_test_data(TEST_DATA1, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS1),
    (
-     clean_ppl_new_@CLASS@_from_@CONSTRAINER@s(RS, PPS),
-     clean_ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_@CONSTRAINER@s(RS1, PS),
-     ppl_@CLASS@_add_disjunct(PPS, PS),
+     ppl_@CLASS@_build_two_disjunct_test_object(PPS),
      ppl_@CLASS@_size(PPS, S),
      S > 1,
      ppl_@CLASS@_begin_iterator(PPS, It),
@@ -517,8 +506,7 @@ ppl_@CLASS@_drop_disjunct_2_test :-
      ppl_@CLASS@_size(PPS, S2),
      ppl_@CLASS@_OK(PPS),
      ppl_delete_@CLASS@_iterator(It),
-     ppl_delete_@CLASS@(PPS),
-     ppl_delete_@DISJUNCT@(PS)
+     ppl_delete_@CLASS@(PPS)
    ->
      fail ; true)
   ).
@@ -529,13 +517,8 @@ m4_define(`ppl_@CLASS@_drop_disjuncts_code',
 `
 ppl_@CLASS@_drop_disjuncts_3_test :-
   (
-   TEST_DATA = upper_unbounded_interval_or_unit_lattice, TEST_DATA1 = lower_unbounded_interval_or_even_lattice,
-   ppl_build_test_data(TEST_DATA, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS),
-   ppl_build_test_data(TEST_DATA1, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS1),
    (
-     clean_ppl_new_@CLASS@_from_@CONSTRAINER@s(RS, PPS),
-     clean_ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_@CONSTRAINER@s(RS1, PS),
-     ppl_@CLASS@_add_disjunct(PPS, PS),
+     ppl_@CLASS@_build_two_disjunct_test_object(PPS),
      ppl_@CLASS@_size(PPS, S),
      ppl_@CLASS@_begin_iterator(PPS, It_begin),
      ppl_new_@CLASS@_iterator_from_iterator(It_begin, It1),
@@ -552,8 +535,7 @@ ppl_@CLASS@_drop_disjuncts_3_test :-
      ppl_@CLASS@_OK(PPS),
      ppl_delete_@CLASS@_iterator(It_begin),
      ppl_delete_@CLASS@_iterator(It1),
-     ppl_delete_@CLASS@(PPS),
-     ppl_delete_@DISJUNCT@(PS)
+     ppl_delete_@CLASS@(PPS)
    ->
      fail ; true)
   ).
@@ -567,7 +549,7 @@ ppl_@CLASS@_get_disjunct_2_test :-
    all_tests(Space_Dim, Tests),
    (
      clean_ppl_new_@CLASS@_from_space_dimension(Space_Dim, empty, PPS),
-     ppl_@CLASS@_add_fixture_disjuncts(PPS, Tests),
+     ppl_@CLASS@_add_fixture_disjuncts(PPS, Tests, Space_Dim),
      ppl_@CLASS@_begin_iterator(PPS, It),
      ppl_@CLASS@_end_iterator(PPS, It_end),
      ppl_@CLASS@_check_disjunct_iterator_range(PPS, It, It_end, Space_Dim),
@@ -579,14 +561,37 @@ ppl_@CLASS@_get_disjunct_2_test :-
      fail ; true)
   ).
 
-ppl_@CLASS@_add_fixture_disjuncts(_, []).
-ppl_@CLASS@_add_fixture_disjuncts(PPS, [Test|Tests]) :-
+% Construct source disjuncts through their powersets so no standalone
+% subdomain interface is needed. The borrowed handle lives until copied.
+ppl_@CLASS@_add_fixture_disjunct(PPS, Test, Dim) :-
   (
+   clean_ppl_new_@CLASS@_from_space_dimension(Dim, universe, Source),
    ppl_build_test_data(Test, t_@DISJUNCT_TOPOLOGY@, @CONSTRAINER@s, RS),
-   clean_ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_@CONSTRAINER@s(RS, PS),
-   ppl_@CLASS@_add_disjunct(PPS, PS),
-   ppl_delete_@DISJUNCT@(PS),
-   ppl_@CLASS@_add_fixture_disjuncts(PPS, Tests),
+   ppl_@CLASS@_refine_with_@CONSTRAINER@s(Source, RS),
+   (ppl_@CLASS@_is_empty(Source)
+   -> true
+   ;
+     ppl_@CLASS@_begin_iterator(Source, It),
+     ppl_@CLASS@_get_disjunct(It, PS),
+     ppl_@CLASS@_add_disjunct(PPS, PS),
+     ppl_delete_@CLASS@_iterator(It)
+   ),
+   ppl_delete_@CLASS@(Source)
+  ).
+
+ppl_@CLASS@_build_two_disjunct_test_object(PPS) :-
+  (
+   clean_ppl_new_@CLASS@_from_space_dimension(1, empty, PPS),
+   ppl_@CLASS@_add_fixture_disjunct(PPS, positive_unit_singleton, 1),
+   ppl_@CLASS@_add_fixture_disjunct(PPS, negative_unit_singleton, 1),
+   ppl_@CLASS@_size(PPS, 2)
+  ).
+
+ppl_@CLASS@_add_fixture_disjuncts(_, [], _).
+ppl_@CLASS@_add_fixture_disjuncts(PPS, [Test|Tests], Dim) :-
+  (
+   ppl_@CLASS@_add_fixture_disjunct(PPS, Test, Dim),
+   ppl_@CLASS@_add_fixture_disjuncts(PPS, Tests, Dim),
    !
   ).
 
@@ -597,10 +602,13 @@ ppl_@CLASS@_check_disjunct_iterator_range(PPS, It, It_end, Space_Dim) :-
      true
    ;
      ppl_@CLASS@_get_disjunct(It, PS),
+     clean_ppl_new_@CLASS@_from_space_dimension(Space_Dim, empty, Check),
+     ppl_@CLASS@_add_disjunct(Check, PS),
+     ppl_@CLASS@_OK(Check),
+     ppl_@CLASS@_space_dimension(Check, Space_Dim),
+     ppl_@CLASS@_size(Check, 1),
+     ppl_delete_@CLASS@(Check),
      ppl_@CLASS@_increment_iterator(It),
-     ppl_@DISJUNCT@_OK(PS),
-     ppl_@DISJUNCT@_space_dimension(PS, D),
-     D = Space_Dim,
      ppl_@CLASS@_check_disjunct_iterator_range(PPS, It, It_end, Space_Dim)
    )
   ).
@@ -1071,13 +1079,22 @@ m4_define(`ppl_@CLASS@_add_disjunct_code',
 ppl_@CLASS@_add_disjunct_2_test :-
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   % A borrowed source disjunct requires a nonempty source powerset.
+   \+ ppl_property_test_data(TEST_DATA2, t_@TOPOLOGY@, @CONSTRAINER@, is_empty),
    (
      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PPS1, Space_Dim),
-     ppl_@DISJUNCT_TOPOLOGY@@DISJUNCT@_build_test_object(TEST_DATA2, PS2, Space_Dim),
+     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PPS2, Space_Dim),
+     clean_ppl_new_@CLASS@_from_@CLASS@(PPS1, Expected),
+     ppl_@CLASS@_upper_bound_assign(Expected, PPS2),
+     ppl_@CLASS@_begin_iterator(PPS2, It),
+     ppl_@CLASS@_get_disjunct(It, PS2),
      ppl_@CLASS@_add_disjunct(PPS1, PS2),
+     ppl_@CLASS@_equals_@CLASS@(PPS1, Expected),
      ppl_@CLASS@_OK(PPS1),
-     ppl_@DISJUNCT@_OK(PS2),
-     ppl_delete_@DISJUNCT@(PS2),
+     ppl_@CLASS@_OK(PPS2),
+     ppl_delete_@CLASS@_iterator(It),
+     ppl_delete_@CLASS@(Expected),
+     ppl_delete_@CLASS@(PPS2),
      ppl_delete_@CLASS@(PPS1)
    ->
      fail ; true)

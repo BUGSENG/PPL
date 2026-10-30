@@ -635,26 +635,27 @@ m4_define(`m4_one_friend', `dnl
 m4_ifelse(m4_ind, 1, `$1', |COMMA|`'$1)`'dnl
 ')
 
-dnl For Pointset_Powerset class kind, if the body is C_Polyhedron
-dnl or NNC_Polyhedron, and Polyhedron is generated, then C_Polyhedron
-dnl (if the body is C_Polyhedron) or NNC_Polyhedron
-dnl (if the body is NNC_Polyhedron) is a friend.
+dnl A Pointset_Powerset can always be copied. Its underlying domain is
+dnl also a constructor source only when that domain's interface is selected.
 dnl
 m4_define(`m4_Pointset_Powerset_friend_replacements', `dnl
 dnl
-m4_interface_class$1,
+m4_interface_class$1`'dnl
+m4_ifelse(m4_class_body_counter$1, `', `', `,
 m4_get_class_topology(m4_cplusplus_class_body$1)`'dnl
-m4_interface_class_body$1`'dnl
+m4_interface_class_body$1')`'dnl
 ')
 
 m4_define(`m4_Pointset_Powerset_a_friend_replacements', `dnl
 dnl
-m4_interface_class$1, m4_interface_class_body$1`'dnl
+m4_interface_class$1`'dnl
+m4_ifelse(m4_class_body_counter$1, `', `', `, m4_interface_class_body$1')`'dnl
 ')
 
 m4_define(`m4_Pointset_Powerset_b_friend_replacements', `dnl
 dnl
-m4_cplusplus_class$1, m4_cplusplus_class_body$1`'dnl
+m4_cplusplus_class$1`'dnl
+m4_ifelse(m4_class_body_counter$1, `', `', `, m4_cplusplus_class_body$1')`'dnl
 ')
 
 dnl For product class kinds, C_Polyhedron, NNC_Polyhedron, BD_Shape,
@@ -763,9 +764,9 @@ m4_define(`m4_Grid_point_replacements', `grid_point')
 dnl  The constrainer objects used to describe a class.
 m4_define(`m4_constrainer_replacements', `constraint')
 m4_define(`m4_Grid_constrainer_replacements', `congruence')
+dnl The body's kind is known even when its standalone interface is absent.
 m4_define(`m4_Pointset_Powerset_constrainer_replacements',
-  `m4_class_pattern_replacements(m4_class_body_counter$1,
-                                constrainer, `')')
+  `m4_ifelse(m4_class_body_kind$1, Grid, congruence, constraint)')
 
 dnl ---------------------------------------------------------------------
 dnl pattern == disjunct
