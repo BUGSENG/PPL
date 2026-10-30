@@ -168,7 +168,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y,
             y.strong_closure_assign(), y.matrix)),
     space_dim(y.space_dim),
     status() {
-  // TODO: handle flags properly, possibly taking special cases into account.
+  // Closure certificates do not transfer across coefficient types:
+  // destination arithmetic can expose tighter paths in the copied matrix.
   if (y.marked_empty()) {
     set_empty();
   }

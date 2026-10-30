@@ -167,7 +167,8 @@ BD_Shape<T>::BD_Shape(const BD_Shape<U>& y, Complexity_Class)
          y.shortest_path_closure_assign(), y.dbm)),
     status(),
     redundancy_dbm() {
-  // TODO: handle flags properly, possibly taking special cases into account.
+  // Closure certificates do not transfer across coefficient types:
+  // destination arithmetic can expose tighter paths in the copied matrix.
   if (y.marked_empty()) {
     set_empty();
   }
