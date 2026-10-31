@@ -12,6 +12,10 @@ distribution or use the command \fBppl\-config \-\-copying\fR to
 obtain the copying conditions.  There is NO warranty; not even for
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
+[EXIT STATUS]
+The CPU timeout handler writes TIMEOUT to standard error and exits with
+status 124. Output from a timed-out run must not be treated as a solution.
+
 [AVAILABILITY]
 The latest version of the Parma Polyhedra Library and all the documentation
 is available at \fBhttp://bugseng.com/products/ppl/\fR .
@@ -19,6 +23,8 @@ is available at \fBhttp://bugseng.com/products/ppl/\fR .
 [NOTES]
 The options \fB\-CSECS\fR (\fB\-\-max\-cpu\fR=\fISECS\fR) and
 \fB\-t\fR (\fB\-\-timings\fR) are not available on some platforms.
+A CPU limit of 0 adds no limit. A stricter inherited CPU limit remains
+in force.
 .sp
 The PolyLib format is as follows:
 .TP

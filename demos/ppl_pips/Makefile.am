@@ -47,6 +47,15 @@ $(top_builddir)/src/libppl.la \
 $(top_builddir)/utils/libppl_utils.a \
 @extra_libraries@
 
+TESTS = check_parser check_cpu
+
+TESTS_ENVIRONMENT = \
+PPL_PIPS="$(abs_builddir)/ppl_pips$(EXEEXT)" \
+PPL_PIPS_SRCDIR="$(abs_srcdir)" \
+PPL_PIPS_TEXT_MD5SUM="$(TEXT_MD5SUM)" \
+PPL_PIPS_CHECKER="$(CHECKER)" \
+CONFIG_SHELL="$(SHELL)"
+
 dist_man_MANS = \
 ppl_pips.1
 
@@ -58,6 +67,13 @@ piplib_pips: piplib_pips.o
 	    -lpip -lgmpxx -lgmp $(top_builddir)/utils/libppl_utils.a
 
 EXTRA_DIST = \
+check_parser \
+check_cpu \
+check_examples \
+check_examples_harness \
+regressions/context.pip \
+regressions/context.dat \
+regressions/context.expected \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \
@@ -70,6 +86,8 @@ expected_int64 \
 expected_int64_a
 
 if HAVE_MD5SUM
+
+TESTS += check_examples_harness
 
 COEFFICIENT_MNEMONIC = @coefficient_mnemonic@
 
@@ -89,28 +107,11 @@ TOUGH_EXAMPLES = \
 $(TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED)
 
 check-local: ppl_pips$(EXEEXT)
-	echo $(TOUGH_EXAMPLES) >tough_examples
-	echo $(ECHO_N) "$(ECHO_C)" >obtained
-	export LC_ALL=C; \
-	for path in $(srcdir)/examples/*.dat; \
-	do \
-	  file=`basename $$path`; \
-	  $(FGREP) $$file tough_examples >/dev/null 2>&1 && continue; \
-	  echo $(ECHO_N) $$file " $(ECHO_C)" >>obtained; \
-	  echo ppl_pips$(EXEEXT) -p $$path; \
-	  $(CHECKER) ./ppl_pips$(EXEEXT) -p $$path \
-            | tr -d '\015' | $(TEXT_MD5SUM) >>obtained; \
-	done
-	for path in $(srcdir)/examples/*.pip; \
-	do \
-	  file=`basename $$path`; \
-	  $(FGREP) $$file tough_examples >/dev/null 2>&1 && continue; \
-	  echo $(ECHO_N) $$file " $(ECHO_C)" >>obtained; \
-	  echo ppl_pips$(EXEEXT) -P $$path; \
-	   $(CHECKER) ./ppl_pips$(EXEEXT) -P $$path \
-             | tr -d '\015' | $(TEXT_MD5SUM) >>obtained; \
-	done
-	diff obtained $(srcdir)/$(EXPECTED)
+	printf '%s\n' $(TOUGH_EXAMPLES) >tough_examples
+	PPL_PIPS_CHECKER="$(CHECKER)" $(SHELL) "$(srcdir)/check_examples" \
+	  "$(abs_builddir)/ppl_pips$(EXEEXT)" "$(abs_srcdir)/examples" \
+	  "$(abs_srcdir)/$(EXPECTED)" "$(abs_builddir)/obtained" \
+	  "$(abs_builddir)/tough_examples" $(TEXT_MD5SUM)
 
 MOSTLYCLEANFILES = \
 tough_examples \

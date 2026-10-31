@@ -11,6 +11,9 @@ and displays the lexicographic minimum in terms of the values of the
 parameters.
 .SH OPTIONS
 .TP
+\fB\-CSECS\fR, \fB\-\-max\-cpu\fR=\fISECS\fR
+limits CPU time to SECS seconds (0 adds no limit)
+.TP
 \fB\-RMB\fR, \fB\-\-max\-memory\fR=\fIMB\fR
 limits memory usage to MB megabytes
 .TP
@@ -37,9 +40,6 @@ executes the resolution N times (default=1)
 .TP
 \fB\-V\fR, \fB\-\-version\fR
 prints version information to stdout
-.TP
-\fB\-cPATH\fR, \fB\-\-check\fR=\fIPATH\fR
-checks if the result is equal to what is in PATH
 .SS "Cut generation options:"
 .TP
 \fB\-f\fR, \fB\-\-cut\-first\fR
@@ -57,12 +57,17 @@ uses the first row with negative parameter (default)
 .TP
 \fB\-M\fR, \fB\-\-row\-max\fR
 chooses row generating the lexico\-maximal pivot column
+.SH EXIT STATUS
+The CPU timeout handler writes TIMEOUT to standard error and exits with
+status 124. Output from a timed-out run must not be treated as a solution.
 .SH AVAILABILITY
 The latest version of the Parma Polyhedra Library and all the documentation
 is available at \fBhttp://bugseng.com/products/ppl/\fR .
 .SH NOTES
 The options \fB\-CSECS\fR (\fB\-\-max\-cpu\fR=\fISECS\fR) and
 \fB\-t\fR (\fB\-\-timings\fR) are not available on some platforms.
+A CPU limit of 0 adds no limit. A stricter inherited CPU limit remains
+in force.
 .sp
 The PolyLib format is as follows:
 .TP
