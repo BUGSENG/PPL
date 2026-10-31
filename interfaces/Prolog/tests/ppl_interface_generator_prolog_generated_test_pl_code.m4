@@ -31,50 +31,24 @@ ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim) :-
   ppl_build_test_data(TEST_DATA, t_@TOPOLOGY@, @CONSTRAINER@s, RS),
   ppl_@CLASS@_refine_with_@CONSTRAINER@s(PS, RS)).
 
+ppl_@TOPOLOGY@@CLASS@_build_literal(union(Left, Right), PS) :-
+  (
+   !,
+   ppl_@TOPOLOGY@@CLASS@_build_literal(Left, PS),
+   ppl_@TOPOLOGY@@CLASS@_build_literal(Right, Other),
+   ppl_@CLASS@_upper_bound_assign(PS, Other),
+   ppl_delete_@CLASS@(Other)
+  ).
+ppl_@TOPOLOGY@@CLASS@_build_literal(Description, PS) :-
+  (
+   ppl_literal_spec(Description, Dim, Kind, Constraints, Congruences),
+   clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Dim, Kind, PS),
+   ppl_@CLASS@_refine_with_constraints(PS, Constraints),
+   ppl_@CLASS@_refine_with_congruences(PS, Congruences)
+  ).
+
 ')
 
-m4_define(`m4_add_comparison_class_code', `dnl
-ppl_@CLASS@_comparison_check(is_disjoint_from, PS1, PS2, Result) :-
-  (
-   ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS1, PS1_Copy),
-   ppl_@CLASS@_intersection_assign(PS1_Copy, PS2),
-   (ppl_@CLASS@_is_empty(PS1_Copy)
-   ->
-    Result = true
-   ;
-    Result = false
-   ),
-   ppl_delete_@CLASS@(PS1_Copy)
-  ).
-
-ppl_@CLASS@_comparison_check(contains, PS1, PS2, Result) :-
-  (
-   ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS1, PS1_Copy),
-   ppl_@CLASS@_intersection_assign(PS1_Copy, PS2),
-   (ppl_@CLASS@_equals_@CLASS@(PS1_Copy, PS2)
-   ->
-    Result = true
-   ;
-    Result = false
-   ),
-  ppl_delete_@CLASS@(PS1_Copy)
-  ).
-
-ppl_@CLASS@_comparison_check(strictly_contains, PS1, PS2, Result) :-
-  (
-   (ppl_@CLASS@_equals_@CLASS@(PS1, PS2)
-   ->
-     Result = false
-   ;
-     ppl_@CLASS@_comparison_check(contains, PS1, PS2, Result)
-   )
-  ).
-
-ppl_@CLASS@_comparison_check(geometrically_covers, _PS1, _PS2, _).
-
-ppl_@CLASS@_comparison_check(geometrically_equals, _PS1, _PS2, _).
-
-')
 
 m4_define(`m4_add_wdn_exn_class_code', `dnl
 ppl_@CLASS@_wdn_exn_check_code(PS1, PS1_Copy, PS2, PS2_Copy) :-
@@ -323,54 +297,52 @@ ppl_@CLASS@_@DIMENSION@_2_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code',
-`
+m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code', `
+% Fix every coordinate so each supported representation describes the full set.
 ppl_@CLASS@_get_@CLASS_REPRESENT@s_2_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
+   true,
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
-     ppl_@CLASS@_get_@CLASS_REPRESENT@s(PS, RS),
-     (predicate_exists(ppl_@CLASS@_add_@CLASS_REPRESENT@s)
-     ->
-         ppl_@CLASS@_add_@CLASS_REPRESENT@s(PS1, RS)
-     ;
-         true
-     ),
-     ppl_@CLASS@_OK(PS),
-     ppl_@CLASS@_OK(PS1),
-     ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PS1)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(tuple([2,4]), Domain),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Domain, Saved),
+    ppl_@CLASS@_get_@CLASS_REPRESENT@s(Domain, System),
+    clean_ppl_new_@TOPOLOGY@@CLASS@_from_@CLASS_REPRESENT@s(System, Reconstructed)
    ->
-     fail ; true)
+    (ppl_@CLASS@_equals_@CLASS@(Domain, Reconstructed),
+     ppl_@CLASS@_equals_@CLASS@(Domain, Saved),
+     ppl_@CLASS@_OK(Reconstructed)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Reconstructed),
+    ppl_delete_@CLASS@(Saved),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code',
-`
+m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code', `
+% Fix every coordinate so each supported representation describes the full set.
 ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_2_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
+   true,
    (
-      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-      ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
-      ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s(PS, RS),
-      ( predicate_exists(ppl_@CLASS@_add_@CLASS_REPRESENT@s)
-      ->
-        ppl_@CLASS@_add_@CLASS_REPRESENT@s(PS1, RS)
-      ;
-        true
-      ),
-      ppl_@CLASS@_OK(PS),
-      ppl_@CLASS@_OK(PS1),
-      ppl_delete_@CLASS@(PS),
-      ppl_delete_@CLASS@(PS1)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(tuple([2,4]), Domain),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Domain, Saved),
+    ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s(Domain, System),
+    clean_ppl_new_@TOPOLOGY@@CLASS@_from_@CLASS_REPRESENT@s(System, Reconstructed)
    ->
-     fail ; true)
+    (ppl_@CLASS@_equals_@CLASS@(Domain, Reconstructed),
+     ppl_@CLASS@_equals_@CLASS@(Domain, Saved),
+     ppl_@CLASS@_OK(Reconstructed)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Reconstructed),
+    ppl_delete_@CLASS@(Saved),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
 m4_define(`ppl_@CLASS@_@MEMBYTES@_code',
@@ -982,28 +954,33 @@ ppl_@CLASS@_frequency_6_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_@COMPARISON@_@CLASS@_code',
-`
+m4_define(`ppl_@CLASS@_@COMPARISON@_@CLASS@_code', `
 ppl_@CLASS@_@COMPARISON@_@CLASS@_2_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_comparison_case(ppl_@CLASS@, Case),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     (ppl_@CLASS@_@COMPARISON@_@CLASS@(PS1, PS2)
-     ->
-       ppl_@CLASS@_comparison_check(@COMPARISON@, PS1, PS2, true)
-     ;
-       ppl_@CLASS@_comparison_check(@COMPARISON@, PS1, PS2, false)
-     ),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+    ppl_comparison_inputs(ppl_@CLASS@, Case, Left_Description, Right_Description),
+    ppl_comparison_answer(@COMPARISON@, ppl_@CLASS@, Case, Expected),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Left_Description, Left),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Right_Description, Right),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Left, Saved_Left),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Right, Saved_Right)
    ->
-     fail ; true)
+    ((Expected == true -> ppl_@CLASS@_@COMPARISON@_@CLASS@(Left, Right)
+     ; \+ ppl_@CLASS@_@COMPARISON@_@CLASS@(Left, Right)),
+     ppl_@CLASS@_equals_@CLASS@(Left, Saved_Left),
+     ppl_@CLASS@_equals_@CLASS@(Right, Saved_Right),
+     ppl_@CLASS@_OK(Left),
+     ppl_@CLASS@_OK(Right)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Saved_Left),
+    ppl_delete_@CLASS@(Saved_Right),
+    ppl_delete_@CLASS@(Left),
+    ppl_delete_@CLASS@(Right),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
 dnl Shared by C and NNC topology tests; emitted once by the shared-helper pass.
@@ -1168,27 +1145,34 @@ m4_ifelse(m4_current_group, pointset_powerset,`dnl
 
 ')
 
-m4_define(`ppl_@CLASS@_simplify_using_context_assign_code',
-`
+m4_define(`ppl_@CLASS@_simplify_using_context_assign_code', `
 ppl_@CLASS@_simplify_using_context_assign_3_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_context_case(_, Description, Context_Description, Known_Description, Expected),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS1, PS1_Copy),
-     ppl_@CLASS@_simplify_using_context_assign(PS1_Copy, PS2,
-                                               _Is_Intersection),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS1_Copy),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS1_Copy),
-     ppl_delete_@CLASS@(PS2)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Context_Description, Context),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Known_Description, Known),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Context, Saved_Context),
+    ppl_@CLASS@_simplify_using_context_assign(Domain, Context, Actual),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Domain, Intersection),
+    ppl_@CLASS@_intersection_assign(Intersection, Context)
    ->
-     fail ; true)
- ).
-
+    (Actual == Expected,
+     ppl_@CLASS@_equals_@CLASS@(Intersection, Known),
+     ppl_@CLASS@_equals_@CLASS@(Context, Saved_Context),
+     ppl_@CLASS@_OK(Domain),
+     ppl_@CLASS@_OK(Intersection)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Saved_Context),
+    ppl_delete_@CLASS@(Intersection),
+    ppl_delete_@CLASS@(Known),
+    ppl_delete_@CLASS@(Domain),
+    ppl_delete_@CLASS@(Context),
+    Status == failed
+   ; true
+   )
+  ).
 ')
 
 m4_define(`ppl_@CLASS@_@AFFIMAGE@_code',
@@ -1796,281 +1780,352 @@ ppl_@CLASS@_fold_space_dimensions_3_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_map_space_dimensions_code',
-`
+m4_define(`ppl_@CLASS@_map_space_dimensions_code', `
 ppl_@CLASS@_map_space_dimensions_2_test :-
   (
-   choose_test(TEST_DATA, Dim),
+   make_vars(3, [A,B,C]),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim),
-     ppl_@CLASS@_add_space_dimensions_and_embed(PS, 1),
-     ppl_@CLASS@_add_space_dimensions_and_project(PS, 1),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, PS_Copy),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, PSa),
-     Dim1 is Dim + 2,
-     ppl_@CLASS@_map_space_dimensions(PSa, []),
-     ppl_@CLASS@_space_dimension(PSa, 0),
-     make_vars(Dim1, Var_List),
-     append(_, [Var, Var1], Var_List),
-     make_map_vars(Dim, Var_Map_List),
-     append(Var_Map_List, [Var-Var1, Var1-Var], Var_Map_List1),
-     ppl_@CLASS@_map_space_dimensions(PS, Var_Map_List1),
-     ppl_@CLASS@_map_space_dimensions(PS, Var_Map_List1),
-     ppl_@CLASS@_space_dimension(PS, Dim1),
-     (predicate_exists(ppl_@CLASS@_equals_@CLASS@)
-     ->
-       ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy)
-     ;
-       true
-     ),
-     ppl_@CLASS@_OK(PS),
-     ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PSa),
-     ppl_delete_@CLASS@(PS_Copy)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(tuple([2,4,6]), Domain),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(tuple([6,2,4]), Permuted),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(tuple([6,4]), Projected),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(universe(0), Zero_Dimensional)
    ->
-    fail ; true)
+    (ppl_@CLASS@_map_space_dimensions(Domain, [A-B, B-C, C-A]),
+     ppl_@CLASS@_equals_@CLASS@(Domain, Permuted),
+     ppl_@CLASS@_map_space_dimensions(Domain, [A-A, C-B]),
+     ppl_@CLASS@_equals_@CLASS@(Domain, Projected),
+     ppl_@CLASS@_map_space_dimensions(Domain, []),
+     ppl_@CLASS@_equals_@CLASS@(Domain, Zero_Dimensional),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Zero_Dimensional),
+    ppl_delete_@CLASS@(Projected),
+    ppl_delete_@CLASS@(Permuted),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_@CLASS@_wrap_assign_code',
-`
+m4_define(`ppl_@CLASS@_wrap_assign_code', `
 ppl_@CLASS@_wrap_assign_8_test :-
   (
-   choose_test(TEST_DATA, Dim),
+   ppl_wrap_case(ppl_@CLASS@, _, Description, Known_Description, Variables, Expected),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_wrap_assign(PS, [], bits_8, unsigned, overflow_wraps,
-                             [], 0, true),
-     ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_OK(PS),
-     ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PS_Copy)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Known_Description, Known),
+    catch((ppl_@CLASS@_wrap_assign(Domain, Variables, bits_8, unsigned, overflow_wraps, [], 16, true),
+           Actual = completed), ppl_overflow_error(_), Actual = overflow)
    ->
-    fail ; true)
+    (Actual == Expected,
+     ppl_@CLASS@_equals_@CLASS@(Domain, Known),
+     ppl_@CLASS@_space_dimension(Domain, 2),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Known),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code',
-`
+m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code', `
 ppl_@CLASS@_drop_some_non_integer_points_2_test :-
   (
-   choose_test(TEST_DATA, Dim),
+   ppl_integer_filter_case(ppl_@CLASS@, Description, Known_Description, Comparison),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_drop_some_non_integer_points(PS, any),
-     ppl_@CLASS@_OK(PS),
-     ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PS_Copy)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Known_Description, Known)
    ->
-    fail ; true)
+    (ppl_@CLASS@_drop_some_non_integer_points(Domain, any),
+     (Comparison == contains
+     -> ppl_@CLASS@_contains_@CLASS@(Known, Domain)
+     ; ppl_@CLASS@_equals_@CLASS@(Domain, Known)),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Known),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
-`
+m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code', `
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_1_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_rank_case(single, Case, Expected),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_concatenate_assign(PS1, PS2),
-     (ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(PS1) ->
-        true
-     ;
-        true
-     ),
-     ppl_@CLASS@_OK(PS1),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+     ppl_rank_inputs(single, Case, _, Transition_Description),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Transition_Description, Transition),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Transition, Saved_Transition)
    ->
-    fail ; true)
+     ((Expected == true
+      -> ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(Transition)
+      ; \+ ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(Transition)),
+      ppl_@CLASS@_equals_@CLASS@(Transition, Saved_Transition),
+      ppl_@CLASS@_OK(Transition)
+     -> Status = passed ; Status = failed),
+     ppl_delete_@CLASS@(Saved_Transition),
+     ppl_delete_@CLASS@(Transition),
+     Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
-`
+m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code', `
 ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_2_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_rank_case(pair, Case, Expected),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_concatenate_assign(PS1, PS2),
-     (ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(PS2, PS1) ->
-        true
-     ;
-        true
-     ),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+     ppl_rank_inputs(pair, Case, Before_Description, Transition_Description),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Before_Description, Before),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Before, Saved_Before),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Transition_Description, Transition),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Transition, Saved_Transition)
    ->
-    fail ; true)
+     ((Expected == true
+      -> ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(Before, Transition)
+      ; \+ ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(Before, Transition)),
+      ppl_@CLASS@_equals_@CLASS@(Transition, Saved_Transition),
+      ppl_@CLASS@_OK(Transition),
+      ppl_@CLASS@_equals_@CLASS@(Before, Saved_Before),
+      ppl_@CLASS@_OK(Before)
+     -> Status = passed ; Status = failed),
+     ppl_delete_@CLASS@(Saved_Transition),
+     ppl_delete_@CLASS@(Transition),
+     ppl_delete_@CLASS@(Saved_Before),
+     ppl_delete_@CLASS@(Before),
+     Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(
-  `ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
-`
+m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code', `
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_rank_case(single, Case, Expected),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_concatenate_assign(PS1, PS2),
-     (ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(PS1,
-                                                                         _Pt)
-     ->
-        true
-     ;
-        true
-     ),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+     ppl_rank_inputs(single, Case, _, Transition_Description),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Transition_Description, Transition),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Transition, Saved_Transition)
    ->
-    fail ; true)
+     ((Expected == true
+      -> ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(Transition, Witness),
+         ppl_rank_witness(a_@TERMINATION_ID@, Case, Witness)
+      ; \+ ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(Transition, _)),
+      ppl_@CLASS@_equals_@CLASS@(Transition, Saved_Transition),
+      ppl_@CLASS@_OK(Transition)
+     -> Status = passed ; Status = failed),
+     ppl_delete_@CLASS@(Saved_Transition),
+     ppl_delete_@CLASS@(Transition),
+     Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(
-  `ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
-`
+m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code', `
 ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_3_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_rank_case(pair, Case, Expected),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_concatenate_assign(PS1, PS2),
-     (ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(PS2,
-                                                                           PS1,
-                                                                           _Pt)
-     ->
-        true
-     ;
-        true
-     ),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+     ppl_rank_inputs(pair, Case, Before_Description, Transition_Description),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Before_Description, Before),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Before, Saved_Before),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Transition_Description, Transition),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Transition, Saved_Transition)
    ->
-    fail ; true)
+     ((Expected == true
+      -> ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(Before, Transition, Witness),
+         ppl_rank_witness(a_@TERMINATION_ID@, Case, Witness)
+      ; \+ ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(Before, Transition, _)),
+      ppl_@CLASS@_equals_@CLASS@(Transition, Saved_Transition),
+      ppl_@CLASS@_OK(Transition),
+      ppl_@CLASS@_equals_@CLASS@(Before, Saved_Before),
+      ppl_@CLASS@_OK(Before)
+     -> Status = passed ; Status = failed),
+     ppl_delete_@CLASS@(Saved_Transition),
+     ppl_delete_@CLASS@(Transition),
+     ppl_delete_@CLASS@(Saved_Before),
+     ppl_delete_@CLASS@(Before),
+     Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(
-  `ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
-`
+m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code', `
 ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_rank_case(single, Case, _),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_concatenate_assign(PS1, PS2),
-     ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(PS1,
-                                                                         Ph),
-     ppl_Polyhedron_OK(Ph),
-     ppl_delete_Polyhedron(Ph),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+     ppl_rank_inputs(single, Case, _, Transition_Description),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Transition_Description, Transition),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Transition, Saved_Transition),
+     ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(Transition, Actual),
+     ppl_rank_space(a_@TERMINATION_ID@, Case, Kind, Constraints),
+     clean_ppl_new_@A_TERMINATION_ID@Polyhedron_from_space_dimension(2, Kind, Known),
+     ppl_Polyhedron_refine_with_constraints(Known, Constraints)
    ->
-    fail ; true)
+     (ppl_Polyhedron_equals_Polyhedron(Actual, Known),
+      ppl_Polyhedron_space_dimension(Actual, 2),
+      ppl_Polyhedron_OK(Actual),
+      ppl_@CLASS@_equals_@CLASS@(Transition, Saved_Transition),
+      ppl_@CLASS@_OK(Transition)
+     -> Status = passed ; Status = failed),
+     ppl_delete_Polyhedron(Known),
+     ppl_delete_Polyhedron(Actual),
+     ppl_delete_@CLASS@(Saved_Transition),
+     ppl_delete_@CLASS@(Transition),
+     Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(
-  `ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
-`
+m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code', `
 ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_3_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_rank_case(pair, Case, _),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_concatenate_assign(PS1, PS2),
-     ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(PS2,
-                                                                           PS1,
-                                                                           Ph),
-     ppl_Polyhedron_OK(Ph),
-     ppl_delete_Polyhedron(Ph),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+     ppl_rank_inputs(pair, Case, Before_Description, Transition_Description),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Before_Description, Before),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Before, Saved_Before),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Transition_Description, Transition),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Transition, Saved_Transition),
+     ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(Before, Transition, Actual),
+     ppl_rank_space(a_@TERMINATION_ID@, Case, Kind, Constraints),
+     clean_ppl_new_@A_TERMINATION_ID@Polyhedron_from_space_dimension(2, Kind, Known),
+     ppl_Polyhedron_refine_with_constraints(Known, Constraints)
    ->
-    fail ; true)
+     (ppl_Polyhedron_equals_Polyhedron(Actual, Known),
+      ppl_Polyhedron_space_dimension(Actual, 2),
+      ppl_Polyhedron_OK(Actual),
+      ppl_@CLASS@_equals_@CLASS@(Transition, Saved_Transition),
+      ppl_@CLASS@_OK(Transition),
+      ppl_@CLASS@_equals_@CLASS@(Before, Saved_Before),
+      ppl_@CLASS@_OK(Before)
+     -> Status = passed ; Status = failed),
+     ppl_delete_Polyhedron(Known),
+     ppl_delete_Polyhedron(Actual),
+     ppl_delete_@CLASS@(Saved_Transition),
+     ppl_delete_@CLASS@(Transition),
+     ppl_delete_@CLASS@(Saved_Before),
+     ppl_delete_@CLASS@(Before),
+     Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(
-  `ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_code',
-`
+m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_code', `
 ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_3_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_rank_case(single, Case, _),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_concatenate_assign(PS1, PS2),
-     ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@(PS1, Ph1, Ph2),
-     ppl_Polyhedron_OK(Ph1),
-     ppl_Polyhedron_OK(Ph2),
-     ppl_delete_Polyhedron(Ph1),
-     ppl_delete_Polyhedron(Ph2),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+     ppl_rank_inputs(single, Case, _, Transition_Description),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Transition_Description, Transition),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Transition, Saved_Transition),
+     ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@(Transition, Decreasing, Bounded),
+     ppl_rank_quasi_space(Case, decreasing, D_Kind, D_Constraints),
+     ppl_rank_quasi_space(Case, bounded, B_Kind, B_Constraints),
+     clean_ppl_new_C_Polyhedron_from_space_dimension(2, D_Kind, Known_Decreasing),
+     clean_ppl_new_C_Polyhedron_from_space_dimension(2, B_Kind, Known_Bounded),
+     ppl_Polyhedron_refine_with_constraints(Known_Decreasing, D_Constraints),
+     ppl_Polyhedron_refine_with_constraints(Known_Bounded, B_Constraints)
    ->
-    fail ; true)
+     (ppl_Polyhedron_equals_Polyhedron(Decreasing, Known_Decreasing),
+      ppl_Polyhedron_equals_Polyhedron(Bounded, Known_Bounded),
+      ppl_Polyhedron_OK(Decreasing),
+      ppl_Polyhedron_OK(Bounded),
+      ppl_@CLASS@_equals_@CLASS@(Transition, Saved_Transition),
+      ppl_@CLASS@_OK(Transition)
+     -> Status = passed ; Status = failed),
+     ppl_delete_Polyhedron(Known_Decreasing),
+     ppl_delete_Polyhedron(Known_Bounded),
+     ppl_delete_Polyhedron(Decreasing),
+     ppl_delete_Polyhedron(Bounded),
+     ppl_delete_@CLASS@(Saved_Transition),
+     ppl_delete_@CLASS@(Transition),
+     Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(
-  `ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_code',
-`
+m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_code', `
 ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_4_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_rank_case(pair, Case, _),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@CLASS@_concatenate_assign(PS1, PS2),
-     ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2(PS2, PS1,
-                                                                   Ph1, Ph2),
-     ppl_Polyhedron_OK(Ph1),
-     ppl_Polyhedron_OK(Ph2),
-     ppl_delete_Polyhedron(Ph1),
-     ppl_delete_Polyhedron(Ph2),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS2)
+     ppl_rank_inputs(pair, Case, Before_Description, Transition_Description),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Before_Description, Before),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Before, Saved_Before),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Transition_Description, Transition),
+     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Transition, Saved_Transition),
+     ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2(Before, Transition, Decreasing, Bounded),
+     ppl_rank_quasi_space(Case, decreasing, D_Kind, D_Constraints),
+     ppl_rank_quasi_space(Case, bounded, B_Kind, B_Constraints),
+     clean_ppl_new_C_Polyhedron_from_space_dimension(2, D_Kind, Known_Decreasing),
+     clean_ppl_new_C_Polyhedron_from_space_dimension(2, B_Kind, Known_Bounded),
+     ppl_Polyhedron_refine_with_constraints(Known_Decreasing, D_Constraints),
+     ppl_Polyhedron_refine_with_constraints(Known_Bounded, B_Constraints)
    ->
-    fail ; true)
+     (ppl_Polyhedron_equals_Polyhedron(Decreasing, Known_Decreasing),
+      ppl_Polyhedron_equals_Polyhedron(Bounded, Known_Bounded),
+      ppl_Polyhedron_OK(Decreasing),
+      ppl_Polyhedron_OK(Bounded),
+      ppl_@CLASS@_equals_@CLASS@(Transition, Saved_Transition),
+      ppl_@CLASS@_OK(Transition),
+      ppl_@CLASS@_equals_@CLASS@(Before, Saved_Before),
+      ppl_@CLASS@_OK(Before)
+     -> Status = passed ; Status = failed),
+     ppl_delete_Polyhedron(Known_Decreasing),
+     ppl_delete_Polyhedron(Known_Bounded),
+     ppl_delete_Polyhedron(Decreasing),
+     ppl_delete_Polyhedron(Bounded),
+     ppl_delete_@CLASS@(Saved_Transition),
+     ppl_delete_@CLASS@(Transition),
+     ppl_delete_@CLASS@(Saved_Before),
+     ppl_delete_@CLASS@(Before),
+     Status == failed
+   ; true
+   )
   ).
-
 ')
 
 dnl ppl_@CLASS@_@NARROWING@_narrowing_assign/2,
+
+m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code', `
+ppl_@CLASS@_drop_some_non_integer_points_2_3_test :-
+  (
+   ppl_integer_filter_case(ppl_@CLASS@, Description, Known_Description, Comparison),
+   (
+    make_vars(2, [A,B]),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Known_Description, Known),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Domain, Before)
+   ->
+    (ppl_@CLASS@_drop_some_non_integer_points_2(Domain, [], any),
+     ppl_@CLASS@_equals_@CLASS@(Domain, Before),
+     ppl_@CLASS@_drop_some_non_integer_points_2(Domain, [B], any),
+     ppl_@CLASS@_equals_@CLASS@(Domain, Before),
+     ppl_@CLASS@_drop_some_non_integer_points_2(Domain, [A], any),
+     (Comparison == contains
+     -> ppl_@CLASS@_contains_@CLASS@(Known, Domain)
+     ; ppl_@CLASS@_equals_@CLASS@(Domain, Known)),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Before),
+    ppl_delete_@CLASS@(Known),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
+  ).
+')

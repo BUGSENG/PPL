@@ -212,6 +212,7 @@ ppl_ciao.po: libppl_ciao.la ppl_ciao.pl Makefile
 LEGACY_TEST_DRIVER_SOURCE = ciao_pl_check.pl
 LEGACY_TEST_DRIVER = ciao_pl_check_selected.pl
 include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
+include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 
 ciao_pl_check: libppl_ciao.la ppl_ciao.po $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl
 	cp -f ../tests/pl_check_selected.pl pl_check.pl
@@ -345,4 +346,3 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory
 # makefile.
 $(nodist_EXTRA_libppl_ciao_la_SOURCES):
-../tests/ppl_prolog_generated_test_main.pl:

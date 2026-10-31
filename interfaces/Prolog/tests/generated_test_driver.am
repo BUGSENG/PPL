@@ -1,0 +1,11 @@
+# Shared prerequisites for independently checked Prolog backends.
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# Distributed under the GNU Affero General Public License, version 3 only.
+
+# Recheck the shared outputs even when the main file exists. Giving the file
+# a recipe also makes the calling make refresh its timestamp after regeneration.
+.PHONY: generated-test-driver
+generated-test-driver:
+
+../tests/ppl_prolog_generated_test_main.pl: generated-test-driver
+	$(MAKE) $(AM_MAKEFLAGS) -C ../tests ensure-generated-tests

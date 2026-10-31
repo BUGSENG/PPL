@@ -836,3 +836,194 @@ ppl_build_test_data(bounded_rectangle_box, _Topology, box, [i(c(-4), c(1)), i(c(
 ppl_build_test_data(opposite_unit_halfline_box, T, box, [i(c(0/2), o(pinf)), i(o(minf), c(1))]) :-
   \+ T == t_NNC_.
 ppl_build_test_data(opposite_unit_halfline_box, t_NNC_, box, [i(o(0/2), o(pinf)), i(o(minf), o(1))]).
+
+% Literal fixtures describe mathematical sets independently of query results.
+ppl_literal_spec(empty(Dim), Dim, empty, [], []).
+ppl_literal_spec(universe(Dim), Dim, universe, [], []).
+ppl_literal_spec(singleton(Value), 1, universe, [A = Value], []) :-
+   make_vars(1, [A]).
+ppl_literal_spec(tuple(Values), Dim, universe, Constraints, []) :-
+   length(Values, Dim), make_vars(Dim, Vars),
+   ppl_coordinate_equalities(Vars, Values, Constraints).
+ppl_literal_spec(interval(Lower, Upper), 1, universe,
+                 [A >= Lower, A =< Upper], []) :- make_vars(1, [A]).
+ppl_literal_spec(lattice(Residue, Modulus), 1, universe, [],
+                 [(A =:= Residue) / Modulus]) :- make_vars(1, [A]).
+ppl_literal_spec(constraints(Dim, Constraints), Dim, universe, Constraints, []).
+
+ppl_coordinate_equalities([], [], []).
+ppl_coordinate_equalities([Var|Vars], [Value|Values], [Var = Value|Constraints]) :-
+   ppl_coordinate_equalities(Vars, Values, Constraints).
+
+% Post-state coordinates precede pre-state coordinates. In paired cases the
+% after relation leaves the pre-state free, so ignoring before changes the answer.
+ppl_rank_case(single, descending, true).
+ppl_rank_case(single, stuttering, false).
+ppl_rank_case(single, empty, true).
+ppl_rank_case(single, universe, false).
+ppl_rank_case(pair, descending, true).
+ppl_rank_case(pair, stuttering, false).
+ppl_rank_case(pair, empty_before, true).
+ppl_rank_case(pair, empty_after, true).
+ppl_rank_case(pair, universe, false).
+
+ppl_rank_inputs(single, descending, none, tuple([1, 2])).
+ppl_rank_inputs(single, stuttering, none, tuple([2, 2])).
+ppl_rank_inputs(single, empty, none, empty(2)).
+ppl_rank_inputs(single, universe, none, universe(2)).
+ppl_rank_inputs(pair, descending, singleton(2), constraints(2, [Post = 1])) :-
+   make_vars(2, [Post, _]).
+ppl_rank_inputs(pair, stuttering, singleton(2), constraints(2, [Post = 2])) :-
+   make_vars(2, [Post, _]).
+ppl_rank_inputs(pair, empty_before, empty(1), constraints(2, [Post = 1])) :-
+   make_vars(2, [Post, _]).
+ppl_rank_inputs(pair, empty_after, singleton(2), empty(2)).
+ppl_rank_inputs(pair, universe, universe(1), universe(2)).
+
+ppl_rank_empty_case(empty).
+ppl_rank_empty_case(empty_before).
+ppl_rank_empty_case(empty_after).
+
+ppl_rank_witness(Algorithm, Case, Witness) :-
+   ground(Witness), ppl_maxmin_point_data(Witness, point, Expression, Divisor),
+   ppl_maxmin_coefficient(Expression, 2, 0, Slope),
+   ppl_maxmin_coefficient(Expression, 2, 1, Constant),
+   (ppl_rank_empty_case(Case)
+   -> true
+   ;  Slope > 0,
+      (Algorithm == a_MS
+      -> Slope >= Divisor, 2*Slope + Constant >= 0
+      ;  Algorithm == a_PR)
+   ).
+
+% On 2 -> 1, MS needs a >= 1 and 2*a+b >= 0. PR permits arbitrary
+% positive scaling and a free constant. Self-loops admit neither kind.
+ppl_rank_space(Algorithm, Case, Kind, Constraints) :-
+   (ppl_rank_empty_case(Case)
+   -> Kind = universe, Constraints = []
+   ; Case == descending
+   -> Kind = universe, make_vars(2, [A, B]),
+      (Algorithm == a_MS -> Constraints = [A >= 1, 2*A+B >= 0]
+      ; Algorithm == a_PR, Constraints = [A > 0])
+   ; Kind = empty, Constraints = []
+   ).
+
+ppl_rank_quasi_space(Case, Part, Kind, Constraints) :-
+   (ppl_rank_empty_case(Case)
+   -> Kind = universe, Constraints = []
+   ; Part == decreasing
+   -> (Case == descending
+      -> Kind = universe, make_vars(2, [A, _]), Constraints = [A >= 1]
+      ; Kind = empty, Constraints = [])
+   ; Part == bounded, Kind = universe, make_vars(2, [A, B]),
+     (Case == universe -> Constraints = [A = 0, B >= 0]
+     ; Constraints = [2*A+B >= 0])
+   ).
+
+% Equal unions can have different disjunct containment relationships.
+ppl_comparison_case(_, universe_contains_point).
+ppl_comparison_case(_, point_with_universe).
+ppl_comparison_case(_, equal_points).
+ppl_comparison_case(_, separated_points).
+ppl_comparison_case(_, nonempty_with_empty).
+ppl_comparison_case(_, empty_with_nonempty).
+ppl_comparison_case(_, equal_empty).
+ppl_comparison_case(_, zero_universes).
+ppl_comparison_case(_, zero_empty).
+ppl_comparison_case(Class, whole_with_parts) :- ppl_test_powerset(Class).
+ppl_comparison_case(Class, parts_with_whole) :- ppl_test_powerset(Class).
+
+ppl_test_powerset(Class) :- atom_concat(ppl_Pointset_Powerset_, _, Class).
+
+ppl_comparison_inputs(_, universe_contains_point, universe(1), singleton(2)).
+ppl_comparison_inputs(_, point_with_universe, singleton(2), universe(1)).
+ppl_comparison_inputs(_, equal_points, singleton(2), singleton(2)).
+ppl_comparison_inputs(_, separated_points, singleton(2), singleton(4)).
+ppl_comparison_inputs(_, nonempty_with_empty, singleton(2), empty(1)).
+ppl_comparison_inputs(_, empty_with_nonempty, empty(1), singleton(2)).
+ppl_comparison_inputs(_, equal_empty, empty(1), empty(1)).
+ppl_comparison_inputs(_, zero_universes, universe(0), universe(0)).
+ppl_comparison_inputs(_, zero_empty, empty(0), empty(0)).
+ppl_comparison_inputs(Class, whole_with_parts, Whole, Parts) :-
+   ppl_comparison_union(Class, Whole, Parts).
+ppl_comparison_inputs(Class, parts_with_whole, Parts, Whole) :-
+   ppl_comparison_union(Class, Whole, Parts).
+ppl_comparison_union(Class, Whole, Parts) :-
+   (ppl_test_base_class(Class, ppl_Grid)
+   -> Whole = lattice(0, 1), Parts = union(lattice(0, 2), lattice(1, 2))
+   ;  Whole = interval(0, 4), Parts = union(interval(0, 2), interval(2, 4))).
+
+% Columns: containment, strict containment, disjointness, geometric equality.
+ppl_comparison_values(universe_contains_point, true, true, false, false).
+ppl_comparison_values(point_with_universe, false, false, false, false).
+ppl_comparison_values(equal_points, true, false, false, true).
+ppl_comparison_values(separated_points, false, false, true, false).
+ppl_comparison_values(nonempty_with_empty, true, true, true, false).
+ppl_comparison_values(empty_with_nonempty, false, false, true, false).
+ppl_comparison_values(equal_empty, true, empty_strictness, true, true).
+ppl_comparison_values(zero_universes, true, false, false, true).
+ppl_comparison_values(zero_empty, true, empty_strictness, true, true).
+ppl_comparison_values(whole_with_parts, true, true, false, true).
+ppl_comparison_values(parts_with_whole, false, false, false, true).
+
+ppl_comparison_answer(Operation, Class, Case, Expected) :-
+   ppl_comparison_values(Case, Contains, Strict, Disjoint, Equal),
+   (Operation == contains -> Expected = Contains
+   ; Operation == strictly_contains
+   -> (Strict == empty_strictness
+      -> (ppl_test_powerset(Class) -> Expected = true ; Expected = false)
+      ; Expected = Strict)
+   ; Operation == is_disjoint_from -> Expected = Disjoint
+   ; Operation == geometrically_equals -> Expected = Equal
+   ; Operation == geometrically_covers
+   -> (Case == parts_with_whole -> Expected = true ; Expected = Contains)).
+
+ppl_context_case(same, singleton(2), singleton(2), singleton(2), true).
+ppl_context_case(separated, singleton(2), singleton(4), empty(1), false).
+ppl_context_case(frame, tuple([2,4]), constraints(2, [A = 2]),
+                 tuple([2,4]), true) :- make_vars(2, [A, _]).
+ppl_context_case(different_frame, tuple([2,4]), tuple([2,6]), empty(2), false).
+ppl_context_case(empty_receiver, empty(1), universe(1), empty(1), false).
+ppl_context_case(empty_context, singleton(2), empty(1), empty(1), false).
+
+% The generic wrapping algorithm constructs 2^8 in Coefficient. Boxes use
+% unbounded intermediate limits instead. Check the precise overflow case;
+% an overflow in any other case must fail the test.
+ppl_wrap_case(_, empty_selection, tuple([10,4]), tuple([10,4]), [], completed).
+ppl_wrap_case(_, empty_domain, empty(2), empty(2), [A], completed) :-
+   make_vars(1, [A]).
+ppl_wrap_case(Class, in_range, tuple([10,4]), tuple([10,4]), [A], Outcome) :-
+   make_vars(1, [A]), ppl_test_base_class(Class, Base),
+   (ppl_Coefficient_is_bounded, ppl_Coefficient_max(Max), Max < 256,
+    \+ atom_concat(_, '_Box', Base)
+   -> Outcome = overflow
+   ; Outcome = completed).
+% The literal 258 itself requires a sufficiently wide coefficient even when
+% the domain boundary type is narrower.
+ppl_wrap_case(Class, overflow, tuple([258,4]), Known, [A], completed) :-
+   (ppl_Coefficient_is_bounded -> ppl_Coefficient_max(Max), Max >= 258 ; true),
+   make_vars(2, [A,B]),
+   ppl_test_base_class(Class, Base),
+   (member(Base, [ppl_Int8_Box, ppl_Uint8_Box,
+                  ppl_BD_Shape_int8_t, ppl_Octagonal_Shape_int8_t])
+   -> Known = constraints(2, [A >= 0, A =< 255, B = 4])
+   ; Known = tuple([2,4])).
+
+ppl_integer_filter_case(_, tuple([2,4]), tuple([2,4]), exact).
+ppl_integer_filter_case(Class, constraints(2, [2*A = 1, B = 4]),
+                        Known, Comparison) :-
+   make_vars(2, [A,B]),
+   (ppl_integral_bounds_class(Class)
+   -> Known = constraints(2, [A >= 0, A =< 1, B = 4]), Comparison = exact
+   ; ppl_integer_filter_may_retain_half(Class)
+   -> Known = constraints(2, [2*A = 1, B = 4]), Comparison = contains
+   ; Known = empty(2), Comparison = exact).
+
+% Integral octagonal bounds can store halves. Integer restriction promises
+% containment and preservation of integer points, without a strict improvement
+% (PPL-SPEC-001223/001224), so either the half point or empty is permitted.
+ppl_integer_filter_may_retain_half(Class) :-
+   ppl_test_base_class(Class, Base),
+   member(Base, [ppl_Octagonal_Shape_int8_t, ppl_Octagonal_Shape_int16_t,
+                  ppl_Octagonal_Shape_int32_t, ppl_Octagonal_Shape_int64_t,
+                  ppl_Octagonal_Shape_mpz_class]).

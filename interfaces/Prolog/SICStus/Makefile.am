@@ -299,6 +299,7 @@ endif !ASSERTIONS_ENABLED
 LEGACY_TEST_DRIVER_SOURCE = sp_pl_check.pl
 LEGACY_TEST_DRIVER = sp_pl_check_selected.pl
 include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
+include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 
 # The selected legacy driver resides in the build directory. SICStus resolves
 # its relative ensure_loaded directive there, independently of VPATH.
@@ -377,15 +378,6 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory
 # makefile.
 $(nodist_EXTRA_libppl_sicstus_la_SOURCES):
-# A direct backend check also needs the shared generated driver and its bodies.
-.PHONY: generated-test-driver
-generated-test-driver:
-	@if test ! -f ../tests/ppl_prolog_generated_test_main.pl; then \
-	  rm -f ../tests/ppl_prolog_generated_test.stamp; \
-	fi
-	$(MAKE) $(AM_MAKEFLAGS) -C ../tests ppl_prolog_generated_test.stamp
-
-../tests/ppl_prolog_generated_test_main.pl: | generated-test-driver
 
 # FIXME: check whether the dependencies from `libppl.la' in this Makefile.am
 # are actually required.
