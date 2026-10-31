@@ -77,10 +77,11 @@ Linear_Expression_Impl<Row>
 ::Linear_Expression_Impl(const Linear_Expression_Interface& e) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e); p != nullptr) {
     construct(*p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e);
+           sparse_p != nullptr) {
     construct(*sparse_p);
   }
   else {
@@ -96,10 +97,11 @@ Linear_Expression_Impl<Row>
                          dimension_type space_dim) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e); p != nullptr) {
     construct(*p, space_dim);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e);
+           sparse_p != nullptr) {
     construct(*sparse_p, space_dim);
   }
   else {
@@ -1033,10 +1035,11 @@ Linear_Expression_Impl<Row>
 ::linear_combine(const Linear_Expression_Interface& y, Variable v) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     linear_combine(*p, v);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     linear_combine(*sparse_p, v);
   }
   else {
@@ -1054,10 +1057,11 @@ Linear_Expression_Impl<Row>
                  Coefficient_traits::const_reference c2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     linear_combine(*p, c1, c2);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     linear_combine(*sparse_p, c1, c2);
   }
   else {
@@ -1075,10 +1079,11 @@ Linear_Expression_Impl<Row>
                      Coefficient_traits::const_reference c2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     linear_combine_lax(*p, c1, c2);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     linear_combine_lax(*sparse_p, c1, c2);
   }
   else {
@@ -1094,10 +1099,11 @@ Linear_Expression_Impl<Row>
 ::is_equal_to(const Linear_Expression_Interface& x) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x); p != nullptr) {
     return is_equal_to(*p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x);
+           sparse_p != nullptr) {
     return is_equal_to(*sparse_p);
   }
   else {
@@ -1114,10 +1120,11 @@ Linear_Expression_Impl<Row>
 ::operator+=(const Linear_Expression_Interface& e2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2); p != nullptr) {
     return operator+=(*p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2);
+           sparse_p != nullptr) {
     return operator+=(*sparse_p);
   }
   else {
@@ -1134,10 +1141,11 @@ Linear_Expression_Impl<Row>
 ::operator-=(const Linear_Expression_Interface& e2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2); p != nullptr) {
     return operator-=(*p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2);
+           sparse_p != nullptr) {
     return operator-=(*sparse_p);
   }
   else {
@@ -1155,10 +1163,11 @@ Linear_Expression_Impl<Row>
                  const Linear_Expression_Interface& e2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2); p != nullptr) {
     add_mul_assign(factor, *p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2);
+           sparse_p != nullptr) {
     add_mul_assign(factor, *sparse_p);
   }
   else {
@@ -1175,10 +1184,11 @@ Linear_Expression_Impl<Row>
                  const Linear_Expression_Interface& e2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2); p != nullptr) {
     sub_mul_assign(factor, *p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2);
+           sparse_p != nullptr) {
     sub_mul_assign(factor, *sparse_p);
   }
   else {
@@ -1194,10 +1204,11 @@ Linear_Expression_Impl<Row>
 ::linear_combine(const Linear_Expression_Interface& y, dimension_type i) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     linear_combine(*p, i);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     linear_combine(*sparse_p, i);
   }
   else {
@@ -1216,10 +1227,11 @@ Linear_Expression_Impl<Row>
                  dimension_type start, dimension_type end) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     linear_combine(*p, c1, c2, start, end);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     linear_combine(*sparse_p, c1, c2, start, end);
   }
   else {
@@ -1238,10 +1250,11 @@ Linear_Expression_Impl<Row>
                      dimension_type start, dimension_type end) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     linear_combine_lax(*p, c1, c2, start, end);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     linear_combine_lax(*sparse_p, c1, c2, start, end);
   }
   else {
@@ -1257,10 +1270,11 @@ Linear_Expression_Impl<Row>
 ::compare(const Linear_Expression_Interface& y) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     return compare(*p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     return compare(*sparse_p);
   }
   else {
@@ -1279,10 +1293,11 @@ Linear_Expression_Impl<Row>
                         dimension_type start, dimension_type end) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     scalar_product_assign(result, *p, start, end);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     scalar_product_assign(result, *sparse_p, start, end);
   }
   else {
@@ -1298,10 +1313,11 @@ Linear_Expression_Impl<Row>
                       dimension_type start, dimension_type end) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
     return scalar_product_sign(*p, start, end);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
+           sparse_p != nullptr) {
     return scalar_product_sign(*sparse_p, start, end);
   }
   else {
@@ -1319,10 +1335,11 @@ Linear_Expression_Impl<Row>
               dimension_type start, dimension_type end) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x); p != nullptr) {
     return is_equal_to(*p, start, end);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x);
+           sparse_p != nullptr) {
     return is_equal_to(*sparse_p, start, end);
   }
   else {
@@ -1342,10 +1359,11 @@ Linear_Expression_Impl<Row>
               dimension_type start, dimension_type end) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x); p != nullptr) {
     return is_equal_to(*p, c1, c2, start, end);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x);
+           sparse_p != nullptr) {
     return is_equal_to(*sparse_p, c1, c2, start, end);
   }
   else {
@@ -1363,10 +1381,11 @@ Linear_Expression_Impl<Row>
                          Variable first, Variable last) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x); p != nullptr) {
     return have_a_common_variable(*p, first, last);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x);
+           sparse_p != nullptr) {
     return have_a_common_variable(*sparse_p, first, last);
   }
   else {
