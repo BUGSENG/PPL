@@ -892,9 +892,9 @@ BD_Shape<T>::upper_bound_assign_if_exact(const BD_Shape& y) {
 template <typename T>
 inline bool
 BD_Shape<T>::integer_upper_bound_assign_if_exact(const BD_Shape& y) {
-  PPL_COMPILE_TIME_CHECK(std::numeric_limits<T>::is_integer,
-                         "BD_Shape<T>::integer_upper_bound_assign_if_exact(y):"
-                         " T in not an integer datatype.");
+  static_assert(std::numeric_limits<T>::is_integer,
+                "BD_Shape<T>::integer_upper_bound_assign_if_exact(y):"
+                " T in not an integer datatype.");
   if (space_dimension() != y.space_dimension()) {
     throw_dimension_incompatible("integer_upper_bound_assign_if_exact(y)", y);
   }
@@ -1077,9 +1077,9 @@ BD_Shape<T>
                                     store) const {
 
   // Check that T is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-                     "BD_Shape<T>::refine_fp_interval_abstract_store:"
-                     " T not a floating point type.");
+  static_assert(!std::numeric_limits<T>::is_exact,
+                "BD_Shape<T>::refine_fp_interval_abstract_store:"
+                " T not a floating point type.");
 
   typedef Interval<T, Interval_Info> FP_Interval_Type;
   store.intersection_assign(Box<FP_Interval_Type>(*this));

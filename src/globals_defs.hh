@@ -132,7 +132,7 @@ hash_code_from_dimension(dimension_type dim);
 template <typename T>
 inline typename Enable_If<Slow_Copy<T>::value, void>::type
 swap(T&, T&) {
-  PPL_COMPILE_TIME_CHECK(!Slow_Copy<T>::value, "missing swap specialization");
+  static_assert(!Slow_Copy<T>::value, "missing swap specialization");
 }
 
 /*! \brief

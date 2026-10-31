@@ -301,9 +301,9 @@ Polyhedron::refine_with_linear_form_inequality(
   const bool is_strict) {
 
   // Check that FP_Format is indeed a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<FP_Format>::is_exact,
-                         "Polyhedron::refine_with_linear_form_inequality:"
-                         " FP_Format not a floating point type.");
+  static_assert(!std::numeric_limits<FP_Format>::is_exact,
+                "Polyhedron::refine_with_linear_form_inequality:"
+                " FP_Format not a floating point type.");
 
   // Dimension compatibility checks.
   // The dimensions of left and right should not be greater than the
@@ -371,9 +371,9 @@ Polyhedron::affine_form_image(const Variable var,
 const Linear_Form<Interval <FP_Format, Interval_Info> >& lf) {
 
   // Check that FP_Format is indeed a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<FP_Format>::is_exact,
-                         "Polyhedron::affine_form_image:"
-                         " FP_Format not a floating point type.");
+  static_assert(!std::numeric_limits<FP_Format>::is_exact,
+                "Polyhedron::affine_form_image:"
+                " FP_Format not a floating point type.");
 
   // Dimension compatibility checks.
   // The dimension of lf should not be greater than the dimension of *this.
@@ -431,9 +431,9 @@ Polyhedron
                               Linear_Form<Interval <FP_Format, Interval_Info> >& result) {
 
   // Check that FP_Format is indeed a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<FP_Format>::is_exact,
-                         "Polyhedron::overapproximate_linear_form:"
-                         " FP_Format not a floating point type.");
+  static_assert(!std::numeric_limits<FP_Format>::is_exact,
+                "Polyhedron::overapproximate_linear_form:"
+                " FP_Format not a floating point type.");
 
   typedef Interval<FP_Format, Interval_Info> FP_Interval_Type;
   typedef Linear_Form<FP_Interval_Type> FP_Linear_Form;

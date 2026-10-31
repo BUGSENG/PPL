@@ -92,47 +92,6 @@ namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  A class that is only defined if \p b evaluates to <CODE>true</CODE>.
-
-  \ingroup PPL_CXX_interface
-  This is the non-specialized case, so the class is declared but not defined.
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <bool b>
-struct Compile_Time_Check;
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
-  A class that is only defined if \p b evaluates to <CODE>true</CODE>.
-
-  \ingroup PPL_CXX_interface
-  This is the specialized case with \p b equal to <CODE>true</CODE>,
-  so the class is declared and (trivially) defined.
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <>
-struct Compile_Time_Check<true> {
-};
-
-#define PPL_COMPILE_TIME_CHECK_NAME(suffix) compile_time_check_ ## suffix
-#define PPL_COMPILE_TIME_CHECK_AUX(e, suffix)                           \
-  enum {                                                              \
-    /* If e evaluates to false, then the sizeof cannot be compiled. */  \
-    PPL_COMPILE_TIME_CHECK_NAME(suffix)                                 \
-      = sizeof(Parma_Polyhedra_Library::Compile_Time_Check<(e)>)        \
-  }
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
-  Produces a compilation error if the compile-time constant \p e does
-  not evaluate to <CODE>true</CODE>
-  \ingroup PPL_CXX_interface
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-#define PPL_COMPILE_TIME_CHECK(e, msg) PPL_COMPILE_TIME_CHECK_AUX(e, __LINE__)
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
   A class holding a constant called <CODE>value</CODE> that evaluates
   to \p b.
   \ingroup PPL_CXX_interface
@@ -239,9 +198,9 @@ struct Is_Same_Or_Derived {
   //! A function obtaining a const reference to a \p Derived object.
   static const Derived& derived_object();
 
-  PPL_COMPILE_TIME_CHECK(sizeof(char) != sizeof(double),
-                         "architecture with sizeof(char) == sizeof(double)"
-                         " (!?)");
+  static_assert(sizeof(char) != sizeof(double),
+                "architecture with sizeof(char) == sizeof(double)"
+                " (!?)");
 
   enum const_bool_value {
     /*!

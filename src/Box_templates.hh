@@ -3199,9 +3199,9 @@ Box<ITV>::affine_form_image(const Variable var,
                             const Linear_Form<ITV>& lf) {
 
   // Check that ITV has a floating point boundary type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<typename ITV::boundary_type>
-            ::is_exact, "Box<ITV>::affine_form_image(Variable, Linear_Form):"
-                        "ITV has not a floating point boundary type.");
+  static_assert(!std::numeric_limits<typename ITV::boundary_type>
+                ::is_exact, "Box<ITV>::affine_form_image(Variable, Linear_Form):"
+                "ITV has not a floating point boundary type.");
 
   // Dimension-compatibility checks.
   const dimension_type space_dim = space_dimension();

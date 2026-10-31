@@ -2757,11 +2757,11 @@ template <typename T>
 template <bool integer_upper_bound>
 bool
 BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(const BD_Shape& y) {
-  PPL_COMPILE_TIME_CHECK(!integer_upper_bound
-                         || std::numeric_limits<T>::is_integer,
-                         "BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(y):"
-                         " instantiating for integer upper bound,"
-                         " but T in not an integer datatype.");
+  static_assert(!integer_upper_bound
+                || std::numeric_limits<T>::is_integer,
+                "BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(y):"
+                " instantiating for integer upper bound,"
+                " but T in not an integer datatype.");
 
   // Exact comparisons certify successful joins even with rounded bounds.
   // Declare a const reference to *this (to avoid accidental modifications).
@@ -4939,9 +4939,9 @@ BD_Shape<T>::affine_form_image(const Variable var,
                     const Linear_Form< Interval<T, Interval_Info> >& lf) {
 
   // Check that T is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-                    "BD_Shape<T>::affine_form_image(Variable, Linear_Form):"
-                    " T not a floating point type.");
+  static_assert(!std::numeric_limits<T>::is_exact,
+                "BD_Shape<T>::affine_form_image(Variable, Linear_Form):"
+                " T not a floating point type.");
 
   // Dimension-compatibility checks.
   // The dimension of `lf' should not be greater than the dimension
@@ -5209,9 +5209,9 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
                    const Linear_Form< Interval<T, Interval_Info> >& left,
                    const Linear_Form< Interval<T, Interval_Info> >& right) {
     // Check that T is a floating point type.
-    PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-                    "Octagonal_Shape<T>::refine_with_linear_form_inequality:"
-                    " T not a floating point type.");
+    static_assert(!std::numeric_limits<T>::is_exact,
+                  "Octagonal_Shape<T>::refine_with_linear_form_inequality:"
+                  " T not a floating point type.");
 
     // Dimension-compatibility checks.
     // The dimensions of `left' and `right' should not be greater than the
@@ -5683,9 +5683,9 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
                         N& result) const {
 
   // Check that T is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-                     "BD_Shape<T>::linear_form_upper_bound:"
-                     " T not a floating point type.");
+  static_assert(!std::numeric_limits<T>::is_exact,
+                "BD_Shape<T>::linear_form_upper_bound:"
+                " T not a floating point type.");
 
   const dimension_type lf_space_dimension = lf.space_dimension();
   PPL_ASSERT(lf_space_dimension <= space_dimension());

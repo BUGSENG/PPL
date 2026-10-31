@@ -971,9 +971,9 @@ refine_fp_interval_abstract_store(
           Box< Interval<T, Interval_Info> >& store) const {
 
   // Check that T is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-                     "Octagonal_Shape<T>::refine_fp_interval_abstract_store:"
-                     " T not a floating point type.");
+  static_assert(!std::numeric_limits<T>::is_exact,
+                "Octagonal_Shape<T>::refine_fp_interval_abstract_store:"
+                " T not a floating point type.");
 
   typedef Interval<T, Interval_Info> FP_Interval_Type;
   store.intersection_assign(Box<FP_Interval_Type>(*this));

@@ -600,9 +600,9 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
                     const Linear_Form< Interval<T, Interval_Info> >& right) {
 
   // Check that T is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-                     "Octagonal_Shape<T>::refine_with_linear_form_inequality:"
-                     " T not a floating point type.");
+  static_assert(!std::numeric_limits<T>::is_exact,
+                "Octagonal_Shape<T>::refine_with_linear_form_inequality:"
+                " T not a floating point type.");
 
   // Dimension-compatibility checks.
   // The dimensions of `left' and `right' should not be greater than the
@@ -4319,9 +4319,9 @@ Octagonal_Shape<T>::tight_coherence_would_make_empty() const {
 template <typename T>
 void
 Octagonal_Shape<T>::tight_closure_assign() {
-  PPL_COMPILE_TIME_CHECK(std::numeric_limits<T>::is_integer,
-                         "Octagonal_Shape<T>::tight_closure_assign():"
-                         " T in not an integer datatype.");
+  static_assert(std::numeric_limits<T>::is_integer,
+                "Octagonal_Shape<T>::tight_closure_assign():"
+                " T in not an integer datatype.");
   // FIXME: this is just an executable specification.
   // (The following call could be replaced by shortest-path closure.)
   strong_closure_assign();
@@ -7815,9 +7815,9 @@ void
 Octagonal_Shape<T>::affine_form_image(const Variable var,
                     const Linear_Form< Interval<T, Interval_Info> >& lf) {
   // Check that T is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-    "Octagonal_Shape<T>::affine_form_image(Variable, Linear_Form):"
-    " T is not a floating point type.");
+  static_assert(!std::numeric_limits<T>::is_exact,
+                "Octagonal_Shape<T>::affine_form_image(Variable, Linear_Form):"
+                " T is not a floating point type.");
 
   // Dimension-compatibility checks.
   // The dimension of `lf' should not be greater than the dimension
@@ -8083,9 +8083,9 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
                         N& result) const {
 
   // Check that T is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<T>::is_exact,
-                     "Octagonal_Shape<T>::linear_form_upper_bound:"
-                     " T not a floating point type.");
+  static_assert(!std::numeric_limits<T>::is_exact,
+                "Octagonal_Shape<T>::linear_form_upper_bound:"
+                " T not a floating point type.");
 
   const dimension_type lf_space_dimension = lf.space_dimension();
   PPL_ASSERT(lf_space_dimension <= space_dim);
@@ -10240,10 +10240,10 @@ template <typename T>
 bool
 Octagonal_Shape<T>
 ::integer_upper_bound_assign_if_exact(const Octagonal_Shape& y) {
-  PPL_COMPILE_TIME_CHECK(std::numeric_limits<T>::is_integer,
-                         "Octagonal_Shape<T>::"
-                         "integer_upper_bound_assign_if_exact(y):"
-                         " T in not an integer datatype.");
+  static_assert(std::numeric_limits<T>::is_integer,
+                "Octagonal_Shape<T>::"
+                "integer_upper_bound_assign_if_exact(y):"
+                " T in not an integer datatype.");
   // Declare a const reference to *this (to avoid accidental modifications).
   const Octagonal_Shape& x = *this;
   const dimension_type x_space_dim = x.space_dimension();

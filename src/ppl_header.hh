@@ -85,9 +85,6 @@ site: http://bugseng.com/products/ppl/ . */
 #undef PPL_SPECIALIZE_SUB_MUL
 #undef PPL_SPECIALIZE_TRUNC
 
-#undef PPL_COMPILE_TIME_CHECK
-#undef PPL_COMPILE_TIME_CHECK_AUX
-#undef PPL_COMPILE_TIME_CHECK_NAME
 
 // Restoring this standard compatibility macro necessarily uses its
 // reserved name.  Keep reserved-name diagnostics enabled elsewhere.

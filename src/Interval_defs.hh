@@ -88,10 +88,10 @@ template <typename Boundary, typename Info>
 /*! @satisfies PPL-SPEC-000701 Owns boundary/metadata values and supplies implicit independent copying. */
 class Interval : public Interval_Base, private Info {
 private:
-  PPL_COMPILE_TIME_CHECK(!Info::store_special
-                         || !std::numeric_limits<Boundary>::has_infinity,
-                         "store_special is meaningless"
-                         " when boundary type may contains infinity");
+  static_assert(!Info::store_special
+                || !std::numeric_limits<Boundary>::has_infinity,
+                "store_special is meaningless"
+                " when boundary type may contains infinity");
 public:
   typedef Boundary boundary_type;
   typedef Info info_type;

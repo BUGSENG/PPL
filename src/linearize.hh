@@ -793,9 +793,9 @@ linearize(const Concrete_Expression<Target>& expr,
 
   PPL_ASSERT(expr.type().is_floating_point());
   // Check that analyzer_format is a floating point type.
-  PPL_COMPILE_TIME_CHECK(!std::numeric_limits<analyzer_format>::is_exact,
-      "linearize<Target, FP_Interval_Type>:"
-      " FP_Interval_Type is not the type of an interval with floating point boundaries.");
+  static_assert(!std::numeric_limits<analyzer_format>::is_exact,
+                "linearize<Target, FP_Interval_Type>:"
+                " FP_Interval_Type is not the type of an interval with floating point boundaries.");
 
   switch(expr.kind()) {
   case Integer_Constant<Target>::KIND:

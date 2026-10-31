@@ -109,10 +109,10 @@ is_open(const Boundary_Type type, const T& x, const Info& info) {
 template <typename T, typename Info>
 inline Result
 set_unbounded(const Boundary_Type type, T& x, Info& info) {
-  PPL_COMPILE_TIME_CHECK(Info::store_special
-                         || std::numeric_limits<T>::is_bounded
-                         || std::numeric_limits<T>::has_infinity,
-                         "unbounded is not representable");
+  static_assert(Info::store_special
+                || std::numeric_limits<T>::is_bounded
+                || std::numeric_limits<T>::has_infinity,
+                "unbounded is not representable");
   Result r;
   if (Info::store_special) {
     r = special_set_boundary_infinity(type, x, info);
