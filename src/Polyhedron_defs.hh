@@ -2248,7 +2248,12 @@ private:
   friend struct Polyhedron_Status_Test_Access;
 
 #define PPL_IN_Polyhedron_CLASS
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  // Doxygen reads the nested definition from its own input file.
+  class Status;
+#else
 #include "Ph_Status_idefs.hh"
+#endif
 #undef PPL_IN_Polyhedron_CLASS
 
   //! The status flags to keep track of the polyhedron's internal state.

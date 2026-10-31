@@ -11,6 +11,11 @@ if ! command -v "$DOXYGEN" >/dev/null 2>&1; then
   echo "Doxygen is unavailable"
   exit 77
 fi
+if ! command -v "$PERL" >/dev/null 2>&1; then
+  echo "Perl is unavailable"
+  exit 77
+fi
+navigation_tool=`cd "$srcdir" && pwd`/fix-html-navigation
 work=reproducible-html-$$
 mkdir "$work"
 trap 'rm -rf "$work"' 0
@@ -24,8 +29,17 @@ for variant in first second; do
   printf '/** @mainpage Reproducible documentation */\n' > "$source_root/doc/definitions.dox"
   printf '/** @page AGPL License */\n' > "$source_root/doc/agpl.dox"
   printf '/** @page GFDL License */\n' > "$source_root/doc/fdl.dox"
-  printf '/** @file ppl.hh A header. */\n/** A class. */\nclass Example {};\n' \
-    > "$build_root/src/ppl.hh"
+  cat > "$build_root/src/ppl.hh" <<'EOF'
+/** @file ppl.hh A header. */
+/** A class. */
+class Example {
+public:
+  /** A value. */
+  int value;
+  /** Destructor. */
+  ~Example();
+};
+EOF
   (
     cd "$build_root/doc"
     "$MAKE" -f "$abs_builddir/Makefile" abs_top_srcdir="$source_root" \
@@ -35,6 +49,7 @@ for variant in first second; do
     # configured INPUT paths, page generation and directory navigation.
     printf '\nHAVE_DOT=NO\nGENERATE_TAGFILE=\nHTML_OUTPUT=html\n' >> Doxyfile
     SOURCE_DATE_EPOCH=1609459200 "$DOXYGEN" Doxyfile
+    "$PERL" "$navigation_tool" html
   )
 done
 diff -r "$work/build-first/doc/html" "$work/build-second/doc/html"

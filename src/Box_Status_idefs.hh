@@ -22,7 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_Box_Status_idefs_hh
 #define PPL_Box_Status_idefs_hh 1
 
-#ifndef PPL_IN_Box_CLASS
+#if !defined(PPL_IN_Box_CLASS) \
+  && !defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 #error "Do not include Box_Status_idefs.hh directly; use Box_defs.hh instead"
 #endif
 
@@ -38,10 +39,17 @@ site: http://bugseng.com/products/ppl/ . */
   a legal Status.  In fact:
   - <EM>empty up-to-date</EM> and <EM>empty</EM> excludes <EM>universe</EM>.
 */
+#ifndef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 class Status;
+#endif
 
 /*! @satisfies PPL-SPEC-000671 Owns cached claims and preserves them through independent value operations. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+template <typename ITV>
+class Parma_Polyhedra_Library::Box<ITV>::Status {
+#else
 class Status {
+#endif
   friend struct Box_Status_Test_Access;
 
 public:

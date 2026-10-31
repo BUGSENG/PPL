@@ -106,6 +106,7 @@ INPUT                  = doxygen-source/doc/definitions.dox \
                          doxygen-source/doc/fdl.dox
 INPUT_ENCODING         = UTF-8
 FILE_PATTERNS          = *_types.hh \
+                         *_idefs.hh \
                          *_defs.hh \
                          *_inlines.hh \
                          *_templates.hh \

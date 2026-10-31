@@ -145,6 +145,22 @@ pdfTeX and the manual style's TeX packages.  Compare
 regenerated manuals too: normalizing an archive cannot make differing input
 content reproducible.  See README.packaging for staging and package tests.
 
+HTML navigation
+--------------
+
+Rebuilding HTML manuals also requires Perl.  After Doxygen (and ocamldoc
+for OCaml), the build repairs alphabetical-index anchors and source-tooltip
+locations using the generated headings, entries and source definitions.
+It then checks every static local file and HTML fragment link, including
+links into other manuals.  Unknown defects fail the build; the checker does
+not remove links or fabricate source-line destinations.
+
+To check existing manuals without modifying them, run from any directory:
+
+  perl /path/to/ppl/doc/fix-html-navigation --check /path/to/manual-html
+
+External URLs and navigation assembled by JavaScript are outside this check.
+
 It is possible that, while compiling some PostScript or PDF
 documentation, TeX dies with a "TeX capacity exceeded" error
 message.  The error should contain the indication of the TeX buffer

@@ -22,7 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_Og_Status_idefs_hh
 #define PPL_Og_Status_idefs_hh 1
 
-#ifndef PPL_IN_Octagonal_Shape_CLASS
+#if !defined(PPL_IN_Octagonal_Shape_CLASS) \
+  && !defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 #error "Do not include Og_Status_idefs.hh directly; use Octagonal_Shape_defs.hh instead"
 #endif
 
@@ -46,7 +47,12 @@ site: http://bugseng.com/products/ppl/ . */
 
   @satisfies PPL-SPEC-001617
 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+template <typename T>
+class Parma_Polyhedra_Library::Octagonal_Shape<T>::Status {
+#else
 class Status {
+#endif
   friend struct Octagonal_Shape_Status_Test_Access;
 
 public:

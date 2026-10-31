@@ -30,13 +30,13 @@ DOXYGEN = doxygen
 
 SUBDIRS = requirements
 
-TESTS = check-reproducible
+TESTS = check-reproducible check-html-navigation
 if BUILD_DOCUMENTATION
 TESTS += check-reproducible-pdf check-reproducible-html
 endif BUILD_DOCUMENTATION
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = DOC_TAR="$(DOC_TAR)" SHELL="$(SHELL)" \
-srcdir="$(srcdir)" abs_builddir="$(abs_builddir)" MAKE="$(MAKE)" DOXYGEN="$(DOXYGEN)"
+srcdir="$(srcdir)" abs_builddir="$(abs_builddir)" MAKE="$(MAKE)" DOXYGEN="$(DOXYGEN)" PERL="$(PERL)"
 
 PDF_LICENSES = \
 agpl.pdf \
@@ -933,6 +933,10 @@ doxygen-build:
 doxygen_latex_dirs = $(patsubst ppl-%-@VERSION@-html,%.latex-dir,$(HTML_DIRS))
 $(HTML_DIRS) $(doxygen_latex_dirs): | doxygen-source doxygen-build
 
+# Fix only evidenced Doxygen metadata defects, then reject broken local links.
+HTML_NAVIGATION = $(PERL) $(srcdir)/fix-html-navigation
+$(HTML_DIRS): $(srcdir)/fix-html-navigation
+
 .SECONDARY: $(LATEX_DIRS)
 
 user.latex-dir: user.doxyconf-latex $(USER_CORE_STUFF)
@@ -954,10 +958,12 @@ ppl-devref-@VERSION@.pdf: devref.latex-dir
 $(USER_CORE_HTML_DIR): user.doxyconf-html $(USER_CORE_STUFF)
 	rm -rf $@
 	$(TEX_ENV) $(DOXYGEN) user.doxyconf-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 $(DEVREF_CORE_HTML_DIR): devref.doxyconf-html $(DEVREF_CORE_STUFF)
 	rm -rf $@
 	$(TEX_ENV) $(DOXYGEN) devref.doxyconf-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ############################################################################
 
@@ -1049,6 +1055,7 @@ $(USER_C_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-c-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.user-c-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-c-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
@@ -1062,6 +1069,7 @@ $(DEVREF_C_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-c-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.devref-c-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 # (System Independent) Prolog Language Interface Targets
 
@@ -1136,6 +1144,7 @@ $(USER_PROLOG_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-prolog-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.user-prolog-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-prolog-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
@@ -1149,6 +1158,7 @@ $(DEVREF_PROLOG_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
 	    devref-language-interface.doxyconf > \
 	    Doxyfile.devref-prolog-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.devref-prolog-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 # OCaml Language Interface Targets
 
@@ -1229,6 +1239,7 @@ $(USER_OCAML_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 	mkdir $@/ocamldoc
 	$(OCAMLDOC) $(OCAMLDOC_HTML_OPTIONS) -d $@/ocamldoc \
 		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-ocaml-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
@@ -1245,6 +1256,7 @@ $(DEVREF_OCAML_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
 	mkdir $@/ocamldoc
 	$(OCAMLDOC) $(OCAMLDOC_HTML_OPTIONS) -d $@/ocamldoc \
 		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 # Java Language Interface Targets
 
@@ -1312,6 +1324,7 @@ $(USER_JAVA_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-java-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.user-java-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-java-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
@@ -1325,6 +1338,7 @@ $(DEVREF_JAVA_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-java-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.devref-java-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ############################################################################
 
@@ -1401,6 +1415,7 @@ $(USER_CONFIGURED_C_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-c-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.user-configured-c-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-configured-c-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
@@ -1414,6 +1429,7 @@ $(DEVREF_CONFIGURED_C_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-c-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.devref-configured-c-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 endif BUILD_C_INTERFACE
 
@@ -1496,6 +1512,7 @@ $(USER_CONFIGURED_PROLOG_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-prolog-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.user-configured-prolog-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-configured-prolog-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
@@ -1509,6 +1526,7 @@ $(DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-prolog-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.devref-configured-prolog-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 endif BUILD_SOME_PROLOG_INTERFACES
 
@@ -1589,6 +1607,7 @@ $(USER_CONFIGURED_OCAML_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 	mkdir $@/ocamldoc
 	$(OCAMLDOC) $(OCAMLDOC_HTML_OPTIONS) -d $@/ocamldoc \
 		../interfaces/OCaml/ppl_ocaml.mli
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-configured-ocaml-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
@@ -1605,6 +1624,7 @@ $(DEVREF_CONFIGURED_OCAML_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
 	mkdir $@/ocamldoc
 	$(OCAMLDOC) $(OCAMLDOC_HTML_OPTIONS) -d $@/ocamldoc \
 		../interfaces/OCaml/ppl_ocaml.mli
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 endif BUILD_OCAML_INTERFACE
 
@@ -1691,6 +1711,7 @@ $(USER_CONFIGURED_JAVA_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 	echo "EXCLUDE_PATTERNS = */Fake_Class_for_Doxygen*" \
 	    >> Doxyfile.user-configured-java-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.user-configured-java-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-configured-java-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
@@ -1706,6 +1727,7 @@ $(DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
 	echo "EXCLUDE_PATTERNS = */Fake_Class_for_Doxygen*" \
 	    >> Doxyfile.devref-configured-java-interface-html
 	$(TEX_ENV) $(DOXYGEN) Doxyfile.devref-configured-java-interface-html
+	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 endif BUILD_JAVA_INTERFACE
 
@@ -1761,6 +1783,8 @@ README.doc \
 check-reproducible \
 check-reproducible-pdf \
 check-reproducible-html \
+check-html-navigation \
+fix-html-navigation \
 make-archive \
 downstream-patches.txt \
 bugseng_logo.pdf \

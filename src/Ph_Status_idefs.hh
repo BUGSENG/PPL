@@ -22,7 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_Status_idefs_hh
 #define PPL_Status_idefs_hh 1
 
-#ifndef PPL_IN_Polyhedron_CLASS
+#if !defined(PPL_IN_Polyhedron_CLASS) \
+  && !defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 #error "Do not include Ph_Status_idefs.hh directly; use Polyhedron_defs.hh instead"
 #endif
 
@@ -88,7 +89,11 @@ site: http://bugseng.com/products/ppl/ . */
 
   @satisfies PPL-SPEC-001602
 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+class Parma_Polyhedra_Library::Polyhedron::Status {
+#else
 class Status {
+#endif
   friend struct Polyhedron_Status_Test_Access;
 
 public:

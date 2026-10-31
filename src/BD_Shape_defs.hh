@@ -2176,7 +2176,12 @@ private:
   DB_Matrix<N> dbm;
 
 #define PPL_IN_BD_Shape_CLASS
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  // Doxygen reads the nested definition from its own input file.
+  class Status;
+#else
 #include "BDS_Status_idefs.hh"
+#endif
 #undef PPL_IN_BD_Shape_CLASS
 
   //! The status flags to keep track of the internal state.

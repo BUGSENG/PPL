@@ -2053,7 +2053,12 @@ private:
   friend struct Grid_Status_Test_Access;
 
 #define PPL_IN_Grid_CLASS
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  // Doxygen reads the nested definition from its own input file.
+  class Status;
+#else
 #include "Grid_Status_idefs.hh"
+#endif
 #undef PPL_IN_Grid_CLASS
 
   //! The status flags to keep track of the grid's internal state.

@@ -46,7 +46,8 @@ using namespace Parma_Polyhedra_Library;
     This helper performs no arithmetic and requires no library initialization
     or FPU direction setup. The macro is local to this header. */
 #define PPL_CHECKED_LIMITS_FACTORY(name, value) \
-    /*! @satisfies PPL-SPEC-000578 Returns an admitted native factory value as a checked object. */ static Type name() {                       \
+    /*! @satisfies PPL-SPEC-000578 Returns an admitted native factory value as a checked object. */ \
+    static Type name() {                       \
       Type result;                             \
       result.raw_value() = (value);             \
       return result;                           \
@@ -77,10 +78,14 @@ using namespace Parma_Polyhedra_Library;
       return v;                                                         \
     }                                                                   \
                                                                         \
-    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ static Type lowest() { return min(); }                              \
-    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ static Type epsilon() { return Type(); }                            \
-    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ static Type round_error() { return Type(); }                        \
-    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ static Type denorm_min() { return Type(); }                         \
+    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ \
+    static Type lowest() { return min(); }                              \
+    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ \
+    static Type epsilon() { return Type(); }                            \
+    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ \
+    static Type round_error() { return Type(); }                        \
+    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ \
+    static Type denorm_min() { return Type(); }                         \
                                                                         \
     static Type infinity() {                                            \
       Type v;                                                           \
@@ -165,12 +170,18 @@ public:
   static const bool has_infinity = Policy::has_infinity;
   static const bool has_quiet_NaN =  Policy::has_nan;
 
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type min() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type max() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type lowest() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type epsilon() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type round_error() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type denorm_min() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type min() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type max() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type lowest() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type epsilon() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type round_error() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type denorm_min() { return Type(); }
 
   static Type infinity() {
     Type v;
@@ -202,12 +213,18 @@ public:
   static const bool has_infinity = Policy::has_infinity;
   static const bool has_quiet_NaN =  Policy::has_nan;
 
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type min() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type max() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type lowest() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type epsilon() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type round_error() { return Type(); }
-  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */ static Type denorm_min() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type min() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type max() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type lowest() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type epsilon() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type round_error() { return Type(); }
+  /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
+  static Type denorm_min() { return Type(); }
 
   static Type infinity() {
     Type v;

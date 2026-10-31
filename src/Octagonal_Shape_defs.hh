@@ -2058,7 +2058,12 @@ private:
   // procedure that automatically creates the library's include file
   // (see `Makefile.am' in the `src' directory).
 #define PPL_IN_Octagonal_Shape_CLASS
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  // Doxygen reads the nested definition from its own input file.
+  class Status;
+#else
 #include "Og_Status_idefs.hh"
+#endif
 #undef PPL_IN_Octagonal_Shape_CLASS
 
   //! The status flags to keep track of the internal state.

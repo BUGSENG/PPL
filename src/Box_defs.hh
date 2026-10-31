@@ -1979,7 +1979,12 @@ private:
   Sequence seq;
 
 #define PPL_IN_Box_CLASS
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  // Doxygen reads the nested definition from its own input file.
+  class Status;
+#else
 #include "Box_Status_idefs.hh"
+#endif
 #undef PPL_IN_Box_CLASS
 
   //! The status flags to keep track of the internal state.

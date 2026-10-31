@@ -22,7 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_Grid_Status_idefs_hh
 #define PPL_Grid_Status_idefs_hh 1
 
-#ifndef PPL_IN_Grid_CLASS
+#if !defined(PPL_IN_Grid_CLASS) \
+  && !defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 #error "Do not include Grid_Status_idefs.hh directly; use Grid_defs.hh instead"
 #endif
 
@@ -73,7 +74,11 @@ site: http://bugseng.com/products/ppl/ . */
 
   @satisfies PPL-SPEC-001607
 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+class Parma_Polyhedra_Library::Grid::Status {
+#else
 class Status {
+#endif
   friend struct Grid_Status_Test_Access;
 
 public:
