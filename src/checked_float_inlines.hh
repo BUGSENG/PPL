@@ -175,14 +175,14 @@ limit_precision(const long double&) {
 // Recognize native formats whose evaluation may have extra range or precision.
 template <typename Raw>
 inline constexpr bool native_value_needs_materialization
-  = std::is_floating_point_v<Raw> && FLT_EVAL_METHOD != 0
-    && (FLT_EVAL_METHOD < 0 || FLT_EVAL_METHOD > 2
-        || (std::numeric_limits<Raw>::digits)
-             < (FLT_EVAL_METHOD == 1 ? DBL_MANT_DIG : LDBL_MANT_DIG)
-        || (std::numeric_limits<Raw>::max_exponent)
-             < (FLT_EVAL_METHOD == 1 ? DBL_MAX_EXP : LDBL_MAX_EXP)
-        || (std::numeric_limits<Raw>::min_exponent)
-             > (FLT_EVAL_METHOD == 1 ? DBL_MIN_EXP : LDBL_MIN_EXP));
+  = std::is_floating_point_v<Raw> && (FLT_EVAL_METHOD != 0)
+    && ((FLT_EVAL_METHOD < 0) || (FLT_EVAL_METHOD > 2)
+        || ((std::numeric_limits<Raw>::digits)
+             < ((FLT_EVAL_METHOD == 1) ? DBL_MANT_DIG : LDBL_MANT_DIG))
+        || ((std::numeric_limits<Raw>::max_exponent)
+             < ((FLT_EVAL_METHOD == 1) ? DBL_MAX_EXP : LDBL_MAX_EXP))
+        || ((std::numeric_limits<Raw>::min_exponent)
+             > ((FLT_EVAL_METHOD == 1) ? DBL_MIN_EXP : LDBL_MIN_EXP)));
 
 /*!
     @satisfies PPL-SPEC-001637
