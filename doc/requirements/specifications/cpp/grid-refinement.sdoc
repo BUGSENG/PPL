@@ -284,7 +284,8 @@ SOURCE: >>>
 ``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
 ``src/Grid_nonpublic.cc``; ``tests/Grid/addconstraint1.cc``;
 ``tests/gridrefinementspec1.cc``; ``tests/gridoperationsfailure1.cc``;
-``tests/gridedgespec1.cc``.
+``tests/gridedgespec1.cc``;
+``tests/Grid/addconstraints1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
