@@ -200,10 +200,19 @@ memory_accounting() {
     return external_memory_in_bytes(value) == 0 &&
            total_memory_in_bytes(value) == sizeof(T);
   };
-  if (!native.operator()<int>() || !native.operator()<long long>() ||
-      !native.operator()<double>() || !native.operator()<long double>()) {
+  if (!native.operator()<int>() || !native.operator()<long long>()) {
     return false;
   }
+#if PPL_SUPPORTED_DOUBLE
+  if (!native.operator()<double>()) {
+    return false;
+  }
+#endif // PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!native.operator()<long double>()) {
+    return false;
+  }
+#endif // PPL_SUPPORTED_LONG_DOUBLE
   mpz_class integer;
   mpz_realloc2(integer.get_mpz_t(), 4096);
   if (integer != 0) {
