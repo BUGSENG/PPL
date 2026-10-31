@@ -228,7 +228,7 @@ complement_assign(PIP_Tree_Node::Row& x,
     x_0 -= (mod == 0) ? denom : mod;
   }
   if (x_0 == 0) {
-    x.reset(itr);
+    (void) x.reset(itr);
   }
 }
 
@@ -249,7 +249,7 @@ add_artificial_parameters(Variables_Set& params,
                           const dimension_type space_dim,
                           const dimension_type num_art_params) {
   for (dimension_type i = 0; i < num_art_params; ++i) {
-    params.insert(space_dim + i);
+    (void) params.insert(space_dim + i);
   }
 }
 
@@ -2520,8 +2520,8 @@ PIP_Solution_Node
           Need to insert the original variable id
           before the slack variable id's to respect variable ordering.
         */
-        basis.insert(nth_iter(basis, new_var_column), true);
-        mapping.insert(nth_iter(mapping, new_var_column), new_var_column);
+        (void) basis.insert(nth_iter(basis, new_var_column), true);
+        (void) mapping.insert(nth_iter(mapping, new_var_column), new_var_column);
         // Update variable id's of slack variables.
         for (dimension_type j = var_row.size(); j-- > 0; ) {
           if (var_row[j] >= new_var_column) {
@@ -3669,7 +3669,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
       tableau.t.add_zero_columns(1);
       context.add_zero_columns(1);
       artificial_parameters.push_back(ap);
-      parameters.insert(space_dimension);
+      (void) parameters.insert(space_dimension);
 #ifdef NOISY_PIP
       using namespace IO_Operators;
       std::cerr << std::setw(2 * indent_level) << ""

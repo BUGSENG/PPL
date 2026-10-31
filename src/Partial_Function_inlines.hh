@@ -110,7 +110,7 @@ Partial_Function::insert(dimension_type i, dimension_type j) {
 #ifndef NDEBUG
     try {
 #endif
-    vec.insert(vec.end(), i - sz + 1, not_a_dimension());
+    (void) vec.insert(vec.end(), i - sz + 1, not_a_dimension());
 #ifndef NDEBUG
     }
     catch (...) {

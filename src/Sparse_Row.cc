@@ -134,7 +134,7 @@ PPL::Sparse_Row::swap_coefficients(dimension_type i, dimension_type j) {
       // i is in the tree, j is not.
       PPL_DIRTY_TEMP_COEFFICIENT(tmp);
       swap(*itr_i, tmp);
-      tree.erase(itr_i);
+      (void) tree.erase(itr_i);
       // Now both iterators have been invalidated.
       itr_j = tree.insert(j);
       swap(*itr_j, tmp);
@@ -146,7 +146,7 @@ PPL::Sparse_Row::swap_coefficients(dimension_type i, dimension_type j) {
       PPL_DIRTY_TEMP_COEFFICIENT(tmp);
       swap(*itr_j, tmp);
       // Now both iterators have been invalidated.
-      tree.erase(itr_j);
+      (void) tree.erase(itr_j);
       itr_i = tree.insert(i);
       swap(*itr_i, tmp);
     }
@@ -733,7 +733,7 @@ PPL::Sparse_Row::ascii_load(std::istream& s) {
     if (!(s >> current_data)) {
       return false;
     }
-    tree.insert(current_key, current_data);
+    (void) tree.insert(current_key, current_data);
   }
   PPL_ASSERT(OK());
   return true;

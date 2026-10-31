@@ -406,7 +406,7 @@ Linear_Expression_Impl<Dense_Row>
   set_t result;
   for (set_t::const_iterator i = x.begin(), i_end = x.end(); i != i_end; ++i) {
     if (row[*i] == 0) {
-      result.insert(*i);
+      (void) result.insert(*i);
     }
   }
   using std::swap;
@@ -430,11 +430,11 @@ Linear_Expression_Impl<Sparse_Row>
       break;
     }
     if (itr.index() != *i) {
-      result.insert(*i);
+      (void) result.insert(*i);
     }
   }
   for ( ; i != i_end; ++i) {
-    result.insert(*i);
+    (void) result.insert(*i);
   }
   using std::swap;
   swap(x, result);

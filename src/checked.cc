@@ -155,7 +155,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
   numer.base_for_exponent = 10;
   numer.neg_mantissa = false;
   numer.neg_exponent = false;
-  numer.mantissa.erase();
+  (void) numer.mantissa.erase();
   numer.exponent = 0;
   char c;
   do {
@@ -266,7 +266,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
           goto unexpected_char;
         }
         numer.base_for_exponent = numer.base;
-        numer.mantissa.erase();
+        (void) numer.mantissa.erase();
         empty_mantissa = true;
         state = INTEGER;
         break;
@@ -370,7 +370,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
       --n;
       ++exponent_offset;
     }
-    numer.mantissa.erase(n);
+    (void) numer.mantissa.erase(n);
     bool neg;
     if (exponent_offset < 0) {
       neg = true;

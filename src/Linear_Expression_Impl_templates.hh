@@ -372,7 +372,7 @@ Linear_Expression_Impl<Row>::operator+=(const Variable v) {
   typename Row::iterator itr = row.insert(v_space_dim);
   ++(*itr);
   if (*itr == 0) {
-    row.reset(itr);
+    (void) row.reset(itr);
   }
   PPL_ASSERT(OK());
   return *this;
@@ -412,7 +412,7 @@ Linear_Expression_Impl<Row>::operator-=(const Variable v) {
   typename Row::iterator itr = row.insert(v_space_dim);
   --(*itr);
   if (*itr == 0) {
-    row.reset(itr);
+    (void) row.reset(itr);
   }
   PPL_ASSERT(OK());
   return *this;
@@ -496,7 +496,7 @@ Linear_Expression_Impl<Row>::add_mul_assign(Coefficient_traits::const_reference 
   typename Row::iterator itr = row.insert(v_space_dim);
   (*itr) += n;
   if (*itr == 0) {
-    row.reset(itr);
+    (void) row.reset(itr);
   }
   PPL_ASSERT(OK());
   return *this;
@@ -526,7 +526,7 @@ Linear_Expression_Impl<Row>
   typename Row::iterator itr = row.insert(v_space_dim);
   (*itr) -= n;
   if (*itr == 0) {
-    row.reset(itr);
+    (void) row.reset(itr);
   }
   PPL_ASSERT(OK());
   return *this;
@@ -633,7 +633,7 @@ Linear_Expression_Impl<Row>
     row.reset(i);
   }
   else {
-    row.insert(i, n);
+    (void) row.insert(i, n);
   }
   PPL_ASSERT(OK());
 }
@@ -1514,7 +1514,7 @@ Linear_Expression_Impl<Row>::ascii_load(std::istream& s) {
       return false;
     }
     if (c != 0) {
-      row.insert(j, c);
+      (void) row.insert(j, c);
     }
   }
 

@@ -352,7 +352,7 @@ inline void
 Sparse_Row::reset(dimension_type i) {
   PPL_ASSERT(i < size());
 
-  tree.erase(i);
+  (void) tree.erase(i);
   PPL_ASSERT(OK());
 }
 

@@ -508,23 +508,23 @@ PPL::MIP_Problem
   // On exit, `is_tableau_constraint[i]' will be true if and only if
   // `input_cs[first_pending_constraint + i]' is neither a tautology
   // (e.g., 1 >= 0) nor a non-negativity constraint (e.g., X >= 0).
-  is_tableau_constraint.insert(is_tableau_constraint.end(),
-                               cs_num_pending, true);
+  (void) is_tableau_constraint.insert(is_tableau_constraint.end(),
+                                      cs_num_pending, true);
 
   // A true `is_satisfied_inequality[i]' records an enabled cached-point
   // hint for a pending multivariable inequality. Disabled hints stay false.
-  is_satisfied_inequality.insert(is_satisfied_inequality.end(),
-                                 cs_num_pending, false);
+  (void) is_satisfied_inequality.insert(is_satisfied_inequality.end(),
+                                        cs_num_pending, false);
 
   // On exit, `is_nonnegative_variable[j]' will be true if and only if
   // Variable(j) is bound to be nonnegative in `input_cs'.
-  is_nonnegative_variable.insert(is_nonnegative_variable.end(),
-                                 cs_space_dim, false);
+  (void) is_nonnegative_variable.insert(is_nonnegative_variable.end(),
+                                        cs_space_dim, false);
 
   // On exit, `is_remergeable_variable[j]' will be true if and only if
   // Variable(j) was initially split and is now remergeable.
-  is_remergeable_variable.insert(is_remergeable_variable.end(),
-                                 internal_space_dim, false);
+  (void) is_remergeable_variable.insert(is_remergeable_variable.end(),
+                                        internal_space_dim, false);
 
   // Check for variables that are already known to be nonnegative
   // due to non-pending constraints.
@@ -788,7 +788,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
 
   // Sync the `base' vector size to the new tableau: fill with zeros
   // to encode that these rows are not OK and must be adjusted.
-  base.insert(base.end(), additional_tableau_rows, 0);
+  (void) base.insert(base.end(), additional_tableau_rows, 0);
   const dimension_type base_size = base.size();
 
   // These indexes will be used to insert slack and artificial variables
@@ -831,7 +831,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
     }
     Coefficient_traits::const_reference inhomo = c.inhomogeneous_term();
     if (inhomo != 0) {
-      tableau_k.insert(itr, mapping[0].first, inhomo);
+      (void) tableau_k.insert(itr, mapping[0].first, inhomo);
       // Split if needed.
       if (mapping[0].second != 0) {
         itr = tableau_k.insert(itr, mapping[0].second);
@@ -884,8 +884,8 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   // First go through non-pending constraints that became unfeasible
   // due to re-merging of split variables.
   for (dimension_type i = 0; i < unfeasible_tableau_rows_size; ++i) {
-    tableau[unfeasible_tableau_rows[i]].insert(artificial_index,
-                                               Coefficient_one());
+    (void) tableau[unfeasible_tableau_rows[i]].insert(artificial_index,
+                                                      Coefficient_one());
     cost_itr = working_cost.insert(cost_itr, artificial_index);
     *cost_itr = -1;
     base[unfeasible_tableau_rows[i]] = artificial_index;
@@ -897,7 +897,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
     if (worked_out_row[i]) {
       continue;
     }
-    tableau[i].insert(artificial_index, Coefficient_one());
+    (void) tableau[i].insert(artificial_index, Coefficient_one());
     cost_itr = working_cost.insert(cost_itr, artificial_index);
     *cost_itr = -1;
     base[i] = artificial_index;
@@ -909,7 +909,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   // Set the extra-coefficient of the cost functions to record its sign.
   // This is done to keep track of the possible sign's inversion.
   const dimension_type last_obj_index = working_cost.size() - 1;
-  working_cost.insert(cost_itr, last_obj_index, Coefficient_one());
+  (void) working_cost.insert(cost_itr, last_obj_index, Coefficient_one());
 
   // Express the problem in terms of the variables in base.
   {
@@ -1711,7 +1711,7 @@ PPL::MIP_Problem::erase_artificials(const dimension_type begin_artificials,
       working_cost.reset(new_last_column);
     }
     else {
-      working_cost.insert(new_last_column, old_cost);
+      (void) working_cost.insert(new_last_column, old_cost);
     }
   }
 
@@ -2128,7 +2128,7 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
                last_generator.coefficient(Variable(*v_it)),
                last_generator_divisor);
     if (gcd != last_generator_divisor) {
-      candidate_variables.insert(*v_it);
+      (void) candidate_variables.insert(*v_it);
     }
   }
   // If this set is empty, we have finished.

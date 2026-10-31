@@ -188,8 +188,8 @@ fill_constraint_systems_MS(const Constraint_System& cs,
     if (b_i != 0) {
       // Note that b_i is to the left ot the relation sign, hence here
       // we have -= and not += just to avoid negating b_i.
-      sub_mul_assign(y_le, b_i, v_y);
-      sub_mul_assign(z_le, b_i, v_z);
+      (void) sub_mul_assign(y_le, b_i, v_y);
+      (void) sub_mul_assign(z_le, b_i, v_z);
     }
     for (Constraint::expr_type::const_iterator j = c_i.expression().begin(),
           j_end = c_i.expression().end(); j != j_end; ++j) {
@@ -387,7 +387,7 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
       const Variable v = j.variable();
       // (u1 - u2) A_B, in the context of j-th constraint.
       (void) add_mul_assign(les_eq[v.id()], A_ij_B, u1_i);
-      sub_mul_assign(les_eq[v.id()], A_ij_B, u2_i);
+      (void) sub_mul_assign(les_eq[v.id()], A_ij_B, u2_i);
       // u2 A_B, in the context of (j+n)-th constraint.
       (void) add_mul_assign(les_eq[v.id() + n], A_ij_B, u2_i);
     }
@@ -411,7 +411,7 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
       Coefficient_traits::const_reference A_ij_C = *j;
       const Variable v = j.variable();
       // - u3 A_C, in the context of the j-th constraint.
-      sub_mul_assign(les_eq[v.id() - n], A_ij_C, u3_i);
+      (void) sub_mul_assign(les_eq[v.id() - n], A_ij_C, u3_i);
       // u3 A_C, in the context of the (j+n)-th constraint.
       (void) add_mul_assign(les_eq[v.id()], A_ij_C, u3_i);
     }
@@ -475,7 +475,7 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
       const Variable v = j.variable();
       // (lambda_1 - lambda_2) A
       (void) add_mul_assign(les_eq[v.id()], A_ij, lambda1_i);
-      sub_mul_assign(les_eq[v.id()], A_ij, lambda2_i);
+      (void) sub_mul_assign(les_eq[v.id()], A_ij, lambda2_i);
       // lambda_2 A
       (void) add_mul_assign(les_eq[v.id()+n], A_ij, lambda2_i);
     }

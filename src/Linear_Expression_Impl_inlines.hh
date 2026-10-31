@@ -64,7 +64,7 @@ Linear_Expression_Impl<Row>
 ::Linear_Expression_Impl(Coefficient_traits::const_reference n)
   : row(1) {
   if (n != 0) {
-    row.insert(0, n);
+    (void) row.insert(0, n);
   }
   PPL_ASSERT(OK());
 }
@@ -105,7 +105,7 @@ Linear_Expression_Impl<Row>
     row.reset(i);
   }
   else {
-    row.insert(i, n);
+    (void) row.insert(i, n);
   }
   PPL_ASSERT(OK());
 }
@@ -126,7 +126,7 @@ Linear_Expression_Impl<Row>
     row.reset(0);
   }
   else {
-    row.insert(0, n);
+    (void) row.insert(0, n);
   }
   PPL_ASSERT(OK());
 }
@@ -169,7 +169,7 @@ Linear_Expression_Impl<Row>::operator+=(Coefficient_traits::const_reference n) {
   typename Row::iterator itr = row.insert(0);
   (*itr) += n;
   if (*itr == 0) {
-    row.reset(itr);
+    (void) row.reset(itr);
   }
   PPL_ASSERT(OK());
   return *this;
@@ -182,7 +182,7 @@ Linear_Expression_Impl<Row>::operator-=(Coefficient_traits::const_reference n) {
   typename Row::iterator itr = row.insert(0);
   (*itr) -= n;
   if (*itr == 0) {
-    row.reset(itr);
+    (void) row.reset(itr);
   }
   PPL_ASSERT(OK());
   return *this;

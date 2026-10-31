@@ -412,7 +412,7 @@ inline Linear_Expression&
 sub_mul_assign(Linear_Expression& e,
                     Coefficient_traits::const_reference n,
                     const Variable v) {
-  e.impl->sub_mul_assign(n, v);
+  (void) e.impl->sub_mul_assign(n, v);
   return e;
 }
 

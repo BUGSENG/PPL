@@ -644,7 +644,7 @@ Linear_System<Row>
   // before exiting, need to be re-checked for sortedness.
   std::deque<bool> check_for_sortedness;
   if (still_sorted) {
-    check_for_sortedness.insert(check_for_sortedness.end(), nrows, false);
+    (void) check_for_sortedness.insert(check_for_sortedness.end(), nrows, false);
   }
 
   for (dimension_type k = n_lines_or_equalities; k-- > 0; ) {

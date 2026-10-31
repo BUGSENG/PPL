@@ -34,7 +34,7 @@ Variables_Set::Variables_Set()
 
 inline void
 Variables_Set::insert(const Variable v) {
-  insert(v.id());
+  (void) insert(v.id());
 }
 
 inline

@@ -62,7 +62,7 @@ PPL::Bit_Matrix::sort_rows() {
     typedef std::iterator_traits<Iter>::difference_type diff_t;
     const Iter last = rows.end();
     const Iter first = last - static_cast<diff_t>(num_duplicates);
-    rows.erase(first, last);
+    (void) rows.erase(first, last);
   }
 
   PPL_ASSERT(OK());
@@ -75,7 +75,7 @@ PPL::Bit_Matrix::add_recycled_row(Bit_Row& row) {
     // Reallocation will take place.
     std::vector<Bit_Row> new_rows;
     new_rows.reserve(compute_capacity(new_rows_size, max_num_rows()));
-    new_rows.insert(new_rows.end(), new_rows_size, Bit_Row());
+    (void) new_rows.insert(new_rows.end(), new_rows_size, Bit_Row());
     // Put the new row in place.
     dimension_type i = new_rows_size-1;
     new_rows[i].m_swap(row);
@@ -145,7 +145,7 @@ PPL::Bit_Matrix::resize(const dimension_type new_n_rows,
       // Reallocation will take place.
       std::vector<Bit_Row> new_rows;
       new_rows.reserve(compute_capacity(new_n_rows, max_num_rows()));
-      new_rows.insert(new_rows.end(), new_n_rows, Bit_Row());
+      (void) new_rows.insert(new_rows.end(), new_n_rows, Bit_Row());
       // Steal the old rows.
       for (dimension_type i = old_num_rows; i-- > 0; ) {
         new_rows[i].m_swap(rows[i]);
@@ -156,7 +156,7 @@ PPL::Bit_Matrix::resize(const dimension_type new_n_rows,
     }
     else {
       // Reallocation will NOT take place.
-      rows.insert(rows.end(), new_n_rows - old_num_rows, Bit_Row());
+      (void) rows.insert(rows.end(), new_n_rows - old_num_rows, Bit_Row());
     }
   }
   else if (new_n_rows < old_num_rows) {

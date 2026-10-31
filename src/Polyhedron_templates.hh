@@ -610,9 +610,9 @@ Polyhedron::check_obj_space_dimension_overflow(Input& input,
                                                const Topology topol,
                                                const char* method,
                                                const char* reason) {
-  check_space_dimension_overflow(input.space_dimension(),
-                                 max_space_dimension(),
-                                 topol, method, reason);
+  (void) check_space_dimension_overflow(input.space_dimension(),
+                                        max_space_dimension(),
+                                        topol, method, reason);
   return input;
 }
 

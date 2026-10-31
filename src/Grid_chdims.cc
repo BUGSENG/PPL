@@ -79,11 +79,11 @@ PPL::Grid::add_space_dimensions_and_embed(const dimension_type m) {
 
   // The space dimension of the resulting grid must be at most the
   // maximum allowed space dimension.
-  check_space_dimension_overflow(m, max_space_dimension() - space_dimension(),
-                                 "PPL::Grid::",
-                                 "add_space_dimensions_and_embed(m)",
-                                 "adding m new space dimensions exceeds "
-                                 "the maximum allowed space dimension");
+  (void) check_space_dimension_overflow(m, max_space_dimension() - space_dimension(),
+                                        "PPL::Grid::",
+                                        "add_space_dimensions_and_embed(m)",
+                                        "adding m new space dimensions exceeds "
+                                        "the maximum allowed space dimension");
 
   // Adding dimensions to an empty grid is obtained by adjusting
   // `space_dim' and clearing `con_sys' (since it can contain the
@@ -156,11 +156,11 @@ PPL::Grid::add_space_dimensions_and_project(const dimension_type m) {
 
   // The space dimension of the resulting grid should be at most the
   // maximum allowed space dimension.
-  check_space_dimension_overflow(m, max_space_dimension() - space_dimension(),
-                                 "PPL::Grid::",
-                                 "add_space_dimensions_and_project(m)",
-                                 "adding m new space dimensions exceeds "
-                                 "the maximum allowed space dimension");
+  (void) check_space_dimension_overflow(m, max_space_dimension() - space_dimension(),
+                                        "PPL::Grid::",
+                                        "add_space_dimensions_and_project(m)",
+                                        "adding m new space dimensions exceeds "
+                                        "the maximum allowed space dimension");
 
   // Adding dimensions to an empty grid is obtained by merely
   // adjusting `space_dim'.
@@ -224,12 +224,12 @@ void
 PPL::Grid::concatenate_assign(const Grid& y) {
   // The space dimension of the resulting grid must be at most the
   // maximum allowed space dimension.
-  check_space_dimension_overflow(y.space_dimension(),
-                                 max_space_dimension() - space_dimension(),
-                                 "PPL::Grid::",
-                                 "concatenate_assign(y)",
-                                 "concatenation exceeds the maximum "
-                                 "allowed space dimension");
+  (void) check_space_dimension_overflow(y.space_dimension(),
+                                        max_space_dimension() - space_dimension(),
+                                        "PPL::Grid::",
+                                        "concatenate_assign(y)",
+                                        "concatenation exceeds the maximum "
+                                        "allowed space dimension");
 
   const dimension_type added_columns = y.space_dim;
 
@@ -384,8 +384,8 @@ PPL::Grid::remove_higher_space_dimensions(const dimension_type new_dimension) {
     }
 
     con_sys.remove_rows(0, num_redundant, true);
-    dim_kinds.erase(dim_kinds.begin() + (new_dimension + 1),
-                    dim_kinds.end());
+    (void) dim_kinds.erase(dim_kinds.begin() + (new_dimension + 1),
+                           dim_kinds.end());
 
     clear_generators_up_to_date();
     // Replace gen_sys with an empty system of the right dimension.
@@ -413,11 +413,11 @@ PPL::Grid::expand_space_dimension(const Variable var, const dimension_type m) {
   }
 
   // The resulting space dimension must be at most the maximum.
-  check_space_dimension_overflow(m, max_space_dimension() - space_dimension(),
-                                 "PPL::Grid::",
-                                 "expand_space_dimension(v, m)",
-                                 "adding m new space dimensions exceeds "
-                                 "the maximum allowed space dimension");
+  (void) check_space_dimension_overflow(m, max_space_dimension() - space_dimension(),
+                                        "PPL::Grid::",
+                                        "expand_space_dimension(v, m)",
+                                        "adding m new space dimensions exceeds "
+                                        "the maximum allowed space dimension");
 
   // Save the number of dimensions before adding new ones.
   const dimension_type old_dim = space_dim;

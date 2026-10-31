@@ -74,7 +74,7 @@ wrap_assign_ind(PSET& pointset,
         p.affine_image(x, x - shift, 1);
       }
       // `x' has just been wrapped.
-      vars.erase(x.id());
+      (void) vars.erase(x.id());
 
       // Refine `p' with all the constraints in `cs' not depending
       // on variables in `vars'.

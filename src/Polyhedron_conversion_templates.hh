@@ -434,9 +434,9 @@ Polyhedron::conversion(Source_Linear_System& source,
     // constraint.
     PPL_DIRTY_TEMP(std::vector<Coefficient>, scalar_prod);
     if (dest_num_rows > scalar_prod.size()) {
-      scalar_prod.insert(scalar_prod.end(),
-                         dest_num_rows - scalar_prod.size(),
-                         Coefficient_zero());
+      (void) scalar_prod.insert(scalar_prod.end(),
+                                dest_num_rows - scalar_prod.size(),
+                                Coefficient_zero());
     }
     // `index_non_zero' will indicate the first generator in `dest_rows'
     // that does not saturate the constraint `source_k'.
