@@ -22,10 +22,9 @@ site: http://bugseng.com/products/ppl/ . */
 package parma_polyhedra_library;
 
 /*!
-  \cond Include_Implementation_Details
-  \brief Smart pointer to a PPL, C++ object.
+  \brief Common base class for wrappers of native PPL objects.
   \ingroup PPL_Java_interface
-  \endcond
+  Concrete interface classes provide the operations and resource-release methods.
 */
 public class PPL_Object {
 

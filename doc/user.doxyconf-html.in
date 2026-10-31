@@ -109,7 +109,18 @@ RECURSIVE              = NO
 EXCLUDE                =
 EXCLUDE_SYMLINKS       = NO
 EXCLUDE_PATTERNS       =
-EXCLUDE_SYMBOLS        =
+# Keep related helpers of implementation-only types out of the public manual.
+EXCLUDE_SYMBOLS        = Parma_Polyhedra_Library::BD_Shape::Status \
+                         Parma_Polyhedra_Library::Box::Status \
+                         Parma_Polyhedra_Library::Octagonal_Shape::Status \
+                         Parma_Polyhedra_Library::Float \
+                         Parma_Polyhedra_Library::Dense_Row \
+                         Parma_Polyhedra_Library::Bit_Row \
+                         Parma_Polyhedra_Library::Linear_System \
+                         Parma_Polyhedra_Library::Bit_Matrix \
+                         Parma_Polyhedra_Library::Matrix \
+                         Parma_Polyhedra_Library::DB_Row \
+                         Parma_Polyhedra_Library::OR_Matrix
 EXAMPLE_PATH           =
 EXAMPLE_PATTERNS       =
 EXAMPLE_RECURSIVE      = NO

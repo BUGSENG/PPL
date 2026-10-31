@@ -43,6 +43,9 @@ ___BEGIN_OF_FILE___ ppl_c_`'m4_current_interface`'.cc << ___END_OF_FILE___
 /*! @file
     @satisfies PPL-SPEC-001565
     C m4_current_interface interface code: definitions.
+*/
+
+/*
 m4_include(`ppl_interface_generator_copyright')`'dnl
 */
 

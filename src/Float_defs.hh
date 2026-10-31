@@ -453,7 +453,8 @@ protected:
 // their contracts remain in the public documentation. The bit helper
 // above is documented only with implementation details enabled.
 
-/*! \brief \relates Float
+/*! \ingroup PPL_CXX_interface
+  \brief
   Returns <CODE>true</CODE> if and only if there is some finite real
   value that is representable by \p f2 but not by \p f1.
 
@@ -496,7 +497,8 @@ struct Floating_Point_Error_Parameters<float_ibm_double> {
 
 } // namespace Implementation
 
-/*! \brief \relates Float
+/*! \ingroup PPL_CXX_interface
+  \brief
   Computes the absolute error of floating point computations.
 
   \par Template type parameters

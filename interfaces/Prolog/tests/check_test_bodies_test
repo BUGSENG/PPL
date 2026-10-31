@@ -69,4 +69,31 @@ for name in ppl_example_BHZ03_H79_H79_widening_assign_2_test \
   grep "Selected Prolog predicate has no scheduled test: $name" \
     "$workdir/diagnostic" >/dev/null
 done
+
+# The C and NNC tests call one shared comparison helper in the same file.
+cat >"$workdir/helper" <<'EOF'
+___BEGIN_OF_FILE___ example.pl << ___END_OF_FILE___
+:- discontiguous(ppl_example_individually_and_compare_with_batch/3).
+ppl_example_individually_and_compare_with_batch(X, Y, []) :- X = Y.
+ppl_example_individually_and_compare_with_batch(X, Y, [R|RS]) :-
+  add(X, R), ppl_example_individually_and_compare_with_batch(X, Y, RS).
+ppl_example_c_test :- ppl_example_individually_and_compare_with_batch(X, Y, RS).
+ppl_example_nnc_test :- ppl_example_individually_and_compare_with_batch(X, Y, RS).
+___END_OF_FILE___
+EOF
+"$awk_program" -f "$checker" "$workdir/helper"
+cat "$workdir/helper" "$workdir/helper" >"$workdir/duplicate-helper"
+sed '/^ppl_example_individually_and_compare_with_batch(X, Y, \[\])/d' \
+  "$workdir/helper" >"$workdir/missing-clause"
+sed '/^:- discontiguous/d' "$workdir/helper" >"$workdir/missing-declaration"
+sed 's/^ppl_example_c_test/___BEGIN_OF_FILE___ other.pl << ___END_OF_FILE___\
+ppl_example_c_test/' "$workdir/helper" >"$workdir/misplaced-helper"
+for fixture in duplicate-helper missing-clause missing-declaration misplaced-helper; do
+  if "$awk_program" -f "$checker" "$workdir/$fixture" >"$workdir/diagnostic"; then
+    echo "Invalid generated Prolog comparison helper was accepted: $fixture" >&2
+    exit 1
+  fi
+  grep 'Generated Prolog comparison helper needs one declaration and two clauses:' \
+    "$workdir/diagnostic" >/dev/null
+done
 echo 'Generated Prolog test-body checker regressions passed.'

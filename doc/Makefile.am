@@ -145,6 +145,7 @@ $(COMMON_C_INTERFACE_STUFF) \
 user-language-interface.tex
 
 DEVREF_C_INTERFACE_STUFF = \
+../src/namespaces.hh \
 $(COMMON_C_INTERFACE_STUFF) \
 devref-language-interface.tex \
 ../interfaces/C/ppl_c_implementation_common_defs.hh \
@@ -233,6 +234,7 @@ ppl.sty \
 $(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES)
 
 DEVREF_PROLOG_INTERFACE_STUFF = \
+../src/namespaces.hh \
 $(DOX_LICENSE_FILES) \
 devref-language-interface.tex \
 ppl.sty \
@@ -327,6 +329,7 @@ ppl.sty \
 ../interfaces/OCaml/ppl_ocaml_globals.mli
 
 DEVREF_OCAML_INTERFACE_STUFF = \
+../src/namespaces.hh \
 $(DOX_LICENSE_FILES) \
 devref-language-interface.tex \
 ppl.sty \
@@ -443,6 +446,7 @@ ppl.sty \
 $(JAVA_INTERFACE_JAVA_FILES)
 
 DEVREF_JAVA_INTERFACE_STUFF = \
+../src/namespaces.hh \
 $(DOX_LICENSE_FILES) \
 devref-language-interface.tex \
 ppl.sty \

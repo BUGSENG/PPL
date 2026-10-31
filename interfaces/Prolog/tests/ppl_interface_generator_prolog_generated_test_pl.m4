@@ -71,7 +71,8 @@ dnl m4_check_test_usability(Procedure_name,
 dnl                         Procedure_Spec1, Procedure_Spec1...)
 dnl
 m4_define(`m4_check_test_usability', `dnl
-m4_filter_code(m4_indir($1_code),
+m4_filter_code(m4_indir($1_code)`'m4_ifdef(`$1_shared_code',
+  `m4_indir(`$1_shared_code')'),
   m4_filter_all_procedures($2, 0, m4_procedure_list))`'dnl
 ')
 dnl
@@ -226,6 +227,29 @@ m4_undefine(`m4_current_interface')`'dnl
 dnl -----------------------------------------------------------------
 dnl Main call to macro m4_all_code to generate code
 dnl -----------------------------------------------------------------
+m4_divert`'dnl
+m4_all_code`'dnl
+m4_divert(-1)
+m4_popdef(`m4_expanded_procedure_schema')
+m4_popdef(`m4_pre_extra_class_code')
+
+dnl ==================================================================
+dnl Generate shared comparison helpers independently of topology-specific
+dnl test bodies. Combining the two would duplicate the helpers when the
+dnl @TOPOLOGY@ pattern in a test body expands to both C and NNC.
+dnl ==================================================================
+
+m4_pushdef(`m4_expanded_procedure_schema', `dnl
+m4_ifdef(`$1_shared_code',
+  `m4_ifelse(m4_check_test_usability($1, $5), keep,
+    `m4_indir(`$1_shared_code')')')`'dnl
+')
+m4_pushdef(`m4_pre_extra_class_code', `dnl
+m4_pushdef(`m4_current_interface', m4_interface_class`'$1)`'dnl
+___END_OF_FILE___
+___BEGIN_OF_FILE___ ppl_prolog_generated_test_`'m4_current_interface.pl << ___END_OF_FILE___
+m4_popdef(`m4_current_interface')`'dnl
+')
 m4_divert`'dnl
 m4_all_code`'dnl
 m4_divert(-1)

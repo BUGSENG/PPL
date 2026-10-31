@@ -1006,23 +1006,10 @@ ppl_@CLASS@_@COMPARISON@_@CLASS@_2_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code',
+dnl Shared by C and NNC topology tests; emitted once by the shared-helper pass.
+m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_shared_code',
 `
 :- discontiguous(ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch/3).
-
-ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test :-
-  (
-   member(TEST_DATA, [zero_dimensional_empty, zero_dimensional_universe, one_dimensional_universe, positive_unit_singleton, negative_unit_singleton]),
-   choose_test(TEST_DATA, Space_Dim),
-   ppl_build_test_data(TEST_DATA, t_@TOPOLOGY@, @CLASS_REPRESENT@s, RS),
-   ppl_initial_test_system(@CLASS_REPRESENT@, U_or_E),
-   ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Space_Dim, U_or_E, PS),
-   ppl_@CLASS@_add_@CLASS_REPRESENT@s(PS, RS),
-   ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Space_Dim, U_or_E, PS1),
-   (ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, RS)
-   ->
-     fail ; true)
-  ).
 
 ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, []) :-
   (
@@ -1039,6 +1026,24 @@ ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, [
   (
      ppl_@CLASS@_add_@CLASS_REPRESENT@(PS1, R),
      ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, RS)
+  ).
+
+')
+
+m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code',
+`
+ppl_@CLASS@_add_@CLASS_REPRESENT@_2_test :-
+  (
+   member(TEST_DATA, [zero_dimensional_empty, zero_dimensional_universe, one_dimensional_universe, positive_unit_singleton, negative_unit_singleton]),
+   choose_test(TEST_DATA, Space_Dim),
+   ppl_build_test_data(TEST_DATA, t_@TOPOLOGY@, @CLASS_REPRESENT@s, RS),
+   ppl_initial_test_system(@CLASS_REPRESENT@, U_or_E),
+   ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Space_Dim, U_or_E, PS),
+   ppl_@CLASS@_add_@CLASS_REPRESENT@s(PS, RS),
+   ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Space_Dim, U_or_E, PS1),
+   (ppl_@CLASS@_add_@CLASS_REPRESENT@_individually_and_compare_with_batch(PS, PS1, RS)
+   ->
+     fail ; true)
   ).
 
 ')
