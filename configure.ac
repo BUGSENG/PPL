@@ -1719,6 +1719,19 @@ AC_CHECK_DECLS([sigaction], , , [#include <csignal>])
 
 # Watchdog transactions require a signal mask that is specified for threads.
 ppl_saved_sigmask_LIBS="$LIBS"
+# FreeBSD libc exports no-op pthread stubs. Link the thread implementation
+# even for PPL builds without per-thread numerical state.
+AS_CASE([$host_os], [freebsd*], [
+  AS_IF([test "x$enable_thread_safe" != xyes], [
+    AC_CHECK_LIB([pthread], [pthread_sigmask], [
+      LIBS="-lpthread $LIBS"
+      extra_libraries="${extra_libraries}${extra_libraries:+ }-lpthread"
+      PPL_PC_PRIVATE_LIBS="$PPL_PC_PRIVATE_LIBS -lpthread"
+    ], [
+      AC_MSG_ERROR([FreeBSD Watchdog support requires the POSIX thread library (-lpthread)])
+    ])
+  ])
+])
 AC_SEARCH_LIBS([pthread_sigmask], [pthread], [
   AC_CHECK_DECL([pthread_sigmask], [
     AC_DEFINE([PPL_HAVE_PTHREAD_SIGMASK], [1],

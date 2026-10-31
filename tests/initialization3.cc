@@ -739,6 +739,13 @@ failed_entry_preserves_caller_signal() {
   if (pthread_sigmask(SIG_BLOCK, &one_signal, &old_mask) != 0) {
     return false;
   }
+  sigset_t current_mask;
+  sigemptyset(&current_mask);
+  if (pthread_sigmask(SIG_SETMASK, nullptr, &current_mask) != 0 ||
+      sigismember(&current_mask, timer_signal) != 1) {
+    std::fprintf(stderr, "FAIL: signal mask did not block the timer signal\n");
+    return false;
+  }
   struct itimerval old_timer;
   struct itimerval timer = {};
   timer.it_value.tv_sec = 3600;
