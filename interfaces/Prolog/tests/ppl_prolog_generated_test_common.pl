@@ -190,8 +190,23 @@ ppl_relation_test_data_for_domain(Class, Test, Kind, R, Expected) :-
    (Represented_Test == fractional_bounded_interval_or_shifted_lattice,
     Kind == generator, ppl_test_base_class(Class, ppl_Grid)
    -> make_vars(1, [A]), R = point(5*A, 2), Expected = []
-   ;  ppl_relation_test_data(Represented_Test, Kind, R, Expected)
+   ;  ppl_relation_test_data(Represented_Test, Kind, R, Flags),
+      ppl_relation_flags_for_domain(Class, Flags, Expected)
    ).
+
+% Product descriptors report component-proven inclusion/disjointness/saturation,
+% but do not infer strict intersection (PPL-SPEC-001445).
+ppl_relation_flags_for_domain(Class, Flags, Expected) :-
+   ((atom_concat(ppl_Constraints_Product_, _, Class)
+     ; atom_concat(ppl_Shape_Preserving_Product_, _, Class))
+   -> ppl_remove_strict_intersection(Flags, Expected)
+   ;  Expected = Flags).
+
+ppl_remove_strict_intersection([], []).
+ppl_remove_strict_intersection([strictly_intersects|Flags], Expected) :-
+   !, ppl_remove_strict_intersection(Flags, Expected).
+ppl_remove_strict_intersection([Flag|Flags], [Flag|Expected]) :-
+   ppl_remove_strict_intersection(Flags, Expected).
 
 % Optimization expectations describe the represented object.
 ppl_maxmin_test_data_for_domain(Class, Test, Topology, Constrainer, Operation,

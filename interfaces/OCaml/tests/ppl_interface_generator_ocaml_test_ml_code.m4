@@ -52,7 +52,7 @@ m4_define(`m4_ocaml_fixture_helpers', `
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension_code', `
-let () =
+let () = run_case (fun () ->
   List.iter (fun dimension ->
     List.iter (fun element ->
       let domain = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension dimension element in
@@ -63,57 +63,72 @@ let () =
       check (name ^ ": validity") (ppl_@CLASS@_OK domain)
     ) [Empty; Universe]
   ) [0; 1; 3]
-;;
+);;
 ')
 
-m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_code',
-`
-print_string_if_noisy "testing ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@: " ;;
-let ps
-  = ppl_new_@FRIEND@_from_space_dimension 3 Universe;;
-let ps1
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@(ps);;
-check "ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@"
-  (ppl_@A_FRIEND@_OK ps & ppl_@CLASS@_OK ps1);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@" in
+  List.iter (fun element ->
+    let source = ppl_new_@FRIEND@_from_space_dimension 2 element in
+    ppl_@A_FRIEND@_refine_with_constraints source
+      [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4];
+    let expected = if element = Empty
+      then ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty
+      else make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4] in
+    check_domain name expected (ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@ source);
+    check_bool (name ^ ": source preserved") (element = Empty)
+      (ppl_@A_FRIEND@_is_empty source);
+    check (name ^ ": source dimension") (ppl_@A_FRIEND@_space_dimension source = 2);
+    let source_expected = ppl_new_@FRIEND@_from_space_dimension 2 element in
+    ppl_@A_FRIEND@_refine_with_constraints source_expected
+      [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4];
+    check (name ^ ": source geometry preserved")
+      (ppl_@A_FRIEND@_equals_@A_FRIEND@ source source_expected)
+  ) [Universe; Empty]
+);;
 ')
 
-m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code',
-`
-print_string_if_noisy
-  "testing ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity: " ;;
-print_string_if_noisy "\n";;
-let ps
-  = ppl_new_@FRIEND@_from_space_dimension 3 Universe;;
-let ps_pc
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity ps Polynomial_Complexity ;;
-check "ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity with Polynomial_Complexity"
-  (ppl_@A_FRIEND@_OK ps & ppl_@CLASS@_OK ps_pc);;
-print_string_if_noisy "\n";;
-let ps_sc
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity ps Simplex_Complexity ;;
-check "ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity with Simplex_Complexity"
-  (ppl_@A_FRIEND@_OK ps & ppl_@CLASS@_OK ps_sc);;
-print_string_if_noisy "\n";;
-let ps_ac
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity ps Any_Complexity ;;
-check "ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity with Any_Complexity"
-  (ppl_@A_FRIEND@_OK ps & ppl_@CLASS@_OK ps_ac);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity" in
+  List.iter (fun element ->
+    let source = ppl_new_@FRIEND@_from_space_dimension 2 element in
+    ppl_@A_FRIEND@_refine_with_constraints source
+      [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4];
+    let expected = if element = Empty
+      then ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty
+      else make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4] in
+    List.iter (fun complexity ->
+      check_domain name expected (ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity source complexity)
+    ) [Polynomial_Complexity; Simplex_Complexity; Any_Complexity];
+    check_bool (name ^ ": source preserved") (element = Empty)
+      (ppl_@A_FRIEND@_is_empty source);
+    check (name ^ ": source dimension") (ppl_@A_FRIEND@_space_dimension source = 2);
+    let source_expected = ppl_new_@FRIEND@_from_space_dimension 2 element in
+    ppl_@A_FRIEND@_refine_with_constraints source_expected
+      [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4];
+    check (name ^ ": source geometry preserved")
+      (ppl_@A_FRIEND@_equals_@A_FRIEND@ source source_expected)
+  ) [Universe; Empty]
+);;
 ')
 
-m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
-`
-print_string_if_noisy "testing ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s: " ;;
-let @!TOPOLOGY@@!CLASS@
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s(@BUILD_REPRESENT@s1);;
-check "ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s"
-  (ppl_@CLASS@_OK @!TOPOLOGY@@!CLASS@);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s" in
+  let actual = ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s
+    m4_ocaml_@BUILD_REPRESENT@_point_system in
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2;
+                             v1 =/ linear_expression_of_int 4]) actual
+);;
 ')
 
 m4_define(`ppl_@CLASS@_@UB_EXACT@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_@UB_EXACT@" in
   let left = point 2 and right = make 1 [] in
@@ -131,11 +146,11 @@ m4_ocaml_fixture_helpers
   if powerset then ppl_@CLASS@_upper_bound_assign expected right;
   check_domain (name ^ ": separated geometry") expected left;
   check_domain (name ^ ": separated argument preserved") (point 3) right
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_swap_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_swap" in
   let left = point 2 and right = point 4 in
@@ -144,11 +159,11 @@ m4_ocaml_fixture_helpers
   check_domain (name ^ ": second result") (point 2) right;
   ppl_@CLASS@_swap left left;
   check_domain (name ^ ": self swap") (point 4) left
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_@DIMENSION@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_@DIMENSION@" in
   let empty = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 3 Empty in
@@ -163,11 +178,11 @@ m4_ocaml_fixture_helpers
     check (name ^ ": validity") (ppl_@CLASS@_OK domain)
   ) [(empty, 0); (universe, 3); (plane, 2); (singleton, 0)];
   check (name ^ ": zero dimension") (ppl_@CLASS@_@DIMENSION@ (make 0 []) = 0)
-;;
+);;
 ')
 
 m4_define(`m4_ocaml_relation_constraint_test', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_relation_with_constraint" in
   let case = ref 0 in
@@ -184,11 +199,11 @@ m4_ocaml_fixture_helpers
   (* Products retain only the component-proven inclusion/disjointness flags. *)
   test (make 1 []) (v0 >=/ linear_expression_of_int 2)
     (if has_fragment "@CLASS@" "Product_" then [] else [Strictly_Intersects])
-;;
+);;
 ')
 
 m4_define(`m4_ocaml_relation_congruence_test', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_relation_with_congruence" in
   let case = ref 0 in
@@ -207,11 +222,11 @@ m4_ocaml_fixture_helpers
   test (point 3) (v0, linear_expression_of_int 0, Z.of_int 2) [Is_Disjoint];
   test (make 1 []) (v0, linear_expression_of_int 0, Z.of_int 2)
     (if has_fragment "@CLASS@" "Product_" then [] else [Strictly_Intersects])
-;;
+);;
 ')
 
 m4_define(`m4_ocaml_relation_generator_test', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_relation_with_generator" in
   let case = ref 0 in
@@ -228,11 +243,11 @@ m4_ocaml_fixture_helpers
   test p (Ray v0) [];
   test p (Line v1) [Subsumes];
   test p (Line v0) []
-;;
+);;
 ')
 
 m4_define(`m4_ocaml_relation_grid_generator_test', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_relation_with_grid_generator" in
   let case = ref 0 in
@@ -249,27 +264,28 @@ m4_ocaml_fixture_helpers
   test p (Grid_Line v0) [];
   test p (Grid_Parameter (v1, Z.of_int 1)) [Subsumes];
   test p (Grid_Parameter (v0, Z.of_int 1)) []
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_relation_with_@RELATION_REPRESENT@_code', `
 m4_ocaml_relation_@RELATION_REPRESENT@_test
 ')
 
-m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_get_@CLASS_REPRESENT@s: ";;
-let @CLASS_REPRESENT@s = ppl_@CLASS@_get_@CLASS_REPRESENT@s
-  @!TOPOLOGY@@!CLASS@01;;
-check "ppl_@CLASS@_get_@CLASS_REPRESENT@s"
-  (ppl_@CLASS@_OK @!TOPOLOGY@@!CLASS@01);;
-print_string_if_noisy "\n";;
-List.iter print_@CLASS_REPRESENT@ @CLASS_REPRESENT@s;;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_get_@CLASS_REPRESENT@s" in
+  let domain = make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4] in
+  let before = copy domain in
+  let system = ppl_@CLASS@_get_@CLASS_REPRESENT@s domain in
+  let reconstructed = ppl_new_@TOPOLOGY@@CLASS@_from_@CLASS_REPRESENT@s system in
+  check_domain (name ^ ": reconstructed geometry") before reconstructed;
+  check_domain (name ^ ": input preserved") before domain
+);;
 ')
 
 m4_define(`ppl_@CLASS@_@HAS_PROPERTY@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_@HAS_PROPERTY@" in
   let empty = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty in
@@ -298,22 +314,15 @@ m4_ocaml_fixture_helpers
                                 v0 </ linear_expression_of_int 1] in
     check_bool (name ^ ": open interval") false (ppl_@CLASS@_@HAS_PROPERTY@ open_interval)
   )
-;;
+);;
 ')
 
-m4_define(`ppl_@CLASS@_@SIMPLIFY@_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_@SIMPLIFY@: ";;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let u = ppl_@CLASS@_@SIMPLIFY@ copy01;;
-check "ppl_@CLASS@_@SIMPLIFY@"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_@SIMPLIFY@_code', `
+m4_ocaml_@SIMPLIFY@_test
 ')
 
 m4_define(`ppl_@CLASS@_bounds_from_@ABOVEBELOW@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_bounds_from_@ABOVEBELOW@" in
   let test expected domain expression =
@@ -334,11 +343,11 @@ m4_ocaml_fixture_helpers
     test from_above lower (Unary_Minus v0);
     test (not from_above) upper (Unary_Minus v0)
   )
-;;
+);;
 ')
 
 m4_define(`m4_ocaml_optimization_test', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_@MAXMIN@$2" in
   let maximize = "@MAXMIN@" = "maximize" in
@@ -382,7 +391,7 @@ $3
                                 v0 </ linear_expression_of_int 4] in
     test open_interval expression (Q.from_int (if maximize then 13 else 4)) false
   )
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_@MAXMIN@_code', `
@@ -409,7 +418,7 @@ m4_ocaml_optimization_test(`, witness', `_with_point', `    let (expression_at_p
 ')
 
 m4_define(`ppl_@CLASS@_@COMPARISON@_@CLASS@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_@COMPARISON@_@CLASS@" in
   let universe = make 1 [] and p = point 2 and q = point 4 in
@@ -432,11 +441,11 @@ m4_ocaml_fixture_helpers
     check_domain (name ^ ": left preserved") before_left left;
     check_domain (name ^ ": right preserved") before_right right
   ) expected [(universe,p); (p,universe); (p,copy p); (p,q); (p,empty); (empty,empty)]
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_equals_@CLASS@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_equals_@CLASS@" in
   let p = point 2 and q = point 4 in
@@ -446,7 +455,7 @@ m4_ocaml_fixture_helpers
   check_bool (name ^ ": point and universe") false (equal p (make 1 []));
   check_domain (name ^ ": first preserved") before_p p;
   check_domain (name ^ ": second preserved") before_q q
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_OK_code',
@@ -458,84 +467,77 @@ check "ppl_@CLASS@_OK"
 print_string_if_noisy "\n";;
 ')
 
-m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_add_@CLASS_REPRESENT@: " ;;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let u = ppl_@CLASS@_add_@CLASS_REPRESENT@ copy01 @CLASS_REPRESENT@1;;
-check "ppl_@CLASS@_add_@CLASS_REPRESENT@"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code', `
+m4_ocaml_add_@CLASS_REPRESENT@_test
 ')
 
-m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_add_@CLASS_REPRESENT@s: " ;;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let u = ppl_@CLASS@_add_@CLASS_REPRESENT@s copy01 @CLASS_REPRESENT@s1;;
-check "ppl_@CLASS@_add_@CLASS_REPRESENT@s"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code', `
+m4_ocaml_add_@CLASS_REPRESENT@s_test
 ')
 
-m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@_code',
-`
-print_string_if_noisy
-  "testing ppl_@CLASS@_refine_with_@REFINE_REPRESENT@: " ;;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let u = ppl_@CLASS@_refine_with_@REFINE_REPRESENT@
-  copy01 @REFINE_REPRESENT@01;;
-check "ppl_@CLASS@_refine_with_@REFINE_REPRESENT@"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@_code', `
+m4_ocaml_refine_with_@REFINE_REPRESENT@_test
 ')
 
-m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s_code',
-`
-print_string_if_noisy
-  "testing ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s: " ;;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let u = ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s
-  copy01 @REFINE_REPRESENT@s01;;
-check "ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s_code', `
+m4_ocaml_refine_with_@REFINE_REPRESENT@s_test
 ')
 
-m4_define(`ppl_@CLASS@_@BINOP@_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_@BINOP@: " ;;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let copy02
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let u = ppl_@CLASS@_@BINOP@ copy01 copy02;;
-check "ppl_@CLASS@_@BINOP@"
-  (u = () & ppl_@CLASS@_OK copy01 & ppl_@CLASS@_OK copy02);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_@BINOP@_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_@BINOP@" in
+  let operation = "@BINOP@" in
+  let left = point 2 in
+  let right = if operation = "upper_bound_assign" || operation = "poly_hull_assign"
+    then make 1 [] else if operation = "time_elapse_assign" then point 1
+    else point 4 in
+  let before_right = copy right in
+  ppl_@CLASS@_@BINOP@ left right;
+  let expected = match operation with
+    | "intersection_assign" -> ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty
+    | "upper_bound_assign" | "poly_hull_assign" -> make 1 []
+    | "difference_assign" | "poly_difference_assign" -> point 2
+    | "concatenate_assign" -> make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]
+    | "time_elapse_assign" -> make 1 [v0 >=/ linear_expression_of_int 2]
+    | _ -> failwith (name ^ ": missing operation oracle") in
+  if operation = "time_elapse_assign" then
+    ppl_@CLASS@_refine_with_congruences expected [(v0, linear_expression_of_int 0, Z.of_int 1)];
+  check_domain name expected left;
+  check_domain (name ^ ": argument preserved") before_right right;
+  if operation = "difference_assign" || operation = "poly_difference_assign" then (
+    let same = point 2 in
+    ppl_@CLASS@_@BINOP@ same (point 2);
+    check_domain (name ^ ": removed singleton")
+      (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty) same
+  )
+);;
 ')
 
-m4_define(`ppl_@CLASS@_simplify_using_context_assign_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_simplify_using_context_assign: " ;;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let copy02
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let b = ppl_@CLASS@_simplify_using_context_assign copy01 copy02;;
-check "ppl_@CLASS@_simplify_using_context_assign"
-  (ppl_@CLASS@_OK copy01 & ppl_@CLASS@_OK copy02);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_simplify_using_context_assign_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_simplify_using_context_assign" in
+  List.iter (fun overlapping ->
+    let domain = point 2 in
+    let context = point (if overlapping then 2 else 4) in
+    let before_context = copy context in
+    let answer = ppl_@CLASS@_simplify_using_context_assign domain context in
+    check_bool (name ^ ": intersection status") overlapping answer;
+    let intersection = copy domain in
+    ppl_@CLASS@_intersection_assign intersection context;
+    let expected = if overlapping then point 2
+      else ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty in
+    check_domain (name ^ ": contextual equivalence") expected intersection;
+    check_domain (name ^ ": context preserved") before_context context
+  ) [true; false]
+);;
 ')
 
 dnl These positive integral fixtures make forward and inverse evaluations exact
 dnl even with native unsigned interval endpoints.
 m4_define(`ppl_@CLASS@_@AFFIMAGE@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_@AFFIMAGE@" in
   let preimage = "@AFFIMAGE@" = "affine_preimage" in
@@ -546,11 +548,11 @@ m4_ocaml_fixture_helpers
   check_domain name
     (make 2 [v0 =/ linear_expression_of_int (if preimage then 2 else 6);
              v1 =/ linear_expression_of_int 4]) domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_bounded_@AFFIMAGE@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_bounded_@AFFIMAGE@" in
   let preimage = "@AFFIMAGE@" = "affine_preimage" in
@@ -563,11 +565,11 @@ m4_ocaml_fixture_helpers
     else (v0 >=/ linear_expression_of_int (if preimage then 1 else 4))
          :: (v0 <=/ linear_expression_of_int (if preimage then 2 else 8)) :: constraints in
   check_domain name (make 2 constraints) domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_generalized_@AFFIMAGE@" in
   let preimage = "@AFFIMAGE@" = "affine_preimage" in
@@ -578,11 +580,11 @@ m4_ocaml_fixture_helpers
   check_domain name
     (make 2 [v0 =/ linear_expression_of_int (if preimage then 2 else 6);
              v1 =/ linear_expression_of_int 4]) domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs" in
   let preimage = "@AFFIMAGE@" = "affine_preimage" in
@@ -602,11 +604,11 @@ m4_ocaml_fixture_helpers
     check_domain (name ^ ": inconsistent postcondition")
       (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 3 Empty) impossible
   )
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence" in
   let preimage = "@AFFIMAGE@" = "affine_preimage" in
@@ -620,11 +622,11 @@ m4_ocaml_fixture_helpers
     else (v0, linear_expression_of_int 5, Z.of_int 3) in
   ppl_@CLASS@_refine_with_congruences expected [congruence];
   check_domain name expected domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence" in
   let preimage = "@AFFIMAGE@" = "affine_preimage" in
@@ -644,11 +646,11 @@ m4_ocaml_fixture_helpers
     check_domain (name ^ ": inconsistent modular postcondition")
       (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 3 Empty) impossible
   )
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@" in
   let domain = point 2 in
@@ -658,11 +660,11 @@ m4_ocaml_fixture_helpers
     (v1 =/ linear_expression_of_int 0) :: (v2 =/ linear_expression_of_int 0) :: constraints in
   check_domain name (make 3 constraints) domain;
   check (name ^ ": dimension") (ppl_@CLASS@_space_dimension domain = 3)
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_remove_space_dimensions_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_remove_space_dimensions" in
   let domain = make 3 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4; v2 =/ linear_expression_of_int 6] in
@@ -671,11 +673,11 @@ m4_ocaml_fixture_helpers
   ppl_@CLASS@_remove_space_dimensions domain [0; 2];
   check_domain name (point 4) domain;
   check (name ^ ": dimension") (ppl_@CLASS@_space_dimension domain = 1)
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_remove_higher_space_dimensions_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_remove_higher_space_dimensions" in
   let domain = make 3 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4; v2 =/ linear_expression_of_int 6] in
@@ -683,22 +685,22 @@ m4_ocaml_fixture_helpers
   check_domain name (point 2) domain;
   ppl_@CLASS@_remove_higher_space_dimensions domain 0;
   check_domain (name ^ ": all dimensions removed") (make 0 []) domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_expand_space_dimension_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_expand_space_dimension" in
   let domain = make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4] in
   ppl_@CLASS@_expand_space_dimension domain 0 2;
   check_domain name (make 4 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4;
                              v2 =/ linear_expression_of_int 2; Variable 3 =/ linear_expression_of_int 2]) domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_fold_space_dimensions_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_fold_space_dimensions" in
   let domain = make 3 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4; v2 =/ linear_expression_of_int 6] in
@@ -708,11 +710,11 @@ m4_ocaml_fixture_helpers
   (* Grid components retain the period generated by the three even values. *)
   ppl_@CLASS@_refine_with_congruences expected [(v0, linear_expression_of_int 0, Z.of_int 2)];
   check_domain name expected domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_map_space_dimensions_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_map_space_dimensions" in
   let domain = make 3 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4; v2 =/ linear_expression_of_int 6] in
@@ -725,11 +727,11 @@ m4_ocaml_fixture_helpers
     (make 2 [v0 =/ linear_expression_of_int 6; v1 =/ linear_expression_of_int 4]) domain;
   ppl_@CLASS@_map_space_dimensions domain [];
   check_domain (name ^ ": empty codomain") (make 0 []) domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_constrains_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_constrains" in
   let domain = make 2 [v0 =/ linear_expression_of_int 2] in
@@ -742,22 +744,22 @@ m4_ocaml_fixture_helpers
     (make 2 [v1 =/ linear_expression_of_int 2]) domain;
   check_bool (name ^ ": permuted free coordinate") false (ppl_@CLASS@_constrains domain 0);
   check_bool (name ^ ": permuted fixed coordinate") true (ppl_@CLASS@_constrains domain 1)
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_unconstrain_space_dimension_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_unconstrain_space_dimension" in
   let domain = make 3 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4; v2 =/ linear_expression_of_int 6] in
   ppl_@CLASS@_unconstrain_space_dimension domain 1;
   check_domain name (make 3 [v0 =/ linear_expression_of_int 2;
                              v2 =/ linear_expression_of_int 6]) domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_unconstrain_space_dimensions" in
   let domain = make 3 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4; v2 =/ linear_expression_of_int 6] in
@@ -765,25 +767,25 @@ m4_ocaml_fixture_helpers
   check_domain (name ^ ": empty selection") (make 3 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4; v2 =/ linear_expression_of_int 6]) domain;
   ppl_@CLASS@_unconstrain_space_dimensions domain [0; 2];
   check_domain name (make 3 [v1 =/ linear_expression_of_int 4]) domain
-;;
+);;
 ')
 
-m4_define(`ppl_@CLASS@_@MEMBYTES@_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_@MEMBYTES@: " ;;
-let mb
-  =  ppl_@CLASS@_@MEMBYTES@ @!TOPOLOGY@@!CLASS@01;;
-check "ppl_@CLASS@_@MEMBYTES@"
-  (ppl_@CLASS@_OK @!TOPOLOGY@@!CLASS@01);;
-print_string_if_noisy "\n";;
-print_string_if_noisy "@MEMBYTES@: ";;
-print_int_if_noisy mb;;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_@MEMBYTES@_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_@MEMBYTES@" in
+  let domain = point 2 in
+  let before = copy domain in
+  let external_bytes = ppl_@CLASS@_external_memory_in_bytes domain in
+  let total_bytes = ppl_@CLASS@_total_memory_in_bytes domain in
+  check name (external_bytes >= 0 && total_bytes > 0 && total_bytes >= external_bytes);
+  check_domain (name ^ ": input preserved") before domain
+);;
 ')
 
 dnl Test widening geometry independently of the shared three-dimensional fixtures.
 m4_define(`m4_ocaml_widening_test', `
-let () =
+let () = run_case (fun () ->
   let name = "ppl_@CLASS@_$1" in
   let make system =
     let domain = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Universe in
@@ -822,7 +824,7 @@ let () =
     (remaining = 2 && equal delayed expected && ppl_@CLASS@_OK delayed);
   check (name ^ ": previous operand preserved")
     (equal previous previous_copy && ppl_@CLASS@_OK previous)
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
@@ -841,7 +843,7 @@ m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens_code', `
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens_code', `')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code', `
-let () =
+let () = run_case (fun () ->
   let name = "ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign" in
   let make system =
     let domain = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Universe in
@@ -860,33 +862,49 @@ let () =
     (equal lower expected && ppl_@CLASS@_OK lower);
   check (name ^ ": upper operand preserved")
     (equal upper expected && ppl_@CLASS@_OK upper)
-;;
+);;
 ')
 
-m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign: ";;
-let copy01
-  = ppl_new_@CLASS@_from_@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let copy03
-  = ppl_new_@CLASS@_from_@CLASS@(@!CLASS@03);;
-let u = ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign copy01 copy03 ;;
-check "ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign" in
+  let grid = "@CONSTRAINER@" = "congruence" in
+  let current = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 10] in
+  let previous = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 9] in
+  if grid then (
+    ppl_@CLASS@_refine_with_congruences current [(v0, linear_expression_of_int 0, Z.of_int 1)];
+    ppl_@CLASS@_refine_with_congruences previous [(v0, linear_expression_of_int 0, Z.of_int 4)]
+  );
+  let before = copy current and before_previous = copy previous in
+  check (name ^ ": ascending inputs") (ppl_@CLASS@_contains_@CLASS@ current previous && not (equal current previous));
+  ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign current previous;
+  let expected = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 0] in
+  check_bool (name ^ ": widening contains current") true (ppl_@CLASS@_contains_@CLASS@ current before);
+  check_bool (name ^ ": widened geometry") true (ppl_@CLASS@_geometrically_equals_@CLASS@ current expected);
+  check_domain (name ^ ": previous preserved") before_previous previous
+);;
 ')
 
-m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign: ";;
-let copy01
-  = ppl_new_@CLASS@_from_@CLASS@(@!CLASS@01);;
-let copy03
-  = ppl_new_@CLASS@_from_@CLASS@(@!CLASS@03);;
-let u = ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign copy01 copy03 2;;
-check "ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign" in
+  let grid = "@CONSTRAINER@" = "congruence" in
+  let current = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 10] in
+  let previous = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 9] in
+  if grid then (
+    ppl_@CLASS@_refine_with_congruences current [(v0, linear_expression_of_int 0, Z.of_int 1)];
+    ppl_@CLASS@_refine_with_congruences previous [(v0, linear_expression_of_int 0, Z.of_int 4)]
+  );
+  let before = copy current and before_previous = copy previous in
+  check (name ^ ": ascending inputs") (ppl_@CLASS@_contains_@CLASS@ current previous && not (equal current previous));
+  ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign current previous 1;
+  let expected = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 0] in
+  check_bool (name ^ ": widening contains current") true (ppl_@CLASS@_contains_@CLASS@ current before);
+  check_bool (name ^ ": widened geometry") true (ppl_@CLASS@_geometrically_equals_@CLASS@ current expected);
+  check_domain (name ^ ": previous preserved") before_previous previous
+);;
 ')
 
 m4_define(`m4_ocaml_powerset_fixture_helpers', `
@@ -905,7 +923,7 @@ m4_ocaml_fixture_helpers
 ')
 
 m4_define(`ppl_@CLASS@_@BEGINEND@_iterator_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_@CLASS@_@BEGINEND@_iterator" in
   let domain = make_set [0; 2; 4] in
@@ -920,11 +938,11 @@ m4_ocaml_powerset_fixture_helpers
   check_bool (name ^ ": empty range") true
     (same (ppl_@CLASS@_begin_iterator empty) (ppl_@CLASS@_end_iterator empty));
   check_set (name ^ ": input preserved") [0; 2; 4] domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_iterator_equals_iterator_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_@CLASS@_iterator_equals_iterator" in
   let domain = make_set [0; 2; 4] in
@@ -935,11 +953,11 @@ m4_ocaml_powerset_fixture_helpers
   check_bool (name ^ ": different positions") false
     (ppl_@CLASS@_iterator_equals_iterator first (ppl_@CLASS@_end_iterator domain));
   check_set (name ^ ": input preserved") [0; 2; 4] domain
-;;
+);;
 ')
 
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_new_@CLASS@_iterator_from_iterator" in
   let domain = make_set [0; 2; 4] in
@@ -953,11 +971,11 @@ m4_ocaml_powerset_fixture_helpers
   check_bool (name ^ ": source cursor preserved") true
     (ppl_@CLASS@_iterator_equals_iterator first (ppl_@CLASS@_begin_iterator domain));
   check_set (name ^ ": input preserved") [0; 2; 4] domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_@INCDEC@_iterator_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_@CLASS@_@INCDEC@_iterator" in
   let domain = make_set [0; 2; 4] in
@@ -975,11 +993,11 @@ m4_ocaml_powerset_fixture_helpers
       (ppl_@CLASS@_iterator_equals_iterator cursor boundary)
   done;
   check_set (name ^ ": input preserved") [0; 2; 4] domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_add_disjunct_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_@CLASS@_add_disjunct" in
   let domain = make_set [] in
@@ -989,11 +1007,11 @@ m4_ocaml_powerset_fixture_helpers
   check_set (name ^ ": inserted geometry") [4] domain;
   ppl_@DISJUNCT@_affine_image disjunct 0 (linear_expression_of_int 6) (Z.of_int 1);
   check_set (name ^ ": independent disjunct copy") [4] domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_get_disjunct_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_@CLASS@_get_disjunct" in
   let body_point n =
@@ -1031,21 +1049,21 @@ m4_ocaml_powerset_fixture_helpers
   check_set (name ^ ": partial range survivors") [List.nth ordered 0; List.nth ordered 2] domain;
   ppl_@CLASS@_drop_disjunct domain (ppl_@CLASS@_begin_iterator domain);
   check_set (name ^ ": single deletion survivor") [List.nth ordered 2] domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_drop_disjunct_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_@CLASS@_drop_disjunct" in
   let domain = make_set [4] in
   ppl_@CLASS@_drop_disjunct domain (ppl_@CLASS@_begin_iterator domain);
   check_set (name ^ ": singleton removed") [] domain
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_drop_disjuncts_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_@CLASS@_drop_disjuncts" in
   let domain = make_set [0; 2; 4] in
@@ -1062,19 +1080,23 @@ m4_ocaml_powerset_fixture_helpers
   ppl_@CLASS@_drop_disjuncts domain
     (ppl_@CLASS@_begin_iterator domain) (ppl_@CLASS@_end_iterator domain);
   check_set (name ^ ": nonempty range removed") [] domain
-;;
+);;
 ')
 
-m4_define(`ppl_@CLASS@_ascii_dump_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_ascii_dump: " ;;
-print_string_if_noisy (ppl_@CLASS@_ascii_dump @!TOPOLOGY@@!CLASS@01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_ascii_dump_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_ascii_dump" in
+  let domain = point 2 in
+  let before = copy domain in
+  check name (String.length (ppl_@CLASS@_ascii_dump domain) > 0);
+  check_domain (name ^ ": input preserved") before domain
+);;
 ')
 
 dnl Retain the partition pattern in the body for result-interface selection.
 m4_define(`ppl_@CLASS@_linear_@PARTITION@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_linear_@PARTITION@" in
   let interval lo hi = make 1
@@ -1116,11 +1138,11 @@ m4_ocaml_fixture_helpers
   test (interval 0 4) (interval 0 4) (interval 0 4) [];
   test (interval 0 4) (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty)
     (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty) []
-;;
+);;
 ')
 
 m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code', `
-let () =
+let () = run_case (fun () ->
 m4_ocaml_fixture_helpers
   let name = "ppl_@CLASS@_approximate_@PARTITION@" in
   let lattice residue modulus = [(v0, linear_expression_of_int residue, Z.of_int modulus)] in
@@ -1162,80 +1184,493 @@ m4_ocaml_fixture_helpers
   test (grid (lattice 0 1)) (grid (lattice 0 1)) (grid (lattice 0 1)) [] true;
   test (grid (lattice 0 1)) (ppl_new_@CLASS@_from_space_dimension 1 Empty)
     (ppl_new_@CLASS@_from_space_dimension 1 Empty) [] true
-;;
+);;
 ')
 
-m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_drop_some_non_integer_points: ";;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let u = ppl_@CLASS@_drop_some_non_integer_points copy01 Any_Complexity ;;
-check "ppl_@CLASS@_drop_some_non_integer_points"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_drop_some_non_integer_points" in
+  let domain = point 2 in
+  ppl_@CLASS@_drop_some_non_integer_points domain Any_Complexity;
+  check_domain (name ^ ": integral singleton") (point 2) domain;
+  if test_exact_halves "@CLASS@" then (
+    let half = make 2 [(Z.of_int 2) */ v0 =/ linear_expression_of_int 1;
+                       v1 =/ linear_expression_of_int 4] in
+    ppl_@CLASS@_drop_some_non_integer_points half Any_Complexity;
+    check_domain (name ^ ": nonintegral singleton removed")
+      (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty) half
+  )
+);;
 ')
 
-m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_drop_some_non_integer_points: ";;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let dimensions_integer = [1];;
-let u = ppl_@CLASS@_drop_some_non_integer_points_2 copy01 dimensions_integer Any_Complexity ;;
-check "ppl_@CLASS@_drop_some_non_integer_points_2"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_drop_some_non_integer_points_2" in
+  let domain = point 2 in
+  ppl_@CLASS@_drop_some_non_integer_points_2 domain [0] Any_Complexity;
+  check_domain (name ^ ": integral singleton") (point 2) domain;
+  if test_exact_halves "@CLASS@" then (
+    let half = make 2 [(Z.of_int 2) */ v0 =/ linear_expression_of_int 1;
+                       v1 =/ linear_expression_of_int 4] in
+    ppl_@CLASS@_drop_some_non_integer_points_2 half [0] Any_Complexity;
+    check_domain (name ^ ": nonintegral singleton removed")
+      (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty) half
+  )
+);;
 ')
 
-m4_define(`ppl_@CLASS@_wrap_assign_code',
-`
-print_string_if_noisy "testing ppl_@CLASS@_wrap_assign: ";;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let dimensions_integer = [1];;
-let u = ppl_@CLASS@_wrap_assign copy01 [] Bits_8 Unsigned Overflow_Wraps
-                                [] 0 1;;
-check "ppl_@CLASS@_wrap_assign"
-  (u = () & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_@CLASS@_wrap_assign_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_wrap_assign" in
+  let domain = make 2 [v0 =/ linear_expression_of_int 10; v1 =/ linear_expression_of_int 4] in
+  let before = copy domain in
+  ppl_@CLASS@_wrap_assign domain [] Bits_8 Unsigned Overflow_Wraps [] 16 1;
+  check_domain (name ^ ": empty selection") before domain;
+  ppl_@CLASS@_wrap_assign domain [0] Bits_8 Unsigned Overflow_Wraps [] 16 1;
+  check_domain (name ^ ": representable value preserved") before domain;
+  (* A nonzero wrap must change the selected coordinate and preserve its frame. *)
+  if test_exact_halves "@CLASS@" then (
+    let wrapped = make 2 [v0 =/ linear_expression_of_int 258; v1 =/ linear_expression_of_int 4] in
+    ppl_@CLASS@_wrap_assign wrapped [0] Bits_8 Unsigned Overflow_Wraps [] 16 1;
+    check_domain (name ^ ": wrapped coordinate and preserved frame")
+      (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) wrapped
+  )
+);;
 ')
 
-m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
-`
-print_string_if_noisy
-  "testing ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@: ";;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let univ
-  = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Universe;;
-let u = ppl_@CLASS@_concatenate_assign copy01 @!TOPOLOGY@@!CLASS@01;;
-let result1 = ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ univ;;
-let result2
-  = ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ copy01;;
-check "ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@"
-  (not result1 & not result2 & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@" in
+  List.iter (fun decreasing ->
+    let transition = make 2 [v0 =/ linear_expression_of_int (if decreasing then 1 else 2);
+                             v1 =/ linear_expression_of_int 2] in
+    let saved = copy transition in
+    check_bool name decreasing
+      (ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ transition);
+    check_domain (name ^ ": transition preserved") saved transition
+  ) [true; false]
+);;
 ')
 
-m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
-`
-print_string_if_noisy
-  "testing ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2: ";;
-let copy01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@01);;
-let copy02
-  = ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(@!TOPOLOGY@@!CLASS@02);;
-let u = ppl_@CLASS@_concatenate_assign copy02 @!TOPOLOGY@@!CLASS@02;;
-let result1
-  = ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 copy01 copy02;;
-let univ01
-  = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Universe;;
-let univ02
-  = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 4 Universe;;
-let result2
-  = ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 univ01 univ02;;
-check "ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2"
-  (not result1 & not result2 & ppl_@CLASS@_OK copy01);;
-print_string_if_noisy "\n";;
+m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2" in
+  List.iter (fun decreasing ->
+    let before = point 2 in
+    let transition = make 2 [v0 =/ linear_expression_of_int (if decreasing then 1 else 2)] in
+    let saved = copy transition in
+    check_bool name decreasing
+      (ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 before transition);
+    check_domain (name ^ ": transition preserved") saved transition;
+    check_domain (name ^ ": before preserved") (point 2) before
+  ) [true; false]
+);;
+')
+
+m4_define(`m4_ocaml_constraint_point_system', `
+[v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]
+')
+
+m4_define(`m4_ocaml_congruence_point_system', `
+[(v0, linear_expression_of_int 2, Z.of_int 0); (v1, linear_expression_of_int 4, Z.of_int 0)]
+')
+
+m4_define(`m4_ocaml_generator_point_system', `
+[Point ((Z.of_int 2) */ v0 +/ (Z.of_int 4) */ v1, Z.of_int 1)]
+')
+
+m4_define(`m4_ocaml_grid_generator_point_system', `
+[Grid_Point ((Z.of_int 2) */ v0 +/ (Z.of_int 4) */ v1, Z.of_int 1)]
+')
+
+m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s" in
+  let domain = make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4] in
+  let before = copy domain in
+  let system = ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s domain in
+  let reconstructed = ppl_new_@TOPOLOGY@@CLASS@_from_@CLASS_REPRESENT@s system in
+  check_domain (name ^ ": reconstructed geometry") before reconstructed;
+  check_domain (name ^ ": input preserved") before domain
+);;
+')
+
+m4_define(`m4_ocaml_add_constraint_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_add_constraint" in
+  let domain = make 2 [v1 =/ linear_expression_of_int 4] in
+  ppl_@CLASS@_add_constraint domain (v0 =/ linear_expression_of_int 2);
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_add_congruence_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_add_congruence" in
+  let domain = make 2 [v1 =/ linear_expression_of_int 4] in
+  ppl_@CLASS@_add_congruence domain ((v0, linear_expression_of_int 2, Z.of_int 0));
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_add_generator_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_add_generator" in
+  let domain = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty in
+  ppl_@CLASS@_add_generator domain (Point ((Z.of_int 2) */ v0 +/ (Z.of_int 4) */ v1, Z.of_int 1));
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_add_grid_generator_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_add_grid_generator" in
+  let domain = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty in
+  ppl_@CLASS@_add_grid_generator domain (Grid_Point ((Z.of_int 2) */ v0 +/ (Z.of_int 4) */ v1, Z.of_int 1));
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_add_constraints_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_add_constraints" in
+  let domain = make 2 [v1 =/ linear_expression_of_int 4] in
+  ppl_@CLASS@_add_constraints domain [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4];
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_add_congruences_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_add_congruences" in
+  let domain = make 2 [v1 =/ linear_expression_of_int 4] in
+  ppl_@CLASS@_add_congruences domain [(v0, linear_expression_of_int 2, Z.of_int 0); (v1, linear_expression_of_int 4, Z.of_int 0)];
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_add_generators_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_add_generators" in
+  let domain = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty in
+  ppl_@CLASS@_add_generators domain [Point ((Z.of_int 2) */ v0 +/ (Z.of_int 4) */ v1, Z.of_int 1)];
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_add_grid_generators_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_add_grid_generators" in
+  let domain = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty in
+  ppl_@CLASS@_add_grid_generators domain [Grid_Point ((Z.of_int 2) */ v0 +/ (Z.of_int 4) */ v1, Z.of_int 1)];
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_refine_with_constraint_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_refine_with_constraint" in
+  let domain = make 2 [v1 =/ linear_expression_of_int 4] in
+  ppl_@CLASS@_refine_with_constraint domain (v0 =/ linear_expression_of_int 2);
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_refine_with_congruence_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_refine_with_congruence" in
+  let domain = make 2 [v1 =/ linear_expression_of_int 4] in
+  ppl_@CLASS@_refine_with_congruence domain ((v0, linear_expression_of_int 2, Z.of_int 0));
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_refine_with_constraints_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_refine_with_constraints" in
+  let domain = make 2 [v1 =/ linear_expression_of_int 4] in
+  ppl_@CLASS@_refine_with_constraints domain [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4];
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`m4_ocaml_refine_with_congruences_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_refine_with_congruences" in
+  let domain = make 2 [v1 =/ linear_expression_of_int 4] in
+  ppl_@CLASS@_refine_with_congruences domain [(v0, linear_expression_of_int 2, Z.of_int 0); (v1, linear_expression_of_int 4, Z.of_int 0)];
+  check_domain name (make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) domain
+);;
+')
+
+m4_define(`ppl_@CLASS@_positive_time_elapse_assign_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_positive_time_elapse_assign" in
+  let domain = point 2 and rates = point 1 in
+  ppl_@CLASS@_positive_time_elapse_assign domain rates;
+  let bound = if "@TOPOLOGY@" = "NNC_" then v0 >/ linear_expression_of_int 2
+              else v0 >=/ linear_expression_of_int 2 in
+  check_domain name (make 1 [bound]) domain;
+  check_domain (name ^ ": rates preserved") (point 1) rates
+);;
+')
+
+m4_define(`ppl_@CLASS@_has_@UPPERLOWER@_bound_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_has_@UPPERLOWER@_bound" in
+  let domain = make 1 [v0 >=/ linear_expression_of_int 1; v0 <=/ linear_expression_of_int 4] in
+  let before = copy domain in
+  let (bounded, num, den, included) = ppl_@CLASS@_has_@UPPERLOWER@_bound domain 0 in
+  check_bool name true bounded;
+  check_rational name (Q.from_int (if "@UPPERLOWER@" = "upper" then 4 else 1)) num den;
+  check_bool (name ^ ": endpoint included") true included;
+  check_domain (name ^ ": input preserved") before domain;
+  let (bounded, _, _, _) = ppl_@CLASS@_has_@UPPERLOWER@_bound (make 1 []) 0 in
+  check_bool (name ^ ": unbounded coordinate") false bounded;
+  if test_strict_boundaries "@CLASS@" then (
+    let open_interval = make 1 [v0 >/ linear_expression_of_int 1; v0 </ linear_expression_of_int 4] in
+    let (bounded, num, den, included) = ppl_@CLASS@_has_@UPPERLOWER@_bound open_interval 0 in
+    check_bool (name ^ ": strict bound") true bounded;
+    check_rational name (Q.from_int (if "@UPPERLOWER@" = "upper" then 4 else 1)) num den;
+    check_bool (name ^ ": strict endpoint") false included
+  )
+);;
+')
+
+m4_define(`ppl_@CLASS@_frequency_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_frequency" in
+  let test domain expression frequency value =
+    let before = copy domain in
+    let (exists, fn, fd, vn, vd) = ppl_@CLASS@_frequency domain expression in
+    check_bool name true exists;
+    check_rational (name ^ ": frequency") (Q.from_int frequency) fn fd;
+    check_rational (name ^ ": value") (Q.from_int value) vn vd;
+    check_domain (name ^ ": input preserved") before domain in
+  test (point 2) ((Z.of_int 3) */ v0 +/ linear_expression_of_int 1) 0 7;
+  test (make 1 []) (linear_expression_of_int 7) 0 7;
+  let (exists, _, _, _, _) = ppl_@CLASS@_frequency (make 1 []) v0 in
+  check_bool (name ^ ": continuous expression") false exists;
+  let empty = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty in
+  let (exists, _, _, _, _) = ppl_@CLASS@_frequency empty v0 in
+  check_bool (name ^ ": empty expression") false exists;
+  if "@CONSTRAINER@" = "congruence" then (
+    let grid = make 1 [] in
+    ppl_@CLASS@_refine_with_congruences grid [(v0, linear_expression_of_int 0, Z.of_int 2)];
+    test grid ((Z.of_int 3) */ v0 +/ linear_expression_of_int 1) 6 1
+  )
+);;
+')
+
+m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@" in
+  List.iter (fun decreasing ->
+    let transition = make 2 [v0 =/ linear_expression_of_int (if decreasing then 1 else 2);
+                             v1 =/ linear_expression_of_int 2] in
+    let saved = copy transition in
+    let (exists, witness) = ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ transition in
+    check_bool name decreasing exists;
+    if exists then (
+      let (expression, divisor) = match witness with Point (e,d) -> (e,d)
+        | _ -> failwith (name ^ ": ranking witness must be a point") in
+      check (name ^ ": positive divisor") (Z.sgn divisor > 0);
+      let slope = Q.from_zs (homogeneous_coefficient 0 expression) divisor in
+      let constant = Q.from_zs (homogeneous_coefficient 1 expression) divisor in
+      check (name ^ ": decrease") (Q.cmp slope (Q.from_int 0) > 0);
+      if "@TERMINATION_ID@" = "MS" then (
+        check (name ^ ": unit decrease") (Q.cmp slope (Q.from_int 1) >= 0);
+        check (name ^ ": nonnegative before value")
+          (Q.cmp (Q.add (Q.mul (Q.from_int 2) slope) constant) (Q.from_int 0) >= 0)
+      )
+    );
+    check_domain (name ^ ": transition preserved") saved transition
+  ) [true; false]
+);;
+')
+
+m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@" in
+  let transition = make 2 [v0 =/ linear_expression_of_int 1; v1 =/ linear_expression_of_int 2] in
+  let saved = copy transition in
+  let result = ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@ transition in
+  let expected = if "@TERMINATION_ID@" = "MS"
+    then ppl_new_C_Polyhedron_from_space_dimension 2 Universe
+    else ppl_new_NNC_Polyhedron_from_space_dimension 2 Universe in
+  let constraints = if "@TERMINATION_ID@" = "MS"
+    then [v0 >=/ linear_expression_of_int 1; (Z.of_int 2) */ v0 +/ v1 >=/ linear_expression_of_int 0]
+    else [v0 >/ linear_expression_of_int 0] in
+  ppl_Polyhedron_refine_with_constraints expected constraints;
+  check name (ppl_Polyhedron_equals_Polyhedron result expected && ppl_Polyhedron_OK result);
+  check_domain (name ^ ": transition preserved") saved transition
+);;
+')
+
+m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@" in
+  let transition = make 2 [v0 =/ linear_expression_of_int 1; v1 =/ linear_expression_of_int 2] in
+  let saved = copy transition in
+  let (decreasing, bounded) = ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@ transition in
+  let expected constraints =
+    let p = ppl_new_C_Polyhedron_from_space_dimension 2 Universe in
+    ppl_Polyhedron_refine_with_constraints p constraints; p in
+  check (name ^ ": decreasing space")
+    (ppl_Polyhedron_equals_Polyhedron decreasing (expected [v0 >=/ linear_expression_of_int 1]));
+  check (name ^ ": bounded space")
+    (ppl_Polyhedron_equals_Polyhedron bounded
+      (expected [(Z.of_int 2) */ v0 +/ v1 >=/ linear_expression_of_int 0]));
+  check_domain (name ^ ": transition preserved") saved transition
+);;
+')
+
+m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2" in
+  List.iter (fun decreasing ->
+    let before = point 2 in
+    let transition = make 2 [v0 =/ linear_expression_of_int (if decreasing then 1 else 2)] in
+    let saved = copy transition in
+    let (exists, witness) = ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 before transition in
+    check_bool name decreasing exists;
+    if exists then (
+      let (expression, divisor) = match witness with Point (e,d) -> (e,d)
+        | _ -> failwith (name ^ ": ranking witness must be a point") in
+      check (name ^ ": positive divisor") (Z.sgn divisor > 0);
+      let slope = Q.from_zs (homogeneous_coefficient 0 expression) divisor in
+      let constant = Q.from_zs (homogeneous_coefficient 1 expression) divisor in
+      check (name ^ ": decrease") (Q.cmp slope (Q.from_int 0) > 0);
+      if "@TERMINATION_ID@" = "MS" then (
+        check (name ^ ": unit decrease") (Q.cmp slope (Q.from_int 1) >= 0);
+        check (name ^ ": nonnegative before value")
+          (Q.cmp (Q.add (Q.mul (Q.from_int 2) slope) constant) (Q.from_int 0) >= 0)
+      )
+    );
+    check_domain (name ^ ": transition preserved") saved transition;
+    check_domain (name ^ ": before preserved") (point 2) before
+  ) [true; false]
+);;
+')
+
+m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2" in
+  let before = point 2 in
+  let transition = make 2 [v0 =/ linear_expression_of_int 1] in
+  let saved = copy transition in
+  let result = ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2 before transition in
+  let expected = if "@TERMINATION_ID@" = "MS"
+    then ppl_new_C_Polyhedron_from_space_dimension 2 Universe
+    else ppl_new_NNC_Polyhedron_from_space_dimension 2 Universe in
+  let constraints = if "@TERMINATION_ID@" = "MS"
+    then [v0 >=/ linear_expression_of_int 1; (Z.of_int 2) */ v0 +/ v1 >=/ linear_expression_of_int 0]
+    else [v0 >/ linear_expression_of_int 0] in
+  ppl_Polyhedron_refine_with_constraints expected constraints;
+  check name (ppl_Polyhedron_equals_Polyhedron result expected && ppl_Polyhedron_OK result);
+  check_domain (name ^ ": transition preserved") saved transition;
+  check_domain (name ^ ": before preserved") (point 2) before
+);;
+')
+
+m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_code', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2" in
+  let before = point 2 in
+  let transition = make 2 [v0 =/ linear_expression_of_int 1] in
+  let saved = copy transition in
+  let (decreasing, bounded) = ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2 before transition in
+  let expected constraints =
+    let p = ppl_new_C_Polyhedron_from_space_dimension 2 Universe in
+    ppl_Polyhedron_refine_with_constraints p constraints; p in
+  check (name ^ ": decreasing space")
+    (ppl_Polyhedron_equals_Polyhedron decreasing (expected [v0 >=/ linear_expression_of_int 1]));
+  check (name ^ ": bounded space")
+    (ppl_Polyhedron_equals_Polyhedron bounded
+      (expected [(Z.of_int 2) */ v0 +/ v1 >=/ linear_expression_of_int 0]));
+  check_domain (name ^ ": transition preserved") saved transition;
+  check_domain (name ^ ": before preserved") (point 2) before
+);;
+')
+
+m4_define(`m4_ocaml_topological_closure_assign_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_topological_closure_assign" in
+  let domain = make 1 [] in
+  if ("@TOPOLOGY@" = "NNC_" || test_strict_boundaries "@CLASS@") then (
+    let open_interval = make 1 [v0 >/ linear_expression_of_int 1; v0 </ linear_expression_of_int 4] in
+    ppl_@CLASS@_topological_closure_assign open_interval;
+    check_domain (name ^ ": closed endpoints")
+      (make 1 [v0 >=/ linear_expression_of_int 1; v0 <=/ linear_expression_of_int 4]) open_interval
+  );
+  ppl_@CLASS@_topological_closure_assign domain;
+  check_domain (name ^ ": universe preserved") (make 1 []) domain;
+  let empty = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty in
+  ppl_@CLASS@_topological_closure_assign empty;
+  check_domain (name ^ ": empty preserved")
+    (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty) empty
+);;
+')
+
+m4_define(`m4_ocaml_omega_reduce_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_omega_reduce" in
+  let domain = point 2 in
+  ppl_@CLASS@_upper_bound_assign domain (point 4);
+  ppl_@CLASS@_affine_image domain 0 (linear_expression_of_int 6) (Z.of_int 1);
+  ppl_@CLASS@_omega_reduce domain;
+  check (name ^ ": redundant disjuncts removed") (ppl_@CLASS@_size domain = 1);
+  check_bool (name ^ ": geometry") true (ppl_@CLASS@_geometrically_equals_@CLASS@ domain (point 6))
+);;
+')
+
+m4_define(`m4_ocaml_pairwise_reduce_test', `
+let () = run_case (fun () ->
+m4_ocaml_fixture_helpers
+  let name = "ppl_@CLASS@_pairwise_reduce" in
+  let grid = "@CONSTRAINER@" = "congruence" in
+  let left = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 1; v0 <=/ linear_expression_of_int 2] in
+  let right = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 2; v0 <=/ linear_expression_of_int 4] in
+  if grid then (
+    ppl_@CLASS@_refine_with_congruences left [(v0, linear_expression_of_int 0, Z.of_int 2)];
+    ppl_@CLASS@_refine_with_congruences right [(v0, linear_expression_of_int 1, Z.of_int 2)]
+  );
+  let before_right = copy right in
+  ppl_@CLASS@_upper_bound_assign left right;
+  ppl_@CLASS@_pairwise_reduce left;
+  let expected = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 1; v0 <=/ linear_expression_of_int 4] in
+  if grid then ppl_@CLASS@_refine_with_congruences expected [(v0, linear_expression_of_int 0, Z.of_int 1)];
+  check (name ^ ": merged pair") (ppl_@CLASS@_size left = 1);
+  check_bool (name ^ ": exact union") true (ppl_@CLASS@_geometrically_equals_@CLASS@ left expected);
+  check_domain (name ^ ": right preserved") before_right right
+);;
 ')

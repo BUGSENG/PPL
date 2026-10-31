@@ -77,7 +77,7 @@ dnl Define code for all tests to check all methods, for m4_divert(2)
 dnl ==================================================================
 dnl Prefix extra code for each domain.
 m4_pushdef(`m4_pre_extra_class_code', `
-    public static boolean test_`'m4_interface_class$1`'() {
+    public static boolean test_`'m4_interface_class$1`'() throws Exception {
         globally_ok = true;
     try {
 
@@ -86,8 +86,8 @@ dnl Postfix extra code for each domain.
 m4_pushdef(`m4_post_extra_class_code', `dnl
 }
 catch (parma_polyhedra_library.Overflow_Error_Exception e) {
-    System.out.println("Overflow exception caught:");
-    System.out.println(e.getMessage());
+    globally_ok = false;
+    System.err.println("Unexpected overflow in generated Java test: " + e.getMessage());
 }
 System.gc();
 return globally_ok;

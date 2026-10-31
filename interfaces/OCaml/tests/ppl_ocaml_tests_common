@@ -42,6 +42,9 @@ let print_string_if_noisy = function str ->
     else print_string_if_very_noisy str;
 ;;
 
+(* Keep large generated initializers out of the native compiler main body. *)
+let[@inline never] run_case body = body () ;;
+
 (* Check outcomes are independent of diagnostic verbosity. *)
 let check name condition =
   if not condition then failwith ("generated OCaml test: " ^ name)
