@@ -7,18 +7,16 @@
 % This file is part of the Parma Polyhedra Library (PPL).
 %
 % The PPL is free software; you can redistribute it and/or modify it
-% under the terms of the GNU General Public License as published by the
-% Free Software Foundation; either version 3 of the License, or (at your
-% option) any later version.
+% under the terms of the GNU Affero General Public License as published by
+% the Free Software Foundation; version 3 of the License only.
 %
 % The PPL is distributed in the hope that it will be useful, but WITHOUT
 % ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-% FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-% for more details.
+% FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+% License for more details.
 %
-% You should have received a copy of the GNU General Public License
-% along with this program; if not, write to the Free Software Foundation,
-% Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+% You should have received a copy of the GNU Affero General Public License
+% along with this program; if not, see <https://www.gnu.org/licenses/>.
 %
 % For the most up-to-date information see the Parma Polyhedra Library
 % site: http://bugseng.com/products/ppl/ .
@@ -482,312 +480,694 @@ next_or_quit :-
   C \== 113.
 
 show_copying :-
-  eat_eol,
-  write('\
-                    GNU GENERAL PUBLIC LICENSE\n\
-                       Version 2, June 1991\n\
-\n\
- Copyright (C) 1989, 1991 Free Software Foundation, Inc.\n\
-                       51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA\n\
- Everyone is permitted to copy and distribute verbatim copies\n\
- of this license document, but changing it is not allowed.\n\
-\n\
-                            Preamble\n\
-\n\
-  The licenses for most software are designed to take away your\n\
-freedom to share and change it.  By contrast, the GNU General Public\n\
-License is intended to guarantee your freedom to share and change free\n\
-software--to make sure the software is free for all its users.  This\n\
-General Public License applies to most of the Free Software\n\
-Foundation''s software and to any other program whose authors commit to\n\
-using it.  (Some other Free Software Foundation software is covered by\n\
-the GNU Library General Public License instead.)  You can apply it to\n\
-your programs, too.\n\
-\n\
-  When we speak of free software, we are referring to freedom, not\n\
-price.  Our General Public Licenses are designed to make sure that you\n\
-have the freedom to distribute copies of free software (and charge for\n'),
-  next_or_quit,
-  write('\
-this service if you wish), that you receive source code or can get it\n\
-if you want it, that you can change the software or use pieces of it\n\
-in new free programs; and that you know you can do these things.\n\
-\n\
-  To protect your rights, we need to make restrictions that forbid\n\
-anyone to deny you these rights or to ask you to surrender the rights.\n\
-These restrictions translate to certain responsibilities for you if you\n\
-distribute copies of the software, or if you modify it.\n\
-\n\
-  For example, if you distribute copies of such a program, whether\n\
-gratis or for a fee, you must give the recipients all the rights that\n\
-you have.  You must make sure that they, too, receive or can get the\n\
-source code.  And you must show them these terms so they know their\n\
-rights.\n\
-\n\
-  We protect your rights with two steps: (1) copyright the software, and\n\
-(2) offer you this license which gives you legal permission to copy,\n\
-distribute and/or modify the software.\n\
-\n\
-  Also, for each author''s protection and ours, we want to make certain\n\
-that everyone understands that there is no warranty for this free\n\
-software.  If the software is modified by someone else and passed on, we\n\
-want its recipients to know that what they have is not the original, so\n'),
-  next_or_quit,
-  write('\
-that any problems introduced by others will not reflect on the original\n\
-authors'' reputations.\n\
-\n\
-  Finally, any free program is threatened constantly by software\n\
-patents.  We wish to avoid the danger that redistributors of a free\n\
-program will individually obtain patent licenses, in effect making the\n\
-program proprietary.  To prevent this, we have made it clear that any\n\
-patent must be licensed for everyone''s free use or not licensed at all.\n\
-\n\
-  The precise terms and conditions for copying, distribution and\n\
-modification follow.\n\
-\n\
-                    GNU GENERAL PUBLIC LICENSE\n\
-   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION\n\
-\n\
-  0. This License applies to any program or other work which contains\n\
-a notice placed by the copyright holder saying it may be distributed\n\
-under the terms of this General Public License.  The "Program", below,\n\
-refers to any such program or work, and a "work based on the Program"\n\
-means either the Program or any derivative work under copyright law:\n\
-that is to say, a work containing the Program or a portion of it,\n\
-either verbatim or with modifications and/or translated into another\n\
-language.  (Hereinafter, translation is included without limitation in\n'),
-  next_or_quit,
-  write('\
-the term "modification".)  Each licensee is addressed as "you".\n\
-\n\
-Activities other than copying, distribution and modification are not\n\
-covered by this License; they are outside its scope.  The act of\n\
-running the Program is not restricted, and the output from the Program\n\
-is covered only if its contents constitute a work based on the\n\
-Program (independent of having been made by running the Program).\n\
-Whether that is true depends on what the Program does.\n\
-\n\
-  1. You may copy and distribute verbatim copies of the Program''s\n\
-source code as you receive it, in any medium, provided that you\n\
-conspicuously and appropriately publish on each copy an appropriate\n\
-copyright notice and disclaimer of warranty; keep intact all the\n\
-notices that refer to this License and to the absence of any warranty;\n\
-and give any other recipients of the Program a copy of this License\n\
-along with the Program.\n\
-\n\
-You may charge a fee for the physical act of transferring a copy, and\n\
-you may at your option offer warranty protection in exchange for a fee.\n\
-\n\
-  2. You may modify your copy or copies of the Program or any portion\n\
-of it, thus forming a work based on the Program, and copy and\n\
-distribute such modifications or work under the terms of Section 1\n'),
-  next_or_quit,
-  write('\
-above, provided that you also meet all of these conditions:\n\
-\n\
-    a) You must cause the modified files to carry prominent notices\n\
-    stating that you changed the files and the date of any change.\n\
-\n\
-    b) You must cause any work that you distribute or publish, that in\n\
-    whole or in part contains or is derived from the Program or any\n\
-    part thereof, to be licensed as a whole at no charge to all third\n\
-    parties under the terms of this License.\n\
-\n\
-    c) If the modified program normally reads commands interactively\n\
-    when run, you must cause it, when started running for such\n\
-    interactive use in the most ordinary way, to print or display an\n\
-    announcement including an appropriate copyright notice and a\n\
-    notice that there is no warranty (or else, saying that you provide\n\
-    a warranty) and that users may redistribute the program under\n\
-    these conditions, and telling the user how to view a copy of this\n\
-    License.  (Exception: if the Program itself is interactive but\n\
-    does not normally print such an announcement, your work based on\n\
-    the Program is not required to print an announcement.)\n\
-\n\
-These requirements apply to the modified work as a whole.  If\n\
-identifiable sections of that work are not derived from the Program,\n'),
-  next_or_quit,
-  write('\
-and can be reasonably considered independent and separate works in\n\
-themselves, then this License, and its terms, do not apply to those\n\
-sections when you distribute them as separate works.  But when you\n\
-distribute the same sections as part of a whole which is a work based\n\
-on the Program, the distribution of the whole must be on the terms of\n\
-this License, whose permissions for other licensees extend to the\n\
-entire whole, and thus to each and every part regardless of who wrote it.\n\
-\n\
-Thus, it is not the intent of this section to claim rights or contest\n\
-your rights to work written entirely by you; rather, the intent is to\n\
-exercise the right to control the distribution of derivative or\n\
-collective works based on the Program.\n\
-\n\
-In addition, mere aggregation of another work not based on the Program\n\
-with the Program (or with a work based on the Program) on a volume of\n\
-a storage or distribution medium does not bring the other work under\n\
-the scope of this License.\n\
-\n\
-  3. You may copy and distribute the Program (or a work based on it,\n\
-under Section 2) in object code or executable form under the terms of\n\
-Sections 1 and 2 above provided that you also do one of the following:\n\
-\n\
-    a) Accompany it with the complete corresponding machine-readable\n'),
-  next_or_quit,
-  write('\
-    source code, which must be distributed under the terms of Sections\n\
-    1 and 2 above on a medium customarily used for software interchange; or,\n\
-\n\
-    b) Accompany it with a written offer, valid for at least three\n\
-    years, to give any third party, for a charge no more than your\n\
-    cost of physically performing source distribution, a complete\n\
-    machine-readable copy of the corresponding source code, to be\n\
-    distributed under the terms of Sections 1 and 2 above on a medium\n\
-    customarily used for software interchange; or,\n\
-\n\
-    c) Accompany it with the information you received as to the offer\n\
-    to distribute corresponding source code.  (This alternative is\n\
-    allowed only for noncommercial distribution and only if you\n\
-    received the program in object code or executable form with such\n\
-    an offer, in accord with Subsection b above.)\n\
-\n\
-The source code for a work means the preferred form of the work for\n\
-making modifications to it.  For an executable work, complete source\n\
-code means all the source code for all modules it contains, plus any\n\
-associated interface definition files, plus the scripts used to\n\
-control compilation and installation of the executable.  However, as a\n\
-special exception, the source code distributed need not include\n\
-anything that is normally distributed (in either source or binary\n'),
-  next_or_quit,
-  write('\
-form) with the major components (compiler, kernel, and so on) of the\n\
-operating system on which the executable runs, unless that component\n\
-itself accompanies the executable.\n\
-\n\
-If distribution of executable or object code is made by offering\n\
-access to copy from a designated place, then offering equivalent\n\
-access to copy the source code from the same place counts as\n\
-distribution of the source code, even though third parties are not\n\
-compelled to copy the source along with the object code.\n\
-\n\
-  4. You may not copy, modify, sublicense, or distribute the Program\n\
-except as expressly provided under this License.  Any attempt\n\
-otherwise to copy, modify, sublicense or distribute the Program is\n\
-void, and will automatically terminate your rights under this License.\n\
-However, parties who have received copies, or rights, from you under\n\
-this License will not have their licenses terminated so long as such\n\
-parties remain in full compliance.\n\
-\n\
-  5. You are not required to accept this License, since you have not\n\
-signed it.  However, nothing else grants you permission to modify or\n\
-distribute the Program or its derivative works.  These actions are\n\
-prohibited by law if you do not accept this License.  Therefore, by\n\
-modifying or distributing the Program (or any work based on the\n'),
-  next_or_quit,
-  write('\
-Program), you indicate your acceptance of this License to do so, and\n\
-all its terms and conditions for copying, distributing or modifying\n\
-the Program or works based on it.\n\
-\n\
-  6. Each time you redistribute the Program (or any work based on the\n\
-Program), the recipient automatically receives a license from the\n\
-original licensor to copy, distribute or modify the Program subject to\n\
-these terms and conditions.  You may not impose any further\n\
-restrictions on the recipients'' exercise of the rights granted herein.\n\
-You are not responsible for enforcing compliance by third parties to\n\
-this License.\n\
-\n\
-  7. If, as a consequence of a court judgment or allegation of patent\n\
-infringement or for any other reason (not limited to patent issues),\n\
-conditions are imposed on you (whether by court order, agreement or\n\
-otherwise) that contradict the conditions of this License, they do not\n\
-excuse you from the conditions of this License.  If you cannot\n\
-distribute so as to satisfy simultaneously your obligations under this\n\
-License and any other pertinent obligations, then as a consequence you\n\
-may not distribute the Program at all.  For example, if a patent\n\
-license would not permit royalty-free redistribution of the Program by\n\
-all those who receive copies directly or indirectly through you, then\n\
-the only way you could satisfy both it and this License would be to\n'),
-  next_or_quit,
-  write('\
-refrain entirely from distribution of the Program.\n\
-\n\
-If any portion of this section is held invalid or unenforceable under\n\
-any particular circumstance, the balance of the section is intended to\n\
-apply and the section as a whole is intended to apply in other\n\
-circumstances.\n\
-\n\
-It is not the purpose of this section to induce you to infringe any\n\
-patents or other property right claims or to contest validity of any\n\
-such claims; this section has the sole purpose of protecting the\n\
-integrity of the free software distribution system, which is\n\
-implemented by public license practices.  Many people have made\n\
-generous contributions to the wide range of software distributed\n\
-through that system in reliance on consistent application of that\n\
-system; it is up to the author/donor to decide if he or she is willing\n\
-to distribute software through any other system and a licensee cannot\n\
-impose that choice.\n\
-\n\
-This section is intended to make thoroughly clear what is believed to\n\
-be a consequence of the rest of this License.\n\
-\n\
-  8. If the distribution and/or use of the Program is restricted in\n\
-certain countries either by patents or by copyrighted interfaces, the\n'),
-  next_or_quit,
-  write('\
-original copyright holder who places the Program under this License\n\
-may add an explicit geographical distribution limitation excluding\n\
-those countries, so that distribution is permitted only in or among\n\
-countries not thus excluded.  In such case, this License incorporates\n\
-the limitation as if written in the body of this License.\n\
-\n\
-  9. The Free Software Foundation may publish revised and/or new versions\n\
-of the General Public License from time to time.  Such new versions will\n\
-be similar in spirit to the present version, but may differ in detail to\n\
-address new problems or concerns.\n\
-\n\
-Each version is given a distinguishing version number.  If the Program\n\
-specifies a version number of this License which applies to it and "any\n\
-later version", you have the option of following the terms and conditions\n\
-either of that version or of any later version published by the Free\n\
-Software Foundation.  If the Program does not specify a version number of\n\
-this License, you may choose any version ever published by the Free Software\n\
-Foundation.\n\
-\n\
-  10. If you wish to incorporate parts of the Program into other free\n\
-programs whose distribution conditions are different, write to the author\n\
-to ask for permission.  For software which is copyrighted by the Free\n\
-Software Foundation, write to the Free Software Foundation; we sometimes\n'),
-  next_or_quit,
-  write('\
-make exceptions for this.  Our decision will be guided by the two goals\n\
-of preserving the free status of all derivatives of our free software and\n\
-of promoting the sharing and reuse of software generally.\n'),
-    !.
-show_copying.
+  write('The PPL is licensed under the GNU Affero General Public License, version 3 only.\n'),
+  write('\n'),
+  write('                    GNU AFFERO GENERAL PUBLIC LICENSE\n'),
+  write('                       Version 3, 19 November 2007\n'),
+  write('\n'),
+  write(' Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>\n'),
+  write(' Everyone is permitted to copy and distribute verbatim copies\n'),
+  write(' of this license document, but changing it is not allowed.\n'),
+  write('\n'),
+  write('                            Preamble\n'),
+  write('\n'),
+  write('  The GNU Affero General Public License is a free, copyleft license for\n'),
+  write('software and other kinds of works, specifically designed to ensure\n'),
+  write('cooperation with the community in the case of network server software.\n'),
+  write('\n'),
+  write('  The licenses for most software and other practical works are designed\n'),
+  write('to take away your freedom to share and change the works.  By contrast,\n'),
+  write('our General Public Licenses are intended to guarantee your freedom to\n'),
+  write('share and change all versions of a program--to make sure it remains free\n'),
+  write('software for all its users.\n'),
+  write('\n'),
+  write('  When we speak of free software, we are referring to freedom, not\n'),
+  write('price.  Our General Public Licenses are designed to make sure that you\n'),
+  write('have the freedom to distribute copies of free software (and charge for\n'),
+  write('them if you wish), that you receive source code or can get it if you\n'),
+  write('want it, that you can change the software or use pieces of it in new\n'),
+  write('free programs, and that you know you can do these things.\n'),
+  write('\n'),
+  write('  Developers that use our General Public Licenses protect your rights\n'),
+  write('with two steps: (1) assert copyright on the software, and (2) offer\n'),
+  write('you this License which gives you legal permission to copy, distribute\n'),
+  write('and/or modify the software.\n'),
+  write('\n'),
+  write('  A secondary benefit of defending all users\' freedom is that\n'),
+  write('improvements made in alternate versions of the program, if they\n'),
+  write('receive widespread use, become available for other developers to\n'),
+  write('incorporate.  Many developers of free software are heartened and\n'),
+  write('encouraged by the resulting cooperation.  However, in the case of\n'),
+  write('software used on network servers, this result may fail to come about.\n'),
+  write('The GNU General Public License permits making a modified version and\n'),
+  write('letting the public access it on a server without ever releasing its\n'),
+  write('source code to the public.\n'),
+  write('\n'),
+  write('  The GNU Affero General Public License is designed specifically to\n'),
+  write('ensure that, in such cases, the modified source code becomes available\n'),
+  write('to the community.  It requires the operator of a network server to\n'),
+  write('provide the source code of the modified version running there to the\n'),
+  write('users of that server.  Therefore, public use of a modified version, on\n'),
+  write('a publicly accessible server, gives the public access to the source\n'),
+  write('code of the modified version.\n'),
+  write('\n'),
+  write('  An older license, called the Affero General Public License and\n'),
+  write('published by Affero, was designed to accomplish similar goals.  This is\n'),
+  write('a different license, not a version of the Affero GPL, but Affero has\n'),
+  write('released a new version of the Affero GPL which permits relicensing under\n'),
+  write('this license.\n'),
+  write('\n'),
+  write('  The precise terms and conditions for copying, distribution and\n'),
+  write('modification follow.\n'),
+  write('\n'),
+  write('                       TERMS AND CONDITIONS\n'),
+  write('\n'),
+  write('  0. Definitions.\n'),
+  write('\n'),
+  write('  "This License" refers to version 3 of the GNU Affero General Public License.\n'),
+  write('\n'),
+  write('  "Copyright" also means copyright-like laws that apply to other kinds of\n'),
+  write('works, such as semiconductor masks.\n'),
+  write('\n'),
+  write('  "The Program" refers to any copyrightable work licensed under this\n'),
+  write('License.  Each licensee is addressed as "you".  "Licensees" and\n'),
+  write('"recipients" may be individuals or organizations.\n'),
+  write('\n'),
+  write('  To "modify" a work means to copy from or adapt all or part of the work\n'),
+  write('in a fashion requiring copyright permission, other than the making of an\n'),
+  write('exact copy.  The resulting work is called a "modified version" of the\n'),
+  write('earlier work or a work "based on" the earlier work.\n'),
+  write('\n'),
+  write('  A "covered work" means either the unmodified Program or a work based\n'),
+  write('on the Program.\n'),
+  write('\n'),
+  write('  To "propagate" a work means to do anything with it that, without\n'),
+  write('permission, would make you directly or secondarily liable for\n'),
+  write('infringement under applicable copyright law, except executing it on a\n'),
+  write('computer or modifying a private copy.  Propagation includes copying,\n'),
+  write('distribution (with or without modification), making available to the\n'),
+  write('public, and in some countries other activities as well.\n'),
+  write('\n'),
+  write('  To "convey" a work means any kind of propagation that enables other\n'),
+  write('parties to make or receive copies.  Mere interaction with a user through\n'),
+  write('a computer network, with no transfer of a copy, is not conveying.\n'),
+  write('\n'),
+  write('  An interactive user interface displays "Appropriate Legal Notices"\n'),
+  write('to the extent that it includes a convenient and prominently visible\n'),
+  write('feature that (1) displays an appropriate copyright notice, and (2)\n'),
+  write('tells the user that there is no warranty for the work (except to the\n'),
+  write('extent that warranties are provided), that licensees may convey the\n'),
+  write('work under this License, and how to view a copy of this License.  If\n'),
+  write('the interface presents a list of user commands or options, such as a\n'),
+  write('menu, a prominent item in the list meets this criterion.\n'),
+  write('\n'),
+  write('  1. Source Code.\n'),
+  write('\n'),
+  write('  The "source code" for a work means the preferred form of the work\n'),
+  write('for making modifications to it.  "Object code" means any non-source\n'),
+  write('form of a work.\n'),
+  write('\n'),
+  write('  A "Standard Interface" means an interface that either is an official\n'),
+  write('standard defined by a recognized standards body, or, in the case of\n'),
+  write('interfaces specified for a particular programming language, one that\n'),
+  write('is widely used among developers working in that language.\n'),
+  write('\n'),
+  write('  The "System Libraries" of an executable work include anything, other\n'),
+  write('than the work as a whole, that (a) is included in the normal form of\n'),
+  write('packaging a Major Component, but which is not part of that Major\n'),
+  write('Component, and (b) serves only to enable use of the work with that\n'),
+  write('Major Component, or to implement a Standard Interface for which an\n'),
+  write('implementation is available to the public in source code form.  A\n'),
+  write('"Major Component", in this context, means a major essential component\n'),
+  write('(kernel, window system, and so on) of the specific operating system\n'),
+  write('(if any) on which the executable work runs, or a compiler used to\n'),
+  write('produce the work, or an object code interpreter used to run it.\n'),
+  write('\n'),
+  write('  The "Corresponding Source" for a work in object code form means all\n'),
+  write('the source code needed to generate, install, and (for an executable\n'),
+  write('work) run the object code and to modify the work, including scripts to\n'),
+  write('control those activities.  However, it does not include the work\'s\n'),
+  write('System Libraries, or general-purpose tools or generally available free\n'),
+  write('programs which are used unmodified in performing those activities but\n'),
+  write('which are not part of the work.  For example, Corresponding Source\n'),
+  write('includes interface definition files associated with source files for\n'),
+  write('the work, and the source code for shared libraries and dynamically\n'),
+  write('linked subprograms that the work is specifically designed to require,\n'),
+  write('such as by intimate data communication or control flow between those\n'),
+  write('subprograms and other parts of the work.\n'),
+  write('\n'),
+  write('  The Corresponding Source need not include anything that users\n'),
+  write('can regenerate automatically from other parts of the Corresponding\n'),
+  write('Source.\n'),
+  write('\n'),
+  write('  The Corresponding Source for a work in source code form is that\n'),
+  write('same work.\n'),
+  write('\n'),
+  write('  2. Basic Permissions.\n'),
+  write('\n'),
+  write('  All rights granted under this License are granted for the term of\n'),
+  write('copyright on the Program, and are irrevocable provided the stated\n'),
+  write('conditions are met.  This License explicitly affirms your unlimited\n'),
+  write('permission to run the unmodified Program.  The output from running a\n'),
+  write('covered work is covered by this License only if the output, given its\n'),
+  write('content, constitutes a covered work.  This License acknowledges your\n'),
+  write('rights of fair use or other equivalent, as provided by copyright law.\n'),
+  write('\n'),
+  write('  You may make, run and propagate covered works that you do not\n'),
+  write('convey, without conditions so long as your license otherwise remains\n'),
+  write('in force.  You may convey covered works to others for the sole purpose\n'),
+  write('of having them make modifications exclusively for you, or provide you\n'),
+  write('with facilities for running those works, provided that you comply with\n'),
+  write('the terms of this License in conveying all material for which you do\n'),
+  write('not control copyright.  Those thus making or running the covered works\n'),
+  write('for you must do so exclusively on your behalf, under your direction\n'),
+  write('and control, on terms that prohibit them from making any copies of\n'),
+  write('your copyrighted material outside their relationship with you.\n'),
+  write('\n'),
+  write('  Conveying under any other circumstances is permitted solely under\n'),
+  write('the conditions stated below.  Sublicensing is not allowed; section 10\n'),
+  write('makes it unnecessary.\n'),
+  write('\n'),
+  write('  3. Protecting Users\' Legal Rights From Anti-Circumvention Law.\n'),
+  write('\n'),
+  write('  No covered work shall be deemed part of an effective technological\n'),
+  write('measure under any applicable law fulfilling obligations under article\n'),
+  write('11 of the WIPO copyright treaty adopted on 20 December 1996, or\n'),
+  write('similar laws prohibiting or restricting circumvention of such\n'),
+  write('measures.\n'),
+  write('\n'),
+  write('  When you convey a covered work, you waive any legal power to forbid\n'),
+  write('circumvention of technological measures to the extent such circumvention\n'),
+  write('is effected by exercising rights under this License with respect to\n'),
+  write('the covered work, and you disclaim any intention to limit operation or\n'),
+  write('modification of the work as a means of enforcing, against the work\'s\n'),
+  write('users, your or third parties\' legal rights to forbid circumvention of\n'),
+  write('technological measures.\n'),
+  write('\n'),
+  write('  4. Conveying Verbatim Copies.\n'),
+  write('\n'),
+  write('  You may convey verbatim copies of the Program\'s source code as you\n'),
+  write('receive it, in any medium, provided that you conspicuously and\n'),
+  write('appropriately publish on each copy an appropriate copyright notice;\n'),
+  write('keep intact all notices stating that this License and any\n'),
+  write('non-permissive terms added in accord with section 7 apply to the code;\n'),
+  write('keep intact all notices of the absence of any warranty; and give all\n'),
+  write('recipients a copy of this License along with the Program.\n'),
+  write('\n'),
+  write('  You may charge any price or no price for each copy that you convey,\n'),
+  write('and you may offer support or warranty protection for a fee.\n'),
+  write('\n'),
+  write('  5. Conveying Modified Source Versions.\n'),
+  write('\n'),
+  write('  You may convey a work based on the Program, or the modifications to\n'),
+  write('produce it from the Program, in the form of source code under the\n'),
+  write('terms of section 4, provided that you also meet all of these conditions:\n'),
+  write('\n'),
+  write('    a) The work must carry prominent notices stating that you modified\n'),
+  write('    it, and giving a relevant date.\n'),
+  write('\n'),
+  write('    b) The work must carry prominent notices stating that it is\n'),
+  write('    released under this License and any conditions added under section\n'),
+  write('    7.  This requirement modifies the requirement in section 4 to\n'),
+  write('    "keep intact all notices".\n'),
+  write('\n'),
+  write('    c) You must license the entire work, as a whole, under this\n'),
+  write('    License to anyone who comes into possession of a copy.  This\n'),
+  write('    License will therefore apply, along with any applicable section 7\n'),
+  write('    additional terms, to the whole of the work, and all its parts,\n'),
+  write('    regardless of how they are packaged.  This License gives no\n'),
+  write('    permission to license the work in any other way, but it does not\n'),
+  write('    invalidate such permission if you have separately received it.\n'),
+  write('\n'),
+  write('    d) If the work has interactive user interfaces, each must display\n'),
+  write('    Appropriate Legal Notices; however, if the Program has interactive\n'),
+  write('    interfaces that do not display Appropriate Legal Notices, your\n'),
+  write('    work need not make them do so.\n'),
+  write('\n'),
+  write('  A compilation of a covered work with other separate and independent\n'),
+  write('works, which are not by their nature extensions of the covered work,\n'),
+  write('and which are not combined with it such as to form a larger program,\n'),
+  write('in or on a volume of a storage or distribution medium, is called an\n'),
+  write('"aggregate" if the compilation and its resulting copyright are not\n'),
+  write('used to limit the access or legal rights of the compilation\'s users\n'),
+  write('beyond what the individual works permit.  Inclusion of a covered work\n'),
+  write('in an aggregate does not cause this License to apply to the other\n'),
+  write('parts of the aggregate.\n'),
+  write('\n'),
+  write('  6. Conveying Non-Source Forms.\n'),
+  write('\n'),
+  write('  You may convey a covered work in object code form under the terms\n'),
+  write('of sections 4 and 5, provided that you also convey the\n'),
+  write('machine-readable Corresponding Source under the terms of this License,\n'),
+  write('in one of these ways:\n'),
+  write('\n'),
+  write('    a) Convey the object code in, or embodied in, a physical product\n'),
+  write('    (including a physical distribution medium), accompanied by the\n'),
+  write('    Corresponding Source fixed on a durable physical medium\n'),
+  write('    customarily used for software interchange.\n'),
+  write('\n'),
+  write('    b) Convey the object code in, or embodied in, a physical product\n'),
+  write('    (including a physical distribution medium), accompanied by a\n'),
+  write('    written offer, valid for at least three years and valid for as\n'),
+  write('    long as you offer spare parts or customer support for that product\n'),
+  write('    model, to give anyone who possesses the object code either (1) a\n'),
+  write('    copy of the Corresponding Source for all the software in the\n'),
+  write('    product that is covered by this License, on a durable physical\n'),
+  write('    medium customarily used for software interchange, for a price no\n'),
+  write('    more than your reasonable cost of physically performing this\n'),
+  write('    conveying of source, or (2) access to copy the\n'),
+  write('    Corresponding Source from a network server at no charge.\n'),
+  write('\n'),
+  write('    c) Convey individual copies of the object code with a copy of the\n'),
+  write('    written offer to provide the Corresponding Source.  This\n'),
+  write('    alternative is allowed only occasionally and noncommercially, and\n'),
+  write('    only if you received the object code with such an offer, in accord\n'),
+  write('    with subsection 6b.\n'),
+  write('\n'),
+  write('    d) Convey the object code by offering access from a designated\n'),
+  write('    place (gratis or for a charge), and offer equivalent access to the\n'),
+  write('    Corresponding Source in the same way through the same place at no\n'),
+  write('    further charge.  You need not require recipients to copy the\n'),
+  write('    Corresponding Source along with the object code.  If the place to\n'),
+  write('    copy the object code is a network server, the Corresponding Source\n'),
+  write('    may be on a different server (operated by you or a third party)\n'),
+  write('    that supports equivalent copying facilities, provided you maintain\n'),
+  write('    clear directions next to the object code saying where to find the\n'),
+  write('    Corresponding Source.  Regardless of what server hosts the\n'),
+  write('    Corresponding Source, you remain obligated to ensure that it is\n'),
+  write('    available for as long as needed to satisfy these requirements.\n'),
+  write('\n'),
+  write('    e) Convey the object code using peer-to-peer transmission, provided\n'),
+  write('    you inform other peers where the object code and Corresponding\n'),
+  write('    Source of the work are being offered to the general public at no\n'),
+  write('    charge under subsection 6d.\n'),
+  write('\n'),
+  write('  A separable portion of the object code, whose source code is excluded\n'),
+  write('from the Corresponding Source as a System Library, need not be\n'),
+  write('included in conveying the object code work.\n'),
+  write('\n'),
+  write('  A "User Product" is either (1) a "consumer product", which means any\n'),
+  write('tangible personal property which is normally used for personal, family,\n'),
+  write('or household purposes, or (2) anything designed or sold for incorporation\n'),
+  write('into a dwelling.  In determining whether a product is a consumer product,\n'),
+  write('doubtful cases shall be resolved in favor of coverage.  For a particular\n'),
+  write('product received by a particular user, "normally used" refers to a\n'),
+  write('typical or common use of that class of product, regardless of the status\n'),
+  write('of the particular user or of the way in which the particular user\n'),
+  write('actually uses, or expects or is expected to use, the product.  A product\n'),
+  write('is a consumer product regardless of whether the product has substantial\n'),
+  write('commercial, industrial or non-consumer uses, unless such uses represent\n'),
+  write('the only significant mode of use of the product.\n'),
+  write('\n'),
+  write('  "Installation Information" for a User Product means any methods,\n'),
+  write('procedures, authorization keys, or other information required to install\n'),
+  write('and execute modified versions of a covered work in that User Product from\n'),
+  write('a modified version of its Corresponding Source.  The information must\n'),
+  write('suffice to ensure that the continued functioning of the modified object\n'),
+  write('code is in no case prevented or interfered with solely because\n'),
+  write('modification has been made.\n'),
+  write('\n'),
+  write('  If you convey an object code work under this section in, or with, or\n'),
+  write('specifically for use in, a User Product, and the conveying occurs as\n'),
+  write('part of a transaction in which the right of possession and use of the\n'),
+  write('User Product is transferred to the recipient in perpetuity or for a\n'),
+  write('fixed term (regardless of how the transaction is characterized), the\n'),
+  write('Corresponding Source conveyed under this section must be accompanied\n'),
+  write('by the Installation Information.  But this requirement does not apply\n'),
+  write('if neither you nor any third party retains the ability to install\n'),
+  write('modified object code on the User Product (for example, the work has\n'),
+  write('been installed in ROM).\n'),
+  write('\n'),
+  write('  The requirement to provide Installation Information does not include a\n'),
+  write('requirement to continue to provide support service, warranty, or updates\n'),
+  write('for a work that has been modified or installed by the recipient, or for\n'),
+  write('the User Product in which it has been modified or installed.  Access to a\n'),
+  write('network may be denied when the modification itself materially and\n'),
+  write('adversely affects the operation of the network or violates the rules and\n'),
+  write('protocols for communication across the network.\n'),
+  write('\n'),
+  write('  Corresponding Source conveyed, and Installation Information provided,\n'),
+  write('in accord with this section must be in a format that is publicly\n'),
+  write('documented (and with an implementation available to the public in\n'),
+  write('source code form), and must require no special password or key for\n'),
+  write('unpacking, reading or copying.\n'),
+  write('\n'),
+  write('  7. Additional Terms.\n'),
+  write('\n'),
+  write('  "Additional permissions" are terms that supplement the terms of this\n'),
+  write('License by making exceptions from one or more of its conditions.\n'),
+  write('Additional permissions that are applicable to the entire Program shall\n'),
+  write('be treated as though they were included in this License, to the extent\n'),
+  write('that they are valid under applicable law.  If additional permissions\n'),
+  write('apply only to part of the Program, that part may be used separately\n'),
+  write('under those permissions, but the entire Program remains governed by\n'),
+  write('this License without regard to the additional permissions.\n'),
+  write('\n'),
+  write('  When you convey a copy of a covered work, you may at your option\n'),
+  write('remove any additional permissions from that copy, or from any part of\n'),
+  write('it.  (Additional permissions may be written to require their own\n'),
+  write('removal in certain cases when you modify the work.)  You may place\n'),
+  write('additional permissions on material, added by you to a covered work,\n'),
+  write('for which you have or can give appropriate copyright permission.\n'),
+  write('\n'),
+  write('  Notwithstanding any other provision of this License, for material you\n'),
+  write('add to a covered work, you may (if authorized by the copyright holders of\n'),
+  write('that material) supplement the terms of this License with terms:\n'),
+  write('\n'),
+  write('    a) Disclaiming warranty or limiting liability differently from the\n'),
+  write('    terms of sections 15 and 16 of this License; or\n'),
+  write('\n'),
+  write('    b) Requiring preservation of specified reasonable legal notices or\n'),
+  write('    author attributions in that material or in the Appropriate Legal\n'),
+  write('    Notices displayed by works containing it; or\n'),
+  write('\n'),
+  write('    c) Prohibiting misrepresentation of the origin of that material, or\n'),
+  write('    requiring that modified versions of such material be marked in\n'),
+  write('    reasonable ways as different from the original version; or\n'),
+  write('\n'),
+  write('    d) Limiting the use for publicity purposes of names of licensors or\n'),
+  write('    authors of the material; or\n'),
+  write('\n'),
+  write('    e) Declining to grant rights under trademark law for use of some\n'),
+  write('    trade names, trademarks, or service marks; or\n'),
+  write('\n'),
+  write('    f) Requiring indemnification of licensors and authors of that\n'),
+  write('    material by anyone who conveys the material (or modified versions of\n'),
+  write('    it) with contractual assumptions of liability to the recipient, for\n'),
+  write('    any liability that these contractual assumptions directly impose on\n'),
+  write('    those licensors and authors.\n'),
+  write('\n'),
+  write('  All other non-permissive additional terms are considered "further\n'),
+  write('restrictions" within the meaning of section 10.  If the Program as you\n'),
+  write('received it, or any part of it, contains a notice stating that it is\n'),
+  write('governed by this License along with a term that is a further\n'),
+  write('restriction, you may remove that term.  If a license document contains\n'),
+  write('a further restriction but permits relicensing or conveying under this\n'),
+  write('License, you may add to a covered work material governed by the terms\n'),
+  write('of that license document, provided that the further restriction does\n'),
+  write('not survive such relicensing or conveying.\n'),
+  write('\n'),
+  write('  If you add terms to a covered work in accord with this section, you\n'),
+  write('must place, in the relevant source files, a statement of the\n'),
+  write('additional terms that apply to those files, or a notice indicating\n'),
+  write('where to find the applicable terms.\n'),
+  write('\n'),
+  write('  Additional terms, permissive or non-permissive, may be stated in the\n'),
+  write('form of a separately written license, or stated as exceptions;\n'),
+  write('the above requirements apply either way.\n'),
+  write('\n'),
+  write('  8. Termination.\n'),
+  write('\n'),
+  write('  You may not propagate or modify a covered work except as expressly\n'),
+  write('provided under this License.  Any attempt otherwise to propagate or\n'),
+  write('modify it is void, and will automatically terminate your rights under\n'),
+  write('this License (including any patent licenses granted under the third\n'),
+  write('paragraph of section 11).\n'),
+  write('\n'),
+  write('  However, if you cease all violation of this License, then your\n'),
+  write('license from a particular copyright holder is reinstated (a)\n'),
+  write('provisionally, unless and until the copyright holder explicitly and\n'),
+  write('finally terminates your license, and (b) permanently, if the copyright\n'),
+  write('holder fails to notify you of the violation by some reasonable means\n'),
+  write('prior to 60 days after the cessation.\n'),
+  write('\n'),
+  write('  Moreover, your license from a particular copyright holder is\n'),
+  write('reinstated permanently if the copyright holder notifies you of the\n'),
+  write('violation by some reasonable means, this is the first time you have\n'),
+  write('received notice of violation of this License (for any work) from that\n'),
+  write('copyright holder, and you cure the violation prior to 30 days after\n'),
+  write('your receipt of the notice.\n'),
+  write('\n'),
+  write('  Termination of your rights under this section does not terminate the\n'),
+  write('licenses of parties who have received copies or rights from you under\n'),
+  write('this License.  If your rights have been terminated and not permanently\n'),
+  write('reinstated, you do not qualify to receive new licenses for the same\n'),
+  write('material under section 10.\n'),
+  write('\n'),
+  write('  9. Acceptance Not Required for Having Copies.\n'),
+  write('\n'),
+  write('  You are not required to accept this License in order to receive or\n'),
+  write('run a copy of the Program.  Ancillary propagation of a covered work\n'),
+  write('occurring solely as a consequence of using peer-to-peer transmission\n'),
+  write('to receive a copy likewise does not require acceptance.  However,\n'),
+  write('nothing other than this License grants you permission to propagate or\n'),
+  write('modify any covered work.  These actions infringe copyright if you do\n'),
+  write('not accept this License.  Therefore, by modifying or propagating a\n'),
+  write('covered work, you indicate your acceptance of this License to do so.\n'),
+  write('\n'),
+  write('  10. Automatic Licensing of Downstream Recipients.\n'),
+  write('\n'),
+  write('  Each time you convey a covered work, the recipient automatically\n'),
+  write('receives a license from the original licensors, to run, modify and\n'),
+  write('propagate that work, subject to this License.  You are not responsible\n'),
+  write('for enforcing compliance by third parties with this License.\n'),
+  write('\n'),
+  write('  An "entity transaction" is a transaction transferring control of an\n'),
+  write('organization, or substantially all assets of one, or subdividing an\n'),
+  write('organization, or merging organizations.  If propagation of a covered\n'),
+  write('work results from an entity transaction, each party to that\n'),
+  write('transaction who receives a copy of the work also receives whatever\n'),
+  write('licenses to the work the party\'s predecessor in interest had or could\n'),
+  write('give under the previous paragraph, plus a right to possession of the\n'),
+  write('Corresponding Source of the work from the predecessor in interest, if\n'),
+  write('the predecessor has it or can get it with reasonable efforts.\n'),
+  write('\n'),
+  write('  You may not impose any further restrictions on the exercise of the\n'),
+  write('rights granted or affirmed under this License.  For example, you may\n'),
+  write('not impose a license fee, royalty, or other charge for exercise of\n'),
+  write('rights granted under this License, and you may not initiate litigation\n'),
+  write('(including a cross-claim or counterclaim in a lawsuit) alleging that\n'),
+  write('any patent claim is infringed by making, using, selling, offering for\n'),
+  write('sale, or importing the Program or any portion of it.\n'),
+  write('\n'),
+  write('  11. Patents.\n'),
+  write('\n'),
+  write('  A "contributor" is a copyright holder who authorizes use under this\n'),
+  write('License of the Program or a work on which the Program is based.  The\n'),
+  write('work thus licensed is called the contributor\'s "contributor version".\n'),
+  write('\n'),
+  write('  A contributor\'s "essential patent claims" are all patent claims\n'),
+  write('owned or controlled by the contributor, whether already acquired or\n'),
+  write('hereafter acquired, that would be infringed by some manner, permitted\n'),
+  write('by this License, of making, using, or selling its contributor version,\n'),
+  write('but do not include claims that would be infringed only as a\n'),
+  write('consequence of further modification of the contributor version.  For\n'),
+  write('purposes of this definition, "control" includes the right to grant\n'),
+  write('patent sublicenses in a manner consistent with the requirements of\n'),
+  write('this License.\n'),
+  write('\n'),
+  write('  Each contributor grants you a non-exclusive, worldwide, royalty-free\n'),
+  write('patent license under the contributor\'s essential patent claims, to\n'),
+  write('make, use, sell, offer for sale, import and otherwise run, modify and\n'),
+  write('propagate the contents of its contributor version.\n'),
+  write('\n'),
+  write('  In the following three paragraphs, a "patent license" is any express\n'),
+  write('agreement or commitment, however denominated, not to enforce a patent\n'),
+  write('(such as an express permission to practice a patent or covenant not to\n'),
+  write('sue for patent infringement).  To "grant" such a patent license to a\n'),
+  write('party means to make such an agreement or commitment not to enforce a\n'),
+  write('patent against the party.\n'),
+  write('\n'),
+  write('  If you convey a covered work, knowingly relying on a patent license,\n'),
+  write('and the Corresponding Source of the work is not available for anyone\n'),
+  write('to copy, free of charge and under the terms of this License, through a\n'),
+  write('publicly available network server or other readily accessible means,\n'),
+  write('then you must either (1) cause the Corresponding Source to be so\n'),
+  write('available, or (2) arrange to deprive yourself of the benefit of the\n'),
+  write('patent license for this particular work, or (3) arrange, in a manner\n'),
+  write('consistent with the requirements of this License, to extend the patent\n'),
+  write('license to downstream recipients.  "Knowingly relying" means you have\n'),
+  write('actual knowledge that, but for the patent license, your conveying the\n'),
+  write('covered work in a country, or your recipient\'s use of the covered work\n'),
+  write('in a country, would infringe one or more identifiable patents in that\n'),
+  write('country that you have reason to believe are valid.\n'),
+  write('\n'),
+  write('  If, pursuant to or in connection with a single transaction or\n'),
+  write('arrangement, you convey, or propagate by procuring conveyance of, a\n'),
+  write('covered work, and grant a patent license to some of the parties\n'),
+  write('receiving the covered work authorizing them to use, propagate, modify\n'),
+  write('or convey a specific copy of the covered work, then the patent license\n'),
+  write('you grant is automatically extended to all recipients of the covered\n'),
+  write('work and works based on it.\n'),
+  write('\n'),
+  write('  A patent license is "discriminatory" if it does not include within\n'),
+  write('the scope of its coverage, prohibits the exercise of, or is\n'),
+  write('conditioned on the non-exercise of one or more of the rights that are\n'),
+  write('specifically granted under this License.  You may not convey a covered\n'),
+  write('work if you are a party to an arrangement with a third party that is\n'),
+  write('in the business of distributing software, under which you make payment\n'),
+  write('to the third party based on the extent of your activity of conveying\n'),
+  write('the work, and under which the third party grants, to any of the\n'),
+  write('parties who would receive the covered work from you, a discriminatory\n'),
+  write('patent license (a) in connection with copies of the covered work\n'),
+  write('conveyed by you (or copies made from those copies), or (b) primarily\n'),
+  write('for and in connection with specific products or compilations that\n'),
+  write('contain the covered work, unless you entered into that arrangement,\n'),
+  write('or that patent license was granted, prior to 28 March 2007.\n'),
+  write('\n'),
+  write('  Nothing in this License shall be construed as excluding or limiting\n'),
+  write('any implied license or other defenses to infringement that may\n'),
+  write('otherwise be available to you under applicable patent law.\n'),
+  write('\n'),
+  write('  12. No Surrender of Others\' Freedom.\n'),
+  write('\n'),
+  write('  If conditions are imposed on you (whether by court order, agreement or\n'),
+  write('otherwise) that contradict the conditions of this License, they do not\n'),
+  write('excuse you from the conditions of this License.  If you cannot convey a\n'),
+  write('covered work so as to satisfy simultaneously your obligations under this\n'),
+  write('License and any other pertinent obligations, then as a consequence you may\n'),
+  write('not convey it at all.  For example, if you agree to terms that obligate you\n'),
+  write('to collect a royalty for further conveying from those to whom you convey\n'),
+  write('the Program, the only way you could satisfy both those terms and this\n'),
+  write('License would be to refrain entirely from conveying the Program.\n'),
+  write('\n'),
+  write('  13. Remote Network Interaction; Use with the GNU General Public License.\n'),
+  write('\n'),
+  write('  Notwithstanding any other provision of this License, if you modify the\n'),
+  write('Program, your modified version must prominently offer all users\n'),
+  write('interacting with it remotely through a computer network (if your version\n'),
+  write('supports such interaction) an opportunity to receive the Corresponding\n'),
+  write('Source of your version by providing access to the Corresponding Source\n'),
+  write('from a network server at no charge, through some standard or customary\n'),
+  write('means of facilitating copying of software.  This Corresponding Source\n'),
+  write('shall include the Corresponding Source for any work covered by version 3\n'),
+  write('of the GNU General Public License that is incorporated pursuant to the\n'),
+  write('following paragraph.\n'),
+  write('\n'),
+  write('  Notwithstanding any other provision of this License, you have\n'),
+  write('permission to link or combine any covered work with a work licensed\n'),
+  write('under version 3 of the GNU General Public License into a single\n'),
+  write('combined work, and to convey the resulting work.  The terms of this\n'),
+  write('License will continue to apply to the part which is the covered work,\n'),
+  write('but the work with which it is combined will remain governed by version\n'),
+  write('3 of the GNU General Public License.\n'),
+  write('\n'),
+  write('  14. Revised Versions of this License.\n'),
+  write('\n'),
+  write('  The Free Software Foundation may publish revised and/or new versions of\n'),
+  write('the GNU Affero General Public License from time to time.  Such new versions\n'),
+  write('will be similar in spirit to the present version, but may differ in detail to\n'),
+  write('address new problems or concerns.\n'),
+  write('\n'),
+  write('  Each version is given a distinguishing version number.  If the\n'),
+  write('Program specifies that a certain numbered version of the GNU Affero General\n'),
+  write('Public License "or any later version" applies to it, you have the\n'),
+  write('option of following the terms and conditions either of that numbered\n'),
+  write('version or of any later version published by the Free Software\n'),
+  write('Foundation.  If the Program does not specify a version number of the\n'),
+  write('GNU Affero General Public License, you may choose any version ever published\n'),
+  write('by the Free Software Foundation.\n'),
+  write('\n'),
+  write('  If the Program specifies that a proxy can decide which future\n'),
+  write('versions of the GNU Affero General Public License can be used, that proxy\'s\n'),
+  write('public statement of acceptance of a version permanently authorizes you\n'),
+  write('to choose that version for the Program.\n'),
+  write('\n'),
+  write('  Later license versions may give you additional or different\n'),
+  write('permissions.  However, no additional obligations are imposed on any\n'),
+  write('author or copyright holder as a result of your choosing to follow a\n'),
+  write('later version.\n'),
+  write('\n'),
+  write('  15. Disclaimer of Warranty.\n'),
+  write('\n'),
+  write('  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY\n'),
+  write('APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT\n'),
+  write('HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY\n'),
+  write('OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,\n'),
+  write('THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR\n'),
+  write('PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM\n'),
+  write('IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF\n'),
+  write('ALL NECESSARY SERVICING, REPAIR OR CORRECTION.\n'),
+  write('\n'),
+  write('  16. Limitation of Liability.\n'),
+  write('\n'),
+  write('  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING\n'),
+  write('WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS\n'),
+  write('THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY\n'),
+  write('GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE\n'),
+  write('USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF\n'),
+  write('DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD\n'),
+  write('PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),\n'),
+  write('EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF\n'),
+  write('SUCH DAMAGES.\n'),
+  write('\n'),
+  write('  17. Interpretation of Sections 15 and 16.\n'),
+  write('\n'),
+  write('  If the disclaimer of warranty and limitation of liability provided\n'),
+  write('above cannot be given local legal effect according to their terms,\n'),
+  write('reviewing courts shall apply local law that most closely approximates\n'),
+  write('an absolute waiver of all civil liability in connection with the\n'),
+  write('Program, unless a warranty or assumption of liability accompanies a\n'),
+  write('copy of the Program in return for a fee.\n'),
+  write('\n'),
+  write('                     END OF TERMS AND CONDITIONS\n'),
+  write('\n'),
+  write('            How to Apply These Terms to Your New Programs\n'),
+  write('\n'),
+  write('  If you develop a new program, and you want it to be of the greatest\n'),
+  write('possible use to the public, the best way to achieve this is to make it\n'),
+  write('free software which everyone can redistribute and change under these terms.\n'),
+  write('\n'),
+  write('  To do so, attach the following notices to the program.  It is safest\n'),
+  write('to attach them to the start of each source file to most effectively\n'),
+  write('state the exclusion of warranty; and each file should have at least\n'),
+  write('the "copyright" line and a pointer to where the full notice is found.\n'),
+  write('\n'),
+  write('    <one line to give the program\'s name and a brief idea of what it does.>\n'),
+  write('    Copyright (C) <year>  <name of author>\n'),
+  write('\n'),
+  write('    This program is free software: you can redistribute it and/or modify\n'),
+  write('    it under the terms of the GNU Affero General Public License as published by\n'),
+  write('    the Free Software Foundation, either version 3 of the License, or\n'),
+  write('    (at your option) any later version.\n'),
+  write('\n'),
+  write('    This program is distributed in the hope that it will be useful,\n'),
+  write('    but WITHOUT ANY WARRANTY; without even the implied warranty of\n'),
+  write('    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n'),
+  write('    GNU Affero General Public License for more details.\n'),
+  write('\n'),
+  write('    You should have received a copy of the GNU Affero General Public License\n'),
+  write('    along with this program.  If not, see <https://www.gnu.org/licenses/>.\n'),
+  write('\n'),
+  write('Also add information on how to contact you by electronic and paper mail.\n'),
+  write('\n'),
+  write('  If your software can interact with users remotely through a computer\n'),
+  write('network, you should also make sure that it provides a way for users to\n'),
+  write('get its source.  For example, if your program is a web application, its\n'),
+  write('interface could display a "Source" link that leads users to an archive\n'),
+  write('of the code.  There are many ways you could offer source, and different\n'),
+  write('solutions will be better for different programs; see section 13 for the\n'),
+  write('specific requirements.\n'),
+  write('\n'),
+  write('  You should also get your employer (if you work as a programmer) or school,\n'),
+  write('if any, to sign a "copyright disclaimer" for the program, if necessary.\n'),
+  write('For more information on this, and how to apply and follow the GNU AGPL, see\n'),
+  write('<https://www.gnu.org/licenses/>.\n').
 
 show_warranty :-
-  write('\
-                            NO WARRANTY\n\
-\n\
-  11. BECAUSE THE PROGRAM IS LICENSED FREE OF CHARGE, THERE IS NO WARRANTY\n\
-FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW.  EXCEPT WHEN\n\
-OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES\n\
-PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED\n\
-OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF\n\
-MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.  THE ENTIRE RISK AS\n\
-TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU.  SHOULD THE\n\
-PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING,\n\
-REPAIR OR CORRECTION.\n\
-\n\
-  12. IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING\n\
-WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MAY MODIFY AND/OR\n\
-REDISTRIBUTE THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES,\n\
-INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING\n\
-OUT OF THE USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED\n\
-TO LOSS OF DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY\n\
-YOU OR THIRD PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER\n\
-PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE\n\
-POSSIBILITY OF SUCH DAMAGES.\n').
+  write('15. Disclaimer of Warranty.\n'),
+  write('\n'),
+  write('  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY\n'),
+  write('APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT\n'),
+  write('HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY\n'),
+  write('OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,\n'),
+  write('THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR\n'),
+  write('PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM\n'),
+  write('IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF\n'),
+  write('ALL NECESSARY SERVICING, REPAIR OR CORRECTION.\n'),
+  write('\n'),
+  write('  16. Limitation of Liability.\n'),
+  write('\n'),
+  write('  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING\n'),
+  write('WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS\n'),
+  write('THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY\n'),
+  write('GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE\n'),
+  write('USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF\n'),
+  write('DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD\n'),
+  write('PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),\n'),
+  write('EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF\n'),
+  write('SUCH DAMAGES.\n'),
+  write('\n').
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Startup %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -796,7 +1176,7 @@ common_main :-
   write('\
 Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>\n\
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)\n\
-this program is free software, covered by the GNU General Public License,\n\
+this program is free software, covered by the GNU Affero General Public License, version 3 only,\n\
 and you are welcome to change it and/or distribute copies of it\n\
 under certain conditions.\n\
 Type "copying" to see the conditions.\n\

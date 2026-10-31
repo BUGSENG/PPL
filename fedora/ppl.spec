@@ -6,7 +6,7 @@ Release:        4%{?dist}
 
 Summary:        The Parma Polyhedra Library: a library of numerical abstractions
 Group:          Development/Libraries
-License:        GPLv3+
+License:        AGPL-3.0-only
 URL:            http://bugseng.com/products/ppl/
 Source0:        ftp://ftp.cs.unipr.it/pub/ppl/releases/%{version}/%{name}-%{version}.tar.gz
 Source1:        ppl.hh
@@ -260,7 +260,7 @@ mv \
 %files
 %defattr(-,root,root,-)
 %doc %{_datadir}/doc/%{name}-%{version}/BUGS
-%doc %{_datadir}/doc/%{name}-%{version}/COPYING
+%doc %{_datadir}/doc/%{name}-%{version}/COPYING COPYING.GPL-2 COPYING.GPL-3
 %doc %{_datadir}/doc/%{name}-%{version}/CREDITS
 %doc %{_datadir}/doc/%{name}-%{version}/NEWS
 %doc %{_datadir}/doc/%{name}-%{version}/README
@@ -378,7 +378,7 @@ mv \
 %files pwl
 %defattr(-,root,root,-)
 %doc %{_datadir}/doc/%{name}-%{version}/pwl/BUGS
-%doc %{_datadir}/doc/%{name}-%{version}/pwl/COPYING
+%doc %{_datadir}/doc/%{name}-%{version}/pwl/COPYING COPYING.GPL-2 COPYING.GPL-3
 %doc %{_datadir}/doc/%{name}-%{version}/pwl/CREDITS
 %doc %{_datadir}/doc/%{name}-%{version}/pwl/NEWS
 %doc %{_datadir}/doc/%{name}-%{version}/pwl/README

@@ -5,18 +5,16 @@
 # This file is part of the Parma Polyhedra Library (PPL).
 #
 # The PPL is free software; you can redistribute it and/or modify it
-# under the terms of the GNU General Public License as published by the
-# Free Software Foundation; either version 3 of the License, or (at your
-# option) any later version.
+# under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation; version 3 of the License only.
 #
 # The PPL is distributed in the hope that it will be useful, but WITHOUT
 # ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-# for more details.
+# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+# License for more details.
 #
-# You should have received a copy of the GNU General Public License
-# along with this program; if not, write to the Free Software Foundation,
-# Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+# You should have received a copy of the GNU Affero General Public License
+# along with this program; if not, see <https://www.gnu.org/licenses/>.
 #
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: http://bugseng.com/products/ppl/ .
@@ -31,14 +29,17 @@ txtdir = $(docdir)
 DOXYGEN = doxygen
 
 PDF_LICENSES = \
+agpl.pdf \
 gpl.pdf \
 fdl.pdf
 
 PS_LICENSES = \
+agpl.ps.gz \
 gpl.ps.gz \
 fdl.ps.gz
 
 TXT_LICENSES = \
+agpl.txt \
 gpl.txt \
 fdl.txt
 
@@ -68,6 +69,7 @@ DEVREF_CORE_HTML_DIR = ppl-devref-@VERSION@-html
 # NOTE: this variable is used to record Makefile dependencies.
 # The file path is that of the source directory.
 DOX_LICENSE_FILES = \
+agpl.dox \
 gpl.dox \
 fdl.dox
 
@@ -75,6 +77,7 @@ fdl.dox
 # The file path is that of the build directory, hence we cannot use
 # variable DOX_LICENSE_FILES defined above.
 DOX_LICENSE_INPUT = \
+$(srcdir)/agpl.dox \
 $(srcdir)/gpl.dox \
 $(srcdir)/fdl.dox
 
@@ -866,7 +869,7 @@ devref-configured-ocaml-interface.latex-dir \
 user-configured-java-interface.latex-dir \
 devref-configured-java-interface.latex-dir
 
-TEX_ENV = TEXINPUTS=$(abs_srcdir):$(TEXINPUTS) texmf_casefold_search=0
+TEX_ENV = TEXINPUTS=.:$(abs_srcdir):$(TEXINPUTS) texmf_casefold_search=0
 
 .SECONDARY: $(LATEX_DIRS)
 
@@ -1697,6 +1700,7 @@ bugseng_logo.pdf \
 devref-language-interface.tex \
 devref.tex \
 fdl.tex \
+agpl.tex \
 gpl.tex \
 interfaces-html.sed \
 interfaces-latex.sed \
