@@ -357,6 +357,95 @@ empty_recycled_system_preserves_minimal_congruences() {
   return ok;
 }
 
+
+/*! @verifies PPL-SPEC-001275 */
+bool
+copied_congruences_preserve_rational_cosets_and_source_storage() {
+  const Variable x(0), y(1), z(2);
+  for (dimension_type n : {3, 6}) {
+    for (auto target : {DENSE, SPARSE}) {
+      for (auto source : {DENSE, SPARSE}) {
+        for (unsigned history = 0; history != 3; ++history) {
+          Congruence_System initial(n, target);
+          initial.insert((2*x == 1) / 0);
+          Grid value(initial, Recycle_Input());
+          if (history == 1) {
+            value.add_grid_generator(grid_point(x, 2));
+          } else if (history == 2) {
+            value.minimized_congruences();
+          }
+          Congruence_System input(dimension_type(3), source);
+          input.insert((3*y - x %= 1) / 2);
+          input.insert((2*z + y == 2) / 0);
+          std::ostringstream before;
+          input.ascii_dump(before);
+          value.add_congruences(input);
+          // x=1/2, y=1/2+2t/3, z=3/4-t/3, t in Z.
+          Grid_Generator_System generators(n);
+          generators.insert(grid_point(2*x + 2*y + 3*z, 4));
+          generators.insert(parameter(2*y - z, 3));
+          for (dimension_type i = 3; i < n; ++i) {
+            generators.insert(grid_line(Variable(i)));
+          }
+          std::ostringstream after;
+          input.ascii_dump(after);
+          if (!value.OK() || value != Grid(generators)
+              || value.space_dimension() != n || before.str() != after.str()
+              || input.representation() != source) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001275 */
+bool
+copied_congruence_edges_preserve_borrowed_and_zero_dimensional_values() {
+  for (dimension_type n : {0, 1, 3}) {
+    for (auto storage : {DENSE, SPARSE}) {
+      for (unsigned state = 0; state != 3; ++state) {
+        Grid value(n, state == 1 ? EMPTY : UNIVERSE);
+        if (state == 2) {
+          value.add_congruence((Linear_Expression(0) %= 1) / 2);
+        }
+        const Grid expected(value);
+        value.add_congruences(value.congruences());
+        if (!value.OK() || value != expected) {
+          return false;
+        }
+        Congruence_System nothing(n, storage);
+        value.add_congruences(nothing);
+        if (value != expected) {
+          return false;
+        }
+        for (bool truth : {false, true}) {
+          Congruence_System input(n, storage);
+          input.insert((Linear_Expression(0) %= truth ? 0 : 1) / 0);
+          Grid copy(expected);
+          copy.add_congruences(input);
+          if (!copy.OK() || (truth ? copy != expected : !copy.is_empty())) {
+            return false;
+          }
+        }
+        Congruence_System oversized(n + 1, storage);
+        bool rejected = false;
+        try {
+          value.add_congruences(oversized);
+        } catch (const std::invalid_argument&) {
+          rejected = true;
+        }
+        if (!rejected || value != expected) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -371,4 +460,6 @@ BEGIN_MAIN
   DO_TEST(empty_recycled_system_preserves_current_representations);
   DO_TEST(recycle_lower_dimensional_congruence_into_universe);
   DO_TEST(empty_recycled_system_preserves_minimal_congruences);
+  DO_TEST(copied_congruences_preserve_rational_cosets_and_source_storage);
+  DO_TEST(copied_congruence_edges_preserve_borrowed_and_zero_dimensional_values);
 END_MAIN

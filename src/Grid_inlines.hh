@@ -281,18 +281,29 @@ Grid::add_congruence(const Congruence& cg) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001275 */
 inline void
 Grid::add_congruences(const Congruence_System& cgs) {
-  // TODO: this is just an executable specification.
   // Space dimension compatibility check.
   if (space_dim < cgs.space_dimension()) {
     throw_dimension_incompatible("add_congruences(cgs)", "cgs", cgs);
   }
-
-  if (!marked_empty()) {
-    Congruence_System cgs_copy = cgs;
-    add_recycled_congruences(cgs_copy);
+  if (marked_empty() || cgs.has_no_rows()) {
+    return;
   }
+  if (space_dim == 0) {
+    if (cgs.begin() != cgs.end()) {
+      set_empty();
+    }
+    return;
+  }
+  if (!congruences_are_up_to_date()) {
+    update_congruences();
+  }
+  con_sys.insert(cgs);
+  clear_congruences_minimized();
+  clear_generators_up_to_date();
+  PPL_ASSERT(OK());
 }
 
 inline void
