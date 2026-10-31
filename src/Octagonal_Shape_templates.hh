@@ -59,7 +59,7 @@ inline void
 finite_upward_average_assign(Number& to, const Number& a, const Number& b) {
   const auto& av = raw_value(a);
   const auto& bv = raw_value(b);
-  raw_value(to) = av < bv ? std::midpoint(bv, av) : std::midpoint(av, bv);
+  raw_value(to) = (av < bv) ? std::midpoint(bv, av) : std::midpoint(av, bv);
 }
 
 /*! Divides a finite unary bound by two only when the half is representable.
@@ -122,7 +122,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
 
   // Build from generators when we do not care about complexity
   // or when the process has polynomial complexity.
-  if (complexity == ANY_COMPLEXITY
+  if ((complexity == ANY_COMPLEXITY)
       || (!ph.has_pending_constraints() && ph.generators_are_up_to_date())) {
     Octagonal_Shape tmp(ph.generators());
     m_swap(tmp);
@@ -197,7 +197,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
         g = lp.optimizing_point();
         lp.evaluate_objective_function(g, numer, denom);
         numer *= 2;
-        div_round_up(matrix[2*i + 1][2*i], numer, denom);
+        div_round_up(matrix[(2*i) + 1][2*i], numer, denom);
       }
       // Evaluate optimal upper bounds for `x + y <= ub'.
       for (dimension_type j = 0; j < i; ++j) {
@@ -206,7 +206,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
         if (lp.solve() == OPTIMIZED_MIP_PROBLEM) {
           g = lp.optimizing_point();
           lp.evaluate_objective_function(g, numer, denom);
-          div_round_up(matrix[2*i + 1][2*j], numer, denom);
+          div_round_up(matrix[(2*i) + 1][2*j], numer, denom);
         }
       }
       // Evaluate optimal upper bound for `x - y <= ub'.
@@ -221,7 +221,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
           lp.evaluate_objective_function(g, numer, denom);
           div_round_up(((i < j) ?
                         matrix[2*j][2*i]
-                        : matrix[2*i + 1][2*j + 1]),
+                        : matrix[(2*i) + 1][(2*j) + 1]),
                        numer, denom);
         }
       }
@@ -237,7 +237,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
           lp.evaluate_objective_function(g, numer, denom);
           div_round_up(((i < j)
                         ? matrix[2*j][2*i]
-                        : matrix[2*i + 1][2*j + 1]),
+                        : matrix[(2*i) + 1][(2*j) + 1]),
                        numer, denom);
         }
       }
@@ -248,7 +248,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
         if (lp.solve() == OPTIMIZED_MIP_PROBLEM) {
           g = lp.optimizing_point();
           lp.evaluate_objective_function(g, numer, denom);
-          div_round_up(matrix[2*i][2*j + 1], numer, denom);
+          div_round_up(matrix[2*i][(2*j) + 1], numer, denom);
         }
       }
       // Evaluate optimal upper bound for `-x <= ub'.
@@ -257,7 +257,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
         g = lp.optimizing_point();
         lp.evaluate_objective_function(g, numer, denom);
         numer *= 2;
-        div_round_up(matrix[2*i][2*i + 1], numer, denom);
+        div_round_up(matrix[2*i][(2*i) + 1], numer, denom);
       }
     }
     set_strongly_closed();
@@ -507,8 +507,8 @@ Octagonal_Shape<T>::add_constraint(const Constraint& c) {
 
   if (num_vars == 0) {
     // Dealing with a trivial constraint (not a strict inequality).
-    if (c.inhomogeneous_term() < 0
-        || (c.is_equality() && c.inhomogeneous_term() != 0)) {
+    if ((c.inhomogeneous_term() < 0)
+        || (c.is_equality() && (c.inhomogeneous_term() != 0))) {
       set_empty();
     }
     return;
@@ -534,7 +534,7 @@ Octagonal_Shape<T>::add_constraint(const Constraint& c) {
 
   if (c.is_equality()) {
     // Select the cell to be modified for the ">=" part of constraint.
-    if (i % 2 == 0) {
+    if ((i % 2) == 0) {
       ++i_iter;
     }
     else {
@@ -924,16 +924,16 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
       bool do_update = false;
       assign_r(low_coeff, lfv_coefficient.lower(), ROUND_NOT_NEEDED);
       assign_r(high_coeff, lfv_coefficient.upper(), ROUND_NOT_NEEDED);
-      if (low_coeff != 0 || high_coeff != 0) {
+      if ((low_coeff != 0) || (high_coeff != 0)) {
         assign_r(low_coeff, lsv_coefficient.lower(), ROUND_NOT_NEEDED);
         assign_r(high_coeff, lsv_coefficient.upper(), ROUND_NOT_NEEDED);
-        if (low_coeff != 0 || high_coeff != 0) {
+        if ((low_coeff != 0) || (high_coeff != 0)) {
           do_update = true;
         }
         else {
           assign_r(low_coeff, rsv_coefficient.lower(), ROUND_NOT_NEEDED);
           assign_r(high_coeff, rsv_coefficient.upper(), ROUND_NOT_NEEDED);
-          if (low_coeff != 0 || high_coeff != 0) {
+          if ((low_coeff != 0) || (high_coeff != 0)) {
             do_update = true;
           }
         }
@@ -941,16 +941,16 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
       else {
         assign_r(low_coeff, rfv_coefficient.lower(), ROUND_NOT_NEEDED);
         assign_r(high_coeff, rfv_coefficient.upper(), ROUND_NOT_NEEDED);
-        if (low_coeff != 0 || high_coeff != 0) {
+        if ((low_coeff != 0) || (high_coeff != 0)) {
           assign_r(low_coeff, lsv_coefficient.lower(), ROUND_NOT_NEEDED);
           assign_r(high_coeff, lsv_coefficient.upper(), ROUND_NOT_NEEDED);
-          if (low_coeff != 0 || high_coeff != 0) {
+          if ((low_coeff != 0) || (high_coeff != 0)) {
             do_update = true;
           }
           else {
             assign_r(low_coeff, rsv_coefficient.lower(), ROUND_NOT_NEEDED);
             assign_r(high_coeff, rsv_coefficient.upper(), ROUND_NOT_NEEDED);
-            if (low_coeff != 0 || high_coeff != 0) {
+            if ((low_coeff != 0) || (high_coeff != 0)) {
               do_update = true;
             }
           }
@@ -990,13 +990,13 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
     bool do_update = false;
     assign_r(low_coeff, lv_coefficient.lower(), ROUND_NOT_NEEDED);
     assign_r(high_coeff, lv_coefficient.upper(), ROUND_NOT_NEEDED);
-    if (low_coeff != 0 || high_coeff != 0) {
+    if ((low_coeff != 0) || (high_coeff != 0)) {
       do_update = true;
     }
     else {
       assign_r(low_coeff, rv_coefficient.lower(), ROUND_NOT_NEEDED);
       assign_r(high_coeff, rv_coefficient.upper(), ROUND_NOT_NEEDED);
-      if (low_coeff != 0 || high_coeff != 0) {
+      if ((low_coeff != 0) || (high_coeff != 0)) {
         do_update = true;
       }
     }
@@ -1064,9 +1064,9 @@ Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
   if (num_vars == 0) {
     const Coefficient& c_inhomo = c.inhomogeneous_term();
     // Dealing with a trivial constraint (maybe a strict inequality).
-    if (c_inhomo < 0
-        || (c_inhomo != 0 && c.is_equality())
-        || (c_inhomo == 0 && c.is_strict_inequality())) {
+    if ((c_inhomo < 0)
+        || ((c_inhomo != 0) && c.is_equality())
+        || ((c_inhomo == 0) && c.is_strict_inequality())) {
       set_empty();
     }
     return;
@@ -1092,7 +1092,7 @@ Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
 
   if (c.is_equality()) {
     // Select the cell to be modified for the ">=" part of constraint.
-    if (i % 2 == 0) {
+    if ((i % 2) == 0) {
       ++i_iter;
     }
     else {
@@ -1151,7 +1151,7 @@ Octagonal_Shape<T>::native_box_certificate() const {
     const N& upper = matrix_at(i, i ^ 1);
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       const N& bound = matrix_at(i, j);
-      if (i == j || j == (i ^ 1) || is_plus_infinity(bound)) {
+      if ((i == j) || (j == (i ^ 1)) || is_plus_infinity(bound)) {
         continue;
       }
       const N& lower = matrix_at(j ^ 1, j);
@@ -1161,7 +1161,7 @@ Octagonal_Shape<T>::native_box_certificate() const {
       add_assign_r(half_sum, upper, lower, ROUND_UP);
       div_2exp_assign_r(half_sum, half_sum, 1, ROUND_UP);
       if (is_plus_infinity(half_sum) || is_minus_infinity(half_sum)
-          || half_sum > bound) {
+          || (half_sum > bound)) {
         return false;
       }
     }
@@ -1218,11 +1218,11 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
           const std::uint32_t difference_low = difference.lsp;
           const std::uint32_t exponent = (difference_high >> 20) & 0x7ff;
           std::uint64_t high = 0, low = 0;
-          if ((difference_high & ~float_ieee754_double::MSP_SGN_MASK) != 0
-              || difference_low != 0) {
+          if (((difference_high & ~float_ieee754_double::MSP_SGN_MASK) != 0)
+              || (difference_low != 0)) {
             // Nonzero grid differences are normal, finite and >=1/4.
             // Refuse any other encoding rather than silently certify it.
-            if (exponent == 0 || exponent == 0x7ff) {
+            if ((exponent == 0) || (exponent == 0x7ff)) {
               return false;
             }
             // Widen exactly: rebias the normal exponent, preserve all
@@ -1246,14 +1246,14 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
           const std::uint64_t bound_magnitude = bound_high & ~sign;
           // Both high-fraction and low-fraction NaNs must be rejected.
           // The two exact infinity encodings remain valid comparisons.
-          if (bound_magnitude > float_ieee754_quad::MSP_POS_INF
-              || (bound_magnitude == float_ieee754_quad::MSP_POS_INF
-                  && bound_low != 0)) {
+          if ((bound_magnitude > float_ieee754_quad::MSP_POS_INF)
+              || ((bound_magnitude == float_ieee754_quad::MSP_POS_INF)
+                  && (bound_low != 0))) {
             return false;
           }
           const bool negative = (high & sign) != 0;
-          const bool bound_negative = (bound_high & sign) != 0
-            && (bound_magnitude != 0 || bound_low != 0);
+          const bool bound_negative = ((bound_high & sign) != 0)
+            && ((bound_magnitude != 0) || (bound_low != 0));
           if (negative != bound_negative) {
             if (!negative) {
               return false;
@@ -1261,13 +1261,13 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
           }
           else if (negative) {
             // Magnitude ordering reverses for two negative numbers.
-            if (!(magnitude > bound_magnitude
-                  || (magnitude == bound_magnitude && low > bound_low))) {
+            if (!((magnitude > bound_magnitude)
+                  || ((magnitude == bound_magnitude) && (low > bound_low)))) {
               return false;
             }
           }
-          else if (!(magnitude < bound_magnitude
-                     || (magnitude == bound_magnitude && low < bound_low))) {
+          else if (!((magnitude < bound_magnitude)
+                     || ((magnitude == bound_magnitude) && (low < bound_low)))) {
             return false;
           }
         }
@@ -1317,7 +1317,7 @@ Octagonal_Shape<T>::native_interior_certificate() const {
         const N& bound = matrix_at(i, j);
         if (i != j && !is_plus_infinity(bound)) {
           assign_r(first, bound, ROUND_NOT_NEEDED);
-          if (point[j] - point[i] >= 4 * first) {
+          if ((point[j] - point[i]) >= (4 * first)) {
             return false;
           }
         }
@@ -1381,7 +1381,7 @@ Octagonal_Shape<T>::native_interior_certificate() const {
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       const N& bound = matrix_at(i, j);
-      if (i == j || is_plus_infinity(bound)) {
+      if ((i == j) || is_plus_infinity(bound)) {
         continue;
       }
       sub_assign_r(difference, point[j], point[i], ROUND_UP);
@@ -1443,7 +1443,7 @@ Octagonal_Shape<T>::native_affine_certificate(
     if (leaders[i ^ 1] != leaders[leader ^ 1]) {
       return false;
     }
-    if (i == leader && leaders[i ^ 1] == leader) {
+    if ((i == leader) && (leaders[i ^ 1] == leader)) {
       if (++singular_classes > 1) {
         return false;
       }
@@ -1485,7 +1485,7 @@ Octagonal_Shape<T>::native_exact_closure_certificate() const {
         add_assign_r(path, unary_i, unary_j, ROUND_DOWN);
         div_2exp_assign_r(path, path, 1, ROUND_DOWN);
         if (is_plus_infinity(path) || is_minus_infinity(path)
-            || bound > path) {
+            || (bound > path)) {
           return false;
         }
       }
@@ -1497,7 +1497,7 @@ Octagonal_Shape<T>::native_exact_closure_certificate() const {
         continue;
       }
       for (dimension_type k = 0; k < size; ++k) {
-        if (k == i || k == j) {
+        if ((k == i) || (k == j)) {
           continue;
         }
         const N& first = matrix_at(i, k);
@@ -1510,7 +1510,7 @@ Octagonal_Shape<T>::native_exact_closure_certificate() const {
         }
         add_assign_r(path, first, second, ROUND_DOWN);
         if (is_plus_infinity(path) || is_minus_infinity(path)
-            || bound > path) {
+            || (bound > path)) {
           return false;
         }
       }
@@ -1544,12 +1544,12 @@ Octagonal_Shape<T>
   for (dimension_type i = 0; analysis.native && i < size; ++i) {
     for (dimension_type j = 0; j < size; ++j) {
       const N& bound = matrix_at(i, j);
-      if (i == j || is_plus_infinity(bound)) {
+      if ((i == j) || is_plus_infinity(bound)) {
         continue;
       }
       sub_assign_r(difference, potential[j], potential[i], ROUND_UP);
       if (is_plus_infinity(difference) || is_minus_infinity(difference)
-          || difference > bound) {
+          || (difference > bound)) {
         analysis.native = false;
         break;
       }
@@ -1575,7 +1575,7 @@ Octagonal_Shape<T>
   PPL_DIRTY_TEMP(mpq_class, offset);
   const auto tight = [&](dimension_type i, dimension_type j) {
     const N& bound = matrix_at(i, j);
-    if (i == j || is_plus_infinity(bound)) {
+    if ((i == j) || is_plus_infinity(bound)) {
       return false;
     }
     if (analysis.native) {
@@ -1658,7 +1658,7 @@ Octagonal_Shape<T>::native_affine_forest_certificate(
       return false;
     }
   }
-  const bool need_parent = cgs != nullptr || non_redundant != nullptr;
+  const bool need_parent = (cgs != nullptr) || (non_redundant != nullptr);
   std::vector<dimension_type> parent(need_parent ? size : 0);
   std::vector<dimension_type> leaders(size);
   for (dimension_type i = 0; i < size; ++i) {
@@ -1682,10 +1682,10 @@ Octagonal_Shape<T>::native_affine_forest_certificate(
   for (dimension_type i = 0; i < size; ++i) {
     const dimension_type leader = leaders[i];
     const dimension_type mate = leaders[i ^ 1];
-    if (mate == leader || mate != leaders[leader ^ 1]) {
+    if ((mate == leader) || (mate != leaders[leader ^ 1])) {
       return false;
     }
-    if (i == leader && leader < mate) {
+    if ((i == leader) && (leader < mate)) {
       ++free_components;
     }
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
@@ -1703,15 +1703,15 @@ Octagonal_Shape<T>::native_affine_forest_certificate(
     PPL_DIRTY_TEMP_COEFFICIENT(denom);
     for (dimension_type i = 0; i < size; ++i) {
       const dimension_type predecessor = parent[i];
-      if (i == predecessor || leaders[i] > leaders[i ^ 1]) {
+      if ((i == predecessor) || (leaders[i] > leaders[i ^ 1])) {
         continue;
       }
       numer_denom(matrix_at(i, predecessor), numer, denom);
       Linear_Expression equation = denom * Variable(predecessor / 2);
-      if (predecessor % 2 != 0) {
+      if ((predecessor % 2) != 0) {
         equation = -equation;
       }
-      if (i % 2 == 0) {
+      if ((i % 2) == 0) {
         equation -= denom * Variable(i / 2);
       }
       else {
@@ -1723,7 +1723,7 @@ Octagonal_Shape<T>::native_affine_forest_certificate(
   if (non_redundant != nullptr) {
     std::vector<Bit_Row> selected(size);
     for (dimension_type i = 0; i < size; ++i) {
-      if (parent[i] != i && leaders[i] < leaders[i ^ 1]) {
+      if ((parent[i] != i) && (leaders[i] < leaders[i ^ 1])) {
         // Both physical bounds are original inverse directions of one
         // independent tree equality; each is necessary after the cut.
         selected[i].set(parent[i]);
@@ -1755,7 +1755,7 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
   }
   // Strictly positive finite bounds make the origin an interior point.
   bool origin_interior = true;
-  for (dimension_type i = 0; i < 2 * space_dim && origin_interior; ++i) {
+  for (dimension_type i = 0; (i < (2 * space_dim)) && origin_interior; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       const N& bound = matrix_at(i, j);
       if constexpr (std::is_floating_point<coefficient_type_base>::value
@@ -1785,7 +1785,7 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
   PPL_DIRTY_TEMP_COEFFICIENT(denom);
   if (native_box_certificate()) {
     dimension_type free_coordinates = space_dim;
-    for (dimension_type i = 0; i < 2 * space_dim; i += 2) {
+    for (dimension_type i = 0; i < (2 * space_dim); i += 2) {
       if (is_additive_inverse(matrix_at(i, i + 1), matrix_at(i + 1, i))) {
         --free_coordinates;
         if (cgs != nullptr) {
@@ -1804,9 +1804,9 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
   std::vector<dimension_type> leaders;
   if (native_affine_certificate(&leaders)) {
     dimension_type free_coordinates = 0;
-    for (dimension_type i = 0; i < 2 * space_dim; i += 2) {
+    for (dimension_type i = 0; i < (2 * space_dim); i += 2) {
       const dimension_type leader = leaders[i];
-      if (leader == i && leaders[i + 1] == i + 1) {
+      if ((leader == i) && (leaders[i + 1] == (i + 1))) {
         ++free_coordinates;
       }
       if (cgs == nullptr) {
@@ -1819,7 +1819,7 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
       }
       else if (leader != i) {
         numer_denom(matrix_at(i, leader), numer, denom);
-        if (leader % 2 == 0) {
+        if ((leader % 2) == 0) {
           cgs->insert(denom * Variable(leader / 2)
                       - denom * Variable(i / 2) == numer);
         }
@@ -1847,7 +1847,7 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
       offset = analysis.exact_potential[i] - analysis.exact_potential[j];
     }
   };
-  for (dimension_type i = 0; i < 2 * space_dim; i += 2) {
+  for (dimension_type i = 0; i < (2 * space_dim); i += 2) {
     const dimension_type c = component[i];
     if (c == component[i + 1]) {
       // Multiple distinct singular components are possible after rounded
@@ -1861,7 +1861,7 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
       continue;
     }
     const dimension_type leader = analysis.leaders[c];
-    if (leader / 2 == i / 2) {
+    if ((leader / 2) == (i / 2)) {
       ++free_coordinates;
       continue;
     }
@@ -1869,7 +1869,7 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
       difference(i, leader);
       numer_denom(offset, numer, denom);
       Linear_Expression expr = denom * Variable(i / 2);
-      if (leader % 2 == 0) {
+      if ((leader % 2) == 0) {
         expr -= denom * Variable(leader / 2);
       }
       else {
@@ -1901,14 +1901,14 @@ Octagonal_Shape<T>::rounded_entry_implied(
     const N& own = matrix_at(i, j);
     if (context != nullptr) {
       const N& contextual = context->matrix_at(i, j);
-      if (!kept(i, j) || contextual < own) {
+      if (!kept(i, j) || (contextual < own)) {
         return contextual;
       }
     }
     return own;
   };
   const auto have_edge = [&](dimension_type i, dimension_type j) {
-    return i != j && (kept(i, j) || context != nullptr)
+    return i != j && (kept(i, j) || (context != nullptr))
       && !is_plus_infinity(get_bound(i, j));
   };
   std::vector<mpq_class> distance(size), key(size);
@@ -1924,7 +1924,7 @@ Octagonal_Shape<T>::rounded_entry_implied(
       dimension_type best = size;
       for (dimension_type i = 0; i < size; ++i) {
         if (finite[i] && !settled[i]
-            && (best == size || key[i] < key[best])) {
+            && ((best == size) || (key[i] < key[best]))) {
           best = i;
         }
       }
@@ -1938,7 +1938,7 @@ Octagonal_Shape<T>::rounded_entry_implied(
         }
         assign_r(candidate, get_bound(best, j), ROUND_NOT_NEEDED);
         candidate += distance[best];
-        if (!finite[j] || candidate < distance[j]) {
+        if (!finite[j] || (candidate < distance[j])) {
           finite[j] = true;
           distance[j] = candidate;
           // Feasible potentials make reduced weights nonnegative. The
@@ -2024,7 +2024,7 @@ Octagonal_Shape<T>::is_rounded_reduction_valid(
   }
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
-      if (i == j || is_plus_infinity(matrix[i][j])) {
+      if ((i == j) || is_plus_infinity(matrix[i][j])) {
         continue;
       }
       const bool keep = retained[i][j];
@@ -2058,7 +2058,7 @@ Octagonal_Shape<T>::rounded_simplify_using_context_assign(
     // This preserves the meet even if the context is not itself a box.
     for (dimension_type i = 0; i < matrix.num_rows(); ++i) {
       for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
-        if (j != (i ^ 1) || matrix[i][j] >= context.matrix[i][j]) {
+        if ((j != (i ^ 1)) || (matrix[i][j] >= context.matrix[i][j])) {
           assign_r(matrix[i][j], PLUS_INFINITY, ROUND_NOT_NEEDED);
         }
       }
@@ -2138,7 +2138,7 @@ Octagonal_Shape<T>::affine_dimension() const {
   dimension_type affine_dim = 0;
   for (dimension_type i = 0; i < n_rows; i += 2) {
     // Note: disregard the singular equivalence class.
-    if (leaders[i] == i && leaders[i + 1] == i + 1) {
+    if ((leaders[i] == i) && (leaders[i + 1] == (i + 1))) {
       ++affine_dim;
     }
   }
@@ -2240,7 +2240,7 @@ Octagonal_Shape<T>::minimized_congruences() const {
       const Variable x(lead_i/2);
       const Variable y(i/2);
       numer_denom(c_i_li, numer, denom);
-      if (lead_i % 2 == 0) {
+      if ((lead_i % 2) == 0) {
         cgs.insert(denom*x - denom*y == numer);
       }
       else {
@@ -2425,7 +2425,7 @@ Octagonal_Shape<T>::is_disjoint_from(const Octagonal_Shape& y) const {
   const auto get_bound = [&](dimension_type i, dimension_type j) -> const N& {
     const N& x_bound = matrix_at(i, j);
     const N& y_bound = y.matrix_at(i, j);
-    return x_bound < y_bound ? x_bound : y_bound;
+    return (x_bound < y_bound) ? x_bound : y_bound;
   };
   if (has_feasible_potential<N>(n_rows, get_bound)) {
     return false;
@@ -2471,7 +2471,7 @@ bool
 Octagonal_Shape<T>::is_bounded() const {
   strong_closure_assign();
   // A zero-dimensional or empty octagon is bounded.
-  if (marked_empty() || space_dim == 0) {
+  if (marked_empty() || (space_dim == 0)) {
     return true;
   }
 
@@ -2483,7 +2483,7 @@ Octagonal_Shape<T>::is_bounded() const {
       }
       bool has_successor = false;
       for (dimension_type j = 0; j < size; ++j) {
-        if (i != j && j != (i ^ 1)
+        if ((i != j) && (j != (i ^ 1))
             && !is_plus_infinity(matrix_at(i, j))) {
           has_successor = true;
           break;
@@ -2520,7 +2520,7 @@ Octagonal_Shape<T>::is_bounded() const {
           dimension_type child = size;
           while (state.next < size) {
             const dimension_type target = state.next++;
-            if (target == current
+            if ((target == current)
                 || is_plus_infinity(matrix_at(current, target))) {
               continue;
             }
@@ -2554,7 +2554,7 @@ Octagonal_Shape<T>::is_bounded() const {
             } while (member != current);
             for (dimension_type k = begin; k < stack_size; ++k) {
               const State& opposite = work[work[k].stack_entry ^ 1];
-              if (opposite.active || opposite.low != state.number) {
+              if (opposite.active || (opposite.low != state.number)) {
                 return false;
               }
             }
@@ -2957,13 +2957,13 @@ Octagonal_Shape<T>::bounds(const Linear_Expression& expr,
   strong_closure_assign();
 
   // A zero-dimensional or empty octagon bounds everything.
-  if (space_dim == 0 || marked_empty()) {
+  if ((space_dim == 0) || marked_empty()) {
     return true;
   }
 
   // The constraint `c' is used to check if `expr' is an octagonal difference
   // and, in this case, to select the cell.
-  const Constraint& c = (from_above) ? expr <= 0 : expr >= 0;
+  const Constraint& c = (from_above) ? (expr <= 0) : (expr >= 0);
   dimension_type num_vars = 0;
   dimension_type i = 0;
   dimension_type j = 0;
@@ -3052,7 +3052,7 @@ Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
 
   // The constraint `c' is used to check if `expr' is an octagonal difference
   // and, in this case, to select the cell.
-  const Constraint& c = (maximize) ? expr <= 0 : expr >= 0;
+  const Constraint& c = (maximize) ? (expr <= 0) : (expr >= 0);
   dimension_type num_vars = 0;
   dimension_type i = 0;
   dimension_type j = 0;
@@ -3282,14 +3282,14 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
         break;
       }
     }
-    const bool try_axis = axis < le.space_dimension()
-      && le.inhomogeneous_term() % modulus == 0;
+    const bool try_axis = (axis < le.space_dimension())
+      && (le.inhomogeneous_term() % modulus == 0);
     bool origin = false;
     bool positive = true;
     bool negative = true;
     if (try_axis) {
       origin = true;
-      for (dimension_type i = 0; i < 2*space_dim && origin; ++i) {
+      for (dimension_type i = 0; (i < (2*space_dim)) && origin; ++i) {
         const auto row = matrix[i];
         for (dimension_type j = 0, end = matrix.row_size(i); j < end; ++j) {
           const int sign = sgn(row[j]);
@@ -3297,9 +3297,9 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
             origin = false;
             break;
           }
-          if (sign == 0 && try_axis) {
-            const int di = i/2 == axis ? (i%2 == 0 ? 1 : -1) : 0;
-            const int dj = j/2 == axis ? (j%2 == 0 ? 1 : -1) : 0;
+          if ((sign == 0) && try_axis) {
+            const int di = ((i/2) == axis) ? (((i%2) == 0) ? 1 : -1) : 0;
+            const int dj = ((j/2) == axis) ? (((j%2) == 0) ? 1 : -1) : 0;
             if (dj > di) {
               positive = false;
             }
@@ -3360,7 +3360,7 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
       return Poly_Con_Relation(relation);
     }
     PPL_DIRTY_TEMP_COEFFICIENT(magnitude);
-    magnitude = num_vars == 0 ? Coefficient_one()
+    magnitude = (num_vars == 0) ? Coefficient_one()
       : le.coefficient(Variable(i/2));
     if (magnitude < 0) {
       neg_assign(magnitude);
@@ -3423,7 +3423,7 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
   }
   // Equal endpoints at this congruent value place the entire shape
   // in a single congruent hyperplane.
-  if (scaled_value == max_numer && min_value * min_denom == min_numer) {
+  if ((scaled_value == max_numer) && (min_value * min_denom == min_numer)) {
     return Poly_Con_Relation::saturates()
       && Poly_Con_Relation::is_included();
   }
@@ -3454,11 +3454,11 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
 
   if (space_dim == 0) {
     // Trivially false zero-dimensional constraint.
-    if ((c.is_equality() && c.inhomogeneous_term() != 0)
-        || (c.is_inequality() && c.inhomogeneous_term() < 0)) {
+    if ((c.is_equality() && (c.inhomogeneous_term() != 0))
+        || (c.is_inequality() && (c.inhomogeneous_term() < 0))) {
       return Poly_Con_Relation::is_disjoint();
     }
-    else if (c.is_strict_inequality() && c.inhomogeneous_term() == 0) {
+    else if (c.is_strict_inequality() && (c.inhomogeneous_term() == 0)) {
       // The constraint 0 > 0 implicitly defines the hyperplane 0 = 0;
       // thus, the zero-dimensional point also saturates it.
       return Poly_Con_Relation::saturates()
@@ -3466,7 +3466,7 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
     }
 
     // Trivially true zero-dimensional constraint.
-    else if (c.is_equality() || c.inhomogeneous_term() == 0) {
+    else if (c.is_equality() || (c.inhomogeneous_term() == 0)) {
       return Poly_Con_Relation::saturates()
         && Poly_Con_Relation::is_included();
     }
@@ -3617,7 +3617,7 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
 
   // Select the cell to be checked for the ">=" part of constraint.
   // Select the right row of the cell.
-  if (i % 2 == 0) {
+  if ((i % 2) == 0) {
     ++i_iter;
   }
   else {
@@ -3657,7 +3657,7 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
       if (q_y < d1) {
         return Poly_Con_Relation::is_disjoint();
       }
-      if (q_y == d1 && c.is_strict_inequality()) {
+      if ((q_y == d1) && c.is_strict_inequality()) {
         return Poly_Con_Relation::is_disjoint();
       }
     }
@@ -3708,7 +3708,7 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
     assign_r(q_denom, denom, ROUND_NOT_NEEDED);
     assign_r(q_y, numer, ROUND_NOT_NEEDED);
     div_assign_r(q_y, q_y, q_denom, ROUND_NOT_NEEDED);
-    if (q_x == d && q_y == d1) {
+    if ((q_x == d) && (q_y == d1)) {
       if (c.is_strict_inequality()) {
         return Poly_Con_Relation::saturates()
           && Poly_Con_Relation::is_disjoint();
@@ -3723,7 +3723,7 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
     if (q_y < d1) {
       return Poly_Con_Relation::is_disjoint();
     }
-    if (q_y == d1 && c.is_strict_inequality()) {
+    if ((q_y == d1) && c.is_strict_inequality()) {
       return Poly_Con_Relation::is_disjoint();
     }
   }
@@ -3740,7 +3740,7 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
     }
   }
 
-  if (d == q_x && c.is_nonstrict_inequality()) {
+  if ((d == q_x) && c.is_nonstrict_inequality()) {
     return Poly_Con_Relation::is_included();
   }
   // In all other cases `*this' intersects `c'.
@@ -3871,7 +3871,7 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
           neg_assign(numer);
           add_mul_assign(product, numer, g.divisor());
         }
-        if (is_line && product != 0) {
+        if (is_line && (product != 0)) {
           return Poly_Gen_Relation::nothing();
         }
         else
@@ -3894,7 +3894,7 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
           neg_assign(numer);
           add_mul_assign(product, numer , g.divisor());
         }
-        if (is_line && product != 0) {
+        if (is_line && (product != 0)) {
           return Poly_Gen_Relation::nothing();
         }
         else {
@@ -3969,7 +3969,7 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
             neg_assign(numer);
             add_mul_assign(product, numer, g.divisor());
           }
-          if (is_line && product != 0) {
+          if (is_line && (product != 0)) {
             return Poly_Gen_Relation::nothing();
           }
           else if (product > 0) {
@@ -3992,7 +3992,7 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
             neg_assign(numer);
             add_mul_assign(product, numer, g.divisor());
           }
-          if (is_line && product != 0) {
+          if (is_line && (product != 0)) {
             return Poly_Gen_Relation::nothing();
           }
           else if (product > 0) {
@@ -4038,7 +4038,7 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
             neg_assign(numer);
             add_mul_assign(product, numer, g.divisor());
           }
-          if (is_line && product != 0) {
+          if (is_line && (product != 0)) {
             return Poly_Gen_Relation::nothing();
           }
           else if (product > 0) {
@@ -4060,7 +4060,7 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
             neg_assign(numer);
             add_mul_assign(product, numer, g.divisor());
           }
-          if (is_line && product != 0) {
+          if (is_line && (product != 0)) {
             return Poly_Gen_Relation::nothing();
           }
           else if (product > 0) {
@@ -4082,7 +4082,7 @@ template <typename T>
 void
 Octagonal_Shape<T>::strong_closure_assign() const {
   // Do something only if necessary (zero-dim implies strong closure).
-  if (marked_empty() || marked_strongly_closed() || space_dim == 0) {
+  if (marked_empty() || marked_strongly_closed() || (space_dim == 0)) {
     return;
   }
   // Even though the octagon will not change, its internal representation
@@ -4302,7 +4302,7 @@ bool
 Octagonal_Shape<T>::tight_coherence_would_make_empty() const {
   PPL_ASSERT(std::numeric_limits<N>::is_integer);
   PPL_ASSERT(marked_strongly_closed());
-  for (dimension_type i = 0; i < 2*space_dim; i += 2) {
+  for (dimension_type i = 0; i < (2*space_dim); i += 2) {
     const dimension_type ci = i + 1;
     const auto mat_i = matrix[i];
     const N& mat_i_ci = mat_i[ci];
@@ -4339,7 +4339,7 @@ Octagonal_Shape<T>::tight_closure_assign() {
     // Tighten the unary constraints.
     PPL_DIRTY_TEMP(N, temp_one);
     assign_r(temp_one, 1, ROUND_NOT_NEEDED);
-    for (dimension_type i = 0; i < 2*space_dim; i += 2) {
+    for (dimension_type i = 0; i < (2*space_dim); i += 2) {
       const dimension_type ci = i + 1;
       N& mat_i_ci = matrix[i][ci];
       if (!is_plus_infinity(mat_i_ci) && !is_even(mat_i_ci)) {
@@ -4402,14 +4402,14 @@ Octagonal_Shape<T>
     const dimension_type ck = coherent_index(k);
     const dimension_type rs_k = k_iter.row_size();
     row_reference x_k = *k_iter;
-    row_reference x_ck = (k % 2 != 0) ? *(k_iter-1) : *(k_iter + 1);
+    row_reference x_ck = ((k % 2) != 0) ? *(k_iter-1) : *(k_iter + 1);
 
     for (row_iterator i_iter = m_begin; i_iter != m_end; ++i_iter) {
       const dimension_type i = i_iter.index();
       const dimension_type ci = coherent_index(i);
       const dimension_type rs_i = i_iter.row_size();
       row_reference x_i = *i_iter;
-      row_reference x_ci = (i % 2 != 0) ? *(i_iter-1) : *(i_iter + 1);
+      row_reference x_ci = ((i % 2) != 0) ? *(i_iter-1) : *(i_iter + 1);
 
       const N& x_i_k = (k < rs_i) ? x_i[k] : x_ck[ci];
       if (!is_plus_infinity(x_i_k)) {
@@ -4529,7 +4529,7 @@ Octagonal_Shape<T>
     typename OR_Matrix<N>::const_row_iterator i_iter = matrix.row_begin() + i;
     typename OR_Matrix<N>::const_row_reference_type m_i = *i_iter;
     typename OR_Matrix<N>::const_row_reference_type m_ci
-      = (i % 2 != 0) ? *(i_iter-1) : *(i_iter + 1);
+      = ((i % 2) != 0) ? *(i_iter-1) : *(i_iter + 1);
     for (dimension_type j = 0; j < i; ++j) {
       using namespace Implementation::Octagonal_Shapes;
       dimension_type cj = coherent_index(j);
@@ -4567,7 +4567,7 @@ Octagonal_Shape<T>
     typename OR_Matrix<N>::const_row_reference_type m_i = *i_iter;
     dimension_type i = i_iter.index();
     typename OR_Matrix<N>::const_row_reference_type m_ci
-      = (i % 2 != 0) ? *(i_iter-1) : *(i_iter + 1);
+      = ((i % 2) != 0) ? *(i_iter-1) : *(i_iter + 1);
     for (dimension_type j = 0; j < i; ++j) {
       using namespace Implementation::Octagonal_Shapes;
       dimension_type cj = coherent_index(j);
@@ -4635,7 +4635,7 @@ Octagonal_Shape<T>::strong_reduction_assign() const {
   Octagonal_Shape<T>& x = const_cast<Octagonal_Shape<T>&>(*this);
   const auto remove_redundant = [&]() {
     typename OR_Matrix<N>::element_iterator x_i = x.matrix.element_begin();
-    for (dimension_type i = 0; i < 2 * space_dim; ++i) {
+    for (dimension_type i = 0; i < (2 * space_dim); ++i) {
       const Bit_Row& non_red_i = non_red[i];
       for (dimension_type j = 0,
              j_end = OR_Matrix<N>::row_size(i); j < j_end; ++j, ++x_i) {
@@ -4720,11 +4720,11 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
     static_cast<std::size_t>(size) + 1, 0);
   for (dimension_type i = 0; i < size; ++i) {
     const std::size_t row_size = OR_Matrix<N>::row_size(i);
-    if (row_size > std::vector<Word>(std::allocator<Word>()).max_size()
-                     - physical_offsets[i]
-        || row_size > std::vector<mp_bitcnt_t>(
+    if ((row_size > std::vector<Word>(std::allocator<Word>()).max_size()
+                     - physical_offsets[i])
+        || (row_size > (std::vector<mp_bitcnt_t>(
                         std::allocator<mp_bitcnt_t>()).max_size()
-                        - physical_offsets[i]) {
+                        - physical_offsets[i]))) {
       return false;
     }
     physical_offsets[i + 1] = physical_offsets[i] + row_size;
@@ -4745,7 +4745,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       const N& bound = matrix_at(i, j);
-      if (i == j || is_plus_infinity(bound)) {
+      if ((i == j) || is_plus_infinity(bound)) {
         continue;
       }
       const std::size_t index = physical_offsets[i] + j;
@@ -4795,8 +4795,8 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
           const UnsignedWord limit =
             positive_limit + static_cast<unsigned>(negative);
           if (power >= 0) {
-            if (power >= word_bits
-                || magnitude > (limit >> static_cast<unsigned>(power))) {
+            if ((power >= word_bits)
+                || (magnitude > (limit >> static_cast<unsigned>(power)))) {
               return false;
             }
             magnitude <<= static_cast<unsigned>(power);
@@ -4833,8 +4833,8 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         UnsignedWord magnitude = 0;
         size_t words = 0;
         mpz_export(&magnitude, &words, 1, sizeof(magnitude), 0, 0, numerator);
-        const bool negative = mpz_sgn(numerator) < 0;
-        if (words > 1 || magnitude > positive_limit + unsigned(negative)) {
+        const bool negative = (mpz_sgn(numerator)) < 0;
+        if ((words > 1) || (magnitude > positive_limit + unsigned(negative))) {
           return false;
         }
         physical_bounds[index] = signed_magnitude(magnitude, negative);
@@ -4848,20 +4848,20 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   // word width is evaluated.
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
-      if (i == j || is_plus_infinity(matrix_at(i, j))) {
+      if ((i == j) || is_plus_infinity(matrix_at(i, j))) {
         continue;
       }
       const std::size_t index = physical_offsets[i] + j;
       const Word value = physical_bounds[index];
       const bool negative = value < 0;
       UnsignedWord magnitude = negative
-        ? UnsignedWord(0) - static_cast<UnsignedWord>(value)
+        ? (UnsignedWord(0) - static_cast<UnsignedWord>(value))
         : static_cast<UnsignedWord>(value);
       const mp_bitcnt_t shift = scale - exponents[index];
       const UnsignedWord limit =
         positive_limit + static_cast<unsigned>(negative);
       if (magnitude != 0) {
-        if (shift >= word_bits || magnitude > (limit >> shift)) {
+        if ((shift >= word_bits) || (magnitude > (limit >> shift))) {
           return false;
         }
         magnitude <<= shift;
@@ -4891,7 +4891,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
     return sum_result != max;
   };
   const auto pos = [size](dimension_type i, dimension_type j) {
-    return std::size_t(i) * size + j;
+    return (std::size_t(i) * size) + j;
   };
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < size; ++j) {
@@ -4909,7 +4909,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   const Word hot_limit = (infinity - 1) / 2;
   bool complete_bounded = true;
   for (const Word bound : lower) {
-    if (bound > hot_limit || bound < -hot_limit) {
+    if ((bound > hot_limit) || (bound < -hot_limit)) {
       complete_bounded = false;
       break;
     }
@@ -4922,7 +4922,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         potential[j] = std::min(potential[j], row_i[j]);
       }
     }
-    for (dimension_type i = 0; i < size && complete_bounded; ++i) {
+    for (dimension_type i = 0; (i < size) && complete_bounded; ++i) {
       const Word* const row_i = &lower[pos(i, 0)];
       for (dimension_type j = 0; j < size; ++j) {
         // Both potentials lie in [-hot_limit,0], so subtraction fits.
@@ -4938,7 +4938,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
     // closure and select its facets, avoiding a second full Floyd closure.
     std::vector<Bit_Row> canonical_mask(size);
     bool canonical = true;
-    for (dimension_type i = 0; i < size && canonical; ++i) {
+    for (dimension_type i = 0; (i < size) && canonical; ++i) {
       for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
         if (i == j) {
           continue;
@@ -4959,7 +4959,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
           essential = half != bound + bound;
         }
         for (dimension_type k = 0; k < size; ++k) {
-          if (k == i || k == j) {
+          if ((k == i) || (k == j)) {
             continue;
           }
           const Word path = lower[pos(i, k)] + lower[pos(k, j)];
@@ -5012,17 +5012,17 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         if (left == infinity) {
           continue;
         }
-        const Word low = left < 0
-          ? std::numeric_limits<Word>::min() - left
+        const Word low = (left < 0)
+          ? (std::numeric_limits<Word>::min() - left)
           : std::numeric_limits<Word>::min();
-        const Word high = left > 0 ? infinity - left : infinity;
+        const Word high = (left > 0) ? (infinity - left) : infinity;
         for (dimension_type j = 0; j < size; ++j) {
           const Word right = row_k[j];
           if (right == infinity) {
             continue;
           }
           // Limits include signed overflow and the reserved infinity sentinel.
-          if (right < low || right >= high) {
+          if ((right < low) || (right >= high)) {
             return false;
           }
           const Word sum = left + right;
@@ -5066,7 +5066,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
       if (lower[pos(i, j)] != infinity && lower[pos(j, i)] != infinity) {
         Word cycle;
         if (!checked_sum(lower[pos(i, j)], lower[pos(j, i)], cycle)
-            || cycle <= 0) {
+            || (cycle <= 0)) {
           return false;
         }
       }
@@ -5077,7 +5077,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   std::vector<Bit_Row> selected(size);
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
-      if (i == j || is_plus_infinity(matrix_at(i, j))) {
+      if ((i == j) || is_plus_infinity(matrix_at(i, j))) {
         continue;
       }
       const Word canonical = lower[pos(i, j)];
@@ -5099,8 +5099,8 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
       }
       bool essential = true;
       for (dimension_type k = 0; k < size; ++k) {
-        if (k == i || k == j || lower[pos(i, k)] == infinity
-            || lower[pos(k, j)] == infinity) {
+        if ((k == i) || (k == j) || (lower[pos(i, k)] == infinity)
+            || (lower[pos(k, j)] == infinity)) {
           continue;
         }
         Word path;
@@ -5137,7 +5137,7 @@ Octagonal_Shape<T>
                 || std::numeric_limits<coefficient_type_base>::is_integer) {
     if (native_box_certificate()) {
       non_redundant.resize(2 * space_dim);
-      for (dimension_type i = 0; i < 2 * space_dim; ++i) {
+      for (dimension_type i = 0; i < (2 * space_dim); ++i) {
         if (!is_plus_infinity(matrix_at(i, i ^ 1))) {
           non_redundant[i].set(i ^ 1);
         }
@@ -5195,7 +5195,7 @@ Octagonal_Shape<T>
     const dimension_type ci = coherent_index(i);
     typename OR_Matrix<N>::const_row_reference_type
       m_i = *(matrix.row_begin() + i);
-    if (i % 2 == 0) {
+    if ((i % 2) == 0) {
       // Each positive equivalence class must have a single 0-cycle
       // connecting all equivalent variables in increasing order.
       // Note: by coherence assumption, the variables in the
@@ -5214,7 +5214,7 @@ Octagonal_Shape<T>
       }
     }
 
-    dimension_type rs_li = (li % 2 != 0) ? li : (li + 1);
+    dimension_type rs_li = ((li % 2) != 0) ? li : (li + 1);
     // Check if the constraint is redundant.
     PPL_DIRTY_TEMP(N, tmp);
     for (dimension_type lj = 0 ; lj <= rs_li; ++lj) {
@@ -5246,7 +5246,7 @@ Octagonal_Shape<T>
       // Note: `i > j'.
       for (dimension_type lk = 0; lk < num_no_sing_leaders; ++lk) {
         const dimension_type k = no_sing_leaders[lk];
-        if (k != i && k != j) {
+        if ((k != i) && (k != j)) {
           dimension_type ck = coherent_index(k);
           if (k < j) {
             // Case 1.
@@ -5281,10 +5281,10 @@ Octagonal_Shape<T>
   // Note: the singular class is not connected with the other classes.
   if (exist_sing_class) {
     non_redundant[sing_leader].set(sing_leader + 1);
-    if (successor[sing_leader + 1] != sing_leader + 1) {
+    if (successor[sing_leader + 1] != (sing_leader + 1)) {
       dimension_type j = sing_leader;
       dimension_type next_j = successor[j + 1];
-      while (next_j != j + 1) {
+      while (next_j != (j + 1)) {
         non_redundant[next_j].set(j);
         j = next_j;
         next_j = successor[j + 1];
@@ -5442,7 +5442,7 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
     dimension_type i;
     dimension_type j;
     // Prefer unary constraints.
-    for (i = 0; i < 2*dim; i += 2) {
+    for (i = 0; i < (2*dim); i += 2) {
       if (!is_plus_infinity(y.matrix_at(i, i + 1))) {
         j = i + 1;
         goto found;
@@ -5455,7 +5455,7 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
     }
     // Then search binary constraints.
     // TODO: use better iteration scheme.
-    for (i = 2; i < 2*dim; ++i) {
+    for (i = 2; i < (2*dim); ++i) {
       for (j = 0; j < i; ++j) {
         if (!is_plus_infinity(y.matrix_at(i, j))) {
           goto found;
@@ -5538,7 +5538,7 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   // First go through the unary equality constraints.
   // Find the leader of the singular equivalence class (it is even!).
   dimension_type sing_leader;
-  for (sing_leader = 0; sing_leader < 2*dim; sing_leader += 2) {
+  for (sing_leader = 0; sing_leader < (2*dim); sing_leader += 2) {
     if (sing_leader == x_leaders[sing_leader]) {
       const N& x_s_ss = x.matrix_at(sing_leader, sing_leader + 1);
       const N& x_ss_s = x.matrix_at(sing_leader + 1, sing_leader);
@@ -5550,7 +5550,7 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   }
 
   // Unary equalities have `sing_leader' as a leader.
-  for (dimension_type i = sing_leader; i < 2*dim; i += 2) {
+  for (dimension_type i = sing_leader; i < (2*dim); i += 2) {
     if (x_leaders[i] != sing_leader) {
       continue;
     }
@@ -5592,9 +5592,9 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   }
 
   // Go through the binary equality constraints.
-  for (dimension_type i = 0; i < 2*dim; ++i) {
+  for (dimension_type i = 0; i < (2*dim); ++i) {
     const dimension_type j = x_leaders[i];
-    if (j == i || j == sing_leader) {
+    if ((j == i) || (j == sing_leader)) {
       continue;
     }
     const N& x_i_j = x.matrix_at(i, j);
@@ -5636,14 +5636,14 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   // both indices i and j should be leaders.
   // FIXME: improve iteration scheme (are we doing twice the work?)
   using namespace Implementation::Octagonal_Shapes;
-  for (dimension_type i = 0; i < 2*dim; ++i) {
+  for (dimension_type i = 0; i < (2*dim); ++i) {
     if (i != x_leaders[i]) {
       continue;
     }
     const Bit_Row& x_non_redundant_i = x_non_redundant[i];
     const dimension_type row_size = OR_Matrix<N>::row_size(i);
     const dimension_type ci = coherent_index(i);
-    for (dimension_type j = 0; j < 2*dim; ++j) {
+    for (dimension_type j = 0; j < (2*dim); ++j) {
       if (j != x_leaders[j]) {
         continue;
       }
@@ -5813,13 +5813,13 @@ Octagonal_Shape<T>::remove_space_dimensions(const Variables_Set& vars) {
       for (dimension_type j = 0; j <= i; ++j) {
         if (vars.count(j) == 0) {
           assign_or_swap(*(iter++), row_ref[2*j]);
-          assign_or_swap(*(iter++), row_ref[2*j + 1]);
+          assign_or_swap(*(iter++), row_ref[(2*j) + 1]);
         }
       }
       for (dimension_type j = 0; j <= i; ++j) {
         if (vars.count(j) == 0) {
           assign_or_swap(*(iter++), row_ref1[2*j]);
-          assign_or_swap(*(iter++), row_ref1[2*j + 1]);
+          assign_or_swap(*(iter++), row_ref1[(2*j) + 1]);
         }
       }
     }
@@ -5996,7 +5996,7 @@ Octagonal_Shape<T>::CC76_extrapolation_assign(const Octagonal_Shape& y,
   }
 
   // If there are tokens available, work on a temporary copy.
-  if (tp != nullptr && *tp > 0) {
+  if ((tp != nullptr) && (*tp > 0)) {
     Octagonal_Shape x_tmp(*this);
     x_tmp.CC76_extrapolation_assign(y, first, last, nullptr);
     // If the widening was not precise, use one of the available tokens.
@@ -6064,7 +6064,7 @@ Octagonal_Shape<T>
     // Constraints that are not octagonal differences are ignored.
     if (!Octagonal_Shape_Helper
       ::extract_octagonal_difference(c, cs_space_dim, num_vars, i, j,
-                                     coeff, term) || num_vars == 0) {
+                                     coeff, term) || (num_vars == 0)) {
       continue;
     }
 
@@ -6179,7 +6179,7 @@ Octagonal_Shape<T>::BHMZ05_widening_assign(const Octagonal_Shape& y,
     return;
   }
   // If there are tokens available, work on a temporary copy.
-  if (tp != nullptr && *tp > 0) {
+  if ((tp != nullptr) && (*tp > 0)) {
     Octagonal_Shape x_tmp(*this);
     x_tmp.BHMZ05_widening_assign(y, nullptr);
     // If the widening was not precise, use one of the available tokens.
@@ -6673,8 +6673,8 @@ Octagonal_Shape<T>::refine(const Variable var,
   // coefficient (taking into account the denominator) is 1.
   // If this is not the case, we fall back to the general case
   // so as to over-approximate the constraint.
-  if (t == 1 && expr.coefficient(Variable(w_id)) != denominator
-      && expr.coefficient(Variable(w_id)) != minus_denom) {
+  if ((t == 1) && (expr.coefficient(Variable(w_id)) != denominator)
+      && (expr.coefficient(Variable(w_id)) != minus_denom)) {
     t = 2;
   }
   if (t == 0) {
@@ -6839,7 +6839,7 @@ Octagonal_Shape<T>::refine(const Variable var,
         // Note: indices above `w' can be disregarded, as they all have
         // a zero coefficient in `sc_expr'.
         for (Row_iterator m_iter = m_begin,
-               m_iter_end = m_begin + (2 * w_id + 2);
+               m_iter_end = m_begin + ((2 * w_id) + 2);
              m_iter != m_iter_end; ) {
           const dimension_type n_i = m_iter.index();
           const dimension_type id = n_i/2;
@@ -6910,7 +6910,7 @@ Octagonal_Shape<T>::refine(const Variable var,
           }
         }
         // Return immediately if no approximation could be computed.
-        if (pinf_count > 1 && neg_pinf_count > 1) {
+        if ((pinf_count > 1) && (neg_pinf_count > 1)) {
           PPL_ASSERT(OK());
           return;
         }
@@ -6958,14 +6958,14 @@ Octagonal_Shape<T>::refine(const Variable var,
                   matrix[2*pinf_index][n_var] = sum;
                 }
                 else {
-                  matrix[n_var + 1][2*pinf_index + 1] = sum;
+                  matrix[n_var + 1][(2*pinf_index) + 1] = sum;
                 }
               }
               else {
                 if (ppi == minus_sc_denom) {
                   // Add the constraint `v + pinf_index <= sum'.
                   if (var_id < pinf_index) {
-                    matrix[2*pinf_index + 1][n_var] = sum;
+                    matrix[(2*pinf_index) + 1][n_var] = sum;
                   }
                   else {
                     matrix[n_var + 1][2*pinf_index] = sum;
@@ -7018,7 +7018,7 @@ Octagonal_Shape<T>::refine(const Variable var,
                   matrix[n_var][2*neg_pinf_index] = neg_sum;
                 }
                 else {
-                  matrix[2*neg_pinf_index + 1][n_var + 1] = neg_sum;
+                  matrix[(2*neg_pinf_index) + 1][n_var + 1] = neg_sum;
                 }
               }
               else {
@@ -7026,7 +7026,7 @@ Octagonal_Shape<T>::refine(const Variable var,
                   // Add the constraint `v + neg_pinf_index >= -neg_sum',
                   // i.e., `-neg_pinf_index - v <= neg_sum'.
                   if (neg_pinf_index < var_id) {
-                    matrix[n_var][2*neg_pinf_index + 1] = neg_sum;
+                    matrix[n_var][(2*neg_pinf_index) + 1] = neg_sum;
                   }
                   else {
                     matrix[2*neg_pinf_index][n_var + 1] = neg_sum;
@@ -7054,7 +7054,7 @@ Octagonal_Shape<T>::refine(const Variable var,
         // Note: indices above `w_id' can be disregarded, as they all have
         // a zero coefficient in `expr'.
         for (row_iterator m_iter = m_begin,
-               m_iter_end = m_begin + (2 * w_id + 2);
+               m_iter_end = m_begin + ((2 * w_id) + 2);
              m_iter != m_iter_end; ) {
           const dimension_type n_i = m_iter.index();
           const dimension_type id = n_i/2;
@@ -7085,8 +7085,8 @@ Octagonal_Shape<T>::refine(const Variable var,
             }
             // A negative selected endpoint reverses coefficient rounding.
             const Rounding_Dir coefficient_rounding
-              = std::numeric_limits<coefficient_type_base>::is_signed
-                && approx_i < 0 ? ROUND_DOWN : ROUND_UP;
+              = (std::numeric_limits<coefficient_type_base>::is_signed
+                && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
             if (sign_i > 0) {
               assign_r(coeff_i, sc_i, coefficient_rounding);
             }
@@ -7182,7 +7182,7 @@ Octagonal_Shape<T>::refine(const Variable var,
         PPL_DIRTY_TEMP(N, approx_i);
         PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
         for (row_iterator m_iter = m_begin,
-               m_iter_end = m_begin + (2 * w_id + 2);
+               m_iter_end = m_begin + ((2 * w_id) + 2);
              m_iter != m_iter_end; ) {
           const dimension_type n_i = m_iter.index();
           const dimension_type id = n_i/2;
@@ -7213,8 +7213,8 @@ Octagonal_Shape<T>::refine(const Variable var,
             }
             // A negative selected endpoint reverses coefficient rounding.
             const Rounding_Dir coefficient_rounding
-              = std::numeric_limits<coefficient_type_base>::is_signed
-                && approx_i < 0 ? ROUND_DOWN : ROUND_UP;
+              = (std::numeric_limits<coefficient_type_base>::is_signed
+                && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
             if (sign_i > 0) {
               assign_r(coeff_i, sc_i, coefficient_rounding);
             }
@@ -7330,7 +7330,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
 
   // `var' should be one of the dimensions of the octagon.
   const dimension_type var_id = var.id();
-  if (space_dim < var_id + 1) {
+  if (space_dim < (var_id + 1)) {
     throw_dimension_incompatible("affine_image(v, e, d)", var_id + 1);
   }
 
@@ -7390,12 +7390,12 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `expr'.
     const Coefficient& w_coeff = expr.coefficient(Variable(w_id));
-    if (w_coeff == denominator || w_coeff == minus_denom) {
+    if ((w_coeff == denominator) || (w_coeff == minus_denom)) {
       // Case 2: expr = w_coeff*w + b, with w_coeff = +/- denominator.
       if (w_id == var_id) {
         // Here `expr' is of the form: +/- denominator * v + b.
         const bool sign_symmetry = (w_coeff != denominator);
-        if (!sign_symmetry && b == 0) {
+        if (!sign_symmetry && (b == 0)) {
           // The transformation is the identity function.
           return;
         }
@@ -7539,7 +7539,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   // Note: indices above `w' can be disregarded, as they all have
   // a zero coefficient in `sc_expr'.
   const row_iterator m_begin = matrix.row_begin();
-  for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + (2 * w_id + 2);
+  for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + ((2 * w_id) + 2);
        m_iter != m_iter_end; ) {
     const dimension_type n_i = m_iter.index();
     const dimension_type id = n_i/2;
@@ -7560,7 +7560,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
       Rounding_Dir coeff_dir = ROUND_NOT_NEEDED;
       bool coeff_exact = false;
       if (pos_pinf_count <= 1) {
-        const N& double_up = sign_i > 0 ? m_ci[n_i] : m_i[n_i + 1];
+        const N& double_up = (sign_i > 0) ? m_ci[n_i] : m_i[n_i + 1];
         if (!is_plus_infinity(double_up)) {
           div_2exp_assign_r(half, double_up, 1, ROUND_UP);
           if (half != 0) {
@@ -7568,10 +7568,10 @@ Octagonal_Shape<T>::affine_image(const Variable var,
               neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
             }
             coeff_dir
-              = std::numeric_limits<coefficient_type_base>::is_signed
-                && half < 0 ? ROUND_DOWN : ROUND_UP;
+              = (std::numeric_limits<coefficient_type_base>::is_signed
+                && half < 0) ? ROUND_DOWN : ROUND_UP;
             const Result r
-              = assign_r(coeff_i, sign_i > 0 ? sc_i : minus_sc_i, coeff_dir);
+              = assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, coeff_dir);
             coeff_exact = result_relation(r) == VR_EQ;
             add_mul_assign_r(pos_sum, coeff_i, half, ROUND_UP);
           }
@@ -7582,18 +7582,18 @@ Octagonal_Shape<T>::affine_image(const Variable var,
         }
       }
       if (neg_pinf_count <= 1) {
-        const N& double_up = sign_i > 0 ? m_i[n_i + 1] : m_ci[n_i];
+        const N& double_up = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
         if (!is_plus_infinity(double_up)) {
           div_2exp_assign_r(half, double_up, 1, ROUND_UP);
           if (half != 0) {
             const Rounding_Dir dir
-              = std::numeric_limits<coefficient_type_base>::is_signed
-                && half < 0 ? ROUND_DOWN : ROUND_UP;
-            if (coeff_dir != dir && !coeff_exact) {
-              if (coeff_dir == ROUND_NOT_NEEDED && sign_i < 0) {
+              = (std::numeric_limits<coefficient_type_base>::is_signed
+                && half < 0) ? ROUND_DOWN : ROUND_UP;
+            if ((coeff_dir != dir) && !coeff_exact) {
+              if ((coeff_dir == ROUND_NOT_NEEDED) && (sign_i < 0)) {
                 neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
               }
-              assign_r(coeff_i, sign_i > 0 ? sc_i : minus_sc_i, dir);
+              assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, dir);
             }
             add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
           }
@@ -7669,7 +7669,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   // Remove all constraints on `var'.
   forget_all_octagonal_constraints(var_id);
   // Return immediately if no approximation could be computed.
-  if (pos_pinf_count > 1 && neg_pinf_count > 1) {
+  if ((pos_pinf_count > 1) && (neg_pinf_count > 1)) {
     PPL_ASSERT(OK());
     return;
   }
@@ -7692,7 +7692,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
       else if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
                          || std::numeric_limits<coefficient_type_base>::is_bounded) {
         assign_r(down_sc_denom, sc_denom,
-                 pos_sum < 0 ? ROUND_UP : ROUND_DOWN);
+                 (pos_sum < 0) ? ROUND_UP : ROUND_DOWN);
       }
       else {
         assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
@@ -7724,14 +7724,14 @@ Octagonal_Shape<T>::affine_image(const Variable var,
             matrix[2*pos_pinf_index][n_var] = pos_sum;
           }
           else {
-            matrix[n_var + 1][2*pos_pinf_index + 1] = pos_sum;
+            matrix[n_var + 1][(2*pos_pinf_index) + 1] = pos_sum;
           }
         }
         else {
           if (ppi == minus_sc_denom) {
             // Add the constraint `v + pos_pinf_index <= pos_sum'.
             if (var_id < pos_pinf_index) {
-              matrix[2*pos_pinf_index + 1][n_var] = pos_sum;
+              matrix[(2*pos_pinf_index) + 1][n_var] = pos_sum;
             }
             else {
               matrix[n_var + 1][2*pos_pinf_index] = pos_sum;
@@ -7757,7 +7757,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
       else if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
                          || std::numeric_limits<coefficient_type_base>::is_bounded) {
         assign_r(down_sc_denom, sc_denom,
-                 neg_sum < 0 ? ROUND_UP : ROUND_DOWN);
+                 (neg_sum < 0) ? ROUND_UP : ROUND_DOWN);
       }
       else {
         assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
@@ -7790,7 +7790,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
             matrix[n_var][2*neg_pinf_index] = neg_sum;
           }
           else {
-            matrix[2*neg_pinf_index + 1][n_var + 1] = neg_sum;
+            matrix[(2*neg_pinf_index) + 1][n_var + 1] = neg_sum;
           }
         }
         else {
@@ -7798,7 +7798,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
             // Add the constraint `v + neg_pinf_index >= -neg_sum',
             // i.e., `-neg_pinf_index - v <= neg_sum'.
             if (neg_pinf_index < var_id) {
-              matrix[n_var][2*neg_pinf_index + 1] = neg_sum;
+              matrix[n_var][(2*neg_pinf_index) + 1] = neg_sum;
             }
             else {
               matrix[2*neg_pinf_index][n_var + 1] = neg_sum;
@@ -7833,7 +7833,7 @@ Octagonal_Shape<T>::affine_form_image(const Variable var,
 
   // `var' should be one of the dimensions of the octagon.
   const dimension_type var_id = var.id();
-  if (space_dim < var_id + 1) {
+  if (space_dim < (var_id + 1)) {
     throw_dimension_incompatible("affine_form_image(v, l)", var.id() + 1);
   }
 
@@ -8114,7 +8114,7 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
                             lf.coefficient(Variable(curr_var));
     assign_r(curr_lb, curr_coefficient.lower(), ROUND_NOT_NEEDED);
     assign_r(curr_ub, curr_coefficient.upper(), ROUND_NOT_NEEDED);
-    if (curr_lb != 0 || curr_ub != 0) {
+    if ((curr_lb != 0) || (curr_ub != 0)) {
       assign_r(curr_var_ub, matrix[n_var + 1][n_var], ROUND_NOT_NEEDED);
       div_2exp_assign_r(curr_var_ub, curr_var_ub, 1, ROUND_UP);
       neg_assign_r(curr_minus_var_ub, matrix[n_var][n_var + 1],
@@ -8197,7 +8197,7 @@ Octagonal_Shape<T>::affine_preimage(const Variable var,
 
   // `var' should be one of the dimensions of the octagon.
   dimension_type var_id = var.id();
-  if (space_dim < var_id + 1) {
+  if (space_dim < (var_id + 1)) {
     throw_dimension_incompatible("affine_preimage(v, e, d)", var_id + 1);
   }
 
@@ -8243,7 +8243,7 @@ Octagonal_Shape<T>::affine_preimage(const Variable var,
   if (t == 1) {
     // Value of the one and only non-zero coefficient in `expr'.
     const Coefficient& w_coeff = expr.coefficient(Variable(w_id));
-    if (w_coeff == denominator || w_coeff == -denominator) {
+    if ((w_coeff == denominator) || (w_coeff == -denominator)) {
       // Case 2: expr = w_coeff*w + b, with w_coeff = +/- denominator.
       if (w_id == var_id) {
         // Apply affine_image() on the inverse of this transformation.
@@ -8309,13 +8309,13 @@ Octagonal_Shape<T>
 
   // `var' should be one of the dimensions of the octagon.
   dimension_type var_id = var.id();
-  if (space_dim < var_id + 1) {
+  if (space_dim < (var_id + 1)) {
     throw_dimension_incompatible("generalized_affine_image(v, r, e, d)",
                                  var_id + 1);
   }
 
   // The relation symbol cannot be a strict relation symbol.
-  if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+  if ((relsym == LESS_THAN) || (relsym == GREATER_THAN)) {
     throw_invalid_argument("generalized_affine_image(v, r, e, d)",
                            "r is a strict relation symbol");
   }
@@ -8403,7 +8403,7 @@ Octagonal_Shape<T>
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `expr'.
     const Coefficient& w_coeff = expr.coefficient(Variable(w_id));
-    if (w_coeff == denominator || w_coeff == minus_denom) {
+    if ((w_coeff == denominator) || (w_coeff == minus_denom)) {
       // Case 2: expr == w_coeff*w + b, with w_coeff == +/- denominator.
       switch (relsym) {
       case LESS_OR_EQUAL:
@@ -8635,7 +8635,7 @@ Octagonal_Shape<T>
       PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
       // Note: indices above `w' can be disregarded, as they all have
       // a zero coefficient in `sc_expr'.
-      for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + (2 * w_id + 2);
+      for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + ((2 * w_id) + 2);
            m_iter != m_iter_end; ) {
         const dimension_type n_i = m_iter.index();
         const dimension_type id = n_i/2;
@@ -8666,8 +8666,8 @@ Octagonal_Shape<T>
           }
           // A negative selected endpoint reverses coefficient rounding.
           const Rounding_Dir coefficient_rounding
-            = std::numeric_limits<coefficient_type_base>::is_signed
-              && approx_i < 0 ? ROUND_DOWN : ROUND_UP;
+            = (std::numeric_limits<coefficient_type_base>::is_signed
+              && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
           if (sign_i > 0) {
             assign_r(coeff_i, sc_i, coefficient_rounding);
           }
@@ -8704,7 +8704,7 @@ Octagonal_Shape<T>
         // other profiles preserve the existing upward-only rounding operations.
         PPL_DIRTY_TEMP(N, approx_sc_denom);
         if (!std::numeric_limits<coefficient_type_base>::is_bounded
-            || sum >= 0) {
+            || (sum >= 0)) {
           if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
                         && !std::numeric_limits<coefficient_type_base>::is_signed) {
             assign_r(approx_sc_denom, sc_denom, ROUND_DOWN);
@@ -8740,14 +8740,14 @@ Octagonal_Shape<T>
               matrix[2*pinf_index][n_var] = sum;
             }
             else {
-              matrix[n_var + 1][2*pinf_index + 1] = sum;
+              matrix[n_var + 1][(2*pinf_index) + 1] = sum;
             }
           }
           else {
             if (pi == minus_denom) {
               // Add the constraint `v + pinf_index <= sum'.
               if (var_id < pinf_index) {
-                matrix[2*pinf_index + 1][n_var] = sum;
+                matrix[(2*pinf_index) + 1][n_var] = sum;
               }
               else {
                 matrix[n_var + 1][2*pinf_index] = sum;
@@ -8771,7 +8771,7 @@ Octagonal_Shape<T>
       PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
       PPL_DIRTY_TEMP(N, approx_i);
       // Approximate the homogeneous part of `-sc_expr'.
-      for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + (2 * w_id + 2);
+      for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + ((2 * w_id) + 2);
            m_iter != m_iter_end; ) {
         const dimension_type n_i = m_iter.index();
         const dimension_type id = n_i/2;
@@ -8802,8 +8802,8 @@ Octagonal_Shape<T>
           }
           // A negative selected endpoint reverses coefficient rounding.
           const Rounding_Dir coefficient_rounding
-            = std::numeric_limits<coefficient_type_base>::is_signed
-              && approx_i < 0 ? ROUND_DOWN : ROUND_UP;
+            = (std::numeric_limits<coefficient_type_base>::is_signed
+              && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
           if (sign_i > 0) {
             assign_r(coeff_i, sc_i, coefficient_rounding);
           }
@@ -8841,7 +8841,7 @@ Octagonal_Shape<T>
         // other profiles preserve the existing upward-only rounding operations.
         PPL_DIRTY_TEMP(N, approx_sc_denom);
         if (!std::numeric_limits<coefficient_type_base>::is_bounded
-            || sum >= 0) {
+            || (sum >= 0)) {
           if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
                         && !std::numeric_limits<coefficient_type_base>::is_signed) {
             assign_r(approx_sc_denom, sc_denom, ROUND_DOWN);
@@ -8889,7 +8889,7 @@ Octagonal_Shape<T>
               matrix[n_var][2*pinf_index] = sum;
             }
             else {
-              matrix[2*pinf_index + 1][n_var + 1] = sum;
+              matrix[(2*pinf_index) + 1][n_var + 1] = sum;
             }
           }
           else {
@@ -8897,7 +8897,7 @@ Octagonal_Shape<T>
               // Add the constraint `v + pinf_index >= -sum',
               // i.e., `-pinf_index - v <= sum'.
               if (pinf_index < var_id) {
-                matrix[n_var][2*pinf_index + 1] = sum;
+                matrix[n_var][(2*pinf_index) + 1] = sum;
               }
               else {
                 matrix[2*pinf_index][n_var + 1] = sum;
@@ -8940,7 +8940,7 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
   }
 
   // Strict relation symbols are not admitted for octagons.
-  if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+  if ((relsym == LESS_THAN) || (relsym == GREATER_THAN)) {
     throw_invalid_argument("generalized_affine_image(e1, r, e2)",
                            "r is a strict relation symbol");
   }
@@ -9082,7 +9082,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
 
   // `var' should be one of the dimensions of the octagon.
   const dimension_type var_id = var.id();
-  if (space_dim < var_id + 1) {
+  if (space_dim < (var_id + 1)) {
     throw_dimension_incompatible("bounded_affine_image(v, lb, ub, d)",
                                  var_id + 1);
   }
@@ -9156,7 +9156,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `lb_expr'.
     const Coefficient& w_coeff = lb_expr.coefficient(Variable(w_id));
-    if (w_coeff == denominator || w_coeff == minus_denom) {
+    if ((w_coeff == denominator) || (w_coeff == minus_denom)) {
       // Case 2: lb_expr = w_coeff*w + b, with w_coeff = +/- denominator.
       if (w_id == var_id) {
         // Here `var' occurs in `lb_expr'.
@@ -9257,7 +9257,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
   // Note: indices above `w' can be disregarded, as they all have
   // a zero coefficient in `sc_expr'.
-  for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + (2 * w_id + 2);
+  for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + ((2 * w_id) + 2);
        m_iter != m_iter_end; ) {
     const dimension_type n_i = m_iter.index();
     const dimension_type id = n_i/2;
@@ -9269,8 +9269,8 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
     const int sign_i = sgn(sc_i);
     if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
                   || std::numeric_limits<coefficient_type_base>::is_bounded) {
-      if (sign_i != 0 && neg_pinf_count <= 1) {
-        const N& double_up = sign_i > 0 ? m_i[n_i + 1] : m_ci[n_i];
+      if ((sign_i != 0) && (neg_pinf_count <= 1)) {
+        const N& double_up = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
         if (!is_plus_infinity(double_up)) {
           div_2exp_assign_r(half, double_up, 1, ROUND_UP);
           if (half != 0) {
@@ -9278,9 +9278,9 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
               neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
             }
             const Rounding_Dir dir
-              = std::numeric_limits<coefficient_type_base>::is_signed
-                && half < 0 ? ROUND_DOWN : ROUND_UP;
-            assign_r(coeff_i, sign_i > 0 ? sc_i : minus_sc_i, dir);
+              = (std::numeric_limits<coefficient_type_base>::is_signed
+                && half < 0) ? ROUND_DOWN : ROUND_UP;
+            assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, dir);
             add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
           }
         }
@@ -9355,7 +9355,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
       else if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
                          || std::numeric_limits<coefficient_type_base>::is_bounded) {
         assign_r(down_sc_denom, sc_denom,
-                 neg_sum < 0 ? ROUND_UP : ROUND_DOWN);
+                 (neg_sum < 0) ? ROUND_UP : ROUND_DOWN);
       }
       else {
         assign_r(down_sc_denom, minus_sc_denom, ROUND_UP);
@@ -9388,7 +9388,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
             matrix[n_var][2*neg_pinf_index] = neg_sum;
           }
           else {
-            matrix[2*neg_pinf_index + 1][n_var + 1] = neg_sum;
+            matrix[(2*neg_pinf_index) + 1][n_var + 1] = neg_sum;
           }
         }
         else {
@@ -9396,7 +9396,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
             // Add the constraint `v + neg_pinf_index >= -neg_sum',
             // i.e., `-neg_pinf_index - v <= neg_sum'.
             if (neg_pinf_index < var_id) {
-              matrix[n_var][2*neg_pinf_index + 1] = neg_sum;
+              matrix[n_var][(2*neg_pinf_index) + 1] = neg_sum;
             }
             else {
               matrix[2*neg_pinf_index][n_var + 1] = neg_sum;
@@ -9434,13 +9434,13 @@ Octagonal_Shape<T>
 
   // `var' should be one of the dimensions of the octagon.
   const dimension_type var_id = var.id();
-  if (space_dim < var_id + 1) {
+  if (space_dim < (var_id + 1)) {
     throw_dimension_incompatible("generalized_affine_preimage(v, r, e, d)",
                                  var_id + 1);
   }
 
   // The relation symbol cannot be a strict relation symbol.
-  if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+  if ((relsym == LESS_THAN) || (relsym == GREATER_THAN)) {
     throw_invalid_argument("generalized_affine_preimage(v, r, e, d)",
                            "r is a strict relation symbol");
   }
@@ -9519,7 +9519,7 @@ Octagonal_Shape<T>
   }
 
   // Strict relation symbols are not admitted for octagons.
-  if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+  if ((relsym == LESS_THAN) || (relsym == GREATER_THAN)) {
     throw_invalid_argument("generalized_affine_preimage(e1, r, e2)",
                            "r is a strict relation symbol");
   }
@@ -9683,7 +9683,7 @@ Octagonal_Shape<T>::bounded_affine_preimage(const Variable var,
 
   // `var' should be one of the dimensions of the octagon.
   const dimension_type var_id = var.id();
-  if (space_dim < var_id + 1) {
+  if (space_dim < (var_id + 1)) {
     throw_dimension_incompatible("bounded_affine_preimage(v, lb, ub, d)",
                                  var_id + 1);
   }
@@ -9860,13 +9860,13 @@ void
 Octagonal_Shape<T>::expand_space_dimension(Variable var, dimension_type m) {
   // `var' should be one of the dimensions of the vector space.
   const dimension_type var_id = var.id();
-  if (var_id + 1 > space_dim) {
+  if ((var_id + 1) > space_dim) {
     throw_dimension_incompatible("expand_space_dimension(v, m)", var_id + 1);
   }
 
   // The space dimension of the resulting octagon should not
   // overflow the maximum allowed space dimension.
-  if (m > max_space_dimension() - space_dim) {
+  if (m > (max_space_dimension() - space_dim)) {
     throw std::length_error
       ("PPL::Octagonal_Shape::expand_space_dimension(v, m):\n"
        "adding m new space dimensions exceeds "
@@ -9911,7 +9911,7 @@ Octagonal_Shape<T>::expand_space_dimension(Variable var, dimension_type m) {
     }
     for (dimension_type j = n_var + 2; j < old_num_rows; ++j) {
       row_iterator j_iter = m_begin + j;
-      row_reference m_cj = (j % 2 != 0) ? *(j_iter-1) : *(j_iter + 1);
+      row_reference m_cj = ((j % 2) != 0) ? *(j_iter-1) : *(j_iter + 1);
       m_i[j] = m_cj[n_var + 1];
       m_ci[j] = m_cj[n_var];
     }
@@ -9988,7 +9988,7 @@ Octagonal_Shape<T>::fold_space_dimensions(const Variables_Set& vars,
       const dimension_type cj = coherent_index(j);
       row_iterator j_iter = m_begin + j;
       row_reference m_j = *j_iter;
-      row_reference m_cj = (j % 2 != 0) ? *(j_iter-1) : *(j_iter + 1);
+      row_reference m_cj = ((j % 2) != 0) ? *(j_iter-1) : *(j_iter + 1);
       if (n_dest == min_id) {
         max_assign(m_cj[n_dest + 1], m_tbf[j]);
         max_assign(m_cj[n_dest], m_ctbf[j]);
@@ -10005,7 +10005,7 @@ Octagonal_Shape<T>::fold_space_dimensions(const Variables_Set& vars,
     for (dimension_type j = max_id + 2; j < n_rows; ++j) {
       row_iterator j_iter = m_begin + j;
       row_reference m_j = *j_iter;
-      row_reference m_cj = (j % 2 != 0) ? *(j_iter-1) : *(j_iter + 1);
+      row_reference m_cj = ((j % 2) != 0) ? *(j_iter-1) : *(j_iter + 1);
       max_assign(m_cj[n_dest + 1], m_cj[tbf_var + 1]);
       max_assign(m_cj[n_dest], m_cj[tbf_var]);
       max_assign(m_j[n_dest], m_j[tbf_var]);
@@ -10448,7 +10448,7 @@ Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
   }
 
   strong_closure_assign();
-  if (space_dim == 0 || marked_empty()) {
+  if ((space_dim == 0) || marked_empty()) {
     return;
   }
 
@@ -10460,7 +10460,7 @@ Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
   // Unary constraints should have an even integer boundary.
   PPL_DIRTY_TEMP(N, temp_one);
   assign_r(temp_one, 1, ROUND_NOT_NEEDED);
-  for (dimension_type i = 0; i < 2*space_dim; i += 2) {
+  for (dimension_type i = 0; i < (2*space_dim); i += 2) {
     const dimension_type ci = i + 1;
     N& mat_i_ci = matrix[i][ci];
     if (!is_plus_infinity(mat_i_ci) && !is_even(mat_i_ci)) {
@@ -10489,7 +10489,7 @@ Octagonal_Shape<T>
                                  min_space_dim);
   }
 
-  if (std::numeric_limits<T>::is_integer || min_space_dim == 0) {
+  if (std::numeric_limits<T>::is_integer || (min_space_dim == 0)) {
     return;
   }
 
@@ -10834,7 +10834,7 @@ bool
 Octagonal_Shape<T>::ascii_load(std::istream& s) {
   std::string str;
 
-  if (!(s >> str) || str != "space_dim") {
+  if (!(s >> str) || (str != "space_dim")) {
     return false;
   }
 

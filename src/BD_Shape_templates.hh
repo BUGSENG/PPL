@@ -223,7 +223,7 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
 
   // Build from generators when we do not care about complexity
   // or when the process has polynomial complexity.
-  if (complexity == ANY_COMPLEXITY
+  if ((complexity == ANY_COMPLEXITY)
       || (!ph.has_pending_constraints() && ph.generators_are_up_to_date())) {
     *this = BD_Shape<T>(ph.generators());
     return;
@@ -773,8 +773,8 @@ BD_Shape<T>::add_constraint(const Constraint& c) {
   const Coefficient& inhomo = c.inhomogeneous_term();
   if (num_vars == 0) {
     // Dealing with a trivial constraint (not a strict inequality).
-    if (inhomo < 0
-        || (inhomo != 0 && c.is_equality())) {
+    if ((inhomo < 0)
+        || ((inhomo != 0) && c.is_equality())) {
       set_empty();
     }
     return;
@@ -861,9 +861,9 @@ BD_Shape<T>::refine_no_check(const Constraint& c) {
   const Coefficient& inhomo = c.inhomogeneous_term();
   if (num_vars == 0) {
     // Dealing with a trivial constraint (might be a strict inequality).
-    if (inhomo < 0
-        || (c.is_equality() && inhomo != 0)
-        || (c.is_strict_inequality() && inhomo == 0)) {
+    if ((inhomo < 0)
+        || (c.is_equality() && (inhomo != 0))
+        || (c.is_strict_inequality() && (inhomo == 0))) {
       set_empty();
     }
     return;
@@ -1100,7 +1100,7 @@ BD_Shape<T>::is_disjoint_from(const BD_Shape& y) const {
   const auto get_bound = [&](dimension_type i, dimension_type j) -> const N& {
     const N& x_bound = dbm[i][j];
     const N& y_bound = y.dbm[i][j];
-    return x_bound < y_bound ? x_bound : y_bound;
+    return (x_bound < y_bound) ? x_bound : y_bound;
   };
   const dimension_type size = space_dim + 1;
   if (has_feasible_potential<N>(size, get_bound)) {
@@ -1140,7 +1140,7 @@ BD_Shape<T>::is_bounded() const {
   shortest_path_closure_assign();
   const dimension_type space_dim = space_dimension();
   // A zero-dimensional or empty BDS is bounded.
-  if (marked_empty() || space_dim == 0) {
+  if (marked_empty() || (space_dim == 0)) {
     return true;
   }
   // A bounded difference shape defining the bounded BDS never can
@@ -1563,7 +1563,7 @@ BD_Shape<T>::is_shortest_path_reduced() const {
       dimension_type v_con = var_conn[i];
       // We consider only the equivalence classes with
       // 2 or plus variables.
-      if (v_con != space_dim + 1) {
+      if (v_con != (space_dim + 1)) {
         // There is a single cycle if taken a variable,
         // we return to this same variable.
         while (v_con != i) {
@@ -1599,12 +1599,12 @@ BD_Shape<T>::bounds(const Linear_Expression& expr,
   }
   shortest_path_closure_assign();
   // A zero-dimensional or empty BDS bounds everything.
-  if (space_dim == 0 || marked_empty()) {
+  if ((space_dim == 0) || marked_empty()) {
     return true;
   }
   // The constraint `c' is used to check if `expr' is a difference
   // bounded and, in this case, to select the cell.
-  const Constraint& c = from_above ? expr <= 0 : expr >= 0;
+  const Constraint& c = from_above ? (expr <= 0) : (expr >= 0);
   dimension_type num_vars = 0;
   dimension_type i = 0;
   dimension_type j = 0;
@@ -1664,7 +1664,7 @@ BD_Shape<T>::max_min(const Linear_Expression& expr,
   }
   // The constraint `c' is used to check if `expr' is a difference
   // bounded and, in this case, to select the cell.
-  const Constraint& c = maximize ? expr <= 0 : expr >= 0;
+  const Constraint& c = maximize ? (expr <= 0) : (expr >= 0);
   dimension_type num_vars = 0;
   dimension_type i = 0;
   dimension_type j = 0;
@@ -1862,14 +1862,14 @@ BD_Shape<T>::relation_with(const Congruence& cg) const {
         break;
       }
     }
-    if (axis < le.space_dimension()
-        && le.inhomogeneous_term() % modulus == 0) {
+    if ((axis < le.space_dimension())
+        && (le.inhomogeneous_term() % modulus == 0)) {
       bool origin = true;
       bool positive = true;
       bool negative = true;
       const dimension_type size = space_dim + 1;
       for (dimension_type i = 0;
-           i < size && origin && (positive || negative); ++i) {
+           (i < size) && origin && (positive || negative); ++i) {
         for (dimension_type j = 0; j < size; ++j) {
           const int sign = sgn(dbm[i][j]);
           if (sign < 0) {
@@ -1877,7 +1877,7 @@ BD_Shape<T>::relation_with(const Congruence& cg) const {
             break;
           }
           if (sign == 0) {
-            const int derivative = (j == axis + 1) - (i == axis + 1);
+            const int derivative = (j == (axis + 1)) - (i == (axis + 1));
             if (derivative > 0) {
               positive = false;
             }
@@ -1923,7 +1923,7 @@ BD_Shape<T>::relation_with(const Congruence& cg) const {
         = bounded_relation(min_numer, min_denom, max_numer, max_denom, modulus);
       // An outer interval certifies disjointness or a single congruent
       // value, but does not by itself certify strict intersection.
-      if (relation != Poly_Con_Relation::strictly_intersects()
+      if ((relation != Poly_Con_Relation::strictly_intersects())
           || cached_bounds_attained<false, N>(space_dim + 1, get_bound, i, j)) {
         return relation;
       }
@@ -1934,7 +1934,7 @@ BD_Shape<T>::relation_with(const Congruence& cg) const {
       neg_assign(magnitude);
     }
     return graph_relation<false>(space_dim + 1, get_bound, num_vars,
-                                  coeff < 0 ? i : j, coeff < 0 ? j : i,
+                                  (coeff < 0) ? i : j, (coeff < 0) ? j : i,
                                   magnitude, le.inhomogeneous_term(), modulus);
   }
 
@@ -1989,7 +1989,7 @@ BD_Shape<T>::relation_with(const Congruence& cg) const {
   }
   // Equal endpoints at this congruent value place the entire shape
   // in a single congruent hyperplane.
-  if (scaled_value == max_numer && min_value * min_denom == min_numer) {
+  if ((scaled_value == max_numer) && (min_value * min_denom == min_numer)) {
     return Poly_Con_Relation::saturates()
       && Poly_Con_Relation::is_included();
   }
@@ -2015,17 +2015,17 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
       && Poly_Con_Relation::is_disjoint();
   }
   if (space_dim == 0) {
-    if ((c.is_equality() && c.inhomogeneous_term() != 0)
-        || (c.is_inequality() && c.inhomogeneous_term() < 0)) {
+    if ((c.is_equality() && (c.inhomogeneous_term() != 0))
+        || (c.is_inequality() && (c.inhomogeneous_term() < 0))) {
       return Poly_Con_Relation::is_disjoint();
     }
-    else if (c.is_strict_inequality() && c.inhomogeneous_term() == 0) {
+    else if (c.is_strict_inequality() && (c.inhomogeneous_term() == 0)) {
       // The constraint 0 > 0 implicitly defines the hyperplane 0 = 0;
       // thus, the zero-dimensional point also saturates it.
       return Poly_Con_Relation::saturates()
         && Poly_Con_Relation::is_disjoint();
     }
-    else if (c.is_equality() || c.inhomogeneous_term() == 0) {
+    else if (c.is_equality() || (c.inhomogeneous_term() == 0)) {
       return Poly_Con_Relation::saturates()
         && Poly_Con_Relation::is_included();
     }
@@ -2205,7 +2205,7 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
       if (q_y < d1) {
         return Poly_Con_Relation::is_disjoint();
       }
-      if (q_y == d1 && c.is_strict_inequality()) {
+      if ((q_y == d1) && c.is_strict_inequality()) {
         return Poly_Con_Relation::is_disjoint();
       }
     }
@@ -2227,7 +2227,7 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
     assign_r(q_denom, denom, ROUND_NOT_NEEDED);
     assign_r(q_y, numer, ROUND_NOT_NEEDED);
     div_assign_r(q_y, q_y, q_denom, ROUND_NOT_NEEDED);
-    if (q_x == d && q_y == d1) {
+    if ((q_x == d) && (q_y == d1)) {
       if (c.is_strict_inequality()) {
         return Poly_Con_Relation::saturates()
           && Poly_Con_Relation::is_disjoint();
@@ -2243,7 +2243,7 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
     if (q_y < d1) {
       return Poly_Con_Relation::is_disjoint();
     }
-    if (q_y == d1 && c.is_strict_inequality()) {
+    if ((q_y == d1) && c.is_strict_inequality()) {
       return Poly_Con_Relation::is_disjoint();
     }
   }
@@ -2260,7 +2260,7 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
     }
   }
 
-  if (d == q_x && c.is_nonstrict_inequality()) {
+  if ((d == q_x) && c.is_nonstrict_inequality()) {
     return Poly_Con_Relation::is_included();
   }
   // In all other cases `*this' intersects `c'.
@@ -2303,7 +2303,7 @@ BD_Shape<T>::relation_with(const Generator& g) const {
   // We find in `*this' all the constraints.
   // TODO: This loop can be optimized more, if needed.
   for (dimension_type i = 0; i <= space_dim; ++i) {
-    const Coefficient& g_coeff_y = (i > g_space_dim || i == 0)
+    const Coefficient& g_coeff_y = ((i > g_space_dim) || (i == 0))
       ? Coefficient_zero() : g.coefficient(Variable(i-1));
     const DB_Row<N>& dbm_i = dbm[i];
     for (dimension_type j = i + 1; j <= space_dim; ++j) {
@@ -2680,7 +2680,7 @@ BD_Shape<T>::shortest_path_reduction_assign() const {
   for (dimension_type i = space_dim + 1; i-- > 0; ) {
     // We only need to deal with non-singleton zero-equivalence classes
     // that haven't already been dealt with.
-    if (i != predecessor[i] && !dealt_with[i]) {
+    if ((i != predecessor[i]) && !dealt_with[i]) {
       dimension_type j = i;
       while (true) {
         const dimension_type predecessor_j = predecessor[j];
@@ -3079,8 +3079,8 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
         for (dimension_type j = 0; j <= dim; ++j) {
           const bool equality = !analysis.strict_origin
             && analysis.component[i] == analysis.component[j];
-          if (equality != (phase == 0) || x.redundancy_dbm[i][j]
-              || x.dbm[i][j] >= yy.dbm[i][j]) {
+          if ((equality != (phase == 0)) || x.redundancy_dbm[i][j]
+              || (x.dbm[i][j] >= yy.dbm[i][j])) {
             continue;
           }
           res.dbm[i][j] = x.dbm[i][j];
@@ -3158,7 +3158,7 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
   // Note: no need to consider the case i == 1.
   for (dimension_type i = 2; i <= dim; ++i) {
     const dimension_type j = x_leaders[i];
-    if (j == i || j == 0) {
+    if ((j == i) || (j == 0)) {
       continue;
     }
     PPL_ASSERT(!is_plus_infinity(x.dbm[i][j]));
@@ -3203,7 +3203,7 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
     DB_Row<N>& yy_dbm_i = yy.dbm[i];
     DB_Row<N>& res_dbm_i = res.dbm[i];
     for (dimension_type j = 0; j <= dim; ++j) {
-      if (j != x_leaders[j] || x_redundancy_dbm_i[j]) {
+      if ((j != x_leaders[j]) || x_redundancy_dbm_i[j]) {
         continue;
       }
       N& yy_dbm_ij = yy_dbm_i[j];
@@ -3556,7 +3556,7 @@ BD_Shape<T>::CC76_extrapolation_assign(const BD_Shape& y,
     return;
   }
   // If there are tokens available, work on a temporary copy.
-  if (tp != nullptr && *tp > 0) {
+  if ((tp != nullptr) && (*tp > 0)) {
     BD_Shape<T> x_tmp(*this);
     x_tmp.CC76_extrapolation_assign(y, first, last, nullptr);
     // If the widening was not precise, use one of the available tokens.
@@ -3743,7 +3743,7 @@ BD_Shape<T>::BHMZ05_widening_assign(const BD_Shape& y, unsigned* tp) {
     return;
   }
   // If there are tokens available, work on a temporary copy.
-  if (tp != nullptr && *tp > 0) {
+  if ((tp != nullptr) && (*tp > 0)) {
     BD_Shape<T> x_tmp(*this);
     x_tmp.BHMZ05_widening_assign(y, nullptr);
     // If the widening was not precise, use one of the available tokens.
@@ -3768,7 +3768,7 @@ BD_Shape<T>::BHMZ05_widening_assign(const BD_Shape& y, unsigned* tp) {
       // Note: in the following line the use of `!=' (as opposed to
       // the use of `<' that would seem -but is not- equivalent) is
       // intentional.
-      if (y_redundancy_i[j] || y_dbm_i[j] != dbm_ij) {
+      if (y_redundancy_i[j] || (y_dbm_i[j] != dbm_ij)) {
         assign_r(dbm_ij, PLUS_INFINITY, ROUND_NOT_NEEDED);
       }
     }
@@ -4135,7 +4135,7 @@ BD_Shape<T>::refine(const Variable var,
   // coefficient (taking into account the denominator) is 1.
   // If this is not the case, we fall back to the general case
   // so as to over-approximate the constraint.
-  if (t == 1 && expr.get(Variable(w - 1)) != denominator) {
+  if ((t == 1) && (expr.get(Variable(w - 1)) != denominator)) {
     t = 2;
   }
   // Now we know the form of `expr':
@@ -4314,7 +4314,7 @@ BD_Shape<T>::refine(const Variable var,
         }
       }
       // Return immediately if no approximation could be computed.
-      if (pinf_count > 1 && neg_pinf_count > 1) {
+      if ((pinf_count > 1) && (neg_pinf_count > 1)) {
         PPL_ASSERT(OK());
         return;
       }
@@ -4351,8 +4351,8 @@ BD_Shape<T>::refine(const Variable var,
         }
         else {
           // Here `pinf_count == 1'.
-          if (pinf_index != v
-              && sc_expr.get(Variable(pinf_index - 1)) == sc_denom) {
+          if ((pinf_index != v)
+              && (sc_expr.get(Variable(pinf_index - 1)) == sc_denom)) {
             // Add the constraint `v - pinf_index <= sum'.
             dbm[pinf_index][v] = sum;
           }
@@ -4374,8 +4374,8 @@ BD_Shape<T>::refine(const Variable var,
           deduce_u_minus_v_bounds(v, w, sc_expr, sc_denom, neg_sum);
         }
         // Here `neg_pinf_count == 1'.
-        else if (neg_pinf_index != v
-              && sc_expr.get(Variable(neg_pinf_index - 1)) == sc_denom) {
+        else if ((neg_pinf_index != v)
+              && (sc_expr.get(Variable(neg_pinf_index - 1)) == sc_denom)) {
             // Add the constraint `v - neg_pinf_index >= -neg_sum',
             // i.e., `neg_pinf_index - v <= neg_sum'.
             dbm[v][neg_pinf_index] = neg_sum;
@@ -4510,8 +4510,8 @@ BD_Shape<T>::refine(const Variable var,
       deduce_u_minus_v_bounds(v, w, sc_expr, sc_denom, sum);
     }
     else if (pinf_count == 1) {
-      if (pinf_index != v
-          && expr.get(Variable(pinf_index - 1)) == denominator) {
+      if ((pinf_index != v)
+          && (expr.get(Variable(pinf_index - 1)) == denominator)) {
         // Add the constraint `v - pinf_index >= -sum',
         // i.e., `pinf_index - v <= sum'.
         add_dbm_constraint(v, pinf_index, sum);
@@ -4597,7 +4597,7 @@ BD_Shape<T>::affine_image(const Variable var,
   if (t == 1) {
     // Value of the one and only non-zero coefficient in `expr'.
     const Coefficient& a = expr.get(Variable(w - 1));
-    if (a == denominator || a == minus_denom) {
+    if ((a == denominator) || (a == minus_denom)) {
       // Case 2: expr == a*w + b, with a == +/- denominator.
       if (w == v) {
         // `expr' is of the form: a*v + b.
@@ -4630,12 +4630,12 @@ BD_Shape<T>::affine_image(const Variable var,
               bool closure_preserved = true;
               PPL_DIRTY_TEMP(N, sum);
               for (dimension_type i = space_dim + 1;
-                   i-- > 0 && closure_preserved; ) {
+                   (i-- > 0) && closure_preserved; ) {
                 if (i == v) {
                   continue;
                 }
                 for (dimension_type j = space_dim + 1; j-- > 0; ) {
-                  if (j == v || j == i) {
+                  if ((j == v) || (j == i)) {
                     continue;
                   }
                   // Paths ending at or starting at `v'.
@@ -4850,7 +4850,7 @@ BD_Shape<T>::affine_image(const Variable var,
     reset_shortest_path_reduced();
   }
   // Return immediately if no approximation could be computed.
-  if (pos_pinf_count > 1 && neg_pinf_count > 1) {
+  if ((pos_pinf_count > 1) && (neg_pinf_count > 1)) {
     PPL_ASSERT(OK());
     return;
   }
@@ -4884,8 +4884,8 @@ BD_Shape<T>::affine_image(const Variable var,
       // Deduce constraints of the form `v - u', where `u != v'.
       deduce_v_minus_u_bounds(v, w, sc_expr, sc_denom, pos_sum);
     }  // Here `pos_pinf_count == 1'.
-    else if (pos_pinf_index != v
-          && sc_expr.get(Variable(pos_pinf_index - 1)) == sc_denom) {
+    else if ((pos_pinf_index != v)
+          && (sc_expr.get(Variable(pos_pinf_index - 1)) == sc_denom)) {
         // Add the constraint `v - pos_pinf_index <= pos_sum'.
         dbm[pos_pinf_index][v] = pos_sum;
       }
@@ -4919,8 +4919,8 @@ BD_Shape<T>::affine_image(const Variable var,
       deduce_u_minus_v_bounds(v, w, sc_expr, sc_denom, neg_sum);
     }
     // Here `neg_pinf_count == 1'.
-    else if (neg_pinf_index != v
-          && sc_expr.get(Variable(neg_pinf_index - 1)) == sc_denom) {
+    else if ((neg_pinf_index != v)
+          && (sc_expr.get(Variable(neg_pinf_index - 1)) == sc_denom)) {
         // Add the constraint `v - neg_pinf_index >= -neg_sum',
         // i.e., `neg_pinf_index - v <= neg_sum'.
         dbm[v][neg_pinf_index] = neg_sum;
@@ -5012,7 +5012,7 @@ BD_Shape<T>::affine_form_image(const Variable var,
   }
   else if (t == 1) {
     const FP_Interval_Type& w_coeff = lf.coefficient(Variable(w_id - 1));
-    if (w_coeff == 1 || w_coeff == -1) {
+    if ((w_coeff == 1) || (w_coeff == -1)) {
       one_variable_affine_form_image(var_id, b, w_coeff, w_id, space_dim);
       PPL_ASSERT(OK());
       return;
@@ -5281,17 +5281,17 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
       return;
     }
     else if (right_t == 1
-             && (right_w_coeff == 1 || right_w_coeff == -1)) {
+             && ((right_w_coeff == 1) || (right_w_coeff == -1))) {
       left_inhomogeneous_refine(right_t, right_w_id, left, right);
       PPL_ASSERT(OK());
       return;
     }
   }
   else if (left_t == 1) {
-    if (left_w_coeff == 1 || left_w_coeff == -1) {
-      if (right_t == 0
+    if ((left_w_coeff == 1) || (left_w_coeff == -1)) {
+      if ((right_t == 0)
           || (right_t == 1
-              && (right_w_coeff == 1 || right_w_coeff == -1))) {
+              && ((right_w_coeff == 1) || (right_w_coeff == -1)))) {
         left_one_var_refine(left_w_id, right_t, right_w_id, left, right);
         PPL_ASSERT(OK());
         return;
@@ -5585,16 +5585,16 @@ BD_Shape<T>
       bool do_update = false;
       assign_r(low_coeff, lfv_coefficient.lower(), ROUND_NOT_NEEDED);
       assign_r(high_coeff, lfv_coefficient.upper(), ROUND_NOT_NEEDED);
-      if (low_coeff != 0 || high_coeff != 0) {
+      if ((low_coeff != 0) || (high_coeff != 0)) {
         assign_r(low_coeff, lsv_coefficient.lower(), ROUND_NOT_NEEDED);
         assign_r(high_coeff, lsv_coefficient.upper(), ROUND_NOT_NEEDED);
-        if (low_coeff != 0 || high_coeff != 0) {
+        if ((low_coeff != 0) || (high_coeff != 0)) {
           do_update = true;
         }
         else {
           assign_r(low_coeff, rsv_coefficient.lower(), ROUND_NOT_NEEDED);
           assign_r(high_coeff, rsv_coefficient.upper(), ROUND_NOT_NEEDED);
-          if (low_coeff != 0 || high_coeff != 0) {
+          if ((low_coeff != 0) || (high_coeff != 0)) {
             do_update = true;
           }
         }
@@ -5602,16 +5602,16 @@ BD_Shape<T>
       else {
         assign_r(low_coeff, rfv_coefficient.lower(), ROUND_NOT_NEEDED);
         assign_r(high_coeff, rfv_coefficient.upper(), ROUND_NOT_NEEDED);
-        if (low_coeff != 0 || high_coeff != 0) {
+        if ((low_coeff != 0) || (high_coeff != 0)) {
           assign_r(low_coeff, lsv_coefficient.lower(), ROUND_NOT_NEEDED);
           assign_r(high_coeff, lsv_coefficient.upper(), ROUND_NOT_NEEDED);
-          if (low_coeff != 0 || high_coeff != 0) {
+          if ((low_coeff != 0) || (high_coeff != 0)) {
             do_update = true;
           }
           else {
             assign_r(low_coeff, rsv_coefficient.lower(), ROUND_NOT_NEEDED);
             assign_r(high_coeff, rsv_coefficient.upper(), ROUND_NOT_NEEDED);
-            if (low_coeff != 0 || high_coeff != 0) {
+            if ((low_coeff != 0) || (high_coeff != 0)) {
               do_update = true;
             }
           }
@@ -5644,13 +5644,13 @@ BD_Shape<T>
     bool do_update = false;
     assign_r(low_coeff, lv_coefficient.lower(), ROUND_NOT_NEEDED);
     assign_r(high_coeff, lv_coefficient.upper(), ROUND_NOT_NEEDED);
-    if (low_coeff != 0 || high_coeff != 0) {
+    if ((low_coeff != 0) || (high_coeff != 0)) {
       do_update = true;
     }
     else {
       assign_r(low_coeff, rv_coefficient.lower(), ROUND_NOT_NEEDED);
       assign_r(high_coeff, rv_coefficient.upper(), ROUND_NOT_NEEDED);
-      if (low_coeff != 0 || high_coeff != 0) {
+      if ((low_coeff != 0) || (high_coeff != 0)) {
         do_update = true;
       }
     }
@@ -5712,7 +5712,7 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
       curr_coefficient = lf.coefficient(Variable(curr_var));
     assign_r(curr_lb, curr_coefficient.lower(), ROUND_NOT_NEEDED);
     assign_r(curr_ub, curr_coefficient.upper(), ROUND_NOT_NEEDED);
-    if (curr_lb != 0 || curr_ub != 0) {
+    if ((curr_lb != 0) || (curr_ub != 0)) {
       assign_r(curr_var_ub, dbm[0][n_var], ROUND_NOT_NEEDED);
       neg_assign_r(curr_minus_var_ub, dbm[n_var][0], ROUND_NOT_NEEDED);
       // Optimize the most commons cases: curr = +/-[1, 1].
@@ -5728,7 +5728,7 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
       else {
         // Handle absent variable bounds without multiplying by infinity.
         if (is_plus_infinity(curr_var_ub)) {
-          if (curr_ub > 0 || is_minus_infinity(curr_minus_var_ub)) {
+          if ((curr_ub > 0) || is_minus_infinity(curr_minus_var_ub)) {
             assign_r(result, PLUS_INFINITY, ROUND_NOT_NEEDED);
             return;
           }
@@ -5866,7 +5866,7 @@ BD_Shape<T>::affine_preimage(const Variable var,
   if (t == 1) {
     // Value of the one and only non-zero coefficient in `expr'.
     const Coefficient& a = expr.get(Variable(j - 1));
-    if (a == denominator || a == -denominator) {
+    if ((a == denominator) || (a == -denominator)) {
       // Case 2: expr = a*w + b, with a = +/- denominator.
       if (j == var.space_dimension()) {
         // Apply affine_image() on the inverse of this transformation.
@@ -5881,14 +5881,14 @@ BD_Shape<T>::affine_preimage(const Variable var,
           // constraints on v become constraints on w.
           transferred_bounds_dominate = true;
           if (b == 0) {
-            if (dbm[j][v] < 0 || dbm[v][j] < 0) {
+            if ((dbm[j][v] < 0) || (dbm[v][j] < 0)) {
               set_empty();
               return;
             }
             for (dimension_type i = space_dim + 1; i-- > 0; ) {
-              if (i != v && i != j) {
+              if ((i != v) && (i != j)) {
                 if (transferred_bounds_dominate
-                    && (dbm[i][j] < dbm[i][v] || dbm[j][i] < dbm[v][i])) {
+                    && ((dbm[i][j] < dbm[i][v]) || (dbm[j][i] < dbm[v][i]))) {
                   transferred_bounds_dominate = false;
                 }
                 add_dbm_constraint(i, j, dbm[i][v]);
@@ -5922,7 +5922,7 @@ BD_Shape<T>::affine_preimage(const Variable var,
             assign_r(minus_c, offset, ROUND_UP);
             PPL_DIRTY_TEMP(N, sum);
             for (dimension_type i = space_dim + 1; i-- > 0; ) {
-              if (i != v && i != j) {
+              if ((i != v) && (i != j)) {
                 add_assign_r(sum, dbm[i][v], minus_c, ROUND_UP);
                 if (transferred_bounds_dominate && dbm[i][j] < sum) {
                   transferred_bounds_dominate = false;
@@ -6053,7 +6053,7 @@ BD_Shape<T>
   if (t == 1) {
     // Value of the one and only non-zero coefficient in `ub_expr'.
     const Coefficient& a = ub_expr.get(Variable(w - 1));
-    if (a == denominator || a == minus_denom) {
+    if ((a == denominator) || (a == minus_denom)) {
       // Case 2: expr == a*w + b, with a == +/- denominator.
       if (w == v) {
         // Here `var' occurs in `ub_expr'.
@@ -6224,8 +6224,8 @@ BD_Shape<T>
       deduce_v_minus_u_bounds(v, w, sc_expr, sc_denom, pos_sum);
     }
     // Here `pos_pinf_count == 1'.
-    else if (pos_pinf_index != v
-             && sc_expr.get(Variable(pos_pinf_index - 1)) == sc_denom) {
+    else if ((pos_pinf_index != v)
+             && (sc_expr.get(Variable(pos_pinf_index - 1)) == sc_denom)) {
         // Add the constraint `v - pos_pinf_index <= pos_sum'.
         dbm[pos_pinf_index][v] = pos_sum;
       }
@@ -6333,7 +6333,7 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
                                  var.id());
   }
   // The relation symbol cannot be a strict relation symbol.
-  if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+  if ((relsym == LESS_THAN) || (relsym == GREATER_THAN)) {
     throw_invalid_argument("generalized_affine_image(v, r, e, d)",
                            "r is a strict relation symbol");
   }
@@ -6408,7 +6408,7 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
   if (t == 1) {
     // Value of the one and only non-zero coefficient in `expr'.
     const Coefficient& a = expr.get(Variable(w - 1));
-    if (a == denominator || a == minus_denom) {
+    if ((a == denominator) || (a == minus_denom)) {
       // Case 2: expr == a*w + b, with a == +/- denominator.
       PPL_DIRTY_TEMP(N, d);
       switch (relsym) {
@@ -6639,8 +6639,8 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
       deduce_v_minus_u_bounds(v, w, sc_expr, sc_denom, sum);
     }
     else if (pinf_count == 1) {
-      if (pinf_index != v
-          && expr.get(Variable(pinf_index - 1)) == denominator) {
+      if ((pinf_index != v)
+          && (expr.get(Variable(pinf_index - 1)) == denominator)) {
         // Add the constraint `v - pinf_index <= sum'.
         add_dbm_constraint(pinf_index, v, sum);
       }
@@ -6717,8 +6717,8 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
       deduce_u_minus_v_bounds(v, w, sc_expr, sc_denom, sum);
     }
     else if (pinf_count == 1) {
-      if (pinf_index != v
-          && expr.get(Variable(pinf_index - 1)) == denominator) {
+      if ((pinf_index != v)
+          && (expr.get(Variable(pinf_index - 1)) == denominator)) {
         // Add the constraint `v - pinf_index >= -sum',
         // i.e., `pinf_index - v <= sum'.
         add_dbm_constraint(v, pinf_index, sum);
@@ -6763,7 +6763,7 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
                                  "e2", rhs);
   }
   // Strict relation symbols are not admitted for BDSs.
-  if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+  if ((relsym == LESS_THAN) || (relsym == GREATER_THAN)) {
     throw_invalid_argument("generalized_affine_image(e1, r, e2)",
                            "r is a strict relation symbol");
   }
@@ -6913,7 +6913,7 @@ BD_Shape<T>::generalized_affine_preimage(const Variable var,
                                  var.id());
   }
   // The relation symbol cannot be a strict relation symbol.
-  if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+  if ((relsym == LESS_THAN) || (relsym == GREATER_THAN)) {
     throw_invalid_argument("generalized_affine_preimage(v, r, e, d)",
                            "r is a strict relation symbol");
   }
@@ -6987,7 +6987,7 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
                                  "e2", rhs);
   }
   // Strict relation symbols are not admitted for BDSs.
-  if (relsym == LESS_THAN || relsym == GREATER_THAN) {
+  if ((relsym == LESS_THAN) || (relsym == GREATER_THAN)) {
     throw_invalid_argument("generalized_affine_preimage(e1, r, e2)",
                            "r is a strict relation symbol");
   }
@@ -7226,7 +7226,7 @@ BD_Shape<T>::interval_constraints_status() const {
   }
   for (dimension_type i = 1; i < n; ++i) {
     for (dimension_type j = 1; j < n; ++j) {
-      if (i == j || is_plus_infinity(dbm[i][j])) {
+      if ((i == j) || is_plus_infinity(dbm[i][j])) {
         continue;
       }
       if (is_plus_infinity(dbm[i][0]) || is_plus_infinity(dbm[0][j])) {
@@ -7283,7 +7283,7 @@ BD_Shape<T>::compute_rounded_redundancy(
         const dimension_type i = stack.back();
         stack.pop_back();
         for (dimension_type j = 0; j < n; ++j) {
-          if (component[j] == c && !seen[j]
+          if ((component[j] == c) && !seen[j]
               && (reverse ? tight(j, i) : tight(i, j))) {
             seen[j] = true;
             stack.push_back(j);
@@ -7331,9 +7331,9 @@ BD_Shape<T>::compute_rounded_redundancy(
   // SCC equalities already imply all within-component matrix entries.
   bool interval_quotient = true;
   PPL_DIRTY_TEMP(N, native_bound);
-  for (dimension_type i = 1; interval_quotient && i < n; ++i) {
+  for (dimension_type i = 1; interval_quotient && (i < n); ++i) {
     for (dimension_type j = 1; j < n; ++j) {
-      if (component[i] == component[j] || is_plus_infinity(dbm[i][j])) {
+      if ((component[i] == component[j]) || is_plus_infinity(dbm[i][j])) {
         continue;
       }
       if (is_plus_infinity(dbm[i][0]) || is_plus_infinity(dbm[0][j])) {
@@ -7361,7 +7361,7 @@ BD_Shape<T>::compute_rounded_redundancy(
         assign_r(temp, dbm[0][i], ROUND_NOT_NEEDED);
         temp += potential[0];
         temp -= potential[i];
-        if (!have_upper[c] || temp < upper[c]) {
+        if (!have_upper[c] || (temp < upper[c])) {
           have_upper[c] = true;
           upper[c] = temp;
           upper_node[c] = i;
@@ -7371,7 +7371,7 @@ BD_Shape<T>::compute_rounded_redundancy(
         assign_r(temp, dbm[i][0], ROUND_NOT_NEEDED);
         temp += potential[i];
         temp -= potential[0];
-        if (!have_lower[c] || temp < lower[c]) {
+        if (!have_lower[c] || (temp < lower[c])) {
           have_lower[c] = true;
           lower[c] = temp;
           lower_node[c] = i;
@@ -7407,13 +7407,13 @@ BD_Shape<T>::compute_rounded_redundancy(
         if (component[i] == source) {
           for (dimension_type j = 0; j < n; ++j) {
             const dimension_type target = component[j];
-            if (target == source || is_plus_infinity(dbm[i][j])) {
+            if ((target == source) || is_plus_infinity(dbm[i][j])) {
               continue;
             }
             read_weight(cost, i, j);
             cost += working_potential[i];
             cost -= working_potential[j];
-            if (!direct_finite[target] || cost < direct[target]) {
+            if (!direct_finite[target] || (cost < direct[target])) {
               if (!direct_finite[target]) {
                 ++outgoing;
               }
@@ -7455,7 +7455,7 @@ BD_Shape<T>::compute_rounded_redundancy(
         dimension_type i = n;
         for (dimension_type j = 0; j < n; ++j) {
           if (!settled[j] && distance_finite[j]
-              && (i == n || distance[j] < distance[i])) {
+              && ((i == n) || (distance[j] < distance[i]))) {
             i = j;
           }
         }
@@ -7468,8 +7468,8 @@ BD_Shape<T>::compute_rounded_redundancy(
             continue;
           }
           const dimension_type target = component[j];
-          const bool witness = component[i] != source && target != source
-                               && target != component[i]
+          const bool witness = (component[i] != source) && (target != source)
+                               && (target != component[i])
                                && direct_finite[target] && !redundant[target];
           if (settled[j] && !witness) {
             continue;
@@ -7485,7 +7485,7 @@ BD_Shape<T>::compute_rounded_redundancy(
             redundant[target] = true;
           }
           if (!settled[j] && candidate <= ceiling
-              && (!distance_finite[j] || candidate < distance[j])) {
+              && (!distance_finite[j] || (candidate < distance[j]))) {
             distance[j] = candidate;
             distance_finite[j] = true;
           }
@@ -7512,7 +7512,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       if constexpr (std::is_floating_point<coefficient_type_base>::value) {
         for (dimension_type i = 0; i < n; ++i) {
           for (dimension_type j = 0; j < n; ++j) {
-            if (is_plus_infinity(dbm[i][j]) || dbm[i][j] == 0) {
+            if (is_plus_infinity(dbm[i][j]) || (dbm[i][j] == 0)) {
               continue;
             }
             // For finite x, floor(x) <= x, so this tests integrality exactly.
@@ -7548,19 +7548,19 @@ BD_Shape<T>::compute_rounded_redundancy(
       const int64_t limit = INT64_C(1) << 60;
       for (dimension_type i = 0; i < n; ++i) {
         for (dimension_type j = 0; j < n; ++j) {
-          if (is_plus_infinity(dbm[i][j]) || dbm[i][j] == 0) {
+          if (is_plus_infinity(dbm[i][j]) || (dbm[i][j] == 0)) {
             continue;
           }
           if constexpr (std::is_floating_point<coefficient_type_base>::value) {
             int exponent;
             std::frexp(dbm[i][j].raw_value(), &exponent);
-            if (exponent > 60 - shift) {
+            if (exponent > (60 - shift)) {
               return false;
             }
           }
           else {
             const int64_t value = dbm[i][j].raw_value();
-            if (value <= -limit || value >= limit) {
+            if ((value <= -limit) || (value >= limit)) {
               return false;
             }
           }
@@ -7573,7 +7573,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       limitz <<= 60;
       for (dimension_type i = 0; i < n; ++i) {
         mpq_mul_2exp(scaled.get_mpq_t(), potential[i].get_mpq_t(), shift);
-        if (scaled >= limitz || scaled <= -limitz) {
+        if ((scaled >= limitz) || (scaled <= -limitz)) {
           return false;
         }
         assign_r(ih[i], scaled, ROUND_NOT_NEEDED);
@@ -7591,7 +7591,7 @@ BD_Shape<T>::compute_rounded_redundancy(
                                           dimension_type j) {
         if constexpr (std::is_floating_point<coefficient_type_base>::value) {
           out = static_cast<int64_t>(
-            multiply_scale ? dbm[i][j].raw_value() * factor
+            multiply_scale ? (dbm[i][j].raw_value() * factor)
                            : std::ldexp(dbm[i][j].raw_value(), shift));
         }
         else {
@@ -7725,7 +7725,7 @@ BD_Shape<T>::rounded_minimized_constraints() const {
   }
   for (dimension_type i = 0; i < n; ++i) {
     for (dimension_type j = 0; j < n; ++j) {
-      if (component[i] != component[j] && !redundancy_dbm[i][j]) {
+      if ((component[i] != component[j]) && !redundancy_dbm[i][j]) {
         emit(i, j, false);
       }
     }
@@ -7738,8 +7738,8 @@ bool
 BD_Shape<T>::is_rounded_reduction_valid() const {
   const dimension_type n = space_dimension() + 1;
   if (!marked_shortest_path_closed()
-      || redundancy_dbm.num_rows() != n
-      || redundancy_dbm.num_columns() != n) {
+      || (redundancy_dbm.num_rows() != n)
+      || (redundancy_dbm.num_columns() != n)) {
     return false;
   }
   Affine_Hull_Analysis analysis;
@@ -7760,7 +7760,7 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
       if (redundancy_dbm[i][j]) {
         continue;
       }
-      if (i == j || is_plus_infinity(dbm[i][j])) {
+      if ((i == j) || is_plus_infinity(dbm[i][j])) {
         return false;
       }
       if (component[i] == component[j]) {
@@ -7789,21 +7789,21 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
       for (dimension_type j = 0; j < n; ++j) {
         const dimension_type from = reverse ? j : i;
         const dimension_type to = reverse ? i : j;
-        if (!seen[j] && component[j] == component[source]
-            && !(from == skip_i && to == skip_j)
+        if (!seen[j] && (component[j] == component[source])
+            && !((from == skip_i) && (to == skip_j))
             && !redundancy_dbm[from][to]) {
           seen[j] = true;
           stack.push_back(j);
         }
       }
     }
-    return target < n && seen[target];
+    return (target < n) && seen[target];
   };
   for (dimension_type c = 0; c < k; ++c) {
     for (unsigned reverse = 0; reverse < 2; ++reverse) {
       reach(leaders[c], n, n, n, reverse != 0);
       for (dimension_type i = 0; i < n; ++i) {
-        if (component[i] == c && !seen[i]) {
+        if ((component[i] == c) && !seen[i]) {
           return false;
         }
       }
@@ -7811,7 +7811,7 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
   }
   for (dimension_type i = 0; i < n; ++i) {
     for (dimension_type j = 0; j < n; ++j) {
-      if (component[i] == component[j] && !redundancy_dbm[i][j]
+      if ((component[i] == component[j]) && !redundancy_dbm[i][j]
           && reach(i, j, i, j, false)) {
         return false;
       }
@@ -7829,7 +7829,7 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
       }
       for (dimension_type j = 0; j < n; ++j) {
         const dimension_type target = component[j];
-        if (target == source || redundancy_dbm[i][j]) {
+        if ((target == source) || redundancy_dbm[i][j]) {
           continue;
         }
         if (direct_finite[target]) {
@@ -7855,7 +7855,7 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
       dimension_type i = n;
       for (dimension_type j = 0; j < n; ++j) {
         if (!settled[j] && finite[j]
-            && (i == n || distance[j] < distance[i])) {
+            && ((i == n) || (distance[j] < distance[i]))) {
           i = j;
         }
       }
@@ -7871,7 +7871,7 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
         candidate += h[i];
         candidate -= h[j];
         candidate += distance[i];
-        if (!finite[j] || candidate < distance[j]) {
+        if (!finite[j] || (candidate < distance[j])) {
           finite[j] = true;
           distance[j] = candidate;
         }
@@ -7889,7 +7889,7 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
         assign_r(weight, dbm[i][j], ROUND_NOT_NEEDED);
         weight += h[i];
         weight -= h[j];
-        if (!finite[j] || distance[j] > weight) {
+        if (!finite[j] || (distance[j] > weight)) {
           return false;
         }
       }
@@ -7897,12 +7897,12 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
     // No selected intercomponent arc may have an alternative path. A path
     // using that same arc and returning would require a zero quotient cycle.
     for (dimension_type i = 0; i < n; ++i) {
-      if (component[i] == source || !finite[i]) {
+      if ((component[i] == source) || !finite[i]) {
         continue;
       }
       for (dimension_type j = 0; j < n; ++j) {
         const dimension_type target = component[j];
-        if (target == source || target == component[i]
+        if ((target == source) || (target == component[i])
             || !direct_finite[target] || redundancy_dbm[i][j]) {
           continue;
         }
@@ -8042,7 +8042,7 @@ BD_Shape<T>::expand_space_dimension(Variable var, dimension_type m) {
     DB_Row<N>& dbm_i = dbm[i];
     const N& dbm_i_v = dbm[i][v_id];
     const N& dbm_v_i = dbm_v[i];
-    for (dimension_type j = old_dim+1; j < old_dim+m+1; ++j) {
+    for (dimension_type j = old_dim+1; j < (old_dim+m+1); ++j) {
       dbm_i[j] = dbm_i_v;
       dbm[j][i] = dbm_v_i;
     }
@@ -8108,7 +8108,7 @@ BD_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
   }
   const dimension_type space_dim = space_dimension();
   shortest_path_closure_assign();
-  if (space_dim == 0 || marked_empty()) {
+  if ((space_dim == 0) || marked_empty()) {
     return;
   }
   for (dimension_type i = space_dim + 1; i-- > 0; ) {
@@ -8133,7 +8133,7 @@ BD_Shape<T>::drop_some_non_integer_points(const Variables_Set& vars,
     throw_dimension_incompatible("drop_some_non_integer_points(vs, cmpl)",
                                  min_space_dim);
   }
-  if (std::numeric_limits<T>::is_integer || min_space_dim == 0) {
+  if (std::numeric_limits<T>::is_integer || (min_space_dim == 0)) {
     return;
   }
   shortest_path_closure_assign();
@@ -8323,10 +8323,10 @@ BD_Shape<T>::ascii_load(std::istream& s) {
   if (!redundancy_dbm.ascii_load(s)) {
     return false;
   }
-  if (dbm.num_rows() == 0
+  if ((dbm.num_rows() == 0)
       || (marked_shortest_path_reduced()
-          && (redundancy_dbm.num_rows() != dbm.num_rows()
-              || redundancy_dbm.num_columns() != dbm.num_rows()))) {
+          && ((redundancy_dbm.num_rows() != dbm.num_rows())
+              || (redundancy_dbm.num_columns() != dbm.num_rows())))) {
     return false;
   }
   // Reduction is cached data: legacy rounded masks used stronger closure
