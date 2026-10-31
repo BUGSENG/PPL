@@ -60,6 +60,12 @@ typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 
 #include <ppl-config.h>
 #include <gmp.h>
+#include <memory>
+// Include the C standard wrappers before Polka's legacy Boolean aliases.
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+#include <cassert>
 
 extern "C" {
 #define bool polka_bool
@@ -75,7 +81,35 @@ extern "C" {
 #define pkint_set(a,b) mpz_set((a).rep, (b))
 }
 
-typedef poly_t* POLYHEDRON_TYPE;
+struct Polka_Polyhedron_Deleter {
+  void operator()(poly_t* ph) const { poly_free(ph); }
+};
+struct Polka_Matrix_Deleter {
+  void operator()(matrix_t* mat) const { matrix_free(mat); }
+};
+typedef std::unique_ptr<poly_t, Polka_Polyhedron_Deleter> POLYHEDRON_TYPE;
+typedef std::unique_ptr<matrix_t, Polka_Matrix_Deleter> Polka_Matrix;
+
+// Keep the historical workspace bound; the regression executable uses a
+// smaller table to exercise the real Chernikova exhaustion path.
+#ifndef PPL_POLKA_MAX_ROWS
+#define PPL_POLKA_MAX_ROWS 25000
+#endif
+const unsigned polka_conversion_capacity = PPL_POLKA_MAX_ROWS;
+
+class Polka_Library {
+  bool active = false;
+public:
+  void initialize(unsigned dimension) {
+    polka_initialize(polka_false, dimension, polka_conversion_capacity);
+    active = true;
+  }
+  ~Polka_Library() {
+    if (active) {
+      polka_finalize();
+    }
+  }
+};
 
 #elif defined(USE_POLYLIB)
 
@@ -117,6 +151,7 @@ typedef std::unique_ptr<Matrix, PolyLib_Matrix_Deleter> PolyLib_Matrix;
 #include <set>
 #include <limits>
 #include <climits>
+#include <cmath>
 #include <cassert>
 #include <cstdarg>
 #include <csignal>
@@ -169,7 +204,13 @@ typedef std::unique_ptr<Matrix, PolyLib_Matrix_Deleter> PolyLib_Matrix;
 # include <sys/resource.h>
 #endif
 
-#if defined(PPL_HAVE_SYS_RESOURCE_H) \
+#if defined(USE_POLKA)
+#if defined(PPL_HAVE_SYS_RESOURCE_H) && defined(PPL_HAVE_UNISTD_H) \
+  && PPL_HAVE_DECL_SETRLIMIT && PPL_HAVE_DECL_SIGACTION \
+  && defined(RLIMIT_CPU) && defined(SIGXCPU)
+# define PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
+#endif
+#elif defined(PPL_HAVE_SYS_RESOURCE_H) \
   && PPL_CXX_SUPPORTS_LIMITING_MEMORY \
   && (defined(SA_ONESHOT) || defined(SA_RESETHAND))
 # define PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
@@ -380,7 +421,9 @@ set_alarm_on_cpu_time(const unsigned long seconds, sig_handler_type handler) {
   struct sigaction s;
   s.sa_handler = handler;
   s.sa_mask = mask;
-#if defined(SA_ONESHOT)
+#if defined(USE_POLKA)
+  s.sa_flags = 0;
+#elif defined(SA_ONESHOT)
   s.sa_flags = SA_ONESHOT;
 #elif defined(SA_RESETHAND)
   s.sa_flags = SA_RESETHAND;
@@ -391,6 +434,13 @@ set_alarm_on_cpu_time(const unsigned long seconds, sig_handler_type handler) {
   if (sigaction(SIGXCPU, &s, 0) != 0) {
     fatal("sigaction failed: %s", strerror(errno));
   }
+
+#if defined(USE_POLKA)
+  sigaddset(&mask, SIGXCPU);
+  if (sigprocmask(SIG_UNBLOCK, &mask, nullptr) != 0) {
+    fatal("sigprocmask failed: %s", strerror(errno));
+  }
+#endif
 
   struct rlimit t;
   if (getrlimit(RLIMIT_CPU, &t) != 0) {
@@ -435,6 +485,12 @@ limit_virtual_memory(const unsigned long) {
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 static void
 timeout(const int) {
+#if defined(USE_POLKA)
+  const char message[] = "TIMEOUT\n";
+  const ssize_t written = write(STDERR_FILENO, message, sizeof(message) - 1);
+  (void) written;
+  _exit(124);
+#else
   try {
     std::cerr << "TIMEOUT"
               << std::endl;
@@ -452,6 +508,7 @@ timeout(const int) {
   }
 
   exit(0);
+#endif
 }
 #endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
 
@@ -487,8 +544,20 @@ process_options(const int argc, char* const argv[]) {
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 
     case 'C':
+#if defined(USE_POLKA)
+      if (*optarg == '\0' || strspn(optarg, "0123456789") != strlen(optarg)) {
+        fatal("a non-negative integer must follow `-C'");
+      }
+      errno = 0;
+#endif
       l = strtol(optarg, &endptr, 10);
-      if (*endptr || l < 0) {
+      if (*endptr || l < 0
+#if defined(USE_POLKA)
+          || errno == ERANGE || static_cast<rlim_t>(l) == RLIM_INFINITY
+          || static_cast<unsigned long>(static_cast<rlim_t>(l))
+               != static_cast<unsigned long>(l)
+#endif
+          ) {
         fatal("a non-negative integer must follow `-C'");
       }
       else {
@@ -541,7 +610,11 @@ process_options(const int argc, char* const argv[]) {
 #endif // defined(USE_PPL)
 
     default:
+#if defined(USE_POLKA)
+      fatal("unsupported option on this platform");
+#else
       abort();
+#endif
     }
   }
 
@@ -636,7 +709,8 @@ void
 guarded_write(std::ostream& out, const pkint_t& x) {
   bool succeeded = false;
   try {
-    succeeded = out << x.rep;
+    out << x.rep;
+    succeeded = !out.fail();
   }
   catch (...) {
   }
@@ -669,9 +743,21 @@ read_coefficients(std::istream& in,
     {
       std::vector<mpq_class> rational_coefficients(num_coefficients);
       for (unsigned i = 0; i < num_coefficients; ++i) {
+#if defined(USE_POLKA)
+        // GMP's stream extractor may canonicalize before a zero divisor
+        // can be diagnosed. Validate it before requesting canonical form.
+        std::string token;
+        if (!guarded_read(in, token)
+            || rational_coefficients[i].set_str(token, 10) != 0
+            || rational_coefficients[i].get_den() == 0) {
+          error("missing or invalid rational coefficient");
+        }
+        rational_coefficients[i].canonicalize();
+#else
         if (!guarded_read(in, rational_coefficients[i])) {
           error("missing or invalid rational coefficient");
         }
+#endif
       }
       normalize(rational_coefficients, coefficients, denominator);
       break;
@@ -684,6 +770,11 @@ read_coefficients(std::istream& in,
         if (!guarded_read(in, d)) {
           error("missing or invalid real coefficient");
         }
+#if defined(USE_POLKA)
+        if (!std::isfinite(d)) {
+          error("missing or invalid real coefficient");
+        }
+#endif
         rational_coefficients[i] = mpq_class(d);
       }
       normalize(rational_coefficients, coefficients, denominator);
@@ -713,7 +804,11 @@ read_indexes_set(std::istream& in,
 enum Representation { H, V };
 
 Representation
-read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
+read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
+#if defined(USE_POLKA)
+                , Polka_Library& polka
+#endif
+                ) {
   // By default we have an H-representation.
   Representation rep = H;
 
@@ -760,15 +855,19 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
   }
   if (s != "*****") {
     std::istringstream iss(s);
-    if (!guarded_read(iss, num_rows)) {
+    if (!guarded_read(iss, num_rows)
+#if defined(USE_POLKA)
+        || iss.peek() != std::char_traits<char>::eof()
+#endif
+        ) {
       error("illegal number of rows `%s' (\"*****\" would be accepted)",
             s.c_str());
     }
     has_num_rows = true;
   }
-#if defined(USE_POLYLIB)
+#if defined(USE_POLKA) || defined(USE_POLYLIB)
   if (!has_num_rows) {
-    error("PolyLib requires an explicit row count instead of `*****'");
+    error("this comparison backend requires an explicit row count instead of `*****'");
   }
 #endif
 
@@ -776,6 +875,26 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
   if (!guarded_read(in, num_columns)) {
     error("illegal or missing number of columns");
   }
+#if defined(USE_POLKA)
+  // The standalone library uses signed int counts and fixed conversion
+  // tables. Reserve a row for positivity/origin and a column for row kinds.
+  if (num_columns == 0 || num_columns >= static_cast<unsigned>(INT_MAX)
+      || num_rows >= static_cast<unsigned>(INT_MAX)
+      || num_rows + 1 > polka_conversion_capacity
+      || num_columns + 1 > polka_conversion_capacity
+      || polka_conversion_capacity > static_cast<unsigned>(INT_MAX)
+      || polka_conversion_capacity >
+           static_cast<unsigned>(INT_MAX)/(num_columns + 1)
+      || polka_conversion_capacity >
+           std::numeric_limits<std::size_t>::max()/sizeof(pkint_t)
+             /(num_columns + 1)) {
+    error("invalid or excessive Polka matrix dimensions");
+  }
+  if (!linearity.empty()
+      && (*linearity.begin() == 0 || *linearity.rbegin() > num_rows)) {
+    error("linearity index is outside the input matrix");
+  }
+#endif
 #if defined(USE_POLYLIB)
   // PolyLib stores allocation sizes in int and multiplies unsigned sizes.
   // Reserve an extra row for the origin and an extra column for row kinds.
@@ -839,12 +958,13 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
 
 #elif defined(USE_POLKA)
 
-  // Initialize polka in non-strict mode.
-  // 25000 is a magic number: with 22500 Polka 2.0.2 dies on
-  // mit31-20.ine with the error "Chernikova: out of table space".
-  polka_initialize(polka_false, space_dim, 25000);
+  // Initialize Polka in closed rational (non-strict) mode.
+  polka.initialize(space_dim);
   // Declare and allocate a Polka matrix.
-  matrix_t* mat = matrix_alloc(num_rows+1, space_dim+2, polka_false);
+  Polka_Matrix mat(matrix_alloc(num_rows+1, space_dim+2, polka_false));
+  if (!mat) {
+    throw std::bad_alloc();
+  }
 
 #elif defined(USE_POLYLIB)
 
@@ -885,7 +1005,7 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
       }
       read_coefficients(in, number_type, coefficients, denominator);
 
-#if defined(USE_POLYLIB)
+#if defined(USE_POLKA) || defined(USE_POLYLIB)
       if (vertex_marker == 1
           && linearity.find(row+1) != linearity_end) {
         error("a point cannot occur in the linearity set");
@@ -999,9 +1119,7 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
       using namespace PPL::IO_Operators;
       std::cerr << "Generator system:\n" << gs << std::endl;
 #elif defined(USE_POLKA)
-      // Polka can only print to stdout.
-      printf("Generator system:\n");
-      matrix_print(mat);
+      std::cerr << "Generator system: " << num_rows << " rows\n";
 #elif defined(USE_POLYLIB)
       fprintf(stderr, "Generator system:\n");
       mat->NbRows = num_rows;
@@ -1089,9 +1207,7 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
       using namespace PPL::IO_Operators;
       std::cerr << "Constraint system:\n" << cs << std::endl;
 #elif defined(USE_POLKA)
-      // Polka can only print to stdout.
-      printf("Constraint system:\n");
-      matrix_print(mat);
+      std::cerr << "Constraint system: " << num_rows << " rows\n";
 #elif defined(USE_POLYLIB)
       fprintf(stderr, "Constraint system:\n");
       mat->NbRows = num_rows;
@@ -1114,8 +1230,16 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
 #if defined(USE_PPL)
     ph = PPL::C_Polyhedron(cs, PPL::Recycle_Input());
 #elif defined(USE_POLKA)
-    ph = poly_universe(space_dim);
-    ph = poly_add_constraints_lazy(ph, mat);
+    // Standalone Polka requires the homogeneous positivity constraint.
+    // Attach raw input directly, so sorting and dual conversion are timed
+    // together by poly_minimize rather than hidden in a pre-clock merge.
+    pkint_set_si(mat->p[num_rows][0], 1);
+    pkint_set_si(mat->p[num_rows][1], 1);
+    for (unsigned j = 0; j < space_dim; ++j) {
+      pkint_set_si(mat->p[num_rows][j+2], 0);
+    }
+    mat->nbrows = ++num_rows;
+    ph.reset(poly_of_constraints(mat.release()));
 #elif defined(USE_POLYLIB)
     // PolyLib is not lazy: it will perform the conversion immediately.
     mat->NbRows = num_rows;
@@ -1131,7 +1255,13 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
 #if defined(USE_PPL)
     ph = PPL::C_Polyhedron(gs, PPL::Recycle_Input());
 #elif defined(USE_POLKA)
-    ph = poly_of_frames(mat);
+    if (num_rows == 0) {
+      ph.reset(poly_empty(space_dim));
+    }
+    else {
+      mat->nbrows = num_rows;
+      ph.reset(poly_of_frames(mat.release()));
+    }
 #elif defined(USE_POLYLIB)
     // PolyLib is not lazy: it will perform the conversion immediately.
     mat->NbRows = num_rows;
@@ -1182,12 +1312,13 @@ write_polyhedron(std::ostream& out,
     }
   }
 #elif defined(USE_POLKA)
-  // Don't even try to get frames if the polyhedron is empty.
-  const matrix_t* mat = (rep == H)
-    ? poly_constraints(ph)
-    : (poly_is_empty(ph) ? 0 : poly_frames(ph));
-  const unsigned num_rows = (rep == V && poly_is_empty(ph)) ? 0 : mat->nbrows;
-  for (unsigned i = 0; i < num_rows; ++i)
+  const bool empty = poly_is_empty(ph.get()) != polka_false;
+  const matrix_t* mat = empty ? nullptr : (rep == H)
+    ? poly_constraints(ph.get())
+    : poly_frames(ph.get());
+  // An empty H representation needs a contradiction, not zero constraints.
+  const unsigned num_rows = empty ? (rep == H ? 1 : 0) : mat->nbrows;
+  for (unsigned i = 0; mat && i < num_rows; ++i)
     if (pkint_sgn(mat->p[i][0]) == 0) {
       linearity.insert(linearity.end(), i+1);
     }
@@ -1221,7 +1352,7 @@ write_polyhedron(std::ostream& out,
 #if defined(USE_PPL)
   const PPL::dimension_type space_dim = ph.space_dimension();
 #elif defined(USE_POLKA)
-  const unsigned space_dim = poly_dimension(ph);
+  const unsigned space_dim = poly_dimension(ph.get());
 #elif defined(USE_POLYLIB)
   const unsigned space_dim = mat->NbColumns - 2;
 #endif
@@ -1289,7 +1420,14 @@ write_polyhedron(std::ostream& out,
   }
 #elif defined(USE_POLKA)
   if (rep == H) {
-    for (unsigned i = 0; i < num_rows; ++i) {
+    if (empty) {
+      guarded_write(out, "-1");
+      for (unsigned j = 0; j < space_dim; ++j) {
+        guarded_write(out, " 0");
+      }
+      guarded_write(out, '\n');
+    }
+    for (unsigned i = 0; !empty && i < num_rows; ++i) {
       const pkint_t* c = mat->p[i];
       // The inhomogeneous term.
       guarded_write(out, c[1]);
@@ -1305,8 +1443,8 @@ write_polyhedron(std::ostream& out,
     assert(rep == V);
     for (unsigned i = 0; i < num_rows; ++i) {
       const pkint_t* g = mat->p[i];
-      guarded_write(out, g[0]);
-      const pkint_t divisor = g[1];
+      const pkint_t& divisor = g[1];
+      guarded_write(out, pkint_sgn(divisor) == 0 ? 0 : 1);
       if (pkint_sgn(divisor) != 0)
         // `g' is a point.
         for (unsigned j = 0; j < space_dim; ++j) {
@@ -1315,8 +1453,9 @@ write_polyhedron(std::ostream& out,
             guarded_write(out, '0');
           }
           else {
-            guarded_write(out, mpq_class(mpz_class(g[j+2].rep),
-                                         mpz_class(divisor.rep)));
+            mpq_class coordinate(mpz_class(g[j+2].rep), mpz_class(divisor.rep));
+            coordinate.canonicalize();
+            guarded_write(out, coordinate);
           }
         }
       else
@@ -1432,11 +1571,21 @@ convert(const char* name_in) try {
     : build_output_name(output_path, name_in ? name_in : "stdin");
   set_output(to_stdout ? nullptr : name_out.c_str());
 #else // !MULTI_THREADED
+#if !defined(USE_POLKA)
   set_output(output_path);
+#endif
 #endif // MULTI_THREADED
 
+#if defined(USE_POLKA)
+  // Polyhedra must be destroyed before the library's global workspaces.
+  Polka_Library polka;
+#endif
   POLYHEDRON_TYPE ph;
-  const Representation rep = read_polyhedron(input(), ph);
+  const Representation rep = read_polyhedron(input(), ph
+#if defined(USE_POLKA)
+                                            , polka
+#endif
+                                            );
 
   // Warn for misplaced linearity commands, and ignore all what follows.
   std::string s;
@@ -1462,7 +1611,7 @@ convert(const char* name_in) try {
     command = V_to_H;
     ph.minimized_constraints();
 #elif defined(USE_POLKA)
-    poly_minimize(ph);
+    poly_minimize(ph.get());
 #endif
   }
   else {
@@ -1470,7 +1619,7 @@ convert(const char* name_in) try {
     command = H_to_V;
     ph.minimized_generators();
 #elif defined(USE_POLKA)
-    poly_minimize(ph);
+    poly_minimize(ph.get());
 #endif
   }
 
@@ -1479,6 +1628,11 @@ convert(const char* name_in) try {
 #endif
 
   // Write the result of the conversion.
+#if defined(USE_POLKA)
+  // The standalone core exits on table exhaustion. Do not open or modify
+  // a requested output file until the conversion has succeeded.
+  set_output(output_path);
+#endif
   if (rep == V) {
     write_polyhedron(output(), ph, H);
   }
@@ -1573,10 +1727,6 @@ convert(const char* name_in) try {
   }
 #endif // defined(USE_PPL)
 
-#if defined(USE_POLKA)
-  // Finalize the library.
-  polka_finalize();
-#endif
 }
 CATCH_ALL;
 
@@ -1600,6 +1750,12 @@ main(int argc, char* argv[]) try {
 
   // Process command line options.
   process_options(argc, argv);
+
+#if defined(USE_POLKA)
+  if (polka_integer != 3 || sizeof(polka_bool) != sizeof(int)) {
+    fatal("requires the standalone GMP Polka library and compatible C enum ABI");
+  }
+#endif
 
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 

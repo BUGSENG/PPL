@@ -1093,6 +1093,77 @@ AC_SUBST([POLYLIB_CPPFLAGS])
 AC_SUBST([POLYLIB_LIBS])
 AM_CONDITIONAL([BUILD_POLYLIB_LCDD], [test x"$build_polylib_lcdd" = xyes])
 
+# Standalone Polka is used only for native developer comparisons.
+AC_ARG_VAR([POLKA_CPPFLAGS], [preprocessor flags for the optional standalone GMP Polka driver])
+AC_ARG_VAR([POLKA_LIBS], [linker flags for the optional standalone GMP Polka driver])
+AC_ARG_WITH([polka],
+  AS_HELP_STRING([--with-polka@<:@=PREFIX@:>@],
+                 [build the standalone GMP Polka developer comparison (default=no)]),
+  [], [with_polka=no])
+build_polka_lcdd=no
+AS_IF([test x"$with_polka" != xno], [
+  AS_IF([test x"$build_ppl_lcdd" != xyes],
+    [AC_MSG_ERROR([--with-polka requires the ppl_lcdd demo; remove --disable-ppl_lcdd])])
+  AS_IF([test -z "$with_polka"],
+    [AC_MSG_ERROR([--with-polka needs yes, no, or an installation prefix])])
+  AS_IF([test x"$cross_compiling" = xyes],
+    [AC_MSG_ERROR([the optional Polka comparison requires a native build to verify its numeric ABI])])
+  AS_IF([test x"$with_polka" != xyes], [
+    AS_IF([test -z "$POLKA_CPPFLAGS"], [POLKA_CPPFLAGS="-I$with_polka/include"])
+    AS_IF([test -z "$POLKA_LIBS"], [POLKA_LIBS="-L$with_polka/lib -lpolkag"])
+  ])
+  AS_IF([test -z "$POLKA_LIBS"], [POLKA_LIBS=-lpolkag])
+  polka_save_CPPFLAGS=$CPPFLAGS
+  polka_save_LIBS=$LIBS
+  CPPFLAGS="$CPPFLAGS $extra_includes $POLKA_CPPFLAGS"
+  LIBS="$POLKA_LIBS $extra_libraries $LIBS"
+  AC_MSG_CHECKING([whether standalone Polka provides the usable GMP conversion ABI])
+  AC_RUN_IFELSE([AC_LANG_SOURCE([[
+#include <gmp.h>
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+#include <cassert>
+extern "C" {
+#define bool polka_bool
+#define true polka_true
+#define false polka_false
+#define POLKA_NUM 3
+#include <polka/poly.h>
+#undef POLKA_NUM
+#undef false
+#undef true
+#undef bool
+}
+int main() {
+  if (polka_integer != 3 || sizeof(polka_bool) != sizeof(int)) return 1;
+  polka_initialize(polka_false, 1, 32);
+  matrix_t* m = matrix_alloc(2, 3, polka_false);
+  pkint_set_si(m->p[0][0], 1);
+  pkint_set_si(m->p[0][1], -1);
+  pkint_set_si(m->p[0][2], 1);
+  pkint_set_si(m->p[1][0], 1);
+  pkint_set_si(m->p[1][1], 1);
+  pkint_set_si(m->p[1][2], 0);
+  poly_t* p = poly_of_constraints(m);
+  poly_minimize(p);
+  const matrix_t* f = poly_frames(p);
+  const bool ok = f && f->nbrows == 2 && f->nbcolumns == 3;
+  poly_free(p);
+  polka_finalize();
+  return ok ? 0 : 1;
+}
+]])], [build_polka_lcdd=yes], [build_polka_lcdd=no], [build_polka_lcdd=no])
+  CPPFLAGS=$polka_save_CPPFLAGS
+  LIBS=$polka_save_LIBS
+  AC_MSG_RESULT([$build_polka_lcdd])
+  AS_IF([test x"$build_polka_lcdd" != xyes],
+    [AC_MSG_ERROR([Standalone GMP Polka was requested but its headers, library or numeric ABI are unusable; see README.polka and POLKA_CPPFLAGS/POLKA_LIBS, or use --without-polka])])
+])
+AC_SUBST([POLKA_CPPFLAGS])
+AC_SUBST([POLKA_LIBS])
+AM_CONDITIONAL([BUILD_POLKA_LCDD], [test x"$build_polka_lcdd" = xyes])
+
 enableval=yes
 AC_MSG_CHECKING([whether to build the ppl_lpsol program])
 AC_ARG_ENABLE(ppl_lpsol,

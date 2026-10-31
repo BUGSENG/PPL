@@ -1,0 +1,26 @@
+diff --git a/lib/polka/cherni.c b/lib/polka/cherni.c
+--- a/lib/polka/cherni.c
++++ b/lib/polka/cherni.c
+@@ -6,7 +6,6 @@
+ 
+ #include "cherni.h"
+ #include "internal.h"
+-#include "caml/fail.h"
+ 
+ /* %======================================================================== */
+ /* \section{Computation of saturation matrix} */
+@@ -207,10 +206,10 @@
+ 		}
+ 		if (!redundant){ /* if not */
+ 		  if (nbrows==matrix_get_maxrows(ray)){ 
+-		    caml_failwith("Chernikova: out of table space\n");
+-		    printf("Chernikova: out of table space\n"); 
+-          fprintf(stderr, "Chernikova: out of table space\n"); 
+-          exit(1);
++                    /* Standalone developer tools cannot resume a conversion
++                       after its shared workspaces have been partially changed. */
++                    fputs("Polka: Chernikova: out of table space\n", stderr);
++                    exit(EXIT_FAILURE);
+ 		  }
+ 		  /* Compute the new ray and put it at end */
+ 		  matrix_combine_rows(ray,j,i,nbrows,0);

@@ -75,6 +75,7 @@ ChangeLog_2001-2008 \
 README.arm \
 README.configure \
 README.gmp-relocation \
+README.polka \
 README.packaging \
 README.solaris \
 patches/gmp-6.3.0-relocation.patch \
@@ -82,6 +83,8 @@ STANDARDS \
 devtools/coverage \
 devtools/git2cl \
 devtools/check_coverage
+
+EXTRA_DIST += devtools/build-standalone-polka devtools/standalone-polka-c.patch
 
 DISTCLEANFILES = \
 ppl-config.h

@@ -684,6 +684,21 @@ requires `ppl_lcdd' to be enabled and does not add a dependency to libppl
 or any installed PPL program.  `--without-polylib' skips its detection,
 build, and tests entirely.
 
+The optional `polka_lcdd' is a native, single-threaded developer tool for
+relative conversion timings against PPL. It uses the standalone GMP Polka
+API, without APRON or OCaml, and is neither built nor installed by default.
+See README.polka for the pinned C-only dependency recipe, error handling,
+workspace limits, and the exact timing boundary. Configure with
+
+  --with-polka=/path/to/standalone-polka
+
+or use `--with-polka' and POLKA_CPPFLAGS/POLKA_LIBS for custom search paths.
+An explicitly requested unusable library is an error. Configure runs a
+small conversion to verify the GMP numeric ABI; cross-compiling this native
+comparison tool is therefore unsupported. `--without-polka' skips all its
+detection, builds and tests. It adds no dependency to libppl or installed
+programs and can be selected independently of PolyLib.
+
 Disabling these programs will shorten the compilation time by a few
 seconds, and the time spent in `make check' by a dozen of minutes.
 In exchange, you will give up an important opportunity to discover
