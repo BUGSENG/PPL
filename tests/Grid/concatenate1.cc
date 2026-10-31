@@ -353,6 +353,59 @@ concatenation_rejects_dimension_capacity_overflow() {
   return wide == saved_wide && wide.OK() && first == unit && first.OK();
 }
 
+
+/*! @verifies PPL-SPEC-001297 */
+bool
+concatenation_preserves_mixed_storage_and_entry_self_input() {
+  const Variable x(0), y(1), z(2);
+  for (Representation left_rep : {DENSE, SPARSE}) {
+    for (Representation right_rep : {DENSE, SPARSE}) {
+      for (unsigned history : {0U, 1U, 2U}) {
+        for (bool self : {false, true}) {
+          Congruence_System left_rows(2, left_rep);
+          left_rows.insert(2*x == 1);
+          left_rows.insert((y %= 1) / 3);
+          Grid left(left_rows, Recycle_Input());
+          Congruence_System right_rows(3, right_rep);
+          right_rows.insert((x-y %= 2) / 5);
+          right_rows.insert(z == 2);
+          Grid right(right_rows, Recycle_Input());
+          if (history == 1) {
+            (void) left.minimized_congruences();
+            (void) right.minimized_congruences();
+          }
+          else if (history == 2) {
+            left = Grid(left.grid_generators());
+            right = Grid(right.grid_generators());
+          }
+          const Grid saved_right(right);
+          const Representation target_rep = left.congruences().representation();
+          left.concatenate_assign(self ? left : right);
+
+          // Construct the two independent coordinate blocks explicitly.
+          Congruence_System expected(self ? 4 : 5, target_rep);
+          expected.insert(2*x == 1);
+          expected.insert((y %= 1) / 3);
+          if (self) {
+            expected.insert(2*z == 1);
+            expected.insert((Variable(3) %= 1) / 3);
+          }
+          else {
+            expected.insert((z-Variable(3) %= 2) / 5);
+            expected.insert(Variable(4) == 2);
+          }
+          if (left != Grid(expected) || !left.OK()
+              || left.congruences().representation() != target_rep
+              || right != saved_right || !right.OK()) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -366,4 +419,5 @@ BEGIN_MAIN
   DO_TEST(zero_dimensional_universe_is_left_concatenation_identity);
   DO_TEST(zero_dimensional_empty_annihilates_concatenation);
   DO_TEST(concatenation_rejects_dimension_capacity_overflow);
+  DO_TEST(concatenation_preserves_mixed_storage_and_entry_self_input);
 END_MAIN

@@ -473,28 +473,24 @@ PPL::Congruence_System
   PPL_ASSERT(OK());
 }
 
+/*! \brief Appends source congruences in a disjoint coordinate block.
+    @satisfies PPL-SPEC-001297
+*/
 void
 PPL::Congruence_System::concatenate(const Congruence_System& y) {
-  // TODO: this implementation is just an executable specification.
-  Congruence_System cgs = y;
-
-  const dimension_type added_rows = cgs.num_rows();
-  const dimension_type added_columns = cgs.space_dimension();
-
+  const dimension_type added_rows = y.num_rows();
+  const dimension_type added_columns = y.space_dimension();
   const dimension_type old_num_rows = num_rows();
   const dimension_type old_space_dim = space_dimension();
 
-  set_space_dimension(space_dimension() + added_columns);
+  set_space_dimension(old_space_dim + added_columns);
+  rows.resize(old_num_rows + added_rows);
 
-  rows.resize(rows.size() + added_rows);
-
-  // Move the congruences into *this from `cgs', shifting the
-  // coefficients along into the appropriate columns.
+  // Construct each copy directly in the target representation. Limiting
+  // the source dimension also handles self-concatenation after growth.
   for (dimension_type i = added_rows; i-- > 0; ) {
-    Congruence& cg_old = cgs.rows[i];
-    Congruence& cg_new = rows[old_num_rows + i];
-    cg_old.set_representation(representation());
-    cg_old.shift_space_dimensions(Variable(0), old_space_dim);
-    swap(cg_old, cg_new);
+    Congruence copy(y.rows[i], added_columns, representation());
+    copy.shift_space_dimensions(Variable(0), old_space_dim);
+    swap(copy, rows[old_num_rows + i]);
   }
 }

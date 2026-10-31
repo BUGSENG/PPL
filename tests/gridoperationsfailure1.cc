@@ -332,6 +332,9 @@ operation(unsigned form, bool observe, long position) {
           const Grid_Certificate result(receiver);
           break;
         }
+        case 37:
+          receiver.concatenate_assign(receiver);
+          break;
         }
         record.completed = true;
       } catch (const std::bad_alloc&) {
@@ -498,7 +501,7 @@ main(int argc, char** argv) {
   }
   const bool measure_only = argc == 2 && std::string(argv[1]) == "--measure";
   const long limit = 1L << 28;
-  for (unsigned form = 0; form < 37; ++form) {
+  for (unsigned form = 0; form < 38; ++form) {
     for (bool warm : {false, true}) {
       Record measured{};
       if (!child(argv[0], 0, form, warm, limit, measured) ||
