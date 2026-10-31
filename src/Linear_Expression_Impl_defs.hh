@@ -116,10 +116,10 @@ public:
   Linear_Expression_Impl(const Linear_Expression_Interface& e);
 
   //! Destructor.
-  virtual ~Linear_Expression_Impl() override;
+  ~Linear_Expression_Impl() override;
 
   //! Checks if all the invariants are satisfied.
-  virtual bool OK() const override;
+  bool OK() const override;
 
   /*! \brief
     Builds the linear expression corresponding
@@ -136,7 +136,7 @@ public:
   Linear_Expression_Impl(Variable v);
 
   //! Returns the current representation of this linear expression.
-  virtual Representation representation() const override;
+  Representation representation() const override;
 
   //! An interface for const iterators on the expression (homogeneous)
   //! coefficients that are nonzero.
@@ -150,36 +150,36 @@ public:
     //! Returns a copy of *this.
     //! This returns a pointer to dynamic-allocated memory. The caller has the
     //! duty to free the memory when it's not needed anymore.
-    virtual const_iterator_interface* clone() const override;
+    const_iterator_interface* clone() const override;
 
     //! Navigates to the next nonzero coefficient.
     //! Note that this method does *not* return a reference, to increase
     //! efficiency since it's virtual.
-    virtual void operator++() override;
+    void operator++() override;
 
     //! Navigates to the previous nonzero coefficient.
     //! Note that this method does *not* return a reference, to increase
     //! efficiency since it's virtual.
-    virtual void operator--() override;
+    void operator--() override;
 
     //! Returns the current element.
-    virtual reference operator*() const override;
+    reference operator*() const override;
 
     //! Returns the variable of the coefficient pointed to by \c *this.
     /*!
       \returns the variable of the coefficient pointed to by \c *this.
     */
-    virtual Variable variable() const override;
+    Variable variable() const override;
 
     //! Returns the index of the coefficient pointed to by \c *this.
-    virtual dimension_type index() const override;
+    dimension_type index() const override;
 
     //! Compares \p *this with x .
     /*!
       \param x
       The %iterator that will be compared with *this.
     */
-    virtual bool operator==(const const_iterator_interface& x) const override;
+    bool operator==(const const_iterator_interface& x) const override;
 
   private:
 
@@ -192,46 +192,46 @@ public:
 
   //! This returns a pointer to dynamic-allocated memory. The caller has the
   //! duty to free the memory when it's not needed anymore.
-  virtual const_iterator_interface* begin() const override;
+  const_iterator_interface* begin() const override;
 
   //! This returns a pointer to dynamic-allocated memory. The caller has the
   //! duty to free the memory when it's not needed anymore.
-  virtual const_iterator_interface* end() const override;
+  const_iterator_interface* end() const override;
 
   //! This returns a pointer to dynamic-allocated memory. The caller has the
   //! duty to free the memory when it's not needed anymore.
   //! Returns (a pointer to) an iterator that points to the first nonzero
   //! coefficient of a variable greater than or equal to v, or at end if no
   //! such coefficient exists.
-  virtual const_iterator_interface* lower_bound(Variable v) const override;
+  const_iterator_interface* lower_bound(Variable v) const override;
 
   //! Returns the maximum space dimension a Linear_Expression_Impl can handle.
   static dimension_type max_space_dimension();
 
   //! Returns the dimension of the vector space enclosing \p *this.
-  virtual dimension_type space_dimension() const override;
+  dimension_type space_dimension() const override;
 
   //! Sets the dimension of the vector space enclosing \p *this to \p n .
-  virtual void set_space_dimension(dimension_type n) override;
+  void set_space_dimension(dimension_type n) override;
 
   //! Returns the coefficient of \p v in \p *this.
   //! A returned reference is borrowed and remains valid until \p *this is
   //! modified or destroyed.
-  virtual Coefficient_traits::const_reference
+  Coefficient_traits::const_reference
   coefficient(Variable v) const override;
 
   //! Sets the coefficient of \p v in \p *this to \p n.
-  virtual void set_coefficient(Variable v,
-                               Coefficient_traits::const_reference n) override;
+  void set_coefficient(Variable v,
+                       Coefficient_traits::const_reference n) override;
 
   //! Returns the inhomogeneous term of \p *this.
   //! A returned reference is borrowed and remains valid until \p *this is
   //! modified or destroyed.
-  virtual Coefficient_traits::const_reference
+  Coefficient_traits::const_reference
   inhomogeneous_term() const override;
 
   //! Sets the inhomogeneous term of \p *this to \p n.
-  virtual void
+  void
   set_inhomogeneous_term(Coefficient_traits::const_reference n) override;
 
   //! Linearly combines \p *this with \p y so that the coefficient of \p v
@@ -249,7 +249,7 @@ public:
 
     \p y must be distinct from \p *this and have the same space dimension.
   */
-  virtual void
+  void
   linear_combine(const Linear_Expression_Interface& y, Variable v) override;
 
   //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>, but assumes that
@@ -257,22 +257,22 @@ public:
   //! \p y must be distinct from \p *this; c1 and c2 must not refer to
   //! coefficients stored in \p *this.
   //! The result has the maximum input space dimension.
-  virtual void linear_combine(const Linear_Expression_Interface& y,
-                              Coefficient_traits::const_reference c1,
-                              Coefficient_traits::const_reference c2) override;
+  void linear_combine(const Linear_Expression_Interface& y,
+                      Coefficient_traits::const_reference c1,
+                      Coefficient_traits::const_reference c2) override;
 
   //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>.
   //! c1 and c2 may be 0.
   //! \p y must be distinct from \p *this; c1 and c2 must not refer to
   //! coefficients stored in \p *this.
   //! The result has the maximum input space dimension.
-  virtual void
+  void
   linear_combine_lax(const Linear_Expression_Interface& y,
                      Coefficient_traits::const_reference c1,
                      Coefficient_traits::const_reference c2) override;
 
   //! Swaps the coefficients of the variables \p v1 and \p v2 .
-  virtual void swap_space_dimensions(Variable v1, Variable v2) override;
+  void swap_space_dimensions(Variable v1, Variable v2) override;
 
   //! Removes all the specified dimensions from the expression.
   /*!
@@ -280,11 +280,11 @@ public:
     dimension in \p vars must be at most the space dimension
     of \p this.
   */
-  virtual void remove_space_dimensions(const Variables_Set& vars) override;
+  void remove_space_dimensions(const Variables_Set& vars) override;
 
   //! Shift by \p n positions the coefficients of variables, starting from
   //! the coefficient of \p v. This increases the space dimension by \p n.
-  virtual void shift_space_dimensions(Variable v, dimension_type n) override;
+  void shift_space_dimensions(Variable v, dimension_type n) override;
 
   //! Permutes the space dimensions of the expression.
   /*!
@@ -298,36 +298,36 @@ public:
     \f$ \{ x_1 \mapsto x_2, x_2 \mapsto x_3, x_3 \mapsto x_1 \}\f$ can be
     represented by the vector containing \f$ x_1, x_2, x_3 \f$.
   */
-  virtual void
+  void
   permute_space_dimensions(const std::vector<Variable>& cycle) override;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is \f$0\f$.
-  virtual bool is_zero() const override;
+  bool is_zero() const override;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if all the homogeneous
     terms of \p *this are \f$0\f$.
   */
-  virtual bool all_homogeneous_terms_are_zero() const override;
+  bool all_homogeneous_terms_are_zero() const override;
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
   */
-  virtual memory_size_type total_memory_in_bytes() const override;
+  memory_size_type total_memory_in_bytes() const override;
 
   //! Returns the size in bytes of the memory managed by \p *this.
-  virtual memory_size_type external_memory_in_bytes() const override;
+  memory_size_type external_memory_in_bytes() const override;
 
   //! Writes to \p s an ASCII representation of \p *this.
-  virtual void ascii_dump(std::ostream& s) const override;
+  void ascii_dump(std::ostream& s) const override;
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
-  virtual bool ascii_load(std::istream& s) override;
+  bool ascii_load(std::istream& s) override;
 
   //! Copy constructor with a specified space dimension.
   Linear_Expression_Impl(const Linear_Expression_Interface& e,
@@ -335,7 +335,7 @@ public:
 
   //! Returns \p true if *this is equal to \p x.
   //! Note that (*this == x) has a completely different meaning.
-  virtual bool is_equal_to(const Linear_Expression_Interface& x) const override;
+  bool is_equal_to(const Linear_Expression_Interface& x) const override;
 
   //! Normalizes the modulo of the coefficients and of the inhomogeneous term
   //! so that they are mutually prime.
@@ -343,21 +343,21 @@ public:
     Computes the Greatest Common Divisor (GCD) among the coefficients
     and the inhomogeneous term and normalizes them by the GCD itself.
   */
-  virtual void normalize() override;
+  void normalize() override;
 
   //! Ensures that the first nonzero homogeneous coefficient is positive,
   //! by negating the row if necessary.
-  virtual void sign_normalize() override;
+  void sign_normalize() override;
 
   /*! \brief
     Negates the elements from index \p first (included)
     to index \p last (excluded).
   */
-  virtual void negate(dimension_type first, dimension_type last) override;
+  void negate(dimension_type first, dimension_type last) override;
 
-  virtual Linear_Expression_Impl&
+  Linear_Expression_Impl&
   operator+=(Coefficient_traits::const_reference n) override;
-  virtual Linear_Expression_Impl&
+  Linear_Expression_Impl&
   operator-=(Coefficient_traits::const_reference n) override;
 
   //! The basic comparison function.
@@ -372,54 +372,54 @@ public:
     coefficient, starting from Variable(0), and at the end it compares
     the inhomogeneous terms.
   */
-  virtual int compare(const Linear_Expression_Interface& y) const override;
+  int compare(const Linear_Expression_Interface& y) const override;
 
-  virtual Linear_Expression_Impl&
+  Linear_Expression_Impl&
   operator+=(const Linear_Expression_Interface& e2) override;
-  virtual Linear_Expression_Impl& operator+=(const Variable v) override;
-  virtual Linear_Expression_Impl&
+  Linear_Expression_Impl& operator+=(const Variable v) override;
+  Linear_Expression_Impl&
   operator-=(const Linear_Expression_Interface& e2) override;
-  virtual Linear_Expression_Impl& operator-=(const Variable v) override;
+  Linear_Expression_Impl& operator-=(const Variable v) override;
   //! \p n must not refer to a coefficient stored in \p *this.
-  virtual Linear_Expression_Impl&
+  Linear_Expression_Impl&
   operator*=(Coefficient_traits::const_reference n) override;
   //! \p n must not refer to a coefficient stored in \p *this.
-  virtual Linear_Expression_Impl&
+  Linear_Expression_Impl&
   operator/=(Coefficient_traits::const_reference n) override;
 
-  virtual void negate() override;
+  void negate() override;
 
   //! \p n must not refer to a coefficient stored in \p *this.
-  virtual Linear_Expression_Impl&
+  Linear_Expression_Impl&
   add_mul_assign(Coefficient_traits::const_reference n,
                  const Variable v) override;
 
   //! \p n must not refer to a coefficient stored in \p *this.
-  virtual Linear_Expression_Impl&
+  Linear_Expression_Impl&
   sub_mul_assign(Coefficient_traits::const_reference n,
                  const Variable v) override;
 
   //! \p e2 must be distinct from \p *this; \p factor must not refer to
   //! coefficients stored in \p *this.
-  virtual void add_mul_assign(Coefficient_traits::const_reference factor,
-                              const Linear_Expression_Interface& e2) override;
+  void add_mul_assign(Coefficient_traits::const_reference factor,
+                      const Linear_Expression_Interface& e2) override;
 
   //! \p e2 must be distinct from \p *this; \p factor must not refer to
   //! coefficients stored in \p *this.
-  virtual void sub_mul_assign(Coefficient_traits::const_reference factor,
-                              const Linear_Expression_Interface& e2) override;
+  void sub_mul_assign(Coefficient_traits::const_reference factor,
+                      const Linear_Expression_Interface& e2) override;
 
-  virtual void print(std::ostream& s) const override;
+  void print(std::ostream& s) const override;
 
   /*! \brief
     Returns <CODE>true</CODE> if the coefficient of each variable in
     \p vars[i] is \f$0\f$.
   */
-  virtual bool all_zeroes(const Variables_Set& vars) const override;
+  bool all_zeroes(const Variables_Set& vars) const override;
 
   //! Returns true if there is a variable in [first,last) whose coefficient
   //! is nonzero in both *this and x.
-  virtual bool
+  bool
   have_a_common_variable(const Linear_Expression_Interface& x, Variable first,
                          Variable last) const override;
 
@@ -427,14 +427,14 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Returns the i-th coefficient.
-  virtual Coefficient_traits::const_reference
+  Coefficient_traits::const_reference
   get(dimension_type i) const override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Sets the i-th coefficient to n.
-  virtual void
+  void
   set(dimension_type i, Coefficient_traits::const_reference n) override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
@@ -444,7 +444,7 @@ public:
     Returns <CODE>true</CODE> if (*this)[i] is \f$0\f$, for each i in
     [start, end).
   */
-  virtual bool
+  bool
   all_zeroes(dimension_type start, dimension_type end) const override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
@@ -453,7 +453,7 @@ public:
   /*! \brief
     Returns the number of zero coefficient in [start, end).
   */
-  virtual dimension_type
+  dimension_type
   num_zeroes(dimension_type start, dimension_type end) const override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
@@ -463,14 +463,14 @@ public:
     Returns the gcd of the nonzero coefficients in [start,end). If all the
     coefficients in this range are 0 returns 0.
   */
-  virtual Coefficient
+  Coefficient
   gcd(dimension_type start, dimension_type end) const override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! \p c must not refer to a coefficient stored in \p *this.
-  virtual void
+  void
   exact_div_assign(Coefficient_traits::const_reference c, dimension_type start,
                    dimension_type end) override;
 
@@ -479,8 +479,8 @@ public:
   // Linear_Expression.
   //! Equivalent to <CODE>(*this)[i] *= n</CODE>, for each i in [start, end).
   //! \p n must not refer to a coefficient stored in \p *this.
-  virtual void mul_assign(Coefficient_traits::const_reference n,
-                          dimension_type start, dimension_type end) override;
+  void mul_assign(Coefficient_traits::const_reference n,
+                  dimension_type start, dimension_type end) override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
@@ -500,7 +500,7 @@ public:
 
     \p y must be distinct from \p *this and have the same space dimension.
   */
-  virtual void
+  void
   linear_combine(const Linear_Expression_Interface& y,
                  dimension_type i) override;
 
@@ -512,7 +512,7 @@ public:
   //! \p y must be distinct from \p *this; c1 and c2 must not refer to
   //! coefficients stored in \p *this. The range must fit both expressions;
   //! neither space dimension changes.
-  virtual void
+  void
   linear_combine(const Linear_Expression_Interface& y,
                  Coefficient_traits::const_reference c1,
                  Coefficient_traits::const_reference c2, dimension_type start,
@@ -526,7 +526,7 @@ public:
   //! \p y must be distinct from \p *this; c1 and c2 must not refer to
   //! coefficients stored in \p *this. The range must fit both expressions;
   //! neither space dimension changes.
-  virtual void
+  void
   linear_combine_lax(const Linear_Expression_Interface& y,
                      Coefficient_traits::const_reference c1,
                      Coefficient_traits::const_reference c2,
@@ -537,7 +537,7 @@ public:
   // Linear_Expression.
   //! Returns the index of the last nonzero element, or 0 if there are no
   //! nonzero elements.
-  virtual dimension_type last_nonzero() const override;
+  dimension_type last_nonzero() const override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
@@ -548,7 +548,7 @@ public:
     inhomogeneous term; the coefficient of variable \c i has index \c i+1.
     The inhomogeneous term is never disregarded.
   */
-  virtual bool
+  bool
   all_zeroes_except(const Variables_Set& vars,
                     dimension_type start, dimension_type end) const override;
 
@@ -557,7 +557,7 @@ public:
   // Linear_Expression.
   //! Sets results to the sum of (*this)[i]*y[i], for each i in [start,end).
   /*! @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range. */
-  virtual void
+  void
   scalar_product_assign(Coefficient& result,
                         const Linear_Expression_Interface& y,
                         dimension_type start,
@@ -568,7 +568,7 @@ public:
   // Linear_Expression.
   //! Computes the sign of the sum of (*this)[i]*y[i], for each i in [start,end).
   /*! @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range. */
-  virtual int
+  int
   scalar_product_sign(const Linear_Expression_Interface& y,
                       dimension_type start, dimension_type end) const override;
 
@@ -577,7 +577,7 @@ public:
   // Linear_Expression.
   //! Returns the index of the first nonzero element, or \p last if there are no
   //! nonzero elements, considering only elements in [first,last).
-  virtual dimension_type
+  dimension_type
   first_nonzero(dimension_type first, dimension_type last) const override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
@@ -585,21 +585,21 @@ public:
   // Linear_Expression.
   //! Returns the index of the last nonzero element in [first,last), or last
   //! if there are no nonzero elements.
-  virtual dimension_type
+  dimension_type
   last_nonzero(dimension_type first, dimension_type last) const override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Removes from the set x all the indexes of nonzero elements of *this.
-  virtual void
+  void
   has_a_free_dimension_helper(std::set<dimension_type>& x) const override;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Returns \p true if (*this)[i] is equal to x[i], for each i in [start,end).
-  virtual bool
+  bool
   is_equal_to(const Linear_Expression_Interface& x, dimension_type start,
               dimension_type end) const override;
 
@@ -608,7 +608,7 @@ public:
   // Linear_Expression.
   //! Returns \p true if (*this)[i]*c1 is equal to x[i]*c2, for each i in
   //! [start,end).
-  virtual bool
+  bool
   is_equal_to(const Linear_Expression_Interface& x,
               Coefficient_traits::const_reference c1,
               Coefficient_traits::const_reference c2, dimension_type start,
@@ -618,13 +618,13 @@ public:
   // Linear_Expression, so that it can be used internally in the PPL,
   // by friends of Linear_Expression.
   //! Sets \p r to a copy of the row that implements \p *this.
-  virtual void get_row(Dense_Row& r) const override;
+  void get_row(Dense_Row& r) const override;
 
   // NOTE: This method is public, but it is not exposed in
   // Linear_Expression, so that it can be used internally in the PPL,
   // by friends of Linear_Expression.
   //! Sets \p r to a copy of the row that implements \p *this.
-  virtual void get_row(Sparse_Row& r) const override;
+  void get_row(Sparse_Row& r) const override;
 
   //! Implementation sizing constructor.
   /*!

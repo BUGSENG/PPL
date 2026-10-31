@@ -81,7 +81,7 @@ public:
     an higher priority has not already been installed.
   */
   /*! @satisfies PPL-SPEC-000817 Installs the bound flag only for an empty holder or strictly greater observed priority. */
-  virtual void act() const override;
+  void act() const override;
 
 private:
   // Declare holder as reference to volatile pointer to const Flag_Base.
@@ -152,7 +152,7 @@ public:
 
   //! Does its job: calls the embedded function.
   /*! @satisfies PPL-SPEC-000819 Invokes the stored callback once and propagates its ordinary result or exception. */
-  virtual void act() const override;
+  void act() const override;
 
 private:
   //! Pointer to the embedded function.

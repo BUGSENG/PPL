@@ -35,7 +35,7 @@ public:
 
   //! Destructor.
   /*! @satisfies PPL-SPEC-001573 */
-  virtual ~c_streambuf() override;
+  ~c_streambuf() override;
 
 protected:
   /*! \brief
@@ -45,7 +45,7 @@ protected:
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
   /*! @satisfies PPL-SPEC-001573 */
-  virtual int_type underflow() override;
+  int_type underflow() override;
 
   /*! \brief
     In case of underflow, gets a character and advances the next pointer.
@@ -54,7 +54,7 @@ protected:
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
   /*! @satisfies PPL-SPEC-001573 */
-  virtual int_type uflow() override;
+  int_type uflow() override;
 
   /*! \brief
     Gets a sequence of characters.
@@ -68,7 +68,7 @@ protected:
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
   /*! @satisfies PPL-SPEC-001573 */
-  virtual std::streamsize xsgetn(char_type* s, std::streamsize n) override;
+  std::streamsize xsgetn(char_type* s, std::streamsize n) override;
 
   /*! \brief
     Puts character back in case of backup underflow.
@@ -82,7 +82,7 @@ protected:
     Specified by ISO/IEC 14882:1998: 27.5.2.4.4.
   */
   /*! @satisfies PPL-SPEC-001573 */
-  virtual int_type pbackfail(int_type c = traits_type::eof()) override;
+  int_type pbackfail(int_type c = traits_type::eof()) override;
 
   /*! \brief
     Writes a sequence of characters.
@@ -96,7 +96,7 @@ protected:
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
   /*! @satisfies PPL-SPEC-001574 */
-  virtual std::streamsize
+  std::streamsize
   xsputn(const char_type* s, std::streamsize n) override;
 
   /*! \brief
@@ -105,7 +105,7 @@ protected:
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
   /*! @satisfies PPL-SPEC-001574 */
-  virtual int_type overflow(int_type c) override;
+  int_type overflow(int_type c) override;
 
   /*! \brief
     Synchronizes the stream buffer.
@@ -113,7 +113,7 @@ protected:
     Specified by ISO/IEC 14882:1998: 27.5.2.4.2.
   */
   /*! @satisfies PPL-SPEC-001574 */
-  virtual int sync() override;
+  int sync() override;
 
 private:
   //! Character type of the streambuf.
