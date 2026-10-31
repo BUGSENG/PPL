@@ -46,6 +46,8 @@ struct number_struct {
   unsigned long exponent;
 };
 
+namespace {
+
 /*! \brief
   @satisfies PPL-SPEC-000525 Recognizes radix-limited case-insensitive digits.
 
@@ -130,6 +132,7 @@ sum_sign(bool& a_neg, unsigned long& a_mod,
   return true;
 }
 
+} // namespace
 
 /*! \brief
   @satisfies PPL-SPEC-000525 Parses a finite signed mantissa and exponent.
