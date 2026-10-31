@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Dense_Row_templates_hh
-#define PPL_Dense_Row_templates_hh 1
+#ifndef PPL_DENSE_ROW_TEMPLATES_HH
+#define PPL_DENSE_ROW_TEMPLATES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -54,4 +54,4 @@ Dense_Row::combine(const Dense_Row& y, const Func1& /* f */, const Func2& g,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Dense_Row_templates_hh)
+#endif // !defined(PPL_DENSE_ROW_TEMPLATES_HH)

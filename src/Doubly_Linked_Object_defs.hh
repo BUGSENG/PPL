@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Doubly_Linked_Object_defs_hh
-#define PPL_Doubly_Linked_Object_defs_hh 1
+#ifndef PPL_DOUBLY_LINKED_OBJECT_DEFS_HH
+#define PPL_DOUBLY_LINKED_OBJECT_DEFS_HH 1
 
 #include "Doubly_Linked_Object_types.hh"
 #include "EList_types.hh"
@@ -67,4 +67,4 @@ private:
 
 #include "Doubly_Linked_Object_inlines.hh"
 
-#endif // !defined(PPL_Doubly_Linked_Object_defs_hh)
+#endif // !defined(PPL_DOUBLY_LINKED_OBJECT_DEFS_HH)

@@ -19,10 +19,10 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_BDS_Status_idefs_hh
-#define PPL_BDS_Status_idefs_hh 1
+#ifndef PPL_BDS_STATUS_IDEFS_HH
+#define PPL_BDS_STATUS_IDEFS_HH 1
 
-#if !defined(PPL_IN_BD_Shape_CLASS) \
+#if !defined(PPL_IN_BD_SHAPE_CLASS) \
   && !defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 #error "Do not include BDS_Status_idefs.hh directly; use BD_Shape_defs.hh instead"
 #endif
@@ -135,4 +135,4 @@ private:
   void reset(flags_t mask);
 };
 
-#endif // !defined(PPL_BDS_Status_idefs_hh)
+#endif // !defined(PPL_BDS_STATUS_IDEFS_HH)

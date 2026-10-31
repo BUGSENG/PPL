@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_MIP_Problem_defs_hh
-#define PPL_MIP_Problem_defs_hh 1
+#ifndef PPL_MIP_PROBLEM_DEFS_HH
+#define PPL_MIP_PROBLEM_DEFS_HH 1
 
 #include "MIP_Problem_types.hh"
 #include "globals_types.hh"
@@ -1130,4 +1130,4 @@ private:
 #include "MIP_Problem_inlines.hh"
 #include "MIP_Problem_templates.hh"
 
-#endif // !defined(PPL_MIP_Problem_defs_hh)
+#endif // !defined(PPL_MIP_PROBLEM_DEFS_HH)

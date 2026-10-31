@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_globals_defs_hh
-#define PPL_globals_defs_hh 1
+#ifndef PPL_GLOBALS_DEFS_HH
+#define PPL_GLOBALS_DEFS_HH 1
 
 #include "globals_types.hh"
 #include "Handler_types.hh"
@@ -638,4 +638,4 @@ least_significant_one_mask(dimension_type i);
 
 #include "globals_inlines.hh"
 
-#endif // !defined(PPL_globals_defs_hh)
+#endif // !defined(PPL_GLOBALS_DEFS_HH)

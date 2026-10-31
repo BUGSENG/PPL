@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Rounding_Dir_inlines_hh
-#define PPL_Rounding_Dir_inlines_hh 1
+#ifndef PPL_ROUNDING_DIR_INLINES_HH
+#define PPL_ROUNDING_DIR_INLINES_HH 1
 
 #include "assertions.hh"
 
@@ -136,4 +136,4 @@ inverse(Rounding_Dir dir) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Rounding_Dir_inlines_hh)
+#endif // !defined(PPL_ROUNDING_DIR_INLINES_HH)

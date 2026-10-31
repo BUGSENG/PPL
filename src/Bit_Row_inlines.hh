@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Bit_Row_inlines_hh
-#define PPL_Bit_Row_inlines_hh 1
+#ifndef PPL_BIT_ROW_INLINES_HH
+#define PPL_BIT_ROW_INLINES_HH 1
 
 #include "compiler.hh"
 #include "globals_defs.hh"
@@ -237,4 +237,4 @@ iter_swap(const std::vector<Bit_Row>::iterator x,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Bit_Row_inlines_hh)
+#endif // !defined(PPL_BIT_ROW_INLINES_HH)

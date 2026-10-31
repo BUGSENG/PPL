@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_CO_Tree_defs_hh
-#define PPL_CO_Tree_defs_hh 1
+#ifndef PPL_CO_TREE_DEFS_HH
+#define PPL_CO_TREE_DEFS_HH 1
 
 #include "CO_Tree_types.hh"
 
@@ -1662,4 +1662,4 @@ void swap(CO_Tree::iterator& x, CO_Tree::iterator& y);
 #include "CO_Tree_inlines.hh"
 #include "CO_Tree_templates.hh"
 
-#endif // !defined(PPL_CO_Tree_defs_hh)
+#endif // !defined(PPL_CO_TREE_DEFS_HH)

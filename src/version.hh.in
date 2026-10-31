@@ -20,8 +20,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_version_hh
-#define PPL_version_hh 1
+#ifndef PPL_VERSION_HH
+#define PPL_VERSION_HH 1
 
 //! The major number of the PPL version.
 /*! \ingroup PPL_CXX_interface */
@@ -99,4 +99,4 @@ const char* banner();
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_version_hh)
+#endif // !defined(PPL_VERSION_HH)

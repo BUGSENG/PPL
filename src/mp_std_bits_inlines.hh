@@ -20,8 +20,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_mp_std_bits_inlines_hh
-#define PPL_mp_std_bits_inlines_hh 1
+#ifndef PPL_MP_STD_BITS_INLINES_HH
+#define PPL_MP_STD_BITS_INLINES_HH 1
 
 /*!
     @satisfies PPL-SPEC-001633
@@ -39,4 +39,4 @@ swap(mpq_class& x, mpq_class& y) {
   mpq_swap(x.get_mpq_t(), y.get_mpq_t());
 }
 
-#endif // !defined(PPL_mp_std_bits_inlines_hh)
+#endif // !defined(PPL_MP_STD_BITS_INLINES_HH)

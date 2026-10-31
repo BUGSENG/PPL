@@ -19,10 +19,10 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Og_Status_idefs_hh
-#define PPL_Og_Status_idefs_hh 1
+#ifndef PPL_OG_STATUS_IDEFS_HH
+#define PPL_OG_STATUS_IDEFS_HH 1
 
-#if !defined(PPL_IN_Octagonal_Shape_CLASS) \
+#if !defined(PPL_IN_OCTAGONAL_SHAPE_CLASS) \
   && !defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 #error "Do not include Og_Status_idefs.hh directly; use Octagonal_Shape_defs.hh instead"
 #endif
@@ -121,4 +121,4 @@ private:
 
 };
 
-#endif // !defined(PPL_Og_Status_idefs_hh)
+#endif // !defined(PPL_OG_STATUS_IDEFS_HH)

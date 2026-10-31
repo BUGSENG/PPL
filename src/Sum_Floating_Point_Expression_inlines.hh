@@ -20,8 +20,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Sum_Floating_Point_Expression_inlines_hh
-#define PPL_Sum_Floating_Point_Expression_inlines_hh 1
+#ifndef PPL_SUM_FLOATING_POINT_EXPRESSION_INLINES_HH
+#define PPL_SUM_FLOATING_POINT_EXPRESSION_INLINES_HH 1
 
 #include "globals_defs.hh"
 
@@ -65,4 +65,4 @@ swap(Sum_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Sum_Floating_Point_Expression_inlines_hh)
+#endif // !defined(PPL_SUM_FLOATING_POINT_EXPRESSION_INLINES_HH)

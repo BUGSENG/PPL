@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_checked_numeric_limits_hh
-#define PPL_checked_numeric_limits_hh 1
+#ifndef PPL_CHECKED_NUMERIC_LIMITS_HH
+#define PPL_CHECKED_NUMERIC_LIMITS_HH 1
 
 #include "Checked_Number_defs.hh"
 #include "checked_int_inlines.hh"
@@ -244,4 +244,4 @@ public:
 
 } // namespace std
 
-#endif // !defined(PPL_checked_numeric_limits_hh)
+#endif // !defined(PPL_CHECKED_NUMERIC_LIMITS_HH)

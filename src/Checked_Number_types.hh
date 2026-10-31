@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Checked_Number_types_hh
-#define PPL_Checked_Number_types_hh 1
+#ifndef PPL_CHECKED_NUMBER_TYPES_HH
+#define PPL_CHECKED_NUMBER_TYPES_HH 1
 
 #include "Coefficient_traits_template.hh"
 
@@ -24,4 +24,4 @@ class Checked_Number;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Checked_Number_types_hh)
+#endif // !defined(PPL_CHECKED_NUMBER_TYPES_HH)

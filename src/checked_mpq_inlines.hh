@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_checked_mpq_inlines_hh
-#define PPL_checked_mpq_inlines_hh 1
+#ifndef PPL_CHECKED_MPQ_INLINES_HH
+#define PPL_CHECKED_MPQ_INLINES_HH 1
 
 #include "C_Integer.hh"
 #include <sstream>
@@ -632,4 +632,4 @@ set_irrational_precision(const unsigned p) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_checked_mpq_inlines_hh)
+#endif // !defined(PPL_CHECKED_MPQ_INLINES_HH)

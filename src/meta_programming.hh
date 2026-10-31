@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_meta_programming_hh
-#define PPL_meta_programming_hh 1
+#ifndef PPL_META_PROGRAMMING_HH
+#define PPL_META_PROGRAMMING_HH 1
 
 #include "thread_safe.hh"
 #include <gmpxx.h>
@@ -265,4 +265,4 @@ template <> struct Is_Native<mpq_class> : public True { };
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_meta_programming_hh)
+#endif // !defined(PPL_META_PROGRAMMING_HH)

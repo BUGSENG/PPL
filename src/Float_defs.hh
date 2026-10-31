@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Float_defs_hh
-#define PPL_Float_defs_hh 1
+#ifndef PPL_FLOAT_DEFS_HH
+#define PPL_FLOAT_DEFS_HH 1
 
 #include "globals_types.hh"
 #include "meta_programming.hh"
@@ -570,4 +570,4 @@ upper_bound_assign(std::map<dimension_type,
 #include "Float_inlines.hh"
 #include "Float_templates.hh"
 
-#endif // !defined(PPL_Float_defs_hh)
+#endif // !defined(PPL_FLOAT_DEFS_HH)

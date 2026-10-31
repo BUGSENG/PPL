@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_iterator_to_const_hh
-#define PPL_iterator_to_const_hh 1
+#ifndef PPL_ITERATOR_TO_CONST_HH
+#define PPL_ITERATOR_TO_CONST_HH 1
 
 #include "iterator_to_const_types.hh"
 #include "Powerset_types.hh"
@@ -225,4 +225,4 @@ operator!=(const iterator_to_const<Container>& x,
 
 #include "iterator_to_const_inlines.hh"
 
-#endif // !defined(PPL_iterator_to_const_hh)
+#endif // !defined(PPL_ITERATOR_TO_CONST_HH)

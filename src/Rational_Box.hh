@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Rational_Box_hh
-#define PPL_Rational_Box_hh 1
+#ifndef PPL_RATIONAL_BOX_HH
+#define PPL_RATIONAL_BOX_HH 1
 
 #include "Rational_Interval.hh"
 #include "Box_defs.hh"
@@ -35,4 +35,4 @@ typedef Box<Rational_Interval> Rational_Box;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Rational_Box_hh)
+#endif // !defined(PPL_RATIONAL_BOX_HH)

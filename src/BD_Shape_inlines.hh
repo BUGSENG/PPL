@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_BD_Shape_inlines_hh
-#define PPL_BD_Shape_inlines_hh 1
+#ifndef PPL_BD_SHAPE_INLINES_HH
+#define PPL_BD_SHAPE_INLINES_HH 1
 
 #include "Constraint_System_defs.hh"
 #include "Constraint_System_inlines.hh"
@@ -1109,4 +1109,4 @@ swap(BD_Shape<T>& x, BD_Shape<T>& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_BD_Shape_inlines_hh)
+#endif // !defined(PPL_BD_SHAPE_INLINES_HH)

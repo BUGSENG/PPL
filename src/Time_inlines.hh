@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Time_inlines_hh
-#define PPL_Time_inlines_hh 1
+#ifndef PPL_TIME_INLINES_HH
+#define PPL_TIME_INLINES_HH 1
 
 #include <cassert>
 #include <climits>
@@ -160,4 +160,4 @@ operator>=(const Time& x, const Time& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Time_inlines_hh)
+#endif // !defined(PPL_TIME_INLINES_HH)

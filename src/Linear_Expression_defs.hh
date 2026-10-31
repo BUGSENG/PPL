@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Linear_Expression_defs_hh
-#define PPL_Linear_Expression_defs_hh 1
+#ifndef PPL_LINEAR_EXPRESSION_DEFS_HH
+#define PPL_LINEAR_EXPRESSION_DEFS_HH 1
 
 #include "Linear_Expression_types.hh"
 
@@ -1134,4 +1134,4 @@ void swap(Linear_Expression::const_iterator& x,
 
 #include "Linear_Expression_inlines.hh"
 
-#endif // !defined(PPL_Linear_Expression_defs_hh)
+#endif // !defined(PPL_LINEAR_EXPRESSION_DEFS_HH)

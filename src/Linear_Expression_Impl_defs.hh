@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Linear_Expression_Impl_defs_hh
-#define PPL_Linear_Expression_Impl_defs_hh 1
+#ifndef PPL_LINEAR_EXPRESSION_IMPL_DEFS_HH
+#define PPL_LINEAR_EXPRESSION_IMPL_DEFS_HH 1
 
 #include "Linear_Expression_Impl_types.hh"
 #include "Linear_Expression_Interface_defs.hh"
@@ -976,4 +976,4 @@ Linear_Expression_Impl<Sparse_Row>::const_iterator::skip_zeroes_forward();
 #include "Linear_Expression_Impl_inlines.hh"
 #include "Linear_Expression_Impl_templates.hh"
 
-#endif // !defined(PPL_Linear_Expression_Impl_defs_hh)
+#endif // !defined(PPL_LINEAR_EXPRESSION_IMPL_DEFS_HH)

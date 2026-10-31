@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Pending_List_defs_hh
-#define PPL_Pending_List_defs_hh 1
+#ifndef PPL_PENDING_LIST_DEFS_HH
+#define PPL_PENDING_LIST_DEFS_HH 1
 
 #include "Pending_List_types.hh"
 #include "Pending_Element_defs.hh"
@@ -96,4 +96,4 @@ private:
 #include "Pending_List_inlines.hh"
 #include "Pending_List_templates.hh"
 
-#endif // !defined(PPL_Pending_List_defs_hh)
+#endif // !defined(PPL_PENDING_LIST_DEFS_HH)

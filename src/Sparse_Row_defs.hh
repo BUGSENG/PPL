@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Sparse_Row_defs_hh
-#define PPL_Sparse_Row_defs_hh 1
+#ifndef PPL_SPARSE_ROW_DEFS_HH
+#define PPL_SPARSE_ROW_DEFS_HH 1
 
 #include "Sparse_Row_types.hh"
 
@@ -1010,4 +1010,4 @@ void linear_combine(Sparse_Row& x, const Sparse_Row& y,
 #include "Sparse_Row_inlines.hh"
 #include "Sparse_Row_templates.hh"
 
-#endif // !defined(PPL_Sparse_Row_defs_hh)
+#endif // !defined(PPL_SPARSE_ROW_DEFS_HH)

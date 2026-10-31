@@ -20,8 +20,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Multiplication_Floating_Point_Expression_templates_hh
-#define PPL_Multiplication_Floating_Point_Expression_templates_hh 1
+#ifndef PPL_MULTIPLICATION_FLOATING_POINT_EXPRESSION_TEMPLATES_HH
+#define PPL_MULTIPLICATION_FLOATING_POINT_EXPRESSION_TEMPLATES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -114,4 +114,4 @@ bool Multiplication_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Multiplication_Floating_Point_Expression_templates_hh)
+#endif // !defined(PPL_MULTIPLICATION_FLOATING_POINT_EXPRESSION_TEMPLATES_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_NNC_Polyhedron_inlines_hh
-#define PPL_NNC_Polyhedron_inlines_hh 1
+#ifndef PPL_NNC_POLYHEDRON_INLINES_HH
+#define PPL_NNC_POLYHEDRON_INLINES_HH 1
 
 #include "C_Polyhedron_defs.hh"
 
@@ -153,4 +153,4 @@ NNC_Polyhedron::positive_time_elapse_assign(const Polyhedron& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_NNC_Polyhedron_inlines_hh)
+#endif // !defined(PPL_NNC_POLYHEDRON_INLINES_HH)

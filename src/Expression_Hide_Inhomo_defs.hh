@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Expression_Hide_Inhomo_defs_hh
-#define PPL_Expression_Hide_Inhomo_defs_hh 1
+#ifndef PPL_EXPRESSION_HIDE_INHOMO_DEFS_HH
+#define PPL_EXPRESSION_HIDE_INHOMO_DEFS_HH 1
 
 #include "Expression_Hide_Inhomo_types.hh"
 
@@ -182,4 +182,4 @@ public:
 
 #include "Expression_Hide_Inhomo_inlines.hh"
 
-#endif // !defined(PPL_Expression_Hide_Inhomo_defs_hh)
+#endif // !defined(PPL_EXPRESSION_HIDE_INHOMO_DEFS_HH)

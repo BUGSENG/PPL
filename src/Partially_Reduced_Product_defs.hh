@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Partially_Reduced_Product_defs_hh
-#define PPL_Partially_Reduced_Product_defs_hh 1
+#ifndef PPL_PARTIALLY_REDUCED_PRODUCT_DEFS_HH
+#define PPL_PARTIALLY_REDUCED_PRODUCT_DEFS_HH 1
 
 #include "Partially_Reduced_Product_types.hh"
 #include "globals_types.hh"
@@ -2104,4 +2104,4 @@ public:
 #include "Partially_Reduced_Product_inlines.hh"
 #include "Partially_Reduced_Product_templates.hh"
 
-#endif // !defined(PPL_Partially_Reduced_Product_defs_hh)
+#endif // !defined(PPL_PARTIALLY_REDUCED_PRODUCT_DEFS_HH)

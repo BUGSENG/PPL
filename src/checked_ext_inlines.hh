@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_checked_ext_defs_hh
-#define PPL_checked_ext_defs_hh 1
+#ifndef PPL_CHECKED_EXT_DEFS_HH
+#define PPL_CHECKED_EXT_DEFS_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -1118,4 +1118,4 @@ input_ext(To& to, std::istream& is, Rounding_Dir dir) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_checked_ext_defs_hh)
+#endif // !defined(PPL_CHECKED_EXT_DEFS_HH)

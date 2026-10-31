@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Ptr_Iterator_types_hh
-#define PPL_Ptr_Iterator_types_hh 1
+#ifndef PPL_PTR_ITERATOR_TYPES_HH
+#define PPL_PTR_ITERATOR_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -24,4 +24,4 @@ class Ptr_Iterator;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Ptr_Iterator_types_hh)
+#endif // !defined(PPL_PTR_ITERATOR_TYPES_HH)

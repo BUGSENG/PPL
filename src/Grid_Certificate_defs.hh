@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Grid_Certificate_defs_hh
-#define PPL_Grid_Certificate_defs_hh 1
+#ifndef PPL_GRID_CERTIFICATE_DEFS_HH
+#define PPL_GRID_CERTIFICATE_DEFS_HH 1
 
 #include "Grid_Certificate_types.hh"
 
@@ -114,4 +114,4 @@ private:
 
 #include "Grid_Certificate_inlines.hh"
 
-#endif // !defined(PPL_Grid_Certificate_defs_hh)
+#endif // !defined(PPL_GRID_CERTIFICATE_DEFS_HH)

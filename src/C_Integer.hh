@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_C_Integer_hh
-#define PPL_C_Integer_hh 1
+#ifndef PPL_C_INTEGER_HH
+#define PPL_C_INTEGER_HH 1
 
 #include "meta_programming.hh"
 #include <climits>
@@ -161,4 +161,4 @@ struct C_Integer<unsigned long long> : public True {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_C_Integer_hh)
+#endif // !defined(PPL_C_INTEGER_HH)

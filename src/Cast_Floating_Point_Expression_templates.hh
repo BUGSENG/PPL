@@ -20,8 +20,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Cast_Floating_Point_Expression_templates_hh
-#define PPL_Cast_Floating_Point_Expression_templates_hh 1
+#ifndef PPL_CAST_FLOATING_POINT_EXPRESSION_TEMPLATES_HH
+#define PPL_CAST_FLOATING_POINT_EXPRESSION_TEMPLATES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -51,4 +51,4 @@ bool Cast_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Cast_Floating_Point_Expression_templates_hh)
+#endif // !defined(PPL_CAST_FLOATING_POINT_EXPRESSION_TEMPLATES_HH)

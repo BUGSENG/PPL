@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Polyhedron_inlines_hh
-#define PPL_Polyhedron_inlines_hh 1
+#ifndef PPL_POLYHEDRON_INLINES_HH
+#define PPL_POLYHEDRON_INLINES_HH 1
 
 #include "Generator_defs.hh"
 #include "compiler.hh"
@@ -465,4 +465,4 @@ is_necessarily_closed_for_interfaces(const Polyhedron& ph) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Polyhedron_inlines_hh)
+#endif // !defined(PPL_POLYHEDRON_INLINES_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Interval_templates_hh
-#define PPL_Interval_templates_hh 1
+#ifndef PPL_INTERVAL_TEMPLATES_HH
+#define PPL_INTERVAL_TEMPLATES_HH 1
 
 #include <algorithm>
 #include <cmath>
@@ -615,4 +615,4 @@ Interval<Boundary, Info>::empty_intersection_assign(const From& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Interval_templates_hh)
+#endif // !defined(PPL_INTERVAL_TEMPLATES_HH)

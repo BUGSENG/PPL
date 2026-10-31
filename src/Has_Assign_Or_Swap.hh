@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Has_Assign_Or_Swap_hh
-#define PPL_Has_Assign_Or_Swap_hh 1
+#ifndef PPL_HAS_ASSIGN_OR_SWAP_HH
+#define PPL_HAS_ASSIGN_OR_SWAP_HH 1
 
 #include "meta_programming.hh"
 
@@ -49,4 +49,4 @@ struct Has_Assign_Or_Swap<T,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Has_Assign_Or_Swap_hh)
+#endif // !defined(PPL_HAS_ASSIGN_OR_SWAP_HH)

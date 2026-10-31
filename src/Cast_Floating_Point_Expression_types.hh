@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Cast_Floating_Point_Expression_types_hh
-#define PPL_Cast_Floating_Point_Expression_types_hh 1
+#ifndef PPL_CAST_FLOATING_POINT_EXPRESSION_TYPES_HH
+#define PPL_CAST_FLOATING_POINT_EXPRESSION_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -20,4 +20,4 @@ class Cast_Floating_Point_Expression;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Cast_Floating_Point_Expression_types_hh)
+#endif // !defined(PPL_CAST_FLOATING_POINT_EXPRESSION_TYPES_HH)

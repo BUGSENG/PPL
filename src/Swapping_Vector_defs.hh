@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Swapping_Vector_defs_hh
-#define PPL_Swapping_Vector_defs_hh 1
+#ifndef PPL_SWAPPING_VECTOR_DEFS_HH
+#define PPL_SWAPPING_VECTOR_DEFS_HH 1
 
 #include "Swapping_Vector_types.hh"
 #include "globals_defs.hh"
@@ -152,4 +152,4 @@ void swap(Swapping_Vector<T>& x, Swapping_Vector<T>& y);
 
 #include "Swapping_Vector_inlines.hh"
 
-#endif // !defined(PPL_Swapping_Vector_defs_hh)
+#endif // !defined(PPL_SWAPPING_VECTOR_DEFS_HH)

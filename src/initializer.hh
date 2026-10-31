@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_initializer_hh
-#define PPL_initializer_hh 1
+#ifndef PPL_INITIALIZER_HH
+#define PPL_INITIALIZER_HH 1
 
 #include "Init_defs.hh"
 
@@ -115,4 +115,4 @@ thread_finalize() {
 
 } //namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_initializer_hh)
+#endif // !defined(PPL_INITIALIZER_HH)

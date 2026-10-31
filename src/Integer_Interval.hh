@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Integer_Interval_hh
-#define PPL_Integer_Interval_hh 1
+#ifndef PPL_INTEGER_INTERVAL_HH
+#define PPL_INTEGER_INTERVAL_HH 1
 
 #include "Interval_defs.hh"
 #include <gmpxx.h>
@@ -50,4 +50,4 @@ typedef Interval<mpz_class, Integer_Interval_Info> Integer_Interval;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Integer_Interval_hh)
+#endif // !defined(PPL_INTEGER_INTERVAL_HH)

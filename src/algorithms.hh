@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_algorithms_hh
-#define PPL_algorithms_hh 1
+#ifndef PPL_ALGORITHMS_HH
+#define PPL_ALGORITHMS_HH 1
 
 #include "NNC_Polyhedron_defs.hh"
 #include "Pointset_Powerset_defs.hh"
@@ -68,4 +68,4 @@ poly_hull_assign_if_exact(PH& p, const PH& q) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_algorithms_hh)
+#endif // !defined(PPL_ALGORITHMS_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_NNC_Polyhedron_defs_hh
-#define PPL_NNC_Polyhedron_defs_hh 1
+#ifndef PPL_NNC_POLYHEDRON_DEFS_HH
+#define PPL_NNC_POLYHEDRON_DEFS_HH 1
 
 #include "NNC_Polyhedron_types.hh"
 #include "C_Polyhedron_types.hh"
@@ -298,4 +298,4 @@ public:
 
 #include "NNC_Polyhedron_inlines.hh"
 
-#endif // !defined(PPL_NNC_Polyhedron_defs_hh)
+#endif // !defined(PPL_NNC_POLYHEDRON_DEFS_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Linear_Form_defs_hh
-#define PPL_Linear_Form_defs_hh 1
+#ifndef PPL_LINEAR_FORM_DEFS_HH
+#define PPL_LINEAR_FORM_DEFS_HH 1
 
 #include "Linear_Form_types.hh"
 #include "Linear_Expression_types.hh"
@@ -593,4 +593,4 @@ private:
 #include "Linear_Form_inlines.hh"
 // Linear_Form_templates.hh is not included here on purpose.
 
-#endif // !defined(PPL_Linear_Form_defs_hh)
+#endif // !defined(PPL_LINEAR_FORM_DEFS_HH)

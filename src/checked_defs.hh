@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_checked_defs_hh
-#define PPL_checked_defs_hh 1
+#ifndef PPL_CHECKED_DEFS_HH
+#define PPL_CHECKED_DEFS_HH 1
 
 #include "mp_std_bits_defs.hh"
 #include "Temp_defs.hh"
@@ -732,4 +732,4 @@ struct Checked_Number_Transparent_Policy {
 #undef PPL_FUNCTION_CLASS
 #undef PPL_NAN
 
-#endif // !defined(PPL_checked_defs_hh)
+#endif // !defined(PPL_CHECKED_DEFS_HH)

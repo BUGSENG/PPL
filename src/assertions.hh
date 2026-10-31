@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_assert_hh
-#define PPL_assert_hh 1
+#ifndef PPL_ASSERT_HH
+#define PPL_ASSERT_HH 1
 
 // The PPL_UNREACHABLE_MSG macro flags a program point as unreachable.
 // Argument `msg_' is added to output when assertions are turned on.
@@ -162,4 +162,4 @@ bool copy_contains(T x_copy, T y_copy) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_assert_hh)
+#endif // !defined(PPL_ASSERT_HH)

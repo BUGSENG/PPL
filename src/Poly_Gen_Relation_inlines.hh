@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Poly_Gen_Relation_inlines_hh
-#define PPL_Poly_Gen_Relation_inlines_hh 1
+#ifndef PPL_POLY_GEN_RELATION_INLINES_HH
+#define PPL_POLY_GEN_RELATION_INLINES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -80,4 +80,4 @@ operator-(const Poly_Gen_Relation& x, const Poly_Gen_Relation& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Poly_Gen_Relation_inlines_hh)
+#endif // !defined(PPL_POLY_GEN_RELATION_INLINES_HH)

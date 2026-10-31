@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Ptr_Iterator_defs_hh
-#define PPL_Ptr_Iterator_defs_hh 1
+#ifndef PPL_PTR_ITERATOR_DEFS_HH
+#define PPL_PTR_ITERATOR_DEFS_HH 1
 
 #include "Ptr_Iterator_types.hh"
 #include <iterator>
@@ -192,4 +192,4 @@ private:
 
 #include "Ptr_Iterator_inlines.hh"
 
-#endif // !defined(PPL_Ptr_Iterator_defs_hh)
+#endif // !defined(PPL_PTR_ITERATOR_DEFS_HH)

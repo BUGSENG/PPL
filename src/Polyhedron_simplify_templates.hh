@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Polyhedron_simplify_templates_hh
-#define PPL_Polyhedron_simplify_templates_hh 1
+#ifndef PPL_POLYHEDRON_SIMPLIFY_TEMPLATES_HH
+#define PPL_POLYHEDRON_SIMPLIFY_TEMPLATES_HH 1
 
 #include "Bit_Matrix_defs.hh"
 #include "Polyhedron_defs.hh"
@@ -406,4 +406,4 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Polyhedron_simplify_templates_hh)
+#endif // !defined(PPL_POLYHEDRON_SIMPLIFY_TEMPLATES_HH)

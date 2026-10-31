@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Constraint_System_defs_hh
-#define PPL_Constraint_System_defs_hh 1
+#ifndef PPL_CONSTRAINT_SYSTEM_DEFS_HH
+#define PPL_CONSTRAINT_SYSTEM_DEFS_HH 1
 
 #include "Constraint_System_types.hh"
 
@@ -724,4 +724,4 @@ num_constraints(const Constraint_System& cs);
 
 // Constraint_System_inlines.hh is not included here on purpose.
 
-#endif // !defined(PPL_Constraint_System_defs_hh)
+#endif // !defined(PPL_CONSTRAINT_SYSTEM_DEFS_HH)

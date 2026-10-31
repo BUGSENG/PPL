@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Temp_templates_hh
-#define PPL_Temp_templates_hh 1
+#ifndef PPL_TEMP_TEMPLATES_HH
+#define PPL_TEMP_TEMPLATES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -36,4 +36,4 @@ Temp_Item<T>::Free_List::~Free_List() {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Temp_templates_hh)
+#endif // !defined(PPL_TEMP_TEMPLATES_HH)

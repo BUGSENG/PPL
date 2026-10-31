@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_checked_float_inlines_hh
-#define PPL_checked_float_inlines_hh 1
+#ifndef PPL_CHECKED_FLOAT_INLINES_HH
+#define PPL_CHECKED_FLOAT_INLINES_HH 1
 
 #include "compiler.hh"
 #include <cfloat>
@@ -1669,4 +1669,4 @@ PPL_SPECIALIZE_OUTPUT(output_float, long double)
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_checked_float_inlines_hh)
+#endif // !defined(PPL_CHECKED_FLOAT_INLINES_HH)

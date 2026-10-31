@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_BDS_Status_inlines_hh
-#define PPL_BDS_Status_inlines_hh 1
+#ifndef PPL_BDS_STATUS_INLINES_HH
+#define PPL_BDS_STATUS_INLINES_HH 1
 
 #include "Status_tokens.hh"
 
@@ -292,4 +292,4 @@ BD_Shape<T>::Status::ascii_load(std::istream& s) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_BDS_Status_inlines_hh)
+#endif // !defined(PPL_BDS_STATUS_INLINES_HH)

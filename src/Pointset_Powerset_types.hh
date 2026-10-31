@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Pointset_Powerset_types_hh
-#define PPL_Pointset_Powerset_types_hh 1
+#ifndef PPL_POINTSET_POWERSET_TYPES_HH
+#define PPL_POINTSET_POWERSET_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -20,4 +20,4 @@ class Pointset_Powerset;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Pointset_Powerset_types_hh)
+#endif // !defined(PPL_POINTSET_POWERSET_TYPES_HH)

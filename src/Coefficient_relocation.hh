@@ -18,8 +18,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Coefficient_relocation_hh
-#define PPL_Coefficient_relocation_hh 1
+#ifndef PPL_COEFFICIENT_RELOCATION_HH
+#define PPL_COEFFICIENT_RELOCATION_HH 1
 
 #include "Coefficient_defs.hh"
 #include <cstddef>
@@ -104,4 +104,4 @@ relocate_coefficients_right(Coefficient* from, std::size_t count,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Coefficient_relocation_hh)
+#endif // !defined(PPL_COEFFICIENT_RELOCATION_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Variables_Set_defs_hh
-#define PPL_Variables_Set_defs_hh 1
+#ifndef PPL_VARIABLES_SET_DEFS_HH
+#define PPL_VARIABLES_SET_DEFS_HH 1
 
 #include "Variables_Set_types.hh"
 #include "Variable_defs.hh"
@@ -121,4 +121,4 @@ public:
 
 #include "Variables_Set_inlines.hh"
 
-#endif // !defined(PPL_Variables_Set_defs_hh)
+#endif // !defined(PPL_VARIABLES_SET_DEFS_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_fpu_ia32_inlines_hh
-#define PPL_fpu_ia32_inlines_hh 1
+#ifndef PPL_FPU_IA32_INLINES_HH
+#define PPL_FPU_IA32_INLINES_HH 1
 
 #include "thread_safe.hh"
 #include <csetjmp>
@@ -224,4 +224,4 @@ fpu_check_inexact() {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_fpu_ia32_inlines_hh)
+#endif // !defined(PPL_FPU_IA32_INLINES_HH)

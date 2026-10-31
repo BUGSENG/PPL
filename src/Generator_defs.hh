@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Generator_defs_hh
-#define PPL_Generator_defs_hh 1
+#ifndef PPL_GENERATOR_DEFS_HH
+#define PPL_GENERATOR_DEFS_HH 1
 
 #include "Generator_types.hh"
 #include "Scalar_Products_types.hh"
@@ -1089,4 +1089,4 @@ std::ostream& operator<<(std::ostream& s, const Generator::Type& t);
 
 #include "Generator_inlines.hh"
 
-#endif // !defined(PPL_Generator_defs_hh)
+#endif // !defined(PPL_GENERATOR_DEFS_HH)

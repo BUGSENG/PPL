@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_BD_Shape_types_hh
-#define PPL_BD_Shape_types_hh 1
+#ifndef PPL_BD_SHAPE_TYPES_HH
+#define PPL_BD_SHAPE_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -22,4 +22,4 @@ class BD_Shape_Helpers;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_BD_Shape_types_hh)
+#endif // !defined(PPL_BD_SHAPE_TYPES_HH)

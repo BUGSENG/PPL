@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_CO_Tree_templates_hh
-#define PPL_CO_Tree_templates_hh 1
+#ifndef PPL_CO_TREE_TEMPLATES_HH
+#define PPL_CO_TREE_TEMPLATES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -145,4 +145,4 @@ CO_Tree::CO_Tree(Iterator i, const dimension_type n) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_CO_Tree_templates_hh)
+#endif // !defined(PPL_CO_TREE_TEMPLATES_HH)

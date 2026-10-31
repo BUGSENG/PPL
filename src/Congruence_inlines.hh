@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Congruence_inlines_hh
-#define PPL_Congruence_inlines_hh 1
+#ifndef PPL_CONGRUENCE_INLINES_HH
+#define PPL_CONGRUENCE_INLINES_HH 1
 
 #include <sstream>
 
@@ -289,4 +289,4 @@ swap(Congruence& x, Congruence& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Congruence_inlines_hh)
+#endif // !defined(PPL_CONGRUENCE_INLINES_HH)

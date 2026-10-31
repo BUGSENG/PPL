@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Sparse_Row_templates_hh
-#define PPL_Sparse_Row_templates_hh 1
+#ifndef PPL_SPARSE_ROW_TEMPLATES_HH
+#define PPL_SPARSE_ROW_TEMPLATES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -178,4 +178,4 @@ Sparse_Row::combine(const Sparse_Row& y, const Func1& f,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Sparse_Row_templates_hh)
+#endif // !defined(PPL_SPARSE_ROW_TEMPLATES_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Concrete_Expression_defs_hh
-#define PPL_Concrete_Expression_defs_hh 1
+#ifndef PPL_CONCRETE_EXPRESSION_DEFS_HH
+#define PPL_CONCRETE_EXPRESSION_DEFS_HH 1
 
 #include "Concrete_Expression_types.hh"
 #include "globals_defs.hh"
@@ -219,4 +219,4 @@ class Approximable_Reference_Common {
 
 #include "Concrete_Expression_inlines.hh"
 
-#endif // !defined(PPL_Concrete_Expression_defs_hh)
+#endif // !defined(PPL_CONCRETE_EXPRESSION_DEFS_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Grid_Status_inlines_hh
-#define PPL_Grid_Status_inlines_hh 1
+#ifndef PPL_GRID_STATUS_INLINES_HH
+#define PPL_GRID_STATUS_INLINES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -243,4 +243,4 @@ Grid::Status::set_sat_g_up_to_date() {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Status_inlines_hh)
+#endif // !defined(PPL_STATUS_INLINES_HH)

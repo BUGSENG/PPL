@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Constraint_System_types_hh
-#define PPL_Constraint_System_types_hh 1
+#ifndef PPL_CONSTRAINT_SYSTEM_TYPES_HH
+#define PPL_CONSTRAINT_SYSTEM_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -20,4 +20,4 @@ class Constraint_System_const_iterator;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Constraint_System_types_hh)
+#endif // !defined(PPL_CONSTRAINT_SYSTEM_TYPES_HH)

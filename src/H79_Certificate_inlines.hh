@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_H79_Certificate_inlines_hh
-#define PPL_H79_Certificate_inlines_hh 1
+#ifndef PPL_H79_CERTIFICATE_INLINES_HH
+#define PPL_H79_CERTIFICATE_INLINES_HH 1
 
 #include "Polyhedron_defs.hh"
 
@@ -66,4 +66,4 @@ H79_Certificate::compare(const PH& ph) const {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_H79_Certificate_inlines_hh)
+#endif // !defined(PPL_H79_CERTIFICATE_INLINES_HH)

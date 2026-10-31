@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_GMP_Integer_defs_hh
-#define PPL_GMP_Integer_defs_hh 1
+#ifndef PPL_GMP_INTEGER_DEFS_HH
+#define PPL_GMP_INTEGER_DEFS_HH 1
 
 #include "GMP_Integer_types.hh"
 #include "globals_types.hh"
@@ -161,4 +161,4 @@ int cmp(const GMP_Integer& x, const GMP_Integer& y);
 
 #include "GMP_Integer_inlines.hh"
 
-#endif // !defined(PPL_GMP_Integer_defs_hh)
+#endif // !defined(PPL_GMP_INTEGER_DEFS_HH)

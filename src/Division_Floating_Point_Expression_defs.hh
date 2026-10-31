@@ -20,8 +20,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Division_Floating_Point_Expression_defs_hh
-#define PPL_Division_Floating_Point_Expression_defs_hh 1
+#ifndef PPL_DIVISION_FLOATING_POINT_EXPRESSION_DEFS_HH
+#define PPL_DIVISION_FLOATING_POINT_EXPRESSION_DEFS_HH 1
 
 #include "Floating_Point_Expression_defs.hh"
 #include "globals_defs.hh"
@@ -252,4 +252,4 @@ private:
 #include "Division_Floating_Point_Expression_inlines.hh"
 #include "Division_Floating_Point_Expression_templates.hh"
 
-#endif // !defined(PPL_Division_Floating_Point_Expression_defs_hh)
+#endif // !defined(PPL_DIVISION_FLOATING_POINT_EXPRESSION_DEFS_HH)

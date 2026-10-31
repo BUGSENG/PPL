@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Watchdog_inlines_hh
-#define PPL_Watchdog_inlines_hh 1
+#ifndef PPL_WATCHDOG_INLINES_HH
+#define PPL_WATCHDOG_INLINES_HH 1
 
 #include "Handler_defs.hh"
 #include <cstdlib>
@@ -170,4 +170,4 @@ Watchdog::~Watchdog() noexcept {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Watchdog_inlines_hh)
+#endif // !defined(PPL_WATCHDOG_INLINES_HH)

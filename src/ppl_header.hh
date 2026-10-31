@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_ppl_hh
-#define PPL_ppl_hh 1
+#ifndef PPL_PPL_HH
+#define PPL_PPL_HH 1
 
 #ifdef NDEBUG
 # define PPL_SAVE_NDEBUG NDEBUG
@@ -126,4 +126,4 @@ site: http://bugseng.com/products/ppl/ . */
  #undef PPL_NO_AUTOMATIC_INITIALIZATION
 #endif
 
-#endif // !defined(PPL_ppl_hh)
+#endif // !defined(PPL_PPL_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Interval_Info_defs_hh
-#define PPL_Interval_Info_defs_hh 1
+#ifndef PPL_INTERVAL_INFO_DEFS_HH
+#define PPL_INTERVAL_INFO_DEFS_HH 1
 
 #include "Boundary_defs.hh"
 #include <iostream>
@@ -336,4 +336,4 @@ protected:
 
 #include "Interval_Info_inlines.hh"
 
-#endif // !defined(PPL_Interval_Info_defs_hh)
+#endif // !defined(PPL_INTERVAL_INFO_DEFS_HH)

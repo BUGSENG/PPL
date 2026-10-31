@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_thread_safe_hh
-#define PPL_thread_safe_hh 1
+#ifndef PPL_THREAD_SAFE_HH
+#define PPL_THREAD_SAFE_HH 1
 
 #ifdef PPL_THREAD_SAFE
 #define PPL_TLS thread_local
@@ -28,4 +28,4 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_TLS
 #endif
 
-#endif // !defined(PPL_thread_safe_hh)
+#endif // !defined(PPL_THREAD_SAFE_HH)

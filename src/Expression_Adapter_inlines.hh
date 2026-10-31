@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Expression_Adapter_inlines_hh
-#define PPL_Expression_Adapter_inlines_hh 1
+#ifndef PPL_EXPRESSION_ADAPTER_INLINES_HH
+#define PPL_EXPRESSION_ADAPTER_INLINES_HH 1
 
 #include "Variables_Set_defs.hh"
 
@@ -225,4 +225,4 @@ Expression_Adapter_Transparent<T>
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Expression_Adapter_inlines_hh)
+#endif // !defined(PPL_EXPRESSION_ADAPTER_INLINES_HH)

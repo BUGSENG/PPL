@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Result_defs_hh
-#define PPL_Result_defs_hh 1
+#ifndef PPL_RESULT_DEFS_HH
+#define PPL_RESULT_DEFS_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -205,4 +205,4 @@ Result result_relation_class(Result r);
 
 #include "Result_inlines.hh"
 
-#endif // !defined(PPL_Result_defs_hh)
+#endif // !defined(PPL_RESULT_DEFS_HH)

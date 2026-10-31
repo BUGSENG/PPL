@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_compiler_hh
-#define PPL_compiler_hh 1
+#ifndef PPL_COMPILER_HH
+#define PPL_COMPILER_HH 1
 
 #include <cstddef>
 #include <climits>
@@ -267,4 +267,4 @@ ctz(unsigned long long ull) {
 #define FALLTHROUGH
 #endif // !__has_cpp_attribute(fallthrough)
 
-#endif // !defined(PPL_compiler_hh)
+#endif // !defined(PPL_COMPILER_HH)

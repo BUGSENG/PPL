@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Init_internal_hh
-#define PPL_Init_internal_hh 1
+#ifndef PPL_INIT_INTERNAL_HH
+#define PPL_INIT_INTERNAL_HH 1
 
 #include "ppl-config.h"
 
@@ -39,4 +39,4 @@ void rollback_watchdog_initialization() noexcept;
 } // namespace Parma_Polyhedra_Library
 #endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
-#endif // !defined(PPL_Init_internal_hh)
+#endif // !defined(PPL_INIT_INTERNAL_HH)

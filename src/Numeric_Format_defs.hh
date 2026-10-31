@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Numeric_Format_defs_hh
-#define PPL_Numeric_Format_defs_hh 1
+#ifndef PPL_NUMERIC_FORMAT_DEFS_HH
+#define PPL_NUMERIC_FORMAT_DEFS_HH 1
 
 #include "Result_defs.hh"
 #include "fpu_defs.hh"
@@ -33,5 +33,5 @@ class Numeric_Format {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Float_defs_hh)
+#endif // !defined(PPL_FLOAT_DEFS_HH)
 

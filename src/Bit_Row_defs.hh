@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Bit_Row_defs_hh
-#define PPL_Bit_Row_defs_hh 1
+#ifndef PPL_BIT_ROW_DEFS_HH
+#define PPL_BIT_ROW_DEFS_HH 1
 
 #include "Bit_Row_types.hh"
 #include "globals_types.hh"
@@ -242,4 +242,4 @@ private:
 
 #include "Bit_Row_inlines.hh"
 
-#endif // !defined(PPL_Bit_Row_defs_hh)
+#endif // !defined(PPL_BIT_ROW_DEFS_HH)

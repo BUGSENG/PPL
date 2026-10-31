@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_WRD_coefficient_types_defs_hh
-#define PPL_WRD_coefficient_types_defs_hh 1
+#ifndef PPL_WRD_COEFFICIENT_TYPES_DEFS_HH
+#define PPL_WRD_COEFFICIENT_TYPES_DEFS_HH 1
 
 #include "meta_programming.hh"
 
@@ -158,4 +158,4 @@ struct Debug_WRD_Extended_Number_Policy {
 
 #include "WRD_coefficient_types_inlines.hh"
 
-#endif // !defined(PPL_WRD_coefficient_types_defs_hh)
+#endif // !defined(PPL_WRD_COEFFICIENT_TYPES_DEFS_HH)

@@ -18,8 +18,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Shape_Conversion_Support_hh
-#define PPL_Shape_Conversion_Support_hh 1
+#ifndef PPL_SHAPE_CONVERSION_SUPPORT_HH
+#define PPL_SHAPE_CONVERSION_SUPPORT_HH 1
 
 #include "Grid_defs.hh"
 #include "Grid_Generator_inlines.hh"
@@ -337,4 +337,4 @@ assign_octagonal_bounds(Matrix& matrix, dimension_type dimension,
 } // namespace Implementation
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Shape_Conversion_Support_hh)
+#endif // !defined(PPL_SHAPE_CONVERSION_SUPPORT_HH)

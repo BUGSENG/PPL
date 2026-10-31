@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Box_templates_hh
-#define PPL_Box_templates_hh 1
+#ifndef PPL_BOX_TEMPLATES_HH
+#define PPL_BOX_TEMPLATES_HH 1
 
 #include "Variables_Set_defs.hh"
 #include "Constraint_System_defs.hh"
@@ -4835,4 +4835,4 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Box_templates_hh)
+#endif // !defined(PPL_BOX_TEMPLATES_HH)

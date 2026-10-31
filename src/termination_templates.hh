@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_termination_templates_hh
-#define PPL_termination_templates_hh 1
+#ifndef PPL_TERMINATION_TEMPLATES_HH
+#define PPL_TERMINATION_TEMPLATES_HH 1
 
 #include "globals_defs.hh"
 #include "Variable_defs.hh"
@@ -683,4 +683,4 @@ all_affine_ranking_functions_PR(const PSET& pset,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_termination_templates_hh)
+#endif // !defined(PPL_TERMINATION_TEMPLATES_HH)

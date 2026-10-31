@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_MIP_Problem_templates_hh
-#define PPL_MIP_Problem_templates_hh 1
+#ifndef PPL_MIP_PROBLEM_TEMPLATES_HH
+#define PPL_MIP_PROBLEM_TEMPLATES_HH 1
 
 #include "Variables_Set_defs.hh"
 
@@ -184,4 +184,4 @@ MIP_Problem::MIP_Problem(dimension_type dim,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_MIP_Problem_templates_hh)
+#endif // !defined(PPL_MIP_PROBLEM_TEMPLATES_HH)

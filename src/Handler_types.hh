@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Handler_types_hh
-#define PPL_Handler_types_hh 1
+#ifndef PPL_HANDLER_TYPES_HH
+#define PPL_HANDLER_TYPES_HH 1
 
 #include "thread_safe.hh"
 #ifdef PPL_THREAD_SAFE
@@ -83,4 +83,4 @@ template <typename Flag_Base> class Handler_Atomic_Timeout_Flag;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Handler_types_hh)
+#endif // !defined(PPL_HANDLER_TYPES_HH)

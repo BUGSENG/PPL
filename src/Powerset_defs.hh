@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Powerset_defs_hh
-#define PPL_Powerset_defs_hh
+#ifndef PPL_POWERSET_DEFS_HH
+#define PPL_POWERSET_DEFS_HH
 
 #include "Powerset_types.hh"
 #include "globals_types.hh"
@@ -577,4 +577,4 @@ private:
 #include "Powerset_inlines.hh"
 #include "Powerset_templates.hh"
 
-#endif // !defined(PPL_Powerset_defs_hh)
+#endif // !defined(PPL_POWERSET_DEFS_HH)

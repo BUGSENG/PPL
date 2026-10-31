@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Bit_Matrix_defs_hh
-#define PPL_Bit_Matrix_defs_hh 1
+#ifndef PPL_BIT_MATRIX_DEFS_HH
+#define PPL_BIT_MATRIX_DEFS_HH 1
 
 #include "Bit_Matrix_types.hh"
 #include "Linear_System_types.hh"
@@ -224,4 +224,4 @@ bool operator!=(const Bit_Matrix& x, const Bit_Matrix& y);
 
 #include "Bit_Matrix_inlines.hh"
 
-#endif // !defined(PPL_Bit_Matrix_defs_hh)
+#endif // !defined(PPL_BIT_MATRIX_DEFS_HH)

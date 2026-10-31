@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_namespaces_hh
-#define PPL_namespaces_hh 1
+#ifndef PPL_NAMESPACES_HH
+#define PPL_NAMESPACES_HH 1
 
 //! The entire library is confined to this namespace.
 namespace Parma_Polyhedra_Library {
@@ -179,4 +179,4 @@ namespace std {
 } // namespace std
 
 
-#endif // !defined(PPL_namespaces_hh)
+#endif // !defined(PPL_NAMESPACES_HH)

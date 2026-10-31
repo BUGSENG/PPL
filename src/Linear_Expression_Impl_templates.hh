@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Linear_Expression_Impl_templates_hh
-#define PPL_Linear_Expression_Impl_templates_hh 1
+#ifndef PPL_LINEAR_EXPRESSION_IMPL_TEMPLATES_HH
+#define PPL_LINEAR_EXPRESSION_IMPL_TEMPLATES_HH 1
 
 #include "Dense_Row_defs.hh"
 #include "Sparse_Row_defs.hh"
@@ -1550,4 +1550,4 @@ Linear_Expression_Impl<Row>::OK() const {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Linear_Expression_Impl_templates_hh)
+#endif // !defined(PPL_LINEAR_EXPRESSION_IMPL_TEMPLATES_HH)

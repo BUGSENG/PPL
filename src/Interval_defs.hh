@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Interval_defs_hh
-#define PPL_Interval_defs_hh 1
+#ifndef PPL_INTERVAL_DEFS_HH
+#define PPL_INTERVAL_DEFS_HH 1
 
 #include "Interval_types.hh"
 #include "globals_defs.hh"
@@ -882,4 +882,4 @@ void swap(Interval<Boundary, Info>& x, Interval<Boundary, Info>& y);
 #include "Interval_inlines.hh"
 #include "Interval_templates.hh"
 
-#endif // !defined(PPL_Interval_defs_hh)
+#endif // !defined(PPL_INTERVAL_DEFS_HH)

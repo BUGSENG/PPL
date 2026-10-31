@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_GMP_Integer_types_hh
-#define PPL_GMP_Integer_types_hh 1
+#ifndef PPL_GMP_INTEGER_TYPES_HH
+#define PPL_GMP_INTEGER_TYPES_HH 1
 
 #include "Coefficient_traits_template.hh"
 #include "mp_std_bits_defs.hh"
@@ -43,4 +43,4 @@ struct Coefficient_traits_template<GMP_Integer> {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_GMP_Integer_types_hh)
+#endif // !defined(PPL_GMP_INTEGER_TYPES_HH)

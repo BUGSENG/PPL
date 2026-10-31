@@ -18,8 +18,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Shape_Congruence_Queries_hh
-#define PPL_Shape_Congruence_Queries_hh 1
+#ifndef PPL_SHAPE_CONGRUENCE_QUERIES_HH
+#define PPL_SHAPE_CONGRUENCE_QUERIES_HH 1
 
 #include "MIP_Problem_defs.hh"
 #include "Poly_Con_Relation_defs.hh"
@@ -1005,4 +1005,4 @@ cached_integer_octagonal_constraint_relation(
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Shape_Congruence_Queries_hh)
+#endif // !defined(PPL_SHAPE_CONGRUENCE_QUERIES_HH)

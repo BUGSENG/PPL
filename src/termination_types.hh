@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_termination_types_hh
-#define PPL_termination_types_hh 1
+#ifndef PPL_TERMINATION_TYPES_HH
+#define PPL_TERMINATION_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -19,4 +19,4 @@ class Termination_Helpers;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_termination_types_hh)
+#endif // !defined(PPL_TERMINATION_TYPES_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Partial_Function_inlines_hh
-#define PPL_Partial_Function_inlines_hh 1
+#ifndef PPL_PARTIAL_FUNCTION_INLINES_HH
+#define PPL_PARTIAL_FUNCTION_INLINES_HH 1
 
 #include "assertions.hh"
 #include <stdexcept>
@@ -145,4 +145,4 @@ Partial_Function::maps(dimension_type i, dimension_type& j) const {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Partial_Function_inlines_hh)
+#endif // !defined(PPL_PARTIAL_FUNCTION_INLINES_HH)

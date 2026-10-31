@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Linear_Expression_Interface_defs_hh
-#define PPL_Linear_Expression_Interface_defs_hh 1
+#ifndef PPL_LINEAR_EXPRESSION_INTERFACE_DEFS_HH
+#define PPL_LINEAR_EXPRESSION_INTERFACE_DEFS_HH 1
 
 #include "Linear_Expression_Interface_types.hh"
 #include "Coefficient_defs.hh"
@@ -523,4 +523,4 @@ public:
   virtual void get_row(Sparse_Row& r) const = 0;
 };
 
-#endif // !defined(PPL_Linear_Expression_Interface_defs_hh)
+#endif // !defined(PPL_LINEAR_EXPRESSION_INTERFACE_DEFS_HH)

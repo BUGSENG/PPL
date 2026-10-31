@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Temp_inlines_hh
-#define PPL_Temp_inlines_hh 1
+#ifndef PPL_TEMP_INLINES_HH
+#define PPL_TEMP_INLINES_HH 1
 
 #include "meta_programming.hh"
 
@@ -112,4 +112,4 @@ Temp_Value_Holder<T>::item() {
   Parma_Polyhedra_Library::Dirty_Temp<PPL_U(T)> holder_ ## id;          \
   PPL_U(T)& PPL_U(id) = holder_ ## id.item()
 
-#endif // !defined(PPL_Temp_inlines_hh)
+#endif // !defined(PPL_TEMP_INLINES_HH)

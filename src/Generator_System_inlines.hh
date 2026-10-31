@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Generator_System_inlines_hh
-#define PPL_Generator_System_inlines_hh 1
+#ifndef PPL_GENERATOR_SYSTEM_INLINES_HH
+#define PPL_GENERATOR_SYSTEM_INLINES_HH 1
 
 #include "Generator_defs.hh"
 
@@ -402,4 +402,4 @@ swap(Generator_System& x, Generator_System& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Generator_System_inlines_hh)
+#endif // !defined(PPL_GENERATOR_SYSTEM_INLINES_HH)

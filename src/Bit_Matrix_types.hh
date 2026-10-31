@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Bit_Matrix_types_hh
-#define PPL_Bit_Matrix_types_hh 1
+#ifndef PPL_BIT_MATRIX_TYPES_HH
+#define PPL_BIT_MATRIX_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -19,4 +19,4 @@ class Bit_Matrix;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Bit_Matrix_types_hh)
+#endif // !defined(PPL_BIT_MATRIX_TYPES_HH)

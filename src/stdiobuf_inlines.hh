@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_stdiobuf_inlines_hh
-#define PPL_stdiobuf_inlines_hh 1
+#ifndef PPL_STDIOBUF_INLINES_HH
+#define PPL_STDIOBUF_INLINES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -31,4 +31,4 @@ stdiobuf::stdiobuf(FILE* file)
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_stdiobuf_inlines_hh)
+#endif // !defined(PPL_STDIOBUF_INLINES_HH)

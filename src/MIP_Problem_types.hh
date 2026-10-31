@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_MIP_Problem_types_hh
-#define PPL_MIP_Problem_types_hh 1
+#ifndef PPL_MIP_PROBLEM_TYPES_HH
+#define PPL_MIP_PROBLEM_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -33,4 +33,4 @@ class MIP_Problem;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_MIP_Problem_types_hh)
+#endif // !defined(PPL_MIP_PROBLEM_TYPES_HH)

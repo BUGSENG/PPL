@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_BD_Shape_templates_hh
-#define PPL_BD_Shape_templates_hh 1
+#ifndef PPL_BD_SHAPE_TEMPLATES_HH
+#define PPL_BD_SHAPE_TEMPLATES_HH 1
 
 #include "Generator_System_defs.hh"
 #include "Generator_System_inlines.hh"
@@ -8556,4 +8556,4 @@ BD_Shape<T>::throw_invalid_argument(const char* method, const char* reason) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_BD_Shape_templates_hh)
+#endif // !defined(PPL_BD_SHAPE_TEMPLATES_HH)

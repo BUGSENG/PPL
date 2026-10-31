@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Grid_templates_hh
-#define PPL_Grid_templates_hh 1
+#ifndef PPL_GRID_TEMPLATES_HH
+#define PPL_GRID_TEMPLATES_HH 1
 
 #include "Grid_Generator_defs.hh"
 #include "Grid_Generator_System_defs.hh"
@@ -353,4 +353,4 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Grid_templates_hh)
+#endif // !defined(PPL_GRID_TEMPLATES_HH)

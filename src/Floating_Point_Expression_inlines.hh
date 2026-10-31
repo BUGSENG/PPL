@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Floating_Point_Expression_inlines_hh
-#define PPL_Floating_Point_Expression_inlines_hh 1
+#ifndef PPL_FLOATING_POINT_EXPRESSION_INLINES_HH
+#define PPL_FLOATING_POINT_EXPRESSION_INLINES_HH 1
 
 #include "globals_defs.hh"
 #include "Linear_Form_defs.hh"
@@ -52,4 +52,4 @@ Floating_Point_Expression<FP_Interval_Type, FP_Format>
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Floating_Point_Expression_inlines_hh)
+#endif // !defined(PPL_FLOATING_POINT_EXPRESSION_INLINES_HH)

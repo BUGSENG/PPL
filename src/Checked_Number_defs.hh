@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Checked_Number_defs_hh
-#define PPL_Checked_Number_defs_hh 1
+#ifndef PPL_CHECKED_NUMBER_DEFS_HH
+#define PPL_CHECKED_NUMBER_DEFS_HH 1
 
 #include "Checked_Number_types.hh"
 #include "checked_defs.hh"
@@ -1488,4 +1488,4 @@ int maybe_check_fpu_inexact();
 #include "Checked_Number_inlines.hh"
 #include "Checked_Number_templates.hh"
 
-#endif // !defined(PPL_Checked_Number_defs_hh)
+#endif // !defined(PPL_CHECKED_NUMBER_DEFS_HH)

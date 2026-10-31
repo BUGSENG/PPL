@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Polyhedron_defs_hh
-#define PPL_Polyhedron_defs_hh 1
+#ifndef PPL_POLYHEDRON_DEFS_HH
+#define PPL_POLYHEDRON_DEFS_HH 1
 
 #include "Polyhedron_types.hh"
 #include "globals_types.hh"
@@ -2247,14 +2247,14 @@ private:
   // Allows focused tests of the private status contract.
   friend struct Polyhedron_Status_Test_Access;
 
-#define PPL_IN_Polyhedron_CLASS
+#define PPL_IN_POLYHEDRON_CLASS
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   // Doxygen reads the nested definition from its own input file.
   class Status;
 #else
 #include "Ph_Status_idefs.hh"
 #endif
-#undef PPL_IN_Polyhedron_CLASS
+#undef PPL_IN_POLYHEDRON_CLASS
 
   //! The status flags to keep track of the polyhedron's internal state.
   Status status;
@@ -3073,4 +3073,4 @@ protected:
 #include "Polyhedron_minimize_templates.hh"
 #include "Polyhedron_simplify_templates.hh"
 
-#endif // !defined(PPL_Polyhedron_defs_hh)
+#endif // !defined(PPL_POLYHEDRON_DEFS_HH)

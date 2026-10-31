@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Opposite_Floating_Point_Expression_types_hh
-#define PPL_Opposite_Floating_Point_Expression_types_hh 1
+#ifndef PPL_OPPOSITE_FLOATING_POINT_EXPRESSION_TYPES_HH
+#define PPL_OPPOSITE_FLOATING_POINT_EXPRESSION_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -20,4 +20,4 @@ class Opposite_Floating_Point_Expression;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Opposite_Floating_Point_Expression_types_hh)
+#endif // !defined(PPL_OPPOSITE_FLOATING_POINT_EXPRESSION_TYPES_HH)

@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Linear_Expression_Interface_types_hh
-#define PPL_Linear_Expression_Interface_types_hh 1
+#ifndef PPL_LINEAR_EXPRESSION_INTERFACE_TYPES_HH
+#define PPL_LINEAR_EXPRESSION_INTERFACE_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -19,4 +19,4 @@ class Linear_Expression_Interface;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Linear_Expression_Interface_types_hh)
+#endif // !defined(PPL_LINEAR_EXPRESSION_INTERFACE_TYPES_HH)

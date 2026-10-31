@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Status_tokens_hh
-#define PPL_Status_tokens_hh 1
+#ifndef PPL_STATUS_TOKENS_HH
+#define PPL_STATUS_TOKENS_HH 1
 
 namespace Parma_Polyhedra_Library {
 namespace Implementation {
@@ -47,4 +47,4 @@ extern const char* strong_closed;
 } // namespace Implementation
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Status_tokens_hh)
+#endif // !defined(PPL_STATUS_TOKENS_HH)

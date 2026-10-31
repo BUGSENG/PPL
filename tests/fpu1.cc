@@ -23,21 +23,21 @@ site: http://bugseng.com/products/ppl/ . */
 #include "fpu_defs.hh"
 #include <iostream>
 
-#if defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+#if defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
 namespace Parma_Polyhedra_Library {
 extern PPL_TLS bool have_sse_unit;
 }
-#endif // defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+#endif // defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
 
 #ifdef PPL_HAVE_FENV_H
 #include <fenv.h>
 #endif // defined(PPL_HAVE_FENV_H)
 
-#if (defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)) \
+#if (defined(PPL_FPU_C99_INLINES_HH) || defined(PPL_FPU_SPARC_INLINES_HH)) \
   && defined(PPL_HAVE_FENV_H) && PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG \
   && defined(FE_ALL_EXCEPT) && defined(FE_INEXACT)
 #define PPL_TEST_FENV_INEXACT 1
-#endif // (defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh))
+#endif // (defined(PPL_FPU_C99_INLINES_HH) || defined(PPL_FPU_SPARC_INLINES_HH))
        // && defined(PPL_HAVE_FENV_H) && PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
        // && defined(FE_ALL_EXCEPT) && defined(FE_INEXACT)
 
@@ -142,7 +142,7 @@ saved_rounding_control_restores_the_default_upward_direction() {
   return true;
 }
 
-#if defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+#if defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
 
 /*! @verifies PPL-SPEC-001638 */
 bool
@@ -168,9 +168,9 @@ sse_rounding_restore_preserves_every_arithmetic_status_combination() {
   return correct;
 }
 
-#endif // defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+#endif // defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
 
-#if defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
+#if defined(PPL_FPU_C99_INLINES_HH) || defined(PPL_FPU_SPARC_INLINES_HH)
 
 /*! @verifies PPL-SPEC-001638 */
 bool
@@ -200,7 +200,7 @@ nested_rounding_changes_restore_both_saved_directions() {
   return true;
 }
 
-#endif // defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
+#endif // defined(PPL_FPU_C99_INLINES_HH) || defined(PPL_FPU_SPARC_INLINES_HH)
 
 #if defined(PPL_TEST_FENV_INEXACT)
 
@@ -315,7 +315,7 @@ reset_inexact_preserves_other_exceptions_and_rounding() {
 
 #endif // defined(FE_DIVBYZERO)
 
-#if defined(PPL_fpu_sparc_inlines_hh)
+#if defined(PPL_FPU_SPARC_INLINES_HH)
 
 bool
 sparc_inexact_status_is_independent_of_the_trap_enable() {
@@ -339,11 +339,11 @@ sparc_inexact_status_is_independent_of_the_trap_enable() {
   return guard.restore() && correct;
 }
 
-#endif // defined(PPL_fpu_sparc_inlines_hh)
+#endif // defined(PPL_FPU_SPARC_INLINES_HH)
 
 #endif // defined(PPL_TEST_FENV_INEXACT)
 
-#if defined(PPL_fpu_ia32_inlines_hh)
+#if defined(PPL_FPU_IA32_INLINES_HH)
 /*! @verifies PPL-SPEC-001638 */
 bool selected_x87_status_bits_are_cleared() {
   ia32_fenv_t original;
@@ -385,23 +385,23 @@ main() {
   bool masks = true;
   bool sse_status = true;
   bool x87_status = true;
-#if defined(PPL_fpu_ia32_inlines_hh)
+#if defined(PPL_FPU_IA32_INLINES_HH)
   x87_status = selected_x87_status_bits_are_cleared();
 #endif
-#if defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
+#if defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
   sse_status = sse_rounding_restore_preserves_every_arithmetic_status_combination();
-#endif // defined(PPL_fpu_ia32_inlines_hh) && defined(PPL_FPMATH_MAY_USE_SSE)
-#if defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
+#endif // defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
+#if defined(PPL_FPU_C99_INLINES_HH) || defined(PPL_FPU_SPARC_INLINES_HH)
   nested = nested_rounding_changes_restore_both_saved_directions();
-#endif // defined(PPL_fpu_c99_inlines_hh) || defined(PPL_fpu_sparc_inlines_hh)
+#endif // defined(PPL_FPU_C99_INLINES_HH) || defined(PPL_FPU_SPARC_INLINES_HH)
 #if defined(PPL_TEST_FENV_INEXACT)
   inexact = rounding_save_restore_preserves_the_inexact_status_flag();
 #ifdef FE_DIVBYZERO
   reset = reset_inexact_preserves_other_exceptions_and_rounding();
 #endif // defined(FE_DIVBYZERO)
-#if defined(PPL_fpu_sparc_inlines_hh)
+#if defined(PPL_FPU_SPARC_INLINES_HH)
   masks = sparc_inexact_status_is_independent_of_the_trap_enable();
-#endif // defined(PPL_fpu_sparc_inlines_hh)
+#endif // defined(PPL_FPU_SPARC_INLINES_HH)
 #endif // defined(PPL_TEST_FENV_INEXACT)
   if (gradual && set_get && arithmetic && save_restore && nested && inexact && reset && masks
       && sse_status && x87_status)

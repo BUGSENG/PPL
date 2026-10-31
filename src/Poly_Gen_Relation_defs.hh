@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Poly_Gen_Relation_defs_hh
-#define PPL_Poly_Gen_Relation_defs_hh 1
+#ifndef PPL_POLY_GEN_RELATION_DEFS_HH
+#define PPL_POLY_GEN_RELATION_DEFS_HH 1
 
 #include "Poly_Gen_Relation_types.hh"
 #include "globals_defs.hh"
@@ -159,4 +159,4 @@ public:
 
 #include "Poly_Gen_Relation_inlines.hh"
 
-#endif // !defined(PPL_Poly_Gen_Relation_defs_hh)
+#endif // !defined(PPL_POLY_GEN_RELATION_DEFS_HH)

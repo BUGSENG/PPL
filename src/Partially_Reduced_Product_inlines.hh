@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Partially_Reduced_Product_inlines_hh
-#define PPL_Partially_Reduced_Product_inlines_hh 1
+#ifndef PPL_PARTIALLY_REDUCED_PRODUCT_INLINES_HH
+#define PPL_PARTIALLY_REDUCED_PRODUCT_INLINES_HH 1
 
 #include "Constraint_System_defs.hh"
 #include "Congruence_System_defs.hh"
@@ -856,4 +856,4 @@ swap(Partially_Reduced_Product<D1, D2, R>& x,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Partially_Reduced_Product_inlines_hh)
+#endif // !defined(PPL_PARTIALLY_REDUCED_PRODUCT_INLINES_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Pointset_Powerset_templates_hh
-#define PPL_Pointset_Powerset_templates_hh 1
+#ifndef PPL_POINTSET_POWERSET_TEMPLATES_HH
+#define PPL_POINTSET_POWERSET_TEMPLATES_HH 1
 
 #include "Constraint_defs.hh"
 #include "Constraint_System_defs.hh"
@@ -2027,4 +2027,4 @@ linear_partition(const PSET& p, const PSET& q) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Pointset_Powerset_templates_hh)
+#endif // !defined(PPL_POINTSET_POWERSET_TEMPLATES_HH)

@@ -19,10 +19,10 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Grid_Status_idefs_hh
-#define PPL_Grid_Status_idefs_hh 1
+#ifndef PPL_GRID_STATUS_IDEFS_HH
+#define PPL_GRID_STATUS_IDEFS_HH 1
 
-#if !defined(PPL_IN_Grid_CLASS) \
+#if !defined(PPL_IN_GRID_CLASS) \
   && !defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 #error "Do not include Grid_Status_idefs.hh directly; use Grid_defs.hh instead"
 #endif
@@ -185,4 +185,4 @@ private:
   void reset(flags_t mask);
 };
 
-#endif // !defined(PPL_Grid_Status_idefs_hh)
+#endif // !defined(PPL_GRID_STATUS_IDEFS_HH)

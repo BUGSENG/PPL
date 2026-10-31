@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_intervals_defs_hh
-#define PPL_intervals_defs_hh 1
+#ifndef PPL_INTERVALS_DEFS_HH
+#define PPL_INTERVALS_DEFS_HH 1
 
 #include "Checked_Number_defs.hh"
 #include "assertions.hh"
@@ -542,4 +542,4 @@ i_constraint(I_Constraint_Rel rel, T& v, const Val_Or_Ref_Criteria&) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_intervals_defs_hh)
+#endif // !defined(PPL_INTERVALS_DEFS_HH)

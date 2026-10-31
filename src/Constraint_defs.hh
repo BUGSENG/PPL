@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Constraint_defs_hh
-#define PPL_Constraint_defs_hh 1
+#ifndef PPL_CONSTRAINT_DEFS_HH
+#define PPL_CONSTRAINT_DEFS_HH 1
 
 #include "Constraint_types.hh"
 
@@ -943,4 +943,4 @@ void swap(Constraint& x, Constraint& y);
 
 #include "Constraint_inlines.hh"
 
-#endif // !defined(PPL_Constraint_defs_hh)
+#endif // !defined(PPL_CONSTRAINT_DEFS_HH)

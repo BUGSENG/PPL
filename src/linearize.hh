@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_linearize_hh
-#define PPL_linearize_hh 1
+#ifndef PPL_LINEARIZE_HH
+#define PPL_LINEARIZE_HH 1
 
 #include "Concrete_Expression_defs.hh"
 #include "Float_defs.hh"
@@ -936,4 +936,4 @@ linearize(const Concrete_Expression<Target>& expr,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_linearize_hh)
+#endif // !defined(PPL_LINEARIZE_HH)

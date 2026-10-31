@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_distances_inlines_hh
-#define PPL_distances_inlines_hh 1
+#ifndef PPL_DISTANCES_INLINES_HH
+#define PPL_DISTANCES_INLINES_HH 1
 
 #include "Result_defs.hh"
 #include "Checked_Number_types.hh"
@@ -163,4 +163,4 @@ L_Infinity_Distance_Specialization<Temp>::finalize(Temp&, Rounding_Dir) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_distances_inlines_hh)
+#endif // !defined(PPL_DISTANCES_INLINES_HH)

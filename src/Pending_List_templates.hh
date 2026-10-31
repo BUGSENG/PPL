@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Pending_List_templates_hh
-#define PPL_Pending_List_templates_hh 1
+#ifndef PPL_PENDING_LIST_TEMPLATES_HH
+#define PPL_PENDING_LIST_TEMPLATES_HH 1
 
 #include <iostream>
 
@@ -97,4 +97,4 @@ Pending_List<Traits>::OK() const {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Pending_List_templates_hh)
+#endif // !defined(PPL_PENDING_LIST_TEMPLATES_HH)

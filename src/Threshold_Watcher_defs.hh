@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Threshold_Watcher_defs_hh
-#define PPL_Threshold_Watcher_defs_hh 1
+#ifndef PPL_THRESHOLD_WATCHER_DEFS_HH
+#define PPL_THRESHOLD_WATCHER_DEFS_HH 1
 
 #include "Threshold_Watcher_types.hh"
 #include "Handler_types.hh"
@@ -137,5 +137,5 @@ Parma_Polyhedra_Library::Threshold_Watcher<Traits>::init;
 #include "Threshold_Watcher_inlines.hh"
 #include "Threshold_Watcher_templates.hh"
 
-#endif // !defined(PPL_Threshold_Watcher_defs_hh)
+#endif // !defined(PPL_THRESHOLD_WATCHER_DEFS_HH)
 

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_stdiobuf_defs_hh
-#define PPL_stdiobuf_defs_hh 1
+#ifndef PPL_STDIOBUF_DEFS_HH
+#define PPL_STDIOBUF_DEFS_HH 1
 
 #include "stdiobuf_types.hh"
 #include <cstdio>
@@ -132,4 +132,4 @@ private:
 
 #include "stdiobuf_inlines.hh"
 
-#endif // !defined(PPL_stdiobuf_defs_hh)
+#endif // !defined(PPL_STDIOBUF_DEFS_HH)

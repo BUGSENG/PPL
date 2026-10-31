@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Rational_Interval_hh
-#define PPL_Rational_Interval_hh 1
+#ifndef PPL_RATIONAL_INTERVAL_HH
+#define PPL_RATIONAL_INTERVAL_HH 1
 
 #include "Interval_defs.hh"
 #include <gmpxx.h>
@@ -51,4 +51,4 @@ typedef Interval<mpq_class, Rational_Interval_Info> Rational_Interval;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Rational_Interval_hh)
+#endif // !defined(PPL_RATIONAL_INTERVAL_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_EList_Iterator_inlines_hh
-#define PPL_EList_Iterator_inlines_hh 1
+#ifndef PPL_ELIST_ITERATOR_INLINES_HH
+#define PPL_ELIST_ITERATOR_INLINES_HH 1
 
 #include "Doubly_Linked_Object_defs.hh"
 
@@ -104,4 +104,4 @@ operator!=(const EList_Iterator<T>& x, const EList_Iterator<T>& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_EList_Iterator_inlines_hh)
+#endif // !defined(PPL_ELIST_ITERATOR_INLINES_HH)

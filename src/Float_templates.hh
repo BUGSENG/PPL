@@ -20,8 +20,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Float_templates_hh
-#define PPL_Float_templates_hh 1
+#ifndef PPL_FLOAT_TEMPLATES_HH
+#define PPL_FLOAT_TEMPLATES_HH 1
 
 #include "Rounding_Dir_defs.hh"
 #include "Variable_defs.hh"
@@ -337,4 +337,4 @@ select_multiplication_operand(const FP_Interval_Type& first,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Float_templates_hh)
+#endif // !defined(PPL_FLOAT_TEMPLATES_HH)

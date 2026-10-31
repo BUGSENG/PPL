@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_max_space_dimension_hh
-#define PPL_max_space_dimension_hh 1
+#ifndef PPL_MAX_SPACE_DIMENSION_HH
+#define PPL_MAX_SPACE_DIMENSION_HH 1
 
 #include "Polyhedron_defs.hh"
 #include "C_Polyhedron_defs.hh"
@@ -81,4 +81,4 @@ max_space_dimension() {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_max_space_dimension_hh)
+#endif // !defined(PPL_MAX_SPACE_DIMENSION_HH)

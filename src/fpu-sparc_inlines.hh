@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_fpu_sparc_inlines_hh
-#define PPL_fpu_sparc_inlines_hh 1
+#ifndef PPL_FPU_SPARC_INLINES_HH
+#define PPL_FPU_SPARC_INLINES_HH 1
 
 #ifdef PPL_HAVE_IEEEFP_H
 #include <ieeefp.h>
@@ -72,4 +72,4 @@ fpu_check_inexact() {
 
 #endif // !defined(PPL_HAVE_IEEEFP_H)
 
-#endif // !defined(PPL_fpu_sparc_inlines_hh)
+#endif // !defined(PPL_FPU_SPARC_INLINES_HH)

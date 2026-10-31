@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_OR_Matrix_types_hh
-#define PPL_OR_Matrix_types_hh 1
+#ifndef PPL_OR_MATRIX_TYPES_HH
+#define PPL_OR_MATRIX_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -20,4 +20,4 @@ class OR_Matrix;
 
 }
 
-#endif // !defined(PPL_OR_Matrix_types_hh)
+#endif // !defined(PPL_OR_MATRIX_TYPES_HH)

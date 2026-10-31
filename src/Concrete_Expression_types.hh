@@ -10,8 +10,8 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE. */
 
-#ifndef PPL_Concrete_Expression_types_hh
-#define PPL_Concrete_Expression_types_hh 1
+#ifndef PPL_CONCRETE_EXPRESSION_TYPES_HH
+#define PPL_CONCRETE_EXPRESSION_TYPES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -98,4 +98,4 @@ typedef int Concrete_Expression_UOP;
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Concrete_Expression_types_hh)
+#endif // !defined(PPL_CONCRETE_EXPRESSION_TYPES_HH)

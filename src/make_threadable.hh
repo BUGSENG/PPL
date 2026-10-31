@@ -18,8 +18,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_make_threadable_hh
-#define PPL_make_threadable_hh 1
+#ifndef PPL_MAKE_THREADABLE_HH
+#define PPL_MAKE_THREADABLE_HH 1
 
 #ifdef PPL_THREAD_SAFE
 
@@ -143,4 +143,4 @@ interrupt_thread(const std::thread& interruptible_thread,
 
 #endif // defined(PPL_THREAD_SAFE)
 
-#endif // !defined(PPL_make_threadable_hh)
+#endif // !defined(PPL_MAKE_THREADABLE_HH)

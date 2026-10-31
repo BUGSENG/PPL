@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_PIP_Tree_defs_hh
-#define PPL_PIP_Tree_defs_hh 1
+#ifndef PPL_PIP_TREE_DEFS_HH
+#define PPL_PIP_TREE_DEFS_HH 1
 
 #include "PIP_Tree_types.hh"
 #include "Variable_defs.hh"
@@ -1100,4 +1100,4 @@ std::ostream& operator<<(std::ostream& os,
 
 #include "PIP_Tree_inlines.hh"
 
-#endif // !defined(PPL_PIP_Tree_defs_hh)
+#endif // !defined(PPL_PIP_TREE_DEFS_HH)

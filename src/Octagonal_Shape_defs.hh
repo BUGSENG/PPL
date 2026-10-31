@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Octagonal_Shape_defs_hh
-#define PPL_Octagonal_Shape_defs_hh 1
+#ifndef PPL_OCTAGONAL_SHAPE_DEFS_HH
+#define PPL_OCTAGONAL_SHAPE_DEFS_HH 1
 
 #include "Octagonal_Shape_types.hh"
 #include "globals_types.hh"
@@ -2057,14 +2057,14 @@ private:
   // this ensures that the directive will not be moved during the
   // procedure that automatically creates the library's include file
   // (see `Makefile.am' in the `src' directory).
-#define PPL_IN_Octagonal_Shape_CLASS
+#define PPL_IN_OCTAGONAL_SHAPE_CLASS
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   // Doxygen reads the nested definition from its own input file.
   class Status;
 #else
 #include "Og_Status_idefs.hh"
 #endif
-#undef PPL_IN_Octagonal_Shape_CLASS
+#undef PPL_IN_OCTAGONAL_SHAPE_CLASS
 
   //! The status flags to keep track of the internal state.
   Status status;
@@ -2537,4 +2537,4 @@ private:
 #include "Octagonal_Shape_inlines.hh"
 #include "Octagonal_Shape_templates.hh"
 
-#endif // !defined(PPL_Octagonal_Shape_defs_hh)
+#endif // !defined(PPL_OCTAGONAL_SHAPE_DEFS_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Grid_Generator_System_defs_hh
-#define PPL_Grid_Generator_System_defs_hh 1
+#ifndef PPL_GRID_GENERATOR_SYSTEM_DEFS_HH
+#define PPL_GRID_GENERATOR_SYSTEM_DEFS_HH 1
 
 #include "Grid_Generator_System_types.hh"
 
@@ -576,4 +576,4 @@ private:
 
 // Grid_Generator_System_inlines.hh is not included here on purpose.
 
-#endif // !defined(PPL_Grid_Generator_System_defs_hh)
+#endif // !defined(PPL_GRID_GENERATOR_SYSTEM_DEFS_HH)

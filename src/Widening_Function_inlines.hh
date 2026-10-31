@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Widening_Function_inlines_hh
-#define PPL_Widening_Function_inlines_hh 1
+#ifndef PPL_WIDENING_FUNCTION_INLINES_HH
+#define PPL_WIDENING_FUNCTION_INLINES_HH 1
 
 #include "assertions.hh"
 
@@ -70,4 +70,4 @@ widen_fun_ref(void (PSET::* lwm)(const PSET&, const CSYS&, unsigned*),
 } // namespace Parma_Polyhedra_Library
 
 
-#endif // !defined(PPL_Widening_Function_inlines_hh)
+#endif // !defined(PPL_WIDENING_FUNCTION_INLINES_HH)

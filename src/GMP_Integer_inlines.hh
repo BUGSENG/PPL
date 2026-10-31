@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_GMP_Integer_inlines_hh
-#define PPL_GMP_Integer_inlines_hh 1
+#ifndef PPL_GMP_INTEGER_INLINES_HH
+#define PPL_GMP_INTEGER_INLINES_HH 1
 
 #include "assertions.hh"
 
@@ -117,4 +117,4 @@ raw_value(GMP_Integer& x) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_GMP_Integer_inlines_hh)
+#endif // !defined(PPL_GMP_INTEGER_INLINES_HH)

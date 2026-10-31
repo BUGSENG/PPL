@@ -20,8 +20,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Partially_Reduced_Product_templates_hh
-#define PPL_Partially_Reduced_Product_templates_hh 1
+#ifndef PPL_PARTIALLY_REDUCED_PRODUCT_TEMPLATES_HH
+#define PPL_PARTIALLY_REDUCED_PRODUCT_TEMPLATES_HH 1
 
 #include "Grid_Generator_defs.hh"
 #include "Grid_Generator_System_defs.hh"
@@ -763,4 +763,4 @@ Shape_Preserving_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Partially_Reduced_Product_templates_hh)
+#endif // !defined(PPL_PARTIALLY_REDUCED_PRODUCT_TEMPLATES_HH)

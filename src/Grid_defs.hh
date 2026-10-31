@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Grid_defs_hh
-#define PPL_Grid_defs_hh 1
+#ifndef PPL_GRID_DEFS_HH
+#define PPL_GRID_DEFS_HH 1
 
 #include "Grid_types.hh"
 #include "globals_defs.hh"
@@ -2052,14 +2052,14 @@ private:
   // Allows focused tests of the private status contract.
   friend struct Grid_Status_Test_Access;
 
-#define PPL_IN_Grid_CLASS
+#define PPL_IN_GRID_CLASS
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   // Doxygen reads the nested definition from its own input file.
   class Status;
 #else
 #include "Grid_Status_idefs.hh"
 #endif
-#undef PPL_IN_Grid_CLASS
+#undef PPL_IN_GRID_CLASS
 
   //! The status flags to keep track of the grid's internal state.
   Status status;
@@ -2747,4 +2747,4 @@ protected:
 #include "Grid_inlines.hh"
 #include "Grid_templates.hh"
 
-#endif // !defined(PPL_Grid_defs_hh)
+#endif // !defined(PPL_GRID_DEFS_HH)

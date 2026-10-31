@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Powerset_inlines_hh
-#define PPL_Powerset_inlines_hh 1
+#ifndef PPL_POWERSET_INLINES_HH
+#define PPL_POWERSET_INLINES_HH 1
 
 #include "assertions.hh"
 #include <algorithm>
@@ -226,4 +226,4 @@ swap(Powerset<D>& x, Powerset<D>& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Powerset_inlines_hh)
+#endif // !defined(PPL_POWERSET_INLINES_HH)

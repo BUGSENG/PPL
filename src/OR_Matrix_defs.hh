@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_OR_Matrix_defs_hh
-#define PPL_OR_Matrix_defs_hh 1
+#ifndef PPL_OR_MATRIX_DEFS_HH
+#define PPL_OR_MATRIX_DEFS_HH 1
 
 #include "OR_Matrix_types.hh"
 #include "globals_defs.hh"
@@ -818,4 +818,4 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 #include "OR_Matrix_inlines.hh"
 #include "OR_Matrix_templates.hh"
 
-#endif // !defined(PPL_OR_Matrix_defs_hh)
+#endif // !defined(PPL_OR_MATRIX_DEFS_HH)

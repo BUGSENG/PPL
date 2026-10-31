@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Box_defs_hh
-#define PPL_Box_defs_hh 1
+#ifndef PPL_BOX_DEFS_HH
+#define PPL_BOX_DEFS_HH 1
 
 #include "Box_types.hh"
 #include "globals_types.hh"
@@ -1978,14 +1978,14 @@ private:
   //! A sequence of intervals, one for each dimension of the vector space.
   Sequence seq;
 
-#define PPL_IN_Box_CLASS
+#define PPL_IN_BOX_CLASS
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   // Doxygen reads the nested definition from its own input file.
   class Status;
 #else
 #include "Box_Status_idefs.hh"
 #endif
-#undef PPL_IN_Box_CLASS
+#undef PPL_IN_BOX_CLASS
 
   //! The status flags to keep track of the internal state.
   Status status;
@@ -2503,4 +2503,4 @@ public:
 #include "Box_inlines.hh"
 #include "Box_templates.hh"
 
-#endif // !defined(PPL_Box_defs_hh)
+#endif // !defined(PPL_BOX_DEFS_HH)

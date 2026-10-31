@@ -19,10 +19,10 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Box_Status_idefs_hh
-#define PPL_Box_Status_idefs_hh 1
+#ifndef PPL_BOX_STATUS_IDEFS_HH
+#define PPL_BOX_STATUS_IDEFS_HH 1
 
-#if !defined(PPL_IN_Box_CLASS) \
+#if !defined(PPL_IN_BOX_CLASS) \
   && !defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 #error "Do not include Box_Status_idefs.hh directly; use Box_defs.hh instead"
 #endif
@@ -144,4 +144,4 @@ private:
   void reset(flags_t mask);
 };
 
-#endif // !defined(PPL_Box_Status_idefs_hh)
+#endif // !defined(PPL_BOX_STATUS_IDEFS_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_swapping_sort_templates_hh
-#define PPL_swapping_sort_templates_hh 1
+#ifndef PPL_SWAPPING_SORT_TEMPLATES_HH
+#define PPL_SWAPPING_SORT_TEMPLATES_HH 1
 
 #include "globals_defs.hh"
 #include <vector>
@@ -203,4 +203,4 @@ indirect_sort_and_unique(typename Sort_Comparer::size_type num_elems,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_swapping_sort_templates_hh)
+#endif // !defined(PPL_SWAPPING_SORT_TEMPLATES_HH)

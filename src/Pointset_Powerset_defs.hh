@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Pointset_Powerset_defs_hh
-#define PPL_Pointset_Powerset_defs_hh
+#ifndef PPL_POINTSET_POWERSET_DEFS_HH
+#define PPL_POINTSET_POWERSET_DEFS_HH
 
 #include "Pointset_Powerset_types.hh"
 #include "globals_defs.hh"
@@ -1726,4 +1726,4 @@ Pointset_Powerset<Grid>
 #include "Pointset_Powerset_inlines.hh"
 #include "Pointset_Powerset_templates.hh"
 
-#endif // !defined(PPL_Pointset_Powerset_defs_hh)
+#endif // !defined(PPL_POINTSET_POWERSET_DEFS_HH)

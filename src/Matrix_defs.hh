@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Matrix_defs_hh
-#define PPL_Matrix_defs_hh 1
+#ifndef PPL_MATRIX_DEFS_HH
+#define PPL_MATRIX_DEFS_HH 1
 
 #include "Matrix_types.hh"
 #include "globals_defs.hh"
@@ -485,4 +485,4 @@ bool operator!=(const Matrix<Row>& x, const Matrix<Row>& y);
 #include "Matrix_inlines.hh"
 #include "Matrix_templates.hh"
 
-#endif // !defined(PPL_Matrix_defs_hh)
+#endif // !defined(PPL_MATRIX_DEFS_HH)

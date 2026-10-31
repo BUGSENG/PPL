@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Matrix_inlines_hh
-#define PPL_Matrix_inlines_hh 1
+#ifndef PPL_MATRIX_INLINES_HH
+#define PPL_MATRIX_INLINES_HH 1
 
 namespace Parma_Polyhedra_Library {
 
@@ -201,4 +201,4 @@ swap(Matrix<Row>& x, Matrix<Row>& y) {
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Matrix_inlines_hh)
+#endif // !defined(PPL_MATRIX_INLINES_HH)

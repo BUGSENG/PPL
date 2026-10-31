@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Boundary_defs_hh
-#define PPL_Boundary_defs_hh 1
+#ifndef PPL_BOUNDARY_DEFS_HH
+#define PPL_BOUNDARY_DEFS_HH 1
 
 #include "Checked_Number_defs.hh"
 
@@ -901,4 +901,4 @@ smod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
 
 } // namespace Parma_Polyhedra_Library
 
-#endif // !defined(PPL_Boundary_defs_hh)
+#endif // !defined(PPL_BOUNDARY_DEFS_HH)

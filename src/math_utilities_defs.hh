@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_math_utilities_defs_hh
-#define PPL_math_utilities_defs_hh 1
+#ifndef PPL_MATH_UTILITIES_DEFS_HH
+#define PPL_MATH_UTILITIES_DEFS_HH 1
 
 #include "Coefficient_types.hh"
 #include "Checked_Number_defs.hh"
@@ -119,4 +119,4 @@ low_bits_mask(unsigned n);
 
 #include "math_utilities_inlines.hh"
 
-#endif // !defined(PPL_math_utilities_defs_hh)
+#endif // !defined(PPL_MATH_UTILITIES_DEFS_HH)

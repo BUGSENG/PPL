@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Scalar_Products_defs_hh
-#define PPL_Scalar_Products_defs_hh 1
+#ifndef PPL_SCALAR_PRODUCTS_DEFS_HH
+#define PPL_SCALAR_PRODUCTS_DEFS_HH 1
 
 #include "Scalar_Products_types.hh"
 #include "Coefficient_types.hh"
@@ -256,4 +256,4 @@ private:
 // NOTE: Scalar_Products_inlines.hh is NOT included here, to avoid cyclic
 // include dependencies.
 
-#endif // !defined(PPL_Scalar_Products_defs_hh)
+#endif // !defined(PPL_SCALAR_PRODUCTS_DEFS_HH)

@@ -19,8 +19,8 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#ifndef PPL_Partial_Function_defs_hh
-#define PPL_Partial_Function_defs_hh 1
+#ifndef PPL_PARTIAL_FUNCTION_DEFS_HH
+#define PPL_PARTIAL_FUNCTION_DEFS_HH 1
 
 #include "Partial_Function_types.hh"
 #include "globals_defs.hh"
@@ -153,4 +153,4 @@ private:
 
 #include "Partial_Function_inlines.hh"
 
-#endif // !defined(PPL_Partial_Function_defs_hh)
+#endif // !defined(PPL_PARTIAL_FUNCTION_DEFS_HH)
