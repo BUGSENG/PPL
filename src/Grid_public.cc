@@ -1473,9 +1473,53 @@ PPL::Grid::add_recycled_grid_generators(Grid_Generator_System& gs) {
 /*! @satisfies PPL-SPEC-001271 */
 void
 PPL::Grid::add_grid_generators(const Grid_Generator_System& gs) {
-  // TODO: this is just an executable specification.
-  Grid_Generator_System gs_copy = gs;
-  add_recycled_grid_generators(gs_copy);
+  if (space_dim < gs.space_dimension()) {
+    throw_dimension_incompatible("add_grid_generators(gs)", "gs", gs);
+  }
+  if (gs.has_no_rows()) {
+    return;
+  }
+  if (space_dim == 0 || marked_empty()
+      || (!generators_are_up_to_date() && !update_generators())) {
+    Grid_Generator_System gs_copy = gs;
+    add_recycled_grid_generators(gs_copy);
+    return;
+  }
+
+  // The receiver's points and parameters already share one divisor.
+  dimension_type first_point = 0;
+  while (gen_sys[first_point].is_line_or_parameter()) {
+    ++first_point;
+  }
+  PPL_DIRTY_TEMP_COEFFICIENT(divisor);
+  divisor = gen_sys[first_point].divisor();
+  const dimension_type num_rows = gs.num_rows();
+  for (dimension_type i = 0; i < num_rows; ++i) {
+    const Grid_Generator& g = gs[i];
+    if (g.is_parameter_or_point()) {
+      lcm_assign(divisor, divisor, g.divisor());
+    }
+  }
+  if (divisor != gen_sys[first_point].divisor()) {
+    normalize_divisors(gen_sys, divisor, &gen_sys[first_point]);
+  }
+  for (dimension_type i = 0; i < num_rows; ++i) {
+    Grid_Generator copy(gs[i], space_dim, gen_sys.representation());
+    if (copy.is_parameter_or_point()) {
+      PPL_DIRTY_TEMP_COEFFICIENT(factor);
+      exact_div_assign(factor, divisor, gs[i].divisor());
+      copy.set_divisor(divisor);
+      if (factor > 1) {
+        // The remaining coordinates were introduced as zeros by the copy.
+        copy.expr.mul_assign(factor, 1, gs[i].space_dimension() + 1);
+      }
+    }
+    gen_sys.sys.insert(copy, Recycle_Input());
+  }
+  gen_sys.unset_pending_rows();
+  clear_congruences_up_to_date();
+  clear_generators_minimized();
+  PPL_ASSERT(OK(true));
 }
 
 void

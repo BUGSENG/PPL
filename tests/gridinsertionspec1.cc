@@ -321,6 +321,66 @@ copied_borrowed_generator_views_are_idempotent() {
   }
   return true;
 }
+
+/*! @verifies PPL-SPEC-001271 */
+bool
+copied_generators_preserve_divisors_and_zero_extended_coordinates() {
+  const Variable x(0), y(1);
+  for (dimension_type n : {3, 6}) {
+    for (dimension_type input_dimension : {2, 3}) {
+      for (auto target : {DENSE, SPARSE}) {
+        for (auto source : {DENSE, SPARSE}) {
+          Grid_Generator_System initial(n, target);
+          for (dimension_type i = 2; i < n; ++i) {
+            initial.insert(grid_line(Variable(i)));
+          }
+          initial.insert(parameter(x - y, 2));
+          initial.insert(grid_point(x + 2*y, 2));
+          Grid value(initial, Recycle_Input());
+          Grid_Generator_System input(input_dimension, source);
+          input.insert(grid_line(y));
+          input.insert(parameter(x + 3*y, 2));
+          input.insert(grid_point(2*x - y, 3));
+          input.insert(grid_point(x + 2*y, 6));
+          const auto saved = V::record(input);
+          Congruence_System rows(n);
+          rows.insert((6*x %= 0) / 1);
+          const Grid expected(rows);
+          // The first insertion changes divisor 2 to 6; repetition keeps 6.
+          for (unsigned repeat = 0; repeat != 2; ++repeat) {
+            value.add_grid_generators(input);
+            if (!value.OK() || value != expected
+                || value.space_dimension() != n || V::record(input) != saved) {
+              return false;
+            }
+            const auto& actual = value.grid_generators();
+            Coefficient divisor = 0;
+            for (const auto& generator : actual) {
+              if (generator.space_dimension() != n) {
+                return false;
+              }
+              if (generator.is_point() || generator.is_parameter()) {
+                if (divisor == 0) {
+                  divisor = generator.divisor();
+                } else if (divisor != generator.divisor()) {
+                  return false;
+                }
+              }
+            }
+          }
+          Grid_Generator_System lines(input_dimension, source);
+          lines.insert(grid_line(x));
+          value.add_grid_generators(lines);
+          if (!value.is_universe() || !value.OK()) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -330,4 +390,5 @@ DO_TEST(dimensions_zero_spaces_and_lower_dimensional_rows);
 DO_TEST(zero_dimensional_origin_joins_an_integer_lattice);
 DO_TEST(zero_dimensional_origins_preserve_fractional_periods);
 DO_TEST(copied_borrowed_generator_views_are_idempotent);
+  DO_TEST(copied_generators_preserve_divisors_and_zero_extended_coordinates);
 END_MAIN
