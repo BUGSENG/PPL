@@ -312,7 +312,7 @@ ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@
   CAMLparam2(ph, d);
   const dimension_type dd = value_to_ppl_dimension(d);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
-  pph.add_space_dimensions_and_embed(dd);
+  pph.add_space_dimensions_@EMBEDPROJECT@(dd);
   CAMLreturn(Val_unit);
 }
 CATCH_ALL

@@ -42,6 +42,70 @@ let print_string_if_noisy = function str ->
     else print_string_if_very_noisy str;
 ;;
 
+(* Check outcomes are independent of diagnostic verbosity. *)
+let check name condition =
+  if not condition then failwith ("generated OCaml test: " ^ name)
+;;
+
+(* Values returned by the foreign interface must be canonical OCaml Booleans. *)
+let check_bool name (expected : bool) (actual : bool) =
+  let value = Obj.repr actual in
+  check (name ^ ": noncanonical Boolean")
+    (Obj.is_int value && (value == Obj.repr false || value == Obj.repr true));
+  check name (actual = expected)
+;;
+
+let check_relation name expected actual =
+  check name (List.sort compare actual = List.sort compare expected)
+;;
+
+let check_rational name expected numerator denominator =
+  check (name ^ ": positive denominator") (Z.sgn denominator > 0);
+  check name (Q.equal (Q.from_zs numerator denominator) expected)
+;;
+
+let rec homogeneous_coefficient variable = function
+  | Variable v -> Z.of_int (if v = variable then 1 else 0)
+  | Coefficient _ -> Z.of_int 0
+  | Unary_Plus e -> homogeneous_coefficient variable e
+  | Unary_Minus e -> Z.neg (homogeneous_coefficient variable e)
+  | Plus (e,f) -> Z.add (homogeneous_coefficient variable e) (homogeneous_coefficient variable f)
+  | Minus (e,f) -> Z.sub (homogeneous_coefficient variable e) (homogeneous_coefficient variable f)
+  | Times (n,e) -> Z.mul n (homogeneous_coefficient variable e)
+;;
+
+let rec eval_linear_expression coordinates = function
+  | Variable v -> List.nth coordinates v
+  | Coefficient n -> Q.from_z n
+  | Unary_Plus e -> eval_linear_expression coordinates e
+  | Unary_Minus e -> Q.neg (eval_linear_expression coordinates e)
+  | Plus (e,f) -> Q.add (eval_linear_expression coordinates e) (eval_linear_expression coordinates f)
+  | Minus (e,f) -> Q.sub (eval_linear_expression coordinates e) (eval_linear_expression coordinates f)
+  | Times (n,e) -> Q.mul (Q.from_z n) (eval_linear_expression coordinates e)
+;;
+
+(* Fixture capabilities follow the declared domain families. *)
+let has_prefix text prefix =
+  String.length text >= String.length prefix
+  && String.sub text 0 (String.length prefix) = prefix
+;;
+
+let has_fragment text fragment =
+  let rec search i =
+    i + String.length fragment <= String.length text
+    && (String.sub text i (String.length fragment) = fragment || search (i+1))
+  in search 0
+;;
+
+let test_exact_halves name =
+  List.exists (has_fragment name)
+    ["Polyhedron"; "Grid"; "Rational_Box"; "Float_Box"; "Double_Box"; "_mpq_class"]
+;;
+
+let test_strict_boundaries name =
+  List.exists (has_fragment name) ["NNC_Polyhedron"; "Rational_Box"]
+;;
+
 let print_int_if_very_noisy = function num ->
   let less_noisy = "LESS_NOISY"
   in let very_noisy = try Sys.getenv "PPL_VERY_NOISY_TESTS"
@@ -242,10 +306,6 @@ let e3 =
 
 print_linear_expression e3; print_string_if_noisy "\n" ;;
 
-(* Probably the most convenient thing for the user will be to use the
-   the Camlp4 preprocessor: see
-   http://caml.inria.fr/pub/docs/manual-ocaml/manual003.html#htoc10 *)
-
 (* Build some PPL::C_Polyhedron. *)
 
 let constraint1 = (e2 >=/ e2);;
@@ -289,3 +349,21 @@ let congruences03 = [(v0, (linear_expression_of_int 0), (Z.from_int 4));
                     (v1, (linear_expression_of_int 0), (Z.from_int 1));
                     (v2, (linear_expression_of_int 0), (Z.from_int 1))];;
 let congruences04 = [(v0, (linear_expression_of_int 0), (Z.from_int 4))];;
+
+(* Bounds beyond the default Box stop points make widening lose the upper
+   bound in every supported widening/extrapolation used here. Limits are
+   empty so these fixtures isolate the widening and token effects. *)
+let constraints_widen_current =
+  [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 10];;
+let constraints_widen_previous =
+  [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 9];;
+let constraints_widen_expected = [v0 >=/ linear_expression_of_int 0];;
+let constraints_widen_limits = [];;
+
+(* Widening Z against 4Z loses the non-stationary period. *)
+let congruences_widen_current =
+  [(v0, linear_expression_of_int 0, Z.of_int 1)];;
+let congruences_widen_previous =
+  [(v0, linear_expression_of_int 0, Z.of_int 4)];;
+let congruences_widen_expected = [];;
+let congruences_widen_limits = [];;
