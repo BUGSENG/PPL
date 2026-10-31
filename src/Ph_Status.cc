@@ -30,16 +30,16 @@ namespace PPL = Parma_Polyhedra_Library;
 namespace {
 
 // These are the keywords that indicate the individual assertions.
-const char* zero_dim_univ = "ZE";
-const char* empty = "EM";
-const char* consys_min = "CM";
-const char* gensys_min = "GM";
-const char* consys_upd = "CS";
-const char* gensys_upd = "GS";
-const char* satc_upd = "SC";
-const char* satg_upd = "SG";
-const char* consys_pending = "CP";
-const char* gensys_pending = "GP";
+constexpr const char* zero_dim_univ = "ZE";
+constexpr const char* empty = "EM";
+constexpr const char* consys_min = "CM";
+constexpr const char* gensys_min = "GM";
+constexpr const char* consys_upd = "CS";
+constexpr const char* gensys_upd = "GS";
+constexpr const char* satc_upd = "SC";
+constexpr const char* satg_upd = "SG";
+constexpr const char* consys_pending = "CP";
+constexpr const char* gensys_pending = "GP";
 
 /*! \relates Parma_Polyhedra_Library::Polyhedron::Status
   @satisfies PPL-SPEC-001606

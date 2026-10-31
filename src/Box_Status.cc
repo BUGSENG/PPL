@@ -29,9 +29,9 @@ namespace Implementation {
 namespace Boxes {
 
 // These are the keywords that indicate the individual assertions.
-const char* empty_up_to_date = "EUP";
-const char* empty = "EM";
-const char* universe = "UN";
+constexpr const char* empty_up_to_date = "EUP";
+constexpr const char* empty = "EM";
+constexpr const char* universe = "UN";
 
 } // namespace Boxes
 

@@ -29,10 +29,10 @@ namespace Implementation {
 namespace BD_Shapes {
 
 // These are the keywords that indicate the individual assertions.
-const char* zero_dim_univ = "ZE";
-const char* empty = "EM";
-const char* sp_closed = "SPC";
-const char* sp_reduced = "SPR";
+constexpr const char* zero_dim_univ = "ZE";
+constexpr const char* empty = "EM";
+constexpr const char* sp_closed = "SPC";
+constexpr const char* sp_reduced = "SPR";
 
 } // namespace BD_Shapes
 

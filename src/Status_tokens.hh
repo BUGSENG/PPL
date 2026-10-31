@@ -26,22 +26,22 @@ namespace Parma_Polyhedra_Library {
 namespace Implementation {
 
 namespace BD_Shapes {
-extern const char* zero_dim_univ;
-extern const char* empty;
-extern const char* sp_closed;
-extern const char* sp_reduced;
+extern const char* const zero_dim_univ;
+extern const char* const empty;
+extern const char* const sp_closed;
+extern const char* const sp_reduced;
 } // namespace BD_Shapes
 
 namespace Boxes {
-extern const char* empty_up_to_date;
-extern const char* empty;
-extern const char* universe;
+extern const char* const empty_up_to_date;
+extern const char* const empty;
+extern const char* const universe;
 } // namespace Boxes
 
 namespace Octagonal_Shapes {
-extern const char* zero_dim_univ;
-extern const char* empty;
-extern const char* strong_closed;
+extern const char* const zero_dim_univ;
+extern const char* const empty;
+extern const char* const strong_closed;
 } // namespace Octagonal_Shapes
 
 } // namespace Implementation

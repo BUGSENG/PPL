@@ -29,9 +29,9 @@ namespace Implementation {
 namespace Octagonal_Shapes {
 
 // These are the keywords that indicate the individual assertions.
-const char* zero_dim_univ = "ZE";
-const char* empty = "EM";
-const char* strong_closed = "SC";
+constexpr const char* zero_dim_univ = "ZE";
+constexpr const char* empty = "EM";
+constexpr const char* strong_closed = "SC";
 
 } // namespace Octagonal_Shapes
 
