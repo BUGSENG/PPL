@@ -73,7 +73,7 @@ struct BD_Shape_Status_Test_Access {
       if (!expected)
         expected_diagnostic = message;
 #else
-      static_cast<void>(message);
+      (void) message;
 #endif // !defined(PPL_NDEBUG)
       if (actual != expected || diagnostic.str() != expected_diagnostic) {
         nout << "conjunction=" << conjunction << " expected=" << expected
@@ -686,7 +686,7 @@ bd_status_records_reject_each_missing_or_malformed_required_word() {
       expected.add_constraint(A >= -2);
       expected.add_constraint(A <= 3);
       expected.add_constraint(B == 1);
-      static_cast<void>(source.minimized_constraints());
+      (void) source.minimized_constraints();
     }
     std::ostringstream output;
     source.ascii_dump(output);

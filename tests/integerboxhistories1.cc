@@ -211,7 +211,7 @@ documented_dimension_and_unsupported_constraint_rejections_are_distinct() {
   }
   Integral_Box variable_receiver(2);
   try {
-    static_cast<void>(variable_receiver.get_interval(C));
+    (void) variable_receiver.get_interval(C);
   } catch (const std::invalid_argument&) {
     ++rejected;
   }

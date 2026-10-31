@@ -230,15 +230,15 @@ cached_assignment_and_later_mutations_own_independent_generators() {
     Grid target(2);
     target.add_congruence((A %= 1) / 2);
     target.add_congruence(Congruence(5 * B == 3));
-    static_cast<void>(target.minimized_congruences());
-    static_cast<void>(target.minimized_grid_generators());
+    (void) target.minimized_congruences();
+    (void) target.minimized_grid_generators();
     target = recycled(6, representation);
     if (!same_grid(target, expected)) {
       return false;
     }
     const Grid saved(target);
-    static_cast<void>(target.minimized_congruences());
-    static_cast<void>(target.minimized_grid_generators());
+    (void) target.minimized_congruences();
+    (void) target.minimized_grid_generators();
     target.affine_image(D, 3 * D + 1, 3);
     target.unconstrain(C);
     Grid changed(4);

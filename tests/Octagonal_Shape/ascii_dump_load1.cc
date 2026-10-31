@@ -59,7 +59,7 @@ struct Octagonal_Shape_Status_Test_Access {
       if (!expected)
         expected_diagnostic = message;
 #else
-      static_cast<void>(message);
+      (void) message;
 #endif // !defined(PPL_NDEBUG)
       if (actual != expected || diagnostic.str() != expected_diagnostic) {
         nout << "conjunction=" << conjunction << " expected=" << expected
@@ -504,7 +504,7 @@ shape_with_record_status(unsigned state, int coordinate) {
     value.add_constraint(Variable(0) == coordinate);
     value.add_constraint(Variable(1) == 0);
     if (state == 2)
-      static_cast<void>(value.is_empty());
+      (void) value.is_empty();
   }
   return value;
 }
@@ -530,7 +530,7 @@ octagonal_status_records_reject_each_missing_or_malformed_required_word() {
       expected.add_constraint(A >= -2);
       expected.add_constraint(A <= 3);
       expected.add_constraint(B == 1);
-      static_cast<void>(source.minimized_constraints());
+      (void) source.minimized_constraints();
     }
     std::ostringstream output;
     source.ascii_dump(output);
@@ -751,7 +751,7 @@ octagonal_matching_dimension_records_roundtrip() {
           expected.add_constraint(B == 0);
         }
         if (scenario == 3)
-          static_cast<void>(original.is_empty());
+          (void) original.is_empty();
       }
       const std::string complete = in_memory_record(original);
       TOctagonal_Shape loaded;

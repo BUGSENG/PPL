@@ -440,7 +440,7 @@ PPL::Polyhedron::expand_space_dimension(Variable var, dimension_type m) {
     // Each relevant constraint results in `m' new constraints.
     for (dimension_type dst_d = old_dim; dst_d < old_dim+m; ++dst_d) {
       Constraint new_c = c_template;
-      add_mul_assign(new_c.expr, coeff, Variable(dst_d));
+      (void) add_mul_assign(new_c.expr, coeff, Variable(dst_d));
       new_c.sign_normalize();
       PPL_ASSERT(new_c.OK());
       new_constraints.insert(new_c, Recycle_Input());

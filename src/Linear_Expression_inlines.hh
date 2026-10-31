@@ -757,7 +757,7 @@ Linear_Expression
   tmp.set_inhomogeneous_term(e.inhomogeneous_term());
   for (typename LE_Adapter::const_iterator i = e.begin(),
          i_end = e.end(); i != i_end; ++i) {
-    add_mul_assign(tmp, *i, i.variable());
+    (void) add_mul_assign(tmp, *i, i.variable());
   }
   using std::swap;
   swap(impl, tmp.impl);
@@ -777,7 +777,7 @@ Linear_Expression
   tmp.set_inhomogeneous_term(e.inhomogeneous_term());
   for (typename LE_Adapter::const_iterator i = e.begin(),
          i_end = e.end(); i != i_end; ++i) {
-    add_mul_assign(tmp, *i, i.variable());
+    (void) add_mul_assign(tmp, *i, i.variable());
   }
   using std::swap;
   swap(impl, tmp.impl);
@@ -804,7 +804,7 @@ Linear_Expression
     i_end = e.end();
   }
   for (itr_t i = e.begin(); i != i_end; ++i) {
-    add_mul_assign(tmp, *i, i.variable());
+    (void) add_mul_assign(tmp, *i, i.variable());
   }
   using std::swap;
   swap(impl, tmp.impl);
@@ -832,7 +832,7 @@ Linear_Expression
     i_end = e.end();
   }
   for (itr_t i = e.begin(); i != i_end; ++i) {
-    add_mul_assign(tmp, *i, i.variable());
+    (void) add_mul_assign(tmp, *i, i.variable());
   }
   using std::swap;
   swap(impl, tmp.impl);

@@ -57,7 +57,7 @@ template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
   // The left operands occur only in debug checks in this classifier.
-  static_cast<void>(left);
+  (void) left;
   for (unsigned i = 0; i < Left_Count; ++i) {
     PPL_ASSERT(!is_plus_infinity(*left[i]));
     PPL_ASSERT(!is_minus_infinity(*left[i]));

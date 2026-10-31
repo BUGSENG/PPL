@@ -213,17 +213,17 @@ native_empty_case() {
 #if PPL_SUPPORTED_FLOAT
 #define RUN_FLOAT(helper, ok) ok = helper<float>() && ok
 #else // !PPL_SUPPORTED_FLOAT
-#define RUN_FLOAT(helper, ok) static_cast<void>(ok)
+#define RUN_FLOAT(helper, ok) (void)(ok)
 #endif // !PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
 #define RUN_DOUBLE(helper, ok) ok = helper<double>() && ok
 #else // !PPL_SUPPORTED_DOUBLE
-#define RUN_DOUBLE(helper, ok) static_cast<void>(ok)
+#define RUN_DOUBLE(helper, ok) (void)(ok)
 #endif // !PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
 #define RUN_LONG_DOUBLE(helper, ok) ok = helper<long double>() && ok
 #else // !PPL_SUPPORTED_LONG_DOUBLE
-#define RUN_LONG_DOUBLE(helper, ok) static_cast<void>(ok)
+#define RUN_LONG_DOUBLE(helper, ok) (void)(ok)
 #endif // !PPL_SUPPORTED_LONG_DOUBLE
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
        // PPL_SUPPORTED_LONG_DOUBLE

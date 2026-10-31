@@ -120,8 +120,8 @@ lattice_source() {
   const Variable A(0);
   Grid source(2);
   source.add_congruence((ambient(2 * A) %= 1) / 4);
-  static_cast<void>(source.minimized_congruences());
-  static_cast<void>(source.minimized_grid_generators());
+  (void) source.minimized_congruences();
+  (void) source.minimized_grid_generators();
   return source;
 }
 

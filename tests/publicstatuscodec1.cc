@@ -63,8 +63,8 @@ closed_hull(std::initializer_list<std::pair<int, int>> vertices) {
 template <typename Domain>
 void
 cache_both_systems(Domain& source) {
-  static_cast<void>(source.minimized_constraints());
-  static_cast<void>(source.minimized_generators());
+  (void) source.minimized_constraints();
+  (void) source.minimized_generators();
 }
 
 // Parsing is limited to the complete valid public dump's fixed status prefix.
@@ -317,8 +317,8 @@ grid_affine_and_lattice_cache_histories_reject_bad_status_words() {
     Grid source(3);
     source.add_congruence((ambient(2 * A, 3) %= 1) / 4);
     source.add_congruence((ambient(3 * B, 3) %= -1) / 9);
-    static_cast<void>(source.minimized_congruences());
-    static_cast<void>(source.minimized_grid_generators());
+    (void) source.minimized_congruences();
+    (void) source.minimized_grid_generators();
     Grid_Generator_System generators(dimension_type(3));
     generators.insert(grid_point(ambient(3 * A - 2 * B, 3), 6));
     generators.insert(parameter(ambient(2 * A, 3), 1));
@@ -335,8 +335,8 @@ grid_affine_and_lattice_cache_histories_reject_bad_status_words() {
     initial.insert(parameter(ambient(2 * A, 2), 1));
     initial.insert(grid_line(ambient(B, 2)));
     Grid source(initial);
-    static_cast<void>(source.minimized_congruences());
-    static_cast<void>(source.minimized_grid_generators());
+    (void) source.minimized_congruences();
+    (void) source.minimized_grid_generators();
     source.add_congruence((ambient(A, 2) %= 0) / 4);
     Grid_Generator_System generators(dimension_type(2));
     generators.insert(grid_point(ambient(0 * A, 2)));
@@ -350,8 +350,8 @@ grid_affine_and_lattice_cache_histories_reject_bad_status_words() {
   Grid source(2);
   source.add_congruence((ambient(A, 2) %= 0) / 4);
   source.add_constraint(ambient(2 * B, 2) == 1);
-  static_cast<void>(source.minimized_congruences());
-  static_cast<void>(source.minimized_grid_generators());
+  (void) source.minimized_congruences();
+  (void) source.minimized_grid_generators();
   source.add_grid_generator(parameter(ambient(2 * A, 2), 1));
   Grid_Generator_System generators(dimension_type(2));
   generators.insert(grid_point(ambient(B, 2), 2));

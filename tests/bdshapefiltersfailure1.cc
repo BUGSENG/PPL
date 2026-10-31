@@ -253,7 +253,7 @@ callback_resource_failures() {
       return false;
     }
   }
-  static_cast<void>(failed);
+  (void) failed;
   return completed && BD_Shape_Filters_Oracle::equal(
                         3, entry, BD_Shape_Filters_Oracle::observe(cold));
 }

@@ -229,12 +229,12 @@ semantic_models() {
     for (unsigned history = 0; history != 3; ++history) {
       B actual = shape(2, current[k]), old = shape(2, previous[k]);
       if (history == 1) {
-        static_cast<void>(actual.constraints());
-        static_cast<void>(old.minimized_constraints());
+        (void) actual.constraints();
+        (void) old.minimized_constraints();
       }
       if (history == 2) {
         old.add_constraint(Variable(0) + Variable(1) <= 2);
-        static_cast<void>(old.affine_dimension());
+        (void) old.affine_dimension();
       }
       if (history == 1) {
         actual.widening_assign(old);

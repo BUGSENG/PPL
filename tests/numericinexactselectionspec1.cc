@@ -134,7 +134,7 @@ related_case() {
     reset_caught = true;
   }
   try {
-    static_cast<void>(maybe_check_fpu_inexact<T>());
+    (void) maybe_check_fpu_inexact<T>();
   } catch (const std::logic_error&) {
     query_caught = true;
   }

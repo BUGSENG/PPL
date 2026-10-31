@@ -55,8 +55,8 @@ delayed_copy_failure() {
   for (unsigned method : {0U, 1U, 2U}) {
     B actual = shape(1, {{{1}, 0, 1}, {{-1}, 2, 1}});
     const B old = shape(1, {{{1}, 0, 1}, {{-1}, 1, 1}});
-    static_cast<void>(actual.affine_dimension());
-    static_cast<void>(old.affine_dimension());
+    (void) actual.affine_dimension();
+    (void) old.affine_dimension();
     unsigned tokens = 2;
     bool caught = false;
     {

@@ -1249,7 +1249,7 @@ PIP_Tree_Node
   Variables_Set::const_iterator j = parameters.begin();
   if (!parameters.empty()) {
     // Needed to avoid reallocations in expr when iterating upward.
-    add_mul_assign(expr, 0, Variable(*(parameters.rbegin())));
+    (void) add_mul_assign(expr, 0, Variable(*(parameters.rbegin())));
     // The number of increments of j plus one.
     dimension_type j_index = 1;
     Row::const_iterator i = row.begin();
@@ -1264,7 +1264,7 @@ PIP_Tree_Node
       std::advance(j, i.index() - j_index);
       j_index = i.index();
       WEIGHT_ADD(74);
-      add_mul_assign(expr, *i, Variable(*j));
+      (void) add_mul_assign(expr, *i, Variable(*j));
     }
   }
   // Add the parameter constraint.
@@ -3617,7 +3617,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
       }
       if (!parameters.empty()) {
         // To avoid reallocations of expr.
-        add_mul_assign(expr, 0, Variable(*(parameters.rbegin())));
+        (void) add_mul_assign(expr, 0, Variable(*(parameters.rbegin())));
         Variables_Set::const_iterator p_j = parameters.begin();
         dimension_type last_index = 1;
         WEIGHT_BEGIN();
@@ -3631,7 +3631,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
             PPL_ASSERT(last_index <= j.index());
             std::advance(p_j, j.index() - last_index);
             last_index = j.index();
-            add_mul_assign(expr, coeff, Variable(*p_j));
+            (void) add_mul_assign(expr, coeff, Variable(*p_j));
           }
         }
       }
@@ -4122,8 +4122,8 @@ PIP_Solution_Node
       }
       norm_coeff = coeff / denom;
       if (norm_coeff != 0) {
-        add_mul_assign(sol_i, norm_coeff,
-                      Variable(all_param_names[j.index() - 1]));
+        (void) add_mul_assign(sol_i, norm_coeff,
+                              Variable(all_param_names[j.index() - 1]));
       }
     }
     norm_coeff = row.get(0) / denom;

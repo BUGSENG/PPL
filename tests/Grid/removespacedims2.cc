@@ -318,7 +318,7 @@ minimized_fractional_singleton_suffix() {
   ggs.insert(grid_point(15*A - 10*B + 6*C - 5*D, 30));
   Grid actual(ggs);
   const Grid saved(actual);
-  static_cast<void>(actual.minimized_grid_generators());
+  (void) actual.minimized_grid_generators();
   actual.remove_higher_space_dimensions(2);
 
   Grid expected(2);
@@ -351,7 +351,7 @@ minimized_dependent_suffix() {
   ggs.insert(parameter(2*A + 4*D));
   Grid actual(ggs);
   const Grid saved(actual);
-  static_cast<void>(actual.minimized_grid_generators());
+  (void) actual.minimized_grid_generators();
   actual.remove_higher_space_dimensions(2);
 
   Grid expected(2);
@@ -387,7 +387,7 @@ independent_suffix_directions_then_zero_extension() {
   ggs.insert(grid_line(D));
   Grid actual(ggs);
   const Grid saved(actual);
-  static_cast<void>(actual.minimized_grid_generators());
+  (void) actual.minimized_grid_generators();
   actual.remove_higher_space_dimensions(2);
 
   Grid projected(2);

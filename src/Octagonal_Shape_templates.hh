@@ -102,8 +102,8 @@ exact_half_assign(Checked_Number<Raw, Policy>& to,
 template <typename T>
 Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
                                     const Complexity_Class complexity)
-  : matrix((static_cast<void>(checked_space_dimension(
-              ph.space_dimension(), "Octagonal_Shape(ph)")), 0)),
+  : matrix(((void) checked_space_dimension(
+              ph.space_dimension(), "Octagonal_Shape(ph)"), 0)),
     space_dim(0), status() {
   const dimension_type num_dimensions = ph.space_dimension();
 

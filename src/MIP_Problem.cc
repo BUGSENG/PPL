@@ -1819,7 +1819,7 @@ PPL::MIP_Problem::compute_generator() const {
   // Finally, build the generator.
   Linear_Expression expr;
   for (dimension_type i = external_space_dim; i-- > 0; ) {
-    add_mul_assign(expr, numer[i], Variable(i));
+    (void) add_mul_assign(expr, numer[i], Variable(i));
   }
 
   MIP_Problem& x = const_cast<MIP_Problem&>(*this);

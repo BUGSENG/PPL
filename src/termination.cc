@@ -195,8 +195,8 @@ fill_constraint_systems_MS(const Constraint_System& cs,
           j_end = c_i.expression().end(); j != j_end; ++j) {
       Coefficient_traits::const_reference a_i_j = *j;
       const Variable v = j.variable();
-      add_mul_assign(y_les[v.id()], a_i_j, v_y);
-      add_mul_assign(z_les[v.id()], a_i_j, v_z);
+      (void) add_mul_assign(y_les[v.id()], a_i_j, v_y);
+      (void) add_mul_assign(z_les[v.id()], a_i_j, v_z);
     }
   }
   z_le += Variable(z);
@@ -386,15 +386,15 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
       Coefficient_traits::const_reference A_ij_B = *j;
       const Variable v = j.variable();
       // (u1 - u2) A_B, in the context of j-th constraint.
-      add_mul_assign(les_eq[v.id()], A_ij_B, u1_i);
+      (void) add_mul_assign(les_eq[v.id()], A_ij_B, u1_i);
       sub_mul_assign(les_eq[v.id()], A_ij_B, u2_i);
       // u2 A_B, in the context of (j+n)-th constraint.
-      add_mul_assign(les_eq[v.id() + n], A_ij_B, u2_i);
+      (void) add_mul_assign(les_eq[v.id() + n], A_ij_B, u2_i);
     }
     Coefficient_traits::const_reference b_B = e_i.inhomogeneous_term();
     if (b_B != 0) {
       // u2 b_B, in the context of the strict inequality constraint.
-      add_mul_assign(le_out, b_B, u2_i);
+      (void) add_mul_assign(le_out, b_B, u2_i);
     }
   }
 
@@ -413,18 +413,18 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
       // - u3 A_C, in the context of the j-th constraint.
       sub_mul_assign(les_eq[v.id() - n], A_ij_C, u3_i);
       // u3 A_C, in the context of the (j+n)-th constraint.
-      add_mul_assign(les_eq[v.id()], A_ij_C, u3_i);
+      (void) add_mul_assign(les_eq[v.id()], A_ij_C, u3_i);
     }
     for (Constraint::expr_type::const_iterator j = e_i.begin(),
            j_end = e_i.lower_bound(Variable(n)); j != j_end; ++j) {
       Coefficient_traits::const_reference Ap_ij_C = *j;
       // u3 Ap_C, in the context of the (j+n)-th constraint.
-      add_mul_assign(les_eq[j.variable().id() + n], Ap_ij_C, u3_i);
+      (void) add_mul_assign(les_eq[j.variable().id() + n], Ap_ij_C, u3_i);
     }
     Coefficient_traits::const_reference b_C = e_i.inhomogeneous_term();
     if (b_C != 0) {
       // u3 b_C, in the context of the strict inequality constraint.
-      add_mul_assign(le_out, b_C, u3_i);
+      (void) add_mul_assign(le_out, b_C, u3_i);
     }
   }
 
@@ -464,9 +464,9 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
       Coefficient_traits::const_reference Ap_ij = *j;
       const Variable v = j.variable();
       // lambda_1 A'
-      add_mul_assign(les_eq[v.id()], Ap_ij, lambda1_i);
+      (void) add_mul_assign(les_eq[v.id()], Ap_ij, lambda1_i);
       // lambda_2 A'
-      add_mul_assign(les_eq[v.id()+n+n], Ap_ij, lambda2_i);
+      (void) add_mul_assign(les_eq[v.id()+n+n], Ap_ij, lambda2_i);
     }
     for (Constraint::expr_type::const_iterator
            j = e_i.lower_bound(Variable(n)),
@@ -474,15 +474,15 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
       Coefficient_traits::const_reference A_ij = *j;
       const Variable v = j.variable();
       // (lambda_1 - lambda_2) A
-      add_mul_assign(les_eq[v.id()], A_ij, lambda1_i);
+      (void) add_mul_assign(les_eq[v.id()], A_ij, lambda1_i);
       sub_mul_assign(les_eq[v.id()], A_ij, lambda2_i);
       // lambda_2 A
-      add_mul_assign(les_eq[v.id()+n], A_ij, lambda2_i);
+      (void) add_mul_assign(les_eq[v.id()+n], A_ij, lambda2_i);
     }
     Coefficient_traits::const_reference b = e_i.inhomogeneous_term();
     if (b != 0) {
       // lambda2 b
-      add_mul_assign(le_out, b, lambda2_i);
+      (void) add_mul_assign(le_out, b, lambda2_i);
     }
   }
 

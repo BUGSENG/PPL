@@ -131,7 +131,7 @@ C_Polyhedron::C_Polyhedron(const C_Polyhedron& y, Complexity_Class)
 
 inline C_Polyhedron&
 C_Polyhedron::operator=(const C_Polyhedron& y) {
-  Polyhedron::operator=(y);
+  (void) Polyhedron::operator=(y);
   return *this;
 }
 
