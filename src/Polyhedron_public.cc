@@ -1583,11 +1583,34 @@ PPL::Polyhedron::add_recycled_constraints(Constraint_System& cs) {
   PPL_ASSERT_HEAVY(OK());
 }
 
+/*! Intersects with the supplied constraints, preserving const input.
+    @satisfies PPL-SPEC-001338
+*/
 void
 PPL::Polyhedron::add_constraints(const Constraint_System& cs) {
-  // TODO: this is just an executable specification.
-  Constraint_System cs_copy = cs;
-  add_recycled_constraints(cs_copy);
+  if (space_dim == 0 || cs.topology() != topology()
+      || cs.space_dimension() != space_dim) {
+    Constraint_System copy = cs;
+    add_recycled_constraints(copy);
+    return;
+  }
+  if (cs.has_no_rows() || marked_empty()) {
+    return;
+  }
+  if (has_pending_generators()) {
+    process_pending_generators();
+  } else if (!constraints_are_up_to_date()) {
+    update_constraints();
+  }
+  if (can_have_something_pending()) {
+    con_sys.insert_pending(cs);
+    set_constraints_pending();
+  } else {
+    con_sys.insert(cs);
+    clear_constraints_minimized();
+    clear_generators_up_to_date();
+  }
+  PPL_ASSERT_HEAVY(OK());
 }
 
 void

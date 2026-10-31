@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
 
 namespace {
 
@@ -90,9 +91,119 @@ add_nnc_bounds_to_larger_closed_space() {
   return ok;
 }
 
+
+template <typename Poly>
+bool
+constraint_copy_histories() {
+  const Variable x(0), y(1);
+  for (unsigned history = 0; history < 5; ++history) {
+    Poly target(2);
+    if (history == 3) {
+      Generator_System initial;
+      initial.insert(point());
+      initial.insert(point(4*x));
+      initial.insert(line(y));
+      target = Poly(initial);
+    } else {
+      target.add_constraint(x >= 0);
+      target.add_constraint(x <= 4);
+      if (history == 1 || history == 2) {
+        target.minimized_generators();
+      }
+      if (history == 2) {
+        target.add_generator(point(8*x));
+      } else if (history == 4) {
+        target = Poly(2, EMPTY);
+      }
+    }
+    for (Representation r : {DENSE, SPARSE}) {
+      Poly result = target;
+      Constraint_System source(r);
+      source.insert(x >= 1);
+      source.insert(x <= 3);
+      source.insert(y >= 0);
+      std::ostringstream before, after;
+      source.ascii_dump(before);
+      result.add_constraints(source);
+      source.ascii_dump(after);
+      Poly expected(2, history == 4 ? EMPTY : UNIVERSE);
+      expected.add_constraint(x >= 1);
+      expected.add_constraint(x <= 3);
+      expected.add_constraint(y >= 0);
+      if (!result.OK() || result != expected || before.str() != after.str()) {
+        return false;
+      }
+      // A borrowed receiver description must be captured before appending.
+      const Poly saved = result;
+      result.add_constraints(result.constraints());
+      if (!result.OK() || result != saved) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! Checks exact conjunction independently of cache history and storage.
+    @verifies PPL-SPEC-001338 Checks pending generators, stale/current
+    constraints, empty receivers, const input and borrowed-system insertion.
+*/
+bool
+constraint_system_copy_across_cache_histories() {
+  return constraint_copy_histories<C_Polyhedron>() &&
+         constraint_copy_histories<NNC_Polyhedron>();
+}
+
+/*! Checks the unchanged adaptation and strict-topology paths.
+    @verifies PPL-SPEC-001338 Checks NNC strictness, dimension padding, empty
+    systems and zero-dimensional conjunction.
+*/
+bool
+constraint_system_copy_topology_and_empty_paths() {
+  const Variable x(0), y(1);
+  NNC_Polyhedron open(2);
+  Constraint_System strict;
+  strict.insert(x > 1);
+  strict.insert(y < 3);
+  open.add_constraints(strict);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(x > 1);
+  expected.add_constraint(y < 3);
+  if (open != expected) {
+    return false;
+  }
+  C_Polyhedron closed(2);
+  try {
+    closed.add_constraints(strict);
+    return false;
+  } catch (const std::invalid_argument&) {
+  }
+  Constraint_System lower;
+  lower.insert(x >= 2);
+  closed.add_constraints(lower);
+  C_Polyhedron expected_closed(2);
+  expected_closed.add_constraint(x >= 2);
+  if (closed != expected_closed) {
+    return false;
+  }
+  Constraint_System empty;
+  empty.set_space_dimension(2);
+  closed.add_constraints(empty);
+  if (closed != expected_closed) {
+    return false;
+  }
+  Constraint_System false_constant;
+  false_constant.insert(Linear_Expression(1) == 0);
+  C_Polyhedron zero(0);
+  zero.add_constraints(false_constant);
+  return zero.is_empty() && zero.space_dimension() == 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(add_lower_dimensional_nnc_equality_to_closed_cone);
   DO_TEST(add_nnc_bounds_to_larger_closed_space);
+DO_TEST(constraint_system_copy_across_cache_histories);
+DO_TEST(constraint_system_copy_topology_and_empty_paths);
 END_MAIN
