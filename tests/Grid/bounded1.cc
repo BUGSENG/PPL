@@ -480,6 +480,67 @@ lazy_affine_singletons_are_bounded() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-001249 */
+bool
+boundedness_uses_independent_equalities_and_survives_cache_changes() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    for (dimension_type selected : {0U, 1U, 2U}) {
+      for (bool periodic : {false, true}) {
+        for (bool minimized : {false, true}) {
+          Congruence_System rows(3, rep);
+          for (dimension_type i = 0; i < 3; ++i) {
+            if (i != selected) {
+              rows.insert(2*Variable(i) == i+1);
+            }
+          }
+          if (periodic) {
+            rows.insert((2*Variable(selected) %= selected+1) / 3);
+          }
+          Grid grid(rows, Recycle_Input());
+          if (minimized) {
+            (void) grid.minimized_congruences();
+          }
+          if (grid.is_bounded() || grid.is_bounded() || !grid.OK()) {
+            return false;
+          }
+          const Grid from_generators(grid.grid_generators());
+          if (grid != from_generators || grid.is_bounded()) {
+            return false;
+          }
+          // Fix the remaining free or periodic coordinate, then contradict it.
+          grid.add_constraint(2*Variable(selected) == selected+1);
+          if (!grid.is_bounded() || !grid.is_bounded() || !grid.OK()) {
+            return false;
+          }
+          grid.add_constraint(2*Variable(selected) == selected+2);
+          if (!grid.is_bounded() || !grid.is_empty() || !grid.OK()) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001249 */
+bool
+redundant_equalities_do_not_fix_free_coordinates() {
+  const Variable x(0), y(1);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Congruence_System rows(3, rep);
+    rows.insert(x-y == 0);
+    rows.insert(2*x-2*y == 0);
+    rows.insert(3*x-3*y == 0);
+    Grid grid(rows, Recycle_Input());
+    if (grid.is_bounded() || !grid.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -501,4 +562,6 @@ BEGIN_MAIN
   DO_TEST(inconsistent_affine_equalities_are_bounded_before_empty_cache_update);
   DO_TEST(compatible_residue_intersections_remain_unbounded);
   DO_TEST(lazy_affine_singletons_are_bounded);
+  DO_TEST(boundedness_uses_independent_equalities_and_survives_cache_changes);
+  DO_TEST(redundant_equalities_do_not_fix_free_coordinates);
 END_MAIN

@@ -842,12 +842,23 @@ PPL::Grid::is_universe() const {
 bool
 PPL::Grid::is_bounded() const {
   // A zero-dimensional or empty grid is bounded.
-  if (space_dim == 0
-      || marked_empty()
-      || (!generators_are_up_to_date() && !update_generators())) {
+  if (space_dim == 0 || marked_empty()) {
     return true;
   }
-  // TODO: Consider using con_sys when gen_sys is out of date.
+  if (!generators_are_up_to_date()) {
+    (void) minimized_congruences();
+    if (marked_empty()) {
+      return true;
+    }
+    // A nonempty grid is bounded exactly when all coordinates are fixed
+    // by independent equalities in the triangular congruence system.
+    for (dimension_type dim = space_dim; dim > 0; --dim) {
+      if (dim_kinds[dim] != EQUALITY) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   if (gen_sys.num_rows() > 1) {
     // Check if all generators are the same point.
