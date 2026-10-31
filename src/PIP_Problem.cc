@@ -123,6 +123,10 @@ PPL::PIP_Problem::control_parameters_copy(const PIP_Problem& y) {
   }
 }
 
+/*! Builds and solves the context including pending parameter constraints.
+    @satisfies PPL-SPEC-001488
+    @satisfies PPL-SPEC-001489
+*/
 PPL::PIP_Problem_Status
 PPL::PIP_Problem::solve() const {
   switch (status) {
@@ -196,14 +200,13 @@ PPL::PIP_Problem::solve() const {
           }
           dimension_type i = 1;
 
-          // TODO: This loop may be optimized more, if needed.
-          // If the size of param_end is expected to be greater than the
-          // number of nonzeroes of c in most cases, then this implementation
-          // can't be optimized further.
+          // Stop before the zero suffix while retaining parameter ranks.
+          const dimension_type last_nonzero = c.representation() == SPARSE
+            ? c.expression().last_nonzero() : c_space_dim;
           // itr may still be end(), but it can still be used as hint.
           for (Variables_Set::const_iterator
                pi = param_begin; pi != param_end; ++pi, ++i) {
-            if (*pi < c_space_dim) {
+            if (*pi < last_nonzero) {
               Coefficient_traits::const_reference coeff_pi
                 = c.coefficient(Variable(*pi));
               if (coeff_pi != 0) {

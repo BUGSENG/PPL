@@ -270,10 +270,77 @@ implied_pending_parameter_rows_preserve_nonredundant_guards() {
   return check_history(History::IMPLIED_ROWS);
 }
 
+
+/*! @verifies PPL-SPEC-001488
+    @verifies PPL-SPEC-001489 */
+bool
+parameter_context_suffixes_preserve_strict_equalities_and_literal_optima() {
+  const Variable x(0), y(1), z(2), p(3), q(4), r(7);
+  Variables_Set parameters;
+  for (const auto variable : {p, q, r}) {
+    parameters.insert(variable);
+  }
+  for (auto storage : {DENSE, SPARSE}) {
+    for (bool warm : {false, true}) {
+      Constraint_System rows(storage);
+      rows.set_space_dimension(8);
+      rows.insert(x >= p);
+      rows.insert(x <= p + 1);
+      rows.insert(y == 0);
+      rows.insert(z == 0);
+      for (const auto variable : {p, q, r}) {
+        rows.insert(variable >= 0);
+        rows.insert(variable <= 3);
+      }
+      PIP_Problem problem(8, rows.begin(), rows.end(), parameters);
+      if (warm) {
+        problem.optimizing_solution();
+      }
+      Constraint_System pending(storage);
+      pending.set_space_dimension(8);
+      pending.insert(p == q);
+      pending.insert(q > 0);
+      problem.add_constraints(pending);
+      for (int pv = 0; pv <= 3; ++pv) {
+        for (int qv = 0; qv <= 3; ++qv) {
+          for (int rv = 0; rv <= 3; ++rv) {
+            PIP_Problem fixed(problem);
+            fixed.add_constraint(p == pv);
+            fixed.add_constraint(q == qv);
+            fixed.add_constraint(r == rv);
+            const bool admitted = pv == qv && qv > 0;
+            const auto status = fixed.solve();
+            if (!fixed.OK() || (status == OPTIMIZED_PIP_PROBLEM) != admitted) {
+              return false;
+            }
+            if (!admitted) {
+              if (fixed.solution() != nullptr) {
+                return false;
+              }
+              continue;
+            }
+            std::vector<Coefficient> input(8);
+            input[p.id()] = pv;
+            input[q.id()] = qv;
+            input[r.id()] = rv;
+            std::array<Coefficient, 3> answer = {{0, 0, 0}};
+            if (!tree_value(fixed.optimizing_solution(), input, answer)
+                || answer != std::array<Coefficient, 3>{{pv, 0, 0}}) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(pending_parameter_halfspaces_preserve_floor_guard_regions);
 DO_TEST(pending_opposite_parameter_context_preserves_floor_regions);
 DO_TEST(implied_pending_parameter_rows_preserve_nonredundant_guards);
+  DO_TEST(parameter_context_suffixes_preserve_strict_equalities_and_literal_optima);
 END_MAIN

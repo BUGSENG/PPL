@@ -160,13 +160,13 @@ merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
     if (inhomogeneous_term != 0) {
       itr = x_i.insert(0, inhomogeneous_term);
     }
+    // Stop before the zero suffix while retaining parameter ranks.
+    const dimension_type last_nonzero = y_i->representation() == SPARSE
+      ? y_i->expression().last_nonzero() : cs_space_dim;
     // itr may still be end() but it can still be used as a hint.
-    // TODO: This code could be optimized more (if it's expected that the
-    // size of `parameters' will be greater than the number of nonzero
-    // coefficients in y_i).
     for (dimension_type j = 1; pj != param_end; ++pj, ++j) {
       const Variable vj(*pj);
-      if (vj.space_dimension() > cs_space_dim) {
+      if (vj.id() >= last_nonzero) {
         break;
       }
       Coefficient_traits::const_reference c = y_i->coefficient(vj);

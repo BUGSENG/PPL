@@ -162,9 +162,75 @@ temporary_node_ownership_helpers() {
   return Owned_Probe::live == 0;
 }
 
+
+/*! @verifies PPL-SPEC-001489 */
+bool
+context_merging_preserves_parameter_ranks_and_zero_suffixes() {
+  using Row = PIP_Tree_Node::Row;
+  for (dimension_type n : {0, 1, 4, 8}) {
+    for (auto storage : {DENSE, SPARSE}) {
+      for (unsigned selection = 0; selection != 3; ++selection) {
+        Variables_Set parameters;
+        for (dimension_type i = 0; i < n; ++i) {
+          if (selection == 0 || (selection == 1 && i % 2 == 0)) {
+            parameters.insert(Variable(i));
+          }
+        }
+        for (unsigned pattern = 0; pattern != 5; ++pattern) {
+          std::vector<Coefficient> expected(parameters.size() + 1, 0);
+          Linear_Expression expression(storage);
+          expression.set_space_dimension(n);
+          dimension_type column = 1;
+          bool nonzero = false;
+          for (auto i = parameters.begin(); i != parameters.end(); ++i, ++column) {
+            const bool selected = pattern == 1 ? i == parameters.begin()
+              : pattern == 2 ? column == parameters.size()
+              : pattern == 3 ? column % 2 == 1 : pattern == 4;
+            if (selected) {
+              const int coefficient = nonzero ? 2 : 1;
+              expression.set_coefficient(Variable(*i), coefficient);
+              expected[column] = coefficient;
+              nonzero = true;
+            }
+          }
+          expected[0] = nonzero ? 0 : -1;
+          expression.set_inhomogeneous_term(expected[0]);
+          Constraint_System rows(storage);
+          rows.insert(expression >= 0);
+          std::ostringstream before;
+          rows.ascii_dump(before);
+          Matrix<Row> context(1, parameters.size() + 1);
+          context[0][0] = 9;
+          merge_assign(context, rows, parameters);
+          if (context.num_rows() != 2 || context[0].get(0) != 9) {
+            return false;
+          }
+          for (dimension_type j = 0; j < expected.size(); ++j) {
+            if (context[1].get(j) != expected[j]) {
+              return false;
+            }
+          }
+          std::ostringstream after;
+          rows.ascii_dump(after);
+          if (before.str() != after.str()) {
+            return false;
+          }
+          Constraint_System nothing(storage);
+          merge_assign(context, nothing, parameters);
+          if (context.num_rows() != 2) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(coherent_columns);
 DO_TEST(temporary_node_ownership_helpers);
+  DO_TEST(context_merging_preserves_parameter_ranks_and_zero_suffixes);
 END_MAIN
