@@ -107,13 +107,13 @@ using namespace Boundary_NS;
 template <typename Policy>
 class Interval_Info_Null {
 public:
-  const_bool_nodef(may_be_empty, Policy::may_be_empty);
-  const_bool_nodef(may_contain_infinity, Policy::may_contain_infinity);
-  const_bool_nodef(check_inexact, Policy::check_inexact);
-  const_bool_nodef(store_special, false);
-  const_bool_nodef(store_open, false);
-  const_bool_nodef(cache_empty, false);
-  const_bool_nodef(cache_singleton, false);
+  static constexpr bool may_be_empty = Policy::may_be_empty;
+  static constexpr bool may_contain_infinity = Policy::may_contain_infinity;
+  static constexpr bool check_inexact = Policy::check_inexact;
+  static constexpr bool store_special = false;
+  static constexpr bool store_open = false;
+  static constexpr bool cache_empty = false;
+  static constexpr bool cache_singleton = false;
   /*! @satisfies PPL-SPEC-000663 Constructs a stateless metadata owner. */
   Interval_Info_Null() {
   }
@@ -156,7 +156,7 @@ public:
 template <typename Policy>
 class Interval_Info_Null_Open : public Interval_Info_Null<Policy> {
 public:
-  const_bool_nodef(store_open, true);
+  static constexpr bool store_open = true;
   /*! @satisfies PPL-SPEC-000664 Stores the supplied shared openness Boolean. */
   Interval_Info_Null_Open(bool o)
     : open(o) {
@@ -188,13 +188,13 @@ private:
 template <typename T, typename Policy>
 class Interval_Info_Bitset {
 public:
-  const_bool_nodef(may_be_empty, Policy::may_be_empty);
-  const_bool_nodef(may_contain_infinity, Policy::may_contain_infinity);
-  const_bool_nodef(check_inexact, Policy::check_inexact);
-  const_bool_nodef(store_special, Policy::store_special);
-  const_bool_nodef(store_open, Policy::store_open);
-  const_bool_nodef(cache_empty, Policy::cache_empty);
-  const_bool_nodef(cache_singleton, Policy::cache_singleton);
+  static constexpr bool may_be_empty = Policy::may_be_empty;
+  static constexpr bool may_contain_infinity = Policy::may_contain_infinity;
+  static constexpr bool check_inexact = Policy::check_inexact;
+  static constexpr bool store_special = Policy::store_special;
+  static constexpr bool store_open = Policy::store_open;
+  static constexpr bool cache_empty = Policy::cache_empty;
+  static constexpr bool cache_singleton = Policy::cache_singleton;
   const_int_nodef(lower_special_bit, Policy::next_bit);
   const_int_nodef(lower_open_bit, lower_special_bit + (store_special ? 1 : 0));
   const_int_nodef(upper_special_bit, lower_open_bit + (store_open ? 1 : 0));

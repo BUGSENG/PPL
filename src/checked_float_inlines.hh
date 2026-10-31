@@ -865,8 +865,8 @@ rem_float(Type& to, const Type x, const Type y, Rounding_Dir) {
 }
 
 struct Float_2exp {
-  const_bool_nodef(has_nan, false);
-  const_bool_nodef(has_infinity, false);
+  static constexpr bool has_nan = false;
+  static constexpr bool has_infinity = false;
 };
 
 /*! @satisfies PPL-SPEC-000504 Adds an exactly represented native power of two. */

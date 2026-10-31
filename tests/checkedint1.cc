@@ -2974,7 +2974,7 @@ bool minimum_right_lcm() {
 }
 
 struct Infinity_Only_Policy : Extended_Number_Policy {
-  const_bool_nodef(has_nan, false);
+  static constexpr bool has_nan = false;
 };
 
 template <typename P>

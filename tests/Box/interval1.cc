@@ -36,16 +36,16 @@ template <typename F>
 struct My_Interval {
 
   struct Floating_Point_Real_Interval_Info_Policy {
-    const_bool_nodef(store_special, false);
-    const_bool_nodef(store_open, true);
-    const_bool_nodef(cache_empty, true);
-    const_bool_nodef(cache_singleton, true);
-    const_bool_nodef(cache_normalized, false);
+    static constexpr bool store_special = false;
+    static constexpr bool store_open = true;
+    static constexpr bool cache_empty = true;
+    static constexpr bool cache_singleton = true;
+    static constexpr bool cache_normalized = false;
     const_int_nodef(next_bit, 0);
-    const_bool_nodef(may_be_empty, false);
-    const_bool_nodef(may_contain_infinity, false);
-    const_bool_nodef(check_empty_result, false);
-    const_bool_nodef(check_inexact, false);
+    static constexpr bool may_be_empty = false;
+    static constexpr bool may_contain_infinity = false;
+    static constexpr bool check_empty_result = false;
+    static constexpr bool check_inexact = false;
   };
 
   typedef Interval_Info_Bitset<unsigned int,
@@ -280,7 +280,7 @@ existential_disequality_requires_nonempty_witness_set() {
 }
 
 struct Closed_Rational_Interval_Info_Policy : Rational_Interval_Info_Policy {
-  const_bool_nodef(store_open, false);
+  static constexpr bool store_open = false;
 };
 
 typedef Interval_Info_Bitset<unsigned int,

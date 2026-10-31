@@ -30,7 +30,7 @@ namespace {
 // features. Retain the ordinary real policy's exclusion of actual infinities.
 struct Empty_Closed_Real_Info_Policy
   : Floating_Real_Open_Interval_Info_Policy {
-  const_bool_nodef(store_open, false);
+  static constexpr bool store_open = false;
 };
 
 typedef Interval_Info_Bitset<unsigned int, Empty_Closed_Real_Info_Policy>

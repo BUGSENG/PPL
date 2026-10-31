@@ -29,20 +29,6 @@ namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  Declares a per-class constant of type <CODE>bool</CODE>, called \p name
-  and with value \p value.
-
-  \ingroup PPL_CXX_interface
-  Differently from static constants, \p name needs not (and cannot) be
-  defined (for static constants, the need for a further definition is
-  mandated by Section 9.4.2/4 of the C++ standard).
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-#define const_bool_nodef(name, value)           \
-  enum const_bool_value_ ## name { PPL_U(name) = (value) }
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
   Declares a per-class constant of type <CODE>int</CODE>, called \p name
   and with value \p value.
 
@@ -99,9 +85,7 @@ namespace Parma_Polyhedra_Library {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <bool b>
 struct Bool {
-  enum const_bool_value {
-    value = b
-  };
+  static constexpr bool value = b;
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -165,7 +149,7 @@ struct Is_Same<T, T> : public True {
   template <typename T> struct D : public B<T>;
   \endcode
   Of course, we cannot test if, for some type variable <CODE>U</CODE>, we have
-  <CODE>Is_Same_Or_Derived&lt;B&lt;U&gt;, Type&gt;:: const_bool_value:: value == true</CODE>.
+  <CODE>Is_Same_Or_Derived&lt;B&lt;U&gt;, Type&gt;::value == true</CODE>.
   But we can do as follows:
   \code
   struct B_Base {
@@ -174,7 +158,7 @@ struct Is_Same<T, T> : public True {
   template <typename T> struct B : public B_Base;
   \endcode
   This enables us to inquire
-  <CODE>Is_Same_Or_Derived&lt;B_Base, Type&gt;:: const_bool_value:: value</CODE>.
+  <CODE>Is_Same_Or_Derived&lt;B_Base, Type&gt;::value</CODE>.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Base, typename Derived>
@@ -202,16 +186,15 @@ struct Is_Same_Or_Derived {
                 "architecture with sizeof(char) == sizeof(double)"
                 " (!?)");
 
-  enum const_bool_value {
-    /*!
-      Assuming <CODE>sizeof(char) != sizeof(double)</CODE>, the C++
-      overload resolution mechanism guarantees that <CODE>value</CODE>
-      evaluates to <CODE>true</CODE> if and only if <CODE>Base</CODE>
-      is the same type as <CODE>Derived</CODE> or <CODE>Derived</CODE>
-      is a class derived from <CODE>Base</CODE>.
-    */
-    value = (sizeof(func(derived_object())) == sizeof(char))
-  };
+  /*!
+    Assuming <CODE>sizeof(char) != sizeof(double)</CODE>, the C++
+    overload resolution mechanism guarantees that <CODE>value</CODE>
+    evaluates to <CODE>true</CODE> if and only if <CODE>Base</CODE>
+    is the same type as <CODE>Derived</CODE> or <CODE>Derived</CODE>
+    is a class derived from <CODE>Base</CODE>.
+  */
+  static constexpr bool value
+    = (sizeof(func(derived_object())) == sizeof(char));
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

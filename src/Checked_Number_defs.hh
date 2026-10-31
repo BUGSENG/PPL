@@ -37,22 +37,22 @@ namespace Parma_Polyhedra_Library {
 /*! @satisfies PPL-SPEC-000554 Supplies extended-value capabilities and
     NaN-class result handling without implicit conversion permission. */
 struct Extended_Number_Policy {
-  const_bool_nodef(check_overflow, true);
-  const_bool_nodef(check_inf_add_inf, false);
-  const_bool_nodef(check_inf_sub_inf, false);
-  const_bool_nodef(check_inf_mul_zero, false);
-  const_bool_nodef(check_div_zero, false);
-  const_bool_nodef(check_inf_div_inf, false);
-  const_bool_nodef(check_inf_mod, false);
-  const_bool_nodef(check_sqrt_neg, false);
-  const_bool_nodef(has_nan, true);
-  const_bool_nodef(has_infinity, true);
+  static constexpr bool check_overflow = true;
+  static constexpr bool check_inf_add_inf = false;
+  static constexpr bool check_inf_sub_inf = false;
+  static constexpr bool check_inf_mul_zero = false;
+  static constexpr bool check_div_zero = false;
+  static constexpr bool check_inf_div_inf = false;
+  static constexpr bool check_inf_mod = false;
+  static constexpr bool check_sqrt_neg = false;
+  static constexpr bool has_nan = true;
+  static constexpr bool has_infinity = true;
 
   // `convertible' is intentionally not defined: the compile time
   // error on conversions is the expected behavior.
 
-  const_bool_nodef(check_fpu_inexact, true);
-  const_bool_nodef(check_fpu_nan_result, true);
+  static constexpr bool check_fpu_inexact = true;
+  static constexpr bool check_fpu_nan_result = true;
 
   // ROUND_DEFAULT_CONSTRUCTOR is intentionally not defined.
   // ROUND_DEFAULT_OPERATOR is intentionally not defined.
@@ -73,19 +73,19 @@ struct Extended_Number_Policy {
     operations without defaults or automatic result handling. */
 template <typename T>
 struct Check_Overflow_Policy {
-  const_bool_nodef(check_overflow, true);
-  const_bool_nodef(check_inf_add_inf, false);
-  const_bool_nodef(check_inf_sub_inf, false);
-  const_bool_nodef(check_inf_mul_zero, false);
-  const_bool_nodef(check_div_zero, false);
-  const_bool_nodef(check_inf_div_inf, false);
-  const_bool_nodef(check_inf_mod, false);
-  const_bool_nodef(check_sqrt_neg, false);
-  const_bool_nodef(has_nan, std::numeric_limits<T>::has_quiet_NaN);
-  const_bool_nodef(has_infinity, std::numeric_limits<T>::has_infinity);
-  const_bool_nodef(convertible, true);
-  const_bool_nodef(check_fpu_inexact, true);
-  const_bool_nodef(check_fpu_nan_result, true);
+  static constexpr bool check_overflow = true;
+  static constexpr bool check_inf_add_inf = false;
+  static constexpr bool check_inf_sub_inf = false;
+  static constexpr bool check_inf_mul_zero = false;
+  static constexpr bool check_div_zero = false;
+  static constexpr bool check_inf_div_inf = false;
+  static constexpr bool check_inf_mod = false;
+  static constexpr bool check_sqrt_neg = false;
+  static constexpr bool has_nan = std::numeric_limits<T>::has_quiet_NaN;
+  static constexpr bool has_infinity = std::numeric_limits<T>::has_infinity;
+  static constexpr bool convertible = true;
+  static constexpr bool check_fpu_inexact = true;
+  static constexpr bool check_fpu_nan_result = true;
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

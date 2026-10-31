@@ -427,29 +427,29 @@ set_handlers();
 typedef long double long_double;
 
 struct Floating_Real_Open_Interval_Info_Policy {
-  const_bool_nodef(store_special, false);
-  const_bool_nodef(store_open, true);
-  const_bool_nodef(cache_empty, true);
-  const_bool_nodef(cache_singleton, true);
-  const_bool_nodef(cache_normalized, false);
+  static constexpr bool store_special = false;
+  static constexpr bool store_open = true;
+  static constexpr bool cache_empty = true;
+  static constexpr bool cache_singleton = true;
+  static constexpr bool cache_normalized = false;
   const_int_nodef(next_bit, 0);
-  const_bool_nodef(may_be_empty, true);
-  const_bool_nodef(may_contain_infinity, false);
-  const_bool_nodef(check_empty_result, false);
-  const_bool_nodef(check_inexact, false);
+  static constexpr bool may_be_empty = true;
+  static constexpr bool may_contain_infinity = false;
+  static constexpr bool check_empty_result = false;
+  static constexpr bool check_inexact = false;
 };
 
 struct Floating_Real_Closed_Interval_Info_Policy {
-  const_bool_nodef(store_special, false);
-  const_bool_nodef(store_open, false);
-  const_bool_nodef(cache_empty, false);
-  const_bool_nodef(cache_singleton, true);
-  const_bool_nodef(cache_normalized, false);
+  static constexpr bool store_special = false;
+  static constexpr bool store_open = false;
+  static constexpr bool cache_empty = false;
+  static constexpr bool cache_singleton = true;
+  static constexpr bool cache_normalized = false;
   const_int_nodef(next_bit, 0);
-  const_bool_nodef(may_be_empty, false);
-  const_bool_nodef(may_contain_infinity, false);
-  const_bool_nodef(check_empty_result, false);
-  const_bool_nodef(check_inexact, false);
+  static constexpr bool may_be_empty = false;
+  static constexpr bool may_contain_infinity = false;
+  static constexpr bool check_empty_result = false;
+  static constexpr bool check_inexact = false;
 };
 
 typedef Interval_Info_Bitset<unsigned int,
@@ -460,16 +460,16 @@ typedef Interval<double, Floating_Real_Open_Interval_Info> db_r_oc;
 typedef Interval<long double, Floating_Real_Open_Interval_Info> ld_r_oc;
 
 struct Rational_Real_Open_Interval_Info_Policy {
-  const_bool_nodef(store_special, true);
-  const_bool_nodef(store_open, true);
-  const_bool_nodef(cache_empty, true);
-  const_bool_nodef(cache_singleton, true);
-  const_bool_nodef(cache_normalized, false);
+  static constexpr bool store_special = true;
+  static constexpr bool store_open = true;
+  static constexpr bool cache_empty = true;
+  static constexpr bool cache_singleton = true;
+  static constexpr bool cache_normalized = false;
   const_int_nodef(next_bit, 0);
-  const_bool_nodef(may_be_empty, true);
-  const_bool_nodef(may_contain_infinity, false);
-  const_bool_nodef(check_empty_result, false);
-  const_bool_nodef(check_inexact, false);
+  static constexpr bool may_be_empty = true;
+  static constexpr bool may_contain_infinity = false;
+  static constexpr bool check_empty_result = false;
+  static constexpr bool check_inexact = false;
 };
 
 typedef Interval_Info_Bitset<unsigned int,

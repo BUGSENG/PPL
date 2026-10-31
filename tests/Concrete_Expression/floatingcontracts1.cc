@@ -15,7 +15,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 namespace {
 
 struct Tracked_Interval_Policy : Floating_Real_Open_Interval_Info_Policy {
-  const_bool_nodef(check_inexact, true);
+  static constexpr bool check_inexact = true;
 };
 
 typedef Interval_Info_Bitset<unsigned long, Tracked_Interval_Policy>
@@ -26,7 +26,7 @@ typedef Interval_Info_Bitset<unsigned,
 
 struct Closed_Extended_Interval_Policy
   : Floating_Real_Closed_Interval_Info_Policy {
-  const_bool_nodef(may_contain_infinity, true);
+  static constexpr bool may_contain_infinity = true;
 };
 
 typedef Interval_Info_Bitset<unsigned, Closed_Extended_Interval_Policy>

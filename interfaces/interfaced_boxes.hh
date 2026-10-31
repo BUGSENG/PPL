@@ -26,16 +26,16 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 struct Z_Box_Interval_Info_Policy {
-  const_bool_nodef(store_special, true);
-  const_bool_nodef(store_open, false);
-  const_bool_nodef(cache_empty, true);
-  const_bool_nodef(cache_singleton, true);
-  const_bool_nodef(cache_normalized, false);
+  static constexpr bool store_special = true;
+  static constexpr bool store_open = false;
+  static constexpr bool cache_empty = true;
+  static constexpr bool cache_singleton = true;
+  static constexpr bool cache_normalized = false;
   const_int_nodef(next_bit, 0);
-  const_bool_nodef(may_be_empty, true);
-  const_bool_nodef(may_contain_infinity, false);
-  const_bool_nodef(check_empty_result, false);
-  const_bool_nodef(check_inexact, false);
+  static constexpr bool may_be_empty = true;
+  static constexpr bool may_contain_infinity = false;
+  static constexpr bool check_empty_result = false;
+  static constexpr bool check_inexact = false;
 };
 
 typedef Interval_Info_Bitset<unsigned int,
@@ -44,16 +44,16 @@ typedef Interval_Info_Bitset<unsigned int,
 typedef Box<Interval<mpz_class, Z_Box_Interval_Info> > Z_Box;
 
 struct Floating_Point_Box_Interval_Info_Policy {
-  const_bool_nodef(store_special, false);
-  const_bool_nodef(store_open, true);
-  const_bool_nodef(cache_empty, true);
-  const_bool_nodef(cache_singleton, true);
-  const_bool_nodef(cache_normalized, false);
+  static constexpr bool store_special = false;
+  static constexpr bool store_open = true;
+  static constexpr bool cache_empty = true;
+  static constexpr bool cache_singleton = true;
+  static constexpr bool cache_normalized = false;
   const_int_nodef(next_bit, 0);
-  const_bool_nodef(may_be_empty, true);
-  const_bool_nodef(may_contain_infinity, false);
-  const_bool_nodef(check_empty_result, false);
-  const_bool_nodef(check_inexact, false);
+  static constexpr bool may_be_empty = true;
+  static constexpr bool may_contain_infinity = false;
+  static constexpr bool check_empty_result = false;
+  static constexpr bool check_inexact = false;
 };
 
 typedef Interval_Info_Bitset <unsigned int,
@@ -70,16 +70,16 @@ typedef Box<Interval<long double, Floating_Point_Box_Interval_Info> >
 Long_Double_Box;
 
 struct Native_Integer_Box_Interval_Info_Policy {
-  const_bool_nodef(store_special, true);
-  const_bool_nodef(store_open, false);
-  const_bool_nodef(cache_empty, true);
-  const_bool_nodef(cache_singleton, true);
-  const_bool_nodef(cache_normalized, false);
+  static constexpr bool store_special = true;
+  static constexpr bool store_open = false;
+  static constexpr bool cache_empty = true;
+  static constexpr bool cache_singleton = true;
+  static constexpr bool cache_normalized = false;
   const_int_nodef(next_bit, 0);
-  const_bool_nodef(may_be_empty, true);
-  const_bool_nodef(may_contain_infinity, false);
-  const_bool_nodef(check_empty_result, false);
-  const_bool_nodef(check_inexact, false);
+  static constexpr bool may_be_empty = true;
+  static constexpr bool may_contain_infinity = false;
+  static constexpr bool check_empty_result = false;
+  static constexpr bool check_inexact = false;
 };
 
 typedef Interval_Info_Bitset<unsigned int,

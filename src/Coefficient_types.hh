@@ -29,46 +29,46 @@ namespace Parma_Polyhedra_Library {
     and native rounding defaults in bounded configurations. */
 struct Bounded_Integer_Coefficient_Policy {
   //! Check for overflowed result.
-  const_bool_nodef(check_overflow, true);
+  static constexpr bool check_overflow = true;
 
   //! Do not check for attempts to add infinities with different sign.
-  const_bool_nodef(check_inf_add_inf, false);
+  static constexpr bool check_inf_add_inf = false;
 
   //! Do not check for attempts to subtract infinities with same sign.
-  const_bool_nodef(check_inf_sub_inf, false);
+  static constexpr bool check_inf_sub_inf = false;
 
   //! Do not check for attempts to multiply infinities by zero.
-  const_bool_nodef(check_inf_mul_zero, false);
+  static constexpr bool check_inf_mul_zero = false;
 
   //! Do not check for attempts to divide by zero.
-  const_bool_nodef(check_div_zero, false);
+  static constexpr bool check_div_zero = false;
 
   //! Do not check for attempts to divide infinities.
-  const_bool_nodef(check_inf_div_inf, false);
+  static constexpr bool check_inf_div_inf = false;
 
   //! Do not check for attempts to compute remainder of infinities.
-  const_bool_nodef(check_inf_mod, false);
+  static constexpr bool check_inf_mod = false;
 
   //! Do not checks for attempts to take the square root of a negative number.
-  const_bool_nodef(check_sqrt_neg, false);
+  static constexpr bool check_sqrt_neg = false;
 
   //! Do not handle not-a-number special value.
-  const_bool_nodef(has_nan, false);
+  static constexpr bool has_nan = false;
 
   //! Do not handle infinity special values.
-  const_bool_nodef(has_infinity, false);
+  static constexpr bool has_infinity = false;
 
   /*! \brief
     The checked number can always be safely converted to the
     underlying type \p T and vice-versa.
   */
-  const_bool_nodef(convertible, true);
+  static constexpr bool convertible = true;
 
   //! Do not honor requests to check for FPU inexact results.
-  const_bool_nodef(check_fpu_inexact, false);
+  static constexpr bool check_fpu_inexact = false;
 
   //! Do not make extra checks to detect FPU NaN results.
-  const_bool_nodef(check_fpu_nan_result, true);
+  static constexpr bool check_fpu_nan_result = true;
 
   /*! \brief
     For constructors, by default use the same rounding used by

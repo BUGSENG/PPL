@@ -33,18 +33,18 @@ namespace {
 using namespace Checked;
 
 struct Test_Extended_Number_Policy {
-  const_bool_nodef(check_overflow, true);
-  const_bool_nodef(check_inf_add_inf, false);
-  const_bool_nodef(check_inf_sub_inf, false);
-  const_bool_nodef(check_inf_mul_zero, false);
-  const_bool_nodef(check_div_zero, false);
-  const_bool_nodef(check_inf_div_inf, false);
-  const_bool_nodef(check_inf_mod, false);
-  const_bool_nodef(check_sqrt_neg, false);
-  const_bool_nodef(has_nan, true);
-  const_bool_nodef(has_infinity, true);
-  const_bool_nodef(check_fpu_inexact, false);
-  const_bool_nodef(check_fpu_nan_result, true);
+  static constexpr bool check_overflow = true;
+  [[maybe_unused]] static constexpr bool check_inf_add_inf = false;
+  [[maybe_unused]] static constexpr bool check_inf_sub_inf = false;
+  [[maybe_unused]] static constexpr bool check_inf_mul_zero = false;
+  [[maybe_unused]] static constexpr bool check_div_zero = false;
+  [[maybe_unused]] static constexpr bool check_inf_div_inf = false;
+  [[maybe_unused]] static constexpr bool check_inf_mod = false;
+  [[maybe_unused]] static constexpr bool check_sqrt_neg = false;
+  static constexpr bool has_nan = true;
+  static constexpr bool has_infinity = true;
+  [[maybe_unused]] static constexpr bool check_fpu_inexact = false;
+  [[maybe_unused]] static constexpr bool check_fpu_nan_result = true;
   static void handle_result(Result r);
 };
 

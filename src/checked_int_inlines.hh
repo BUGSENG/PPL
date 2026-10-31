@@ -923,10 +923,10 @@ struct Larger;
     @satisfies PPL-SPEC-000841 Supports the final multiplication of native LCM. */
 template <>
 struct Larger<char> {
-  const_bool_nodef(use_for_neg, true);
-  const_bool_nodef(use_for_add, true);
-  const_bool_nodef(use_for_sub, true);
-  const_bool_nodef(use_for_mul, true);
+  static constexpr bool use_for_neg = true;
+  static constexpr bool use_for_add = true;
+  static constexpr bool use_for_sub = true;
+  static constexpr bool use_for_mul = true;
   typedef int_fast16_t type_for_neg;
   typedef int_fast16_t type_for_add;
   typedef int_fast16_t type_for_sub;
@@ -939,10 +939,10 @@ struct Larger<char> {
 
 template <>
 struct Larger<signed char> {
-  const_bool_nodef(use_for_neg, true);
-  const_bool_nodef(use_for_add, true);
-  const_bool_nodef(use_for_sub, true);
-  const_bool_nodef(use_for_mul, true);
+  static constexpr bool use_for_neg = true;
+  static constexpr bool use_for_add = true;
+  static constexpr bool use_for_sub = true;
+  static constexpr bool use_for_mul = true;
   typedef int_fast16_t type_for_neg;
   typedef int_fast16_t type_for_add;
   typedef int_fast16_t type_for_sub;
@@ -951,10 +951,10 @@ struct Larger<signed char> {
 
 template <>
 struct Larger<unsigned char> {
-  const_bool_nodef(use_for_neg, true);
-  const_bool_nodef(use_for_add, true);
-  const_bool_nodef(use_for_sub, true);
-  const_bool_nodef(use_for_mul, true);
+  static constexpr bool use_for_neg = true;
+  static constexpr bool use_for_add = true;
+  static constexpr bool use_for_sub = true;
+  static constexpr bool use_for_mul = true;
   typedef int_fast16_t type_for_neg;
   typedef uint_fast16_t type_for_add;
   typedef int_fast16_t type_for_sub;
@@ -963,10 +963,10 @@ struct Larger<unsigned char> {
 
 template <>
 struct Larger<signed short> {
-  const_bool_nodef(use_for_neg, true);
-  const_bool_nodef(use_for_add, true);
-  const_bool_nodef(use_for_sub, true);
-  const_bool_nodef(use_for_mul, true);
+  static constexpr bool use_for_neg = true;
+  static constexpr bool use_for_add = true;
+  static constexpr bool use_for_sub = true;
+  static constexpr bool use_for_mul = true;
   typedef int_fast32_t type_for_neg;
   typedef int_fast32_t type_for_add;
   typedef int_fast32_t type_for_sub;
@@ -975,10 +975,10 @@ struct Larger<signed short> {
 
 template <>
 struct Larger<unsigned short> {
-  const_bool_nodef(use_for_neg, true);
-  const_bool_nodef(use_for_add, true);
-  const_bool_nodef(use_for_sub, true);
-  const_bool_nodef(use_for_mul, true);
+  static constexpr bool use_for_neg = true;
+  static constexpr bool use_for_add = true;
+  static constexpr bool use_for_sub = true;
+  static constexpr bool use_for_mul = true;
   typedef int_fast32_t type_for_neg;
   typedef uint_fast32_t type_for_add;
   typedef int_fast32_t type_for_sub;
@@ -987,10 +987,10 @@ struct Larger<unsigned short> {
 
 template <>
 struct Larger<signed int> {
-  const_bool_nodef(use_for_neg, (LONG_BITS == 64));
-  const_bool_nodef(use_for_add, (LONG_BITS == 64));
-  const_bool_nodef(use_for_sub, (LONG_BITS == 64));
-  const_bool_nodef(use_for_mul, true);
+  static constexpr bool use_for_neg = (LONG_BITS == 64);
+  static constexpr bool use_for_add = (LONG_BITS == 64);
+  static constexpr bool use_for_sub = (LONG_BITS == 64);
+  static constexpr bool use_for_mul = true;
   typedef int_fast64_t type_for_neg;
   typedef int_fast64_t type_for_add;
   typedef int_fast64_t type_for_sub;
@@ -999,10 +999,10 @@ struct Larger<signed int> {
 
 template <>
 struct Larger<unsigned int> {
-  const_bool_nodef(use_for_neg, (LONG_BITS == 64));
-  const_bool_nodef(use_for_add, (LONG_BITS == 64));
-  const_bool_nodef(use_for_sub, (LONG_BITS == 64));
-  const_bool_nodef(use_for_mul, true);
+  static constexpr bool use_for_neg = (LONG_BITS == 64);
+  static constexpr bool use_for_add = (LONG_BITS == 64);
+  static constexpr bool use_for_sub = (LONG_BITS == 64);
+  static constexpr bool use_for_mul = true;
   typedef int_fast64_t type_for_neg;
   typedef uint_fast64_t type_for_add;
   typedef int_fast64_t type_for_sub;
@@ -1011,10 +1011,10 @@ struct Larger<unsigned int> {
 
 template <>
 struct Larger<signed long> {
-  const_bool_nodef(use_for_neg, false);
-  const_bool_nodef(use_for_add, false);
-  const_bool_nodef(use_for_sub, false);
-  const_bool_nodef(use_for_mul, (LONG_BITS == 32));
+  static constexpr bool use_for_neg = false;
+  static constexpr bool use_for_add = false;
+  static constexpr bool use_for_sub = false;
+  static constexpr bool use_for_mul = (LONG_BITS == 32);
   typedef int_fast64_t type_for_neg;
   typedef int_fast64_t type_for_add;
   typedef int_fast64_t type_for_sub;
@@ -1023,10 +1023,10 @@ struct Larger<signed long> {
 
 template <>
 struct Larger<unsigned long> {
-  const_bool_nodef(use_for_neg, false);
-  const_bool_nodef(use_for_add, false);
-  const_bool_nodef(use_for_sub, false);
-  const_bool_nodef(use_for_mul, (LONG_BITS == 32));
+  static constexpr bool use_for_neg = false;
+  static constexpr bool use_for_add = false;
+  static constexpr bool use_for_sub = false;
+  static constexpr bool use_for_mul = (LONG_BITS == 32);
   typedef int_fast64_t type_for_neg;
   typedef uint_fast64_t type_for_add;
   typedef int_fast64_t type_for_sub;
@@ -1035,10 +1035,10 @@ struct Larger<unsigned long> {
 
 template <>
 struct Larger<signed long long> {
-  const_bool_nodef(use_for_neg, false);
-  const_bool_nodef(use_for_add, false);
-  const_bool_nodef(use_for_sub, false);
-  const_bool_nodef(use_for_mul, false);
+  static constexpr bool use_for_neg = false;
+  static constexpr bool use_for_add = false;
+  static constexpr bool use_for_sub = false;
+  static constexpr bool use_for_mul = false;
   typedef int_fast64_t type_for_neg;
   typedef int_fast64_t type_for_add;
   typedef int_fast64_t type_for_sub;
@@ -1047,10 +1047,10 @@ struct Larger<signed long long> {
 
 template <>
 struct Larger<unsigned long long> {
-  const_bool_nodef(use_for_neg, false);
-  const_bool_nodef(use_for_add, false);
-  const_bool_nodef(use_for_sub, false);
-  const_bool_nodef(use_for_mul, false);
+  static constexpr bool use_for_neg = false;
+  static constexpr bool use_for_add = false;
+  static constexpr bool use_for_sub = false;
+  static constexpr bool use_for_mul = false;
   typedef int_fast64_t type_for_neg;
   typedef uint_fast64_t type_for_add;
   typedef int_fast64_t type_for_sub;

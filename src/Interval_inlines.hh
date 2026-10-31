@@ -87,9 +87,9 @@ f_info(const Interval<Boundary, Info>& x) {
 }
 
 struct Scalar_As_Interval_Policy {
-  const_bool_nodef(may_be_empty, true);
-  const_bool_nodef(may_contain_infinity, true);
-  const_bool_nodef(check_inexact, false);
+  static constexpr bool may_be_empty = true;
+  static constexpr bool may_contain_infinity = true;
+  static constexpr bool check_inexact = false;
 };
 
 typedef Interval_Info_Null<Scalar_As_Interval_Policy>
