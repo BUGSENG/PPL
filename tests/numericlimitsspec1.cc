@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Checked_Number_defs.hh"
 #include "checked_numeric_limits.hh"
 #include <cfenv>
+#include <climits>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -70,6 +71,58 @@ integer_value(I source) {
     magnitude = static_cast<U>(magnitude >> 1);
   }
   return negative ? mpz_class(-value) : value;
+}
+
+template <typename T, long long Value>
+bool
+integer_fit_case() {
+  const mpz_class input = integer_value(Value);
+  const mpz_class lower = integer_value(std::numeric_limits<T>::min());
+  const mpz_class upper = integer_value(std::numeric_limits<T>::max());
+  const bool expected = (input >= lower) && (input <= upper);
+  return Fit<T, Value>::value == expected;
+}
+
+template <typename T>
+bool
+integer_fit_type() {
+  return integer_fit_case<T, LLONG_MIN>()
+    && integer_fit_case<T, -65537>()
+    && integer_fit_case<T, -32769>()
+    && integer_fit_case<T, -129>()
+    && integer_fit_case<T, -128>()
+    && integer_fit_case<T, -1>()
+    && integer_fit_case<T, 0>()
+    && integer_fit_case<T, 1>()
+    && integer_fit_case<T, 127>()
+    && integer_fit_case<T, 128>()
+    && integer_fit_case<T, 255>()
+    && integer_fit_case<T, 256>()
+    && integer_fit_case<T, 32767>()
+    && integer_fit_case<T, 32768>()
+    && integer_fit_case<T, 65535>()
+    && integer_fit_case<T, 65536>()
+    && integer_fit_case<T, 2147483647>()
+    && integer_fit_case<T, 2147483648LL>()
+    && integer_fit_case<T, 4294967295LL>()
+    && integer_fit_case<T, 4294967296LL>()
+    && integer_fit_case<T, LLONG_MAX>();
+}
+
+// GMP bounds provide an oracle independent of the native range predicate.
+bool
+integer_fit_boundaries() {
+  return integer_fit_type<char>()
+    && integer_fit_type<signed char>()
+    && integer_fit_type<unsigned char>()
+    && integer_fit_type<short>()
+    && integer_fit_type<unsigned short>()
+    && integer_fit_type<int>()
+    && integer_fit_type<unsigned int>()
+    && integer_fit_type<long>()
+    && integer_fit_type<unsigned long>()
+    && integer_fit_type<long long>()
+    && integer_fit_type<unsigned long long>();
 }
 
 template <typename Limits, typename Native>
@@ -549,6 +602,7 @@ struct Test {
 int
 main() {
   const Test tests[] = {
+    {"integer_fit_boundaries", integer_fit_boundaries},
     {"integer_limits", integer_limits},
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     {"floating_limits", floating_limits},

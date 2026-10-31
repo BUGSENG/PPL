@@ -29,6 +29,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Slow_Copy.hh"
 #include "Temp_defs.hh"
 #include <exception>
+#include <type_traits>
+#include <utility>
 #include <gmpxx.h>
 
 #ifdef PPL_THREAD_SAFE
@@ -475,10 +477,11 @@ struct Fit : public False {
 
 template <typename T, long long v>
 struct Fit<T, v, typename Enable_If<C_Integer<T>::value>::type>  {
-  enum {
-    value = (v >= static_cast<long long>(C_Integer<T>::min)
-             && v <= static_cast<long long>(C_Integer<T>::max))
-  };
+  //! Integer type with the same range as T, accepted by std::in_range.
+  using range_type = std::conditional_t<std::is_signed_v<T>,
+                                        std::make_signed_t<T>,
+                                        std::make_unsigned_t<T>>;
+  static constexpr bool value = std::in_range<range_type>(v);
 };
 
 template <typename T, T v>
