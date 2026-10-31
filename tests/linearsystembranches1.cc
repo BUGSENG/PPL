@@ -309,6 +309,80 @@ collapsed_direction_removal_with_pending_rows() {
   return true;
 }
 
+
+template <typename Row>
+bool
+copied_processed_sequences() {
+  for (Representation target_r : {DENSE, SPARSE}) {
+    const Labels sequence = ordered<Row>({0, 1, 2, 3}, target_r);
+    for (Representation source_r : {DENSE, SPARSE}) {
+      for (bool target_empty : {false, true}) {
+        for (bool target_certified : {false, true}) {
+          for (bool source_certified : {false, true}) {
+            for (bool source_pending : {false, true}) {
+              for (bool donor_after : {false, true}) {
+                Labels prefix = target_empty ? Labels{} : Labels{sequence[1]};
+                const Labels suffix = {sequence[donor_after ? 3 : 0]};
+                auto target = system_from<Row>(prefix, prefix.size(), target_r);
+                auto source = system_from<Row>(suffix, source_pending ? 0 : 1,
+                                               source_r);
+                target.set_sorted(target_certified);
+                source.set_sorted(source_certified);
+                std::ostringstream before, after;
+                source.ascii_dump(before);
+                target.insert(source);
+                source.ascii_dump(after);
+                prefix.insert(prefix.end(), suffix.begin(), suffix.end());
+                const bool expected_certificate = target_certified &&
+                  source_certified && !source_pending &&
+                  (target_empty || donor_after);
+                if (!matches(target, prefix, prefix.size(), target_r) ||
+                    target.is_sorted() != expected_certificate ||
+                    !matches(source, suffix, source_pending ? 0 : 1, source_r) ||
+                    before.str() != after.str()) {
+                  return false;
+                }
+              }
+            }
+          }
+          auto target = system_from<Row>(sequence, sequence.size(), target_r);
+          target.set_sorted(target_certified);
+          // Empty processed insertion does not require matching dimensions.
+          Linear_System<Row> empty(NECESSARILY_CLOSED, dimension_type(5), source_r);
+          target.insert(empty);
+          if (!matches(target, sequence, sequence.size(), target_r) ||
+              target.is_sorted() != target_certified) {
+            return false;
+          }
+        }
+      }
+    }
+    for (const Labels& prefix : {Labels{}, Labels{sequence[0]}, sequence}) {
+      auto self = system_from<Row>(prefix, prefix.size(), target_r);
+      self.set_sorted(true);
+      self.insert(self);
+      Labels expected = prefix;
+      expected.insert(expected.end(), prefix.begin(), prefix.end());
+      if (!matches(self, expected, expected.size(), target_r) ||
+          self.is_sorted() != (prefix.size() <= 1)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! Checks integration and conservative ordering of copied row sequences.
+    @verifies PPL-SPEC-000411 Checks certified/uncertified inputs, pending
+    donors, both concatenation orders, source ownership and processed self-copy.
+*/
+bool
+processed_copy_preserves_ordering_certificates() {
+  return copied_processed_sequences<Constraint>() &&
+         copied_processed_sequences<Generator>() &&
+         copied_processed_sequences<Grid_Generator>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -316,4 +390,5 @@ DO_TEST(recycled_empty_and_sorted_donors);
 DO_TEST(pending_duplicate_tail_histories);
 DO_TEST(sequence_inequality_and_ascii_retry);
 DO_TEST(collapsed_direction_removal_with_pending_rows);
+DO_TEST(processed_copy_preserves_ordering_certificates);
 END_MAIN
