@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <sstream>
 
 namespace {
 
@@ -136,10 +137,115 @@ import_closed_nnc_quadrant_generators() {
   return ok;
 }
 
+
+/*! Checks the closed matching-layout path and its cache fallbacks.
+    @verifies PPL-SPEC-001340 Checks hull/recession semantics, pending
+    descriptions, unchanged source encodings and borrowed-system insertion.
+*/
+bool
+generator_system_copy_across_cache_histories() {
+  const Variable x(0), y(1);
+  for (unsigned history = 0; history < 6; ++history) {
+    for (Representation r : {DENSE, SPARSE}) {
+      C_Polyhedron target(2, EMPTY);
+      if (history == 0 || history == 1) {
+        Generator_System initial;
+        initial.insert(point());
+        initial.insert(point(2*x));
+        initial.insert(line(y));
+        target = C_Polyhedron(initial);
+        if (history == 1) {
+          target.minimized_constraints();
+        }
+      } else if (history < 5) {
+        target = C_Polyhedron(2);
+        target.add_constraint(x >= 0);
+        target.add_constraint(x <= 2);
+        if (history == 2 || history == 3) {
+          target.minimized_generators();
+          target.add_constraint(x <= 1);
+        }
+        if (history == 3) {
+          target.add_constraint(x <= -1);
+        }
+      }
+      Generator_System source(r);
+      source.insert(point(4*x));
+      source.insert(ray(x));
+      source.insert(line(y));
+      std::ostringstream before, after;
+      source.ascii_dump(before);
+      target.add_generators(source);
+      source.ascii_dump(after);
+      C_Polyhedron expected(2);
+      expected.add_constraint(x >= ((history == 3 || history == 5) ? 4 : 0));
+      if (!target.OK() || target != expected || before.str() != after.str()) {
+        return false;
+      }
+      const C_Polyhedron saved = target;
+      target.add_generators(target.generators());
+      if (!target.OK() || target != saved) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! Checks topology/dimension adaptation and the no-row matching path.
+    @verifies PPL-SPEC-001340 Checks NNC closure support without membership,
+    lower-dimensional input, empty systems and zero-dimensional insertion.
+*/
+bool
+generator_system_copy_topology_and_empty_paths() {
+  const Variable x(0), y(1);
+  C_Polyhedron closed(2, EMPTY);
+  closed.add_generator(point());
+  closed.minimized_constraints();
+  Generator_System empty;
+  empty.set_space_dimension(2);
+  closed.add_generators(empty);
+  C_Polyhedron origin(2, EMPTY);
+  origin.add_generator(point());
+  if (closed != origin) {
+    return false;
+  }
+  Generator_System lower;
+  lower.insert(point(2*x));
+  closed.add_generators(lower);
+  C_Polyhedron segment(2);
+  segment.add_constraint(x >= 0);
+  segment.add_constraint(x <= 2);
+  segment.add_constraint(y == 0);
+  if (closed != segment) {
+    return false;
+  }
+  NNC_Polyhedron open(2, EMPTY);
+  Generator_System nnc;
+  nnc.insert(closure_point());
+  nnc.insert(closure_point(2*x));
+  nnc.insert(point(x));
+  open.add_generators(nnc);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(x > 0);
+  expected.add_constraint(x < 2);
+  expected.add_constraint(y == 0);
+  if (open != expected) {
+    return false;
+  }
+  C_Polyhedron zero(0, EMPTY);
+  Generator_System zero_point;
+  zero_point.insert(point());
+  zero.add_generators(zero_point);
+  return zero.is_universe() && zero.space_dimension() == 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(add_nnc_boundary_points_to_open_square);
   DO_TEST(nnc_singleton_keeps_ambient_dimension);
   DO_TEST(import_closed_nnc_quadrant_generators);
+DO_TEST(generator_system_copy_across_cache_histories);
+DO_TEST(generator_system_copy_topology_and_empty_paths);
 END_MAIN

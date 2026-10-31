@@ -1704,11 +1704,30 @@ PPL::Polyhedron::add_recycled_generators(Generator_System& gs) {
   PPL_ASSERT_HEAVY(OK(true));
 }
 
+/*! Extends the generating family, preserving const input and topology.
+    @satisfies PPL-SPEC-001340
+*/
 void
 PPL::Polyhedron::add_generators(const Generator_System& gs) {
-  // TODO: this is just an executable specification.
-  Generator_System gs_copy = gs;
-  add_recycled_generators(gs_copy);
+  if (!is_necessarily_closed() || !gs.is_necessarily_closed()
+      || gs.space_dimension() != space_dim || space_dim == 0
+      || has_pending_constraints() || !generators_are_up_to_date()) {
+    Generator_System copy = gs;
+    add_recycled_generators(copy);
+    return;
+  }
+  if (gs.has_no_rows()) {
+    return;
+  }
+  if (can_have_something_pending()) {
+    gen_sys.insert_pending(gs);
+    set_generators_pending();
+  } else {
+    gen_sys.insert(gs);
+    clear_constraints_up_to_date();
+    clear_generators_minimized();
+  }
+  PPL_ASSERT_HEAVY(OK(true));
 }
 
 void
