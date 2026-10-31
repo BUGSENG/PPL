@@ -288,6 +288,9 @@ AC_SUBST(CONFIGURE_OPTIONS)
 # Compilation flags.
 
 COMP_FLAGS=""
+PPL_PC_CXX_FLAGS=
+PPL_PC_C_FLAGS=
+PPL_PC_PRIVATE_LIBS=
 OPT_FLAGS=""
 
 enableval=yes
@@ -336,6 +339,7 @@ yes)
   OPT_FLAGS="-g"
   COMP_FLAGS="$COMP_FLAGS -fprofile-arcs -ftest-coverage"
   extra_libraries="${extra_libraries} -lgcov"
+  PPL_PC_PRIVATE_LIBS="$PPL_PC_PRIVATE_LIBS -lgcov"
   ;;
 no)
   AC_MSG_RESULT(no)
@@ -573,7 +577,8 @@ then
         return numerator / denominator < 0.0;
       ]])],
         [AC_MSG_RESULT(yes)
-         CXXFLAGS="-ffp-model=strict $save_CXXFLAGS"],
+         CXXFLAGS="-ffp-model=strict $save_CXXFLAGS"
+         PPL_PC_CXX_FLAGS="-ffp-model=strict"],
         [AC_MSG_RESULT(no)
          CXXFLAGS="$save_CXXFLAGS"
          AC_MSG_WARN([CANNOT RELY ON DIRECTED ROUNDING:
@@ -587,6 +592,7 @@ then
     fi
   else
     OPT_FLAGS="$OPT_FLAGS -frounding-math"
+    PPL_PC_CXX_FLAGS="-frounding-math"
   fi
 fi
 
@@ -618,6 +624,7 @@ then
      AC_MSG_ERROR([Intel LLVM C options enable flush-to-zero; remove options overriding -no-ftz])],
     [AC_MSG_RESULT([assuming yes for cross compilation])])
   CFLAGS="-no-ftz $save_CFLAGS"
+  PPL_PC_C_FLAGS="-no-ftz"
   AC_LANG_POP(C)
 fi
 
@@ -667,6 +674,8 @@ then
   CFLAGS="$CFLAGS -pthread"
   CXXFLAGS="$CXXFLAGS -pthread"
   extra_libraries="${extra_libraries} -pthread"
+  PPL_PC_PRIVATE_LIBS="$PPL_PC_PRIVATE_LIBS -pthread"
+  PPL_PC_CXX_FLAGS="$PPL_PC_CXX_FLAGS -pthread"
 fi
 
 # System-dependent adjustments.
@@ -839,6 +848,13 @@ AC_CHECK_SIZEOF(long double)
 # http://www.cs.unipr.it/pipermail/ppl-devel/2008-August/012277.html).
 AC_CHECK_SIZEOF([int*])
 AC_CHECK_SIZEOF([fp], [], [typedef int *(*fp)();])
+
+# Optional tools used by installed-metadata and documentation checks.
+AC_ARG_VAR([PKG_CONFIG], [pkg-config executable for consumer checks])
+AC_PATH_PROG([PKG_CONFIG], [pkg-config], [no])
+AC_ARG_VAR([PYTHON3], [Python 3 executable for maintenance checks])
+AC_PATH_PROG([PYTHON3], [python3], [no])
+AM_CONDITIONAL([HAVE_PYTHON3], [test x"$PYTHON3" != xno])
 
 # Check for Perl.
 AC_PATH_PROG([PERL], perl, no)
@@ -1072,6 +1088,16 @@ no)
 esac
 build_documentation=$enableval
 AM_CONDITIONAL(BUILD_DOCUMENTATION, test x"$build_documentation" = xyes)
+
+# Generation and automatic installation are separate packaging decisions.
+AC_ARG_ENABLE([install-manuals],
+  AS_HELP_STRING([--disable-install-manuals],
+    [skip automatic HTML/PDF/PostScript manual installation; retain text notices]),
+  [install_manuals=$enableval], [install_manuals=yes])
+AS_CASE([$install_manuals], [yes|no], [],
+  [AC_MSG_ERROR([--enable-install-manuals needs yes or no])])
+AM_CONDITIONAL([INSTALL_MANUALS], [test x"$install_manuals" = xyes])
+AC_SUBST([install_manuals])
 
 # Browsable requirements are optional, independently of the library build.
 PPL_CHECK_STRICTDOC([0.30.3])
@@ -1738,6 +1764,7 @@ AC_SEARCH_LIBS([pthread_sigmask], [pthread], [
               [Define to 1 if pthread_sigmask is declared and linkable.])
     AS_IF([test "x$ac_cv_search_pthread_sigmask" != "xnone required"], [
       extra_libraries="${extra_libraries}${extra_libraries:+ }${ac_cv_search_pthread_sigmask}"
+      PPL_PC_PRIVATE_LIBS="$PPL_PC_PRIVATE_LIBS $ac_cv_search_pthread_sigmask"
     ])
   ], [
     LIBS="$ppl_saved_sigmask_LIBS"
@@ -1788,6 +1815,55 @@ fi
 AC_SUBST(LIBEXT, [$libext])
 AC_SUBST(SHREXT, [$shrext_cmds])
 AC_SUBST(extra_includes)
+# Discovery metadata needs private link dependencies without build flags.
+PPL_CHECK_CXX_RUNTIME_LIBS
+AC_SUBST([PPL_PC_PRIVATE_LIBS])
+AC_SUBST([PPL_PC_CXX_FLAGS])
+AC_SUBST([PPL_PC_C_FLAGS])
+PPL_CONFIG_CXX_RUNTIME_LIBS=$(printf '%s\n' "$PPL_CXX_LIBS" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_CXX_RUNTIME_LIBS])
+
+# config.status substitutes these into C literals and pkg-config flag fields.
+# Keep directory tokens for relocation; neither helper evaluates shell text.
+ppl_metadata_prefix=$prefix
+test x"$ppl_metadata_prefix" != xNONE || ppl_metadata_prefix=$ac_default_prefix
+ppl_metadata_exec_prefix=$exec_prefix
+test x"$ppl_metadata_exec_prefix" != xNONE || ppl_metadata_exec_prefix='${prefix}'
+PPL_CONFIG_PREFIX=$(printf '%s\n' "$ppl_metadata_prefix" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_PREFIX])
+PPL_CONFIG_EXEC_PREFIX=$(printf '%s\n' "$ppl_metadata_exec_prefix" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_EXEC_PREFIX])
+PPL_CONFIG_INCLUDEDIR=$(printf '%s\n' "$includedir" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_INCLUDEDIR])
+PPL_CONFIG_BINDIR=$(printf '%s\n' "$bindir" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_BINDIR])
+PPL_CONFIG_LIBDIR=$(printf '%s\n' "$libdir" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_LIBDIR])
+PPL_CONFIG_DATAROOTDIR=$(printf '%s\n' "$datarootdir" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_DATAROOTDIR])
+PPL_CONFIG_DATADIR=$(printf '%s\n' "$datadir" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_DATADIR])
+PPL_CONFIG_CPPFLAGS=$(printf '%s\n' "$CPPFLAGS" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_CPPFLAGS])
+PPL_CONFIG_CFLAGS=$(printf '%s\n' "$CFLAGS" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_CFLAGS])
+PPL_CONFIG_CXXFLAGS=$(printf '%s\n' "$CXXFLAGS" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_CXXFLAGS])
+PPL_CONFIG_LDFLAGS=$(printf '%s\n' "$LDFLAGS" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_LDFLAGS])
+PPL_CONFIG_EXTRA_INCLUDES=$(printf '%s\n' "$extra_includes" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_EXTRA_INCLUDES])
+PPL_CONFIG_EXTRA_LIBRARIES=$(printf '%s\n' "$extra_libraries" | $SED -f "$srcdir/utils/escape-c-string.sed")
+AC_SUBST([PPL_CONFIG_EXTRA_LIBRARIES])
+PPL_PC_PREFIX=$(printf '%s\n' "$ppl_metadata_prefix" | $SED -f "$srcdir/utils/escape-pc-path.sed")
+AC_SUBST([PPL_PC_PREFIX])
+PPL_PC_EXEC_PREFIX=$(printf '%s\n' "$ppl_metadata_exec_prefix" | $SED -f "$srcdir/utils/escape-pc-path.sed")
+AC_SUBST([PPL_PC_EXEC_PREFIX])
+PPL_PC_LIBDIR=$(printf '%s\n' "$libdir" | $SED -f "$srcdir/utils/escape-pc-path.sed")
+AC_SUBST([PPL_PC_LIBDIR])
+PPL_PC_INCLUDEDIR=$(printf '%s\n' "$includedir" | $SED -f "$srcdir/utils/escape-pc-path.sed")
+AC_SUBST([PPL_PC_INCLUDEDIR])
+
 AC_SUBST(extra_libraries)
 # gplc invokes the linker directly, which cannot consume libtool .la files.
 GNU_PROLOG_LIBS=""
@@ -1813,7 +1889,7 @@ AC_SUBST(required_instantiations_prolog_cxx_objects)
 AC_SUBST(required_instantiations_prolog_generated_test_sources)
 AC_SUBST(required_instantiations_java_sources)
 AC_SUBST(required_instantiations_java_classes)
-# FIXME: rename headers_sources into sources.
+# Generated JNI header filenames; keep distinct from the C++ source list.
 AC_SUBST(required_instantiations_java_cxx_headers_sources)
 AC_SUBST(required_instantiations_java_cxx_sources)
 AC_SUBST(required_instantiations_java_cxx_objects)
@@ -1827,6 +1903,8 @@ AC_CONFIG_FILES(Makefile
                 src/Makefile
                 src/version.hh
                 src/ppl-config.cc
+                src/ppl.pc
+                src/ppl_private.pc
                 tests/Makefile
                 tests/BD_Shape/Makefile
                 tests/Box/Makefile
@@ -1860,6 +1938,7 @@ AC_CONFIG_FILES(Makefile
                 interfaces/Makefile
                 interfaces/C/Makefile
                 interfaces/C/ppl_c_version.h
+                interfaces/C/ppl_c.pc
                 interfaces/C/tests/Makefile
                 interfaces/Java/Makefile
                 interfaces/Java/jni/Makefile

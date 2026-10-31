@@ -181,6 +181,21 @@ $(NO_UNDEFINED_FLAG) \
 
 pkgdata_DATA = ppl_xsb.xwam
 
+# XSB loads the platform module beside its bytecode, not from a Libtool archive.
+install-data-hook:
+	@ppl_found=no; for ppl_suffix in so dylib dll; do \
+	  if test -f "ppl_xsb.$$ppl_suffix"; then \
+	    $(INSTALL_PROGRAM) "ppl_xsb.$$ppl_suffix" "$(DESTDIR)$(pkgdatadir)/ppl_xsb.$$ppl_suffix" || exit 1; \
+	    ppl_found=yes; \
+	  fi; \
+	done; test "$$ppl_found" = yes || { \
+	  echo "Missing XSB native module" >&2; exit 1; }
+
+uninstall-hook:
+	@for ppl_suffix in so dylib dll; do \
+	  rm -f "$(DESTDIR)$(pkgdatadir)/ppl_xsb.$$ppl_suffix"; \
+	done
+
 # Keep long option strings out of XSB's quoted-input reader.
 ppl_xsb.xwam: ppl_xsb.H ppl_xsb.cc libppl_xsb.la Makefile
 	rm -f $@ ppl_xsb.so ppl_xsb.dylib ppl_xsb.dll

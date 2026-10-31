@@ -42,6 +42,13 @@ cat >"$work/html/Example__inlines_8hh_source.html" <<'EOF'
 <div class="line"><a id="l00999"></a><span class="lineno">999</span>unrelated code</div>
 EOF
 printf '<html><a id="member"></a>Public API contract</html>\n' >"$work/html/api.html"
+cat >>"$work/html/api.html" <<'EOF'
+<a id="macro" name="macro"></a><h2 class="memtitle">Macro member</h2>
+<p class="definition">Definition at line <a href="Example__inlines_8hh_source.html#l00042">42</a> of file Example_inlines.hh.</p>
+EOF
+cat >"$work/html/macro_source.html" <<'EOF'
+<div class="ttc"><div class="ttname"><a href="api.html#macro">Macro member</a></div><div class="ttdef"><b>Definition</b> <a href="Example__inlines_8hh_source.html#l09999">Example_inlines.hh:9999</a></div></div>
+EOF
 printf '<html><a name="old anchor"></a></html>\n' >"$work/html/named page.html"
 printf '<html><a id="external"></a></html>\n' >"$work/other/external.html"
 if "$PERL" "$tool" --check "$work/html" >"$work/out" 2>&1; then
@@ -58,9 +65,46 @@ grep '<li id="index__7E">~Small' "$work/html/functions_short.html" >/dev/null
 grep 'Example__inlines_8hh_source.html#l00042">Example_inlines.hh:42' \
   "$work/html/Example__defs_8hh_source.html" >/dev/null
 grep 'Public API contract' "$work/html/api.html" >/dev/null
+grep 'Example__inlines_8hh_source.html#l00042">Example_inlines.hh:42' \
+  "$work/html/macro_source.html" >/dev/null
 cp -R "$work/html" "$work/repaired"
 "$PERL" "$tool" "$work/html"
 diff -r "$work/html" "$work/repaired"
+
+# StrictDoc UID links use a resolver, but must still reach a real page/anchor.
+mkdir -p "$work/other/requirements/_static"
+cat >"$work/other/requirements/index.html" <<'EOF'
+<meta name="strictdoc-export-type" content="static">
+<script src="_static/stable_uri_forwarder.js" id="stable_uri_forwarder"></script>
+EOF
+printf 'project_map.js; window.location.replace(page);\n' \
+  >"$work/other/requirements/_static/stable_uri_forwarder.js"
+cat >"$work/other/requirements/_static/project_map.js" <<'EOF'
+window.StrictDoc.project.map = {"spec.html": [
+  {"UID": "PPL-SPEC-900001", "_LINK": "actual-contract"},
+]};
+EOF
+printf '<a id="actual-contract"></a>Contract\n' >"$work/other/requirements/spec.html"
+printf '<a href="../other/requirements/index.html#PPL-SPEC-900001">Contract</a>\n' \
+  >"$work/html/requirements.html"
+"$PERL" "$tool" --check "$work/html"
+for defect in unknown_uid absent_anchor absent_map absent_resolver; do
+  cp -R "$work/other/requirements" "$work/saved-requirements"
+  case $defect in
+    unknown_uid) sed 's/900001/900002/g' "$work/html/requirements.html" >"$work/new";
+      cp "$work/new" "$work/html/requirements.html" ;;
+    absent_anchor) printf '<html>Missing anchor</html>\n' >"$work/other/requirements/spec.html" ;;
+    absent_map) rm "$work/other/requirements/_static/project_map.js" ;;
+    absent_resolver) rm "$work/other/requirements/_static/stable_uri_forwarder.js" ;;
+  esac
+  if "$PERL" "$tool" --check "$work/html" >"$work/out" 2>&1; then
+    echo "Broken StrictDoc target accepted: $defect" >&2; exit 1
+  fi
+  rm -rf "$work/other/requirements"
+  mv "$work/saved-requirements" "$work/other/requirements"
+  sed 's/900002/900001/g' "$work/html/requirements.html" >"$work/new"
+  cp "$work/new" "$work/html/requirements.html"
+done
 
 # Unknown defects must fail the build, with no discarded links, fabricated
 # source anchors, or partially rewritten output.

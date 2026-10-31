@@ -429,21 +429,11 @@ if BUILD_CXX_INTERFACE
 
 installcheck-local:
 	test -f "$(DESTDIR)$(includedir)/ppl.hh"
-	@ppl_installed_libraries=`$(SED) -n \
-	  "s/^library_names='\(.*\)'$$/\1/p" \
-	  "$(DESTDIR)$(libdir)/libppl.la"` || exit 1; \
-	if test -z "$$ppl_installed_libraries"; then \
-	  ppl_installed_libraries=`$(SED) -n \
-	    "s/^old_library='\(.*\)'$$/\1/p" \
-	    "$(DESTDIR)$(libdir)/libppl.la"` || exit 1; \
-	fi; \
-	ppl_installed_library=; \
-	for ppl_library_name in $$ppl_installed_libraries; do \
-	  ppl_installed_library=$$ppl_library_name; \
-	done; \
-	test -n "$$ppl_installed_library" \
-	  && test -f "$(DESTDIR)$(libdir)/$$ppl_installed_library" || exit 1; \
-	for ppl_client in partialfunction coordinates coordinates-manual coefficient \
+	@ppl_found=no; for ppl_suffix in a so dylib sl dll.a lib; do \
+	  test ! -f "$(DESTDIR)$(libdir)/libppl.$$ppl_suffix" || ppl_found=yes; \
+	done; test "$$ppl_found" = yes || { \
+	  echo "Missing installed libppl in $(DESTDIR)$(libdir)" >&2; exit 1; }
+	@for ppl_client in partialfunction coordinates coordinates-manual coefficient \
 	    linearexpression linearexpression-manual constraint constraint-manual \
 	    congruence congruence-manual generator generator-manual \
 	    gridgenerator gridgenerator-manual numeric numeric-manual \
@@ -591,7 +581,7 @@ installcheck-local:
 	  $(CXX) -I"$(DESTDIR)$(includedir)" $(CPPFLAGS) @extra_includes@ \
 	    $(CXXFLAGS) $$ppl_client_cppflags $(LDFLAGS) \
 	    "$(srcdir)/$$ppl_client_source" \
-	    "$(DESTDIR)$(libdir)/$$ppl_installed_library" @extra_libraries@ \
+	    -L"$(DESTDIR)$(libdir)" -lppl @extra_libraries@ \
 	    -o $$ppl_client-installed$(EXEEXT) || exit 1; \
 	  LD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH}" \
 	  DYLD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${DYLD_LIBRARY_PATH:+:$$DYLD_LIBRARY_PATH}" \
@@ -1864,3 +1854,8 @@ TESTS += gridcertificateassignment1
 check_PROGRAMS += gridcertificateassignment1
 gridcertificateassignment1_SOURCES = gridcertificateassignment1.cc
 gridcertificateassignment1_LDADD = $(fpu1_LDADD)
+
+TESTS += pplconfigflagsspec1
+check_PROGRAMS += pplconfigflagsspec1
+pplconfigflagsspec1_SOURCES = pplconfigflagsspec1.cc
+pplconfigflagsspec1_LDADD =

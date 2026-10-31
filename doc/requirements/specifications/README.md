@@ -2028,6 +2028,12 @@ from the annotations. Requirement definitions remain in StrictDoc.
 
 ## Doxygen publication
 
+Use Doxygen 1.18.0 or later, the same regeneration floor as the API manuals.
+The external-requirements tagfile below distinguishes this traceability
+publication from the ordinary API manuals, which do not import the SW_SPEC
+resolver. Unknown-requirement warnings from an ordinary manual alone do not
+establish that a specification is missing.
+
 1. Export the complete StrictDoc tree as described in the
    [requirements README](../README.md#export).
 2. Prepare a Doxygen external-requirements XML tagfile containing only
@@ -2043,6 +2049,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
    EXTRACT_STATIC = YES
    EXTRACT_PRIVATE = YES
    SOURCE_BROWSER = YES
+   STRIP_CODE_COMMENTS = NO
    INPUT_FILTER = "python3 /path/to/source/doc/requirements/doxygen_test_filter.py"
    FILTER_SOURCE_FILES = NO
    MACRO_EXPANSION = YES
@@ -2063,21 +2070,29 @@ from the annotations. Requirement definitions remain in StrictDoc.
                        PPL_DEFINE_ASSIGN_FUN2_1 PPL_DEFINE_ASSIGN_FUN2_2 \
                        PPL_DEFINE_ASSIGN_FUN3_3 PPL_DEFINE_ASSIGN_FUN5_5 \
                        PPL_DEFINE_ASSIGN_2EXP
+   PREDEFINED += "PPL_OUTPUT_DECLARATIONS:=void ascii_dump() const; void ascii_dump(std::ostream& s) const; void print() const;"
+   PREDEFINED += PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+   FILE_PATTERNS += *_idefs.hh
    PREDEFINED += "PPL_U(x)=x"
    PREDEFINED += "PPL_FUNCTION_CLASS(name):=name ## _function_struct"
    ```
+
+   Keep the protected `PPL_OUTPUT_DECLARATIONS` replacement aligned with
+   `globals_defs.hh`. Standalone status fragments do not include that header;
+   importing it as a separate input does not define its macros in each fragment.
 
    The filter gives anonymous test namespaces a deterministic identity from
    each `tests/.../*.cc` path, keeping equally named tests in different
    translation units distinct. Other inputs pass through unchanged. Keep
    `FILTER_SOURCE_FILES=NO` so source listings show the original text and retain
-   the original body line numbers.
+   the original body line numbers. `STRIP_CODE_COMMENTS=NO` preserves the
+   annotation lines that Doxygen uses for some macro-generated definitions.
 
-   Keep the protected ``PPL_FUNCTION_CLASS`` definition identical to
-   ``checked_defs.hh``. Its ``:=`` form preserves expansion while Doxygen
-   parses standalone implementation headers after the declaring header has
-   undefined the local macro, so the association belongs to the generated
-   class rather than a macro invocation.
+   Keep the protected `PPL_FUNCTION_CLASS` definition aligned with
+   `checked_defs.hh`. Its `:=` form preserves expansion while Doxygen parses
+   standalone implementation headers after the declaring header has undefined
+   the local macro, so the association belongs to the generated class rather
+   than a macro invocation.
 
 4. Include the declaration header, inline and template definitions, non-inline implementation
    and associated test sources in Doxygen's `INPUT`, together with
@@ -2120,6 +2135,20 @@ from the annotations. Requirement definitions remain in StrictDoc.
    remain unchanged. A failed validation stops publication before replacing
    the page. Run this step once on fresh Doxygen output.
 
+6. Finish static navigation using the same finalizer as the API manuals:
+
+   ```sh
+   perl /path/to/source/doc/fix-html-navigation /path/to/doxygen/output/html
+   ```
+
+   Move the preserved `requirements.native.html` diagnostic page outside the
+   published HTML directory before running the finalizer. Validate the
+   corrected requirements page and all forward and reverse associations;
+   do not suppress their failures. The finalizer repairs only evidenced
+   navigation metadata and rejects unknown broken local targets. StrictDoc
+   UID destinations are validated through the exported project map and the
+   concrete page anchors; the UID resolver itself must also be present.
+
 Keep `PPL_NATIVE_FLOAT_INLINE_DEFINITIONS` outside `ENABLED_SECTIONS`.
 Extract the native `Float<long double>` declarations and retain its inline
 definitions in the source browser.
@@ -2136,10 +2165,14 @@ Doxygen's satisfied and verified indicators report associations, not execution
 results or acceptance of verification evidence. See the
 [Doxygen requirements manual](https://www.doxygen.nl/manual/requirements.html).
 
-Doxygen must parse in-class `*_idefs.hh` fragments through their owning
-headers, while retaining the fragments for source browsing. Parsing such a
-fragment as an independent input can create a second, incorrectly scoped
-class. Expand `PPL_OUTPUT_TEMPLATE_DEFINITIONS` and
+With `PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS`, include the five status
+`*_idefs.hh` fragments as independent inputs. Their owners then contain
+forward declarations and the fragments provide qualified nested definitions;
+this preserves the actual source file and line destinations. Without that
+macro, the compiler-layout path instead includes the fragments inside their
+owners: do not parse the bare fragments independently in that mode. Match
+these choices as a pair, and check for duplicate or incorrectly scoped classes.
+Expand `PPL_OUTPUT_TEMPLATE_DEFINITIONS` and
 `PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY` for template output helpers. Trace the shared macro body as well as the concrete declaration when
 a method is generated by that macro.
 

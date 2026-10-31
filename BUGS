@@ -17,6 +17,8 @@ bugs effectively.
 KNOWN BUGS
 ==========
 
-All known bugs were resolved before the release.  It is likely that
-there are still bugs in the released version.  Any bugs found after
-the release will be listed at http://bugseng.com/products/ppl/Bugs/ .
+This development tree makes no claim that all known bugs have been resolved.
+Consult the issue tracker for reported defects and TODO for the reviewed
+improvement backlog. A TODO or FIXME marker is not by itself evidence of a
+library defect; report a reproducer and the affected configuration when
+behavior violates the documented contract.

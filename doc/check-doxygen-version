@@ -1,0 +1,37 @@
+#!/bin/sh
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# This file is part of the Parma Polyhedra Library (PPL).
+# Distributed under the GNU Affero General Public License, version 3 only.
+set -eu
+wrapper=`cd "$srcdir" && pwd`/run-doxygen
+work=doxygen-version-$$
+mkdir "$work"
+trap 'rm -rf "$work"' 0
+trap 'exit 1' 1 2 3 15
+cat >"$work/fake doxygen" <<'EOF'
+#!/bin/sh
+if test "$1" = --version; then
+  printf '%s\n' "$TEST_DOXYGEN_VERSION"
+else
+  test "$#" -eq 1 && test "$1" = 'configuration with spaces'
+  touch "$TEST_DOXYGEN_MARKER"
+fi
+EOF
+chmod +x "$work/fake doxygen"
+TEST_DOXYGEN_MARKER=`pwd`/$work/ran
+export TEST_DOXYGEN_MARKER
+for TEST_DOXYGEN_VERSION in 1.18.0 '1.18.0 (hash)' 1.19.0 2.0.0; do
+  export TEST_DOXYGEN_VERSION
+  sh "$wrapper" "$work/fake doxygen" 'configuration with spaces'
+  test -f "$TEST_DOXYGEN_MARKER"
+  rm "$TEST_DOXYGEN_MARKER"
+done
+for TEST_DOXYGEN_VERSION in 1.17.0 1.9.8 nonsense; do
+  export TEST_DOXYGEN_VERSION
+  if sh "$wrapper" "$work/fake doxygen" 'configuration with spaces' >"$work/log" 2>&1; then
+    echo "Unsupported Doxygen version accepted: $TEST_DOXYGEN_VERSION" >&2
+    exit 1
+  fi
+  test ! -e "$TEST_DOXYGEN_MARKER"
+  grep '1.18.0 or later is required' "$work/log" >/dev/null
+done

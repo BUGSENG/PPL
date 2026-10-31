@@ -71,10 +71,13 @@ AM_CPPFLAGS = \
 @extra_includes@
 
 lib_LTLIBRARIES = libppl.la
+pkgconfigdir = $(libdir)/pkgconfig
+nodist_pkgconfig_DATA = ppl_private.pc
 
 bin_PROGRAMS = ppl-config
 
 ppl_config_SOURCES = \
+ppl-config-flags.hh \
 BUGS.hh \
 BUGS.cc \
 COPYING.hh \
@@ -562,6 +565,7 @@ $(NO_UNDEFINED_FLAG) \
 if BUILD_CXX_INTERFACE
 
 include_HEADERS = ppl.hh
+nodist_pkgconfig_DATA += ppl.pc
 
 else !BUILD_CXX_INTERFACE
 

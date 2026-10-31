@@ -60,3 +60,5 @@ text2cxxarray: text2cxxarray.in
 	chmod +x text2cxxarray
 
 CLEANFILES = $(noinst_SCRIPTS)
+
+EXTRA_DIST = escape-c-string.sed escape-pc-path.sed

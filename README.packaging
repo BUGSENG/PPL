@@ -61,7 +61,7 @@ For example, an out-of-tree build of the C++ and C libraries can use:
   cd build
   ../configure --prefix=/usr \
     --enable-interfaces='c cxx' --enable-check=quick \
-    --disable-documentation --without-strictdoc \
+    --disable-documentation --disable-install-manuals --without-strictdoc \
     --disable-ppl_lpsol --disable-ppl_lcdd --disable-ppl_pips
   make -j4
   make check
@@ -116,18 +116,19 @@ list is not a supported-target list for PPL 1.3.
 
 Split runtime libraries, development headers, selected bindings and manuals
 according to downstream policy.  Libtool .la files and static archives may
-be removed by that policy, but run the current C++ installcheck before
-removing libppl.la: it uses that file to locate the installed library.
+be removed by that policy.  The installed-consumer checks use normal linker
+search paths and do not require .la files; run them after package cleanup.
 RPATH policy and loader paths also need checking in the final package.
 
 --disable-documentation suppresses automatic documentation generation.
-It does NOT guarantee a documentation-free install: doc/Makefile.am has
-unconditional documentation install hooks, which can install prebuilt
-manuals present in a release archive.  With generation disabled, absent
-manuals are skipped.  Inspect both release-archive and Git builds; account
-for existing manuals when producing architecture-only packages.  This
-behavior is a known upstream packaging issue, not a reason to silently
-rename or discard files without checking the final manifest.
+--disable-install-manuals independently suppresses automatic installation of
+HTML, PDF and PostScript manuals, including prebuilt manuals in release
+archives.  Installation of text notices and licences remains enabled.
+Both options are needed for an architecture-only build that neither generates
+nor installs manuals.  With the default --enable-install-manuals, prebuilt
+manuals are installed even if generation is disabled; absent manuals are
+skipped in that case.  Explicit make install-html/install-pdf/install-ps
+remain available for a separate documentation package.
 
 For reproducible documentation, export a fixed SOURCE_DATE_EPOCH (the source
 or release timestamp, in seconds since the Unix epoch) before regenerating
@@ -161,17 +162,21 @@ hides regressions.  Report any target-specific omission with its exact test,
 configuration, failure and tracking issue; several downstream omissions
 still need reproduction against the current tree.
 
-When the cxx interface is selected, upstream also provides staged tests:
+Upstream provides native staged-consumer tests:
 
   make DESTDIR="$stage" install
   make DESTDIR="$stage" installcheck
 
 These compile and run external C++ clients against the staged public header
-and library, including manual-initialization variants.  They cover public
-operations across several domains.  They currently require libppl.la and
-are not a substitute for the numerical regression suites.  Add an installed
-consumer check for each other binding shipped by the distribution: the
-upstream installcheck does not currently cover C or the foreign runtimes.
+and library when cxx is selected, including manual-initialization variants.
+They also exercise each configured C or foreign-language binding, and compile
+C/C++ clients using the installed pkg-config metadata when pkg-config and
+Python 3 are available.  They need the selected compilers and runtimes at
+check time.  They use installed files without requiring Libtool archives;
+run them with the package's final library selection and loader environment.
+They do not replace the numerical regression suites.  Installation checks
+execute native programs: cross builds must run them on the target or under
+an appropriate emulator.
 
 Check the installed headers, SONAMEs, dependency closure and a small external
 application in addition to in-build-tree tests.  Test package splitting and
@@ -195,11 +200,35 @@ The installed ppl-config executable reports the configured installation:
   ppl-config --interface=C --application --cppflags --cflags --ldflags
 
 It links the PPL library and is a target executable.  --prefix and
---exec-prefix can override directory expansion, but arbitrary configured
-flag strings are not fully relocated by those options.  Conda-forge carries
-additional flag-token expansion and prefix rewriting; see the census.
-Inspect emitted flags for build or staging paths.  Upstream currently
-provides neither pkg-config .pc files nor CMake imported targets.
+--exec-prefix override directory expansion in configured flags, including
+${prefix}, ${exec_prefix}, ${includedir} and ${libdir} tokens.  Emitted flag
+words are shell-quoted; consume them with a shell-aware parser or the
+--format=sh assignments.  Arbitrary literal absolute paths are retained;
+packagers must replace such paths with directory tokens before configuring
+if they should relocate.
+
+Installed pkg-config modules are ppl for the C++ interface and ppl_c for the
+C interface.  Only selected public interfaces advertise a module.  The
+ppl_private module carries private platform link dependencies; it is not a
+public interface.  For example:
+
+  c++ -std=c++20 client.cc $(pkg-config --cflags --libs ppl)
+  cc client.c $(pkg-config --cflags --libs --static ppl_c)
+
+The modules require GMP's gmpxx/gmp metadata for static dependencies.  They
+include required floating-point and thread options, not the library build's
+optimization or warning flags.  Use a matching C++ ABI/toolchain.  Static C
+linking also needs the C++ runtime selected by configure; PPL_CXX_LIBS can
+provide a target-specific override, checked by compiling and linking without
+running target code.
+
+For cross builds, point PKG_CONFIG_LIBDIR at target metadata directories and
+set PKG_CONFIG_SYSROOT_DIR to the target sysroot; clear PKG_CONFIG_PATH to
+avoid host modules.  These are text queries and do not execute ppl-config.
+For a staged nonstandard layout, the PPL-specific ppl_libdir and
+ppl_includedir variables can be overridden without changing GMP's paths.
+DESTDIR itself is never recorded in the metadata.  No CMake imported targets
+are supplied.
 
 The development branch declares a core libtool ABI change from 14 to 15
 and a C interface ABI change from 4 to 6.  Do not treat 1.3 as a drop-in

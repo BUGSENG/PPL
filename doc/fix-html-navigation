@@ -13,6 +13,7 @@ use Encode qw(decode encode FB_CROAK);
 use File::Basename qw(dirname basename);
 use File::Find qw(find);
 use File::Spec;
+use JSON::PP;
 
 my $check_only = @ARGV && $ARGV[0] eq '--check' ? shift(@ARGV) : 0;
 die "Usage: $0 [--check] HTML-DIRECTORY ...\n" unless @ARGV;
@@ -80,6 +81,44 @@ sub destination {
   $target = abs_path($target) || $target;
   return ($target, defined($fragment) ? url_decode($fragment) : '');
 }
+
+# StrictDoc's static index resolves UID fragments through its project map.
+# Validate the resolver and the actual destination; a UID alone is not an anchor.
+my %strictdoc;
+sub strictdoc_anchor {
+  my ($target, $fragment) = @_;
+  return 0 unless basename($target) eq 'index.html' && $fragment =~ /\APPL-(?:SPEC|LLR|HLR)-[0-9]{6}\z/;
+  unless (exists $strictdoc{$target}) {
+    my %resolved;
+    $strictdoc{$target} = \%resolved;
+    my $text = page($target);
+    return 0 unless $text =~ /<meta\b[^>]*name="strictdoc-export-type"[^>]*content="static"/;
+    my ($script) = $text =~ /<script\b([^>]*\bid="stable_uri_forwarder"[^>]*)>/;
+    return 0 unless defined $script;
+    my $src = attributes($script)->{src};
+    return 0 unless defined $src && $src =~ m{(?:\A|/)stable_uri_forwarder\.js\z};
+    my ($loader) = destination($target, $src);
+    return 0 unless defined $loader && -f $loader
+      && page($loader) =~ /project_map\.js/
+      && page($loader) =~ /window\.location\.replace/;
+    my $mapfile = File::Spec->catfile(dirname($loader), 'project_map.js');
+    return 0 unless -f $mapfile;
+    my ($json) = page($mapfile) =~ /window\.StrictDoc\.project\.map\s*=\s*(\{.*\})\s*;?\s*\z/s;
+    die "Unrecognized StrictDoc project map: $mapfile\n" unless defined $json;
+    my $map = JSON::PP->new->relaxed->decode($json);
+    for my $path (keys %$map) {
+      for my $node (@{$map->{$path}}) {
+        next unless exists $node->{UID};
+        my $uid = $node->{UID};
+        die "Duplicate StrictDoc UID: $uid\n" if exists $resolved{$uid};
+        my ($file) = destination($target, $path);
+        $resolved{$uid} = defined($file) && -f $file
+          && exists $node->{_LINK} && anchors($file)->{$node->{_LINK}};
+      }
+    }
+  }
+  return $strictdoc{$target}{$fragment} || 0;
+}
 sub replace_href {
   my ($attrs, $href) = @_;
   $href =~ s/&/&amp;/g;
@@ -112,6 +151,22 @@ unless ($check_only) {
         my ($target, $fragment) = destination($file, $a->{href});
         $locations{"$target#$fragment"}{$file}{$number} = 1 if defined $target;
       }
+    }
+  }
+  # Macro-generated members can lack a backlink on their source line. Their
+  # member page still records the original definition location. Require that
+  # the published source anchor exists, just as for source-listing evidence.
+  for my $file (grep {!/_source\.html\z/} @files) {
+    my $text = page($file);
+    while ($text =~ m{<a id="([^"]+)" name="\1"></a>\s*<h2 class="memtitle">(.*?)(?=<a id="[^"]+" name="[^"]+"></a>\s*<h2 class="memtitle">|\z)}sg) {
+      my ($member, $body) = ($1, $2);
+      next unless $body =~ /<p class="definition">Definition at line <a\b([^>]*)>/;
+      my $a = attributes($1);
+      next unless exists $a->{href};
+      my ($source, $line) = destination($file, $a->{href});
+      next unless defined($source) && -f $source && $source =~ /_source\.html\z/
+        && $line =~ /\Al[0-9]+\z/ && anchors($source)->{$line};
+      $locations{"$file#$member"}{$source}{$line} = 1;
     }
   }
   for my $file (grep {/_source\.html\z/} @files) {
@@ -203,7 +258,8 @@ for my $file (@files) {
       my ($target, $fragment) = destination($file, $a->{$attr});
       next unless defined $target;
       my $error = !-e $target ? 'missing file' :
-        $fragment && $target =~ /\.html?\z/i && !anchors($target)->{$fragment} ? 'missing anchor' : '';
+        $fragment && $target =~ /\.html?\z/i && !anchors($target)->{$fragment}
+          && !strictdoc_anchor($target, $fragment) ? 'missing anchor' : '';
       if ($error) {
         print STDERR "$file: $error: $a->{$attr}\n";
         ++$errors;

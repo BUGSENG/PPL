@@ -10,6 +10,8 @@ Upstream baseline: requirements, 14e31ca23c5b782218c748dcbc4977e2e318ccad
                     (development version leading to PPL 1.3)
 Follow-up: 2026-10-30, documentation archives and C watchdog test repaired
            on requirements after the baseline review; see items 2 and 7.
+Follow-up: 2026-10-31, explicit manual-install policy, discovery metadata and
+           installed binding checks added; downstream rebuilds remain pending.
 
 This is a source audit of the named downstream recipes and patches, not a
 claim that their packages have been rebuilt with 1.3.  The recipes inspected
@@ -107,7 +109,9 @@ The rules also use a multiarch includedir, disable selected demos, split
 architecture-independent documentation, and remove unwanted RPATHs.  Those
 are POLICY choices.  Their arch-only documentation workaround reflects a
 real upstream behavior: disabling documentation generation still permits
-prebuilt manuals to be installed.  See README.packaging.  Recheck broad
+prebuilt manuals to be installed.  The 2026-10-31 follow-up adds the independent
+--disable-install-manuals switch, retaining text licences and notices.  See
+README.packaging.  Recheck broad
 -fpermissive/-w settings and disabled debug-path rewriting with the current
 compiler; do not inherit them without a specific failing diagnostic.
 
@@ -216,14 +220,15 @@ Conda-forge, 1.2:
   https://github.com/conda-forge/ppl-feedstock/tree/main/recipe
   Inspected meta.yaml, build.sh, cling.patch and binary-prefix.diff.
   cling.patch is the dependent-template fix: ADDRESSED.
-  binary-prefix.diff is OPEN: current src/ppl-config.cc.in expands directory
-  variables but does not call replace_prefixes on all configured CPPFLAGS,
-  CFLAGS, CXXFLAGS and LDFLAGS strings.  The patch expands ${prefix} and
-  ${exec_prefix} tokens in those strings; build.sh separately rewrites some
-  literal paths into tokens.  This is not general relocation of arbitrary
-  absolute paths.  Test token expansion, spaces and static dependencies
-  before integrating a fix.  Compiler/fpmath choices and skipped checks need
-  reassessment on the target; test timeout comments are not current timings.
+  binary-prefix.diff is ADDRESSED for directory-token expansion: ppl-config
+  now expands known installation variables in flag words and quotes the
+  resulting words. Native tests cover spaces, quoting and C link order.
+  Literal absolute paths still require the recipe's explicit token rewriting;
+  no arbitrary absolute-path relocation is claimed. New ppl/ppl_c pkg-config
+  modules also provide text-only discovery and static dependency closure.
+  Verify the proposed patch drop in a conda rebuild. Compiler/fpmath choices
+  and skipped checks need reassessment on the target; test timeout comments
+  are not current timings.
 
 openSUSE Factory, 1.2:
   https://api.opensuse.org/public/source/openSUSE:Factory/ppl
@@ -260,12 +265,12 @@ Priority follows direct evidence, not the number of copies of an old patch.
    and watchdog patches against the implementations described above.
 2. Reproduce the Debian link-dependency issue and the Gentoo/Arch numerical
    failures on their reported targets; retain numerical assertions.
-3. Make documentation install contents explicit for arch-only/core-only builds,
-   including archives containing prebuilt manuals.  Exercise staged and
-   multiarch installations and distributions' normal hardening/LTO flags.
-4. Improve ppl-config flag-token handling and supply tested declarative
-   discovery metadata for cross builds.  Extend installed-consumer checks
-   beyond C++; remove their dependence on .la files before distro cleanup.
+3. Validate --disable-install-manuals in arch-only/core-only downstream builds,
+   including archives containing prebuilt manuals. Exercise distributions'
+   normal hardening/LTO flags.
+4. Validate the new discovery metadata and installed-consumer checks on
+   downstream targets. The upstream checks no longer require .la files and
+   cover configured bindings; use target metadata/sysroots for cross builds.
 5. Offer a 1.3 release candidate and an ABI/API transition checklist.  Verify
    proposed patch drops with downstream recipes rather than recreating those
    recipes upstream.  No downstream maintainer was contacted by this review.

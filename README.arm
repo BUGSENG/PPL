@@ -6,18 +6,18 @@ See below for the copying conditions.
 Configuration of the Parma Polyhedra Library on the ARM
 =======================================================
 
-On the ARM, whether or not the rounding mode can be set in a way that
-allows the PPL to work with floating point numbers, will depend on the
-actual hardware.  However, disabling the affected PPL code at run-time
-is impractical.  Thus, to ensure that the binary distributions of the
-PPL for the ARM work as expected on any hardware, on the ARM, the
-affected code is disabled at compile-time.  It is still possible to
-build a binary for the ARM that assumes the hardware can control the
-rounding mode; for this, configure the PPL with
-`-DPPL_ARM_CAN_CONTROL_FPU=1' included in CPPFLAGS.
-For example:
+The conservative rounding-control override applies to 32-bit ARM targets
+that define __arm__. Such targets disable the affected floating-point
+support unless PPL_ARM_CAN_CONTROL_FPU is enabled at configuration time.
+Use that override only for hardware and runtimes whose directed rounding
+behavior has been checked:
 
   CPPFLAGS="-DPPL_ARM_CAN_CONTROL_FPU=1" .../configure ...
+
+AArch64 targets use the ordinary per-type floating-point capability probes.
+They do not need this override. Availability still depends on the compiler,
+ABI, floating-point type and runtime; inspect the configure results rather
+than assuming that every floating-point type is supported.
 
 
 --------

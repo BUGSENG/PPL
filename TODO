@@ -18,13 +18,8 @@ the current implementation, requirements and tests before starting work.
   --enable-thread-safe; extend concurrency tests where coverage is missing.
 - Modify the Makefile.am's to extend silent mode to our own rules.
 - Follow up the downstream patch census in doc/downstream-patches.txt:
-  make prebuilt-manual installation explicit for architecture-only builds
-  and reproduce reported test/link failures on the affected downstream
-  targets.
-- Improve ppl-config flag-token expansion and provide tested pkg-config
-  metadata for C/C++, including static dependencies and cross builds;
-  extend installed-consumer checks beyond C++ and remove their dependence
-  on libppl.la.  See README.packaging for the current limitations.
+  reproduce reported test/link failures on the affected downstream targets
+  and validate the upstream packaging fixes in downstream rebuilds.
 - Establish the minimum supported XSB version and validate whether the
   CLP(Q) arithmetic wrapper is still needed at that version.
 - Validate SICStus loader ordering with the oldest supported version

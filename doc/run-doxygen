@@ -1,0 +1,22 @@
+#!/bin/sh
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# This file is part of the Parma Polyhedra Library (PPL).
+# Distributed under the GNU Affero General Public License, version 3 only.
+
+set -eu
+tool=$1
+shift
+version=`"$tool" --version` || {
+  echo 'Doxygen 1.18.0 or later is required to regenerate manuals.' >&2
+  exit 1
+}
+if ! printf '%s\n' "$version" | awk '
+  NR == 1 {
+    n = split($1, v, ".")
+    exit !(n >= 2 && v[1] ~ /^[0-9]+$/ && v[2] ~ /^[0-9]+$/ &&
+           (v[1] > 1 || (v[1] == 1 && v[2] >= 18)))
+  }'; then
+  echo "Doxygen 1.18.0 or later is required; found $version." >&2
+  exit 1
+fi
+exec "$tool" "$@"

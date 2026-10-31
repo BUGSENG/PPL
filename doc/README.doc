@@ -59,8 +59,8 @@ The Documentation You May Build Yourself
 
 When all else fails (which is the case, for example, when you are
 using a Git version [1]) then you may build the documentation by
-yourself. In order to do that, you should have a recent version of
-Doxygen [2] and, if you want to build the HTML documentation, a recent
+yourself. In order to do that, you should have Doxygen 1.18.0 or later [2]
+and, if you want to build the HTML documentation, a recent
 version of Graphviz [3].  When you have all the tools installed and
 running, you should follow the following procedure.
 
@@ -100,6 +100,15 @@ For example, the command
 will build both kinds of manuals in a PDF format.  Alternatively, the
 command `make world' will build all the available documentation in all
 of the above formats.
+
+Automatic manual installation
+-----------------------------
+
+--disable-install-manuals skips automatic installation of HTML, PDF and
+PostScript, including prebuilt manuals. Text licences and notices are still
+installed. This is independent of --disable-documentation, which skips
+regeneration. Explicit install-html/install-pdf/install-ps targets remain
+available for documentation packages. See README.packaging for staging.
 
 Reproducible documentation
 -------------------------
@@ -148,11 +157,15 @@ content reproducible.  See README.packaging for staging and package tests.
 HTML navigation
 --------------
 
-Rebuilding HTML manuals also requires Perl.  After Doxygen (and ocamldoc
-for OCaml), the build repairs alphabetical-index anchors and source-tooltip
+Manual regeneration is supported with Doxygen 1.18.0 or later. Older
+Doxygen versions are rejected when a manual is regenerated; installing
+prebuilt manuals does not run Doxygen. Rebuilding HTML also requires Perl.
+After Doxygen (and ocamldoc for OCaml), the build repairs alphabetical-index anchors and source-tooltip
 locations using the generated headings, entries and source definitions.
 It then checks every static local file and HTML fragment link, including
-links into other manuals.  Unknown defects fail the build; the checker does
+links into other manuals. StrictDoc UID links are checked through the static
+resolver map and its actual destination page and anchor. Unknown defects
+fail the build; the checker does
 not remove links or fabricate source-line destinations.
 
 To check existing manuals without modifying them, run from any directory:

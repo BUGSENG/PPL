@@ -71,3 +71,68 @@ check-local:
 
 CLEANFILES = \
 ppl_interface_instantiations.m4
+
+# Installed smoke clients never use the build-tree headers or Libtool archives.
+installed_interfaces =
+if BUILD_C_INTERFACE
+installed_interfaces += c
+endif BUILD_C_INTERFACE
+if BUILD_JAVA_INTERFACE
+installed_interfaces += java
+endif BUILD_JAVA_INTERFACE
+if BUILD_OCAML_INTERFACE
+installed_interfaces += ocaml
+endif BUILD_OCAML_INTERFACE
+if BUILD_CIAO_PROLOG_INTERFACE
+installed_interfaces += ciao_prolog
+endif BUILD_CIAO_PROLOG_INTERFACE
+if BUILD_GNU_PROLOG_INTERFACE
+installed_interfaces += gnu_prolog
+endif BUILD_GNU_PROLOG_INTERFACE
+if BUILD_SICSTUS_PROLOG_INTERFACE
+installed_interfaces += sicstus_prolog
+endif BUILD_SICSTUS_PROLOG_INTERFACE
+if BUILD_SWI_PROLOG_INTERFACE
+installed_interfaces += swi_prolog
+endif BUILD_SWI_PROLOG_INTERFACE
+if BUILD_XSB_PROLOG_INTERFACE
+installed_interfaces += xsb_prolog
+endif BUILD_XSB_PROLOG_INTERFACE
+if BUILD_YAP_PROLOG_INTERFACE
+installed_interfaces += yap_prolog
+endif BUILD_YAP_PROLOG_INTERFACE
+
+if BUILD_CXX_INTERFACE
+installed_cxx = yes
+else !BUILD_CXX_INTERFACE
+installed_cxx = no
+endif !BUILD_CXX_INTERFACE
+
+if ENABLE_SHARED
+installed_shared = yes
+else !ENABLE_SHARED
+installed_shared = no
+endif !ENABLE_SHARED
+
+installcheck-local:
+	PPL_INSTALLED_INCLUDEDIR="$(DESTDIR)$(includedir)" \
+	PPL_INSTALLED_LIBDIR="$(DESTDIR)$(libdir)" \
+	PPL_INSTALLED_PKGLIBDIR="$(DESTDIR)$(pkglibdir)" \
+	PPL_INSTALLED_DATADIR="$(DESTDIR)$(pkgdatadir)" \
+	PPL_INSTALLED_BINDIR="$(DESTDIR)$(bindir)" \
+	PPL_INSTALLED_VERSION="$(VERSION)" \
+	PPL_INSTALLED_SHARED="$(installed_shared)" \
+	PPL_INSTALLED_CXX="$(installed_cxx)" \
+	PPL_INSTALLED_PKG_TEST="$(abs_srcdir)/check-installed-pkgconfig.py" \
+	PKG_CONFIG="$(PKG_CONFIG)" PYTHON3="$(PYTHON3)" \
+	PPL_INSTALLED_INCLUDES="@extra_includes@" \
+	PPL_INSTALLED_LIBS="@extra_libraries@ @PPL_CXX_LIBS@ $(LIBS)" \
+	PPL_INSTALLED_MLGMP_DIR="@mlgmp_dir@" \
+	CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
+	CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
+	JAVA="$(JAVA)" JAVAC="$(JAVAC)" OCAMLC="$(OCAMLC)" \
+	CIAOC="$(CIAOC)" SWI_PROLOG="$(SWI_PROLOG)" \
+	XSB_PROLOG="$(XSB_PROLOG)" YAP_PROLOG="$(YAP_PROLOG)" \
+	  $(SHELL) "$(srcdir)/check-installed" $(installed_interfaces)
+
+EXTRA_DIST += check-installed check-installed-pkgconfig.py

@@ -271,3 +271,6 @@ $(top_builddir)/utils/build_header:
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_c_implementation_domains.cc.stamp' target.
 $(nodist_EXTRA_libppl_c_la_SOURCES):
+
+pkgconfigdir = $(libdir)/pkgconfig
+nodist_pkgconfig_DATA = ppl_c.pc

@@ -1,0 +1,11 @@
+prefix=@PPL_PC_PREFIX@
+exec_prefix=@PPL_PC_EXEC_PREFIX@
+ppl_libdir=@PPL_PC_LIBDIR@
+ppl_includedir=@PPL_PC_INCLUDEDIR@
+libdir=${ppl_libdir}
+includedir=${ppl_includedir}
+
+Name: ppl_private
+Description: Private link support for the Parma Polyhedra Library
+Version: @VERSION@
+Libs: @PPL_PC_PRIVATE_LIBS@ @LIBS@ @PPL_CXX_LIBS@

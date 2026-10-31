@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl.hh"
+#include "ppl-config-flags.hh"
 #include "BUGS.hh"
 #include "COPYING.hh"
 #include "CREDITS.hh"
@@ -331,8 +332,7 @@ struct option long_options[] = {
       if (optarg != nullptr) {
         prefix = optarg;
         if (!exec_prefix_set) {
-          exec_prefix = optarg;
-          exec_prefix_set = true;
+          exec_prefix = "${prefix}";
         }
       }
       else {
@@ -537,7 +537,17 @@ portray(const char* name, const char* const array[]) {
 void
 portray(const char* name, const char* string) {
   portray_name(name);
-  portray(string);
+  if (required_format == SH || required_format == CSH) {
+    std::cout << PPL_Config::shell_quote(string);
+  }
+  else if (required_format == MAKEFILE) {
+    for (const char* p = string; *p; ++p) {
+      if (*p == '$') std::cout << '$';
+      if (*p == '#') std::cout << '\\';
+      std::cout << *p;
+    }
+  }
+  else portray(string);
   std::cout << std::endl;
 }
 
@@ -553,25 +563,30 @@ portray(const char* name, long n) {
   std::cout << std::endl;
 }
 
-void
-replace(std::string& s,
-        const std::string& pattern, const std::string& replacement) {
-  std::string::size_type pos = 0;
-  while (true) {
-    pos = s.find(pattern, pos);
-    if (pos == std::string::npos)
-      break;
-    s.replace(pos, pattern.size(), replacement);
-    pos += replacement.length();
-  }
+std::map<std::string, std::string>
+directories() {
+  return {{"prefix", prefix}, {"exec_prefix", exec_prefix},
+          {"includedir", "@PPL_CONFIG_INCLUDEDIR@"},
+          {"libdir", "@PPL_CONFIG_LIBDIR@"},
+          {"bindir", "@PPL_CONFIG_BINDIR@"},
+          {"datarootdir", "@PPL_CONFIG_DATAROOTDIR@"},
+          {"datadir", "@PPL_CONFIG_DATADIR@"}};
 }
 
 void
 replace_prefixes(std::string& s) {
-  static const std::string prefix_reference = "${prefix}";
-  static const std::string exec_prefix_reference = "${exec_prefix}";
-  replace(s, prefix_reference, prefix);
-  replace(s, exec_prefix_reference, exec_prefix);
+  s = PPL_Config::expand(s, directories());
+}
+
+std::vector<std::string>
+flags(const char* input) {
+  return PPL_Config::expand_flags(input, directories());
+}
+
+void
+append_flags(std::vector<std::string>& words, const char* input) {
+  const auto extra = flags(input);
+  words.insert(words.end(), extra.begin(), extra.end());
 }
 
 void
@@ -591,13 +606,12 @@ main(int argc, char* argv[]) try {
           PPL_VERSION, PPL::version());
 
   // Initialize prefixes.
-  prefix = "@prefix@";
-  exec_prefix = "@exec_prefix@";
+  prefix = "@PPL_CONFIG_PREFIX@";
+  exec_prefix = "@PPL_CONFIG_EXEC_PREFIX@";
+  // Resolve defaults after command-line relocation overrides.
+  process_options(argc, argv);
   replace_prefixes(prefix);
   replace_prefixes(exec_prefix);
-
-  // Process command line options.
-  process_options(argc, argv);
 
   if (required_prefix)
     portray("PREFIX", prefix);
@@ -630,80 +644,50 @@ main(int argc, char* argv[]) try {
     portray("COEFFICIENTS", "@coefficient_mnemonic@");
 
   if (required_includedir)
-    portray_with_prefixes("INCLUDEDIR", "@includedir@");
+    portray_with_prefixes("INCLUDEDIR", "@PPL_CONFIG_INCLUDEDIR@");
 
   if (required_bindir)
-    portray_with_prefixes("BINDIR", "@bindir@");
+    portray_with_prefixes("BINDIR", "@PPL_CONFIG_BINDIR@");
 
   if (required_libdir)
-    portray_with_prefixes("LIBDIR", "@libdir@");
+    portray_with_prefixes("LIBDIR", "@PPL_CONFIG_LIBDIR@");
 
   if (required_cppflags) {
+    auto words = flags("@PPL_CONFIG_CPPFLAGS@");
     if (required_application) {
-      std::string cppflags = "@CPPFLAGS@";
-      std::string s = "@includedir@";
-      replace_prefixes(s);
-      // `/usr/include' is the standard include directory:
-      // thus it needs not be specified.
-      if (s == "/usr/include")
-        s = cppflags;
-      else {
-        s = "-I" + s;
-        // Avoid duplicating the -I options.
-        if (cppflags.find(s) != std::string::npos)
-          s = "";
-        if (s.length() > 0 && strlen("@CPPFLAGS@") > 0)
-          s += ' ';
-        s += "@CPPFLAGS@";
-      }
-      if (s.length() > 0 && strlen("@extra_includes@") > 0)
-          s += ' ';
-      s += "@extra_includes@";
-      portray("CPPFLAGS", s);
+      std::string include_dir = "@PPL_CONFIG_INCLUDEDIR@";
+      replace_prefixes(include_dir);
+      const std::string option = "-I" + include_dir;
+      if (include_dir != "/usr/include"
+          && std::find(words.begin(), words.end(), option) == words.end())
+        words.insert(words.begin(), option);
+      append_flags(words, "@PPL_CONFIG_EXTRA_INCLUDES@");
     }
-    else
-      portray("CPPFLAGS", "@CPPFLAGS@");
+    portray("CPPFLAGS", PPL_Config::join_flags(words));
   }
 
   if (required_cflags)
-    portray("CFLAGS", "@CFLAGS@");
+    portray("CFLAGS", PPL_Config::join_flags(flags("@PPL_CONFIG_CFLAGS@")));
 
   if (required_cxxflags)
-    portray("CXXFLAGS", "@CXXFLAGS@");
+    portray("CXXFLAGS", PPL_Config::join_flags(flags("@PPL_CONFIG_CXXFLAGS@")));
 
   if (required_ldflags) {
-    std::string s = "@libdir@";
-    replace_prefixes(s);
-    const std::string ldflags = "@LDFLAGS@";
-    // `/usr/lib' is the standard library directory:
-    // thus it needs not be specified.
-    if (s == "/usr/lib")
-      s = ldflags;
-    else {
-      s = "-L" + s;
-      // Avoid duplicating the -L options.
-      if (ldflags.find(s) != std::string::npos)
-        s = "";
-      if (s.length() > 0 && ldflags.length() > 0)
-        s += ' ';
-      s += ldflags;
+    auto words = flags("@PPL_CONFIG_LDFLAGS@");
+    std::string library_dir = "@PPL_CONFIG_LIBDIR@";
+    replace_prefixes(library_dir);
+    const std::string option = "-L" + library_dir;
+    if (library_dir != "/usr/lib"
+        && std::find(words.begin(), words.end(), option) == words.end())
+      words.insert(words.begin(), option);
+    if (required_application) {
+      if (required_interface == C) words.push_back("-lppl_c");
+      words.push_back("-lppl");
     }
-    if (required_library) {
-      if (s.length() > 0 && strlen("@extra_libraries@") > 0)
-        s += ' ';
-      s += "@extra_libraries@";
-    }
-    else {
-      assert(required_application);
-      if (s.length() > 0)
-        s += ' ';
-      s += "-lppl";
-      if (required_interface == C)
-        s += " -lppl_c";
-      // Use the GMP installation selected when PPL was configured.
-      s += " @extra_libraries@";
-    }
-    portray("LDFLAGS", s);
+    append_flags(words, "@PPL_CONFIG_EXTRA_LIBRARIES@");
+    if (required_application && required_interface == C)
+      append_flags(words, "@PPL_CONFIG_CXX_RUNTIME_LIBS@");
+    portray("LDFLAGS", PPL_Config::join_flags(words));
   }
 
   if (required_license)

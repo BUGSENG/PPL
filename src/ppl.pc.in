@@ -1,0 +1,15 @@
+prefix=@PPL_PC_PREFIX@
+exec_prefix=@PPL_PC_EXEC_PREFIX@
+ppl_libdir=@PPL_PC_LIBDIR@
+ppl_includedir=@PPL_PC_INCLUDEDIR@
+libdir=${ppl_libdir}
+includedir=${ppl_includedir}
+
+Name: ppl
+Description: Parma Polyhedra Library C++ interface
+URL: https://bugseng.com/products/ppl/
+Version: @VERSION@
+Requires: gmpxx >= 6.3.0
+Requires.private: ppl_private = @VERSION@
+Libs: -L${libdir} -lppl
+Cflags: @PPL_PC_CXX_FLAGS@ -I${includedir}

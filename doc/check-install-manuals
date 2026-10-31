@@ -1,0 +1,68 @@
+#!/bin/sh
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# This file is part of the Parma Polyhedra Library (PPL).
+# Distributed under the GNU Affero General Public License, version 3 only.
+set -eu
+work=manual-install-$$
+mkdir "$work"
+trap 'rm -rf "$work"' 0
+trap 'exit 1' 1 2 3 15
+work=$(cd "$work" && pwd)
+makefile=$abs_builddir/Makefile
+configured=$(sed -n 's/^automatic_manual_formats *= *//p' "$makefile")
+case $INSTALL_MANUALS:$configured in
+  'yes:html pdf ps'|'no:') ;;
+  *) echo 'Configured manual-install policy is inconsistent' >&2; exit 1 ;;
+esac
+mkdir -p "$work/source/doc" "$work/archive/manual-html/ocamldoc"
+for name in BUGS COPYING CREDITS ChangeLog NEWS README README.configure README.packaging TODO; do
+  printf '%s\n' "$name notice" >"$work/source/$name"
+done
+for name in agpl.txt gpl.txt fdl.txt README.doc; do
+  printf '%s\n' "$name notice" >"$work/source/doc/$name"
+done
+printf '<html>API</html>\n' >"$work/archive/manual-html/index.html"
+printf '<html>OCaml</html>\n' >"$work/archive/manual-html/ocamldoc/index.html"
+(cd "$work/archive" && tar cf - manual-html) \
+  | gzip -n >"$work/source/doc/manual-html.tar.gz"
+printf '%s\n' 'prebuilt PDF' >"$work/source/doc/manual.pdf"
+printf '%s\n' 'prebuilt PS' | gzip -n >"$work/source/doc/manual.ps.gz"
+
+run_make() {
+  "$MAKE" -s -f "$makefile" srcdir="$work/source/doc" \
+    DESTDIR="$stage" docdir=/share/doc/ppl htmldir=/share/doc/ppl \
+    pdfdir=/share/doc/ppl psdir=/share/doc/ppl txtdir=/share/doc/ppl \
+    INSTALL_HTML_DOCS=manual-html.tar.gz INSTALL_PDF_DOCS=manual.pdf \
+    INSTALL_PS_DOCS=manual.ps.gz CONTINUE_IF_NO_DOC=continue \
+    "automatic_manual_formats=$formats" "$1"
+}
+for scenario in enabled disabled absent; do
+  stage="$work/stage $scenario"
+  mkdir -p "$work/build-$scenario"
+  formats='html pdf ps'
+  test "$scenario" != disabled || formats=
+  if test "$scenario" = absent; then
+    rm "$work/source/doc/manual-html.tar.gz" \
+      "$work/source/doc/manual.pdf" "$work/source/doc/manual.ps.gz"
+  fi
+  (
+    cd "$work/build-$scenario"
+    run_make install-data-local
+    for name in BUGS COPYING CREDITS ChangeLog NEWS README README.configure README.packaging TODO agpl.txt gpl.txt fdl.txt README.doc; do
+      test -f "$stage/share/doc/ppl/$name"
+    done
+    if test "$scenario" = enabled; then
+      test -f "$stage/share/doc/ppl/manual-html/index.html"
+      test -f "$stage/share/doc/ppl/manual-html/ocamldoc/index.html"
+      test -f "$stage/share/doc/ppl/manual.pdf"
+      test -f "$stage/share/doc/ppl/manual.ps.gz"
+    else
+      test ! -e "$stage/share/doc/ppl/manual-html"
+      test ! -e "$stage/share/doc/ppl/manual.pdf"
+      test ! -e "$stage/share/doc/ppl/manual.ps.gz"
+    fi
+    run_make uninstall-local
+    test -z "$(find "$stage" -type f -print)"
+  )
+done
+echo 'Manual-install policy regressions passed.'

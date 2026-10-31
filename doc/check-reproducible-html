@@ -16,6 +16,7 @@ if ! command -v "$PERL" >/dev/null 2>&1; then
   exit 77
 fi
 navigation_tool=`cd "$srcdir" && pwd`/fix-html-navigation
+doxygen_wrapper=`cd "$srcdir" && pwd`/run-doxygen
 work=reproducible-html-$$
 mkdir "$work"
 trap 'rm -rf "$work"' 0
@@ -48,7 +49,7 @@ EOF
     # Diagrams are irrelevant to the input-path regression; preserve all
     # configured INPUT paths, page generation and directory navigation.
     printf '\nHAVE_DOT=NO\nGENERATE_TAGFILE=\nHTML_OUTPUT=html\n' >> Doxyfile
-    SOURCE_DATE_EPOCH=1609459200 "$DOXYGEN" Doxyfile
+    SOURCE_DATE_EPOCH=1609459200 "$SHELL" "$doxygen_wrapper" "$DOXYGEN" Doxyfile
     "$PERL" "$navigation_tool" html
   )
 done
