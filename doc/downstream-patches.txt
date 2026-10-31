@@ -8,6 +8,8 @@ Downstream patch census
 Review date: 2026-10-30
 Upstream baseline: requirements, 14e31ca23c5b782218c748dcbc4977e2e318ccad
                     (development version leading to PPL 1.3)
+Follow-up: 2026-10-30, documentation archives and C watchdog test repaired
+           on requirements after the baseline review; see items 2 and 7.
 
 This is a source audit of the named downstream recipes and patches, not a
 claim that their packages have been rebuilt with 1.3.  The recipes inspected
@@ -49,14 +51,17 @@ The inspected series lists nine patches, in the following order.
    with the Debian build, especially static and cross configurations.  Do not
    declare it redundant solely because GMP appears on the final link line.
 
-2. reproducible_builds_gzip_n -- OPEN, with a defective downstream hunk.
-   doc/Makefile.am still uses gzip --best --force for the file-input %.gz
-   rule.  The input filename and timestamp can therefore enter the header.
-   Suppressing these with -n is still useful.  The inspected HTML hunks spell
-   the option `-n--best', without a separating space; do not copy that typo.
-   The HTML rules feed gzip from stdin, so their gzip headers differ from
-   the file-input case; tar member ordering, ownership and timestamps also
-   need normalization before claiming reproducible HTML archives.
+2. reproducible_builds_gzip_n -- ADDRESSED in the follow-up.
+   The baseline file-input %.gz rule retained input names and timestamps;
+   it now uses gzip -n.  Documentation tar archives also sort members and
+   normalize owners, permissions and timestamps, with stable PAX names and
+   no atime/ctime.  SOURCE_DATE_EPOCH controls mtime (default zero); Doxygen
+   timestamps are disabled and TeX honors the supplied epoch for dates.
+   The manual style also omits source path metadata for PDF illustrations.
+   Fixed relative Doxygen input roots stabilize its directory-page names.
+   The inspected downstream HTML hunks spell the option `-n--best', without
+   a separating space; do not copy that typo.  The new regression check
+   compares archives with varied input metadata and tests failure handling.
 
 3. fix_latex_build.patch -- ADDRESSED.
    TEX_ENV in doc/Makefile.am already sets texmf_casefold_search=0.
@@ -75,16 +80,16 @@ The inspected series lists nine patches, in the following order.
    Native Ciao, GNU, SWI and XSB standard suites passed in the preceding
    validation of this baseline; SICStus and YAP were not available.
 
-7. fix-c-watchdog1-test.patch -- OPEN.
-   Current interfaces/C/tests/watchdog1.c still calls
-   timed_compute_open_hypercube_generators(200, 20).  Debian changes the
-   timeout from 2 seconds to 0.2 seconds and the maximum dimension from 20
-   to 22 because fast CPUs can finish the old bounded workload.  Adjusting
-   these constants changes the failure threshold; it does not prove CPU
-   independence.  Preserve the regression intent and design a bounded,
-   reliable timeout test instead of deleting it or ignoring its exit status.
-   The unchanged test passed the native macOS/arm64 validation for this
-   review; that result does not remove the CPU-speed-dependent condition.
+7. fix-c-watchdog1-test.patch -- ADDRESSED in the follow-up.
+   The baseline capped workload at dimension 20 with a two-second timeout;
+   Debian reduced the timeout and increased the dimension limit.  The
+   current test instead repeats three-dimensional generator conversions
+   under one timer until PPL_TIMEOUT_EXCEPTION is reported.  A five-second
+   process-CPU-time guard diagnoses missing delivery, independent of the
+   number of iterations a CPU completes.  Memory/work size stays bounded.
+   Boundary checks remain; the test also checks the error callback, timer
+   cleanup and a successful conversion after reset.  The old constant-change
+   patch should not be carried into this test implementation.
 
 8. swi9-no-PL_install_readline.patch -- ADDRESSED DIFFERENTLY.
    Upstream no longer calls PL_install_readline in the SWI driver.  Debian's
@@ -250,12 +255,11 @@ Ubuntu:
 
 Priority follows direct evidence, not the number of copies of an old patch.
 
-1. Make documentation compression reproducible and audit HTML tar metadata.
-   Test independent rebuilds and correct the malformed downstream gzip option
-   when discussing that patch with its maintainers.
-2. Replace the CPU-dependent watchdog test budget with a reliable regression
-   design.  Reproduce the Debian link-dependency issue and the Gentoo/Arch
-   numerical failures on their reported targets; retain numerical assertions.
+1. Verify the follow-up documentation fixes in downstream rebuilds with
+   consistent SOURCE_DATE_EPOCH and tool versions.  Reassess the old gzip
+   and watchdog patches against the implementations described above.
+2. Reproduce the Debian link-dependency issue and the Gentoo/Arch numerical
+   failures on their reported targets; retain numerical assertions.
 3. Make documentation install contents explicit for arch-only/core-only builds,
    including archives containing prebuilt manuals.  Exercise staged and
    multiarch installations and distributions' normal hardening/LTO flags.
@@ -307,9 +311,18 @@ client and the unchanged C watchdog1 test passed.  A file-input gzip probe
 confirmed timestamp-sensitive output without -n and identical output with
 -n.  The full numerical suites and regenerated PDF manuals were not run.
 
+Follow-up validation passed the selected C suite (10 passed, three domain
+selection skips), 20 watchdog repetitions and a missing-expiry negative
+control.  Three documentation regressions cover archives, HTML input paths
+and PDF dates/image metadata.  Regenerated C++/C HTML archives and license
+PDF/PS.gz artifacts matched byte for byte across output directories.  The
+HTML comparison reused formula images already verified identical during
+the initial independent renders.  Other binding manuals and full manual
+PDFs were not regenerated in this follow-up.
+
 The audit does not cover all distribution branches or all external toolchain
 patches.  No Debian/RPM/BSD/MSYS2 package builds, cross builds, PPC64/32-bit
-reproductions, LTO matrix or complete reproducibility comparison were run.
+reproductions or LTO matrix were run.
 Native build/install checks cannot replace those downstream validations.
 Update this dated census when those results or new patch series are available.
 

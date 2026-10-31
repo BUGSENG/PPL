@@ -19,6 +19,16 @@ o  GMP version 6.3.0 or later is now required.
 
 o  Alpha-specific platform support has been removed.
 
+o  Documentation archives now normalize member order and metadata and omit
+   gzip filenames/timestamps.  Set SOURCE_DATE_EPOCH for reproducible TeX
+   dates; generated Doxygen page timestamps and PDF illustration source paths
+   are omitted, and fixed relative input roots stabilize directory-page names.  Creating documentation archives requires GNU tar, selected
+   by configure as DOC_TAR.
+
+o  The C interface watchdog regression now repeats fixed-size conversions
+   under one timer, with a process-CPU-time failure bound.  The iteration
+   count adapts to CPU speed while memory and workload size stay bounded.
+
 o  Retired the obsolete in-tree Debian and Fedora packaging recipes.
    README.packaging now documents upstream build, staging, multiarch and
    testing behavior for packagers; doc/downstream-patches.txt records a

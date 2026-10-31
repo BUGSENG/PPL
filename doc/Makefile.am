@@ -30,6 +30,14 @@ DOXYGEN = doxygen
 
 SUBDIRS = requirements
 
+TESTS = check-reproducible
+if BUILD_DOCUMENTATION
+TESTS += check-reproducible-pdf check-reproducible-html
+endif BUILD_DOCUMENTATION
+LOG_COMPILER = $(SHELL)
+TESTS_ENVIRONMENT = DOC_TAR="$(DOC_TAR)" SHELL="$(SHELL)" \
+srcdir="$(srcdir)" abs_builddir="$(abs_builddir)" MAKE="$(MAKE)" DOXYGEN="$(DOXYGEN)"
+
 PDF_LICENSES = \
 agpl.pdf \
 gpl.pdf \
@@ -79,9 +87,9 @@ fdl.dox
 # The file path is that of the build directory, hence we cannot use
 # variable DOX_LICENSE_FILES defined above.
 DOX_LICENSE_INPUT = \
-$(srcdir)/agpl.dox \
-$(srcdir)/gpl.dox \
-$(srcdir)/fdl.dox
+doxygen-source/doc/agpl.dox \
+doxygen-source/doc/gpl.dox \
+doxygen-source/doc/fdl.dox
 
 DOX_FILES = \
 $(DOX_LICENSE_FILES) \
@@ -903,7 +911,23 @@ devref-configured-ocaml-interface.latex-dir \
 user-configured-java-interface.latex-dir \
 devref-configured-java-interface.latex-dir
 
-TEX_ENV = TEXINPUTS=.:$(abs_srcdir):$(TEXINPUTS) texmf_casefold_search=0
+# pdfTeX reads SOURCE_DATE_EPOCH for PDF metadata; FORCE_SOURCE_DATE also
+# applies it to TeX's date registers (and hence the manual title date).
+TEX_ENV = TEXINPUTS=.:$(abs_srcdir):$(TEXINPUTS) texmf_casefold_search=0 \
+TZ=UTC FORCE_SOURCE_DATE=1
+
+# Fixed relative input roots prevent Doxygen's directory-page hashes from
+# depending on the absolute checkout and build locations.  Keep Makefile
+# prerequisites on the real sources; only Doxygen's INPUT/header paths use
+# these aliases.  Order-only prerequisites avoid needless rebuilds.
+doxygen-source:
+	$(AM_V_GEN)$(LN_S) "$(abs_top_srcdir)" $@
+
+doxygen-build:
+	$(AM_V_GEN)$(LN_S) "$(abs_top_builddir)" $@
+
+doxygen_latex_dirs = $(patsubst ppl-%-@VERSION@-html,%.latex-dir,$(HTML_DIRS))
+$(HTML_DIRS) $(doxygen_latex_dirs): | doxygen-source doxygen-build
 
 .SECONDARY: $(LATEX_DIRS)
 
@@ -962,18 +986,18 @@ SED_C_OPTION = \
 
 SED_C_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-../interfaces/C/ppl_c_version.h \
-$(srcdir)/../interfaces/C/ppl_c_header.h \
-$(srcdir)/../interfaces/C/C_interface.dox
+doxygen-build/interfaces/C/ppl_c_version.h \
+doxygen-source/interfaces/C/ppl_c_header.h \
+doxygen-source/interfaces/C/C_interface.dox
 
 SED_C_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-../interfaces/C/ppl_c_version.h \
-$(srcdir)/../interfaces/C/ppl_c_header.h \
-$(srcdir)/../interfaces/C/C_interface.dox \
-$(srcdir)/../interfaces/C/ppl_c_implementation_common.cc \
-$(srcdir)/../interfaces/C/ppl_c_implementation_common_defs.hh \
-$(srcdir)/../interfaces/C/ppl_c_implementation_common_inlines.hh
+doxygen-build/interfaces/C/ppl_c_version.h \
+doxygen-source/interfaces/C/ppl_c_header.h \
+doxygen-source/interfaces/C/C_interface.dox \
+doxygen-source/interfaces/C/ppl_c_implementation_common.cc \
+doxygen-source/interfaces/C/ppl_c_implementation_common_defs.hh \
+doxygen-source/interfaces/C/ppl_c_implementation_common_inlines.hh
 
 user-c-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1045,22 +1069,22 @@ SED_PROLOG_OPTION = \
 
 SED_PROLOG_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/Prolog/Prolog_interface.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysindep.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysindep_domains.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_compilation.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysdep.dox
+doxygen-source/interfaces/Prolog/Prolog_interface.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysindep.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysindep_domains.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_compilation.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysdep.dox
 
 SED_PROLOG_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/Prolog/Prolog_interface.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysindep.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysindep_domains.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_compilation.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysdep.dox \
-$(srcdir)/../interfaces/Prolog/ppl_prolog_common_defs.hh \
-$(srcdir)/../interfaces/Prolog/ppl_prolog_common_inlines.hh \
-$(srcdir)/../interfaces/Prolog/ppl_prolog_common.cc
+doxygen-source/interfaces/Prolog/Prolog_interface.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysindep.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysindep_domains.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_compilation.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysdep.dox \
+doxygen-source/interfaces/Prolog/ppl_prolog_common_defs.hh \
+doxygen-source/interfaces/Prolog/ppl_prolog_common_inlines.hh \
+doxygen-source/interfaces/Prolog/ppl_prolog_common.cc
 
 user-prolog-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1132,14 +1156,14 @@ SED_OCAML_OPTION = \
 
 SED_OCAML_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/OCaml/OCaml_interface.dox
+doxygen-source/interfaces/OCaml/OCaml_interface.dox
 
 SED_OCAML_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/OCaml/OCaml_interface.dox \
-$(srcdir)/../interfaces/OCaml/ppl_ocaml_common.cc \
-$(srcdir)/../interfaces/OCaml/ppl_ocaml_common_defs.hh \
-$(srcdir)/../interfaces/OCaml/ppl_ocaml_common_inlines.hh
+doxygen-source/interfaces/OCaml/OCaml_interface.dox \
+doxygen-source/interfaces/OCaml/ppl_ocaml_common.cc \
+doxygen-source/interfaces/OCaml/ppl_ocaml_common_defs.hh \
+doxygen-source/interfaces/OCaml/ppl_ocaml_common_inlines.hh
 
 OCAMLDOC_HTML_OPTIONS = \
 -I @mlgmp_dir@ -I $(top_builddir)/interfaces/OCaml -html
@@ -1228,15 +1252,15 @@ SED_JAVA_OPTION = \
 
 SED_JAVA_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/Java/parma_polyhedra_library
+doxygen-source/interfaces/Java/parma_polyhedra_library
 
 SED_JAVA_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/Java/parma_polyhedra_library \
-$(srcdir)/../interfaces/Java/jni/ppl_java_common.cc \
-$(srcdir)/../interfaces/Java/jni/ppl_java_common_defs.hh \
-$(srcdir)/../interfaces/Java/jni/ppl_java_common_inlines.hh \
-$(srcdir)/../interfaces/Java/jni/ppl_java_globals.cc
+doxygen-source/interfaces/Java/parma_polyhedra_library \
+doxygen-source/interfaces/Java/jni/ppl_java_common.cc \
+doxygen-source/interfaces/Java/jni/ppl_java_common_defs.hh \
+doxygen-source/interfaces/Java/jni/ppl_java_common_inlines.hh \
+doxygen-source/interfaces/Java/jni/ppl_java_globals.cc
 
 user-java-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1313,17 +1337,17 @@ SED_CONFIGURED_C_OPTION = \
 
 SED_CONFIGURED_C_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/C/C_interface.dox \
-../interfaces/C/ppl_c.h
+doxygen-source/interfaces/C/C_interface.dox \
+doxygen-build/interfaces/C/ppl_c.h
 
 SED_CONFIGURED_C_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/C/C_interface.dox \
-../interfaces/C/ppl_c.h \
-$(srcdir)/../interfaces/C/ppl_c_implementation_common.cc \
-$(srcdir)/../interfaces/C/ppl_c_implementation_common_defs.hh \
-$(srcdir)/../interfaces/C/ppl_c_implementation_common_inlines.hh \
-$(CONFIGURED_C_IMPLEMENTATION_FILES)
+doxygen-source/interfaces/C/C_interface.dox \
+doxygen-build/interfaces/C/ppl_c.h \
+doxygen-source/interfaces/C/ppl_c_implementation_common.cc \
+doxygen-source/interfaces/C/ppl_c_implementation_common_defs.hh \
+doxygen-source/interfaces/C/ppl_c_implementation_common_inlines.hh \
+$(patsubst $(top_builddir)/%,doxygen-build/%,$(CONFIGURED_C_IMPLEMENTATION_FILES))
 
 user-configured-c-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1400,23 +1424,23 @@ SED_CONFIGURED_PROLOG_OPTION = \
 
 SED_CONFIGURED_PROLOG_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/Prolog/Prolog_configured_interface.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysindep.dox \
-../interfaces/Prolog/Prolog_configured_domains.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_compilation.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysdep.dox
+doxygen-source/interfaces/Prolog/Prolog_configured_interface.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysindep.dox \
+doxygen-build/interfaces/Prolog/Prolog_configured_domains.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_compilation.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysdep.dox
 
 SED_CONFIGURED_PROLOG_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/Prolog/Prolog_configured_interface.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysindep.dox \
-../interfaces/Prolog/Prolog_configured_domains.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_compilation.dox \
-$(srcdir)/../interfaces/Prolog/Prolog_interface_sysdep.dox \
-$(srcdir)/../interfaces/Prolog/ppl_prolog_common_defs.hh \
-$(srcdir)/../interfaces/Prolog/ppl_prolog_common_inlines.hh \
-$(srcdir)/../interfaces/Prolog/ppl_prolog_common.cc \
-$(CONFIGURED_PROLOG_IMPLEMENTATION_FILES)
+doxygen-source/interfaces/Prolog/Prolog_configured_interface.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysindep.dox \
+doxygen-build/interfaces/Prolog/Prolog_configured_domains.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_compilation.dox \
+doxygen-source/interfaces/Prolog/Prolog_interface_sysdep.dox \
+doxygen-source/interfaces/Prolog/ppl_prolog_common_defs.hh \
+doxygen-source/interfaces/Prolog/ppl_prolog_common_inlines.hh \
+doxygen-source/interfaces/Prolog/ppl_prolog_common.cc \
+$(patsubst $(top_builddir)/%,doxygen-build/%,$(CONFIGURED_PROLOG_IMPLEMENTATION_FILES))
 
 user-configured-prolog-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1495,14 +1519,14 @@ SED_CONFIGURED_OCAML_OPTION = \
 
 SED_CONFIGURED_OCAML_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/OCaml/OCaml_interface.dox
+doxygen-source/interfaces/OCaml/OCaml_interface.dox
 
 SED_CONFIGURED_OCAML_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-$(srcdir)/../interfaces/OCaml/OCaml_interface.dox \
-$(srcdir)/../interfaces/OCaml/ppl_ocaml_common.cc \
-$(srcdir)/../interfaces/OCaml/ppl_ocaml_common_defs.hh \
-$(srcdir)/../interfaces/OCaml/ppl_ocaml_common_inlines.hh
+doxygen-source/interfaces/OCaml/OCaml_interface.dox \
+doxygen-source/interfaces/OCaml/ppl_ocaml_common.cc \
+doxygen-source/interfaces/OCaml/ppl_ocaml_common_defs.hh \
+doxygen-source/interfaces/OCaml/ppl_ocaml_common_inlines.hh
 
 user-configured-ocaml-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1591,12 +1615,12 @@ SED_CONFIGURED_JAVA_OPTION = \
 
 SED_CONFIGURED_JAVA_INPUT_USER = \
 $(SED_JAVA_INPUT_USER) \
-$(CONFIGURED_JAVA_FILES)
+$(patsubst $(top_builddir)/%,doxygen-build/%,$(CONFIGURED_JAVA_FILES))
 
 SED_CONFIGURED_JAVA_INPUT_DEVREF = \
 $(SED_JAVA_INPUT_DEVREF) \
-$(CONFIGURED_JAVA_FILES) \
-$(CONFIGURED_JAVA_IMPLEMENTATION_FILES)
+$(patsubst $(top_builddir)/%,doxygen-build/%,$(CONFIGURED_JAVA_FILES)) \
+$(patsubst $(top_builddir)/%,doxygen-build/%,$(CONFIGURED_JAVA_IMPLEMENTATION_FILES))
 
 # NOTE: as an exception to the common policy,
 # for the user-configured-java case we override the setting
@@ -1687,37 +1711,37 @@ endif BUILD_JAVA_INTERFACE
 # These follow the guidelines of Section 27.5 of the Automake manual
 # (distributed files should never depend upon non-distributed built files).
 
-$(USER_CORE_HTML_MANUAL): user.doxyconf-html $(USER_CORE_STUFF)
+$(USER_CORE_HTML_MANUAL): user.doxyconf-html $(USER_CORE_STUFF) $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_CORE_HTML_DIR)
-	tar c $(USER_CORE_HTML_DIR) | gzip --best --force > $@
+	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_CORE_HTML_DIR)" "$@"
 
 $(USER_C_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
-user-language-interface.doxyconf $(USER_C_INTERFACE_STUFF)
+user-language-interface.doxyconf $(USER_C_INTERFACE_STUFF) $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_C_INTERFACE_HTML_DIR)
-	tar c $(USER_C_INTERFACE_HTML_DIR) | gzip --best --force > $@
+	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_C_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_PROLOG_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
-user-language-interface.doxyconf $(USER_PROLOG_INTERFACE_STUFF)
+user-language-interface.doxyconf $(USER_PROLOG_INTERFACE_STUFF) $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_PROLOG_INTERFACE_HTML_DIR)
-	tar c $(USER_PROLOG_INTERFACE_HTML_DIR) | gzip --best --force > $@
+	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_PROLOG_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_OCAML_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
-user-language-interface.doxyconf $(USER_OCAML_INTERFACE_STUFF)
+user-language-interface.doxyconf $(USER_OCAML_INTERFACE_STUFF) $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_OCAML_INTERFACE_HTML_DIR)
-	tar c $(USER_OCAML_INTERFACE_HTML_DIR) | gzip --best --force > $@
+	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_OCAML_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_JAVA_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
-user-language-interface.doxyconf $(USER_JAVA_INTERFACE_STUFF)
+user-language-interface.doxyconf $(USER_JAVA_INTERFACE_STUFF) $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_JAVA_INTERFACE_HTML_DIR)
-	tar c $(USER_JAVA_INTERFACE_HTML_DIR) | gzip --best --force > $@
+	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_JAVA_INTERFACE_HTML_DIR)" "$@"
 
 ############################################################################
 
-%.tar: %
-	tar cf $@ $<
+%.tar: % $(srcdir)/make-archive
+	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
 
 %.gz: %
-	gzip --best --force $<
+	gzip -n --best --force "$<"
 
 %.pdf: %.tex
 	$(TEX_ENV) pdflatex $<
@@ -1730,6 +1754,10 @@ $(BIBLIOGRAPHIES) \
 $(DIST_DOCS) \
 $(DOX_FILES) \
 README.doc \
+check-reproducible \
+check-reproducible-pdf \
+check-reproducible-html \
+make-archive \
 downstream-patches.txt \
 bugseng_logo.pdf \
 devref-language-interface.tex \
@@ -1764,6 +1792,7 @@ user-ocaml-interface.tex \
 user-prolog-interface.tex
 
 mostlyclean-local:
+	rm -f doxygen-source doxygen-build
 	rm -rf $(HTML_DIRS) $(LATEX_DIRS) $(NONDIST_MANUALS) *.aux *.log
 	rm -rf $(GENERATED_LATEX_HEADER_FILES) Doxyfile.*
 

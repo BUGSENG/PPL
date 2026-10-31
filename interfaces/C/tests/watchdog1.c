@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #if defined(PPL_TEST_Polyhedron) \
   && HAVE_DECL_SETITIMER && HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK && !defined(PPL_THREAD_SAFE)
@@ -187,34 +188,63 @@ open_hypercube(int dimension, ppl_Polyhedron_t ph) {
   mpz_clear(z_one);
 }
 
+/*! @verifies PPL-SPEC-001552
+*/
 static void
-timed_compute_open_hypercube_generators(int csecs, int max_dimension) {
-  int i;
+timeout_interrupts_generator_conversion(void) {
+  const unsigned csecs = 1;
+  const double maximum_cpu_seconds = 5.0;
+  clock_t start;
   int result;
   ppl_const_Generator_System_t gs;
+  ppl_Polyhedron_t source;
   ppl_Polyhedron_t ph;
 
-  for (i = 0; i <= max_dimension; ++i) {
-    ppl_new_NNC_Polyhedron_from_space_dimension(&ph, i, 0);
-    open_hypercube(i, ph);
-    result = ppl_set_timeout(csecs);
-    if (result != 0)
-      fatal("cannot set timeout at dimension %d: error %d", i, result);
-    result = ppl_Polyhedron_get_generators(ph, &gs);
-    if (ppl_reset_timeout() != 0)
-      fatal("cannot reset timeout at dimension %d", i);
-    if (ppl_delete_Polyhedron(ph) != 0)
-      fatal("cannot delete polyhedron at dimension %d", i);
+  if (ppl_new_NNC_Polyhedron_from_space_dimension(&source, 3, 0) != 0)
+    fatal("cannot create the source polyhedron");
+  open_hypercube(3, source);
+
+  /* Keep one timer across repeated, fixed-size conversions.  A faster CPU
+     performs more iterations, without ever needing a larger polyhedron. */
+  start = clock();
+  if (start == (clock_t) -1)
+    fatal("cannot read the process CPU clock");
+  last_error_code = 0;
+  if (ppl_set_timeout(csecs) != 0)
+    fatal("cannot set the conversion timeout");
+  for (;;) {
+    clock_t now;
+    ph = 0;
+    result = ppl_new_NNC_Polyhedron_from_NNC_Polyhedron(&ph, source);
+    if (result == 0) {
+      result = ppl_Polyhedron_get_generators(ph, &gs);
+      if (ppl_delete_Polyhedron(ph) != 0)
+        fatal("cannot delete the conversion polyhedron");
+    }
     if (result == PPL_TIMEOUT_EXCEPTION)
-      /* Timeout expired */
-      return;
-    else if (result != 0)
-      /* Unexpected error */
-      fatal("cannot obtain generators at dimension %d: error %d", i, result);
+      break;
+    if (result != 0)
+      fatal("unexpected conversion error %d", result);
+    now = clock();
+    if (now == (clock_t) -1)
+      fatal("cannot read the process CPU clock");
+    if ((double) (now - start) / CLOCKS_PER_SEC >= maximum_cpu_seconds)
+      fatal("no timeout after %.0f seconds of process CPU time",
+            maximum_cpu_seconds);
   }
-  /* Should not reach this point */
-  fatal("no timeout while computing generators through dimension %d",
-        max_dimension);
+  if (last_error_code != PPL_TIMEOUT_EXCEPTION)
+    fatal("timeout was not reported to the error handler: %d", last_error_code);
+  /* Catching the timeout must cancel the physical timer.  Explicit reset
+     must remain harmless, and the next conversion must succeed. */
+  check_timer(0);
+  if (ppl_reset_timeout() != 0)
+    fatal("cannot reset the expired timeout");
+  check_timer(0);
+  if (ppl_Polyhedron_get_generators(source, &gs) != 0
+      || ppl_Generator_System_empty(gs) != 0)
+    fatal("cannot obtain generators after resetting the timeout");
+  if (ppl_delete_Polyhedron(source) != 0)
+    fatal("cannot delete the source polyhedron");
 }
 
 int
@@ -233,7 +263,7 @@ main(int argc, char **argv) {
     fatal("cannot install the custom error handler");
 
   timeout_boundaries();
-  timed_compute_open_hypercube_generators(200, 20);
+  timeout_interrupts_generator_conversion();
 
   ppl_finalize();
   return 0;

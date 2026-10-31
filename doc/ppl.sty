@@ -21,6 +21,12 @@
 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{ppl}
+
+%% PDF illustrations must not record the source-tree pathname in the output.
+%% Older/non-pdfTeX engines need not provide this optional-info primitive.
+\ifdefined\pdfsuppressptexinfo
+  \pdfsuppressptexinfo=2
+\fi
 \RequirePackage{amsmath}
 \RequirePackage{amssymb}
 \RequirePackage{stmaryrd}

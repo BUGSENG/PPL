@@ -18,3 +18,5 @@ user-c-interface.tex
 user-java-interface.tex
 user-ocaml-interface.tex
 user-prolog-interface.tex
+doxygen-source
+doxygen-build

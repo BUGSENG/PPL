@@ -99,10 +99,10 @@ WARN_LOGFILE           =
 #---------------------------------------------------------------------------
 # Configuration options related to the input files
 #---------------------------------------------------------------------------
-INPUT                  = @srcdir@/definitions.dox \
-                         ../src/ppl.hh \
-                         @srcdir@/gpl.dox \
-                         @srcdir@/fdl.dox
+INPUT                  = doxygen-source/doc/definitions.dox \
+                         doxygen-build/src/ppl.hh \
+                         doxygen-source/doc/agpl.dox \
+                         doxygen-source/doc/fdl.dox
 INPUT_ENCODING         = UTF-8
 FILE_PATTERNS          =
 RECURSIVE              = NO
@@ -151,7 +151,9 @@ HTML_EXTRA_FILES       =
 HTML_COLORSTYLE_HUE    = 220
 HTML_COLORSTYLE_SAT    = 100
 HTML_COLORSTYLE_GAMMA  = 80
-HTML_TIMESTAMP         = YES
+# Keep the legacy setting for older Doxygen versions.
+HTML_TIMESTAMP         = NO
+TIMESTAMP              = NO
 HTML_DYNAMIC_SECTIONS  = NO
 HTML_INDEX_NUM_ENTRIES = 100
 GENERATE_DOCSET        = NO
@@ -205,7 +207,7 @@ MAKEINDEX_CMD_NAME     = makeindex
 COMPACT_LATEX          = YES
 PAPER_TYPE             = a4wide
 EXTRA_PACKAGES         = ppl
-LATEX_HEADER           = @srcdir@/user.tex
+LATEX_HEADER           = doxygen-source/doc/user.tex
 LATEX_FOOTER           =
 LATEX_EXTRA_STYLESHEET =
 LATEX_EXTRA_FILES      =

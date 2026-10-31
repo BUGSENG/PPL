@@ -845,6 +845,20 @@ AC_PATH_PROG([PERL], perl, no)
 AC_SUBST([PERL])
 AM_CONDITIONAL(HAVE_PERL, test x"$PERL" != xno)
 
+# Documentation archives need deterministic member order and metadata.
+# This is optional for library builds; make-archive diagnoses its absence
+# if a documentation archive is explicitly requested.
+AC_ARG_VAR([DOC_TAR], [GNU-compatible tar for reproducible documentation archives])
+AC_CACHE_CHECK([for tar with reproducible archive support], [ac_cv_path_DOC_TAR], [
+AC_PATH_PROGS_FEATURE_CHECK([DOC_TAR], [gtar tar],
+  [AS_IF(["$ac_path_DOC_TAR" --sort=name --format=posix \
+      --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
+      --mtime=@0 --owner=0 --group=0 --numeric-owner \
+      --mode=u=rw,go=r,a+X --version >/dev/null 2>&1],
+    [ac_cv_path_DOC_TAR=$ac_path_DOC_TAR ac_path_DOC_TAR_found=:])],
+  [ac_cv_path_DOC_TAR=no])])
+DOC_TAR=$ac_cv_path_DOC_TAR
+
 # Use C++ for the remaining checks.
 AC_LANG(C++)
 

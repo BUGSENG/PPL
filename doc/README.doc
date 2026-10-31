@@ -101,6 +101,50 @@ will build both kinds of manuals in a PDF format.  Alternatively, the
 command `make world' will build all the available documentation in all
 of the above formats.
 
+Reproducible documentation
+-------------------------
+
+Use a fixed source/release timestamp and matching versions of Doxygen,
+Graphviz, TeX, fonts, tar and gzip on both builders.  For example, export
+SOURCE_DATE_EPOCH before running the commands above:
+
+  SOURCE_DATE_EPOCH=1609459200
+  export SOURCE_DATE_EPOCH
+  make ppl-user-X.Y.Z-html.tar.gz ppl-user-X.Y.Z.pdf
+
+The epoch is an integer number of seconds since 1970-01-01 00:00:00 UTC.
+Doxygen's generated-page timestamps are disabled.  The TeX environment uses
+UTC and FORCE_SOURCE_DATE=1, so pdfTeX uses the epoch for its date registers
+as well as PDF metadata.  The shared manual style suppresses pdfTeX's source
+filename metadata for PDF illustrations.  Without an epoch, TeX retains its
+normal date.
+Doxygen reads sources through fixed relative input roots so directory-page
+filenames are independent of checkout and build paths.  The make targets
+prepare these input roots automatically.
+
+Documentation archives require GNU tar with sorted-member and POSIX/PAX
+support.  Configure selects a suitable gtar or tar as DOC_TAR.  Override it
+with DOC_TAR=/path/to/gtar when configuring, or on the make command line.
+This tool is needed only when creating documentation archives.  Installing
+prebuilt manuals or building the library without these archives does not
+require it.
+
+The archive helper sorts members and normalizes ownership, permissions and
+mtime; it removes atime/ctime and process IDs from PAX metadata.  Archive
+mtime is SOURCE_DATE_EPOCH, or zero when the variable is unset.  Gzip output
+omits the input filename and timestamp.  Archive creation preserves the
+previous output if tar or gzip fails.  Source/input contents, permissions
+and mtimes are not rewritten.
+
+`make check' in doc/ exercises these archive/compression rules with varying
+input names, order, permissions, mtimes and timezones, including long paths
+and command failures.  It skips if GNU tar or gzip is unavailable.  With
+documentation enabled, small HTML and PDF regressions also compare distinct
+source/build roots and verify the epoch-based date.  They require Doxygen,
+pdfTeX and the manual style's TeX packages.  Compare
+regenerated manuals too: normalizing an archive cannot make differing input
+content reproducible.  See README.packaging for staging and package tests.
+
 It is possible that, while compiling some PostScript or PDF
 documentation, TeX dies with a "TeX capacity exceeded" error
 message.  The error should contain the indication of the TeX buffer
