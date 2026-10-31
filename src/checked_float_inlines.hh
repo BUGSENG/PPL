@@ -355,7 +355,7 @@ inline Result
 round_lt_float(To& to, Rounding_Dir dir) {
   if (round_down(dir)) {
     pred_float(to);
-    return Float<To>(to).u.binary.inf_sign() < 0 ? V_GT_MINUS_INFINITY : V_GT;
+    return (Float<To>(to).u.binary.inf_sign() < 0) ? V_GT_MINUS_INFINITY : V_GT;
   }
   return V_LT;
 }
@@ -369,7 +369,7 @@ inline Result
 round_gt_float(To& to, Rounding_Dir dir) {
   if (round_up(dir)) {
     succ_float(to);
-    return Float<To>(to).u.binary.inf_sign() > 0 ? V_LT_PLUS_INFINITY : V_LT;
+    return (Float<To>(to).u.binary.inf_sign() > 0) ? V_LT_PLUS_INFINITY : V_LT;
   }
   return V_GT;
 }
@@ -453,8 +453,8 @@ inline Result
 result_relation(const T& value, Rounding_Dir dir) {
   const Result relation = result_relation<Policy>(dir);
   const int infinity_sign = Float<T>(value).u.binary.inf_sign();
-  return relation | static_cast<Result>(infinity_sign < 0 ? VC_MINUS_INFINITY
-                                       : infinity_sign > 0 ? VC_PLUS_INFINITY
+  return relation | static_cast<Result>((infinity_sign < 0) ? VC_MINUS_INFINITY
+                                       : (infinity_sign > 0) ? VC_PLUS_INFINITY
                                        : VC_NORMAL);
 }
 
@@ -601,7 +601,7 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
 inline Result
 add_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_inf_add_inf
-      && is_inf_float<From1_Policy>(x) && x == -y) {
+      && is_inf_float<From1_Policy>(x) && (x == -y)) {
     return assign_nan<To_Policy>(to, V_INF_ADD_INF);
   }
   prepare_inexact<To_Policy>(dir);
@@ -635,7 +635,7 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
 inline Result
 sub_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_inf_sub_inf
-      && is_inf_float<From1_Policy>(x) && x == y) {
+      && is_inf_float<From1_Policy>(x) && (x == y)) {
     return assign_nan<To_Policy>(to, V_INF_SUB_INF);
   }
   prepare_inexact<To_Policy>(dir);
@@ -669,9 +669,9 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
 inline Result
 mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_inf_mul_zero
-      && ((x == 0 && is_inf_float<From2_Policy>(y))
+      && (((x == 0) && is_inf_float<From2_Policy>(y))
           ||
-          (y == 0 && is_inf_float<From1_Policy>(x)))) {
+          ((y == 0) && is_inf_float<From1_Policy>(x)))) {
     return assign_nan<To_Policy>(to, V_INF_MUL_ZERO);
   }
   prepare_inexact<To_Policy>(dir);
@@ -708,7 +708,7 @@ div_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
       && is_inf_float<From1_Policy>(x) && is_inf_float<From2_Policy>(y)) {
     return assign_nan<To_Policy>(to, V_INF_DIV_INF);
   }
-  if (To_Policy::check_div_zero && y == 0) {
+  if (To_Policy::check_div_zero && (y == 0)) {
     return assign_nan<To_Policy>(to, V_DIV_ZERO);
   }
   prepare_inexact<To_Policy>(dir);
@@ -778,7 +778,7 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
     // integer multiples of the smallest subnormal value: a nonzero
     // fused residual cannot underflow to zero, even for subnormal y.
     // Only a fused operation proves equality; a rounded product does not.
-    if (std::isfinite(temp) && std::fma(-temp, y, x) == 0) {
+    if (std::isfinite(temp) && (std::fma(-temp, y, x) == 0)) {
       return V_EQ;
     }
   }
@@ -794,7 +794,7 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
   PPL_DIRTY_TEMP(mpz_class, integer);
   mpz_tdiv_q(integer.get_mpz_t(), numerator.get_num().get_mpz_t(),
               numerator.get_den().get_mpz_t());
-  if (mpz_sgn(integer.get_mpz_t()) == 0) {
+  if ((mpz_sgn(integer.get_mpz_t())) == 0) {
     // Rational integers do not encode the native quotient's signed zero.
     to = std::copysign(Type(0), temp);
     return V_EQ;
@@ -819,20 +819,20 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     // A quotient of finite operands and a nonzero divisor is finite, as is
     // its truncation. An infinite stored endpoint has a strict relation even
     // when the real division supplied only a nonstrict one.
-    if ((result_class(r) == VC_MINUS_INFINITY
-         || result_class(r) == VC_PLUS_INFINITY)
-        && std::isfinite(x) && std::isfinite(y) && y != 0) {
+    if (((result_class(r) == VC_MINUS_INFINITY)
+         || (result_class(r) == VC_PLUS_INFINITY))
+        && std::isfinite(x) && std::isfinite(y) && (y != 0)) {
       return (r - static_cast<Result>(result_relation(r)))
-        | (result_class(r) == VC_MINUS_INFINITY ? V_GT : V_LT);
+        | ((result_class(r) == VC_MINUS_INFINITY) ? V_GT : V_LT);
     }
     return r;
   }
   Result r1 = trunc<To_Policy, To_Policy>(to, temp, ROUND_NOT_NEEDED);
   PPL_ASSERT(r1 == V_EQ);
-  if (r == V_EQ || (to != temp && std::isfinite(temp))) {
+  if ((r == V_EQ) || ((to != temp) && std::isfinite(temp))) {
     return r1;
   }
-  if (std::isfinite(x) && std::isfinite(y) && y != 0) {
+  if (std::isfinite(x) && std::isfinite(y) && (y != 0)) {
     return idiv_float_integral<To_Policy, From1_Policy, From2_Policy>
       (to, x, y, temp, dir);
   }
@@ -854,7 +854,7 @@ rem_float(Type& to, const Type x, const Type y, Rounding_Dir) {
   if (To_Policy::check_inf_mod && is_inf_float<From1_Policy>(x)) {
     return assign_nan<To_Policy>(to, V_INF_MOD);
   }
-  if (To_Policy::check_div_zero && y == 0) {
+  if (To_Policy::check_div_zero && (y == 0)) {
     return assign_nan<To_Policy>(to, V_MOD_ZERO);
   }
   to = std::fmod(x, y);
@@ -1021,7 +1021,7 @@ sqrt_float(Type& to, const Type from, Rounding_Dir dir) {
   if (To_Policy::check_fpu_nan_result && is_nan<From_Policy>(from)) {
     return assign_special<To_Policy>(to, VC_NAN, ROUND_IGNORE);
   }
-  if (To_Policy::check_sqrt_neg && from < 0) {
+  if (To_Policy::check_sqrt_neg && (from < 0)) {
     return assign_nan<To_Policy>(to, V_SQRT_NEG);
   }
   prepare_inexact<To_Policy>(dir);
@@ -1263,9 +1263,9 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
   mpz_init(r);
   mpz_tdiv_qr(mantissa, r, numer_z, denom_z);
   size_t bits = mpz_sizeinbase(mantissa, 2);
-  bool inexact = (mpz_sgn(r) != 0);
+  bool inexact = ((mpz_sgn(r)) != 0);
   mpz_clear(r);
-  if (bits == needed_bits + 1) {
+  if (bits == (needed_bits + 1)) {
     inexact = (inexact || mpz_odd_p(mantissa));
     mpz_tdiv_q_2exp(mantissa, mantissa, 1);
   }
@@ -1305,9 +1305,9 @@ infinite_product_sign_float(const Type x, const Type y) {
   // Classify only a genuine infinite factor. A separately rounded finite
   // product could overflow even though a fused accumulation is finite.
   // Ordered comparisons exclude both zero and NaN as the other factor.
-  if ((is_inf_float<From1_Policy>(x) && (y < 0 || y > 0))
-      || (is_inf_float<From2_Policy>(y) && (x < 0 || x > 0))) {
-    return (x < 0) != (y < 0) ? -1 : 1;
+  if ((is_inf_float<From1_Policy>(x) && ((y < 0) || (y > 0)))
+      || (is_inf_float<From2_Policy>(y) && ((x < 0) || (x > 0)))) {
+    return ((x < 0) != (y < 0)) ? -1 : 1;
   }
   return 0;
 }
@@ -1319,14 +1319,14 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
 inline Result
 add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_inf_mul_zero
-      && ((x == 0 && is_inf_float<From2_Policy>(y))
+      && (((x == 0) && is_inf_float<From2_Policy>(y))
           ||
-          (y == 0 && is_inf_float<From1_Policy>(x)))) {
+          ((y == 0) && is_inf_float<From1_Policy>(x)))) {
     return assign_nan<To_Policy>(to, V_INF_MUL_ZERO);
   }
   if (To_Policy::check_inf_add_inf && is_inf_float<To_Policy>(to)
-      && infinite_product_sign_float<From1_Policy, From2_Policy>(x, y)
-         == (to < 0 ? 1 : -1)) {
+      && (infinite_product_sign_float<From1_Policy, From2_Policy>(x, y)
+         == ((to < 0) ? 1 : -1))) {
     return assign_nan<To_Policy>(to, V_INF_ADD_INF);
   }
   prepare_inexact<To_Policy>(dir);
@@ -1371,14 +1371,14 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy, type
 inline Result
 sub_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (To_Policy::check_inf_mul_zero
-      && ((x == 0 && is_inf_float<From2_Policy>(y))
+      && (((x == 0) && is_inf_float<From2_Policy>(y))
           ||
-          (y == 0 && is_inf_float<From1_Policy>(x)))) {
+          ((y == 0) && is_inf_float<From1_Policy>(x)))) {
     return assign_nan<To_Policy>(to, V_INF_MUL_ZERO);
   }
   if (To_Policy::check_inf_sub_inf && is_inf_float<To_Policy>(to)
-      && infinite_product_sign_float<From1_Policy, From2_Policy>(x, y)
-         == (to < 0 ? -1 : 1)) {
+      && (infinite_product_sign_float<From1_Policy, From2_Policy>(x, y)
+         == ((to < 0) ? -1 : 1))) {
     return assign_nan<To_Policy>(to, V_INF_SUB_INF);
   }
   prepare_inexact<To_Policy>(dir);

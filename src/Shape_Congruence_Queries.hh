@@ -46,8 +46,8 @@ empty_relation() {
     @satisfies PPL-SPEC-001158 */
 inline Poly_Con_Relation
 constant_relation(const Coefficient& value, const Coefficient& modulus) {
-  return value % modulus == 0 ? Poly_Con_Relation::is_included() &&
-                                  Poly_Con_Relation::saturates()
+  return (value % modulus == 0) ? (Poly_Con_Relation::is_included() &&
+                                  Poly_Con_Relation::saturates())
                               : Poly_Con_Relation::is_disjoint();
 }
 
@@ -68,7 +68,7 @@ bounded_relation(const Coefficient& min_numer, const Coefficient& min_denom,
   if (scaled > max_numer) {
     return Poly_Con_Relation::is_disjoint();
   }
-  if (scaled == max_numer && first * min_denom == min_numer) {
+  if ((scaled == max_numer) && (first * min_denom == min_numer)) {
     return Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates();
   }
   return Poly_Con_Relation::strictly_intersects();
@@ -108,7 +108,7 @@ has_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < size; ++j) {
       const N& bound = get_bound(i, j);
-      if (i == j || is_plus_infinity(bound)) {
+      if ((i == j) || is_plus_infinity(bound)) {
         continue;
       }
       sub_assign_r(difference, potential[j], potential[i], ROUND_UP);
@@ -136,9 +136,9 @@ cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
   PPL_DIRTY_TEMP(N, difference);
   assign_r(zero, 0, ROUND_NOT_NEEDED);
   const auto bound = [&](dimension_type i, dimension_type j) -> const N& {
-    return i == j ? zero : get_bound(i, j);
+    return (i == j) ? zero : get_bound(i, j);
   };
-  const bool binary_octagonal = octagonal && to != (from ^ 1);
+  const bool binary_octagonal = octagonal && (to != (from ^ 1));
   for (unsigned direction = 0; direction < 2; ++direction) {
     if (is_plus_infinity(bound(from, to))) {
       return false;
@@ -174,7 +174,7 @@ cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
       for (dimension_type i = 0; i < size; ++i) {
         for (dimension_type j = 0; j < size; ++j) {
           const N& edge = bound(i, j);
-          if (i == j || is_plus_infinity(edge)) {
+          if ((i == j) || is_plus_infinity(edge)) {
             continue;
           }
           sub_assign_r(difference, potential[j], potential[i], ROUND_UP);
@@ -268,7 +268,7 @@ relax_exact_feasible_potential(dimension_type size,
                                std::vector<mpq_class>& potential,
                                mpq_class& weight, mpq_class& candidate) {
   const auto get_edge = [&](dimension_type i, dimension_type j) {
-    if (i == j || is_plus_infinity(get_bound(i, j))) {
+    if ((i == j) || is_plus_infinity(get_bound(i, j))) {
       return false;
     }
     assign_r(weight, get_bound(i, j), ROUND_NOT_NEEDED);
@@ -415,7 +415,7 @@ exact_shortest_paths(dimension_type size, const Get_Bound& get_bound,
                      dimension_type source, mpq_class& weight,
                      mpq_class& candidate) {
   const auto get_edge = [&](dimension_type i, dimension_type j) {
-    if (i == j || is_plus_infinity(get_bound(i, j))) {
+    if ((i == j) || is_plus_infinity(get_bound(i, j))) {
       return false;
     }
     assign_r(weight, get_bound(i, j), ROUND_NOT_NEEDED);
@@ -432,7 +432,7 @@ exact_shortest_paths(dimension_type size, const Get_Bound& get_bound,
     dimension_type best = size;
     for (dimension_type v = 0; v < size; ++v) {
       if (row.reached[v] && !settled[v] &&
-          (best == size || key[v] < key[best])) {
+          ((best == size) || (key[v] < key[best]))) {
         best = v;
       }
     }
@@ -445,7 +445,7 @@ exact_shortest_paths(dimension_type size, const Get_Bound& get_bound,
         continue;
       }
       candidate = row.value[best] + weight;
-      if (!row.reached[target] || candidate < row.value[target]) {
+      if (!row.reached[target] || (candidate < row.value[target])) {
         row.reached[target] = true;
         row.value[target] = candidate;
         // Feasible potentials make reduced edge weights nonnegative.
@@ -512,9 +512,9 @@ graph_contains_from(dimension_type size, const Get_Outer& outer_bound,
   for (dimension_type i = first_row + 1; i-- > 0;) {
     Exact_Distances paths;
     bool have_paths = false;
-    const dimension_type columns = i == first_row ? first_column + 1 : size;
+    const dimension_type columns = (i == first_row) ? (first_column + 1) : size;
     for (dimension_type j = columns; j-- > 0;) {
-      if (i == j || !(outer_bound(i, j) < inner_bound(i, j))) {
+      if ((i == j) || !(outer_bound(i, j) < inner_bound(i, j))) {
         continue;
       }
       if (!have_paths) {
@@ -572,7 +572,7 @@ graph_equal_from(dimension_type size, const Get_X& x_bound,
     Exact_Distances y_paths;
     bool have_x_paths = false;
     bool have_y_paths = false;
-    const dimension_type columns = i == first_row ? first_column + 1 : size;
+    const dimension_type columns = (i == first_row) ? (first_column + 1) : size;
     for (dimension_type j = columns; j-- > 0;) {
       if (x_bound(i, j) == y_bound(i, j)) {
         continue;
@@ -689,7 +689,7 @@ graph_endpoint_relation_from_potential(
       if (direct.reached[i ^ 1] && other.reached[j]) {
         // Dijkstra has finished using candidate before this half-sum.
         candidate = (direct.value[i ^ 1] + other.value[j]) / 2;
-        if (!finite || candidate < out) {
+        if (!finite || (candidate < out)) {
           out = candidate;
         }
         finite = true;
@@ -719,7 +719,7 @@ graph_endpoint_relation_from_potential(
     upper *= factor;
     factor = -factor;
     lower *= factor;
-    if (octagonal && num_vars == 1) {
+    if (octagonal && (num_vars == 1)) {
       upper /= 2;
       lower /= 2;
     }
@@ -731,13 +731,13 @@ graph_endpoint_relation_from_potential(
     assign_r(factor, magnitude, ROUND_NOT_NEEDED);
     if (upper_finite) {
       upper *= factor;
-      if (octagonal && num_vars == 1) {
+      if (octagonal && (num_vars == 1)) {
         upper /= 2;
       }
     }
     if (lower_finite) {
       lower *= -factor;
-      if (octagonal && num_vars == 1) {
+      if (octagonal && (num_vars == 1)) {
         lower /= 2;
       }
     }
@@ -785,7 +785,7 @@ graph_endpoint_relation(dimension_type size, const Get_Bound& get_bound,
     return empty_relation();
   }
   if (num_vars == 0) {
-#if PPL_COEFFICIENT_BITS == 64 && PPL_SIZEOF_LONG >= 8
+#if (PPL_COEFFICIENT_BITS == 64) && (PPL_SIZEOF_LONG >= 8)
     const mpq_class value(static_cast<long>(constant));
 #elif PPL_COEFFICIENT_BITS == 64
     mpq_class value;
@@ -916,20 +916,20 @@ graph_relation(dimension_type size, const Get_Bound& get_bound,
 inline Poly_Con_Relation
 constraint_endpoint_relation(const mpq_class* lower, const mpq_class* upper,
                              bool equality, bool strict) {
-  if (lower && upper && *lower == 0 && *upper == 0) {
+  if (lower && upper && (*lower == 0) && (*upper == 0)) {
     return Poly_Con_Relation::saturates() &&
            (strict ? Poly_Con_Relation::is_disjoint()
                    : Poly_Con_Relation::is_included());
   }
   if (equality) {
-    return (lower && *lower > 0) || (upper && *upper < 0)
+    return ((lower && (*lower > 0)) || (upper && (*upper < 0)))
              ? Poly_Con_Relation::is_disjoint()
              : Poly_Con_Relation::strictly_intersects();
   }
-  if (lower && (strict ? *lower > 0 : *lower >= 0)) {
+  if (lower && (strict ? (*lower > 0) : (*lower >= 0))) {
     return Poly_Con_Relation::is_included();
   }
-  if (upper && (strict ? *upper <= 0 : *upper < 0)) {
+  if (upper && (strict ? (*upper <= 0) : (*upper < 0))) {
     return Poly_Con_Relation::is_disjoint();
   }
   return Poly_Con_Relation::strictly_intersects();
@@ -979,7 +979,7 @@ cached_integer_octagonal_constraint_relation(
       assign_r(second, right, ROUND_NOT_NEEDED);
       first += second;
       first /= 2;
-      if (!finite || first < out) {
+      if (!finite || (first < out)) {
         out = first;
       }
       finite = true;

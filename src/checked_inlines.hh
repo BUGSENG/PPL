@@ -151,69 +151,69 @@ PPL_SAFE_CONVERSION(unsigned long long, unsigned int);
 PPL_SAFE_CONVERSION(unsigned long long, unsigned long);
 
 
-#if PPL_SIZEOF_CHAR <= PPL_SIZEOF_FLOAT - 2
+#if PPL_SIZEOF_CHAR <= (PPL_SIZEOF_FLOAT - 2)
 PPL_SAFE_CONVERSION(float, char);
 PPL_SAFE_CONVERSION(float, signed char);
 PPL_SAFE_CONVERSION(float, unsigned char);
 #endif
-#if PPL_SIZEOF_SHORT <= PPL_SIZEOF_FLOAT - 2
+#if PPL_SIZEOF_SHORT <= (PPL_SIZEOF_FLOAT - 2)
 PPL_SAFE_CONVERSION(float, signed short);
 PPL_SAFE_CONVERSION(float, unsigned short);
 #endif
-#if PPL_SIZEOF_INT <= PPL_SIZEOF_FLOAT - 2
+#if PPL_SIZEOF_INT <= (PPL_SIZEOF_FLOAT - 2)
 PPL_SAFE_CONVERSION(float, signed int);
 PPL_SAFE_CONVERSION(float, unsigned int);
 #endif
-#if PPL_SIZEOF_LONG <= PPL_SIZEOF_FLOAT - 2
+#if PPL_SIZEOF_LONG <= (PPL_SIZEOF_FLOAT - 2)
 PPL_SAFE_CONVERSION(float, signed long);
 PPL_SAFE_CONVERSION(float, unsigned long);
 #endif
-#if PPL_SIZEOF_LONG_LONG <= PPL_SIZEOF_FLOAT - 2
+#if PPL_SIZEOF_LONG_LONG <= (PPL_SIZEOF_FLOAT - 2)
 PPL_SAFE_CONVERSION(float, signed long long);
 PPL_SAFE_CONVERSION(float, unsigned long long);
 #endif
 
-#if PPL_SIZEOF_CHAR <= PPL_SIZEOF_DOUBLE - 4
+#if PPL_SIZEOF_CHAR <= (PPL_SIZEOF_DOUBLE - 4)
 PPL_SAFE_CONVERSION(double, char);
 PPL_SAFE_CONVERSION(double, signed char);
 PPL_SAFE_CONVERSION(double, unsigned char);
 #endif
-#if PPL_SIZEOF_SHORT <= PPL_SIZEOF_DOUBLE - 4
+#if PPL_SIZEOF_SHORT <= (PPL_SIZEOF_DOUBLE - 4)
 PPL_SAFE_CONVERSION(double, signed short);
 PPL_SAFE_CONVERSION(double, unsigned short);
 #endif
-#if PPL_SIZEOF_INT <= PPL_SIZEOF_DOUBLE - 4
+#if PPL_SIZEOF_INT <= (PPL_SIZEOF_DOUBLE - 4)
 PPL_SAFE_CONVERSION(double, signed int);
 PPL_SAFE_CONVERSION(double, unsigned int);
 #endif
-#if PPL_SIZEOF_LONG <= PPL_SIZEOF_DOUBLE - 4
+#if PPL_SIZEOF_LONG <= (PPL_SIZEOF_DOUBLE - 4)
 PPL_SAFE_CONVERSION(double, signed long);
 PPL_SAFE_CONVERSION(double, unsigned long);
 #endif
-#if PPL_SIZEOF_LONG_LONG <= PPL_SIZEOF_DOUBLE - 4
+#if PPL_SIZEOF_LONG_LONG <= (PPL_SIZEOF_DOUBLE - 4)
 PPL_SAFE_CONVERSION(double, signed long long);
 PPL_SAFE_CONVERSION(double, unsigned long long);
 #endif
 PPL_SAFE_CONVERSION(double, float);
 
-#if PPL_SIZEOF_CHAR <= PPL_SIZEOF_LONG_DOUBLE - 4
+#if PPL_SIZEOF_CHAR <= (PPL_SIZEOF_LONG_DOUBLE - 4)
 PPL_SAFE_CONVERSION(long double, char);
 PPL_SAFE_CONVERSION(long double, signed char);
 PPL_SAFE_CONVERSION(long double, unsigned char);
 #endif
-#if PPL_SIZEOF_SHORT <= PPL_SIZEOF_LONG_DOUBLE - 4
+#if PPL_SIZEOF_SHORT <= (PPL_SIZEOF_LONG_DOUBLE - 4)
 PPL_SAFE_CONVERSION(long double, signed short);
 PPL_SAFE_CONVERSION(long double, unsigned short);
 #endif
-#if PPL_SIZEOF_INT <= PPL_SIZEOF_LONG_DOUBLE - 4
+#if PPL_SIZEOF_INT <= (PPL_SIZEOF_LONG_DOUBLE - 4)
 PPL_SAFE_CONVERSION(long double, signed int);
 PPL_SAFE_CONVERSION(long double, unsigned int);
 #endif
-#if PPL_SIZEOF_LONG <= PPL_SIZEOF_LONG_DOUBLE - 4
+#if PPL_SIZEOF_LONG <= (PPL_SIZEOF_LONG_DOUBLE - 4)
 PPL_SAFE_CONVERSION(long double, signed long);
 PPL_SAFE_CONVERSION(long double, unsigned long);
 #endif
-#if PPL_SIZEOF_LONG_LONG <= PPL_SIZEOF_LONG_DOUBLE - 4
+#if PPL_SIZEOF_LONG_LONG <= (PPL_SIZEOF_LONG_DOUBLE - 4)
 PPL_SAFE_CONVERSION(long double, signed long long);
 PPL_SAFE_CONVERSION(long double, unsigned long long);
 #endif
@@ -440,7 +440,7 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
 lcm_gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
-  if (x == 0 || y == 0) {
+  if ((x == 0) || (y == 0)) {
     to = 0;
     return V_EQ;
   }
@@ -486,11 +486,11 @@ template <typename T1, typename T2>
 struct Safe_Int_Comparison<T1, T2, typename Enable_If<(C_Integer<T1>::value && C_Integer<T2>::value)>::type>
   : public Bool<(C_Integer<T1>::is_signed
                  ? (C_Integer<T2>::is_signed
-                    || sizeof(T2) < sizeof(T1)
-                    || sizeof(T2) < sizeof(int))
+                    || (sizeof(T2) < sizeof(T1))
+                    || (sizeof(T2) < sizeof(int)))
                  : (!C_Integer<T2>::is_signed
-                    || sizeof(T1) < sizeof(T2)
-                    || sizeof(T1) < sizeof(int)))> {
+                    || (sizeof(T1) < sizeof(T2))
+                    || (sizeof(T1) < sizeof(int))))> {
 };
 
 
@@ -596,7 +596,7 @@ inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
                            && C_Integer<S>::is_signed), bool>::type
 lt(const S& x, const U& y) {
-  return x < 0 || static_cast<typename C_Integer<S>::other_type>(x) < y;
+  return (x < 0) || (static_cast<typename C_Integer<S>::other_type>(x) < y);
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
@@ -605,7 +605,7 @@ inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
                            && C_Integer<S>::is_signed), bool>::type
 lt(const U& x, const S& y) {
-  return y >= 0 && x < static_cast<typename C_Integer<S>::other_type>(y);
+  return (y >= 0) && (x < static_cast<typename C_Integer<S>::other_type>(y));
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
@@ -614,7 +614,7 @@ inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
                            && C_Integer<S>::is_signed), bool>::type
 le(const S& x, const U& y) {
-  return x < 0 || static_cast<typename C_Integer<S>::other_type>(x) <= y;
+  return (x < 0) || (static_cast<typename C_Integer<S>::other_type>(x) <= y);
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
@@ -623,7 +623,7 @@ inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
                            && C_Integer<S>::is_signed), bool>::type
 le(const U& x, const S& y) {
-  return y >= 0 && x <= static_cast<typename C_Integer<S>::other_type>(y);
+  return (y >= 0) && (x <= static_cast<typename C_Integer<S>::other_type>(y));
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
@@ -632,7 +632,7 @@ inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
                            && C_Integer<S>::is_signed), bool>::type
 eq(const S& x, const U& y) {
-  return x >= 0 && static_cast<typename C_Integer<S>::other_type>(x) == y;
+  return (x >= 0) && (static_cast<typename C_Integer<S>::other_type>(x) == y);
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
@@ -641,7 +641,7 @@ inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
                            && C_Integer<U>::value
                            && C_Integer<S>::is_signed), bool>::type
 eq(const U& x, const S& y) {
-  return y >= 0 && x == static_cast<typename C_Integer<S>::other_type>(y);
+  return (y >= 0) && (x == static_cast<typename C_Integer<S>::other_type>(y));
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
@@ -660,7 +660,7 @@ eq(const T1& x, const T2& y) {
     // determines exactness without an FPU flag that an optimizer may lose
     // by reusing the same integer-to-floating conversion.
     const Result r = assign_r(back, rounded, ROUND_CHECK);
-    return r == V_EQ && back == y && x == rounded;
+    return (r == V_EQ) && (back == y) && (x == rounded);
   }
   PPL_DIRTY_TEMP(T1, tmp);
   Result r = assign_r(tmp, y, ROUND_CHECK);
@@ -670,7 +670,7 @@ eq(const T1& x, const T2& y) {
   // retain the checked exactness result rather than assuming a universal
   // round-trip test for these remaining type pairs.
   PPL_ASSERT(r != V_LE && r != V_GE && r != V_LGE);
-  return r == V_EQ && x == tmp;
+  return (r == V_EQ) && (x == tmp);
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
@@ -721,7 +721,7 @@ le(const T1& x, const T2& y) {
     }
     T2 back;
     const Result r = assign_r(back, rounded, ROUND_CHECK);
-    return r == V_EQ && back == y;
+    return (r == V_EQ) && (back == y);
   }
   PPL_DIRTY_TEMP(T1, tmp);
   Result r = assign_r(tmp, y, (ROUND_UP | ROUND_STRICT_RELATION));

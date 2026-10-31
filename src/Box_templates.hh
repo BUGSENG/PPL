@@ -67,7 +67,7 @@ struct Universe_Fill_Is_Safe
 template <typename ITV>
 std::vector<ITV>
 make_sequence(dimension_type n, Degenerate_Element kind = UNIVERSE) {
-  if (n == 0 || kind != UNIVERSE) {
+  if ((n == 0) || (kind != UNIVERSE)) {
     return std::vector<ITV>(n);
   }
   if constexpr (Universe_Fill_Is_Safe<ITV>::value) {
@@ -650,7 +650,7 @@ Box<ITV>::bounds(const Linear_Expression& expr, const bool from_above) const {
                                   : "bounds_from_below(e)"), "e", expr);
   }
   // A zero-dimensional or empty Box bounds everything.
-  if (space_dim == 0 || is_empty()) {
+  if ((space_dim == 0) || is_empty()) {
     return true;
   }
   const int from_above_sign = from_above ? 1 : -1;
@@ -761,7 +761,7 @@ interval_relation(const ITV& i,
       case 1:
         return Poly_Con_Relation::strictly_intersects();
       case 0:
-        if (constraint_type == Constraint::STRICT_INEQUALITY
+        if ((constraint_type == Constraint::STRICT_INEQUALITY)
             || i.upper_is_open()) {
           return Poly_Con_Relation::is_disjoint();
         }
@@ -779,7 +779,7 @@ interval_relation(const ITV& i,
       case 1:
         return Poly_Con_Relation::is_included();
       case 0:
-        if (constraint_type == Constraint::NONSTRICT_INEQUALITY
+        if ((constraint_type == Constraint::NONSTRICT_INEQUALITY)
             || i.lower_is_open()) {
           Poly_Con_Relation result = Poly_Con_Relation::is_included();
           if (i.is_singleton()) {
@@ -809,7 +809,7 @@ interval_relation(const ITV& i,
           case 1:
             return Poly_Con_Relation::strictly_intersects();
           case 0:
-            if (constraint_type == Constraint::STRICT_INEQUALITY
+            if ((constraint_type == Constraint::STRICT_INEQUALITY)
                 || i.upper_is_open()) {
               return Poly_Con_Relation::is_disjoint();
             }
@@ -833,7 +833,7 @@ interval_relation(const ITV& i,
       case 1:
         return Poly_Con_Relation::is_disjoint();
       case 0:
-        return (constraint_type == Constraint::STRICT_INEQUALITY
+        return ((constraint_type == Constraint::STRICT_INEQUALITY)
                 || i.lower_is_open())
           ? Poly_Con_Relation::is_disjoint()
           : Poly_Con_Relation::strictly_intersects();
@@ -848,7 +848,7 @@ interval_relation(const ITV& i,
       case -1:
         return Poly_Con_Relation::is_included();
       case 0:
-        if (constraint_type == Constraint::NONSTRICT_INEQUALITY
+        if ((constraint_type == Constraint::NONSTRICT_INEQUALITY)
             || i.upper_is_open()) {
           Poly_Con_Relation result = Poly_Con_Relation::is_included();
           if (i.is_singleton()) {
@@ -878,7 +878,7 @@ interval_relation(const ITV& i,
           case -1:
             return Poly_Con_Relation::strictly_intersects();
           case 0:
-            if (constraint_type == Constraint::STRICT_INEQUALITY
+            if ((constraint_type == Constraint::STRICT_INEQUALITY)
                 || i.lower_is_open()) {
               return Poly_Con_Relation::is_disjoint();
             }
@@ -972,7 +972,7 @@ Box<ITV>::relation_with(const Congruence& cg) const {
   // The first lattice value can equal an excluded integral lower endpoint.
   // In that case its successor, rather than the excluded value, determines
   // whether the congruence meets the interval.
-  if (v == lower && r.lower_is_open() && equal(r.lower(), lower)) {
+  if ((v == lower) && r.lower_is_open() && equal(r.lower(), lower)) {
     v += mod;
   }
   assign_r(m, v, ROUND_NOT_NEEDED);
@@ -980,7 +980,7 @@ Box<ITV>::relation_with(const Congruence& cg) const {
     return Poly_Con_Relation::is_disjoint();
   }
   return r.is_singleton()
-    ? Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()
+    ? (Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates())
     : Poly_Con_Relation::strictly_intersects();
 }
 
@@ -1002,17 +1002,17 @@ Box<ITV>::relation_with(const Constraint& c) const {
   }
 
   if (space_dim == 0) {
-    if ((c.is_equality() && c.inhomogeneous_term() != 0)
-        || (c.is_inequality() && c.inhomogeneous_term() < 0)) {
+    if ((c.is_equality() && (c.inhomogeneous_term() != 0))
+        || (c.is_inequality() && (c.inhomogeneous_term() < 0))) {
       return Poly_Con_Relation::is_disjoint();
     }
-    else if (c.is_strict_inequality() && c.inhomogeneous_term() == 0) {
+    else if (c.is_strict_inequality() && (c.inhomogeneous_term() == 0)) {
       // The constraint 0 > 0 implicitly defines the hyperplane 0 = 0;
       // thus, the zero-dimensional point also saturates it.
       return Poly_Con_Relation::saturates()
         && Poly_Con_Relation::is_disjoint();
     }
-    else if (c.is_equality() || c.inhomogeneous_term() == 0) {
+    else if (c.is_equality() || (c.inhomogeneous_term() == 0)) {
       return Poly_Con_Relation::saturates()
         && Poly_Con_Relation::is_included();
     }
@@ -1153,7 +1153,7 @@ Box<ITV>::relation_with(const Generator& g) const {
       continue;
     }
     assign_r(g_coord.get_num(),
-             i < g_space_dim ? g.coefficient(Variable(i)) : Coefficient_zero(),
+             (i < g_space_dim) ? g.coefficient(Variable(i)) : Coefficient_zero(),
              ROUND_NOT_NEEDED);
     assign_r(g_coord.get_den(), g_divisor, ROUND_NOT_NEEDED);
     g_coord.canonicalize();
@@ -1162,7 +1162,7 @@ Box<ITV>::relation_with(const Generator& g) const {
       assign_r(bound, seq_i.lower(), ROUND_NOT_NEEDED);
       if (g_coord <= bound) {
         if (seq_i.lower_is_open()) {
-          if (g.is_point() || g_coord != bound) {
+          if (g.is_point() || (g_coord != bound)) {
             return Poly_Gen_Relation::nothing();
           }
         }
@@ -1176,7 +1176,7 @@ Box<ITV>::relation_with(const Generator& g) const {
       assign_r(bound, seq_i.upper(), ROUND_NOT_NEEDED);
       if (g_coord >= bound) {
         if (seq_i.upper_is_open()) {
-          if (g.is_point() || g_coord != bound) {
+          if (g.is_point() || (g_coord != bound)) {
             return Poly_Gen_Relation::nothing();
           }
         }
@@ -2007,7 +2007,7 @@ Box<ITV>::intersection_assign(const Box& y) {
       return;
     }
     definitely_nonempty = definitely_nonempty
-      && (result & I_EMPTY) == 0 && (result & I_NOT_EMPTY) != 0;
+      && ((result & I_EMPTY) == 0) && ((result & I_NOT_EMPTY) != 0);
   }
   if (definitely_nonempty) {
     x.set_nonempty();
@@ -2221,7 +2221,7 @@ Box<ITV>::simplify_using_context_assign(const Box& y) {
       PPL_ASSERT(!x.seq[i].is_empty());
       // The intersection of `x' and `y' is empty due to the i-th interval:
       // reset other intervals to UNIVERSE.
-      for (dimension_type j = num_dims; j-- > i + 1; ) {
+      for (dimension_type j = num_dims; j-- > (i + 1); ) {
         x.seq[j].assign(UNIVERSE);
       }
       for (dimension_type j = i; j-- > 0; ) {
@@ -2266,12 +2266,12 @@ Box<ITV>::time_elapse_assign(const Box& y) {
     ITV& x_seq_i = x.seq[i];
     const ITV& y_seq_i = y.seq[i];
     if (!x_seq_i.lower_is_boundary_infinity()) {
-      if (y_seq_i.lower_is_boundary_infinity() || y_seq_i.lower() < 0) {
+      if (y_seq_i.lower_is_boundary_infinity() || (y_seq_i.lower() < 0)) {
         x_seq_i.lower_extend();
       }
     }
     if (!x_seq_i.upper_is_boundary_infinity()) {
-      if (y_seq_i.upper_is_boundary_infinity() || y_seq_i.upper() > 0) {
+      if (y_seq_i.upper_is_boundary_infinity() || (y_seq_i.upper() > 0)) {
         x_seq_i.upper_extend();
       }
     }
@@ -2304,7 +2304,7 @@ Box<ITV>::remove_space_dimensions(const Variables_Set& vars) {
   // If the box is empty (this must be detected), then resizing is all
   // what is needed.  If it is not empty and we are removing _all_ the
   // dimensions then, again, resizing suffices.
-  if (is_empty() || new_space_dim == 0) {
+  if (is_empty() || (new_space_dim == 0)) {
     seq.resize(new_space_dim);
     PPL_ASSERT(OK());
     return;
@@ -2457,7 +2457,7 @@ Box<ITV>::add_constraint_no_check(const Constraint& c) {
 
   // Throw an exception if c is a nontrivial strict constraint
   // and ITV does not support open boundaries.
-  if (c.is_strict_inequality() && c_num_vars != 0
+  if (c.is_strict_inequality() && (c_num_vars != 0)
       && ITV::is_always_topologically_closed()) {
     throw_invalid_argument("add_constraint(c)",
                            "c is a nontrivial strict constraint");
@@ -2471,9 +2471,9 @@ Box<ITV>::add_constraint_no_check(const Constraint& c) {
   const Coefficient& n = c.inhomogeneous_term();
   if (c_num_vars == 0) {
     // Dealing with a trivial constraint.
-    if (n < 0
-        || (c.is_equality() && n != 0)
-        || (c.is_strict_inequality() && n == 0)) {
+    if ((n < 0)
+        || (c.is_equality() && (n != 0))
+        || (c.is_strict_inequality() && (n == 0))) {
       set_empty();
     }
     return;
@@ -2577,9 +2577,9 @@ Box<ITV>::refine_no_check(const Constraint& c) {
   const Coefficient& n = c.inhomogeneous_term();
   if (c_num_vars == 0) {
     // Dealing with a trivial constraint.
-    if (n < 0
-        || (c.is_equality() && n != 0)
-        || (c.is_strict_inequality() && n == 0)) {
+    if ((n < 0)
+        || (c.is_equality() && (n != 0))
+        || (c.is_strict_inequality() && (n == 0))) {
       set_empty();
     }
     return;
@@ -2665,12 +2665,12 @@ propagate_constraint_check_result(Result r, Ternary& open) {
   case V_EQ:
     return false;
   default:
-    if ((result_class(r) == VC_MINUS_INFINITY
-         || result_class(r) == VC_PLUS_INFINITY)
-        && result_relation(r) != VR_EMPTY) {
+    if (((result_class(r) == VC_MINUS_INFINITY)
+         || (result_class(r) == VC_PLUS_INFINITY))
+        && (result_relation(r) != VR_EMPTY)) {
       return true;
     }
-    if (r == V_UNKNOWN_NEG_OVERFLOW || r == V_UNKNOWN_POS_OVERFLOW) {
+    if ((r == V_UNKNOWN_NEG_OVERFLOW) || (r == V_UNKNOWN_POS_OVERFLOW)) {
       return true;
     }
     PPL_UNREACHABLE;
@@ -2701,12 +2701,12 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
   // Find a space dimension having a non-zero coefficient (if any).
   const dimension_type last_k
     = c.expression().last_nonzero(1, c_space_dim + 1);
-  if (last_k == c_space_dim + 1) {
+  if (last_k == (c_space_dim + 1)) {
     // Constraint c is trivial: check if it is inconsistent.
-    if (c_inhomogeneous_term < 0
-        || (c_type == Constraint::EQUALITY && c_inhomogeneous_term != 0)
-        || (c_type == Constraint::STRICT_INEQUALITY
-            && c_inhomogeneous_term == 0)) {
+    if ((c_inhomogeneous_term < 0)
+        || ((c_type == Constraint::EQUALITY) && (c_inhomogeneous_term != 0))
+        || ((c_type == Constraint::STRICT_INEQUALITY)
+            && (c_inhomogeneous_term == 0))) {
       set_empty();
     }
     return;
@@ -2765,7 +2765,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (t_x == 0) {
             continue;
           }
-          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_DOWN : ROUND_UP);
+          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_1;
           }
@@ -2789,7 +2789,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (t_x == 0) {
             continue;
           }
-          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_DOWN : ROUND_UP);
+          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_1;
           }
@@ -2801,7 +2801,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       }
       // A zero numerator is unaffected by coefficient rounding.
       if (t_bound != 0) {
-        r = assign_r(t_a, a_k, t_bound < 0 ? ROUND_DOWN : ROUND_UP);
+        r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_DOWN : ROUND_UP);
         if (propagate_constraint_check_result(r, open)) {
           goto maybe_refine_upper_1;
         }
@@ -2859,7 +2859,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (t_x == 0) {
             continue;
           }
-          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_UP : ROUND_DOWN);
+          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
           }
@@ -2883,7 +2883,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (t_x == 0) {
             continue;
           }
-          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_UP : ROUND_DOWN);
+          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
           }
@@ -2894,7 +2894,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
         }
       }
       if (t_bound != 0) {
-        r = assign_r(t_a, a_k, t_bound < 0 ? ROUND_UP : ROUND_DOWN);
+        r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_UP : ROUND_DOWN);
         if (propagate_constraint_check_result(r, open)) {
           goto next_k;
         }
@@ -2951,7 +2951,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (t_x == 0) {
             continue;
           }
-          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_DOWN : ROUND_UP);
+          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_2;
           }
@@ -2977,7 +2977,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (t_x == 0) {
             continue;
           }
-          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_DOWN : ROUND_UP);
+          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
           if (propagate_constraint_check_result(r, open)) {
             goto maybe_refine_upper_2;
           }
@@ -2988,7 +2988,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
         }
       }
       if (t_bound != 0) {
-        r = assign_r(t_a, a_k, t_bound < 0 ? ROUND_UP : ROUND_DOWN);
+        r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_UP : ROUND_DOWN);
         if (propagate_constraint_check_result(r, open)) {
           goto maybe_refine_upper_2;
         }
@@ -3045,7 +3045,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (t_x == 0) {
             continue;
           }
-          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_UP : ROUND_DOWN);
+          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
           }
@@ -3069,7 +3069,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
           if (t_x == 0) {
             continue;
           }
-          r = assign_r(t_a, a_i, t_x < 0 ? ROUND_UP : ROUND_DOWN);
+          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
           if (propagate_constraint_check_result(r, open)) {
             goto next_k;
           }
@@ -3080,7 +3080,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
         }
       }
       if (t_bound != 0) {
-        r = assign_r(t_a, a_k, t_bound < 0 ? ROUND_DOWN : ROUND_UP);
+        r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_DOWN : ROUND_UP);
         if (propagate_constraint_check_result(r, open)) {
           goto next_k;
         }
@@ -3377,9 +3377,9 @@ Box<ITV>
     // that give coordinate bounds after division.  A negative denominator
     // reverses which numerator is maximized or minimized.
     const Linear_Expression& max_expr
-      = denominator_copy > 0 ? ub_expr : lb_expr;
+      = (denominator_copy > 0) ? ub_expr : lb_expr;
     const Linear_Expression& min_expr
-      = denominator_copy > 0 ? lb_expr : ub_expr;
+      = (denominator_copy > 0) ? lb_expr : ub_expr;
     PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
     PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
     bool max_included;
@@ -3568,8 +3568,8 @@ Box<ITV>
       if (ub_var_coeff == 0) {
         // With no target term, feasibility is a constraint on the frame.
         refine_with_constraint(open_lower
-                               ? revised_lb_expr < 0
-                               : revised_lb_expr <= 0);
+                               ? (revised_lb_expr < 0)
+                               : (revised_lb_expr <= 0));
         if (marked_empty()) {
           return;
         }
@@ -3616,8 +3616,8 @@ Box<ITV>
       if (lb_var_coeff == 0) {
         // With no target term, feasibility is a constraint on the frame.
         refine_with_constraint(open_upper
-                               ? revised_ub_expr > 0
-                               : revised_ub_expr >= 0);
+                               ? (revised_ub_expr > 0)
+                               : (revised_ub_expr >= 0));
         if (marked_empty()) {
           return;
         }
@@ -3832,7 +3832,7 @@ Box<ITV>
   // Revise the expression to take into account the denominator of the
   // maximum/minimum value for `var'.
   Linear_Expression revised_expr;
-  if (corrected_relsym == LESS_THAN || corrected_relsym == LESS_OR_EQUAL) {
+  if ((corrected_relsym == LESS_THAN) || (corrected_relsym == LESS_OR_EQUAL)) {
     if (bound_below) {
       revised_expr = expr;
       revised_expr *= min_denom;
@@ -4231,7 +4231,7 @@ Box<ITV>::CC76_widening_assign(const T& y, unsigned* const tp) {
 
   Box& x = *this;
   // If there are tokens available, work on a temporary copy.
-  if (tp != nullptr && *tp > 0) {
+  if ((tp != nullptr) && (*tp > 0)) {
     Box<ITV> x_tmp(x);
     x_tmp.CC76_widening_assign(y, nullptr);
     // If the widening was not precise, use one of the available tokens.
@@ -4569,7 +4569,7 @@ Box<ITV>::ascii_load(std::istream& s) {
   }
   std::string str;
   dimension_type space_dim;
-  if (!(s >> str) || str != "space_dim") {
+  if (!(s >> str) || (str != "space_dim")) {
     return false;
   }
   if (!(s >> space_dim)) {

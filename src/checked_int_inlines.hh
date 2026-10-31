@@ -218,7 +218,7 @@ inline Result
 classify_int(const Type v, bool nan, bool inf, bool sign) {
   if (Policy::has_nan
       && (nan || sign)
-      && v == Extended_Int<Policy, Type>::not_a_number) {
+      && (v == Extended_Int<Policy, Type>::not_a_number)) {
     return V_NAN;
   }
   if (!inf && !sign) {
@@ -260,7 +260,7 @@ PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned long long)
 template <typename Policy, typename Type>
 inline bool
 is_nan_int(const Type v) {
-  return Policy::has_nan && v == Extended_Int<Policy, Type>::not_a_number;
+  return Policy::has_nan && (v == Extended_Int<Policy, Type>::not_a_number);
 }
 
 PPL_SPECIALIZE_IS_NAN(is_nan_int, char)
@@ -280,7 +280,7 @@ template <typename Policy, typename Type>
 inline bool
 is_minf_int(const Type v) {
   return Policy::has_infinity
-    && v == Extended_Int<Policy, Type>::minus_infinity;
+    && (v == Extended_Int<Policy, Type>::minus_infinity);
 }
 
 PPL_SPECIALIZE_IS_MINF(is_minf_int, char)
@@ -300,7 +300,7 @@ template <typename Policy, typename Type>
 inline bool
 is_pinf_int(const Type v) {
   return Policy::has_infinity
-    && v == Extended_Int<Policy, Type>::plus_infinity;
+    && (v == Extended_Int<Policy, Type>::plus_infinity);
 }
 
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, char)
@@ -393,10 +393,10 @@ PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long long)
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_signed_int_signed_int(To& to, const From from, Rounding_Dir dir) {
-  if (sizeof(To) < sizeof(From)
-      || (sizeof(To) == sizeof(From)
-      && (Extended_Int<To_Policy, To>::min > Extended_Int<From_Policy, From>::min
-      || Extended_Int<To_Policy, To>::max < Extended_Int<From_Policy, From>::max))) {
+  if ((sizeof(To) < sizeof(From))
+      || ((sizeof(To) == sizeof(From))
+      && ((Extended_Int<To_Policy, To>::min > Extended_Int<From_Policy, From>::min)
+      || (Extended_Int<To_Policy, To>::max < Extended_Int<From_Policy, From>::max)))) {
     if (CHECK_P(To_Policy::check_overflow,
                 PPL_LT_SILENT(from,
                               static_cast<From>(Extended_Int<To_Policy, To>::min)))) {
@@ -451,9 +451,9 @@ assign_unsigned_int_signed_int(To& to, const From from, Rounding_Dir dir) {
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_unsigned_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
-  if (sizeof(To) < sizeof(From)
-      || (sizeof(To) == sizeof(From)
-      && Extended_Int<To_Policy, To>::max < Extended_Int<From_Policy, From>::max)) {
+  if ((sizeof(To) < sizeof(From))
+      || ((sizeof(To) == sizeof(From))
+      && (Extended_Int<To_Policy, To>::max < Extended_Int<From_Policy, From>::max))) {
     if (CHECK_P(To_Policy::check_overflow,
                 PPL_GT_SILENT(from,
                               static_cast<From>(Extended_Int<To_Policy, To>::max)))) {
@@ -602,7 +602,7 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
     // In particular, a rounded-up maximum must not admit 2^digits.
     const int digits = std::numeric_limits<To>::digits;
     const int precision = std::numeric_limits<From>::digits;
-    const unsigned int shift = (digits > precision) ? digits - precision : 0;
+    const unsigned int shift = (digits > precision) ? (digits - precision) : 0;
     const To quantum = static_cast<To>(To(1) << shift);
     const To imin = Extended_Int<To_Policy, To>::min;
     const To imax = Extended_Int<To_Policy, To>::max;
@@ -613,7 +613,7 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
     assign_r(min, static_cast<To>(Extended_Int<To_Policy, To>::min), ROUND_UP);
     assign_r(max, static_cast<To>(Extended_Int<To_Policy, To>::max), ROUND_DOWN);
   }
-  if (from < min || from > max) {
+  if ((from < min) || (from > max)) {
     // Validate the requested integer before narrowing, including inward
     // rounding of a source just beyond a finite integral endpoint.
     const From rounded = round_down(dir) ? std::floor(from)
@@ -628,7 +628,7 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
     if (round_not_requested(dir) && !round_strict_relation(dir)) {
       return V_LGE;
     }
-    return from == rounded ? V_EQ : (from < rounded ? V_LT : V_GT);
+    return (from == rounded) ? V_EQ : ((from < rounded) ? V_LT : V_GT);
   }
   if (round_not_requested(dir)) {
     to = static_cast<To>(from);
@@ -641,7 +641,7 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
     // Truncating a native value produces an exactly representable integer
     // in its source format, so this conversion recovers the assigned value.
     const From i_from = static_cast<From>(to);
-    return from == i_from ? V_EQ : (from < i_from ? V_LT : V_GT);
+    return (from == i_from) ? V_EQ : ((from < i_from) ? V_LT : V_GT);
   }
   From i_from = std::rint(from);
   to = static_cast<To>(i_from);
@@ -729,7 +729,7 @@ assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
   else {
     mpz_srcptr m = from.get_mpz_t();
     size_t sz = mpz_size(m);
-    if (sz <= sizeof(To) / sizeof(mp_limb_t)) {
+    if (sz <= (sizeof(To) / sizeof(mp_limb_t))) {
       if (sz == 0) {
         to = 0;
         return V_EQ;
@@ -791,7 +791,7 @@ assign_unsigned_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
   else {
     const mpz_srcptr m = from.get_mpz_t();
     const size_t sz = mpz_size(m);
-    if (sz <= sizeof(To) / sizeof(mp_limb_t)) {
+    if (sz <= (sizeof(To) / sizeof(mp_limb_t))) {
       if (sz == 0) {
         to = 0;
       }
@@ -829,7 +829,7 @@ assign_int_mpq(To& to, const mpq_class& from, Rounding_Dir dir) {
   PPL_DIRTY_TEMP(mpz_class, q);
   mpz_ptr q_z = q.get_mpz_t();
   if (round_not_requested(dir)) {
-    const int sign = round_strict_relation(dir) && from.get_den() != 1
+    const int sign = (round_strict_relation(dir) && (from.get_den() != 1))
                        ? ::sgn(from) : 0;
     mpz_tdiv_q(q_z, n, d);
     Result r = assign<To_Policy, void>(to, q, dir);
@@ -837,13 +837,13 @@ assign_int_mpq(To& to, const mpq_class& from, Rounding_Dir dir) {
       return r;
     }
     return !round_strict_relation(dir) ? V_LGE
-           : sign == 0 ? V_EQ : (sign < 0 ? V_LT : V_GT);
+           : (sign == 0) ? V_EQ : ((sign < 0) ? V_LT : V_GT);
   }
   mpz_t rem;
   int sign;
   mpz_init(rem);
   mpz_tdiv_qr(q_z, rem, n, d);
-  sign = mpz_sgn(rem);
+  sign = (mpz_sgn(rem));
   mpz_clear(rem);
   Result r = assign<To_Policy, void>(to, q, dir);
   if (r != V_EQ) {
@@ -1289,7 +1289,7 @@ div_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (CHECK_P(To_Policy::check_div_zero, y == 0)) {
     return assign_nan<To_Policy>(to, V_DIV_ZERO);
   }
-  if (To_Policy::check_overflow && y == -1) {
+  if (To_Policy::check_overflow && (y == -1)) {
     return neg_signed_int<To_Policy, From1_Policy>(to, x, dir);
   }
   to = x / y;
@@ -1305,7 +1305,7 @@ div_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     return V_EQ;
   }
   Type m = x % y;
-  if (m != 0 && ((m < 0) != (y < 0))) {
+  if ((m != 0) && ((m < 0) != (y < 0))) {
     return round_lt_int_no_overflow<To_Policy>(to, dir);
   }
   else if (m != 0) {
@@ -1350,7 +1350,7 @@ idiv_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   if (CHECK_P(To_Policy::check_div_zero, y == 0)) {
     return assign_nan<To_Policy>(to, V_DIV_ZERO);
   }
-  if (To_Policy::check_overflow && y == -1) {
+  if (To_Policy::check_overflow && (y == -1)) {
     return neg_signed_int<To_Policy, From1_Policy>(to, x, dir);
   }
   to = x / y;
@@ -1467,7 +1467,7 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     return V_EQ;
   }
   else {
-    if (exp >= sizeof_to_bits(sizeof(Type)) - 1) {
+    if (exp >= (sizeof_to_bits(sizeof(Type)) - 1)) {
       to = 0;
       if (round_not_requested(dir)) {
         if (!round_strict_relation(dir)) {
@@ -1528,7 +1528,7 @@ add_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     return set_pos_overflow_int<To_Policy>(to, dir);
   }
-  if (exp == sizeof_to_bits(sizeof(Type)) - 1) {
+  if (exp == (sizeof_to_bits(sizeof(Type)) - 1)) {
     Type n = static_cast<Type>(-2 * (Type(1) << (exp - 1)));
     return sub_signed_int<To_Policy, From_Policy, void>(to, x, n, dir);
   }
@@ -1566,7 +1566,7 @@ sub_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   if (exp >= sizeof_to_bits(sizeof(Type))) {
     return set_neg_overflow_int<To_Policy>(to, dir);
   }
-  if (exp == sizeof_to_bits(sizeof(Type)) - 1) {
+  if (exp == (sizeof_to_bits(sizeof(Type)) - 1)) {
     Type n = static_cast<Type>(-2 * (Type(1) << (exp - 1)));
     return add_signed_int<To_Policy, From_Policy, void>(to, x, n, dir);
   }
@@ -1633,7 +1633,7 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
       to = static_cast<Type>(x << exp);
       return V_EQ;
     }
-    if (exp >= sizeof_to_bits(sizeof(Type)) - 1) {
+    if (exp >= (sizeof_to_bits(sizeof(Type)) - 1)) {
       if (x == 0) {
         to = 0;
         return V_EQ;
@@ -1662,7 +1662,7 @@ smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
     residue = x;
   }
   else {
-    Type v = (exp == sizeof_to_bits(sizeof(Type)) ? x : (x & ((Type(1) << exp) - 1)));
+    Type v = ((exp == sizeof_to_bits(sizeof(Type))) ? x : (x & ((Type(1) << exp) - 1)));
     if (v >= (Type(1) << (exp - 1))) {
       return set_neg_overflow_int<To_Policy>(to, dir);
     }
