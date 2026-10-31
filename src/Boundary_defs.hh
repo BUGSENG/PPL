@@ -37,14 +37,14 @@ struct Property {
   typedef bool Value;
   static const Value default_value = true;
   static const Value unsupported_value = false;
-  Property(const Type t)
+  constexpr Property(const Type t)
     : type(t) {
   }
   Type type;
 };
 
-static const Property SPECIAL(Property::SPECIAL_);
-static const Property OPEN(Property::OPEN_);
+inline constexpr Property SPECIAL(Property::SPECIAL_);
+inline constexpr Property OPEN(Property::OPEN_);
 
 /*! @satisfies PPL-SPEC-000661 Identifies lower and upper sides by their bound-rounding encodings. */
 enum Boundary_Type {

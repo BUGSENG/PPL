@@ -484,18 +484,9 @@ struct Fit<T, v, typename Enable_If<C_Integer<T>::value>::type>  {
   static constexpr bool value = std::in_range<range_type>(v);
 };
 
-template <typename T, T v>
-struct TConstant {
-  static const T value = v;
-};
-
-
-template <typename T, T v>
-const T TConstant<T, v>::value;
-
 template <typename T, long long v, bool prefer_signed = true,
           typename Enable = void>
-struct Constant_ : public TConstant<T, v> {
+struct Constant_ : public std::integral_constant<T, v> {
 };
 
 //! \cond

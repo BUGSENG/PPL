@@ -39,15 +39,15 @@ struct Property {
   typedef bool Value;
   static const Value default_value = true;
   static const Value unsupported_value = false;
-  Property(Type t)
+  constexpr Property(Type t)
     : type(t) {
   }
   Type type;
 };
 
-const Property CARDINALITY_0(Property::CARDINALITY_0_);
-const Property CARDINALITY_1(Property::CARDINALITY_1_);
-const Property CARDINALITY_IS(Property::CARDINALITY_IS_);
+inline constexpr Property CARDINALITY_0(Property::CARDINALITY_0_);
+inline constexpr Property CARDINALITY_1(Property::CARDINALITY_1_);
+inline constexpr Property CARDINALITY_IS(Property::CARDINALITY_IS_);
 
 /*! @satisfies PPL-SPEC-000662 Clears the complete unsigned flag word. */
 template <typename T>
@@ -115,7 +115,7 @@ public:
   static constexpr bool cache_empty = false;
   static constexpr bool cache_singleton = false;
   /*! @satisfies PPL-SPEC-000663 Constructs a stateless metadata owner. */
-  Interval_Info_Null() {
+  constexpr Interval_Info_Null() {
   }
   /*! @satisfies PPL-SPEC-000663 Clearing retains no property state. */
   void clear() {

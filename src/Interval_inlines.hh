@@ -95,7 +95,7 @@ struct Scalar_As_Interval_Policy {
 typedef Interval_Info_Null<Scalar_As_Interval_Policy>
 Scalar_As_Interval_Info;
 
-const Scalar_As_Interval_Info SCALAR_INFO;
+inline constexpr Scalar_As_Interval_Info SCALAR_INFO;
 
 typedef Interval_Info_Null_Open<Scalar_As_Interval_Policy>
 Scalar_As_Interval_Info_Open;
