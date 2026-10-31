@@ -986,6 +986,34 @@ abs_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
+// Keep the native operation at the requested floating-point observation
+// point and use PowerPC's declared square-root facility. FreeBSD's binary64
+// math-library entry can ignore rounding and inexact status.
+template <typename Type>
+inline Type
+native_sqrt(const Type value) {
+#if defined(__FreeBSD__) && defined(__GNUC__) && defined(_ARCH_PPCSQ)
+  if constexpr (std::is_same_v<Type, float>) {
+    Type result;
+    __asm__ __volatile__("fsqrts %0,%1"
+                         : "=f"(result) : "f"(value) : "memory");
+    return result;
+  }
+  else if constexpr (std::is_same_v<Type, double>
+#if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_IEEE754_DOUBLE
+                || std::is_same_v<Type, long double>
+#endif
+  ) {
+    const double input = static_cast<double>(value);
+    double result;
+    __asm__ __volatile__("fsqrt %0,%1"
+                         : "=f"(result) : "f"(input) : "memory");
+    return static_cast<Type>(result);
+  }
+#endif
+  return std::sqrt(value);
+}
+
 /*! @satisfies PPL-SPEC-000501 Computes a rounded nonnegative native square root. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -998,13 +1026,13 @@ sqrt_float(Type& to, const Type from, Rounding_Dir dir) {
   }
   prepare_inexact<To_Policy>(dir);
   if (fpu_direct_rounding(dir)) {
-    to = std::sqrt(from);
+    to = native_sqrt(from);
   }
   else {
     fpu_rounding_control_word_type old
       = fpu_save_rounding_direction(round_fpu_dir(dir));
     limit_precision(from);
-    to = std::sqrt(from);
+    to = native_sqrt(from);
     limit_precision(to);
     fpu_restore_rounding_direction(old);
   }

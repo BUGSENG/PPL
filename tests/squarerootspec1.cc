@@ -544,6 +544,68 @@ native_type() {
   });
 }
 
+template <typename F>
+bool
+repeated_native_root_type() {
+  return both_forms<F>([]<typename To>() {
+    return both_forms<F>([]<typename From>() {
+      for (Rounding_Dir direction :
+           {ROUND_DOWN | ROUND_STRICT_RELATION,
+            ROUND_UP | ROUND_STRICT_RELATION,
+            ROUND_IGNORE | ROUND_STRICT_RELATION}) {
+        // Direct rounding uses the library's upward-mode precondition.
+        if (std::fegetround() != FE_UPWARD
+            && !round_not_requested(direction)) {
+          continue;
+        }
+        // Repeated irrational roots must recompute the inexact exception;
+        // an intervening exact root must report equality.
+        for (int value : {2, 2, 4, 2}) {
+          const volatile F input = F(value);
+          if (!native_root<To, From>(F(input), direction)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    });
+  });
+}
+
+/*! @verifies PPL-SPEC-000501 Uses exact squared-rational oracles to check
+    repeated roots, current rounding, inexact status and raw/wrapper aliases. */
+bool
+repeated_native_square_roots_observe_current_rounding() {
+  const Environment_Guard saved;
+  if (!saved.valid()) {
+    return false;
+  }
+  for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+    if (std::fesetround(mode) != 0) {
+      continue;
+    }
+#if PPL_SUPPORTED_FLOAT
+    if (!repeated_native_root_type<float>()) {
+      return false;
+    }
+#endif
+#if PPL_SUPPORTED_DOUBLE
+    if (!repeated_native_root_type<double>()) {
+      return false;
+    }
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    if (!repeated_native_root_type<long double>()) {
+      return false;
+    }
+#endif
+    if (std::fegetround() != mode) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /*! @verifies PPL-SPEC-000501 Checks squared exact rational and adjacent-value
     oracles, native rounding/statuses, signed zeros and self/raw aliases. */
 bool
@@ -711,6 +773,8 @@ main() {
     {"precision_selection", precision_selection},
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     {"native_square_roots", native_square_roots},
+    {"repeated_native_square_roots_observe_current_rounding",
+     repeated_native_square_roots_observe_current_rounding},
 #endif
   };
   bool all_succeeded = true;
