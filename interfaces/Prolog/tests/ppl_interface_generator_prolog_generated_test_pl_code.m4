@@ -31,6 +31,17 @@ ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim) :-
   ppl_build_test_data(TEST_DATA, t_@TOPOLOGY@, @CONSTRAINER@s, RS),
   ppl_@CLASS@_refine_with_@CONSTRAINER@s(PS, RS)).
 
+m4_ifelse(m4_current_group, pointset_powerset, `dnl
+% Append borrowed disjuncts without joining or reducing them. This also keeps
+% expected unions independent of the binary operation being tested.
+ppl_@TOPOLOGY@@CLASS@_build_literal(disjuncts(Dim, Descriptions), PS) :-
+  (
+   !,
+   clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Dim, empty, PS),
+   ppl_@CLASS@_add_literal_disjuncts(Descriptions, PS)
+  ).
+
+')`'dnl
 ppl_@TOPOLOGY@@CLASS@_build_literal(union(Left, Right), PS) :-
   (
    !,
@@ -45,6 +56,61 @@ ppl_@TOPOLOGY@@CLASS@_build_literal(Description, PS) :-
    clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Dim, Kind, PS),
    ppl_@CLASS@_refine_with_constraints(PS, Constraints),
    ppl_@CLASS@_refine_with_congruences(PS, Congruences)
+  ).
+
+m4_ifelse(m4_current_group, pointset_powerset, `dnl
+ppl_@CLASS@_add_literal_disjuncts([], _).
+ppl_@CLASS@_add_literal_disjuncts([Description|Descriptions], PS) :-
+  (
+   ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Source)
+  ->
+   (ppl_@CLASS@_is_empty(Source)
+   -> true
+   ; ppl_@CLASS@_begin_iterator(Source, It),
+     ppl_@CLASS@_get_disjunct(It, Disjunct),
+     ppl_@CLASS@_add_disjunct(PS, Disjunct),
+     ppl_delete_@CLASS@_iterator(It)),
+   ppl_delete_@CLASS@(Source),
+   ppl_@CLASS@_add_literal_disjuncts(Descriptions, PS)
+  ).
+')`'dnl
+
+% Commit constructor cleanup alternatives before releasing their handles.
+ppl_@TOPOLOGY@@CLASS@_has_literal(PS, Description) :-
+  (
+   ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Known)
+  ->
+   (m4_ifelse(m4_current_group, pointset_powerset,
+      `ppl_@CLASS@_geometrically_equals_@CLASS@(PS, Known)',
+      `ppl_@CLASS@_equals_@CLASS@(PS, Known)')
+   -> Same = true ; Same = false),
+   ppl_delete_@CLASS@(Known),
+   Same == true
+  ).
+
+ppl_@TOPOLOGY@@CLASS@_has_size(_, none).
+m4_ifelse(m4_current_group, pointset_powerset, `dnl
+ppl_@TOPOLOGY@@CLASS@_has_size(PS, Size) :-
+  (integer(Size), ppl_@CLASS@_size(PS, Size)).
+')`'dnl
+
+% Retain both semantic bounds when the domain permits a nonleast enclosure.
+ppl_@TOPOLOGY@@CLASS@_has_enclosed_literal(PS, Required, Envelope) :-
+  (
+   Required == Envelope
+  -> ppl_@TOPOLOGY@@CLASS@_has_literal(PS, Required)
+  ; (ppl_@TOPOLOGY@@CLASS@_build_literal(Required, Lower),
+     ppl_@TOPOLOGY@@CLASS@_build_literal(Envelope, Upper)
+    ->
+     (m4_ifelse(m4_current_group, pointset_powerset,
+       `ppl_@CLASS@_geometrically_covers_@CLASS@(PS, Lower),
+        ppl_@CLASS@_geometrically_covers_@CLASS@(Upper, PS)',
+       `ppl_@CLASS@_contains_@CLASS@(PS, Lower),
+        ppl_@CLASS@_contains_@CLASS@(Upper, PS)')
+     -> Included = true ; Included = false),
+     ppl_delete_@CLASS@(Lower),
+     ppl_delete_@CLASS@(Upper),
+     Included == true)
   ).
 
 ')
@@ -215,38 +281,30 @@ ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_2_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_@UB_EXACT@_code',
-`
+m4_define(`ppl_@CLASS@_@UB_EXACT@_code', `
 ppl_@CLASS@_@UB_EXACT@_2_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_exact_join_case(ppl_@CLASS@, Description, Right_Description,
+                       Known, Expected),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2a, Space_Dim),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS1, PS1_Copy),
-     (ppl_@CLASS@_@UB_EXACT@(PS1_Copy, PS2) ->
-       ppl_@CLASS@_equals_@CLASS@(PS2, PS2a),
-m4_ifelse(m4_current_group, pointset_powerset, `dnl
-       ppl_@CLASS@_geometrically_covers_@CLASS@(PS1_Copy, PS1),
-       ppl_@CLASS@_upper_bound_assign(PS2a, PS1),
-       ppl_@CLASS@_geometrically_covers_@CLASS@(PS2a, PS1_Copy)',
-`       true')
-     ;
-       ppl_@CLASS@_equals_@CLASS@(PS1_Copy, PS1),
-       ppl_@CLASS@_equals_@CLASS@(PS2a, PS2)
-     ),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS1_Copy),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS1_Copy),
-     ppl_delete_@CLASS@(PS2),
-     ppl_delete_@CLASS@(PS2a)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Right_Description, Right),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Right, Saved_Right)
    ->
-     fail ; true)
- ).
-
+    ((ppl_@CLASS@_@UB_EXACT@(Domain, Right) -> Actual = true ; Actual = false),
+     Actual == Expected,
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_equals_@CLASS@(Right, Saved_Right),
+     ppl_@CLASS@_OK(Domain),
+     ppl_@CLASS@_OK(Right)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Saved_Right),
+    ppl_delete_@CLASS@(Right),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
+  ).
 ')
 
 m4_define(`ppl_@CLASS@_swap_code',
@@ -705,94 +763,63 @@ ppl_@CLASS@_@HAS_PROPERTY@_1_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_@SIMPLIFY@_code',
-`
+m4_define(`ppl_@CLASS@_@SIMPLIFY@_code', `
 ppl_@CLASS@_@SIMPLIFY@_1_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
-   TEST_DATA = positive_unit_singleton,
-   \+ TEST_DATA = zero_dimensional_empty, \+ TEST_DATA = zero_dimensional_universe,
+   ppl_simplify_case(@SIMPLIFY@, ppl_@CLASS@, t_@TOPOLOGY@, Description, Known, Before_Count, After_Count),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
-     ppl_@CLASS@_@SIMPLIFY@(PS),
-     ppl_@CLASS@_OK(PS),
-     (predicate_exists(ppl_@CLASS@_contains_@CLASS@)
-     ->
-       ppl_@CLASS@_contains_@CLASS@(PS, PS1)
-     ;
-       true
-     ),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-    fail ; true)
+    (ppl_@TOPOLOGY@@CLASS@_has_size(Domain, Before_Count),
+     ppl_@CLASS@_@SIMPLIFY@(Domain),
+     ppl_@TOPOLOGY@@CLASS@_has_size(Domain, After_Count),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_@SIMPLIFY@(Domain),
+     ppl_@TOPOLOGY@@CLASS@_has_size(Domain, After_Count),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code',
-`
+m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code', `
 ppl_@CLASS@_unconstrain_space_dimensions_2_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
-   \+ TEST_DATA = zero_dimensional_empty, \+ TEST_DATA = zero_dimensional_universe,
+   ppl_unconstrain_case(many, Description, Variables, Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
-     make_vars(Space_Dim, [Var| _Var_List]),
-     ppl_@CLASS@_unconstrain_space_dimensions(PS, [Var]),
-     ppl_@CLASS@_OK(PS),
-     (predicate_exists(ppl_@CLASS@_contains_@CLASS@)
-     ->
-       ppl_@CLASS@_contains_@CLASS@(PS, PS1)
-     ;
-       true
-     ),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-    fail ; true)
+    (ppl_@CLASS@_unconstrain_space_dimensions(Domain, Variables),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
-ppl_@CLASS@_unconstrain_space_dimensions_2_test :-
-  (
-   choose_test(TEST_DATA, 0),
-   (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, 0),
-     ppl_@CLASS@_unconstrain_space_dimensions(PS, []),
-     ppl_@CLASS@_OK(PS),
-     ppl_delete_@CLASS@(PS)
-   ->
-    fail ; true)
-  ).
-
 ')
 
-m4_define(`ppl_@CLASS@_unconstrain_space_dimension_code',
-`
+m4_define(`ppl_@CLASS@_unconstrain_space_dimension_code', `
 ppl_@CLASS@_unconstrain_space_dimension_2_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
-   \+ TEST_DATA = zero_dimensional_empty, \+ TEST_DATA = zero_dimensional_universe,
+   ppl_unconstrain_case(single, Description, [Var], Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS1, Space_Dim),
-     make_vars(Space_Dim, [Var| _Var_List]),
-     ppl_@CLASS@_unconstrain_space_dimension(PS, Var),
-     ppl_@CLASS@_OK(PS),
-     (predicate_exists(ppl_@CLASS@_contains_@CLASS@)
-     ->
-       ppl_@CLASS@_contains_@CLASS@(PS, PS1)
-     ;
-       true
-     ),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-    fail ; true)
+    (ppl_@CLASS@_unconstrain_space_dimension(Domain, Var),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
 m4_define(`ppl_@CLASS@_constrains_code',
@@ -1084,65 +1111,28 @@ ppl_@CLASS@_add_disjunct_2_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_@BINOP@_code',
-`
+m4_define(`ppl_@CLASS@_@BINOP@_code', `
 ppl_@CLASS@_@BINOP@_2_test :-
   (
-   choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
+   ppl_binary_case(@BINOP@, ppl_@CLASS@, Description, Right_Description, Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA1, PS1, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA2, PS2a, Space_Dim),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS1, PS1_Copy),
-     ppl_@CLASS@_@BINOP@(PS1_Copy, PS2),
-     ((@BINOP@ == upper_bound_assign ; @BINOP@ == poly_hull_assign)
-     ->
-m4_ifelse(m4_current_group, pointset_powerset,`dnl
-       ppl_@CLASS@_geometrically_covers_@CLASS@(PS1_Copy, PS1),
-       ppl_@CLASS@_geometrically_covers_@CLASS@(PS1_Copy, PS2)',
-`       ppl_@CLASS@_contains_@CLASS@(PS1_Copy, PS1),
-       ppl_@CLASS@_contains_@CLASS@(PS1_Copy, PS2)')
-     ;
-       true
-     ),
-     (@BINOP@ == intersection_assign
-     ->
-m4_ifelse(m4_current_group, pointset_powerset,`dnl
-       ppl_@CLASS@_geometrically_covers_@CLASS@(PS1, PS1_Copy),
-       ppl_@CLASS@_geometrically_covers_@CLASS@(PS2, PS1_Copy)',
-`       ppl_@CLASS@_contains_@CLASS@(PS1, PS1_Copy),
-       ppl_@CLASS@_contains_@CLASS@(PS2, PS1_Copy)')
-     ;
-       true
-     ),
-     (@BINOP@ == difference_assign ; @BINOP@ == poly_difference_assign
-     ->
-m4_ifelse(m4_current_group, pointset_powerset,`dnl
-       ppl_@CLASS@_geometrically_covers_@CLASS@(PS1, PS1_Copy)',
-`       ppl_@CLASS@_contains_@CLASS@(PS1, PS1_Copy)')
-     ;
-       true
-     ),
-     (@BINOP@ == concatenate_assign
-     ->
-       ppl_@CLASS@_space_dimension(PS1, Dim1),
-       ppl_@CLASS@_space_dimension(PS2, Dim2),
-       Dim_Conc is Dim1 + Dim2,
-       ppl_@CLASS@_space_dimension(PS1_Copy, Dim_Conc)
-     ;
-       true
-     ),
-     ppl_@CLASS@_OK(PS1),
-     ppl_@CLASS@_OK(PS1_Copy),
-     ppl_@CLASS@_OK(PS2),
-     ppl_delete_@CLASS@(PS1),
-     ppl_delete_@CLASS@(PS1_Copy),
-     ppl_delete_@CLASS@(PS2),
-     ppl_delete_@CLASS@(PS2a)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Right_Description, Right),
+    ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Right, Saved_Right)
    ->
-     fail ; true)
- ).
-
+    (ppl_@CLASS@_@BINOP@(Domain, Right),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_equals_@CLASS@(Right, Saved_Right),
+     ppl_@CLASS@_OK(Domain),
+     ppl_@CLASS@_OK(Right)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Saved_Right),
+    ppl_delete_@CLASS@(Right),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
+  ).
 ')
 
 m4_define(`ppl_@CLASS@_simplify_using_context_assign_code', `
@@ -1282,85 +1272,67 @@ ppl_@CLASS@_@AFFIMAGE@_4_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_bounded_@AFFIMAGE@_code',
-`
+m4_define(`ppl_@CLASS@_bounded_@AFFIMAGE@_code', `
 ppl_@CLASS@_bounded_@AFFIMAGE@_5_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
-   ppl_dimension_test_data(TEST_DATA, space_dimension, Space_Dim),
-   Space_Dim > 0,
+   ppl_bounded_affine_case(@AFFIMAGE@, Description, Lower, Upper,
+                           Denominator, Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS_Copy, Space_Dim),
-     make_vars(Space_Dim, [Var| _Var_List]),
-     ppl_@CLASS@_bounded_@AFFIMAGE@(PS, Var, Var, 2*Var, 4),
-     ppl_@CLASS@_bounded_@AFFIMAGE@(PS, Var, 4*Var, 4*Var, 1),
-     ppl_@CLASS@_OK(PS),
-     ppl_@CLASS@_bounded_@AFFIMAGE@(PS_Copy, Var, 4*Var, 4*Var, 1),
-     ppl_@CLASS@_bounded_@AFFIMAGE@(PS_Copy, Var, Var, 2*Var, 2),
-     ppl_@CLASS@_OK(PS),
-     ppl_@CLASS@_OK(PS_Copy),
-     ppl_delete_@CLASS@(PS_Copy),
-     ppl_delete_@CLASS@(PS)
+    make_vars(1, [Var]),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-     fail ; true)
- ).
-
+    (ppl_@CLASS@_bounded_@AFFIMAGE@(Domain, Var, Lower, Upper, Denominator),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
+  ).
 ')
 
-m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_code',
-`
+m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_code', `
 ppl_@CLASS@_generalized_@AFFIMAGE@_5_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
-   Space_Dim > 0,
+   ppl_generalized_affine_case(@AFFIMAGE@, t_@TOPOLOGY@, ppl_@CLASS@,
+                               Description, Op, Expression, Denominator, Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS_Copy, Space_Dim),
-     make_vars(Space_Dim, [Var| _Var_List]),
-     ppl_@CLASS@_generalized_@AFFIMAGE@(PS, Var, >=, 2*Var, 2),
-     ppl_@CLASS@_generalized_@AFFIMAGE@(PS, Var, >=, Var + 2, 1),
-     ppl_@CLASS@_OK(PS),
-     ppl_@CLASS@_generalized_@AFFIMAGE@(PS_Copy, Var, >=, Var + 2, 1),
-     ppl_@CLASS@_generalized_@AFFIMAGE@(PS_Copy, Var, >=, 2*Var, 2),
-     (predicate_exists(ppl_@CLASS@_equals_@CLASS@)
-     ->
-       ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy)
-     ;
-       true
-     ),
-     ppl_@CLASS@_OK(PS_Copy),
-     ppl_delete_@CLASS@(PS_Copy),
-     ppl_delete_@CLASS@(PS)
+    make_vars(1, [Var]),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain),
+    ppl_affine_envelope(variable, @AFFIMAGE@, ppl_@CLASS@,
+                         Description, Op, Expression, Known, Envelope)
    ->
-     fail ; true)
- ).
-
+    (ppl_@CLASS@_generalized_@AFFIMAGE@(Domain, Var, Op, Expression, Denominator),
+     ppl_@TOPOLOGY@@CLASS@_has_enclosed_literal(Domain, Known, Envelope),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
+  ).
 ')
 
-m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_code',
-`
+m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_code', `
 ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_6_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
-   Space_Dim > 0,
+   ppl_modular_affine_case(@AFFIMAGE@, Description, Expression,
+                           Denominator, Modulus, Known),
    (
-     ppl_@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_@CLASS@_build_test_object(TEST_DATA, PS_Copy, Space_Dim),
-     make_vars(Space_Dim, [Var| _Var_List]),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence(PS, Var, =, 2*Var, 3, 5),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence(PS, Var, =, Var + 2, 1, 0),
-     ppl_@CLASS@_OK(PS),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence(PS_Copy, Var, =, Var + 2, 1, 0),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence(PS_Copy, Var, =, 2*Var, 3, 5),
-%%     ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_OK(PS_Copy),
-     ppl_delete_@CLASS@(PS_Copy),
-     ppl_delete_@CLASS@(PS)
+    make_vars(1, [Var]),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-     fail ; true)
- ).
-
+    (ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence(
+                          Domain, Var, =, Expression, Denominator, Modulus),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
+  ).
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_code',
@@ -1400,33 +1372,44 @@ ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_4_test :-
    ppl_delete_@CLASS@(Expected)
   -> fail ; true).
 
+% Literal multi-coordinate images and inconsistent preimages.
+ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_4_test :-
+  (
+   ppl_expression_affine_case(@AFFIMAGE@, 0, Description, LHS, RHS, Known),
+   (
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain),
+    ppl_affine_envelope(expression, @AFFIMAGE@, ppl_@CLASS@,
+                         Description, =, RHS, Known, Envelope)
+   ->
+    (ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs(Domain, LHS, =, RHS),
+     ppl_@TOPOLOGY@@CLASS@_has_enclosed_literal(Domain, Known, Envelope),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
+  ).
+
 ')
 
-m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_code',
-`
+m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_code', `
 ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_5_test :-
   (
-   choose_test(TEST_DATA, Space_Dim),
-   Space_Dim > 0,
+   (member(Modulus, [3, -3, 0]),
+    ppl_expression_affine_case(@AFFIMAGE@, Modulus, Description, LHS, RHS, Known)),
    (
-     ppl_@CLASS@_build_test_object(TEST_DATA, PS, Space_Dim),
-     ppl_@CLASS@_build_test_object(TEST_DATA, PS_Copy, Space_Dim),
-     make_vars(Space_Dim, [Var| _Var_List]),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence(PS, Var + 2, =, 2*Var, 5),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence(PS, 1 - Var, =, Var + 2, 0),
-     ppl_@CLASS@_OK(PS),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence(PS_Copy,
-                                                1 - Var, =, Var + 2, 0),
-     ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence(PS_Copy,
-                                                Var + 2, =, 2*Var, 5),
-%%     ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_OK(PS_Copy),
-     ppl_delete_@CLASS@(PS_Copy),
-     ppl_delete_@CLASS@(PS)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-     fail ; true)
- ).
-
+    (ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence(Domain, LHS, =, RHS, Modulus),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
+  ).
 ')
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
@@ -1662,122 +1645,83 @@ ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@_2_test :-
 
 ')
 
-m4_define(`ppl_@CLASS@_remove_higher_space_dimensions_code',
-`
+m4_define(`ppl_@CLASS@_remove_higher_space_dimensions_code', `
 ppl_@CLASS@_remove_higher_space_dimensions_2_test :-
   (
-   choose_test(TEST_DATA, Dim),
+   ppl_remove_higher_case(Description, Dim, Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_add_space_dimensions_and_embed(PS, 1),
-     ppl_@CLASS@_OK(PS),
-     ppl_@CLASS@_space_dimension(PS, Dim1),
-     Dim1 is Dim + 1,
-     ppl_@CLASS@_remove_higher_space_dimensions(PS, Dim),
-     ppl_@CLASS@_space_dimension(PS, Dim),
-     (predicate_exists(ppl_@CLASS@_equals_@CLASS@)
-     ->
-       ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy)
-     ;
-       true
-     ),
-     ppl_@CLASS@_remove_higher_space_dimensions(PS, 0),
-     ppl_@CLASS@_space_dimension(PS, 0),
-     ppl_@CLASS@_OK(PS),
-     ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PS_Copy)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-    fail ; true)
+    (ppl_@CLASS@_remove_higher_space_dimensions(Domain, Dim),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_@CLASS@_remove_space_dimensions_code',
-`
+m4_define(`ppl_@CLASS@_remove_space_dimensions_code', `
 ppl_@CLASS@_remove_space_dimensions_2_test :-
   (
-   choose_test(TEST_DATA, Dim),
+   ppl_remove_dimensions_case(Description, Variables, Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_add_space_dimensions_and_embed(PS, 1),
-     Dim1 is Dim + 1,
-     ppl_@CLASS@_remove_space_dimensions(PS, []),
-     ppl_@CLASS@_space_dimension(PS, Dim1),
-     make_vars(Dim1, Var_List),
-     append(_, [Var], Var_List),
-     ppl_@CLASS@_remove_space_dimensions(PS, [Var]),
-     (predicate_exists(ppl_@CLASS@_equals_@CLASS@)
-     ->
-       ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy)
-     ;
-       true
-     ),
-     ppl_@CLASS@_OK(PS),
-     ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PS_Copy)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-    fail ; true)
+    (ppl_@CLASS@_remove_space_dimensions(Domain, []),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Description),
+     ppl_@CLASS@_remove_space_dimensions(Domain, Variables),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_@CLASS@_expand_space_dimension_code',
-`
+m4_define(`ppl_@CLASS@_expand_space_dimension_code', `
 ppl_@CLASS@_expand_space_dimension_3_test :-
   (
-   choose_test(TEST_DATA, Dim),
+   ppl_expand_case(Description, Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim),
-     ppl_@CLASS@_add_space_dimensions_and_embed(PS, 1),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, PS_Copy),
-     Dim1 is Dim + 1,
-     make_vars(1, [Var]),
-     ppl_@CLASS@_expand_space_dimension(PS, Var, 0),
-     ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy),
-     make_vars(Dim1, Var_List),
-     append(_, [Var1], Var_List),
-     ppl_@CLASS@_expand_space_dimension(PS, Var1, 1),
-     Dim2 is Dim1 + 1,
-     ppl_@CLASS@_space_dimension(PS, Dim2),
-     ppl_@CLASS@_remove_higher_space_dimensions(PS, Dim1),
-     ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_OK(PS),
-     ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PS_Copy)
+    make_vars(1, [Var]),
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-    fail ; true)
+    (ppl_@CLASS@_expand_space_dimension(Domain, Var, 0),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Description),
+     ppl_@CLASS@_expand_space_dimension(Domain, Var, 2),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
-m4_define(`ppl_@CLASS@_fold_space_dimensions_code',
-`
+m4_define(`ppl_@CLASS@_fold_space_dimensions_code', `
 ppl_@CLASS@_fold_space_dimensions_3_test :-
   (
-   choose_test(TEST_DATA, Dim),
+   ppl_fold_case(Description, Variables, Destination, Known),
    (
-     ppl_@TOPOLOGY@@CLASS@_build_test_object(TEST_DATA, PS, Dim),
-     ppl_@CLASS@_add_space_dimensions_and_embed(PS, 1),
-     ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(PS, PS_Copy),
-     Dim1 is Dim + 1,
-     make_vars(Dim1, [Var | _]),
-     ppl_@CLASS@_fold_space_dimensions(PS, [], Var),
-     ppl_@CLASS@_equals_@CLASS@(PS, PS_Copy),
-     ppl_@CLASS@_add_space_dimensions_and_embed(PS, 1),
-     Dim2 is Dim1 + 1,
-     make_vars(Dim2, Var_List),
-     append(_, [Var1], Var_List),
-     ppl_@CLASS@_fold_space_dimensions(PS, [Var], Var1),
-     ppl_@CLASS@_space_dimension(PS, Dim1),
-     ppl_@CLASS@_OK(PS),
-     ppl_delete_@CLASS@(PS),
-     ppl_delete_@CLASS@(PS_Copy)
+    ppl_@TOPOLOGY@@CLASS@_build_literal(Description, Domain)
    ->
-    fail ; true)
+    (ppl_@CLASS@_fold_space_dimensions(Domain, [], Destination),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Description),
+     ppl_@CLASS@_fold_space_dimensions(Domain, Variables, Destination),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(Domain, Known),
+     ppl_@CLASS@_OK(Domain)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Domain),
+    Status == failed
+   ; true
+   )
   ).
-
 ')
 
 m4_define(`ppl_@CLASS@_map_space_dimensions_code', `
