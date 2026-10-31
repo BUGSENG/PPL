@@ -50,13 +50,13 @@ then
   ac_save_CPPFLAGS="$CPPFLAGS"
   CPPFLAGS="$CPPFLAGS $SICSTUS_PROLOG_INCLUDE_OPTIONS"
   AC_LANG_PUSH(C++)
-  # We require SICStus Prolog 3.9.1 or later.
+  # We require SICStus Prolog 4.10.1 or later.
   AC_CHECK_HEADER(sicstus/sicstus.h,
-                  AC_MSG_CHECKING([for SICStus version 3.9.1 or later])
+                  AC_MSG_CHECKING([for SICStus version 4.10.1 or later])
                   AC_EGREP_CPP(yes,
                     [
                       #include <sicstus/sicstus.h>
-                      #if SICSTUS_MAJOR_VERSION > 3 || (SICSTUS_MAJOR_VERSION == 3 && SICSTUS_MINOR_VERSION > 9) || (SICSTUS_MAJOR_VERSION == 3 && SICSTUS_MINOR_VERSION == 9 && SICSTUS_REVISION_VERSION >= 1)
+                      #if SICSTUS_MAJOR_VERSION > 4 || (SICSTUS_MAJOR_VERSION == 4 && SICSTUS_MINOR_VERSION > 10) || (SICSTUS_MAJOR_VERSION == 4 && SICSTUS_MINOR_VERSION == 10 && SICSTUS_REVISION_VERSION >= 1)
                       yes
                       #endif
                     ],
@@ -115,18 +115,9 @@ fi
 
 if test "x$sicstus_prolog" != x
 then
-  AC_MSG_CHECKING([whether the SICStus tools support C++ compiler selection])
-  dnl --cxx was added in SICStus 4.7, after --conf.  Keep the legacy
-  dnl invocation for older supported versions that do not have these options.
-  if "$SICSTUS_SPLFR" --help 2>&1 | $GREP -e '--cxx ' >/dev/null \
-     && "$SICSTUS_SPLD" --help 2>&1 | $GREP -e '--cxx ' >/dev/null
-  then
-    SICSTUS_TOOL_CXX_OPTIONS='--cxx --conf CC="$(CC)" --conf CXX="$(CXX)" --cxxflag="$(AM_CXXFLAGS) $(CXXFLAGS)"'
-    SICSTUS_SPLD_RUNTIME_OPTIONS=--no-moveable
-    AC_MSG_RESULT([yes])
-  else
-    AC_MSG_RESULT([no])
-  fi
+  dnl All supported SICStus versions provide native C++ tool selection.
+  SICSTUS_TOOL_CXX_OPTIONS='--cxx --conf CC="$(CC)" --conf CXX="$(CXX)" --cxxflag="$(AM_CXXFLAGS) $(CXXFLAGS)"'
+  SICSTUS_SPLD_RUNTIME_OPTIONS=--no-moveable
 fi
 
 if test "x$sicstus_prolog" != x

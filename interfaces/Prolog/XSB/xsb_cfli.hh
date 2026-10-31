@@ -25,11 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstdio>
 #include <cinterf.h>
 
-// In XSB versions up to and including 2.7.1, <error_xsb.h> does not
-// come with the extern "C" wrapper.
-extern "C" {
 #include <error_xsb.h>
-}
 
 #include <cassert>
 #include <limits>

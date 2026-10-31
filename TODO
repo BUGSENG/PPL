@@ -20,10 +20,6 @@ the current implementation, requirements and tests before starting work.
 - Follow up the downstream patch census in doc/downstream-patches.txt:
   reproduce reported test/link failures on the affected downstream targets
   and validate the upstream packaging fixes in downstream rebuilds.
-- Establish the minimum supported XSB version and validate whether the
-  CLP(Q) arithmetic wrapper is still needed at that version.
-- Validate SICStus loader ordering with the oldest supported version
-  before removing the order-only test prerequisites.
 - Base the OCaml interface on Zarith instead of MLGMP.
 - Improve the OCaml interface by supporting dynamic loading.
 - Enhance the support for systems not providing support for the IEEE

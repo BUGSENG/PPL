@@ -588,10 +588,7 @@ write_termexpr('$VAR'(N), Var_List) :-
 write_termexpr(Term, _Var_List) :-
   int_expr(Term),
   !,
-  % Retain the historical XSB arithmetic workaround until the minimum
-  % supported XSB version is established and tested.
-  % See http://www.cs.unipr.it/pipermail/ppl-devel/2007-September/011126.html
-  call(N is Term),
+  N is Term,
   write(N).
 write_termexpr(Term, Var_List) :-
   Term = [_|_],

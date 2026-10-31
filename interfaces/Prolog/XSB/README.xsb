@@ -18,10 +18,10 @@ Configuring and Checking the XSB Interface
 -------------------------------------------
 
 Put the directory containing the XSB command `xsb' on PATH before
-configuring the PPL.  XSB must include its foreign-interface headers
-and support compiling and loading native foreign modules.  For a Git
-checkout of the PPL, first generate the configuration files as described
-in README.configure.
+configuring the PPL. XSB 5.0.0 or later is required. XSB must include
+its foreign-interface headers and support compiling and loading native
+foreign modules. For a Git checkout of the PPL, first generate the
+configuration files as described in README.configure.
 
 Use a separate build directory, replacing the paths below with your
 XSB, PPL source and GMP locations:

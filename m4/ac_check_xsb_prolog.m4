@@ -22,6 +22,23 @@ dnl site: http://bugseng.com/products/ppl/ .
 AC_DEFUN([AC_CHECK_XSB_PROLOG],
 [
 AC_PATH_PROG(xsb_prolog, xsb)
+if test "x$xsb_prolog" != x
+then
+  AC_MSG_CHECKING([for XSB version 5.0.0 or later])
+  xsb_prolog_version=`"$xsb_prolog" --nobanner --quietload --noprompt \
+    -e "xsb_configuration(version, X), write(X), nl, halt." 2>/dev/null`
+  AS_CASE([$xsb_prolog_version],
+    [*@<:@!0-9.@:>@*|""], [xsb_prolog=""],
+    [AS_VERSION_COMPARE([$xsb_prolog_version], [5.0.0],
+       [xsb_prolog=""], [], [])])
+  if test "x$xsb_prolog" != x
+  then
+    AC_MSG_RESULT([$xsb_prolog_version])
+  else
+    AC_MSG_RESULT([no])
+    AC_MSG_WARN([the XSB interface requires XSB 5.0.0 or later])
+  fi
+fi
 if test x$xsb_prolog != x
 then
   dnl The foreign language interface include file is `cinterf.h',

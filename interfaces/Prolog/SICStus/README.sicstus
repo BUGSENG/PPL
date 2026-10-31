@@ -20,8 +20,9 @@ Configuring and Checking the SICStus Interface
 ----------------------------------------------
 
 Put the directory containing the SICStus command `sicstus' on PATH
-before configuring the PPL.  The installation must include the
-foreign-interface headers and the `splfr' and `spld' build tools.
+before configuring the PPL. SICStus 4.10.1 or later is required. The
+installation must include the foreign-interface headers and the `splfr'
+and `spld' build tools.
 Configure locates these tools beside the selected SICStus installation.
 For a Git checkout of the PPL, first generate the configuration files
 as described in README.configure.
@@ -44,10 +45,8 @@ The generated tests cover the configured domain instantiations.
 
 Select compatible C and C++ compilers and GMP as described in
 README.configure.  Set CC and CXX when running configure if the default
-compilers are unsuitable.  When the SICStus tools support C++ compiler
-selection, the build passes the configured CC and CXX to both `splfr'
-and `spld' and requests C++ linking.  Older SICStus tools retain their
-own compiler configuration.
+compilers are unsuitable. The build passes the configured CC and CXX
+to both `splfr' and `spld' and requests C++ linking.
 
 On macOS, use compilers and an SDK from the same Xcode or Command Line
 Tools installation.  Set DEVELOPER_DIR and SDKROOT consistently when

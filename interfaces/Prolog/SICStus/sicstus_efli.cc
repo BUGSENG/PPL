@@ -53,19 +53,11 @@ Prolog_get_Coefficient(Prolog_term_ref t, Coefficient& n) {
   if (SP_get_integer(t, &v) == SP_SUCCESS)
     n = v;
   else {
-#if SICSTUS_MAJOR_VERSION == 3
-    char* s;
-    if (SP_get_number_chars(t, &s) == SP_SUCCESS)
-      n = Coefficient(s);
-    else
-      return SP_FAILURE;
-#else
     const char* s;
     if (SP_get_number_codes(t, &s) == SP_SUCCESS)
       n = Coefficient(s);
     else
       return SP_FAILURE;
-#endif
   }
   return SP_SUCCESS;
 }
@@ -80,11 +72,7 @@ Prolog_put_Coefficient(Prolog_term_ref t, const Coefficient& n) {
     std::ostringstream s;
     s << n;
     std::string str = s.str();
-#if SICSTUS_MAJOR_VERSION == 3
-    return SP_put_number_chars(t, str.c_str());
-#else
     return SP_put_number_codes(t, str.c_str());
-#endif
   }
 }
 
