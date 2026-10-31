@@ -1,0 +1,22 @@
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# Distributed under the GNU Affero General Public License, version 3 only.
+
+# Build-tree and installed loaders share their template, but have different
+# paths to the native module. Neither form embeds a build root or DESTDIR.
+nodist_noinst_DATA = $(prolog_loader)
+
+$(prolog_loader): $(srcdir)/$(prolog_loader).in $(prolog_loader_library) Makefile $(srcdir)/../make-loader
+	$(SHELL) "$(srcdir)/../make-loader" "$(srcdir)/$(prolog_loader).in" \
+	  "$(abs_builddir)" "$(abs_builddir)/.libs" "$(prolog_loader_library)" >$@.tmp \
+	  && mv $@.tmp $@ || { rm -f $@.tmp; exit 1; }
+
+install-data-local: $(prolog_loader_library)
+	$(MKDIR_P) "$(DESTDIR)$(pkgdatadir)"
+	$(SHELL) "$(srcdir)/../make-loader" "$(srcdir)/$(prolog_loader).in" \
+	  "$(pkgdatadir)" "$(pkglibdir)" "$(prolog_loader_library)" >$(prolog_loader).install-tmp \
+	  && $(INSTALL_DATA) "$(prolog_loader).install-tmp" "$(DESTDIR)$(pkgdatadir)/$(prolog_loader)" \
+	  && rm -f "$(prolog_loader).install-tmp" \
+	  || { rm -f "$(prolog_loader).install-tmp"; exit 1; }
+
+uninstall-local:
+	rm -f "$(DESTDIR)$(pkgdatadir)/$(prolog_loader)"

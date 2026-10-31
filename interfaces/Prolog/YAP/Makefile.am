@@ -26,7 +26,7 @@ YAP_CFLI_FILES = yap_cfli.hh
 EXTRA_DIST = \
 ppl_interface_generator_yap_cc.m4 \
 $(YAP_CFLI_FILES) \
-ppl_yap.pl \
+ppl_yap.pl.in \
 yap_clpq.pl \
 yap_clpq2.pl \
 yap_pl_check.pl \
@@ -52,7 +52,7 @@ if ENABLE_SHARED
 AM_CPPFLAGS = \
 -I$(top_srcdir)/interfaces \
 -I$(top_srcdir)/interfaces/Prolog \
--I$(top_buildir)/interfaces/Prolog \
+-I$(top_builddir)/interfaces/Prolog \
 -I$(top_builddir)/src \
 $(YAP_PROLOG_INCLUDE_OPTIONS) \
 @extra_includes@
@@ -168,7 +168,10 @@ $(NO_UNDEFINED_FLAG) \
 -module \
 -avoid-version
 
-pkgdata_DATA = ppl_yap.pl
+prolog_loader = ppl_yap.pl
+prolog_loader_library = ppl_yap.la
+include $(top_srcdir)/interfaces/Prolog/loader.am
+
 
 CLPQ_TESTS_NONSTRICT = \
 ack.clpq \
@@ -244,7 +247,6 @@ ppl_prolog_generated_test: yap_prolog_generated_test.pl ppl_yap.pl  ../tests/exp
 	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
 	if [ $(abs_srcdir) != `pwd` ]; then \
           cp -f $(srcdir)/yap_prolog_generated_test.pl . ; \
-          cp -f $(srcdir)/ppl_yap.pl . ; \
 	fi
 	cp -f ../tests/ppl_prolog_generated_test_main.pl . ; \
 	echo "main." >script_pgt
@@ -256,7 +258,6 @@ ppl_prolog_generated_test: yap_prolog_generated_test.pl ppl_yap.pl  ../tests/exp
 	rm -f ppl_prolog_generated_test_common.pl
 	if [ $(abs_srcdir) != `pwd` ]; then \
 	  rm -f yap_prolog_generated_test.pl; \
-	  rm -f ppl_yap.pl; \
         fi
 	rm -f ppl_prolog_generated_test_main.pl
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
@@ -264,6 +265,7 @@ ppl_prolog_generated_test: yap_prolog_generated_test.pl ppl_yap.pl  ../tests/exp
 endif ENABLE_SHARED
 
 CLEANFILES = \
+ppl_yap.pl ppl_yap.pl.tmp ppl_yap.pl.install-tmp \
 $(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_yap.cc
 

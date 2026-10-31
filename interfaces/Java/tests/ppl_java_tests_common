@@ -63,11 +63,57 @@ public class ppl_java_generated_tests {
 
     static Partial_Function partial_function;
 
+    // One-dimensional ascending chains with independently specified limits.
+    static Constraint_System constraints_widen_current;
+    static Constraint_System constraints_widen_previous;
+    static Constraint_System constraints_widen_expected;
+    static Constraint_System constraints_widen_limits;
+    static Congruence_System congruences_widen_current;
+    static Congruence_System congruences_widen_previous;
+    static Congruence_System congruences_widen_expected;
+    static Congruence_System congruences_widen_limits;
+
+    static Constraint_System interval_constraints(int upper) {
+        Variable a = new Variable(0);
+        Linear_Expression x = new Linear_Expression_Variable(a);
+        Linear_Expression zero
+            = new Linear_Expression_Coefficient(new Coefficient(0));
+        Constraint_System result = new Constraint_System();
+        result.add(new Constraint(x, Relation_Symbol.GREATER_OR_EQUAL, zero));
+        if (upper >= 0) {
+            Linear_Expression bound
+                = new Linear_Expression_Coefficient(new Coefficient(upper));
+            result.add(new Constraint(x, Relation_Symbol.LESS_OR_EQUAL, bound));
+        }
+        return result;
+    }
+
+    static Congruence_System scalar_grid(int modulus) {
+        Congruence_System result = new Congruence_System();
+        result.add(new Congruence(new Linear_Expression_Variable(new Variable(0)),
+                   new Linear_Expression_Coefficient(new Coefficient(0)),
+                   new Coefficient(modulus)));
+        return result;
+    }
+
+
     // Common initialization.
     public static void initialize() {
 
         // Initialize output variables.
         PPL_Test.initialize();
+
+        // [0,9] grows to [0,10]; widening removes the unstable upper bound.
+        // These bounds are beyond the box widening's default stop points.
+        constraints_widen_previous = interval_constraints(9);
+        constraints_widen_current = interval_constraints(10);
+        constraints_widen_expected = interval_constraints(-1);
+        constraints_widen_limits = new Constraint_System();
+        // 4Z grows to Z; grid widening drops the unstable periodicity.
+        congruences_widen_previous = scalar_grid(4);
+        congruences_widen_current = scalar_grid(1);
+        congruences_widen_expected = new Congruence_System();
+        congruences_widen_limits = new Congruence_System();
 
         // Coefficient declaration.
         coeff_0 = new Coefficient("0");

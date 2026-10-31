@@ -28,7 +28,6 @@ ppl_c.m4
 # M4 macro files for internal use.
 m4macros = \
 ac_check_ciao.m4 \
-ac_check_classpath.m4 \
 ac_check_c18.m4 \
 ac_check_cxx20.m4 \
 ac_check_fpu_control.m4 \
@@ -63,4 +62,10 @@ lt~obsolete.m4
 
 m4macros += ppl_cxx_runtime.m4
 
-EXTRA_DIST = $(m4macros) $(m4data_DATA)
+EXTRA_DIST = $(m4macros) $(m4data_DATA) check-java-tools
+
+if BUILD_JAVA_INTERFACE
+TESTS = check-java-tools
+LOG_COMPILER = $(SHELL)
+TESTS_ENVIRONMENT = srcdir="$(srcdir)" JAVA="$(JAVA)" JAVAC="$(JAVAC)"
+endif BUILD_JAVA_INTERFACE

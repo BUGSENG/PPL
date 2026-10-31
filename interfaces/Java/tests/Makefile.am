@@ -39,6 +39,7 @@ ppl_java_tests_common
 # we need to include them to invoke the Automake Java build system.
 EXTRA_DIST = \
 $(interface_generator_files) \
+check-test-schemas \
 Test_Executor.java \
 Termination_test1.java \
 Linear_Expression_test1.java \
@@ -72,7 +73,7 @@ JAVACFLAGS = -classpath $(CLASSPATH)
 PPL_DLOPEN = -dlopen ../../../src/libppl.la
 
 java_test_environment = \
-$(LIBTOOL) --mode=execute $(PPL_DLOPEN) $(PWL_DLOPEN) \
+$(LIBTOOL) --mode=execute $(PPL_DLOPEN) \
 	$(JAVA) -classpath .:../ppl_java.jar \
 		-Dppl.thread_safe=$(java_test_thread_safe) \
 		-Djava.library.path=../jni/.libs
@@ -98,7 +99,7 @@ check_thread_safety:
 
 endif !THREAD_SAFE
 
-check-local: ppl_java_generated_tests.java check_thread_safety
+check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local
 	$(java_test_environment) ppl_java_generated_tests
 	$(java_test_environment) Termination_test1
 	$(java_test_environment) Linear_Expression_test1
@@ -127,3 +128,7 @@ endif ENABLE_SHARED
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+
+.PHONY: check-test-schemas-local
+check-test-schemas-local:
+	$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4"

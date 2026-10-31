@@ -23,20 +23,81 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ .
 
-FIXME: Find a way to avoid having these dummy macros.
-No code is needed for these procedure schemas in the Java interface
-as the tokens argument for widening and extrapolation is optional.
+Java exposes one method with a nullable token reference for each pair of
+C/C++ schemas. The ordinary schema below tests null, zero and positive tokens;
+these aliases must not generate a duplicate test for the same Java method.
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens_code', `')
 m4_define(`ppl_@CLASS@_widening_assign_with_tokens_code', `')
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens_code', `')
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens_code', `')
-FIXME: This is the pattern used for finalize() which is protected.
+Protected finalizers are exercised through explicit free() and lifecycle tests.
 m4_define(`ppl_delete_@CLASS@_code', `')
 
-Define here as empty any known schematic method macros for which
-the definition is not yet implemented.
+Java iterators are managed objects without a separate public deletion method.
 m4_define(`ppl_delete_@CLASS@_iterator_code', `')
+
+m4_define(`m4_java_widening_test', `dnl
+{
+    PPL_Test.print_if_noisy("Testing $1 with null, zero and positive tokens: ");
+    @TOPOLOGY@@CLASS@ initial = new @TOPOLOGY@@CLASS@(1, Degenerate_Element.UNIVERSE);
+    initial.add_@CONSTRAINER@s(@CONSTRAINER@s_widen_current);
+    @TOPOLOGY@@CLASS@ previous = new @TOPOLOGY@@CLASS@(1, Degenerate_Element.UNIVERSE);
+    previous.add_@CONSTRAINER@s(@CONSTRAINER@s_widen_previous);
+    @TOPOLOGY@@CLASS@ expected = new @TOPOLOGY@@CLASS@(1, Degenerate_Element.UNIVERSE);
+    expected.add_@CONSTRAINER@s(@CONSTRAINER@s_widen_expected);
+    @TOPOLOGY@@CLASS@ no_tokens = new @TOPOLOGY@@CLASS@(initial);
+    @TOPOLOGY@@CLASS@ zero_tokens = new @TOPOLOGY@@CLASS@(initial);
+    @TOPOLOGY@@CLASS@ delayed = new @TOPOLOGY@@CLASS@(initial);
+    try {
+        boolean ok = initial.contains(previous) && !initial.equals(previous)
+                     && !initial.equals(expected);
+        no_tokens.$1(previous, $2null);
+        By_Reference<Integer> zero = new By_Reference<Integer>(0);
+        zero_tokens.$1(previous, $2zero);
+        By_Reference<Integer> tokens = new By_Reference<Integer>(2);
+        delayed.$1(previous, $2tokens);
+        ok = ok && no_tokens.equals(expected) && zero_tokens.equals(expected)
+             && zero.get().intValue() == 0 && delayed.equals(initial)
+             && tokens.get().intValue() == 1;
+        report_success_or_failure(ok);
+    }
+    finally {
+        initial.free(); previous.free(); expected.free();
+        no_tokens.free(); zero_tokens.free(); delayed.free();
+    }
+}
+
+')
+
+m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
+`m4_java_widening_test(`@WIDEN@_widening_assign', `')')
+m4_define(`ppl_@CLASS@_widening_assign_code',
+`m4_java_widening_test(`widening_assign', `')')
+m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_code',
+`m4_java_widening_test(`@EXTRAPOLATION@_extrapolation_assign', `')')
+m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
+`m4_java_widening_test(`@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign', `@CONSTRAINER@s_widen_limits, ')')
+
+
+m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
+`dnl
+{
+    PPL_Test.print_if_noisy("Testing @EXTRAPOLATION@_narrowing_assign with distinct bounds: ");
+    @TOPOLOGY@@CLASS@ upper = new @TOPOLOGY@@CLASS@(constraints_widen_current);
+    @TOPOLOGY@@CLASS@ lower = new @TOPOLOGY@@CLASS@(constraints_widen_previous);
+    @TOPOLOGY@@CLASS@ expected = new @TOPOLOGY@@CLASS@(constraints_widen_current);
+    try {
+        boolean ok = upper.contains(lower) && !upper.equals(lower);
+        // CC76 stores upper Delta lower in the receiver lower.
+        lower.@EXTRAPOLATION@_narrowing_assign(upper);
+        report_success_or_failure(ok && lower.equals(expected) && upper.equals(expected));
+    }
+    finally { upper.free(); lower.free(); expected.free(); }
+}
+
+')
+
 
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension_code',
@@ -254,19 +315,6 @@ m4_define(`ppl_@CLASS@_@COMPARISON@_@CLASS@_code',
 
 ')
 
-m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
-    `dnl
-{
-    PPL_Test.print_if_noisy("Testing @EXTRAPOLATION@_narrowing_assign: ");
-    @TOPOLOGY@@CLASS@ gd1 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    @TOPOLOGY@@CLASS@ gd2 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s2);
-    gd1.@EXTRAPOLATION@_narrowing_assign(gd2);
-    report_success_or_failure(gd1.OK());
-    gd1.free();
-    gd2.free();
-}
-
-')
 
 m4_define(`ppl_@CLASS@_relation_with_@RELATION_REPRESENT@_code',
     `dnl
@@ -603,90 +651,11 @@ m4_define(`ppl_@CLASS@_map_space_dimensions_code',
 
 ')
 
-m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
-    `dnl
-{
-    PPL_Test.print_if_noisy("Testing @WIDEN@_widening_assign: ");
-    @TOPOLOGY@@CLASS@ gd1 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    @TOPOLOGY@@CLASS@ gd2 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    gd1.@WIDEN@_widening_assign(gd2);
-    report_success_or_failure(gd1.OK());
-    gd1.free();
-    gd2.free();
-}
 
-')
 
-m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
-    `dnl
-{
-    PPL_Test.print_if_noisy("Testing : ppl_@CLASS@_@WIDEN@_widening_assign");
-    @TOPOLOGY@@CLASS@ gd1 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    @TOPOLOGY@@CLASS@ gd2 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    gd1.@WIDEN@_widening_assign(gd2, int_by_ref1);
-    report_success_or_failure(gd1.OK());
-    gd1.free();
-    gd2.free();
-}
 
-')
 
-m4_define(`ppl_@CLASS@_widening_assign_code',
-    `dnl
-{
-    PPL_Test.print_if_noisy("Testing widening_assign: ");
-    @TOPOLOGY@@CLASS@ gd1 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    @TOPOLOGY@@CLASS@ gd2 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    gd1.widening_assign(gd2, int_by_ref1);
-    report_success_or_failure(gd1.OK());
-    gd1.free();
-    gd2.free();
-}
 
-')
-
-m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_code',
-    `dnl
-{
-    PPL_Test.print_if_noisy("Testing @EXTRAPOLATION@_extrapolation_assign: ");
-    @TOPOLOGY@@CLASS@ gd1 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    @TOPOLOGY@@CLASS@ gd2 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    gd1.@EXTRAPOLATION@_extrapolation_assign(gd2, int_by_ref1);
-    report_success_or_failure(gd1.OK());
-    gd1.free();
-    gd2.free();
-}
-
-')
-
-m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
-    `dnl
-{
-    PPL_Test.print_if_noisy("Testing @EXTRAPOLATION@_narrowing_assign: ");
-    @TOPOLOGY@@CLASS@ gd1 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    @TOPOLOGY@@CLASS@ gd2 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    gd1.@EXTRAPOLATION@_narrowing_assign(gd2);
-    report_success_or_failure(gd1.OK());
-    gd1.free();
-    gd2.free();
-}
-
-')
-
-m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
-    `dnl
-{
-    PPL_Test.print_if_noisy("Testing @LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign: ");
-    @TOPOLOGY@@CLASS@ gd1 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    @TOPOLOGY@@CLASS@ gd2 = new @TOPOLOGY@@CLASS@(@CONSTRAINER@s1);
-    gd1.@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(gd2, @CONSTRAINER@s1,
-                                                          zero_by_ref1);
-    report_success_or_failure(gd1.OK());
-    gd1.free();
-    gd2.free();
-}
-
-')
 
 m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code',
     `dnl

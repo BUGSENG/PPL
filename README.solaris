@@ -6,14 +6,22 @@ See below for the copying conditions.
 Configuration of the Parma Polyhedra Library on Solaris
 =======================================================
 
-Build problems have been reported for Solaris 10, affecting the build
-of the (C, Java, ...) language interfaces, which are due to the use of an
-incompatible version of sed:
+Historical Solaris 10 builds reported sed incompatibilities while generating
+the C and other language interfaces (issue 103):
 
   https://www.cs.unipr.it/mantis/view.php?id=103
 
-The solution is to install and use GNU sed.
-This is recommended, even if only the C++ language interface is used.
+Using GNU sed was the workaround for those reports. This is historical
+guidance, not evidence about every current Solaris release or sed version.
+For a new build, use the current C18/C++20 toolchain requirements in
+README.configure and inspect configure and generator diagnostics. If the
+reported sed problem occurs, select GNU sed through SED when configuring:
+
+  SED=/path/to/gsed ./configure ...
+
+Record the Solaris, compiler and sed versions when reporting a generator
+failure. README.packaging describes explicit interface selection and installed
+consumer checks.
 
 
 --------

@@ -45,7 +45,7 @@ swi_mip_option_tests.pl
 EXTRA_DIST = \
 ppl_interface_generator_swiprolog_cc.m4 \
 $(SWI_CFLI_FILES) \
-ppl_swiprolog.pl \
+ppl_swiprolog.pl.in \
 pl_clpq.cc \
 pl_clpq.pl \
 swi_pl_check.pl \
@@ -190,7 +190,12 @@ $(NO_UNDEFINED_FLAG) \
 -module \
 -avoid-version
 
-pkgdata_DATA = ppl_swiprolog.pl
+if ENABLE_SHARED
+prolog_loader = ppl_swiprolog.pl
+prolog_loader_library = libppl_swiprolog.la
+include $(top_srcdir)/interfaces/Prolog/loader.am
+endif ENABLE_SHARED
+
 
 CLPQ_TESTS_NONSTRICT = \
 ack.clpq \
@@ -353,6 +358,7 @@ ppl_prolog_generated_test: swi_prolog_generated_test.pl ../tests/ppl_prolog_gene
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
+ppl_swiprolog.pl ppl_swiprolog.pl.tmp ppl_swiprolog.pl.install-tmp \
 $(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_swiprolog.cc
 

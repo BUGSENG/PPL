@@ -19,4 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-:- load_foreign_files(['ppl_yap'],[],init).
+% Resolve the platform module relative to this installed loader, not cwd.
+:- prolog_load_context(directory, Directory),
+   atom_concat(Directory, '/@PPL_RELATIVE_MODULE@', Module),
+   load_foreign_files([Module], [], init).

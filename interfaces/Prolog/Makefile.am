@@ -66,6 +66,9 @@ ppl_interface_generator_prolog_dox_code.m4
 
 
 EXTRA_DIST = \
+make-loader \
+check-loader \
+loader.am \
 $(interface_generator_files) \
 ppl_prolog_common_defs.hh \
 ppl_prolog_common_inlines.hh \
@@ -135,3 +138,7 @@ Prolog_configured_domains.dox
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+
+TESTS = check-loader
+LOG_COMPILER = $(SHELL)
+TESTS_ENVIRONMENT = SHELL="$(SHELL)" srcdir="$(srcdir)"

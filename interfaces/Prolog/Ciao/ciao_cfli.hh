@@ -71,8 +71,7 @@ Prolog_put_ulong(Prolog_term_ref& t, unsigned long ul) {
     std::ostringstream s;
     s << ul;
     std::string str = s.str();
-    // TODO: remove the const_cast when the Ciao people fix ciao_prolog.h.
-    t = ciao_put_number_chars(const_cast<char*>(str.c_str()));
+    t = ciao_put_number_chars(str.data());
   }
   return 1;
 }

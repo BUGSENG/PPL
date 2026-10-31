@@ -24,32 +24,35 @@ not sufficient to run these tests.
 The `ppl_pl' Executable
 -----------------------
 
-The `ppl_pl' executable is simply the SWI-Prolog shell with the PPL
-statically linked: from within `ppl_pl' all the services of the
-library are available without further action.
-Notice that, in case the PPL was configured with the
-`--disable-static' option, in order to use `ppl_pl' you must make sure
-your linker looks into the `<prefix>/lib/ppl' directory, where
-<prefix> is the root of your installation (`/usr' or `/usr/local' in
-most cases).
+When shared libraries are disabled, the installed `ppl_pl' executable is
+an SWI-Prolog shell with PPL linked into it. Its PPL predicates are available
+without a separate loader. Shared builds provide the native module instead;
+`ppl_pl' remains available in the build directory for the regression tests.
 
 
 Loading the SWI-Prolog Interface Dynamically
 --------------------------------------------
 
-In order to dynamically load the library from SWI-Prolog you should
-simply load `<prefix>/lib/ppl/ppl_swiprolog.pl'.
-This will invoke `ppl_initialize/0' and `ppl_finalize/0'
-automatically.  Alternatively, you can load the library directly with
+With --enable-shared, load the installed script from the configured pkgdatadir,
+normally <prefix>/share/ppl:
 
-    :- load_foreign_library('<prefix>/lib/ppl/libppl_swiprolog.so').
+    :- consult('<pkgdatadir>/ppl_swiprolog.pl').
 
-This will call `ppl_initialize/0' automatically.  Analogously,
+The script resolves the platform module relative to its own location, using
+the relationship between pkgdatadir and pkglibdir selected during the build.
+The native module is installed in pkglibdir, normally <libdir>/ppl. A custom
+--libdir or --datadir is supported. Keep those directories' relative layout
+when relocating a package; DESTDIR is only an installation staging directory.
+The loader does not depend on the application's working directory or on adding
+pkglibdir to SWI's foreign-library search path.
 
-    :- unload_foreign_library('<prefix>/lib/ppl/libppl_swiprolog.so').
+Loading the native module invokes ppl_initialize/0 automatically. Unloading it
+with unload_foreign_library/1 invokes ppl_finalize/0. For direct module loading,
+use its actual installed filename, including the platform suffix, for example:
 
-will, as part of the unload process, invoke `ppl_finalize/0'.
+    :- load_foreign_library('<pkglibdir>/libppl_swiprolog.so').
+    :- unload_foreign_library('<pkglibdir>/libppl_swiprolog.so').
 
-Notice that, for dynamic linking to work, you should have configured
-the library with the `--enable-shared' option (on most platforms this
-is the default).
+The operating-system loader must still be able to locate libppl and GMP through
+the installed library paths or its ordinary runtime search configuration.
+Run `make DESTDIR="<stage>" installcheck' to exercise the installed loader.

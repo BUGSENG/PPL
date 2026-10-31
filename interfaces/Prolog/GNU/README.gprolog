@@ -53,16 +53,29 @@ and to call `ppl_finalize/0' when you are done with the library.
 Linking the Library To GNU Prolog Programs
 ------------------------------------------
 
-In order to allow linking GNU Prolog programs to the PPL, the
-following files are installed in the directory `<prefix>/lib/ppl',
-where <prefix> is the root of your installation (`/usr' or
-`/usr/local' in most cases): `ppl_gprolog.pl' contains the required
-foreign declarations; `libppl_gprolog.*' contain the executable code
-for the GNU Prolog interface in various formats (static library,
-shared library, libtool library).  If your GNU Prolog program is
-constituted by, say, `source1.pl' and `source2.pl' and you want to
-create the executable `myprog', your compilation command may look like
+The foreign declarations ppl_gprolog.pl are installed in pkgdatadir, normally
+<prefix>/share/ppl. The adapter libraries libppl_gprolog.* are in pkglibdir,
+normally <libdir>/ppl, and libppl is in libdir. Use the directories selected by
+configure, including any --libdir or --datadir overrides.
 
-    gplc -o myprog <prefix>/lib/ppl/ppl_gprolog.pl source1.pl source2.pl \
-      -L '-Wl,-rpath=<prefix>/lib/ppl -L<prefix>/lib/ppl -lppl_gprolog \
-          -L<prefix>/lib -lppl -lgmpxx -lgmp -lstdc++'
+Choose the C++ compiler and options used for PPL and GMP; let that driver
+select its C++ runtime rather than hardcoding -lstdc++. For example, with the
+following variables set to the installation's actual directories:
+
+    CXX='c++ -std=c++20'
+    PPL_DATA_DIR='<pkgdatadir>'
+    PPL_ADAPTER='<pkglibdir>/libppl_gprolog.a'
+    PPL_FLAGS=$(ppl-config --interface=C++ --application --ldflags)
+    gplc --c-compiler "$CXX" -o myprog \
+      "$PPL_DATA_DIR/ppl_gprolog.pl" source1.pl source2.pl "$PPL_ADAPTER" \
+      -L "$PPL_FLAGS"
+
+Use the actual shared adapter filename instead of the .a archive if static
+libraries were disabled.
+
+The operating-system loader must be able to locate any shared PPL/GMP
+libraries at runtime. Static-only PPL installations need the full dependency
+closure in the link flags. Add --no-top-level when the program has its own
+initialization/main goal and does not need an interactive Prolog shell.
+Run installcheck to compile an external client from the installed declarations
+and adapter library as well as exercising the installed interpreter.

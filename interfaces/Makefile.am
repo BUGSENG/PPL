@@ -131,7 +131,7 @@ installcheck-local:
 	CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
 	CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
 	JAVA="$(JAVA)" JAVAC="$(JAVAC)" OCAMLC="$(OCAMLC)" \
-	CIAOC="$(CIAOC)" SWI_PROLOG="$(SWI_PROLOG)" \
+	CIAOC="$(CIAOC)" GPLC="$(GPLC)" SWI_PROLOG="$(SWI_PROLOG)" \
 	XSB_PROLOG="$(XSB_PROLOG)" YAP_PROLOG="$(YAP_PROLOG)" \
 	  $(SHELL) "$(srcdir)/check-installed" $(installed_interfaces)
 

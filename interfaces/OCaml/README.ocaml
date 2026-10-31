@@ -10,54 +10,58 @@
 # implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 # PURPOSE.
 
-The Objective Caml interface of the Parma Polyhedra Library requires
-OCaml version 3.09 or higher and the MLGMP wrapper to the GMP library
-(http://caml.inria.fr/cgi-bin/hump.en.cgi?contrib=278).  Note that
-MLGMP, by default, requires the MPFR library (http://www.mpfr.org/) in
-addition to GMP.
+The PPL OCaml interface provides the Ppl_ocaml module. Use a matching
+OCaml/MLGMP toolchain; the maintained baseline for these instructions is
+OCaml 4.14. The historical OCaml 3.09 minimum is no longer a current support
+claim. Configure checks the selected tools and the available MLGMP modules;
+using another OCaml version requires a compatible MLGMP build.
 
-Use `--with-mlgmp=DIR' to select the installed MLGMP directory.  If
-MPFR is outside the compiler's library search path, also pass
-`--with-mpfr-lib=DIR', where DIR contains the MPFR library.  For
-example, a Homebrew installation may require
-`--with-mpfr-lib=/opt/homebrew/opt/mpfr/lib'.  Configuration checks
-that MPFR links before enabling the OCaml interface, and uses the
-same path when building its bytecode and native libraries and tests.
+MLGMP wraps GMP and normally also requires MPFR. Build it with the same GMP
+headers/libraries and OCaml installation selected for PPL, following MLGMP's
+own installation instructions. Put that OCaml toolchain first on PATH so
+ocamlc, ocamlopt and their .opt variants describe the same installation.
 
-In order to install MLGMP you should make sure that GMP_INCLUDES and
-GMP_LIBDIR are correctly set (these variables are defined at the
-beginning of Makefile in the MLGMP's root directory).  A `make'
-followed by `make install' (using GNU Make) should now be enough.
+Select the installed MLGMP directory with --with-mlgmp=DIR. If MPFR is outside
+the compiler's search path, pass --with-mpfr-lib=DIR for its library directory.
+The configured paths are used for both bytecode and native libraries.
 
-The Objective Caml interface provides the module Ppl_ocaml.
-The implementation of the module relies on a library of interface
-functions (libppl_ocaml.a): see the Makefile.am file in directory
-`tests' for an example of how to compile and link an OCaml program
-accessing the Parma Polyhedra Library via this interface.
 
-After installing the Parma Polyhedra Library in <PPL prefix>,
-the OCaml interface files will be installed in <PPL-OCaml libdir>,
-where either <PPL-OCaml libdir> = <PPL prefix>/lib/ppl or
-<PPL-OCaml libdir> = <PPL prefix>/lib64/ppl, depending on the
-architecture and on the system/distribution conventions.
-The OCaml compilation command for `my_program.ml' should then be
-something like:
+Using the installed module
+--------------------------
 
-$ ocamlc -o my_program.cmo -c -I +gmp -I <PPL-OCaml libdir> my_program.ml
+The module's .cmi/.cma/.cmxa files and its native adapter archive are installed
+in pkglibdir, normally <libdir>/ppl. Use the actual --libdir layout; lib and
+lib64 are conventions rather than the only possible locations. The binding
+uses a custom OCaml runtime/static adapter and does not provide a dynamically
+loadable OCaml stub package.
 
-A possible link command is the following (we refer the reader to the
-Objective Caml documentation for a reference to the many available
-linking options):
+For a small client my_program.ml, set these variables to the installation's
+actual directories and matching C++ compiler/ABI options:
 
-$ ocamlc -o my_program -custom -cc g++ -I +gmp -I <PPL-OCaml libdir> \
-    -cclib -lppl -cclib -lm -cclib -lgmpxx -cclib -lgmp \
-    ppl_ocaml.cma gmp.cma my_program.cmo
+    MLGMP_DIR='<MLGMP directory>'
+    PPL_OCAML_DIR='<pkglibdir>'
+    CXX='c++ -std=c++20'
+    PPL_LINK_FLAGS=$(ppl-config --interface=C++ --application --ldflags)
 
-If native compilation of OCaml code is supported by the build platform,
-then `my_program.ml' can also be compiled/linked to native code as follows:
+Compile and link a bytecode client with:
 
-$ ocamlopt -o my_program.cmx \
-    -c -I +gmp -I <PPL-OCaml libdir> my_program.ml
-$ ocamlopt -o my_program.opt -cc g++ -I +gmp -I <PPL-OCaml libdir> \
-    -cclib -lppl -cclib -lm -cclib -lgmpxx -cclib -lgmp \
-    ppl_ocaml.cmxa gmp.cmxa my_program.cmx
+    ocamlc -custom -cc "$CXX" -I "$MLGMP_DIR" -I "$PPL_OCAML_DIR" \
+      -ccopt "-L$PPL_OCAML_DIR" \
+      gmp.cma ppl_ocaml.cma my_program.ml -cclib "$PPL_LINK_FLAGS" \
+      -o my_program
+
+When ocamlopt and native MLGMP support are available, use:
+
+    ocamlopt -cc "$CXX" -I "$MLGMP_DIR" -I "$PPL_OCAML_DIR" \
+      -ccopt "-L$PPL_OCAML_DIR" \
+      gmp.cmxa ppl_ocaml.cmxa my_program.ml -cclib "$PPL_LINK_FLAGS" \
+      -o my_program.opt
+
+MLGMP precedes PPL's module in these commands. The .cma/.cmxa metadata records
+its configured MPFR/GMP link options; ppl-config supplies the core PPL link
+flags without hardcoding a C++ runtime library. Keep library dependencies
+available to the operating-system loader when using shared PPL/GMP libraries.
+
+`make DESTDIR="<stage>" installcheck' builds an external client against the
+staged module and adapter. The in-build-tree regression tests use separate
+build-library paths; use the installed commands above for applications.

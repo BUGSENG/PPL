@@ -53,10 +53,9 @@ Prolog_get_Coefficient(Prolog_term_ref t, Coefficient& n) {
   if (ciao_fits_in_c_long(t))
     n = ciao_get_c_long(t);
   else {
-    const char* s = ciao_get_number_chars(t);
+    char* s = ciao_get_number_chars(t);
     n = Coefficient(s);
-    // TODO: remove the const_cast when the Ciao people fix ciao_prolog.h.
-    ciao_free(const_cast<char*>(s));
+    ciao_free(s);
   }
   return 1;
 }
@@ -71,8 +70,7 @@ Prolog_put_Coefficient(Prolog_term_ref& t, const Coefficient& n) {
     std::ostringstream s;
     s << n;
     std::string str = s.str();
-    // TODO: remove the const_cast when the Ciao people fix ciao_prolog.h.
-    t = ciao_put_number_chars(const_cast<char*>(str.c_str()));
+    t = ciao_put_number_chars(str.data());
   }
   return 1;
 }
