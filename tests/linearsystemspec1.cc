@@ -1089,6 +1089,40 @@ ascii_reload_validates_common_metadata() {
          system_reload_metadata_type<Grid_Generator>();
 }
 
+/*! @verifies PPL-SPEC-000589 Checks range erasure contents and valid
+    return positions, including empty ranges, suffixes and the whole sequence.
+*/
+bool
+swapping_vector_range_erase_returns_valid_iterator() {
+  for (int count = 0; count <= 6; ++count) {
+    for (int first = 0; first <= count; ++first) {
+      for (int last = first; last <= count; ++last) {
+        Swapping_Vector<int> values;
+        std::vector<int> expected;
+        for (int i = 0; i < count; ++i) {
+          values.push_back(i);
+          expected.push_back(i);
+        }
+        const auto actual_next
+          = values.erase(values.begin() + first, values.begin() + last);
+        const auto expected_next
+          = expected.erase(expected.begin() + first, expected.begin() + last);
+        if (values.size() != expected.size()
+            || (actual_next - values.begin())
+                 != (expected_next - expected.begin())) {
+          return false;
+        }
+        for (dimension_type i = 0; i < values.size(); ++i) {
+          if (values[i] != expected[i]) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1096,6 +1130,7 @@ DO_TEST(constructors_copies_assignments_and_storage);
 DO_TEST(row_views_pending_boundaries_and_certificates);
 DO_TEST(row_and_system_insertion_policies);
 DO_TEST(stable_row_removal_and_pending_status);
+DO_TEST(swapping_vector_range_erase_returns_valid_iterator);
 DO_TEST(shared_coordinate_transformations);
 DO_TEST(topology_layouts_and_epsilon_reinterpretation);
 DO_TEST(normalization_and_order_certificates);
