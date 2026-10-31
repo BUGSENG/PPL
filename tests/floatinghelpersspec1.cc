@@ -42,8 +42,38 @@ native_type() {
   const T denorm = std::numeric_limits<T>::denorm_min();
   const T minimum = std::numeric_limits<T>::min();
   const T maximum = std::numeric_limits<T>::max();
-  for (T value : {T(0), T(-0.0), denorm, -denorm, minimum, -minimum, maximum,
-                  -maximum, T(1), T(-1), inf, -inf}) {
+  static_assert(std::numeric_limits<T>::radix == 2);
+  const T largest_subnormal = minimum - denorm;
+  const T high_spacing = std::ldexp(T(1),
+                                   std::numeric_limits<T>::max_exponent
+                                     - std::numeric_limits<T>::digits);
+  const T epsilon = std::numeric_limits<T>::epsilon();
+  struct Neighbors {
+    T value;
+    T previous;
+    T next;
+  };
+  // Every expression below is exactly representable.  At a binade's lower
+  // boundary the spacing below is half the spacing above; subnormals have
+  // constant spacing denorm.  Signed zero retains the direction of approach.
+  const Neighbors cases[] = {
+    {T(0), -denorm, denorm},
+    {T(-0.0), -denorm, denorm},
+    {denorm, T(0), T(2) * denorm},
+    {-denorm, -T(2) * denorm, T(-0.0)},
+    {minimum, largest_subnormal, minimum + denorm},
+    {-minimum, -minimum - denorm, -largest_subnormal},
+    {largest_subnormal, minimum - T(2) * denorm, minimum},
+    {-largest_subnormal, -minimum, -minimum + T(2) * denorm},
+    {maximum, maximum - high_spacing, inf},
+    {-maximum, -inf, -maximum + high_spacing},
+    {T(1), T(1) - epsilon / T(2), T(1) + epsilon},
+    {T(-1), -T(1) - epsilon, -T(1) + epsilon / T(2)},
+    {inf, maximum, inf},
+    {-inf, -inf, -maximum}
+  };
+  for (const Neighbors& neighbors : cases) {
+    const T value = neighbors.value;
     Float<T> wrapper(value);
     if (wrapper.value() != value ||
         std::signbit(wrapper.value()) != std::signbit(value)) {
@@ -57,10 +87,7 @@ native_type() {
     if (value != -inf) {
       T previous = value;
       Checked::pred_float(previous);
-      // The outward neighbor is infinity. Some native nextafter routines
-      // return a finite overflow result under directed rounding.
-      const T oracle = value == -maximum
-                         ? -inf : std::nextafter(value, -inf);
+      const T oracle = neighbors.previous;
       if (previous != oracle ||
           std::signbit(previous) != std::signbit(oracle)) {
         nout << "predecessor: source=" << value << " expected=" << oracle
@@ -72,8 +99,7 @@ native_type() {
     if (value != inf) {
       T next = value;
       Checked::succ_float(next);
-      const T oracle = value == maximum
-                         ? inf : std::nextafter(value, inf);
+      const T oracle = neighbors.next;
       if (next != oracle || std::signbit(next) != std::signbit(oracle)) {
         nout << "successor: source=" << value << " expected=" << oracle
              << " computed=" << next << " type bytes=" << sizeof(T)
