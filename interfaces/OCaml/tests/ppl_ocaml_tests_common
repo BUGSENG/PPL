@@ -21,7 +21,6 @@ site: http://bugseng.com/products/ppl/ . *)
 
 open Ppl_ocaml
 open Printf
-open Gmp
 
 let print_string_if_very_noisy = function str ->
   let less_noisy = "LESS_NOISY"
@@ -42,6 +41,9 @@ let print_string_if_noisy = function str ->
     else print_string_if_very_noisy str;
 ;;
 
+(* Keep large generated initializers out of the native compiler main body. *)
+let[@inline never] run_case body = body () ;;
+
 (* Check outcomes are independent of diagnostic verbosity. *)
 let check name condition =
   if not condition then failwith ("generated OCaml test: " ^ name)
@@ -60,8 +62,8 @@ let check_relation name expected actual =
 ;;
 
 let check_rational name expected numerator denominator =
-  check (name ^ ": positive denominator") (Z.sgn denominator > 0);
-  check name (Q.equal (Q.from_zs numerator denominator) expected)
+  check (name ^ ": positive denominator") (Z.sign denominator > 0);
+  check name (Q.equal (Q.make numerator denominator) expected)
 ;;
 
 let rec homogeneous_coefficient variable = function
@@ -76,12 +78,12 @@ let rec homogeneous_coefficient variable = function
 
 let rec eval_linear_expression coordinates = function
   | Variable v -> List.nth coordinates v
-  | Coefficient n -> Q.from_z n
+  | Coefficient n -> Q.of_bigint n
   | Unary_Plus e -> eval_linear_expression coordinates e
   | Unary_Minus e -> Q.neg (eval_linear_expression coordinates e)
   | Plus (e,f) -> Q.add (eval_linear_expression coordinates e) (eval_linear_expression coordinates f)
   | Minus (e,f) -> Q.sub (eval_linear_expression coordinates e) (eval_linear_expression coordinates f)
-  | Times (n,e) -> Q.mul (Q.from_z n) (eval_linear_expression coordinates e)
+  | Times (n,e) -> Q.mul (Q.of_bigint n) (eval_linear_expression coordinates e)
 ;;
 
 (* Fixture capabilities follow the declared domain families. *)
@@ -260,9 +262,9 @@ print_string_if_noisy "Build linear expressions manually:\n" ;;
 let rec v0 = Variable 0
 and v1 = Variable 1
 and v2 = Variable 2
-and n = Coefficient (Z.from_int 3)
+and n = Coefficient (Z.of_int 3)
 and e1 = Plus (v2, v2)
-and e2 = Times ((Z.from_int 7), v0)
+and e2 = Times ((Z.of_int 7), v0)
 and e3 = Plus (n, v2)
 ;;
 
@@ -310,12 +312,12 @@ print_linear_expression e3; print_string_if_noisy "\n" ;;
 
 let constraint1 = (e2 >=/ e2);;
 let constraints1 = [e1 =/ n; e1 <=/ e1; e1 >=/ e1 -/ n] ;;
-let generator1 = Point (e3, (Z.from_int 1));;
-let generators1 = [Point (e2, (Z.from_int 1)); Point (e1, (Z.from_int 2))] ;;
-let congruence1 = (e2, e2 , (Z.from_int 1));;
-let congruences1 = [e1, (linear_expression_of_int 5), (Z.from_int 0)];;
-let grid_generator1 = Grid_Point (e3, (Z.from_int 1));;
-let grid_generators1 = [Grid_Point (e3, (Z.from_int 1))];;
+let generator1 = Point (e3, (Z.of_int 1));;
+let generators1 = [Point (e2, (Z.of_int 1)); Point (e1, (Z.of_int 2))] ;;
+let congruence1 = (e2, e2 , (Z.of_int 1));;
+let congruences1 = [e1, (linear_expression_of_int 5), (Z.of_int 0)];;
+let grid_generator1 = Grid_Point (e3, (Z.of_int 1));;
+let grid_generators1 = [Grid_Point (e3, (Z.of_int 1))];;
 
 let mip1 =  ppl_new_MIP_Problem 10 constraints1 e3 Maximization;;
 let objective_func = ppl_MIP_Problem_objective_function mip1;;
@@ -338,17 +340,17 @@ let constraints03 = [(v0 >=/ (linear_expression_of_int 2));
                      (v1 >=/ (linear_expression_of_int 1));
                      (v2 >=/ (linear_expression_of_int 1))];;
 let constraints04 = [(v0 >=/ (linear_expression_of_int 2))];;
-let congruence01 = (v0, (linear_expression_of_int 0), (Z.from_int 2));;
-let congruences01 = [(v0, (linear_expression_of_int 0), (Z.from_int 2));
-                    (v1, (linear_expression_of_int 0), (Z.from_int 1));
-                    (v2, (linear_expression_of_int 0), (Z.from_int 1))];;
-let congruences02 = [(v0, (linear_expression_of_int 1), (Z.from_int 3));
-                    (v1, (linear_expression_of_int 0), (Z.from_int 1));
-                    (v2, (linear_expression_of_int 0), (Z.from_int 1))];;
-let congruences03 = [(v0, (linear_expression_of_int 0), (Z.from_int 4));
-                    (v1, (linear_expression_of_int 0), (Z.from_int 1));
-                    (v2, (linear_expression_of_int 0), (Z.from_int 1))];;
-let congruences04 = [(v0, (linear_expression_of_int 0), (Z.from_int 4))];;
+let congruence01 = (v0, (linear_expression_of_int 0), (Z.of_int 2));;
+let congruences01 = [(v0, (linear_expression_of_int 0), (Z.of_int 2));
+                    (v1, (linear_expression_of_int 0), (Z.of_int 1));
+                    (v2, (linear_expression_of_int 0), (Z.of_int 1))];;
+let congruences02 = [(v0, (linear_expression_of_int 1), (Z.of_int 3));
+                    (v1, (linear_expression_of_int 0), (Z.of_int 1));
+                    (v2, (linear_expression_of_int 0), (Z.of_int 1))];;
+let congruences03 = [(v0, (linear_expression_of_int 0), (Z.of_int 4));
+                    (v1, (linear_expression_of_int 0), (Z.of_int 1));
+                    (v2, (linear_expression_of_int 0), (Z.of_int 1))];;
+let congruences04 = [(v0, (linear_expression_of_int 0), (Z.of_int 4))];;
 
 (* Bounds beyond the default Box stop points make widening lose the upper
    bound in every supported widening/extrapolation used here. Limits are

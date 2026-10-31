@@ -564,13 +564,27 @@ Interval<Boundary, Info>::empty_intersection_assign(const From& y) {
       if constexpr (std::is_floating_point<Raw_Boundary>::value) {
         const Raw_Boundary raw
           = Native_Checked_From_Wrapper<Boundary>::raw_value(cut);
-        const Raw_Boundary toward = left
-          ? -std::numeric_limits<Raw_Boundary>::infinity()
-          : std::numeric_limits<Raw_Boundary>::infinity();
-        const Raw_Boundary adjacent = reverse_infinity
-          ? (left ? std::numeric_limits<Raw_Boundary>::max()
-                  : -std::numeric_limits<Raw_Boundary>::max())
-          : std::nextafter(raw, toward);
+        Raw_Boundary adjacent = raw;
+        if (reverse_infinity) {
+          adjacent = left ? std::numeric_limits<Raw_Boundary>::max()
+                          : -std::numeric_limits<Raw_Boundary>::max();
+        }
+        else if constexpr (Is_Native<Raw_Boundary>::value) {
+          // Native nextafter can fail at format transitions. Use the exact
+          // representation helpers for configured supported native types.
+          if (left) {
+            Checked::pred_float(adjacent);
+          }
+          else {
+            Checked::succ_float(adjacent);
+          }
+        }
+        else {
+          const Raw_Boundary toward = left
+            ? -std::numeric_limits<Raw_Boundary>::infinity()
+            : std::numeric_limits<Raw_Boundary>::infinity();
+          adjacent = std::nextafter(raw, toward);
+        }
         stepped = assign_r(cut, adjacent, ROUND_NOT_NEEDED);
       }
       else if (reverse_infinity

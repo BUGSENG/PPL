@@ -1,0 +1,4 @@
+if B - 7*C >= 0 then
+  {B}
+else
+  {7*C}

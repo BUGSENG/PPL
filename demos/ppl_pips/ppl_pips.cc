@@ -47,6 +47,10 @@ typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 
 #endif
 
+#ifdef PPL_PIPS_HAVE_ISL
+#include "ppl_pips_check.hh"
+#endif
+
 #include "timings.hh"
 #include <gmpxx.h>
 #include <vector>
@@ -64,6 +68,7 @@ typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 #include <sstream>
 #include <stdexcept>
 #include <memory>
+#include <utility>
 
 #ifdef PPL_HAVE_GETOPT_H
 #include <getopt.h>
@@ -99,7 +104,16 @@ typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 # include <sys/resource.h>
 #endif
 
+#if defined(PPL_HAVE_SYS_RESOURCE_H) && defined(PPL_HAVE_UNISTD_H) \
+  && PPL_HAVE_DECL_SETRLIMIT && PPL_HAVE_DECL_SIGACTION \
+  && defined(RLIMIT_CPU) && defined(SIGXCPU)
+# define PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
+#endif
+
 namespace {
+
+const char* check_file_name = nullptr;
+bool checking_requested = false;
 
 PPL::PIP_Problem::Control_Parameter_Value cutting_strategy
   = PPL::PIP_Problem::CUTTING_STRATEGY_FIRST;
@@ -186,6 +200,12 @@ public:
 
   virtual bool read(std::istream& in) = 0;
 
+#ifdef PPL_PIPS_HAVE_ISL
+  const PPL_PIPS_Check::Input& check_input() const {
+    return canonical_input;
+  }
+#endif
+
   //! Output the solution in "if-then-else" format.
   void output_solution_tree(std::ostream& out) {
     const PPL::Variables_Set& params = pip.parameter_space_dimensions();
@@ -211,6 +231,34 @@ public:
                   const Int_Vector& constraint_type,
                   const Int_Vector& ctx_type,
                   const PPL::dimension_type bignum_column) {
+#ifdef PPL_PIPS_HAVE_ISL
+    if (check_file_name) {
+      canonical_input.variables = num_vars;
+      canonical_input.parameters = num_params;
+      canonical_input.big_parameter = bignum_column != PPL::not_a_dimension();
+      const std::size_t width = std::size_t(num_vars) + num_params + 1;
+      canonical_input.rows.reserve(std::size_t(num_constraints) + num_ctx_rows);
+      for (PPL::dimension_type i = 0; i < num_constraints; ++i) {
+        PPL_PIPS_Check::Row row;
+        row.equality = constraint_type[i] == 0;
+        row.coefficients.reserve(width);
+        for (std::size_t j = 0; j < width; ++j) {
+          row.coefficients.push_back(check_coefficient(constraints[std::size_t(i)*width + j]));
+        }
+        canonical_input.rows.push_back(std::move(row));
+      }
+      for (PPL::dimension_type i = 0; i < num_ctx_rows; ++i) {
+        PPL_PIPS_Check::Row row;
+        row.equality = ctx_type[i] == 0;
+        row.coefficients.resize(width);
+        for (PPL::dimension_type j = 0; j <= num_params; ++j) {
+          row.coefficients[num_vars + j]
+            = check_coefficient(context[std::size_t(i)*(num_params + 1) + j]);
+        }
+        canonical_input.rows.push_back(std::move(row));
+      }
+    }
+#endif
     pip.add_space_dimensions_and_embed(num_vars, num_params);
     for (PPL::dimension_type k = 0, i = 0; i < num_constraints; ++i) {
       PPL::Linear_Expression expr;
@@ -225,19 +273,17 @@ public:
         pip.add_constraint(PPL::Constraint(expr == 0));
       }
     }
-    if (num_params > 0) {
-      for (PPL::dimension_type k = 0, i = 0; i < num_ctx_rows; ++i) {
-        PPL::Linear_Expression expr;
-        for (PPL::dimension_type j = 0; j < num_params; ++j) {
-          add_mul_assign(expr, context[k++], PPL::Variable(num_vars+j));
-        }
-        expr += context[k++];
-        if (ctx_type[i]) {
-          pip.add_constraint(PPL::Constraint(expr >= 0));
-        }
-        else {
-          pip.add_constraint(PPL::Constraint(expr == 0));
-        }
+    for (PPL::dimension_type k = 0, i = 0; i < num_ctx_rows; ++i) {
+      PPL::Linear_Expression expr;
+      for (PPL::dimension_type j = 0; j < num_params; ++j) {
+        add_mul_assign(expr, context[k++], PPL::Variable(num_vars+j));
+      }
+      expr += context[k++];
+      if (ctx_type[i]) {
+        pip.add_constraint(PPL::Constraint(expr >= 0));
+      }
+      else {
+        pip.add_constraint(PPL::Constraint(expr == 0));
       }
     }
     if (bignum_column != PPL::not_a_dimension()) {
@@ -247,6 +293,38 @@ public:
   }
 
 protected:
+#ifdef PPL_PIPS_HAVE_ISL
+  static mpz_class check_coefficient(const PPL::Coefficient& coefficient) {
+    // This also supports PPL builds with bounded coefficient types.
+    std::ostringstream text;
+    text << coefficient;
+    return mpz_class(text.str(), 10);
+  }
+
+  PPL_PIPS_Check::Input canonical_input;
+#endif
+
+  // Reject negative dimensions before extraction into an unsigned type.
+  static bool read_dimension(std::istream& in, PPL::dimension_type& value) {
+    in >> std::ws;
+    return in.peek() != '-' && bool(in >> value);
+  }
+
+  static bool matrix_size(const PPL::dimension_type rows,
+                          const PPL::dimension_type width,
+                          Coeff_Vector::size_type& size) {
+    if (width == 0 || rows > Coeff_Vector().max_size() / width) {
+      return false;
+    }
+    size = Coeff_Vector::size_type(rows) * width;
+    return true;
+  }
+
+  static bool end_of_line(std::istream& in) {
+    in >> std::ws;
+    return in.eof();
+  }
+
   //! The problem object.
   PPL::PIP_Problem pip;
 }; // class PIP_Parser
@@ -258,76 +336,126 @@ public:
 
   bool read(std::istream& in) override {
     std::string line;
-
     PPL::dimension_type num_ctx_rows;
-    PPL::dimension_type num_params;
-    getline_no_comment(in, line);
+    PPL::dimension_type context_columns;
+    if (!getline_no_comment(in, line)) {
+      return false;
+    }
     {
       std::istringstream iss(line);
-      iss >> num_ctx_rows >> num_params;
+      if (!read_dimension(iss, num_ctx_rows)
+          || !read_dimension(iss, context_columns)
+          || !end_of_line(iss) || context_columns < 2
+          || context_columns - 2 > PPL::PIP_Problem::max_space_dimension()) {
+        return false;
+      }
     }
-    PPL_ASSERT(num_params >= 2);
-    num_params -= 2;
-
-    Coeff_Vector context(num_ctx_rows * (1+num_params));
+    const PPL::dimension_type num_params = context_columns - 2;
+    const PPL::dimension_type context_width = num_params + 1;
+    Coeff_Vector::size_type size;
+    if (!matrix_size(num_ctx_rows, context_width, size)) {
+      return false;
+    }
+    Coeff_Vector context(size);
     Int_Vector ctx_type(num_ctx_rows);
     for (PPL::dimension_type i = 0; i < num_ctx_rows; ++i) {
-      getline_no_comment(in, line);
+      if (!getline_no_comment(in, line)) {
+        return false;
+      }
       std::istringstream iss(line);
-      iss >> ctx_type[i];
-      for (PPL::dimension_type j = 0; j <= num_params; ++j) {
-        iss >> context[i*num_ctx_rows + j];
+      if (!(iss >> ctx_type[i]) || (ctx_type[i] != 0 && ctx_type[i] != 1)) {
+        return false;
+      }
+      for (PPL::dimension_type j = 0; j < context_width; ++j) {
+        if (!(iss >> context[Coeff_Vector::size_type(i)*context_width + j])) {
+          return false;
+        }
+      }
+      if (!end_of_line(iss)) {
+        return false;
       }
     }
 
     int bignum_column_coding;
-    getline_no_comment(in, line);
+    if (!getline_no_comment(in, line)) {
+      return false;
+    }
     {
       std::istringstream iss(line);
-      iss >> bignum_column_coding;
+      if (!(iss >> bignum_column_coding) || !end_of_line(iss)
+          || (bignum_column_coding != -1
+              && (bignum_column_coding < 1
+                  || PPL::dimension_type(bignum_column_coding) > num_params))) {
+        return false;
+      }
     }
-    PPL_ASSERT(bignum_column_coding >= -1);
 
     PPL::dimension_type num_constraints;
-    PPL::dimension_type constraint_width;
-    PPL::dimension_type num_vars;
-    getline_no_comment(in, line);
+    PPL::dimension_type constraint_columns;
+    if (!getline_no_comment(in, line)) {
+      return false;
+    }
     {
       std::istringstream iss(line);
-      iss >> num_constraints >> constraint_width;
+      if (!read_dimension(iss, num_constraints)
+          || !read_dimension(iss, constraint_columns) || !end_of_line(iss)
+          || constraint_columns < context_columns
+          || constraint_columns - 2 > PPL::PIP_Problem::max_space_dimension()) {
+        return false;
+      }
     }
-    constraint_width -= 1;
-    num_vars = constraint_width - num_params - 1;
-
-    Coeff_Vector constraints(num_constraints * constraint_width);
+    const PPL::dimension_type constraint_width = constraint_columns - 1;
+    const PPL::dimension_type num_vars = constraint_columns - context_columns;
+    if (!matrix_size(num_constraints, constraint_width, size)) {
+      return false;
+    }
+    Coeff_Vector constraints(size);
     Int_Vector constraint_type(num_constraints);
     for (PPL::dimension_type i = 0; i < num_constraints; ++i) {
-      getline_no_comment(in, line);
-      std::istringstream iss(line);
-      iss >> constraint_type[i];
-      for (PPL::dimension_type j = 0; j < constraint_width; ++j) {
-        iss >> constraints[i*constraint_width + j];
+      if (!getline_no_comment(in, line)) {
+        return false;
       }
+      std::istringstream iss(line);
+      if (!(iss >> constraint_type[i])
+          || (constraint_type[i] != 0 && constraint_type[i] != 1)) {
+        return false;
+      }
+      for (PPL::dimension_type j = 0; j < constraint_width; ++j) {
+        if (!(iss >> constraints[Coeff_Vector::size_type(i)*constraint_width
+                                 + j])) {
+          return false;
+        }
+      }
+      if (!end_of_line(iss)) {
+        return false;
+      }
+    }
+    // Options beyond this format's matrices are not implemented.
+    if (getline_no_comment(in, line) || in.bad()) {
+      return false;
     }
 
     const PPL::dimension_type bignum_column
       = (bignum_column_coding == -1)
       ? PPL::not_a_dimension()
       : (num_vars + PPL::dimension_type(bignum_column_coding - 1));
-
-    const bool result = update_pip(num_vars, num_params,
-                                   num_constraints, num_ctx_rows,
-                                   constraints, context,
-                                   constraint_type, ctx_type,
-                                   bignum_column);
-    return result;
+    return update_pip(num_vars, num_params, num_constraints, num_ctx_rows,
+                      constraints, context, constraint_type, ctx_type,
+                      bignum_column);
   }
 
 protected:
-  static void getline_no_comment(std::istream& in, std::string& s) {
-    do {
-      getline(in, s);
-    } while (s.size() == 0 || s[0] == '\r' || s[0] == '#');
+  static bool getline_no_comment(std::istream& in, std::string& s) {
+    while (getline(in, s)) {
+      const std::string::size_type comment = s.find('#');
+      if (comment != std::string::npos) {
+        s.erase(comment);
+      }
+      if (s.find_first_not_of(" \t\r") != std::string::npos) {
+        return true;
+      }
+    }
+    return false;
   }
 }; // class PIP_PolyLib_Parser
 
@@ -338,34 +466,35 @@ public:
   }
 
   bool read(std::istream& in) override {
-    if (!expect(in, '(')) {
-      return false;
-    }
-    if (!expect(in, '(')) {
-      return false;
-    }
-    if (!read_comment(in)) {
+    if (!expect(in, '(') || !expect(in, '(') || !read_comment(in)) {
       return false;
     }
 
     PPL::dimension_type num_vars;
     PPL::dimension_type num_params;
-    in >> num_vars >> num_params;
-
     PPL::dimension_type num_constraints;
     PPL::dimension_type num_ctx_rows;
-    in >> num_constraints >> num_ctx_rows;
-
+    if (!read_dimension(in, num_vars) || !read_dimension(in, num_params)
+        || !read_dimension(in, num_constraints)
+        || !read_dimension(in, num_ctx_rows)
+        || num_params > PPL::PIP_Problem::max_space_dimension()
+        || num_vars > PPL::PIP_Problem::max_space_dimension() - num_params) {
+      return false;
+    }
     int bignum_column_coding;
-    in >> bignum_column_coding;
-    PPL_ASSERT(bignum_column_coding >= -1);
+    int solve_integer;
+    if (!(in >> bignum_column_coding >> solve_integer)
+        || (bignum_column_coding != -1
+            && (bignum_column_coding < 1
+                || PPL::dimension_type(bignum_column_coding) <= num_vars
+                || PPL::dimension_type(bignum_column_coding)
+                   > num_vars + num_params))) {
+      return false;
+    }
     const PPL::dimension_type bignum_column
       = (bignum_column_coding == -1)
       ? PPL::not_a_dimension()
       : PPL::dimension_type(bignum_column_coding - 1);
-
-    int solve_integer;
-    in >> solve_integer;
     if (solve_integer != 1) {
       std::cerr << "Can only solve integer problems." << std::endl;
       return false;
@@ -374,41 +503,45 @@ public:
     if (!expect(in, '(')) {
       return false;
     }
-    const PPL::dimension_type constraint_width = num_vars+num_params+1;
-    Coeff_Vector constraints(num_constraints * constraint_width);
-    Int_Vector constraint_type(num_constraints);
-    for (PPL::dimension_type i = 0; i < num_constraints; ++i) {
-      constraint_type[i] = 1;
+    const PPL::dimension_type constraint_width = num_vars + num_params + 1;
+    Coeff_Vector::size_type size;
+    if (!matrix_size(num_constraints, constraint_width, size)) {
+      return false;
     }
+    Coeff_Vector constraints(size);
+    Int_Vector constraint_type(num_constraints, 1);
     for (PPL::dimension_type i = 0; i < num_constraints; ++i) {
       if (!read_vector(in, i, constraint_width, num_vars, constraints)) {
         return false;
       }
     }
-
-    Coeff_Vector context(num_ctx_rows * (1+num_params));
-    Int_Vector ctx_type(num_ctx_rows);
-    for (PPL::dimension_type i = 0; i < num_ctx_rows; ++i) {
-      ctx_type[i] = 1;
+    if (!expect(in, ')') || !expect(in, '(')
+        || !matrix_size(num_ctx_rows, num_params + 1, size)) {
+      return false;
     }
+    Coeff_Vector context(size);
+    Int_Vector ctx_type(num_ctx_rows, 1);
     for (PPL::dimension_type i = 0; i < num_ctx_rows; ++i) {
       if (!read_vector(in, i, num_params+1, num_params, context)) {
         return false;
       }
     }
-
-    const bool result = update_pip(num_vars, num_params,
-                                   num_constraints, num_ctx_rows,
-                                   constraints, context,
-                                   constraint_type, ctx_type,
-                                   bignum_column);
-    return result;
+    if (!expect(in, ')') || !expect(in, ')')) {
+      return false;
+    }
+    in >> std::ws;
+    if (!in.eof() || in.bad()) {
+      return false;
+    }
+    return update_pip(num_vars, num_params, num_constraints, num_ctx_rows,
+                      constraints, context, constraint_type, ctx_type,
+                      bignum_column);
   }
 
 protected:
   bool read_comment(std::istream& in) {
     comment = "";
-    int count = 1;
+    std::string::size_type count = 1;
     do {
       char c;
       if (!in.get(c)) {
@@ -429,10 +562,7 @@ protected:
 
   static bool expect(std::istream& in, const char c) {
     char a;
-    do {
-      in >> a;
-    } while (a != c && in.good());
-    return a == c;
+    return bool(in >> a) && a == c;
   }
 
   static bool read_vector(std::istream& in,
@@ -440,10 +570,12 @@ protected:
                           const PPL::dimension_type row_size,
                           const PPL::dimension_type cst_col,
                           Coeff_Vector& tab) {
-    if (!expect(in, '#')) {
-      return false;
+    // Legacy inputs can contain descriptive text before a vector, but a
+    // missing vector must not consume a following section's rows.
+    char c;
+    while (in.get(c) && c != '#' && c != '(' && c != ')') {
     }
-    if (!expect(in, '[')) {
+    if (!in || c != '#' || !expect(in, '[')) {
       return false;
     }
     std::string s;
@@ -452,8 +584,9 @@ protected:
       return false;
     }
     std::istringstream iss(s);
-    const PPL::dimension_type start_index = row_index * row_size;
-    PPL::dimension_type k = start_index;
+    const Coeff_Vector::size_type start_index
+      = Coeff_Vector::size_type(row_index) * row_size;
+    Coeff_Vector::size_type k = start_index;
     for (PPL::dimension_type i = 0; i < cst_col; ++i, ++k) {
       iss >> tab[k];
       if (iss.fail()) {
@@ -470,7 +603,7 @@ protected:
         return false;
       }
     }
-    return true;
+    return end_of_line(iss);
   }
 
   // The comment string in the source file
@@ -479,6 +612,7 @@ protected:
 
 #ifdef PPL_HAVE_GETOPT_H
 struct option long_options[] = {
+  {"check",          required_argument, nullptr, 'c'},
   {"max-cpu",        required_argument, nullptr, 'C'},
   {"max-memory",     required_argument, nullptr, 'R'},
   {"help",           no_argument,       nullptr, 'h'},
@@ -490,7 +624,6 @@ struct option long_options[] = {
   {"iterations",     required_argument, nullptr, 'i'},
 #if defined(USE_PPL)
   {"version",        no_argument,       nullptr, 'V'},
-  {"check",          required_argument, nullptr, 'c'},
 #endif
   {"cut-first",      no_argument,       nullptr, 'f'},
   {"cut-deepest",    no_argument,       nullptr, 'd'},
@@ -507,6 +640,12 @@ static const char* const usage_string
 "and displays the lexicographic minimum in terms of the values of the\n"
 "parameters.\n\n"
 "Options:\n"
+#ifdef PPL_PIPS_HAVE_ISL
+"  -cPATH, --check=PATH    verify the solution against a PipLib .ll reference\n"
+#endif
+#ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
+"  -CSECS, --max-cpu=SECS  limits CPU time to SECS seconds (0 adds no limit)\n"
+#endif
 "  -RMB, --max-memory=MB   limits memory usage to MB megabytes\n"
 "  -h, --help              prints this help text to stdout\n"
 "  -oPATH, --output=PATH   appends output to PATH\n"
@@ -517,7 +656,6 @@ static const char* const usage_string
 "  -i, --iterations=N      executes the resolution N times (default=1)\n"
 #if defined(USE_PPL)
 "  -V, --version           prints version information to stdout\n"
-"  -cPATH, --check=PATH    checks if the result is equal to what is in PATH\n"
 #endif
 "\nCut generation options:\n"
 "  -f, --cut-first         uses the first non-integer row (default)\n"
@@ -534,17 +672,20 @@ static const char* const usage_string
 "Report bugs to <ppl-devel@cs.unipr.it>.\n";
 
 #if defined(USE_PPL)
-#define OPTION_LETTERS "R:ho:Pptvi:Vc:fdaFM"
+#define OPTION_LETTERS "c:C:R:ho:Pptvi:VfdaFM"
 #else
-#define OPTION_LETTERS "R:ho:Pptvi:fdaFM"
+#define OPTION_LETTERS "c:C:R:ho:Pptvi:fdaFM"
 #endif
 
 const char* program_name = nullptr;
+int failure_status = 1;
 
 unsigned long max_bytes_of_virtual_memory = 0;
+#ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
+unsigned long max_seconds_of_cpu_time = 0;
+#endif
 bool print_timings = false;
 bool verbose = false;
-const char* check_file_name = nullptr;
 
 // Check callers and the forwarded format string as printf-style arguments.
 [[noreturn]]
@@ -559,7 +700,7 @@ fatal(const char* format, ...) {
   vfprintf(stderr, format, ap);
   fprintf(stderr, "\n");
   va_end(ap);
-  exit(1);
+  exit(failure_status);
 }
 
 const char* input_file_name = nullptr;
@@ -610,6 +751,77 @@ bool piplib_format = false;
 
 } // namespace
 
+#ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
+
+// SIGXCPU can interrupt allocation or stream operations in the solver.
+// Report failure using only async-signal-safe functions, without flushing
+// buffered solution output or running cleanup code.
+static void
+cpu_timeout(const int) {
+  const char message[] = "TIMEOUT\n";
+  const ssize_t written = write(STDERR_FILENO, message, sizeof(message) - 1);
+  (void) written;
+  _exit(124);
+}
+
+static bool
+is_finite_cpu_limit(const rlim_t value) {
+  return value != RLIM_INFINITY
+#ifdef RLIM_SAVED_CUR
+    && value != RLIM_SAVED_CUR
+#endif
+#ifdef RLIM_SAVED_MAX
+    && value != RLIM_SAVED_MAX
+#endif
+    ;
+}
+
+static void
+limit_cpu_time(const unsigned long seconds) {
+  // Resource-limit sentinels are not finite numbers of seconds.
+  if (!std::in_range<rlim_t>(seconds)
+      || !is_finite_cpu_limit(static_cast<rlim_t>(seconds))) {
+    fatal("CPU time limit is too large for this platform");
+  }
+
+  struct sigaction action{};
+  action.sa_handler = &cpu_timeout;
+  if (sigemptyset(&action.sa_mask) != 0) {
+    fatal("sigemptyset failed: %s", strerror(errno));
+  }
+  action.sa_flags = 0;
+  if (sigaction(SIGXCPU, &action, nullptr) != 0) {
+    fatal("sigaction failed: %s", strerror(errno));
+  }
+  // exec preserves the caller's signal mask. A blocked SIGXCPU would leave
+  // the soft CPU limit unable to stop a solve when the hard limit is infinite.
+  sigset_t mask;
+  if (sigemptyset(&mask) != 0 || sigaddset(&mask, SIGXCPU) != 0
+      || sigprocmask(SIG_UNBLOCK, &mask, nullptr) != 0) {
+    fatal("cannot unblock SIGXCPU: %s", strerror(errno));
+  }
+
+  struct rlimit limit;
+  if (getrlimit(RLIMIT_CPU, &limit) != 0) {
+    fatal("getrlimit failed: %s", strerror(errno));
+  }
+  if ((limit.rlim_cur != RLIM_INFINITY && !is_finite_cpu_limit(limit.rlim_cur))
+      || (limit.rlim_max != RLIM_INFINITY
+          && !is_finite_cpu_limit(limit.rlim_max))) {
+    fatal("inherited CPU time limit is not representable on this platform");
+  }
+  // Preserve stricter limits inherited from the invoking process.
+  if (limit.rlim_cur == RLIM_INFINITY
+      || static_cast<rlim_t>(seconds) < limit.rlim_cur) {
+    limit.rlim_cur = static_cast<rlim_t>(seconds);
+    if (setrlimit(RLIMIT_CPU, &limit) != 0) {
+      fatal("setrlimit failed: %s", strerror(errno));
+    }
+  }
+}
+
+#endif // PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
+
 #if PPL_CXX_SUPPORTS_LIMITING_MEMORY && PPL_HAVE_DECL_RLIMIT_AS
 
 void
@@ -635,6 +847,71 @@ limit_virtual_memory(const unsigned long) {
 
 #endif // !PPL_HAVE_DECL_RLIMIT_AS
 
+// Select the checking-mode error status before getopt can reject an option.
+// Respect option arguments and `--', so an output filename cannot enable
+// checking. getopt remains responsible for validating the actual options.
+static bool
+has_check_option(const int argc, char* const argv[]) {
+  for (int i = 1; i < argc; ++i) {
+    const char* arg = argv[i];
+    if (strcmp(arg, "--") == 0) {
+      break;
+    }
+    if (arg[0] != '-' || arg[1] == '\0') {
+      continue;
+    }
+    if (arg[1] == '-') {
+#ifdef PPL_HAVE_GETOPT_H
+      const char* name = arg + 2;
+      const char* equals = strchr(name, '=');
+      const std::size_t length = equals ? std::size_t(equals - name) : strlen(name);
+      const option* match = nullptr;
+      bool ambiguous = false;
+      for (const option* opt = long_options; opt->name; ++opt) {
+        if (strncmp(opt->name, name, length) != 0) {
+          continue;
+        }
+        if (strlen(opt->name) == length) {
+          match = opt;
+          ambiguous = false;
+          break;
+        }
+        if (match) {
+          ambiguous = true;
+        }
+        match = opt;
+      }
+      if (match && !ambiguous) {
+        if (match->val == 'c') {
+          return true;
+        }
+        if (match->has_arg == required_argument && !equals) {
+          ++i;
+        }
+      }
+#else
+      if (strcmp(arg, "--check") == 0 || strncmp(arg, "--check=", 8) == 0) {
+        return true;
+      }
+#endif
+      continue;
+    }
+    for (const char* p = arg + 1; *p; ++p) {
+      const char* spec = strchr(OPTION_LETTERS, *p);
+      if (*p == 'c') {
+        return true;
+      }
+      if (spec && spec[1] == ':') {
+        if (p[1] == '\0') {
+          ++i;
+        }
+        break;
+      }
+    }
+  }
+  return false;
+}
+
 static void
 process_options(const int argc, char* const argv[]) {
   while (true) {
@@ -655,9 +932,38 @@ process_options(const int argc, char* const argv[]) {
       break;
 
     case '?':
+      fprintf(stderr, usage_string, argv[0]);
+      exit(failure_status);
+
     case 'h':
+      if (checking_requested) {
+        fatal("--check cannot be combined with --help");
+      }
       fprintf(stdout, usage_string, argv[0]);
       exit(0);
+
+    case 'c':
+      check_file_name = optarg;
+      break;
+
+    case 'C':
+#ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
+      {
+        // strtoul accepts signs and leading whitespace; this option accepts
+        // decimal digits only, and an empty argument is not zero seconds.
+        if (*optarg == '\0' || strspn(optarg, "0123456789") != strlen(optarg)) {
+          fatal("a non-negative integer must follow `-C'");
+        }
+        errno = 0;
+        max_seconds_of_cpu_time = strtoul(optarg, &endptr, 10);
+        if (errno == ERANGE || *endptr != '\0') {
+          fatal("CPU time limit is too large");
+        }
+      }
+      break;
+#else
+      fatal("CPU time limits are not supported on this platform");
+#endif
 
     case 'R':
       {
@@ -705,12 +1011,11 @@ process_options(const int argc, char* const argv[]) {
 #if defined(USE_PPL)
 
     case 'V':
+      if (checking_requested) {
+        fatal("--check cannot be combined with --version");
+      }
       fprintf(stdout, "%s\n", PPL_VERSION);
       exit(0);
-
-    case 'c':
-      check_file_name = optarg;
-      break;
 
 #endif
 
@@ -772,6 +1077,8 @@ maybe_print_clock() {
 int
 main(int argc, char* argv[]) try {
   program_name = argv[0];
+  checking_requested = has_check_option(argc, argv);
+  failure_status = checking_requested ? 2 : 1;
 
 #if defined(USE_PPL)
   if (strcmp(PPL_VERSION, PPL::version()) != 0) {
@@ -788,12 +1095,33 @@ main(int argc, char* argv[]) try {
   // Process command line options.
   process_options(argc, argv);
 
+  if (check_file_name) {
+#ifndef PPL_PIPS_HAVE_ISL
+    fatal("semantic checking is unavailable; configure with --with-isl");
+#else
+    if (*check_file_name == '\0') {
+      fatal("a reference file must follow `--check'");
+    }
+    if (loop_iterations != 1) {
+      fatal("--check requires --iterations=1");
+    }
+#endif
+  }
+
+#ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
+  if (max_seconds_of_cpu_time > 0) {
+    limit_cpu_time(max_seconds_of_cpu_time);
+  }
+#endif
+
   if (max_bytes_of_virtual_memory > 0) {
     limit_virtual_memory(max_bytes_of_virtual_memory);
   }
   // Set up the input and output streams.
   set_input(input_file_name);
-  set_output(output_file_name);
+  if (!check_file_name) {
+    set_output(output_file_name);
+  }
 
 //  POLYHEDRON_TYPE ph;
 //  Representation rep = read_polyhedron(input(), ph);
@@ -805,12 +1133,48 @@ main(int argc, char* argv[]) try {
     parser.reset(new PIP_PolyLib_Parser);
   }
   if (!parser->read(*input_stream_p)) {
-    return 1;
+    fatal("invalid or incomplete input in `%s'", input_file_name);
   }
-  maybe_start_clock();
-
   const PPL::PIP_Problem& pip = parser->problem();
 
+#ifdef PPL_PIPS_HAVE_ISL
+  if (check_file_name) {
+    if (parser->check_input().big_parameter) {
+      fatal("--check does not support designated big parameters");
+    }
+    std::ifstream expected(check_file_name);
+    if (!expected) {
+      fatal("cannot open reference file `%s'", check_file_name);
+    }
+    const PPL_PIPS_Check::Reference reference
+      = PPL_PIPS_Check::parse_reference(expected, parser->check_input().variables,
+                                       parser->check_input().parameters);
+    failure_status = 3;
+    maybe_start_clock();
+    pip.solve();
+    const PPL_PIPS_Check::Result result
+      = PPL_PIPS_Check::verify(parser->check_input(), pip, reference);
+    if (!result.diagnostics.empty()) {
+      std::cerr << result.diagnostics;
+      if (result.diagnostics.back() != '\n') {
+        std::cerr << '\n';
+      }
+    }
+    if (result.status != 0) {
+      return result.status;
+    }
+    set_output(output_file_name);
+    parser->output_solution_tree(*output_stream_p);
+    output_stream_p->flush();
+    if (!*output_stream_p) {
+      fatal("cannot write verified solution to `%s'", output_file_name);
+    }
+    maybe_print_clock();
+    return 0;
+  }
+#endif
+
+  maybe_start_clock();
   if (loop_iterations == 1) {
     // Compute the dual simplex on the problem.
     pip.solve();
@@ -832,7 +1196,17 @@ main(int argc, char* argv[]) try {
 
   return 0;
 }
+#ifdef PPL_PIPS_HAVE_ISL
+catch (const PPL_PIPS_Check::Parse_Error& e) {
+  std::cerr << program_name << ": invalid reference: " << e.what() << '\n';
+  return 2;
+}
+#endif
 catch (const std::bad_alloc&) {
+  if (checking_requested) {
+    std::cerr << program_name << ": checking failed: out of memory\n";
+    return 3;
+  }
   fatal("out of memory");
   exit(1);
 }
@@ -841,6 +1215,10 @@ catch (const std::overflow_error& e) {
   exit(1);
 }
 catch (...) {
+  if (checking_requested) {
+    std::cerr << program_name << ": checking failed: unexpected error\n";
+    return 3;
+  }
   fatal("internal error: please submit a bug report to ppl-devel@cs.unipr.it");
   exit(1);
 }

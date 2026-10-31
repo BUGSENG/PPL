@@ -21,7 +21,6 @@ site: http://bugseng.com/products/ppl/ . *)
 
 open Ppl_ocaml
 open Printf
-open Gmp
 
 let print_string_if_very_noisy = function str ->
   let less_noisy = "LESS_NOISY"
@@ -164,9 +163,9 @@ print_string_if_noisy "Build linear expressions manually:\n" ;;
 let rec a = Variable 0
 and b = Variable 1
 and c = Variable 2
-and n = Coefficient (Z.from_int 3)
+and n = Coefficient (Z.of_int 3)
 and e1 = Plus (c, c)
-and e2 = Times ((Z.from_int 7), a)
+and e2 = Times ((Z.of_int 7), a)
 and e3 = Plus (n, c)
 ;;
 
@@ -217,11 +216,11 @@ print_linear_expression e3; print_string_if_noisy "\n" ;;
 
 let constraint1 = (e2 >=/ e2);;
 let constraints1 = [e3 >=/ e1; e1 >=/ e2; e1 <=/ e2 -/ n] ;;
-let generator1 = Point (e3, (Z.from_int 1));;
-let generators1 = [Point (e2, (Z.from_int 1)); Point (e1, (Z.from_int 2))] ;;
-let congruence1 = (e2, e2 , (Z.from_int 1));;
-let congruences1 = [e3, e2 , (Z.from_int 20)];;
-let grid_generator1 = Grid_Point (e3, (Z.from_int 1));;
+let generator1 = Point (e3, (Z.of_int 1));;
+let generators1 = [Point (e2, (Z.of_int 1)); Point (e1, (Z.of_int 2))] ;;
+let congruence1 = (e2, e2 , (Z.of_int 1));;
+let congruences1 = [e3, e2 , (Z.of_int 20)];;
+let grid_generator1 = Grid_Point (e3, (Z.of_int 1));;
 
 let check name condition =
   if not condition then failwith name;

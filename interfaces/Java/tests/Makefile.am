@@ -131,4 +131,6 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 
 .PHONY: check-test-schemas-local
 check-test-schemas-local:
-	$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4"
+	$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
+	  "$(top_srcdir)/interfaces/ppl_interface_generator_common_procedure_generators.m4" \
+	  "$(srcdir)/../ppl_interface_generator_java_procedure_generators.m4"

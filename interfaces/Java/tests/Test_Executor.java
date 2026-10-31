@@ -54,7 +54,9 @@ public class Test_Executor {
             }
             catch (Exception e) {
                 System.out.println("Unexpected exception caught:");
-                System.out.println(e.getMessage());
+                Throwable cause = e instanceof java.lang.reflect.InvocationTargetException
+                    ? ((java.lang.reflect.InvocationTargetException)e).getCause() : e;
+                cause.printStackTrace(System.err);
                 return false;
             }
         }

@@ -33,7 +33,6 @@ m4_divert`'dnl
 m4_include(`ppl_interface_generator_copyright')`'dnl
 *)
 
-open Gmp
 include Ppl_ocaml_globals
 
 m4_divert(-1)

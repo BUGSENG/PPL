@@ -43,6 +43,7 @@ extern "C" {
 #include "caml/fail.h"
 #include "caml/callback.h"
 #include "caml/alloc.h"
+#include "zarith.h"
 #undef CAML_NAME_SPACE
 
 } // extern "C"

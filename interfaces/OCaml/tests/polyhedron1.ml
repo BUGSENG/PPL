@@ -21,7 +21,6 @@ site: http://bugseng.com/products/ppl/ . *)
 
 open Ppl_ocaml
 open Printf
-open Gmp
 open Ppl_ocaml_test_common
 
 let () = print_string_if_noisy "space dimensions: ";;
@@ -65,9 +64,9 @@ List.iter print_congruence congruences;;
 print_string_if_noisy "\n";;
 
 print_string_if_noisy "\nTesting affine transformations \n";;
-ppl_Polyhedron_bounded_affine_preimage polyhedron1 1 e1 e2 (Z.from_int 10);;
-ppl_Polyhedron_bounded_affine_preimage polyhedron1 1 e1 e2 (Z.from_int 10);;
-ppl_Polyhedron_affine_image polyhedron1 1 e1 (Z.from_int 10);;
+ppl_Polyhedron_bounded_affine_preimage polyhedron1 1 e1 e2 (Z.of_int 10);;
+ppl_Polyhedron_bounded_affine_preimage polyhedron1 1 e1 e2 (Z.of_int 10);;
+ppl_Polyhedron_affine_image polyhedron1 1 e1 (Z.of_int 10);;
 
 print_string_if_noisy "\nTesting widenings and extrapolations \n";;
 let tokens_l_BHRZ03 =
@@ -94,7 +93,7 @@ check "Polyhedron invariants" (ppl_Polyhedron_OK polyhedron1);;
 ppl_Polyhedron_generalized_affine_preimage_lhs_rhs
   polyhedron1 e1 Equal_RS e1;;
 ppl_Polyhedron_generalized_affine_image
-  polyhedron1 1 Equal_RS e2 (Z.from_int 10);;
+  polyhedron1 1 Equal_RS e2 (Z.of_int 10);;
 print_string_if_noisy "\n";;
 print_string_if_noisy "Testing minimization";;
 let is_bounded, num, den, is_supremum, gen

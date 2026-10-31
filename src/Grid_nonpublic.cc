@@ -741,6 +741,10 @@ PPL::Grid::add_congruence_no_check(const Congruence& cg) {
   PPL_ASSERT(OK());
 }
 
+/*! Adds a supported constraint after the public dimension check.
+    @satisfies PPL-SPEC-001277
+    @satisfies PPL-SPEC-001278
+*/
 void
 PPL::Grid::add_constraint_no_check(const Constraint& c) {
   PPL_ASSERT(!marked_empty());
@@ -760,8 +764,20 @@ PPL::Grid::add_constraint_no_check(const Constraint& c) {
   }
 
   PPL_ASSERT(c.is_equality());
-  const Congruence cg(c);
-  add_congruence_no_check(cg);
+  if (space_dim == 0) {
+    if (c.is_inconsistent()) {
+      set_empty();
+    }
+    return;
+  }
+  if (!congruences_are_up_to_date()) {
+    update_congruences();
+  }
+  con_sys.insert(c);
+  clear_congruences_minimized();
+  set_congruences_up_to_date();
+  clear_generators_up_to_date();
+  PPL_ASSERT(OK());
 }
 
 void

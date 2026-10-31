@@ -299,10 +299,24 @@ endif !ASSERTIONS_ENABLED
 LEGACY_TEST_DRIVER_SOURCE = sp_pl_check.pl
 LEGACY_TEST_DRIVER = sp_pl_check_selected.pl
 include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
+include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
+
+# The selected legacy driver resides in the build directory. SICStus resolves
+# its relative ensure_loaded directive there, independently of VPATH.
+test-loader.stamp: $(srcdir)/ppl_sicstus.pl Makefile
+	@if test "$(abs_srcdir)" != "$(abs_builddir)"; then \
+	  cp -f "$(srcdir)/ppl_sicstus.pl" ppl_sicstus.pl; \
+	fi
+	touch $@
+
+clean-local:
+	@if test "$(abs_srcdir)" != "$(abs_builddir)"; then \
+	  rm -f ppl_sicstus.pl; \
+	fi
 
 check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
 
-pl_check_test: ppl_sicstus ppl_sicstus.pl $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
+pl_check_test: test-loader.stamp ppl_sicstus ppl_sicstus.pl $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
 	cp -f ../tests/pl_check_selected.pl pl_check.pl
 	$(LIBTOOL) --mode=execute \
 		-dlopen ../../../src/libppl.la \
@@ -315,9 +329,7 @@ pl_check_test: ppl_sicstus ppl_sicstus.pl $(LEGACY_TEST_DRIVER) ../tests/pl_chec
 $(CLPQ_TESTS):
 	cp -f $(srcdir)/../tests/$@ .
 
-# Keep the order-only prerequisite for historical spld loader compatibility; see
-# http://www.cs.unipr.it/pipermail/ppl-devel/2006-January/007610.html
-clpq_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq.pl ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS) | pl_check_test
+clpq_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq.pl ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
 	$(LIBTOOL) --mode=execute \
 	  -dlopen ../../../src/libppl.la \
 	  ./ppl_sicstus -l $(srcdir)/sp_clpq.pl \
@@ -325,9 +337,7 @@ clpq_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq.pl ../tests/scrip
 	      <$(srcdir)/../tests/script_clpq >obtained_clpq
 	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
-# Keep the order-only prerequisite for historical spld loader compatibility; see
-# http://www.cs.unipr.it/pipermail/ppl-devel/2006-January/007610.html
-clpq2_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq2.pl ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS) | clpq_test
+clpq2_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq2.pl ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
 	$(LIBTOOL) --mode=execute \
           -dlopen ../../../src/libppl.la \
 	  ./ppl_sicstus -l $(srcdir)/sp_clpq.pl \
@@ -348,6 +358,7 @@ ppl_prolog_generated_test: ppl_sicstus ppl_sicstus.pl sp_prolog_generated_test.p
 	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
+test-loader.stamp \
 $(LEGACY_TEST_DRIVER_CLEAN) \
 ppl_sicstus_sd.cc \
 ppl_sicstus_static_glue.c ppl_sicstus_static_glue.h \
@@ -367,7 +378,6 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory
 # makefile.
 $(nodist_EXTRA_libppl_sicstus_la_SOURCES):
-../tests/ppl_prolog_generated_test_main.pl:
 
 # FIXME: check whether the dependencies from `libppl.la' in this Makefile.am
 # are actually required.

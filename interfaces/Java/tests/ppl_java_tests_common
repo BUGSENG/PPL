@@ -239,3 +239,112 @@ public class ppl_java_generated_tests {
         }
     }
 
+
+    static void check(String name, boolean condition) {
+        if (!condition) throw new AssertionError("generated Java test: " + name);
+    }
+
+    // Fixtures use only the selected class supplied by the generated test.
+    // Native methods under test are called directly in each test body.
+    static final class Fixture<T> implements AutoCloseable {
+        final Class<T> type;
+        final java.util.List<T> owned = new java.util.ArrayList<T>();
+        Fixture(Class<T> type) { this.type = type; }
+        T own(T value) { owned.add(value); return value; }
+        T element(int dimension, Degenerate_Element element) throws Exception {
+            return own(type.getConstructor(long.class, Degenerate_Element.class)
+                       .newInstance((long) dimension, element));
+        }
+        T make(int dimension, Constraint... constraints) throws Exception {
+            T result = element(dimension, Degenerate_Element.UNIVERSE);
+            Constraint_System system = new Constraint_System();
+            for (Constraint constraint : constraints) system.add(constraint);
+            type.getMethod("refine_with_constraints", Constraint_System.class).invoke(result, system);
+            return result;
+        }
+        T grid(int dimension, Congruence... congruences) throws Exception {
+            T result = element(dimension, Degenerate_Element.UNIVERSE);
+            Congruence_System system = new Congruence_System();
+            for (Congruence congruence : congruences) system.add(congruence);
+            type.getMethod("refine_with_congruences", Congruence_System.class).invoke(result, system);
+            return result;
+        }
+        T point(int value) throws Exception { return make(1, eq(x(0), n(value))); }
+        T set(int... values) throws Exception {
+            T result = element(1, Degenerate_Element.EMPTY);
+            for (int value : values)
+                type.getMethod("upper_bound_assign", type).invoke(result, point(value));
+            return result;
+        }
+        T copy(T value) throws Exception {
+            return own(type.getConstructor(type).newInstance(value));
+        }
+        void same(String name, T expected, T actual) throws Exception {
+            check(name, (Boolean) type.getMethod("equals", Object.class).invoke(actual, expected));
+            check(name + ": validity", (Boolean) type.getMethod("OK").invoke(actual));
+        }
+        public void close() throws Exception {
+            for (int i = owned.size(); i-- > 0;) type.getMethod("free").invoke(owned.get(i));
+        }
+    }
+
+    static Linear_Expression x(int id) { return new Linear_Expression_Variable(new Variable(id)); }
+    static Linear_Expression n(int value) { return new Linear_Expression_Coefficient(new Coefficient(value)); }
+    static Linear_Expression n(java.math.BigInteger value) { return new Linear_Expression_Coefficient(new Coefficient(value)); }
+    static Linear_Expression times(int value, Linear_Expression e) { return e.times(new Coefficient(value)); }
+    static Constraint eq(Linear_Expression a, Linear_Expression b) { return new Constraint(a, Relation_Symbol.EQUAL, b); }
+    static Constraint ge(Linear_Expression a, Linear_Expression b) { return new Constraint(a, Relation_Symbol.GREATER_OR_EQUAL, b); }
+    static Constraint le(Linear_Expression a, Linear_Expression b) { return new Constraint(a, Relation_Symbol.LESS_OR_EQUAL, b); }
+    static Constraint gt(Linear_Expression a, Linear_Expression b) { return new Constraint(a, Relation_Symbol.GREATER_THAN, b); }
+    static Constraint lt(Linear_Expression a, Linear_Expression b) { return new Constraint(a, Relation_Symbol.LESS_THAN, b); }
+    static Congruence congruence(Linear_Expression e, int residue, int modulus) {
+        return new Congruence(e, n(residue), new Coefficient(modulus));
+    }
+    static boolean exact_halves(String name) {
+        return name.contains("Polyhedron") || name.contains("Grid") || name.contains("Rational_Box")
+            || name.contains("Float_Box") || name.contains("Double_Box") || name.contains("_mpq_class");
+    }
+    static boolean strict_boundaries(String name) {
+        return name.contains("NNC_Polyhedron") || name.contains("Rational_Box");
+    }
+    static void rational(String name, Coefficient numerator, Coefficient denominator, int num, int den) {
+        check(name + ": positive denominator", denominator.getBigInteger().signum() > 0);
+        check(name, numerator.getBigInteger().multiply(java.math.BigInteger.valueOf(den)).equals(
+                    denominator.getBigInteger().multiply(java.math.BigInteger.valueOf(num))));
+    }
+    static void relation(String name, Poly_Con_Relation actual, int expected) {
+        for (int bit = 1; bit <= 8; bit *= 2)
+            check(name + ": relation flag " + bit,
+                  actual.implies(new Poly_Con_Relation(bit)) == ((expected & bit) != 0));
+    }
+    static void relation(String name, Poly_Gen_Relation actual, int expected) {
+        check(name, actual.implies(Poly_Gen_Relation.subsumes()) == (expected != 0));
+    }
+    static java.math.BigInteger coefficient(Linear_Expression e, int variable) {
+        if (e instanceof Linear_Expression_Variable)
+            return java.math.BigInteger.valueOf(((Linear_Expression_Variable)e).argument().id() == variable ? 1 : 0);
+        if (e instanceof Linear_Expression_Coefficient) return java.math.BigInteger.ZERO;
+        if (e instanceof Linear_Expression_Unary_Minus)
+            return coefficient(((Linear_Expression_Unary_Minus)e).argument(), variable).negate();
+        if (e instanceof Linear_Expression_Sum) {
+            Linear_Expression_Sum sum = (Linear_Expression_Sum)e;
+            return coefficient(sum.left_hand_side(), variable).add(coefficient(sum.right_hand_side(), variable));
+        }
+        if (e instanceof Linear_Expression_Difference) {
+            Linear_Expression_Difference difference = (Linear_Expression_Difference)e;
+            return coefficient(difference.left_hand_side(), variable).subtract(coefficient(difference.right_hand_side(), variable));
+        }
+        if (e instanceof Linear_Expression_Times) {
+            Linear_Expression_Times product = (Linear_Expression_Times)e;
+            return product.coefficient().getBigInteger().multiply(coefficient(product.linear_expression(), variable));
+        }
+        throw new AssertionError("unrecognized expression node");
+    }
+
+    // Compile cases as separate methods to stay within JVM bytecode limits.
+    interface CheckedTest { void execute() throws Exception; }
+    static void run(CheckedTest test) throws Exception { test.execute(); }
+
+    static void release(Object... values) throws Exception {
+        for (Object value : values) value.getClass().getMethod("free").invoke(value);
+    }

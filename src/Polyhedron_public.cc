@@ -1583,11 +1583,34 @@ PPL::Polyhedron::add_recycled_constraints(Constraint_System& cs) {
   PPL_ASSERT_HEAVY(OK());
 }
 
+/*! Intersects with the supplied constraints, preserving const input.
+    @satisfies PPL-SPEC-001338
+*/
 void
 PPL::Polyhedron::add_constraints(const Constraint_System& cs) {
-  // TODO: this is just an executable specification.
-  Constraint_System cs_copy = cs;
-  add_recycled_constraints(cs_copy);
+  if (space_dim == 0 || cs.topology() != topology()
+      || cs.space_dimension() != space_dim) {
+    Constraint_System copy = cs;
+    add_recycled_constraints(copy);
+    return;
+  }
+  if (cs.has_no_rows() || marked_empty()) {
+    return;
+  }
+  if (has_pending_generators()) {
+    process_pending_generators();
+  } else if (!constraints_are_up_to_date()) {
+    update_constraints();
+  }
+  if (can_have_something_pending()) {
+    con_sys.insert_pending(cs);
+    set_constraints_pending();
+  } else {
+    con_sys.insert(cs);
+    clear_constraints_minimized();
+    clear_generators_up_to_date();
+  }
+  PPL_ASSERT_HEAVY(OK());
 }
 
 void
@@ -1681,11 +1704,30 @@ PPL::Polyhedron::add_recycled_generators(Generator_System& gs) {
   PPL_ASSERT_HEAVY(OK(true));
 }
 
+/*! Extends the generating family, preserving const input and topology.
+    @satisfies PPL-SPEC-001340
+*/
 void
 PPL::Polyhedron::add_generators(const Generator_System& gs) {
-  // TODO: this is just an executable specification.
-  Generator_System gs_copy = gs;
-  add_recycled_generators(gs_copy);
+  if (!is_necessarily_closed() || !gs.is_necessarily_closed()
+      || gs.space_dimension() != space_dim || space_dim == 0
+      || has_pending_constraints() || !generators_are_up_to_date()) {
+    Generator_System copy = gs;
+    add_recycled_generators(copy);
+    return;
+  }
+  if (gs.has_no_rows()) {
+    return;
+  }
+  if (can_have_something_pending()) {
+    gen_sys.insert_pending(gs);
+    set_generators_pending();
+  } else {
+    gen_sys.insert(gs);
+    clear_constraints_up_to_date();
+    clear_generators_minimized();
+  }
+  PPL_ASSERT_HEAVY(OK(true));
 }
 
 void

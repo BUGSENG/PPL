@@ -633,7 +633,8 @@ private:
   Grid_Generator(dimension_type space_dim, Kind kind, Topology topology,
                  Representation r = default_representation);
 
-  // TODO: Avoid reducing the space dimension.
+  // The expression already includes the parameter divisor column; the
+  // constructor transfers it without changing its stored space dimension.
   /*! \brief
     Constructs a grid generator of type \p generator_type from linear expression \p e,
     stealing the underlying data structures from \p e.

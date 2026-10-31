@@ -114,6 +114,12 @@ else !ENABLE_SHARED
 installed_shared = no
 endif !ENABLE_SHARED
 
+if OCAML_SHARED
+installed_ocaml_shared = yes
+else !OCAML_SHARED
+installed_ocaml_shared = no
+endif !OCAML_SHARED
+
 installcheck-local:
 	PPL_INSTALLED_INCLUDEDIR="$(DESTDIR)$(includedir)" \
 	PPL_INSTALLED_LIBDIR="$(DESTDIR)$(libdir)" \
@@ -127,10 +133,15 @@ installcheck-local:
 	PKG_CONFIG="$(PKG_CONFIG)" PYTHON3="$(PYTHON3)" \
 	PPL_INSTALLED_INCLUDES="@extra_includes@" \
 	PPL_INSTALLED_LIBS="@extra_libraries@ @PPL_CXX_LIBS@ $(LIBS)" \
-	PPL_INSTALLED_MLGMP_DIR="@mlgmp_dir@" \
+	PPL_INSTALLED_ZARITH_DIR="@zarith_dir@" \
+	PPL_INSTALLED_OCAML_LIBDIR="$(DESTDIR)@ocaml_libdir@" \
+	PPL_INSTALLED_OCAML_SHARED="$(installed_ocaml_shared)" \
+	PPL_INSTALLED_OCAML_TEST="$(abs_srcdir)/OCaml/check-installed" \
+	SHELL="$(SHELL)" \
 	CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
 	CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
 	JAVA="$(JAVA)" JAVAC="$(JAVAC)" OCAMLC="$(OCAMLC)" \
+	OCAMLOPT="$(OCAMLOPT)" OCAML="$(OCAML)" OCAMLFIND="$(OCAMLFIND)" \
 	CIAOC="$(CIAOC)" GPLC="$(GPLC)" SWI_PROLOG="$(SWI_PROLOG)" \
 	XSB_PROLOG="$(XSB_PROLOG)" YAP_PROLOG="$(YAP_PROLOG)" \
 	  $(SHELL) "$(srcdir)/check-installed" $(installed_interfaces)

@@ -375,10 +375,13 @@ the JDK root directory; otherwise configure uses the Java tools on PATH
 (or the JDK selected by `/usr/libexec/java_home' on macOS). `JNIFLAGS' can
 be used to specify additional include paths for the JNI headers.
 
-For the OCaml interface, the `--with-mlgmp=DIR' configure option allows
-to specify the installation directory of the ML GMP package (which allows
-to use GMP numbers in OCaml programs).  By default, ML GMP is searched
-in the `gmp' subdirectory of the OCaml standard library directory.
+The OCaml interface uses Zarith. Configure discovers it through ocamlfind
+or the compiler's standard `zarith' directory; `--with-zarith=DIR' selects
+its package directory explicitly. The OCaml package and shared stubs are
+installed under LIBDIR/ocaml by default; `--with-ocaml-libdir=DIR' selects
+another OCaml library root. Shared builds support an ordinary OCaml runtime
+and native plugins where available. See interfaces/OCaml/README.ocaml for
+linking, loading and the migration from MLGMP coefficient types.
 
 The C++ interface provides access to all the numerical abstractions
 provided by the PPL.  The majority of these (we are talking about
@@ -591,7 +594,7 @@ code to be used in conjunction with the `gcov' coverage testing tool.
 9. Programs that Come with the Library
 --------------------------------------
 
-The PPL is shipped with two programs that are interesting per se, and
+The PPL is shipped with programs that are interesting per se, and
 allow to sanity-check the build as well as to obtain performance
 comparisons.  The first such program is `ppl_lpsol', which offers some
 of the functionality of GLPK's `glpsol' using the service of the
@@ -609,6 +612,92 @@ similar programs shipped with cddlib and lrslib.  If you prefer `ppl_lcdd'
 not to be built, use the configure option
 
   --disable-ppl_lcdd
+
+The PPL-based parametric integer programming solver `ppl_pips' is also
+built by default.  It reads native PipLib and PolyLib matrix formats
+without requiring either external library.  To omit it, use
+
+  --disable-ppl_pips
+
+Exact semantic checking for `ppl_pips' is optional and disabled by default.
+Enable it with `--with-isl', or `--with-isl=/path/to/isl' for a nonstandard
+installation.  Configure uses `pkg-config isl' when available and checks
+the required exact-integer API.  ISL_CPPFLAGS and ISL_LIBS can override the
+include and linker flags.  `--without-isl' skips detection and leaves all
+ordinary solving available without ISL; requesting an unusable ISL
+installation or combining `--with-isl' with `--disable-ppl_pips' is an error.
+Only the solver program and its verifier tests acquire the ISL dependency;
+libppl does not.
+
+With this support, `ppl_pips --check=answer.ll problem.pip' reads a native
+PipLib symbolic reference answer.  It proves that the reference and PPL
+give the exact lexicographic minimum, with identical feasibility, for every
+nonnegative integer parameter assignment in the full input context.
+It also independently checks feasibility and optimality using ISL.
+Different tree shapes, redundant guards, and names of artificial
+parameters do not affect the comparison.  Input variable and parameter
+orders determine the reference-vector order.  Printed PPL trees and
+another input problem are not reference-answer formats.
+
+Checking initially supports ordinary integer PIP problems.  It rejects
+designated big parameters and `--iterations' values other than one.
+Combining checking with `--help' or `--version' is also rejected, so a
+checking command cannot report success without performing verification.
+The reference parser limits comment and decision nesting to 256; excessive
+PPL tree depth is reported as an inconclusive check.  Malformed references
+remain errors even when the input context is empty.  A valid check over
+an empty context is explicitly reported as vacuous.
+
+Checking status 0 means exact verification completed, 1 means a semantic
+failure was proved, 2 means invalid input/reference/options or unsupported
+checking, and 3 means checking was inconclusive or failed internally.
+The CPU timeout handler returns 124.  Missing verifier support never
+silently falls back to sampling or text comparison.  Checked solution
+output, including appending to `-o', starts only after verification succeeds.
+
+The ppl_pips regression suite includes a small set of numerical inputs
+captured from PIPS/Linear integer-feasibility calls. Ordinary solving is
+checked against stored answers in every build; ISL-enabled builds also
+verify the stored native PipLib references with `--check'. Running these
+tests requires neither PIPS nor PipLib. The fixture provenance records the
+original signed constraints and their conversion to nonnegative unknowns.
+
+An optional developer comparison program, `polylib_lcdd', uses GMP
+PolyLib for the same closed rational polyhedron conversions.  It is
+disabled by default and is not installed.  To build it and run its
+regression tests with `make check', configure with
+
+  --with-polylib
+
+This uses `pkg-config polylibgmp' when available, or searches the
+compiler's usual paths.  A nonstandard installation can be selected with
+
+  --with-polylib=/path/to/polylib
+
+Alternatively, set POLYLIB_CPPFLAGS and POLYLIB_LIBS explicitly, for example
+for an installation using a lib64 directory.  The selected headers and
+library must provide the GMP implementation (`polylibgmp.h' and
+`libpolylibgmp'), rather than only a fixed-width implementation.  Configure
+checks that the required API can be compiled and linked.  An explicitly
+requested but unusable PolyLib installation is an error.  This option
+requires `ppl_lcdd' to be enabled and does not add a dependency to libppl
+or any installed PPL program.  `--without-polylib' skips its detection,
+build, and tests entirely.
+
+The optional `polka_lcdd' is a native, single-threaded developer tool for
+relative conversion timings against PPL. It uses the standalone GMP Polka
+API, without APRON or OCaml, and is neither built nor installed by default.
+See README.polka for the pinned C-only dependency recipe, error handling,
+workspace limits, and the exact timing boundary. Configure with
+
+  --with-polka=/path/to/standalone-polka
+
+or use `--with-polka' and POLKA_CPPFLAGS/POLKA_LIBS for custom search paths.
+An explicitly requested unusable library is an error. Configure runs a
+small conversion to verify the GMP numeric ABI; cross-compiling this native
+comparison tool is therefore unsupported. `--without-polka' skips all its
+detection, builds and tests. It adds no dependency to libppl or installed
+programs and can be selected independently of PolyLib.
 
 Disabling these programs will shorten the compilation time by a few
 seconds, and the time spent in `make check' by a dozen of minutes.

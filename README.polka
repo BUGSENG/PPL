@@ -1,0 +1,90 @@
+Standalone Polka development comparison
+=====================================
+
+polka_lcdd is an optional development tool for comparing the relative
+efficiency of PPL's closed rational H/V conversions. It is single-threaded,
+disabled by default, and not installed. libppl and ordinary PPL programs do
+not acquire a Polka, APRON or OCaml dependency.
+
+The tested source is the standalone Polka core distributed in Lutin 2.71.15:
+  https://www-verimag.imag.fr/DIST-TOOLS/SYNCHRONE/pool/lutin.v2.71.15.tgz
+  SHA256 479aa7d8a10735afaaf9a7b5794bd2df4047f5829c32a6e0388591d7a7debe4d
+The OPAM package metadata is:
+  https://opam.ocaml.org/packages/polka/polka.2.71.15/
+
+This identifies the packaging version, not a newly released numerical core.
+The historical standalone NewPolka 2.1.0c documentation describes this API
+family, but that release archive has not been validated here. APRON's modern
+NewPolka interface is a different API and is not used by this tool.
+
+Building the external dependency
+-------------------------------
+
+Download the pinned archive separately, then run from the PPL source tree:
+
+  sh devtools/build-standalone-polka \
+    /path/to/lutin.v2.71.15.tgz /new/private/build-directory \
+    /private/polka-prefix /path/to/gmp-prefix
+
+The helper verifies the archive hash, applies its sibling source patch and
+compiles only the eight C/GMP numerical modules. It does not fetch sources
+or build Lutin, OCaml bindings, APRON or MPFR. It requires a C compiler,
+archiver, tar, patch and a SHA256 utility. CC, CFLAGS, CPPFLAGS and AR may be
+selected explicitly. The default CFLAGS are -O2 -g -std=c18, with assertions
+enabled. Use matching architecture and ABI flags for the dependency and PPL.
+The upstream Lutin license is retained in the private prefix.
+
+Configure PPL with --with-polka=/private/polka-prefix and build normally.
+--with-polka alone searches the compiler's usual paths. POLKA_CPPFLAGS and
+POLKA_LIBS override the defaults, for example for a different library
+directory. A native configure conversion verifies that polka_integer is 3
+(the GMP variant) and that the required API works. Fixed-width numerical
+variants are unsuitable for this adapter. The C header's enum Boolean type
+is retained under renamed identifiers; substituting C++ bool would change
+the ABI. All optional detection and tests are skipped by --without-polka.
+
+Conversions, failures and limits
+-------------------------------
+
+Both directions use exact GMP arithmetic and non-strict rational polyhedra.
+The input format is the same H/V format as ppl_lcdd. Explicit row counts
+are required; ***** counts are rejected. Empty H input means universe;
+empty V input means empty. Nonempty ray/line-only V input includes the
+origin. Ray/line markers are zero; point markers are one, independently of
+their common rational denominator. Empty H output uses a contradiction.
+
+The legacy core uses fixed conversion workspaces. The normal executable
+retains the historical 25,000-row capacity; it is not an unbounded solver.
+Counts and workspace dimensions are checked before entering the library.
+If intermediate conversion fills the table, the supplied dependency patch
+writes 'Polka: Chernikova: out of table space' to stderr and exits with
+failure. It removes the OCaml exception hook and its stdout diagnostic.
+It does not alter successful conversion arithmetic or offer recovery from
+the partially changed global workspace. This process-level policy is for
+the standalone development executable, not a reusable exception API.
+
+make check runs handwritten conversion, malformed-input, output and timing
+controls. A separate check-only executable uses seven workspace rows to
+trigger the genuine Chernikova exhaustion branch on a cube; the normal
+executable converts that cube successfully. Neither executable is installed.
+
+Timing comparisons
+------------------
+
+Use -t to print one user-CPU conversion time on stderr. Input parsing,
+rational denominator clearing, matrix assembly, library initialization,
+output serialization and cleanup are outside the clock. Raw H constraints
+(including homogeneous positivity) or V generators are attached lazily.
+The timed poly_minimize call includes sorting, the dual conversion and
+representation minimization; input is not pre-sorted through a hidden
+universe/constraint merge. This corresponds to ppl_lcdd's timed request
+for its minimized dual representation. It is a conversion comparison,
+not an end-to-end input/output benchmark or a common algorithm primitive.
+
+Use the same compiler, optimization, assertion policy, architecture and GMP
+installation. Record workspace failures and timeouts rather than treating
+them as timings. The existing timer rounds to hundredths of a second, so
+zero times on tiny examples do not support speed ratios. Use inputs long
+enough to measure, alternate execution order and report repeated timings
+and their dispersion. Different representations and preprocessing costs
+remain relevant when interpreting relative efficiency.

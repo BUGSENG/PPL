@@ -247,6 +247,7 @@ endif !ASSERTIONS_ENABLED
 LEGACY_TEST_DRIVER_SOURCE = gnu_pl_check.pl
 LEGACY_TEST_DRIVER = gnu_pl_check_selected.pl
 include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
+include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 
 check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
 
@@ -315,4 +316,3 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory
 # makefile.
 $(nodist_EXTRA_libppl_gprolog_la_SOURCES):
-../tests/ppl_prolog_generated_test_main.pl:

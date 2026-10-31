@@ -1176,10 +1176,10 @@ doxygen-source/interfaces/OCaml/ppl_ocaml_common_defs.hh \
 doxygen-source/interfaces/OCaml/ppl_ocaml_common_inlines.hh
 
 OCAMLDOC_HTML_OPTIONS = \
--I @mlgmp_dir@ -I $(top_builddir)/interfaces/OCaml -html
+-I "@zarith_dir@" -I $(top_builddir)/interfaces/OCaml -html
 
 OCAMLDOC_LATEX_OPTIONS = \
--I @mlgmp_dir@ -I $(top_builddir)/interfaces/OCaml \
+-I "@zarith_dir@" -I $(top_builddir)/interfaces/OCaml \
 -latex -noheader -notrailer -notoc
 
 user-ocaml-interface.latex-dir: \

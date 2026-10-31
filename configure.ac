@@ -850,7 +850,7 @@ AC_CHECK_SIZEOF([int*])
 AC_CHECK_SIZEOF([fp], [], [typedef int *(*fp)();])
 
 # Optional tools used by installed-metadata and documentation checks.
-AC_ARG_VAR([PKG_CONFIG], [pkg-config executable for consumer checks])
+AC_ARG_VAR([PKG_CONFIG], [pkg-config executable for optional dependencies and consumer checks])
 AC_PATH_PROG([PKG_CONFIG], [pkg-config], [no])
 AC_ARG_VAR([PYTHON3], [Python 3 executable for maintenance checks])
 AC_PATH_PROG([PYTHON3], [python3], [no])
@@ -1035,6 +1035,135 @@ esac
 build_ppl_lcdd=$enableval
 AM_CONDITIONAL(BUILD_PPL_LCDD, test x"$build_ppl_lcdd" = xyes)
 
+# The comparison driver is a developer tool, not a dependency of libppl.
+AC_ARG_VAR([POLYLIB_CPPFLAGS], [preprocessor flags for the optional GMP PolyLib driver])
+AC_ARG_VAR([POLYLIB_LIBS], [linker flags for the optional GMP PolyLib driver])
+AC_ARG_WITH([polylib],
+  AS_HELP_STRING([--with-polylib@<:@=PREFIX@:>@],
+                 [build the optional GMP PolyLib comparison driver (default=no)]),
+  [], [with_polylib=no])
+build_polylib_lcdd=no
+AS_IF([test x"$with_polylib" != xno], [
+  AS_IF([test x"$build_ppl_lcdd" != xyes],
+    [AC_MSG_ERROR([--with-polylib requires the ppl_lcdd demo; remove --disable-ppl_lcdd])])
+  AS_IF([test -z "$with_polylib"],
+    [AC_MSG_ERROR([--with-polylib needs yes, no, or an installation prefix])])
+  AS_IF([test x"$with_polylib" = xyes], [
+    AS_IF([test x"$PKG_CONFIG" != xno && "$PKG_CONFIG" --exists polylibgmp], [
+      AS_IF([test -z "$POLYLIB_CPPFLAGS"],
+        [POLYLIB_CPPFLAGS=`"$PKG_CONFIG" --cflags polylibgmp`])
+      AS_IF([test -z "$POLYLIB_LIBS"],
+        [POLYLIB_LIBS=`"$PKG_CONFIG" --libs polylibgmp`])
+    ])
+  ], [
+    AS_IF([test -z "$POLYLIB_CPPFLAGS"],
+      [POLYLIB_CPPFLAGS="-I$with_polylib/include"])
+    AS_IF([test -z "$POLYLIB_LIBS"],
+      [POLYLIB_LIBS="-L$with_polylib/lib -lpolylibgmp"])
+  ])
+  AS_IF([test -z "$POLYLIB_LIBS"], [POLYLIB_LIBS=-lpolylibgmp])
+  polylib_save_CPPFLAGS=$CPPFLAGS
+  polylib_save_LIBS=$LIBS
+  CPPFLAGS="$CPPFLAGS $extra_includes $POLYLIB_CPPFLAGS"
+  LIBS="$POLYLIB_LIBS $extra_libraries $LIBS"
+  AC_MSG_CHECKING([whether the GMP PolyLib comparison driver can be linked])
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#include <gmp.h>
+extern "C" {
+#include <polylib/polylibgmp.h>
+}
+]], [[
+  Matrix* constraints = Matrix_Alloc(1, 3);
+  value_set_si(constraints->p[0][0], 1);
+  value_set_si(constraints->p[0][1], 1);
+  value_set_si(constraints->p[0][2], -1);
+  Polyhedron* polyhedron = Constraints2Polyhedron(constraints, 0);
+  Matrix* rays = Polyhedron2Rays(polyhedron);
+  Matrix_Free(rays);
+  Polyhedron_Free(polyhedron);
+  Matrix_Free(constraints);
+]])], [build_polylib_lcdd=yes], [build_polylib_lcdd=no])
+  CPPFLAGS=$polylib_save_CPPFLAGS
+  LIBS=$polylib_save_LIBS
+  AC_MSG_RESULT([$build_polylib_lcdd])
+  AS_IF([test x"$build_polylib_lcdd" != xyes],
+    [AC_MSG_ERROR([GMP PolyLib was requested but its headers or library are unusable; set POLYLIB_CPPFLAGS and POLYLIB_LIBS, or use --without-polylib])])
+])
+AC_SUBST([POLYLIB_CPPFLAGS])
+AC_SUBST([POLYLIB_LIBS])
+AM_CONDITIONAL([BUILD_POLYLIB_LCDD], [test x"$build_polylib_lcdd" = xyes])
+
+# Standalone Polka is used only for native developer comparisons.
+AC_ARG_VAR([POLKA_CPPFLAGS], [preprocessor flags for the optional standalone GMP Polka driver])
+AC_ARG_VAR([POLKA_LIBS], [linker flags for the optional standalone GMP Polka driver])
+AC_ARG_WITH([polka],
+  AS_HELP_STRING([--with-polka@<:@=PREFIX@:>@],
+                 [build the standalone GMP Polka developer comparison (default=no)]),
+  [], [with_polka=no])
+build_polka_lcdd=no
+AS_IF([test x"$with_polka" != xno], [
+  AS_IF([test x"$build_ppl_lcdd" != xyes],
+    [AC_MSG_ERROR([--with-polka requires the ppl_lcdd demo; remove --disable-ppl_lcdd])])
+  AS_IF([test -z "$with_polka"],
+    [AC_MSG_ERROR([--with-polka needs yes, no, or an installation prefix])])
+  AS_IF([test x"$cross_compiling" = xyes],
+    [AC_MSG_ERROR([the optional Polka comparison requires a native build to verify its numeric ABI])])
+  AS_IF([test x"$with_polka" != xyes], [
+    AS_IF([test -z "$POLKA_CPPFLAGS"], [POLKA_CPPFLAGS="-I$with_polka/include"])
+    AS_IF([test -z "$POLKA_LIBS"], [POLKA_LIBS="-L$with_polka/lib -lpolkag"])
+  ])
+  AS_IF([test -z "$POLKA_LIBS"], [POLKA_LIBS=-lpolkag])
+  polka_save_CPPFLAGS=$CPPFLAGS
+  polka_save_LIBS=$LIBS
+  CPPFLAGS="$CPPFLAGS $extra_includes $POLKA_CPPFLAGS"
+  LIBS="$POLKA_LIBS $extra_libraries $LIBS"
+  AC_MSG_CHECKING([whether standalone Polka provides the usable GMP conversion ABI])
+  AC_RUN_IFELSE([AC_LANG_SOURCE([[
+#include <gmp.h>
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+#include <cassert>
+extern "C" {
+#define bool polka_bool
+#define true polka_true
+#define false polka_false
+#define POLKA_NUM 3
+#include <polka/poly.h>
+#undef POLKA_NUM
+#undef false
+#undef true
+#undef bool
+}
+int main() {
+  if (polka_integer != 3 || sizeof(polka_bool) != sizeof(int)) return 1;
+  polka_initialize(polka_false, 1, 32);
+  matrix_t* m = matrix_alloc(2, 3, polka_false);
+  pkint_set_si(m->p[0][0], 1);
+  pkint_set_si(m->p[0][1], -1);
+  pkint_set_si(m->p[0][2], 1);
+  pkint_set_si(m->p[1][0], 1);
+  pkint_set_si(m->p[1][1], 1);
+  pkint_set_si(m->p[1][2], 0);
+  poly_t* p = poly_of_constraints(m);
+  poly_minimize(p);
+  const matrix_t* f = poly_frames(p);
+  const bool ok = f && f->nbrows == 2 && f->nbcolumns == 3;
+  poly_free(p);
+  polka_finalize();
+  return ok ? 0 : 1;
+}
+]])], [build_polka_lcdd=yes], [build_polka_lcdd=no], [build_polka_lcdd=no])
+  CPPFLAGS=$polka_save_CPPFLAGS
+  LIBS=$polka_save_LIBS
+  AC_MSG_RESULT([$build_polka_lcdd])
+  AS_IF([test x"$build_polka_lcdd" != xyes],
+    [AC_MSG_ERROR([Standalone GMP Polka was requested but its headers, library or numeric ABI are unusable; see README.polka and POLKA_CPPFLAGS/POLKA_LIBS, or use --without-polka])])
+])
+AC_SUBST([POLKA_CPPFLAGS])
+AC_SUBST([POLKA_LIBS])
+AM_CONDITIONAL([BUILD_POLKA_LCDD], [test x"$build_polka_lcdd" = xyes])
+
 enableval=yes
 AC_MSG_CHECKING([whether to build the ppl_lpsol program])
 AC_ARG_ENABLE(ppl_lpsol,
@@ -1070,6 +1199,70 @@ no)
 esac
 build_ppl_pips=$enableval
 AM_CONDITIONAL(BUILD_PPL_PIPS, test x"$build_ppl_pips" = xyes)
+
+# Exact PIP checking is optional and does not change libppl's dependencies.
+AC_ARG_VAR([ISL_CPPFLAGS], [preprocessor flags for optional ppl_pips semantic checking])
+AC_ARG_VAR([ISL_LIBS], [linker flags for optional ppl_pips semantic checking])
+AC_ARG_WITH([isl],
+  AS_HELP_STRING([--with-isl@<:@=PREFIX@:>@],
+                 [enable exact ppl_pips checking with ISL (default=no)]),
+  [], [with_isl=no])
+ppl_pips_isl=no
+AS_IF([test x"$with_isl" != xno], [
+  AS_IF([test x"$build_ppl_pips" != xyes],
+    [AC_MSG_ERROR([--with-isl requires the ppl_pips demo; remove --disable-ppl_pips])])
+  AS_IF([test -z "$with_isl"],
+    [AC_MSG_ERROR([--with-isl needs yes, no, or an installation prefix])])
+  AS_IF([test x"$with_isl" = xyes], [
+    AS_IF([test x"$PKG_CONFIG" != xno && "$PKG_CONFIG" --exists isl], [
+      AS_IF([test -z "$ISL_CPPFLAGS"],
+        [ISL_CPPFLAGS=`"$PKG_CONFIG" --cflags isl`])
+      AS_IF([test -z "$ISL_LIBS"],
+        [ISL_LIBS=`"$PKG_CONFIG" --libs isl`])
+    ])
+  ], [
+    AS_IF([test -z "$ISL_CPPFLAGS"], [
+      AS_IF([test ! -r "$with_isl/include/isl/ctx.h"],
+        [AC_MSG_ERROR([the requested ISL prefix has no include/isl/ctx.h])])
+      ISL_CPPFLAGS="-I$with_isl/include"
+    ])
+    AS_IF([test -z "$ISL_LIBS"],
+      [ISL_LIBS="-L$with_isl/lib -lisl"])
+  ])
+  AS_IF([test -z "$ISL_LIBS"], [ISL_LIBS=-lisl])
+  isl_save_CPPFLAGS=$CPPFLAGS
+  isl_save_LIBS=$LIBS
+  CPPFLAGS="$CPPFLAGS $extra_includes $ISL_CPPFLAGS"
+  LIBS="$ISL_LIBS $extra_libraries $LIBS"
+  AC_LANG_PUSH([C++])
+  AC_MSG_CHECKING([whether ISL supports exact PIP checking])
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#include <isl/ctx.h>
+#include <isl/options.h>
+#include <isl/set.h>
+]], [[
+  isl_ctx* context = isl_ctx_alloc();
+  isl_options_set_on_error(context, ISL_ON_ERROR_CONTINUE);
+  isl_ctx_set_max_operations(context, 0);
+  isl_set* input = isl_set_read_from_str(context,
+    "[p] -> { [x] : p >= 0 and x >= p }");
+  isl_set* optimum = isl_set_lexmin(input);
+  isl_bool equal = isl_set_is_equal(optimum, optimum);
+  isl_set_free(optimum);
+  isl_ctx_free(context);
+  return equal != isl_bool_true;
+]])], [ppl_pips_isl=yes], [ppl_pips_isl=no])
+  AC_MSG_RESULT([$ppl_pips_isl])
+  AC_LANG_POP([C++])
+  CPPFLAGS=$isl_save_CPPFLAGS
+  LIBS=$isl_save_LIBS
+  AS_IF([test x"$ppl_pips_isl" != xyes],
+    [AC_MSG_ERROR([ISL was requested but its headers, library or exact PIP API are unusable; set ISL_CPPFLAGS and ISL_LIBS, or use --without-isl])])
+])
+AC_SUBST([ISL_CPPFLAGS])
+AC_SUBST([ISL_LIBS])
+AC_SUBST([ppl_pips_isl])
+AM_CONDITIONAL([HAVE_PPL_PIPS_ISL], [test x"$ppl_pips_isl" = xyes])
 
 enableval=yes
 AC_MSG_CHECKING([whether to build the PPL documentation])
@@ -1255,82 +1448,133 @@ fi
 AM_CONDITIONAL(BUILD_JAVA_INTERFACE, test x$build_java_interface = xyes)
 
 
-# Allow to specify the ML GMP installation directory.
-AC_ARG_WITH(mlgmp,
-  AS_HELP_STRING([--with-mlgmp=DIR],
-                 [use the ML GMP package installed in DIR]),
-  mlgmp_dir=$with_mlgmp,
-  mlgmp_dir=+gmp)
-
-AC_ARG_WITH(mpfr-lib,
-  AS_HELP_STRING([--with-mpfr-lib=DIR],
-                 [search for the OCaml/MLGMP MPFR library in DIR]),
+# Zarith supplies the OCaml integer representation and its public C bridge.
+AC_ARG_WITH(
+  [zarith],
+  [AS_HELP_STRING([--with-zarith=DIR], [use Zarith installed in DIR])],
   [case "$withval" in
-     yes | no) AC_MSG_ERROR([--with-mpfr-lib requires a directory]);;
-     *) OCAML_MPFR_LIBS="-L$withval";;
-   esac])
-
-# Checks for OCaml.
-if test x${ocaml_interface_enabled} = xyes
-then
-  # Detect which tools of the OCaml toolchain are available.
+     yes | no) AC_MSG_ERROR([--with-zarith requires a directory]);;
+     *) zarith_dir=$withval;;
+   esac],
+  [zarith_dir=])
+AC_ARG_WITH([ocaml-libdir],
+  [AS_HELP_STRING([--with-ocaml-libdir=DIR],
+                  [install OCaml packages under DIR (default: LIBDIR/ocaml)])],
+  [case "$withval" in
+     yes | no) AC_MSG_ERROR([--with-ocaml-libdir requires a directory]);;
+     *) ocaml_libdir=$withval;;
+   esac],
+  [ocaml_libdir='${libdir}/ocaml'])
+AC_SUBST([ocaml_libdir])
+ocamlc_zarith=no
+ocamlopt_zarith=no
+ocaml_shared=no
+ocaml_native_plugin=no
+OCAML_EXT_DLL=
+OCAML_PIC_FLAGS=
+if test x${ocaml_interface_enabled} = xyes; then
   AC_PROG_OCAML
-  if test x"$OCAMLC" != xno
-  then
-    # Check for the bytecode version of ML GMP.
-    AC_MSG_CHECKING([for ML GMP bytecode module gmp.cma])
-    if ( test ${mlgmp_dir} = +gmp && test -f ${OCAMLLIB}/gmp/gmp.cma ) \
-      || test -f ${mlgmp_dir}/gmp.cma;
-    then
-      AC_MSG_RESULT(yes)
-      ocamlc_gmp="yes"
-    else
-      AC_MSG_RESULT(no)
-      ocamlc_gmp="no"
-    fi
-    if test x"$OCAMLOPT" != xno
-    then
-      ocamlopt_root=`${OCAMLOPT} -where`
-      # Check for the native version of ML GMP.
-      AC_MSG_CHECKING([for ML GMP native module gmp.cmxa])
-      if ( test ${mlgmp_dir} = +gmp && test -f ${ocamlopt_root}/gmp/gmp.cmxa ) \
-        || test -f ${mlgmp_dir}/gmp.cmxa;
-      then
-        AC_MSG_RESULT(yes)
-        ocamlopt_gmp="yes"
-      else
-        AC_MSG_RESULT(no)
-        ocamlopt_gmp="no"
+  AC_PATH_TOOL([OCAMLFIND], [ocamlfind], [no])
+  AC_PATH_TOOL([OCAMLMKLIB], [ocamlmklib], [no])
+  AC_PATH_TOOL([OCAML], [ocaml], [no])
+  if test "x$OCAMLC" != xno; then
+    if test -z "$zarith_dir"; then
+      if test "x$OCAMLFIND" != xno; then
+        zarith_dir=`"$OCAMLFIND" query zarith 2>/dev/null` || zarith_dir=
+      fi
+      if test -z "$zarith_dir" && test -d "$OCAMLLIB/zarith"; then
+        zarith_dir=$OCAMLLIB/zarith
       fi
     fi
+    AC_MSG_CHECKING([for Zarith compatible with the selected OCaml compiler])
+    cat >conftest.ml <<'PPL_OCAML_EOF'
+let _ = Z.add (Z.of_int 1) (Z.of_string "123456789012345678901234567890")
+PPL_OCAML_EOF
+    if test -f "$zarith_dir/zarith.cma" \
+       && test -f "$zarith_dir/zarith.h" \
+       && "$OCAMLC" -I "$zarith_dir" -c conftest.ml >&AS_MESSAGE_LOG_FD 2>&1; then
+      ocamlc_zarith=yes
+      if test "x$OCAMLOPT" != xno && test -f "$zarith_dir/zarith.cmxa" \
+         && "$OCAMLOPT" -I "$zarith_dir" -c conftest.ml >&AS_MESSAGE_LOG_FD 2>&1; then
+        ocamlopt_zarith=yes
+      fi
+      cat >conftest-zarith.cc <<'PPL_ZARITH_EOF'
+#include <gmp.h>
+#include <zarith.h>
+int main() {
+  value (*from_mpz)(mpz_t) = &ml_z_from_mpz;
+  void (*to_mpz)(mpz_t, value) = &ml_z_mpz_set_z;
+  (void) from_mpz;
+  (void) to_mpz;
+  return 0;
+}
+PPL_ZARITH_EOF
+      if $CXX $CPPFLAGS $CXXFLAGS $extra_includes \
+         -I"$OCAMLLIB" -I"$zarith_dir" -c conftest-zarith.cc \
+         -o conftest-zarith.$ac_objext >&AS_MESSAGE_LOG_FD 2>&1; then :
+      else ocamlc_zarith=no; ocamlopt_zarith=no
+      fi
+      rm -f conftest-zarith.cc conftest-zarith.$ac_objext
+      AC_MSG_RESULT([$ocamlc_zarith])
+    else
+      AC_MSG_RESULT([no])
+    fi
+    rm -f conftest.ml conftest.cmi conftest.cmo conftest.cmx conftest.o
+  fi
+  if test x$ocamlc_zarith = xyes && test "x$OCAMLMKLIB" != xno \
+     && test "x`"$OCAMLMKLIB" -vnum`" = "x$OCAMLVERSION"; then
+    build_ocaml_interface=yes
+    OCAML_EXT_DLL=`"$OCAMLC" -config-var ext_dll`
+    if test x$enable_shared = xyes \
+       && test "x`"$OCAMLC" -config-var supports_shared_libraries`" = xtrue; then
+      ocaml_shared=yes
+      OCAML_PIC_FLAGS=$lt_prog_compiler_pic_CXX
+      if test x$ocamlopt_zarith = xyes; then
+        echo 'let version = 1' >conftest.ml
+        if "$OCAMLOPT" -shared -o conftest.cmxs conftest.ml >&AS_MESSAGE_LOG_FD 2>&1; then
+          ocaml_native_plugin=yes
+        fi
+        rm -f conftest.ml conftest.cmi conftest.cmx conftest.o conftest.cmxs
+      fi
+    fi
+  else
+    ocamlc_zarith=no
+    ocamlopt_zarith=no
+    case "${enable_interfaces-not_specified}" in
+      not_specified | all)
+        AC_MSG_WARN([disabling the OCaml interface: compatible OCaml, ocamlmklib and Zarith are required; use --with-zarith=DIR]);;
+      *) AC_MSG_ERROR([the requested OCaml interface requires compatible OCaml, ocamlmklib and Zarith; use --with-zarith=DIR]);;
+    esac
   fi
 fi
-AM_CONDITIONAL(HAVE_OCAMLC, test x$ocamlc_gmp = xyes)
-AM_CONDITIONAL(HAVE_OCAMLOPT, test x$ocamlopt_gmp = xyes)
-
-if test x${ocaml_interface_enabled} = xyes \
-&& (test x$ocamlc_gmp = xyes || test x$ocamlopt_gmp = xyes)
-then
-  AC_LANG_PUSH([C])
-  ppl_save_LIBS="$LIBS"
-  LIBS="$OCAML_MPFR_LIBS -lmpfr $gmp_library_options $LIBS"
-  AC_MSG_CHECKING([for the OCaml/MLGMP MPFR library])
-  AC_LINK_IFELSE([AC_LANG_PROGRAM(
-    [[const char* mpfr_get_version(void);]],
-    [[return mpfr_get_version() == 0;]])],
-    [AC_MSG_RESULT(yes)
-     build_ocaml_interface=yes],
-    [AC_MSG_RESULT(no)
-     case "${enable_interfaces-not_specified}" in
-       not_specified | all)
-         AC_MSG_WARN([disabling the OCaml interface: cannot link MPFR; use --with-mpfr-lib=DIR]);;
-       *) AC_MSG_ERROR([the requested OCaml interface requires MPFR; use --with-mpfr-lib=DIR]);;
-     esac])
-  LIBS="$ppl_save_LIBS"
-  AC_LANG_POP([C])
+AC_SUBST([zarith_dir])
+AC_SUBST([OCAML_EXT_DLL])
+AC_SUBST([OCAML_PIC_FLAGS])
+OCAML_META_BYTE_PLUGIN=
+OCAML_META_NATIVE_ARCHIVE=
+OCAML_META_NATIVE_PLUGIN=
+if test x$ocaml_shared = xyes; then
+  OCAML_META_BYTE_PLUGIN='plugin(byte) = "ppl_ocaml.cma"'
 fi
-OCAML_MPFR_LIBS="$OCAML_MPFR_LIBS -lmpfr"
-AC_SUBST(OCAML_MPFR_LIBS)
+if test x$ocamlopt_zarith = xyes; then
+  OCAML_META_NATIVE_ARCHIVE='archive(native) = "ppl_ocaml.cmxa"'
+fi
+if test x$ocaml_native_plugin = xyes; then
+  OCAML_META_NATIVE_PLUGIN='plugin(native) = "ppl_ocaml.cmxs"'
+fi
+AC_SUBST([OCAML_META_BYTE_PLUGIN])
+AC_SUBST([OCAML_META_NATIVE_ARCHIVE])
+AC_SUBST([OCAML_META_NATIVE_PLUGIN])
+AM_CONDITIONAL(HAVE_OCAMLC, test x$ocamlc_zarith = xyes)
+AM_CONDITIONAL(HAVE_OCAMLOPT, test x$ocamlopt_zarith = xyes)
+AM_CONDITIONAL(OCAML_SHARED, test x$ocaml_shared = xyes)
+AM_CONDITIONAL(OCAML_NATIVE_PLUGIN, test x$ocaml_native_plugin = xyes)
+AM_CONDITIONAL(HAVE_OCAML_TOPLEVEL, test -n "$OCAML" && test "x$OCAML" != xno)
+case $host_os in
+  darwin*) ocaml_darwin=yes;;
+  *) ocaml_darwin=no;;
+esac
+AM_CONDITIONAL(OCAML_DARWIN, test x$ocaml_darwin = xyes)
 AM_CONDITIONAL(BUILD_OCAML_INTERFACE, test x$build_ocaml_interface = xyes)
 
 # Checks for Ciao Prolog.
@@ -1817,6 +2061,17 @@ AC_SUBST(SHREXT, [$shrext_cmds])
 AC_SUBST(extra_includes)
 # Discovery metadata needs private link dependencies without build flags.
 PPL_CHECK_CXX_RUNTIME_LIBS
+
+# ocamlmklib accepts ordinary library flags, not Libtool's .la inputs.
+OCAML_STUB_LIBS=
+for ppl_library in $extra_libraries $PPL_CXX_LIBS; do
+  case "$ppl_library" in
+    "$gmp_build_dir/libgmp.la") ppl_library="-L$gmp_build_dir/.libs -lgmpxx -lgmp";;
+    "$gmp_build_dir/libgmpxx.la") continue;;
+  esac
+  OCAML_STUB_LIBS="$OCAML_STUB_LIBS $ppl_library"
+done
+AC_SUBST([OCAML_STUB_LIBS])
 AC_SUBST([PPL_PC_PRIVATE_LIBS])
 AC_SUBST([PPL_PC_CXX_FLAGS])
 AC_SUBST([PPL_PC_C_FLAGS])
@@ -1896,7 +2151,6 @@ AC_SUBST(required_instantiations_java_cxx_objects)
 AC_SUBST(required_instantiations_ocaml_cxx_headers)
 AC_SUBST(required_instantiations_ocaml_cxx_sources)
 AC_SUBST(required_instantiations_ocaml_cxx_objects)
-AC_SUBST(mlgmp_dir)
 
 AC_CONFIG_FILES(Makefile
                 ppl.lsm
@@ -1944,6 +2198,7 @@ AC_CONFIG_FILES(Makefile
                 interfaces/Java/jni/Makefile
                 interfaces/Java/tests/Makefile
                 interfaces/Java/parma_polyhedra_library/Makefile
+                interfaces/OCaml/META
                 interfaces/OCaml/Makefile
                 interfaces/OCaml/tests/Makefile
                 interfaces/Prolog/Makefile

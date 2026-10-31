@@ -292,7 +292,6 @@ m4_popdef(`m4_current_interface')`'dnl
 %                                                                   %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 m4_replace_all_patterns($1, m4_add_build_class_code($1))`'dnl
-m4_replace_all_patterns($1, m4_add_comparison_class_code($1))`'dnl
 m4_replace_all_patterns($1, m4_add_wdn_exn_class_code($1))`'dnl
 m4_replace_all_patterns($1, m4_add_cleanup_class_code($1))`'dnl
 m4_replace_all_patterns($1, m4_add_out_class_code($1))`'dnl

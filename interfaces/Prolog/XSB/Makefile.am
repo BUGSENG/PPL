@@ -248,6 +248,7 @@ $(CLPQ_TESTS):
 LEGACY_TEST_DRIVER_SOURCE = xsb_pl_check.P
 LEGACY_TEST_DRIVER = xsb_pl_check_selected.P
 include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
+include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 
 check-local: pl_check_test ppl_prolog_generated_test integer_bounds_test $(LEGACY_POLYHEDRON_TESTS)
 
@@ -348,4 +349,3 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory
 # makefile.
 $(nodist_EXTRA_libppl_xsb_la_SOURCES):
-../tests/ppl_prolog_generated_test_main.pl:

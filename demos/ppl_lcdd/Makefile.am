@@ -58,6 +58,9 @@ TESTS = check_named_output check_stdin_output
 
 TESTS_ENVIRONMENT = \
 PPL_LCDD="$(abs_builddir)/ppl_lcdd$(EXEEXT)" \
+PPL_LCDD_POLYLIB="$(abs_builddir)/polylib_lcdd$(EXEEXT)" \
+PPL_LCDD_POLKA="$(abs_builddir)/polka_lcdd$(EXEEXT)" \
+PPL_LCDD_POLKA_LIMITS="$(abs_builddir)/polka_lcdd_limits$(EXEEXT)" \
 PPL_LCDD_MODE="$(PPL_LCDD_MODE)" \
 PPL_LCDD_SRCDIR="$(abs_srcdir)" \
 PPL_LCDD_TEXT_MD5SUM="$(TEXT_MD5SUM)" \
@@ -66,24 +69,47 @@ CONFIG_SHELL="$(SHELL)"
 dist_man_MANS = \
 ppl_lcdd.1
 
-polka_lcdd.o: $(srcdir)/ppl_lcdd.cc $(top_builddir)/utils/libppl_utils.a
-	$(CXXCOMPILE) -c -o $@ -DUSE_POLKA $(srcdir)/ppl_lcdd.cc
+noinst_PROGRAMS =
 
-polka_lcdd: polka_lcdd.o
-	$(CXXLINK) polka_lcdd.o \
-	    -lpolkag -lgmpxx -lgmp $(top_builddir)/utils/libppl_utils.a
+if BUILD_POLKA_LCDD
+
+noinst_PROGRAMS += polka_lcdd
+polka_lcdd_SOURCES = ppl_lcdd.cc
+polka_lcdd_CPPFLAGS = $(AM_CPPFLAGS) $(POLKA_CPPFLAGS) -DUSE_POLKA
+polka_lcdd_LDADD = \
+$(top_builddir)/utils/libppl_utils.a \
+$(POLKA_LIBS) \
+@extra_libraries@
+
+check_PROGRAMS = polka_lcdd_limits
+polka_lcdd_limits_SOURCES = ppl_lcdd.cc
+polka_lcdd_limits_CPPFLAGS = $(polka_lcdd_CPPFLAGS) -DPPL_POLKA_MAX_ROWS=7
+polka_lcdd_limits_LDADD = $(polka_lcdd_LDADD)
+
+TESTS += check_polka_backend
+
+endif BUILD_POLKA_LCDD
 
 
-polylib_lcdd.o:	$(srcdir)/ppl_lcdd.cc
-	$(CXXCOMPILE) -c -o $@ -DUSE_POLYLIB $(srcdir)/ppl_lcdd.cc
+if BUILD_POLYLIB_LCDD
 
-polylib_lcdd: polylib_lcdd.o $(top_builddir)/utils/libppl_utils.a
-	$(CXXLINK) polylib_lcdd.o \
-	    -lpolylibgmp -lgmpxx -lgmp $(top_builddir)/utils/libppl_utils.a
+noinst_PROGRAMS += polylib_lcdd
+polylib_lcdd_SOURCES = ppl_lcdd.cc
+polylib_lcdd_CPPFLAGS = $(AM_CPPFLAGS) $(POLYLIB_CPPFLAGS) -DUSE_POLYLIB
+polylib_lcdd_LDADD = \
+$(top_builddir)/utils/libppl_utils.a \
+$(POLYLIB_LIBS) \
+@extra_libraries@
+
+TESTS += check_polylib_backend
+
+endif BUILD_POLYLIB_LCDD
 
 EXTRA_DIST = \
 check_named_output \
 check_stdin_output \
+check_polylib_backend \
+check_polka_backend \
 check_examples \
 check_examples_harness \
 expected_mpz \

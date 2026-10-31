@@ -34,8 +34,8 @@ let expect_invalid name f =
   try f (); failwith (name ^ ": expected Invalid_argument")
   with Invalid_argument _ -> ()
 
-let zero = Coefficient (Gmp.Z.of_int 0)
-let one = Coefficient (Gmp.Z.of_int 1)
+let zero = Coefficient (Z.of_int 0)
+let one = Coefficient (Z.of_int 1)
 let x = Variable 0
 let contradiction = [Greater_Or_Equal (x, one); Less_Or_Equal (x, zero)]
 

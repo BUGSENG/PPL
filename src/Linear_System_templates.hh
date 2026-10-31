@@ -292,11 +292,19 @@ Linear_System<Row>::insert_pending(Row& r, Recycle_Input) {
   PPL_ASSERT(OK());
 }
 
+/*! Copies the entry row sequence without changing its source or processed prefix.
+    @satisfies PPL-SPEC-000411
+*/
 template <typename Row>
 void
 Linear_System<Row>::insert_pending(const Linear_System& r) {
-  Linear_System tmp(r, representation(), With_Pending());
-  insert_pending(tmp, Recycle_Input());
+  PPL_ASSERT(space_dimension() == r.space_dimension());
+  const dimension_type original_rows = r.num_rows();
+  for (dimension_type i = 0; i < original_rows; ++i) {
+    Row copy(r.rows[i], space_dimension(), representation());
+    insert_pending(copy, Recycle_Input());
+  }
+  PPL_ASSERT(OK());
 }
 
 template <typename Row>
@@ -317,11 +325,27 @@ Linear_System<Row>::insert_pending(Linear_System& r, Recycle_Input) {
   PPL_ASSERT(x.OK());
 }
 
+/*! Copies and integrates source rows with a conservative ordering certificate.
+    @satisfies PPL-SPEC-000411
+*/
 template <typename Row>
 void
 Linear_System<Row>::insert(const Linear_System& y) {
-  Linear_System tmp(y, representation(), With_Pending());
-  insert(tmp, Recycle_Input());
+  PPL_ASSERT(num_pending_rows() == 0);
+  if (y.has_no_rows()) {
+    return;
+  }
+  PPL_ASSERT(space_dimension() == y.space_dimension());
+  if (is_sorted()) {
+    if (!y.is_sorted() || y.num_pending_rows() > 0) {
+      sorted = false;
+    } else if (num_rows() > 0) {
+      sorted = compare(rows.back(), y.rows[0]) <= 0;
+    }
+  }
+  insert_pending(y);
+  unset_pending_rows();
+  PPL_ASSERT(OK());
 }
 
 template <typename Row>

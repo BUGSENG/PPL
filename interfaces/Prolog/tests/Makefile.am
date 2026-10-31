@@ -36,6 +36,7 @@ CLPQ_TESTS = $(CLPQ_TESTS_NONSTRICT) $(CLPQ_TESTS_STRICT)
 EXTRA_DIST = \
 check_test_bodies.awk check_test_bodies_test \
 select_test_driver.awk check_test_driver_selector legacy_test_driver.am \
+generated_test_driver.am \
 expected_pchk_common expected_pchk_common_int8 \
 clpq.pl script_clpq \
 clpq2.pl script_clpq2 script_clpq2_int8 \
@@ -56,7 +57,7 @@ expected_clpq_int32_a expected_clpq2_int32_a expected_pchk_int32_a \
 expected_clpq_int64_a expected_clpq2_int64_a expected_pchk_int64_a \
 expected_pgt
 
-check-local: ppl_prolog_generated_test.stamp pl_check_selected.pl check-generated-test-bodies check-legacy-test-selector
+check-local: ensure-generated-tests pl_check_selected.pl check-generated-test-bodies check-legacy-test-selector
 
 .PHONY: check-generated-test-bodies check-legacy-test-selector
 check-generated-test-bodies:
@@ -80,18 +81,44 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ../ppl_interface_generator_prolog_procedure_generators.m4 \
 ppl_interface_generator_prolog_generated_test_pl.m4 \
 ppl_interface_generator_prolog_generated_test_pl_code.m4 \
+ppl_prolog_generated_test_common.pl \
 check_test_bodies.awk
 
+generated_test_sources = \
+ppl_prolog_generated_test_main.pl \
+@required_instantiations_prolog_generated_test_sources@
+
+.PHONY: ensure-generated-tests
+ensure-generated-tests:
+	@set -e; for generated in $(generated_test_sources); do \
+	  if test ! -f "$$generated"; then \
+	    rm -f ppl_prolog_generated_test.stamp; break; \
+	  fi; \
+	done
+	$(MAKE) $(AM_MAKEFLAGS) ppl_prolog_generated_test.stamp
+
+# Concurrent backend checks may regenerate the same sources. Prepare and check
+# each complete result privately, then publish whole files and finally the stamp.
 ppl_prolog_generated_test.stamp: $(interface_generator_dependencies)
+	@set -e; test_tmpdir=`mktemp -d ppl-prolog-tests.XXXXXX`; \
+	trap 'rm -rf "$$test_tmpdir"' 0; trap 'exit 1' 1 2 15; \
 	$(M4) --prefix-builtin -I../.. \
-		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
-		$(srcdir)/ppl_interface_generator_prolog_generated_test_pl.m4 \
-			> ppl_prolog_generated_test_blob
-	$(AWK) -f $(srcdir)/check_test_bodies.awk ppl_prolog_generated_test_blob >&2
-	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_prolog_generated_test_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./ppl_prolog_generated_test_blob
-	rm -f ppl_prolog_generated_test_blob
-	echo timestamp >$@
+	  -I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
+	  $(srcdir)/ppl_interface_generator_prolog_generated_test_pl.m4 \
+	  > "$$test_tmpdir/blob"; \
+	$(AWK) -f $(srcdir)/check_test_bodies.awk "$$test_tmpdir/blob" >&2; \
+	(cd "$$test_tmpdir" && \
+	  "$(abs_top_srcdir)/utils/cm_cleaner.sh" ./blob && \
+	  "$(abs_top_srcdir)/utils/cm_splitter.sh" ./blob); \
+	for generated in $(generated_test_sources); do \
+	  test -f "$$test_tmpdir/$$generated" || { \
+	    echo "Missing generated Prolog source: $$generated" >&2; exit 1; }; \
+	done; \
+	for generated in $(generated_test_sources); do \
+	  mv -f "$$test_tmpdir/$$generated" "$$generated"; \
+	done; \
+	echo timestamp > "$$test_tmpdir/stamp"; \
+	mv -f "$$test_tmpdir/stamp" $@
 
 CLEANFILES = \
 pl_check_selected.pl pl_check_selected.pl.tmp \

@@ -364,6 +364,94 @@ reject_inequality_with_matching_grid_dimension() {
   return false;
 }
 
+
+/*! @verifies PPL-SPEC-001277
+    @verifies PPL-SPEC-001278 */
+bool
+equality_insertions_preserve_scaled_rational_intersections() {
+  const Variable x(0), y(1), z(2);
+  for (dimension_type n : {3, 6}) {
+    for (auto target : {DENSE, SPARSE}) {
+      for (auto source : {DENSE, SPARSE}) {
+        for (unsigned history = 0; history != 3; ++history) {
+          for (unsigned form = 0; form != 3; ++form) {
+            Congruence_System initial(n, target);
+            initial.insert((2*x == 1) / 0);
+            Grid value(initial, Recycle_Input());
+            if (history == 1) {
+              value.add_grid_generator(grid_point(x, 2));
+            } else if (history == 2) {
+              value.minimized_congruences();
+            }
+            Constraint_System input(source);
+            input.insert(-4*y + 2*x == -2);
+            input.insert(2*z + y == 2);
+            std::ostringstream before;
+            input.ascii_dump(before);
+            if (form == 0) {
+              for (const auto& row : input) {
+                value.add_constraint(row);
+              }
+            } else if (form == 1) {
+              value.add_constraints(input);
+            } else {
+              value.add_recycled_constraints(input);
+            }
+            // The intersection fixes (x,y,z)=(1/2,3/4,5/8).
+            Grid_Generator_System generators(n);
+            generators.insert(grid_point(4*x + 6*y + 5*z, 8));
+            for (dimension_type i = 3; i < n; ++i) {
+              generators.insert(grid_line(Variable(i)));
+            }
+            std::ostringstream after;
+            input.ascii_dump(after);
+            if (!value.OK() || value != Grid(generators)
+                || value.space_dimension() != n
+                || (form != 2 && before.str() != after.str())) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001277
+    @verifies PPL-SPEC-001278 */
+bool
+zero_dimensional_equalities_and_supported_inequalities_keep_their_meaning() {
+  for (bool empty : {false, true}) {
+    for (bool truth : {false, true}) {
+      Grid value(0, empty ? EMPTY : UNIVERSE);
+      const Constraint equality(Linear_Expression(truth ? 0 : 1) == 0);
+      value.add_constraint(equality);
+      if (!value.OK() || value.is_empty() != (empty || !truth)) {
+        return false;
+      }
+    }
+  }
+  const Variable x(0);
+  Grid value(1);
+  value.add_constraint(Linear_Expression(1) >= 0);
+  if (!value.is_universe()) {
+    return false;
+  }
+  bool rejected = false;
+  try {
+    value.add_constraint(x >= 0);
+  } catch (const std::invalid_argument&) {
+    rejected = true;
+  }
+  if (!rejected) {
+    return false;
+  }
+  Grid other(1);
+  other.add_constraint(Linear_Expression(-1) >= 0);
+  return other.is_empty() && other.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -379,4 +467,6 @@ BEGIN_MAIN
   DO_TEST(recycled_coupled_equality_reports_dimension_mismatch);
   DO_TEST(copied_equalities_match_individual_congruences);
   DO_TEST(reject_inequality_with_matching_grid_dimension);
+  DO_TEST(equality_insertions_preserve_scaled_rational_intersections);
+  DO_TEST(zero_dimensional_equalities_and_supported_inequalities_keep_their_meaning);
 END_MAIN

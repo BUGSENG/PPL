@@ -12,13 +12,35 @@ distribution or use the command \fBppl\-config \-\-copying\fR to
 obtain the copying conditions.  There is NO warranty; not even for
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
+[EXIT STATUS]
+For semantic checking, status 0 means exact verification completed, 1 means
+a semantic failure was proved, 2 means invalid input, an invalid reference
+or unsupported checking, and 3 means an inconclusive or failed verification.
+The CPU timeout handler writes TIMEOUT to standard error and exits with
+status 124. Output from a timed-out run must not be treated as a solution.
+
 [AVAILABILITY]
 The latest version of the Parma Polyhedra Library and all the documentation
 is available at \fBhttp://bugseng.com/products/ppl/\fR .
 
 [NOTES]
+Semantic checking is enabled by configuring with \fB\-\-with\-isl\fR.
+The reference must be a native PipLib output quast (.ll), interpreted in
+the input problem's original variable and parameter order. PPL's printed
+tree and another input problem are not accepted reference formats.
+Checking proves equality of feasibility and lexicographic optima over the
+entire initial integer context, independently using ISL. Tree shape,
+redundant guards and artificial-parameter names do not affect equality.
+Designated big parameters, iteration counts other than one, and combining
+checking with help or version requests are unsupported.
+Reference comment and decision nesting is limited to 256.
+Checked solution output and appending to \fB\-o\fR begin only after proof
+succeeds. A build without the verifier rejects \fB\-\-check\fR explicitly.
+.sp
 The options \fB\-CSECS\fR (\fB\-\-max\-cpu\fR=\fISECS\fR) and
 \fB\-t\fR (\fB\-\-timings\fR) are not available on some platforms.
+A CPU limit of 0 adds no limit. A stricter inherited CPU limit remains
+in force.
 .sp
 The PolyLib format is as follows:
 .TP

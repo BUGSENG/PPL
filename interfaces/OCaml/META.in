@@ -1,0 +1,7 @@
+version = "@VERSION@"
+description = "Parma Polyhedra Library"
+requires = "zarith"
+archive(byte) = "ppl_ocaml.cma"
+@OCAML_META_NATIVE_ARCHIVE@
+@OCAML_META_BYTE_PLUGIN@
+@OCAML_META_NATIVE_PLUGIN@

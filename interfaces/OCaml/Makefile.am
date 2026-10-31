@@ -40,9 +40,10 @@ EXTRA_DIST = \
 $(interface_generator_files) \
 $(ml_source_files) \
 OCaml_interface.dox \
-README.ocaml
+README.ocaml META.in check-installed
 
-ocamldir = $(pkglibdir)
+ocamldir = @ocaml_libdir@/ppl
+ocamlstubdir = @ocaml_libdir@/stublibs
 
 if HAVE_OCAMLC
 
@@ -52,7 +53,8 @@ endif HAVE_OCAMLC
 
 if HAVE_OCAMLOPT
 
-PPL_OCAMLOPT_LIBRARY = ppl_ocaml.cmxa ppl_ocaml.a
+PPL_OCAMLOPT_LIBRARY = \
+ppl_ocaml.cmxa ppl_ocaml.a ppl_ocaml.cmx ppl_ocaml_globals.cmx
 
 endif HAVE_OCAMLOPT
 
@@ -60,21 +62,24 @@ ocaml_DATA = \
 ppl_ocaml.cmi \
 ppl_ocaml.mli \
 ppl_ocaml_globals.cmi \
+ppl_ocaml_globals.mli \
 $(PPL_OCAMLC_LIBRARY) \
-$(PPL_OCAMLOPT_LIBRARY)
+$(PPL_OCAMLOPT_LIBRARY) \
+libppl_ocaml.a \
+META
 
 BUILT_SOURCES = \
 ppl_ocaml_domains.hh \
 ppl_ocaml_domains_cc_files.stamp
 
-pkglib_LIBRARIES = libppl_ocaml.a
+noinst_LIBRARIES = libppl_ocaml_stubs.a
 
-libppl_ocaml_a_SOURCES = \
+libppl_ocaml_stubs_a_SOURCES = \
 ppl_ocaml_common_defs.hh \
 ppl_ocaml_common_inlines.hh \
 ppl_ocaml_common.cc
 
-nodist_EXTRA_libppl_ocaml_a_SOURCES = \
+nodist_EXTRA_libppl_ocaml_stubs_a_SOURCES = \
 ppl_ocaml_Int8_Box.cc \
 ppl_ocaml_Int16_Box.cc \
 ppl_ocaml_Int32_Box.cc \
@@ -147,27 +152,86 @@ ppl_ocaml_Constraints_Product_NNC_Polyhedron_Grid.cc \
 ppl_ocaml_Constraints_Product_Grid_C_Polyhedron.cc \
 ppl_ocaml_Constraints_Product_Grid_NNC_Polyhedron.cc
 
-libppl_ocaml_a_LIBADD = \
+libppl_ocaml_stubs_a_LIBADD = \
 @required_instantiations_ocaml_cxx_objects@
 
-libppl_ocaml_a_DEPENDENCIES = \
+libppl_ocaml_stubs_a_DEPENDENCIES = \
 @required_instantiations_ocaml_cxx_objects@
 
 
 OCAMLC_ENV = OCAMLRUNPARAM='l=1M'
 
 OCAMLC_COMPILE_FLAGS = \
--I @mlgmp_dir@ -I .. -ccopt -g -ccopt -Wno-write-strings
+-I "@zarith_dir@" -I .. -ccopt -g -ccopt -Wno-write-strings
 
-OCAMLC_LINK_FLAGS = \
-`echo " @OCAML_MPFR_LIBS@ $(extra_libraries) " | $(SED) -e "s/ -R[^ ]*//g" -e "s/ -/ -cclib -/g"`
+OCAMLC_LINK_FLAGS = -cclib -lppl \
+$(foreach library,@OCAML_STUB_LIBS@,-cclib $(library))
 
 OCAMLOPT_ENV = $(OCAMLC_ENV)
 OCAMLOPT_COMPILE_FLAGS = $(OCAMLC_COMPILE_FLAGS)
 OCAMLOPT_LINK_FLAGS = $(OCAMLC_LINK_FLAGS)
 
+# Use the C++ compiler's Libtool-discovered PIC policy for shared OCaml stubs.
+AM_CXXFLAGS = @OCAML_PIC_FLAGS@
+
+if OCAML_SHARED
+ocamlstub_DATA = dllppl_ocaml@OCAML_EXT_DLL@
+OCAML_STUB_MODE =
+OCAML_BYTECODE_MODE = -dllib -lppl_ocaml
+else !OCAML_SHARED
+OCAML_STUB_MODE = -custom
+OCAML_BYTECODE_MODE = -custom
+endif !OCAML_SHARED
+
+if OCAML_DARWIN
+# Some OCaml toolchains disable compact unwind in ocamlmklib. With current
+# C++ compilers that makes caught C++ exceptions terminate the bytecode VM.
+# Let Libtool and the configured C++ driver supply the C++ unwind policy.
+OCAML_STUB_MODE += -custom
+OCAML_NATIVE_PLUGIN_CC = -cc "$(CXX)" -ccopt -bundle \
+-ccopt "-Wl,-undefined,dynamic_lookup"
+endif OCAML_DARWIN
+
+if OCAML_NATIVE_PLUGIN
+ocaml_DATA += ppl_ocaml.cmxs
+endif OCAML_NATIVE_PLUGIN
+
+OCAML_STUB_OUTPUTS = libppl_ocaml.a $(ocamlstub_DATA)
+.PHONY: ensure-ocaml-stubs
+ensure-ocaml-stubs:
+	@for output in $(OCAML_STUB_OUTPUTS); do \
+	  if test ! -f "$$output"; then rm -f ppl_ocaml_stubs.stamp; break; fi; \
+	done
+	$(MAKE) $(AM_MAKEFLAGS) ppl_ocaml_stubs.stamp
+
+$(OCAML_STUB_OUTPUTS): ensure-ocaml-stubs
+	test -f $@
+
+ppl_ocaml_stubs.stamp: libppl_ocaml_stubs.a $(top_builddir)/src/libppl.la Makefile
+	"$(OCAMLMKLIB)" -oc ppl_ocaml $(OCAML_STUB_MODE) \
+	  ppl_ocaml_common.$(OBJEXT) @required_instantiations_ocaml_cxx_objects@ \
+	  -L$(top_builddir)/src/.libs -lppl @OCAML_STUB_LIBS@ -ldopt "$(LDFLAGS)"
+if OCAML_SHARED
+if OCAML_DARWIN
+	$(LIBTOOL) --tag=CXX --mode=link $(CXX) $(AM_CXXFLAGS) $(CXXFLAGS) \
+	  $(LDFLAGS) -module -avoid-version -shared -shrext @OCAML_EXT_DLL@ \
+	  -rpath "$(ocamlstubdir)" -o dllppl_ocaml.la \
+	  ppl_ocaml_common.$(OBJEXT) @required_instantiations_ocaml_cxx_objects@ \
+	  $(top_builddir)/src/libppl.la @extra_libraries@
+	cp -f .libs/dllppl_ocaml@OCAML_EXT_DLL@ .
+endif OCAML_DARWIN
+endif OCAML_SHARED
+	test -f libppl_ocaml.a
+	echo timestamp >$@
+
+ppl_ocaml.cmxs: ppl_ocaml.cmxa libppl_ocaml.a Makefile
+	$(OCAMLOPT_ENV) $(OCAMLOPT) -shared -linkall $(OCAML_NATIVE_PLUGIN_CC) \
+	  $(OCAMLOPT_COMPILE_FLAGS) -ccopt "-L$(top_builddir)/src/.libs" \
+	  -ccopt "-L." -o $@ ppl_ocaml.cmxa
+
 AM_CPPFLAGS = \
 -I$(OCAMLLIB) \
+-I"@zarith_dir@" \
 -I$(top_srcdir)/interfaces \
 -I$(top_srcdir)/src \
 -I$(top_builddir)/src \
@@ -180,15 +244,15 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ../ppl_interface_generator_common_dat.m4 \
 ../ppl_interface_generator_copyright
 
-ppl_ocaml.cma: ppl_ocaml_globals.cmo ppl_ocaml.cmo libppl_ocaml.a
-	$(OCAMLC_ENV) $(OCAMLC) -o $@ -a -custom \
+ppl_ocaml.cma: ppl_ocaml_globals.cmo ppl_ocaml.cmo libppl_ocaml.a Makefile
+	$(OCAMLC_ENV) $(OCAMLC) -o $@ -a $(OCAML_BYTECODE_MODE) \
 		ppl_ocaml_globals.cmo ppl_ocaml.cmo \
 		$(OCAMLC_COMPILE_FLAGS) -cclib -lppl_ocaml \
 		$(OCAMLC_LINK_FLAGS)
 
 ppl_ocaml.cmxa: \
 	ppl_ocaml_globals.cmx ppl_ocaml_globals.o \
-	ppl_ocaml.cmx ppl_ocaml.o libppl_ocaml.a
+ppl_ocaml.cmx ppl_ocaml.o libppl_ocaml.a Makefile
 	$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -a \
 		ppl_ocaml_globals.cmx ppl_ocaml.cmx \
 		$(OCAMLOPT_COMPILE_FLAGS) -cclib -lppl_ocaml \
@@ -261,6 +325,8 @@ ppl_ocaml_domains.hh: $(interface_generator_dependencies)
 	rm -f ppl_ocaml_hh_blob
 
 MOSTLYCLEANFILES = \
+libppl_ocaml.a dllppl_ocaml@OCAML_EXT_DLL@ dllppl_ocaml.la ppl_ocaml_stubs.stamp \
+ppl_ocaml.cmxs \
 @required_instantiations_ocaml_cxx_objects@ \
 ppl_ocaml.cma \
 ppl_ocaml.cmxa \
@@ -287,4 +353,6 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_ocaml_domains_cc_files.stamp' target.
-$(nodist_EXTRA_libppl_ocaml_a_SOURCES):
+$(nodist_EXTRA_libppl_ocaml_stubs_a_SOURCES):
+
+ppl_ocaml_common.$(OBJEXT) @required_instantiations_ocaml_cxx_objects@: Makefile

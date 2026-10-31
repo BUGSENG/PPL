@@ -19,7 +19,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . *)
 
-open Gmp
 
 exception PPL_arithmetic_overflow of string
 let _ = Callback.register_exception "PPL_arithmetic_overflow"

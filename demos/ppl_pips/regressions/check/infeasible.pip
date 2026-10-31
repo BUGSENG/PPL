@@ -1,0 +1,5 @@
+# Nonempty parameter context, but x<=-1 contradicts implicit x>=0.
+0 3
+-1
+1 4
+1 -1 0 -1

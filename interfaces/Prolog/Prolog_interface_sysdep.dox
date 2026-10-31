@@ -110,7 +110,7 @@ Manual</A>
 
 The SICStus Prolog interface to the PPL is available
 both as a statically linked module or as a dynamically linked one.
-Only SICStus Prolog versions 3.9.1 and later are supported.
+SICStus Prolog 4.10.1 or later is required.
 
 <H3>The Statically Linked <CODE>ppl_sicstus</CODE> Executable</H3>
 
@@ -175,8 +175,7 @@ the library with the <CODE>--enable-shared</CODE> option.
 
 The XSB Prolog interface to the PPL is available
 as a dynamically linked module.
-Only some CVS versions of XSB starting from 2 July 2005 are known to work.
-CVS versions starting from 11 November 2005 are known not to work.
+XSB 5.0.0 or later is required.
 
 In order to dynamically load the library from XSB you should
 load the <CODE>ppl_xsb</CODE> module and import the predicates

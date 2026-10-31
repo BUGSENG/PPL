@@ -1155,8 +1155,8 @@ recycling_contract_assertions() {
     do {
       waited = waitpid(child, &status, 0);
     } while (waited == -1 && errno == EINTR);
-    const char* expected = which < 2 ? "&x != &row"
-                                     : "x.size() == num_columns()";
+    const char* expected = which < 2 ? "&y != &row"
+                                     : "y.size() == num_columns()";
     const bool ok = read_ok && waited == child && WIFEXITED(status)
       && WEXITSTATUS(status) == 78
       && diagnostic.find(expected) != std::string::npos;
