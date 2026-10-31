@@ -700,7 +700,7 @@ Linear_Expression::const_iterator
 inline dimension_type
 Linear_Expression::const_iterator
 ::index() const {
-  PPL_ASSERT(itr != NULL);
+  PPL_ASSERT(itr != nullptr);
   return itr->index();
 }
 

@@ -551,7 +551,8 @@ BD_Shape<T>::complete_affine_hull_analysis(Affine_Hull_Analysis& analysis) const
     analysis.component.resize(n);
     analysis.leaders.resize(n);
     for (dimension_type i = 0; i < n; ++i) {
-      analysis.component[i] = analysis.leaders[i] = i;
+      analysis.leaders[i] = i;
+      analysis.component[i] = i;
     }
   }
   if (analysis.native_potential && analysis.exact_potential.size() != n) {

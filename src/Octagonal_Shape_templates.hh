@@ -79,11 +79,13 @@ exact_half_assign(Checked_Number<Raw, Policy>& to,
     if (std::fabs(value) < twice_min) {
       if constexpr (std::numeric_limits<Raw>::has_denorm == std::denorm_present) {
         constexpr Raw quantum = Raw(2) * std::numeric_limits<Raw>::denorm_min();
-        if (std::fmod(value, quantum) != 0)
+        if (std::fmod(value, quantum) != 0) {
           return false;
+        }
       }
-      else if (value != 0)
+      else if (value != 0) {
         return false;
+      }
     }
     div_2exp_assign_r(to, from, 1, ROUND_NOT_NEEDED);
     return true;
@@ -2509,7 +2511,8 @@ Octagonal_Shape<T>::is_bounded() const {
           continue;
         }
         dimension_type current = start;
-        work[start].number = work[start].low = next_number++;
+        work[start].low = next_number++;
+        work[start].number = work[start].low;
         work[start].active = true;
         work[stack_size++].stack_entry = start;
         while (current != size) {
@@ -2532,7 +2535,8 @@ Octagonal_Shape<T>::is_bounded() const {
           if (child != size) {
             State& descendant = work[child];
             descendant.parent = current;
-            descendant.number = descendant.low = next_number++;
+            descendant.low = next_number++;
+            descendant.number = descendant.low;
             descendant.active = true;
             work[stack_size++].stack_entry = child;
             current = child;

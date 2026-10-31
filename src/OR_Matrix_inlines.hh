@@ -464,7 +464,7 @@ inline dimension_type
 isqrt(dimension_type x) {
   dimension_type r = 0;
   const dimension_type FIRST_BIT_MASK
-    = dimension_type(1)
+    = static_cast<dimension_type>(1)
       << (2*((std::numeric_limits<dimension_type>::digits - 1)/2));
   for (dimension_type t = FIRST_BIT_MASK; t != 0; t >>= 2) {
     const dimension_type s = r + t;

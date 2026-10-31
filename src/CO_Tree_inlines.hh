@@ -104,18 +104,20 @@ CO_Tree::max_size() {
     dimension_type bound = C_Integer<dimension_type>::max/100;
     // Compare before converting: a wider allocation bound may exceed
     // dimension_type's range and therefore must not be narrowed first.
-    if (index_capacity < bound)
+    if (index_capacity < bound) {
       bound = static_cast<dimension_type>(index_capacity);
-    if (data_capacity < bound)
+    }
+    if (data_capacity < bound) {
       bound = static_cast<dimension_type>(data_capacity);
+    }
     dimension_type capacity = 0;
     while (bound != 0) {
       capacity = 2*capacity+1;
       bound = (bound-1)/2;
     }
     // A three-slot tree is the existing density exception.
-    return capacity < 3 ? dimension_type(0)
-      : capacity == 3 ? dimension_type(3)
+    return capacity < 3 ? static_cast<dimension_type>(0)
+      : capacity == 3 ? static_cast<dimension_type>(3)
         : (max_density_percent*capacity)/100;
   }() };
   return limit;

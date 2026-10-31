@@ -36,10 +36,10 @@ inline void*
 DB_Row_Impl_Handler<T>::Impl::operator new(const size_t fixed_size,
                                            const dimension_type capacity) {
 #if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
-  return ::operator new(fixed_size + capacity*sizeof(T));
+  return ::operator new(fixed_size + (capacity*sizeof(T)));
 #else
   PPL_ASSERT(capacity >= 1);
-  return ::operator new(fixed_size + (capacity-1)*sizeof(T));
+  return ::operator new(fixed_size + ((capacity-1)*sizeof(T)));
 #endif
 }
 
@@ -61,9 +61,9 @@ DB_Row_Impl_Handler<T>::Impl
 ::total_memory_in_bytes(dimension_type capacity) const {
   return
     sizeof(*this)
-    + capacity*sizeof(T)
+    + (capacity*sizeof(T))
 #if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
-    - 1*sizeof(T)
+    - (1*sizeof(T))
 #endif
     + external_memory_in_bytes();
 }
@@ -80,8 +80,8 @@ template <typename T>
 inline dimension_type
 DB_Row_Impl_Handler<T>::Impl::max_size() {
   constexpr size_t max_bytes
-    = std::numeric_limits<ptrdiff_t>::digits
-        < std::numeric_limits<size_t>::digits
+    = (std::numeric_limits<ptrdiff_t>::digits
+       < std::numeric_limits<size_t>::digits)
       ? static_cast<size_t>(std::numeric_limits<ptrdiff_t>::max())
       : std::numeric_limits<size_t>::max();
   return (max_bytes - sizeof(Impl)
