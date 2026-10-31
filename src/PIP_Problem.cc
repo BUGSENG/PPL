@@ -326,9 +326,9 @@ PPL::PIP_Problem::OK() const {
 
   // Test validity of control parameter values.
   Control_Parameter_Value strategy = control_parameters[CUTTING_STRATEGY];
-  if (strategy != CUTTING_STRATEGY_FIRST
-      && strategy != CUTTING_STRATEGY_DEEPEST
-      && strategy != CUTTING_STRATEGY_ALL) {
+  if ((strategy != CUTTING_STRATEGY_FIRST)
+      && (strategy != CUTTING_STRATEGY_DEEPEST)
+      && (strategy != CUTTING_STRATEGY_ALL)) {
 #ifndef NDEBUG
     cerr << "Invalid value for the CUTTING_STRATEGY control parameter."
          << endl;
@@ -338,8 +338,8 @@ PPL::PIP_Problem::OK() const {
   }
 
   strategy = control_parameters[PIVOT_ROW_STRATEGY];
-  if (strategy < PIVOT_ROW_STRATEGY_FIRST
-      || strategy > PIVOT_ROW_STRATEGY_MAX_COLUMN) {
+  if ((strategy < PIVOT_ROW_STRATEGY_FIRST)
+      || (strategy > PIVOT_ROW_STRATEGY_MAX_COLUMN)) {
 #ifndef NDEBUG
     cerr << "Invalid value for the PIVOT_ROW_STRATEGY control parameter."
         << endl;
@@ -348,8 +348,8 @@ PPL::PIP_Problem::OK() const {
     return false;
   }
 
-  if (big_parameter_dimension != not_a_dimension()
-      && parameters.count(big_parameter_dimension) == 0) {
+  if ((big_parameter_dimension != not_a_dimension())
+      && (parameters.count(big_parameter_dimension) == 0)) {
 #ifndef NDEBUG
     cerr << "The big parameter is set, but it is not a parameter." << endl;
     ascii_dump(cerr);
@@ -473,53 +473,53 @@ bool
 PPL::PIP_Problem::ascii_load(std::istream& s) {
   clear();
   std::string str;
-  if (!(s >> str) || str != "external_space_dim:") {
+  if (!(s >> str) || (str != "external_space_dim:")) {
     return false;
   }
 
-  if (!(s >> external_space_dim) || external_space_dim > max_space_dimension()) {
+  if (!(s >> external_space_dim) || (external_space_dim > max_space_dimension())) {
     return false;
   }
 
-  if (!(s >> str) || str != "internal_space_dim:") {
+  if (!(s >> str) || (str != "internal_space_dim:")) {
     return false;
   }
 
-  if (!(s >> internal_space_dim) || internal_space_dim > external_space_dim) {
+  if (!(s >> internal_space_dim) || (internal_space_dim > external_space_dim)) {
     return false;
   }
 
-  if (!(s >> str) || str != "input_cs(") {
+  if (!(s >> str) || (str != "input_cs(")) {
     return false;
   }
 
   dimension_type input_cs_size;
 
-  if (!(s >> input_cs_size) || input_cs_size > input_cs.max_size()) {
+  if (!(s >> input_cs_size) || (input_cs_size > input_cs.max_size())) {
     return false;
   }
 
-  if (!(s >> str) || str != ")") {
+  if (!(s >> str) || (str != ")")) {
     return false;
   }
 
   Constraint c(Constraint::zero_dim_positivity());
   for (dimension_type i = 0; i < input_cs_size; ++i) {
-    if (!c.ascii_load(s) || c.space_dimension() > external_space_dim) {
+    if (!c.ascii_load(s) || (c.space_dimension() > external_space_dim)) {
       return false;
     }
     input_cs.push_back(c);
   }
 
-  if (!(s >> str) || str != "first_pending_constraint:") {
+  if (!(s >> str) || (str != "first_pending_constraint:")) {
     return false;
   }
 
-  if (!(s >> first_pending_constraint) || first_pending_constraint > input_cs_size) {
+  if (!(s >> first_pending_constraint) || (first_pending_constraint > input_cs_size)) {
     return false;
   }
 
-  if (!(s >> str) || str != "status:") {
+  if (!(s >> str) || (str != "status:")) {
     return false;
   }
 
@@ -540,25 +540,25 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "parameters") {
+  if (!(s >> str) || (str != "parameters")) {
     return false;
   }
 
-  if (!parameters.ascii_load(s) || parameters.space_dimension() > external_space_dim) {
+  if (!parameters.ascii_load(s) || (parameters.space_dimension() > external_space_dim)) {
     return false;
   }
 
-  if (!(s >> str) || str != "initial_context") {
+  if (!(s >> str) || (str != "initial_context")) {
     return false;
   }
 
   if (!initial_context.ascii_load(s)
-      || initial_context.num_columns() > parameters.size() + 1
-      || (initial_context.num_rows() != 0 && initial_context.num_columns() == 0)) {
+      || (initial_context.num_columns() > (parameters.size() + 1))
+      || ((initial_context.num_rows() != 0) && (initial_context.num_columns() == 0))) {
     return false;
   }
 
-  if (!(s >> str) || str != "control_parameters") {
+  if (!(s >> str) || (str != "control_parameters")) {
     return false;
   }
 
@@ -585,19 +585,19 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     else {
       return false;
     }
-    if ((i == CUTTING_STRATEGY && value > CUTTING_STRATEGY_ALL)
-        || (i == PIVOT_ROW_STRATEGY && value < PIVOT_ROW_STRATEGY_FIRST)) {
+    if (((i == CUTTING_STRATEGY) && (value > CUTTING_STRATEGY_ALL))
+        || ((i == PIVOT_ROW_STRATEGY) && (value < PIVOT_ROW_STRATEGY_FIRST))) {
       return false;
     }
     control_parameters[i] = value;
   }
 
-  if (!(s >> str) || str != "big_parameter_dimension:") {
+  if (!(s >> str) || (str != "big_parameter_dimension:")) {
     return false;
   }
   if (!(s >> big_parameter_dimension)
-      || (big_parameter_dimension != not_a_dimension()
-          && parameters.count(big_parameter_dimension) == 0)) {
+      || ((big_parameter_dimension != not_a_dimension())
+          && (parameters.count(big_parameter_dimension) == 0))) {
     return false;
   }
 
@@ -605,7 +605,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
   delete current_solution;
   current_solution = nullptr;
   // Load current_solution (if any).
-  if (!(s >> str) || str != "current_solution:") {
+  if (!(s >> str) || (str != "current_solution:")) {
     return false;
   }
   if (!(s >> str)) {
@@ -635,10 +635,10 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if ((status == OPTIMIZED && (current_solution == nullptr
-                              || internal_space_dim != external_space_dim
-                              || first_pending_constraint != input_cs.size()))
-      || (status == UNSATISFIABLE && current_solution != nullptr)) {
+  if (((status == OPTIMIZED) && ((current_solution == nullptr)
+                              || (internal_space_dim != external_space_dim)
+                              || (first_pending_constraint != input_cs.size())))
+      || ((status == UNSATISFIABLE) && (current_solution != nullptr))) {
     return false;
   }
   PPL_ASSERT(OK());
@@ -668,7 +668,7 @@ PPL::PIP_Problem
                                  const dimension_type m_params) {
   // Adding no space dims at all is a no-op:
   // this avoids invalidating problem status (if it was optimized).
-  if (m_vars == 0 && m_params == 0) {
+  if ((m_vars == 0) && (m_params == 0)) {
     return;
   }
 
@@ -723,7 +723,7 @@ PPL::PIP_Problem
 
   // If a new parameter was inserted, set the internal status to
   // PARTIALLY_SATISFIABLE.
-  if (parameters.size() != original_size && status != UNSATISFIABLE) {
+  if ((parameters.size() != original_size) && (status != UNSATISFIABLE)) {
     status = PARTIALLY_SATISFIABLE;
   }
 }

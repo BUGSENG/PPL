@@ -182,7 +182,7 @@ PPL::Grid::Grid(const Polyhedron& ph,
 
   // Minimize the constraint description if it is needed and
   // the complexity allows it.
-  if (use_constraints && complexity == ANY_COMPLEXITY) {
+  if (use_constraints && (complexity == ANY_COMPLEXITY)) {
     if (!ph.minimize()) {
       set_empty();
       return;
@@ -274,7 +274,7 @@ PPL::Grid::operator=(const Grid& y) {
 /*! @satisfies PPL-SPEC-001248 */
 PPL::dimension_type
 PPL::Grid::affine_dimension() const {
-  if (space_dim == 0 || is_empty()) {
+  if ((space_dim == 0) || is_empty()) {
     return 0;
   }
 
@@ -462,7 +462,7 @@ PPL::Grid::relation_with(const Congruence& cg) const {
       }
       if (parameter_precedes_point) {
         parameter_precedes_point = false;
-        if (sp == 0 || (cg.is_equality() && sp % div == 0)) {
+        if ((sp == 0) || (cg.is_equality() && (sp % div == 0))) {
           // Earlier nonzero parameters preclude inclusion, but their subgroup
           // contains a translation of this first point that satisfies cg.
           return Poly_Con_Relation::strictly_intersects();
@@ -599,9 +599,9 @@ PPL::Grid::relation_with(const Grid_Generator& g) const {
   }
 
   return
-    con_sys.satisfies_all_congruences(g)
+    (con_sys.satisfies_all_congruences(g)
     && (g.is_point() || generators_are_up_to_date()
-        || congruences_are_minimized() || !is_empty())
+        || congruences_are_minimized() || !is_empty()))
     ? Poly_Gen_Relation::subsumes()
     : Poly_Gen_Relation::nothing();
 }
@@ -644,9 +644,9 @@ PPL::Grid::relation_with(const Generator& g) const {
   }
 
   return
-    con_sys.satisfies_all_congruences(gg)
+    (con_sys.satisfies_all_congruences(gg)
     && (gg.is_point() || generators_are_up_to_date()
-        || congruences_are_minimized() || !is_empty())
+        || congruences_are_minimized() || !is_empty()))
     ? Poly_Gen_Relation::subsumes()
     : Poly_Gen_Relation::nothing();
 }
@@ -672,7 +672,7 @@ PPL::Grid::relation_with(const Constraint& c) const {
 
   if (space_dim == 0) {
     if (c.is_inconsistent()) {
-      if (c.is_strict_inequality() && c.inhomogeneous_term() == 0) {
+      if (c.is_strict_inequality() && (c.inhomogeneous_term() == 0)) {
         // The constraint 0 > 0 implicitly defines the hyperplane 0 = 0;
         // thus, the zero-dimensional point also saturates it.
         return Poly_Con_Relation::saturates()
@@ -818,20 +818,20 @@ PPL::Grid::is_universe() const {
     if (congruences_are_minimized()) {
       // The minimized universe congruence system has only one row,
       // the integrality congruence.
-      return con_sys.num_rows() == 1 && con_sys[0].is_tautological();
+      return (con_sys.num_rows() == 1) && con_sys[0].is_tautological();
     }
   }
   else {
     update_congruences();
-    return con_sys.num_rows() == 1 && con_sys[0].is_tautological();
+    return (con_sys.num_rows() == 1) && con_sys[0].is_tautological();
   }
 
   // Universe requires every defining congruence to be tautological.
   for (dimension_type row = con_sys.num_rows(); row-- > 0; ) {
     const Congruence& cg = con_sys[row];
     if (!cg.expr.all_homogeneous_terms_are_zero()
-        || (cg.is_equality() ? cg.inhomogeneous_term() != 0
-            : cg.inhomogeneous_term() % cg.modulus() != 0)) {
+        || (cg.is_equality() ? (cg.inhomogeneous_term() != 0)
+            : (cg.inhomogeneous_term() % cg.modulus() != 0))) {
       return false;
     }
   }
@@ -842,7 +842,7 @@ PPL::Grid::is_universe() const {
 bool
 PPL::Grid::is_bounded() const {
   // A zero-dimensional or empty grid is bounded.
-  if (space_dim == 0
+  if ((space_dim == 0)
       || marked_empty()
       || (!generators_are_up_to_date() && !update_generators())) {
     return true;
@@ -857,7 +857,7 @@ PPL::Grid::is_bounded() const {
     }
     for (dimension_type row = gen_sys.num_rows(); row-- > 0; ) {
       const Grid_Generator& gen = gen_sys[row];
-      if (gen.is_line_or_parameter() || gen != first_point) {
+      if (gen.is_line_or_parameter() || (gen != first_point)) {
         return false;
       }
     }
@@ -869,7 +869,7 @@ PPL::Grid::is_bounded() const {
 bool
 PPL::Grid::is_discrete() const {
   // A zero-dimensional or empty grid is discrete.
-  if (space_dim == 0
+  if ((space_dim == 0)
       || marked_empty()
       || (!generators_are_up_to_date() && !update_generators())) {
     return true;
@@ -1028,7 +1028,7 @@ PPL::Grid::OK(bool check_not_empty) const {
       goto fail;
     }
     if (!con_sys.OK() || !gen_sys.OK()
-        || gen_sys.space_dimension() != space_dim || !gen_sys.has_no_rows()) {
+        || (gen_sys.space_dimension() != space_dim) || !gen_sys.has_no_rows()) {
       goto fail;
     }
     for (const Congruence& cg : con_sys) {
@@ -1043,9 +1043,9 @@ PPL::Grid::OK(bool check_not_empty) const {
   // congruences `con_sys' is empty, and the generator system contains
   // one point.
   if (space_dim == 0) {
-    if (con_sys.space_dimension() == 0 && gen_sys.space_dimension() == 0
+    if ((con_sys.space_dimension() == 0) && (gen_sys.space_dimension() == 0)
         && con_sys.OK() && gen_sys.OK() && con_sys.has_no_rows()) {
-      if (gen_sys.num_rows() == 1 && gen_sys[0].is_point()) {
+      if ((gen_sys.num_rows() == 1) && gen_sys[0].is_point()) {
         return true;
       }
     }
@@ -1131,7 +1131,7 @@ PPL::Grid::OK(bool check_not_empty) const {
             goto ok;
           }
           if (gen_sys[--row].is_parameter_or_point()
-              && dim_kinds[dim] == PARAMETER) {
+              && (dim_kinds[dim] == PARAMETER)) {
             goto ok;
           }
           PPL_ASSERT(gen_sys[row].is_line());
@@ -1236,7 +1236,7 @@ PPL::Grid::OK(bool check_not_empty) const {
         goto fail;
       }
 
-      if (dim_kinds.size() != con_sys.space_dimension() + 1 /* inhomogeneous term */) {
+      if (dim_kinds.size() != (con_sys.space_dimension() + 1) /* inhomogeneous term */) {
 #ifndef NDEBUG
         cerr << "Size of dim_kinds should equal the number of columns."
              << endl;
@@ -1250,7 +1250,7 @@ PPL::Grid::OK(bool check_not_empty) const {
             continue;
         }
         if (con_sys[row++].is_proper_congruence()
-            && dim_kinds[dim] == PROPER_CONGRUENCE) {
+            && (dim_kinds[dim] == PROPER_CONGRUENCE)) {
           continue;
         }
         PPL_ASSERT(con_sys[row-1].is_equality());
@@ -1479,7 +1479,7 @@ PPL::Grid::refine_with_constraints(const Constraint_System& cs) {
   }
 
   for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); !marked_empty() && i != cs_end; ++i) {
+         cs_end = cs.end(); !marked_empty() && (i != cs_end); ++i) {
     refine_no_check(*i);
   }
 }
@@ -1638,7 +1638,7 @@ PPL::Grid::upper_bound_assign_if_exact(const Grid& y) {
 
   if (x.marked_empty()
       || y.marked_empty()
-      || x.space_dim == 0
+      || (x.space_dim == 0)
       || x.is_included_in(y)
       || y.is_included_in(x)) {
     upper_bound_assign(y);
@@ -1976,8 +1976,8 @@ PPL::Grid::affine_image(const Variable var,
 
   Coefficient_traits::const_reference expr_var = expr.coefficient(var);
 
-  if (var_space_dim <= expr_space_dim
-      && expr_var != 0) {
+  if ((var_space_dim <= expr_space_dim)
+      && (expr_var != 0)) {
     // The transformation is invertible.
     if (generators_are_up_to_date()) {
       // Grid_Generator_System::affine_image() requires the third argument
@@ -2072,7 +2072,7 @@ affine_preimage(const Variable var,
 
   Coefficient_traits::const_reference expr_var = expr.coefficient(var);
 
-  if (var_space_dim <= expr_space_dim && expr_var != 0) {
+  if ((var_space_dim <= expr_space_dim) && (expr_var != 0)) {
     // The transformation is invertible.
     if (congruences_are_up_to_date()) {
       // Congruence_System::affine_preimage() requires the third argument
@@ -2297,14 +2297,14 @@ generalized_affine_preimage(const Variable var,
   // Check whether the preimage of this affine relation can be easily
   // computed as the image of its inverse relation.
   const Coefficient& var_coefficient = expr.coefficient(var);
-  if (var_space_dim <= expr_space_dim && var_coefficient != 0) {
+  if ((var_space_dim <= expr_space_dim) && (var_coefficient != 0)) {
     const Linear_Expression inverse_expr
       = expr - (denominator + var_coefficient) * var;
     PPL_DIRTY_TEMP_COEFFICIENT(inverse_denominator);
     neg_assign(inverse_denominator, var_coefficient);
     // For a target coefficient a and denominator d, the inverse relation
     // has period d*modulus/a.  Keep the integer-period path when |a| == |d|.
-    if (denominator == var_coefficient || denominator == inverse_denominator) {
+    if ((denominator == var_coefficient) || (denominator == inverse_denominator)) {
       generalized_affine_image(var, EQUAL, inverse_expr, inverse_denominator,
                                modulus);
       return;
@@ -2918,11 +2918,11 @@ bool
 PPL::Grid::ascii_load(std::istream& s) {
   std::string str;
 
-  if (!(s >> str) || str != "space_dim") {
+  if (!(s >> str) || (str != "space_dim")) {
     return false;
   }
 
-  if (!(s >> space_dim) || space_dim > max_space_dimension()) {
+  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
     return false;
   }
 
@@ -2930,7 +2930,7 @@ PPL::Grid::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "con_sys") {
+  if (!(s >> str) || (str != "con_sys")) {
     return false;
   }
 
@@ -2948,7 +2948,7 @@ PPL::Grid::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "gen_sys") {
+  if (!(s >> str) || (str != "gen_sys")) {
     return false;
   }
 
@@ -2966,7 +2966,7 @@ PPL::Grid::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "dimension_kinds") {
+  if (!(s >> str) || (str != "dimension_kinds")) {
     return false;
   }
 
@@ -2997,7 +2997,7 @@ PPL::Grid::ascii_load(std::istream& s) {
 
   // Dumps from older reduction rules may describe a valid grid using
   // a different minimized form.  Rebuild either cached normal form on demand.
-  if (space_dim > 0 && !marked_empty()) {
+  if ((space_dim > 0) && !marked_empty()) {
     clear_congruences_minimized();
     clear_generators_minimized();
   }
@@ -3011,7 +3011,7 @@ PPL::Grid::external_memory_in_bytes() const {
   return
     con_sys.external_memory_in_bytes()
     + gen_sys.external_memory_in_bytes()
-    + dim_kinds.capacity() * sizeof(Dimension_Kind);
+    + (dim_kinds.capacity() * sizeof(Dimension_Kind));
 }
 
 void
@@ -3075,7 +3075,7 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
   const Grid gr = *this;
 
   // Overflow is impossible or wraps.
-  if (o == OVERFLOW_IMPOSSIBLE || o == OVERFLOW_WRAPS) {
+  if ((o == OVERFLOW_IMPOSSIBLE) || (o == OVERFLOW_WRAPS)) {
     PPL_DIRTY_TEMP_COEFFICIENT(f_n);
     PPL_DIRTY_TEMP_COEFFICIENT(f_d);
     PPL_DIRTY_TEMP_COEFFICIENT(v_n);
@@ -3169,13 +3169,13 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
         continue;
       }
       bool unique_wrap_period = (f_n == wrap_frequency);
-      if (o == OVERFLOW_WRAPS && !unique_wrap_period
-          && f_n > wrap_frequency) {
+      if ((o == OVERFLOW_WRAPS) && !unique_wrap_period
+          && (f_n > wrap_frequency)) {
         PPL_DIRTY_TEMP_COEFFICIENT(period_remainder);
         period_remainder = f_n % wrap_frequency;
         unique_wrap_period = (period_remainder == 0);
       }
-      if (o == OVERFLOW_WRAPS && !unique_wrap_period) {
+      if ((o == OVERFLOW_WRAPS) && !unique_wrap_period) {
         // We know that `x' is not a constant, so, if overflow wraps,
         // `x' may wrap to a value modulo the `wrap_frequency'.
         add_grid_generator(parameter(wrap_frequency * x));
@@ -3183,7 +3183,7 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
       else {
         // In these cases, `x' can only take a unique (ie constant)
         // value.
-        if (o == OVERFLOW_WRAPS && f_d != 1) {
+        if ((o == OVERFLOW_WRAPS) && (f_d != 1)) {
           // Integer values satisfy f_d*x = v_n*(f_d/v_d) modulo f_n.
           // The reduced frequency makes f_d invertible modulo f_n.
           PPL_DIRTY_TEMP_COEFFICIENT(gcd);
@@ -3196,17 +3196,17 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
           v_n *= inverse;
           v_n %= f_n;
         }
-        if (o == OVERFLOW_WRAPS && f_n != wrap_frequency) {
+        if ((o == OVERFLOW_WRAPS) && (f_n != wrap_frequency)) {
           v_n %= wrap_frequency;
         }
-        if (r == UNSIGNED && v_n < 0) {
+        if ((r == UNSIGNED) && (v_n < 0)) {
           // `v_n' is the value closest to 0 and may be negative.
           v_n += wrap_frequency;
         }
-        else if (o == OVERFLOW_WRAPS && v_n > max_value) {
+        else if ((o == OVERFLOW_WRAPS) && (v_n > max_value)) {
           v_n -= wrap_frequency;
         }
-        else if (o == OVERFLOW_WRAPS && v_n < min_value) {
+        else if ((o == OVERFLOW_WRAPS) && (v_n < min_value)) {
           v_n += wrap_frequency;
         }
         affine_image(x, Linear_Expression(v_n));
@@ -3253,7 +3253,7 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
       // If the value `v' for `x' is not within the range for the
       // bounded integer type, then `x' may wrap to any value `v + z'
       // where `z' is an integer; otherwise `x' is unchanged.
-      if (coeff_x > max_value || coeff_x < min_value) {
+      if ((coeff_x > max_value) || (coeff_x < min_value)) {
         add_grid_generator(parameter(x));
       }
     }
@@ -3262,7 +3262,7 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
 
 void
 PPL::Grid::drop_some_non_integer_points(Complexity_Class) {
-  if (marked_empty() || space_dim == 0) {
+  if (marked_empty() || (space_dim == 0)) {
     return;
   }
 
@@ -3287,7 +3287,7 @@ PPL::Grid::drop_some_non_integer_points(const Variables_Set& vars,
                                  min_space_dim);
   }
 
-  if (marked_empty() || min_space_dim == 0) {
+  if (marked_empty() || (min_space_dim == 0)) {
     return;
   }
 

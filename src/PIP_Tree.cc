@@ -456,7 +456,7 @@ find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
       PIP_Tree_Node::Row::const_iterator row_itr = row.lower_bound(min_column);
       PIP_Tree_Node::Row::const_iterator row_end = row.end();
       PPL_DIRTY_TEMP_COEFFICIENT(row_jb);
-      if (row_itr == row_end || row_itr.index() > min_column) {
+      if ((row_itr == row_end) || (row_itr.index() > min_column)) {
         row_jb = 0;
       }
       else {
@@ -473,11 +473,11 @@ find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
 
         PPL_DIRTY_TEMP_COEFFICIENT(lhs);
         PPL_DIRTY_TEMP_COEFFICIENT(rhs);
-        if (row_itr != row_end && row_itr.index() < *i) {
+        if ((row_itr != row_end) && (row_itr.index() < *i)) {
           row_itr = row.lower_bound(row_itr, *i);
         }
         PPL_DIRTY_TEMP_COEFFICIENT(row_ja);
-        if (row_itr == row_end || row_itr.index() > *i) {
+        if ((row_itr == row_end) || (row_itr.index() > *i)) {
           row_ja = 0;
         }
         else {
@@ -722,7 +722,7 @@ compatibility_check_find_pivot_in_set(
       PIP_Tree_Node::Row::const_iterator new_row_itr;
       PIP_Tree_Node::Row::const_iterator row_end = row.end();
       PPL_DIRTY_TEMP_COEFFICIENT(row_value);
-      if (row_itr != row_end && row_itr.index() == pj) {
+      if ((row_itr != row_end) && (row_itr.index() == pj)) {
         row_value = *row_itr;
         ++row_itr;
       }
@@ -1038,13 +1038,13 @@ PIP_Tree_Node::Artificial_Parameter::ascii_dump(std::ostream& s) const {
 bool
 PIP_Tree_Node::Artificial_Parameter::ascii_load(std::istream& s) {
   std::string str;
-  if (!(s >> str) || str != "artificial_parameter") {
+  if (!(s >> str) || (str != "artificial_parameter")) {
     return false;
   }
   if (!Linear_Expression::ascii_load(s)) {
     return false;
   }
-  if (!(s >> str) || str != "/") {
+  if (!(s >> str) || (str != "/")) {
     return false;
   }
   if (!(s >> denom)) {
@@ -1163,9 +1163,9 @@ PIP_Solution_Node::check_ownership(const PIP_Problem* owner) const {
 
 bool
 PIP_Decision_Node::check_ownership(const PIP_Problem* owner) const {
-  return get_owner() == owner
-    && (false_child == nullptr || false_child->check_ownership(owner))
-    && (true_child == nullptr || true_child->check_ownership(owner));
+  return (get_owner() == owner)
+    && ((false_child == nullptr) || false_child->check_ownership(owner))
+    && ((true_child == nullptr) || true_child->check_ownership(owner));
 }
 
 const PIP_Decision_Node*
@@ -1254,7 +1254,7 @@ PIP_Tree_Node
     dimension_type j_index = 1;
     Row::const_iterator i = row.begin();
     Row::const_iterator i_end = row.end();
-    if (i != i_end && i.index() == 0) {
+    if ((i != i_end) && (i.index() == 0)) {
       ++i;
     }
     // NOTE: iterating in [1..num_params].
@@ -1318,7 +1318,7 @@ PIP_Solution_Node::check_mapping_invariants() const {
 #endif
     return false;
   }
-  if (basis.size() != var_row.size() + var_column.size()) {
+  if (basis.size() != (var_row.size() + var_column.size())) {
 #ifndef NDEBUG
     cerr << "The sum of number of elements in the PIP_Solution_Node::var_row "
          << "and PIP_Solution_Node::var_column vectors is different from the "
@@ -1344,8 +1344,8 @@ PIP_Solution_Node::check_mapping_invariants() const {
   }
   for (dimension_type i = mapping.size(); i-- > 0; ) {
     const dimension_type row_column = mapping[i];
-    if (basis[i] && (row_column >= var_column.size()
-                     || var_column[row_column] != i)) {
+    if (basis[i] && ((row_column >= var_column.size())
+                     || (var_column[row_column] != i))) {
 #ifndef NDEBUG
       cerr << "Variable " << i << " is basic and corresponds to column "
            << row_column << " but PIP_Solution_Node::var_column["
@@ -1354,8 +1354,8 @@ PIP_Solution_Node::check_mapping_invariants() const {
 #endif
       return false;
     }
-    if (!basis[i] && (row_column >= var_row.size()
-                      || var_row[row_column] != i)) {
+    if (!basis[i] && ((row_column >= var_row.size())
+                      || (var_row[row_column] != i))) {
 #ifndef NDEBUG
       cerr << "Variable " << i << " is nonbasic and corresponds to row "
            << row_column << " but PIP_Solution_Node::var_row["
@@ -1377,10 +1377,10 @@ PIP_Decision_Node::OK() const {
   }
 
   // Recursively check if child nodes are well-formed.
-  if (false_child != nullptr && !false_child->OK()) {
+  if ((false_child != nullptr) && !false_child->OK()) {
     return false;
   }
-  if (true_child != nullptr && !true_child->OK()) {
+  if ((true_child != nullptr) && !true_child->OK()) {
     return false;
   }
 
@@ -1486,7 +1486,7 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
                                      indent_level + 1);
   }
 
-  if (true_child == nullptr && false_child == nullptr) {
+  if ((true_child == nullptr) && (false_child == nullptr)) {
     // No children: the whole subtree is unfeasible.
 #ifdef NOISY_PIP_TREE_STRUCTURE
     indent_and_print(std::cerr, indent_level,
@@ -1496,7 +1496,7 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
     return nullptr;
   }
 
-  if (has_false_child && false_child == nullptr) {
+  if (has_false_child && (false_child == nullptr)) {
     // The true child is valid only under this node's guard.  A failed
     // false child does not make the guard redundant with the context.
 #ifdef NOISY_PIP_TREE_STRUCTURE
@@ -1508,7 +1508,7 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
     PPL_ASSERT(OK());
     return this;
   }
-  else if (has_true_child && true_child == nullptr) {
+  else if (has_true_child && (true_child == nullptr)) {
     // Keep the surviving false branch under the complement of its guard.
     // Parameter values are integers, so !(e >= 0) is -e - 1 >= 0.
     PPL_ASSERT(1 == Implementation::num_constraints(constraints_));
@@ -1626,7 +1626,7 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
   true_child = nullptr;
 
   // Load true child (if any).
-  if (!(s >> str) || str != "true_child:") {
+  if (!(s >> str) || (str != "true_child:")) {
     return false;
   }
   if (!(s >> str)) {
@@ -1660,7 +1660,7 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
   false_child = nullptr;
 
   // Load false child (if any).
-  if (!(s >> str) || str != "false_child:") {
+  if (!(s >> str) || (str != "false_child:")) {
     return false;
   }
   if (!(s >> str)) {
@@ -1815,7 +1815,7 @@ PIP_Solution_Node::Tableau
     Coefficient_traits::const_reference s_i_col_1 = s_i.get(col_1);
     j0 = t_0.begin();
     j1 = t_1.begin();
-    while (j0 != j0_end && j1 != j1_end) {
+    while ((j0 != j0_end) && (j1 != j1_end)) {
       if (j0.index() == j1.index()) {
         WEIGHT_ADD(1361);
         product_0 = (*j0) * s_1_1 * s_i_col_0;
@@ -1830,7 +1830,7 @@ PIP_Solution_Node::Tableau
       }
       else
         if (j0.index() < j1.index()) {
-          if (*j0 != 0 && s_1_1 != 0 && s_i_col_0 != 0) {
+          if ((*j0 != 0) && (s_1_1 != 0) && (s_i_col_0 != 0)) {
             // Mismatch found: exit from both loops.
             j_mismatch = j0.index();
             goto end_loop;
@@ -1839,7 +1839,7 @@ PIP_Solution_Node::Tableau
         }
         else {
           PPL_ASSERT(j0.index() > j1.index());
-          if (*j1 != 0 && s_0_0 != 0 && s_i_col_1 != 0) {
+          if ((*j1 != 0) && (s_0_0 != 0) && (s_i_col_1 != 0)) {
             // Mismatch found: exit from both loops.
             j_mismatch = j1.index();
             goto end_loop;
@@ -1848,7 +1848,7 @@ PIP_Solution_Node::Tableau
         }
     }
     while (j0 != j0_end) {
-      if (*j0 != 0 && s_1_1 != 0 && s_i_col_0 != 0) {
+      if ((*j0 != 0) && (s_1_1 != 0) && (s_i_col_0 != 0)) {
         // Mismatch found: exit from both loops.
         j_mismatch = j0.index();
         goto end_loop;
@@ -1856,7 +1856,7 @@ PIP_Solution_Node::Tableau
       ++j0;
     }
     while (j1 != j1_end) {
-      if (*j1 != 0 && s_0_0 != 0 && s_i_col_1 != 0) {
+      if ((*j1 != 0) && (s_0_0 != 0) && (s_i_col_1 != 0)) {
         // Mismatch found: exit from both loops.
         j_mismatch = j1.index();
         goto end_loop;
@@ -1872,9 +1872,9 @@ PIP_Solution_Node::Tableau
   // A sparse row may omit the mismatching column: its iterator is then
   // either at a later column or at end.  Use zero in both cases.
   Coefficient_traits::const_reference cst_0
-    = (j0 != j0_end && j0.index() == j_mismatch) ? *j0 : Coefficient_zero();
+    = ((j0 != j0_end) && (j0.index() == j_mismatch)) ? *j0 : Coefficient_zero();
   Coefficient_traits::const_reference cst_1
-    = (j1 != j1_end && j1.index() == j_mismatch) ? *j1 : Coefficient_zero();
+    = ((j1 != j1_end) && (j1.index() == j_mismatch)) ? *j1 : Coefficient_zero();
   return column_lower(s, var_mapping, var_basis,
                       s_0, col_0, s_1, col_1, cst_0, cst_1);
 }
@@ -1894,24 +1894,24 @@ PIP_Tree_Node::ascii_dump(std::ostream& s) const {
 bool
 PIP_Tree_Node::ascii_load(std::istream& s) {
   std::string str;
-  if (!(s >> str) || str != "constraints_") {
+  if (!(s >> str) || (str != "constraints_")) {
     return false;
   }
   if (!constraints_.ascii_load(s)) {
     return false;
   }
 
-  if (!(s >> str) || str != "artificial_parameters(") {
+  if (!(s >> str) || (str != "artificial_parameters(")) {
     return false;
   }
 
   dimension_type artificial_parameters_size;
   if (!(s >> artificial_parameters_size)
-      || artificial_parameters_size > artificial_parameters.max_size()) {
+      || (artificial_parameters_size > artificial_parameters.max_size())) {
     return false;
   }
 
-  if (!(s >> str) || str != ")") {
+  if (!(s >> str) || (str != ")")) {
     return false;
   }
   artificial_parameters.clear();
@@ -1948,7 +1948,7 @@ PIP_Solution_Node::Tableau::ascii_dump(std::ostream& os) const {
 bool
 PIP_Solution_Node::Tableau::ascii_load(std::istream& is) {
   std::string str;
-  if (!(is >> str) || str != "denominator") {
+  if (!(is >> str) || (str != "denominator")) {
     return false;
   }
   Coefficient d;
@@ -1956,19 +1956,19 @@ PIP_Solution_Node::Tableau::ascii_load(std::istream& is) {
     return false;
   }
   denom = d;
-  if (!(is >> str) || str != "variables") {
+  if (!(is >> str) || (str != "variables")) {
     return false;
   }
   if (!s.ascii_load(is)) {
     return false;
   }
-  if (!(is >> str) || str != "parameters") {
+  if (!(is >> str) || (str != "parameters")) {
     return false;
   }
   if (!t.ascii_load(is)) {
     return false;
   }
-  return denom > 0 && s.num_rows() == t.num_rows();
+  return (denom > 0) && (s.num_rows() == t.num_rows());
 }
 
 void
@@ -2053,13 +2053,13 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   }
 
   std::string str;
-  if (!(is >> str) || str != "tableau") {
+  if (!(is >> str) || (str != "tableau")) {
     return false;
   }
   if (!tableau.ascii_load(is)) {
     return false;
   }
-  if (!(is >> str) || str != "basis") {
+  if (!(is >> str) || (str != "basis")) {
     return false;
   }
   dimension_type basis_size;
@@ -2081,7 +2081,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     basis.push_back(val);
   }
 
-  if (!(is >> str) || str != "mapping") {
+  if (!(is >> str) || (str != "mapping")) {
     return false;
   }
   dimension_type mapping_size;
@@ -2097,7 +2097,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     mapping.push_back(val);
   }
 
-  if (!(is >> str) || str != "var_row") {
+  if (!(is >> str) || (str != "var_row")) {
     return false;
   }
   dimension_type var_row_size;
@@ -2113,7 +2113,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     var_row.push_back(val);
   }
 
-  if (!(is >> str) || str != "var_column") {
+  if (!(is >> str) || (str != "var_column")) {
     return false;
   }
   dimension_type var_column_size;
@@ -2129,21 +2129,21 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     var_column.push_back(val);
   }
 
-  if (!(is >> str) || str != "special_equality_row") {
+  if (!(is >> str) || (str != "special_equality_row")) {
     return false;
   }
   if (!(is >> special_equality_row)) {
     return false;
   }
 
-  if (!(is >> str) || str != "big_dimension") {
+  if (!(is >> str) || (str != "big_dimension")) {
     return false;
   }
   if (!(is >> big_dimension)) {
     return false;
   }
 
-  if (!(is >> str) || str != "sign") {
+  if (!(is >> str) || (str != "sign")) {
     return false;
   }
   dimension_type sign_size;
@@ -2178,7 +2178,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     sign.push_back(val);
   }
 
-  if (!(is >> str) || str != "solution") {
+  if (!(is >> str) || (str != "solution")) {
     return false;
   }
   dimension_type solution_size;
@@ -2194,7 +2194,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     solution.push_back(val);
   }
 
-  if (!(is >> str) || str != "solution_valid") {
+  if (!(is >> str) || (str != "solution_valid")) {
     return false;
   }
   if (!(is >> str)) {
@@ -2210,10 +2210,10 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     return false;
   }
 
-  if (sign.size() != tableau.s.num_rows()
-      || (special_equality_row != 0 && special_equality_row >= mapping.size())
-      || (big_dimension != not_a_dimension() && big_dimension >= tableau.t.num_columns())
-      || (solution_valid && solution.size() != tableau.s.num_columns())) {
+  if ((sign.size() != tableau.s.num_rows())
+      || ((special_equality_row != 0) && (special_equality_row >= mapping.size()))
+      || ((big_dimension != not_a_dimension()) && (big_dimension >= tableau.t.num_columns()))
+      || (solution_valid && (solution.size() != tableau.s.num_columns()))) {
     return false;
   }
   return check_mapping_invariants();
@@ -2542,8 +2542,8 @@ PIP_Solution_Node
     }
   }
 
-  if (big_dimension == not_a_dimension()
-      && pip.big_parameter_dimension != not_a_dimension()) {
+  if ((big_dimension == not_a_dimension())
+      && (pip.big_parameter_dimension != not_a_dimension())) {
     // Compute the column number of big parameter in tableau.t matrix.
     Variables_Set::const_iterator pos
       = parameters.find(pip.big_parameter_dimension);
@@ -2590,7 +2590,7 @@ PIP_Solution_Node
       for (Constraint::expr_type::const_iterator
           i = e.begin(), i_end = e.end(); i != i_end; ++i) {
         const dimension_type dim = i.variable().space_dimension();
-        if (dim != last_dim + 1) {
+        if (dim != (last_dim + 1)) {
           // We have skipped some zero coefficients.
           // Update p_index and v_index accordingly.
           const dimension_type n
@@ -2643,7 +2643,7 @@ PIP_Solution_Node
         // Handle equality constraints.
         // After having added the f_i(x,p) >= 0 constraint,
         // we must add -f_i(x,p) to the special equality row.
-        if (special_equality_row == 0 || basis[special_equality_row]) {
+        if ((special_equality_row == 0) || basis[special_equality_row]) {
           // Start a new aggregate if none exists or the old one is basic.
           // The old equalities remain in the tableau; adding -f_i >= 0
           // together with f_i >= 0 enforces the new equality exactly.
@@ -2734,21 +2734,21 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
     dimension_type first_mixed = not_a_dim;
     for (dimension_type i = 0; i < num_rows; ++i) {
       Row_Sign& sign_i = sign[i];
-      if (sign_i == UNKNOWN || sign_i == MIXED) {
+      if ((sign_i == UNKNOWN) || (sign_i == MIXED)) {
         sign_i = row_sign(tableau.t[i], big_dimension);
       }
 
-      if (sign_i == NEGATIVE && first_negative == not_a_dim) {
+      if ((sign_i == NEGATIVE) && (first_negative == not_a_dim)) {
         first_negative = i;
       }
-      else if (sign_i == MIXED && first_mixed == not_a_dim) {
+      else if ((sign_i == MIXED) && (first_mixed == not_a_dim)) {
         first_mixed = i;
       }
     }
 
     // If no negative parameter row was found, try to refine the sign of
     // mixed rows using compatibility checks with the current context.
-    if (first_negative == not_a_dim && first_mixed != not_a_dim) {
+    if ((first_negative == not_a_dim) && (first_mixed != not_a_dim)) {
       for (dimension_type i = first_mixed; i < num_rows; ++i) {
         // Consider mixed sign parameter rows only.
         if (sign[i] != MIXED) {
@@ -2770,7 +2770,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         // Update sign for parameter row i.
         sign[i] = new_sign;
         // Maybe update first_negative and first_mixed.
-        if (new_sign == NEGATIVE && first_negative == not_a_dim) {
+        if ((new_sign == NEGATIVE) && (first_negative == not_a_dim)) {
           first_negative = i;
           if (i == first_mixed) {
             first_mixed = not_a_dim;
@@ -2792,7 +2792,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
     //  - it has at least one positive variable coefficient;
     //  - constraint t_i(z) > 0 is not compatible with the context;
     // then this parameter row can be considered negative.
-    if (first_negative == not_a_dim && first_mixed != not_a_dim) {
+    if ((first_negative == not_a_dim) && (first_mixed != not_a_dim)) {
       WEIGHT_BEGIN();
       for (dimension_type i = first_mixed; i < num_rows; ++i) {
         // Consider mixed sign parameter rows only.
@@ -2866,7 +2866,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // A nonpositive parameter row can vanish on a zero face.
           // Preserve that face unless a big parameter fixes a strict sign.
           const Row& t_i = tableau.t[i];
-          if ((big_dimension == not_a_dim || t_i.get(big_dimension) == 0)
+          if (((big_dimension == not_a_dim) || (t_i.get(big_dimension) == 0))
               && compatibility_check(ctx, t_i)) {
             ctx.add_row(t_i);
             add_constraint(t_i, all_params);
@@ -2881,7 +2881,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           delete this;
           return nullptr;
         }
-        if (pj == not_a_dim
+        if ((pj == not_a_dim)
             || tableau.is_better_pivot(mapping, basis, i, j, pi, pj)) {
           // Update pivot indices.
           pi = i;
@@ -3091,7 +3091,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             WEIGHT_ADD(177);
           }
           PPL_ASSERT(product % s_pivot_pj == 0);
-          if (product != 0 || *itr != 0) {
+          if ((product != 0) || (*itr != 0)) {
             WEIGHT_ADD(106);
             exact_div_assign(*itr, product, s_pivot_pj);
           }
@@ -3146,7 +3146,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             score += *j;
           }
         }
-        if (i_neg == not_a_dim || score < best_score) {
+        if ((i_neg == not_a_dim) || (score < best_score)) {
           i_neg = i;
           best_score = score;
         }
@@ -3196,7 +3196,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             score += *j;
           }
         }
-        if (best_i == not_a_dim || score < best_score) {
+        if ((best_i == not_a_dim) || (score < best_score)) {
           best_score = score;
           best_i = i;
         }
@@ -3272,7 +3272,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // t_node unfeasible, f_node feasible:
           // A recursive solve can replace this node or add local metadata.
           // Keep the returned context beneath the saved parent context.
-          if (f_node != this || !f_node->constraints_.empty()
+          if ((f_node != this) || !f_node->constraints_.empty()
               || !f_node->artificial_parameters.empty()) {
             safe_node.release_and_reset(f_node);
             PIP_Tree_Node* const parent
@@ -3309,7 +3309,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         // it will have, at least, the two splitting constraints.
         const PIP_Decision_Node* const decision_node_p
           = dynamic_cast<PIP_Decision_Node*>(t_node);
-        if (decision_node_p != nullptr && decision_node_p->false_child != nullptr) {
+        if ((decision_node_p != nullptr) && (decision_node_p->false_child != nullptr)) {
           // Do NOT merge: create a new decision node.
           PIP_Tree_Node* const parent
             = new PIP_Decision_Node(t_node->get_owner(), nullptr, t_node);
@@ -3450,7 +3450,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             ++pcount;
           }
         }
-        if (pcount > 0 && (best_i == not_a_dim || pcount < best_pcount)) {
+        if ((pcount > 0) && ((best_i == not_a_dim) || (pcount < best_pcount))) {
           best_pcount = pcount;
           best_i = i;
         }
@@ -3515,10 +3515,10 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             - it has the same number of non-integer parameter coefficients,
               but its score is greater.
         */
-        if (pcount != 0
-            && (best_i == not_a_dim
-                || pcount < best_pcount
-                || (pcount == best_pcount && score > best_score))) {
+        if ((pcount != 0)
+            && ((best_i == not_a_dim)
+                || (pcount < best_pcount)
+                || ((pcount == best_pcount) && (score > best_score)))) {
           if (pcount < best_pcount) {
             all_best_is.clear();
           }
@@ -3580,7 +3580,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
     Row::const_iterator j = row_t.begin();
     Row::const_iterator j_end = row_t.end();
     // Skip the element with index 0.
-    if (j != j_end && j.index() == 0) {
+    if ((j != j_end) && (j.index() == 0)) {
       ++j;
     }
     WEIGHT_BEGIN();
@@ -3606,7 +3606,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
       const Row& row_t = tableau.t[index];
       Row::const_iterator j = row_t.begin();
       Row::const_iterator j_end = row_t.end();
-      if (j != j_end && j.index() == 0) {
+      if ((j != j_end) && (j.index() == 0)) {
         pos_rem_assign(mod, *j, denom);
         ++j;
         if (mod != 0) {
@@ -3651,7 +3651,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
         }
       }
       node = node->parent();
-    } while (!reuse_ap && node != nullptr);
+    } while (!reuse_ap && (node != nullptr));
 
     if (reuse_ap) {
       // We can re-use an existing Artificial_Parameter.
@@ -3691,7 +3691,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
         Row::const_iterator j_end = row_t.end();
         Row::iterator itr1 = ctx1.end();
         Row::iterator itr2 = ctx2.end();
-        if (j != j_end && j.index() == 0) {
+        if ((j != j_end) && (j.index() == 0)) {
           pos_rem_assign(mod, *j, denom);
           if (mod != 0) {
             itr1 = ctx1.insert(0, denom);
@@ -3869,7 +3869,7 @@ PIP_Solution_Node::external_memory_in_bytes() const {
   n += tableau.external_memory_in_bytes();
   // vector<bool> capacity counts packed bits, not bool-sized objects.
   // Round up to bytes without overflowing capacity + CHAR_BIT - 1.
-  n += basis.capacity() / CHAR_BIT + (basis.capacity() % CHAR_BIT != 0);
+  n += (basis.capacity() / CHAR_BIT) + ((basis.capacity() % CHAR_BIT) != 0);
   n += sizeof(dimension_type)
     * (mapping.capacity() + var_row.capacity() + var_column.capacity());
   n += sign.capacity() * sizeof(Row_Sign);
@@ -4112,7 +4112,7 @@ PIP_Solution_Node
     Row::const_iterator j = row.begin();
     Row::const_iterator j_end = row.end();
     // Skip the element with index 0.
-    if (j != j_end && j.index() == 0) {
+    if ((j != j_end) && (j.index() == 0)) {
       ++j;
     }
     for ( ; j != j_end; ++j) {

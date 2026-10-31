@@ -213,7 +213,7 @@ PPL::MIP_Problem::set_objective_function(const Linear_Expression& obj) {
     throw std::invalid_argument(s.str());
   }
   input_obj_function = obj;
-  if (status == UNBOUNDED || status == OPTIMIZED) {
+  if ((status == UNBOUNDED) || (status == OPTIMIZED)) {
     status = SATISFIABLE;
   }
   PPL_ASSERT(OK());
@@ -367,7 +367,7 @@ void
 PPL::MIP_Problem::add_space_dimensions_and_embed(const dimension_type m) {
   // The space dimension of the resulting MIP problem should not
   // overflow the maximum allowed space dimension.
-  if (m > max_space_dimension() - space_dimension()) {
+  if (m > (max_space_dimension() - space_dimension())) {
     throw std::length_error("PPL::MIP_Problem::"
                             "add_space_dimensions_and_embed(m):\n"
                             "adding m new space dimensions exceeds "
@@ -393,7 +393,7 @@ PPL::MIP_Problem
   i_variables.insert(i_vars.begin(), i_vars.end());
   // If a new integral variable was inserted, set the internal status to
   // PARTIALLY_SATISFIABLE.
-  if (i_variables.size() != original_size && status != UNSATISFIABLE) {
+  if ((i_variables.size() != original_size) && (status != UNSATISFIABLE)) {
     status = PARTIALLY_SATISFIABLE;
   }
 }
@@ -851,7 +851,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
       }
     }
     for (dimension_type j = base_size; j-- > 0; ) {
-      if (k != j && base[j] != 0 && tableau_k.get(base[j]) != 0) {
+      if ((k != j) && (base[j] != 0) && (tableau_k.get(base[j]) != 0)) {
         linear_combine(tableau_k, tableau[j], base[j]);
       }
     }
@@ -916,7 +916,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
     working_cost_type::const_iterator itr = working_cost.end();
     for (dimension_type i = tableau_num_rows; i-- > 0; ) {
       itr = working_cost.lower_bound(itr, base[i]);
-      if (itr != working_cost.end() && itr.index() == base[i] && *itr != 0) {
+      if ((itr != working_cost.end()) && (itr.index() == base[i]) && (*itr != 0)) {
         linear_combine(working_cost, tableau[i], base[i]);
         // itr has been invalidated by the call to linear_combine().
         itr = working_cost.end();
@@ -966,7 +966,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
             << "." << std::endl;
 #endif // PPL_NOISY_SIMPLEX
 
-  if (!first_phase_successful || working_cost.get(0) != 0) {
+  if (!first_phase_successful || (working_cost.get(0) != 0)) {
     // The feasible region is empty.
     status = UNSATISFIABLE;
     return;
@@ -1049,9 +1049,9 @@ PPL::MIP_Problem::steepest_edge_float_entering_index() const {
       = columns.begin();
     std::vector<std::pair<dimension_type, double> >::iterator k_end
       = columns.end();
-    while (j != j_end && k != k_end) {
+    while ((j != j_end) && (k != k_end)) {
       const dimension_type column = j.index();
-      while (k != k_end && column > k->first) {
+      while ((k != k_end) && (column > k->first)) {
         ++k;
       }
       if (k == k_end) {
@@ -1079,7 +1079,7 @@ PPL::MIP_Problem::steepest_edge_float_entering_index() const {
   for (std::vector<std::pair<dimension_type, double> >::const_reverse_iterator
        i = columns.rbegin(), i_end = columns.rend(); i != i_end; ++i) {
     const double challenger_value = sqrt(i->second);
-    if (entering_index == 0 || challenger_value > current_value) {
+    if ((entering_index == 0) || (challenger_value > current_value)) {
       current_value = challenger_value;
       entering_index = i->first;
     }
@@ -1203,7 +1203,7 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
     std::vector<std::pair<dimension_type, Coefficient> >::iterator
       k_end = columns.end();
     while (j != j_end) {
-      while (k != k_end && j.index() > k->first) {
+      while ((k != k_end) && (j.index() > k->first)) {
         ++k;
       }
       if (k == k_end) {
@@ -1239,7 +1239,7 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
   for (std::vector<std::pair<dimension_type, Coefficient> >::reverse_iterator
        k = columns.rbegin(), k_end = columns.rend(); k != k_end; ++k) {
     itr = working_cost.lower_bound(itr, k->first);
-    if (itr != working_cost.end() && itr.index() == k->first) {
+    if ((itr != working_cost.end()) && (itr.index() == k->first)) {
       // We cannot compute the (exact) square root of abs(\Delta x_j).
       // The workaround is to compute the square of `cost[j]'.
       challenger_numer = (*itr) * (*itr);
@@ -1269,7 +1269,7 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
         continue;
       }
       // Update the values, if the challenger wins.
-      if (0 > sgn(current_numer) * sgn(k->second)) {
+      if (0 > (sgn(current_numer) * sgn(k->second))) {
         current_numer = 0;
         swap(current_denom, k->second);
         entering_index = k->first;
@@ -1420,7 +1420,7 @@ PPL::MIP_Problem::pivot(const dimension_type entering_var_index,
   // Linearly combine the constraints.
   for (dimension_type i = tableau.num_rows(); i-- > 0; ) {
     Row& tableau_i = tableau[i];
-    if (i != exiting_base_index && tableau_i.get(entering_var_index) != 0) {
+    if ((i != exiting_base_index) && (tableau_i.get(entering_var_index) != 0)) {
       linear_combine(tableau_i, tableau_out, entering_var_index);
     }
   }
@@ -1448,7 +1448,7 @@ PPL::MIP_Problem
   for (dimension_type i = 0; i < tableau_num_rows; ++i) {
     const Row& t_i = tableau[i];
     const int num_sign = sgn(t_i.get(entering_var_index));
-    if (num_sign != 0 && num_sign == sgn(t_i.get(base[i]))) {
+    if ((num_sign != 0) && (num_sign == sgn(t_i.get(base[i])))) {
       exiting_base_index = i;
       break;
     }
@@ -1468,7 +1468,7 @@ PPL::MIP_Problem
     const Row& t_i = tableau[i];
     Coefficient_traits::const_reference t_ie = t_i.get(entering_var_index);
     const int t_ie_sign = sgn(t_ie);
-    if (t_ie_sign != 0 && t_ie_sign == sgn(t_i.get(base[i]))) {
+    if ((t_ie_sign != 0) && (t_ie_sign == sgn(t_i.get(base[i])))) {
       WEIGHT_BEGIN();
       Coefficient_traits::const_reference t_i0 = t_i.get(0);
       lcm_assign(lcm, t_ee, t_ie);
@@ -1480,8 +1480,8 @@ PPL::MIP_Problem
       abs_assign(challenger);
       current_min -= challenger;
       const int sign = sgn(current_min);
-      if (sign > 0
-          || (sign == 0 && base[i] < base[exiting_base_index])) {
+      if ((sign > 0)
+          || ((sign == 0) && (base[i] < base[exiting_base_index]))) {
         exiting_base_index = i;
         t_e0 = t_i0;
         t_ee = t_ie;
@@ -1650,14 +1650,14 @@ PPL::MIP_Problem::erase_artificials(const dimension_type begin_artificials,
   dimension_type tableau_n_rows = tableau.num_rows();
   // Step 1: try to remove from the base all the remaining slack variables.
   for (dimension_type i = 0; i < tableau_n_rows; ++i) {
-    if (begin_artificials <= base[i] && base[i] < end_artificials) {
+    if ((begin_artificials <= base[i]) && (base[i] < end_artificials)) {
       // Search for a non-zero element to enter the base.
       Row& tableau_i = tableau[i];
       bool redundant = true;
       Row::const_iterator j = tableau_i.begin();
       Row::const_iterator j_end = tableau_i.end();
       // Skip the first element
-      if (j != j_end && j.index() == 0) {
+      if ((j != j_end) && (j.index() == 0)) {
         ++j;
       }
       for ( ; (j != j_end) && (j.index() < begin_artificials); ++j) {
@@ -1833,7 +1833,7 @@ PPL::MIP_Problem::second_phase() {
              || status == UNBOUNDED
              || status == OPTIMIZED);
   // In the following cases the problem is already solved.
-  if (status == UNBOUNDED || status == OPTIMIZED) {
+  if ((status == UNBOUNDED) || (status == OPTIMIZED)) {
     return;
   }
   // Build the objective function for the second phase.
@@ -1881,7 +1881,7 @@ PPL::MIP_Problem::second_phase() {
     for (dimension_type i = tableau.num_rows(); i-- > 0; ) {
       const dimension_type base_i = base[i];
       itr = working_cost.lower_bound(itr, base_i);
-      if (itr != working_cost.end() && itr.index() == base_i && *itr != 0) {
+      if ((itr != working_cost.end()) && (itr.index() == base_i) && (*itr != 0)) {
         linear_combine(working_cost, tableau[i], base_i);
         itr = working_cost.end();
       }
@@ -1960,9 +1960,9 @@ PPL::MIP_Problem::is_lp_satisfiable(bool use_cached_point) const {
         // Only a closed zero-dimensional point with positive divisor is known
         // to represent the origin of this newly constructed tableau.
         use_cached_point = (last_generator.is_necessarily_closed()
-                            && last_generator.space_dimension() == 0
+                            && (last_generator.space_dimension() == 0)
                             && last_generator.is_point()
-                            && last_generator.divisor() > 0);
+                            && (last_generator.divisor() > 0));
       }
 
       // Apply incrementality to the pending constraint system.
@@ -2013,10 +2013,10 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
     assign_r(tmp_rational.get_den(), tmp_coeff2, ROUND_NOT_NEEDED);
     PPL_ASSERT(is_canonical(tmp_rational));
     if (have_incumbent_solution
-        && ((mip.optimization_mode() == MAXIMIZATION
-              && tmp_rational <= incumbent_solution_value)
-            || (mip.optimization_mode() == MINIMIZATION
-                && tmp_rational >= incumbent_solution_value))) {
+        && (((mip.optimization_mode() == MAXIMIZATION)
+              && (tmp_rational <= incumbent_solution_value))
+            || ((mip.optimization_mode() == MINIMIZATION)
+                && (tmp_rational >= incumbent_solution_value)))) {
       // Abandon this path.
       return mip_status;
     }
@@ -2048,9 +2048,9 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
       return mip_status;
     }
     if (!have_incumbent_solution
-        || (mip.optimization_mode() == MAXIMIZATION
-            && tmp_rational > incumbent_solution_value)
-        || tmp_rational < incumbent_solution_value) {
+        || ((mip.optimization_mode() == MAXIMIZATION)
+            && (tmp_rational > incumbent_solution_value))
+        || (tmp_rational < incumbent_solution_value)) {
       incumbent_solution_value = tmp_rational;
       incumbent_solution_point = p;
       have_incumbent_solution = true;
@@ -2341,9 +2341,9 @@ PPL::MIP_Problem::OK() const {
     return false;
   }
 
-  if (external_space_dim > internal_space_dim
-      && status != UNSATISFIABLE
-      && status != PARTIALLY_SATISFIABLE) {
+  if ((external_space_dim > internal_space_dim)
+      && (status != UNSATISFIABLE)
+      && (status != PARTIALLY_SATISFIABLE)) {
 #ifndef NDEBUG
     cerr << "The MIP_Problem claims to have a pending space dimension "
          << "addition, but the status is incompatible."
@@ -2366,7 +2366,7 @@ PPL::MIP_Problem::OK() const {
     return false;
   }
 
-  if (status != UNSATISFIABLE && initialized) {
+  if ((status != UNSATISFIABLE) && initialized) {
     // Here `last_generator' has to be meaningful.
     // Check for dimension compatibility and actual feasibility.
     if (internal_space_dim != last_generator.space_dimension()) {
@@ -2395,7 +2395,7 @@ PPL::MIP_Problem::OK() const {
 
     // Check that every integer declared variable is really integer.
     // in the solution found.
-    if (status != PARTIALLY_SATISFIABLE && !i_variables.empty()) {
+    if ((status != PARTIALLY_SATISFIABLE) && !i_variables.empty()) {
       PPL_DIRTY_TEMP_COEFFICIENT(gcd);
       // TODO: This can be optimized more, exploiting the (possible)
       // sparseness of last_generator, if the size of i_variables is expected
@@ -2424,7 +2424,7 @@ PPL::MIP_Problem::OK() const {
     }
     // The size of `mapping' should be equal to the internal
     // space dimension plus one.
-    if (mapping.size() != internal_space_dim + 1) {
+    if (mapping.size() != (internal_space_dim + 1)) {
 #ifndef NDEBUG
       cerr << "The internal space dimension and `mapping' "
            << "have incompatible sizes" << endl;
@@ -2470,7 +2470,7 @@ PPL::MIP_Problem::OK() const {
         pair_vector_t::iterator i_end = vars_in_base.end();
         Row::const_iterator itr = tableau_j.begin();
         Row::const_iterator itr_end = tableau_j.end();
-        for ( ; i != i_end && itr != itr_end; ++i) {
+        for ( ; (i != i_end) && (itr != itr_end); ++i) {
           // tableau[i][base[j]], with i different from j, must be zero.
           if (itr.index() < i->first) {
             itr = tableau_j.lower_bound(itr, i->first);
@@ -2478,7 +2478,7 @@ PPL::MIP_Problem::OK() const {
               break;
             }
           }
-          if (i->second != j && itr.index() == i->first && *itr != 0) {
+          if ((i->second != j) && (itr.index() == i->first) && (*itr != 0)) {
 #ifndef NDEBUG
             cerr << "tableau[i][base[j]], with i different from j, must be "
                  << "zero" << endl;
@@ -2616,52 +2616,52 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   base.clear();
   mapping.clear();
   std::string str;
-  if (!(s >> str) || str != "external_space_dim:") {
+  if (!(s >> str) || (str != "external_space_dim:")) {
     return false;
   }
 
-  if (!(s >> external_space_dim) || external_space_dim > max_space_dimension()) {
+  if (!(s >> external_space_dim) || (external_space_dim > max_space_dimension())) {
     return false;
   }
 
-  if (!(s >> str) || str != "internal_space_dim:") {
+  if (!(s >> str) || (str != "internal_space_dim:")) {
     return false;
   }
 
-  if (!(s >> internal_space_dim) || internal_space_dim > external_space_dim) {
+  if (!(s >> internal_space_dim) || (internal_space_dim > external_space_dim)) {
     return false;
   }
 
-  if (!(s >> str) || str != "input_cs(") {
+  if (!(s >> str) || (str != "input_cs(")) {
     return false;
   }
 
   dimension_type input_cs_size;
 
-  if (!(s >> input_cs_size) || input_cs_size > input_cs.max_size()) {
+  if (!(s >> input_cs_size) || (input_cs_size > input_cs.max_size())) {
     return false;
   }
 
-  if (!(s >> str) || str != ")") {
+  if (!(s >> str) || (str != ")")) {
     return false;
   }
 
   Constraint c(Constraint::zero_dim_positivity());
   input_cs.reserve(input_cs_size);
   for (dimension_type i = 0; i < input_cs_size; ++i) {
-    if (!c.ascii_load(s) || c.space_dimension() > external_space_dim
+    if (!c.ascii_load(s) || (c.space_dimension() > external_space_dim)
         || c.is_strict_inequality()) {
       return false;
     }
     add_constraint_helper(c);
   }
 
-  if (!(s >> str) || str != "inherited_constraints:") {
+  if (!(s >> str) || (str != "inherited_constraints:")) {
     return false;
   }
 
   dimension_type inherited_count;
-  if (!(s >> inherited_count) || inherited_count > input_cs_size) {
+  if (!(s >> inherited_count) || (inherited_count > input_cs_size)) {
     return false;
   }
   // NOTE: we loaded the number of inherited constraints, but we nonetheless
@@ -2669,20 +2669,20 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   // constraint inheritance via ascii_load.
   inherited_constraints = 0;
 
-  if (!(s >> str) || str != "first_pending_constraint:") {
+  if (!(s >> str) || (str != "first_pending_constraint:")) {
     return false;
   }
-  if (!(s >> first_pending_constraint) || first_pending_constraint > input_cs_size) {
+  if (!(s >> first_pending_constraint) || (first_pending_constraint > input_cs_size)) {
     return false;
   }
-  if (!(s >> str) || str != "input_obj_function") {
+  if (!(s >> str) || (str != "input_obj_function")) {
     return false;
   }
   if (!input_obj_function.ascii_load(s)
-      || input_obj_function.space_dimension() > external_space_dim) {
+      || (input_obj_function.space_dimension() > external_space_dim)) {
     return false;
   }
-  if (!(s >> str) || str != "opt_mode") {
+  if (!(s >> str) || (str != "opt_mode")) {
     return false;
   }
   if (!(s >> str)) {
@@ -2698,7 +2698,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     opt_mode = MINIMIZATION;
   }
 
-  if (!(s >> str) || str != "initialized:") {
+  if (!(s >> str) || (str != "initialized:")) {
     return false;
   }
   if (!(s >> str)) {
@@ -2714,7 +2714,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "pricing:") {
+  if (!(s >> str) || (str != "pricing:")) {
     return false;
   }
   if (!(s >> str)) {
@@ -2733,7 +2733,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "status:") {
+  if (!(s >> str) || (str != "status:")) {
     return false;
   }
 
@@ -2760,7 +2760,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "tableau") {
+  if (!(s >> str) || (str != "tableau")) {
     return false;
   }
 
@@ -2768,7 +2768,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "working_cost(") {
+  if (!(s >> str) || (str != "working_cost(")) {
     return false;
   }
 
@@ -2778,36 +2778,36 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != ")") {
+  if (!(s >> str) || (str != ")")) {
     return false;
   }
 
-  if (!working_cost.ascii_load(s) || working_cost.size() != working_cost_dim) {
+  if (!working_cost.ascii_load(s) || (working_cost.size() != working_cost_dim)) {
     return false;
   }
 
-  if (!(s >> str) || str != "base(") {
+  if (!(s >> str) || (str != "base(")) {
     return false;
   }
 
   dimension_type base_size;
-  if (!(s >> base_size) || base_size > base.max_size()) {
+  if (!(s >> base_size) || (base_size > base.max_size())) {
     return false;
   }
 
-  if (!(s >> str) || str != ")") {
+  if (!(s >> str) || (str != ")")) {
     return false;
   }
 
   for (dimension_type i = 0; i != base_size; ++i) {
     dimension_type base_value;
-    if (!(s >> base_value) || base_value >= tableau.num_columns()) {
+    if (!(s >> base_value) || (base_value >= tableau.num_columns())) {
       return false;
     }
     base.push_back(base_value);
   }
 
-  if (!(s >> str) || str != "last_generator") {
+  if (!(s >> str) || (str != "last_generator")) {
     return false;
   }
 
@@ -2815,15 +2815,15 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != "mapping(") {
+  if (!(s >> str) || (str != "mapping(")) {
     return false;
   }
 
   dimension_type mapping_size;
-  if (!(s >> mapping_size) || mapping_size > mapping.max_size()) {
+  if (!(s >> mapping_size) || (mapping_size > mapping.max_size())) {
     return false;
   }
-  if (!(s >> str) || str != ")") {
+  if (!(s >> str) || (str != ")")) {
     return false;
   }
 
@@ -2835,48 +2835,48 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
 
   for (dimension_type i = 1; i < mapping_size; ++i) {
     dimension_type index;
-    if (!(s >> index) || index != i) {
+    if (!(s >> index) || (index != i)) {
       return false;
     }
 
-    if (!(s >> str) || str != "->") {
+    if (!(s >> str) || (str != "->")) {
       return false;
     }
 
     dimension_type first_value;
-    if (!(s >> first_value) || first_value >= tableau.num_columns()) {
+    if (!(s >> first_value) || (first_value >= tableau.num_columns())) {
       return false;
     }
 
-    if (!(s >> str) || str != "->") {
+    if (!(s >> str) || (str != "->")) {
       return false;
     }
 
     dimension_type second_value;
-    if (!(s >> second_value) || second_value >= tableau.num_columns()) {
+    if (!(s >> second_value) || (second_value >= tableau.num_columns())) {
       return false;
     }
 
     mapping.push_back(std::make_pair(first_value, second_value));
   }
 
-  if (!(s >> str) || str != "integer_variables") {
+  if (!(s >> str) || (str != "integer_variables")) {
     return false;
   }
 
   if (!i_variables.ascii_load(s)
-      || i_variables.space_dimension() > external_space_dim
-      || mapping.size() != mapping_size) {
+      || (i_variables.space_dimension() > external_space_dim)
+      || (mapping.size() != mapping_size)) {
     return false;
   }
 
-  if ((!initialized && (tableau.num_columns() != 0
-                        || (status != UNSATISFIABLE
-                            && status != PARTIALLY_SATISFIABLE)))
-      || (initialized && tableau.num_columns() < 2)) {
+  if ((!initialized && ((tableau.num_columns() != 0)
+                        || ((status != UNSATISFIABLE)
+                            && (status != PARTIALLY_SATISFIABLE))))
+      || (initialized && (tableau.num_columns() < 2))) {
     return false;
   }
-  if (status != UNSATISFIABLE && initialized
+  if ((status != UNSATISFIABLE) && initialized
       && !last_generator.is_point()) {
     return false;
   }

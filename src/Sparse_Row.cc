@@ -34,7 +34,7 @@ public:
   Sparse_Row_from_Dense_Row_helper_iterator(const PPL::Dense_Row& r,
                                             PPL::dimension_type size)
     : row(r), sz(size), idx(0) {
-    if (sz != 0 && row[0] == 0) {
+    if ((sz != 0) && (row[0] == 0)) {
       ++(*this);
     }
   }
@@ -43,7 +43,7 @@ public:
   Sparse_Row_from_Dense_Row_helper_iterator& operator++() {
     PPL_ASSERT(idx < sz);
     ++idx;
-    while (idx < sz && row[idx] == 0) {
+    while ((idx < sz) && (row[idx] == 0)) {
       ++idx;
     }
     return *this;
@@ -95,9 +95,9 @@ PPL::Sparse_Row::Sparse_Row(const PPL::Dense_Row& row)
 PPL::Sparse_Row::Sparse_Row(const Dense_Row& row, dimension_type sz,
                             dimension_type capacity)
   : tree(Sparse_Row_from_Dense_Row_helper_iterator
-         (row, row.size() < sz ? row.size() : sz),
+         (row, (row.size() < sz) ? row.size() : sz),
          Sparse_Row_from_Dense_Row_helper_function
-         (row, row.size() < sz ? row.size() : sz)),
+         (row, (row.size() < sz) ? row.size() : sz)),
     size_(sz) {
   (void)capacity;
   PPL_ASSERT(OK());
@@ -422,7 +422,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
   // This condition is arbitrary. Changing it affects performance but not
   // correctness. The values have been tuned using some ppl_lpsol benchmarks
   // on 2 October 2010.
-  if (counter == 0 || counter < (7 * size()) / 64) {
+  if ((counter == 0) || (counter < ((7 * size()) / 64))) {
     // Few insertions needed, do them directly.
     iterator i = begin();
     // This is a const reference to an internal iterator, that is kept valid.
@@ -431,7 +431,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     const iterator& i_end = end();
     const_iterator j = y.begin();
     const_iterator j_end = y.end();
-    while (i != i_end && j != j_end) {
+    while ((i != i_end) && (j != j_end)) {
       if (i.index() == j.index()) {
         (*i) *= coeff1;
         add_mul_assign(*i, *j, coeff2);
@@ -552,7 +552,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     const iterator& i_end = this->end();
     const_iterator j = y.lower_bound(start);
     const_iterator j_end = y.lower_bound(end);
-    while (i != i_end && i.index() < end && j != j_end) {
+    while ((i != i_end) && (i.index() < end) && (j != j_end)) {
       if (i.index() == j.index()) {
         (*i) *= c1;
         *i += *j;
@@ -578,7 +578,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
       }
     }
     PPL_ASSERT(i == i_end || i.index() >= end || j == j_end);
-    for ( ; i != i_end && i.index() < end; ++i) {
+    for ( ; (i != i_end) && (i.index() < end); ++i) {
       (*i) *= c1;
     }
     for ( ; j != j_end; ++j) {
@@ -596,7 +596,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     const iterator& i_end = this->end();
     const_iterator j = y.lower_bound(start);
     const_iterator j_end = y.lower_bound(end);
-    while (i != i_end && i.index() < end && j != j_end) {
+    while ((i != i_end) && (i.index() < end) && (j != j_end)) {
       if (i.index() == j.index()) {
         (*i) *= c1;
         *i -= *j;
@@ -623,7 +623,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
       }
     }
     PPL_ASSERT(i == i_end || i.index() >= end || j == j_end);
-    for ( ; i != i_end && i.index() < end; ++i) {
+    for ( ; (i != i_end) && (i.index() < end); ++i) {
       (*i) *= c1;
     }
     for ( ; j != j_end; ++j) {
@@ -640,7 +640,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
   const iterator& i_end = this->end();
   const_iterator j = y.lower_bound(start);
   const_iterator j_end = y.lower_bound(end);
-  while (i != i_end && i.index() < end && j != j_end) {
+  while ((i != i_end) && (i.index() < end) && (j != j_end)) {
     if (i.index() == j.index()) {
       (*i) *= c1;
       add_mul_assign(*i, *j, c2);
@@ -667,7 +667,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     }
   }
   PPL_ASSERT(i == i_end || i.index() >= end || j == j_end);
-  for ( ; i != i_end && i.index() < end; ++i) {
+  for ( ; (i != i_end) && (i.index() < end); ++i) {
     (*i) *= c1;
   }
   for ( ; j != j_end; ++j) {
@@ -698,7 +698,7 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Sparse_Row)
 bool
 PPL::Sparse_Row::ascii_load(std::istream& s) {
   std::string str;
-  if (!(s >> str) || str != "size") {
+  if (!(s >> str) || (str != "size")) {
     return false;
   }
   if (!(s >> size_)) {
@@ -706,7 +706,7 @@ PPL::Sparse_Row::ascii_load(std::istream& s) {
   }
   clear();
 
-  if (!(s >> str) || str != "elements") {
+  if (!(s >> str) || (str != "elements")) {
     return false;
   }
 
@@ -718,7 +718,7 @@ PPL::Sparse_Row::ascii_load(std::istream& s) {
   PPL_DIRTY_TEMP_COEFFICIENT(current_data);
   for (dimension_type i = 0; i < n_elements; ++i) {
     dimension_type current_key;
-    if (!(s >> str) || str != "[") {
+    if (!(s >> str) || (str != "[")) {
       return false;
     }
     if (!(s >> current_key)) {
@@ -727,7 +727,7 @@ PPL::Sparse_Row::ascii_load(std::istream& s) {
     if (current_key >= size_) {
       return false;
     }
-    if (!(s >> str) || str != "]=") {
+    if (!(s >> str) || (str != "]=")) {
       return false;
     }
     if (!(s >> current_data)) {
@@ -764,7 +764,7 @@ PPL::operator==(const Sparse_Row& x, const Sparse_Row& y) {
   Sparse_Row::const_iterator i_end = x.end();
   Sparse_Row::const_iterator j = y.begin();
   Sparse_Row::const_iterator j_end = y.end();
-  while (i != i_end && j != j_end) {
+  while ((i != i_end) && (j != j_end)) {
     if (i.index() == j.index()) {
       if (*i != *j) {
         return false;
@@ -815,7 +815,7 @@ PPL::operator==(const Dense_Row& x, const Sparse_Row& y) {
   Sparse_Row::const_iterator itr = y.end();
   for (dimension_type i = 0; i < x.size(); ++i) {
     itr = y.lower_bound(itr, i);
-    if (itr != y.end() && itr.index() == i) {
+    if ((itr != y.end()) && (itr.index() == i)) {
       if (x[i] != *itr) {
         return false;
       }
@@ -859,7 +859,7 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
 
   for (dimension_type i = 0; i < y.size(); ++i) {
     itr = x.lower_bound(itr, i);
-    if (itr == x.end() || itr.index() != i) {
+    if ((itr == x.end()) || (itr.index() != i)) {
       if (y[i] == 0) {
         continue;
       }
@@ -877,7 +877,7 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
     }
   }
 
-  if (x.size() > y.size() && coeff1 != 1) {
+  if ((x.size() > y.size()) && (coeff1 != 1)) {
     for (Sparse_Row::iterator i = x.lower_bound(y.size()), i_end = x.end();
          i != i_end; ++i) {
       (*i) *= coeff1;
@@ -902,11 +902,11 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
     if (c2 == 1) {
       for (dimension_type i = start; i < end; ++i) {
         PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
-        if (itr != x.end() && itr.index() < i) {
+        if ((itr != x.end()) && (itr.index() < i)) {
           ++itr;
         }
         PPL_ASSERT(itr == x.end() || itr.index() >= i);
-        if (itr == x.end() || itr.index() != i) {
+        if ((itr == x.end()) || (itr.index() != i)) {
           if (y[i] == 0) {
             continue;
           }
@@ -926,11 +926,11 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
     if (c2 == -1) {
       for (dimension_type i = start; i < end; ++i) {
         PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
-        if (itr != x.end() && itr.index() < i) {
+        if ((itr != x.end()) && (itr.index() < i)) {
           ++itr;
         }
         PPL_ASSERT(itr == x.end() || itr.index() >= i);
-        if (itr == x.end() || itr.index() != i) {
+        if ((itr == x.end()) || (itr.index() != i)) {
           if (y[i] == 0) {
             continue;
           }
@@ -950,11 +950,11 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
     }
     for (dimension_type i = start; i < end; ++i) {
       PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
-      if (itr != x.end() && itr.index() < i) {
+      if ((itr != x.end()) && (itr.index() < i)) {
         ++itr;
       }
       PPL_ASSERT(itr == x.end() || itr.index() >= i);
-      if (itr == x.end() || itr.index() != i) {
+      if ((itr == x.end()) || (itr.index() != i)) {
         if (y[i] == 0) {
           continue;
         }
@@ -976,11 +976,11 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
   if (c2 == 1) {
     for (dimension_type i = start; i < end; ++i) {
       PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
-      if (itr != x.end() && itr.index() < i) {
+      if ((itr != x.end()) && (itr.index() < i)) {
         ++itr;
       }
       PPL_ASSERT(itr == x.end() || itr.index() >= i);
-      if (itr == x.end() || itr.index() != i) {
+      if ((itr == x.end()) || (itr.index() != i)) {
         if (y[i] == 0) {
           continue;
         }
@@ -1001,11 +1001,11 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
   if (c2 == -1) {
     for (dimension_type i = start; i < end; ++i) {
       PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
-      if (itr != x.end() && itr.index() < i) {
+      if ((itr != x.end()) && (itr.index() < i)) {
         ++itr;
       }
       PPL_ASSERT(itr == x.end() || itr.index() >= i);
-      if (itr == x.end() || itr.index() != i) {
+      if ((itr == x.end()) || (itr.index() != i)) {
         if (y[i] == 0) {
           continue;
         }
@@ -1027,11 +1027,11 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
 
   for (dimension_type i = start; i < end; ++i) {
     PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
-    if (itr != x.end() && itr.index() < i) {
+    if ((itr != x.end()) && (itr.index() < i)) {
       ++itr;
     }
     PPL_ASSERT(itr == x.end() || itr.index() >= i);
-    if (itr == x.end() || itr.index() != i) {
+    if ((itr == x.end()) || (itr.index() != i)) {
       if (y[i] == 0) {
         continue;
       }
@@ -1070,7 +1070,7 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
 
     itr = y.lower_bound(itr, i);
 
-    if (itr == y.end() || itr.index() != i) {
+    if ((itr == y.end()) || (itr.index() != i)) {
       continue;
     }
 
@@ -1116,12 +1116,12 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
       x[i] *= c1;
 
       PPL_ASSERT(itr == y.end() || itr.index() + 1 >= i);
-      if (itr != y.end() && itr.index() < i) {
+      if ((itr != y.end()) && (itr.index() < i)) {
         ++itr;
       }
       PPL_ASSERT(itr == y.end() || itr.index() >= i);
 
-      if (itr == y.end() || itr.index() != i) {
+      if ((itr == y.end()) || (itr.index() != i)) {
         continue;
       }
 
@@ -1134,12 +1134,12 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
       x[i] *= c1;
 
       PPL_ASSERT(itr == y.end() || itr.index() + 1 >= i);
-      if (itr != y.end() && itr.index() < i) {
+      if ((itr != y.end()) && (itr.index() < i)) {
         ++itr;
       }
       PPL_ASSERT(itr == y.end() || itr.index() >= i);
 
-      if (itr == y.end() || itr.index() != i) {
+      if ((itr == y.end()) || (itr.index() != i)) {
         continue;
       }
 
@@ -1152,12 +1152,12 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
     x[i] *= c1;
 
     PPL_ASSERT(itr == y.end() || itr.index() + 1 >= i);
-    if (itr != y.end() && itr.index() < i) {
+    if ((itr != y.end()) && (itr.index() < i)) {
       ++itr;
     }
     PPL_ASSERT(itr == y.end() || itr.index() >= i);
 
-    if (itr == y.end() || itr.index() != i) {
+    if ((itr == y.end()) || (itr.index() != i)) {
       continue;
     }
 
