@@ -49,7 +49,8 @@ PPL::Dense_Row::resize(const dimension_type new_size) {
   else {
     if (new_size > capacity()) {
       // Reallocation is required.
-      // TODO: Consider using realloc() here.
+      // Storage comes from coeff_allocator, so growth must use the same
+      // allocator and relocate the live coefficients before deallocation.
       // TODO: Consider using a smarter allocation strategy.
       const dimension_type new_capacity = new_size;
       Coefficient* const new_vec = impl.coeff_allocator.allocate(new_capacity);
