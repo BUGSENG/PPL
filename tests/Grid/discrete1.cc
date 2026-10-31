@@ -323,6 +323,75 @@ latent_empty_grid_is_discrete() {
   return ok;
 }
 
+
+/*! @verifies PPL-SPEC-001249 */
+bool
+discreteness_counts_independent_pivots_including_the_integrality_row() {
+  const Variable x(0), y(1), z(2);
+  for (Representation rep : {DENSE, SPARSE}) {
+    for (bool minimized : {false, true}) {
+      Congruence_System rows(3, rep);
+      rows.insert((x-y %= 0) / 2);
+      rows.insert((y-z %= 0) / 2);
+      rows.insert((2*x-2*y %= 0) / 4);
+      Grid grid(rows, Recycle_Input());
+      if (minimized) {
+        (void) grid.minimized_congruences();
+      }
+      // These relations retain the real line (t,t,t).
+      if (grid.is_discrete() || grid.is_discrete() || !grid.OK()) {
+        return false;
+      }
+      // A third independent congruence leaves isolated lattice points.
+      grid.add_congruence((z %= 1) / 2);
+      if (!grid.is_discrete() || !grid.is_discrete() || !grid.OK()) {
+        return false;
+      }
+      const Grid from_generators(grid.grid_generators());
+      if (grid != from_generators || !grid.is_discrete()) {
+        return false;
+      }
+      grid.add_congruence((z %= 0) / 2);
+      if (!grid.is_discrete() || !grid.is_empty() || !grid.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001249 */
+bool
+mixed_equality_and_periodic_pivots_give_discrete_grids() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    for (unsigned mask = 0; mask < 8; ++mask) {
+      for (bool minimized : {false, true}) {
+        Congruence_System rows(3, rep);
+        for (dimension_type i = 0; i < 3; ++i) {
+          if ((mask & (1U << i)) != 0) {
+            rows.insert(2*Variable(i) == i+1);
+          }
+          else {
+            rows.insert((2*Variable(i) %= i+1) / 3);
+          }
+        }
+        Grid grid(rows, Recycle_Input());
+        if (minimized) {
+          (void) grid.minimized_congruences();
+        }
+        if (!grid.is_discrete() || !grid.is_discrete() || !grid.OK()) {
+          return false;
+        }
+        const Grid from_generators(grid.grid_generators());
+        if (grid != from_generators || !grid.is_discrete()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -337,4 +406,6 @@ BEGIN_MAIN
   DO_TEST(skew_lattice_with_line_is_not_discrete);
   DO_TEST(embedded_plane_is_not_discrete);
   DO_TEST(latent_empty_grid_is_discrete);
+  DO_TEST(discreteness_counts_independent_pivots_including_the_integrality_row);
+  DO_TEST(mixed_equality_and_periodic_pivots_give_discrete_grids);
 END_MAIN

@@ -880,10 +880,18 @@ PPL::Grid::is_bounded() const {
 bool
 PPL::Grid::is_discrete() const {
   // A zero-dimensional or empty grid is discrete.
-  if (space_dim == 0
-      || marked_empty()
-      || (!generators_are_up_to_date() && !update_generators())) {
+  if (space_dim == 0 || marked_empty()) {
     return true;
+  }
+  if (!generators_are_up_to_date()) {
+    (void) minimized_congruences();
+    if (marked_empty()) {
+      return true;
+    }
+    // A minimized nonempty system has one row for each independent
+    // coordinate pivot and one final integrality congruence. It has no
+    // free real direction exactly when every coordinate has a pivot.
+    return con_sys.num_rows() == space_dim + 1;
   }
   // Search for lines in the generator system.
   for (dimension_type row = gen_sys.num_rows(); row-- > 0; ) {
