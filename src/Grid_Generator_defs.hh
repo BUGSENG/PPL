@@ -635,7 +635,7 @@ private:
 
   // TODO: Avoid reducing the space dimension.
   /*! \brief
-    Constructs a grid generator of type \p t from linear expression \p e,
+    Constructs a grid generator of type \p generator_type from linear expression \p e,
     stealing the underlying data structures from \p e.
 
     The last column in \p e becomes the parameter divisor column of
@@ -643,7 +643,7 @@ private:
 
     \note The new Grid_Generator will have the same representation as \c e.
   */
-  Grid_Generator(Linear_Expression& e, Type t);
+  Grid_Generator(Linear_Expression& e, Type generator_type);
 
   //! Sets the dimension of the vector space enclosing \p *this to
   //! \p space_dim .

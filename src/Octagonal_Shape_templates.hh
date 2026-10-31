@@ -4672,7 +4672,7 @@ Octagonal_Shape<T>::strong_reduction_assign() const {
 template <typename T>
 bool
 Octagonal_Shape<T>::native_strict_reduction_certificate(
-  std::vector<Bit_Row>& result) const {
+  std::vector<Bit_Row>& mask) const {
 #if defined(__SIZEOF_INT128__)
   // Extended floating mantissas need a wider common dyadic scale. Other
   // coefficient types retain the ordinary 64-bit hardware path.
@@ -4980,7 +4980,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
       }
     }
     if (canonical) {
-      result.swap(canonical_mask);
+      mask.swap(canonical_mask);
       return true;
     }
   }
@@ -5117,7 +5117,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
       }
     }
   }
-  result.swap(selected);
+  mask.swap(selected);
   return true;
 }
 

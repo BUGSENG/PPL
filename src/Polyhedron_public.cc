@@ -2725,9 +2725,9 @@ void
 PPL::Polyhedron::
 affine_image(const Variable var,
              const Linear_Expression& expr,
-             Coefficient_traits::const_reference denominator_arg) {
+             Coefficient_traits::const_reference denominator) {
   // The denominator cannot be zero.
-  if (denominator_arg == 0) {
+  if (denominator == 0) {
     throw_invalid_argument("affine_image(v, e, d)", "d == 0");
   }
   // Dimension-compatibility checks.
@@ -2745,8 +2745,8 @@ affine_image(const Variable var,
     return;
   }
 
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
 
   if (expr.coefficient(var) != 0) {
     // The transformation is invertible:
@@ -2755,11 +2755,11 @@ affine_image(const Variable var,
     if (generators_are_up_to_date()) {
       // Generator_System::affine_image() requires the third argument
       // to be a positive Coefficient.
-      if (denominator > 0) {
-        gen_sys.affine_image(var, expr, denominator);
+      if (working_denominator > 0) {
+        gen_sys.affine_image(var, expr, working_denominator);
       }
       else {
-        gen_sys.affine_image(var, -expr, -denominator);
+        gen_sys.affine_image(var, -expr, -working_denominator);
       }
     }
     if (constraints_are_up_to_date()) {
@@ -2770,7 +2770,7 @@ affine_image(const Variable var,
       Coefficient_traits::const_reference c = expr.coefficient(var);
       if (c > 0) {
         inverse = -expr;
-        inverse.set_coefficient(var, denominator);
+        inverse.set_coefficient(var, working_denominator);
         con_sys.affine_preimage(var, inverse, c);
       }
       else {
@@ -2778,7 +2778,7 @@ affine_image(const Variable var,
         // more, as Constraint_System::affine_preimage() requires the
         // third argument to be positive.
         inverse = expr;
-        inverse.set_coefficient(var, -denominator);
+        inverse.set_coefficient(var, -working_denominator);
         con_sys.affine_preimage(var, inverse, -c);
       }
     }
@@ -2795,11 +2795,11 @@ affine_image(const Variable var,
     if (!marked_empty()) {
       // Generator_System::affine_image() requires the third argument
       // to be a positive Coefficient.
-      if (denominator > 0) {
-        gen_sys.affine_image(var, expr, denominator);
+      if (working_denominator > 0) {
+        gen_sys.affine_image(var, expr, working_denominator);
       }
       else {
-        gen_sys.affine_image(var, -expr, -denominator);
+        gen_sys.affine_image(var, -expr, -working_denominator);
       }
 
       clear_constraints_up_to_date();
@@ -2816,9 +2816,9 @@ void
 PPL::Polyhedron::
 affine_preimage(const Variable var,
                 const Linear_Expression& expr,
-                Coefficient_traits::const_reference denominator_arg) {
+                Coefficient_traits::const_reference denominator) {
   // The denominator cannot be zero.
-  if (denominator_arg == 0) {
+  if (denominator == 0) {
     throw_invalid_argument("affine_preimage(v, e, d)", "d == 0");
   }
 
@@ -2838,8 +2838,8 @@ affine_preimage(const Variable var,
     return;
   }
 
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
 
   if (expr.coefficient(var) != 0) {
     // The transformation is invertible:
@@ -2847,11 +2847,11 @@ affine_preimage(const Variable var,
     if (constraints_are_up_to_date()) {
       // Constraint_System::affine_preimage() requires the third argument
       // to be a positive Coefficient.
-      if (denominator > 0) {
-        con_sys.affine_preimage(var, expr, denominator);
+      if (working_denominator > 0) {
+        con_sys.affine_preimage(var, expr, working_denominator);
       }
       else {
-        con_sys.affine_preimage(var, -expr, -denominator);
+        con_sys.affine_preimage(var, -expr, -working_denominator);
       }
     }
     if (generators_are_up_to_date()) {
@@ -2862,7 +2862,7 @@ affine_preimage(const Variable var,
       Coefficient_traits::const_reference c = expr.coefficient(var);
       if (c > 0) {
         inverse = -expr;
-        inverse.set_coefficient(var, denominator);
+        inverse.set_coefficient(var, working_denominator);
         gen_sys.affine_image(var, inverse, c);
       }
       else {
@@ -2870,7 +2870,7 @@ affine_preimage(const Variable var,
         // we negate everything once more, as Generator_System::affine_image()
         // requires the third argument to be positive.
         inverse = expr;
-        inverse.set_coefficient(var, -denominator);
+        inverse.set_coefficient(var, -working_denominator);
         gen_sys.affine_image(var, inverse, -c);
       }
     }
@@ -2886,11 +2886,11 @@ affine_preimage(const Variable var,
     }
     // Constraint_System::affine_preimage() requires the third argument
     // to be a positive Coefficient.
-    if (denominator > 0) {
-      con_sys.affine_preimage(var, expr, denominator);
+    if (working_denominator > 0) {
+      con_sys.affine_preimage(var, expr, working_denominator);
     }
     else {
-      con_sys.affine_preimage(var, -expr, -denominator);
+      con_sys.affine_preimage(var, -expr, -working_denominator);
     }
     // Generators, minimality and saturators are no longer valid.
     clear_generators_up_to_date();
@@ -2906,9 +2906,9 @@ PPL::Polyhedron::
 bounded_affine_image(const Variable var,
                      const Linear_Expression& lb_expr,
                      const Linear_Expression& ub_expr,
-                     Coefficient_traits::const_reference denominator_arg) {
+                     Coefficient_traits::const_reference denominator) {
   // The denominator cannot be zero.
-  if (denominator_arg == 0) {
+  if (denominator == 0) {
     throw_invalid_argument("bounded_affine_image(v, lb, ub, d)", "d == 0");
   }
 
@@ -2937,8 +2937,8 @@ bounded_affine_image(const Variable var,
     return;
   }
 
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
 
   // Check whether `var' occurs in `lb_expr' and/or `ub_expr'.
   if (lb_expr.coefficient(var) == 0) {
@@ -2946,15 +2946,15 @@ bounded_affine_image(const Variable var,
     generalized_affine_image(var,
                              LESS_OR_EQUAL,
                              ub_expr,
-                             denominator);
+                             working_denominator);
     if (marked_empty()) {
       return;
     }
-    if (denominator > 0) {
-      refine_no_check(lb_expr <= denominator*var);
+    if (working_denominator > 0) {
+      refine_no_check(lb_expr <= working_denominator*var);
     }
     else {
-      refine_no_check(denominator*var <= lb_expr);
+      refine_no_check(working_denominator*var <= lb_expr);
     }
   }
   else if (ub_expr.coefficient(var) == 0) {
@@ -2962,15 +2962,15 @@ bounded_affine_image(const Variable var,
     generalized_affine_image(var,
                              GREATER_OR_EQUAL,
                              lb_expr,
-                             denominator);
+                             working_denominator);
     if (marked_empty()) {
       return;
     }
-    if (denominator > 0) {
-      refine_no_check(denominator*var <= ub_expr);
+    if (working_denominator > 0) {
+      refine_no_check(working_denominator*var <= ub_expr);
     }
     else {
-      refine_no_check(ub_expr <= denominator*var);
+      refine_no_check(ub_expr <= working_denominator*var);
     }
   }
   else {
@@ -2979,12 +2979,12 @@ bounded_affine_image(const Variable var,
     const Variable new_var(space_dim);
     add_space_dimensions_and_embed(1);
     // Constrain the new dimension to be equal to `ub_expr'.
-    refine_no_check(denominator*new_var == ub_expr);
+    refine_no_check(working_denominator*new_var == ub_expr);
     // Apply the affine lower bound.
     generalized_affine_image(var,
                              GREATER_OR_EQUAL,
                              lb_expr,
-                             denominator);
+                             working_denominator);
     if (!marked_empty()) {
       // Now apply the affine upper bound, as recorded in `new_var'.
       refine_no_check(new_var >= var);
@@ -3000,9 +3000,9 @@ PPL::Polyhedron::
 bounded_affine_preimage(const Variable var,
                         const Linear_Expression& lb_expr,
                         const Linear_Expression& ub_expr,
-                        Coefficient_traits::const_reference denominator_arg) {
+                        Coefficient_traits::const_reference denominator) {
   // The denominator cannot be zero.
-  if (denominator_arg == 0) {
+  if (denominator == 0) {
     throw_invalid_argument("bounded_affine_preimage(v, lb, ub, d)", "d == 0");
   }
 
@@ -3031,18 +3031,18 @@ bounded_affine_preimage(const Variable var,
     return;
   }
 
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
 
   // Check whether `var' occurs in neither `lb_expr' nor `ub_expr'.
   if (lb_expr.coefficient(var) == 0 && ub_expr.coefficient(var) == 0) {
-    if (denominator > 0) {
-      refine_no_check(lb_expr <= denominator*var);
-      refine_no_check(denominator*var <= ub_expr);
+    if (working_denominator > 0) {
+      refine_no_check(lb_expr <= working_denominator*var);
+      refine_no_check(working_denominator*var <= ub_expr);
     }
     else {
-      refine_no_check(ub_expr <= denominator*var);
-      refine_no_check(denominator*var <= lb_expr);
+      refine_no_check(ub_expr <= working_denominator*var);
+      refine_no_check(working_denominator*var <= lb_expr);
     }
     unconstrain(var);
   }
@@ -3062,13 +3062,13 @@ bounded_affine_preimage(const Variable var,
 
     // Constrain the new dimension as dictated by `lb_expr' and `ub_expr'.
     // (we force minimization because we will need the generators).
-    if (denominator > 0) {
-      refine_no_check(lb_expr <= denominator*new_var);
-      refine_no_check(denominator*new_var <= ub_expr);
+    if (working_denominator > 0) {
+      refine_no_check(lb_expr <= working_denominator*new_var);
+      refine_no_check(working_denominator*new_var <= ub_expr);
     }
     else {
-      refine_no_check(ub_expr <= denominator*new_var);
-      refine_no_check(denominator*new_var <= lb_expr);
+      refine_no_check(ub_expr <= working_denominator*new_var);
+      refine_no_check(working_denominator*new_var <= lb_expr);
     }
     // Remove the temporarily added dimension.
     remove_higher_space_dimensions(space_dim-1);

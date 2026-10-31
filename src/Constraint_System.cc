@@ -128,8 +128,8 @@ PPL::Constraint_System::has_strict_inequalities() const {
 }
 
 void
-PPL::Constraint_System::insert(const Constraint& r) {
-  Constraint tmp = r;
+PPL::Constraint_System::insert(const Constraint& c) {
+  Constraint tmp = c;
   insert(tmp, Recycle_Input());
 }
 
@@ -154,8 +154,8 @@ PPL::Constraint_System::insert(Constraint& c, Recycle_Input) {
 }
 
 void
-PPL::Constraint_System::insert_pending(const Constraint& r) {
-  Constraint tmp = r;
+PPL::Constraint_System::insert_pending(const Constraint& c) {
+  Constraint tmp = c;
   insert_pending(tmp, Recycle_Input());
 }
 

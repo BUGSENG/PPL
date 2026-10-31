@@ -127,7 +127,7 @@ void
 Grid::reduce_parameter_with_line(Grid_Generator& row,
                                  const Grid_Generator& pivot,
                                  const dimension_type column,
-                                 Swapping_Vector<Grid_Generator>& rows,
+                                 Swapping_Vector<Grid_Generator>& sys,
                                  const dimension_type total_num_columns) {
   // Very similar to reduce_congruence_with_equality below.  Any
   // change here may be needed there too.
@@ -168,8 +168,8 @@ Grid::reduce_parameter_with_line(Grid_Generator& row,
   // Multiply row such that a multiple of pivot can be subtracted from
   // it below to render row[column] zero.  This requires multiplying
   // all other parameters to match.
-  for (dimension_type index = rows.size(); index-- > 0; ) {
-    Grid_Generator& gen = rows[index];
+  for (dimension_type index = sys.size(); index-- > 0; ) {
+    Grid_Generator& gen = sys[index];
     if (gen.is_parameter_or_point()) {
       // Do not scale the last coefficient.
       gen.expr.mul_assign(reduced_pivot_col, 0, num_columns);

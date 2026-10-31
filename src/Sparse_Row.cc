@@ -496,16 +496,16 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
 
 void
 PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
-                                Coefficient_traits::const_reference coeff1,
-                                Coefficient_traits::const_reference coeff2,
+                                Coefficient_traits::const_reference c1,
+                                Coefficient_traits::const_reference c2,
                                 dimension_type start, dimension_type end) {
-  PPL_ASSERT(coeff1 != 0);
-  PPL_ASSERT(coeff2 != 0);
+  PPL_ASSERT(c1 != 0);
+  PPL_ASSERT(c2 != 0);
   PPL_ASSERT(this != &y);
 
-  if (coeff1 == 1) {
-    if (coeff2 == 1) {
-      // Optimized implementation for coeff1==1, coeff2==1.
+  if (c1 == 1) {
+    if (c2 == 1) {
+      // Optimized implementation for c1==1, c2==1.
       iterator i = this->end();
       for (const_iterator j = y.lower_bound(start),
              j_end = y.lower_bound(end); j != j_end; ++j) {
@@ -517,8 +517,8 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
       }
       return;
     }
-    if (coeff2 == -1) {
-      // Optimized implementation for coeff1==1, coeff2==-1.
+    if (c2 == -1) {
+      // Optimized implementation for c1==1, c2==-1.
       iterator i = this->end();
       for (const_iterator j = y.lower_bound(start),
              j_end = y.lower_bound(end); j != j_end; ++j) {
@@ -530,12 +530,12 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
       }
       return;
     }
-    // Optimized implementation for coeff1==1.
+    // Optimized implementation for c1==1.
     iterator i = this->end();
     for (const_iterator j = y.lower_bound(start),
            j_end = y.lower_bound(end); j != j_end; ++j) {
       i = insert(i, j.index());
-      add_mul_assign(*i, *j, coeff2);
+      add_mul_assign(*i, *j, c2);
       if (*i == 0) {
         i = reset(i);
       }
@@ -543,8 +543,8 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     return;
   }
 
-  if (coeff2 == 1) {
-    // Optimized implementation for coeff2==1.
+  if (c2 == 1) {
+    // Optimized implementation for c2==1.
     iterator i = lower_bound(start);
     // This is a const reference to an internal iterator, that is kept valid.
     // If we just stored a copy, that would be invalidated by the calls to
@@ -554,7 +554,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     const_iterator j_end = y.lower_bound(end);
     while (i != i_end && i.index() < end && j != j_end) {
       if (i.index() == j.index()) {
-        (*i) *= coeff1;
+        (*i) *= c1;
         *i += *j;
         if (*i == 0) {
           i = reset(i);
@@ -566,7 +566,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
       }
       else {
         if (i.index() < j.index()) {
-          (*i) *= coeff1;
+          (*i) *= c1;
           ++i;
         }
         else {
@@ -579,7 +579,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     }
     PPL_ASSERT(i == i_end || i.index() >= end || j == j_end);
     for ( ; i != i_end && i.index() < end; ++i) {
-      (*i) *= coeff1;
+      (*i) *= c1;
     }
     for ( ; j != j_end; ++j) {
       i = insert(i, j.index(), *j);
@@ -587,8 +587,8 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     return;
   }
 
-  if (coeff2 == -1) {
-    // Optimized implementation for coeff2==-1.
+  if (c2 == -1) {
+    // Optimized implementation for c2==-1.
     iterator i = lower_bound(start);
     // This is a const reference to an internal iterator, that is kept valid.
     // If we just stored a copy, that would be invalidated by the calls to
@@ -598,7 +598,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     const_iterator j_end = y.lower_bound(end);
     while (i != i_end && i.index() < end && j != j_end) {
       if (i.index() == j.index()) {
-        (*i) *= coeff1;
+        (*i) *= c1;
         *i -= *j;
         if (*i == 0) {
           i = reset(i);
@@ -610,7 +610,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
       }
       else {
         if (i.index() < j.index()) {
-          (*i) *= coeff1;
+          (*i) *= c1;
           ++i;
         }
         else {
@@ -624,7 +624,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     }
     PPL_ASSERT(i == i_end || i.index() >= end || j == j_end);
     for ( ; i != i_end && i.index() < end; ++i) {
-      (*i) *= coeff1;
+      (*i) *= c1;
     }
     for ( ; j != j_end; ++j) {
       i = insert(i, j.index(), *j);
@@ -642,8 +642,8 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
   const_iterator j_end = y.lower_bound(end);
   while (i != i_end && i.index() < end && j != j_end) {
     if (i.index() == j.index()) {
-      (*i) *= coeff1;
-      add_mul_assign(*i, *j, coeff2);
+      (*i) *= c1;
+      add_mul_assign(*i, *j, c2);
       if (*i == 0) {
         i = reset(i);
       }
@@ -654,13 +654,13 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     }
     else {
       if (i.index() < j.index()) {
-        (*i) *= coeff1;
+        (*i) *= c1;
         ++i;
       }
       else {
         PPL_ASSERT(i.index() > j.index());
         i = insert(i, j.index(), *j);
-        (*i) *= coeff2;
+        (*i) *= c2;
         ++i;
         ++j;
       }
@@ -668,11 +668,11 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
   }
   PPL_ASSERT(i == i_end || i.index() >= end || j == j_end);
   for ( ; i != i_end && i.index() < end; ++i) {
-    (*i) *= coeff1;
+    (*i) *= c1;
   }
   for ( ; j != j_end; ++j) {
     i = insert(i, j.index(), *j);
-    (*i) *= coeff2;
+    (*i) *= c2;
   }
 }
 
@@ -887,19 +887,19 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
 
 void
 PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
-                    Coefficient_traits::const_reference coeff1,
-                    Coefficient_traits::const_reference coeff2,
+                    Coefficient_traits::const_reference c1,
+                    Coefficient_traits::const_reference c2,
                     dimension_type start, dimension_type end) {
-  PPL_ASSERT(coeff1 != 0);
-  PPL_ASSERT(coeff2 != 0);
+  PPL_ASSERT(c1 != 0);
+  PPL_ASSERT(c2 != 0);
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= x.size());
   PPL_ASSERT(end <= y.size());
 
   Sparse_Row::iterator itr = x.lower_bound(start);
 
-  if (coeff1 == 1) {
-    if (coeff2 == 1) {
+  if (c1 == 1) {
+    if (c2 == 1) {
       for (dimension_type i = start; i < end; ++i) {
         PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
         if (itr != x.end() && itr.index() < i) {
@@ -923,7 +923,7 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
       }
       return;
     }
-    if (coeff2 == -1) {
+    if (c2 == -1) {
       for (dimension_type i = start; i < end; ++i) {
         PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
         if (itr != x.end() && itr.index() < i) {
@@ -959,12 +959,12 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
           continue;
         }
         itr = x.insert(itr, i, y[i]);
-        (*itr) *= coeff2;
+        (*itr) *= c2;
         PPL_ASSERT((*itr) != 0);
       }
       else {
         PPL_ASSERT(itr.index() == i);
-        add_mul_assign(*itr, y[i], coeff2);
+        add_mul_assign(*itr, y[i], c2);
         if (*itr == 0) {
           itr = x.reset(itr);
         }
@@ -973,7 +973,7 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
     return;
   }
 
-  if (coeff2 == 1) {
+  if (c2 == 1) {
     for (dimension_type i = start; i < end; ++i) {
       PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
       if (itr != x.end() && itr.index() < i) {
@@ -989,7 +989,7 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
       }
       else {
         PPL_ASSERT(itr.index() == i);
-        (*itr) *= coeff1;
+        (*itr) *= c1;
         (*itr) += y[i];
         if (*itr == 0) {
           itr = x.reset(itr);
@@ -998,7 +998,7 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
     }
     return;
   }
-  if (coeff2 == -1) {
+  if (c2 == -1) {
     for (dimension_type i = start; i < end; ++i) {
       PPL_ASSERT(itr == x.end() || itr.index() + 1 >= i);
       if (itr != x.end() && itr.index() < i) {
@@ -1015,7 +1015,7 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
       }
       else {
         PPL_ASSERT(itr.index() == i);
-        (*itr) *= coeff1;
+        (*itr) *= c1;
         (*itr) -= y[i];
         if (*itr == 0) {
           itr = x.reset(itr);
@@ -1036,13 +1036,13 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
         continue;
       }
       itr = x.insert(itr, i, y[i]);
-      (*itr) *= coeff2;
+      (*itr) *= c2;
       PPL_ASSERT((*itr) != 0);
     }
     else {
       PPL_ASSERT(itr.index() == i);
-      (*itr) *= coeff1;
-      add_mul_assign(*itr, y[i], coeff2);
+      (*itr) *= c1;
+      add_mul_assign(*itr, y[i], c2);
       if (*itr == 0) {
         itr = x.reset(itr);
       }
@@ -1080,40 +1080,40 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
 
 void
 PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
-                    Coefficient_traits::const_reference coeff1,
-                    Coefficient_traits::const_reference coeff2,
+                    Coefficient_traits::const_reference c1,
+                    Coefficient_traits::const_reference c2,
                     dimension_type start, dimension_type end) {
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= x.size());
   PPL_ASSERT(end <= y.size());
-  PPL_ASSERT(coeff1 != 0);
-  PPL_ASSERT(coeff2 != 0);
+  PPL_ASSERT(c1 != 0);
+  PPL_ASSERT(c2 != 0);
 
   Sparse_Row::const_iterator itr = y.lower_bound(start);
 
-  if (coeff1 == 1) {
+  if (c1 == 1) {
     Sparse_Row::const_iterator itr_end = y.lower_bound(end);
-    if (coeff2 == 1) {
+    if (c2 == 1) {
       for ( ; itr != itr_end; ++itr) {
         x[itr.index()] += *itr;
       }
       return;
     }
-    if (coeff2 == -1) {
+    if (c2 == -1) {
       for ( ; itr != itr_end; ++itr) {
         x[itr.index()] -= *itr;
       }
       return;
     }
     for ( ; itr != itr_end; ++itr) {
-      add_mul_assign(x[itr.index()], *itr, coeff2);
+      add_mul_assign(x[itr.index()], *itr, c2);
     }
     return;
   }
 
-  if (coeff2 == 1) {
+  if (c2 == 1) {
     for (dimension_type i = start; i < end; ++i) {
-      x[i] *= coeff1;
+      x[i] *= c1;
 
       PPL_ASSERT(itr == y.end() || itr.index() + 1 >= i);
       if (itr != y.end() && itr.index() < i) {
@@ -1129,9 +1129,9 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
     }
     return;
   }
-  if (coeff2 == -1) {
+  if (c2 == -1) {
     for (dimension_type i = start; i < end; ++i) {
-      x[i] *= coeff1;
+      x[i] *= c1;
 
       PPL_ASSERT(itr == y.end() || itr.index() + 1 >= i);
       if (itr != y.end() && itr.index() < i) {
@@ -1149,7 +1149,7 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
   }
 
   for (dimension_type i = start; i < end; ++i) {
-    x[i] *= coeff1;
+    x[i] *= c1;
 
     PPL_ASSERT(itr == y.end() || itr.index() + 1 >= i);
     if (itr != y.end() && itr.index() < i) {
@@ -1161,7 +1161,7 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
       continue;
     }
 
-    add_mul_assign(x[i], *itr, coeff2);
+    add_mul_assign(x[i], *itr, c2);
   }
 }
 

@@ -120,9 +120,9 @@ public:
   /*! @satisfies PPL-SPEC-000365 */
   void resize(dimension_type n);
 
-  //! Reserves space for at least \p n rows.
+  //! Reserves space for at least \p requested_capacity rows.
   /*! @satisfies PPL-SPEC-000364 */
-  void reserve_rows(dimension_type n);
+  void reserve_rows(dimension_type requested_capacity);
 
   //! Resizes this matrix to the specified dimensions.
   /*!

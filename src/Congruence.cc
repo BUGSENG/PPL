@@ -111,7 +111,7 @@ PPL::Congruence::scale(Coefficient_traits::const_reference factor) {
 
 void
 PPL::Congruence
-::affine_preimage(const Variable v, const Linear_Expression& e,
+::affine_preimage(const Variable v, const Linear_Expression& replacement_expr,
                   Coefficient_traits::const_reference denominator) {
   PPL_DIRTY_TEMP_COEFFICIENT(c);
   c = expr.get(v);
@@ -122,14 +122,14 @@ PPL::Congruence
 
   scale(denominator);
 
-  expr.linear_combine(e, 1, c, 0, e.space_dimension() + 1);
+  expr.linear_combine(replacement_expr, 1, c, 0, replacement_expr.space_dimension() + 1);
 
-  if (v.space_dimension() > e.space_dimension() || e.get(v) == 0) {
+  if (v.space_dimension() > replacement_expr.space_dimension() || replacement_expr.get(v) == 0) {
     // Not invertible
     expr.set(v, Coefficient_zero());
   }
   else {
-    c *= e.get(v);
+    c *= replacement_expr.get(v);
     expr.set(v, c);
   }
 }

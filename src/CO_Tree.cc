@@ -41,27 +41,27 @@ PPL::CO_Tree::external_memory_in_bytes() const {
 }
 
 PPL::CO_Tree::iterator
-PPL::CO_Tree::insert(const iterator itr, const dimension_type key1) {
-  PPL_ASSERT(key1 != unused_index);
+PPL::CO_Tree::insert(const iterator itr, const dimension_type key) {
+  PPL_ASSERT(key != unused_index);
 
   if (empty()) {
-    insert_in_empty_tree(key1, Coefficient_zero());
+    insert_in_empty_tree(key, Coefficient_zero());
     return iterator(*this);
   }
 
   if (itr == end()) {
-    return insert(key1);
+    return insert(key);
   }
 
-  const iterator candidate1 = bisect_near(itr, key1);
+  const iterator candidate1 = bisect_near(itr, key);
 
-  if (key1 == candidate1.index()) {
+  if (key == candidate1.index()) {
     return candidate1;
   }
 
   dimension_type candidate2_index = dfs_index(candidate1);
 
-  if (key1 < candidate1.index()) {
+  if (key < candidate1.index()) {
     --candidate2_index;
     while (indexes[candidate2_index] == unused_index) {
       --candidate2_index;
@@ -80,7 +80,7 @@ PPL::CO_Tree::insert(const iterator itr, const dimension_type key1) {
 
   if (candidate2_index == 0 || candidate2_index > reserved_size) {
     // Use candidate1
-    return iterator(insert_precise(key1, Coefficient_zero(),
+    return iterator(insert_precise(key, Coefficient_zero(),
                                    candidate1_node));
   }
 
@@ -95,42 +95,42 @@ PPL::CO_Tree::insert(const iterator itr, const dimension_type key1) {
     PPL_ASSERT(candidate1_node.depth() > candidate2_node.depth());
     // candidate1_node is deeper in the tree than candidate2_node, so use
     // candidate1_node.
-    return iterator(insert_precise(key1, Coefficient_zero(),
+    return iterator(insert_precise(key, Coefficient_zero(),
                                    candidate1_node));
   }
   else {
     PPL_ASSERT(candidate1_node.depth() < candidate2_node.depth());
     // candidate2_node is deeper in the tree than candidate1_node, so use
     // candidate2_node.
-    return iterator(insert_precise(key1, Coefficient_zero(),
+    return iterator(insert_precise(key, Coefficient_zero(),
                                     candidate2_node));
   }
 }
 
 PPL::CO_Tree::iterator
-PPL::CO_Tree::insert(const iterator itr, const dimension_type key1,
-                     data_type_const_reference data1) {
-  PPL_ASSERT(key1 != unused_index);
+PPL::CO_Tree::insert(const iterator itr, const dimension_type key,
+                     data_type_const_reference value) {
+  PPL_ASSERT(key != unused_index);
 
   if (empty()) {
-    insert_in_empty_tree(key1, data1);
+    insert_in_empty_tree(key, value);
     return iterator(*this);
   }
 
   if (itr == end()) {
-    return insert(key1, data1);
+    return insert(key, value);
   }
 
-  iterator candidate1 = bisect_near(itr, key1);
+  iterator candidate1 = bisect_near(itr, key);
 
-  if (key1 == candidate1.index()) {
-    *candidate1 = data1;
+  if (key == candidate1.index()) {
+    *candidate1 = value;
     return candidate1;
   }
 
   dimension_type candidate2_index = dfs_index(candidate1);
 
-  if (key1 < candidate1.index()) {
+  if (key < candidate1.index()) {
     --candidate2_index;
     while (indexes[candidate2_index] == unused_index) {
       --candidate2_index;
@@ -149,7 +149,7 @@ PPL::CO_Tree::insert(const iterator itr, const dimension_type key1,
 
   if (candidate2_index == 0 || candidate2_index > reserved_size) {
     // Use candidate1
-    return iterator(insert_precise(key1, data1, candidate1_node));
+    return iterator(insert_precise(key, value, candidate1_node));
   }
 
   const tree_iterator candidate2_node(*this, candidate2_index);
@@ -163,13 +163,13 @@ PPL::CO_Tree::insert(const iterator itr, const dimension_type key1,
     PPL_ASSERT(candidate1_node.depth() > candidate2_node.depth());
     // candidate1_node is deeper in the tree than candidate2_node, so
     // use candidate1_node.
-    return iterator(insert_precise(key1, data1, candidate1_node));
+    return iterator(insert_precise(key, value, candidate1_node));
   }
   else {
     PPL_ASSERT(candidate1_node.depth() < candidate2_node.depth());
     // candidate2_node is deeper in the tree than candidate1_node, so
     // use candidate2_node.
-    return iterator(insert_precise(key1, data1, candidate2_node));
+    return iterator(insert_precise(key, value, candidate2_node));
   }
 }
 
@@ -397,51 +397,51 @@ PPL::CO_Tree::bisect_near(dimension_type hint, const dimension_type key) const {
 }
 
 PPL::CO_Tree::tree_iterator
-PPL::CO_Tree::insert_precise(const dimension_type key1,
-                             data_type_const_reference data1,
+PPL::CO_Tree::insert_precise(const dimension_type key,
+                             data_type_const_reference value,
                              tree_iterator itr) {
-  PPL_ASSERT(key1 != unused_index);
+  PPL_ASSERT(key != unused_index);
   PPL_ASSERT(!empty());
 
 #ifndef NDEBUG
   // Check that `itr' is a correct hint.
   tree_iterator itr2(*this);
-  itr2.go_down_searching_key(key1);
+  itr2.go_down_searching_key(key);
   PPL_ASSERT(itr == itr2);
 #endif
 
-  if (itr.index() == key1) {
+  if (itr.index() == key) {
     // Replacement, rather than insertion.
-    *itr = data1;
+    *itr = value;
     PPL_ASSERT(OK());
     return itr;
   }
 
-  // Proper insertion: check if it would invalidate `data1'.
+  // Proper insertion: check if it would invalidate `value'.
   const bool invalidating
-    = (data <= &data1) && (&data1 < data + (reserved_size + 1));
+    = (data <= &value) && (&value < data + (reserved_size + 1));
 
   if (!invalidating) {
-    return insert_precise_aux(key1, data1, itr);
+    return insert_precise_aux(key, value, itr);
   }
-  // `data1' could be invalidated by the insert, because it is
+  // `value' could be invalidated by the insert, because it is
   // a coefficient of this row. Avoid the issue by copying it.
-  data_type data1_copy = data1;
+  data_type data1_copy = value;
 
 #ifndef NDEBUG
-  dimension_type i = &data1 - data;
+  dimension_type i = &value - data;
   dimension_type key2 = indexes[i];
   PPL_ASSERT(key2 != unused_index);
-  // This is true since `key1' is not in the tree.
-  PPL_ASSERT(key2 != key1);
+  // This is true since `key' is not in the tree.
+  PPL_ASSERT(key2 != key);
 #endif
 
   // Insert a dummy coefficient.
-  // NOTE: this may invalidate `data1', because it may reallocate the tree
+  // NOTE: this may invalidate `value', because it may reallocate the tree
   // and/or move coefficients during rebalancing.
-  itr = insert_precise_aux(key1, Coefficient_zero(), itr);
+  itr = insert_precise_aux(key, Coefficient_zero(), itr);
 
-  PPL_ASSERT(itr.index() == key1);
+  PPL_ASSERT(itr.index() == key);
 
   // Swap the correct coefficient in place.
   using std::swap;
@@ -452,22 +452,22 @@ PPL::CO_Tree::insert_precise(const dimension_type key1,
 }
 
 PPL::CO_Tree::tree_iterator
-PPL::CO_Tree::insert_precise_aux(const dimension_type key1,
-                                 data_type_const_reference data1,
+PPL::CO_Tree::insert_precise_aux(const dimension_type key,
+                                 data_type_const_reference value,
                                  tree_iterator itr) {
-  PPL_ASSERT(key1 != unused_index);
+  PPL_ASSERT(key != unused_index);
   PPL_ASSERT(!empty());
   // This is a proper insert.
-  PPL_ASSERT(itr.index() != key1);
-  // `data1' is not going to be invalidated.
-  PPL_ASSERT(!(data <= &data1 && &data1 < data + (reserved_size + 1)));
+  PPL_ASSERT(itr.index() != key);
+  // `value' is not going to be invalidated.
+  PPL_ASSERT(!(data <= &value && &value < data + (reserved_size + 1)));
 
   if (is_greater_than_ratio(size_ + 1, reserved_size, max_density_percent)) {
     rebuild_bigger_tree();
     // `itr' was invalidated by the rebuild operation
     itr.get_root();
-    itr.go_down_searching_key(key1);
-    PPL_ASSERT(itr.index() != key1);
+    itr.go_down_searching_key(key);
+    PPL_ASSERT(itr.index() != key);
   }
 
   PPL_ASSERT(!is_greater_than_ratio(size_ + 1, reserved_size,
@@ -476,7 +476,7 @@ PPL::CO_Tree::insert_precise_aux(const dimension_type key1,
   ++size_;
 
   if (!itr.is_leaf()) {
-    if (key1 < itr.index()) {
+    if (key < itr.index()) {
       itr.get_left_child();
     }
     else {
@@ -484,14 +484,14 @@ PPL::CO_Tree::insert_precise_aux(const dimension_type key1,
     }
     PPL_ASSERT(itr.index() == unused_index);
 
-    new(&(*itr)) data_type(data1);
+    new(&(*itr)) data_type(value);
     // Set the index only if the construction was successful.
-    itr.index() = key1;
+    itr.index() = key;
   }
   else {
-    itr = rebalance(itr, key1, data1);
-    itr.go_down_searching_key(key1);
-    PPL_ASSERT(itr.index() == key1);
+    itr = rebalance(itr, key, value);
+    itr.go_down_searching_key(key);
+    PPL_ASSERT(itr.index() == key);
   }
   PPL_ASSERT(OK());
 
@@ -1243,35 +1243,35 @@ PPL::CO_Tree::move_data_from(CO_Tree& tree) {
 }
 
 void
-PPL::CO_Tree::copy_data_from(const CO_Tree& x) {
+PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
   PPL_ASSERT(size_ == 0);
-  PPL_ASSERT(reserved_size == x.reserved_size);
+  PPL_ASSERT(reserved_size == tree.reserved_size);
   PPL_ASSERT(structure_OK());
 
-  if (x.size_ == 0) {
+  if (tree.size_ == 0) {
     PPL_ASSERT(OK());
     return;
   }
 
   dimension_type i;
   try {
-    for (i = x.reserved_size; i > 0; --i) {
-      if (x.indexes[i] != unused_index) {
-        indexes[i] = x.indexes[i];
-        new(&(data[i])) data_type(x.data[i]);
+    for (i = tree.reserved_size; i > 0; --i) {
+      if (tree.indexes[i] != unused_index) {
+        indexes[i] = tree.indexes[i];
+        new(&(data[i])) data_type(tree.data[i]);
       }
       else {
         PPL_ASSERT(indexes[i] == unused_index);
       }
     }
   } catch (...) {
-    // The (used) data elements in (i,x.reserved_size] have been constructed
+    // The (used) data elements in (i,tree.reserved_size] have been constructed
     // successfully.
     // The constructor of data[i] has thrown an exception, so data[i] has not
     // been constructed.
 
     // 1. Destroy the data elements that have been constructed successfully.
-    for (dimension_type j = x.reserved_size; j > i; --j) {
+    for (dimension_type j = tree.reserved_size; j > i; --j) {
       if (indexes[j] != unused_index) {
         data[j].~data_type();
       }
@@ -1286,7 +1286,7 @@ PPL::CO_Tree::copy_data_from(const CO_Tree& x) {
     throw;
   }
 
-  size_ = x.size_;
+  size_ = tree.size_;
   PPL_ASSERT(OK());
 }
 

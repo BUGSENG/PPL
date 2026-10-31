@@ -629,8 +629,8 @@ private:
        - the coefficients for the artificial parameters in introduction order.
 
       For the selected \f$k\f$, compare the full columns in the variable
-      order represented by \p mapping, restoring the implicit identity rows
-      using \p mapping and \p basis. The test is true if \f$c\f$ is
+      order represented by \p var_mapping, restoring the implicit identity rows
+      using \p var_mapping and \p var_basis. The test is true if \f$c\f$ is
       lexicographically bigger than \f$c'\f$ (equivalently, \f$-c\f$ is
       smaller than \f$-c'\f$).
       If no stored entry differs, the test is false.
@@ -639,10 +639,10 @@ private:
       \c true if pivot row and column pair \f$(i,j)\f$ is more
       suitable for pivoting than the \f$(i',j')\f$ pair
 
-      \param mapping
+      \param var_mapping
       The PIP_Solution_Node::mapping vector for the tableau.
 
-      \param basis
+      \param var_basis
       The PIP_Solution_Node::basis vector for the tableau.
 
       \param row_0
@@ -659,8 +659,8 @@ private:
       The column number for the second pivot row and column pair to be
       compared.
     */
-    bool is_better_pivot(const std::vector<dimension_type>& mapping,
-                         const std::vector<bool>& basis,
+    bool is_better_pivot(const std::vector<dimension_type>& var_mapping,
+                         const std::vector<bool>& var_basis,
                          const dimension_type row_0,
                          const dimension_type col_0,
                          const dimension_type row_1,

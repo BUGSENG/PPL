@@ -107,19 +107,19 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000285 */
-  Dense_Row& operator=(const Sparse_Row& y);
+  Dense_Row& operator=(const Sparse_Row& row);
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000285 */
   void m_swap(Dense_Row& y);
 
-  //! Resizes the row to \p sz.
+  //! Resizes the row to \p new_size.
   /*! @satisfies PPL-SPEC-000286 */
-  void resize(dimension_type sz);
+  void resize(dimension_type new_size);
 
-  //! Resizes the row to \p sz, with capacity \p capacity.
+  //! Resizes the row to \p new_size, with capacity \p new_capacity.
   /*! @satisfies PPL-SPEC-000286 */
-  void resize(dimension_type sz, dimension_type capacity);
+  void resize(dimension_type new_size, dimension_type new_capacity);
 
   //! Resets all the elements of this row.
   /*! @satisfies PPL-SPEC-000293 */

@@ -177,11 +177,11 @@ Expression_Hide_Inhomo<T>
 template <typename T>
 inline void
 Expression_Hide_Inhomo<T>
-::has_a_free_dimension_helper(std::set<dimension_type>& y) const {
-  bool had_0 = (y.count(0) == 1);
-  this->inner().has_a_free_dimension_helper(y);
+::has_a_free_dimension_helper(std::set<dimension_type>& x) const {
+  bool had_0 = (x.count(0) == 1);
+  this->inner().has_a_free_dimension_helper(x);
   if (had_0) {
-    y.insert(0);
+    x.insert(0);
   }
 }
 

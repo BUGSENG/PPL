@@ -1384,12 +1384,12 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
 
 bool
 PPL::MIP_Problem::is_unbounded_obj_function(
-  const Linear_Expression& x,
+  const Linear_Expression& obj_function,
   const std::vector<std::pair<dimension_type, dimension_type> >& mapping,
   Optimization_Mode optimization_mode) {
 
-  for (Linear_Expression::const_iterator i = x.begin(),
-         i_end = x.end(); i != i_end; ++i) {
+  for (Linear_Expression::const_iterator i = obj_function.begin(),
+         i_end = obj_function.end(); i != i_end; ++i) {
     // If a the value of a variable in the objective function is
     // different from zero, the final status is unbounded.
     // In the first part the variable is constrained to be greater or equal

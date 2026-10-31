@@ -103,7 +103,7 @@ Grid::upper_triangular(const Grid_Generator_System& sys,
 
 void
 Grid::multiply_grid(const Coefficient& multiplier, Grid_Generator& gen,
-                    Swapping_Vector<Grid_Generator>& dest_rows,
+                    Swapping_Vector<Grid_Generator>& dest,
                     const dimension_type num_rows) {
   if (multiplier == 1) {
     return;
@@ -118,7 +118,7 @@ Grid::multiply_grid(const Coefficient& multiplier, Grid_Generator& gen,
     // Multiply every element of every parameter.
 
     for (dimension_type index = num_rows; index-- > 0; ) {
-      Grid_Generator& generator = dest_rows[index];
+      Grid_Generator& generator = dest[index];
       if (generator.is_parameter_or_point()) {
         generator.expr *= multiplier;
       }

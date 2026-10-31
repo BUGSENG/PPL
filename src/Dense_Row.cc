@@ -419,23 +419,23 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
 */
 void
 PPL::Dense_Row::linear_combine(const Dense_Row& y,
-                               Coefficient_traits::const_reference coeff1,
-                               Coefficient_traits::const_reference coeff2,
+                               Coefficient_traits::const_reference c1,
+                               Coefficient_traits::const_reference c2,
                                const dimension_type start,
                                const dimension_type end) {
   Dense_Row& x = *this;
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= x.size());
   PPL_ASSERT(end <= y.size());
-  PPL_ASSERT(coeff1 != 0);
-  PPL_ASSERT(coeff2 != 0);
+  PPL_ASSERT(c1 != 0);
+  PPL_ASSERT(c2 != 0);
 
-  // If coeff1 is 1 and/or coeff2 is 1 or -1, we use an optimized
+  // If c1 is 1 and/or c2 is 1 or -1, we use an optimized
   // implementation.
 
-  if (coeff1 == 1) {
-    if (coeff2 == 1) {
-      // Optimized implementation for coeff1==1, coeff2==1.
+  if (c1 == 1) {
+    if (c2 == 1) {
+      // Optimized implementation for c1==1, c2==1.
       for (dimension_type i = start; i < end; ++i) {
         if (y[i] != 0) {
           x[i] += y[i];
@@ -443,8 +443,8 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
       }
       return;
     }
-    if (coeff2 == -1) {
-      // Optimized implementation for coeff1==1, coeff2==-1.
+    if (c2 == -1) {
+      // Optimized implementation for c1==1, c2==-1.
       for (dimension_type i = start; i < end; ++i) {
         if (y[i] != 0) {
           x[i] -= y[i];
@@ -452,14 +452,14 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
       }
       return;
     }
-    // Optimized implementation for coeff1==1.
+    // Optimized implementation for c1==1.
     for (dimension_type i = start; i < end; ++i) {
       Coefficient& x_i = x[i];
       // The test against 0 gives rise to a consistent speed up: see
       // http://www.cs.unipr.it/pipermail/ppl-devel/2009-February/014000.html
       Coefficient_traits::const_reference y_i = y[i];
       if (y_i != 0) {
-        add_mul_assign(x_i, y_i, coeff2);
+        add_mul_assign(x_i, y_i, c2);
       }
     }
     return;
@@ -472,28 +472,28 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
     PPL_DIRTY_TEMP_COEFFICIENT(original);
     for (dimension_type i = start; i < end; ++i) {
       original = x[i];
-      x[i] *= coeff1;
+      x[i] *= c1;
       if (original != 0) {
-        add_mul_assign(x[i], original, coeff2);
+        add_mul_assign(x[i], original, c2);
       }
     }
     return;
   }
 
-  if (coeff2 == 1) {
-    // Optimized implementation for coeff2==1.
+  if (c2 == 1) {
+    // Optimized implementation for c2==1.
     for (dimension_type i = start; i < end; ++i) {
-      x[i] *= coeff1;
+      x[i] *= c1;
       if (y[i] != 0) {
         x[i] += y[i];
       }
     }
     return;
   }
-  if (coeff2 == -1) {
-    // Optimized implementation for coeff2==-1.
+  if (c2 == -1) {
+    // Optimized implementation for c2==-1.
     for (dimension_type i = start; i < end; ++i) {
-      x[i] *= coeff1;
+      x[i] *= c1;
       if (y[i] != 0) {
         x[i] -= y[i];
       }
@@ -503,12 +503,12 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
   // General case.
   for (dimension_type i = start; i < end; ++i) {
     Coefficient& x_i = x[i];
-    x[i] *= coeff1;
+    x[i] *= c1;
     // The test against 0 gives rise to a consistent speed up: see
     // http://www.cs.unipr.it/pipermail/ppl-devel/2009-February/014000.html
     Coefficient_traits::const_reference y_i = y[i];
     if (y_i != 0) {
-      add_mul_assign(x_i, y_i, coeff2);
+      add_mul_assign(x_i, y_i, c2);
     }
   }
 }

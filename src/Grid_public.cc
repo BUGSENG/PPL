@@ -1949,9 +1949,9 @@ PPL::Grid::simplify_using_context_assign(const Grid& y) {
 void
 PPL::Grid::affine_image(const Variable var,
                         const Linear_Expression& expr,
-                        Coefficient_traits::const_reference denominator_arg) {
+                        Coefficient_traits::const_reference denominator) {
   // The denominator cannot be zero.
-  if (denominator_arg == 0) {
+  if (denominator == 0) {
     throw_invalid_argument("affine_image(v, e, d)", "d == 0");
   }
 
@@ -1971,8 +1971,8 @@ PPL::Grid::affine_image(const Variable var,
     return;
   }
 
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
 
   Coefficient_traits::const_reference expr_var = expr.coefficient(var);
 
@@ -1982,11 +1982,11 @@ PPL::Grid::affine_image(const Variable var,
     if (generators_are_up_to_date()) {
       // Grid_Generator_System::affine_image() requires the third argument
       // to be a positive Coefficient.
-      if (denominator > 0) {
-        gen_sys.affine_image(var, expr, denominator);
+      if (working_denominator > 0) {
+        gen_sys.affine_image(var, expr, working_denominator);
       }
       else {
-        gen_sys.affine_image(var, -expr, -denominator);
+        gen_sys.affine_image(var, -expr, -working_denominator);
       }
       clear_generators_minimized();
       // Strong normalization in gs::affine_image may have modified
@@ -2000,7 +2000,7 @@ PPL::Grid::affine_image(const Variable var,
       Linear_Expression inverse;
       if (expr_var > 0) {
         inverse = -expr;
-        inverse.set_coefficient(var, denominator);
+        inverse.set_coefficient(var, working_denominator);
         con_sys.affine_preimage(var, inverse, expr_var);
       }
       else {
@@ -2008,7 +2008,7 @@ PPL::Grid::affine_image(const Variable var,
         // more, as Congruence_System::affine_preimage() requires the
         // third argument to be positive.
         inverse = expr;
-        inverse.set_coefficient(var, -denominator);
+        inverse.set_coefficient(var, -working_denominator);
         con_sys.affine_preimage(var, inverse, -expr_var);
       }
       clear_congruences_minimized();
@@ -2023,11 +2023,11 @@ PPL::Grid::affine_image(const Variable var,
     if (!marked_empty()) {
       // Grid_Generator_System::affine_image() requires the third argument
       // to be a positive Coefficient.
-      if (denominator > 0) {
-        gen_sys.affine_image(var, expr, denominator);
+      if (working_denominator > 0) {
+        gen_sys.affine_image(var, expr, working_denominator);
       }
       else {
-        gen_sys.affine_image(var, -expr, -denominator);
+        gen_sys.affine_image(var, -expr, -working_denominator);
       }
 
       clear_congruences_up_to_date();
@@ -2044,9 +2044,9 @@ void
 PPL::Grid::
 affine_preimage(const Variable var,
                 const Linear_Expression& expr,
-                Coefficient_traits::const_reference denominator_arg) {
+                Coefficient_traits::const_reference denominator) {
   // The denominator cannot be zero.
-  if (denominator_arg == 0) {
+  if (denominator == 0) {
     throw_invalid_argument("affine_preimage(v, e, d)", "d == 0");
   }
 
@@ -2067,8 +2067,8 @@ affine_preimage(const Variable var,
     return;
   }
 
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
 
   Coefficient_traits::const_reference expr_var = expr.coefficient(var);
 
@@ -2077,11 +2077,11 @@ affine_preimage(const Variable var,
     if (congruences_are_up_to_date()) {
       // Congruence_System::affine_preimage() requires the third argument
       // to be a positive Coefficient.
-      if (denominator > 0) {
-        con_sys.affine_preimage(var, expr, denominator);
+      if (working_denominator > 0) {
+        con_sys.affine_preimage(var, expr, working_denominator);
       }
       else {
-        con_sys.affine_preimage(var, -expr, -denominator);
+        con_sys.affine_preimage(var, -expr, -working_denominator);
       }
       clear_congruences_minimized();
     }
@@ -2092,7 +2092,7 @@ affine_preimage(const Variable var,
       Linear_Expression inverse;
       if (expr_var > 0) {
         inverse = -expr;
-        inverse.set_coefficient(var, denominator);
+        inverse.set_coefficient(var, working_denominator);
         gen_sys.affine_image(var, inverse, expr_var);
       }
       else {
@@ -2100,7 +2100,7 @@ affine_preimage(const Variable var,
         // more, as Grid_Generator_System::affine_image() requires the
         // third argument to be positive.
         inverse = expr;
-        inverse.set_coefficient(var, -denominator);
+        inverse.set_coefficient(var, -working_denominator);
         gen_sys.affine_image(var, inverse, -expr_var);
       }
       clear_generators_minimized();
@@ -2114,11 +2114,11 @@ affine_preimage(const Variable var,
     }
     // Congruence_System::affine_preimage() requires the third argument
     // to be a positive Coefficient.
-    if (denominator > 0) {
-      con_sys.affine_preimage(var, expr, denominator);
+    if (working_denominator > 0) {
+      con_sys.affine_preimage(var, expr, working_denominator);
     }
     else {
-      con_sys.affine_preimage(var, -expr, -denominator);
+      con_sys.affine_preimage(var, -expr, -working_denominator);
     }
 
     clear_generators_up_to_date();

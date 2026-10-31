@@ -222,8 +222,8 @@ PPL::Congruence_System::normalize_moduli() {
 }
 
 bool
-PPL::Congruence_System::is_equal_to(const Congruence_System& cgs) const {
-  return (*this) == cgs;
+PPL::Congruence_System::is_equal_to(const Congruence_System& y) const {
+  return (*this) == y;
 }
 
 bool

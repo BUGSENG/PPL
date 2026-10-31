@@ -659,10 +659,10 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 void
 Linear_Expression_Impl<Row>
-::mul_assign(Coefficient_traits::const_reference c,
+::mul_assign(Coefficient_traits::const_reference n,
                    dimension_type start, dimension_type end) {
-  PPL_EXPECT(!coefficient_is_owned(c));
-  if (c == 0) {
+  PPL_EXPECT(!coefficient_is_owned(n));
+  if (n == 0) {
     typename Row::iterator i = row.lower_bound(start);
     const typename Row::iterator& i_end = row.end();
     while (i != i_end && i.index() < end) {
@@ -673,7 +673,7 @@ Linear_Expression_Impl<Row>
     for (typename Row::iterator
       i = row.lower_bound(start), i_end = row.lower_bound(end);
       i != i_end; ++i) {
-      (*i) *= c;
+      (*i) *= n;
     }
   }
   PPL_ASSERT(OK());
@@ -1091,13 +1091,13 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>
-::is_equal_to(const Linear_Expression_Interface& y) const {
+::is_equal_to(const Linear_Expression_Interface& x) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x)) {
     return is_equal_to(*p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x)) {
     return is_equal_to(*sparse_p);
   }
   else {
@@ -1111,13 +1111,13 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
-::operator+=(const Linear_Expression_Interface& y) {
+::operator+=(const Linear_Expression_Interface& e2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2)) {
     return operator+=(*p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2)) {
     return operator+=(*sparse_p);
   }
   else {
@@ -1131,13 +1131,13 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
-::operator-=(const Linear_Expression_Interface& y) {
+::operator-=(const Linear_Expression_Interface& e2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2)) {
     return operator-=(*p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2)) {
     return operator-=(*sparse_p);
   }
   else {
@@ -1152,13 +1152,13 @@ template <typename Row>
 void
 Linear_Expression_Impl<Row>
 ::add_mul_assign(Coefficient_traits::const_reference factor,
-                 const Linear_Expression_Interface& y) {
+                 const Linear_Expression_Interface& e2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2)) {
     add_mul_assign(factor, *p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2)) {
     add_mul_assign(factor, *sparse_p);
   }
   else {
@@ -1172,13 +1172,13 @@ template <typename Row>
 void
 Linear_Expression_Impl<Row>
 ::sub_mul_assign(Coefficient_traits::const_reference factor,
-                 const Linear_Expression_Interface& y) {
+                 const Linear_Expression_Interface& e2) {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2)) {
     sub_mul_assign(factor, *p);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&e2)) {
     sub_mul_assign(factor, *sparse_p);
   }
   else {
@@ -1315,14 +1315,14 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>
-::is_equal_to(const Linear_Expression_Interface& y,
+::is_equal_to(const Linear_Expression_Interface& x,
               dimension_type start, dimension_type end) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x)) {
     return is_equal_to(*p, start, end);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x)) {
     return is_equal_to(*sparse_p, start, end);
   }
   else {
@@ -1336,16 +1336,16 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>
-::is_equal_to(const Linear_Expression_Interface& y,
+::is_equal_to(const Linear_Expression_Interface& x,
               Coefficient_traits::const_reference c1,
               Coefficient_traits::const_reference c2,
               dimension_type start, dimension_type end) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x)) {
     return is_equal_to(*p, c1, c2, start, end);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x)) {
     return is_equal_to(*sparse_p, c1, c2, start, end);
   }
   else {
@@ -1359,14 +1359,14 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 bool
 Linear_Expression_Impl<Row>
-::have_a_common_variable(const Linear_Expression_Interface& y,
+::have_a_common_variable(const Linear_Expression_Interface& x,
                          Variable first, Variable last) const {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y)) {
+  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&x)) {
     return have_a_common_variable(*p, first, last);
   }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y)) {
+  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&x)) {
     return have_a_common_variable(*sparse_p, first, last);
   }
   else {
@@ -1400,8 +1400,8 @@ Linear_Expression_Impl<Row>::lower_bound(Variable v) const {
 /*! @satisfies PPL-SPEC-001627 */
 template <typename Row>
 Linear_Expression_Impl<Row>::const_iterator
-::const_iterator(const Row& r, dimension_type i)
-  : row(&r), itr(r.lower_bound(i)) {
+::const_iterator(const Row& source_row, dimension_type i)
+  : row(&source_row), itr(source_row.lower_bound(i)) {
   skip_zeroes_forward();
 }
 

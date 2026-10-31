@@ -61,9 +61,9 @@ Grid_Generator::set_topology(const Topology x) {
 }
 
 inline
-Grid_Generator::Grid_Generator(Linear_Expression& e, const Type type) {
+Grid_Generator::Grid_Generator(Linear_Expression& e, const Type generator_type) {
   swap(expr, e);
-  if (type == LINE) {
+  if (generator_type == LINE) {
     kind_ = LINE_OR_EQUALITY;
   }
   else {
@@ -256,9 +256,9 @@ Grid_Generator::divisor() const {
 
 inline bool
 Grid_Generator::is_equal_at_dimension(const dimension_type dim,
-                                      const Grid_Generator& y) const {
+                                      const Grid_Generator& gg) const {
   const Grid_Generator& x = *this;
-  return x.expr.get(dim) * y.divisor() == y.expr.get(dim) * x.divisor();
+  return x.expr.get(dim) * gg.divisor() == gg.expr.get(dim) * x.divisor();
 }
 
 inline void

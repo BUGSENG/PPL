@@ -201,17 +201,17 @@ ascii_dump(std::ostream& s, Representation r) {
     @satisfies PPL-SPEC-001634
 */
 inline bool
-ascii_load(std::istream& is, Representation& r) {
-  std::string s;
-  if (!(is >> s)) {
+ascii_load(std::istream& s, Representation& r) {
+  std::string representation_name;
+  if (!(s >> representation_name)) {
     return false;
   }
 
-  if (s == "DENSE")  {
+  if (representation_name == "DENSE")  {
     r = DENSE;
     return true;
   }
-  if (s == "SPARSE")  {
+  if (representation_name == "SPARSE")  {
     r = SPARSE;
     return true;
   }

@@ -145,7 +145,7 @@ public:
   */
   class const_iterator: public const_iterator_interface {
   public:
-    explicit const_iterator(const Row& row, dimension_type i);
+    explicit const_iterator(const Row& source_row, dimension_type i);
 
     //! Returns a copy of *this.
     //! This returns a pointer to dynamic-allocated memory. The caller has the

@@ -177,21 +177,21 @@ public:
 
     //! Constructs an %iterator pointing to the first element of the tree.
     /*!
-      \param tree
+      \param source_tree
       The tree that the new %iterator will point to.
 
       This constructor takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
-    explicit const_iterator(const CO_Tree& tree);
+    explicit const_iterator(const CO_Tree& source_tree);
 
     //! Constructs a const_iterator pointing to the i-th node of the tree.
     /*!
-      \param tree
+      \param source_tree
       The tree that the new %iterator will point to.
 
       \param i
-      The index of the element in \p tree to which the %iterator will point
+      The index of the element in \p source_tree to which the %iterator will point
       to.
 
       The i-th node must be a node with a value or end().
@@ -199,7 +199,7 @@ public:
       This constructor takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
-    const_iterator(const CO_Tree& tree, dimension_type i);
+    const_iterator(const CO_Tree& source_tree, dimension_type i);
 
     //! The copy constructor.
     /*!
@@ -349,21 +349,21 @@ public:
 
     //! Constructs an %iterator pointing to first element of the tree.
     /*!
-      \param tree
+      \param source_tree
       The tree to which the new %iterator will point to.
 
       This constructor takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
-    explicit iterator(CO_Tree& tree);
+    explicit iterator(CO_Tree& source_tree);
 
     //! Constructs an %iterator pointing to the i-th node.
     /*!
-      \param tree
+      \param source_tree
       The tree to which the new %iterator will point to.
 
       \param i
-      The index of the element in \p tree to which the new %iterator will
+      The index of the element in \p source_tree to which the new %iterator will
       point to.
 
       The i-th node must be a node with a value or end().
@@ -371,7 +371,7 @@ public:
       This constructor takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
-    iterator(CO_Tree& tree, dimension_type i);
+    iterator(CO_Tree& source_tree, dimension_type i);
 
     //! The constructor from a tree_iterator.
     /*!
@@ -626,16 +626,16 @@ public:
     \param key
     The key that will be inserted into the tree..
 
-    \param data
+    \param value
     The data that will be inserted into the tree.
 
-    The stored coefficient value is independent of \p data: no reference to
+    The stored coefficient value is independent of \p value: no reference to
     the argument is retained.  The argument may refer to a coefficient in
     this tree, provided the reference is valid on entry.  If a new element
     is added, old references to coefficients must not be used after the call.
 
     If an element with the specified key already exists, its associated data
-    is set to \p data and an %iterator pointing to that pair is returned.
+    is set to \p value and an %iterator pointing to that pair is returned.
 
     This operation invalidates existing iterators.
 
@@ -645,7 +645,7 @@ public:
   /*! @satisfies PPL-SPEC-000617 Stores the coefficient argument value from entry, including a live borrowed donor.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
-  iterator insert(dimension_type key, data_type_const_reference data);
+  iterator insert(dimension_type key, data_type_const_reference value);
 
   //! Inserts an element in the tree.
   /*!
@@ -689,10 +689,10 @@ public:
     \param key
     The key that will be inserted into the tree.
 
-    \param data
+    \param value
     The data that will be inserted into the tree.
 
-    The stored coefficient value is independent of \p data: no reference to
+    The stored coefficient value is independent of \p value: no reference to
     the argument is retained.  The argument may refer to a coefficient in
     this tree, provided the reference is valid on entry.  If a new element
     is added, old references to coefficients must not be used after the call.
@@ -704,7 +704,7 @@ public:
     end().
 
     If an element with the specified key already exists, its associated data
-    is set to \p data and an iterator pointing to that pair is returned.
+    is set to \p value and an iterator pointing to that pair is returned.
 
     This operation invalidates existing iterators.
 
@@ -715,7 +715,7 @@ public:
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(iterator itr, dimension_type key,
-                  data_type_const_reference data);
+                  data_type_const_reference value);
 
   //! Erases the element with key \p key from the tree.
   /*!
@@ -1029,7 +1029,7 @@ private:
   //! Inserts an element in the tree.
   /*!
     If there is already an element with key \p key in the tree, its
-    associated data is set to \p data.
+    associated data is set to \p value.
 
     This operation invalidates existing iterators.
 
@@ -1039,7 +1039,7 @@ private:
     \param key
     The key that will be inserted into the tree.
 
-    \param data
+    \param value
     The data that will be associated with \p key.
 
     \param itr
@@ -1050,18 +1050,18 @@ private:
     \f$O(\log^2 n)\f$ amortized time otherwise.
   */
   tree_iterator insert_precise(dimension_type key,
-                               data_type_const_reference data,
+                               data_type_const_reference value,
                                tree_iterator itr);
 
   //! Helper for \c insert_precise.
   /*!
     This helper method takes the same arguments as \c insert_precise,
     but besides assuming that \p itr is a correct hint, it also assumes
-    that \p key and \p data are not in the tree; namely, a proper
-    insertion has to be done and the insertion can not invalidate \p data.
+    that \p key and \p value are not in the tree; namely, a proper
+    insertion has to be done and the insertion can not invalidate \p value.
   */
   tree_iterator insert_precise_aux(dimension_type key,
-                                   data_type_const_reference data,
+                                   data_type_const_reference value,
                                    tree_iterator itr);
 
   //! Inserts an element in the tree.
@@ -1070,7 +1070,7 @@ private:
     \param key
     The key that will be inserted into the tree.
 
-    \param data
+    \param value
     The data that will be associated with \p key.
 
     The tree must be empty.
@@ -1080,7 +1080,7 @@ private:
     This method takes \f$O(1)\f$ time.
   */
   void insert_in_empty_tree(dimension_type key,
-                            data_type_const_reference data);
+                            data_type_const_reference value);
 
   //! Erases from the tree the element pointed to by \p itr .
   /*!
@@ -1433,23 +1433,23 @@ public:
     \brief Constructs a tree_iterator pointing at the root node of the
            specified tree
 
-    \param tree
+    \param source_tree
     The tree to which the new %iterator will point to.
     It must not be empty.
   */
-  explicit tree_iterator(CO_Tree& tree);
+  explicit tree_iterator(CO_Tree& source_tree);
 
   //! Constructs a tree_iterator pointing at the specified node of the tree.
   /*!
-    \param tree
+    \param source_tree
     The tree to which the new %iterator will point to.
     It must not be empty.
 
-    \param i
-    The index of the element in \p tree to which the new %iterator will point
+    \param node_index
+    The index of the element in \p source_tree to which the new %iterator will point
     to.
   */
-  tree_iterator(CO_Tree& tree, dimension_type i);
+  tree_iterator(CO_Tree& source_tree, dimension_type node_index);
 
   //! Copy constructor.
   tree_iterator(const tree_iterator& itr);
@@ -1460,11 +1460,11 @@ public:
     The iterator that will be converted into a tree_iterator.
     It must not be end().
 
-    \param tree
+    \param source_tree
     The tree to which the new %iterator will point to.
     It must not be empty.
   */
-  tree_iterator(const iterator& itr, CO_Tree& tree);
+  tree_iterator(const iterator& itr, CO_Tree& source_tree);
 
   //! The assignment operator.
   /*!

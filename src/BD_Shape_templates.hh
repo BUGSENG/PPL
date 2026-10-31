@@ -7244,12 +7244,12 @@ BD_Shape<T>::interval_constraints_status() const {
 template <typename T>
 void
 BD_Shape<T>::compute_rounded_redundancy(
-  const std::vector<mpq_class>& h, const std::vector<dimension_type>& component,
-  const std::vector<dimension_type>& leaders, Bit_Matrix& red) const {
+  const std::vector<mpq_class>& potential, const std::vector<dimension_type>& component,
+  const std::vector<dimension_type>& leaders, Bit_Matrix& redundancy) const {
   const dimension_type n = space_dimension() + 1, k = leaders.size();
   for (dimension_type i = 0; i < n; ++i) {
     for (dimension_type j = 0; j < n; ++j) {
-      red[i].set(j);
+      redundancy[i].set(j);
     }
   }
   PPL_DIRTY_TEMP(mpq_class, edge);
@@ -7259,7 +7259,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       return false;
     }
     assign_r(edge, dbm[i][j], ROUND_NOT_NEEDED);
-    temp = h[j] - h[i];
+    temp = potential[j] - potential[i];
     return temp == edge;
   };
   std::vector<bool> seen(n, false);
@@ -7268,8 +7268,8 @@ BD_Shape<T>::compute_rounded_redundancy(
   std::vector<std::pair<dimension_type, dimension_type>> zero_arcs;
   zero_arcs.reserve(2 * n);
   const auto keep_zero = [&](dimension_type i, dimension_type j) {
-    if (red[i][j]) {
-      red[i].clear(j);
+    if (redundancy[i][j]) {
+      redundancy[i].clear(j);
       zero_arcs.push_back(std::make_pair(i, j));
     }
   };
@@ -7306,7 +7306,7 @@ BD_Shape<T>::compute_rounded_redundancy(
   for (dimension_type a = 0; a < zero_arcs.size(); ++a) {
     const dimension_type source = zero_arcs[a].first,
                          target = zero_arcs[a].second;
-    red[source].set(target);
+    redundancy[source].set(target);
     std::fill(seen.begin(), seen.end(), false);
     stack.clear();
     stack.push_back(source);
@@ -7316,14 +7316,14 @@ BD_Shape<T>::compute_rounded_redundancy(
       stack.pop_back();
       for (dimension_type b : adjacency[i]) {
         const dimension_type j = zero_arcs[b].second;
-        if (!red[i][j] && !seen[j]) {
+        if (!redundancy[i][j] && !seen[j]) {
           seen[j] = true;
           stack.push_back(j);
         }
       }
     }
     if (!seen[target]) {
-      red[source].clear(target);
+      redundancy[source].clear(target);
     }
   }
 
@@ -7359,8 +7359,8 @@ BD_Shape<T>::compute_rounded_redundancy(
       }
       if (!is_plus_infinity(dbm[0][i])) {
         assign_r(temp, dbm[0][i], ROUND_NOT_NEEDED);
-        temp += h[0];
-        temp -= h[i];
+        temp += potential[0];
+        temp -= potential[i];
         if (!have_upper[c] || temp < upper[c]) {
           have_upper[c] = true;
           upper[c] = temp;
@@ -7369,8 +7369,8 @@ BD_Shape<T>::compute_rounded_redundancy(
       }
       if (!is_plus_infinity(dbm[i][0])) {
         assign_r(temp, dbm[i][0], ROUND_NOT_NEEDED);
-        temp += h[i];
-        temp -= h[0];
+        temp += potential[i];
+        temp -= potential[0];
         if (!have_lower[c] || temp < lower[c]) {
           have_lower[c] = true;
           lower[c] = temp;
@@ -7380,10 +7380,10 @@ BD_Shape<T>::compute_rounded_redundancy(
     }
     for (dimension_type c = 0; c < k; ++c) {
       if (have_upper[c]) {
-        red[0].clear(upper_node[c]);
+        redundancy[0].clear(upper_node[c]);
       }
       if (have_lower[c]) {
-        red[lower_node[c]].clear(0);
+        redundancy[lower_node[c]].clear(0);
       }
     }
     return;
@@ -7391,9 +7391,9 @@ BD_Shape<T>::compute_rounded_redundancy(
 
   // Run the same exact graph algorithm with either certified scaled int64
   // coefficients or unrestricted rationals. Both use linear workspace.
-  const auto reduce_sources = [&](const auto& potential,
+  const auto reduce_sources = [&](const auto& working_potential,
                                   const auto& read_weight) {
-    typedef typename std::decay<decltype(potential)>::type Potential;
+    typedef typename std::decay<decltype(working_potential)>::type Potential;
     typedef typename Potential::value_type Exact;
     std::vector<Exact> direct(k), distance(n);
     std::vector<bool> direct_finite(k), distance_finite(n), settled(n),
@@ -7411,8 +7411,8 @@ BD_Shape<T>::compute_rounded_redundancy(
               continue;
             }
             read_weight(cost, i, j);
-            cost += potential[i];
-            cost -= potential[j];
+            cost += working_potential[i];
+            cost -= working_potential[j];
             if (!direct_finite[target] || cost < direct[target]) {
               if (!direct_finite[target]) {
                 ++outgoing;
@@ -7431,7 +7431,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       if (outgoing == 1) {
         for (dimension_type target = 0; target < k; ++target) {
           if (direct_finite[target]) {
-            red[direct_i[target]].clear(direct_j[target]);
+            redundancy[direct_i[target]].clear(direct_j[target]);
           }
         }
         continue;
@@ -7475,8 +7475,8 @@ BD_Shape<T>::compute_rounded_redundancy(
             continue;
           }
           read_weight(candidate, i, j);
-          candidate += potential[i];
-          candidate -= potential[j];
+          candidate += working_potential[i];
+          candidate -= working_potential[j];
           candidate += distance[i];
           // Nonnegative reduced costs make paths above the largest direct
           // cost irrelevant to all redundancy decisions for this source.
@@ -7493,7 +7493,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       }
       for (dimension_type target = 0; target < k; ++target) {
         if (direct_finite[target] && !redundant[target]) {
-          red[direct_i[target]].clear(direct_j[target]);
+          redundancy[direct_i[target]].clear(direct_j[target]);
         }
       }
     }
@@ -7529,11 +7529,11 @@ BD_Shape<T>::compute_rounded_redundancy(
       }
       for (dimension_type i = 0; i < n; ++i) {
         // Exact potentials are dyadic for binary floating and integer bounds.
-        if (mpz_popcount(h[i].get_den_mpz_t()) != 1) {
+        if (mpz_popcount(potential[i].get_den_mpz_t()) != 1) {
           return false;
         }
         const size_t denominator_bits =
-          mpz_sizeinbase(h[i].get_den_mpz_t(), 2) - 1;
+          mpz_sizeinbase(potential[i].get_den_mpz_t(), 2) - 1;
         if (denominator_bits
             > static_cast<size_t>(std::numeric_limits<int>::max())) {
           return false;
@@ -7572,7 +7572,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       limitz = 1;
       limitz <<= 60;
       for (dimension_type i = 0; i < n; ++i) {
-        mpq_mul_2exp(scaled.get_mpq_t(), h[i].get_mpq_t(), shift);
+        mpq_mul_2exp(scaled.get_mpq_t(), potential[i].get_mpq_t(), shift);
         if (scaled >= limitz || scaled <= -limitz) {
           return false;
         }
@@ -7613,7 +7613,7 @@ BD_Shape<T>::compute_rounded_redundancy(
                                      dimension_type j) {
     assign_r(out, dbm[i][j], ROUND_NOT_NEEDED);
   };
-  reduce_sources(h, read_exact_weight);
+  reduce_sources(potential, read_exact_weight);
 }
 
 template <typename T>

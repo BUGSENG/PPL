@@ -294,25 +294,25 @@ Linear_System<Row>::insert_pending(Row& r, Recycle_Input) {
 
 template <typename Row>
 void
-Linear_System<Row>::insert_pending(const Linear_System& y) {
-  Linear_System tmp(y, representation(), With_Pending());
+Linear_System<Row>::insert_pending(const Linear_System& r) {
+  Linear_System tmp(r, representation(), With_Pending());
   insert_pending(tmp, Recycle_Input());
 }
 
 template <typename Row>
 void
-Linear_System<Row>::insert_pending(Linear_System& y, Recycle_Input) {
+Linear_System<Row>::insert_pending(Linear_System& r, Recycle_Input) {
   Linear_System& x = *this;
-  PPL_ASSERT(x.space_dimension() == y.space_dimension());
+  PPL_ASSERT(x.space_dimension() == r.space_dimension());
 
-  // Steal the rows of `y'.
+  // Steal the rows of `r'.
   // This loop must use an increasing index (instead of a decreasing one) to
   // preserve the row ordering.
-  for (dimension_type i = 0; i < y.num_rows(); ++i) {
-    x.insert_pending(y.rows[i], Recycle_Input());
+  for (dimension_type i = 0; i < r.num_rows(); ++i) {
+    x.insert_pending(r.rows[i], Recycle_Input());
   }
 
-  y.clear();
+  r.clear();
 
   PPL_ASSERT(x.OK());
 }
@@ -326,30 +326,30 @@ Linear_System<Row>::insert(const Linear_System& y) {
 
 template <typename Row>
 void
-Linear_System<Row>::insert(Linear_System& y, Recycle_Input) {
+Linear_System<Row>::insert(Linear_System& r, Recycle_Input) {
   PPL_ASSERT(num_pending_rows() == 0);
 
   // Adding no rows is a no-op.
-  if (y.has_no_rows()) {
+  if (r.has_no_rows()) {
     return;
   }
 
   // Check if sortedness is preserved.
   if (is_sorted()) {
-    if (!y.is_sorted() || y.num_pending_rows() > 0) {
+    if (!r.is_sorted() || r.num_pending_rows() > 0) {
       sorted = false;
     }
     else {
-      // `y' is sorted and has no pending rows.
+      // `r' is sorted and has no pending rows.
       const dimension_type n_rows = num_rows();
       if (n_rows > 0) {
-        sorted = (compare(rows[n_rows-1], y[0]) <= 0);
+        sorted = (compare(rows[n_rows-1], r[0]) <= 0);
       }
     }
   }
 
-  // Add the rows of `y' as if they were pending.
-  insert_pending(y, Recycle_Input());
+  // Add the rows of `r' as if they were pending.
+  insert_pending(r, Recycle_Input());
 
   // Ordinary insertion integrates all source rows, including pending ones.
   unset_pending_rows();

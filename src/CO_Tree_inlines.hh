@@ -151,9 +151,9 @@ CO_Tree::insert(const dimension_type key) {
 }
 
 inline CO_Tree::iterator
-CO_Tree::insert(const dimension_type key, data_type_const_reference data1) {
+CO_Tree::insert(const dimension_type key, data_type_const_reference value) {
   if (empty()) {
-    insert_in_empty_tree(key, data1);
+    insert_in_empty_tree(key, value);
     const tree_iterator itr(*this);
     PPL_ASSERT(itr.index() != unused_index);
     return iterator(itr);
@@ -161,7 +161,7 @@ CO_Tree::insert(const dimension_type key, data_type_const_reference data1) {
   else {
     tree_iterator itr(*this);
     itr.go_down_searching_key(key);
-    return iterator(insert_precise(key, data1, itr));
+    return iterator(insert_precise(key, value, itr));
   }
 }
 
@@ -317,12 +317,12 @@ CO_Tree::fast_shift(const dimension_type i, const iterator itr) {
 
 inline void
 CO_Tree::insert_in_empty_tree(const dimension_type key,
-                              data_type_const_reference data1) {
+                              data_type_const_reference value) {
   PPL_ASSERT(empty());
   rebuild_bigger_tree();
   tree_iterator itr(*this);
   PPL_ASSERT(itr.index() == unused_index);
-  new(&(*itr)) data_type(data1);
+  new(&(*itr)) data_type(value);
   // Set the index afterwards, so that if the constructor above throws
   // the tree's structure is consistent.
   itr.index() = key;
@@ -385,13 +385,13 @@ CO_Tree::const_iterator::const_iterator()
 }
 
 inline
-CO_Tree::const_iterator::const_iterator(const CO_Tree& tree1)
-  : current_index(tree1.indexes ? tree1.indexes + 1 : nullptr),
-    current_data(tree1.data ? tree1.data + 1 : nullptr) {
+CO_Tree::const_iterator::const_iterator(const CO_Tree& source_tree)
+  : current_index(source_tree.indexes ? source_tree.indexes + 1 : nullptr),
+    current_data(source_tree.data ? source_tree.data + 1 : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
-  tree = &tree1;
+  tree = &source_tree;
 #endif
-  if (!tree1.empty()) {
+  if (!source_tree.empty()) {
     while (*current_index == unused_index) {
       ++current_index;
       ++current_data;
@@ -401,28 +401,28 @@ CO_Tree::const_iterator::const_iterator(const CO_Tree& tree1)
 }
 
 inline
-CO_Tree::const_iterator::const_iterator(const CO_Tree& tree1,
+CO_Tree::const_iterator::const_iterator(const CO_Tree& source_tree,
                                         const dimension_type i)
-  : current_index(tree1.indexes ? tree1.indexes + i : nullptr),
-    current_data(tree1.data ? tree1.data + i : nullptr) {
+  : current_index(source_tree.indexes ? source_tree.indexes + i : nullptr),
+    current_data(source_tree.data ? source_tree.data + i : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
-  tree = &tree1;
+  tree = &source_tree;
 #endif
   PPL_ASSERT(i != 0);
-  PPL_ASSERT(i <= tree1.reserved_size + 1);
-  PPL_ASSERT(tree1.empty() || tree1.indexes[i] != unused_index);
+  PPL_ASSERT(i <= source_tree.reserved_size + 1);
+  PPL_ASSERT(source_tree.empty() || source_tree.indexes[i] != unused_index);
   PPL_ASSERT(OK());
 }
 
 inline
-CO_Tree::const_iterator::const_iterator(const const_iterator& itr2) {
-  (*this) = itr2;
+CO_Tree::const_iterator::const_iterator(const const_iterator& itr) {
+  (*this) = itr;
   PPL_ASSERT(OK());
 }
 
 inline
-CO_Tree::const_iterator::const_iterator(const iterator& itr2) {
-  (*this) = itr2;
+CO_Tree::const_iterator::const_iterator(const iterator& itr) {
+  (*this) = itr;
   PPL_ASSERT(OK());
 }
 
@@ -439,22 +439,22 @@ CO_Tree::const_iterator::m_swap(const_iterator& itr) {
 }
 
 inline CO_Tree::const_iterator&
-CO_Tree::const_iterator::operator=(const const_iterator& itr2) {
-  current_index = itr2.current_index;
-  current_data = itr2.current_data;
+CO_Tree::const_iterator::operator=(const const_iterator& itr) {
+  current_index = itr.current_index;
+  current_data = itr.current_data;
 #if PPL_CO_TREE_EXTRA_DEBUG
-  tree = itr2.tree;
+  tree = itr.tree;
 #endif
   PPL_ASSERT(OK());
   return *this;
 }
 
 inline CO_Tree::const_iterator&
-CO_Tree::const_iterator::operator=(const iterator& itr2) {
-  current_index = itr2.current_index;
-  current_data = itr2.current_data;
+CO_Tree::const_iterator::operator=(const iterator& itr) {
+  current_index = itr.current_index;
+  current_data = itr.current_data;
 #if PPL_CO_TREE_EXTRA_DEBUG
-  tree = itr2.tree;
+  tree = itr.tree;
 #endif
   PPL_ASSERT(OK());
   return *this;
@@ -551,13 +551,13 @@ CO_Tree::iterator::iterator()
 }
 
 inline
-CO_Tree::iterator::iterator(CO_Tree& tree1)
-  : current_index(tree1.indexes ? tree1.indexes + 1 : nullptr),
-    current_data(tree1.data ? tree1.data + 1 : nullptr) {
+CO_Tree::iterator::iterator(CO_Tree& source_tree)
+  : current_index(source_tree.indexes ? source_tree.indexes + 1 : nullptr),
+    current_data(source_tree.data ? source_tree.data + 1 : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
-  tree = &tree1;
+  tree = &source_tree;
 #endif
-  if (!tree1.empty()) {
+  if (!source_tree.empty()) {
     while (*current_index == unused_index) {
       ++current_index;
       ++current_data;
@@ -567,15 +567,15 @@ CO_Tree::iterator::iterator(CO_Tree& tree1)
 }
 
 inline
-CO_Tree::iterator::iterator(CO_Tree& tree1, const dimension_type i)
-  : current_index(tree1.indexes ? tree1.indexes + i : nullptr),
-    current_data(tree1.data ? tree1.data + i : nullptr) {
+CO_Tree::iterator::iterator(CO_Tree& source_tree, const dimension_type i)
+  : current_index(source_tree.indexes ? source_tree.indexes + i : nullptr),
+    current_data(source_tree.data ? source_tree.data + i : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
-  tree = &tree1;
+  tree = &source_tree;
 #endif
   PPL_ASSERT(i != 0);
-  PPL_ASSERT(i <= tree1.reserved_size + 1);
-  PPL_ASSERT(tree1.empty() || tree1.indexes[i] != unused_index);
+  PPL_ASSERT(i <= source_tree.reserved_size + 1);
+  PPL_ASSERT(source_tree.empty() || source_tree.indexes[i] != unused_index);
   PPL_ASSERT(OK());
 }
 
@@ -586,8 +586,8 @@ CO_Tree::iterator::iterator(const tree_iterator& itr) {
 }
 
 inline
-CO_Tree::iterator::iterator(const iterator& itr2) {
-  (*this) = itr2;
+CO_Tree::iterator::iterator(const iterator& itr) {
+  (*this) = itr;
   PPL_ASSERT(OK());
 }
 
@@ -615,11 +615,11 @@ CO_Tree::iterator::operator=(const tree_iterator& itr) {
 }
 
 inline CO_Tree::iterator&
-CO_Tree::iterator::operator=(const iterator& itr2) {
-  current_index = itr2.current_index;
-  current_data = itr2.current_data;
+CO_Tree::iterator::operator=(const iterator& itr) {
+  current_index = itr.current_index;
+  current_data = itr.current_data;
 #if PPL_CO_TREE_EXTRA_DEBUG
-  tree = itr2.tree;
+  tree = itr.tree;
 #endif
   PPL_ASSERT(OK());
   return *this;
@@ -721,8 +721,8 @@ CO_Tree::iterator::operator!=(const iterator& x) const {
 
 /*! @satisfies PPL-SPEC-001629 */
 inline
-CO_Tree::tree_iterator::tree_iterator(CO_Tree& tree1)
-  : tree(tree1) {
+CO_Tree::tree_iterator::tree_iterator(CO_Tree& source_tree)
+  : tree(source_tree) {
   PPL_ASSERT(tree.reserved_size != 0);
   get_root();
   PPL_ASSERT(OK());
@@ -730,19 +730,19 @@ CO_Tree::tree_iterator::tree_iterator(CO_Tree& tree1)
 
 /*! @satisfies PPL-SPEC-001629 */
 inline
-CO_Tree::tree_iterator::tree_iterator(CO_Tree& tree1, const dimension_type i1)
-  : tree(tree1) {
+CO_Tree::tree_iterator::tree_iterator(CO_Tree& source_tree, const dimension_type node_index)
+  : tree(source_tree) {
   PPL_ASSERT(tree.reserved_size != 0);
-  PPL_ASSERT(i1 <= tree.reserved_size + 1);
-  i = i1;
+  PPL_ASSERT(node_index <= tree.reserved_size + 1);
+  i = node_index;
   offset = least_significant_one_mask(i);
   PPL_ASSERT(OK());
 }
 
 /*! @satisfies PPL-SPEC-001629 */
 inline
-CO_Tree::tree_iterator::tree_iterator(const iterator& itr, CO_Tree& tree1)
-  : tree(tree1) {
+CO_Tree::tree_iterator::tree_iterator(const iterator& itr, CO_Tree& source_tree)
+  : tree(source_tree) {
   PPL_ASSERT(tree.reserved_size != 0);
   *this = itr;
   PPL_ASSERT(OK());

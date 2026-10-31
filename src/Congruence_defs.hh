@@ -259,11 +259,11 @@ public:
   /*! @satisfies PPL-SPEC-000149 */
   void scale(Coefficient_traits::const_reference factor);
 
-  //! Substitutes the rational affine expression \p expr/\p denominator for \p v.
+  //! Substitutes the rational affine expression \p replacement_expr/\p denominator for \p v.
   /*!
     For an entry congruence \f$E(x) \equiv 0 \pmod m\f$, with coefficient
     \f$a_v\f$ of \p v, the result has affine expression
-    \f$q(E(x)-a_v x_v)+a_v\,\mathrm{expr}(x)\f$ and modulus \f$q m\f$,
+    \f$q(E(x)-a_v x_v)+a_v\,\mathrm{replacement\_expr}(x)\f$ and modulus \f$q m\f$,
     where \f$q=\mathrm{denominator}>0\f$. If \f$a_v=0\f$, it is unchanged.
     The public dimension and representation are preserved.
 
@@ -275,7 +275,7 @@ public:
     @satisfies PPL-SPEC-000152
   */
   void affine_preimage(Variable v,
-                       const Linear_Expression& expr,
+                       const Linear_Expression& replacement_expr,
                        Coefficient_traits::const_reference denominator);
 
   //! Multiplies \p k into the modulus of \p *this.
@@ -428,15 +428,15 @@ public:
   Congruence(const Congruence& cg, dimension_type new_space_dimension,
              Representation r);
 
-  //! Copy-constructs (modulo 0) from equality constraint \p cg, with the
+  //! Copy-constructs (modulo 0) from equality constraint \p c, with the
   //! specified space dimension and (optional) representation.
   /*!
     \exception std::invalid_argument
-    Thrown if \p cg is an inequality.
+    Thrown if \p c is an inequality.
 
     @satisfies PPL-SPEC-000144
   */
-  Congruence(const Constraint& cg, dimension_type new_space_dimension,
+  Congruence(const Constraint& c, dimension_type new_space_dimension,
              Representation r = default_representation);
 
   //! Constructs from Linear_Expression \p le, using modulus \p m.

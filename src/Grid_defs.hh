@@ -2572,7 +2572,7 @@ private:
                                          const Grid_Generator& pivot,
                                          dimension_type column,
                                          Swapping_Vector<Grid_Generator>& sys,
-                                         dimension_type num_columns);
+                                         dimension_type total_num_columns);
 
   //! Reduce \p row using \p pivot.
   /*!

@@ -478,9 +478,9 @@ Linear_Expression
 
 inline void
 Linear_Expression
-::mul_assign(Coefficient_traits::const_reference c,
+::mul_assign(Coefficient_traits::const_reference n,
              dimension_type start, dimension_type end) {
-  impl->mul_assign(c, start, end);
+  impl->mul_assign(n, start, end);
 }
 
 inline void

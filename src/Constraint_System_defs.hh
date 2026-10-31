@@ -490,17 +490,17 @@ private:
     Adds the given row to the pending part of the system, stealing its
     contents and automatically resizing the system or the row, if needed.
   */
-  void insert_pending(Constraint& r, Recycle_Input);
+  void insert_pending(Constraint& c, Recycle_Input);
 
   //! Adds the rows of \c y to the pending part of \c *this, stealing them from
   //! \c y.
   void insert_pending(Constraint_System& r, Recycle_Input);
 
   /*! \brief
-    Adds \p r to the system, stealing its contents and
+    Adds \p c to the system, stealing its contents and
     automatically resizing the system or the row, if needed.
   */
-  void insert(Constraint& r, Recycle_Input);
+  void insert(Constraint& c, Recycle_Input);
 
   //! Adds to \p *this a the rows of \c y, stealing them from \c y.
   /*!

@@ -218,8 +218,8 @@ PPL::Grid_Generator_System
 
 void
 PPL::Grid_Generator_System
-::set_space_dimension(const dimension_type new_dimension) {
-  sys.set_space_dimension(new_dimension);
+::set_space_dimension(const dimension_type space_dim) {
+  sys.set_space_dimension(space_dim);
   PPL_ASSERT(OK());
 }
 

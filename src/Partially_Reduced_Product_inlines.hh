@@ -297,11 +297,11 @@ inline void
 Partially_Reduced_Product<D1, D2, R>
 ::affine_image(Variable var,
                const Linear_Expression& expr,
-               Coefficient_traits::const_reference denominator_arg) {
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
-  d1.affine_image(var, expr, denominator);
-  d2.affine_image(var, expr, denominator);
+               Coefficient_traits::const_reference denominator) {
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
+  d1.affine_image(var, expr, working_denominator);
+  d2.affine_image(var, expr, working_denominator);
   clear_reduced_flag();
 }
 
@@ -310,11 +310,11 @@ inline void
 Partially_Reduced_Product<D1, D2, R>
 ::affine_preimage(Variable var,
                   const Linear_Expression& expr,
-                  Coefficient_traits::const_reference denominator_arg) {
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
-  d1.affine_preimage(var, expr, denominator);
-  d2.affine_preimage(var, expr, denominator);
+                  Coefficient_traits::const_reference denominator) {
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
+  d1.affine_preimage(var, expr, working_denominator);
+  d2.affine_preimage(var, expr, working_denominator);
   clear_reduced_flag();
 }
 
@@ -324,11 +324,11 @@ Partially_Reduced_Product<D1, D2, R>
 ::generalized_affine_image(Variable var,
                            const Relation_Symbol relsym,
                            const Linear_Expression& expr,
-                           Coefficient_traits::const_reference denominator_arg) {
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
-  d1.generalized_affine_image(var, relsym, expr, denominator);
-  d2.generalized_affine_image(var, relsym, expr, denominator);
+                           Coefficient_traits::const_reference denominator) {
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
+  d1.generalized_affine_image(var, relsym, expr, working_denominator);
+  d2.generalized_affine_image(var, relsym, expr, working_denominator);
   clear_reduced_flag();
 }
 
@@ -338,11 +338,11 @@ Partially_Reduced_Product<D1, D2, R>
 ::generalized_affine_preimage(Variable var,
                               const Relation_Symbol relsym,
                               const Linear_Expression& expr,
-                              Coefficient_traits::const_reference denominator_arg) {
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
-  d1.generalized_affine_preimage(var, relsym, expr, denominator);
-  d2.generalized_affine_preimage(var, relsym, expr, denominator);
+                              Coefficient_traits::const_reference denominator) {
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
+  d1.generalized_affine_preimage(var, relsym, expr, working_denominator);
+  d2.generalized_affine_preimage(var, relsym, expr, working_denominator);
   clear_reduced_flag();
 }
 
@@ -375,11 +375,11 @@ Partially_Reduced_Product<D1, D2, R>
 ::bounded_affine_image(Variable var,
                        const Linear_Expression& lb_expr,
                        const Linear_Expression& ub_expr,
-                       Coefficient_traits::const_reference denominator_arg) {
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
-  d1.bounded_affine_image(var, lb_expr, ub_expr, denominator);
-  d2.bounded_affine_image(var, lb_expr, ub_expr, denominator);
+                       Coefficient_traits::const_reference denominator) {
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
+  d1.bounded_affine_image(var, lb_expr, ub_expr, working_denominator);
+  d2.bounded_affine_image(var, lb_expr, ub_expr, working_denominator);
   clear_reduced_flag();
 }
 
@@ -389,11 +389,11 @@ Partially_Reduced_Product<D1, D2, R>
 ::bounded_affine_preimage(Variable var,
                           const Linear_Expression& lb_expr,
                           const Linear_Expression& ub_expr,
-                          Coefficient_traits::const_reference denominator_arg) {
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  denominator = denominator_arg;
-  d1.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
-  d2.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
+                          Coefficient_traits::const_reference denominator) {
+  PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+  working_denominator = denominator;
+  d1.bounded_affine_preimage(var, lb_expr, ub_expr, working_denominator);
+  d2.bounded_affine_preimage(var, lb_expr, ub_expr, working_denominator);
   clear_reduced_flag();
 }
 

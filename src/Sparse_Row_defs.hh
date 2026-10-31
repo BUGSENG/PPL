@@ -133,7 +133,7 @@ public:
     It is assumed that \p sz is less than or equal to \p capacity.
   */
   /*! @satisfies PPL-SPEC-000284 */
-  Sparse_Row(const Dense_Row& y, dimension_type sz, dimension_type capacity);
+  Sparse_Row(const Dense_Row& row, dimension_type sz, dimension_type capacity);
 
   /*! @satisfies PPL-SPEC-000285 */
   Sparse_Row& operator=(const Dense_Row& row);
@@ -353,19 +353,19 @@ public:
     \param i
     The index of the desired element.
 
-    \param itr
+    \param hint
     It is used as a hint. This method will be faster if the searched element
-    is near to \p itr.
+    is near to \p hint.
 
-    The value of \p itr does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p itr may even be end().
+    The value of \p hint does not affect the result of this method, as long it
+    is a valid %iterator for this row. \p hint may even be end().
 
     This method takes \f$O(\log n)\f$ time.
-    If the distance between \p itr and the searched position is \f$O(1)\f$,
+    If the distance between \p hint and the searched position is \f$O(1)\f$,
     this method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000291 */
-  iterator find(iterator itr, dimension_type i);
+  iterator find(iterator hint, dimension_type i);
 
   //! Looks for an element with index i.
   /*!
@@ -385,19 +385,19 @@ public:
     \param i
     The index of the desired element.
 
-    \param itr
+    \param hint
     It is used as a hint. This method will be faster if the searched element
-    is near to \p itr.
+    is near to \p hint.
 
-    The value of \p itr does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p itr may even be end().
+    The value of \p hint does not affect the result of this method, as long it
+    is a valid %iterator for this row. \p hint may even be end().
 
     This method takes \f$O(\log n)\f$ time.
-    If the distance between \p itr and the searched position is \f$O(1)\f$,
+    If the distance between \p hint and the searched position is \f$O(1)\f$,
     this method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000291 */
-  const_iterator find(const_iterator itr, dimension_type i) const;
+  const_iterator find(const_iterator hint, dimension_type i) const;
 
   //! Lower bound of index i.
   /*!
@@ -421,23 +421,23 @@ public:
     \param i
     The index of the desired element.
 
-    \param itr
+    \param hint
     It is used as a hint. This method will be faster if the searched element
-    is near to \p itr.
+    is near to \p hint.
 
     \returns an %iterator to the first element with index greater than or
              equal to i.
              If there are no such elements, returns end().
 
-    The value of \p itr does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p itr may even be end().
+    The value of \p hint does not affect the result of this method, as long it
+    is a valid %iterator for this row. \p hint may even be end().
 
     This method takes \f$O(\log n)\f$ time.
-    If the distance between \p itr and the searched position is \f$O(1)\f$,
+    If the distance between \p hint and the searched position is \f$O(1)\f$,
     this method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000291 */
-  iterator lower_bound(iterator itr, dimension_type i);
+  iterator lower_bound(iterator hint, dimension_type i);
 
   //! Lower bound of index i.
   /*!
@@ -462,23 +462,23 @@ public:
     \param i
     The index of the desired element.
 
-    \param itr
+    \param hint
     It is used as a hint. This method will be faster if the searched element
-    is near to \p itr.
+    is near to \p hint.
 
     \returns an %iterator to the first element with index greater than or
              equal to i.
              If there are no such elements, returns end().
 
-    The value of \p itr does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p itr may even be end().
+    The value of \p hint does not affect the result of this method, as long it
+    is a valid %iterator for this row. \p hint may even be end().
 
     This method takes \f$O(\log n)\f$ time.
-    If the distance between \p itr and the searched position is \f$O(1)\f$,
+    If the distance between \p hint and the searched position is \f$O(1)\f$,
     this method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000291 */
-  const_iterator lower_bound(const_iterator itr, dimension_type i) const;
+  const_iterator lower_bound(const_iterator hint, dimension_type i) const;
 
   //! Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
   /*!

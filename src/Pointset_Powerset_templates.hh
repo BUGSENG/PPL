@@ -527,9 +527,9 @@ void
 Pointset_Powerset<PSET>::affine_image(Variable var,
                                       const Linear_Expression& expr,
                                       Coefficient_traits::const_reference
-                                      denominator_arg) {
+                                      denominator) {
   if (this->sequence.empty()) {
-    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator_arg == 0) {
+    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator == 0) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
     }
     return;
@@ -538,10 +538,10 @@ Pointset_Powerset<PSET>::affine_image(Variable var,
   Sequence_iterator si = x.sequence.begin();
   const Sequence_iterator s_end = x.sequence.end();
   if (si != s_end) {
-    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-    denominator = denominator_arg;
+    PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+    working_denominator = denominator;
     do {
-      si->pointset().affine_image(var, expr, denominator);
+      si->pointset().affine_image(var, expr, working_denominator);
       // Note that the underlying domain can apply conservative approximation:
       // that is why it would not be correct to make the loss of reduction
       // conditional on `var' and `expr'.
@@ -556,9 +556,9 @@ void
 Pointset_Powerset<PSET>::affine_preimage(Variable var,
                                          const Linear_Expression& expr,
                                          Coefficient_traits::const_reference
-                                         denominator_arg) {
+                                         denominator) {
   if (this->sequence.empty()) {
-    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator_arg == 0) {
+    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator == 0) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
     }
     return;
@@ -567,10 +567,10 @@ Pointset_Powerset<PSET>::affine_preimage(Variable var,
   Sequence_iterator si = x.sequence.begin();
   const Sequence_iterator s_end = x.sequence.end();
   if (si != s_end) {
-    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-    denominator = denominator_arg;
+    PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+    working_denominator = denominator;
     do {
-      si->pointset().affine_preimage(var, expr, denominator);
+      si->pointset().affine_preimage(var, expr, working_denominator);
       // Note that the underlying domain can apply conservative approximation:
       // that is why it would not be correct to make the loss of reduction
       // conditional on `var' and `expr'.
@@ -661,9 +661,9 @@ Pointset_Powerset<PSET>
 ::generalized_affine_image(Variable var,
                            const Relation_Symbol relsym,
                            const Linear_Expression& expr,
-                           Coefficient_traits::const_reference denominator_arg) {
+                           Coefficient_traits::const_reference denominator) {
   if (this->sequence.empty()) {
-    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator_arg == 0) {
+    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator == 0) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
     }
     if (relsym != EQUAL && relsym != LESS_OR_EQUAL
@@ -688,10 +688,10 @@ Pointset_Powerset<PSET>
   Sequence_iterator si = x.sequence.begin();
   const Sequence_iterator s_end = x.sequence.end();
   if (si != s_end) {
-    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-    denominator = denominator_arg;
+    PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+    working_denominator = denominator;
     do {
-      si->pointset().generalized_affine_image(var, relsym, expr, denominator);
+      si->pointset().generalized_affine_image(var, relsym, expr, working_denominator);
       x.reduced = false;
     } while (++si != s_end);
   }
@@ -705,9 +705,9 @@ Pointset_Powerset<PSET>
                               const Relation_Symbol relsym,
                               const Linear_Expression& expr,
                               Coefficient_traits::const_reference
-                              denominator_arg) {
+                              denominator) {
   if (this->sequence.empty()) {
-    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator_arg == 0) {
+    if (var.space_dimension() > space_dim || expr.space_dimension() > space_dim || denominator == 0) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
     }
     if (relsym != EQUAL && relsym != LESS_OR_EQUAL
@@ -732,10 +732,10 @@ Pointset_Powerset<PSET>
   Sequence_iterator si = x.sequence.begin();
   const Sequence_iterator s_end = x.sequence.end();
   if (si != s_end) {
-    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-    denominator = denominator_arg;
+    PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+    working_denominator = denominator;
     do {
-      si->pointset().generalized_affine_preimage(var, relsym, expr, denominator);
+      si->pointset().generalized_affine_preimage(var, relsym, expr, working_denominator);
       x.reduced = false;
     } while (++si != s_end);
   }
@@ -749,9 +749,9 @@ Pointset_Powerset<PSET>
 ::bounded_affine_image(Variable var,
                        const Linear_Expression& lb_expr,
                        const Linear_Expression& ub_expr,
-                       Coefficient_traits::const_reference denominator_arg) {
+                       Coefficient_traits::const_reference denominator) {
   if (this->sequence.empty()) {
-    if (var.space_dimension() > space_dim || lb_expr.space_dimension() > space_dim || ub_expr.space_dimension() > space_dim || denominator_arg == 0) {
+    if (var.space_dimension() > space_dim || lb_expr.space_dimension() > space_dim || ub_expr.space_dimension() > space_dim || denominator == 0) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
     }
     return;
@@ -760,10 +760,10 @@ Pointset_Powerset<PSET>
   Sequence_iterator si = x.sequence.begin();
   const Sequence_iterator s_end = x.sequence.end();
   if (si != s_end) {
-    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-    denominator = denominator_arg;
+    PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+    working_denominator = denominator;
     do {
-      si->pointset().bounded_affine_image(var, lb_expr, ub_expr, denominator);
+      si->pointset().bounded_affine_image(var, lb_expr, ub_expr, working_denominator);
       x.reduced = false;
     } while (++si != s_end);
   }
@@ -776,9 +776,9 @@ Pointset_Powerset<PSET>
 ::bounded_affine_preimage(Variable var,
                           const Linear_Expression& lb_expr,
                           const Linear_Expression& ub_expr,
-                          Coefficient_traits::const_reference denominator_arg) {
+                          Coefficient_traits::const_reference denominator) {
   if (this->sequence.empty()) {
-    if (var.space_dimension() > space_dim || lb_expr.space_dimension() > space_dim || ub_expr.space_dimension() > space_dim || denominator_arg == 0) {
+    if (var.space_dimension() > space_dim || lb_expr.space_dimension() > space_dim || ub_expr.space_dimension() > space_dim || denominator == 0) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
     }
     return;
@@ -787,11 +787,11 @@ Pointset_Powerset<PSET>
   Sequence_iterator si = x.sequence.begin();
   const Sequence_iterator s_end = x.sequence.end();
   if (si != s_end) {
-    PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-    denominator = denominator_arg;
+    PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
+    working_denominator = denominator;
     do {
       si->pointset().bounded_affine_preimage(var, lb_expr, ub_expr,
-                                            denominator);
+                                            working_denominator);
       x.reduced = false;
     } while (++si != s_end);
   }

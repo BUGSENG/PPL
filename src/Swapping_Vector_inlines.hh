@@ -34,11 +34,11 @@ Swapping_Vector<T>::Swapping_Vector()
 
 template <typename T>
 inline
-Swapping_Vector<T>::Swapping_Vector(dimension_type i)
+Swapping_Vector<T>::Swapping_Vector(dimension_type new_size)
   : impl() {
-  // NOTE: This is not the same as constructing impl as `impl(i)', because
+  // NOTE: This is not the same as constructing impl as `impl(new_size)', because
   // this implementation calls compute_capacity().
-  resize(i);
+  resize(new_size);
 }
 
 template <typename T>
