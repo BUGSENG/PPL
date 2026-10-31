@@ -42,6 +42,11 @@ let print_string_if_noisy = function str ->
     else print_string_if_very_noisy str;
 ;;
 
+(* Check outcomes are independent of diagnostic verbosity. *)
+let check name condition =
+  if not condition then failwith ("generated OCaml test: " ^ name)
+;;
+
 let print_int_if_very_noisy = function num ->
   let less_noisy = "LESS_NOISY"
   in let very_noisy = try Sys.getenv "PPL_VERY_NOISY_TESTS"
@@ -242,10 +247,6 @@ let e3 =
 
 print_linear_expression e3; print_string_if_noisy "\n" ;;
 
-(* Probably the most convenient thing for the user will be to use the
-   the Camlp4 preprocessor: see
-   http://caml.inria.fr/pub/docs/manual-ocaml/manual003.html#htoc10 *)
-
 (* Build some PPL::C_Polyhedron. *)
 
 let constraint1 = (e2 >=/ e2);;
@@ -289,3 +290,21 @@ let congruences03 = [(v0, (linear_expression_of_int 0), (Z.from_int 4));
                     (v1, (linear_expression_of_int 0), (Z.from_int 1));
                     (v2, (linear_expression_of_int 0), (Z.from_int 1))];;
 let congruences04 = [(v0, (linear_expression_of_int 0), (Z.from_int 4))];;
+
+(* Bounds beyond the default Box stop points make widening lose the upper
+   bound in every supported widening/extrapolation used here. Limits are
+   empty so these fixtures isolate the widening and token effects. *)
+let constraints_widen_current =
+  [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 10];;
+let constraints_widen_previous =
+  [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 9];;
+let constraints_widen_expected = [v0 >=/ linear_expression_of_int 0];;
+let constraints_widen_limits = [];;
+
+(* Widening Z against 4Z loses the non-stationary period. *)
+let congruences_widen_current =
+  [(v0, linear_expression_of_int 0, Z.of_int 1)];;
+let congruences_widen_previous =
+  [(v0, linear_expression_of_int 0, Z.of_int 4)];;
+let congruences_widen_expected = [];;
+let congruences_widen_limits = [];;
