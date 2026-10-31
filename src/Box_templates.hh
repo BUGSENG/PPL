@@ -3291,10 +3291,15 @@ Box<ITV>::affine_preimage(const Variable var,
     // The affine transformation is invertible.
     // For expr = expr_v*var + rest, the inverse is
     // (denominator*var - rest)/expr_v. Reuse affine_image to evaluate it.
-    // TODO: profile inverse construction before specializing this case.
-    Linear_Expression inverse;
-    inverse -= expr;
-    inverse += (expr_v + denominator) * var;
+    Linear_Expression inverse(expr_space_dim, true);
+    // Build -rest directly, without negating the discarded coefficient
+    // of var or forming the unnecessary sum expr_v + denominator.
+    const dimension_type var_column = var.id() + 1;
+    const Coefficient minus_one(-1);
+    inverse.linear_combine(expr, Coefficient_one(), minus_one, 0, var_column);
+    inverse.linear_combine(expr, Coefficient_one(), minus_one,
+                           var_column + 1, expr_space_dim + 1);
+    inverse.set_coefficient(var, denominator);
     affine_image(var, inverse, expr_v);
   }
   PPL_ASSERT(OK());

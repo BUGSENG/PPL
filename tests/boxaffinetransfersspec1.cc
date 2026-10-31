@@ -1060,6 +1060,156 @@ borrowed_denominator_entry_guards() {
   }
   return true;
 }
+
+/*! @verifies PPL-SPEC-001022 */
+bool
+inverse_ranges_preserve_open_endpoints_and_borrowed_scalars() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    for (dimension_type selected : {0U, 1U, 2U}) {
+      const Variable v(selected), w((selected+1)%3), u((selected+2)%3);
+      for (int sign : {-1, 1}) {
+        Rational_Box input(3);
+        input.add_constraint(v > 0);
+        input.add_constraint(v <= 4);
+        input.add_constraint(w == 1);
+        input.add_constraint(u == 3);
+        Linear_Expression expr(2*v+2*w-2*u+2, rep);
+        const std::string saved = record(expr);
+        const Coefficient negative(-2);
+        const Coefficient& denominator = sign > 0 ? expr.coefficient(v)
+                                                   : negative;
+        input.affine_preimage(v, expr, denominator);
+        Rational_Box expected(3);
+        expected.add_constraint(w == 1);
+        expected.add_constraint(u == 3);
+        if (sign > 0) {
+          expected.add_constraint(v > 1);
+          expected.add_constraint(v <= 5);
+        }
+        else {
+          expected.add_constraint(v >= -3);
+          expected.add_constraint(v < 1);
+        }
+        if (input != expected || !input.OK() || record(expr) != saved
+            || denominator != 2*sign) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001022 */
+bool
+inverse_construction_avoids_discarded_coefficient_arithmetic() {
+  Coefficient scale(1);
+  if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+    assign_r(scale, std::numeric_limits<Coefficient>::max(), ROUND_NOT_NEEDED);
+    scale /= 2;
+    ++scale;
+  }
+  else {
+    for (unsigned i = 0; i < 256; ++i) {
+      scale *= 2;
+    }
+  }
+  for (Representation rep : {DENSE, SPARSE}) {
+    for (dimension_type dim : {1U, 3U}) {
+      for (dimension_type selected = 0; selected < dim; ++selected) {
+        const Variable v(selected);
+        for (int sign : {-1, 1}) {
+          Rational_Box input(dim), expected(dim);
+          input.add_constraint(v >= -1);
+          input.add_constraint(v <= 2);
+          expected.add_constraint(v >= (sign > 0 ? -1 : -2));
+          expected.add_constraint(v <= (sign > 0 ? 2 : 1));
+          for (dimension_type i = 0; i < dim; ++i) {
+            if (i != selected) {
+              input.add_constraint(Variable(i) == i+1);
+              expected.add_constraint(Variable(i) == i+1);
+            }
+          }
+          Linear_Expression expr(rep);
+          expr.set_space_dimension(dim);
+          expr.set_coefficient(v, scale);
+          const std::string saved = record(expr);
+          const Coefficient negative(-scale);
+          const Coefficient& denominator = sign > 0 ? expr.coefficient(v)
+                                                    : negative;
+          input.affine_preimage(v, expr, denominator);
+          if (input != expected || !input.OK() || record(expr) != saved
+              || denominator != sign*scale) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+
+/*! @verifies PPL-SPEC-001022 */
+bool
+integral_preimages_check_guards_empty_inputs_and_singular_ranges() {
+  using Integer_Box = Box<Integer_Interval>;
+  const Variable x(0), y(1);
+  for (bool empty : {false, true}) {
+    for (unsigned invalid : {0U, 1U, 2U}) {
+      Integer_Box input(2, empty ? EMPTY : UNIVERSE);
+      const Integer_Box saved(input);
+      bool caught = false;
+      try {
+        if (invalid == 0) {
+          input.affine_preimage(x, x, 0);
+        }
+        else if (invalid == 1) {
+          input.affine_preimage(x, Variable(2));
+        }
+        else {
+          input.affine_preimage(Variable(2), x);
+        }
+      }
+      catch (const std::invalid_argument&) {
+        caught = true;
+      }
+      if (!caught || input != saved || !input.OK()) {
+        return false;
+      }
+    }
+  }
+  Integer_Box empty(2, EMPTY);
+  empty.affine_preimage(x, 2*x+y, 2);
+  if (!empty.is_empty() || !empty.OK()) {
+    return false;
+  }
+  for (int scale : {1, 2}) {
+    for (int assigned : {0, 1}) {
+      Integer_Box input(2);
+      input.add_constraint(x >= 1);
+      input.add_constraint(x <= 2);
+      input.add_constraint(y == assigned);
+      input.affine_preimage(x, scale*y, scale);
+      Integer_Box expected(2, assigned == 0 ? EMPTY : UNIVERSE);
+      if (assigned != 0) {
+        expected.add_constraint(y == assigned);
+      }
+      if (input != expected || !input.OK()) {
+        return false;
+      }
+    }
+  }
+  Integer_Box input(2);
+  input.add_constraint(x >= 0);
+  input.add_constraint(x <= 2);
+  input.add_constraint(y == 1);
+  input.affine_preimage(x, Linear_Expression(0));
+  Integer_Box expected(2);
+  expected.add_constraint(y == 1);
+  return input == expected && input.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1080,4 +1230,7 @@ DO_TEST(floating_affine_images);
 DO_TEST(receiver_borrowed_image_denominators);
 DO_TEST(receiver_borrowed_preimage_denominators);
 DO_TEST(borrowed_denominator_entry_guards);
+  DO_TEST(inverse_ranges_preserve_open_endpoints_and_borrowed_scalars);
+  DO_TEST(inverse_construction_avoids_discarded_coefficient_arithmetic);
+  DO_TEST(integral_preimages_check_guards_empty_inputs_and_singular_ranges);
 END_MAIN
