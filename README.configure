@@ -375,10 +375,13 @@ the JDK root directory; otherwise configure uses the Java tools on PATH
 (or the JDK selected by `/usr/libexec/java_home' on macOS). `JNIFLAGS' can
 be used to specify additional include paths for the JNI headers.
 
-For the OCaml interface, the `--with-mlgmp=DIR' configure option allows
-to specify the installation directory of the ML GMP package (which allows
-to use GMP numbers in OCaml programs).  By default, ML GMP is searched
-in the `gmp' subdirectory of the OCaml standard library directory.
+The OCaml interface uses Zarith. Configure discovers it through ocamlfind
+or the compiler's standard `zarith' directory; `--with-zarith=DIR' selects
+its package directory explicitly. The OCaml package and shared stubs are
+installed under LIBDIR/ocaml by default; `--with-ocaml-libdir=DIR' selects
+another OCaml library root. Shared builds support an ordinary OCaml runtime
+and native plugins where available. See interfaces/OCaml/README.ocaml for
+linking, loading and the migration from MLGMP coefficient types.
 
 The C++ interface provides access to all the numerical abstractions
 provided by the PPL.  The majority of these (we are talking about

@@ -118,18 +118,7 @@ EOF
       -cp ".:$PPL_INSTALLED_PKGLIBDIR/ppl_java.jar" InstalledConsumer "$PPL_INSTALLED_VERSION"
     ;;
   ocaml)
-    cat >consumer.ml <<'EOF'
-let () =
-  if Ppl_ocaml.ppl_version () <> Sys.argv.(1) then
-    failwith "installed OCaml/native version mismatch"
-EOF
-    set -- -custom -cc "$CXX" -I "$PPL_INSTALLED_PKGLIBDIR" \
-      -I "$PPL_INSTALLED_MLGMP_DIR" \
-      -ccopt "-L$PPL_INSTALLED_PKGLIBDIR" -ccopt "-L$PPL_INSTALLED_LIBDIR" \
-      gmp.cma ppl_ocaml.cma consumer.ml -cclib -lppl -o consumer-ocaml
-    for option in $PPL_INSTALLED_LIBS; do set -- "$@" -cclib "$option"; done
-    "$OCAMLC" "$@"
-    ./consumer-ocaml "$PPL_INSTALLED_VERSION"
+    "$SHELL" "$PPL_INSTALLED_OCAML_TEST"
     ;;
   gnu_prolog)
     printf '%s\n' "(($goal) -> true; halt(1))." \

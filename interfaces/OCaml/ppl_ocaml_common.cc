@@ -55,24 +55,13 @@ reset_deterministic_timeout() {
 
 namespace {
 
-inline mpz_ptr
-mpz_ptr_val(value val) {
-  return static_cast<mpz_ptr>(Data_custom_val(val));
-}
-
-inline mpz_class&
+// Copy through Zarith's public API: Z.t may be an immediate integer or a
+// heap-allocated bignum, and neither representation is an mpz_t in place.
+inline mpz_class
 mpz_class_val(value val) {
-  return reinterpret_cast<mpz_class&>(*mpz_ptr_val(val));
-}
-
-// Function for the management of mpz_t integers.
-extern "C" struct custom_operations _mlgmp_custom_z;
-
-inline value
-unregistered_value_p_zero_mpz(void) {
-  value zero_mpz = caml_alloc_custom(&_mlgmp_custom_z, sizeof(mpz_t), 0, 1);
-  mpz_init(mpz_ptr_val(zero_mpz));
-  return zero_mpz;
+  mpz_class result;
+  ml_z_mpz_set_z(result.get_mpz_t(), val);
+  return result;
 }
 
 } // anonymous namespace
@@ -80,15 +69,14 @@ unregistered_value_p_zero_mpz(void) {
 value
 build_ocaml_coefficient(const Coefficient& ppl_coeff) {
   CAMLparam0();
-  CAMLlocal1(ml_coeff);
-  ml_coeff = unregistered_value_p_zero_mpz();
-  assign_r(mpz_class_val(ml_coeff), ppl_coeff, ROUND_NOT_NEEDED);
-  CAMLreturn(ml_coeff);
+  mpz_class z;
+  assign_r(z, ppl_coeff, ROUND_NOT_NEEDED);
+  CAMLreturn(ml_z_from_mpz(z.get_mpz_t()));
 }
 
 Coefficient
 build_ppl_Coefficient(value coeff) {
-  mpz_class z(mpz_ptr_val(coeff));
+  mpz_class z = mpz_class_val(coeff);
   return Coefficient(z);
 }
 
@@ -100,7 +88,7 @@ build_ppl_Linear_Expression(value e) {
     return build_ppl_Variable(Field(e, 0));
   case 1: {
     // Coefficient
-    mpz_class z(mpz_ptr_val(Field(e, 0)));
+    mpz_class z = mpz_class_val(Field(e, 0));
     return Linear_Expression(Coefficient(z));
   }
   case 2:
@@ -119,7 +107,7 @@ build_ppl_Linear_Expression(value e) {
       - build_ppl_Linear_Expression(Field(e, 1));
   case 6: {
     // Times
-    mpz_class z(mpz_ptr_val(Field(e, 0)));
+    mpz_class z = mpz_class_val(Field(e, 0));
     return Coefficient(z) * build_ppl_Linear_Expression(Field(e, 1));
   }
   default:
@@ -361,7 +349,7 @@ get_linear_expression(const R& r) {
          && (coeff = r.coefficient(Variable(varid))) == 0)
     ++varid;
   if (varid >= space_dimension) {
-    zero_mpz = unregistered_value_p_zero_mpz();
+    zero_mpz = build_ocaml_coefficient(Coefficient_zero());
     zero_term = caml_alloc(1,1);
     Store_field(zero_term, 0, zero_mpz);
     CAMLreturn(zero_term);
@@ -624,7 +612,7 @@ Congruence
 build_ppl_Congruence(value c) {
   value e1 = Field(c, 0);
   value e2 = Field(c, 1);
-  mpz_class z(mpz_ptr_val(Field(c, 2)));
+  mpz_class z = mpz_class_val(Field(c, 2));
   Linear_Expression lhs = build_ppl_Linear_Expression(e1);
   Linear_Expression rhs = build_ppl_Linear_Expression(e2);
   return (lhs %= rhs) / z;
@@ -641,13 +629,13 @@ build_ppl_Generator(value g) {
     return Generator::ray(build_ppl_Linear_Expression(Field(g, 0)));
   case 2: {
     // Point
-    mpz_class z(mpz_ptr_val(Field(g, 1)));
+    mpz_class z = mpz_class_val(Field(g, 1));
     return Generator::point(build_ppl_Linear_Expression(Field(g, 0)),
                             Coefficient(z));
   }
   case 3: {
     // Closure_point
-    mpz_class z(mpz_ptr_val(Field(g, 1)));
+    mpz_class z = mpz_class_val(Field(g, 1));
     return Generator::closure_point(build_ppl_Linear_Expression(Field(g, 0)),
                                     Coefficient(z));
   }
@@ -665,13 +653,13 @@ build_ppl_Grid_Generator(value gg) {
      return grid_line(build_ppl_Linear_Expression(Field(gg, 0)));
    case 1: {
      // Parameter
-     mpz_class z(mpz_ptr_val(Field(gg, 1)));
+     mpz_class z = mpz_class_val(Field(gg, 1));
      return parameter(build_ppl_Linear_Expression(Field(gg, 0)),
                       Coefficient(z));
    }
    case 2: {
      // Point
-     mpz_class z(mpz_ptr_val(Field(gg, 1)));
+     mpz_class z = mpz_class_val(Field(gg, 1));
      return grid_point(build_ppl_Linear_Expression(Field(gg, 0)),
                        Coefficient(z));
    }

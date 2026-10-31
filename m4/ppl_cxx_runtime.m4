@@ -2,11 +2,11 @@ dnl Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 dnl This file is part of the Parma Polyhedra Library (PPL).
 dnl Distributed under the GNU Affero General Public License, version 3 only.
 
-dnl Libraries needed when a C driver links the static C interface. Use the
+dnl Libraries needed when a C driver links the C or OCaml interface. Use the
 dnl configured C++ ABI, not the host OS name; no target execution is needed.
 AC_DEFUN([PPL_CHECK_CXX_RUNTIME_LIBS], [
 AC_ARG_VAR([PPL_CXX_LIBS], [C++ runtime libraries for static C consumers])
-AS_IF([test x"$build_c_interface" = xyes], [
+AS_IF([test x"$build_c_interface" = xyes || test x"$build_ocaml_interface" = xyes], [
   AC_MSG_CHECKING([for C++ runtime libraries usable by the C linker])
   AC_LANG_PUSH([C++])
   AC_COMPILE_IFELSE([AC_LANG_SOURCE([[

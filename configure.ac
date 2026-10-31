@@ -1377,82 +1377,133 @@ fi
 AM_CONDITIONAL(BUILD_JAVA_INTERFACE, test x$build_java_interface = xyes)
 
 
-# Allow to specify the ML GMP installation directory.
-AC_ARG_WITH(mlgmp,
-  AS_HELP_STRING([--with-mlgmp=DIR],
-                 [use the ML GMP package installed in DIR]),
-  mlgmp_dir=$with_mlgmp,
-  mlgmp_dir=+gmp)
-
-AC_ARG_WITH(mpfr-lib,
-  AS_HELP_STRING([--with-mpfr-lib=DIR],
-                 [search for the OCaml/MLGMP MPFR library in DIR]),
+# Zarith supplies the OCaml integer representation and its public C bridge.
+AC_ARG_WITH(
+  [zarith],
+  [AS_HELP_STRING([--with-zarith=DIR], [use Zarith installed in DIR])],
   [case "$withval" in
-     yes | no) AC_MSG_ERROR([--with-mpfr-lib requires a directory]);;
-     *) OCAML_MPFR_LIBS="-L$withval";;
-   esac])
-
-# Checks for OCaml.
-if test x${ocaml_interface_enabled} = xyes
-then
-  # Detect which tools of the OCaml toolchain are available.
+     yes | no) AC_MSG_ERROR([--with-zarith requires a directory]);;
+     *) zarith_dir=$withval;;
+   esac],
+  [zarith_dir=])
+AC_ARG_WITH([ocaml-libdir],
+  [AS_HELP_STRING([--with-ocaml-libdir=DIR],
+                  [install OCaml packages under DIR (default: LIBDIR/ocaml)])],
+  [case "$withval" in
+     yes | no) AC_MSG_ERROR([--with-ocaml-libdir requires a directory]);;
+     *) ocaml_libdir=$withval;;
+   esac],
+  [ocaml_libdir='${libdir}/ocaml'])
+AC_SUBST([ocaml_libdir])
+ocamlc_zarith=no
+ocamlopt_zarith=no
+ocaml_shared=no
+ocaml_native_plugin=no
+OCAML_EXT_DLL=
+OCAML_PIC_FLAGS=
+if test x${ocaml_interface_enabled} = xyes; then
   AC_PROG_OCAML
-  if test x"$OCAMLC" != xno
-  then
-    # Check for the bytecode version of ML GMP.
-    AC_MSG_CHECKING([for ML GMP bytecode module gmp.cma])
-    if ( test ${mlgmp_dir} = +gmp && test -f ${OCAMLLIB}/gmp/gmp.cma ) \
-      || test -f ${mlgmp_dir}/gmp.cma;
-    then
-      AC_MSG_RESULT(yes)
-      ocamlc_gmp="yes"
-    else
-      AC_MSG_RESULT(no)
-      ocamlc_gmp="no"
-    fi
-    if test x"$OCAMLOPT" != xno
-    then
-      ocamlopt_root=`${OCAMLOPT} -where`
-      # Check for the native version of ML GMP.
-      AC_MSG_CHECKING([for ML GMP native module gmp.cmxa])
-      if ( test ${mlgmp_dir} = +gmp && test -f ${ocamlopt_root}/gmp/gmp.cmxa ) \
-        || test -f ${mlgmp_dir}/gmp.cmxa;
-      then
-        AC_MSG_RESULT(yes)
-        ocamlopt_gmp="yes"
-      else
-        AC_MSG_RESULT(no)
-        ocamlopt_gmp="no"
+  AC_PATH_TOOL([OCAMLFIND], [ocamlfind], [no])
+  AC_PATH_TOOL([OCAMLMKLIB], [ocamlmklib], [no])
+  AC_PATH_TOOL([OCAML], [ocaml], [no])
+  if test "x$OCAMLC" != xno; then
+    if test -z "$zarith_dir"; then
+      if test "x$OCAMLFIND" != xno; then
+        zarith_dir=`"$OCAMLFIND" query zarith 2>/dev/null` || zarith_dir=
+      fi
+      if test -z "$zarith_dir" && test -d "$OCAMLLIB/zarith"; then
+        zarith_dir=$OCAMLLIB/zarith
       fi
     fi
+    AC_MSG_CHECKING([for Zarith compatible with the selected OCaml compiler])
+    cat >conftest.ml <<'PPL_OCAML_EOF'
+let _ = Z.add (Z.of_int 1) (Z.of_string "123456789012345678901234567890")
+PPL_OCAML_EOF
+    if test -f "$zarith_dir/zarith.cma" \
+       && test -f "$zarith_dir/zarith.h" \
+       && "$OCAMLC" -I "$zarith_dir" -c conftest.ml >&AS_MESSAGE_LOG_FD 2>&1; then
+      ocamlc_zarith=yes
+      if test "x$OCAMLOPT" != xno && test -f "$zarith_dir/zarith.cmxa" \
+         && "$OCAMLOPT" -I "$zarith_dir" -c conftest.ml >&AS_MESSAGE_LOG_FD 2>&1; then
+        ocamlopt_zarith=yes
+      fi
+      cat >conftest-zarith.cc <<'PPL_ZARITH_EOF'
+#include <gmp.h>
+#include <zarith.h>
+int main() {
+  value (*from_mpz)(mpz_t) = &ml_z_from_mpz;
+  void (*to_mpz)(mpz_t, value) = &ml_z_mpz_set_z;
+  (void) from_mpz;
+  (void) to_mpz;
+  return 0;
+}
+PPL_ZARITH_EOF
+      if $CXX $CPPFLAGS $CXXFLAGS $extra_includes \
+         -I"$OCAMLLIB" -I"$zarith_dir" -c conftest-zarith.cc \
+         -o conftest-zarith.$ac_objext >&AS_MESSAGE_LOG_FD 2>&1; then :
+      else ocamlc_zarith=no; ocamlopt_zarith=no
+      fi
+      rm -f conftest-zarith.cc conftest-zarith.$ac_objext
+      AC_MSG_RESULT([$ocamlc_zarith])
+    else
+      AC_MSG_RESULT([no])
+    fi
+    rm -f conftest.ml conftest.cmi conftest.cmo conftest.cmx conftest.o
+  fi
+  if test x$ocamlc_zarith = xyes && test "x$OCAMLMKLIB" != xno \
+     && test "x`"$OCAMLMKLIB" -vnum`" = "x$OCAMLVERSION"; then
+    build_ocaml_interface=yes
+    OCAML_EXT_DLL=`"$OCAMLC" -config-var ext_dll`
+    if test x$enable_shared = xyes \
+       && test "x`"$OCAMLC" -config-var supports_shared_libraries`" = xtrue; then
+      ocaml_shared=yes
+      OCAML_PIC_FLAGS=$lt_prog_compiler_pic_CXX
+      if test x$ocamlopt_zarith = xyes; then
+        echo 'let version = 1' >conftest.ml
+        if "$OCAMLOPT" -shared -o conftest.cmxs conftest.ml >&AS_MESSAGE_LOG_FD 2>&1; then
+          ocaml_native_plugin=yes
+        fi
+        rm -f conftest.ml conftest.cmi conftest.cmx conftest.o conftest.cmxs
+      fi
+    fi
+  else
+    ocamlc_zarith=no
+    ocamlopt_zarith=no
+    case "${enable_interfaces-not_specified}" in
+      not_specified | all)
+        AC_MSG_WARN([disabling the OCaml interface: compatible OCaml, ocamlmklib and Zarith are required; use --with-zarith=DIR]);;
+      *) AC_MSG_ERROR([the requested OCaml interface requires compatible OCaml, ocamlmklib and Zarith; use --with-zarith=DIR]);;
+    esac
   fi
 fi
-AM_CONDITIONAL(HAVE_OCAMLC, test x$ocamlc_gmp = xyes)
-AM_CONDITIONAL(HAVE_OCAMLOPT, test x$ocamlopt_gmp = xyes)
-
-if test x${ocaml_interface_enabled} = xyes \
-&& (test x$ocamlc_gmp = xyes || test x$ocamlopt_gmp = xyes)
-then
-  AC_LANG_PUSH([C])
-  ppl_save_LIBS="$LIBS"
-  LIBS="$OCAML_MPFR_LIBS -lmpfr $gmp_library_options $LIBS"
-  AC_MSG_CHECKING([for the OCaml/MLGMP MPFR library])
-  AC_LINK_IFELSE([AC_LANG_PROGRAM(
-    [[const char* mpfr_get_version(void);]],
-    [[return mpfr_get_version() == 0;]])],
-    [AC_MSG_RESULT(yes)
-     build_ocaml_interface=yes],
-    [AC_MSG_RESULT(no)
-     case "${enable_interfaces-not_specified}" in
-       not_specified | all)
-         AC_MSG_WARN([disabling the OCaml interface: cannot link MPFR; use --with-mpfr-lib=DIR]);;
-       *) AC_MSG_ERROR([the requested OCaml interface requires MPFR; use --with-mpfr-lib=DIR]);;
-     esac])
-  LIBS="$ppl_save_LIBS"
-  AC_LANG_POP([C])
+AC_SUBST([zarith_dir])
+AC_SUBST([OCAML_EXT_DLL])
+AC_SUBST([OCAML_PIC_FLAGS])
+OCAML_META_BYTE_PLUGIN=
+OCAML_META_NATIVE_ARCHIVE=
+OCAML_META_NATIVE_PLUGIN=
+if test x$ocaml_shared = xyes; then
+  OCAML_META_BYTE_PLUGIN='plugin(byte) = "ppl_ocaml.cma"'
 fi
-OCAML_MPFR_LIBS="$OCAML_MPFR_LIBS -lmpfr"
-AC_SUBST(OCAML_MPFR_LIBS)
+if test x$ocamlopt_zarith = xyes; then
+  OCAML_META_NATIVE_ARCHIVE='archive(native) = "ppl_ocaml.cmxa"'
+fi
+if test x$ocaml_native_plugin = xyes; then
+  OCAML_META_NATIVE_PLUGIN='plugin(native) = "ppl_ocaml.cmxs"'
+fi
+AC_SUBST([OCAML_META_BYTE_PLUGIN])
+AC_SUBST([OCAML_META_NATIVE_ARCHIVE])
+AC_SUBST([OCAML_META_NATIVE_PLUGIN])
+AM_CONDITIONAL(HAVE_OCAMLC, test x$ocamlc_zarith = xyes)
+AM_CONDITIONAL(HAVE_OCAMLOPT, test x$ocamlopt_zarith = xyes)
+AM_CONDITIONAL(OCAML_SHARED, test x$ocaml_shared = xyes)
+AM_CONDITIONAL(OCAML_NATIVE_PLUGIN, test x$ocaml_native_plugin = xyes)
+AM_CONDITIONAL(HAVE_OCAML_TOPLEVEL, test -n "$OCAML" && test "x$OCAML" != xno)
+case $host_os in
+  darwin*) ocaml_darwin=yes;;
+  *) ocaml_darwin=no;;
+esac
+AM_CONDITIONAL(OCAML_DARWIN, test x$ocaml_darwin = xyes)
 AM_CONDITIONAL(BUILD_OCAML_INTERFACE, test x$build_ocaml_interface = xyes)
 
 # Checks for Ciao Prolog.
@@ -1939,6 +1990,17 @@ AC_SUBST(SHREXT, [$shrext_cmds])
 AC_SUBST(extra_includes)
 # Discovery metadata needs private link dependencies without build flags.
 PPL_CHECK_CXX_RUNTIME_LIBS
+
+# ocamlmklib accepts ordinary library flags, not Libtool's .la inputs.
+OCAML_STUB_LIBS=
+for ppl_library in $extra_libraries $PPL_CXX_LIBS; do
+  case "$ppl_library" in
+    "$gmp_build_dir/libgmp.la") ppl_library="-L$gmp_build_dir/.libs -lgmpxx -lgmp";;
+    "$gmp_build_dir/libgmpxx.la") continue;;
+  esac
+  OCAML_STUB_LIBS="$OCAML_STUB_LIBS $ppl_library"
+done
+AC_SUBST([OCAML_STUB_LIBS])
 AC_SUBST([PPL_PC_PRIVATE_LIBS])
 AC_SUBST([PPL_PC_CXX_FLAGS])
 AC_SUBST([PPL_PC_C_FLAGS])
@@ -2018,7 +2080,6 @@ AC_SUBST(required_instantiations_java_cxx_objects)
 AC_SUBST(required_instantiations_ocaml_cxx_headers)
 AC_SUBST(required_instantiations_ocaml_cxx_sources)
 AC_SUBST(required_instantiations_ocaml_cxx_objects)
-AC_SUBST(mlgmp_dir)
 
 AC_CONFIG_FILES(Makefile
                 ppl.lsm
@@ -2066,6 +2127,7 @@ AC_CONFIG_FILES(Makefile
                 interfaces/Java/jni/Makefile
                 interfaces/Java/tests/Makefile
                 interfaces/Java/parma_polyhedra_library/Makefile
+                interfaces/OCaml/META
                 interfaces/OCaml/Makefile
                 interfaces/OCaml/tests/Makefile
                 interfaces/Prolog/Makefile

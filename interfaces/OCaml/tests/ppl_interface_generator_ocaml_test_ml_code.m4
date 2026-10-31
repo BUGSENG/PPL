@@ -372,24 +372,24 @@ $3
   let grid = "@CONSTRAINER@" = "congruence" in
   let bounded = if grid then point 2 else make 1
     [v0 >=/ linear_expression_of_int 1; v0 <=/ linear_expression_of_int 4] in
-  test bounded expression (Q.from_int (if grid then 7 else if maximize then 13 else 4)) true;
+  test bounded expression (Q.of_int (if grid then 7 else if maximize then 13 else 4)) true;
   test bounded ((Z.of_int (-2)) */ v0 +/ linear_expression_of_int 5)
-    (Q.from_int (if grid then 1 else if maximize then 3 else -3)) true;
+    (Q.of_int (if grid then 1 else if maximize then 3 else -3)) true;
   if not grid then (
     let one_sided = if maximize then make 1 [v0 <=/ linear_expression_of_int 4]
                     else make 1 [v0 >=/ linear_expression_of_int 1] in
-    test one_sided expression (Q.from_int (if maximize then 13 else 4)) true
+    test one_sided expression (Q.of_int (if maximize then 13 else 4)) true
   );
   if test_exact_halves "@CLASS@" then (
     let half = if grid then make 1 [(Z.of_int 2) */ v0 =/ linear_expression_of_int 1]
       else make 1 [(Z.of_int 2) */ v0 >=/ linear_expression_of_int 1;
                    (Z.of_int 2) */ v0 <=/ linear_expression_of_int 3] in
-    test half expression (Q.from_ints (if grid || not maximize then 5 else 11) 2) true
+    test half expression (Q.of_ints (if grid || not maximize then 5 else 11) 2) true
   );
   if "@TOPOLOGY@" = "NNC_" || test_strict_boundaries "@CLASS@" then (
     let open_interval = make 1 [v0 >/ linear_expression_of_int 1;
                                 v0 </ linear_expression_of_int 4] in
-    test open_interval expression (Q.from_int (if maximize then 13 else 4)) false
+    test open_interval expression (Q.of_int (if maximize then 13 else 4)) false
   )
 );;
 ')
@@ -405,8 +405,8 @@ m4_ocaml_optimization_test(`, witness', `_with_point', `    let (expression_at_p
       | _ -> failwith (name ^ ": optimum witness is not a point")
     in
     check_bool (name ^ ": witness kind") attained is_point;
-    check (name ^ ": positive witness divisor") (Z.sgn divisor > 0);
-    let coordinate = Q.from_zs (homogeneous_coefficient 0 expression_at_point) divisor in
+    check (name ^ ": positive witness divisor") (Z.sign divisor > 0);
+    let coordinate = Q.make (homogeneous_coefficient 0 expression_at_point) divisor in
     check (name ^ ": witness objective")
       (Q.equal (eval_linear_expression [coordinate] expression) expected);
     let witness_domain = make 1
@@ -463,7 +463,7 @@ m4_define(`ppl_@CLASS@_OK_code',
 print_string_if_noisy "testing ppl_@CLASS@_OK: ";;
 check "ppl_@CLASS@_OK"
   (ppl_@CLASS@_OK @!TOPOLOGY@@!CLASS@01
-               & ppl_@CLASS@_OK @!TOPOLOGY@@!CLASS@02);;
+               && ppl_@CLASS@_OK @!TOPOLOGY@@!CLASS@02);;
 print_string_if_noisy "\n";;
 ')
 
@@ -1442,7 +1442,7 @@ m4_ocaml_fixture_helpers
   let before = copy domain in
   let (bounded, num, den, included) = ppl_@CLASS@_has_@UPPERLOWER@_bound domain 0 in
   check_bool name true bounded;
-  check_rational name (Q.from_int (if "@UPPERLOWER@" = "upper" then 4 else 1)) num den;
+  check_rational name (Q.of_int (if "@UPPERLOWER@" = "upper" then 4 else 1)) num den;
   check_bool (name ^ ": endpoint included") true included;
   check_domain (name ^ ": input preserved") before domain;
   let (bounded, _, _, _) = ppl_@CLASS@_has_@UPPERLOWER@_bound (make 1 []) 0 in
@@ -1451,7 +1451,7 @@ m4_ocaml_fixture_helpers
     let open_interval = make 1 [v0 >/ linear_expression_of_int 1; v0 </ linear_expression_of_int 4] in
     let (bounded, num, den, included) = ppl_@CLASS@_has_@UPPERLOWER@_bound open_interval 0 in
     check_bool (name ^ ": strict bound") true bounded;
-    check_rational name (Q.from_int (if "@UPPERLOWER@" = "upper" then 4 else 1)) num den;
+    check_rational name (Q.of_int (if "@UPPERLOWER@" = "upper" then 4 else 1)) num den;
     check_bool (name ^ ": strict endpoint") false included
   )
 );;
@@ -1465,8 +1465,8 @@ m4_ocaml_fixture_helpers
     let before = copy domain in
     let (exists, fn, fd, vn, vd) = ppl_@CLASS@_frequency domain expression in
     check_bool name true exists;
-    check_rational (name ^ ": frequency") (Q.from_int frequency) fn fd;
-    check_rational (name ^ ": value") (Q.from_int value) vn vd;
+    check_rational (name ^ ": frequency") (Q.of_int frequency) fn fd;
+    check_rational (name ^ ": value") (Q.of_int value) vn vd;
     check_domain (name ^ ": input preserved") before domain in
   test (point 2) ((Z.of_int 3) */ v0 +/ linear_expression_of_int 1) 0 7;
   test (make 1 []) (linear_expression_of_int 7) 0 7;
@@ -1496,14 +1496,14 @@ m4_ocaml_fixture_helpers
     if exists then (
       let (expression, divisor) = match witness with Point (e,d) -> (e,d)
         | _ -> failwith (name ^ ": ranking witness must be a point") in
-      check (name ^ ": positive divisor") (Z.sgn divisor > 0);
-      let slope = Q.from_zs (homogeneous_coefficient 0 expression) divisor in
-      let constant = Q.from_zs (homogeneous_coefficient 1 expression) divisor in
-      check (name ^ ": decrease") (Q.cmp slope (Q.from_int 0) > 0);
+      check (name ^ ": positive divisor") (Z.sign divisor > 0);
+      let slope = Q.make (homogeneous_coefficient 0 expression) divisor in
+      let constant = Q.make (homogeneous_coefficient 1 expression) divisor in
+      check (name ^ ": decrease") (Q.compare slope (Q.of_int 0) > 0);
       if "@TERMINATION_ID@" = "MS" then (
-        check (name ^ ": unit decrease") (Q.cmp slope (Q.from_int 1) >= 0);
+        check (name ^ ": unit decrease") (Q.compare slope (Q.of_int 1) >= 0);
         check (name ^ ": nonnegative before value")
-          (Q.cmp (Q.add (Q.mul (Q.from_int 2) slope) constant) (Q.from_int 0) >= 0)
+          (Q.compare (Q.add (Q.mul (Q.of_int 2) slope) constant) (Q.of_int 0) >= 0)
       )
     );
     check_domain (name ^ ": transition preserved") saved transition
@@ -1562,14 +1562,14 @@ m4_ocaml_fixture_helpers
     if exists then (
       let (expression, divisor) = match witness with Point (e,d) -> (e,d)
         | _ -> failwith (name ^ ": ranking witness must be a point") in
-      check (name ^ ": positive divisor") (Z.sgn divisor > 0);
-      let slope = Q.from_zs (homogeneous_coefficient 0 expression) divisor in
-      let constant = Q.from_zs (homogeneous_coefficient 1 expression) divisor in
-      check (name ^ ": decrease") (Q.cmp slope (Q.from_int 0) > 0);
+      check (name ^ ": positive divisor") (Z.sign divisor > 0);
+      let slope = Q.make (homogeneous_coefficient 0 expression) divisor in
+      let constant = Q.make (homogeneous_coefficient 1 expression) divisor in
+      check (name ^ ": decrease") (Q.compare slope (Q.of_int 0) > 0);
       if "@TERMINATION_ID@" = "MS" then (
-        check (name ^ ": unit decrease") (Q.cmp slope (Q.from_int 1) >= 0);
+        check (name ^ ": unit decrease") (Q.compare slope (Q.of_int 1) >= 0);
         check (name ^ ": nonnegative before value")
-          (Q.cmp (Q.add (Q.mul (Q.from_int 2) slope) constant) (Q.from_int 0) >= 0)
+          (Q.compare (Q.add (Q.mul (Q.of_int 2) slope) constant) (Q.of_int 0) >= 0)
       )
     );
     check_domain (name ^ ": transition preserved") saved transition;

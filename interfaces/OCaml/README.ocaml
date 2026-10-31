@@ -10,58 +10,88 @@
 # implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 # PURPOSE.
 
-The PPL OCaml interface provides the Ppl_ocaml module. Use a matching
-OCaml/MLGMP toolchain; the maintained baseline for these instructions is
-OCaml 4.14. The historical OCaml 3.09 minimum is no longer a current support
-claim. Configure checks the selected tools and the available MLGMP modules;
-using another OCaml version requires a compatible MLGMP build.
+The PPL OCaml interface provides the Ppl_ocaml module and uses Zarith for
+arbitrary-precision integers. Use Zarith built for the selected OCaml compiler.
+Configure verifies the numerical module and public C conversion API, and
+requires a matching ocamlmklib.
 
-MLGMP wraps GMP and normally also requires MPFR. Build it with the same GMP
-headers/libraries and OCaml installation selected for PPL, following MLGMP's
-own installation instructions. Put that OCaml toolchain first on PATH so
-ocamlc, ocamlopt and their .opt variants describe the same installation.
+Configuration and installation
+------------------------------
 
-Select the installed MLGMP directory with --with-mlgmp=DIR. If MPFR is outside
-the compiler's search path, pass --with-mpfr-lib=DIR for its library directory.
-The configured paths are used for both bytecode and native libraries.
+Configure discovers Zarith with ocamlfind when available, then checks the
+compiler's standard zarith directory. Use --with-zarith=DIR to select a package
+directory containing zarith.cma, z.cmi and zarith.h. Native-code support also
+requires zarith.cmxa for the same toolchain. MLGMP and MPFR are no longer
+required by this interface.
 
+The OCaml package is installed in <libdir>/ocaml/ppl and shared stubs in
+<libdir>/ocaml/stublibs. --with-ocaml-libdir=DIR selects a different parent
+for both directories, for example an OCaml installation's site-library root.
+The package contains META, .cmi/.mli files, bytecode archives and, when the
+native compiler is available, native archives. Shared builds provide the C
+stub library and, where native Dynlink is supported, ppl_ocaml.cmxs.
 
-Using the installed module
+Using the installed package
 --------------------------
 
-The module's .cmi/.cma/.cmxa files and its native adapter archive are installed
-in pkglibdir, normally <libdir>/ppl. Use the actual --libdir layout; lib and
-lib64 are conventions rather than the only possible locations. The binding
-uses a custom OCaml runtime/static adapter and does not provide a dynamically
-loadable OCaml stub package.
+With Findlib and the package on its search path, build a bytecode client with:
 
-For a small client my_program.ml, set these variables to the installation's
-actual directories and matching C++ compiler/ABI options:
+    ocamlfind ocamlc -package ppl -linkpkg my_program.ml -o my_program
 
-    MLGMP_DIR='<MLGMP directory>'
-    PPL_OCAML_DIR='<pkglibdir>'
-    CXX='c++ -std=c++20'
-    PPL_LINK_FLAGS=$(ppl-config --interface=C++ --application --ldflags)
+For a native client:
 
-Compile and link a bytecode client with:
+    ocamlfind ocamlopt -package ppl -linkpkg -cc c++ my_program.ml -o my_program.opt
 
-    ocamlc -custom -cc "$CXX" -I "$MLGMP_DIR" -I "$PPL_OCAML_DIR" \
-      -ccopt "-L$PPL_OCAML_DIR" \
-      gmp.cma ppl_ocaml.cma my_program.ml -cclib "$PPL_LINK_FLAGS" \
-      -o my_program
+The package metadata loads Zarith before PPL. In an ordinary OCaml toplevel:
 
-When ocamlopt and native MLGMP support are available, use:
+    #use "topfind";;
+    #require "ppl";;
+    open Ppl_ocaml;;
 
-    ocamlopt -cc "$CXX" -I "$MLGMP_DIR" -I "$PPL_OCAML_DIR" \
-      -ccopt "-L$PPL_OCAML_DIR" \
-      gmp.cmxa ppl_ocaml.cmxa my_program.ml -cclib "$PPL_LINK_FLAGS" \
-      -o my_program.opt
+For a nonstandard prefix, add <libdir>/ocaml to OCAMLPATH and
+<libdir>/ocaml/stublibs to CAML_LD_LIBRARY_PATH. The platform loader must also
+find libppl and GMP. Native or custom-runtime linking from a nonstandard or
+relocated prefix may need the flags returned by:
 
-MLGMP precedes PPL's module in these commands. The .cma/.cmxa metadata records
-its configured MPFR/GMP link options; ppl-config supplies the core PPL link
-flags without hardcoding a C++ runtime library. Keep library dependencies
-available to the operating-system loader when using shared PPL/GMP libraries.
+    ppl-config --interface=C++ --application --ldflags
 
-`make DESTDIR="<stage>" installcheck' builds an external client against the
-staged module and adapter. The in-build-tree regression tests use separate
-build-library paths; use the installed commands above for applications.
+Without Findlib, supply the package directories and archives explicitly:
+
+    ocamlc -I "$ZARITH_DIR" -I "$PPL_OCAML_DIR" \
+      zarith.cma ppl_ocaml.cma my_program.ml -o my_program
+
+Use the C++ compiler configured for PPL as the -cc driver when linking native
+or custom-runtime clients (c++ above is an example). This also preserves C++
+exception handling with older OCaml toolchains on macOS that disable compact
+unwind information in their default linker commands.
+
+Shared builds use an ordinary OCaml runtime. --disable-shared builds keep
+the custom-runtime/static-stub path; use ocamlc -custom -cc c++ for an explicitly
+custom-runtime client. Native archives remain available when ocamlopt and
+native Zarith are present.
+
+Migrating clients from MLGMP
+---------------------------
+
+Coefficients now have Zarith's Z.t type, replacing Gmp.Z.t. Rebuild clients
+against the new interfaces and replace MLGMP integer construction and
+operations with their Zarith equivalents. For example:
+
+    Gmp.Z.from_int 3     becomes Z.of_int 3
+    Z.sgn coefficient    becomes Z.sign coefficient
+
+Remove open Gmp. PPL operation names and mathematical conventions are retained;
+there is no implicit conversion from existing Gmp.Z.t values. Client-side
+rational helper code can use Zarith's Q module, including Q.make for a numerator
+and denominator. The old --with-mlgmp and --with-mpfr-lib configure options have
+been replaced by --with-zarith.
+
+Checking an installation
+------------------------
+
+make DESTDIR="<stage>" installcheck compiles and runs clients using the staged
+package and its archives, tests a custom-runtime client, and exercises shared
+and native-plugin loading when provided. If Findlib is available, it also
+checks package discovery and #require loading. Build-tree tests separately
+exercise large coefficients, collection/compaction, selective interfaces and
+both compiled execution modes.

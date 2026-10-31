@@ -21,7 +21,6 @@ site: http://bugseng.com/products/ppl/ . *)
 
 open Ppl_ocaml
 open Printf
-open Gmp
 open Ppl_ocaml_test_common
 
 let mip1 = ppl_new_MIP_Problem 10 constraints1 e3 Maximization;;
@@ -112,8 +111,8 @@ let check_timeout name setup reset expect_timeout compute =
 ;;
 
 let timeout_workload () =
-  let zero = Coefficient (Gmp.Z.of_int 0)
-  and one = Coefficient (Gmp.Z.of_int 1) in
+  let zero = Coefficient (Z.of_int 0)
+  and one = Coefficient (Z.of_int 1) in
   let rec bounds dim =
     if dim = 0 then []
     else Greater_Or_Equal (Variable (dim - 1), zero)
@@ -221,10 +220,10 @@ let i = Variable 0
 and j = Variable 1
 and n = Variable 2
 and m = Variable 3
-and v2 = Z.from_int 2
-and v3 = Z.from_int 3
-and v4 = Z.from_int 4
-and v8 = Z.from_int 8
+and v2 = Z.of_int 2
+and v3 = Z.of_int 3
+and v4 = Z.of_int 4
+and v8 = Z.of_int 8
 and inhomogeneous n = linear_expression_of_int n
 ;;
 

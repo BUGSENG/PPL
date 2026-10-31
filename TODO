@@ -20,8 +20,6 @@ the current implementation, requirements and tests before starting work.
 - Follow up the downstream patch census in doc/downstream-patches.txt:
   reproduce reported test/link failures on the affected downstream targets
   and validate the upstream packaging fixes in downstream rebuilds.
-- Base the OCaml interface on Zarith instead of MLGMP.
-- Improve the OCaml interface by supporting dynamic loading.
 - Enhance the support for systems not providing support for the IEEE
   inexact flag.
 - Ensure the tests in tests/MIP_Problem/* cover every line of
