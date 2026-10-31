@@ -652,6 +652,13 @@ The CPU timeout handler returns 124.  Missing verifier support never
 silently falls back to sampling or text comparison.  Checked solution
 output, including appending to `-o', starts only after verification succeeds.
 
+The ppl_pips regression suite includes a small set of numerical inputs
+captured from PIPS/Linear integer-feasibility calls. Ordinary solving is
+checked against stored answers in every build; ISL-enabled builds also
+verify the stored native PipLib references with `--check'. Running these
+tests requires neither PIPS nor PipLib. The fixture provenance records the
+original signed constraints and their conversion to nonnegative unknowns.
+
 An optional developer comparison program, `polylib_lcdd', uses GMP
 PolyLib for the same closed rational polyhedron conversions.  It is
 disabled by default and is not installed.  To build it and run its

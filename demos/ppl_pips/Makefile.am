@@ -69,7 +69,7 @@ endif HAVE_PPL_PIPS_ISL
 
 ppl_pips_LDADD += @extra_libraries@
 
-TESTS = check_parser check_cpu check_semantics
+TESTS = check_parser check_cpu check_semantics check_pips_captures
 
 if HAVE_PPL_PIPS_ISL
 TESTS += check_verifier_limits
@@ -97,6 +97,7 @@ EXTRA_DIST = \
 check_parser \
 check_cpu \
 check_semantics \
+check_pips_captures \
 check_examples \
 check_examples_harness \
 regressions/context.pip \
@@ -131,6 +132,44 @@ regressions/check/negative.ll \
 regressions/check/void.ll \
 regressions/check/zero-vars.ll \
 regressions/check/zero-vars.pip \
+regressions/pips/README \
+regressions/pips/provenance.json \
+regressions/pips/choles-bound.dat \
+regressions/pips/choles-bound.ll \
+regressions/pips/choles-bound.expected \
+regressions/pips/choles-infeasible.dat \
+regressions/pips/choles-infeasible.ll \
+regressions/pips/choles-infeasible.expected \
+regressions/pips/maslov-integrality.dat \
+regressions/pips/maslov-integrality.ll \
+regressions/pips/maslov-integrality.expected \
+regressions/pips/many-calls-signed.dat \
+regressions/pips/many-calls-signed.ll \
+regressions/pips/many-calls-signed.expected \
+regressions/pips/test8-equalities.dat \
+regressions/pips/test8-equalities.ll \
+regressions/pips/test8-equalities.expected \
+regressions/pips/cholwolfe-duplicate.dat \
+regressions/pips/cholwolfe-duplicate.ll \
+regressions/pips/cholwolfe-duplicate.expected \
+regressions/pips/choles-coupled.dat \
+regressions/pips/choles-coupled.ll \
+regressions/pips/choles-coupled.expected \
+regressions/pips/jacobi-signed3.dat \
+regressions/pips/jacobi-signed3.ll \
+regressions/pips/jacobi-signed3.expected \
+regressions/pips/jacobi-signed4.dat \
+regressions/pips/jacobi-signed4.ll \
+regressions/pips/jacobi-signed4.expected \
+regressions/pips/jacobi-infeasible4.dat \
+regressions/pips/jacobi-infeasible4.ll \
+regressions/pips/jacobi-infeasible4.expected \
+regressions/pips/many-calls-infeasible.dat \
+regressions/pips/many-calls-infeasible.ll \
+regressions/pips/many-calls-infeasible.expected \
+regressions/pips/gewpp-equalities.dat \
+regressions/pips/gewpp-equalities.ll \
+regressions/pips/gewpp-equalities.expected \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \

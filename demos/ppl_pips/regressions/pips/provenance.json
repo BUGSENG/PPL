@@ -1,0 +1,1607 @@
+{
+  "schema": 1,
+  "recorded_on": "2026-10-31",
+  "validation_revision": 6932,
+  "conversion": {
+    "source_domain": "All original variables are unrestricted existential integers; no parameters.",
+    "source_rows": "Each row is [a_0,...,a_(n-1),c]; equalities mean a*x+c == 0, inequalities mean a*x+c <= 0.",
+    "substitution": "x_i = u_i - v_i, u_i >= 0, v_i >= 0.",
+    "target_order": "[u_0,...,u_(n-1),v_0,...,v_(n-1)]",
+    "target_rows": "An inequality becomes [-a,+a,-c] >= 0; an equality becomes that row and its negation, in original row order.",
+    "objective_scope": "The native problem adds a fresh lexicographic objective over the split variables. It preserves original feasibility, not an original PIPS optimization objective.",
+    "native_header": "2*n variables, zero parameters and context rows, Bg=-1, Nq=1 (integer).",
+    "identity": "SHA256 of bytes C3-ordered-integer-matrix-v1 followed by one NUL byte and Python json.dumps(matrix,sort_keys=True,separators=(\",\",\":\")).encode(), where matrix has dimension/equalities/inequalities. Basis positions and row order are preserved."
+  },
+  "tools": {
+    "pips_repository": "https://github.com/Par4All/par4all",
+    "pips_commit": "86b33ca9da736e832b568c5637a2381f360f1996",
+    "pips_tpips_sha256": "3057ca1a378307ece6ee29287575f00b50170e1f95f10e0b0082b473896727b1",
+    "pips_capture_site": "packages/PIPS/linear/src/sc/sc_feasibility.c:sc_integer_feasibility_ofl_ctrl",
+    "pips_capture_note": "Captured immediately before the original solver call; basis completeness checked. Linear and PolyLib exception hooks calibrated; chosen calls have zero exception events.",
+    "piplib_repository": "https://github.com/periscop/piplib",
+    "piplib_commit": "97ff3ef0bcfa7aeaf933fef254e3186ec8b36083",
+    "piplib_oracle_command": [
+      "pip_gmp",
+      "-s",
+      "problem.dat"
+    ],
+    "piplib_oracle_executable_sha256": "79f17e02792220a533b7264ac658e294f50172a8b95338a34eb9c4445a642f73",
+    "piplib_library_sha256": "4453aeeb49676ffdbc9d4f28d885db268348f56334cd12e5f59fb3c4c9bea4a2",
+    "ppl_executable_sha256": "78b558aae6f56e8b7d8c2ba9d4e663d4c9758d5b76b0697498eddd2829214be8",
+    "ppl_expected_command": [
+      "ppl_pips",
+      "-p",
+      "<stem>.dat"
+    ],
+    "verification": "Each model passed all six cutting/pivot strategies with production --check against untouched fresh PipLib output; printed split tuples were matched independently to the native reference and mapped back to check the raw rows. The full signed C3/native projection was also checked independently with ISL."
+  },
+  "fixtures": [
+    {
+      "stem": "choles-bound",
+      "model_id": "ac0282d3e353fb31759ca708fba4b86434a803cd28a6b2e7f49ae0eee956b624",
+      "criteria": [
+        "dimension 1",
+        "stronger of two lower bounds",
+        "nonzero witness"
+      ],
+      "case": "Ricedg/choles-o",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.f",
+          "sha256": "015caa77de8d6813674c3a7868471dd6f4e09a93562198f4c62765cca2ccf8b2"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.tpips",
+          "sha256": "db745dd5117384096f3afe219ea7928f1f064697bbec9a33e4784213e7324cd7"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.result/test",
+        "sha256": "13df9454b9a53f38fe43e0a3699f0fbab7fe5a0079c973ed7956d75763a1b981"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "choles-o.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "6e7528cac83bcc42266341d018d523467706a43347e37637309500c6fa6e5175",
+      "capture_result_sha256": "da1d96b2b6afa342f6e67d1c40b9780a99e92be765f007e4f570e78497833d33",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 24,
+        "declared_dimension": 1,
+        "dimension": 1,
+        "equalities": [],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            2
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39267,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 24,
+        "exception_events_after": 0,
+        "pid": 39267,
+        "result": true
+      },
+      "raw_matrix": {
+        "dimension": 1,
+        "equalities": [],
+        "inequalities": [
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            2
+          ]
+        ]
+      },
+      "expected_original_feasible": true,
+      "expected_original_witness": [
+        2
+      ],
+      "expected_split_lexicographic_minimum": [
+        2,
+        0
+      ],
+      "sha256": {
+        ".dat": "249f28aa5ff52696fbc014c961d99d820ddc3c09ce0f44ae79a1d67aad8e8be9",
+        ".ll": "35c2896e646e841de6882e2986011869691c6e00b760b6b5c2dca6b79cd03b14",
+        ".expected": "035a7b29f5da5ac62ecee895cf7c6f0075c07e334af8d89ae9743f0a471a86b3"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "choles-bound.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "choles-infeasible",
+      "model_id": "8882f64c9e78587275a4c851cc7093fa61b75de2505fe0f48df37cdded9050da",
+      "criteria": [
+        "dimension 1",
+        "equality contradicts inequality"
+      ],
+      "case": "Ricedg/choles-o",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.f",
+          "sha256": "015caa77de8d6813674c3a7868471dd6f4e09a93562198f4c62765cca2ccf8b2"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.tpips",
+          "sha256": "db745dd5117384096f3afe219ea7928f1f064697bbec9a33e4784213e7324cd7"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.result/test",
+        "sha256": "13df9454b9a53f38fe43e0a3699f0fbab7fe5a0079c973ed7956d75763a1b981"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "choles-o.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "998c9c228b43ffb6ba00c7f5181c04f12fd67da930ca55b1c8a99d34d34254ee",
+      "capture_result_sha256": "01fceedb46c42c7295f4b5ae287419fdd8790bd3de31d8df7d0a494621eeb484",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 36,
+        "declared_dimension": 1,
+        "dimension": 1,
+        "equalities": [
+          [
+            -1,
+            0
+          ]
+        ],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            1
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39267,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 36,
+        "exception_events_after": 0,
+        "pid": 39267,
+        "result": false
+      },
+      "raw_matrix": {
+        "dimension": 1,
+        "equalities": [
+          [
+            -1,
+            0
+          ]
+        ],
+        "inequalities": [
+          [
+            -1,
+            1
+          ]
+        ]
+      },
+      "expected_original_feasible": false,
+      "expected_original_witness": null,
+      "expected_split_lexicographic_minimum": null,
+      "sha256": {
+        ".dat": "9caf9e70698e5e017de6f4a98e15a0fb7a59c1b7e688537827e77a51c712b607",
+        ".ll": "b594ab9f9d5ec4a079dc6b4b4b5750e274f99fe47996446fc631c1b96a847f2b",
+        ".expected": "1f662196d0aac6c05e6772ab83874f359ef108e5a3ee90c9aedfe141cb2c5be1"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "choles-infeasible.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "maslov-integrality",
+      "model_id": "7d2cad264fcc9253eacc8e9675c2935f42fb09ca1724beded106d477ea1fe20a",
+      "criteria": [
+        "dimension 2",
+        "coefficient 10",
+        "rational feasible but integer infeasible"
+      ],
+      "case": "Ricedg/maslov",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/maslov.f",
+          "sha256": "f154db7b02294250a2d7f96f21d1ae95e7d882f7a23be21676ab99789e9546de"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/maslov.tpips",
+          "sha256": "778cb3759e5013e7305ac571ab2af10456bec6475fede6a89bea4b9f2a8ede6e"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/maslov.result/test",
+        "sha256": "a433ca795d88e445b63d748db17c73a4c7c8faab07781c5e98fe49d9acb3bd74"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "maslov.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "91f2d31ad79338c474917dfee74afb9301427f24814bac46999b4e28a31d3b5a",
+      "capture_result_sha256": "eafbe464bc635e1725ceb6a16cc4b12352c8e218c43fe61c611be780b42d091b",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 1,
+        "declared_dimension": 2,
+        "dimension": 2,
+        "equalities": [
+          [
+            -1,
+            -10,
+            0
+          ]
+        ],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            0,
+            1
+          ],
+          [
+            -1,
+            0,
+            -4
+          ],
+          [
+            1,
+            0,
+            -4
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 20083,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 1,
+        "exception_events_after": 0,
+        "pid": 20083,
+        "result": false
+      },
+      "raw_matrix": {
+        "dimension": 2,
+        "equalities": [
+          [
+            -1,
+            -10,
+            0
+          ]
+        ],
+        "inequalities": [
+          [
+            -1,
+            0,
+            1
+          ],
+          [
+            -1,
+            0,
+            -4
+          ],
+          [
+            1,
+            0,
+            -4
+          ]
+        ]
+      },
+      "expected_original_feasible": false,
+      "expected_original_witness": null,
+      "expected_split_lexicographic_minimum": null,
+      "sha256": {
+        ".dat": "90b722e6c19b54e649e8c070398375db0f2517e691583e791b134daefdac98ea",
+        ".ll": "448e80068af9c4ea07851ef4685849db7529614513ab6dd1ee1b5ff4fd6abf68",
+        ".expected": "1f662196d0aac6c05e6772ab83874f359ef108e5a3ee90c9aedfe141cb2c5be1"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "maslov-integrality.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      },
+      "independent_reason": "The equality forces x_0=-10*x_1, so x_0 is a multiple of 10. Inequalities require 1<=x_0<=4. Rational witness (1,-1/10) exists; no integer witness exists."
+    },
+    {
+      "stem": "many-calls-signed",
+      "model_id": "ae397cae4a70c675e4e7dee50bad05e9174b310a669e48105ff2b8b1a71a0254",
+      "criteria": [
+        "dimension 2",
+        "coupled equality",
+        "mixed positive and negative witness"
+      ],
+      "case": "Ricedg/many_calls",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/many_calls.f",
+          "sha256": "21529beca20c3b2da243287f98152079d20f8d60c75530ae47792ab3d1b72a25"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/many_calls.tpips",
+          "sha256": "b3d40889a2cefbc3ef061b3cc723629aba3d02c34fd83d7bedf876ef2847ec02"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/many_calls.result/test",
+        "sha256": "7a85092b5a314d2a8d224c003a949b2bce981ae465e83924a3c9d74944035762"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "many_calls.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "82c93d35384a8d7857d1216a149a6ebafa43a6a3face0c56d20c2e77324ebf6b",
+      "capture_result_sha256": "220d9c9bb3695458631f8f12eba08f543ca596273709f2af8da232a86f9c0c3e",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 1,
+        "declared_dimension": 2,
+        "dimension": 2,
+        "equalities": [
+          [
+            -1,
+            -1,
+            0
+          ]
+        ],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            0,
+            1
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39367,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 1,
+        "exception_events_after": 0,
+        "pid": 39367,
+        "result": true
+      },
+      "raw_matrix": {
+        "dimension": 2,
+        "equalities": [
+          [
+            -1,
+            -1,
+            0
+          ]
+        ],
+        "inequalities": [
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected_original_feasible": true,
+      "expected_original_witness": [
+        1,
+        -1
+      ],
+      "expected_split_lexicographic_minimum": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "sha256": {
+        ".dat": "42a2454ba83107071ff006f6d9f571337746805f7205ac32bacd90932bc05d5b",
+        ".ll": "143bd94a2a3b500111d28cf7ab2038bb0f889694323a380bec8700e1140b8265",
+        ".expected": "eccbf81cfb1dd96c612ad2e5e17e68f552faeec56ccffade1f4fae76c09ea8a3"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "many-calls-signed.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "test8-equalities",
+      "model_id": "ce1db9a5dda9fca43f20656e26ffe3397093f2bdb661e4061e4d4e388a2e4a10",
+      "criteria": [
+        "dimension 3",
+        "opposite and repeated equalities",
+        "nonzero witness"
+      ],
+      "case": "Ricedg/test8",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/test8.f",
+          "sha256": "422cc63c9cf70ee54d0b2cc6e767b577f6017ea05844f220d74cc6722b17f804"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/test8.tpips",
+          "sha256": "19b2528dc7b4e50047e6636ce07b0f1aa2a3ab5c84522a59fee08b746e7e707f"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/test8.result/test",
+        "sha256": "d0fc6d1f66c30dcefcb1ca7cd44bf1894054d4efa75f4b13e684a9dca82a45e8"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "test8.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "016d53fe5ba707c7db42402625dc3f4415f7d7e0e05de49b93af581ed68a0a0f",
+      "capture_result_sha256": "5cfb66dae9f86e0803ed04bde534ea956d78a5176c6917c26b192cd67ab92118",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 9,
+        "declared_dimension": 3,
+        "dimension": 3,
+        "equalities": [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0,
+            0
+          ]
+        ],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            0,
+            0,
+            -1,
+            1
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 20430,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 9,
+        "exception_events_after": 0,
+        "pid": 20430,
+        "result": true
+      },
+      "raw_matrix": {
+        "dimension": 3,
+        "equalities": [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inequalities": [
+          [
+            0,
+            0,
+            -1,
+            1
+          ]
+        ]
+      },
+      "expected_original_feasible": true,
+      "expected_original_witness": [
+        0,
+        0,
+        1
+      ],
+      "expected_split_lexicographic_minimum": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "sha256": {
+        ".dat": "e3da76d341ffe5245ebea59297785edd23486ea6de33a0d9f956695d1b8b05af",
+        ".ll": "1dbae7a5f107b8b6c9f73dc587c7ca611e7309a7e8bd7e64862f1efb2aec4bbc",
+        ".expected": "3a64e33ef70431e884825c8164e935da43a8446059680c1e67a23356e82c743c"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "test8-equalities.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "cholwolfe-duplicate",
+      "model_id": "bee799927531ed1f2b1eee8a7eea6868740a16be580321434ec352af44d941ae",
+      "criteria": [
+        "dimension 3",
+        "repeated inequality",
+        "nonzero witness"
+      ],
+      "case": "Ricedg/cholwolfe",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/cholwolfe.f",
+          "sha256": "259428a5683c58b89abe37999942b41816c20bd4548dba356a7da82739e40b12"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/cholwolfe.tpips",
+          "sha256": "281c9b339d1fecae09e43f613330ee2cd5a58270aaaa165e1be6898527528091"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/cholwolfe.result/test",
+        "sha256": "9036897d9e466ace8a7589e802357baee6dca219d4c687ae5a5546f1b6afd83f"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "cholwolfe.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "e7685c6b09962be91dc2cd4ea1c43ee113f95995060fb247f50ef15bac576213",
+      "capture_result_sha256": "3a8dbf6147f1efb8af504a2014eccf88d1ffd7a0bf0746a8771287fe8cad5faa",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 4,
+        "declared_dimension": 3,
+        "dimension": 3,
+        "equalities": [],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            -1,
+            1
+          ],
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0,
+            0
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39301,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 4,
+        "exception_events_after": 0,
+        "pid": 39301,
+        "result": true
+      },
+      "raw_matrix": {
+        "dimension": 3,
+        "equalities": [],
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            -1,
+            1
+          ],
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected_original_feasible": true,
+      "expected_original_witness": [
+        1,
+        0,
+        1
+      ],
+      "expected_split_lexicographic_minimum": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "sha256": {
+        ".dat": "a4243598638df4ed657f036f8f7b2aca47fc28f2ba68417a9fe3c0c3e85495dc",
+        ".ll": "b0b4f8c1c2045c256c27215a0fa015a65d64d6575d5ea3bf31340064a68485af",
+        ".expected": "47e4c2a12d580d13b6b98ea117d1705866cac28ddc254910ecf81eef4e139e25"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "cholwolfe-duplicate.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "choles-coupled",
+      "model_id": "afc15357dfa7dedc93d4940fe3c3f23989f2b29ed8a7a234ca5ba1e1cf8ccf84",
+      "criteria": [
+        "dimension 3",
+        "coupled inequality",
+        "stronger lower bounds",
+        "nonzero witness"
+      ],
+      "case": "Ricedg/choles-o",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.f",
+          "sha256": "015caa77de8d6813674c3a7868471dd6f4e09a93562198f4c62765cca2ccf8b2"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.tpips",
+          "sha256": "db745dd5117384096f3afe219ea7928f1f064697bbec9a33e4784213e7324cd7"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/choles-o.result/test",
+        "sha256": "13df9454b9a53f38fe43e0a3699f0fbab7fe5a0079c973ed7956d75763a1b981"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "choles-o.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "010a55014131a4bda76137a993c16835a7abb15accfbe93aa48022a40eea31ae",
+      "capture_result_sha256": "5373f84b903d14b4ffe4d209c3146138d3d1d6ed300ce275831f7bb864bff6b8",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 13,
+        "declared_dimension": 3,
+        "dimension": 3,
+        "equalities": [],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            -1,
+            -1,
+            2
+          ],
+          [
+            0,
+            -1,
+            0,
+            2
+          ],
+          [
+            -1,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            -1,
+            2
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39267,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 13,
+        "exception_events_after": 0,
+        "pid": 39267,
+        "result": true
+      },
+      "raw_matrix": {
+        "dimension": 3,
+        "equalities": [],
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            -1,
+            -1,
+            2
+          ],
+          [
+            0,
+            -1,
+            0,
+            2
+          ],
+          [
+            -1,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            -1,
+            2
+          ]
+        ]
+      },
+      "expected_original_feasible": true,
+      "expected_original_witness": [
+        2,
+        2,
+        2
+      ],
+      "expected_split_lexicographic_minimum": [
+        2,
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "sha256": {
+        ".dat": "ab32a7c0151938c5c37efdc70ac981e36e953ecbf2ffc26c4929eceb33e1d8b4",
+        ".ll": "4224a15cedbef8d71c168564394471a6eeb14efa9f532523b6f3a56a4568cc1b",
+        ".expected": "e729c171809e08141f4aa22390fb2b590ea8ae260863a9151308e163ddeeb980"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "choles-coupled.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "jacobi-signed3",
+      "model_id": "9b8cf413a44c1d0371ba15c8c80f86f13aee85eb8ee911cd6a82811897166bf5",
+      "criteria": [
+        "dimension 3",
+        "mixed positive and negative witness",
+        "negative witness magnitude 2"
+      ],
+      "case": "Ricedg/jacobi-paf-conv",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.f",
+          "sha256": "a963b773d50c22b0b609154192c6e6c9b2fe8b17a151ada43b1474fb97a14b38"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.tpips",
+          "sha256": "1fa1144b8f5f1193c11ec8b9d2baec60982647389fa7e037dd4f8eb4f2776d3d"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.result/test",
+        "sha256": "0c30eef5698d7d02328441c02d07310f0dc4aab7ae74fd4f21531d04a321abd6"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "jacobi-paf-conv.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "33e2c6e47e7695f151a34268193c90cfb49d454477c82db07f23e536cebe8ba2",
+      "capture_result_sha256": "0fa21f652009f802015602cfc61963069c13d0718dae2ee8782e2e87c29b41a9",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 504,
+        "declared_dimension": 3,
+        "dimension": 3,
+        "equalities": [],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            2
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39434,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 504,
+        "exception_events_after": 0,
+        "pid": 39434,
+        "result": true
+      },
+      "raw_matrix": {
+        "dimension": 3,
+        "equalities": [],
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            2
+          ]
+        ]
+      },
+      "expected_original_feasible": true,
+      "expected_original_witness": [
+        1,
+        -2,
+        -1
+      ],
+      "expected_split_lexicographic_minimum": [
+        1,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      "sha256": {
+        ".dat": "eb0c632e42ceab9587a7071e34ce8efc802133dd5a1b9a7e13cc7387617c1a95",
+        ".ll": "9f35e5f0a0ce0004ae896474d9545682c19e681bdc401c2a7ce3e6951338fbe7",
+        ".expected": "0559c22d57b6aef2daf21ddb26bc5cfb27d4ff42a6872e844772fbe9020458d5"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "jacobi-signed3.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "jacobi-signed4",
+      "model_id": "a0a88e84e29fe044bd6058b3fba26b86fb23a2f390a9621239a7d021fbc75d8a",
+      "criteria": [
+        "dimension 4",
+        "mixed positive and negative witness"
+      ],
+      "case": "Ricedg/jacobi-paf-conv",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.f",
+          "sha256": "a963b773d50c22b0b609154192c6e6c9b2fe8b17a151ada43b1474fb97a14b38"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.tpips",
+          "sha256": "1fa1144b8f5f1193c11ec8b9d2baec60982647389fa7e037dd4f8eb4f2776d3d"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.result/test",
+        "sha256": "0c30eef5698d7d02328441c02d07310f0dc4aab7ae74fd4f21531d04a321abd6"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "jacobi-paf-conv.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "ecd0f0cda2624bdf17a1af55062e409089cf54160f20d72dc15464c80faa9613",
+      "capture_result_sha256": "cfa5f80747d2739e17d12a6142a869665522850e9c4be18849a4a94c37c1d70d",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 469,
+        "declared_dimension": 4,
+        "dimension": 4,
+        "equalities": [],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39434,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 469,
+        "exception_events_after": 0,
+        "pid": 39434,
+        "result": true
+      },
+      "raw_matrix": {
+        "dimension": 4,
+        "equalities": [],
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected_original_feasible": true,
+      "expected_original_witness": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "expected_split_lexicographic_minimum": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "sha256": {
+        ".dat": "22cb5fa7b181be77324aec187ab217db3f96763981b39eb5c103004823d76006",
+        ".ll": "e7435b9619e69012894f38217e6ac217234e0b67d2ae4e305823707a8c6ecfd7",
+        ".expected": "31488e87a306c76ffea4634e0d595b64ee4e5933e237294b9e0618a0ab415128"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "jacobi-signed4.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "jacobi-infeasible4",
+      "model_id": "b59e18baaf490112f7ad561ca17cd93107f790165260007c8888ca919b6f26fe",
+      "criteria": [
+        "dimension 4",
+        "equality and incompatible signed bounds"
+      ],
+      "case": "Ricedg/jacobi-paf-conv",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.f",
+          "sha256": "a963b773d50c22b0b609154192c6e6c9b2fe8b17a151ada43b1474fb97a14b38"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.tpips",
+          "sha256": "1fa1144b8f5f1193c11ec8b9d2baec60982647389fa7e037dd4f8eb4f2776d3d"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/jacobi-paf-conv.result/test",
+        "sha256": "0c30eef5698d7d02328441c02d07310f0dc4aab7ae74fd4f21531d04a321abd6"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "jacobi-paf-conv.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "22353133e3283b169056f39815ab4581bd30f66c1a86ef3b0defa7612af1d341",
+      "capture_result_sha256": "eaa3dd77f163c5d175edd5e3fa83b5806a2f903faa2af0c0ca86f769832d9107",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 606,
+        "declared_dimension": 4,
+        "dimension": 4,
+        "equalities": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            0,
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39434,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 606,
+        "exception_events_after": 0,
+        "pid": 39434,
+        "result": false
+      },
+      "raw_matrix": {
+        "dimension": 4,
+        "equalities": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "inequalities": [
+          [
+            0,
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected_original_feasible": false,
+      "expected_original_witness": null,
+      "expected_split_lexicographic_minimum": null,
+      "sha256": {
+        ".dat": "d00b419337b0aa0cf89a12afa77912fe9f4d1b55aa8a9ca79603e498bbd55f96",
+        ".ll": "24cb09841d634816ae63c7998b3bef85ef35efcd14a0a9309c153621fd72b322",
+        ".expected": "1f662196d0aac6c05e6772ab83874f359ef108e5a3ee90c9aedfe141cb2c5be1"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "jacobi-infeasible4.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "many-calls-infeasible",
+      "model_id": "f52aab731a62061bb1f3ee3eb7513771ed4b13f2236f21a60ed764f97d03ff5c",
+      "criteria": [
+        "dimension 2",
+        "coupled equalities contradict inequality"
+      ],
+      "case": "Ricedg/many_calls",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/many_calls.f",
+          "sha256": "21529beca20c3b2da243287f98152079d20f8d60c75530ae47792ab3d1b72a25"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/many_calls.tpips",
+          "sha256": "b3d40889a2cefbc3ef061b3cc723629aba3d02c34fd83d7bedf876ef2847ec02"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/many_calls.result/test",
+        "sha256": "7a85092b5a314d2a8d224c003a949b2bce981ae465e83924a3c9d74944035762"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "many_calls.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "60f8317f4b7437936703df7059a85e7467c5e930f96fcc5e3fd956ece7723228",
+      "capture_result_sha256": "f367d074845d1eb4cc317eb1bf0c749d79863a84eda187773bde88b94412ead3",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 2,
+        "declared_dimension": 2,
+        "dimension": 2,
+        "equalities": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            -1,
+            0
+          ]
+        ],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            0,
+            -1,
+            1
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39367,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 2,
+        "exception_events_after": 0,
+        "pid": 39367,
+        "result": false
+      },
+      "raw_matrix": {
+        "dimension": 2,
+        "equalities": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            -1,
+            0
+          ]
+        ],
+        "inequalities": [
+          [
+            0,
+            -1,
+            1
+          ]
+        ]
+      },
+      "expected_original_feasible": false,
+      "expected_original_witness": null,
+      "expected_split_lexicographic_minimum": null,
+      "sha256": {
+        ".dat": "c9a6df0989260e68f4d59b88c7c205b4c69a76d992be494ab8843353b1288f85",
+        ".ll": "f43bece60246f7a1cf79a06cf1376ad1bcbe558945a6c93896b5d12d17713e44",
+        ".expected": "1f662196d0aac6c05e6772ab83874f359ef108e5a3ee90c9aedfe141cb2c5be1"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "many-calls-infeasible.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "stem": "gewpp-equalities",
+      "model_id": "fc8ad64874fe697c01be749805f691f4f092d8fcad4e493795bedee9e835e43b",
+      "criteria": [
+        "dimension 3",
+        "equality",
+        "repeated inequality",
+        "nonzero witness"
+      ],
+      "case": "Ricedg/gewpp",
+      "upstream_files": [
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/gewpp.f",
+          "sha256": "e8b2921e5b51a8f1e0224ccd6042a609e6c1d59b3b45bb29b0f66e148139bca8"
+        },
+        {
+          "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/gewpp.tpips",
+          "sha256": "ac69ae3b07d029214689dd442b13ffa629fea8c669a6c319225c14f7989d8b26"
+        }
+      ],
+      "upstream_published_result": {
+        "url": "https://scm.cri.mines-paristech.fr/svn/validation/!svn/rvr/6932/trunk/Ricedg/gewpp.result/test",
+        "sha256": "da4e85f9226a835a00791a37782fdbb77db7feed88eb4d7206279e7c9ac3060c"
+      },
+      "pips_execution": {
+        "argv": [
+          "tpips",
+          "-r",
+          "/dev/null",
+          "gewpp.tpips"
+        ],
+        "status": 0,
+        "stdout_matches_published_reference": true
+      },
+      "capture_input_sha256": "fe3e163bc1f997d8962770e1dd670cea5b9268fa03aed3adea1e58a7a13bdd46",
+      "capture_result_sha256": "2f9f6b56c3d3462186ffdf2ce518bca51512f5d1b644ddaa1bf5b1764f91daf3",
+      "raw_capture_input": {
+        "basis_complete": true,
+        "call": 7,
+        "declared_dimension": 3,
+        "dimension": 3,
+        "equalities": [
+          [
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "exception_events_before": 0,
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0,
+            1
+          ],
+          [
+            -1,
+            0,
+            0,
+            1
+          ]
+        ],
+        "integer": true,
+        "ofl_ctrl": 1,
+        "ofl_res": true,
+        "pid": 39334,
+        "schema": 1,
+        "state": "defined"
+      },
+      "raw_capture_result": {
+        "call": 7,
+        "exception_events_after": 0,
+        "pid": 39334,
+        "result": true
+      },
+      "raw_matrix": {
+        "dimension": 3,
+        "equalities": [
+          [
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "inequalities": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            -1,
+            0,
+            1
+          ],
+          [
+            -1,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected_original_feasible": true,
+      "expected_original_witness": [
+        1,
+        1,
+        0
+      ],
+      "expected_split_lexicographic_minimum": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": {
+        ".dat": "5cba1308ea8d349683fd9b224afe99dbeeddfcc160875d1fe949a9901d3a2a43",
+        ".ll": "21f8e9bc652e0bd1df3cc1bf3c83ee76ef291fe7a04c0b997507104817dc49c6",
+        ".expected": "c5e37fba66806eded9fea0031e26b5f0cf82836ed5aedc2b64beabb4fac81686"
+      },
+      "expected_generation": {
+        "argv": [
+          "ppl_pips",
+          "-p",
+          "gewpp-equalities.dat"
+        ],
+        "status": 0,
+        "stderr_bytes": 0
+      }
+    }
+  ]
+}
