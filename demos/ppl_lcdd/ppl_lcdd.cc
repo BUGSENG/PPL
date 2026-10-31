@@ -83,15 +83,30 @@ typedef poly_t* POLYHEDRON_TYPE;
 
 #include <ppl-config.h>
 #include <gmp.h>
+#include <cstddef>
+#include <memory>
 
 extern "C" {
 #include "polylib/polylibgmp.h"
 }
 
-// This is required (and, yes, 20000 is a magic number ;-)
-const unsigned max_constraints_or_generators = 20000;
+// PolyLib grows these conversion workspaces when necessary.
+const unsigned initial_conversion_capacity = 20000;
 
-typedef Polyhedron* POLYHEDRON_TYPE;
+struct PolyLib_Polyhedron_Deleter {
+  void operator()(Polyhedron* ph) const {
+    Polyhedron_Free(ph);
+  }
+};
+
+struct PolyLib_Matrix_Deleter {
+  void operator()(Matrix* mat) const {
+    Matrix_Free(mat);
+  }
+};
+
+typedef std::unique_ptr<Polyhedron, PolyLib_Polyhedron_Deleter> POLYHEDRON_TYPE;
+typedef std::unique_ptr<Matrix, PolyLib_Matrix_Deleter> PolyLib_Matrix;
 
 #endif // defined(USE_POLYLIB)
 
@@ -237,7 +252,9 @@ unsigned long max_seconds_of_cpu_time = 0;
 unsigned long max_bytes_of_virtual_memory = 0;
 bool print_timings = false;
 bool verbose = false;
+#if defined(USE_PPL)
 const char* check_file_name = nullptr;
+#endif
 
 [[noreturn]]
 #if defined(__GNUC__)
@@ -336,6 +353,7 @@ error(const char* format, ...) {
   exit(1);
 }
 
+#if defined(USE_PPL)
 #if defined(__GNUC__)
 __attribute__((format(printf, 1, 2)))
 #endif
@@ -348,6 +366,7 @@ warning(const char* format, ...) {
   fprintf(stderr, "\n");
   va_end(ap);
 }
+#endif // defined(USE_PPL)
 
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 
@@ -458,6 +477,9 @@ process_options(const int argc, char* const argv[]) {
       break;
 
     case '?':
+      usage(argv[0]);
+      exit(1);
+
     case 'h':
       usage(argv[0]);
       exit(0);
@@ -744,11 +766,40 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
     }
     has_num_rows = true;
   }
+#if defined(USE_POLYLIB)
+  if (!has_num_rows) {
+    error("PolyLib requires an explicit row count instead of `*****'");
+  }
+#endif
 
   unsigned num_columns;
   if (!guarded_read(in, num_columns)) {
     error("illegal or missing number of columns");
   }
+#if defined(USE_POLYLIB)
+  // PolyLib stores allocation sizes in int and multiplies unsigned sizes.
+  // Reserve an extra row for the origin and an extra column for row kinds.
+  if (num_columns == 0 || num_columns >= static_cast<unsigned>(INT_MAX)
+      || num_rows >= static_cast<unsigned>(INT_MAX)) {
+    error("invalid or excessive PolyLib matrix dimensions");
+  }
+  const std::size_t max_values_by_bytes
+    = std::numeric_limits<std::size_t>::max()/sizeof(Value);
+  const std::size_t max_values
+    = (max_values_by_bytes < static_cast<unsigned>(INT_MAX))
+      ? max_values_by_bytes : static_cast<unsigned>(INT_MAX);
+  const std::size_t max_matrix_rows = max_values/(num_columns + 1);
+  // Besides the input, conversion constructs a homogeneous identity matrix
+  // and a workspace with at least initial_conversion_capacity rows.
+  if (num_rows + 1 > max_matrix_rows || num_columns > max_matrix_rows
+      || initial_conversion_capacity > max_matrix_rows) {
+    error("invalid or excessive PolyLib matrix dimensions");
+  }
+  if (!linearity.empty()
+      && (*linearity.begin() == 0 || *linearity.rbegin() > num_rows)) {
+    error("linearity index is outside the input matrix");
+  }
+#endif
   const unsigned space_dim = num_columns - 1;
 
   if (!guarded_read(in, s)) {
@@ -798,7 +849,10 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
 #elif defined(USE_POLYLIB)
 
   // Declare and allocate a PolyLib matrix.
-  Matrix* mat = Matrix_Alloc(num_rows+1, space_dim+2);
+  PolyLib_Matrix mat(Matrix_Alloc(num_rows+1, space_dim+2));
+  if (!mat) {
+    throw std::bad_alloc();
+  }
 
 #endif
 
@@ -830,6 +884,22 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
         error("illegal or missing vertex marker");
       }
       read_coefficients(in, number_type, coefficients, denominator);
+
+#if defined(USE_POLYLIB)
+      if (vertex_marker == 1
+          && linearity.find(row+1) != linearity_end) {
+        error("a point cannot occur in the linearity set");
+      }
+      if (vertex_marker == 0) {
+        bool nonzero = false;
+        for (unsigned j = 0; j < space_dim; ++j) {
+          nonzero = nonzero || coefficients[j] != 0;
+        }
+        if (!nonzero) {
+          error("a ray or line must have a nonzero coordinate");
+        }
+      }
+#endif
 
 #if defined(USE_PPL)
       // PPL variables have indices 0, 1, ..., space_dim-1.
@@ -934,7 +1004,8 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
       matrix_print(mat);
 #elif defined(USE_POLYLIB)
       fprintf(stderr, "Generator system:\n");
-      Matrix_Print(stderr, 0, mat);
+      mat->NbRows = num_rows;
+      Matrix_Print(stderr, nullptr, mat.get());
 #endif
     }
   }
@@ -1023,7 +1094,8 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
       matrix_print(mat);
 #elif defined(USE_POLYLIB)
       fprintf(stderr, "Constraint system:\n");
-      Matrix_Print(stderr, 0, mat);
+      mat->NbRows = num_rows;
+      Matrix_Print(stderr, nullptr, mat.get());
 #endif
     }
   }
@@ -1045,13 +1117,14 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
     ph = poly_universe(space_dim);
     ph = poly_add_constraints_lazy(ph, mat);
 #elif defined(USE_POLYLIB)
-    ph = Universe_Polyhedron(space_dim);
-
     // PolyLib is not lazy: it will perform the conversion immediately.
+    mat->NbRows = num_rows;
     maybe_start_clock();
-    ph = AddConstraints(mat->p[0], num_rows, ph,
-                        max_constraints_or_generators);
+    ph.reset(Constraints2Polyhedron(mat.get(), initial_conversion_capacity));
     maybe_print_clock();
+    if (!ph) {
+      throw std::bad_alloc();
+    }
 #endif
   }
   else {
@@ -1060,13 +1133,14 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph) {
 #elif defined(USE_POLKA)
     ph = poly_of_frames(mat);
 #elif defined(USE_POLYLIB)
-    ph = Empty_Polyhedron(space_dim);
-
     // PolyLib is not lazy: it will perform the conversion immediately.
+    mat->NbRows = num_rows;
     maybe_start_clock();
-    ph = AddRays(mat->p[0], num_rows, ph,
-                 max_constraints_or_generators);
+    ph.reset(Rays2Polyhedron(mat.get(), initial_conversion_capacity));
     maybe_print_clock();
+    if (!ph) {
+      throw std::bad_alloc();
+    }
 #endif
   }
   return rep;
@@ -1118,9 +1192,14 @@ write_polyhedron(std::ostream& out,
       linearity.insert(linearity.end(), i+1);
     }
 #elif defined(USE_POLYLIB)
-  const Matrix* mat = (rep == H)
-    ? Polyhedron2Constraints(ph)
-    : Polyhedron2Rays(ph);
+  // Polyhedron2Rays assumes there is a first ray even for an empty matrix.
+  PolyLib_Matrix mat((rep == V && ph->NbRays == 0)
+                    ? Matrix_Alloc(0, ph->Dimension + 2)
+                    : (rep == H) ? Polyhedron2Constraints(ph.get())
+                                 : Polyhedron2Rays(ph.get()));
+  if (!mat) {
+    throw std::bad_alloc();
+  }
   const unsigned num_rows = mat->NbRows;
   for (unsigned i = 0; i < num_rows; ++i)
     if (value_sign(mat->p[i][0]) == 0) {
@@ -1267,8 +1346,10 @@ write_polyhedron(std::ostream& out,
     assert(rep == V);
     for (unsigned i = 0; i < num_rows; ++i) {
       const Value* g = mat->p[i];
-      guarded_write(out, g[0]);
       const Value& divisor = g[space_dim+1];
+      // PolyLib's kind 1 denotes both rays and points; cdd distinguishes
+      // them by a zero/nonzero vertex marker, just as the divisor does.
+      guarded_write(out, value_sign(divisor) == 0 ? 0 : 1);
       if (value_sign(divisor) != 0)
         // `g' is a point.
         for (unsigned j = 0; j < space_dim; ++j) {
@@ -1370,21 +1451,23 @@ convert(const char* name_in) try {
   maybe_start_clock();
 #endif
 
+#if defined(USE_PPL)
   enum Command { None, H_to_V, V_to_H };
   Command command = None;
+#endif
 
   // Compute the dual representation.
   if (rep == V) {
-    command = V_to_H;
 #if defined(USE_PPL)
+    command = V_to_H;
     ph.minimized_constraints();
 #elif defined(USE_POLKA)
     poly_minimize(ph);
 #endif
   }
   else {
-    command = H_to_V;
 #if defined(USE_PPL)
+    command = H_to_V;
     ph.minimized_generators();
 #elif defined(USE_POLKA)
     poly_minimize(ph);

@@ -591,7 +591,7 @@ code to be used in conjunction with the `gcov' coverage testing tool.
 9. Programs that Come with the Library
 --------------------------------------
 
-The PPL is shipped with two programs that are interesting per se, and
+The PPL is shipped with programs that are interesting per se, and
 allow to sanity-check the build as well as to obtain performance
 comparisons.  The first such program is `ppl_lpsol', which offers some
 of the functionality of GLPK's `glpsol' using the service of the
@@ -609,6 +609,34 @@ similar programs shipped with cddlib and lrslib.  If you prefer `ppl_lcdd'
 not to be built, use the configure option
 
   --disable-ppl_lcdd
+
+The PPL-based parametric integer programming solver `ppl_pips' is also
+built by default.  It reads native PipLib and PolyLib matrix formats
+without requiring either external library.  To omit it, use
+
+  --disable-ppl_pips
+
+An optional developer comparison program, `polylib_lcdd', uses GMP
+PolyLib for the same closed rational polyhedron conversions.  It is
+disabled by default and is not installed.  To build it and run its
+regression tests with `make check', configure with
+
+  --with-polylib
+
+This uses `pkg-config polylibgmp' when available, or searches the
+compiler's usual paths.  A nonstandard installation can be selected with
+
+  --with-polylib=/path/to/polylib
+
+Alternatively, set POLYLIB_CPPFLAGS and POLYLIB_LIBS explicitly, for example
+for an installation using a lib64 directory.  The selected headers and
+library must provide the GMP implementation (`polylibgmp.h' and
+`libpolylibgmp'), rather than only a fixed-width implementation.  Configure
+checks that the required API can be compiled and linked.  An explicitly
+requested but unusable PolyLib installation is an error.  This option
+requires `ppl_lcdd' to be enabled and does not add a dependency to libppl
+or any installed PPL program.  `--without-polylib' skips its detection,
+build, and tests entirely.
 
 Disabling these programs will shorten the compilation time by a few
 seconds, and the time spent in `make check' by a dozen of minutes.

@@ -850,7 +850,7 @@ AC_CHECK_SIZEOF([int*])
 AC_CHECK_SIZEOF([fp], [], [typedef int *(*fp)();])
 
 # Optional tools used by installed-metadata and documentation checks.
-AC_ARG_VAR([PKG_CONFIG], [pkg-config executable for consumer checks])
+AC_ARG_VAR([PKG_CONFIG], [pkg-config executable for optional dependencies and consumer checks])
 AC_PATH_PROG([PKG_CONFIG], [pkg-config], [no])
 AC_ARG_VAR([PYTHON3], [Python 3 executable for maintenance checks])
 AC_PATH_PROG([PYTHON3], [python3], [no])
@@ -1034,6 +1034,64 @@ no)
 esac
 build_ppl_lcdd=$enableval
 AM_CONDITIONAL(BUILD_PPL_LCDD, test x"$build_ppl_lcdd" = xyes)
+
+# The comparison driver is a developer tool, not a dependency of libppl.
+AC_ARG_VAR([POLYLIB_CPPFLAGS], [preprocessor flags for the optional GMP PolyLib driver])
+AC_ARG_VAR([POLYLIB_LIBS], [linker flags for the optional GMP PolyLib driver])
+AC_ARG_WITH([polylib],
+  AS_HELP_STRING([--with-polylib@<:@=PREFIX@:>@],
+                 [build the optional GMP PolyLib comparison driver (default=no)]),
+  [], [with_polylib=no])
+build_polylib_lcdd=no
+AS_IF([test x"$with_polylib" != xno], [
+  AS_IF([test x"$build_ppl_lcdd" != xyes],
+    [AC_MSG_ERROR([--with-polylib requires the ppl_lcdd demo; remove --disable-ppl_lcdd])])
+  AS_IF([test -z "$with_polylib"],
+    [AC_MSG_ERROR([--with-polylib needs yes, no, or an installation prefix])])
+  AS_IF([test x"$with_polylib" = xyes], [
+    AS_IF([test x"$PKG_CONFIG" != xno && "$PKG_CONFIG" --exists polylibgmp], [
+      AS_IF([test -z "$POLYLIB_CPPFLAGS"],
+        [POLYLIB_CPPFLAGS=`"$PKG_CONFIG" --cflags polylibgmp`])
+      AS_IF([test -z "$POLYLIB_LIBS"],
+        [POLYLIB_LIBS=`"$PKG_CONFIG" --libs polylibgmp`])
+    ])
+  ], [
+    AS_IF([test -z "$POLYLIB_CPPFLAGS"],
+      [POLYLIB_CPPFLAGS="-I$with_polylib/include"])
+    AS_IF([test -z "$POLYLIB_LIBS"],
+      [POLYLIB_LIBS="-L$with_polylib/lib -lpolylibgmp"])
+  ])
+  AS_IF([test -z "$POLYLIB_LIBS"], [POLYLIB_LIBS=-lpolylibgmp])
+  polylib_save_CPPFLAGS=$CPPFLAGS
+  polylib_save_LIBS=$LIBS
+  CPPFLAGS="$CPPFLAGS $extra_includes $POLYLIB_CPPFLAGS"
+  LIBS="$POLYLIB_LIBS $extra_libraries $LIBS"
+  AC_MSG_CHECKING([whether the GMP PolyLib comparison driver can be linked])
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#include <gmp.h>
+extern "C" {
+#include <polylib/polylibgmp.h>
+}
+]], [[
+  Matrix* constraints = Matrix_Alloc(1, 3);
+  value_set_si(constraints->p[0][0], 1);
+  value_set_si(constraints->p[0][1], 1);
+  value_set_si(constraints->p[0][2], -1);
+  Polyhedron* polyhedron = Constraints2Polyhedron(constraints, 0);
+  Matrix* rays = Polyhedron2Rays(polyhedron);
+  Matrix_Free(rays);
+  Polyhedron_Free(polyhedron);
+  Matrix_Free(constraints);
+]])], [build_polylib_lcdd=yes], [build_polylib_lcdd=no])
+  CPPFLAGS=$polylib_save_CPPFLAGS
+  LIBS=$polylib_save_LIBS
+  AC_MSG_RESULT([$build_polylib_lcdd])
+  AS_IF([test x"$build_polylib_lcdd" != xyes],
+    [AC_MSG_ERROR([GMP PolyLib was requested but its headers or library are unusable; set POLYLIB_CPPFLAGS and POLYLIB_LIBS, or use --without-polylib])])
+])
+AC_SUBST([POLYLIB_CPPFLAGS])
+AC_SUBST([POLYLIB_LIBS])
+AM_CONDITIONAL([BUILD_POLYLIB_LCDD], [test x"$build_polylib_lcdd" = xyes])
 
 enableval=yes
 AC_MSG_CHECKING([whether to build the ppl_lpsol program])
