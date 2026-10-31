@@ -57,17 +57,27 @@ native_type() {
     if (value != -inf) {
       T previous = value;
       Checked::pred_float(previous);
-      const T oracle = std::nextafter(value, -inf);
+      // The outward neighbor is infinity. Some native nextafter routines
+      // return a finite overflow result under directed rounding.
+      const T oracle = value == -maximum
+                         ? -inf : std::nextafter(value, -inf);
       if (previous != oracle ||
           std::signbit(previous) != std::signbit(oracle)) {
+        nout << "predecessor: source=" << value << " expected=" << oracle
+             << " computed=" << previous << " type bytes=" << sizeof(T)
+             << '\n';
         return false;
       }
     }
     if (value != inf) {
       T next = value;
       Checked::succ_float(next);
-      const T oracle = std::nextafter(value, inf);
+      const T oracle = value == maximum
+                         ? inf : std::nextafter(value, inf);
       if (next != oracle || std::signbit(next) != std::signbit(oracle)) {
+        nout << "successor: source=" << value << " expected=" << oracle
+             << " computed=" << next << " type bytes=" << sizeof(T)
+             << '\n';
         return false;
       }
     }
