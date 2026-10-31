@@ -1,0 +1,61 @@
+#!/bin/sh
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# Distributed under the GNU Affero General Public License, version 3 only.
+# Exercise the complete Java-tool fixture without requiring an installed JDK.
+set -eu
+command -v autoconf >/dev/null 2>&1 || exit 77
+command -v python3 >/dev/null 2>&1 || exit 77
+source_directory=$(cd "$srcdir" && pwd)
+work=java-tool-wrappers-$$
+mkdir "$work"
+trap 'rm -rf "$work"' 0
+trap 'exit 1' 1 2 3 15
+work=$(cd "$work" && pwd)
+mkdir "$work/bin"
+cat >"$work/bin/javac" <<'JAVAC'
+#!/bin/sh
+set -eu
+case " $* " in *' -g:none '*) ;; *) exit 1 ;; esac
+test -f Test.java
+printf '%s\n' bytecode >Test.class
+JAVAC
+cat >"$work/bin/java" <<'JAVA'
+#!/bin/sh
+set -eu
+case " $* " in *' -Dppl.tools.probe=yes '*) ;; *) exit 1 ;; esac
+case " $* " in *' -classpath . Test '*) ;; *) exit 1 ;; esac
+test -s Test.class
+JAVA
+chmod +x "$work/bin/java" "$work/bin/javac"
+run() {
+  name=$1 compiler=$2 runtime=$3
+  mkdir "$work/$name"
+  (
+    cd "$work/$name"
+    # Bound the whole private process group, including self-exec loops.
+    PATH="$work/bin:$PATH" JAVA="$runtime" JAVAC="$compiler" \
+      srcdir="$source_directory" python3 - \
+      "${SHELL:-/bin/sh}" "$source_directory/check-java-tools" <<'PYTHON'
+import os
+import signal
+import subprocess
+import sys
+
+process = subprocess.Popen(sys.argv[1:], start_new_session=True)
+try:
+    result = process.wait(timeout=60)
+except subprocess.TimeoutExpired:
+    os.killpg(process.pid, signal.SIGTERM)
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+    sys.exit("Java-tool wrapper fixture timed out")
+sys.exit(result)
+PYTHON
+  )
+  printf 'PASS: Java-tool wrappers %s\n' "$name"
+}
+run bare-names javac java
+run absolute-paths "$work/bin/javac" "$work/bin/java"

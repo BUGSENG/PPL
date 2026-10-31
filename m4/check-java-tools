@@ -10,25 +10,28 @@ mkdir "$work"
 trap 'rm -rf "$work"' 0
 trap 'exit 1' 1 2 3 15
 work=$(cd "$work" && pwd)
+# The selected tools may be bare names or explicit paths.  Keep their
+# original search path before installing the logging wrappers below.
 REAL_JAVA=$JAVA REAL_JAVAC=$JAVAC
-export REAL_JAVA REAL_JAVAC
+ppl_original_path=$PATH
+export REAL_JAVA REAL_JAVAC ppl_original_path
 ppl_tool_log=$work/tools.log
 export ppl_tool_log
 mkdir "$work/bin"
 cat >"$work/bin/java" <<'JAVA'
 #!/bin/sh
 printf 'java %s\n' "$*" >>"$ppl_tool_log"
-exec $REAL_JAVA "$@"
+PATH=$ppl_original_path exec $REAL_JAVA "$@"
 JAVA
 cat >"$work/bin/javac" <<'JAVAC'
 #!/bin/sh
 printf 'javac %s\n' "$*" >>"$ppl_tool_log"
-exec $REAL_JAVAC "$@"
+PATH=$ppl_original_path exec $REAL_JAVAC "$@"
 JAVAC
 cat >"$work/bin/compile-fails" <<'FAIL'
 #!/bin/sh
 case $(cat Test.java) in
-  *'enum Relation_Symbol'*) exec $REAL_JAVAC "$@" ;;
+  *'enum Relation_Symbol'*) PATH=$ppl_original_path exec $REAL_JAVAC "$@" ;;
   *) exit 1 ;;
 esac
 FAIL
