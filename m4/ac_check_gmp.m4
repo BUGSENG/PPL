@@ -74,6 +74,7 @@ AC_ARG_WITH(gmp-lib,
 if test -n "$with_gmp"
 then
   gmp_include_options="${gmp_include_flag}$with_gmp/include"
+  gmp_include_options_fallback="-I$with_gmp/include"
   gmp_library_paths="$with_gmp/lib"
   gmp_library_options="-L$gmp_library_paths"
 fi
@@ -81,6 +82,7 @@ fi
 if test -n "$with_gmp_include"
 then
   gmp_include_options="${gmp_include_flag}$with_gmp_include"
+  gmp_include_options_fallback="-I$with_gmp_include"
 fi
 
 if test -n "$with_gmp_lib"
@@ -102,8 +104,34 @@ AC_ARG_WITH(gmp-build,
   else
     gmp_srcdir=`echo @abs_srcdir@ | $gmp_build_dir/config.status --file=-`
     gmp_include_options="${gmp_include_flag}$gmp_build_dir ${gmp_include_flag}$gmp_build_dir/tune ${gmp_include_flag}$gmp_srcdir"
+    gmp_include_options_fallback="-I$gmp_build_dir -I$gmp_build_dir/tune -I$gmp_srcdir"
     gmp_libs="$gmp_build_dir/libgmp.la $gmp_build_dir/libgmpxx.la"
   fi)
+
+# Accepting -isystem does not make it safe for every directory.  Moving a
+# standard C header directory ahead of the C++ wrappers can break their
+# include_next search (for example, with --with-gmp=/usr).  Check the actual
+# selected paths without caching a directory-specific result as compiler
+# support.  Keep the same paths with -I if necessary; the real GMP checks
+# below must still establish version, header/library and C++ compatibility.
+if test x"$ppl_cv_c_cxx_isystem" = xyes \
+   && test -n "$gmp_include_options"
+then
+  AC_MSG_CHECKING([whether the GMP include paths preserve C++ standard headers])
+  ppl_gmp_save_CPPFLAGS="$CPPFLAGS"
+  CPPFLAGS="$CPPFLAGS $gmp_include_options"
+  AC_LANG_PUSH([C++])
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <cstdlib>
+#include <cmath>
+]], [[return std::abs(0);]])],
+    [AC_MSG_RESULT([yes])],
+    [AC_MSG_RESULT([no, using -I])
+     gmp_include_flag="-I"
+     gmp_include_options="$gmp_include_options_fallback"])
+  AC_LANG_POP([C++])
+  CPPFLAGS="$ppl_gmp_save_CPPFLAGS"
+fi
 
 gmp_library_options="$gmp_library_options $gmp_libs"
 

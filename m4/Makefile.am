@@ -62,10 +62,18 @@ lt~obsolete.m4
 
 m4macros += ppl_cxx_runtime.m4
 
-EXTRA_DIST = $(m4macros) $(m4data_DATA) check-java-tools
+EXTRA_DIST = $(m4macros) $(m4data_DATA) check-java-tools check-gmp-include
+
+TESTS = check-gmp-include
+LOG_COMPILER = $(SHELL)
+TESTS_ENVIRONMENT = srcdir="$(srcdir)" \
+  CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
+  CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
+  LIBS="$(LIBS)" GMP_TEST_CPPFLAGS="$(extra_includes)" \
+  GMP_TEST_LIBS="$(extra_libraries)" \
+  GMP_TEST_LIBTOOL="$(abs_top_builddir)/libtool"
 
 if BUILD_JAVA_INTERFACE
-TESTS = check-java-tools
-LOG_COMPILER = $(SHELL)
-TESTS_ENVIRONMENT = srcdir="$(srcdir)" JAVA="$(JAVA)" JAVAC="$(JAVAC)"
+TESTS += check-java-tools
+TESTS_ENVIRONMENT += JAVA="$(JAVA)" JAVAC="$(JAVAC)"
 endif BUILD_JAVA_INTERFACE
