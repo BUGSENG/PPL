@@ -1859,3 +1859,8 @@ TESTS += pplconfigflagsspec1
 check_PROGRAMS += pplconfigflagsspec1
 pplconfigflagsspec1_SOURCES = pplconfigflagsspec1.cc
 pplconfigflagsspec1_LDADD =
+
+TESTS += intervalnativecomplementspec1
+check_PROGRAMS += intervalnativecomplementspec1
+intervalnativecomplementspec1_SOURCES = intervalnativecomplementspec1.cc
+intervalnativecomplementspec1_LDADD = $(float1_LDADD)
