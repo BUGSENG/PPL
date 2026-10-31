@@ -29,20 +29,6 @@ namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  Declares a per-class constant of type <CODE>int</CODE>, called \p name
-  and with value \p value.
-
-  \ingroup PPL_CXX_interface
-  Differently from static constants, \p name needs not (and cannot) be
-  defined (for static constants, the need for a further definition is
-  mandated by Section 9.4.2/4 of the C++ standard).
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-#define const_int_nodef(name, value) \
-  enum anonymous_enum_ ## name { PPL_U(name) = (value) }
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
   Declares a per-class constant of type \p type, called \p name
   and with value \p value.  The value of the constant is accessible
   by means of the syntax <CODE>name()</CODE>.

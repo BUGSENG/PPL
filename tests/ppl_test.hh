@@ -432,7 +432,7 @@ struct Floating_Real_Open_Interval_Info_Policy {
   static constexpr bool cache_empty = true;
   static constexpr bool cache_singleton = true;
   static constexpr bool cache_normalized = false;
-  const_int_nodef(next_bit, 0);
+  static constexpr int next_bit = 0;
   static constexpr bool may_be_empty = true;
   static constexpr bool may_contain_infinity = false;
   static constexpr bool check_empty_result = false;
@@ -445,7 +445,7 @@ struct Floating_Real_Closed_Interval_Info_Policy {
   static constexpr bool cache_empty = false;
   static constexpr bool cache_singleton = true;
   static constexpr bool cache_normalized = false;
-  const_int_nodef(next_bit, 0);
+  static constexpr int next_bit = 0;
   static constexpr bool may_be_empty = false;
   static constexpr bool may_contain_infinity = false;
   static constexpr bool check_empty_result = false;
@@ -465,7 +465,7 @@ struct Rational_Real_Open_Interval_Info_Policy {
   static constexpr bool cache_empty = true;
   static constexpr bool cache_singleton = true;
   static constexpr bool cache_normalized = false;
-  const_int_nodef(next_bit, 0);
+  static constexpr int next_bit = 0;
   static constexpr bool may_be_empty = true;
   static constexpr bool may_contain_infinity = false;
   static constexpr bool check_empty_result = false;

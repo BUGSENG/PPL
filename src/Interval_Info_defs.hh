@@ -195,15 +195,20 @@ public:
   static constexpr bool store_open = Policy::store_open;
   static constexpr bool cache_empty = Policy::cache_empty;
   static constexpr bool cache_singleton = Policy::cache_singleton;
-  const_int_nodef(lower_special_bit, Policy::next_bit);
-  const_int_nodef(lower_open_bit, lower_special_bit + (store_special ? 1 : 0));
-  const_int_nodef(upper_special_bit, lower_open_bit + (store_open ? 1 : 0));
-  const_int_nodef(upper_open_bit, upper_special_bit + (store_special ? 1 : 0));
-  const_int_nodef(cardinality_is_bit, upper_open_bit + (store_open ? 1 : 0));
-  const_int_nodef(cardinality_0_bit, cardinality_is_bit
-                  + ((cache_empty || cache_singleton) ? 1 : 0));
-  const_int_nodef(cardinality_1_bit, cardinality_0_bit + (cache_empty ? 1 : 0));
-  const_int_nodef(next_bit, cardinality_1_bit + (cache_singleton ? 1 : 0));
+  static constexpr int lower_special_bit = Policy::next_bit;
+  static constexpr int lower_open_bit
+    = lower_special_bit + (store_special ? 1 : 0);
+  static constexpr int upper_special_bit
+    = lower_open_bit + (store_open ? 1 : 0);
+  static constexpr int upper_open_bit
+    = upper_special_bit + (store_special ? 1 : 0);
+  static constexpr int cardinality_is_bit
+    = upper_open_bit + (store_open ? 1 : 0);
+  static constexpr int cardinality_0_bit
+    = cardinality_is_bit + ((cache_empty || cache_singleton) ? 1 : 0);
+  static constexpr int cardinality_1_bit
+    = cardinality_0_bit + (cache_empty ? 1 : 0);
+  static constexpr int next_bit = cardinality_1_bit + (cache_singleton ? 1 : 0);
 
   /*! @satisfies PPL-SPEC-000665 Initializes the complete metadata word to zero. */
   Interval_Info_Bitset() {

@@ -28,10 +28,10 @@ namespace {
 struct Unsigned_Integer_Closed_Interval_Info_Policy {
   static constexpr bool store_special = true;
   static constexpr bool store_open = false;
-  static constexpr bool cache_empty = true;
-  static constexpr bool cache_singleton = true;
+  [[maybe_unused]] static constexpr bool cache_empty = true;
+  [[maybe_unused]] static constexpr bool cache_singleton = true;
   [[maybe_unused]] static constexpr bool cache_normalized = false;
-  const_int_nodef(next_bit, 0);
+  static constexpr int next_bit = 0;
   static constexpr bool may_be_empty = true;
   static constexpr bool may_contain_infinity = false;
   [[maybe_unused]] static constexpr bool check_empty_result = false;
