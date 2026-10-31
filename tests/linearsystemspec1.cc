@@ -1123,6 +1123,77 @@ swapping_vector_range_erase_returns_valid_iterator() {
   return true;
 }
 
+
+template <typename Row>
+bool
+copied_pending_sequences() {
+  using System = Linear_System<Row>;
+  for (Representation target_r : {DENSE, SPARSE}) {
+    for (Representation source_r : {DENSE, SPARSE}) {
+      for (Topology topology : topologies<Row>()) {
+        for (dimension_type boundary = 0; boundary <= 3; ++boundary) {
+          for (dimension_type count : {0U, 1U, 33U}) {
+            Labels suffix;
+            for (dimension_type i = 0; i < count; ++i) {
+              suffix.push_back(i % 8);
+            }
+            for (dimension_type source_boundary : {dimension_type(0), count}) {
+              for (bool certified : {false, true}) {
+                System target = system_from<Row>({2, 2, 2}, boundary,
+                                                  target_r, topology);
+                target.set_sorted(certified);
+                const System source = system_from<Row>(suffix, source_boundary,
+                                                        source_r, topology);
+                std::ostringstream before, after;
+                source.ascii_dump(before);
+                target.insert_pending(source);
+                source.ascii_dump(after);
+                Labels expected = {2, 2, 2};
+                expected.insert(expected.end(), suffix.begin(), suffix.end());
+                if (!matches(target, expected, boundary, topology, target_r) ||
+                    target.is_sorted() != certified ||
+                    before.str() != after.str() ||
+                    !matches(source, suffix, source_boundary, topology, source_r)) {
+                  return false;
+                }
+              }
+            }
+          }
+        }
+        // The captured prefix must survive repeated vector relocations.
+        Labels input;
+        for (unsigned i = 0; i < 65; ++i) {
+          input.push_back(i % 8);
+        }
+        System self = system_from<Row>(input, 3, target_r, topology);
+        self.insert_pending(self);
+        Labels doubled = input;
+        doubled.insert(doubled.end(), input.begin(), input.end());
+        if (!matches(self, doubled, 3, topology, target_r) || self.is_sorted()) {
+          return false;
+        }
+        System empty(topology, dimension_type(2), target_r);
+        empty.insert_pending(empty);
+        if (!matches(empty, {}, 0, topology, target_r) || !empty.is_sorted()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! Checks entry-sequence copying across storage layouts and self-relocation.
+    @verifies PPL-SPEC-000411 Checks every target pending boundary, source
+    preservation, empty input and self-copy of a multi-allocation prefix.
+*/
+bool
+pending_copy_preserves_entry_sequences_and_metadata() {
+  return copied_pending_sequences<Constraint>() &&
+         copied_pending_sequences<Generator>() &&
+         copied_pending_sequences<Grid_Generator>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1138,4 +1209,5 @@ DO_TEST(sorting_pending_cleanup_and_merging);
 DO_TEST(equality_ascii_metadata_and_clear);
 DO_TEST(allocation_failure_and_memory_accounting);
 DO_TEST(ascii_reload_validates_common_metadata);
+DO_TEST(pending_copy_preserves_entry_sequences_and_metadata);
 END_MAIN

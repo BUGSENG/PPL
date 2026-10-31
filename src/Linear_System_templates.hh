@@ -292,11 +292,19 @@ Linear_System<Row>::insert_pending(Row& r, Recycle_Input) {
   PPL_ASSERT(OK());
 }
 
+/*! Copies the entry row sequence without changing its source or processed prefix.
+    @satisfies PPL-SPEC-000411
+*/
 template <typename Row>
 void
 Linear_System<Row>::insert_pending(const Linear_System& r) {
-  Linear_System tmp(r, representation(), With_Pending());
-  insert_pending(tmp, Recycle_Input());
+  PPL_ASSERT(space_dimension() == r.space_dimension());
+  const dimension_type original_rows = r.num_rows();
+  for (dimension_type i = 0; i < original_rows; ++i) {
+    Row copy(r.rows[i], space_dimension(), representation());
+    insert_pending(copy, Recycle_Input());
+  }
+  PPL_ASSERT(OK());
 }
 
 template <typename Row>
