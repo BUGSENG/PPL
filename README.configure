@@ -616,6 +616,42 @@ without requiring either external library.  To omit it, use
 
   --disable-ppl_pips
 
+Exact semantic checking for `ppl_pips' is optional and disabled by default.
+Enable it with `--with-isl', or `--with-isl=/path/to/isl' for a nonstandard
+installation.  Configure uses `pkg-config isl' when available and checks
+the required exact-integer API.  ISL_CPPFLAGS and ISL_LIBS can override the
+include and linker flags.  `--without-isl' skips detection and leaves all
+ordinary solving available without ISL; requesting an unusable ISL
+installation or combining `--with-isl' with `--disable-ppl_pips' is an error.
+Only the solver program and its verifier tests acquire the ISL dependency;
+libppl does not.
+
+With this support, `ppl_pips --check=answer.ll problem.pip' reads a native
+PipLib symbolic reference answer.  It proves that the reference and PPL
+give the exact lexicographic minimum, with identical feasibility, for every
+nonnegative integer parameter assignment in the full input context.
+It also independently checks feasibility and optimality using ISL.
+Different tree shapes, redundant guards, and names of artificial
+parameters do not affect the comparison.  Input variable and parameter
+orders determine the reference-vector order.  Printed PPL trees and
+another input problem are not reference-answer formats.
+
+Checking initially supports ordinary integer PIP problems.  It rejects
+designated big parameters and `--iterations' values other than one.
+Combining checking with `--help' or `--version' is also rejected, so a
+checking command cannot report success without performing verification.
+The reference parser limits comment and decision nesting to 256; excessive
+PPL tree depth is reported as an inconclusive check.  Malformed references
+remain errors even when the input context is empty.  A valid check over
+an empty context is explicitly reported as vacuous.
+
+Checking status 0 means exact verification completed, 1 means a semantic
+failure was proved, 2 means invalid input/reference/options or unsupported
+checking, and 3 means checking was inconclusive or failed internally.
+The CPU timeout handler returns 124.  Missing verifier support never
+silently falls back to sampling or text comparison.  Checked solution
+output, including appending to `-o', starts only after verification succeeds.
+
 An optional developer comparison program, `polylib_lcdd', uses GMP
 PolyLib for the same closed rational polyhedron conversions.  It is
 disabled by default and is not installed.  To build it and run its

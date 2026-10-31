@@ -1129,6 +1129,70 @@ esac
 build_ppl_pips=$enableval
 AM_CONDITIONAL(BUILD_PPL_PIPS, test x"$build_ppl_pips" = xyes)
 
+# Exact PIP checking is optional and does not change libppl's dependencies.
+AC_ARG_VAR([ISL_CPPFLAGS], [preprocessor flags for optional ppl_pips semantic checking])
+AC_ARG_VAR([ISL_LIBS], [linker flags for optional ppl_pips semantic checking])
+AC_ARG_WITH([isl],
+  AS_HELP_STRING([--with-isl@<:@=PREFIX@:>@],
+                 [enable exact ppl_pips checking with ISL (default=no)]),
+  [], [with_isl=no])
+ppl_pips_isl=no
+AS_IF([test x"$with_isl" != xno], [
+  AS_IF([test x"$build_ppl_pips" != xyes],
+    [AC_MSG_ERROR([--with-isl requires the ppl_pips demo; remove --disable-ppl_pips])])
+  AS_IF([test -z "$with_isl"],
+    [AC_MSG_ERROR([--with-isl needs yes, no, or an installation prefix])])
+  AS_IF([test x"$with_isl" = xyes], [
+    AS_IF([test x"$PKG_CONFIG" != xno && "$PKG_CONFIG" --exists isl], [
+      AS_IF([test -z "$ISL_CPPFLAGS"],
+        [ISL_CPPFLAGS=`"$PKG_CONFIG" --cflags isl`])
+      AS_IF([test -z "$ISL_LIBS"],
+        [ISL_LIBS=`"$PKG_CONFIG" --libs isl`])
+    ])
+  ], [
+    AS_IF([test -z "$ISL_CPPFLAGS"], [
+      AS_IF([test ! -r "$with_isl/include/isl/ctx.h"],
+        [AC_MSG_ERROR([the requested ISL prefix has no include/isl/ctx.h])])
+      ISL_CPPFLAGS="-I$with_isl/include"
+    ])
+    AS_IF([test -z "$ISL_LIBS"],
+      [ISL_LIBS="-L$with_isl/lib -lisl"])
+  ])
+  AS_IF([test -z "$ISL_LIBS"], [ISL_LIBS=-lisl])
+  isl_save_CPPFLAGS=$CPPFLAGS
+  isl_save_LIBS=$LIBS
+  CPPFLAGS="$CPPFLAGS $extra_includes $ISL_CPPFLAGS"
+  LIBS="$ISL_LIBS $extra_libraries $LIBS"
+  AC_LANG_PUSH([C++])
+  AC_MSG_CHECKING([whether ISL supports exact PIP checking])
+  AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#include <isl/ctx.h>
+#include <isl/options.h>
+#include <isl/set.h>
+]], [[
+  isl_ctx* context = isl_ctx_alloc();
+  isl_options_set_on_error(context, ISL_ON_ERROR_CONTINUE);
+  isl_ctx_set_max_operations(context, 0);
+  isl_set* input = isl_set_read_from_str(context,
+    "[p] -> { [x] : p >= 0 and x >= p }");
+  isl_set* optimum = isl_set_lexmin(input);
+  isl_bool equal = isl_set_is_equal(optimum, optimum);
+  isl_set_free(optimum);
+  isl_ctx_free(context);
+  return equal != isl_bool_true;
+]])], [ppl_pips_isl=yes], [ppl_pips_isl=no])
+  AC_MSG_RESULT([$ppl_pips_isl])
+  AC_LANG_POP([C++])
+  CPPFLAGS=$isl_save_CPPFLAGS
+  LIBS=$isl_save_LIBS
+  AS_IF([test x"$ppl_pips_isl" != xyes],
+    [AC_MSG_ERROR([ISL was requested but its headers, library or exact PIP API are unusable; set ISL_CPPFLAGS and ISL_LIBS, or use --without-isl])])
+])
+AC_SUBST([ISL_CPPFLAGS])
+AC_SUBST([ISL_LIBS])
+AC_SUBST([ppl_pips_isl])
+AM_CONDITIONAL([HAVE_PPL_PIPS_ISL], [test x"$ppl_pips_isl" = xyes])
+
 enableval=yes
 AC_MSG_CHECKING([whether to build the PPL documentation])
 AC_ARG_ENABLE(documentation,

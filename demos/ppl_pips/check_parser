@@ -167,15 +167,9 @@ for text in \
   printf '%s\n' "$text" >"$workdir/bad input"
   invalid -p "$workdir/bad input"
 done
-# These options never had an implementation; they must not claim success.
-invalid -c "$workdir/no reference"
+# Semantic-check availability and reference errors have their own tests.
 if "$PPL_PIPS" --help >"$workdir/help" 2>&1 \
     && ! grep 'does not support long options' "$workdir/help" >/dev/null; then
-  invalid --check="$workdir/no reference"
   invalid --unknown-option
-fi
-if grep -e '--check' "$workdir/help" >/dev/null 2>&1; then
-  echo 'Help still advertises the unsupported --check option.' >&2
-  exit 1
 fi
 echo 'PIP contexts, malformed inputs and unsupported options passed.'

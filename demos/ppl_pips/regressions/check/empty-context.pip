@@ -1,0 +1,6 @@
+# p=-1 contradicts implicit parameter nonnegativity.
+1 3
+0 1 1
+-1
+1 4
+1 1 -1 0

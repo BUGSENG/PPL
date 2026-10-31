@@ -42,16 +42,43 @@ AM_CPPFLAGS = \
 
 bin_PROGRAMS = ppl_pips
 ppl_pips_SOURCES = ppl_pips.cc
+ppl_pips_CPPFLAGS = $(AM_CPPFLAGS)
 ppl_pips_LDADD = \
 $(top_builddir)/src/libppl.la \
-$(top_builddir)/utils/libppl_utils.a \
-@extra_libraries@
+$(top_builddir)/utils/libppl_utils.a
 
-TESTS = check_parser check_cpu
+if HAVE_PPL_PIPS_ISL
+
+ppl_pips_SOURCES += \
+ppl_pips_check.hh \
+ppl_pips_check.cc \
+ppl_pips_reference.cc
+ppl_pips_CPPFLAGS += $(ISL_CPPFLAGS) -DPPL_PIPS_HAVE_ISL
+ppl_pips_LDADD += $(ISL_LIBS)
+
+check_PROGRAMS = check_verifier_limits
+check_verifier_limits_SOURCES = \
+check_verifier_limits.cc \
+ppl_pips_check.hh \
+ppl_pips_check.cc \
+ppl_pips_reference.cc
+check_verifier_limits_CPPFLAGS = $(ppl_pips_CPPFLAGS)
+check_verifier_limits_LDADD = $(ppl_pips_LDADD)
+
+endif HAVE_PPL_PIPS_ISL
+
+ppl_pips_LDADD += @extra_libraries@
+
+TESTS = check_parser check_cpu check_semantics
+
+if HAVE_PPL_PIPS_ISL
+TESTS += check_verifier_limits
+endif HAVE_PPL_PIPS_ISL
 
 TESTS_ENVIRONMENT = \
 PPL_PIPS="$(abs_builddir)/ppl_pips$(EXEEXT)" \
 PPL_PIPS_SRCDIR="$(abs_srcdir)" \
+PPL_PIPS_ISL="@ppl_pips_isl@" \
 PPL_PIPS_TEXT_MD5SUM="$(TEXT_MD5SUM)" \
 PPL_PIPS_CHECKER="$(CHECKER)" \
 CONFIG_SHELL="$(SHELL)"
@@ -69,11 +96,41 @@ piplib_pips: piplib_pips.o
 EXTRA_DIST = \
 check_parser \
 check_cpu \
+check_semantics \
 check_examples \
 check_examples_harness \
 regressions/context.pip \
 regressions/context.dat \
 regressions/context.expected \
+regressions/check/big.pip \
+regressions/check/bottom.ll \
+regressions/check/bounded.ll \
+regressions/check/bounded.pip \
+regressions/check/context.ll \
+regressions/check/context.pip \
+regressions/check/empty-context.pip \
+regressions/check/floor-negative-divisor.ll \
+regressions/check/floor-reordered.ll \
+regressions/check/floor-signed.ll \
+regressions/check/floor.ll \
+regressions/check/floor.pip \
+regressions/check/fractional.ll \
+regressions/check/identity-gap.ll \
+regressions/check/identity-nonminimal.ll \
+regressions/check/identity-split.ll \
+regressions/check/identity.ll \
+regressions/check/identity.dat \
+regressions/check/identity.pip \
+regressions/check/infeasible.pip \
+regressions/check/lex-reversed.ll \
+regressions/check/lex.ll \
+regressions/check/lex.pip \
+regressions/check/max-bounded.ll \
+regressions/check/max-bounded.pip \
+regressions/check/negative.ll \
+regressions/check/void.ll \
+regressions/check/zero-vars.ll \
+regressions/check/zero-vars.pip \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \

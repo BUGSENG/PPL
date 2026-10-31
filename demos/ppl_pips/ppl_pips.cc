@@ -47,6 +47,10 @@ typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 
 #endif
 
+#ifdef PPL_PIPS_HAVE_ISL
+#include "ppl_pips_check.hh"
+#endif
+
 #include "timings.hh"
 #include <gmpxx.h>
 #include <vector>
@@ -107,6 +111,9 @@ typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 #endif
 
 namespace {
+
+const char* check_file_name = nullptr;
+bool checking_requested = false;
 
 PPL::PIP_Problem::Control_Parameter_Value cutting_strategy
   = PPL::PIP_Problem::CUTTING_STRATEGY_FIRST;
@@ -193,6 +200,12 @@ public:
 
   virtual bool read(std::istream& in) = 0;
 
+#ifdef PPL_PIPS_HAVE_ISL
+  const PPL_PIPS_Check::Input& check_input() const {
+    return canonical_input;
+  }
+#endif
+
   //! Output the solution in "if-then-else" format.
   void output_solution_tree(std::ostream& out) {
     const PPL::Variables_Set& params = pip.parameter_space_dimensions();
@@ -218,6 +231,34 @@ public:
                   const Int_Vector& constraint_type,
                   const Int_Vector& ctx_type,
                   const PPL::dimension_type bignum_column) {
+#ifdef PPL_PIPS_HAVE_ISL
+    if (check_file_name) {
+      canonical_input.variables = num_vars;
+      canonical_input.parameters = num_params;
+      canonical_input.big_parameter = bignum_column != PPL::not_a_dimension();
+      const std::size_t width = std::size_t(num_vars) + num_params + 1;
+      canonical_input.rows.reserve(std::size_t(num_constraints) + num_ctx_rows);
+      for (PPL::dimension_type i = 0; i < num_constraints; ++i) {
+        PPL_PIPS_Check::Row row;
+        row.equality = constraint_type[i] == 0;
+        row.coefficients.reserve(width);
+        for (std::size_t j = 0; j < width; ++j) {
+          row.coefficients.push_back(check_coefficient(constraints[std::size_t(i)*width + j]));
+        }
+        canonical_input.rows.push_back(std::move(row));
+      }
+      for (PPL::dimension_type i = 0; i < num_ctx_rows; ++i) {
+        PPL_PIPS_Check::Row row;
+        row.equality = ctx_type[i] == 0;
+        row.coefficients.resize(width);
+        for (PPL::dimension_type j = 0; j <= num_params; ++j) {
+          row.coefficients[num_vars + j]
+            = check_coefficient(context[std::size_t(i)*(num_params + 1) + j]);
+        }
+        canonical_input.rows.push_back(std::move(row));
+      }
+    }
+#endif
     pip.add_space_dimensions_and_embed(num_vars, num_params);
     for (PPL::dimension_type k = 0, i = 0; i < num_constraints; ++i) {
       PPL::Linear_Expression expr;
@@ -252,6 +293,17 @@ public:
   }
 
 protected:
+#ifdef PPL_PIPS_HAVE_ISL
+  static mpz_class check_coefficient(const PPL::Coefficient& coefficient) {
+    // This also supports PPL builds with bounded coefficient types.
+    std::ostringstream text;
+    text << coefficient;
+    return mpz_class(text.str(), 10);
+  }
+
+  PPL_PIPS_Check::Input canonical_input;
+#endif
+
   // Reject negative dimensions before extraction into an unsigned type.
   static bool read_dimension(std::istream& in, PPL::dimension_type& value) {
     in >> std::ws;
@@ -560,6 +612,7 @@ protected:
 
 #ifdef PPL_HAVE_GETOPT_H
 struct option long_options[] = {
+  {"check",          required_argument, nullptr, 'c'},
   {"max-cpu",        required_argument, nullptr, 'C'},
   {"max-memory",     required_argument, nullptr, 'R'},
   {"help",           no_argument,       nullptr, 'h'},
@@ -587,6 +640,9 @@ static const char* const usage_string
 "and displays the lexicographic minimum in terms of the values of the\n"
 "parameters.\n\n"
 "Options:\n"
+#ifdef PPL_PIPS_HAVE_ISL
+"  -cPATH, --check=PATH    verify the solution against a PipLib .ll reference\n"
+#endif
 #ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
 "  -CSECS, --max-cpu=SECS  limits CPU time to SECS seconds (0 adds no limit)\n"
 #endif
@@ -616,12 +672,13 @@ static const char* const usage_string
 "Report bugs to <ppl-devel@cs.unipr.it>.\n";
 
 #if defined(USE_PPL)
-#define OPTION_LETTERS "C:R:ho:Pptvi:VfdaFM"
+#define OPTION_LETTERS "c:C:R:ho:Pptvi:VfdaFM"
 #else
-#define OPTION_LETTERS "C:R:ho:Pptvi:fdaFM"
+#define OPTION_LETTERS "c:C:R:ho:Pptvi:fdaFM"
 #endif
 
 const char* program_name = nullptr;
+int failure_status = 1;
 
 unsigned long max_bytes_of_virtual_memory = 0;
 #ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
@@ -643,7 +700,7 @@ fatal(const char* format, ...) {
   vfprintf(stderr, format, ap);
   fprintf(stderr, "\n");
   va_end(ap);
-  exit(1);
+  exit(failure_status);
 }
 
 const char* input_file_name = nullptr;
@@ -790,6 +847,71 @@ limit_virtual_memory(const unsigned long) {
 
 #endif // !PPL_HAVE_DECL_RLIMIT_AS
 
+// Select the checking-mode error status before getopt can reject an option.
+// Respect option arguments and `--', so an output filename cannot enable
+// checking. getopt remains responsible for validating the actual options.
+static bool
+has_check_option(const int argc, char* const argv[]) {
+  for (int i = 1; i < argc; ++i) {
+    const char* arg = argv[i];
+    if (strcmp(arg, "--") == 0) {
+      break;
+    }
+    if (arg[0] != '-' || arg[1] == '\0') {
+      continue;
+    }
+    if (arg[1] == '-') {
+#ifdef PPL_HAVE_GETOPT_H
+      const char* name = arg + 2;
+      const char* equals = strchr(name, '=');
+      const std::size_t length = equals ? std::size_t(equals - name) : strlen(name);
+      const option* match = nullptr;
+      bool ambiguous = false;
+      for (const option* opt = long_options; opt->name; ++opt) {
+        if (strncmp(opt->name, name, length) != 0) {
+          continue;
+        }
+        if (strlen(opt->name) == length) {
+          match = opt;
+          ambiguous = false;
+          break;
+        }
+        if (match) {
+          ambiguous = true;
+        }
+        match = opt;
+      }
+      if (match && !ambiguous) {
+        if (match->val == 'c') {
+          return true;
+        }
+        if (match->has_arg == required_argument && !equals) {
+          ++i;
+        }
+      }
+#else
+      if (strcmp(arg, "--check") == 0 || strncmp(arg, "--check=", 8) == 0) {
+        return true;
+      }
+#endif
+      continue;
+    }
+    for (const char* p = arg + 1; *p; ++p) {
+      const char* spec = strchr(OPTION_LETTERS, *p);
+      if (*p == 'c') {
+        return true;
+      }
+      if (spec && spec[1] == ':') {
+        if (p[1] == '\0') {
+          ++i;
+        }
+        break;
+      }
+    }
+  }
+  return false;
+}
+
 static void
 process_options(const int argc, char* const argv[]) {
   while (true) {
@@ -811,11 +933,18 @@ process_options(const int argc, char* const argv[]) {
 
     case '?':
       fprintf(stderr, usage_string, argv[0]);
-      exit(1);
+      exit(failure_status);
 
     case 'h':
+      if (checking_requested) {
+        fatal("--check cannot be combined with --help");
+      }
       fprintf(stdout, usage_string, argv[0]);
       exit(0);
+
+    case 'c':
+      check_file_name = optarg;
+      break;
 
     case 'C':
 #ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
@@ -882,6 +1011,9 @@ process_options(const int argc, char* const argv[]) {
 #if defined(USE_PPL)
 
     case 'V':
+      if (checking_requested) {
+        fatal("--check cannot be combined with --version");
+      }
       fprintf(stdout, "%s\n", PPL_VERSION);
       exit(0);
 
@@ -945,6 +1077,8 @@ maybe_print_clock() {
 int
 main(int argc, char* argv[]) try {
   program_name = argv[0];
+  checking_requested = has_check_option(argc, argv);
+  failure_status = checking_requested ? 2 : 1;
 
 #if defined(USE_PPL)
   if (strcmp(PPL_VERSION, PPL::version()) != 0) {
@@ -961,6 +1095,19 @@ main(int argc, char* argv[]) try {
   // Process command line options.
   process_options(argc, argv);
 
+  if (check_file_name) {
+#ifndef PPL_PIPS_HAVE_ISL
+    fatal("semantic checking is unavailable; configure with --with-isl");
+#else
+    if (*check_file_name == '\0') {
+      fatal("a reference file must follow `--check'");
+    }
+    if (loop_iterations != 1) {
+      fatal("--check requires --iterations=1");
+    }
+#endif
+  }
+
 #ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
   if (max_seconds_of_cpu_time > 0) {
     limit_cpu_time(max_seconds_of_cpu_time);
@@ -972,7 +1119,9 @@ main(int argc, char* argv[]) try {
   }
   // Set up the input and output streams.
   set_input(input_file_name);
-  set_output(output_file_name);
+  if (!check_file_name) {
+    set_output(output_file_name);
+  }
 
 //  POLYHEDRON_TYPE ph;
 //  Representation rep = read_polyhedron(input(), ph);
@@ -986,10 +1135,46 @@ main(int argc, char* argv[]) try {
   if (!parser->read(*input_stream_p)) {
     fatal("invalid or incomplete input in `%s'", input_file_name);
   }
-  maybe_start_clock();
-
   const PPL::PIP_Problem& pip = parser->problem();
 
+#ifdef PPL_PIPS_HAVE_ISL
+  if (check_file_name) {
+    if (parser->check_input().big_parameter) {
+      fatal("--check does not support designated big parameters");
+    }
+    std::ifstream expected(check_file_name);
+    if (!expected) {
+      fatal("cannot open reference file `%s'", check_file_name);
+    }
+    const PPL_PIPS_Check::Reference reference
+      = PPL_PIPS_Check::parse_reference(expected, parser->check_input().variables,
+                                       parser->check_input().parameters);
+    failure_status = 3;
+    maybe_start_clock();
+    pip.solve();
+    const PPL_PIPS_Check::Result result
+      = PPL_PIPS_Check::verify(parser->check_input(), pip, reference);
+    if (!result.diagnostics.empty()) {
+      std::cerr << result.diagnostics;
+      if (result.diagnostics.back() != '\n') {
+        std::cerr << '\n';
+      }
+    }
+    if (result.status != 0) {
+      return result.status;
+    }
+    set_output(output_file_name);
+    parser->output_solution_tree(*output_stream_p);
+    output_stream_p->flush();
+    if (!*output_stream_p) {
+      fatal("cannot write verified solution to `%s'", output_file_name);
+    }
+    maybe_print_clock();
+    return 0;
+  }
+#endif
+
+  maybe_start_clock();
   if (loop_iterations == 1) {
     // Compute the dual simplex on the problem.
     pip.solve();
@@ -1011,7 +1196,17 @@ main(int argc, char* argv[]) try {
 
   return 0;
 }
+#ifdef PPL_PIPS_HAVE_ISL
+catch (const PPL_PIPS_Check::Parse_Error& e) {
+  std::cerr << program_name << ": invalid reference: " << e.what() << '\n';
+  return 2;
+}
+#endif
 catch (const std::bad_alloc&) {
+  if (checking_requested) {
+    std::cerr << program_name << ": checking failed: out of memory\n";
+    return 3;
+  }
   fatal("out of memory");
   exit(1);
 }
@@ -1020,6 +1215,10 @@ catch (const std::overflow_error& e) {
   exit(1);
 }
 catch (...) {
+  if (checking_requested) {
+    std::cerr << program_name << ": checking failed: unexpected error\n";
+    return 3;
+  }
   fatal("internal error: please submit a bug report to ppl-devel@cs.unipr.it");
   exit(1);
 }
