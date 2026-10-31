@@ -249,6 +249,7 @@ Interval_inlines.hh \
 Interval_templates.hh \
 Box_defs.hh \
 Box_Status_inlines.hh \
+Status_tokens.hh \
 Box_inlines.hh \
 Box_templates.hh \
 Integer_Interval.hh \
@@ -584,7 +585,7 @@ ppl_include_files.hh: $(INCLUDE_FILES) Makefile
 	  ( cd $(top_srcdir)/src ; $(FGREP) "\"$$file\"" $(INCLUDE_FILES) ) | $(GREP) -q "# *include *\"" || echo "#include \"$$file\"" ; \
 	done > $@
 
-EXTRA_DIST = ppl_header.hh ppl-config.cc.in version.hh.in
+EXTRA_DIST = Init_internal.hh ppl_header.hh ppl-config.cc.in version.hh.in
 
 if HAVE_PERL
 

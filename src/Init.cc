@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 #include "Init_defs.hh"
+#include "Init_internal.hh"
 #include "Variable_defs.hh"
 #include "fpu_defs.hh"
 #include "Rounding_Dir_defs.hh"
@@ -83,10 +84,6 @@ PPL::Init::counter_type PPL::Init::count;
 
 PPL_TLS PPL::fpu_rounding_direction_type
 PPL::Thread_Init::old_rounding_direction;
-
-/*! @satisfies PPL-SPEC-000031 */
-extern "C" void
-ppl_set_GMP_memory_allocation_functions(void);
 
 #if PPL_CAN_CONTROL_FPU \
   && defined(PPL_ARM_CAN_CONTROL_FPU) && PPL_ARM_CAN_CONTROL_FPU
@@ -221,11 +218,6 @@ static PPL_TLS Parma_Polyhedra_Library::Thread_Init*
 Parma_Polyhedra_Library_thread_initializer_p;
 
 } // namespace
-
-#if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
-void
-rollback_watchdog_initialization() noexcept;
-#endif // PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION && PPL_HAVE_PTHREAD_SIGMASK
 
 /*!
     @satisfies PPL-SPEC-000032

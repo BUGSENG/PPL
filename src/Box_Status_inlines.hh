@@ -24,6 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include <string>
 
+#include "Status_tokens.hh"
+
 namespace Parma_Polyhedra_Library {
 
 template <typename ITV>
@@ -139,10 +141,7 @@ namespace Implementation {
 
 namespace Boxes {
 
-// These are the keywords that indicate the individual assertions.
-extern const char* empty_up_to_date;
-extern const char* empty;
-extern const char* universe;
+// These characters encode the individual assertions.
 const char yes = '+';
 const char no = '-';
 const char separator = ' ';

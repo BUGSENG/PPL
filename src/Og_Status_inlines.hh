@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_Og_Status_inlines_hh
 #define PPL_Og_Status_inlines_hh 1
 
+#include "Status_tokens.hh"
+
 namespace Parma_Polyhedra_Library {
 
 /*! @satisfies PPL-SPEC-001617 */
@@ -159,10 +161,7 @@ Octagonal_Shape<T>::Status::OK() const {
 namespace Implementation {
 
 namespace Octagonal_Shapes {
-// These are the keywords that indicate the individual assertions.
-extern const char* zero_dim_univ;
-extern const char* empty;
-extern const char* strong_closed;
+// These characters encode the individual assertions.
 const char yes = '+';
 const char no = '-';
 const char separator = ' ';

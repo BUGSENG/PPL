@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
+#include "Status_tokens.hh"
 
 namespace Parma_Polyhedra_Library {
 
@@ -28,10 +29,6 @@ namespace Implementation {
 namespace Boxes {
 
 // These are the keywords that indicate the individual assertions.
-extern const char* empty_up_to_date;
-extern const char* empty;
-extern const char* universe;
-
 const char* empty_up_to_date = "EUP";
 const char* empty = "EM";
 const char* universe = "UN";

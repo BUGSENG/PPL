@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_BDS_Status_inlines_hh
 #define PPL_BDS_Status_inlines_hh 1
 
+#include "Status_tokens.hh"
+
 namespace Parma_Polyhedra_Library {
 
 /*! @satisfies PPL-SPEC-001612 */
@@ -198,11 +200,7 @@ namespace Implementation {
 
 namespace BD_Shapes {
 
-// These are the keywords that indicate the individual assertions.
-extern const char* zero_dim_univ;
-extern const char* empty;
-extern const char* sp_closed;
-extern const char* sp_reduced;
+// These characters encode the individual assertions.
 const char yes = '+';
 const char no = '-';
 const char separator = ' ';

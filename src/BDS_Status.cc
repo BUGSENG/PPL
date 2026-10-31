@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
+#include "Status_tokens.hh"
 
 namespace Parma_Polyhedra_Library {
 
@@ -28,11 +29,6 @@ namespace Implementation {
 namespace BD_Shapes {
 
 // These are the keywords that indicate the individual assertions.
-extern const char* zero_dim_univ;
-extern const char* empty;
-extern const char* sp_closed;
-extern const char* sp_reduced;
-
 const char* zero_dim_univ = "ZE";
 const char* empty = "EM";
 const char* sp_closed = "SPC";

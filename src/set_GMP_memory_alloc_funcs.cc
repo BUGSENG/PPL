@@ -20,10 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
-
-/*! @satisfies PPL-SPEC-000031 Compatibility hook retaining the current GMP allocators. */
-extern "C" void
-ppl_set_GMP_memory_allocation_functions(void);
+#include "Init_internal.hh"
 
 /*!
     @satisfies PPL-SPEC-000031
