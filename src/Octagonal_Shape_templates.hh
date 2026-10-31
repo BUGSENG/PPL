@@ -1217,7 +1217,8 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
           const std::uint32_t difference_high = difference.msp;
           const std::uint32_t difference_low = difference.lsp;
           const std::uint32_t exponent = (difference_high >> 20) & 0x7ff;
-          std::uint64_t high = 0, low = 0;
+          std::uint64_t high = 0;
+          std::uint64_t low = 0;
           if (((difference_high & ~float_ieee754_double::MSP_SGN_MASK) != 0)
               || (difference_low != 0)) {
             // Nonzero grid differences are normal, finite and >=1/4.
@@ -1305,7 +1306,8 @@ Octagonal_Shape<T>::native_interior_certificate() const {
     // Bounds have at most 60 binary value bits, so differences and
     // fourfold bounds fit signed 64 bits even for unsigned coefficients.
     std::vector<std::int64_t> point(size);
-    std::int64_t first = 0, second = 0;
+    std::int64_t first = 0;
+    std::int64_t second = 0;
     for (dimension_type i = 0; i < size; i += 2) {
       assign_r(first, matrix_at(i ^ 1, i), ROUND_NOT_NEEDED);
       assign_r(second, matrix_at(i, i ^ 1), ROUND_NOT_NEEDED);
@@ -1589,7 +1591,9 @@ Octagonal_Shape<T>
     return edge == offset;
   };
   std::vector<bool> seen(size, false);
-  std::vector<dimension_type> next(size, 0), stack, finish;
+  std::vector<dimension_type> next(size, 0);
+  std::vector<dimension_type> stack;
+  std::vector<dimension_type> finish;
   stack.reserve(size);
   finish.reserve(size);
   for (dimension_type start = 0; start < size; ++start) {
@@ -1911,8 +1915,10 @@ Octagonal_Shape<T>::rounded_entry_implied(
     return i != j && (kept(i, j) || (context != nullptr))
       && !is_plus_infinity(get_bound(i, j));
   };
-  std::vector<mpq_class> distance(size), key(size);
-  std::vector<bool> finite(size), settled(size);
+  std::vector<mpq_class> distance(size);
+  std::vector<mpq_class> key(size);
+  std::vector<bool> finite(size);
+  std::vector<bool> settled(size);
   PPL_DIRTY_TEMP(mpq_class, candidate);
   const auto shortest_paths = [&](dimension_type from) {
     std::fill(finite.begin(), finite.end(), false);
@@ -2498,7 +2504,11 @@ Octagonal_Shape<T>::is_bounded() const {
       // shares a strongly connected component with its opposite.
       // Normalization above has already certified nonemptiness.
       struct State {
-        dimension_type number, low, next, parent, stack_entry;
+        dimension_type number;
+        dimension_type low;
+        dimension_type next;
+        dimension_type parent;
+        dimension_type stack_entry;
         bool active;
       };
       // The stack_entry fields provide an independent stack in the same

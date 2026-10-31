@@ -1076,7 +1076,8 @@ bool
 Termination_Helpers::pair_constraints_are_satisfiable
   (const Constraint_System& before, const Constraint_System& after) {
   // The caller has established that the before set is nonempty.
-  Constraint_System::const_iterator first = after.begin(), end = after.end();
+  Constraint_System::const_iterator first = after.begin();
+  Constraint_System::const_iterator end = after.end();
   if (first == end) {
     return true;
   }

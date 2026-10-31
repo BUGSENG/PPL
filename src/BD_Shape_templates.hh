@@ -7246,7 +7246,8 @@ void
 BD_Shape<T>::compute_rounded_redundancy(
   const std::vector<mpq_class>& potential, const std::vector<dimension_type>& component,
   const std::vector<dimension_type>& leaders, Bit_Matrix& redundancy) const {
-  const dimension_type n = space_dimension() + 1, k = leaders.size();
+  const dimension_type n = space_dimension() + 1;
+  const dimension_type k = leaders.size();
   for (dimension_type i = 0; i < n; ++i) {
     for (dimension_type j = 0; j < n; ++j) {
       redundancy[i].set(j);
@@ -7304,8 +7305,8 @@ BD_Shape<T>::compute_rounded_redundancy(
     adjacency[zero_arcs[a].first].push_back(a);
   }
   for (dimension_type a = 0; a < zero_arcs.size(); ++a) {
-    const dimension_type source = zero_arcs[a].first,
-                         target = zero_arcs[a].second;
+    const dimension_type source = zero_arcs[a].first;
+    const dimension_type target = zero_arcs[a].second;
     redundancy[source].set(target);
     std::fill(seen.begin(), seen.end(), false);
     stack.clear();
@@ -7349,9 +7350,12 @@ BD_Shape<T>::compute_rounded_redundancy(
   }
   if (interval_quotient) {
     const dimension_type anchor = component[0];
-    std::vector<mpq_class> lower(k), upper(k);
-    std::vector<bool> have_lower(k, false), have_upper(k, false);
-    std::vector<dimension_type> lower_node(k), upper_node(k);
+    std::vector<mpq_class> lower(k);
+    std::vector<mpq_class> upper(k);
+    std::vector<bool> have_lower(k, false);
+    std::vector<bool> have_upper(k, false);
+    std::vector<dimension_type> lower_node(k);
+    std::vector<dimension_type> upper_node(k);
     for (dimension_type i = 1; i < n; ++i) {
       const dimension_type c = component[i];
       if (c == anchor) {
@@ -7395,11 +7399,17 @@ BD_Shape<T>::compute_rounded_redundancy(
                                   const auto& read_weight) {
     typedef typename std::decay<decltype(working_potential)>::type Potential;
     typedef typename Potential::value_type Exact;
-    std::vector<Exact> direct(k), distance(n);
-    std::vector<bool> direct_finite(k), distance_finite(n), settled(n),
-      redundant(k);
-    std::vector<dimension_type> direct_i(k), direct_j(k);
-    Exact cost, candidate, ceiling;
+    std::vector<Exact> direct(k);
+    std::vector<Exact> distance(n);
+    std::vector<bool> direct_finite(k);
+    std::vector<bool> distance_finite(n);
+    std::vector<bool> settled(n);
+    std::vector<bool> redundant(k);
+    std::vector<dimension_type> direct_i(k);
+    std::vector<dimension_type> direct_j(k);
+    Exact cost;
+    Exact candidate;
+    Exact ceiling;
     for (dimension_type source = 0; source < k; ++source) {
       std::fill(direct_finite.begin(), direct_finite.end(), false);
       dimension_type outgoing = 0;
@@ -7620,7 +7630,8 @@ template <typename T>
 Constraint_System
 BD_Shape<T>::rounded_minimized_constraints() const {
   shortest_path_closure_assign();
-  const dimension_type dim = space_dimension(), n = dim + 1;
+  const dimension_type dim = space_dimension();
+  const dimension_type n = dim + 1;
   Constraint_System cs;
   cs.set_space_dimension(dim);
   BD_Shape<T>& self = const_cast<BD_Shape<T>&>(*this);
@@ -7818,8 +7829,11 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
     }
   }
 
-  std::vector<mpq_class> direct(k), distance(n);
-  std::vector<bool> direct_finite(k), finite(n), settled(n);
+  std::vector<mpq_class> direct(k);
+  std::vector<mpq_class> distance(n);
+  std::vector<bool> direct_finite(k);
+  std::vector<bool> finite(n);
+  std::vector<bool> settled(n);
   for (dimension_type source = 0; source < k; ++source) {
     std::fill(direct_finite.begin(), direct_finite.end(), false);
     // Two selected arcs between the same components cannot both be needed.
