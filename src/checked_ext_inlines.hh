@@ -906,11 +906,11 @@ gcdext_ext(To1& to, To2& s, To3& t, const From1& x, const From2& y,
   }
   else if (is_minf<From1_Policy>(x) || is_pinf<From1_Policy>(x)) {
     s = 0;
-    t = y > 0 ? -1 : 1;
+    t = (y > 0) ? -1 : 1;
     return abs_ext<To1_Policy, From2_Policy>(to, y, dir);
   }
   else if (is_minf<From2_Policy>(y) || is_pinf<From2_Policy>(y)) {
-    s = x > 0 ? -1 : 1;
+    s = (x > 0) ? -1 : 1;
     t = 0;
     return abs_ext<To1_Policy, From1_Policy>(to, x, dir);
   }

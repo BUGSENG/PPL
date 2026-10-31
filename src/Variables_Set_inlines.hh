@@ -60,7 +60,7 @@ Variables_Set::external_memory_in_bytes() const {
   // require to store the color (we assume an enum) and three pointers
   // to the parent, left and right child, respectively.
   enum color { red, black };
-  return size() * (sizeof(color) + 3*sizeof(void*) + sizeof(dimension_type));
+  return size() * (sizeof(color) + (3*sizeof(void*)) + sizeof(dimension_type));
 }
 
 inline memory_size_type

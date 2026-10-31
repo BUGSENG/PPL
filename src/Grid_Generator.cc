@@ -236,7 +236,7 @@ PPL::Grid_Generator::ascii_load(std::istream& s) {
   if (str == "L") {
     set_is_line();
   }
-  else if (str == "P" || str == "Q") {
+  else if ((str == "P") || (str == "Q")) {
     if ((str == "P") != is_point()) {
       return false;
     }
@@ -298,7 +298,7 @@ PPL::Grid_Generator::is_equivalent_to(const Grid_Generator& y) const {
   Grid_Generator tmp_x = *this;
   Grid_Generator tmp_y = y;
   const Variable last_var(x_space_dim);
-  if (x_type == POINT || x_type == LINE) {
+  if ((x_type == POINT) || (x_type == LINE)) {
     tmp_x.expr.set(last_var, Coefficient_zero());
     tmp_y.expr.set(last_var, Coefficient_zero());
   }
@@ -311,7 +311,7 @@ PPL::Grid_Generator::is_equivalent_to(const Grid_Generator& y) const {
 
 bool
 PPL::Grid_Generator::is_equal_to(const Grid_Generator& y) const {
-  return expr.is_equal_to(y.expr) && kind_ == y.kind_;
+  return expr.is_equal_to(y.expr) && (kind_ == y.kind_);
 }
 
 bool

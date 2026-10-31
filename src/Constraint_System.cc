@@ -55,8 +55,8 @@ adjust_topology_and_space_dimension(const Topology new_topology,
                                     const dimension_type new_space_dim) {
   PPL_ASSERT(space_dimension() <= new_space_dim);
 
-  if (sys.topology() == NOT_NECESSARILY_CLOSED
-      && new_topology == NECESSARILY_CLOSED) {
+  if ((sys.topology() == NOT_NECESSARILY_CLOSED)
+      && (new_topology == NECESSARILY_CLOSED)) {
     // A NOT_NECESSARILY_CLOSED constraint system
     // can be converted to a NECESSARILY_CLOSED one
     // only if it does not contain strict inequalities.
@@ -120,7 +120,7 @@ PPL::Constraint_System::has_strict_inequalities() const {
     // also, equalities have the epsilon coefficient equal to zero.
     // NOTE: the constraint eps_leq_one should not be considered
     //       a strict inequality.
-    if (c.epsilon_coefficient() < 0 && !c.is_tautological()) {
+    if ((c.epsilon_coefficient() < 0) && !c.is_tautological()) {
       return true;
     }
   }
@@ -185,7 +185,7 @@ PPL::Constraint_System::num_inequalities() const {
   // that inequalities are at the bottom of the system.
   if (sys.is_sorted()) {
     for (dimension_type i = sys.num_rows();
-         i > 0 && cs[--i].is_inequality(); ) {
+         (i > 0) && cs[--i].is_inequality(); ) {
       ++n;
     }
   }
@@ -210,7 +210,7 @@ PPL::Constraint_System::num_equalities() const {
 void
 PPL::Constraint_System_const_iterator::skip_forward() {
   const Linear_System<Constraint>::const_iterator csp_end = csp->end();
-  while (i != csp_end && (*this)->is_tautological()) {
+  while ((i != csp_end) && (*this)->is_tautological()) {
     ++i;
   }
 }
@@ -332,8 +332,8 @@ PPL::Constraint_System
   Coefficient_traits::const_reference expr_v = expr.coefficient(v);
 
   const dimension_type n_rows = sys.num_rows();
-  const bool not_invertible = (v.space_dimension() > expr.space_dimension()
-                               || expr_v == 0);
+  const bool not_invertible = ((v.space_dimension() > expr.space_dimension())
+                               || (expr_v == 0));
 
   for (dimension_type i = n_rows; i-- > 0; ) {
     Constraint& row = sys.rows[i];

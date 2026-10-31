@@ -99,8 +99,8 @@ CO_Tree::max_size() {
       = C_Integer<std::size_t>::max/sizeof(dimension_type);
     constexpr std::size_t data_elements
       = C_Integer<std::size_t>::max/sizeof(data_type);
-    constexpr std::size_t index_capacity = index_elements < 2 ? 0 : index_elements-2;
-    constexpr std::size_t data_capacity = data_elements == 0 ? 0 : data_elements-1;
+    constexpr std::size_t index_capacity = (index_elements < 2) ? 0 : (index_elements-2);
+    constexpr std::size_t data_capacity = (data_elements == 0) ? 0 : (data_elements-1);
     dimension_type bound = C_Integer<dimension_type>::max/100;
     // Compare before converting: a wider allocation bound may exceed
     // dimension_type's range and therefore must not be narrowed first.
@@ -112,13 +112,13 @@ CO_Tree::max_size() {
     }
     dimension_type capacity = 0;
     while (bound != 0) {
-      capacity = 2*capacity+1;
+      capacity = (2*capacity)+1;
       bound = (bound-1)/2;
     }
     // A three-slot tree is the existing density exception.
-    return capacity < 3 ? static_cast<dimension_type>(0)
-      : capacity == 3 ? static_cast<dimension_type>(3)
-        : (max_density_percent*capacity)/100;
+    return (capacity < 3) ? static_cast<dimension_type>(0)
+      : (capacity == 3) ? static_cast<dimension_type>(3)
+        : ((max_density_percent*capacity)/100);
   }() };
   return limit;
 }
@@ -339,7 +339,7 @@ CO_Tree::is_less_than_ratio(const dimension_type numer,
   // If these are true, no overflows are possible.
   PPL_ASSERT(denom <= unused_index/100);
   PPL_ASSERT(numer <= unused_index/100);
-  return 100*numer < ratio*denom;
+  return (100*numer) < (ratio*denom);
 }
 
 inline bool
@@ -350,7 +350,7 @@ CO_Tree::is_greater_than_ratio(const dimension_type numer,
   // If these are true, no overflows are possible.
   PPL_ASSERT(denom <= unused_index/100);
   PPL_ASSERT(numer <= unused_index/100);
-  return 100*numer > ratio*denom;
+  return (100*numer) > (ratio*denom);
 }
 
 inline void
@@ -386,8 +386,8 @@ CO_Tree::const_iterator::const_iterator()
 
 inline
 CO_Tree::const_iterator::const_iterator(const CO_Tree& source_tree)
-  : current_index(source_tree.indexes ? source_tree.indexes + 1 : nullptr),
-    current_data(source_tree.data ? source_tree.data + 1 : nullptr) {
+  : current_index(source_tree.indexes ? (source_tree.indexes + 1) : nullptr),
+    current_data(source_tree.data ? (source_tree.data + 1) : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
   tree = &source_tree;
 #endif
@@ -403,8 +403,8 @@ CO_Tree::const_iterator::const_iterator(const CO_Tree& source_tree)
 inline
 CO_Tree::const_iterator::const_iterator(const CO_Tree& source_tree,
                                         const dimension_type i)
-  : current_index(source_tree.indexes ? source_tree.indexes + i : nullptr),
-    current_data(source_tree.data ? source_tree.data + i : nullptr) {
+  : current_index(source_tree.indexes ? (source_tree.indexes + i) : nullptr),
+    current_data(source_tree.data ? (source_tree.data + i) : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
   tree = &source_tree;
 #endif
@@ -552,8 +552,8 @@ CO_Tree::iterator::iterator()
 
 inline
 CO_Tree::iterator::iterator(CO_Tree& source_tree)
-  : current_index(source_tree.indexes ? source_tree.indexes + 1 : nullptr),
-    current_data(source_tree.data ? source_tree.data + 1 : nullptr) {
+  : current_index(source_tree.indexes ? (source_tree.indexes + 1) : nullptr),
+    current_data(source_tree.data ? (source_tree.data + 1) : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
   tree = &source_tree;
 #endif
@@ -568,8 +568,8 @@ CO_Tree::iterator::iterator(CO_Tree& source_tree)
 
 inline
 CO_Tree::iterator::iterator(CO_Tree& source_tree, const dimension_type i)
-  : current_index(source_tree.indexes ? source_tree.indexes + i : nullptr),
-    current_data(source_tree.data ? source_tree.data + i : nullptr) {
+  : current_index(source_tree.indexes ? (source_tree.indexes + i) : nullptr),
+    current_data(source_tree.data ? (source_tree.data + i) : nullptr) {
 #if PPL_CO_TREE_EXTRA_DEBUG
   tree = &source_tree;
 #endif
@@ -789,7 +789,7 @@ CO_Tree::tree_iterator::operator!=(const tree_iterator& itr) const {
 /*! @satisfies PPL-SPEC-001629 */
 inline void
 CO_Tree::tree_iterator::get_root() {
-  i = tree.reserved_size / 2 + 1;
+  i = (tree.reserved_size / 2) + 1;
   offset = i;
   PPL_ASSERT(OK());
 }
@@ -864,7 +864,7 @@ inline bool
 CO_Tree::tree_iterator::is_root() const {
   // This is implied by OK(), it is here for reference only.
   PPL_ASSERT(offset <= (tree.reserved_size / 2 + 1));
-  return offset == (tree.reserved_size / 2 + 1);
+  return offset == ((tree.reserved_size / 2) + 1);
 }
 
 /*! @satisfies PPL-SPEC-001629 */

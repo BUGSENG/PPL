@@ -174,7 +174,7 @@ Interval<Boundary, Info>::wrap_assign_stable(
   }
   PPL_DIRTY_TEMP(Boundary, u);
   Result result = sub_2exp_assign_r(u, upper(), w, ROUND_UP);
-  if (result_overflow(result) == 0 && u >= lower()) {
+  if ((result_overflow(result) == 0) && (u >= lower())) {
     return assign(refinement);
   }
   info().clear();
@@ -413,8 +413,8 @@ Interval<Boundary, Info>::can_be_exactly_joined_to(const Type& x) const {
   if (gt(LOWER, lower(), info(), UPPER, f_upper(x), f_info(x))) {
     b = lower();
     return eq(LOWER, b, info(), UPPER, f_upper(x), f_info(x))
-      || (Boundary_NS::infinity_sign(LOWER, b, info()) == 0
-          && Boundary_NS::infinity_sign(UPPER, f_upper(x), f_info(x)) == 0
+      || ((Boundary_NS::infinity_sign(LOWER, b, info()) == 0)
+          && (Boundary_NS::infinity_sign(UPPER, f_upper(x), f_info(x)) == 0)
           && (!is_open(LOWER, b, info())
               || !is_open(UPPER, f_upper(x), f_info(x)))
           && equal(b, f_upper(x)));
@@ -422,8 +422,8 @@ Interval<Boundary, Info>::can_be_exactly_joined_to(const Type& x) const {
   else if (lt(UPPER, upper(), info(), LOWER, f_lower(x), f_info(x))) {
     b = upper();
     return eq(UPPER, b, info(), LOWER, f_lower(x), f_info(x))
-      || (Boundary_NS::infinity_sign(UPPER, b, info()) == 0
-          && Boundary_NS::infinity_sign(LOWER, f_lower(x), f_info(x)) == 0
+      || ((Boundary_NS::infinity_sign(UPPER, b, info()) == 0)
+          && (Boundary_NS::infinity_sign(LOWER, f_lower(x), f_info(x)) == 0)
           && (!is_open(UPPER, b, info())
               || !is_open(LOWER, f_lower(x), f_info(x)))
           && equal(b, f_lower(x)));
@@ -649,15 +649,15 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
   }
   // A universal inequality uses the opposite endpoint of the witness set.
   // Its infinity is encoded by that endpoint's information, not its payload.
-  const bool less = rel == LESS_THAN || rel == LESS_OR_EQUAL;
-  const bool greater = rel == GREATER_THAN || rel == GREATER_OR_EQUAL;
+  const bool less = (rel == LESS_THAN) || (rel == LESS_OR_EQUAL);
+  const bool greater = (rel == GREATER_THAN) || (rel == GREATER_OR_EQUAL);
   if (less || greater) {
     const Boundary_Type side = less ? LOWER : UPPER;
     const auto& cutoff = less ? f_lower(x) : f_upper(x);
     const int sign = Boundary_NS::infinity_sign(side, cutoff, f_info(x));
     if (sign != 0) {
-      const bool strict = rel == LESS_THAN || rel == GREATER_THAN;
-      if ((less && sign < 0) || (greater && sign > 0)) {
+      const bool strict = (rel == LESS_THAN) || (rel == GREATER_THAN);
+      if ((less && (sign < 0)) || (greater && (sign > 0))) {
         if (!To_Info::may_contain_infinity
             || (strict && !is_open(side, cutoff, f_info(x)))) {
           return assign(EMPTY);
@@ -907,13 +907,13 @@ Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
       ls = xls;
       us = xus;
     inf:
-      if (ls == 0 && us == 0) {
+      if ((ls == 0) && (us == 0)) {
         return assign(EMPTY);
       }
       if (ls == -us) {
         return set_infinities();
       }
-      if (ls < 0 || us < 0) {
+      if ((ls < 0) || (us < 0)) {
         inf_sign = -inf_sign;
       }
       if (inf_sign < 0) {
@@ -1080,7 +1080,7 @@ Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
   }
   int yls = sgn_b(LOWER, f_lower(y), f_info(y));
   int yus = (yls > 0) ? 1 : sgn_b(UPPER, f_upper(y), f_info(y));
-  if (yls == 0 && yus == 0) {
+  if ((yls == 0) && (yus == 0)) {
     return assign(EMPTY);
   }
   int inf_sign = Parma_Polyhedra_Library::infinity_sign(x);
@@ -1091,7 +1091,7 @@ Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
     if (yls == -yus) {
       return set_infinities();
     }
-    if (yls < 0 || yus < 0) {
+    if ((yls < 0) || (yus < 0)) {
       inf_sign = -inf_sign;
     }
     if (inf_sign < 0) {
@@ -1353,19 +1353,19 @@ inline bool
 Interval<Boundary, Info>::ascii_load(std::istream& s) {
   using Parma_Polyhedra_Library::ascii_load;
   std::string str;
-  if (!(s >> str) || str != "info") {
+  if (!(s >> str) || (str != "info")) {
     return false;
   }
   if (!info().ascii_load(s)) {
     return false;
   }
-  if (!(s >> str) || str != "lower") {
+  if (!(s >> str) || (str != "lower")) {
     return false;
   }
   if (!ascii_load(s, lower())) {
     return false;
   }
-  if (!(s >> str) || str != "upper") {
+  if (!(s >> str) || (str != "upper")) {
     return false;
   }
   if (!ascii_load(s, upper())) {

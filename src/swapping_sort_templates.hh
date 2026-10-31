@@ -184,7 +184,7 @@ indirect_sort_and_unique(typename Sort_Comparer::size_type num_elems,
 
   // There were duplicates: swap the rows according to `iv'.
   index_type dst = 0;
-  while (dst < num_sorted && dst == iv[dst]) {
+  while ((dst < num_sorted) && (dst == iv[dst])) {
     ++dst;
   }
   if (dst == num_sorted) {

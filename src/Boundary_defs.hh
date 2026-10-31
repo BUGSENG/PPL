@@ -123,7 +123,7 @@ set_unbounded(const Boundary_Type type, T& x, Info& info) {
   else {
     r = assign_r(x, PLUS_INFINITY, ROUND_DOWN);
   }
-  if (result_relation(r) == VR_EQ && !Info::may_contain_infinity) {
+  if ((result_relation(r) == VR_EQ) && !Info::may_contain_infinity) {
     info.set_boundary_property(type, OPEN);
   }
   return r;
@@ -148,7 +148,7 @@ set_minus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false
     r = assign_r(x, MINUS_INFINITY, round_dir_check(type));
     PPL_ASSERT(result_representable(r));
   }
-  if (open || result_relation(r) != VR_EQ) {
+  if (open || (result_relation(r) != VR_EQ)) {
     info.set_boundary_property(type, OPEN);
   }
   return r;
@@ -173,7 +173,7 @@ set_plus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false)
     r = assign_r(x, PLUS_INFINITY, round_dir_check(type));
     PPL_ASSERT(result_representable(r));
   }
-  if (open || result_relation(r) != VR_EQ) {
+  if (open || (result_relation(r) != VR_EQ)) {
     info.set_boundary_property(type, OPEN);
   }
   return r;
@@ -206,7 +206,7 @@ set_boundary_infinity(const Boundary_Type type, T& x, Info& info,
 template <typename T, typename Info>
 inline bool
 is_domain_inf(const Boundary_Type type, const T& x, const Info& info) {
-  if (Info::store_special && type == LOWER) {
+  if (Info::store_special && (type == LOWER)) {
     return info.get_boundary_property(type, SPECIAL);
   }
   else if (std::numeric_limits<T>::has_infinity) {
@@ -224,7 +224,7 @@ is_domain_inf(const Boundary_Type type, const T& x, const Info& info) {
 template <typename T, typename Info>
 inline bool
 is_domain_sup(const Boundary_Type type, const T& x, const Info& info) {
-  if (Info::store_special && type == UPPER) {
+  if (Info::store_special && (type == UPPER)) {
     return info.get_boundary_property(type, SPECIAL);
   }
   else if (std::numeric_limits<T>::has_infinity) {
@@ -414,13 +414,13 @@ inline bool
 lt(const Boundary_Type type1, const T1& x1, const Info1& info1,
    const Boundary_Type type2, const T2& x2, const Info2& info2) {
   if (is_open(type1, x1, info1)) {
-    if (type1 == UPPER
-        && (type2 == LOWER
+    if ((type1 == UPPER)
+        && ((type2 == LOWER)
             || !is_open(type2, x2, info2))) {
       goto le;
     }
   }
-  else if (type2 == LOWER
+  else if ((type2 == LOWER)
            && is_open(type2, x2, info2)) {
   le:
     if (is_minus_infinity(type1, x1, info1)
@@ -808,7 +808,7 @@ mul_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
   else {
     should_shrink = (info1.get_boundary_property(type1, OPEN)
-                     && (x2s != 0 || info2.get_boundary_property(type2, OPEN)));
+                     && ((x2s != 0) || info2.get_boundary_property(type2, OPEN)));
   }
   return set_zero(to_type, to, to_info, should_shrink);
 }

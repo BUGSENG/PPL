@@ -35,7 +35,7 @@ PPL::Bit_Row::first() const {
   for (mp_size_t li = 0; li < vec_size; ++li, ++p) {
     const mp_limb_t limb = *p;
     if (limb != 0) {
-      return static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB
+      return (static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB)
         + Implementation::first_one(limb);
       }
   }
@@ -77,7 +77,7 @@ PPL::Bit_Row::next(unsigned long position) const {
 
   while (true) {
     if (limb != 0) {
-      return static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB
+      return (static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB)
         + Implementation::first_one(limb);
     }
     ++li;
@@ -101,7 +101,7 @@ PPL::Bit_Row::last() const {
   const mp_srcptr p = vec->_mp_d + li;
   const mp_limb_t limb = *p;
   PPL_ASSERT(limb != 0);
-  return static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB
+  return (static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB)
     + Implementation::last_one(limb);
 }
 
@@ -133,14 +133,14 @@ PPL::Bit_Row::prev(unsigned long position) const {
   else {
     const mp_limb_t mask
       = (~static_cast<mp_limb_t>(0))
-      >> (PPL_BITS_PER_GMP_LIMB - 1U - position % PPL_BITS_PER_GMP_LIMB);
+      >> (PPL_BITS_PER_GMP_LIMB - 1U - (position % PPL_BITS_PER_GMP_LIMB));
     p += li;
     limb = *p & mask;
   }
 
   while (true) {
     if (limb != 0) {
-      return static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB
+      return (static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB)
         + Implementation::last_one(limb);
       }
     if (li == 0) {
@@ -300,7 +300,7 @@ PPL::strict_subset(const Bit_Row& x, const Bit_Row& y) {
     if ((xl & ~yl) != 0) {
       return false;
     }
-    if (!different && xl != yl) {
+    if (!different && (xl != yl)) {
       different = true;
     }
     ++xp;
@@ -344,9 +344,9 @@ bool
 PPL::Bit_Row::OK() const {
   const mp_size_t vec_size = vec->_mp_size;
   const mp_size_t vec_alloc = vec->_mp_alloc;
-  return vec_size >= 0
-    && vec_alloc >= vec_size
-    && (vec_size == 0 || mpz_getlimbn(vec, vec_size-1) != 0);
+  return (vec_size >= 0)
+    && (vec_alloc >= vec_size)
+    && ((vec_size == 0) || (mpz_getlimbn(vec, vec_size-1) != 0));
 }
 
 void

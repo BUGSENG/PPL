@@ -86,7 +86,7 @@ PPL::Grid::congruence_widening_assign(const Grid& y, unsigned* tp) {
   PPL_EXPECT_HEAVY(copy_contains(x, y));
 
   // Leave `x' the same if `x' or `y' is zero-dimensional or empty.
-  if (x.space_dim == 0 || x.marked_empty() || y.marked_empty()) {
+  if ((x.space_dim == 0) || x.marked_empty() || y.marked_empty()) {
     return;
   }
 
@@ -141,7 +141,7 @@ PPL::Grid::congruence_widening_assign(const Grid& y, unsigned* tp) {
 
   // Check whether we are using the widening-with-tokens technique
   // and there are still tokens available.
-  if (tp != nullptr && *tp > 0) {
+  if ((tp != nullptr) && (*tp > 0)) {
     // There are tokens available.  If `result' is not a subset of
     // `x', then it is less precise and we use one of the available
     // tokens.
@@ -206,7 +206,7 @@ PPL::Grid::limited_congruence_extrapolation_assign(const Grid& y,
     return;
   }
 
-  if (tp == nullptr || *tp == 0) {
+  if ((tp == nullptr) || (*tp == 0)) {
     // Widening may change the grid, so add the congruences.
     Congruence_System new_cgs;
     // The congruences to be added need only be satisfied by all the
@@ -295,7 +295,7 @@ PPL::Grid::generator_widening_assign(const Grid& y, unsigned* tp) {
   PPL_EXPECT_HEAVY(copy_contains(x, y));
 
   // Leave `x' the same if `x' or `y' is zero-dimensional or empty.
-  if (x.space_dim == 0 || x.marked_empty() || y.marked_empty()) {
+  if ((x.space_dim == 0) || x.marked_empty() || y.marked_empty()) {
     return;
   }
 
@@ -353,7 +353,7 @@ PPL::Grid::generator_widening_assign(const Grid& y, unsigned* tp) {
 
   // Check whether we are using the widening-with-tokens technique
   // and there are still tokens available.
-  if (tp != nullptr && *tp > 0) {
+  if ((tp != nullptr) && (*tp > 0)) {
     // There are tokens available.  If `result' is not a subset of
     // `x', then it is less precise and we use one of the available
     // tokens.
@@ -418,7 +418,7 @@ PPL::Grid::limited_generator_extrapolation_assign(const Grid& y,
     return;
   }
 
-  if (tp == nullptr || *tp == 0) {
+  if ((tp == nullptr) || (*tp == 0)) {
     // Widening may change the grid, so add the congruences.
     Congruence_System new_cgs;
     // The congruences to be added need only be satisfied by all the
@@ -520,7 +520,7 @@ PPL::Grid::limited_extrapolation_assign(const Grid& y,
     return;
   }
 
-  if (tp == nullptr || *tp == 0) {
+  if ((tp == nullptr) || (*tp == 0)) {
     // Widening may change the grid, so add the congruences.
     Congruence_System new_cgs;
     // The congruences to be added need only be satisfied by all the

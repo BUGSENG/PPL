@@ -206,7 +206,7 @@ public:
   /*! \brief Trivial value move for native integer storage; preserves the source.
       @satisfies PPL-SPEC-001639 */
   Checked_Number(Checked_Number&&)
-    requires (Is_Native<T>::value != 0 && std::is_integral_v<T>) = default;
+    requires ((Is_Native<T>::value != 0) && std::is_integral_v<T>) = default;
 
   //! Direct initialization from a Checked_Number and rounding mode.
   /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches

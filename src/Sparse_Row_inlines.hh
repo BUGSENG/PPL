@@ -180,7 +180,7 @@ Sparse_Row::find(dimension_type i) {
 
   iterator itr = tree.bisect(i);
 
-  if (itr != end() && itr.index() == i) {
+  if ((itr != end()) && (itr.index() == i)) {
     return itr;
   }
   return end();
@@ -192,7 +192,7 @@ Sparse_Row::find(iterator hint, dimension_type i) {
 
   iterator itr = tree.bisect_near(hint, i);
 
-  if (itr != end() && itr.index() == i) {
+  if ((itr != end()) && (itr.index() == i)) {
     return itr;
   }
   return end();
@@ -204,7 +204,7 @@ Sparse_Row::find(dimension_type i) const {
 
   const_iterator itr = tree.bisect(i);
 
-  if (itr != end() && itr.index() == i) {
+  if ((itr != end()) && (itr.index() == i)) {
     return itr;
   }
 
@@ -217,7 +217,7 @@ Sparse_Row::find(const_iterator hint, dimension_type i) const {
 
   const_iterator itr = tree.bisect_near(hint, i);
 
-  if (itr != end() && itr.index() == i) {
+  if ((itr != end()) && (itr.index() == i)) {
     return itr;
   }
   return end();

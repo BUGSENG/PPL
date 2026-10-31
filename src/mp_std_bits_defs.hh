@@ -33,7 +33,7 @@ site: http://bugseng.com/products/ppl/ . */
 #error "PPL requires the relocation-enabled GMP header used to build it; see README.gmp-relocation."
 #endif
 #else
-#if defined(__GMPXX_HAVE_MPZ_RELOCATION) && __GMPXX_HAVE_MPZ_RELOCATION != 0
+#if defined(__GMPXX_HAVE_MPZ_RELOCATION) && (__GMPXX_HAVE_MPZ_RELOCATION != 0)
 #error "PPL was built with stock GMP; use matching headers or rebuild PPL; see README.gmp-relocation."
 #endif
 #endif
@@ -50,8 +50,8 @@ void swap(mpz_class& x, mpz_class& y);
 /*! @satisfies PPL-SPEC-001633 */
 void swap(mpq_class& x, mpq_class& y);
 
-#if __GNU_MP_VERSION < 5 \
-  || (__GNU_MP_VERSION == 5 && __GNU_MP_VERSION_MINOR < 1)
+#if (__GNU_MP_VERSION < 5) \
+  || ((__GNU_MP_VERSION == 5) && (__GNU_MP_VERSION_MINOR < 1))
 
 namespace std {
 

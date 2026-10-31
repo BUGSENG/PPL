@@ -527,7 +527,7 @@ Linear_System<Row>::swap_row_intervals(dimension_type first,
                == second_interval_has_pending_rows);
   }
 #endif
-  if (first + offset < last) {
+  if ((first + offset) < last) {
     // The intervals are not disjunct, make them so.
     const dimension_type k = last - first - offset;
     last -= k;

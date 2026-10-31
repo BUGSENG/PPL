@@ -269,7 +269,7 @@ PPL::Generator::is_equivalent_to(const Generator& y) const {
     return false;
   }
 
-  if (x_type == POINT
+  if ((x_type == POINT)
       && !(x.is_necessarily_closed() && y.is_necessarily_closed())) {
     // Drop only the epsilon-coefficient, retaining point divisors.
     Linear_Expression x_expr(x.expr, x_space_dim);
@@ -287,8 +287,8 @@ PPL::Generator::is_equivalent_to(const Generator& y) const {
 
 bool
 PPL::Generator::is_equal_to(const Generator& y) const {
-  return expr.is_equal_to(y.expr) && kind_ == y.kind_
-         && topology_ == y.topology_;
+  return expr.is_equal_to(y.expr) && (kind_ == y.kind_)
+         && (topology_ == y.topology_);
 }
 
 void
@@ -455,7 +455,7 @@ PPL_OUTPUT_DEFINITIONS(Generator)
 bool
 PPL::Generator::OK() const {
   // Topology consistency checks.
-  if (is_not_necessarily_closed() && expr.space_dimension() == 0) {
+  if (is_not_necessarily_closed() && (expr.space_dimension() == 0)) {
 #ifndef NDEBUG
     std::cerr << "Generator has fewer coefficients than the minimum "
               << "allowed by its topology."
@@ -485,7 +485,7 @@ PPL::Generator::OK() const {
 #endif
       return false;
     }
-    if (!is_necessarily_closed() && epsilon_coefficient() != 0) {
+    if (!is_necessarily_closed() && (epsilon_coefficient() != 0)) {
 #ifndef NDEBUG
       std::cerr << "Lines and rays must have a zero coefficient "
                 << "for the epsilon dimension!"

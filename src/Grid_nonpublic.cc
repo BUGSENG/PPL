@@ -298,7 +298,7 @@ PPL::Grid::bounds(const Linear_Expression& expr,
     throw_dimension_incompatible(method_call, "e", expr);
   }
   // A zero-dimensional or empty grid bounds everything.
-  if (space_dim == 0
+  if ((space_dim == 0)
       || marked_empty()
       || (!generators_are_up_to_date() && !update_generators())) {
     return true;

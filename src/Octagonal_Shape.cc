@@ -50,7 +50,7 @@ PPL::Octagonal_Shape_Helper
 
   c_first_var = c.expression().first_nonzero(1, c_space_dim + 1);
 
-  if (c_first_var == c_space_dim + 1) {
+  if (c_first_var == (c_space_dim + 1)) {
     c_term = c.inhomogeneous_term();
     return true;
   }
@@ -60,7 +60,7 @@ PPL::Octagonal_Shape_Helper
 
   c_second_var = c.expression().first_nonzero(c_first_var + 2, c_space_dim + 1);
 
-  if (c_second_var == c_space_dim + 1) {
+  if (c_second_var == (c_space_dim + 1)) {
     c_term = c.inhomogeneous_term();
     const Coefficient& c0 = c.coefficient(Variable(c_first_var));
     c_term *= 2;
@@ -96,7 +96,7 @@ PPL::Octagonal_Shape_Helper
   c_term = c.inhomogeneous_term();
   const Coefficient& c0 = c.coefficient(Variable(c_first_var));
   const Coefficient& c1 = c.coefficient(Variable(c_second_var));
-  if (c0 != c1 && c0 != -c1) {
+  if ((c0 != c1) && (c0 != -c1)) {
     // Constraint `c' is not an octagonal difference.
     return false;
   }

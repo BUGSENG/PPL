@@ -47,7 +47,7 @@ namespace Octagonal_Shapes {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 inline dimension_type
 coherent_index(const dimension_type i) {
-  return (i % 2 != 0) ? (i-1) : (i+1);
+  return ((i % 2) != 0) ? (i-1) : (i+1);
 }
 
 } // namespace Octagonal_Shapes
@@ -323,31 +323,31 @@ Octagonal_Shape<T>::Octagonal_Shape(const BD_Shape<U>& bd,
       for (dimension_type i = 0; i < space_dim; ++i) {
         if (!is_plus_infinity(get_bound(0, i + 1))) {
           mul_2exp_assign_r(exact, get_bound(0, i + 1), 1, ROUND_NOT_NEEDED);
-          assign_r(matrix[2 * i + 1][2 * i], exact, ROUND_UP);
+          assign_r(matrix[(2 * i) + 1][2 * i], exact, ROUND_UP);
         }
         if (!is_plus_infinity(get_bound(i + 1, 0))) {
           mul_2exp_assign_r(exact, get_bound(i + 1, 0), 1, ROUND_NOT_NEEDED);
-          assign_r(matrix[2 * i][2 * i + 1], exact, ROUND_UP);
+          assign_r(matrix[2 * i][(2 * i) + 1], exact, ROUND_UP);
         }
         for (dimension_type j = 0; j < i; ++j) {
           if (!is_plus_infinity(get_bound(i + 1, j + 1))) {
             assign_r(matrix[2 * i][2 * j], get_bound(i + 1, j + 1), ROUND_UP);
           }
           if (!is_plus_infinity(get_bound(j + 1, i + 1))) {
-            assign_r(matrix[2 * i + 1][2 * j + 1],
+            assign_r(matrix[(2 * i) + 1][(2 * j) + 1],
                      get_bound(j + 1, i + 1), ROUND_UP);
           }
           if (!is_plus_infinity(get_bound(0, i + 1))
               && !is_plus_infinity(get_bound(0, j + 1))) {
             add_assign_r(exact, get_bound(0, i + 1), get_bound(0, j + 1),
                          ROUND_NOT_NEEDED);
-            assign_r(matrix[2 * i + 1][2 * j], exact, ROUND_UP);
+            assign_r(matrix[(2 * i) + 1][2 * j], exact, ROUND_UP);
           }
           if (!is_plus_infinity(get_bound(i + 1, 0))
               && !is_plus_infinity(get_bound(j + 1, 0))) {
             add_assign_r(exact, get_bound(i + 1, 0), get_bound(j + 1, 0),
                          ROUND_NOT_NEEDED);
-            assign_r(matrix[2 * i][2 * j + 1], exact, ROUND_UP);
+            assign_r(matrix[2 * i][(2 * j) + 1], exact, ROUND_UP);
           }
         }
       }
@@ -378,21 +378,21 @@ Octagonal_Shape<T>::Octagonal_Shape(const BD_Shape<U>& bd,
         const Exact_Distances row = exact_row(i + 1);
         if (upper.reached[i + 1]) {
           exact = 2 * upper.value[i + 1];
-          assign_r(matrix[2 * i + 1][2 * i], exact, ROUND_UP);
+          assign_r(matrix[(2 * i) + 1][2 * i], exact, ROUND_UP);
         }
         if (row.reached[0]) {
           finite_lower[i] = true;
           minus_lower[i] = row.value[0];
           exact = 2 * minus_lower[i];
-          assign_r(matrix[2 * i][2 * i + 1], exact, ROUND_UP);
+          assign_r(matrix[2 * i][(2 * i) + 1], exact, ROUND_UP);
         }
         for (dimension_type j = 0; j < space_dim; ++j) {
-          if (i != j && row.reached[j + 1]) {
+          if ((i != j) && row.reached[j + 1]) {
             if (i > j) {
               assign_r(matrix[2 * i][2 * j], row.value[j + 1], ROUND_UP);
             }
             else {
-              assign_r(matrix[2 * j + 1][2 * i + 1],
+              assign_r(matrix[(2 * j) + 1][(2 * i) + 1],
                        row.value[j + 1], ROUND_UP);
             }
           }
@@ -402,11 +402,11 @@ Octagonal_Shape<T>::Octagonal_Shape(const BD_Shape<U>& bd,
         for (dimension_type j = 0; j < i; ++j) {
           if (upper.reached[i + 1] && upper.reached[j + 1]) {
             exact = upper.value[i + 1] + upper.value[j + 1];
-            assign_r(matrix[2 * i + 1][2 * j], exact, ROUND_UP);
+            assign_r(matrix[(2 * i) + 1][2 * j], exact, ROUND_UP);
           }
           if (finite_lower[i] && finite_lower[j]) {
             exact = minus_lower[i] + minus_lower[j];
-            assign_r(matrix[2 * i][2 * j + 1], exact, ROUND_UP);
+            assign_r(matrix[2 * i][(2 * j) + 1], exact, ROUND_UP);
           }
         }
       }

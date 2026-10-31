@@ -4833,7 +4833,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         UnsignedWord magnitude = 0;
         size_t words = 0;
         mpz_export(&magnitude, &words, 1, sizeof(magnitude), 0, 0, numerator);
-        const bool negative = (mpz_sgn(numerator)) < 0;
+        const bool negative = ((mpz_sgn(numerator))) < 0;
         if ((words > 1) || (magnitude > positive_limit + unsigned(negative))) {
           return false;
         }

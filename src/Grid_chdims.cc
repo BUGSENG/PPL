@@ -442,7 +442,7 @@ PPL::Grid::expand_space_dimension(const Variable var, const dimension_type m) {
     cg_copy.expr.set_coefficient(var, Coefficient_zero());
 
     // Each relevant congruence results in `m' new congruences.
-    for (dimension_type dst_d = old_dim; dst_d < old_dim+m; ++dst_d) {
+    for (dimension_type dst_d = old_dim; dst_d < (old_dim+m); ++dst_d) {
       Congruence x = cg_copy;
       (void) add_mul_assign(x.expr, coeff, Variable(dst_d));
       new_congruences.insert_verbatim(x, Recycle_Input());

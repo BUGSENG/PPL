@@ -28,11 +28,11 @@ namespace PPL = Parma_Polyhedra_Library;
 bool
 PPL::Concrete_Expression_Type::OK() const {
   if (impl.bounded_integer) {
-    if (impl.bounded_integer_type_width != BITS_8
-        && impl.bounded_integer_type_width != BITS_16
-        && impl.bounded_integer_type_width != BITS_32
-        && impl.bounded_integer_type_width != BITS_64
-        && impl.bounded_integer_type_width != BITS_128) {
+    if ((impl.bounded_integer_type_width != BITS_8)
+        && (impl.bounded_integer_type_width != BITS_16)
+        && (impl.bounded_integer_type_width != BITS_32)
+        && (impl.bounded_integer_type_width != BITS_64)
+        && (impl.bounded_integer_type_width != BITS_128)) {
 #ifndef NDEBUG
       std::cerr << "bounded integer type has illegal width "
                 << impl.bounded_integer_type_width
@@ -41,8 +41,8 @@ PPL::Concrete_Expression_Type::OK() const {
       return false;
     }
 
-    if (impl.bounded_integer_type_representation != UNSIGNED
-        && impl.bounded_integer_type_representation != SIGNED_2_COMPLEMENT) {
+    if ((impl.bounded_integer_type_representation != UNSIGNED)
+        && (impl.bounded_integer_type_representation != SIGNED_2_COMPLEMENT)) {
 #ifndef NDEBUG
       std::cerr << "bounded integer type has illegal representation "
                 << impl.bounded_integer_type_representation
@@ -51,9 +51,9 @@ PPL::Concrete_Expression_Type::OK() const {
       return false;
     }
 
-    if (impl.bounded_integer_type_overflow != OVERFLOW_WRAPS
-        && impl.bounded_integer_type_overflow != OVERFLOW_UNDEFINED
-        && impl.bounded_integer_type_overflow != OVERFLOW_IMPOSSIBLE) {
+    if ((impl.bounded_integer_type_overflow != OVERFLOW_WRAPS)
+        && (impl.bounded_integer_type_overflow != OVERFLOW_UNDEFINED)
+        && (impl.bounded_integer_type_overflow != OVERFLOW_IMPOSSIBLE)) {
 #ifndef NDEBUG
       std::cerr << "bounded integer type has illegal overflow "
                 << impl.bounded_integer_type_overflow
@@ -73,13 +73,13 @@ PPL::Concrete_Expression_Type::OK() const {
   }
   else {
     // Here we have impl.bounded_integer == false.
-    if (impl.floating_point_format != IEEE754_HALF
-        && impl.floating_point_format != IEEE754_SINGLE
-        && impl.floating_point_format != IEEE754_DOUBLE
-        && impl.floating_point_format != IBM_SINGLE
-        && impl.floating_point_format != IBM_DOUBLE
-        && impl.floating_point_format != IEEE754_QUAD
-        && impl.floating_point_format != INTEL_DOUBLE_EXTENDED) {
+    if ((impl.floating_point_format != IEEE754_HALF)
+        && (impl.floating_point_format != IEEE754_SINGLE)
+        && (impl.floating_point_format != IEEE754_DOUBLE)
+        && (impl.floating_point_format != IBM_SINGLE)
+        && (impl.floating_point_format != IBM_DOUBLE)
+        && (impl.floating_point_format != IEEE754_QUAD)
+        && (impl.floating_point_format != INTEL_DOUBLE_EXTENDED)) {
 #ifndef NDEBUG
       std::cerr << "floating point type has illegal format "
                 << impl.floating_point_format

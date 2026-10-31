@@ -186,13 +186,13 @@ Determinate<PSET>::concatenate_assign(const Determinate& y) {
 template <typename PSET>
 inline bool
 Determinate<PSET>::definitely_entails(const Determinate& y) const {
-  return prep == y.prep || y.prep->pset.contains(prep->pset);
+  return (prep == y.prep) || y.prep->pset.contains(prep->pset);
 }
 
 template <typename PSET>
 inline bool
 Determinate<PSET>::is_definitely_equivalent_to(const Determinate& y) const {
-  return prep == y.prep || prep->pset == y.prep->pset;
+  return (prep == y.prep) || (prep->pset == y.prep->pset);
 }
 
 template <typename PSET>
@@ -241,7 +241,7 @@ operator<<(std::ostream& s, const Determinate<PSET>& x) {
 template <typename PSET>
 inline bool
 operator==(const Determinate<PSET>& x, const Determinate<PSET>& y) {
-  return x.prep == y.prep || x.prep->pset == y.prep->pset;
+  return (x.prep == y.prep) || (x.prep->pset == y.prep->pset);
 }
 
 /*! \relates Determinate */

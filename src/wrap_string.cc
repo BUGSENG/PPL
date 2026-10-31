@@ -45,14 +45,14 @@ wrap_string(const std::string& src_string,
     unsigned split_pos = npos;
     unsigned idx;
     for (idx = 0; idx <= line_length; ++idx) {
-      if (src[idx] == '\0' || src[idx] == '\n') {
+      if ((src[idx] == '\0') || (src[idx] == '\n')) {
         split_pos = idx;
         break;
       }
-      if (src[idx] == ',' && idx < line_length) {
+      if ((src[idx] == ',') && (idx < line_length)) {
         last_comma = idx;
       }
-      if (is_space(src[idx]) && (idx == 0 || !is_space(src[idx-1]))) {
+      if (is_space(src[idx]) && ((idx == 0) || !is_space(src[idx-1]))) {
         last_space = idx;
       }
     }
@@ -77,7 +77,7 @@ wrap_string(const std::string& src_string,
       }
     }
     PPL_ASSERT(split_pos != npos);
-    if (split_pos > 0 && line > 0 && indent_depth > 0) {
+    if ((split_pos > 0) && (line > 0) && (indent_depth > 0)) {
       (void) dst_string.append(indent_depth, ' ');
     }
     (void) dst_string.append(src, split_pos);

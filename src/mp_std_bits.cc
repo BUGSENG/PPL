@@ -23,8 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "mp_std_bits_defs.hh"
 
-#if __GNU_MP_VERSION < 5 \
-  || (__GNU_MP_VERSION == 5 && __GNU_MP_VERSION_MINOR < 1)
+#if (__GNU_MP_VERSION < 5) \
+  || ((__GNU_MP_VERSION == 5) && (__GNU_MP_VERSION_MINOR < 1))
 
 const bool std::numeric_limits<mpz_class>::is_specialized;
 const int std::numeric_limits<mpz_class>::digits;

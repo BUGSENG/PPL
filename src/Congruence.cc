@@ -91,7 +91,7 @@ PPL::Congruence::strong_normalize() {
     gcd_assign(gcd, modulus_, gcd);
   }
 
-  if (gcd != 0 && gcd != 1) {
+  if ((gcd != 0) && (gcd != 1)) {
     expr /= gcd;
     modulus_ /= gcd;
   }
@@ -124,7 +124,7 @@ PPL::Congruence
 
   expr.linear_combine(replacement_expr, 1, c, 0, replacement_expr.space_dimension() + 1);
 
-  if (v.space_dimension() > replacement_expr.space_dimension() || replacement_expr.get(v) == 0) {
+  if ((v.space_dimension() > replacement_expr.space_dimension()) || (replacement_expr.get(v) == 0)) {
     // Not invertible
     expr.set(v, Coefficient_zero());
   }
@@ -237,7 +237,7 @@ PPL::Congruence::ascii_load(std::istream& s) {
   }
 
   std::string str;
-  if (!(s >> str) || str != "m") {
+  if (!(s >> str) || (str != "m")) {
     return false;
   }
 

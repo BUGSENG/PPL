@@ -185,7 +185,7 @@ after_constraints_are_surjective_MS(const Constraint_System& cs,
       }
       pivot = v;
     }
-    if (pivot == n || used[pivot]) {
+    if ((pivot == n) || used[pivot]) {
       return false;
     }
     used[pivot] = true;
@@ -344,7 +344,7 @@ template <typename PSET>
 bool
 termination_test_MS(const PSET& pset) {
   const dimension_type space_dim = pset.space_dimension();
-  if (space_dim % 2 != 0) {
+  if ((space_dim % 2) != 0) {
     std::ostringstream s;
     s << "PPL::termination_test_MS(pset):\n"
          "pset.space_dimension() == " << space_dim
@@ -363,7 +363,7 @@ bool
 termination_test_MS_2(const PSET& pset_before, const PSET& pset_after) {
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
-  if (after_space_dim != 2*before_space_dim) {
+  if (after_space_dim != (2*before_space_dim)) {
     std::ostringstream s;
     s << "PPL::termination_test_MS_2(pset_before, pset_after):\n"
          "pset_before.space_dimension() == " << before_space_dim
@@ -383,7 +383,7 @@ template <typename PSET>
 bool
 one_affine_ranking_function_MS(const PSET& pset, Generator& mu) {
   const dimension_type space_dim = pset.space_dimension();
-  if (space_dim % 2 != 0) {
+  if ((space_dim % 2) != 0) {
     std::ostringstream s;
     s << "PPL::one_affine_ranking_function_MS(pset, mu):\n"
          "pset.space_dimension() == " << space_dim
@@ -404,7 +404,7 @@ one_affine_ranking_function_MS_2(const PSET& pset_before,
                                  Generator& mu) {
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
-  if (after_space_dim != 2*before_space_dim) {
+  if (after_space_dim != (2*before_space_dim)) {
     std::ostringstream s;
     s << "PPL::one_affine_ranking_function_MS_2(pset_before, pset_after, mu):\n"
          "pset_before.space_dimension() == " << before_space_dim
@@ -424,7 +424,7 @@ template <typename PSET>
 void
 all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space) {
   const dimension_type space_dim = pset.space_dimension();
-  if (space_dim % 2 != 0) {
+  if ((space_dim % 2) != 0) {
     std::ostringstream s;
     s << "PPL::all_affine_ranking_functions_MS(pset, mu_space):\n"
          "pset.space_dimension() == " << space_dim
@@ -433,7 +433,7 @@ all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space) {
   }
 
   if (pset.is_empty()) {
-    mu_space = C_Polyhedron(1 + space_dim/2, UNIVERSE);
+    mu_space = C_Polyhedron(1 + (space_dim/2), UNIVERSE);
     return;
   }
 
@@ -450,7 +450,7 @@ all_affine_ranking_functions_MS_2(const PSET& pset_before,
                                   C_Polyhedron& mu_space) {
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
-  if (after_space_dim != 2*before_space_dim) {
+  if (after_space_dim != (2*before_space_dim)) {
     std::ostringstream s;
     s << "PPL::all_affine_ranking_functions_MS_2"
       << "(pset_before, pset_after, mu_space):\n"
@@ -479,7 +479,7 @@ all_affine_quasi_ranking_functions_MS(const PSET& pset,
                                       C_Polyhedron& decreasing_mu_space,
                                       C_Polyhedron& bounded_mu_space) {
   const dimension_type space_dim = pset.space_dimension();
-  if (space_dim % 2 != 0) {
+  if ((space_dim % 2) != 0) {
     std::ostringstream s;
     s << "PPL::all_affine_quasi_ranking_functions_MS"
       << "(pset, decr_space, bounded_space):\n"
@@ -489,7 +489,7 @@ all_affine_quasi_ranking_functions_MS(const PSET& pset,
   }
 
   if (pset.is_empty()) {
-    decreasing_mu_space = C_Polyhedron(1 + space_dim/2, UNIVERSE);
+    decreasing_mu_space = C_Polyhedron(1 + (space_dim/2), UNIVERSE);
     bounded_mu_space = decreasing_mu_space;
     return;
   }
@@ -511,7 +511,7 @@ all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
                                         C_Polyhedron& bounded_mu_space) {
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
-  if (after_space_dim != 2*before_space_dim) {
+  if (after_space_dim != (2*before_space_dim)) {
     std::ostringstream s;
     s << "PPL::all_affine_quasi_ranking_functions_MS_2"
       << "(pset_before, pset_after, decr_space, bounded_space):\n"
@@ -543,7 +543,7 @@ bool
 termination_test_PR_2(const PSET& pset_before, const PSET& pset_after) {
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
-  if (after_space_dim != 2*before_space_dim) {
+  if (after_space_dim != (2*before_space_dim)) {
     std::ostringstream s;
     s << "PPL::termination_test_PR_2(pset_before, pset_after):\n"
       << "pset_before.space_dimension() == " << before_space_dim
@@ -564,7 +564,7 @@ template <typename PSET>
 bool
 termination_test_PR(const PSET& pset) {
   const dimension_type space_dim = pset.space_dimension();
-  if (space_dim % 2 != 0) {
+  if ((space_dim % 2) != 0) {
     std::ostringstream s;
     s << "PPL::termination_test_PR(pset):\n"
       << "pset.space_dimension() == " << space_dim
@@ -585,7 +585,7 @@ one_affine_ranking_function_PR_2(const PSET& pset_before,
                                  Generator& mu) {
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
-  if (after_space_dim != 2*before_space_dim) {
+  if (after_space_dim != (2*before_space_dim)) {
     std::ostringstream s;
     s << "PPL::one_affine_ranking_function_PR_2"
       << "(pset_before, pset_after, mu):\n"
@@ -607,7 +607,7 @@ template <typename PSET>
 bool
 one_affine_ranking_function_PR(const PSET& pset, Generator& mu) {
   const dimension_type space_dim = pset.space_dimension();
-  if (space_dim % 2 != 0) {
+  if ((space_dim % 2) != 0) {
     std::ostringstream s;
     s << "PPL::one_affine_ranking_function_PR(pset, mu):\n"
       << "pset.space_dimension() == " << space_dim
@@ -628,7 +628,7 @@ all_affine_ranking_functions_PR_2(const PSET& pset_before,
                                   NNC_Polyhedron& mu_space) {
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
-  if (after_space_dim != 2*before_space_dim) {
+  if (after_space_dim != (2*before_space_dim)) {
     std::ostringstream s;
     s << "PPL::all_affine_ranking_functions_MS_2"
       << "(pset_before, pset_after, mu_space):\n"
@@ -662,7 +662,7 @@ void
 all_affine_ranking_functions_PR(const PSET& pset,
                                 NNC_Polyhedron& mu_space) {
   const dimension_type space_dim = pset.space_dimension();
-  if (space_dim % 2 != 0) {
+  if ((space_dim % 2) != 0) {
     std::ostringstream s;
     s << "PPL::all_affine_ranking_functions_PR(pset, mu_space):\n"
       << "pset.space_dimension() == " << space_dim
@@ -671,7 +671,7 @@ all_affine_ranking_functions_PR(const PSET& pset,
   }
 
   if (pset.is_empty()) {
-    mu_space = NNC_Polyhedron(1 + space_dim/2);
+    mu_space = NNC_Polyhedron(1 + (space_dim/2));
     return;
   }
 

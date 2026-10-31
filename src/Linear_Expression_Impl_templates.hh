@@ -212,7 +212,7 @@ Linear_Expression_Impl<Row>
   typename Row::const_iterator i_end = x.row.end();
   typename Row2::const_iterator j = y.row.lower_bound(1);
   typename Row2::const_iterator j_end = y.row.end();
-  while (i != i_end && j != j_end) {
+  while ((i != i_end) && (j != j_end)) {
     if (i.index() < j.index()) {
       const int s = sgn(*i);
       if (s != 0) {
@@ -667,7 +667,7 @@ Linear_Expression_Impl<Row>
   if (n == 0) {
     typename Row::iterator i = row.lower_bound(start);
     const typename Row::iterator& i_end = row.end();
-    while (i != i_end && i.index() < end) {
+    while ((i != i_end) && (i.index() < end)) {
       i = row.reset(i);
     }
   }
@@ -721,7 +721,7 @@ Linear_Expression_Impl<Row>
       PPL_ASSERT(c2 == 0);
       typename Row::iterator i = row.lower_bound(start);
       const typename Row::iterator& i_end = row.end();
-      while (i != i_end && i.index() < end) {
+      while ((i != i_end) && (i.index() < end)) {
         i = row.reset(i);
       }
     }
@@ -734,7 +734,7 @@ Linear_Expression_Impl<Row>
       typename Row2::const_iterator j = y.row.lower_bound(start);
       typename Row2::const_iterator j_last = y.row.lower_bound(end);
 
-      while (i != i_end && i.index() < end && j != j_last) {
+      while ((i != i_end) && (i.index() < end) && (j != j_last)) {
         if constexpr (std::is_same_v<Row, Sparse_Row>
                       && std::is_same_v<Row2, Dense_Row>) {
           if (*j == 0) {
@@ -759,7 +759,7 @@ Linear_Expression_Impl<Row>
         ++i;
         ++j;
       }
-      while (i != i_end && i.index() < end) {
+      while ((i != i_end) && (i.index() < end)) {
         i = row.reset(i);
       }
       while (j != j_last) {
@@ -808,13 +808,13 @@ Linear_Expression_Impl<Row>::sign_normalize() {
     }
   }
 
-  if (i != i_end && *i < 0) {
+  if ((i != i_end) && (*i < 0)) {
     for ( ; i != i_end; ++i) {
       neg_assign(*i);
     }
     // Negate the first coefficient, too.
     typename Row::iterator first = row.begin();
-    if (first != row.end() && first.index() == 0) {
+    if ((first != row.end()) && (first.index() == 0)) {
       neg_assign(*first);
     }
   }
@@ -871,7 +871,7 @@ Linear_Expression_Impl<Row>
   typename Row ::const_iterator x_end = x.row.lower_bound(end);
   typename Row2::const_iterator y_i = y.row.lower_bound(start);
   typename Row2::const_iterator y_end = y.row.lower_bound(end);
-  while (x_i != x_end && y_i != y_end) {
+  while ((x_i != x_end) && (y_i != y_end)) {
     if (x_i.index() == y_i.index()) {
       Parma_Polyhedra_Library::add_mul_assign(result, *x_i, *y_i);
       ++x_i;
@@ -921,7 +921,7 @@ Linear_Expression_Impl<Row>
   typename Row::const_iterator i_end = x.row.lower_bound(end);
   typename Row2::const_iterator j = y.row.lower_bound(start);
   typename Row2::const_iterator j_end = y.row.lower_bound(end);
-  while (i != i_end && j != j_end) {
+  while ((i != i_end) && (j != j_end)) {
     if (i.index() == j.index()) {
       if (*i != *j) {
         return false;
@@ -991,7 +991,7 @@ Linear_Expression_Impl<Row>
   typename Row::const_iterator i_end = x.row.lower_bound(end);
   typename Row2::const_iterator j = y.row.lower_bound(start);
   typename Row2::const_iterator j_end = y.row.lower_bound(end);
-  while (i != i_end && j != j_end) {
+  while ((i != i_end) && (j != j_end)) {
     if (i.index() == j.index()) {
       if ((*i) * c1 != (*j) * c2) {
         return false;

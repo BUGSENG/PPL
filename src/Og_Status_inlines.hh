@@ -178,8 +178,8 @@ inline bool
 get_field(std::istream& s, const char* keyword, bool& positive) {
   std::string str;
   if (!(s >> str)
-      || (str[0] != yes && str[0] != no)
-      || str.substr(1) != keyword) {
+      || ((str[0] != yes) && (str[0] != no))
+      || (str.substr(1) != keyword)) {
     return false;
   }
   positive = (str[0] == yes);

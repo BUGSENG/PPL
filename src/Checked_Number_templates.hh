@@ -42,7 +42,7 @@ namespace Implementation {
 template <unsigned Count, typename N>
 bool
 checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
-  static_assert(Count == 2 || Count == 3, "two or three addends required");
+  static_assert((Count == 2) || (Count == 3), "two or three addends required");
   bool exact = add_assign_r(sum, *addends[0], *addends[1], dir) == V_EQ;
   if constexpr (Count == 3) {
     exact = (add_assign_r(sum, sum, *addends[2], dir) == V_EQ) && exact;
@@ -84,7 +84,7 @@ checked_finite_sum_less(const N* const* left, const N* const* right,
                         const N& lhs, bool lhs_exact) {
   N rhs;
   const bool rhs_exact = checked_sum_assign<Right_Count>(rhs, right, ROUND_UP);
-  if constexpr (Left_Count == 2 && Right_Count == 2) {
+  if constexpr ((Left_Count == 2) && (Right_Count == 2)) {
     // A single identical monotone rounding map preserves strict order
     // whenever its images differ.  Equal images need a separate check.
     using Raw = std::remove_cvref_t<decltype
@@ -241,8 +241,8 @@ ascii_load(std::istream& s, T& t) {
     if (!(s >> value)) {
       return false;
     }
-    if (value < static_cast<Wide>(std::numeric_limits<T>::min())
-        || value > static_cast<Wide>(std::numeric_limits<T>::max())) {
+    if ((value < static_cast<Wide>(std::numeric_limits<T>::min()))
+        || (value > static_cast<Wide>(std::numeric_limits<T>::max()))) {
       s.setstate(std::ios::failbit);
       return false;
     }
@@ -258,7 +258,7 @@ ascii_load(std::istream& s, T& t) {
     // An inexact data type (probably floating point):
     // first load its hexadecimal representation ...
     std::string str;
-    if (!(s >> str) || str.size() != 2*sizeof(T)) {
+    if (!(s >> str) || (str.size() != (2*sizeof(T)))) {
       return false;
     }
     unsigned char* p = reinterpret_cast<unsigned char*>(&t);
@@ -270,7 +270,7 @@ ascii_load(std::istream& s, T& t) {
         byte_value <<= 4;
         unsigned half_byte_value;
         // Interpret single hex character.
-        switch (str[2*i + j]) {
+        switch (str[(2*i) + j]) {
         case '0':
           half_byte_value = 0;
           break;
@@ -338,7 +338,7 @@ ascii_load(std::istream& s, T& t) {
       return false;
     }
     const std::string::size_type sz = str.size();
-    return sz > 2 && str[0] == '(' && str[sz-1] == ')';
+    return (sz > 2) && (str[0] == '(') && (str[sz-1] == ')');
   }
 }
 

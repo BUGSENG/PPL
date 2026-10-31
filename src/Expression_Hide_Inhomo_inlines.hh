@@ -217,7 +217,7 @@ Expression_Hide_Inhomo<T>
   }
   const raw_type& y_expr = y;
   if (start == 0) {
-    if (c2 != 0 && y_expr.inhomogeneous_term() != 0) {
+    if ((c2 != 0) && (y_expr.inhomogeneous_term() != 0)) {
       return false;
     }
     ++start;

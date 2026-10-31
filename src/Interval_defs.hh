@@ -191,8 +191,8 @@ public:
 
   /*! @satisfies PPL-SPEC-000708 Trusts definite logical shape claims and otherwise inspects the endpoints. */
   bool check_empty(I_Result r) const {
-    return (r & I_ANY) == I_EMPTY
-      || ((r & I_ANY) != I_NOT_EMPTY && is_empty());
+    return ((r & I_ANY) == I_EMPTY)
+      || (((r & I_ANY) != I_NOT_EMPTY) && is_empty());
   }
 
   /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */

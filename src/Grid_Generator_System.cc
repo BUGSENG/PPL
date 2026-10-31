@@ -111,8 +111,8 @@ PPL::Grid_Generator_System
 
   // If the mapping is not invertible we may have transformed valid
   // lines and rays into the origin of the space.
-  const bool not_invertible = (v.space_dimension() >= expr.space_dimension()
-                               || expr.coefficient(v) == 0);
+  const bool not_invertible = ((v.space_dimension() >= expr.space_dimension())
+                               || (expr.coefficient(v) == 0));
   if (not_invertible) {
     x.remove_invalid_lines_and_parameters();
   }
@@ -265,7 +265,7 @@ PPL::Grid_Generator_System::num_lines() const {
   // that lines are at the top of the system.
   if (sys.is_sorted()) {
     const dimension_type nrows = num_rows();
-    for (dimension_type i = 0; i < nrows && ggs[i].is_line(); ++i) {
+    for (dimension_type i = 0; (i < nrows) && ggs[i].is_line(); ++i) {
       ++n;
     }
   }
@@ -291,7 +291,7 @@ PPL::Grid_Generator_System::num_parameters() const {
   // rays have the inhomogeneous term equal to zero.
   if (sys.is_sorted()) {
     for (dimension_type i = num_rows();
-         i != 0 && ggs[--i].is_parameter_or_point(); ) {
+         (i != 0) && ggs[--i].is_parameter_or_point(); ) {
       if (ggs[i].is_line_or_parameter()) {
         ++n;
       }

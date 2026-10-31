@@ -102,7 +102,7 @@ Bit_Row::count_ones() const {
 
 inline bool
 Bit_Row::empty() const {
-  return mpz_sgn(vec) == 0;
+  return (mpz_sgn(vec)) == 0;
 }
 
 inline void

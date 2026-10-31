@@ -117,7 +117,7 @@ inline bool
 sum_sign(bool& a_neg, unsigned long& a_mod,
          bool b_neg, unsigned long b_mod) {
   if (a_neg == b_neg) {
-    if (a_mod > C_Integer<unsigned long>::max - b_mod) {
+    if (a_mod > (C_Integer<unsigned long>::max - b_mod)) {
       return false;
     }
     a_mod += b_mod;
@@ -172,7 +172,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
     if (!is.get(c)) {
       return V_CVT_STR_UNK;
     }
-    if (c == 'i' || c == 'I') {
+    if ((c == 'i') || (c == 'I')) {
       goto infinity;
     }
     if (c != '.') {
@@ -191,13 +191,13 @@ parse_number_part(std::istream& is, number_struct& numer) {
     if (!is.get(c)) {
       return V_CVT_STR_UNK;
     }
-    if (c != 'a' && c != 'A') {
+    if ((c != 'a') && (c != 'A')) {
       goto unexpected_char;
     }
     if (!is.get(c)) {
       return V_CVT_STR_UNK;
     }
-    if (c != 'n' && c != 'N') {
+    if ((c != 'n') && (c != 'N')) {
       goto unexpected_char;
     }
     return V_NAN;
@@ -207,13 +207,13 @@ parse_number_part(std::istream& is, number_struct& numer) {
     if (!is.get(c)) {
       return V_CVT_STR_UNK;
     }
-    if (c != 'n' && c != 'N') {
+    if ((c != 'n') && (c != 'N')) {
       goto unexpected_char;
     }
     if (!is.get(c)) {
       return V_CVT_STR_UNK;
     }
-    if (c != 'f' && c != 'F') {
+    if ((c != 'f') && (c != 'F')) {
       goto unexpected_char;
     }
     return numer.neg_mantissa ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
@@ -223,8 +223,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
       goto unexpected_char;
     }
     char d;
-    if (c == '0' && !is.get(d).fail()) {
-      if (d == 'x' || d == 'X') {
+    if ((c == '0') && !is.get(d).fail()) {
+      if ((d == 'x') || (d == 'X')) {
         numer.base = 16;
         numer.base_for_exponent = 16;
         state = INTEGER;
@@ -241,7 +241,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
     switch (state) {
     case BASE:
       if (get_digit(c, 10) >= 0) {
-        if (c != '0' || !numer.mantissa.empty()) {
+        if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
         }
         empty_mantissa = false;
@@ -257,7 +257,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
         numer.base = 0;
         for (std::string::const_iterator
                i = numer.mantissa.begin(); i != numer.mantissa.end(); ++i) {
-          numer.base = numer.base * 10 + static_cast<unsigned>(get_digit(*i, 10));
+          numer.base = (numer.base * 10) + static_cast<unsigned>(get_digit(*i, 10));
           if (numer.base > 36) {
             goto unexpected_char;
           }
@@ -274,7 +274,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
       goto integer;
     case INTEGER:
       if (get_digit(c, numer.base) >= 0) {
-        if (c != '0' || !numer.mantissa.empty()) {
+        if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
         }
         empty_mantissa = false;
@@ -289,7 +289,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
     case FRACTIONAL:
       if (get_digit(c, numer.base) >= 0) {
         --exponent_offset;
-        if (c != '0' || !numer.mantissa.empty()) {
+        if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
         }
         empty_mantissa = false;
@@ -299,10 +299,10 @@ parse_number_part(std::istream& is, number_struct& numer) {
       if (empty_mantissa) {
         goto unexpected_char;
       }
-      if (c == 'e' || c == 'E') {
+      if ((c == 'e') || (c == 'E')) {
         goto exponent;
       }
-      if (c == 'p' || c == 'P') {
+      if ((c == 'p') || (c == 'P')) {
         if (numer.base == 16) {
           numer.base_for_exponent = 2;
           exponent_offset_scale = 4;
@@ -343,11 +343,11 @@ parse_number_part(std::istream& is, number_struct& numer) {
       const int d = get_digit(c, 10);
       if (d >= 0) {
         empty_exponent = false;
-        if (numer.exponent > max_exp_div
-            || (numer.exponent == max_exp_div && d > max_exp_rem)) {
+        if ((numer.exponent > max_exp_div)
+            || ((numer.exponent == max_exp_div) && (d > max_exp_rem))) {
           return V_CVT_STR_UNK;
         }
-        numer.exponent = 10 * numer.exponent + static_cast<unsigned long>(d);
+        numer.exponent = (10 * numer.exponent) + static_cast<unsigned long>(d);
         break;
       }
       if (empty_exponent) {
@@ -359,14 +359,14 @@ parse_number_part(std::istream& is, number_struct& numer) {
     is.get(c);
   } while (!is.fail());
 
-  if (empty_mantissa || (state == EXPONENT && empty_exponent) || is.bad()) {
+  if (empty_mantissa || ((state == EXPONENT) && empty_exponent) || is.bad()) {
     return V_CVT_STR_UNK;
   }
 
  ok:
   {
     std::string::size_type n = numer.mantissa.size();
-    while (n > 0 && numer.mantissa[n - 1] == '0') {
+    while ((n > 0) && (numer.mantissa[n - 1] == '0')) {
       --n;
       ++exponent_offset;
     }
@@ -423,8 +423,8 @@ parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
   if (r != V_EQ) {
     return V_CVT_STR_UNK;
   }
-  if (numer.base == denom.base
-      && numer.base_for_exponent == denom.base_for_exponent) {
+  if ((numer.base == denom.base)
+      && (numer.base_for_exponent == denom.base_for_exponent)) {
     if (sum_sign(numer.neg_exponent, numer.exponent,
                  !denom.neg_exponent, denom.exponent)) {
       if (numer.neg_exponent) {
@@ -456,7 +456,7 @@ input_mpq(mpq_class& to, std::istream& is) {
   if (r != V_EQ) {
     return r;
   }
-  if (denom_struct.base != 0 && denom_struct.mantissa.empty()) {
+  if ((denom_struct.base != 0) && denom_struct.mantissa.empty()) {
       return V_NAN;
   }
   if (numer_struct.mantissa.empty()) {
@@ -473,7 +473,7 @@ input_mpq(mpq_class& to, std::istream& is) {
     }
     mpz_set_str(denom, denom_struct.mantissa.c_str(),
                 static_cast<int>(denom_struct.base));
-    if (numer_struct.exponent != 0 || denom_struct.exponent != 0) {
+    if ((numer_struct.exponent != 0) || (denom_struct.exponent != 0)) {
       // Multiply the exponents into the numerator and denominator.
       mpz_t z;
       mpz_init(z);

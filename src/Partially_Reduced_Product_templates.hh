@@ -149,8 +149,8 @@ Poly_Gen_Relation
 Partially_Reduced_Product<D1, D2, R>
 ::relation_with(const Generator& g) const {
   reduce();
-  if (Poly_Gen_Relation::nothing() == d1.relation_with(g)
-      || Poly_Gen_Relation::nothing() == d2.relation_with(g)) {
+  if ((Poly_Gen_Relation::nothing() == d1.relation_with(g))
+      || (Poly_Gen_Relation::nothing() == d2.relation_with(g))) {
     return Poly_Gen_Relation::nothing();
   }
   else {
@@ -263,8 +263,8 @@ Partially_Reduced_Product<D1, D2, R>
   }
   // If both d1 and d2 are bounded from above, then use the minimum values.
   // For equal bounds, prefer a component where the bound is not attained.
-  if (maximum2 ? sup2_d * sup1_n <= sup1_d * sup2_n
-               : sup2_d * sup1_n < sup1_d * sup2_n) {
+  if (maximum2 ? (sup2_d * sup1_n <= sup1_d * sup2_n)
+               : (sup2_d * sup1_n < sup1_d * sup2_n)) {
     sup_n = sup1_n;
     sup_d = sup1_d;
     maximum = maximum1;
@@ -319,8 +319,8 @@ Partially_Reduced_Product<D1, D2, R>
   }
   // If both d1 and d2 are bounded from below, then use the maximum values.
   // For equal bounds, prefer a component where the bound is not attained.
-  if (minimum2 ? inf2_d * inf1_n >= inf1_d * inf2_n
-               : inf2_d * inf1_n > inf1_d * inf2_n) {
+  if (minimum2 ? (inf2_d * inf1_n >= inf1_d * inf2_n)
+               : (inf2_d * inf1_n > inf1_d * inf2_n)) {
     inf_n = inf1_n;
     inf_d = inf1_d;
     minimum = minimum1;
@@ -380,8 +380,8 @@ Partially_Reduced_Product<D1, D2, R>
   }
   // If both d1 and d2 are bounded from above, then use the minimum values.
   // For equal bounds, prefer a component where the bound is not attained.
-  if (maximum2 ? sup2_d * sup1_n <= sup1_d * sup2_n
-               : sup2_d * sup1_n < sup1_d * sup2_n) {
+  if (maximum2 ? (sup2_d * sup1_n <= sup1_d * sup2_n)
+               : (sup2_d * sup1_n < sup1_d * sup2_n)) {
     sup_n = sup1_n;
     sup_d = sup1_d;
     maximum = maximum1;
@@ -443,8 +443,8 @@ Partially_Reduced_Product<D1, D2, R>
   }
   // If both d1 and d2 are bounded from below, then use the maximum values.
   // For equal bounds, prefer a component where the bound is not attained.
-  if (minimum2 ? inf2_d * inf1_n >= inf1_d * inf2_n
-               : inf2_d * inf1_n > inf1_d * inf2_n) {
+  if (minimum2 ? (inf2_d * inf1_n >= inf1_d * inf2_n)
+               : (inf2_d * inf1_n > inf1_d * inf2_n)) {
     inf_n = inf1_n;
     inf_d = inf1_d;
     minimum = minimum1;
@@ -472,31 +472,31 @@ Partially_Reduced_Product<D1, D2, R>::ascii_load(std::istream& s) {
   const char yes = '+';
   const char no = '-';
   std::string str;
-  if (!(s >> str) || str != "Partially_Reduced_Product") {
+  if (!(s >> str) || (str != "Partially_Reduced_Product")) {
     return false;
   }
   if (!(s >> str)
-      || (str[0] != yes && str[0] != no)
-      || str.substr(1) != "reduced") {
+      || ((str[0] != yes) && (str[0] != no))
+      || (str.substr(1) != "reduced")) {
     return false;
   }
   reduced = (str[0] == yes);
-  if (!(s >> str) || str != "Domain") {
+  if (!(s >> str) || (str != "Domain")) {
     return false;
   }
-  if (!(s >> str) || str != "1:") {
+  if (!(s >> str) || (str != "1:")) {
     return false;
   }
   if (!d1.ascii_load(s)) {
     return false;
   }
-  if (!(s >> str) || str != "Domain") {
+  if (!(s >> str) || (str != "Domain")) {
     return false;
   }
-  if (!(s >> str) || str != "2:") {
+  if (!(s >> str) || (str != "2:")) {
     return false;
   }
-  if (!d2.ascii_load(s) || d1.space_dimension() != d2.space_dimension()) {
+  if (!d2.ascii_load(s) || (d1.space_dimension() != d2.space_dimension())) {
     return false;
   }
   // An input marker cannot establish that this policy has been applied.
@@ -582,15 +582,15 @@ bool shrink_to_congruence_no_check(D1& d1, D2& d2, const Congruence& cg) {
       // there is no possible reduction in this case.
       PPL_DIRTY_TEMP_COEFFICIENT(mod2);
       mod2 = 2 * mod;
-      if (max_numer - min_numer < mod2
-          || (max_numer - min_numer == mod2 && (!max_included || !min_included)))
+      if ((max_numer - min_numer < mod2)
+          || ((max_numer - min_numer == mod2) && (!max_included || !min_included)))
         {
           PPL_DIRTY_TEMP_COEFFICIENT(shrink_amount);
           PPL_DIRTY_TEMP_COEFFICIENT(max_decreased);
           PPL_DIRTY_TEMP_COEFFICIENT(min_increased);
           // Find the amount by which the maximum value may be decreased.
           shrink_amount = max_numer % mod;
-          if (!max_included && shrink_amount == 0) {
+          if (!max_included && (shrink_amount == 0)) {
             shrink_amount = mod;
           }
           if (shrink_amount < 0) {
@@ -599,7 +599,7 @@ bool shrink_to_congruence_no_check(D1& d1, D2& d2, const Congruence& cg) {
           max_decreased = max_numer - shrink_amount;
           // Find the amount by which the minimum value may be increased.
           shrink_amount = min_numer % mod;
-          if (!min_included && shrink_amount == 0) {
+          if (!min_included && (shrink_amount == 0)) {
             shrink_amount = - mod;
           }
           if (shrink_amount > 0) {

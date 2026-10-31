@@ -57,8 +57,8 @@ Weightwatch_Traits::get() {
     @satisfies PPL-SPEC-000866 */
 inline bool
 Weightwatch_Traits::less_than(const Threshold& a, const Threshold& b) {
-  return a != b
-    && b - a < (1ULL << (sizeof_to_bits(sizeof(Threshold)) - 1));
+  return (a != b)
+    && ((b - a) < (1ULL << (sizeof_to_bits(sizeof(Threshold)) - 1)));
 }
 
 /*! @satisfies PPL-SPEC-000864 Rejects unrepresentable nonzero scaling and accepts zero at every scale. */
@@ -67,8 +67,8 @@ Weightwatch_Traits::compute_delta(unsigned long unscaled, unsigned scale) {
   if (unscaled == 0) {
     return 0;
   }
-  if (scale >= std::numeric_limits<Delta>::digits
-      || (std::numeric_limits<Delta>::max() >> scale) < unscaled) {
+  if ((scale >= std::numeric_limits<Delta>::digits)
+      || ((std::numeric_limits<Delta>::max() >> scale) < unscaled)) {
     throw std::invalid_argument("PPL::Weightwatch_Traits::"
                                 "compute_delta(u, s):\n"
                                 "values of u and s cause wrap around.");
@@ -121,7 +121,7 @@ compute_capacity(const dimension_type requested_size,
                  const dimension_type maximum_size) {
   assert(requested_size <= maximum_size);
   // Speculation factor 2.
-  return (requested_size < maximum_size/2)
+  return (requested_size < (maximum_size/2))
     ? (2*(requested_size + 1))
     : maximum_size;
   // Speculation factor 1.5.

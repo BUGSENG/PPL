@@ -252,7 +252,7 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
       }
       sub_assign_r(tmp1, *tmp1p, *tmp2p, dir);
       if constexpr (Distance_Difference_Needs_Clamp<T, Temp>::value) {
-        if (round_down(dir) && sgn(tmp1) < 0) {
+        if (round_down(dir) && (sgn(tmp1) < 0)) {
           assign_r(tmp1, 0, ROUND_NOT_NEEDED);
         }
       }

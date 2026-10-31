@@ -73,7 +73,7 @@ round_not_needed(Rounding_Dir dir) {
 /*! \ingroup PPL_CXX_interface */
 inline bool
 round_not_requested(Rounding_Dir dir) {
-  return round_dir(dir) == ROUND_IGNORE || round_dir(dir) == ROUND_NOT_NEEDED;
+  return (round_dir(dir) == ROUND_IGNORE) || (round_dir(dir) == ROUND_NOT_NEEDED);
 }
 
 /*! \ingroup PPL_CXX_interface */

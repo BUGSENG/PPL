@@ -36,9 +36,9 @@ template <typename Policy>
 inline Result
 classify_mpq(const mpq_class& v, bool nan, bool inf, bool sign) {
   if ((Policy::has_nan || Policy::has_infinity)
-      && ::sgn(v.get_den()) == 0) {
+      && (::sgn(v.get_den()) == 0)) {
     int s = ::sgn(v.get_num());
-    if (Policy::has_nan && (nan || sign) && s == 0) {
+    if (Policy::has_nan && (nan || sign) && (s == 0)) {
       return V_NAN;
     }
     if (!inf && !sign) {
@@ -67,8 +67,8 @@ template <typename Policy>
 inline bool
 is_nan_mpq(const mpq_class& v) {
   return Policy::has_nan
-    && ::sgn(v.get_den()) == 0
-    && ::sgn(v.get_num()) == 0;
+    && (::sgn(v.get_den()) == 0)
+    && (::sgn(v.get_num()) == 0);
 }
 
 PPL_SPECIALIZE_IS_NAN(is_nan_mpq, mpq_class)
@@ -79,8 +79,8 @@ template <typename Policy>
 inline bool
 is_minf_mpq(const mpq_class& v) {
   return Policy::has_infinity
-    && ::sgn(v.get_den()) == 0
-    && ::sgn(v.get_num()) < 0;
+    && (::sgn(v.get_den()) == 0)
+    && (::sgn(v.get_num()) < 0);
 }
 
 PPL_SPECIALIZE_IS_MINF(is_minf_mpq, mpq_class)
@@ -91,8 +91,8 @@ template <typename Policy>
 inline bool
 is_pinf_mpq(const mpq_class& v) {
   return Policy::has_infinity
-    && ::sgn(v.get_den()) == 0
-    && ::sgn(v.get_num()) > 0;
+    && (::sgn(v.get_den()) == 0)
+    && (::sgn(v.get_num()) > 0);
 }
 
 PPL_SPECIALIZE_IS_PINF(is_pinf_mpq, mpq_class)
@@ -104,8 +104,8 @@ template <typename Policy>
 inline bool
 is_int_mpq(const mpq_class& v) {
   if ((Policy::has_infinity || Policy::has_nan)
-      && ::sgn(v.get_den()) == 0) {
-    return !(Policy::has_nan && ::sgn(v.get_num()) == 0);
+      && (::sgn(v.get_den()) == 0)) {
+    return !(Policy::has_nan && (::sgn(v.get_num()) == 0));
   }
   else {
     return v.get_den() == 1;
@@ -530,7 +530,7 @@ sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
   const mpz_class& from_b = gt1 ? from.get_den() : from.get_num();
   mpz_class& to_a = gt1 ? to.get_num() : to.get_den();
   mpz_class& to_b = gt1 ? to.get_den() : to.get_num();
-  Rounding_Dir rdir = gt1 || round_not_needed(dir) ? dir : inverse(dir);
+  Rounding_Dir rdir = (gt1 || round_not_needed(dir)) ? dir : inverse(dir);
   mul_2exp<To_Policy, From_Policy>(to_a, from_a,
                                    2*irrational_precision, ROUND_IGNORE);
   Result r_div
@@ -547,7 +547,7 @@ sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
     }
     // A non-square ceiling quotient has the same lower root as the exact
     // quotient; an exact square instead retains the division relation.
-    result = r_sqrt == V_EQ ? r_div : V_GT;
+    result = (r_sqrt == V_EQ) ? r_div : V_GT;
   }
   else {
     result = (r_div != V_EQ) ? r_div : r_sqrt;

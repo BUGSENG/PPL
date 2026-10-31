@@ -174,7 +174,7 @@ PPL::Polyhedron::H79_widening_assign(const Polyhedron& y, unsigned* tp) {
 
   // If any argument is zero-dimensional or empty,
   // the H79-widening behaves as the identity function.
-  if (x.space_dim == 0 || x.marked_empty() || y.marked_empty()) {
+  if ((x.space_dim == 0) || x.marked_empty() || y.marked_empty()) {
     return;
   }
 
@@ -225,7 +225,7 @@ PPL::Polyhedron::H79_widening_assign(const Polyhedron& y, unsigned* tp) {
 
       // Check whether we are using the widening-with-tokens technique
       // and there still are tokens available.
-      if (tp != nullptr && *tp > 0) {
+      if ((tp != nullptr) && (*tp > 0)) {
         // There are tokens available. If `CH78' is not a subset of `x',
         // then it is less precise and we use one of the available tokens.
         if (!x.contains(CH78)) {
@@ -277,7 +277,7 @@ PPL::Polyhedron::H79_widening_assign(const Polyhedron& y, unsigned* tp) {
 
     // Check whether we are using the widening-with-tokens technique
     // and there still are tokens available.
-    if (tp != nullptr && *tp > 0) {
+    if ((tp != nullptr) && (*tp > 0)) {
       // There are tokens available. If `H79' is not a subset of `x',
       // then it is less precise and we use one of the available tokens.
       if (!x.contains(H79)) {
@@ -441,7 +441,7 @@ PPL::Polyhedron
       const Constraint_System& H79_cs = H79.con_sys;
       for (dimension_type j = H79_cs.num_rows(); j-- > 0; ) {
         const Constraint& c = H79_cs[j];
-        if (c.is_inequality() && Scalar_Products::sign(c, g) == 0
+        if (c.is_inequality() && (Scalar_Products::sign(c, g) == 0)
             && (closed || !c.is_tautological())) {
           lies_on_the_boundary_of_H79 = true;
           break;
@@ -457,7 +457,7 @@ PPL::Polyhedron
       combining_cs.clear();
       for (dimension_type j = x_minus_H79_cs_num_rows; j-- > 0; ) {
         const Constraint& c = x_minus_H79_cs[j];
-        if (Scalar_Products::sign(c, g) == 0
+        if ((Scalar_Products::sign(c, g) == 0)
             && (closed || !c.is_tautological())) {
           combining_cs.insert(c);
         }
@@ -560,7 +560,7 @@ PPL::Polyhedron::BHRZ03_evolving_points(const Polyhedron& y,
     // In the case of NNC polyhedra, we can restrict attention to
     // closure points (considering also points will only add redundancy).
     if (((g1.is_point() && closed) || (g1.is_closure_point() && !closed))
-        && y.relation_with(g1) == Poly_Gen_Relation::nothing()) {
+        && (y.relation_with(g1) == Poly_Gen_Relation::nothing())) {
       // For each point (resp., closure point) `g2' in `y.gen_sys',
       // where `g1' and `g2' are different,
       // build the candidate ray `g1 - g2'.
@@ -615,7 +615,7 @@ PPL::Polyhedron::modify_according_to_evolution(Linear_Expression& ray,
       continue;
     }
 
-    while (y_k != y_end && y_k.variable().id() < k) {
+    while ((y_k != y_end) && (y_k.variable().id() < k)) {
       ++y_k;
     }
 
@@ -637,13 +637,13 @@ PPL::Polyhedron::modify_according_to_evolution(Linear_Expression& ray,
         continue;
       }
 
-      while (y_h != y_end && y_h.variable().id() < h) {
+      while ((y_h != y_end) && (y_h.variable().id() < h)) {
         ++y_h;
       }
 
       // Note that y_h may be y_end, and y_h.variable().id() may not be k.
 
-      if (y_h != y_end && y_h.variable().id() == h) {
+      if ((y_h != y_end) && (y_h.variable().id() == h)) {
         tmp = (*x_k) * (*y_h);
       }
       else {
@@ -700,7 +700,7 @@ PPL::Polyhedron::BHRZ03_evolving_rays(const Polyhedron& y,
   for (dimension_type i = x_gen_sys_num_rows; i-- > 0; ) {
     const Generator& x_g = x.gen_sys[i];
     // We choose a ray of `x' that does not belong to `y'.
-    if (x_g.is_ray() && y.relation_with(x_g) == Poly_Gen_Relation::nothing()) {
+    if (x_g.is_ray() && (y.relation_with(x_g) == Poly_Gen_Relation::nothing())) {
       for (dimension_type j = y_gen_sys_num_rows; j-- > 0; ) {
         const Generator& y_g = y.gen_sys[j];
         if (y_g.is_ray()) {
@@ -757,7 +757,7 @@ PPL::Polyhedron::BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp) {
 
   // If any argument is zero-dimensional or empty,
   // the BHRZ03-widening behaves as the identity function.
-  if (x.space_dim == 0 || x.marked_empty() || y.marked_empty()) {
+  if ((x.space_dim == 0) || x.marked_empty() || y.marked_empty()) {
     return;
   }
 
@@ -783,7 +783,7 @@ PPL::Polyhedron::BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp) {
   // Here the iteration is not immediately stabilizing.
   // If we are using the widening-with-tokens technique and
   // there are tokens available, use one of them and return `x'.
-  if (tp != nullptr && *tp > 0) {
+  if ((tp != nullptr) && (*tp > 0)) {
     --(*tp);
     PPL_ASSERT_HEAVY(OK());
     return;

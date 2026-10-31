@@ -93,7 +93,7 @@ wrap_assign_ind(PSET& pointset,
             // Variables beyond the guard's dimension have zero coefficients.
             for (Variables_Set::const_iterator k = vars.begin(),
                    vars_end = vars.end();
-                 k != vars_end && *k < guard_space_dim; ++k) {
+                 (k != vars_end) && (*k < guard_space_dim); ++k) {
               if (j->coefficient(Variable(*k)) != 0) {
                 all_zeroes = false;
                 break;
@@ -305,7 +305,7 @@ wrap_assign(PSET& pointset,
     const Coefficient& last_quadrant = u_n;
 
     // Special case: this variable does not need wrapping.
-    if (first_quadrant == 0 && last_quadrant == 0) {
+    if ((first_quadrant == 0) && (last_quadrant == 0)) {
       continue;
     }
 
@@ -320,7 +320,7 @@ wrap_assign(PSET& pointset,
       continue;
     }
 
-    if (o == OVERFLOW_UNDEFINED || collective_wrap_too_complex) {
+    if ((o == OVERFLOW_UNDEFINED) || collective_wrap_too_complex) {
       goto set_full_range;
     }
 
@@ -329,15 +329,15 @@ wrap_assign(PSET& pointset,
 
     PPL_UNINITIALIZED(unsigned, extension);
     Result res = assign_r(extension, quadrants, ROUND_IGNORE);
-    if (result_overflow(res) != 0 || extension > complexity_threshold) {
+    if ((result_overflow(res) != 0) || (extension > complexity_threshold)) {
       goto set_full_range;
     }
 
     if (!wrap_individually && !collective_wrap_too_complex) {
       res = mul_assign_r(collective_wrap_complexity,
                          collective_wrap_complexity, extension, ROUND_IGNORE);
-      if (result_overflow(res) != 0
-          || collective_wrap_complexity > complexity_threshold) {
+      if ((result_overflow(res) != 0)
+          || (collective_wrap_complexity > complexity_threshold)) {
         collective_wrap_too_complex = true;
       }
       if (collective_wrap_too_complex) {
@@ -356,7 +356,7 @@ wrap_assign(PSET& pointset,
       }
     }
 
-    if (wrap_individually && cs_p == nullptr) {
+    if (wrap_individually && (cs_p == nullptr)) {
       Coefficient& quadrant = first_quadrant;
       // Temporary variable holding the shifts to be applied in order
       // to implement the translations.

@@ -76,8 +76,8 @@ radix_power_error_interval(unsigned base, int exponent) {
 #endif
   FP_Interval_Type power(1);
   FP_Interval_Type factor(base);
-  unsigned long n = exponent < 0
-    ? 0UL - static_cast<unsigned long>(exponent)
+  unsigned long n = (exponent < 0)
+    ? (0UL - static_cast<unsigned long>(exponent))
     : static_cast<unsigned long>(exponent);
   if (exponent < 0) {
     factor.div_assign(power, factor);
@@ -110,7 +110,7 @@ FP_Interval_Type
 absolute_error_interval(unsigned base, int exponent) {
   typedef typename FP_Interval_Type::boundary_type Boundary;
   Boundary omega;
-  if (base != 0 && (base & (base - 1)) == 0) {
+  if ((base != 0) && ((base & (base - 1)) == 0)) {
     // Binary and hexadecimal radices have exact power-of-two errors.
     omega = std::ldexp(static_cast<Boundary>(1),
                        static_cast<int>(msb_position(base))*exponent);
@@ -321,9 +321,9 @@ select_multiplication_operand(const FP_Interval_Type& first,
   FP_Interval_Type largest_half_width(std::numeric_limits<Boundary>::max());
   largest_half_width *= half;
   const bool first_representable = first_width.is_bounded()
-    && first_width.upper() <= largest_half_width.lower();
+    && (first_width.upper() <= largest_half_width.lower());
   const bool second_representable = second_width.is_bounded()
-    && second_width.upper() <= largest_half_width.lower();
+    && (second_width.upper() <= largest_half_width.lower());
   if (first_representable && second_representable) {
     intervalize_first = first_width.upper() <= second_width.upper();
   }

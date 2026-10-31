@@ -37,7 +37,7 @@ Pending_List<Traits>::insert(const typename Traits::Threshold& deadline,
                              bool& expired_flag) {
   iterator position = active_list.begin();
   for (iterator active_list_end = active_list.end();
-       position != active_list_end
+       (position != active_list_end)
          && Traits::less_than(position->deadline(), deadline);
        ++position) {
   }

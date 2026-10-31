@@ -69,7 +69,7 @@ Linear_System<Row>::merge_rows_assign(const Linear_System& y) {
   dimension_type yi = 0;
   const dimension_type y_num_rows = y.num_rows();
 
-  while (xi < x_num_rows && yi < y_num_rows) {
+  while ((xi < x_num_rows) && (yi < y_num_rows)) {
     const int comp = compare(x[xi], y[yi]);
     if (comp <= 0) {
       // Elements that can be taken from `x' are actually _stolen_ from `x'
@@ -145,7 +145,7 @@ template <typename Row>
 bool
 Linear_System<Row>::ascii_load(std::istream& s) {
   std::string str;
-  if (!(s >> str) || str != "topology") {
+  if (!(s >> str) || (str != "topology")) {
     return false;
   }
   if (!(s >> str)) {
@@ -172,7 +172,7 @@ Linear_System<Row>::ascii_load(std::istream& s) {
   if (!(s >> nrows)) {
     return false;
   }
-  if (!(s >> str) || str != "x") {
+  if (!(s >> str) || (str != "x")) {
     return false;
   }
   if (!(s >> space_dims)) {
@@ -185,27 +185,27 @@ Linear_System<Row>::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || (str != "(sorted)" && str != "(not_sorted)")) {
+  if (!(s >> str) || ((str != "(sorted)") && (str != "(not_sorted)"))) {
     return false;
   }
   const bool sortedness = (str == "(sorted)");
   dimension_type index;
-  if (!(s >> str) || str != "index_first_pending") {
+  if (!(s >> str) || (str != "index_first_pending")) {
     return false;
   }
-  if (!(s >> index) || index > nrows) {
+  if (!(s >> index) || (index > nrows)) {
     return false;
   }
 
   Row row;
   for (dimension_type i = 0; i < nrows; ++i) {
     if (!row.ascii_load(s)
-        || row.topology() != t
-        || row.space_dimension() != space_dims) {
+        || (row.topology() != t)
+        || (row.space_dimension() != space_dims)) {
       return false;
     }
     insert(row, Recycle_Input());
-    if (sortedness && i < index && !sorted) {
+    if (sortedness && (i < index) && !sorted) {
       return false;
     }
   }
@@ -336,7 +336,7 @@ Linear_System<Row>::insert(Linear_System& r, Recycle_Input) {
 
   // Check if sortedness is preserved.
   if (is_sorted()) {
-    if (!r.is_sorted() || r.num_pending_rows() > 0) {
+    if (!r.is_sorted() || (r.num_pending_rows() > 0)) {
       sorted = false;
     }
     else {
@@ -577,7 +577,7 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
   // Will keep track of the variations on the system of equalities.
   bool changed = false;
   const dimension_type num_cols
-    = is_necessarily_closed() ? space_dimension() + 1 : space_dimension() + 2;
+    = is_necessarily_closed() ? (space_dimension() + 1) : (space_dimension() + 2);
   // TODO: Consider exploiting the row (possible) sparseness of rows in the
   // following loop, if needed. It would probably make it more cache-efficient
   // for dense rows, too.
@@ -716,7 +716,7 @@ Linear_System<Row>
   }
 
   // Trying to keep sortedness.
-  for (dimension_type i = 0; still_sorted && i+1 < nrows; ++i) {
+  for (dimension_type i = 0; still_sorted && ((i+1) < nrows); ++i) {
     if (check_for_sortedness[i]) {
       // Have to check sortedness of `(*this)[i]' with respect to `(*this)[i+1]'.
       still_sorted = (compare((*this)[i], (*this)[i+1]) <= 0);
@@ -786,7 +786,7 @@ Linear_System<Row>
   const bool was_sorted = is_sorted();
   const dimension_type old_n_rows = num_rows();
   const dimension_type old_space_dim
-    = is_necessarily_closed() ? space_dimension() : space_dimension() + 1;
+    = is_necessarily_closed() ? space_dimension() : (space_dimension() + 1);
   set_space_dimension(space_dimension() + n);
   rows.resize(rows.size() + n);
   // The old system is moved to the bottom.
@@ -817,7 +817,7 @@ Linear_System<Row>
     ++c;
   }
   // Compare the boundary between the new rows and pre-existing rows.
-  if (was_sorted && old_n_rows != 0) {
+  if (was_sorted && (old_n_rows != 0)) {
     sorted = (compare(rows[n-1], rows[n]) <= 0);
   }
 
@@ -870,7 +870,7 @@ Linear_System<Row>::sort_pending_and_remove_duplicates() {
   dimension_type num_duplicates = 0;
   // In order to erase them, put at the end of the system
   // those pending rows that also occur in the non-pending part.
-  while (k1 < first_pending && k2 < num_rows) {
+  while ((k1 < first_pending) && (k2 < num_rows)) {
     const int cmp = compare(rows[k1], rows[k2]);
     if (cmp == 0) {
       // We found the same row.
@@ -892,7 +892,7 @@ Linear_System<Row>::sort_pending_and_remove_duplicates() {
       // Increment `k2' and, if we already found any duplicate,
       // swap the next pending row in position `k2'.
       ++k2;
-      if (num_duplicates > 0 && k2 < num_rows) {
+      if ((num_duplicates > 0) && (k2 < num_rows)) {
         swap(rows[k2], rows[k2 + num_duplicates]);
       }
     }

@@ -78,7 +78,7 @@ PPL::CO_Tree::insert(const iterator itr, const dimension_type key) {
 
   PPL_ASSERT(candidate2_index <= reserved_size + 1);
 
-  if (candidate2_index == 0 || candidate2_index > reserved_size) {
+  if ((candidate2_index == 0) || (candidate2_index > reserved_size)) {
     // Use candidate1
     return iterator(insert_precise(key, Coefficient_zero(),
                                    candidate1_node));
@@ -147,7 +147,7 @@ PPL::CO_Tree::insert(const iterator itr, const dimension_type key,
 
   const tree_iterator candidate1_node(candidate1, *this);
 
-  if (candidate2_index == 0 || candidate2_index > reserved_size) {
+  if ((candidate2_index == 0) || (candidate2_index > reserved_size)) {
     // Use candidate1
     return iterator(insert_precise(key, value, candidate1_node));
   }
@@ -200,7 +200,7 @@ PPL::CO_Tree::increase_keys_from(const dimension_type key,
   while (*p == unused_index) {
     --p;
   }
-  while (p != indexes && *p >= key) {
+  while ((p != indexes) && (*p >= key)) {
     *p += n;
     --p;
     while (*p == unused_index) {
@@ -326,7 +326,7 @@ PPL::CO_Tree::bisect_near(dimension_type hint, const dimension_type key) const {
     // The searched element is after `hint'.
     while (true) {
 
-      if (hint + offset > reserved_size) {
+      if ((hint + offset) > reserved_size) {
         // The searched element is in (hint,reserved_size+1).
         new_hint = reserved_size;
         // The searched element is in (hint,new_hint].
@@ -419,7 +419,7 @@ PPL::CO_Tree::insert_precise(const dimension_type key,
 
   // Proper insertion: check if it would invalidate `value'.
   const bool invalidating
-    = (data <= &value) && (&value < data + (reserved_size + 1));
+    = (data <= &value) && (&value < (data + (reserved_size + 1)));
 
   if (!invalidating) {
     return insert_precise_aux(key, value, itr);
@@ -686,7 +686,7 @@ PPL::CO_Tree::structure_OK() const {
   if (reserved_size < 3) {
     return false;
   }
-  if (reserved_size != (static_cast<dimension_type>(1) << max_depth) - 1) {
+  if (reserved_size != ((static_cast<dimension_type>(1) << max_depth) - 1)) {
     return false;
   }
 
@@ -771,7 +771,7 @@ PPL::CO_Tree::OK() const {
 
   if (reserved_size > 0) {
     if (is_greater_than_ratio(size_, reserved_size, max_density_percent)
-        && reserved_size != 3) {
+        && (reserved_size != 3)) {
       // Found too high density.
       return false;
     }
@@ -825,7 +825,7 @@ PPL::CO_Tree::rebuild_bigger_tree() {
     return;
   }
 
-  const dimension_type new_reserved_size = reserved_size*2 + 1;
+  const dimension_type new_reserved_size = (reserved_size*2) + 1;
 
   dimension_type* const new_indexes = new dimension_type[new_reserved_size + 2];
 
@@ -919,7 +919,7 @@ PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
     itr.get_parent();
     PPL_ASSERT(itr.index() != unused_index);
     ++subtree_size;
-    subtree_reserved_size = 2*subtree_reserved_size + 1;
+    subtree_reserved_size = (2*subtree_reserved_size) + 1;
     --itr_depth_minus_1;
     PPL_ASSERT(itr.depth() - 1 == itr_depth_minus_1);
   }
@@ -940,8 +940,8 @@ PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
   // Step 2: redistribute the elements, from left to right.
   redistribute_elements_in_subtree(itr.dfs_index(), subtree_size,
                                    first_unused + 1, key, value,
-                                   first_unused != last_index_in_subtree
-                                                   - subtree_size);
+                                   first_unused != (last_index_in_subtree
+                                                   - subtree_size));
 
   PPL_ASSERT(OK());
 
@@ -978,9 +978,9 @@ PPL::CO_Tree
   if (add_element) {
     while (subtree_size != 0) {
       --subtree_size;
-      if (last_index_in_subtree == indexes || key > *last_index_in_subtree) {
-        if (last_index_in_subtree == indexes
-            || last_index_in_subtree != first_unused_index) {
+      if ((last_index_in_subtree == indexes) || (key > *last_index_in_subtree)) {
+        if ((last_index_in_subtree == indexes)
+            || (last_index_in_subtree != first_unused_index)) {
           PPL_ASSERT(first_unused_index != indexes);
           PPL_ASSERT(*first_unused_index == unused_index);
           new(first_unused_data) data_type(value);
@@ -1051,7 +1051,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
   // subtree rooted at the right son of a node of that level, and one for the
   // node itself). An additional element can be at the top of the tree.
   static PPL_TLS std::pair<dimension_type,dimension_type>
-    stack[2U * sizeof_to_bits(sizeof(dimension_type)) + 1U];
+    stack[(2U * sizeof_to_bits(sizeof(dimension_type))) + 1U];
 
   std::pair<dimension_type,dimension_type>* stack_first_empty = stack;
 
@@ -1080,7 +1080,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
     PPL_ASSERT(top_n != 0);
     if (top_n == 1) {
       if (add_element
-          && (last_used > reserved_size || indexes[last_used] > key)) {
+          && ((last_used > reserved_size) || (indexes[last_used] > key))) {
         PPL_ASSERT(last_used != top_i);
         PPL_ASSERT(indexes[top_i] == unused_index);
         add_element = false;
@@ -1119,7 +1119,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
       ++stack_first_empty;
 
       // Left subtree
-      if (half - 1 != 0) {
+      if ((half - 1) != 0) {
         stack_first_empty->first   = half - 1;
         stack_first_empty->second  = top_i - offset;
         ++stack_first_empty;
@@ -1304,7 +1304,7 @@ PPL::CO_Tree::count_used_in_subtree(const tree_iterator itr) {
   const dimension_type* current_index
     = &(itr.tree.indexes[root_index - (k - 1)]);
 
-  for (dimension_type j = 2*k - 1; j > 0; --j, ++current_index) {
+  for (dimension_type j = (2*k) - 1; j > 0; --j, ++current_index) {
     if (*current_index != unused_index) {
       ++n;
     }
@@ -1398,7 +1398,7 @@ PPL::CO_Tree::iterator::OK() const {
 /*! @satisfies PPL-SPEC-001629 */
 bool
 PPL::CO_Tree::tree_iterator::OK() const {
-  if (i == 0 || i > tree.reserved_size) {
+  if ((i == 0) || (i > tree.reserved_size)) {
     return false;
   }
 

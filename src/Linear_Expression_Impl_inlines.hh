@@ -249,7 +249,7 @@ Linear_Expression_Impl<Sparse_Row>
   PPL_ASSERT(last <= row.size());
   Sparse_Row::const_iterator i = row.lower_bound(first);
 
-  if (i != row.end() && i.index() < last) {
+  if ((i != row.end()) && (i.index() < last)) {
     return i.index();
   }
   else {

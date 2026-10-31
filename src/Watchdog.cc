@@ -101,8 +101,8 @@ throw_syscall_error(const char* syscall_name, int error = errno) {
 template <typename Interval>
 bool
 valid_timer_interval(const Interval& interval) noexcept {
-  if (interval.tv_sec < 0
-      || interval.tv_usec < 0 || interval.tv_usec >= 1000000) {
+  if ((interval.tv_sec < 0)
+      || (interval.tv_usec < 0) || (interval.tv_usec >= 1000000)) {
     return false;
   }
   if constexpr (std::numeric_limits<decltype(interval.tv_sec)>::digits
@@ -219,7 +219,7 @@ PPL::Watchdog::get_timer(Implementation::Watchdog::Time& time) {
 
 void
 PPL::Watchdog::set_timer(const Implementation::Watchdog::Time& time) {
-  if (time.seconds() == 0 && time.microseconds() == 0) {
+  if ((time.seconds() == 0) && (time.microseconds() == 0)) {
     throw std::runtime_error("PPL internal error");
   }
   if (!try_setitimer(time, last_time_requested)) {
@@ -253,9 +253,9 @@ PPL::Watchdog::handle_timeout(int) {
   const int saved_errno = errno;
   const int result = getitimer(THE_TIMER, &timer_status);
   errno = saved_errno;
-  if (result == 0 && valid_timer_interval(timer_status.it_value)
-      && (timer_status.it_value.tv_sec != 0
-          || timer_status.it_value.tv_usec != 0)) {
+  if ((result == 0) && valid_timer_interval(timer_status.it_value)
+      && ((timer_status.it_value.tv_sec != 0)
+          || (timer_status.it_value.tv_usec != 0))) {
     return;
   }
   if (in_critical_section) {
@@ -265,7 +265,7 @@ PPL::Watchdog::handle_timeout(int) {
     time_so_far += last_time_requested;
     if (!pending.empty()) {
       WD_Pending_List::iterator i = pending.begin();
-      while (i != pending.end() && i->deadline() <= time_so_far) {
+      while ((i != pending.end()) && (i->deadline() <= time_so_far)) {
         i->handler().act();
         i->expired_flag() = true;
         i = pending.erase(i);

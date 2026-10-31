@@ -144,7 +144,7 @@ inline dimension_type
 Expression_Hide_Last<T>::last_nonzero() const {
   const dimension_type end = space_dimension() + 1;
   const dimension_type index = this->inner().last_nonzero(0, end);
-  return index == end ? 0 : index;
+  return (index == end) ? 0 : index;
 }
 
 template <typename T>
@@ -247,7 +247,7 @@ compare(const Expression_Hide_Last<T>& x, const Expression_Hide_Last<T>& y) {
   CIter i_end = x.end();
   CIter j = y.begin();
   CIter j_end = y.end();
-  while (i != i_end && j != j_end) {
+  while ((i != i_end) && (j != j_end)) {
     if (i.index() < j.index()) {
       const int s = sgn(*i);
       if (s != 0) {

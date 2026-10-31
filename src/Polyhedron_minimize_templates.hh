@@ -96,8 +96,8 @@ Polyhedron::minimize(const bool con_to_gen,
   // `source.num_columns()': the rows represent the lines corresponding
   // to the canonical basis of the vector space.
   dimension_type dest_num_rows
-    = source.topology() == NECESSARILY_CLOSED ? source.space_dimension() + 1
-                                              : source.space_dimension() + 2;
+    = (source.topology() == NECESSARILY_CLOSED) ? (source.space_dimension() + 1)
+                                              : (source.space_dimension() + 2);
 
   dest.clear();
   dest.set_space_dimension(source.space_dimension());

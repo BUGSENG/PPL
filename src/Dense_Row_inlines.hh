@@ -185,7 +185,7 @@ Dense_Row::m_swap(Dense_Row& y) {
 inline Dense_Row&
 Dense_Row::operator=(const Dense_Row& y) {
 
-  if (this != &y && size() == y.size()) {
+  if ((this != &y) && (size() == y.size())) {
     // Avoid reallocation.
 
     for (dimension_type i = size(); i-- > 0; ) {

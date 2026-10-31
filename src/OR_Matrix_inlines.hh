@@ -42,7 +42,7 @@ OR_Matrix<T>::row_first_element_index(const dimension_type k) {
 template <typename T>
 inline dimension_type
 OR_Matrix<T>::row_size(const dimension_type k) {
-  return k + 2 - k % 2;
+  return k + 2 - (k % 2);
 }
 
 #if PPL_OR_MATRIX_EXTRA_DEBUG
@@ -193,7 +193,7 @@ inline typename OR_Matrix<T>::template any_row_iterator<U>&
 OR_Matrix<T>::any_row_iterator<U>::operator++() {
   ++e;
   dimension_type increment = e;
-  if (e % 2 != 0) {
+  if ((e % 2) != 0) {
     ++increment;
   }
 #if PPL_OR_MATRIX_EXTRA_DEBUG
@@ -221,7 +221,7 @@ inline typename OR_Matrix<T>::template any_row_iterator<U>&
 OR_Matrix<T>::any_row_iterator<U>::operator--() {
   dimension_type decrement = e + 1;
   --e;
-  if (e % 2 != 0) {
+  if ((e % 2) != 0) {
     --decrement;
 #if PPL_OR_MATRIX_EXTRA_DEBUG
     value.size_ -= 2;
@@ -254,8 +254,8 @@ inline typename OR_Matrix<T>::template any_row_iterator<U>&
 OR_Matrix<T>::any_row_iterator<U>::operator+=(const difference_type m) {
   difference_type e_dt = static_cast<difference_type>(e);
   difference_type i_dt = static_cast<difference_type>(i);
-  difference_type increment = m + (m * m) / 2 + m * e_dt;
-  if (e_dt % 2 == 0 && m % 2 != 0) {
+  difference_type increment = m + ((m * m) / 2) + (m * e_dt);
+  if (((e_dt % 2) == 0) && ((m % 2) != 0)) {
     ++increment;
   }
   e_dt += m;
@@ -277,8 +277,8 @@ Enable_If<(static_cast<Unsigned>(-1) > 0),
             typename OR_Matrix<T>::template any_row_iterator<U>& >::type
 OR_Matrix<T>::any_row_iterator<U>::operator+=(Unsigned m) {
   dimension_type n = m;
-  dimension_type increment = n + (n*n)/2 + n*e;
-  if (e % 2 == 0 && n % 2 != 0) {
+  dimension_type increment = n + ((n*n)/2) + (n*e);
+  if (((e % 2) == 0) && ((n % 2) != 0)) {
     ++increment;
   }
   e += n;
@@ -397,25 +397,25 @@ OR_Matrix<T>::any_row_iterator<U>::index() const {
 template <typename T>
 inline typename OR_Matrix<T>::row_iterator
 OR_Matrix<T>::row_begin() {
-  return num_rows() == 0 ? row_iterator(0) : row_iterator(vec[0]);
+  return (num_rows() == 0) ? row_iterator(0) : row_iterator(vec[0]);
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::row_iterator
 OR_Matrix<T>::row_end() {
-  return num_rows() == 0 ? row_iterator(0) : row_begin() + num_rows();
+  return (num_rows() == 0) ? row_iterator(0) : (row_begin() + num_rows());
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::const_row_iterator
 OR_Matrix<T>::row_begin() const {
-  return num_rows() == 0 ? const_row_iterator(0) : const_row_iterator(vec[0]);
+  return (num_rows() == 0) ? const_row_iterator(0) : const_row_iterator(vec[0]);
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::const_row_iterator
 OR_Matrix<T>::row_end() const {
-  return num_rows() == 0 ? const_row_iterator(0) : row_begin() + num_rows();
+  return (num_rows() == 0) ? const_row_iterator(0) : (row_begin() + num_rows());
 }
 
 template <typename T>
@@ -490,8 +490,8 @@ OR_Matrix<T>::max_num_rows() {
   const dimension_type capacity
     = std::min(DB_Row<T>::max_size(),
                (std::numeric_limits<dimension_type>::max() - 1)/2);
-  const dimension_type k = isqrt(2*capacity + 1);
-  return (k - 1) - (k - 1) % 2;
+  const dimension_type k = isqrt((2*capacity) + 1);
+  return (k - 1) - ((k - 1) % 2);
 }
 
 template <typename T>

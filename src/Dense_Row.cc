@@ -158,7 +158,7 @@ PPL::Dense_Row::add_zeroes_and_shift(const dimension_type n,
     try {
       // Construct coefficients with value 0 in
       // new_row.impl.vec[i ... i + n - 1]
-      for ( ; j < i + n; ++j) {
+      for ( ; j < (i + n); ++j) {
         new(&(new_row.impl.vec[j])) Coefficient(0);
       }
     } catch (...) {
@@ -273,7 +273,7 @@ PPL::Dense_Row::init(const Sparse_Row& row) {
   const Sparse_Row::const_iterator itr_end = row.end();
   while (impl.size != impl.capacity) {
     // Constructs (*this)[impl.size] with row[impl.size].
-    if (itr != itr_end && itr.index() == impl.size) {
+    if ((itr != itr_end) && (itr.index() == impl.size)) {
       new(&impl.vec[impl.size]) Coefficient(*itr);
       ++itr;
     }
@@ -295,7 +295,7 @@ PPL::Dense_Row::operator=(const Sparse_Row& row) {
     const Sparse_Row::const_iterator itr_end = row.end();
     for (dimension_type i = 0; i < impl.size; ++i) {
       // Assign the coefficients that remain after shrinking.
-      if (itr != itr_end && itr.index() == i) {
+      if ((itr != itr_end) && (itr.index() == i)) {
         impl.vec[i] = *itr;
         ++itr;
       }
@@ -311,7 +311,7 @@ PPL::Dense_Row::operator=(const Sparse_Row& row) {
       const Sparse_Row::const_iterator itr_end = row.end();
       for (dimension_type i = 0; i < impl.size; ++i) {
         // The following code is equivalent to (*this)[i] = row[i].
-        if (itr != itr_end && itr.index() == i) {
+        if ((itr != itr_end) && (itr.index() == i)) {
           impl.vec[i] = *itr;
           ++itr;
         }
@@ -322,7 +322,7 @@ PPL::Dense_Row::operator=(const Sparse_Row& row) {
       // Construct the additional elements.
       for ( ; impl.size != row.size(); ++impl.size) {
         // Constructs (*this)[impl.size] with row[impl.size].
-        if (itr != itr_end && itr.index() == impl.size) {
+        if ((itr != itr_end) && (itr.index() == impl.size)) {
           new(&impl.vec[impl.size]) Coefficient(*itr);
           ++itr;
         }
@@ -529,7 +529,7 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Dense_Row)
 bool
 PPL::Dense_Row::ascii_load(std::istream& s) {
   std::string str;
-  if (!(s >> str) || str != "size") {
+  if (!(s >> str) || (str != "size")) {
     return false;
   }
   dimension_type new_size;

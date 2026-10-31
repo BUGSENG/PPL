@@ -109,7 +109,7 @@ Linear_Expression_Impl<Sparse_Row>
   dimension_type num_removed = 0;
   while (vsi != vsi_end) {
     // Delete the element.
-    if (src != row_end && src.index() == *vsi + 1) {
+    if ((src != row_end) && (src.index() == (*vsi + 1))) {
       src = row.reset(src);
     }
     ++num_removed;
@@ -117,7 +117,7 @@ Linear_Expression_Impl<Sparse_Row>
     if (vsi != vsi_end) {
       // Shift left the coefficients in [src.index(), *vsi + 1) by num_removed
       // positions.
-      while (src != row_end && src.index() < *vsi + 1) {
+      while ((src != row_end) && (src.index() < (*vsi + 1))) {
         row.fast_swap(src.index() - num_removed, src);
         ++src;
       }
@@ -292,7 +292,7 @@ Linear_Expression_Impl<Sparse_Row>
     if (i == i_end) {
       break;
     }
-    if (i.index() == *j + 1) {
+    if (i.index() == (*j + 1)) {
       return false;
     }
   }
@@ -316,7 +316,7 @@ Linear_Expression_Impl<Dense_Row>
     ++start;
   }
   for (dimension_type i = start; i < end; ++i) {
-    if (row[i] != 0 && vars.count(i - 1) == 0) {
+    if ((row[i] != 0) && (vars.count(i - 1) == 0)) {
       return false;
     }
   }
@@ -453,7 +453,7 @@ Linear_Expression_Impl<Dense_Row>
   PPL_ASSERT(end <= row.size());
   PPL_ASSERT(end <= y.row.size());
   for (dimension_type i = start; i < end; ++i) {
-    if (row[i] != 0 && y.row[i] != 0) {
+    if ((row[i] != 0) && (y.row[i] != 0)) {
       return true;
     }
   }
@@ -507,7 +507,7 @@ Linear_Expression_Impl<Sparse_Row>
   Sparse_Row::const_iterator i_end = row.lower_bound(end);
   Sparse_Row::const_iterator j = y.row.lower_bound(start);
   Sparse_Row::const_iterator j_end = y.row.lower_bound(end);
-  while (i != i_end && j != j_end) {
+  while ((i != i_end) && (j != j_end)) {
     if (i.index() == j.index()) {
       return true;
     }
@@ -526,7 +526,7 @@ template <>
 void
 Linear_Expression_Impl<Dense_Row>::const_iterator
 ::skip_zeroes_forward() {
-  while (itr != row->end() && *itr == 0) {
+  while ((itr != row->end()) && (*itr == 0)) {
     ++itr;
   }
 }

@@ -83,7 +83,7 @@ Matrix<Row>::permute_columns(const std::vector<dimension_type>& cycles) {
       }
       // Cycles of length less than 2 are not allowed.
       PPL_ASSERT(j - i >= 2);
-      if (j - i == 2) {
+      if ((j - i) == 2) {
         // For cycles of length 2 no temporary is needed, just a swap.
         rows_k.swap_coefficients(cycles[i], cycles[i + 1]);
       }
@@ -157,7 +157,7 @@ Matrix<Row>::ascii_load(std::istream& s) {
   if (!(s >> new_num_rows)) {
     return false;
   }
-  if (!(s >> str) || str != "x") {
+  if (!(s >> str) || (str != "x")) {
     return false;
   }
   if (!(s >> new_num_cols)) {
@@ -173,7 +173,7 @@ Matrix<Row>::ascii_load(std::istream& s) {
 
   for (dimension_type row = 0; row < new_num_rows; ++row) {
     if (!rows[row].ascii_load(s)
-        || rows[row].size() != new_num_cols) {
+        || (rows[row].size() != new_num_cols)) {
       return false;
     }
   }

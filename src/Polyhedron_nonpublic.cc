@@ -575,7 +575,7 @@ PPL::Polyhedron::bounds(const Linear_Expression& expr,
   }
 
   // A zero-dimensional or empty polyhedron bounds everything.
-  if (space_dim == 0
+  if ((space_dim == 0)
       || marked_empty()
       || (has_pending_constraints() && !process_pending_constraints())
       || (!generators_are_up_to_date() && !update_generators())) {
@@ -587,10 +587,10 @@ PPL::Polyhedron::bounds(const Linear_Expression& expr,
     // Only lines and rays in `*this' can cause `expr' to be unbounded.
     if (g.is_line_or_ray()) {
       const int sp_sign = Scalar_Products::homogeneous_sign(expr, g);
-      if (sp_sign != 0
+      if ((sp_sign != 0)
           && (g.is_line()
-              || (from_above && sp_sign > 0)
-              || (!from_above && sp_sign < 0))) {
+              || (from_above && (sp_sign > 0))
+              || (!from_above && (sp_sign < 0)))) {
         // `*this' does not bound `expr'.
         return false;
       }
@@ -658,10 +658,10 @@ PPL::Polyhedron::max_min(const Linear_Expression& expr,
     // Lines and rays in `*this' can cause `expr' to be unbounded.
     if (gen_sys_i.is_line_or_ray()) {
       const int sp_sign = sgn(sp);
-      if (sp_sign != 0
+      if ((sp_sign != 0)
           && (gen_sys_i.is_line()
-              || (maximize && sp_sign > 0)
-              || (!maximize && sp_sign < 0))) {
+              || (maximize && (sp_sign > 0))
+              || (!maximize && (sp_sign < 0)))) {
         // `expr' is unbounded in `*this'.
         return false;
       }
@@ -678,15 +678,15 @@ PPL::Polyhedron::max_min(const Linear_Expression& expr,
       const bool g_is_point = gen_sys_i.is_point();
       if (first_candidate
           || (maximize
-          && (candidate > extremum
+          && ((candidate > extremum)
           || (g_is_point
           && !ext_included
-          && candidate == extremum)))
+          && (candidate == extremum))))
           || (!maximize
-          && (candidate < extremum
+          && ((candidate < extremum)
           || (g_is_point
           && !ext_included
-          && candidate == extremum)))) {
+          && (candidate == extremum))))) {
         // We have a (new) candidate extremum.
         first_candidate = false;
         extremum = candidate;
@@ -1303,7 +1303,7 @@ PPL::Polyhedron::strongly_minimize_constraints() const {
       sat_ci.union_assign(sat[i], sat_all_but_points);
       bool eps_redundant = false;
       for (dimension_type j = 0; j < cs.num_rows(); ++j) {
-        if (i != j && cs[j].is_strict_inequality()
+        if ((i != j) && cs[j].is_strict_inequality()
             && subset_or_equal(sat[j], sat_ci)) {
           // Constraint `cs[i]' is eps-redundant:
           // remove it, while keeping `sat_g' consistent.
@@ -1431,7 +1431,7 @@ PPL::Polyhedron::strongly_minimize_generators() const {
       bool eps_redundant = false;
       for (dimension_type j = n_lines; j < gs_rows; ++j) {
         const Generator& g2 = gs.sys.rows[j];
-        if (i != j && g2.is_point() && subset_or_equal(sat[j], sat_gs_i)) {
+        if ((i != j) && g2.is_point() && subset_or_equal(sat[j], sat_gs_i)) {
           // Point `g' is eps-redundant:
           // move it to the bottom of the generator system,
           // while keeping `sat_c' consistent.
@@ -1662,7 +1662,7 @@ PPL::Polyhedron::BHZ09_C_poly_hull_assign_if_exact(const Polyhedron& y) {
   // Step 2.2: if no generator of `x' is redundant for `y', then
   // (as by 2.1 there exists a constraint of `x' non-redundant for `y')
   // the upper bound is not exact; the same if exchanging `x' and `y'.
-  if (num_x_gs_red_in_y == 0 || num_y_gs_red_in_x == 0) {
+  if ((num_x_gs_red_in_y == 0) || (num_y_gs_red_in_x == 0)) {
     return false;
   }
 
@@ -1797,7 +1797,7 @@ PPL::Polyhedron::BHZ09_NNC_poly_hull_assign_if_exact(const Polyhedron& y) {
     for (dimension_type j = y_cs_num_rows; j-- > 0; ) {
       const Constraint& y_c = y_cs[j];
       const int sp_sign = Scalar_Products::reduced_sign(y_c, x_p);
-      if (sp_sign < 0 || (y_c.is_equality() && sp_sign > 0)) {
+      if ((sp_sign < 0) || (y_c.is_equality() && (sp_sign > 0))) {
         x_points_non_redundant_in_y_closure.set(i);
         break;
       }
@@ -1867,7 +1867,7 @@ PPL::Polyhedron::BHZ09_NNC_poly_hull_assign_if_exact(const Polyhedron& y) {
     for (dimension_type j = x_cs_num_rows; j-- > 0; ) {
       const Constraint& x_c = x_cs[j];
       const int sp_sign = Scalar_Products::reduced_sign(x_c, y_p);
-      if (sp_sign < 0 || (x_c.is_equality() && sp_sign > 0)) {
+      if ((sp_sign < 0) || (x_c.is_equality() && (sp_sign > 0))) {
         y_points_non_redundant_in_x_closure.set(i);
         break;
       }
@@ -2142,7 +2142,7 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
   // outside the other closed operand. The segment towards a point of
   // that operand violating the constraint initially leaves both operands.
   // Thus no subsumed generators implies a nonconvex union.
-  if (num_x_gs_red_in_y == 0 && num_y_gs_red_in_x == 0) {
+  if ((num_x_gs_red_in_y == 0) && (num_y_gs_red_in_x == 0)) {
     return false;
   }
 
@@ -2215,7 +2215,7 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
       mid_g.expr += y_g.expr;
       // A zero ray is not a well formed generator.
       const bool illegal_ray
-        = (mid_g.expr.inhomogeneous_term() == 0 && mid_g.expr.all_homogeneous_terms_are_zero());
+        = ((mid_g.expr.inhomogeneous_term() == 0) && mid_g.expr.all_homogeneous_terms_are_zero());
       // A zero ray cannot be generated from a line: this holds
       // because x_row (resp., y_row) is not subsumed by y (resp., x).
       PPL_ASSERT(!(illegal_ray && (x_g_is_line || y_g_is_line)));
@@ -2236,8 +2236,8 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
       PPL_ASSERT(mid_g.OK());
 
       // Step 7: check if mid_g is in the union of x and y.
-      if (x.relation_with(mid_g) == Poly_Gen_Relation::nothing()
-          && y.relation_with(mid_g) == Poly_Gen_Relation::nothing()) {
+      if ((x.relation_with(mid_g) == Poly_Gen_Relation::nothing())
+          && (y.relation_with(mid_g) == Poly_Gen_Relation::nothing())) {
         return false;
       }
       // If either x_g or y_g is a line, we should use its
@@ -2250,8 +2250,8 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
         mid_g.expr.normalize();
         PPL_ASSERT(mid_g.OK());
         // Step 7.1: check if mid_g is in the union of x and y.
-        if (x.relation_with(mid_g) == Poly_Gen_Relation::nothing()
-            && y.relation_with(mid_g) == Poly_Gen_Relation::nothing()) {
+        if ((x.relation_with(mid_g) == Poly_Gen_Relation::nothing())
+            && (y.relation_with(mid_g) == Poly_Gen_Relation::nothing())) {
           return false;
         }
       }
@@ -2262,8 +2262,8 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
         mid_g.expr.normalize();
         PPL_ASSERT(mid_g.OK());
         // Step 7.1: check if mid_g is in the union of x and y.
-        if (x.relation_with(mid_g) == Poly_Gen_Relation::nothing()
-            && y.relation_with(mid_g) == Poly_Gen_Relation::nothing()) {
+        if ((x.relation_with(mid_g) == Poly_Gen_Relation::nothing())
+            && (y.relation_with(mid_g) == Poly_Gen_Relation::nothing())) {
           return false;
         }
       }
@@ -2287,7 +2287,7 @@ void
 PPL::Polyhedron::drop_some_non_integer_points(const Variables_Set* vars_p,
                                               Complexity_Class complexity) {
   // There is nothing to do for an empty set of variables.
-  if (vars_p != nullptr && vars_p->empty()) {
+  if ((vars_p != nullptr) && vars_p->empty()) {
     return;
   }
 
@@ -2382,7 +2382,7 @@ PPL::Polyhedron::drop_some_non_integer_points(const Variables_Set* vars_p,
     // Compute the GCD of all the homogeneous terms.
     gcd = c.expression().gcd(1, space_dim + 1);
 
-    if (gcd != 0 && gcd != 1) {
+    if ((gcd != 0) && (gcd != 1)) {
       PPL_ASSERT(c.expr.inhomogeneous_term() % gcd != 0);
 
       // If we have an equality, the polyhedron becomes empty.

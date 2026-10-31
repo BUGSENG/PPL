@@ -129,7 +129,7 @@ inline void
 MIP_Problem::set_optimization_mode(const Optimization_Mode mode) {
   if (opt_mode != mode) {
     opt_mode = mode;
-    if (status == UNBOUNDED || status == OPTIMIZED) {
+    if ((status == UNBOUNDED) || (status == OPTIMIZED)) {
       status = SATISFIABLE;
     }
     PPL_ASSERT(OK());

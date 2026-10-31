@@ -42,7 +42,7 @@ Sparse_Row::combine_needs_first(const Sparse_Row& y,
     const iterator& i_end = end();
     const_iterator j = y.begin();
     const_iterator j_end = y.end();
-    while (i != i_end && j != j_end) {
+    while ((i != i_end) && (j != j_end)) {
       if (i.index() == j.index()) {
         g(*i, *j);
         if (*i == 0) {
@@ -121,7 +121,7 @@ Sparse_Row::combine(const Sparse_Row& y, const Func1& f,
     const iterator& i_end = end();
     const_iterator j = y.begin();
     const_iterator j_end = y.end();
-    while (i != i_end && j != j_end) {
+    while ((i != i_end) && (j != j_end)) {
       if (i.index() == j.index()) {
         g(*i, *j);
         if (*i == 0) {

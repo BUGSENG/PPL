@@ -37,8 +37,8 @@ CO_Tree::CO_Tree(Iterator i, const dimension_type n) {
   reserved_size = (static_cast<dimension_type>(1) << new_max_depth) - 1;
 
   if (is_greater_than_ratio(n, reserved_size, max_density_percent)
-      && reserved_size != 3) {
-    reserved_size = reserved_size*2 + 1;
+      && (reserved_size != 3)) {
+    reserved_size = (reserved_size*2) + 1;
   }
 
   init(reserved_size);
@@ -53,7 +53,7 @@ CO_Tree::CO_Tree(Iterator i, const dimension_type n) {
   // with operation 3. An additional element with operation 1 can be at the
   // top of the tree.
   static PPL_TLS std::pair<dimension_type, signed char>
-    stack[4U * sizeof_to_bits(sizeof(dimension_type)) + 1U];
+    stack[(4U * sizeof_to_bits(sizeof(dimension_type))) + 1U];
 
   dimension_type stack_first_empty = 0;
 

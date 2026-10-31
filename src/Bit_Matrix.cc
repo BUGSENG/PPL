@@ -192,7 +192,7 @@ PPL::Bit_Matrix::ascii_load(std::istream& s) {
   if (!(s >> nrows)) {
     return false;
   }
-  if (!(s >> str) || str != "x") {
+  if (!(s >> str) || (str != "x")) {
     return false;
   }
   if (!(s >> ncols)) {
@@ -241,8 +241,8 @@ PPL::Bit_Matrix::OK() const {
     if (!row.OK()) {
       return false;
     }
-    else if (row.last() != C_Integer<unsigned long>::max
-             && row.last() >= row_size) {
+    else if ((row.last() != C_Integer<unsigned long>::max)
+             && (row.last() >= row_size)) {
 #ifndef NDEBUG
       cerr << "Bit_Matrix[" << i << "] is a row with too many bits!"
            << endl
@@ -273,8 +273,8 @@ PPL::Bit_Matrix::check_sorted() const {
 bool
 PPL::operator==(const Bit_Matrix& x, const Bit_Matrix& y) {
   const dimension_type x_num_rows = x.num_rows();
-  if (x_num_rows != y.num_rows()
-      || x.num_columns() != y.num_columns()) {
+  if ((x_num_rows != y.num_rows())
+      || (x.num_columns() != y.num_columns())) {
     return false;
   }
   for (dimension_type i = x_num_rows; i-- > 0; ) {

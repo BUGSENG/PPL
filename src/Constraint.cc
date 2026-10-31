@@ -216,7 +216,7 @@ PPL::Constraint::is_equivalent_to(const Constraint& y) const {
 
   if (x.expr.all_zeroes(1, x_space_dim + 1)) {
     return y.expr.all_zeroes(1, x_space_dim + 1)
-      && x.is_tautological() == y.is_tautological();
+      && (x.is_tautological() == y.is_tautological());
   }
 
   const Type x_type = x.type();
@@ -244,7 +244,7 @@ PPL::Constraint::is_equivalent_to(const Constraint& y) const {
 
 bool
 PPL::Constraint::is_equal_to(const Constraint& y) const {
-  return expr.is_equal_to(y.expr) && kind_ == y.kind_ && topology() == y.topology();
+  return expr.is_equal_to(y.expr) && (kind_ == y.kind_) && (topology() == y.topology());
 }
 
 void
@@ -342,7 +342,7 @@ PPL::Constraint::ascii_load(std::istream& s) {
   if (str == "=") {
     set_is_equality();
   }
-  else if (str == ">=" || str == ">") {
+  else if ((str == ">=") || (str == ">")) {
     set_is_inequality();
   }
   else {
@@ -463,7 +463,7 @@ PPL_OUTPUT_DEFINITIONS(Constraint)
 bool
 PPL::Constraint::OK() const {
   // Topology consistency checks.
-  if (is_not_necessarily_closed() && expr.space_dimension() == 0) {
+  if (is_not_necessarily_closed() && (expr.space_dimension() == 0)) {
 #ifndef NDEBUG
     std::cerr << "Constraint has fewer coefficients than the minimum "
               << "allowed by its topology."
@@ -473,7 +473,7 @@ PPL::Constraint::OK() const {
   }
 
   if (is_equality() && is_not_necessarily_closed()
-      && epsilon_coefficient() != 0) {
+      && (epsilon_coefficient() != 0)) {
 #ifndef NDEBUG
     std::cerr << "Illegal constraint: an equality cannot be strict."
               << std::endl;

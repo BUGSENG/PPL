@@ -648,8 +648,8 @@ Polyhedron::conversion(Source_Linear_System& source,
     dimension_type inf_bound = dest_num_rows;
     // While we find saturating generators, we simply increment
     // `lines_or_equal_bound'.
-    while (inf_bound > lines_or_equal_bound
-           && scalar_prod[lines_or_equal_bound] == 0) {
+    while ((inf_bound > lines_or_equal_bound)
+           && (scalar_prod[lines_or_equal_bound] == 0)) {
       ++lines_or_equal_bound;
     }
     dimension_type sup_bound = lines_or_equal_bound;
@@ -805,7 +805,7 @@ Polyhedron::conversion(Source_Linear_System& source,
         // `sat_num_ones[j]'.
         const dimension_type max_ones_i_j
           = std::max(sat_num_ones[i], sat_num_ones[j]);
-        if (max_ones_i_j + 1 == new_satrow_ones) {
+        if ((max_ones_i_j + 1) == new_satrow_ones) {
           // Quick adjacency test succeded: skip the full test.
           goto are_adjacent;
         }
@@ -816,7 +816,7 @@ Polyhedron::conversion(Source_Linear_System& source,
           bool redundant = false;
           WEIGHT_BEGIN();
           for (dimension_type l = num_lines_or_equalities; l < bound; ++l) {
-            if (l != i && l != j
+            if ((l != i) && (l != j)
                 && subset_or_equal(sat[l], new_satrow)) {
               // Found another generator saturating all the constraints
               // saturated by both `dest_rows[i]' and `dest_rows[j]'.
@@ -938,7 +938,7 @@ Polyhedron::conversion(Source_Linear_System& source,
     // with the generators violating the constraint
     // (index `j' running through `j' up-to `bound - 1').
     dimension_type i = dest_num_rows;
-    while (j < bound && i > bound) {
+    while ((j < bound) && (i > bound)) {
       --i;
       swap(dest.sys.rows[i], dest.sys.rows[j]);
       swap(scalar_prod[i], scalar_prod[j]);

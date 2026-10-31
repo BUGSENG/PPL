@@ -94,8 +94,8 @@ template <typename T>
 inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
 is_even(const T& x) {
   T mod;
-  return umod_2exp_assign_r(mod, x, 1, ROUND_DIRECT | ROUND_STRICT_RELATION) == V_EQ
-    && mod == 0;
+  return (umod_2exp_assign_r(mod, x, 1, ROUND_DIRECT | ROUND_STRICT_RELATION) == V_EQ)
+    && (mod == 0);
 }
 
 /*! Tests additive inverses without negating a finite bounded minimum.
@@ -112,17 +112,17 @@ is_additive_inverse(const T& x, const T& y) {
     const auto& raw_x = Native_Checked_From_Wrapper<T>::raw_value(x);
     const auto& raw_y = Native_Checked_From_Wrapper<T>::raw_value(y);
     if constexpr (std::numeric_limits<Raw>::is_signed) {
-      return raw_x >= 0 ? -raw_x == raw_y
-        : raw_y >= 0 && raw_x == -raw_y;
+      return (raw_x >= 0) ? (-raw_x == raw_y)
+        : ((raw_y >= 0) && (raw_x == -raw_y));
     }
     else {
-      return raw_x == 0 && raw_y == 0;
+      return (raw_x == 0) && (raw_y == 0);
     }
   }
   else {
     T negated_x;
-    return neg_assign_r(negated_x, x, ROUND_DIRECT | ROUND_STRICT_RELATION) == V_EQ
-      && negated_x == y;
+    return (neg_assign_r(negated_x, x, ROUND_DIRECT | ROUND_STRICT_RELATION) == V_EQ)
+      && (negated_x == y);
   }
 }
 

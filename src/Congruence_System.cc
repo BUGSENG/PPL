@@ -211,7 +211,7 @@ PPL::Congruence_System::normalize_moduli() {
     PPL_DIRTY_TEMP_COEFFICIENT(factor);
     for (row = num_rows(); row-- > 0; ) {
       const Coefficient& modulus = cgs[row].modulus();
-      if (modulus <= 0 || modulus == lcm) {
+      if ((modulus <= 0) || (modulus == lcm)) {
         continue;
       }
       exact_div_assign(factor, lcm, modulus);
@@ -240,7 +240,7 @@ PPL::Congruence_System::has_linear_equalities() const {
 void
 PPL::Congruence_System::const_iterator::skip_forward() {
   const Swapping_Vector<Congruence>::const_iterator csp_end = csp->end();
-  while (i != csp_end && (*this)->is_tautological()) {
+  while ((i != csp_end) && (*this)->is_tautological()) {
     ++i;
   }
 }
@@ -344,7 +344,7 @@ PPL::Congruence_System::ascii_load(std::istream& s) {
   if (!(s >> num_rows)) {
     return false;
   }
-  if (!(s >> str) || str != "x") {
+  if (!(s >> str) || (str != "x")) {
     return false;
   }
   if (!(s >> space_dim)) {
@@ -359,7 +359,7 @@ PPL::Congruence_System::ascii_load(std::istream& s) {
 
   Congruence c;
   for (dimension_type i = 0; i < num_rows; ++i) {
-    if (!c.ascii_load(s) || c.space_dimension() != space_dim) {
+    if (!c.ascii_load(s) || (c.space_dimension() != space_dim)) {
       return false;
     }
     insert_verbatim(c, Recycle_Input());
@@ -432,8 +432,8 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Congruence_System& cgs) {
 */
 bool
 PPL::operator==(const Congruence_System& x, const Congruence_System& y) {
-  if (x.space_dimension() != y.space_dimension()
-      || x.num_rows() != y.num_rows()) {
+  if ((x.space_dimension() != y.space_dimension())
+      || (x.num_rows() != y.num_rows())) {
     return false;
   }
   for (dimension_type i = x.num_rows(); i-- > 0; ) {

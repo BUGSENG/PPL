@@ -165,7 +165,7 @@ Box<ITV>::set_interval(const Variable var, const ITV& i) {
     throw_dimension_incompatible("set_interval(v, i)", "v", var);
   }
 
-  if (is_empty() && space_dim >= 2) {
+  if (is_empty() && (space_dim >= 2)) {
     // If the box is empty, and has dimension >= 2, setting only one
     // interval will not make it non-empty.
     return;
@@ -245,7 +245,7 @@ Box<ITV>::expand_space_dimension(const Variable var,
 
   // The space dimension of the resulting Box should not
   // overflow the maximum allowed space dimension.
-  if (m > max_space_dimension() - space_dim) {
+  if (m > (max_space_dimension() - space_dim)) {
     throw std::length_error
       ("PPL::Box::expand_space_dimension(v, m):\n"
        "adding m new space dimensions exceeds "
@@ -451,7 +451,7 @@ Box<ITV>
   if ((result & I_ANY) == I_EMPTY) {
     set_empty();
   }
-  else if ((result & I_EMPTY) != 0 || (result & I_NOT_EMPTY) == 0) {
+  else if (((result & I_EMPTY) != 0) || ((result & I_NOT_EMPTY) == 0)) {
     // An unknown result invalidates a previous nonempty certificate.
     reset_empty_up_to_date();
   }

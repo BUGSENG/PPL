@@ -229,8 +229,8 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
     // inequalities.
     for (dimension_type redundant = rank,
            erasing = num_rows;
-         redundant < num_lines_or_equalities
-           && erasing > num_lines_or_equalities;
+         (redundant < num_lines_or_equalities)
+           && (erasing > num_lines_or_equalities);
          ) {
       --erasing;
       sys.remove_row(redundant);
@@ -289,8 +289,8 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
   //        redundant(sys[i]).
   //
   const dimension_type sys_num_columns
-    = sys.topology() == NECESSARILY_CLOSED ? sys.space_dimension() + 1
-                                           : sys.space_dimension() + 2;
+    = (sys.topology() == NECESSARILY_CLOSED) ? (sys.space_dimension() + 1)
+                                           : (sys.space_dimension() + 2);
   const dimension_type min_saturators
     = sys_num_columns - num_lines_or_equalities - 1;
   for (dimension_type i = num_lines_or_equalities; i < num_rows; ) {

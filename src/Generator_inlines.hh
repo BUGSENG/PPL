@@ -353,7 +353,7 @@ Generator::coefficient(const Variable v) const {
 inline Coefficient_traits::const_reference
 Generator::divisor() const {
   Coefficient_traits::const_reference d = expr.inhomogeneous_term();
-  if (!is_ray_or_point() || d == 0) {
+  if (!is_ray_or_point() || (d == 0)) {
     throw_invalid_argument("divisor()",
                            "*this is neither a point nor a closure point");
   }
@@ -510,7 +510,7 @@ Generator::ascii_load(std::istream& s) {
   if (str == "L") {
     set_is_line();
   }
-  else if (str == "R" || str == "P" || str == "C") {
+  else if ((str == "R") || (str == "P") || (str == "C")) {
     set_is_ray_or_point();
   }
   else {
@@ -632,7 +632,7 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     }
     sub_assign_r(tmp1, *tmp1p, *tmp2p, dir);
     if constexpr (Distance_Difference_Needs_Clamp<mpq_class, Temp>::value) {
-      if (round_down(dir) && sgn(tmp1) < 0) {
+      if (round_down(dir) && (sgn(tmp1) < 0)) {
         assign_r(tmp1, 0, ROUND_NOT_NEEDED);
       }
     }

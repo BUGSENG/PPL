@@ -171,7 +171,7 @@ fill_constraint_systems_MS(const Constraint_System& cs,
   Linear_Expression z_le;
   z_le.set_space_dimension(z_begin + m + 2);
   std::vector<Linear_Expression> y_les(2*n, y_le);
-  std::vector<Linear_Expression> z_les(2*n + 1, z_le);
+  std::vector<Linear_Expression> z_les((2*n) + 1, z_le);
 
   dimension_type y = y_begin;
   dimension_type z = z_begin;
@@ -429,7 +429,7 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
   }
 
   // Add the nonnegativity constraints for u_1, u_2 and u_3.
-  for (dimension_type i = s + 2*r; i-- > 0; ) {
+  for (dimension_type i = s + (2*r); i-- > 0; ) {
     cs_out.insert(Variable(i) >= 0);
   }
 
@@ -532,7 +532,7 @@ origin_satisfies_constraints_MS(const Constraint_System& cs) {
   for (Constraint_System::const_iterator i = cs.begin(),
          end = cs.end(); i != end; ++i) {
     Coefficient_traits::const_reference constant = i->inhomogeneous_term();
-    if (i->is_equality() ? constant != 0 : constant < 0) {
+    if (i->is_equality() ? (constant != 0) : (constant < 0)) {
       return false;
     }
   }

@@ -276,8 +276,8 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
     dimension_type row_index = pivot_index;
 
     // Move down over rows which have zero in column `dim'.
-    while (row_index < num_rows
-           && ggs.sys.rows[row_index].expr.get(dim) == 0) {
+    while ((row_index < num_rows)
+           && (ggs.sys.rows[row_index].expr.get(dim) == 0)) {
       ++row_index;
     }
 
@@ -295,7 +295,7 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
 
       // Change the matrix so that the value at `dim' in every row
       // following `pivot_index' is 0, leaving an equivalent grid.
-      while (row_index < num_rows - 1) {
+      while (row_index < (num_rows - 1)) {
         ++row_index;
         Grid_Generator& row = ggs.sys.rows[row_index];
 
@@ -440,7 +440,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
     dimension_type row_index = pivot_index;
 
     // Move down over rows which have zero in column `dim'.
-    while (row_index < num_rows && cgs.rows[row_index].expr.get(dim) == 0) {
+    while ((row_index < num_rows) && (cgs.rows[row_index].expr.get(dim) == 0)) {
       ++row_index;
     }
 
@@ -461,7 +461,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
 
       // Change the matrix so that the value at `dim' in every row
       // following `pivot_index' is 0, leaving an equivalent grid.
-      while (row_index < num_rows - 1) {
+      while (row_index < (num_rows - 1)) {
         ++row_index;
         Congruence& row = cgs.rows[row_index];
         if (row.expr.get(dim) == 0) {

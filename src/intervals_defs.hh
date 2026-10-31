@@ -340,7 +340,7 @@ public:
       rel2 = rel1;
       return V_LGE;
     case V_GE:
-      if (rel2 == V_LE && to1 == to2) {
+      if ((rel2 == V_LE) && (to1 == to2)) {
       eq:
         rel2 = V_EQ;
         return V_LGE;

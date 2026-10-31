@@ -90,7 +90,7 @@ classify_mpz(const mpz_class& v, bool nan, bool inf, bool sign) {
     mp_size_field_t s = get_mp_size(v);
     if (Policy::has_nan
         && (nan || sign)
-        && s == C_Integer<mp_size_field_t>::min + 1) {
+        && (s == (C_Integer<mp_size_field_t>::min + 1))) {
       return V_NAN;
     }
     if (!inf && !sign) {
@@ -118,7 +118,7 @@ template <typename Policy>
 inline bool
 is_nan_mpz(const mpz_class& v) {
   return Policy::has_nan
-    && get_mp_size(v) == C_Integer<mp_size_field_t>::min + 1;
+    && (get_mp_size(v) == (C_Integer<mp_size_field_t>::min + 1));
 }
 
 PPL_SPECIALIZE_IS_NAN(is_nan_mpz, mpz_class)
@@ -128,7 +128,7 @@ template <typename Policy>
 inline bool
 is_minf_mpz(const mpz_class& v) {
   return Policy::has_infinity
-    && get_mp_size(v) == C_Integer<mp_size_field_t>::min;
+    && (get_mp_size(v) == C_Integer<mp_size_field_t>::min);
 }
 
 PPL_SPECIALIZE_IS_MINF(is_minf_mpz, mpz_class)
@@ -138,7 +138,7 @@ template <typename Policy>
 inline bool
 is_pinf_mpz(const mpz_class& v) {
   return Policy::has_infinity
-    && get_mp_size(v) == C_Integer<mp_size_field_t>::max;
+    && (get_mp_size(v) == C_Integer<mp_size_field_t>::max);
 }
 
 PPL_SPECIALIZE_IS_PINF(is_pinf_mpz, mpz_class)
@@ -246,7 +246,7 @@ construct_mpz_float(mpz_class& to, const From& from, Rounding_Dir dir) {
       return V_EQ;
     }
     const From truncated = std::trunc(from);
-    return from == truncated ? V_EQ : (from < truncated ? V_LT : V_GT);
+    return (from == truncated) ? V_EQ : ((from < truncated) ? V_LT : V_GT);
   }
   From n = rint(from);
   new(&to) mpz_class(n);
@@ -340,7 +340,7 @@ assign_mpz_float(mpz_class& to, const From from, Rounding_Dir dir) {
       return V_EQ;
     }
     const From truncated = std::trunc(from);
-    return from == truncated ? V_EQ : (from < truncated ? V_LT : V_GT);
+    return (from == truncated) ? V_EQ : ((from < truncated) ? V_LT : V_GT);
   }
   From i_from = rint(from);
   to = i_from;
@@ -403,11 +403,11 @@ assign_mpz_mpq(mpz_class& to, const mpq_class& from, Rounding_Dir dir) {
     return round_strict_relation(dir) ? V_EQ : V_LGE;
   }
   if (round_ignore(dir)) {
-    const int sign = round_strict_relation(dir) && from.get_den() != 1
+    const int sign = (round_strict_relation(dir) && (from.get_den() != 1))
                        ? ::sgn(from) : 0;
     to = from;
     return !round_strict_relation(dir) ? V_LGE
-           : sign == 0 ? V_EQ : (sign < 0 ? V_LT : V_GT);
+           : (sign == 0) ? V_EQ : ((sign < 0) ? V_LT : V_GT);
   }
   const mpz_srcptr n = from.get_num().get_mpz_t();
   const mpz_srcptr d = from.get_den().get_mpz_t();
@@ -500,11 +500,11 @@ div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
     }
     mpz_class remainder;
     mpz_cdiv_qr(to.get_mpz_t(), remainder.get_mpz_t(), n, d);
-    return remainder == 0 ? V_EQ : V_LT;
+    return (remainder == 0) ? V_EQ : V_LT;
   }
   // Compute exactness before writing: the destination may alias either
   // operand, and the directed quotient may itself divide the divisor.
-  const bool exact = round_strict_relation(dir) && mpz_divisible_p(n, d) != 0;
+  const bool exact = round_strict_relation(dir) && (mpz_divisible_p(n, d) != 0);
   if (round_down(dir)) {
     mpz_fdiv_q(to.get_mpz_t(), n, d);
     if (round_strict_relation(dir)) {
@@ -600,11 +600,11 @@ div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
              Rounding_Dir dir) {
   const mpz_srcptr n = x.get_mpz_t();
   if (round_not_requested(dir)) {
-    const int sign = round_strict_relation(dir) && !round_not_needed(dir)
-                     && mpz_divisible_2exp_p(n, exp) == 0 ? ::sgn(x) : 0;
+    const int sign = (round_strict_relation(dir) && !round_not_needed(dir)
+                     && (mpz_divisible_2exp_p(n, exp) == 0)) ? ::sgn(x) : 0;
     mpz_tdiv_q_2exp(to.get_mpz_t(), n, exp);
     return !round_strict_relation(dir) ? V_LGE
-           : sign == 0 ? V_EQ : (sign < 0 ? V_LT : V_GT);
+           : (sign == 0) ? V_EQ : ((sign < 0) ? V_LT : V_GT);
   }
   const bool strict_relation = round_strict_relation(dir);
   const bool exact

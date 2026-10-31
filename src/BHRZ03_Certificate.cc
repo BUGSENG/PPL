@@ -272,7 +272,7 @@ PPL::BHRZ03_Certificate::OK() const {
     return false;
   }
 
-  if (num_constraints < space_dim - affine_dim) {
+  if (num_constraints < (space_dim - affine_dim)) {
 #ifndef NDEBUG
     cerr << "In the BHRZ03 certificate about a non-empty polyhedron:"
          << endl

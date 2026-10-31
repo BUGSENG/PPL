@@ -47,9 +47,9 @@ namespace Parma_Polyhedra_Library {
 inline void
 fpu_initialize_control_functions() {
   const int old = fegetround();
-  if (fesetround(PPL_FPU_DOWNWARD) != 0
-      || fesetround(PPL_FPU_UPWARD) != 0
-      || fesetround(old) != 0) {
+  if ((fesetround(PPL_FPU_DOWNWARD) != 0)
+      || (fesetround(PPL_FPU_UPWARD) != 0)
+      || (fesetround(old) != 0)) {
     throw std::logic_error("PPL configuration error:"
                            " PPL_CAN_CONTROL_FPU evaluates to true,"
                            " but fesetround() returns nonzero.");
@@ -107,7 +107,7 @@ fpu_restore_rounding_direction(fpu_rounding_control_word_type w) {
 inline int
 fpu_check_inexact() {
 #if PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG
-  return fetestexcept(FE_INEXACT) != 0 ? 1 : 0;
+  return (fetestexcept(FE_INEXACT) != 0) ? 1 : 0;
 #else
   return -1;
 #endif

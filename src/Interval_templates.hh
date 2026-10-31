@@ -144,7 +144,7 @@ Interval<Boundary, Info>::Interval(const char* s) {
   // Get the lower bound.
   Boundary lower_bound;
   Result lower_r = assign_r(lower_bound, s, ROUND_DOWN);
-  if (lower_r == V_CVT_STR_UNK || lower_r == V_NAN) {
+  if ((lower_r == V_CVT_STR_UNK) || (lower_r == V_NAN)) {
     throw std::invalid_argument("PPL::Interval(const char* s)"
                                 " with s invalid");
   }
@@ -177,7 +177,7 @@ Interval<Boundary, Info>::Interval(const char* s) {
     break;
   case V_EQ_PLUS_INFINITY: // Fall through.
   case V_LT_PLUS_INFINITY:
-    if (upper_r == V_EQ_PLUS_INFINITY || upper_r == V_LT_PLUS_INFINITY) {
+    if ((upper_r == V_EQ_PLUS_INFINITY) || (upper_r == V_LT_PLUS_INFINITY)) {
       assign(UNIVERSE);
     }
     else {
@@ -197,7 +197,7 @@ Interval<Boundary, Info>::Interval(const char* s) {
     break;
   case V_EQ_MINUS_INFINITY: // Fall through.
   case V_GT_MINUS_INFINITY:
-    if (lower_r == V_EQ_MINUS_INFINITY || lower_r == V_GT_MINUS_INFINITY) {
+    if ((lower_r == V_EQ_MINUS_INFINITY) || (lower_r == V_GT_MINUS_INFINITY)) {
       assign(UNIVERSE);
     }
     else {
@@ -218,8 +218,8 @@ Interval<Boundary, Info>::Interval(const char* s) {
 
   if (!lower_boundary_infinity
       && !upper_boundary_infinity
-      && (lower_bound > upper_bound
-          || (lower_open && lower_bound == upper_bound))) {
+      && ((lower_bound > upper_bound)
+          || (lower_open && (lower_bound == upper_bound)))) {
     assign(EMPTY);
   }
   else {
@@ -293,7 +293,7 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
 
   // Get the lower bound.
   lower_r = input(lower_bound, is, ROUND_DOWN);
-  if (lower_r == V_CVT_STR_UNK || lower_r == V_NAN) {
+  if ((lower_r == V_CVT_STR_UNK) || (lower_r == V_NAN)) {
     goto fail;
   }
   lower_r = result_relation_class(lower_r);
@@ -310,7 +310,7 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
 
   // Get the upper bound.
   upper_r = input(upper_bound, is, ROUND_UP);
-  if (upper_r == V_CVT_STR_UNK || upper_r == V_NAN) {
+  if ((upper_r == V_CVT_STR_UNK) || (upper_r == V_NAN)) {
     goto fail;
   }
   upper_r = result_relation_class(upper_r);
@@ -337,8 +337,8 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
   if constexpr (Info::may_be_empty && Info::may_contain_infinity
                 && !Info::store_special
                 && std::numeric_limits<Boundary>::has_infinity) {
-    if (lower_r == upper_r
-        && (lower_r == V_EQ_PLUS_INFINITY || lower_r == V_EQ_MINUS_INFINITY)) {
+    if ((lower_r == upper_r)
+        && ((lower_r == V_EQ_PLUS_INFINITY) || (lower_r == V_EQ_MINUS_INFINITY))) {
       if (lower_open || upper_open) {
         x.assign(EMPTY);
       }
@@ -369,7 +369,7 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     break;
   case V_EQ_PLUS_INFINITY: // Fall through.
   case V_LT_PLUS_INFINITY:
-    if (upper_r == V_EQ_PLUS_INFINITY || upper_r == V_LT_PLUS_INFINITY) {
+    if ((upper_r == V_EQ_PLUS_INFINITY) || (upper_r == V_LT_PLUS_INFINITY)) {
       x.assign(UNIVERSE);
     }
     else {
@@ -392,7 +392,7 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     FALLTHROUGH;
     // Fall through.
   case V_EQ_MINUS_INFINITY:
-    if (lower_r == V_EQ_MINUS_INFINITY || lower_r == V_GT_MINUS_INFINITY) {
+    if ((lower_r == V_EQ_MINUS_INFINITY) || (lower_r == V_GT_MINUS_INFINITY)) {
       x.assign(UNIVERSE);
     }
     else {
@@ -413,8 +413,8 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
 
   if (!lower_boundary_infinity
       && !upper_boundary_infinity
-      && (lower_bound > upper_bound
-          || (lower_open && lower_bound == upper_bound))) {
+      && ((lower_bound > upper_bound)
+          || (lower_open && (lower_bound == upper_bound)))) {
     x.assign(EMPTY);
   }
   else {
@@ -590,7 +590,7 @@ Interval<Boundary, Info>::empty_intersection_assign(const From& y) {
           stepped = add_assign_r(cut, cut, Boundary(1), direction);
         }
       }
-      if (!result_representable(stepped) || result_overflow(stepped) != 0) {
+      if (!result_representable(stepped) || (result_overflow(stepped) != 0)) {
         // An extended checked integer can reserve the next payload for
         // infinity. Although finite stepping overflowed, that singleton
         // remains a representable complement of a finite context endpoint.

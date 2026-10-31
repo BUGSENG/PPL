@@ -187,14 +187,14 @@ operator==(const Congruence& x, const Congruence& y) {
   }
   if (x.expr.all_homogeneous_terms_are_zero()) {
     return y.expr.all_homogeneous_terms_are_zero()
-      && x.is_tautological() == y.is_tautological();
+      && (x.is_tautological() == y.is_tautological());
   }
   Congruence x_temp(x);
   Congruence y_temp(y);
   x_temp.strong_normalize();
   y_temp.strong_normalize();
   return x_temp.expr.is_equal_to(y_temp.expr)
-    && x_temp.modulus() == y_temp.modulus();
+    && (x_temp.modulus() == y_temp.modulus());
 }
 
 /*! \relates Congruence */

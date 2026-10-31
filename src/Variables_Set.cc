@@ -82,7 +82,7 @@ bool
 PPL::Variables_Set::ascii_load(std::istream& s) {
   clear();
   std::string str;
-  if (!(s >> str) || str != "variables(") {
+  if (!(s >> str) || (str != "variables(")) {
     return false;
   }
 
@@ -92,7 +92,7 @@ PPL::Variables_Set::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || str != ")") {
+  if (!(s >> str) || (str != ")")) {
     return false;
   }
 

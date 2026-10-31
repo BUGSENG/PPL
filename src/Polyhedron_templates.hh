@@ -77,7 +77,7 @@ Polyhedron::Polyhedron(Topology topol,
       // See if we have an implicit equality constraint.
       if (l_bounded && u_bounded
           && l_closed && u_closed
-          && l_n == u_n && l_d == u_d) {
+          && (l_n == u_n) && (l_d == u_d)) {
         // Add the constraint `l_d*v_k == l_n'.
         con_sys.insert(l_d * v_k == l_n);
       }
@@ -107,7 +107,7 @@ Polyhedron::Polyhedron(Topology topol,
       // See if we have an implicit equality constraint.
       if (l_bounded && u_bounded
           && l_closed && u_closed
-          && l_n == u_n && l_d == u_d) {
+          && (l_n == u_n) && (l_d == u_d)) {
         // Add the constraint `l_d*v_k == l_n'.
         con_sys.insert(l_d * v_k == l_n);
       }
@@ -384,7 +384,7 @@ const Linear_Form<Interval <FP_Format, Interval_Info> >& lf) {
 
   // `var' should be one of the dimensions of the polyhedron.
   const dimension_type var_id = var.id();
-  if (space_dim < var_id + 1) {
+  if (space_dim < (var_id + 1)) {
     throw_dimension_incompatible("affine_form_image(v, l, s)", "v", var);
   }
 
@@ -451,7 +451,7 @@ Polyhedron
     PPL_ASSERT(curr_coeff.is_bounded());
     FP_Format curr_lb = curr_coeff.lower();
     FP_Format curr_ub = curr_coeff.upper();
-    if (curr_lb != 0 || curr_ub != 0) {
+    if ((curr_lb != 0) || (curr_ub != 0)) {
       const FP_Interval_Type& curr_int = box.get_interval(curr_var);
       // Half-scale before summing to avoid midpoint overflow.  Choose a
       // representable center from the outward midpoint enclosure, keeping

@@ -114,7 +114,7 @@ PPL::Generator_System::add_corresponding_points() {
   const dimension_type n_rows = gs.sys.num_rows();
   for (dimension_type i = 0; i < n_rows; ++i) {
     const Generator& g = gs[i];
-    if (!g.is_line_or_ray() && g.epsilon_coefficient() == 0) {
+    if (!g.is_line_or_ray() && (g.epsilon_coefficient() == 0)) {
       // `g' is a closure point: adding the point.
       // Note: normalization is preserved.
       Generator p = g;
@@ -293,7 +293,7 @@ PPL::Generator_System::num_lines() const {
   // that lines are at the top of the system.
   if (sys.is_sorted()) {
     const dimension_type nrows = sys.num_rows();
-    for (dimension_type i = 0; i < nrows && gs[i].is_line(); ++i) {
+    for (dimension_type i = 0; (i < nrows) && gs[i].is_line(); ++i) {
       ++n;
     }
   }
@@ -319,7 +319,7 @@ PPL::Generator_System::num_rays() const {
   // rays have the inhomogeneous term equal to zero.
   if (sys.is_sorted()) {
     for (dimension_type i = sys.num_rows();
-         i != 0 && gs[--i].is_ray_or_point(); ) {
+         (i != 0) && gs[--i].is_ray_or_point(); ) {
       if (gs[i].is_line_or_ray()) {
         ++n;
       }
@@ -485,9 +485,9 @@ PPL::Generator_System::relation_with(const Constraint& c) const {
             }
             else {
               // We already found a point or a non-saturating ray.
-              if ((sp_sign > 0
-                   && result == Poly_Con_Relation::is_disjoint())
-                  || (sp_sign < 0
+              if (((sp_sign > 0)
+                   && (result == Poly_Con_Relation::is_disjoint()))
+                  || ((sp_sign < 0)
                       && result.implies(Poly_Con_Relation::is_included()))) {
                 // We have a strict intersection if either:
                 // - `g' satisfies `c' but none of the generators seen
@@ -528,9 +528,9 @@ PPL::Generator_System::relation_with(const Constraint& c) const {
             }
             else {
               // We already found a point or a non-saturating ray before.
-              if ((sp_sign > 0
-                   && result == Poly_Con_Relation::is_disjoint())
-                  || (sp_sign < 0
+              if (((sp_sign > 0)
+                   && (result == Poly_Con_Relation::is_disjoint()))
+                  || ((sp_sign < 0)
                       && result.implies(Poly_Con_Relation::is_included()))) {
                 // We have a strict intersection if either:
                 // - `g' satisfies or saturates `c' but none of the
@@ -606,11 +606,11 @@ PPL::Generator_System::relation_with(const Constraint& c) const {
             }
             else {
               // We already found a point or a non-saturating ray before.
-              if ((sp_sign > 0
+              if (((sp_sign > 0)
                    && result.implies(Poly_Con_Relation::is_disjoint()))
                   ||
-                  (sp_sign <= 0
-                   && result == Poly_Con_Relation::is_included())) {
+                  ((sp_sign <= 0)
+                   && (result == Poly_Con_Relation::is_included()))) {
                 return Poly_Con_Relation::strictly_intersects();
               }
               if (sp_sign < 0) {
@@ -643,11 +643,11 @@ PPL::Generator_System::relation_with(const Constraint& c) const {
             }
             else {
               // We already found a point or a non-saturating ray before.
-              if ((sp_sign > 0
+              if (((sp_sign > 0)
                    && result.implies(Poly_Con_Relation::is_disjoint()))
                   ||
-                  (sp_sign <= 0
-                   && result == Poly_Con_Relation::is_included())) {
+                  ((sp_sign <= 0)
+                   && (result == Poly_Con_Relation::is_included()))) {
                 return Poly_Con_Relation::strictly_intersects();
               }
               if (sp_sign < 0) {
@@ -771,8 +771,8 @@ PPL::Generator_System
 
   // If the mapping is not invertible we may have transformed
   // valid lines and rays into the origin of the space.
-  const bool not_invertible = (v.space_dimension() > expr.space_dimension()
-                               || expr.coefficient(v) == 0);
+  const bool not_invertible = ((v.space_dimension() > expr.space_dimension())
+                               || (expr.coefficient(v) == 0));
   if (not_invertible) {
     x.remove_invalid_lines_and_rays();
   }

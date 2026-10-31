@@ -38,7 +38,7 @@ PPL::BD_Shape_Helpers::extract_bounded_difference(const Constraint& c,
   PPL_ASSERT(c_num_vars == 0 && c_first_var == 0 && c_second_var == 0);
 
   c_first_var = c.expression().first_nonzero(1, space_dim + 1);
-  if (c_first_var == space_dim + 1) {
+  if (c_first_var == (space_dim + 1)) {
     // All the inhomogeneous coefficients are zero.
     return true;
   }
@@ -46,7 +46,7 @@ PPL::BD_Shape_Helpers::extract_bounded_difference(const Constraint& c,
   ++c_num_vars;
 
   c_second_var = c.expression().first_nonzero(c_first_var + 1, space_dim + 1);
-  if (c_second_var == space_dim + 1) {
+  if (c_second_var == (space_dim + 1)) {
     // c_first_var is the only inhomogeneous coefficient different from zero.
     c_coeff = -c.expression().get(Variable(c_first_var - 1));
 
@@ -66,7 +66,7 @@ PPL::BD_Shape_Helpers::extract_bounded_difference(const Constraint& c,
   // a*x - a*y <=/= b.
   Coefficient_traits::const_reference c0 = c.expression().get(Variable(c_first_var - 1));
   Coefficient_traits::const_reference c1 = c.expression().get(Variable(c_second_var - 1));
-  if (sgn(c0) == sgn(c1) || c0 != -c1) {
+  if ((sgn(c0) == sgn(c1)) || (c0 != -c1)) {
     // Constraint `c' is not a bounded difference.
     return false;
   }

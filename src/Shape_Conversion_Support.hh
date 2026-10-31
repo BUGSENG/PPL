@@ -145,7 +145,7 @@ public:
     for (++direction; direction != generators.end(); ++direction) {
       const Grid_Generator& g = *direction;
       if (i == dimension) {
-        if (j < dimension && g.coefficient(Variable(j)) != 0) {
+        if ((j < dimension) && (g.coefficient(Variable(j)) != 0)) {
           return false;
         }
       } else if (j == dimension) {
@@ -155,14 +155,14 @@ public:
       } else {
         const auto& a = g.coefficient(Variable(i));
         const auto& b = g.coefficient(Variable(j));
-        if (si == sj ? !is_additive_inverse(a, b) : a != b) {
+        if ((si == sj) ? !is_additive_inverse(a, b) : (a != b)) {
           return false;
         }
       }
     }
     result = 0;
     if (i < dimension) {
-      result = si > 0 ? point[i] : -point[i];
+      result = (si > 0) ? point[i] : -point[i];
     }
     if (j < dimension) {
       if (sj > 0) {
@@ -257,8 +257,8 @@ public:
         value_type& result) const {
     result = 0;
     for (unsigned term = 0; term < 2; ++term) {
-      const dimension_type k = term == 0 ? i : j;
-      const int sign = term == 0 ? si : sj;
+      const dimension_type k = (term == 0) ? i : j;
+      const int sign = (term == 0) ? si : sj;
       if (k == dimension) {
         continue;
       }
@@ -297,8 +297,8 @@ assign_bd_bounds(Matrix& matrix, dimension_type dimension,
   PPL_DIRTY_TEMP(typename Support::value_type, exact);
   for (dimension_type i = 0; i <= dimension; ++i) {
     for (dimension_type j = 0; j <= dimension; ++j) {
-      if (i != j && support.bound(i == 0 ? dimension : i - 1, -1,
-                                  j == 0 ? dimension : j - 1, 1, exact)) {
+      if (i != j && support.bound((i == 0) ? dimension : (i - 1), -1,
+                                  (j == 0) ? dimension : (j - 1), 1, exact)) {
         assign_r(matrix[i][j], exact, ROUND_UP);
       }
     }
@@ -323,10 +323,10 @@ void
 assign_octagonal_bounds(Matrix& matrix, dimension_type dimension,
                         const Support& support) {
   PPL_DIRTY_TEMP(typename Support::value_type, exact);
-  for (dimension_type i = 0; i < 2 * dimension; ++i) {
+  for (dimension_type i = 0; i < (2 * dimension); ++i) {
     for (dimension_type j = 0; j < matrix.row_size(i); ++j) {
-      if (i != j && support.bound(i / 2, i % 2 != 0 ? 1 : -1, j / 2,
-                                  j % 2 != 0 ? -1 : 1, exact)) {
+      if (i != j && support.bound(i / 2, ((i % 2) != 0) ? 1 : -1, j / 2,
+                                  ((j % 2) != 0) ? -1 : 1, exact)) {
         assign_r(matrix[i][j], exact, ROUND_UP);
       }
     }

@@ -51,7 +51,7 @@ Time::Time(long s, long m)
     microsecs(m) {
   if (microsecs >= USECS_PER_SEC) {
     const long whole_seconds = microsecs / USECS_PER_SEC;
-    if (secs > LONG_MAX - whole_seconds) {
+    if (secs > (LONG_MAX - whole_seconds)) {
       std::abort();
     }
     secs += whole_seconds;
@@ -74,7 +74,7 @@ inline Time&
 Time::operator+=(const Time& y) {
   long r_microsecs = microsecs + y.microsecs;
   const long carry = (r_microsecs >= USECS_PER_SEC);
-  if (secs > LONG_MAX - y.secs - carry) {
+  if (secs > (LONG_MAX - y.secs - carry)) {
     std::abort();
   }
   const long r_secs = secs + y.secs + carry;
@@ -89,7 +89,7 @@ Time::operator+=(const Time& y) {
 
 inline Time&
 Time::operator-=(const Time& y) {
-  if (secs < y.secs || (secs == y.secs && microsecs < y.microsecs)) {
+  if ((secs < y.secs) || ((secs == y.secs) && (microsecs < y.microsecs))) {
     secs = 0;
     microsecs = 0;
     return *this;
@@ -123,7 +123,7 @@ operator-(const Time& x, const Time& y) {
 inline bool
 operator==(const Time& x, const Time& y) {
   assert(x.OK() && y.OK());
-  return x.seconds() == y.seconds() && x.microseconds() == y.microseconds();
+  return (x.seconds() == y.seconds()) && (x.microseconds() == y.microseconds());
 }
 
 inline bool
@@ -135,13 +135,13 @@ operator!=(const Time& x, const Time& y) {
 inline bool
 operator<(const Time& x, const Time& y) {
   assert(x.OK() && y.OK());
-  return x.seconds() < y.seconds()
-    || (x.seconds() == y.seconds() && x.microseconds() < y.microseconds());
+  return (x.seconds() < y.seconds())
+    || ((x.seconds() == y.seconds()) && (x.microseconds() < y.microseconds()));
 }
 
 inline bool
 operator<=(const Time& x, const Time& y) {
-  return x < y || x == y;
+  return (x < y) || (x == y);
 }
 
 inline bool

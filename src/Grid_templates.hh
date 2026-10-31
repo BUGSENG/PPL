@@ -316,8 +316,8 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
 
     // row_kind CONGRUENCE is included as PARAMETER
     if (row_is_line_or_equality
-        || (row_kind == PARAMETER
-            && sys_dim_kinds[kinds_index] == PARAMETER)) {
+        || ((row_kind == PARAMETER)
+            && (sys_dim_kinds[kinds_index] == PARAMETER))) {
       M_row_type& row = rows[row_index];
 
       const Coefficient& row_dim = row.expr.get(dim);
@@ -334,7 +334,7 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
           --num_rows_to_subtract;
         }
       }
-      else if (row_dim_remainder > 0 && row_dim_remainder > pivot_dim_upper) {
+      else if ((row_dim_remainder > 0) && (row_dim_remainder > pivot_dim_upper)) {
         ++num_rows_to_subtract;
       }
       // Subtract num_rows_to_subtract copies of pivot from row i.  Only the
