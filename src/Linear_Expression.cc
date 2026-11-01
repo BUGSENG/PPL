@@ -26,7 +26,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Linear_Expression_Impl_defs.hh"
 #include "Dense_Row_defs.hh"
 #include "Sparse_Row_defs.hh"
-#include <utility>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -54,15 +53,15 @@ namespace {
 
 //! Allocates the selected concrete representation with the constructor arguments.
 constexpr auto make_linear_expression_impl
-  = []<typename... Args>(const PPL::Representation representation, Args&&... args)
+  = []<typename... Args>(const PPL::Representation representation, Args&... args)
       -> PPL::Linear_Expression_Interface* {
     switch (representation) {
     case PPL::DENSE:
       return new PPL::Linear_Expression_Impl<PPL::Dense_Row>(
-        std::forward<Args>(args)...);
+        args...);
     case PPL::SPARSE:
       return new PPL::Linear_Expression_Impl<PPL::Sparse_Row>(
-        std::forward<Args>(args)...);
+        args...);
     default:
       PPL_UNREACHABLE;
     }
