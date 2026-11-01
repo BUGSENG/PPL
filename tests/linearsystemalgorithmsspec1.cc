@@ -957,10 +957,95 @@ simplification_retains_inconsistent_equalities() {
   return true;
 }
 
+template <typename Row>
+bool
+wide_elimination_oracles() {
+  for (Representation storage : {DENSE, SPARSE}) {
+    for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED}) {
+      for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                       dimension_type(65), dimension_type(257)}) {
+        for (unsigned pattern = 0; pattern != 5; ++pattern) {
+          if ((dimension == 0 && pattern != 0) ||
+              (std::is_same<Row, Generator>::value && pattern == 4)) {
+            continue;
+          }
+          for (bool certificate : {false, true}) {
+            if (certificate && pattern != 0) {
+              continue;
+            }
+            Linear_System<Row> system(NECESSARILY_CLOSED, dimension, storage);
+            const dimension_type count = pattern == 0 ? 0
+              : pattern >= 3 ? 2 : std::min(dimension, dimension_type(2));
+            for (dimension_type i = 0; i < count; ++i) {
+              const dimension_type column = pattern == 1 ? dimension - 1 - i
+                : pattern == 2 ? i : dimension - 1;
+              Linear_Expression expression;
+              expression.set_space_dimension(dimension);
+              expression.set_coefficient(Variable(column), Coefficient(1));
+              if constexpr (std::is_same<Row, Constraint>::value) {
+                if (pattern == 4) {
+                  expression.set_inhomogeneous_term(Coefficient(i));
+                }
+              }
+              system.insert(basis_row<Row>(expression));
+            }
+            if constexpr (std::is_same<Row, Constraint>::value) {
+              system.insert(dimension == 0 ? Constraint(Linear_Expression(1) >= 0)
+                                          : Constraint(Variable(0) >= -1));
+            } else {
+              system.insert(point(Linear_Expression(0)));
+            }
+            if (topology == NOT_NECESSARILY_CLOSED) {
+              system.set_not_necessarily_closed();
+            }
+            system.set_sorted(certificate);
+            const Matrix basis = rref(leading_vectors(system, count));
+            std::ostringstream before_tail;
+            system[count].ascii_dump(before_tail);
+            const dimension_type rank = system.gauss(count);
+            std::ostringstream after_tail;
+            system[count].ascii_dump(after_tail);
+            if (!system.OK() || rank != basis.size() ||
+                rref(leading_vectors(system, rank)) != basis ||
+                system.num_rows() != count + 1 ||
+                system.first_pending_row() != count + 1 ||
+                system.num_pending_rows() != 0 ||
+                system.space_dimension() != dimension ||
+                system.topology() != topology ||
+                system.representation() != storage ||
+                before_tail.str() != after_tail.str() ||
+                (count == 0 && system.is_sorted() != certificate)) {
+              return false;
+            }
+            for (dimension_type i = rank; i < count; ++i) {
+              for (const Q& entry : stored_vector(system[i])) {
+                if (entry != 0) {
+                  return false;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000425 Checks empty and completed wide prefixes,
+    full-column scans, dependent tails, augmented constant pivots,
+    nonbasis rows and processing metadata against rational row reduction. */
+bool
+wide_prefix_elimination_preserves_rank_and_metadata() {
+  return wide_elimination_oracles<Constraint>() &&
+         wide_elimination_oracles<Generator>();
+}
+
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(forward_elimination_matches_rational_rank);
+DO_TEST(wide_prefix_elimination_preserves_rank_and_metadata);
 DO_TEST(back_substitution_preserves_independent_quotients);
 DO_TEST(simplification_preserves_exact_relations);
 DO_TEST(paired_sort_retains_saturation_associations);

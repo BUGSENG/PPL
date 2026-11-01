@@ -46,6 +46,8 @@ Forward elimination computes a basis of coefficient rows independently of whethe
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare rank and coefficient-row spans with independent exact rational elimination using the opposite pivot direction. Check basis rank, descending pivot columns, zero dependent tails, unchanged other rows and constant-pivot cases.
+Check wide empty prefixes, early complete bases, full-column scans, dependent
+tails and unchanged nonbasis rows, processing state and sorted certificates.
 <<<
 SOURCE: >>>
 ``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;

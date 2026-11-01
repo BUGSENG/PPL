@@ -600,6 +600,11 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
   }
 #endif
 
+  if (n_lines_or_equalities == 0) {
+    PPL_ASSERT(OK());
+    return 0;
+  }
+
   dimension_type rank = 0;
   // Will keep track of the variations on the system of equalities.
   bool changed = false;
@@ -633,6 +638,10 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
       }
       // Already dealt with the rank-th row.
       ++rank;
+      // Stop scanning columns once there are no unpivoted rows.
+      if (rank == n_lines_or_equalities) {
+        j = 0;
+      }
       // Consider another column index `j'.
       break;
     }
