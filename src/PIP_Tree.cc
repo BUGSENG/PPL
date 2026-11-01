@@ -3888,7 +3888,9 @@ PIP_Solution_Node::external_memory_in_bytes() const {
   n += tableau.external_memory_in_bytes();
   // vector<bool> capacity counts packed bits, not bool-sized objects.
   // Round up to bytes without overflowing capacity + CHAR_BIT - 1.
-  n += (basis.capacity() / CHAR_BIT) + ((basis.capacity() % CHAR_BIT) != 0);
+  n += (basis.capacity() / CHAR_BIT)
+    + (((basis.capacity() % CHAR_BIT) != 0)
+       ? memory_size_type{1} : memory_size_type{0});
   n += sizeof(dimension_type)
     * (mapping.capacity() + var_row.capacity() + var_column.capacity());
   n += sign.capacity() * sizeof(Row_Sign);

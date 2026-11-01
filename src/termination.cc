@@ -607,16 +607,16 @@ contains_origin_MS(const C_Polyhedron& ph) {
            end = ph.generators().end(); i != end; ++i) {
       const int sign = sgn(i->coefficient(Variable(dimension_type{0})));
       if (i->is_line()) {
-        positive &= sign == 0;
-        negative &= sign == 0;
+        positive = (sign == 0) && positive;
+        negative = (sign == 0) && negative;
       }
       else if (i->is_ray()) {
-        positive &= sign >= 0;
-        negative &= sign <= 0;
+        positive = (sign >= 0) && positive;
+        negative = (sign <= 0) && negative;
       }
       else {
-        positive &= sign > 0;
-        negative &= sign < 0;
+        positive = (sign > 0) && positive;
+        negative = (sign < 0) && negative;
       }
       if (!positive && !negative) {
         break;

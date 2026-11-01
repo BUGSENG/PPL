@@ -60,12 +60,12 @@ Concrete_Expression_Type
 
 inline bool
 Concrete_Expression_Type::is_bounded_integer() const {
-  return impl.bounded_integer;
+  return static_cast<bool>(impl.bounded_integer);
 }
 
 inline bool
 Concrete_Expression_Type::is_floating_point() const {
-  return !impl.bounded_integer;
+  return !static_cast<bool>(impl.bounded_integer);
 }
 
 inline Bounded_Integer_Type_Width

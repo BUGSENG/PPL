@@ -1089,9 +1089,11 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
           bool has_inhomogeneous = false;
           bool has_positive_epsilon = is_necessarily_closed();
           for (dimension_type i = base_rows; i-- > 0; ) {
-            has_inhomogeneous |= con_sys[i].inhomogeneous_term() != 0;
+            has_inhomogeneous
+              = (con_sys[i].inhomogeneous_term() != 0) || has_inhomogeneous;
             if (!is_necessarily_closed()) {
-              has_positive_epsilon |= con_sys[i].epsilon_coefficient() > 0;
+              has_positive_epsilon
+                = (con_sys[i].epsilon_coefficient() > 0) || has_positive_epsilon;
             }
           }
           if (!has_inhomogeneous || !has_positive_epsilon) {

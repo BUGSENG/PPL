@@ -73,7 +73,7 @@ Time::microseconds() const {
 inline Time&
 Time::operator+=(const Time& y) & {
   long r_microsecs = microsecs + y.microsecs;
-  const long carry = (r_microsecs >= USECS_PER_SEC);
+  const long carry = (r_microsecs >= USECS_PER_SEC) ? 1L : 0L;
   if (secs > (LONG_MAX - y.secs - carry)) {
     std::abort();
   }

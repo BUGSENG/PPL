@@ -203,7 +203,7 @@ PPL::Sparse_Row::normalize() {
   const_iterator i_end = end();
   for ( ; i != i_end; ++i) {
     Coefficient_traits::const_reference x_i = *i;
-    if (const int x_i_sign = sgn(x_i)) {
+    if (const int x_i_sign = sgn(x_i); x_i_sign != 0) {
       gcd = x_i;
       if (x_i_sign < 0) {
         neg_assign(gcd);

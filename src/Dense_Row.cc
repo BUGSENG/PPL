@@ -353,7 +353,7 @@ PPL::Dense_Row::normalize() {
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   while (i > 0) {
     Coefficient_traits::const_reference x_i = x[--i];
-    if (const int x_i_sign = sgn(x_i)) {
+    if (const int x_i_sign = sgn(x_i); x_i_sign != 0) {
       gcd = x_i;
       if (x_i_sign < 0) {
         neg_assign(gcd);

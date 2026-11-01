@@ -560,7 +560,7 @@ std::string float_mpq_to_string(mpq_class& q) {
   (void) mpz_get_str(buf, 10, n);
   if (decimals != 0) {
     // Keep the optional sign outside the magnitude's decimal placement.
-    char* const digits = &buffer[buf[0] == '-'];
+    char* const digits = &buffer[(buf[0] == '-') ? size_t{1} : size_t{0}];
     const size_t len = strlen(digits);
     if (decimals < len) {
       memmove(&digits[len - decimals + 1], &digits[len - decimals], decimals + 1);
