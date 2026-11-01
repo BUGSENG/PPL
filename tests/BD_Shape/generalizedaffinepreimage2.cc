@@ -865,7 +865,7 @@ bd_matrix_check_cell(unsigned family, unsigned order, bool cached,
     && C_Polyhedron(original) == post && C_Polyhedron(saved) == post;
   // Only BD's documented distinct-variable w+c substitution is required
   // to be exact. The general and reflected transfers permit coarser output.
-  if (true && family == 1 && relation == EQUAL)
+  if (family == 1 && relation == EQUAL)
     ok = C_Polyhedron(actual) == literal && ok;
   if (family == 9) {
     // A second overwrite C'=-A+1, with both denominator encodings. Substitute

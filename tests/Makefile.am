@@ -1894,3 +1894,8 @@ TESTS += nnccertificatecompatibility1
 check_PROGRAMS += nnccertificatecompatibility1
 nnccertificatecompatibility1_SOURCES = nnccertificatecompatibility1.cc
 nnccertificatecompatibility1_LDADD = $(float1_LDADD)
+
+TESTS += boxpolyhedronpropagation1
+check_PROGRAMS += boxpolyhedronpropagation1
+boxpolyhedronpropagation1_SOURCES = boxpolyhedronpropagation1.cc
+boxpolyhedronpropagation1_LDADD = $(float1_LDADD)
