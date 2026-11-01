@@ -30,8 +30,9 @@ namespace PPL = Parma_Polyhedra_Library;
 PPL::BHRZ03_Certificate::BHRZ03_Certificate(const Polyhedron& ph)
   : affine_dim(0), lin_space_dim(0), num_constraints(0), num_points(0),
     num_rays_null_coord(ph.space_dimension(), 0) {
-  // TODO: provide a correct and reasonably efficient
-  // implementation for NNC polyhedra.
+  // NNC statistics include both points and closure points. A separate
+  // compatibility proof is required before using them to certify an NNC
+  // widening; the published limited-growth result concerns closed polyhedra.
 
   // The computation of the certificate requires both the
   // constraint and the generator systems in minimal form.
@@ -125,8 +126,9 @@ int
 PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
   PPL_ASSERT(ph.space_dimension() == num_rays_null_coord.size());
 
-  // TODO: provide a correct and reasonably efficient
-  // implementation for NNC polyhedra.
+  // NNC statistics include both points and closure points. A separate
+  // compatibility proof is required before using them to certify an NNC
+  // widening; the published limited-growth result concerns closed polyhedra.
 
   // The computation of the certificate requires both the
   // constraint and the generator systems in minimal form.

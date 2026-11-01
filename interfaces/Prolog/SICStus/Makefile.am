@@ -198,7 +198,8 @@ $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
 libppl_sicstus_la_DEPENDENCIES = \
-@required_instantiations_prolog_cxx_objects@
+@required_instantiations_prolog_cxx_objects@ \
+$(top_builddir)/src/libppl.la
 
 libppl_sicstus_la_LDFLAGS = \
 $(NO_UNDEFINED_FLAG) \
@@ -223,7 +224,9 @@ $(SICSTUS_DYNAMIC_DOMAIN_OBJECTS) \
 $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
-libppl_sicstus_dynamic_la_DEPENDENCIES = $(SICSTUS_DYNAMIC_DOMAIN_OBJECTS)
+libppl_sicstus_dynamic_la_DEPENDENCIES = \
+$(SICSTUS_DYNAMIC_DOMAIN_OBJECTS) \
+$(top_builddir)/src/libppl.la
 libppl_sicstus_dynamic_la_LDFLAGS = $(libppl_sicstus_la_LDFLAGS)
 
 endif ENABLE_SHARED
@@ -379,7 +382,7 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 # makefile.
 $(nodist_EXTRA_libppl_sicstus_la_SOURCES):
 
-# FIXME: check whether the dependencies from `libppl.la' in this Makefile.am
-# are actually required.
+# The foreign resources and executable link the core library. Build it
+# recursively when this backend is invoked directly before the src directory.
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la

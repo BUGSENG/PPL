@@ -804,6 +804,11 @@ check_PROGRAMS += certificatelifecycles1
 certificatelifecycles1_SOURCES = certificatelifecycles1.cc
 certificatelifecycles1_LDADD = $(float1_LDADD)
 
+TESTS += cc76certificatespec1
+check_PROGRAMS += cc76certificatespec1
+cc76certificatespec1_SOURCES = cc76certificatespec1.cc
+cc76certificatespec1_LDADD = $(float1_LDADD)
+
 TESTS += matrixpublicqueries1
 check_PROGRAMS += matrixpublicqueries1
 matrixpublicqueries1_SOURCES = matrixpublicqueries1.cc

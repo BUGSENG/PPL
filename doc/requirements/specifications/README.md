@@ -1591,6 +1591,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001035 | Default box widening and precision-sensitive delay tokens |
 | PPL-SPEC-001036 | Box extrapolation with selected limiting constraints |
 | PPL-SPEC-001037 | Box narrowing with complete previous-boundary retention |
+| PPL-SPEC-001647 | Threshold-aware CC76 box convergence certificates |
 
 ## C++ box closure, time progression and integer-point normalization
 

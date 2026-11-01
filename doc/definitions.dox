@@ -1852,6 +1852,12 @@ interval constraint widening defined in \ref CC76 "[CC76]".
 For extra precision, this incorporates the widening with thresholds
 as defined in \ref BCCetal02 "[BCCetal02]" with
 \f$\{-2, -1, 0, 1, 2\}\f$ as the set of default threshold values.
+CC76_Certificate records the remaining threshold and endpoint-membership
+progress for this default widening. It can be used with
+Pointset_Powerset::BHZ03_widening_assign for boxes, with a fixed interval
+policy and no delay tokens. Other stopping-point ranges and limiting
+constraints require their own compatibility argument.
+
 
 \section Weakly_Relational_Shapes Weakly-Relational Shapes
 

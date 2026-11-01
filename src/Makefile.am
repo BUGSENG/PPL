@@ -184,6 +184,7 @@ Poly_Con_Relation_types.hh \
 Poly_Gen_Relation_types.hh \
 BHRZ03_Certificate_types.hh \
 H79_Certificate_types.hh \
+CC76_Certificate_types.hh \
 Grid_Certificate_types.hh \
 Partial_Function_types.hh \
 Polyhedron_types.hh \
@@ -338,6 +339,8 @@ BHRZ03_Certificate_defs.hh \
 BHRZ03_Certificate_inlines.hh \
 H79_Certificate_defs.hh \
 H79_Certificate_inlines.hh \
+CC76_Certificate_defs.hh \
+CC76_Certificate_inlines.hh \
 Grid_Certificate_defs.hh \
 Grid_Certificate_inlines.hh \
 Partial_Function_defs.hh \

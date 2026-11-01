@@ -61,6 +61,11 @@ operation(unsigned form, bool observe, long position) {
     auto gs = O::generators(model);
     Constraint_System cs;
     cs.insert(2 * Variable(0) - Variable(1) == 1);
+    if (form >= 16) {
+      cs.insert(Variable(0) + 2 * Variable(1) == 3);
+      const NNC_Polyhedron ph(cs);
+      cs = Constraint_System(ph.constraints(), form == 16 ? DENSE : SPARSE);
+    }
     Grid source =
       form == 9 || form == 12 || form == 15 ? Grid(gs) : Grid(cgs);
     const auto saved_cgs = O::record(cgs), saved_gs = O::record(gs),
@@ -98,6 +103,8 @@ operation(unsigned form, bool observe, long position) {
           result.emplace(static_cast<const Constraint_System&>(cs));
           break;
         case 6:
+        case 16:
+        case 17:
           result.emplace(cs, Recycle_Input());
           break;
         case 7:
@@ -149,11 +156,16 @@ operation(unsigned form, bool observe, long position) {
     // Failed operations promise destruction safety, not queryable rollback.
     record.valid = (form == 2 || O::record(cgs) == saved_cgs) &&
                    (form == 4 || O::record(gs) == saved_gs) &&
-                   (form == 6 || O::record(cs) == saved_cs);
+                   (form == 6 || form >= 16 || O::record(cs) == saved_cs);
     if (record.completed) {
       if (form == 0) {
         record.valid =
           result->space_dimension() == 3 && result->is_universe();
+      } else if (form >= 16) {
+        Grid_Generator_System expected;
+        expected.insert(grid_point(Variable(0) + Variable(1)));
+        record.valid &= result->space_dimension() == 2
+                        && result->OK() && *result == Grid(expected);
       } else if (form == 5 || form == 6) {
         record.valid =
           result->space_dimension() == 2 && result->affine_dimension() == 1 &&
@@ -294,7 +306,8 @@ main(int argc, char** argv) {
   }
   const bool measure_only = argc == 2 && std::string(argv[1]) == "--measure";
   const long limit = 1L << 28;
-  for (unsigned form = 0; form < 16; ++form) {
+  long copying_sites[2] = {-1, -1};
+  for (unsigned form = 0; form < 18; ++form) {
     for (bool warm : {false, true}) {
       Record measured{};
       if (!child(argv[0], 0, form, warm, limit, measured) ||
@@ -306,6 +319,14 @@ main(int argc, char** argv) {
                    "form%u warm%u sites%ld retained%zu microseconds%lld\n",
                    form, unsigned(warm), measured.sites, measured.retained,
                    measured.microseconds);
+      if (form == 5) {
+        copying_sites[unsigned(warm)] = measured.sites;
+      } else if (form == 6
+                 && measured.sites >= copying_sites[unsigned(warm)]) {
+        std::fputs("Recycling equality rows did not avoid copying allocations.\n",
+                   stderr);
+        return 7;
+      }
       if (measure_only) {
         continue;
       }

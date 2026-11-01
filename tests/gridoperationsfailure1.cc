@@ -201,6 +201,12 @@ operation(unsigned form, bool observe, long position) {
     Constraint_System constraints;
     constraints.set_space_dimension(2);
     constraints.insert(x - y == 2);
+    if (form >= 38) {
+      constraints.insert(3 * y == 1);
+      const NNC_Polyhedron ph(constraints);
+      constraints = Constraint_System(ph.constraints(),
+                                      form == 38 ? DENSE : SPARSE);
+    }
     const Constraint equality = x - y == 2;
     const Linear_Expression expression = 3 * x + y + 1;
     const Grid previous(generators);
@@ -233,6 +239,8 @@ operation(unsigned form, bool observe, long position) {
           receiver.add_constraints(constraints);
           break;
         case 5:
+        case 38:
+        case 39:
           receiver.add_recycled_constraints(constraints);
           break;
         case 6:
@@ -352,7 +360,8 @@ operation(unsigned form, bool observe, long position) {
     // Recycling inputs and a failed receiver are subsequently destroyed only.
     record.valid =
       (form == 2 || O::record(rows) == saved_rows) &&
-      (form == 5 || O::record(constraints) == saved_constraints) &&
+      (form == 5 || form >= 38
+       || O::record(constraints) == saved_constraints) &&
       O::record(cg) == saved_cg && O::record(equality) == saved_equality &&
       O::record(expression) == saved_expression;
     if (record.completed) {
@@ -501,7 +510,8 @@ main(int argc, char** argv) {
   }
   const bool measure_only = argc == 2 && std::string(argv[1]) == "--measure";
   const long limit = 1L << 28;
-  for (unsigned form = 0; form < 38; ++form) {
+  long copying_sites[2] = {-1, -1};
+  for (unsigned form = 0; form < 40; ++form) {
     for (bool warm : {false, true}) {
       Record measured{};
       if (!child(argv[0], 0, form, warm, limit, measured) ||
@@ -513,6 +523,14 @@ main(int argc, char** argv) {
                    "form%u warm%u sites%ld retained%zu microseconds%lld\n",
                    form, unsigned(warm), measured.sites, measured.retained,
                    measured.microseconds);
+      if (form == 4) {
+        copying_sites[unsigned(warm)] = measured.sites;
+      } else if (form == 5
+                 && measured.sites >= copying_sites[unsigned(warm)]) {
+        std::fputs("Recycling equality rows did not avoid copying allocations.\n",
+                   stderr);
+        return 7;
+      }
       if (measure_only) {
         continue;
       }

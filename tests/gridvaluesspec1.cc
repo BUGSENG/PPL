@@ -514,6 +514,43 @@ descriptor_edge_cases() {
   return Grid::can_recycle_congruence_systems() &&
          Grid::can_recycle_constraint_systems();
 }
+
+/*! @verifies PPL-SPEC-001247
+ * @verifies PPL-SPEC-001278 */
+bool
+recycled_equalities_handle_nnc_storage_and_free_dimensions() {
+  const Variable x(0), y(1), z(2);
+  Grid_Generator_System expected_rows(5);
+  expected_rows.insert(grid_point(3 * x + 4 * z, 6));
+  expected_rows.insert(grid_line(x + 2 * y));
+  expected_rows.insert(grid_line(Variable(3)));
+  expected_rows.insert(grid_line(Variable(4)));
+  const Grid expected(expected_rows);
+  for (auto representation : {DENSE, SPARSE}) {
+    for (bool nnc : {false, true}) {
+      for (bool construct : {false, true}) {
+        Constraint_System equalities(representation);
+        equalities.insert(2 * x - y == 1);
+        equalities.insert(3 * z == 2);
+        // The NNC description also contains hidden epsilon coordinates
+        // and tautological internal inequalities skipped by iteration.
+        const NNC_Polyhedron ph(equalities);
+        Constraint_System donor(nnc ? ph.constraints() : equalities,
+                                representation);
+        donor.set_space_dimension(construct ? 5 : 3);
+        Grid value = construct ? Grid(donor, Recycle_Input()) : Grid(5);
+        if (!construct) {
+          value.add_recycled_constraints(donor);
+        }
+        if (!value.OK() || value.space_dimension() != 5
+            || value != expected) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
 } // namespace
 
 BEGIN_MAIN
@@ -526,4 +563,5 @@ DO_TEST(independent_values_and_dual_views);
 DO_TEST(independent_ownership_and_exchange);
 DO_TEST(reloaded_dual_descriptions);
 DO_TEST(descriptor_edge_cases);
+DO_TEST(recycled_equalities_handle_nnc_storage_and_free_dimensions);
 END_MAIN

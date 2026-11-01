@@ -351,7 +351,9 @@ transactional rejection of a later unsupported row.
 VERIFICATION_CRITERIA: >>>
 Check empty and mixed supported systems, row ordering, a later unsupported
 inequality, source preservation, zero dimensions, excess declared dimensions
-and allocation failure ownership.
+and allocation failure ownership. Check coefficient storage transfer for an
+equality when source and destination representations match, and NNC equality
+rows with hidden epsilon coordinates, including dimension extension.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.

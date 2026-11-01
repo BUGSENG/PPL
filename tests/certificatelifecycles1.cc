@@ -20,6 +20,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include "H79_Certificate_defs.hh"
+#include "BHRZ03_Certificate_defs.hh"
 #include "Grid_Certificate_defs.hh"
 #include <algorithm>
 #include <vector>
@@ -213,6 +214,96 @@ certificate_sorting_preserves_total_order_and_equivalence() {
   return equivalent_pairs == 1;
 }
 
+/*!
+ * @verifies PPL-SPEC-001371
+ * @verifies PPL-SPEC-001372
+ */
+bool
+nnc_statistics_survive_equivalent_representations_and_cache_histories() {
+  const Variable A(0), B(1);
+  for (unsigned topology = 0; topology != 3; ++topology) {
+    NNC_Polyhedron constraints(2);
+    constraints.add_constraint(topology == 2 ? A > 0 : A >= 0);
+    constraints.add_constraint(topology == 0 ? A <= 1 : A < 1);
+    Generator_System generators;
+    generators.insert(line(B));
+    generators.insert(topology == 2 ? closure_point(0*A) : point(0*A));
+    generators.insert(topology == 0 ? point(A) : closure_point(A));
+    if (topology == 2) {
+      generators.insert(point(A, 2));
+    }
+    NNC_Polyhedron generated(generators);
+    if (generated != constraints) {
+      return false;
+    }
+    const H79_Certificate coarse(constraints);
+    const BHRZ03_Certificate fine(constraints);
+    const NNC_Polyhedron saved(constraints);
+    // Alternate public normalization paths and pending redundant input. The
+    // certificate must describe geometry rather than its cache history.
+    for (unsigned history = 0; history != 4; ++history) {
+      if (history % 2 == 0) {
+        (void) generated.minimized_generators();
+      }
+      else {
+        (void) generated.minimized_constraints();
+      }
+      generated.add_constraint(2*A >= -2);
+      const H79_Certificate h79(generated);
+      const BHRZ03_Certificate bhrz03(generated);
+      if (coarse.compare(h79) != 0 || fine.compare(bhrz03) != 0
+          || fine.compare(generated) != 0 || coarse.compare(generated) != 0
+          || generated != saved || !generated.OK()) {
+        return false;
+      }
+      unsigned points = 0, closure_points = 0, lines = 0, rays = 0;
+      const Generator_System& gs = generated.minimized_generators();
+      for (Generator_System::const_iterator i = gs.begin(); i != gs.end(); ++i) {
+        if (i->is_point()) ++points;
+        else if (i->is_closure_point()) ++closure_points;
+        else if (i->is_line()) ++lines;
+        else if (i->is_ray()) ++rays;
+      }
+      // Literal descriptions: closed strip has two boundary points;
+      // half-open has one point and one closure point; open has an interior
+      // point plus two closure points. Every strip has one free direction.
+      const unsigned expected_points = topology == 0 ? 2 : 1;
+      const unsigned expected_closure_points = topology;
+      if (points != expected_points || closure_points != expected_closure_points
+          || lines != 1 || rays != 0) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*!
+ * @verifies PPL-SPEC-001371
+ * @verifies PPL-SPEC-001372
+ */
+bool
+nnc_topology_changes_are_statistics_not_a_closed_widening_proof() {
+  const Variable A(0);
+  NNC_Polyhedron open(1);
+  open.add_constraint(A > 0);
+  open.add_constraint(A < 1);
+  NNC_Polyhedron half_open(1);
+  half_open.add_constraint(A >= 0);
+  half_open.add_constraint(A < 1);
+  NNC_Polyhedron closed(1);
+  closed.add_constraint(A >= 0);
+  closed.add_constraint(A <= 1);
+  const H79_Certificate coarse(open);
+  const BHRZ03_Certificate fine(open), half(half_open);
+  // Point/closure-point count changes 3 -> 2 -> 2; visible facet count
+  // stays two. A strict NNC inclusion can therefore leave both tuples equal.
+  return half_open.strictly_contains(open) && closed.strictly_contains(half_open)
+    && coarse.compare(half_open) == 0 && coarse.compare(closed) == 0
+    && fine.compare(half_open) == 1 && fine.compare(closed) == 1
+    && half.compare(closed) == 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -224,4 +315,6 @@ DO_TEST(h79_closed_box_adapters_preserve_the_same_certificate);
 DO_TEST(grid_losing_equalities_certifies_affine_growth);
 DO_TEST(grid_modulus_changes_and_losing_discreteness_are_distinct);
 DO_TEST(certificate_sorting_preserves_total_order_and_equivalence);
+DO_TEST(nnc_statistics_survive_equivalent_representations_and_cache_histories);
+DO_TEST(nnc_topology_changes_are_statistics_not_a_closed_widening_proof);
 END_MAIN

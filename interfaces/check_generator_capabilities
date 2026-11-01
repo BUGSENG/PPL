@@ -278,7 +278,7 @@ for selection in none Grid partition isolated-powersets powersets; do
   echo "Generator capabilities: $selection passed"
 done
 
-# Force a certificate substitution that normal schemas exclude. This must
+# Force a Box certificate substitution excluded from binding schemas. This must
 # fail explicitly rather than inventing a nonexistent CC76_Certificate.
 cat >"$work_dir/unsupported-box.m4" <<'EOF'
 m4_define(`dnl', `m4_dnl')m4_dnl
@@ -291,12 +291,12 @@ m4_replace_one_pattern_in_string(
   `@A_DISJUNCT_WIDEN@_Certificate', `disjunct_widen')
 EOF
 if generate "$work_dir/unsupported-box.m4"; then
-  echo 'Unsupported Box certificate substitution unexpectedly succeeded' >&2
+  echo 'Unexported Box binding certificate substitution unexpectedly succeeded' >&2
   exit 1
 fi
-grep 'Box domains do not provide a BHZ03 widening certificate\.' \
+grep 'Powerset-box BHZ03 widening is not exposed by the language interfaces\.' \
   "$case_dir/diagnostics" >/dev/null
-echo 'Generator capabilities: unsupported Box certificate rejected'
+echo 'Generator capabilities: unexported Box binding certificate rejected'
 
 # Keep the representative ranking section of the shipped generic manual
 # synchronized with the same templates used for configured manuals.

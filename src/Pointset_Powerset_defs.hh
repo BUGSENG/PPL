@@ -1324,7 +1324,7 @@ public:
     widening function \p widen_fun; otherwise, an extrapolation operator is
     obtained.
     For a description of the methods that should be provided
-    by \p Cert, see BHRZ03_Certificate or H79_Certificate.
+    by \p Cert, see BHRZ03_Certificate, H79_Certificate or CC76_Certificate.
   */
   template <typename Cert, typename Widening>
   /*!

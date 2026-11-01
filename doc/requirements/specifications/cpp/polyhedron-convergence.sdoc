@@ -509,7 +509,7 @@ RATIONALE: >>>
 Certificate ordering and certified growth have different orientations; neither equality of components nor a negative growth result decides set inclusion.
 <<<
 VERIFICATION_CRITERIA: >>>
-Independently count ranks and facets, check default/copy/assignment, both comparison orientations, containing sets with equal components and generic closed conversion.
+Independently count ranks and facets, check default/copy/assignment, both comparison orientations, containing sets with equal components and generic closed conversion. Check NNC strip statistics across strict/closed endpoints, equivalent generator descriptions and alternating cache histories; these samples shall not be presented as a proof for NNC widening.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHRZ05SCP | Sections 3–5, limited-growth compatibility and component orderings.
@@ -596,7 +596,7 @@ RATIONALE: >>>
 Limited growth is a sufficient convergence argument, rather than a restatement of containment. Ray-coordinate counts distinguish later components without asserting geometric equality.
 <<<
 VERIFICATION_CRITERIA: >>>
-Count components independently for flats, simplices, pyramids/prisms and rays; check negative containing comparisons, default/copy, total-order consistency and stabilizing predicates.
+Count components independently for flats, simplices, pyramids/prisms and rays; check negative containing comparisons, default/copy, total-order consistency and stabilizing predicates. Check NNC point/closure-point counts and strict inclusions with equal tuples across equivalent representations and cache histories. Inspect the closed-topology scope of the cited compatibility theorem separately.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHRZ05SCP | Section 5, Definitions 10–11, Proposition 12 and Theorem 19.

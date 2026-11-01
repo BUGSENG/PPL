@@ -35,7 +35,9 @@ site: http://bugseng.com/products/ppl/ . */
   \note
   Each convergence certificate has to be used together with a
   compatible widening operator. In particular, BHRZ03_Certificate
-  can certify the convergence of both the BHRZ03 and the H79 widenings.
+  can certify the convergence of both the BHRZ03 and the H79 widenings
+  on necessarily closed polyhedra. NNC inputs yield certificate statistics;
+  certifying an NNC widening requires a separate compatibility argument.
 
     @satisfies PPL-SPEC-001372
   */
