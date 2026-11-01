@@ -175,7 +175,7 @@ bool
 half_integral_time_profile() {
   const Model state{2, {{{1, 0}, 0, 1}, {{-1, 0}, 1, 1},
                          {{0, 1}, 0, 1}, {{0, -1}, 1, 1}}};
-  for (long y_bound : {-2L, -1L, 0L}) {
+  for (const int y_bound : {-2, -1, 0}) {
     const Model rates{2, {{{-2, 0}, 1, 1}, {{0, -2}, y_bound, 1}}};
     for (unsigned h : {0U, 1U, 2U}) {
       if (!time_case<T>(state, rates, h) || !time_case<T>(rates, rates, h, true)) {
