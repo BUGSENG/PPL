@@ -44,7 +44,8 @@ float_ieee754_half::inf_sign() const {
 /*! @satisfies PPL-SPEC-001585 */
 inline bool
 float_ieee754_half::is_nan() const {
-  return (word & ~SGN_MASK) > POS_INF;
+  return (static_cast<unsigned int>(word)
+          & ~static_cast<unsigned int>(SGN_MASK)) > POS_INF;
 }
 
 /*! @satisfies PPL-SPEC-001585 */
@@ -102,8 +103,11 @@ float_ieee754_half::build(const bool negative,
     word |= SGN_MASK;
   }
   const int exponent_repr = exponent + EXPONENT_BIAS;
-  PPL_ASSERT(exponent_repr >= 0 && exponent_repr < (1 << EXPONENT_BITS));
-  word |= static_cast<uint16_t>(exponent_repr) << MANTISSA_BITS;
+  PPL_ASSERT(exponent_repr >= 0
+             && static_cast<unsigned int>(exponent_repr)
+                < (1U << EXPONENT_BITS));
+  word |= static_cast<uint16_t>(static_cast<unsigned int>(exponent_repr)
+                                << MANTISSA_BITS);
 }
 
 /*! @satisfies PPL-SPEC-001585 */
@@ -179,7 +183,9 @@ float_ieee754_single::build(const bool negative,
     word |= SGN_MASK;
   }
   const int exponent_repr = exponent + EXPONENT_BIAS;
-  PPL_ASSERT(exponent_repr >= 0 && exponent_repr < (1 << EXPONENT_BITS));
+  PPL_ASSERT(exponent_repr >= 0
+             && static_cast<unsigned int>(exponent_repr)
+                < (1U << EXPONENT_BITS));
   word |= static_cast<uint32_t>(exponent_repr) << MANTISSA_BITS;
 }
 
@@ -285,7 +291,9 @@ float_ieee754_double::build(const bool negative,
     msp |= MSP_SGN_MASK;
   }
   const int exponent_repr = exponent + EXPONENT_BIAS;
-  PPL_ASSERT(exponent_repr >= 0 && exponent_repr < (1 << EXPONENT_BITS));
+  PPL_ASSERT(exponent_repr >= 0
+             && static_cast<unsigned int>(exponent_repr)
+                < (1U << EXPONENT_BITS));
   msp |= static_cast<uint32_t>(exponent_repr) << (MANTISSA_BITS - 32);
 }
 
@@ -386,7 +394,9 @@ float_intel_double_extended::build(const bool negative,
 #endif
   msp = (negative ? MSP_SGN_MASK : 0);
   const int exponent_repr = exponent + EXPONENT_BIAS;
-  PPL_ASSERT(exponent_repr >= 0 && exponent_repr < (1 << EXPONENT_BITS));
+  PPL_ASSERT(exponent_repr >= 0
+             && static_cast<unsigned int>(exponent_repr)
+                < (1U << EXPONENT_BITS));
   msp |= static_cast<uint32_t>(exponent_repr);
 }
 
@@ -486,7 +496,9 @@ float_ieee754_quad::build(const bool negative,
     msp |= MSP_SGN_MASK;
   }
   const int exponent_repr = exponent + EXPONENT_BIAS;
-  PPL_ASSERT(exponent_repr >= 0 && exponent_repr < (1 << EXPONENT_BITS));
+  PPL_ASSERT(exponent_repr >= 0
+             && static_cast<unsigned int>(exponent_repr)
+                < (1U << EXPONENT_BITS));
   msp |= static_cast<uint64_t>(exponent_repr) << (MANTISSA_BITS - 64);
 }
 
