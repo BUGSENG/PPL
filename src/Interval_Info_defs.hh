@@ -211,11 +211,11 @@ public:
   static constexpr int next_bit = cardinality_1_bit + (cache_singleton ? 1 : 0);
 
   /*! @satisfies PPL-SPEC-000665 Initializes the complete metadata word to zero. */
-  Interval_Info_Bitset() {
+  Interval_Info_Bitset()
+    : bitset() {
     // Boundary/property setters read-modify-write this bitset. Even a dirty
     // temporary needs an initialized word before its first partial update;
     // leaving it uninitialized would read indeterminate flags.
-    clear();
   }
 
   /*! @satisfies PPL-SPEC-000665 Clears the complete word, including reserved positions. */

@@ -61,14 +61,9 @@ Grid_Generator::set_topology(const Topology x) {
 }
 
 inline
-Grid_Generator::Grid_Generator(Linear_Expression& e, const Type generator_type) {
+Grid_Generator::Grid_Generator(Linear_Expression& e, const Type generator_type)
+  : kind_((generator_type == LINE) ? LINE_OR_EQUALITY : RAY_OR_POINT_OR_INEQUALITY) {
   swap(expr, e);
-  if (generator_type == LINE) {
-    kind_ = LINE_OR_EQUALITY;
-  }
-  else {
-    kind_ = RAY_OR_POINT_OR_INEQUALITY;
-  }
   PPL_ASSERT(OK());
 }
 

@@ -500,6 +500,7 @@ public:
     CO_Tree* tree;
 #endif
 
+    friend const_iterator::const_iterator(const iterator&);
     friend const_iterator& const_iterator::operator=(const iterator&) &;
     friend dimension_type CO_Tree::dfs_index(iterator itr) const;
   };

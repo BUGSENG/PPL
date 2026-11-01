@@ -141,17 +141,12 @@ Constraint::Constraint(Linear_Expression& e,
 inline
 Constraint::Constraint(Linear_Expression& e,
                        const Type type, const Topology topology)
-  : topology_(topology) {
+  : kind_((type == EQUALITY) ? LINE_OR_EQUALITY : RAY_OR_POINT_OR_INEQUALITY),
+    topology_(topology) {
   PPL_ASSERT(type != STRICT_INEQUALITY || topology == NOT_NECESSARILY_CLOSED);
   swap(expr, e);
   if (topology == NOT_NECESSARILY_CLOSED) {
     expr.set_space_dimension(expr.space_dimension() + 1);
-  }
-  if (type == EQUALITY) {
-    kind_ = LINE_OR_EQUALITY;
-  }
-  else {
-    kind_ = RAY_OR_POINT_OR_INEQUALITY;
   }
   strong_normalize();
   PPL_ASSERT(OK());

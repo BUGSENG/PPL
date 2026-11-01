@@ -30,7 +30,8 @@ namespace Implementation {
 
 template <typename T>
 inline
-EList_Iterator<T>::EList_Iterator() {
+EList_Iterator<T>::EList_Iterator()
+  : ptr(nullptr) {
 }
 
 template <typename T>

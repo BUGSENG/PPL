@@ -131,17 +131,12 @@ Generator::Generator(const dimension_type space_dim, const Kind kind,
 inline
 Generator::Generator(Linear_Expression& e,
                      const Type type, const Topology topology)
-  : topology_(topology) {
+  : kind_((type == LINE) ? LINE_OR_EQUALITY : RAY_OR_POINT_OR_INEQUALITY),
+    topology_(topology) {
   PPL_ASSERT(type != CLOSURE_POINT || topology == NOT_NECESSARILY_CLOSED);
   swap(expr, e);
   if (topology == NOT_NECESSARILY_CLOSED) {
     expr.set_space_dimension(expr.space_dimension() + 1);
-  }
-  if (type == LINE) {
-    kind_ = LINE_OR_EQUALITY;
-  }
-  else {
-    kind_ = RAY_OR_POINT_OR_INEQUALITY;
   }
   strong_normalize();
 }

@@ -29,7 +29,7 @@ namespace Parma_Polyhedra_Library {
 template <typename T>
 inline
 Temp_Item<T>::Temp_Item()
-  : item_() {
+  : item_(), next(nullptr) {
 }
 
 template <typename T>

@@ -2074,7 +2074,7 @@ private:
   Status status;
 
   //! The number of dimensions of the enclosing vector space.
-  dimension_type space_dim;
+  dimension_type space_dim{};
 
   enum Dimension_Kind : int {
     PARAMETER = 0,

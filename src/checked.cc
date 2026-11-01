@@ -38,12 +38,12 @@ namespace Checked {
 PPL_TLS unsigned irrational_precision;
 
 struct number_struct {
-  unsigned int base;
-  bool neg_mantissa;
-  bool neg_exponent;
+  unsigned int base{};
+  bool neg_mantissa = false;
+  bool neg_exponent = false;
   std::string mantissa;
-  unsigned int base_for_exponent;
-  unsigned long exponent;
+  unsigned int base_for_exponent{};
+  unsigned long exponent{};
 };
 
 namespace {

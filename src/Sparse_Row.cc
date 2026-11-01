@@ -354,9 +354,9 @@ private:
   PPL::Sparse_Row::const_iterator j;
   PPL::Sparse_Row::const_iterator j_end;
   PPL::Coefficient current_value;
-  PPL::dimension_type current_index;
-  bool from_i;
-  bool from_j;
+  PPL::dimension_type current_index{};
+  bool from_i = false;
+  bool from_j = false;
 };
 
 } // namespace

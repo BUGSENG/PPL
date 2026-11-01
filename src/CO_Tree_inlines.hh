@@ -415,14 +415,22 @@ CO_Tree::const_iterator::const_iterator(const CO_Tree& source_tree,
 }
 
 inline
-CO_Tree::const_iterator::const_iterator(const const_iterator& itr) {
-  (*this) = itr;
+CO_Tree::const_iterator::const_iterator(const const_iterator& itr)
+  : current_index(itr.current_index), current_data(itr.current_data)
+#if PPL_CO_TREE_EXTRA_DEBUG
+  , tree(itr.tree)
+#endif
+{
   PPL_ASSERT(OK());
 }
 
 inline
-CO_Tree::const_iterator::const_iterator(const iterator& itr) {
-  (*this) = itr;
+CO_Tree::const_iterator::const_iterator(const iterator& itr)
+  : current_index(itr.current_index), current_data(itr.current_data)
+#if PPL_CO_TREE_EXTRA_DEBUG
+  , tree(itr.tree)
+#endif
+{
   PPL_ASSERT(OK());
 }
 
@@ -580,14 +588,23 @@ CO_Tree::iterator::iterator(CO_Tree& source_tree, const dimension_type i)
 }
 
 inline
-CO_Tree::iterator::iterator(const tree_iterator& itr) {
-  *this = itr;
+CO_Tree::iterator::iterator(const tree_iterator& itr)
+  : current_index(&(itr.tree.indexes[itr.dfs_index()])),
+    current_data(&(itr.tree.data[itr.dfs_index()]))
+#if PPL_CO_TREE_EXTRA_DEBUG
+  , tree(&(itr.tree))
+#endif
+{
   PPL_ASSERT(OK());
 }
 
 inline
-CO_Tree::iterator::iterator(const iterator& itr) {
-  (*this) = itr;
+CO_Tree::iterator::iterator(const iterator& itr)
+  : current_index(itr.current_index), current_data(itr.current_data)
+#if PPL_CO_TREE_EXTRA_DEBUG
+  , tree(itr.tree)
+#endif
+{
   PPL_ASSERT(OK());
 }
 
@@ -722,29 +739,32 @@ CO_Tree::iterator::operator!=(const iterator& x) const {
 /*! @satisfies PPL-SPEC-001629 */
 inline
 CO_Tree::tree_iterator::tree_iterator(CO_Tree& source_tree)
-  : tree(source_tree) {
+  : tree(source_tree),
+    i((tree.reserved_size / 2) + 1),
+    offset(i) {
   PPL_ASSERT(tree.reserved_size != 0);
-  get_root();
   PPL_ASSERT(OK());
 }
 
 /*! @satisfies PPL-SPEC-001629 */
 inline
 CO_Tree::tree_iterator::tree_iterator(CO_Tree& source_tree, const dimension_type node_index)
-  : tree(source_tree) {
+  : tree(source_tree),
+    i(node_index),
+    offset(least_significant_one_mask(i)) {
   PPL_ASSERT(tree.reserved_size != 0);
   PPL_ASSERT(node_index <= tree.reserved_size + 1);
-  i = node_index;
-  offset = least_significant_one_mask(i);
   PPL_ASSERT(OK());
 }
 
 /*! @satisfies PPL-SPEC-001629 */
 inline
 CO_Tree::tree_iterator::tree_iterator(const iterator& itr, CO_Tree& source_tree)
-  : tree(source_tree) {
+  : tree(source_tree),
+    i(tree.dfs_index(itr)),
+    offset(least_significant_one_mask(i)) {
   PPL_ASSERT(tree.reserved_size != 0);
-  *this = itr;
+  PPL_ASSERT(itr != tree.end());
   PPL_ASSERT(OK());
 }
 

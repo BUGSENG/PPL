@@ -61,7 +61,6 @@ PPL::PIP_Problem::PIP_Problem(const dimension_type dim)
                             "dim exceeds the maximum allowed "
                             "space dimension.");
   }
-  control_parameters_init();
   PPL_ASSERT(OK());
 }
 
@@ -74,12 +73,12 @@ PPL::PIP_Problem::PIP_Problem(const PIP_Problem& y)
     first_pending_constraint(y.first_pending_constraint),
     parameters(y.parameters),
     initial_context(y.initial_context),
+    control_parameters(y.control_parameters),
     big_parameter_dimension(y.big_parameter_dimension) {
   if (y.current_solution != nullptr) {
     current_solution = y.current_solution->clone();
     current_solution->set_owner(this);
   }
-  control_parameters_copy(y);
   PPL_ASSERT(OK());
 }
 
@@ -98,9 +97,7 @@ PPL::PIP_Problem::m_swap(PIP_Problem& y) noexcept {
   swap(first_pending_constraint, y.first_pending_constraint);
   swap(parameters, y.parameters);
   swap(initial_context, y.initial_context);
-  for (dimension_type i = CONTROL_PARAMETER_NAME_SIZE; i-- > 0; ) {
-    swap(control_parameters[i], y.control_parameters[i]);
-  }
+  swap(control_parameters, y.control_parameters);
   swap(big_parameter_dimension, y.big_parameter_dimension);
   if (current_solution != nullptr) {
     current_solution->set_owner(this);
@@ -112,15 +109,7 @@ PPL::PIP_Problem::m_swap(PIP_Problem& y) noexcept {
 
 void
 PPL::PIP_Problem::control_parameters_init() {
-  control_parameters[CUTTING_STRATEGY] = CUTTING_STRATEGY_FIRST;
-  control_parameters[PIVOT_ROW_STRATEGY] = PIVOT_ROW_STRATEGY_FIRST;
-}
-
-void
-PPL::PIP_Problem::control_parameters_copy(const PIP_Problem& y) {
-  for (dimension_type i = CONTROL_PARAMETER_NAME_SIZE; i-- > 0; ) {
-    control_parameters[i] = y.control_parameters[i];
-  }
+  control_parameters = {CUTTING_STRATEGY_FIRST, PIVOT_ROW_STRATEGY_FIRST};
 }
 
 /*! Builds and solves the context including pending parameter constraints.

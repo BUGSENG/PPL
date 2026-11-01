@@ -120,10 +120,9 @@ Linear_System<Row>::Linear_System(const Linear_System& y)
   : rows(y.rows),
     space_dimension_(y.space_dimension_),
     row_topology(y.row_topology),
+    index_first_pending(rows.size()),
+    sorted((y.num_pending_rows() > 0) ? false : y.sorted),
     representation_(y.representation_) {
-  // Previously pending rows may violate sortedness.
-  sorted = (y.num_pending_rows() > 0) ? false : y.sorted;
-  unset_pending_rows();
   PPL_ASSERT(OK());
 }
 
@@ -133,6 +132,8 @@ Linear_System<Row>::Linear_System(const Linear_System& y, Representation r)
   : rows(),
     space_dimension_(y.space_dimension_),
     row_topology(y.row_topology),
+    index_first_pending(y.num_rows()),
+    sorted((y.num_pending_rows() > 0) ? false : y.sorted),
     representation_(r) {
   rows.resize(y.num_rows());
   for (dimension_type i = 0; i < y.num_rows(); ++i) {
@@ -140,9 +141,6 @@ Linear_System<Row>::Linear_System(const Linear_System& y, Representation r)
     Row row(y.rows[i], r);
     swap(rows[i], row);
   }
-  // Previously pending rows may violate sortedness.
-  sorted = (y.num_pending_rows() > 0) ? false : y.sorted;
-  unset_pending_rows();
   PPL_ASSERT(OK());
 }
 

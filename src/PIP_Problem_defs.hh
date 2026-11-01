@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Constraint_System_types.hh"
 #include "Generator_defs.hh"
 #include "Variables_Set_defs.hh"
+#include <array>
 #include <vector>
 #include <deque>
 #include <iosfwd>
@@ -889,9 +890,6 @@ private:
   //! Initializes the control parameters with default values.
   void control_parameters_init();
 
-  //! Copies the control parameters from problem object \p y.
-  void control_parameters_copy(const PIP_Problem& y);
-
   //! The dimension of the vector space.
   dimension_type external_space_dim;
 
@@ -947,8 +945,8 @@ private:
   Matrix<Row> initial_context;
 
   //! The control parameters for the problem object.
-  Control_Parameter_Value
-  control_parameters[CONTROL_PARAMETER_NAME_SIZE];
+  std::array<Control_Parameter_Value, CONTROL_PARAMETER_NAME_SIZE>
+  control_parameters{CUTTING_STRATEGY_FIRST, PIVOT_ROW_STRATEGY_FIRST};
 
   /*! \brief
     The dimension for the big parameter, or \c not_a_dimension()

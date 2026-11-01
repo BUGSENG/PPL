@@ -2266,7 +2266,7 @@ private:
   Status status;
 
   //! The number of dimensions of the enclosing vector space.
-  dimension_type space_dim;
+  dimension_type space_dim{};
 
   //! Returns the topological kind of the polyhedron.
   Topology topology() const;

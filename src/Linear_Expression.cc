@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Linear_Expression_Impl_defs.hh"
 #include "Dense_Row_defs.hh"
 #include "Sparse_Row_defs.hh"
+#include <utility>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -49,116 +50,64 @@ PPL::Linear_Expression::finalize() {
   zero_p = nullptr;
 }
 
-PPL::Linear_Expression::Linear_Expression(const Representation r) {
-  switch (r) {
-  case DENSE:
-    impl = new Linear_Expression_Impl<Dense_Row>();
-    break;
-  case SPARSE:
-    impl = new Linear_Expression_Impl<Sparse_Row>();
-    break;
-  default:
-    PPL_UNREACHABLE;
-  }
+namespace {
+
+//! Allocates the selected concrete representation with the constructor arguments.
+constexpr auto make_linear_expression_impl
+  = []<typename... Args>(const PPL::Representation representation, Args&&... args)
+      -> PPL::Linear_Expression_Interface* {
+    switch (representation) {
+    case PPL::DENSE:
+      return new PPL::Linear_Expression_Impl<PPL::Dense_Row>(
+        std::forward<Args>(args)...);
+    case PPL::SPARSE:
+      return new PPL::Linear_Expression_Impl<PPL::Sparse_Row>(
+        std::forward<Args>(args)...);
+    default:
+      PPL_UNREACHABLE;
+    }
+  };
+
+} // namespace
+
+PPL::Linear_Expression::Linear_Expression(const Representation r)
+  : impl(make_linear_expression_impl(r)) {
 }
 
 PPL::Linear_Expression::Linear_Expression(const dimension_type space_dim,
                                           const bool x,
-                                          const Representation r) {
-  switch (r) {
-  case DENSE:
-    impl = new Linear_Expression_Impl<Dense_Row>(space_dim, x);
-    break;
-  case SPARSE:
-    impl = new Linear_Expression_Impl<Sparse_Row>(space_dim, x);
-    break;
-  default:
-    PPL_UNREACHABLE;
-  }
+                                          const Representation r)
+  : impl(make_linear_expression_impl(r, space_dim, x)) {
 }
 
-PPL::Linear_Expression::Linear_Expression(const Linear_Expression& e) {
-  switch (e.representation()) {
-  case DENSE:
-    impl = new Linear_Expression_Impl<Dense_Row>(*e.impl);
-    break;
-  case SPARSE:
-    impl = new Linear_Expression_Impl<Sparse_Row>(*e.impl);
-    break;
-  default:
-    PPL_UNREACHABLE;
-  }
+PPL::Linear_Expression::Linear_Expression(const Linear_Expression& e)
+  : impl(make_linear_expression_impl(e.representation(), *e.impl)) {
 }
 
 PPL::Linear_Expression::Linear_Expression(const Linear_Expression& e,
-                                          const Representation r) {
-  switch (r) {
-  case DENSE:
-    impl = new Linear_Expression_Impl<Dense_Row>(*e.impl);
-    break;
-  case SPARSE:
-    impl = new Linear_Expression_Impl<Sparse_Row>(*e.impl);
-    break;
-  default:
-    PPL_UNREACHABLE;
-  }
+                                          const Representation r)
+  : impl(make_linear_expression_impl(r, *e.impl)) {
 }
 
 PPL::Linear_Expression::Linear_Expression(const Linear_Expression& e,
-                                          const dimension_type space_dim) {
-  switch (e.representation()) {
-  case DENSE:
-    impl = new Linear_Expression_Impl<Dense_Row>(*e.impl, space_dim);
-    break;
-  case SPARSE:
-    impl = new Linear_Expression_Impl<Sparse_Row>(*e.impl, space_dim);
-    break;
-  default:
-    PPL_UNREACHABLE;
-  }
+                                          const dimension_type space_dim)
+  : impl(make_linear_expression_impl(e.representation(), *e.impl, space_dim)) {
 }
 
 PPL::Linear_Expression::Linear_Expression(const Linear_Expression& e,
                                           const dimension_type space_dim,
-                                          const Representation r) {
-  switch (r) {
-  case DENSE:
-    impl = new Linear_Expression_Impl<Dense_Row>(*e.impl, space_dim);
-    break;
-  case SPARSE:
-    impl = new Linear_Expression_Impl<Sparse_Row>(*e.impl, space_dim);
-    break;
-  default:
-    PPL_UNREACHABLE;
-  }
+                                          const Representation r)
+  : impl(make_linear_expression_impl(r, *e.impl, space_dim)) {
 }
 
 PPL::Linear_Expression::Linear_Expression(Coefficient_traits::const_reference n,
-                                          const Representation r) {
-  switch (r) {
-  case DENSE:
-    impl = new Linear_Expression_Impl<Dense_Row>(n);
-    break;
-  case SPARSE:
-    impl = new Linear_Expression_Impl<Sparse_Row>(n);
-    break;
-  default:
-    PPL_UNREACHABLE;
-  }
+                                          const Representation r)
+  : impl(make_linear_expression_impl(r, n)) {
 }
 
 PPL::Linear_Expression::Linear_Expression(const Variable v,
-                                          const Representation r) {
-  switch (r) {
-  case DENSE:
-    impl = new Linear_Expression_Impl<Dense_Row>(v);
-    break;
-  case SPARSE:
-    impl = new Linear_Expression_Impl<Sparse_Row>(v);
-    break;
-  default:
-    PPL_UNREACHABLE;
-  }
+                                          const Representation r)
+  : impl(make_linear_expression_impl(r, v)) {
 }
 
 void

@@ -186,7 +186,8 @@ restore_previous_signal_action() noexcept {
 
 /*! @satisfies PPL-SPEC-000882
     @satisfies PPL-SPEC-000890 Blocks the selected signal and saves the caller mask. */
-PPL::Watchdog::Signal_Mask::Signal_Mask() {
+PPL::Watchdog::Signal_Mask::Signal_Mask()
+  : previous_mask{} {
   const int saved_errno = errno;
   sigset_t mask{};
   sigemptyset(&mask);
