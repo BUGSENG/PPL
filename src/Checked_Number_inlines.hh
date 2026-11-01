@@ -23,11 +23,13 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_CHECKED_NUMBER_INLINES_HH 1
 
 #include "globals_defs.hh"
+#include "Is_Native.hh"
 #include <stdexcept>
 #include <sstream>
 #include <memory>
 #include <new>
 #include <cstring>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -192,11 +194,9 @@ Checked_Number<T, Policy>::Checked_Number(const char* y) {
 
 template <typename T, typename Policy>
 template <typename From>
-inline
-Checked_Number<T, Policy>
-::Checked_Number(const From&,
-                 Rounding_Dir dir,
-                 typename Enable_If<Is_Special<From>::value, bool>::type) {
+inline Checked_Number<T, Policy>::Checked_Number(
+  const From&, Rounding_Dir dir,
+  std::enable_if_t<Is_Special<From>::value, bool>) {
   Policy::handle_result(check_result(Checked::assign_special<Policy>(v,
                                                                      From::vclass,
                                                                      rounding_dir(dir)),
@@ -205,8 +205,8 @@ Checked_Number<T, Policy>
 
 template <typename T, typename Policy>
 template <typename From>
-inline
-Checked_Number<T, Policy>::Checked_Number(const From&, typename Enable_If<Is_Special<From>::value, bool>::type) {
+inline Checked_Number<T, Policy>::Checked_Number(
+  const From&, std::enable_if_t<Is_Special<From>::value, bool>) {
   Rounding_Dir dir = Policy::ROUND_DEFAULT_CONSTRUCTOR;
   Policy::handle_result(check_result(Checked::assign_special<Policy>(v,
                                                             From::vclass,
@@ -320,8 +320,8 @@ struct Checked_Number_Construct<Checked_Number<T, Policy>> {
     @satisfies PPL-SPEC-000845
     @satisfies PPL-SPEC-000324 */
 template <typename To, typename From>
-inline typename Enable_If<Is_Native_Or_Checked<To>::value
-                          && Is_Special<From>::value, Result>::type
+inline std::enable_if_t<
+  Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>
 assign_r(To& to, const From&, const Rounding_Dir dir) {
   return check_result(Checked::assign_special<typename Native_Checked_To_Wrapper<To>
                       ::Policy>(Native_Checked_To_Wrapper<To>::raw_value(to),
@@ -343,7 +343,8 @@ assign_r(To& to, const From&, const Rounding_Dir dir) {
   destinations retain their own construction contract and prerequisites.
 */
 template <typename To, typename From>
-inline typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
+inline std::enable_if_t<
+  Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>
 construct(To& to, const From& x, Rounding_Dir dir) {
   return Checked_Number_Construct<To>::apply(to, x, dir);
 }
@@ -352,7 +353,7 @@ construct(To& to, const From& x, Rounding_Dir dir) {
     @satisfies PPL-SPEC-000847
     @satisfies PPL-SPEC-000321 */
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_minus_infinity(const T& x) {
   return Checked::is_minf<typename Native_Checked_From_Wrapper<T>
     ::Policy>(Native_Checked_From_Wrapper<T>::raw_value(x));
@@ -362,7 +363,7 @@ is_minus_infinity(const T& x) {
     @satisfies PPL-SPEC-000847
     @satisfies PPL-SPEC-000321 */
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_plus_infinity(const T& x) {
   return Checked::is_pinf<typename Native_Checked_From_Wrapper<T>
     ::Policy>(Native_Checked_From_Wrapper<T>::raw_value(x));
@@ -372,7 +373,7 @@ is_plus_infinity(const T& x) {
     @satisfies PPL-SPEC-000847
     @satisfies PPL-SPEC-000321 */
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, int>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, int>
 infinity_sign(const T& x) {
   return is_minus_infinity(x) ? -1 : (is_plus_infinity(x) ? 1 : 0);
 }
@@ -381,7 +382,7 @@ infinity_sign(const T& x) {
     @satisfies PPL-SPEC-000847
     @satisfies PPL-SPEC-000321 */
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_not_a_number(const T& x) {
   return Checked::is_nan<typename Native_Checked_From_Wrapper<T>
     ::Policy>(Native_Checked_From_Wrapper<T>::raw_value(x));
@@ -391,7 +392,7 @@ is_not_a_number(const T& x) {
     @satisfies PPL-SPEC-000847
     @satisfies PPL-SPEC-000323 */
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_integer(const T& x) {
   return Checked::is_int<typename Native_Checked_From_Wrapper<T>
     ::Policy>(Native_Checked_From_Wrapper<T>::raw_value(x));
@@ -497,7 +498,7 @@ external_memory_in_bytes(const Checked_Number<T, Policy>& x) {
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename To>
-inline typename Enable_If<Is_Native_Or_Checked<To>::value, Result>::type
+inline std::enable_if_t<Is_Native_Or_Checked<To>::value, Result>
 assign_r(To& to, const char* x, Rounding_Dir dir) {
   std::istringstream s(x);
   return check_result(Checked::input<typename Native_Checked_To_Wrapper<To>
@@ -509,9 +510,9 @@ assign_r(To& to, const char* x, Rounding_Dir dir) {
 
 #define PPL_DEFINE_FUNC1_A(name, func) \
 template <typename To, typename From>                                   \
-inline typename Enable_If<Is_Native_Or_Checked<To>::value               \
+inline std::enable_if_t<Is_Native_Or_Checked<To>::value               \
                           && Is_Native_Or_Checked<From>::value,         \
-                          Result>::type                                 \
+                          Result>                                 \
  PPL_U(name)(To& to, const From& x, Rounding_Dir dir) {                 \
   return                                                                \
     check_result(Checked::func<typename Native_Checked_To_Wrapper<To>   \
@@ -536,8 +537,9 @@ inline typename Enable_If<Is_Native_Or_Checked<To>::value               \
   same dispatch; the selected scalar and policy prerequisites still apply.
 */
 template <typename To, typename From>
-inline typename Enable_If<Is_Native_Or_Checked<To>::value
-                          && Is_Native_Or_Checked<From>::value, Result>::type
+inline std::enable_if_t<Is_Native_Or_Checked<To>::value &&
+                          Is_Native_Or_Checked<From>::value,
+                        Result>
 construct(To& to, const From& x, Rounding_Dir dir) {
   return Checked_Number_Construct<To>::apply(to, x, dir);
 }
@@ -554,9 +556,9 @@ PPL_DEFINE_FUNC1_A(sqrt_assign_r, sqrt_ext)
 
 #define PPL_DEFINE_FUNC1_B(name, func) \
 template <typename To, typename From>                                   \
-inline typename Enable_If<Is_Native_Or_Checked<To>::value               \
+inline std::enable_if_t<Is_Native_Or_Checked<To>::value               \
                           && Is_Native_Or_Checked<From>::value,         \
-                          Result>::type                                 \
+                          Result>                                 \
  PPL_U(name)(To& to, const From& x, unsigned int exp, Rounding_Dir dir) { \
   return                                                                \
     check_result(Checked::func<typename Native_Checked_To_Wrapper<To>   \
@@ -580,10 +582,10 @@ PPL_DEFINE_FUNC1_B(umod_2exp_assign_r, umod_2exp_ext)
 
 #define PPL_DEFINE_FUNC2(name, func) \
 template <typename To, typename From1, typename From2>                  \
-inline typename Enable_If<Is_Native_Or_Checked<To>::value               \
+inline std::enable_if_t<Is_Native_Or_Checked<To>::value               \
                           && Is_Native_Or_Checked<From1>::value         \
                           && Is_Native_Or_Checked<From2>::value,        \
-                          Result>::type                                 \
+                          Result>                                 \
  PPL_U(name)(To& to, const From1& x, const From2& y, Rounding_Dir dir) { \
   return                                                                \
     check_result(Checked::func<typename Native_Checked_To_Wrapper<To>   \
@@ -617,12 +619,12 @@ template <typename To1,                                                 \
           typename To3,                                                 \
           typename From1,                                               \
           typename From2>                                               \
-inline typename Enable_If<Is_Native_Or_Checked<To1>::value              \
+inline std::enable_if_t<Is_Native_Or_Checked<To1>::value              \
                           && Is_Native_Or_Checked<To2>::value           \
                           && Is_Native_Or_Checked<To3>::value           \
                           && Is_Native_Or_Checked<From1>::value         \
                           && Is_Native_Or_Checked<From2>::value,        \
-                          Result>::type                                 \
+                          Result>                                 \
  PPL_U(name)(To1& to, To2& s, To3& t, const From1& x, const From2& y,   \
      Rounding_Dir dir) {                                                \
   return                                                                \
@@ -702,8 +704,8 @@ Checked_Number<T, Policy>::f(const T& y) { \
 } \
 template <typename T, typename Policy> \
 template <typename From> \
-inline typename Enable_If<Is_Native_Or_Checked<From>::value, \
-                          Checked_Number<T, Policy>& >::type \
+inline std::enable_if_t<Is_Native_Or_Checked<From>::value, \
+                          Checked_Number<T, Policy>& > \
 Checked_Number<T, Policy>::f(const From& y) { \
   Checked_Number<T, Policy> cy(y); \
   Policy::handle_result((fun)(*this, *this, cy,               \
@@ -730,7 +732,7 @@ inline Checked_Number<T, Policy> \
 } \
 template <typename Type, typename T, typename Policy>   \
 inline \
-typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type \
+std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > \
  PPL_U(f)(const Type& x, const Checked_Number<T, Policy>& y) {          \
   Checked_Number<T, Policy> r(x); \
   Policy::handle_result((fun)(r, r, y, Policy::ROUND_DEFAULT_OPERATOR)); \
@@ -738,7 +740,7 @@ typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type \
 } \
 template <typename T, typename Policy, typename Type>   \
 inline \
-typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type \
+std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > \
  PPL_U(f)(const Checked_Number<T, Policy>& x, const Type& y) {          \
   Checked_Number<T, Policy> r(y); \
   Policy::handle_result((fun)(r, x, r, Policy::ROUND_DEFAULT_OPERATOR)); \
@@ -756,55 +758,55 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator+(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator+(const Type& x, const Checked_Number<T, Policy>& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator+(const Type& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator+(const Checked_Number<T, Policy>& x, const Type& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator+(const Checked_Number<T, Policy>& x, const Type& y)
     @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator-(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator-(const Type& x, const Checked_Number<T, Policy>& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator-(const Type& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator-(const Checked_Number<T, Policy>& x, const Type& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator-(const Checked_Number<T, Policy>& x, const Type& y)
     @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator*(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator*(const Type& x, const Checked_Number<T, Policy>& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator*(const Type& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator*(const Checked_Number<T, Policy>& x, const Type& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator*(const Checked_Number<T, Policy>& x, const Type& y)
     @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator/(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator/(const Type& x, const Checked_Number<T, Policy>& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator/(const Type& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator/(const Checked_Number<T, Policy>& x, const Type& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator/(const Checked_Number<T, Policy>& x, const Type& y)
     @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator%(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator%(const Type& x, const Checked_Number<T, Policy>& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator%(const Type& x, const Checked_Number<T, Policy>& y)
     @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
 
-/*! @fn typename Enable_If<Is_Native<Type>::value, Checked_Number<T, Policy> >::type Parma_Polyhedra_Library::operator%(const Checked_Number<T, Policy>& x, const Type& y)
+/*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator%(const Checked_Number<T, Policy>& x, const Type& y)
     @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
 
 #define PPL_DEFINE_COMPARE_OP(f, fun)                                   \
 template <typename T1, typename T2>                                     \
 inline                                                                  \
-typename Enable_If<Is_Native_Or_Checked<T1>::value                      \
+std::enable_if_t<Is_Native_Or_Checked<T1>::value                      \
                    && Is_Native_Or_Checked<T2>::value                   \
                    && (Is_Checked<T1>::value || Is_Checked<T2>::value), \
-                   bool>::type                                          \
+                   bool>                                          \
  PPL_U(f)(const T1& x, const T2& y) {                                   \
   return Checked::fun<typename Native_Checked_From_Wrapper<T1>::Policy, \
                       typename Native_Checked_From_Wrapper<T2>::Policy> \
@@ -841,9 +843,9 @@ PPL_DEFINE_COMPARE_OP(operator <, lt_ext)
 
 #define PPL_DEFINE_COMPARE(f, fun)                                      \
 template <typename T1, typename T2>                                     \
-inline typename Enable_If<Is_Native_Or_Checked<T1>::value               \
+inline std::enable_if_t<Is_Native_Or_Checked<T1>::value               \
                           && Is_Native_Or_Checked<T2>::value,           \
-                          bool>::type                                   \
+                          bool>                                   \
  PPL_U(f)(const T1& x, const T2& y) {                                   \
   return Checked::fun<typename Native_Checked_From_Wrapper<T1>::Policy, \
                       typename Native_Checked_From_Wrapper<T2>::Policy> \
@@ -1011,7 +1013,7 @@ exact_div_assign(Checked_Number<T, Policy>& x,
     @satisfies PPL-SPEC-000920 */
 // Returns the scalar sign without policy-handler dispatch.
 template <typename From>
-inline typename Enable_If<Is_Native_Or_Checked<From>::value, int>::type
+inline std::enable_if_t<Is_Native_Or_Checked<From>::value, int>
 sgn(const From& x) {
   Result_Relation r
     = Checked::sgn_ext<typename Native_Checked_From_Wrapper<From>::Policy>
@@ -1033,9 +1035,9 @@ sgn(const From& x) {
     @satisfies PPL-SPEC-000920 */
 // Returns mathematical scalar ordering without policy-handler dispatch.
 template <typename From1, typename From2>
-inline typename Enable_If<Is_Native_Or_Checked<From1>::value
-                          && Is_Native_Or_Checked<From2>::value,
-                          int>::type
+inline std::enable_if_t<Is_Native_Or_Checked<From1>::value &&
+                          Is_Native_Or_Checked<From2>::value,
+                        int>
 cmp(const From1& x, const From2& y) {
   Result_Relation r
     = Checked::cmp_ext<typename Native_Checked_From_Wrapper<From1>::Policy,
@@ -1057,9 +1059,9 @@ cmp(const From1& x, const From2& y) {
 /*! @satisfies PPL-SPEC-000529 */
 // Returns numeric output status separately from stream delivery.
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
-output(std::ostream& os, const T& x,
-       const Numeric_Format& format, Rounding_Dir dir) {
+std::enable_if_t<Is_Native_Or_Checked<T>::value, Result>
+output(std::ostream& os, const T& x, const Numeric_Format& format,
+       Rounding_Dir dir) {
   return check_result(Checked::output_ext<typename Native_Checked_From_Wrapper<T>::Policy>
                       (os,
                        Native_Checked_From_Wrapper<T>::raw_value(x),
@@ -1083,7 +1085,7 @@ operator<<(std::ostream& os, const Checked_Number<T, Policy>& x) {
     @satisfies PPL-SPEC-000528 */
 // Returns token, conversion, and stream outcomes.
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, Result>
 input(T& x, std::istream& is, Rounding_Dir dir) {
   return check_result(Checked::input_ext<typename Native_Checked_To_Wrapper<T>::Policy>
                       (Native_Checked_To_Wrapper<T>::raw_value(x),

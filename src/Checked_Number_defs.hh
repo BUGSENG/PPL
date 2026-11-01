@@ -24,8 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "Checked_Number_types.hh"
 #include "checked_defs.hh"
-#include "meta_programming.hh"
 #include "Slow_Copy.hh"
+#include "Is_Native.hh"
 #include <iosfwd>
 #include <type_traits>
 
@@ -98,7 +98,7 @@ struct Native_Checked_From_Wrapper;
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-struct Native_Checked_From_Wrapper<T, typename Enable_If<Is_Native<T>::value>::type> {
+struct Native_Checked_From_Wrapper<T, std::enable_if_t<Is_Native<T>::value>> {
   typedef Checked_Number_Transparent_Policy<T> Policy;
   /*! @satisfies PPL-SPEC-000558 */
   static const T& raw_value(const T& v) {
@@ -130,7 +130,7 @@ struct Native_Checked_To_Wrapper;
 /*! @satisfies PPL-SPEC-000161 Adapts native conversion destinations through checked overflow policy.
     @satisfies PPL-SPEC-000165 Enables result-returning range reports for native destinations. */
 template <typename T>
-struct Native_Checked_To_Wrapper<T, typename Enable_If<Is_Native<T>::value>::type> {
+struct Native_Checked_To_Wrapper<T, std::enable_if_t<Is_Native<T>::value>> {
   typedef Check_Overflow_Policy<T> Policy;
   static T& raw_value(T& v) {
     return v;
@@ -153,20 +153,20 @@ struct Native_Checked_To_Wrapper<Checked_Number<T, P> > {
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-struct Is_Checked : public False { };
+struct Is_Checked : public std::false_type {};
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename P>
-struct Is_Checked<Checked_Number<T, P> > : public True { };
+struct Is_Checked<Checked_Number<T, P>> : public std::true_type {};
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 struct Is_Native_Or_Checked
-  : public Bool<Is_Native<T>::value || Is_Checked<T>::value> { };
+  : public std::bool_constant<Is_Native<T>::value || Is_Checked<T>::value> {};
 
 /*! \brief Dispatches raw-scalar and complete checked-wrapper construction.
 
@@ -309,9 +309,9 @@ public:
   /*! @satisfies PPL-SPEC-000848 Assigns a typed special marker and
       dispatches the result through the constructor policy. */
   template <typename From>
-  Checked_Number(const From&, Rounding_Dir dir,
-                 typename Enable_If<Is_Special<From>::value, bool>::type
-                 ignored = false);
+  Checked_Number(
+    const From&, Rounding_Dir dir,
+    std::enable_if_t<Is_Special<From>::value, bool> ignored = false);
 
   //! Direct initialization from a Checked_Number, default rounding mode.
   /*! @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
@@ -408,8 +408,9 @@ public:
   /*! @satisfies PPL-SPEC-000848 Assigns a typed special marker and
       dispatches the result through the constructor policy. */
   template <typename From>
-  Checked_Number(const From&, typename Enable_If<Is_Special<From>::value, bool>::type ignored = false);
-
+  Checked_Number(
+    const From&,
+    std::enable_if_t<Is_Special<From>::value, bool> ignored = false);
 
   //@} // Constructors
 
@@ -476,8 +477,8 @@ public:
   //! Add and assign operator.
   /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
-  typename Enable_If<Is_Native_Or_Checked<From>::value,
-                     Checked_Number<T, Policy>&>::type
+  std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                   Checked_Number<T, Policy>&>
   operator+=(const From& y);
 
   //! Subtract and assign operator.
@@ -491,8 +492,8 @@ public:
   //! Subtract and assign operator.
   /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
-  typename Enable_If<Is_Native_Or_Checked<From>::value,
-                     Checked_Number<T, Policy>&>::type
+  std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                   Checked_Number<T, Policy>&>
   operator-=(const From& y);
 
   //! Multiply and assign operator.
@@ -506,8 +507,8 @@ public:
   //! Multiply and assign operator.
   /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
-  typename Enable_If<Is_Native_Or_Checked<From>::value,
-                     Checked_Number<T, Policy>&>::type
+  std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                   Checked_Number<T, Policy>&>
   operator*=(const From& y);
 
   //! Divide and assign operator.
@@ -521,8 +522,8 @@ public:
   //! Divide and assign operator.
   /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
-  typename Enable_If<Is_Native_Or_Checked<From>::value,
-                     Checked_Number<T, Policy>&>::type
+  std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                   Checked_Number<T, Policy>&>
   operator/=(const From& y);
 
   //! Compute remainder and assign operator.
@@ -536,8 +537,8 @@ public:
   //! Compute remainder and assign operator.
   /*! @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
   template <typename From>
-  typename Enable_If<Is_Native_Or_Checked<From>::value,
-                     Checked_Number<T, Policy>& >::type
+  std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                   Checked_Number<T, Policy>&>
   operator%=(const From& y);
 
   //@} // Assignment Operators
@@ -595,14 +596,15 @@ private:
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename P>
-struct Slow_Copy<Checked_Number<T, P> > : public Bool<Slow_Copy<T>::value> {};
+struct Slow_Copy<Checked_Number<T, P>>
+  : public std::bool_constant<Slow_Copy<T>::value> {};
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000321 Recognizes native floating-point NaNs.
     @satisfies PPL-SPEC-000846 Classifies policy-dependent native integer special values.
     @satisfies PPL-SPEC-000847 Classifies admitted GMP integer and rational special values. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_not_a_number(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -610,7 +612,7 @@ is_not_a_number(const T& x);
     @satisfies PPL-SPEC-000846 Classifies policy-dependent native integer special values.
     @satisfies PPL-SPEC-000847 Classifies admitted GMP integer and rational special values. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_minus_infinity(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -618,7 +620,7 @@ is_minus_infinity(const T& x);
     @satisfies PPL-SPEC-000846 Classifies policy-dependent native integer special values.
     @satisfies PPL-SPEC-000847 Classifies admitted GMP integer and rational special values. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_plus_infinity(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -626,7 +628,7 @@ is_plus_infinity(const T& x);
     @satisfies PPL-SPEC-000846 Classifies policy-dependent native integer special values.
     @satisfies PPL-SPEC-000847 Classifies admitted GMP integer and rational special values. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, int>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, int>
 infinity_sign(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -637,13 +639,14 @@ infinity_sign(const T& x);
     @satisfies PPL-SPEC-000846 Classifies native integer extended integrality.
     @satisfies PPL-SPEC-000847 Classifies GMP integer and rational extended integrality. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_integer(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000849 Begins a native scalar lifetime with typed special assignment. */
 template <typename To, typename From>
-typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
+std::enable_if_t<Is_Native_Or_Checked<To>::value && Is_Special<From>::value,
+                 Result>
 construct(To& to, const From& x, Rounding_Dir dir);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -651,24 +654,25 @@ construct(To& to, const From& x, Rounding_Dir dir);
     @satisfies PPL-SPEC-000844 Assigns a typed special marker to native integer storage.
     @satisfies PPL-SPEC-000845 Assigns a typed special marker to GMP scalar storage. */
 template <typename To, typename From>
-typename Enable_If<Is_Native_Or_Checked<To>::value && Is_Special<From>::value, Result>::type
+std::enable_if_t<Is_Native_Or_Checked<To>::value && Is_Special<From>::value,
+                 Result>
 assign_r(To& to, const From& x, Rounding_Dir dir);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename To>
-typename Enable_If<Is_Native_Or_Checked<To>::value, Result>::type
+std::enable_if_t<Is_Native_Or_Checked<To>::value, Result>
 assign_r(To& to, const char* x, Rounding_Dir dir);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number */
 template <typename To, typename To_Policy>
-typename Enable_If<Is_Native_Or_Checked<To>::value, Result>::type
+std::enable_if_t<Is_Native_Or_Checked<To>::value, Result>
 assign_r(To& to, char* x, Rounding_Dir dir);
 
 #define PPL_DECLARE_FUNC1_A(name) \
 template <typename To, typename From> \
-typename Enable_If<Is_Native_Or_Checked<To>::value \
+std::enable_if_t<Is_Native_Or_Checked<To>::value \
                    && Is_Native_Or_Checked<From>::value, \
-                   Result>::type \
+                   Result> \
  PPL_U(name)(To& to, const From& x, Rounding_Dir dir);
 
 /*! @satisfies PPL-SPEC-000091 Assigns a rational or integral source exactly to rational storage.
@@ -711,9 +715,9 @@ PPL_DECLARE_FUNC1_A(sqrt_assign_r)
 
 #define PPL_DECLARE_FUNC1_B(name) \
 template <typename To, typename From> \
-typename Enable_If<Is_Native_Or_Checked<To>::value \
+std::enable_if_t<Is_Native_Or_Checked<To>::value \
                    && Is_Native_Or_Checked<From>::value, \
-                   Result>::type \
+                   Result> \
  PPL_U(name)(To& to, const From& x, unsigned int exp, Rounding_Dir dir);
 
 /*! @satisfies PPL-SPEC-000504 Adds an exact native power of two.
@@ -745,10 +749,10 @@ PPL_DECLARE_FUNC1_B(umod_2exp_assign_r)
 
 #define PPL_DECLARE_FUNC2(name) \
 template <typename To, typename From1, typename From2> \
-typename Enable_If<Is_Native_Or_Checked<To>::value \
+std::enable_if_t<Is_Native_Or_Checked<To>::value \
                    && Is_Native_Or_Checked<From1>::value \
                    && Is_Native_Or_Checked<From2>::value, \
-                   Result>::type \
+                   Result> \
  PPL_U(name)(To& to, const From1& x, const From2& y, Rounding_Dir dir);
 
 /*! @satisfies PPL-SPEC-000481 Assigns finite native floating-point addition.
@@ -807,12 +811,12 @@ PPL_DECLARE_FUNC2(sub_mul_assign_r)
 #define PPL_DECLARE_FUNC4(name) \
 template <typename To1, typename To2, typename To3, \
           typename From1, typename From2> \
-typename Enable_If<Is_Native_Or_Checked<To1>::value \
+std::enable_if_t<Is_Native_Or_Checked<To1>::value \
                    && Is_Native_Or_Checked<To2>::value \
                    && Is_Native_Or_Checked<To3>::value \
                    && Is_Native_Or_Checked<From1>::value \
                    && Is_Native_Or_Checked<From2>::value, \
-                   Result>::type \
+                   Result> \
  PPL_U(name)(To1& to, To2& s, To3& t,     \
      const From1& x, const From2& y, \
      Rounding_Dir dir);
@@ -1057,11 +1061,10 @@ void sqrt_assign(Checked_Number<T, Policy>& x,
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline
-typename Enable_If<Is_Native_Or_Checked<T1>::value
-                   && Is_Native_Or_Checked<T2>::value
-                   && (Is_Checked<T1>::value || Is_Checked<T2>::value),
-                   bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T1>::value &&
+                          Is_Native_Or_Checked<T2>::value &&
+                          (Is_Checked<T1>::value || Is_Checked<T2>::value),
+                        bool>
 operator==(const T1& x, const T2& y);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -1070,9 +1073,8 @@ operator==(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline typename Enable_If<Is_Native_Or_Checked<T1>::value
-                          && Is_Native_Or_Checked<T2>::value,
-                          bool>::type
+inline std::enable_if_t<
+  Is_Native_Or_Checked<T1>::value && Is_Native_Or_Checked<T2>::value, bool>
 equal(const T1& x, const T2& y);
 
 //! Disequality operator.
@@ -1082,11 +1084,10 @@ equal(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline
-typename Enable_If<Is_Native_Or_Checked<T1>::value
-                   && Is_Native_Or_Checked<T2>::value
-                   && (Is_Checked<T1>::value || Is_Checked<T2>::value),
-                   bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T1>::value &&
+                          Is_Native_Or_Checked<T2>::value &&
+                          (Is_Checked<T1>::value || Is_Checked<T2>::value),
+                        bool>
 operator!=(const T1& x, const T2& y);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -1095,9 +1096,8 @@ operator!=(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline typename Enable_If<Is_Native_Or_Checked<T1>::value
-                          && Is_Native_Or_Checked<T2>::value,
-                          bool>::type
+inline std::enable_if_t<
+  Is_Native_Or_Checked<T1>::value && Is_Native_Or_Checked<T2>::value, bool>
 not_equal(const T1& x, const T2& y);
 
 //! Greater than or equal to operator.
@@ -1107,11 +1107,10 @@ not_equal(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline
-typename Enable_If<Is_Native_Or_Checked<T1>::value
-                   && Is_Native_Or_Checked<T2>::value
-                   && (Is_Checked<T1>::value || Is_Checked<T2>::value),
-                   bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T1>::value &&
+                          Is_Native_Or_Checked<T2>::value &&
+                          (Is_Checked<T1>::value || Is_Checked<T2>::value),
+                        bool>
 operator>=(const T1& x, const T2& y);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -1120,9 +1119,8 @@ operator>=(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline typename Enable_If<Is_Native_Or_Checked<T1>::value
-                          && Is_Native_Or_Checked<T2>::value,
-                          bool>::type
+inline std::enable_if_t<
+  Is_Native_Or_Checked<T1>::value && Is_Native_Or_Checked<T2>::value, bool>
 greater_or_equal(const T1& x, const T2& y);
 
 //! Greater than operator.
@@ -1132,11 +1130,10 @@ greater_or_equal(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline
-typename Enable_If<Is_Native_Or_Checked<T1>::value
-                   && Is_Native_Or_Checked<T2>::value
-                   && (Is_Checked<T1>::value || Is_Checked<T2>::value),
-                   bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T1>::value &&
+                          Is_Native_Or_Checked<T2>::value &&
+                          (Is_Checked<T1>::value || Is_Checked<T2>::value),
+                        bool>
 operator>(const T1& x, const T2& y);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -1145,9 +1142,8 @@ operator>(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline typename Enable_If<Is_Native_Or_Checked<T1>::value
-                          && Is_Native_Or_Checked<T2>::value,
-                          bool>::type
+inline std::enable_if_t<
+  Is_Native_Or_Checked<T1>::value && Is_Native_Or_Checked<T2>::value, bool>
 greater_than(const T1& x, const T2& y);
 
 //! Less than or equal to operator.
@@ -1157,11 +1153,10 @@ greater_than(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline
-typename Enable_If<Is_Native_Or_Checked<T1>::value
-                   && Is_Native_Or_Checked<T2>::value
-                   && (Is_Checked<T1>::value || Is_Checked<T2>::value),
-                   bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T1>::value &&
+                          Is_Native_Or_Checked<T2>::value &&
+                          (Is_Checked<T1>::value || Is_Checked<T2>::value),
+                        bool>
 operator<=(const T1& x, const T2& y);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -1170,9 +1165,8 @@ operator<=(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline typename Enable_If<Is_Native_Or_Checked<T1>::value
-                          && Is_Native_Or_Checked<T2>::value,
-                          bool>::type
+inline std::enable_if_t<
+  Is_Native_Or_Checked<T1>::value && Is_Native_Or_Checked<T2>::value, bool>
 less_or_equal(const T1& x, const T2& y);
 
 //! Less than operator.
@@ -1182,11 +1176,10 @@ less_or_equal(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline
-typename Enable_If<Is_Native_Or_Checked<T1>::value
-                   && Is_Native_Or_Checked<T2>::value
-                   && (Is_Checked<T1>::value || Is_Checked<T2>::value),
-                   bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T1>::value &&
+                          Is_Native_Or_Checked<T2>::value &&
+                          (Is_Checked<T1>::value || Is_Checked<T2>::value),
+                        bool>
 operator<(const T1& x, const T2& y);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
@@ -1195,9 +1188,8 @@ operator<(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
     @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
 template <typename T1, typename T2>
-inline typename Enable_If<Is_Native_Or_Checked<T1>::value
-                          && Is_Native_Or_Checked<T2>::value,
-                          bool>::type
+inline std::enable_if_t<
+  Is_Native_Or_Checked<T1>::value && Is_Native_Or_Checked<T2>::value, bool>
 less_than(const T1& x, const T2& y);
 
 /*! \brief
@@ -1212,7 +1204,7 @@ less_than(const T1& x, const T2& y);
   @satisfies PPL-SPEC-000920 Reports the sign of an admitted infinity.
 */
 template <typename From>
-inline typename Enable_If<Is_Native_Or_Checked<From>::value, int>::type \
+inline std::enable_if_t<Is_Native_Or_Checked<From>::value, int>
 sgn(const From& x);
 
 /*! \brief
@@ -1228,9 +1220,9 @@ sgn(const From& x);
   @satisfies PPL-SPEC-000920 Orders admitted non-NaN extended values.
 */
 template <typename From1, typename From2>
-inline typename Enable_If<Is_Native_Or_Checked<From1>::value
-                          && Is_Native_Or_Checked<From2>::value,
-                          int>::type
+inline std::enable_if_t<Is_Native_Or_Checked<From1>::value &&
+                          Is_Native_Or_Checked<From2>::value,
+                        int>
 cmp(const From1& x, const From2& y);
 
 //@} // Relational Operators and Comparison Functions
@@ -1241,10 +1233,8 @@ cmp(const From1& x, const From2& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
     @satisfies PPL-SPEC-000529 Writes mathematical numeric text without source mutation. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
-output(std::ostream& os,
-       const T& x,
-       const Numeric_Format& format,
+std::enable_if_t<Is_Native_Or_Checked<T>::value, Result>
+output(std::ostream& os, const T& x, const Numeric_Format& format,
        Rounding_Dir dir);
 
 //! Output operator.
@@ -1268,7 +1258,7 @@ operator<<(std::ostream& os, const Checked_Number<T, Policy>& x);
   @satisfies PPL-SPEC-000574 Uses ordinary output stream delivery semantics.
 */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
 ascii_dump(std::ostream& s, const T& t);
 
 //! Input function.
@@ -1402,7 +1392,7 @@ digits  : DIGIT                                         ;
 \endcode
 */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, Result>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, Result>
 input(T& x, std::istream& is, Rounding_Dir dir);
 
 //! Input operator.
@@ -1427,7 +1417,7 @@ operator>>(std::istream& is, Checked_Number<T, Policy>& x);
   @satisfies PPL-SPEC-000574 Reports extraction failures and permits reset/retry.
 */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 ascii_load(std::istream& s, T& t);
 
 //@} // Input-Output Operators

@@ -69,12 +69,63 @@ struct Invariant {
     return answer;
   }
 };
+
+struct Wrong_Member_Signatures {
+  [[maybe_unused]] void assign_or_swap(const Wrong_Member_Signatures&);
+  [[maybe_unused]] bool OK();
+};
+
+struct Overloaded_Members {
+  [[maybe_unused]] void assign_or_swap(Overloaded_Members&);
+  [[maybe_unused]] void assign_or_swap(int);
+  [[maybe_unused]] bool OK() const;
+  [[maybe_unused]] bool OK(int) const;
+};
+
+class Private_Members {
+  [[maybe_unused]] void assign_or_swap(Private_Members&);
+  [[maybe_unused]] bool OK() const;
+};
+
+struct Interval_Base_View {
+  [[maybe_unused]] operator const Interval_Base&() const;
+};
+
+static_assert(Is_Interval<Interval_Base>::value);
+static_assert(Is_Interval<Rational_Interval>::value);
+static_assert(Is_Interval<Interval_Base_View>::value);
+static_assert(!Is_Interval<int>::value);
+
+static_assert(Has_Assign_Or_Swap<Member_Transfer>::value);
+static_assert(Has_OK<Invariant>::value);
+static_assert(Has_Assign_Or_Swap<Overloaded_Members>::value);
+static_assert(Has_OK<Overloaded_Members>::value);
+static_assert(!Has_Assign_Or_Swap<Wrong_Member_Signatures>::value);
+static_assert(!Has_OK<Wrong_Member_Signatures>::value);
+static_assert(!Has_Assign_Or_Swap<Private_Members>::value);
+static_assert(!Has_OK<Private_Members>::value);
+static_assert(!Has_Assign_Or_Swap<int>::value);
+static_assert(!Has_OK<int>::value);
+
+static_assert(Is_Native<char>::value);
+static_assert(Is_Native<long long>::value);
+static_assert(Is_Native<unsigned long long>::value);
+static_assert(Is_Native<mpz_class>::value);
+static_assert(Is_Native<mpq_class>::value);
+static_assert(Is_Native<float>::value == bool(PPL_SUPPORTED_FLOAT));
+static_assert(Is_Native<double>::value == bool(PPL_SUPPORTED_DOUBLE));
+static_assert(Is_Native<long double>::value == bool(PPL_SUPPORTED_LONG_DOUBLE));
+static_assert(!Is_Native<bool>::value);
+static_assert(!Is_Native<wchar_t>::value);
+static_assert(!Is_Native<char8_t>::value);
+static_assert(!Is_Native<const int>::value);
+static_assert(!Is_Native<int&>::value);
 } // namespace
 
 namespace Parma_Polyhedra_Library {
 
 template <>
-struct Slow_Copy<Slow_Transfer> : True {};
+struct Slow_Copy<Slow_Transfer> : std::true_type {};
 } // namespace Parma_Polyhedra_Library
 
 namespace {

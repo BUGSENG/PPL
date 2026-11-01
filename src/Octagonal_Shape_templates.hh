@@ -28,7 +28,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Congruence_System_inlines.hh"
 #include "Interval_defs.hh"
 #include "Linear_Form_defs.hh"
-#include "meta_programming.hh"
 #include "Shape_Congruence_Queries.hh"
 #include "assertions.hh"
 #include <vector>

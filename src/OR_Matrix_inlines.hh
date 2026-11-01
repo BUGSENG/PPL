@@ -30,6 +30,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "checked_defs.hh"
 #include <algorithm>
 #include <limits>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -272,9 +273,8 @@ OR_Matrix<T>::any_row_iterator<U>::operator+=(const difference_type m) {
 template <typename T>
 template <typename U>
 template <typename Unsigned>
-inline typename
-Enable_If<(static_cast<Unsigned>(-1) > 0),
-            typename OR_Matrix<T>::template any_row_iterator<U>& >::type
+inline std::enable_if_t<(static_cast<Unsigned>(-1) > 0),
+                        typename OR_Matrix<T>::template any_row_iterator<U>&>
 OR_Matrix<T>::any_row_iterator<U>::operator+=(Unsigned m) {
   dimension_type n = m;
   dimension_type increment = n + ((n*n)/2) + (n*e);
@@ -316,9 +316,8 @@ OR_Matrix<T>::any_row_iterator<U>::operator+(difference_type m) const {
 template <typename T>
 template <typename U>
 template <typename Unsigned>
-inline typename
-Enable_If<(static_cast<Unsigned>(-1) > 0),
-            typename OR_Matrix<T>::template any_row_iterator<U> >::type
+inline std::enable_if_t<(static_cast<Unsigned>(-1) > 0),
+                        typename OR_Matrix<T>::template any_row_iterator<U>>
 OR_Matrix<T>::any_row_iterator<U>::operator+(Unsigned m) const {
   any_row_iterator r = *this;
   r += m;

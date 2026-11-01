@@ -31,7 +31,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Poly_Con_Relation_defs.hh"
 #include "Poly_Gen_Relation_defs.hh"
 #include "Temp_defs.hh"
-#include "meta_programming.hh"
 #include "wrap_assign.hh"
 #include "assertions.hh"
 #include <vector>

@@ -25,9 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "globals_types.hh"
 #include "Handler_types.hh"
 #include "C_Integer.hh"
-#include "meta_programming.hh"
 #include "Slow_Copy.hh"
 #include "Temp_defs.hh"
+#include "Is_Native.hh"
 #include <exception>
 #include <type_traits>
 #include <utility>
@@ -132,7 +132,7 @@ hash_code_from_dimension(dimension_type dim);
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline typename Enable_If<Slow_Copy<T>::value, void>::type
+inline std::enable_if_t<Slow_Copy<T>::value, void>
 swap(T&, T&) {
   static_assert(!Slow_Copy<T>::value, "missing swap specialization");
 }
@@ -472,11 +472,10 @@ struct Recycle_Input {
 bool is_space(char c);
 
 template <typename T, long long v, typename Enable = void>
-struct Fit : public False {
-};
+struct Fit : public std::false_type {};
 
 template <typename T, long long v>
-struct Fit<T, v, typename Enable_If<C_Integer<T>::value>::type>  {
+struct Fit<T, v, std::enable_if_t<C_Integer<T>::value>> {
   //! Integer type with the same range as T, accepted by std::in_range.
   using range_type = std::conditional_t<std::is_signed_v<T>,
                                         std::make_signed_t<T>,
@@ -493,20 +492,24 @@ struct Constant_ : public std::integral_constant<T, v> {
 // Keep Doxygen off until it learns how to deal properly with `||'.
 
 template <typename T, long long v, bool prefer_signed>
-struct Constant_<T, v, prefer_signed,
-                 typename Enable_If<(Fit<typename C_Integer<T>::smaller_signed_type, v>::value
-                                     && (prefer_signed
-                                         || !Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value))>::type>
-  : public Constant_<typename C_Integer<T>::smaller_signed_type, v, prefer_signed> {
-};
+struct Constant_<
+  T, v, prefer_signed,
+  std::enable_if_t<(
+    Fit<typename C_Integer<T>::smaller_signed_type, v>::value &&
+    (prefer_signed ||
+     !Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value))>>
+  : public Constant_<typename C_Integer<T>::smaller_signed_type, v,
+                     prefer_signed> {};
 
 template <typename T, long long v, bool prefer_signed>
-struct Constant_<T, v, prefer_signed,
-                 typename Enable_If<(Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value
-                                     && (!prefer_signed
-                                         || !Fit<typename C_Integer<T>::smaller_signed_type, v>::value))>::type>
-  : public Constant_<typename C_Integer<T>::smaller_unsigned_type, v, prefer_signed> {
-};
+struct Constant_<
+  T, v, prefer_signed,
+  std::enable_if_t<(
+    Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value &&
+    (!prefer_signed ||
+     !Fit<typename C_Integer<T>::smaller_signed_type, v>::value))>>
+  : public Constant_<typename C_Integer<T>::smaller_unsigned_type, v,
+                     prefer_signed> {};
 
 //! \endcond
 
@@ -526,7 +529,7 @@ struct Constant : public Constant_<long long, v, prefer_signed> {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-typename Enable_If<Is_Native<T>::value, memory_size_type>::type
+std::enable_if_t<Is_Native<T>::value, memory_size_type>
 total_memory_in_bytes(const T&);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -536,7 +539,7 @@ total_memory_in_bytes(const T&);
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-typename Enable_If<Is_Native<T>::value, memory_size_type>::type
+std::enable_if_t<Is_Native<T>::value, memory_size_type>
 external_memory_in_bytes(const T&);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -567,20 +570,20 @@ external_memory_in_bytes(const mpq_class& x);
 //@} // Memory Size Inspection Functions
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 
-
 template <typename T, typename Enable = void>
-struct Has_OK : public False { };
+struct Has_OK : public std::false_type {};
 
 template <typename T>
-struct Has_OK<T, typename Enable_If_Is<bool (T::*)() const, &T::OK>::type>
-  : public True {
-};
+  requires requires {
+    typename std::integral_constant<bool (T::*)() const, &T::OK>;
+  }
+struct Has_OK<T> : public std::true_type {};
 
 /*!
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline typename Enable_If<Has_OK<T>::value, bool>::type
+inline std::enable_if_t<Has_OK<T>::value, bool>
 f_OK(const T& to) {
   return to.OK();
 }

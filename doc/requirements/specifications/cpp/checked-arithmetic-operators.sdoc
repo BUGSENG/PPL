@@ -253,53 +253,53 @@ Public header: ``<ppl.hh>``; effective related function declarations in
 .. code-block:: cpp
 
    template <typename S, typename T, typename Policy>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator+(const S& x, const Checked_Number<T, Policy>& y);
 
    template <typename T, typename Policy, typename S>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator+(const Checked_Number<T, Policy>& x, const S& y);
 
    template <typename S, typename T, typename Policy>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator-(const S& x, const Checked_Number<T, Policy>& y);
 
    template <typename T, typename Policy, typename S>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator-(const Checked_Number<T, Policy>& x, const S& y);
 
    template <typename S, typename T, typename Policy>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator*(const S& x, const Checked_Number<T, Policy>& y);
 
    template <typename T, typename Policy, typename S>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator*(const Checked_Number<T, Policy>& x, const S& y);
 
    template <typename S, typename T, typename Policy>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator/(const S& x, const Checked_Number<T, Policy>& y);
 
    template <typename T, typename Policy, typename S>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator/(const Checked_Number<T, Policy>& x, const S& y);
 
    template <typename S, typename T, typename Policy>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator%(const S& x, const Checked_Number<T, Policy>& y);
 
    template <typename T, typename Policy, typename S>
-   typename Enable_If<Is_Native<S>::value,
-                      Checked_Number<T, Policy>>::type
+   std::enable_if_t<Is_Native<S>::value,
+                      Checked_Number<T, Policy>>
    operator%(const Checked_Number<T, Policy>& x, const S& y);
 
 Within ``Checked_Number<T, Policy>``, the different-storage compound
@@ -308,24 +308,24 @@ instantiations shall use:
 .. code-block:: cpp
 
    template <typename From>
-   typename Enable_If<Is_Native_Or_Checked<From>::value,
-                      Checked_Number<T, Policy>&>::type
+   std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>
    operator+=(const From& y);
    template <typename From>
-   typename Enable_If<Is_Native_Or_Checked<From>::value,
-                      Checked_Number<T, Policy>&>::type
+   std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>
    operator-=(const From& y);
    template <typename From>
-   typename Enable_If<Is_Native_Or_Checked<From>::value,
-                      Checked_Number<T, Policy>&>::type
+   std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>
    operator*=(const From& y);
    template <typename From>
-   typename Enable_If<Is_Native_Or_Checked<From>::value,
-                      Checked_Number<T, Policy>&>::type
+   std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>
    operator/=(const From& y);
    template <typename From>
-   typename Enable_If<Is_Native_Or_Checked<From>::value,
-                      Checked_Number<T, Policy>&>::type
+   std::enable_if_t<Is_Native_Or_Checked<From>::value,
+                      Checked_Number<T, Policy>&>
    operator%=(const From& y);
 <<<
 RATIONALE: >>>

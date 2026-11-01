@@ -23,12 +23,14 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_GLOBALS_INLINES_HH 1
 
 #include "compiler.hh"
+#include "Is_Native.hh"
 #include <limits>
 #include <cassert>
 #include <istream>
 #include <ostream>
 #include <cctype>
 #include <stdexcept>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -134,8 +136,7 @@ compute_capacity(const dimension_type requested_size,
     @satisfies PPL-SPEC-001632
 */
 template <typename T>
-inline typename
-Enable_If<Is_Native<T>::value, memory_size_type>::type
+inline std::enable_if_t<Is_Native<T>::value, memory_size_type>
 external_memory_in_bytes(const T&) {
   return 0;
 }
@@ -144,8 +145,7 @@ external_memory_in_bytes(const T&) {
     @satisfies PPL-SPEC-001632
 */
 template <typename T>
-inline typename
-Enable_If<Is_Native<T>::value, memory_size_type>::type
+inline std::enable_if_t<Is_Native<T>::value, memory_size_type>
 total_memory_in_bytes(const T&) {
   return sizeof(T);
 }

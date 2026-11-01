@@ -22,8 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_SLOW_COPY_HH
 #define PPL_SLOW_COPY_HH 1
 
-#include "meta_programming.hh"
 #include <gmpxx.h>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -34,8 +34,7 @@ namespace Parma_Polyhedra_Library {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000892 Defaults ordinary types to the local-holder strategy. */
 template <typename T>
-struct Slow_Copy : public False {
-};
+struct Slow_Copy : public std::false_type {};
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface
@@ -44,8 +43,7 @@ struct Slow_Copy : public False {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000892 Selects pool-backed GMP integer temporaries. */
 template <>
-struct Slow_Copy<mpz_class> : public True {
-};
+struct Slow_Copy<mpz_class> : public std::true_type {};
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface
@@ -54,8 +52,7 @@ struct Slow_Copy<mpz_class> : public True {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000892 Selects pool-backed GMP rational temporaries. */
 template <>
-struct Slow_Copy<mpq_class> : public True {
-};
+struct Slow_Copy<mpq_class> : public std::true_type {};
 
 } // namespace Parma_Polyhedra_Library
 

@@ -73,7 +73,7 @@ the current implementation, requirements and tests before starting work.
 - In the OK() methods, instead of having all those #ifndef NDEBUG,
   it is probably worthwhile to use a suitable defined `barf' stream
   that does the right thing.
-- Using meta_programming.hh it is possible to define all the swap functions
+- Using C++20 concepts it is possible to define all the swap functions
   "automatically".  Consider whether it is worth doing it.
 - Provide a single, generic implementation to replace all our status
   classes.

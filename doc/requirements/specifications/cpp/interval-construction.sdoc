@@ -60,12 +60,12 @@ Public header: ``<ppl.hh>``; members of
 
    I_Result build();
    template <typename C>
-   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C>::value,
-                      I_Result>::type build(const C& c);
+   std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
+                      I_Result> build(const C& c);
    template <typename C1, typename C2>
-   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C1>::value
-                     && Is_Same_Or_Derived<I_Constraint_Base,C2>::value,
-                     I_Result>::type build(const C1& c1,const C2& c2);
+   std::enable_if_t<std::is_convertible_v<const C1&, const I_Constraint_Base&>
+                     && std::is_convertible_v<const C2&, const I_Constraint_Base&>,
+                     I_Result> build(const C1& c1,const C2& c2);
 <<<
 RATIONALE: >>>
 Constructing an interval from a predicate must distinguish exact interval predicates from a disconnected disequality abstraction and ignore irrelevant cutoff storage.
@@ -137,8 +137,8 @@ Public header: ``<ppl.hh>``; members of
 .. code-block:: cpp
 
    template <typename C>
-   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C>::value,
-                      I_Result>::type add_constraint(const C& c);
+   std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
+                      I_Result> add_constraint(const C& c);
 <<<
 RATIONALE: >>>
 Intersecting with a sound interval abstraction gives conservative refinement while making its disequality precision explicit.
@@ -226,11 +226,11 @@ Public header: ``<ppl.hh>``; members of
    I_Result lower_extend();
    I_Result upper_extend();
    template <typename C>
-   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C>::value,
-                      I_Result>::type lower_extend(const C& c);
+   std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
+                      I_Result> lower_extend(const C& c);
    template <typename C>
-   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base,C>::value,
-                      I_Result>::type upper_extend(const C& c);
+   std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
+                      I_Result> upper_extend(const C& c);
 <<<
 RATIONALE: >>>
 Endpoint extension must enlarge one side without disturbing the other. Ignoring a descriptor preserves the represented set, including an empty set, without establishing that set's shape.

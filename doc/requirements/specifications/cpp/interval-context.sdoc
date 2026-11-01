@@ -63,7 +63,7 @@ Public header: ``<ppl.hh>``; members of
 .. code-block:: cpp
 
    template <typename From, typename Iterator>
-   typename Enable_If<Is_Interval<From>::value, void>::type
+   std::enable_if_t<Is_Interval<From>::value, void>
    CC76_widening_assign(const From& y, Iterator first, Iterator last);
 <<<
 RATIONALE: >>>
@@ -144,7 +144,7 @@ Public header: ``<ppl.hh>``; members of
 .. code-block:: cpp
 
    template <typename From>
-   typename Enable_If<Is_Interval<From>::value, bool>::type
+   std::enable_if_t<Is_Interval<From>::value, bool>
    simplify_using_context_assign(const From& y);
 <<<
 RATIONALE: >>>
@@ -224,7 +224,7 @@ Public header: ``<ppl.hh>``; members of
 .. code-block:: cpp
 
    template <typename From>
-   typename Enable_If<Is_Interval<From>::value, void>::type
+   std::enable_if_t<Is_Interval<From>::value, void>
    empty_intersection_assign(const From& y);
 <<<
 RATIONALE: >>>

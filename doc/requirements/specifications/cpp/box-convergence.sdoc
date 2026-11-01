@@ -64,8 +64,8 @@ Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
 .. code-block:: cpp
 
    template <typename T, typename Iterator>
-   typename Enable_If<Is_Same<T, Box>::value
-     && Is_Same_Or_Derived<Interval_Base, ITV>::value, void>::type
+   std::enable_if_t<std::is_same_v<T, Box>
+     && std::is_convertible_v<const ITV&, const Interval_Base&>, void>
    CC76_widening_assign(const T& y, Iterator first, Iterator last);
 <<<
 RATIONALE: >>>
@@ -157,8 +157,8 @@ Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
 .. code-block:: cpp
 
    template <typename T>
-   typename Enable_If<Is_Same<T, Box>::value
-     && Is_Same_Or_Derived<Interval_Base, ITV>::value, void>::type
+   std::enable_if_t<std::is_same_v<T, Box>
+     && std::is_convertible_v<const ITV&, const Interval_Base&>, void>
    CC76_widening_assign(const T& y, unsigned* tp = nullptr);
 
    void widening_assign(const Box& y, unsigned* tp = nullptr);
@@ -372,8 +372,8 @@ Public header: ``<ppl.hh>``; member excerpts for ``Box<ITV>`` in
 .. code-block:: cpp
 
    template <typename T>
-   typename Enable_If<Is_Same<T, Box>::value
-     && Is_Same_Or_Derived<Interval_Base, ITV>::value, void>::type
+   std::enable_if_t<std::is_same_v<T, Box>
+     && std::is_convertible_v<const ITV&, const Interval_Base&>, void>
    CC76_narrowing_assign(const T& y);
 <<<
 RATIONALE: >>>

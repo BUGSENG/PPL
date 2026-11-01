@@ -159,10 +159,10 @@ Template excerpts omit SFINAE return-type restrictions where stated in the text.
 .. code-block:: cpp
 
    template <typename T>
-   typename Enable_If<Is_Native<T>::value, memory_size_type>::type
+   std::enable_if_t<Is_Native<T>::value, memory_size_type>
    external_memory_in_bytes(const T&);
    template <typename T>
-   typename Enable_If<Is_Native<T>::value, memory_size_type>::type
+   std::enable_if_t<Is_Native<T>::value, memory_size_type>
    total_memory_in_bytes(const T&);
    memory_size_type external_memory_in_bytes(const mpz_class&);
    memory_size_type total_memory_in_bytes(const mpz_class&);

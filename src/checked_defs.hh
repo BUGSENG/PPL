@@ -601,19 +601,19 @@ struct Not_A_Number {
 
 /*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <typename T>
-struct Is_Special : public False { };
+struct Is_Special : public std::false_type {};
 
 /*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
-struct Is_Special<Minus_Infinity> : public True {};
+struct Is_Special<Minus_Infinity> : public std::true_type {};
 
 /*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
-struct Is_Special<Plus_Infinity> : public True {};
+struct Is_Special<Plus_Infinity> : public std::true_type {};
 
 /*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
-struct Is_Special<Not_A_Number> : public True {};
+struct Is_Special<Not_A_Number> : public std::true_type {};
 
 /*! @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
 extern PPL_TLS constinit Minus_Infinity MINUS_INFINITY;

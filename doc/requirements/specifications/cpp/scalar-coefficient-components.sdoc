@@ -63,7 +63,7 @@ Internal header: ``math_utilities_defs.hh``; function template in
 .. code-block:: cpp
 
    template <typename T>
-   typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
+   std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
    numer_denom(const T& from, Coefficient& numer, Coefficient& denom);
 <<<
 RATIONALE: >>>

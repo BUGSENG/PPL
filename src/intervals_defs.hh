@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Checked_Number_defs.hh"
 #include "assertions.hh"
 #include <cstdlib>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -123,26 +124,24 @@ struct Use_By_Ref;
 //! Borrows when Slow_Copy<T>::value is true, and owns a copy otherwise.
 /*! @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct Use_Slow_Copy {};
+
 template <typename T>
 struct Use_By_Ref<Use_Slow_Copy, T>
-  : public Bool<Slow_Copy<T>::value> {
-};
+  : public std::bool_constant<Slow_Copy<T>::value> {};
 
 //! Stores an owned snapshot of the cutoff value.
 /*! @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct By_Value {};
+
 template <typename T>
-struct Use_By_Ref<By_Value, T>
-  : public False {
-};
+struct Use_By_Ref<By_Value, T> : public std::false_type {};
 
 //! Borrows the cutoff, which must remain alive throughout every constraint use.
 /*! @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct By_Ref {};
+
 template <typename T>
-struct Use_By_Ref<By_Ref, T>
-  : public True {
-};
+struct Use_By_Ref<By_Ref, T> : public std::true_type {};
 
 template <typename T, typename Criteria = Use_Slow_Copy, typename Enable = void>
 class Val_Or_Ref;
@@ -150,7 +149,7 @@ class Val_Or_Ref;
 /*! @satisfies PPL-SPEC-000682 Retains an owned value or borrowed identity, including implicit copies and assignments. */
 template <typename T, typename Criteria>
 class Val_Or_Ref<T, Criteria,
-                 typename Enable_If<!Use_By_Ref<Criteria, T>::value>::type> {
+                 std::enable_if_t<!Use_By_Ref<Criteria, T>::value>> {
   T value;
 public:
   typedef T Arg_Type;
@@ -185,7 +184,7 @@ public:
 /*! @satisfies PPL-SPEC-000682 Retains an owned value or borrowed identity, including implicit copies and assignments. */
 template <typename T, typename Criteria>
 class Val_Or_Ref<T, Criteria,
-                 typename Enable_If<Use_By_Ref<Criteria, T>::value>::type> {
+                 std::enable_if_t<Use_By_Ref<Criteria, T>::value>> {
   const T* ptr;
 public:
   typedef T& Arg_Type;

@@ -23,7 +23,6 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_CHECKED_INLINES_HH 1
 
 #include "globals_types.hh"
-#include "meta_programming.hh"
 #include "C_Integer.hh"
 #include "assertions.hh"
 #include <cmath>
@@ -46,15 +45,14 @@ namespace Parma_Polyhedra_Library {
 namespace Checked {
 
 template <typename T1, typename T2>
-struct Safe_Conversion : public False {
-};
+struct Safe_Conversion : public std::false_type {};
+
 template <typename T>
-struct Safe_Conversion<T, T> : public True {
-};
+struct Safe_Conversion<T, T> : public std::true_type {};
 
 #define PPL_SAFE_CONVERSION(To, From)                        \
   template <> struct Safe_Conversion<PPL_U(To), PPL_U(From)> \
-    : public True { }
+    : public std::true_type { }
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
 PPL_SAFE_CONVERSION(signed short, char);
@@ -292,7 +290,7 @@ assign_exact(To& to, const From& from, Rounding_Dir) {
 
 /*! @satisfies PPL-SPEC-000850 Copies same-policy special representations independently. */
 template <typename To_Policy, typename From_Policy, typename Type>
-inline typename Enable_If<Is_Same<To_Policy, From_Policy>::value, void>::type
+inline std::enable_if_t<std::is_same_v<To_Policy, From_Policy>, void>
 copy_generic(Type& to, const Type& from) {
   to = from;
 }
@@ -479,28 +477,26 @@ sgn_generic(const Type& x) {
 }
 
 template <typename T1, typename T2, typename Enable = void>
-struct Safe_Int_Comparison : public False {
-};
+struct Safe_Int_Comparison : public std::false_type {};
 
 template <typename T1, typename T2>
-struct Safe_Int_Comparison<T1, T2, typename Enable_If<(C_Integer<T1>::value && C_Integer<T2>::value)>::type>
-  : public Bool<(C_Integer<T1>::is_signed
-                 ? (C_Integer<T2>::is_signed
-                    || (sizeof(T2) < sizeof(T1))
-                    || (sizeof(T2) < sizeof(int)))
-                 : (!C_Integer<T2>::is_signed
-                    || (sizeof(T1) < sizeof(T2))
-                    || (sizeof(T1) < sizeof(int))))> {
-};
-
+struct Safe_Int_Comparison<
+  T1, T2, std::enable_if_t<(C_Integer<T1>::value && C_Integer<T2>::value)>>
+  : public std::bool_constant<(
+      C_Integer<T1>::is_signed
+        ? (C_Integer<T2>::is_signed || (sizeof(T2) < sizeof(T1)) ||
+           (sizeof(T2) < sizeof(int)))
+        : (!C_Integer<T2>::is_signed || (sizeof(T1) < sizeof(T2)) ||
+           (sizeof(T1) < sizeof(int))))> {};
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
-inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
-                           || Safe_Conversion<T1, T2>::value
-                           || Safe_Conversion<T2, T1>::value), bool>::type
+inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
+                         Safe_Conversion<T1, T2>::value ||
+                         Safe_Conversion<T2, T1>::value),
+                        bool>
 lt(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value
                 && std::is_floating_point<T2>::value) {
@@ -534,9 +530,10 @@ lt(const T1& x, const T2& y) {
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
-inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
-                           || Safe_Conversion<T1, T2>::value
-                           || Safe_Conversion<T2, T1>::value), bool>::type
+inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
+                         Safe_Conversion<T1, T2>::value ||
+                         Safe_Conversion<T2, T1>::value),
+                        bool>
 le(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value
                 && std::is_floating_point<T2>::value) {
@@ -568,9 +565,10 @@ le(const T1& x, const T2& y) {
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
-inline typename Enable_If<(Safe_Int_Comparison<T1, T2>::value
-                           || Safe_Conversion<T1, T2>::value
-                           || Safe_Conversion<T2, T1>::value), bool>::type
+inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
+                         Safe_Conversion<T1, T2>::value ||
+                         Safe_Conversion<T2, T1>::value),
+                        bool>
 eq(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value
                 && std::is_floating_point<T2>::value) {
@@ -601,54 +599,54 @@ eq(const T1& x, const T2& y) {
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
-inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
-                           && C_Integer<U>::value
-                           && C_Integer<S>::is_signed), bool>::type
+inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
+                         C_Integer<U>::value && C_Integer<S>::is_signed),
+                        bool>
 lt(const S& x, const U& y) {
   return (x < 0) || (static_cast<typename C_Integer<S>::other_type>(x) < y);
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
-inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
-                           && C_Integer<U>::value
-                           && C_Integer<S>::is_signed), bool>::type
+inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
+                         C_Integer<U>::value && C_Integer<S>::is_signed),
+                        bool>
 lt(const U& x, const S& y) {
   return (y >= 0) && (x < static_cast<typename C_Integer<S>::other_type>(y));
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
-inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
-                           && C_Integer<U>::value
-                           && C_Integer<S>::is_signed), bool>::type
+inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
+                         C_Integer<U>::value && C_Integer<S>::is_signed),
+                        bool>
 le(const S& x, const U& y) {
   return (x < 0) || (static_cast<typename C_Integer<S>::other_type>(x) <= y);
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
-inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
-                           && C_Integer<U>::value
-                           && C_Integer<S>::is_signed), bool>::type
+inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
+                         C_Integer<U>::value && C_Integer<S>::is_signed),
+                        bool>
 le(const U& x, const S& y) {
   return (y >= 0) && (x <= static_cast<typename C_Integer<S>::other_type>(y));
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
-inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
-                           && C_Integer<U>::value
-                           && C_Integer<S>::is_signed), bool>::type
+inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
+                         C_Integer<U>::value && C_Integer<S>::is_signed),
+                        bool>
 eq(const S& x, const U& y) {
   return (x >= 0) && (static_cast<typename C_Integer<S>::other_type>(x) == y);
 }
 
 /*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
-inline typename Enable_If<(!Safe_Int_Comparison<S, U>::value
-                           && C_Integer<U>::value
-                           && C_Integer<S>::is_signed), bool>::type
+inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
+                         C_Integer<U>::value && C_Integer<S>::is_signed),
+                        bool>
 eq(const U& x, const S& y) {
   return (y >= 0) && (x == static_cast<typename C_Integer<S>::other_type>(y));
 }
@@ -657,9 +655,10 @@ eq(const U& x, const S& y) {
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
-inline typename Enable_If<(!Safe_Conversion<T1, T2>::value
-                           && !Safe_Conversion<T2, T1>::value
-                           && (!C_Integer<T1>::value || !C_Integer<T2>::value)), bool>::type
+inline std::enable_if_t<(!Safe_Conversion<T1, T2>::value &&
+                         !Safe_Conversion<T2, T1>::value &&
+                         (!C_Integer<T1>::value || !C_Integer<T2>::value)),
+                        bool>
 eq(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value && C_Integer<T2>::value) {
     T1 rounded;
@@ -686,9 +685,10 @@ eq(const T1& x, const T2& y) {
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
-inline typename Enable_If<(!Safe_Conversion<T1, T2>::value
-                           && !Safe_Conversion<T2, T1>::value
-                           && (!C_Integer<T1>::value || !C_Integer<T2>::value)), bool>::type
+inline std::enable_if_t<(!Safe_Conversion<T1, T2>::value &&
+                         !Safe_Conversion<T2, T1>::value &&
+                         (!C_Integer<T1>::value || !C_Integer<T2>::value)),
+                        bool>
 lt(const T1& x, const T2& y) {
   PPL_DIRTY_TEMP(T1, tmp);
   Result r = assign_r(tmp, y, ROUND_UP);
@@ -711,10 +711,10 @@ lt(const T1& x, const T2& y) {
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
-inline typename
-Enable_If<(!Safe_Conversion<T1, T2>::value
-           && !Safe_Conversion<T2, T1>::value
-           && (!C_Integer<T1>::value || !C_Integer<T2>::value)), bool>::type
+inline std::enable_if_t<(!Safe_Conversion<T1, T2>::value &&
+                         !Safe_Conversion<T2, T1>::value &&
+                         (!C_Integer<T1>::value || !C_Integer<T2>::value)),
+                        bool>
 le(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value && C_Integer<T2>::value) {
     T1 rounded;

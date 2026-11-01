@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Coefficient_types.hh"
 #include "Checked_Number_defs.hh"
 #include <gmpxx.h>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -34,18 +35,16 @@ namespace Parma_Polyhedra_Library {
 /*! @satisfies PPL-SPEC-000098 Extracts canonical rational components into configured coefficients.
     @satisfies PPL-SPEC-000919 Extracts exact scalar components before ordered coefficient assignments. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
-numer_denom(const T& from,
-            Coefficient& numer, Coefficient& denom);
+std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+numer_denom(const T& from, Coefficient& numer, Coefficient& denom);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Divides \p x by \p y into \p to, rounding the result towards plus infinity.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000918 Converts an exact coefficient ratio upward without policy-handler dispatch. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
-div_round_up(T& to,
-             Coefficient_traits::const_reference x,
+std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+div_round_up(T& to, Coefficient_traits::const_reference x,
              Coefficient_traits::const_reference y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -72,7 +71,7 @@ max_assign(N& x, const N& y);
 /*! @satisfies PPL-SPEC-000059 Tests integral coefficient parity.
     @satisfies PPL-SPEC-000914 Tests finite scalar membership in the even integers. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_even(const T& x);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -81,7 +80,7 @@ is_even(const T& x);
 /*! @satisfies PPL-SPEC-000059 Tests the mathematical additive-inverse relation.
     @satisfies PPL-SPEC-000914 Tests finite mathematical additive inverses without range restrictions. */
 template <typename T>
-typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_additive_inverse(const T& x, const T& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

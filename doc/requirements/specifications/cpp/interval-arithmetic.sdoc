@@ -48,8 +48,8 @@ in ``Parma_Polyhedra_Library``:
 .. code-block:: cpp
 
    template <typename From>
-   typename Enable_If<Is_Singleton<From>::value || Is_Interval<From>::value,
-                      I_Result>::type neg_assign(const From& x);
+   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
+                      I_Result> neg_assign(const From& x);
 <<<
 RATIONALE: >>>
 Additive inversion reverses endpoint order and membership while remaining safe when the receiver is the source.
@@ -127,13 +127,13 @@ in ``Parma_Polyhedra_Library``:
 .. code-block:: cpp
 
    template <typename From1, typename From2>
-   typename Enable_If<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
+   std::enable_if_t<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
                      && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
-                     I_Result>::type add_assign(const From1& x,const From2& y);
+                     I_Result> add_assign(const From1& x,const From2& y);
    template <typename From1, typename From2>
-   typename Enable_If<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
+   std::enable_if_t<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
                      && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
-                     I_Result>::type sub_assign(const From1& x,const From2& y);
+                     I_Result> sub_assign(const From1& x,const From2& y);
 <<<
 RATIONALE: >>>
 Addition and subtraction use different endpoint pairings; subtraction must preserve the source entry endpoints under either operand alias.
@@ -210,9 +210,9 @@ in ``Parma_Polyhedra_Library``:
 .. code-block:: cpp
 
    template <typename From1, typename From2>
-   typename Enable_If<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
+   std::enable_if_t<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
                      && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
-                     I_Result>::type mul_assign(const From1& x,const From2& y);
+                     I_Result> mul_assign(const From1& x,const From2& y);
 <<<
 RATIONALE: >>>
 Multiplication needs sign-sensitive extrema and zero-attainment rules in addition to numerical endpoint products.
@@ -297,9 +297,9 @@ in ``Parma_Polyhedra_Library``:
 .. code-block:: cpp
 
    template <typename From1, typename From2>
-   typename Enable_If<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
+   std::enable_if_t<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
                      && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
-                     I_Result>::type div_assign(const From1& x,const From2& y);
+                     I_Result> div_assign(const From1& x,const From2& y);
 <<<
 RATIONALE: >>>
 Excluding undefined zero-denominator pairs differs from choosing a conservative universe. A zero numerator has only zero defined quotients, while a numerator and divisor both crossing zero can have every real quotient, so the same conservative branch cannot uniformly certify either exactness or inexactness.
@@ -366,37 +366,37 @@ in ``Parma_Polyhedra_Library``:
    Interval<B,Info> operator+(const Interval<B,Info>& x,
                                const Interval<B,Info>& y);
    template <typename B,typename Info,typename T>
-   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   std::enable_if_t<Is_Singleton<T>::value,Interval<B,Info>>
    operator+(const Interval<B,Info>& x,const T& y);
    template <typename B,typename Info,typename T>
-   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   std::enable_if_t<Is_Singleton<T>::value,Interval<B,Info>>
    operator+(const T& x,const Interval<B,Info>& y);
    template <typename B,typename Info>
    Interval<B,Info> operator-(const Interval<B,Info>& x,
                                const Interval<B,Info>& y);
    template <typename B,typename Info,typename T>
-   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   std::enable_if_t<Is_Singleton<T>::value,Interval<B,Info>>
    operator-(const Interval<B,Info>& x,const T& y);
    template <typename B,typename Info,typename T>
-   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   std::enable_if_t<Is_Singleton<T>::value,Interval<B,Info>>
    operator-(const T& x,const Interval<B,Info>& y);
    template <typename B,typename Info>
    Interval<B,Info> operator*(const Interval<B,Info>& x,
                                const Interval<B,Info>& y);
    template <typename B,typename Info,typename T>
-   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   std::enable_if_t<Is_Singleton<T>::value,Interval<B,Info>>
    operator*(const Interval<B,Info>& x,const T& y);
    template <typename B,typename Info,typename T>
-   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   std::enable_if_t<Is_Singleton<T>::value,Interval<B,Info>>
    operator*(const T& x,const Interval<B,Info>& y);
    template <typename B,typename Info>
    Interval<B,Info> operator/(const Interval<B,Info>& x,
                                const Interval<B,Info>& y);
    template <typename B,typename Info,typename T>
-   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   std::enable_if_t<Is_Singleton<T>::value,Interval<B,Info>>
    operator/(const Interval<B,Info>& x,const T& y);
    template <typename B,typename Info,typename T>
-   typename Enable_If<Is_Singleton<T>::value,Interval<B,Info>>::type
+   std::enable_if_t<Is_Singleton<T>::value,Interval<B,Info>>
    operator/(const T& x,const Interval<B,Info>& y);
 <<<
 RATIONALE: >>>

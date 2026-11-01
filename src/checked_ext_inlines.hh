@@ -22,16 +22,22 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_CHECKED_EXT_DEFS_HH
 #define PPL_CHECKED_EXT_DEFS_HH 1
 
+#include <type_traits>
+
 namespace Parma_Polyhedra_Library {
 
 /*! @satisfies PPL-SPEC-000917 Classifies primary-template scalar types as unrelated to native floating state. */
-template <typename T> struct FPU_Related : public False {};
+template <typename T>
+struct FPU_Related : public std::false_type {};
 /*! @satisfies PPL-SPEC-000917 Identifies the unqualified native float type. */
-template <> struct FPU_Related<float> : public True {};
+template <>
+struct FPU_Related<float> : public std::true_type {};
 /*! @satisfies PPL-SPEC-000917 Identifies the unqualified native double type. */
-template <> struct FPU_Related<double> : public True {};
+template <>
+struct FPU_Related<double> : public std::true_type {};
 /*! @satisfies PPL-SPEC-000917 Identifies the unqualified native long double type. */
-template <> struct FPU_Related<long double> : public True {};
+template <>
+struct FPU_Related<long double> : public std::true_type {};
 
 namespace Checked {
 

@@ -28,6 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Checked_Number_defs.hh"
 #include <cstddef>
 #include <iosfwd>
+#include <type_traits>
 
 #ifndef PPL_OR_MATRIX_EXTRA_DEBUG
 #ifdef PPL_ABI_BREAKING_EXTRA_DEBUG
@@ -343,7 +344,7 @@ private:
     /*! @satisfies PPL-SPEC-000783 Changes the row position by the admitted unsigned displacement.
     */
     template <typename Unsigned>
-    typename Enable_If<(static_cast<Unsigned>(-1) > 0), any_row_iterator&>::type
+    std::enable_if_t<(static_cast<Unsigned>(-1) > 0), any_row_iterator&>
     operator+=(Unsigned m);
 
     //! Assignment-decrement operator.
@@ -365,7 +366,7 @@ private:
     /*! @satisfies PPL-SPEC-000783 Returns an unsigned-offset cursor without changing this cursor.
     */
     template <typename Unsigned>
-    typename Enable_If<(static_cast<Unsigned>(-1) > 0), any_row_iterator>::type
+    std::enable_if_t<(static_cast<Unsigned>(-1) > 0), any_row_iterator>
     operator+(Unsigned m) const;
 
     //! Returns the difference of \p *this and \p m.

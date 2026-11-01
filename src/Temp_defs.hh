@@ -23,8 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_TEMP_DEFS_HH 1
 
 #include "thread_safe.hh"
-#include "meta_programming.hh"
 #include "Slow_Copy.hh"
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -157,18 +157,16 @@ class Dirty_Temp;
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000899 Selects the pool-backed reference holder. */
 template <typename T>
-class Dirty_Temp<T, typename Enable_If<Slow_Copy<T>::value>::type>
-  : public Temp_Reference_Holder<T> {
-};
+class Dirty_Temp<T, std::enable_if_t<Slow_Copy<T>::value>>
+  : public Temp_Reference_Holder<T> {};
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Specialization for the handling of temporaries with local variables.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000899 Selects the local value holder. */
 template <typename T>
-class Dirty_Temp<T, typename Enable_If<!Slow_Copy<T>::value>::type>
-  : public Temp_Value_Holder<T> {
-};
+class Dirty_Temp<T, std::enable_if_t<!Slow_Copy<T>::value>>
+  : public Temp_Value_Holder<T> {};
 
 } // namespace Parma_Polyhedra_Library
 

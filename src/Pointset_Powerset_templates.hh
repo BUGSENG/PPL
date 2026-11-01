@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "NNC_Polyhedron_defs.hh"
 #include "Rational_Box.hh"
 #include "Variables_Set_defs.hh"
+#include "Is_Native.hh"
 #include <algorithm>
 #include <deque>
 #include <optional>
@@ -36,6 +37,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -50,41 +52,44 @@ namespace Pointset_Powersets {
     @satisfies PPL-SPEC-001419
 */
 template <typename PSET>
-struct Strict_Affine_Admission { static constexpr int value = -1; };
+struct Strict_Affine_Admission { static constexpr int value = -1;
+};
+
 template <>
-struct Strict_Affine_Admission<C_Polyhedron> : False {};
+struct Strict_Affine_Admission<C_Polyhedron> : std::false_type {};
+
 template <>
-struct Strict_Affine_Admission<NNC_Polyhedron> : True {};
+struct Strict_Affine_Admission<NNC_Polyhedron> : std::true_type {};
+
 template <>
-struct Strict_Affine_Admission<Grid> : True {};
+struct Strict_Affine_Admission<Grid> : std::true_type {};
+
 template <typename Interval>
-struct Strict_Affine_Admission<Box<Interval> > : True {};
+struct Strict_Affine_Admission<Box<Interval>> : std::true_type {};
+
 template <typename T>
-struct Strict_Affine_Admission<BD_Shape<T> > : False {};
+struct Strict_Affine_Admission<BD_Shape<T>> : std::false_type {};
+
 template <typename T>
-struct Strict_Affine_Admission<Octagonal_Shape<T> > : False {};
+struct Strict_Affine_Admission<Octagonal_Shape<T>> : std::false_type {};
 
 // Preserve reduction only when converting a disjunct to NNC_Polyhedron is
 // known to preserve its represented set. Derived/custom domains must prove
 // this independently, even when their base class has an exact conversion.
 template <typename QH>
-struct NNC_Conversion_Is_Exact : public False {
-};
+struct NNC_Conversion_Is_Exact : public std::false_type {};
 
 template <>
-struct NNC_Conversion_Is_Exact<C_Polyhedron> : public True {
-};
+struct NNC_Conversion_Is_Exact<C_Polyhedron> : public std::true_type {};
 
 template <>
-struct NNC_Conversion_Is_Exact<NNC_Polyhedron> : public True {
-};
+struct NNC_Conversion_Is_Exact<NNC_Polyhedron> : public std::true_type {};
 
 // Rational_Box has no discrete restrictions. The NNC Box constructor copies
 // its rational endpoints and their openness exactly. Other interval policies
 // are deliberately not covered by this specialization.
 template <>
-struct NNC_Conversion_Is_Exact<Rational_Box> : public True {
-};
+struct NNC_Conversion_Is_Exact<Rational_Box> : public std::true_type {};
 
 // These NNC constructors import constraints(), which describes the entire
 // shape. For PPL's explicitly supported native/GMP coefficient types,

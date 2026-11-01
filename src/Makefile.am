@@ -125,7 +125,7 @@ INCLUDE_FILES = \
 namespaces.hh \
 compiler.hh \
 assertions.hh \
-meta_programming.hh \
+Is_Native.hh \
 Slow_Copy.hh \
 Has_Assign_Or_Swap.hh \
 assign_or_swap.hh \

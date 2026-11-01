@@ -24,8 +24,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "Result_defs.hh"
 #include "Checked_Number_types.hh"
-#include "meta_programming.hh"
 #include "C_Integer.hh"
+#include "Is_Native.hh"
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -65,17 +66,15 @@ struct Distance_Scalar_Type<Checked_Number<T, Policy> > {
 */
 template <typename From, typename Temp>
 struct Distance_Difference_Needs_Clamp
-  : public Bool<
-      !(Is_Native<typename Distance_Scalar_Type<From>::type>::value
-        && (Is_Same<From, Temp>::value
-            || Is_Same<typename Distance_Scalar_Type<Temp>::type,
-                       mpq_class>::value
-            || (Is_Same<typename Distance_Scalar_Type<Temp>::type,
-                        mpz_class>::value
-                && (C_Integer<typename Distance_Scalar_Type<From>::type>::value
-                    || Is_Same<typename Distance_Scalar_Type<From>::type,
-                               mpz_class>::value))))> {
-};
+  : public std::bool_constant<!(
+      Is_Native<typename Distance_Scalar_Type<From>::type>::value &&
+      (std::is_same_v<From, Temp> ||
+       std::is_same_v<typename Distance_Scalar_Type<Temp>::type, mpq_class> ||
+       (std::is_same_v<typename Distance_Scalar_Type<Temp>::type,
+                       mpz_class> &&
+        (C_Integer<typename Distance_Scalar_Type<From>::type>::value ||
+         std::is_same_v<typename Distance_Scalar_Type<From>::type,
+                        mpz_class>))))> {};
 
 // A struct to work around the lack of partial specialization
 // of function templates in C++.
