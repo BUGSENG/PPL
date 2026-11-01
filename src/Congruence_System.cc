@@ -300,6 +300,9 @@ satisfies_all_congruences(const Grid_Generator& g) const {
       else if (sp % (cg.modulus() * divisor) != 0) {
         return false;
       }
+      else {
+        // The generator satisfies this proper congruence; continue checking the remaining rows.
+      }
     }
   }
   return true;

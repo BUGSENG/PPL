@@ -1169,6 +1169,9 @@ Box<ITV>::relation_with(const Generator& g) const {
         else if (g_coord != bound) {
           return Poly_Gen_Relation::nothing();
         }
+        else {
+          // The generator lies on the closed lower bound, so this coordinate is admissible.
+        }
       }
     }
     // Check upper bound.
@@ -1182,6 +1185,9 @@ Box<ITV>::relation_with(const Generator& g) const {
         }
         else if (g_coord != bound) {
           return Poly_Gen_Relation::nothing();
+        }
+        else {
+          // The generator lies on the closed upper bound, so this coordinate is admissible.
         }
       }
     }
@@ -3601,6 +3607,9 @@ Box<ITV>
           return;
         }
       }
+      else {
+        // No finite minimum is available, so this expression supplies no interval refinement.
+      }
     }
 
     if (!unbounded_upper) {
@@ -3648,6 +3657,9 @@ Box<ITV>
           set_empty();
           return;
         }
+      }
+      else {
+        // No finite maximum is available, so this expression supplies no interval refinement.
       }
     }
   }

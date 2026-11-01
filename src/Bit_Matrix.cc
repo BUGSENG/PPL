@@ -163,6 +163,9 @@ PPL::Bit_Matrix::resize(const dimension_type new_n_rows,
     // Drop some rows.
     rows.resize(new_n_rows);
   }
+  else {
+    // The row count is unchanged, so no rows need insertion or removal.
+  }
 
   PPL_ASSERT(OK());
 }
@@ -251,6 +254,9 @@ PPL::Bit_Matrix::OK() const {
            << endl;
 #endif
       return false;
+    }
+    else {
+      // All bits in this valid row lie within the declared column range.
     }
   }
   return true;

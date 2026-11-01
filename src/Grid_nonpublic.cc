@@ -415,6 +415,9 @@ PPL::Grid::frequency_no_check(const Linear_Expression& expr,
   else if (val_n < -sp) {
     val_n += computed_freq_n;
   }
+  else {
+    // The current residue is already closest to zero; keep its sign in a tie.
+  }
   // Reduce `computed_freq_n' and `freq_d'.
   gcd_assign(sp, computed_freq_n, freq_d);
   exact_div_assign(computed_freq_n, computed_freq_n, sp);
@@ -791,6 +794,9 @@ PPL::Grid::refine_no_check(const Constraint& c) {
   }
   else if (c.is_inconsistent()) {
     set_empty();
+  }
+  else {
+    // A consistent inequality has no equality information with which to refine a grid.
   }
 }
 

@@ -258,6 +258,9 @@ Partially_Reduced_Product<D1, D2, R>
   else if (!alternative.is_empty()) {
     upper_bound_assign(alternative);
   }
+  else {
+    // The alternative is empty, so it contributes nothing to the nonempty result.
+  }
 }
 
 template <typename D1, typename D2, typename R>

@@ -337,6 +337,9 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
       else if ((row_dim_remainder > 0) && (row_dim_remainder > pivot_dim_upper)) {
         ++num_rows_to_subtract;
       }
+      else {
+        // The remainder is zero or already in the chosen centered range.
+      }
       // Subtract num_rows_to_subtract copies of pivot from row i.  Only the
       // entries from dim need to be subtracted, as the preceding
       // entries are all zero.

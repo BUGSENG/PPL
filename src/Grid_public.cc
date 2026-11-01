@@ -385,6 +385,9 @@ PPL::Grid::minimized_grid_generators() const {
     const_cast<Grid&>(*this).set_empty();
     return gen_sys;
   }
+  else {
+    // The generator update succeeded; return the newly computed generator system.
+  }
 
   return gen_sys;
 }
@@ -414,6 +417,9 @@ PPL::Grid::relation_with(const Congruence& cg) const {
     else if (cg.inhomogeneous_term() % cg.modulus() == 0) {
       return Poly_Con_Relation::saturates()
         && Poly_Con_Relation::is_included();
+    }
+    else {
+      // The remaining case is handled by the general generator-based relation test below.
     }
   }
 
@@ -725,6 +731,9 @@ PPL::Grid::relation_with(const Constraint& c) const {
           }
           else if (sign > 0) {
             point_is_included = !c.is_equality();
+          }
+          else {
+            // A negative scalar product leaves this point neither saturating nor included.
           }
           break;
         }
@@ -3006,6 +3015,9 @@ PPL::Grid::ascii_load(std::istream& s) {
   else if (str != "(not_up-to-date)") {
     return false;
   }
+  else {
+    // The not-up-to-date marker needs no promotion of the loaded congruence status.
+  }
 
   if (!con_sys.ascii_load(s)) {
     return false;
@@ -3023,6 +3035,9 @@ PPL::Grid::ascii_load(std::istream& s) {
   }
   else if (str != "(not_up-to-date)") {
     return false;
+  }
+  else {
+    // The not-up-to-date marker needs no promotion of the loaded generator status.
   }
 
   if (!gen_sys.ascii_load(s)) {
@@ -3178,6 +3193,9 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
           else if (v_n > max_value) {
             v_n -= wrap_frequency;
           }
+          else {
+            // The residue is already within the target integer range.
+          }
           unconstrain(x);
           add_constraint(x == v_n);
         }
@@ -3271,6 +3289,9 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
         }
         else if ((o == OVERFLOW_WRAPS) && (v_n < min_value)) {
           v_n += wrap_frequency;
+        }
+        else {
+          // The chosen residue needs no further unsigned or wrapping adjustment.
         }
         affine_image(x, Linear_Expression(v_n));
       }

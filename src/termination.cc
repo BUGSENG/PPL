@@ -1094,6 +1094,9 @@ Termination_Helpers::pair_constraints_are_satisfiable
              (after, before.space_dimension())) {
     return true;
   }
+  else {
+    // The cheap surjectivity certificate failed; check the exact projection below.
+  }
   Constraint_System exact(before);
   exact.shift_space_dimensions(Variable(0), before.space_dimension());
   for (Constraint_System::const_iterator i = after.begin(), after_end = after.end();

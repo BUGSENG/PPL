@@ -175,6 +175,9 @@ BD_Shape<T>::BD_Shape(const BD_Shape<U>& y, Complexity_Class)
   else if (y.marked_zero_dim_univ()) {
     set_zero_dim_univ();
   }
+  else {
+    // The copied matrix needs no empty or zero-dimensional status flag.
+  }
 }
 
 template <typename T>
@@ -351,6 +354,9 @@ BD_Shape<T>::BD_Shape(const Box<Interval>& box,
       set_shortest_path_closed();
     }
   }
+  else {
+    // The initialized shape already represents the nonempty zero-dimensional box.
+  }
 }
 
 template <typename T>
@@ -376,6 +382,9 @@ BD_Shape<T>::BD_Shape(const Grid& grid,
       ::assign_bd_bounds(dbm, grid.space_dimension(), support);
     set_shortest_path_closed();
   }
+  else {
+    // The initialized shape already represents the nonempty zero-dimensional grid.
+  }
 }
 
 template <typename T>
@@ -397,6 +406,9 @@ BD_Shape<T>::BD_Shape(const Octagonal_Shape<U>& os,
     // After refining, shortest-path closure is possibly lost
     // (even when `os' was strongly closed: recall that U
     // is possibly different from T).
+  }
+  else {
+    // The initialized shape already represents the nonempty zero-dimensional octagon.
   }
 }
 

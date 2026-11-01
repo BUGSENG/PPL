@@ -331,6 +331,9 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     is.setstate(std::ios::failbit);
     return is;
   }
+  else {
+    // The closing bracket keeps the upper endpoint closed.
+  }
 
   // Exact equal infinities are points, unless either endpoint is excluded.
   // A boundary-only infinity representation cannot hold such a singleton.
@@ -613,6 +616,9 @@ Interval<Boundary, Info>::empty_intersection_assign(const From& y) {
         }
         continue;
       }
+    }
+    else {
+      // The candidate already excludes the context endpoint; no boundary adjustment is needed.
     }
     if (!Info::may_contain_infinity
         && (left ? Parma_Polyhedra_Library::is_minus_infinity(cut)

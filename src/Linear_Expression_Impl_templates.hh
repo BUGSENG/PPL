@@ -169,6 +169,9 @@ Linear_Expression_Impl<Row>
     else if (c1 != 1) {
       mul_assign(c1, y_space_dim + 1, x_space_dim + 1);
     }
+    else {
+      // The extra coefficients already have unit scaling and need no change.
+    }
   }
   linear_combine(y, c1, c2, 0, y_space_dim + 1);
   PPL_ASSERT(OK());
@@ -193,6 +196,9 @@ Linear_Expression_Impl<Row>
     }
     else if (c1 != 1) {
       mul_assign(c1, y_space_dim + 1, x_space_dim + 1);
+    }
+    else {
+      // The extra coefficients already have unit scaling and need no change.
     }
   }
   linear_combine_lax(y, c1, c2, 0, y_space_dim + 1);
@@ -591,6 +597,9 @@ Linear_Expression_Impl<Row>::print(std::ostream& s) const {
     }
     else if (ev != 1) {
       s << ev << "*";
+    }
+    else {
+      // A coefficient of one is implicit in the variable's printed form.
     }
     (void) IO_Operators::operator<<(s, Variable(i.index() - 1));
   }

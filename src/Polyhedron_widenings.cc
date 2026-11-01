@@ -239,6 +239,9 @@ PPL::Polyhedron::H79_widening_assign(const Polyhedron& y, unsigned* tp) {
       PPL_ASSERT_HEAVY(x.OK(true));
       return;
     }
+    else {
+      // Different affine dimensions need the standard widening computation below.
+    }
   }
 
   // As the dimension of `x' is strictly greater than the dimension of `y',
@@ -255,6 +258,9 @@ PPL::Polyhedron::H79_widening_assign(const Polyhedron& y, unsigned* tp) {
   }
   else if (!x.constraints_are_up_to_date()) {
     x.update_constraints();
+  }
+  else {
+    // The constraint system of x is already current and has no pending generators.
   }
   // Copy into `H79_cs' the constraints of `x' that are common to `y',
   // according to the definition of the H79 widening.
@@ -325,6 +331,9 @@ PPL::Polyhedron::limited_H79_extrapolation_assign(const Polyhedron& y,
   else if (y.is_necessarily_closed()) {
     throw_topology_incompatible("limited_H79_extrapolation_assign(y, cs)",
                                 "y", y);
+  }
+  else {
+    // Both polyhedra have NNC topology, so this compatibility check needs no rejection.
   }
   // Dimension-compatibility check.
   if (x.space_dim != y.space_dim) {
@@ -868,6 +877,9 @@ PPL::Polyhedron
   else if (y.is_necessarily_closed()) {
     throw_topology_incompatible("limited_BHRZ03_extrapolation_assign(y, cs)",
                                 "y", y);
+  }
+  else {
+    // Both polyhedra have NNC topology, so this compatibility check needs no rejection.
   }
   // Dimension-compatibility check.
   if (x.space_dim != y.space_dim) {

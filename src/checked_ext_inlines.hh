@@ -1061,6 +1061,9 @@ eq_ext(const Type1& x, const Type2& y) {
   else if (is_minf<Policy2>(y) || is_pinf<Policy2>(y)) {
     return false;
   }
+  else {
+    // Neither operand needs infinity handling; use the native equality comparison below.
+  }
  native:
   return eq_p<Policy1, Policy2>(x, y);
 }

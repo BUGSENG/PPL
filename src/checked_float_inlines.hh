@@ -953,6 +953,9 @@ smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir) {
     to -= m;
     return V_EQ;
   }
+  else {
+    // The remainder is already in the centered half-open range [-m/2, m/2).
+  }
   return V_EQ;
 }
 
@@ -1258,6 +1261,9 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
       mpz_mul_2exp(mantissa, denom_z, static_cast<unsigned long>(shift));
       denom_z = mantissa;
     }
+    else {
+      // A zero shift needs no power-of-two scaling of the numerator or denominator.
+    }
   }
   mpz_t r;
   mpz_init(r);
@@ -1284,6 +1290,9 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
   else if (exponent < Float<T>::Binary::EXPONENT_MIN - 1) {
     // Denormalized.
     exponent = Float<T>::Binary::EXPONENT_MIN - 1;
+  }
+  else {
+    // The exponent already fits the destination encoding.
   }
   Float<T> f;
   f.u.binary.build(sign < 0, mantissa, static_cast<int>(exponent));

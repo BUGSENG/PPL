@@ -223,6 +223,9 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
   else if (!constraints_are_up_to_date()) {
     update_constraints();
   }
+  else {
+    // The constraint system is already current and has no pending generators.
+  }
 
   // The matrix for the new system of constraints is obtained
   // by leaving the old system of constraints in the upper left-hand side

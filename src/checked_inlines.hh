@@ -524,6 +524,9 @@ lt(const T1& x, const T2& y) {
         return y > 0;
       }
     }
+    else {
+      // This type pair needs no floating/GMP special-value guard.
+    }
     return x < y;
   }
 }
@@ -555,6 +558,9 @@ le(const T1& x, const T2& y) {
         return y > 0;
       }
     }
+    else {
+      // This type pair needs no floating/GMP special-value guard.
+    }
     return x <= y;
   }
 }
@@ -585,6 +591,9 @@ eq(const T1& x, const T2& y) {
       if (!std::isfinite(y)) {
         return false;
       }
+    }
+    else {
+      // This type pair needs no floating/GMP special-value guard.
     }
     return x == y;
   }

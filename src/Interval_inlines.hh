@@ -265,6 +265,9 @@ operator==(const T1& x, const T2& y) {
   else if (check_empty_arg(y)) {
     return false;
   }
+  else {
+    // Both arguments are nonempty; compare their boundaries below.
+  }
   return eq(LOWER, f_lower(x), f_info(x), LOWER, f_lower(y), f_info(y))
     && eq(UPPER, f_upper(x), f_info(x), UPPER, f_upper(y), f_info(y));
 }
@@ -431,6 +434,9 @@ Interval<Boundary, Info>::can_be_exactly_joined_to(const Type& x) const {
               || !is_open(LOWER, f_lower(x), f_info(x)))
           && equal(b, f_lower(x)));
   }
+  else {
+    // The intervals overlap, so no endpoint-touching exception needs checking.
+  }
   return true;
 }
 
@@ -496,6 +502,9 @@ Interval<To_Boundary, To_Info>::difference_assign(const From& x) {
   else if (nu) {
     info().clear_boundary_properties(UPPER);
     ru = complement(UPPER, upper(), info(), LOWER, f_lower(x), f_info(x));
+  }
+  else {
+    // Removing an interior interval would split the result; retain the interval hull.
   }
   PPL_ASSERT(OK());
   return combine(rl, ru);
@@ -691,6 +700,9 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
           }
           remove_inf();
         }
+        else {
+          // The strict relation excludes no currently stored infinite endpoint.
+        }
       }
       return I_ANY;
     }
@@ -809,6 +821,9 @@ Interval<To_Boundary, To_Info>::add_assign(const From1& x, const From2& y) {
   else if (inf_sign > 0) {
     return assign(PLUS_INFINITY);
   }
+  else {
+    // No infinite-singleton shortcut applies; compute the endpoint sum below.
+  }
   PPL_DIRTY_TEMP(To_Info, to_info);
   to_info.clear();
   Result rl = Boundary_NS::add_assign(LOWER, lower(), to_info,
@@ -848,6 +863,9 @@ Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
   }
   else if (inf_sign > 0) {
     return assign(PLUS_INFINITY);
+  }
+  else {
+    // No infinite-singleton shortcut applies; compute the endpoint difference below.
   }
   PPL_DIRTY_TEMP(To_Info, to_info);
   to_info.clear();

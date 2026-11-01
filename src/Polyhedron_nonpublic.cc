@@ -65,6 +65,9 @@ PPL::Polyhedron::Polyhedron(const Topology topol,
     (void) con_sys.adjust_topology_and_space_dimension(topol, num_dimensions);
     set_constraints_minimized();
   }
+  else {
+    // The initialized state already represents the nonempty zero-dimensional polyhedron.
+  }
   space_dim = num_dimensions;
   PPL_ASSERT_HEAVY(OK());
 }
@@ -1503,6 +1506,9 @@ PPL::Polyhedron::refine_no_check(const Constraint& c) {
   else if (!constraints_are_up_to_date()) {
     update_constraints();
   }
+  else {
+    // The constraint system is already current and has no pending generators.
+  }
 
   const bool adding_pending = can_have_something_pending();
 
@@ -1580,6 +1586,9 @@ PPL::Polyhedron::BHZ09_poly_hull_assign_if_exact(const Polyhedron& y) {
     x = y;
     return true;
   }
+  else {
+    // Both polyhedra are nonempty; continue with the topology-specific exactness test.
+  }
 
   if (x.is_necessarily_closed()) {
     return x.BHZ09_C_poly_hull_assign_if_exact(y);
@@ -1620,6 +1629,9 @@ PPL::Polyhedron::BHZ09_C_poly_hull_assign_if_exact(const Polyhedron& y) {
     else {
       return false;
     }
+  }
+  else {
+    // Equal affine dimensions need the generator/constraint exactness test below.
   }
 
   const Constraint_System& x_cs = x.con_sys;
@@ -2099,6 +2111,9 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
     *this = y;
     return true;
   }
+  else {
+    // Both polyhedra are nonempty; continue with the convex-union test below.
+  }
 
   // Here both `x' and `y' are known to be non-empty.
 
@@ -2174,6 +2189,9 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
       // Example: x = { A == 0 }, y = { 0 < A <= 1 }.
       return false;
     }
+    else {
+      // This inequality is not satisfied by all of y; keep its nonredundant marker.
+    }
   }
   const dimension_type y_cs_num_rows = y_cs.num_rows();
   std::vector<bool> y_cs_red_in_x(y_cs_num_rows, false);
@@ -2186,6 +2204,9 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
       // Step 3.1: `y' has an equality not satisfied by `x':
       // union is not convex (see explanation above).
       return false;
+    }
+    else {
+      // This inequality is not satisfied by all of x; keep its nonredundant marker.
     }
   }
 
@@ -2267,6 +2288,9 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
           return false;
         }
       }
+      else {
+        // Both generators have the same line status, so no single-line sign reversal is needed.
+      }
     }
   }
 
@@ -2329,6 +2353,9 @@ PPL::Polyhedron::drop_some_non_integer_points(const Variables_Set* vars_p,
     else if (!process_pending_constraints()) {
       // We just discovered the polyhedron is empty.
       return;
+    }
+    else {
+      // Pending constraints were processed successfully; continue with the constraint system.
     }
   }
 

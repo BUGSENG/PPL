@@ -393,6 +393,9 @@ eq(const Boundary_Type type1, const T1& x1, const Info1& info1,
            || is_open(type2, x2, info2)) {
     return false;
   }
+  else {
+    // Both bounds are closed, so differing boundary sides need no openness adjustment.
+  }
   if (is_minus_infinity(type1, x1, info1)) {
     return is_minus_infinity(type2, x2, info2);
   }
@@ -434,6 +437,9 @@ lt(const Boundary_Type type1, const T1& x1, const Info1& info1,
     else {
       return less_or_equal(x1, x2);
     }
+  }
+  else {
+    // This openness combination uses the strict value comparison below.
   }
   if (is_plus_infinity(type1, x1, info1)
       || is_minus_infinity(type2, x2, info2)) {
@@ -716,6 +722,9 @@ add_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
                      && !is_boundary_infinity_closed(type1, x1, info1));
     return set_boundary_infinity(to_type, to, to_info, should_shrink);
   }
+  else {
+    // Neither operand is a boundary infinity; use the checked addition below.
+  }
   should_shrink = (normal_is_open(type1, x1, info1)
                    || normal_is_open(type2, x2, info2));
   bool check = (To_Info::check_inexact || (!should_shrink && To_Info::store_open));
@@ -746,6 +755,9 @@ sub_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
                      && !is_boundary_infinity_closed(type1, x1, info1));
     return set_boundary_infinity(to_type, to, to_info, should_shrink);
   }
+  else {
+    // Neither operand is a boundary infinity; use the checked subtraction below.
+  }
   should_shrink = (normal_is_open(type1, x1, info1)
                    || normal_is_open(type2, x2, info2));
   bool check = (To_Info::check_inexact || (!should_shrink && To_Info::store_open));
@@ -770,6 +782,9 @@ mul_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
     should_shrink = (boundary_infinity_is_open(type2, info2)
                      && !is_boundary_infinity_closed(type1, x1, info1));
     return set_boundary_infinity(to_type, to, to_info, should_shrink);
+  }
+  else {
+    // Neither operand is a boundary infinity; use the checked multiplication below.
   }
   should_shrink = (normal_is_open(type1, x1, info1)
                    || normal_is_open(type2, x2, info2));
@@ -827,6 +842,9 @@ div_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   else if (is_boundary_infinity(type2, x2, info2)) {
     should_shrink = boundary_infinity_is_open(type2, info2);
     return set_zero(to_type, to, to_info, should_shrink);
+  }
+  else {
+    // Neither operand is a boundary infinity; use the checked division below.
   }
   should_shrink = (normal_is_open(type1, x1, info1)
                    || normal_is_open(type2, x2, info2));

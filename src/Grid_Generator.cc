@@ -260,6 +260,9 @@ PPL::Grid_Generator::set_is_parameter() {
     expr.set(Variable(expr.space_dimension() - 1), expr.inhomogeneous_term());
     expr.set_inhomogeneous_term(Coefficient_zero());
   }
+  else {
+    // The generator is already a parameter, so no representation change is needed.
+  }
 }
 
 void
@@ -412,6 +415,9 @@ PPL::Grid_Generator::fancy_print(std::ostream& s) const {
     }
     else if (c != 1) {
       s << c << "*";
+    }
+    else {
+      // A coefficient of one is implicit in the variable's printed form.
     }
     (void) IO_Operators::operator<<(s, i.variable());
   }

@@ -330,6 +330,9 @@ select_multiplication_operand(const FP_Interval_Type& first,
   else if (first_representable != second_representable) {
     intervalize_first = first_representable;
   }
+  else {
+    // Neither width is representable; retain the default choice of the first operand.
+  }
   return true;
 }
 

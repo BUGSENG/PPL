@@ -174,17 +174,26 @@ Partially_Reduced_Product<D1, D2, R>
   else if (relation2.implies(Poly_Con_Relation::is_included())) {
     result = result && Poly_Con_Relation::is_included();
   }
+  else {
+    // Neither component proves inclusion; leave that relation flag unset.
+  }
   if (relation1.implies(Poly_Con_Relation::saturates())) {
     result = result && Poly_Con_Relation::saturates();
   }
   else if (relation2.implies(Poly_Con_Relation::saturates())) {
     result = result && Poly_Con_Relation::saturates();
   }
+  else {
+    // Neither component proves saturation; leave that relation flag unset.
+  }
   if (relation1.implies(Poly_Con_Relation::is_disjoint())) {
     result = result && Poly_Con_Relation::is_disjoint();
   }
   else if (relation2.implies(Poly_Con_Relation::is_disjoint())) {
     result = result && Poly_Con_Relation::is_disjoint();
+  }
+  else {
+    // Neither component proves disjointness; leave that relation flag unset.
   }
 
   return result;
@@ -206,17 +215,26 @@ Partially_Reduced_Product<D1, D2, R>
   else if (relation2.implies(Poly_Con_Relation::is_included())) {
     result = result && Poly_Con_Relation::is_included();
   }
+  else {
+    // Neither component proves inclusion; leave that relation flag unset.
+  }
   if (relation1.implies(Poly_Con_Relation::saturates())) {
     result = result && Poly_Con_Relation::saturates();
   }
   else if (relation2.implies(Poly_Con_Relation::saturates())) {
     result = result && Poly_Con_Relation::saturates();
   }
+  else {
+    // Neither component proves saturation; leave that relation flag unset.
+  }
   if (relation1.implies(Poly_Con_Relation::is_disjoint())) {
     result = result && Poly_Con_Relation::is_disjoint();
   }
   else if (relation2.implies(Poly_Con_Relation::is_disjoint())) {
     result = result && Poly_Con_Relation::is_disjoint();
+  }
+  else {
+    // Neither component proves disjointness; leave that relation flag unset.
   }
 
   return result;
@@ -516,6 +534,9 @@ void Smash_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   else if (d1.is_empty()) {
     D2 new_d2(d2.space_dimension(), EMPTY);
     swap(d2, new_d2);
+  }
+  else {
+    // Both components are nonempty, so emptiness requires no propagation.
   }
 }
 

@@ -240,6 +240,9 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
       else if (is_plus_infinity(y_i_j)) {
         goto pinf;
       }
+      else {
+        // Neither entry needs the plus-infinity shortcut; compare their values below.
+      }
       const Temp* tmp1p;
       const Temp* tmp2p;
       if (x_i_j > y_i_j) {

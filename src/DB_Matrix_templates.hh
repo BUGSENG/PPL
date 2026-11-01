@@ -206,6 +206,9 @@ DB_Matrix<T>::resize_no_copy(const dimension_type new_n_rows) try {
     }
     old_n_rows = new_n_rows;
   }
+  else {
+    // The row count is unchanged; only the column-size check below may require work.
+  }
   // Here we have the right number of rows.
   if (new_n_rows > row_size) {
     // We need more columns.

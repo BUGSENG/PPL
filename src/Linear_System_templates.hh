@@ -342,6 +342,9 @@ Linear_System<Row>::insert(const Linear_System& y) {
     } else if (num_rows() > 0) {
       sorted = compare(rows.back(), y.rows[0]) <= 0;
     }
+    else {
+      // There is no existing final row to compare with the inserted sorted rows.
+    }
   }
   insert_pending(y);
   unset_pending_rows();

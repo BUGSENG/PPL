@@ -380,6 +380,9 @@ wrap_assign(PSET& pointset,
       translations
         .push_back(Wrap_Dim_Translations(x, first_quadrant, last_quadrant));
     }
+    else {
+      // Collective wrapping is too complex; the fallback below enforces the full target range.
+    }
   }
 
   // After abandoning translations, retain one leaf so that guards are

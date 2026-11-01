@@ -547,6 +547,9 @@ public:
         return wrap_assign_stable(w, r, refinement_copy);
       }
     }
+    else {
+      // This refinement type cannot alias the interval; use it directly below.
+    }
     return wrap_assign_stable(w, r, refinement);
   }
 
@@ -595,6 +598,9 @@ public:
 #endif
       return false;
     }
+    else {
+      // The closed lower boundary is permitted by the infinity policy.
+    }
     if (!info().get_boundary_property(LOWER, SPECIAL)) {
       if (is_not_a_number(lower())) {
 #ifndef NDEBUG
@@ -619,6 +625,9 @@ public:
                 << std::endl;
 #endif
       return false;
+    }
+    else {
+      // The closed upper boundary is permitted by the infinity policy.
     }
     if (!info().get_boundary_property(UPPER, SPECIAL)) {
       if (is_not_a_number(upper())) {

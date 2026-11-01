@@ -2789,6 +2789,9 @@ BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(const BD_Shape& y) {
     *this = y;
     return true;
   }
+  else {
+    // Both shapes are nonempty; continue with the exactness test below.
+  }
 
   // Here both `x' and `y' are known to be non-empty.
   x.shortest_path_reduction_assign();
@@ -4380,6 +4383,9 @@ BD_Shape<T>::refine(const Variable var,
             // i.e., `neg_pinf_index - v <= neg_sum'.
             dbm[v][neg_pinf_index] = neg_sum;
         }
+        else {
+          // The remaining unbounded contribution does not match a supported difference bound.
+        }
       }
     }
     break;
@@ -4449,6 +4455,9 @@ BD_Shape<T>::refine(const Variable var,
         add_dbm_constraint(pinf_index, v, sum);
       }
     }
+    else {
+      // Multiple unbounded terms prevent a unary or difference-bound refinement.
+    }
     break;
 
   case GREATER_OR_EQUAL:
@@ -4516,6 +4525,9 @@ BD_Shape<T>::refine(const Variable var,
         // i.e., `pinf_index - v <= sum'.
         add_dbm_constraint(v, pinf_index, sum);
       }
+    }
+    else {
+      // Multiple unbounded terms prevent a unary or difference-bound refinement.
     }
     break;
 
@@ -4667,6 +4679,10 @@ BD_Shape<T>::affine_image(const Variable var,
               // fractional translation can split zero-equivalence classes
               // and invalidate the cached reduction.
               reset_shortest_path_reduced();
+            }
+            else {
+              // The remaining exact-arithmetic cases preserve the existing closure and
+              // reduction status.
             }
           }
         }
@@ -4889,6 +4905,9 @@ BD_Shape<T>::affine_image(const Variable var,
         // Add the constraint `v - pos_pinf_index <= pos_sum'.
         dbm[pos_pinf_index][v] = pos_sum;
       }
+    else {
+      // The remaining unbounded contribution does not match a supported difference bound.
+    }
   }
 
   // Exploit the lower approximation, if possible.
@@ -4924,6 +4943,9 @@ BD_Shape<T>::affine_image(const Variable var,
         // Add the constraint `v - neg_pinf_index >= -neg_sum',
         // i.e., `neg_pinf_index - v <= neg_sum'.
         dbm[v][neg_pinf_index] = neg_sum;
+    }
+    else {
+      // The remaining unbounded contribution does not match a supported difference bound.
     }
   }
 
@@ -5017,6 +5039,9 @@ BD_Shape<T>::affine_form_image(const Variable var,
       PPL_ASSERT(OK());
       return;
     }
+  }
+  else {
+    // The remaining linear form needs the general image computation below.
   }
   two_variables_affine_form_image(var_id, lf, space_dim);
   PPL_ASSERT(OK());
@@ -5286,6 +5311,9 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
       PPL_ASSERT(OK());
       return;
     }
+    else {
+      // The remaining right-hand form needs the general refinement below.
+    }
   }
   else if (left_t == 1) {
     if ((left_w_coeff == 1) || (left_w_coeff == -1)) {
@@ -5297,6 +5325,9 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
         return;
       }
     }
+  }
+  else {
+    // The remaining left-hand form needs the general refinement below.
   }
 
   // General case.
@@ -5502,6 +5533,9 @@ BD_Shape<T>
         }
         return;
       }
+      else {
+        // The other distinct-variable sign patterns are handled by the tests below.
+      }
       if (is_left_coeff_one && is_right_coeff_minus_one) {
         // over-approximate (if is it possible) the inequality
         // B + [b1, b2] <= -A + [a1, a2] by adding the constraints
@@ -5543,6 +5577,9 @@ BD_Shape<T>
         add_dbm_constraint(left_w_id+1, right_w_id+1, c_plus_minus_a_minus);
         return;
       }
+    }
+    else {
+      // The caller selects this helper only for a constant or one-variable right side.
     }
 }
 
@@ -6229,6 +6266,9 @@ BD_Shape<T>
         // Add the constraint `v - pos_pinf_index <= pos_sum'.
         dbm[pos_pinf_index][v] = pos_sum;
       }
+    else {
+      // The remaining unbounded contribution does not match a supported difference bound.
+    }
   }
   PPL_ASSERT(OK());
 }
@@ -6645,6 +6685,9 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
         add_dbm_constraint(pinf_index, v, sum);
       }
     }
+    else {
+      // Multiple unbounded terms prevent a unary or difference-bound refinement.
+    }
     break;
 
   case GREATER_OR_EQUAL:
@@ -6723,6 +6766,9 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
         // i.e., `pinf_index - v <= sum'.
         add_dbm_constraint(v, pinf_index, sum);
       }
+    }
+    else {
+      // Multiple unbounded terms prevent a unary or difference-bound refinement.
     }
     break;
 
@@ -6831,6 +6877,9 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       }
       else if (relsym == GREATER_OR_EQUAL) {
         new_relsym = LESS_OR_EQUAL;
+      }
+      else {
+        // Equality is unchanged by negating both sides of the relation.
       }
     }
     Linear_Expression expr = rhs - b_lhs;
@@ -7037,6 +7086,9 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       }
       else if (relsym == GREATER_OR_EQUAL) {
         new_relsym = LESS_OR_EQUAL;
+      }
+      else {
+        // Equality is unchanged by negating both sides of the relation.
       }
     }
     Linear_Expression expr = rhs - b_lhs;
@@ -8469,6 +8521,9 @@ BD_Shape<T>::OK() const {
 
   else if (marked_shortest_path_reduced() && !is_shortest_path_reduced()) {
     return false;
+  }
+  else {
+    // The matrix has no reduction certificate to reject, or its reduction check passed.
   }
 
   // All checks passed.

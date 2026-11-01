@@ -186,6 +186,9 @@ construct_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {
   else if (is_pinf<From_Policy>(from)) {
     return construct_special<To_Policy>(to, VC_PLUS_INFINITY, dir);
   }
+  else {
+    // The source is finite; construct its exact rational value below.
+  }
   new(&to) mpq_class(from);
   return V_EQ;
 }
@@ -217,6 +220,9 @@ assign_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {
   }
   else if (is_pinf<From_Policy>(from)) {
     return assign_special<To_Policy>(to, VC_PLUS_INFINITY, dir);
+  }
+  else {
+    // The source is finite; assign its exact rational value below.
   }
   assign_mpq_numeric_float(to, from);
   return V_EQ;

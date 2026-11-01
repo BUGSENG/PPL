@@ -606,6 +606,9 @@ Pointset_Powerset<PSET>
         PSET validation(1, EMPTY);
         validation.generalized_affine_image(Linear_Expression(Variable(0)), relsym, Linear_Expression(0));
       }
+      else {
+        // The admission trait already guarantees support for this strict image relation.
+      }
     }
     return;
   }
@@ -642,6 +645,9 @@ Pointset_Powerset<PSET>
       else if constexpr (admission < 0) {
         PSET validation(1, EMPTY);
         validation.generalized_affine_preimage(Linear_Expression(Variable(0)), relsym, Linear_Expression(0));
+      }
+      else {
+        // The admission trait already guarantees support for this strict preimage relation.
       }
     }
     return;
@@ -680,6 +686,9 @@ Pointset_Powerset<PSET>
       else if constexpr (admission < 0) {
         PSET validation(1, EMPTY);
         validation.generalized_affine_image(Variable(0), relsym, Linear_Expression(0), Coefficient_one());
+      }
+      else {
+        // The admission trait already guarantees support for this strict image relation.
       }
     }
     return;
@@ -724,6 +733,9 @@ Pointset_Powerset<PSET>
       else if constexpr (admission < 0) {
         PSET validation(1, EMPTY);
         validation.generalized_affine_preimage(Variable(0), relsym, Linear_Expression(0), Coefficient_one());
+      }
+      else {
+        // The admission trait already guarantees support for this strict preimage relation.
       }
     }
     return;
@@ -1311,6 +1323,9 @@ Pointset_Powerset<PSET>::maximize(const Linear_Expression& expr,
         else if (tmp == 0) {
           best_max = (best_max || iter_max);
         }
+        else {
+          // This disjunct has a smaller supremum, so retain the current best value.
+        }
       }
   }
   sup_n = best_sup_n;
@@ -1381,6 +1396,9 @@ Pointset_Powerset<PSET>::maximize(const Linear_Expression& expr,
             best_g = iter_g;
           }
         }
+        else {
+          // This disjunct has a smaller supremum, so retain the current best value and witness.
+        }
       }
     }
   }
@@ -1443,6 +1461,9 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
         }
         else if (tmp == 0) {
           best_min = (best_min || iter_min);
+        }
+        else {
+          // This disjunct has a larger infimum, so retain the current best value.
         }
       }
     }
@@ -1514,6 +1535,9 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
             best_min = true;
             best_g = iter_g;
           }
+        }
+        else {
+          // This disjunct has a larger infimum, so retain the current best value and witness.
         }
       }
     }
@@ -1867,6 +1891,9 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
       swap(x, reduced_bgp99_heuristics);
       return;
     }
+  }
+  else {
+    // The certificate does not select these widening heuristics; try the next technique.
   }
 
   // Fourth widening technique: this is applicable only when

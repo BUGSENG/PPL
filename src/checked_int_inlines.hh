@@ -594,6 +594,9 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
   else if (is_pinf<From_Policy>(from)) {
     return assign_special<To_Policy>(to, VC_PLUS_INFINITY, dir);
   }
+  else {
+    // The source is finite; use the regular floating-to-integer conversion below.
+  }
   From min;
   From max;
   if (std::numeric_limits<From>::radix == 2) {
@@ -749,6 +752,9 @@ assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
       else if (v <= static_cast<Unsigned>(Extended_Int<To_Policy, To>::max)) {
         to = static_cast<To>(v);
         return V_EQ;
+      }
+      else {
+        // The positive magnitude exceeds the target maximum; report overflow below.
       }
     }
   }
@@ -1146,6 +1152,9 @@ add_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     else if (x < Extended_Int<To_Policy, Type>::min - y) {
       return set_neg_overflow_int<To_Policy>(to, dir);
     }
+    else {
+      // This negative addend cannot underflow the target range; add it below.
+    }
   }
   to = x + y;
   return V_EQ;
@@ -1185,6 +1194,9 @@ sub_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     }
     else if (x > Extended_Int<To_Policy, Type>::max + y) {
       return set_pos_overflow_int<To_Policy>(to, dir);
+    }
+    else {
+      // Subtracting this negative operand stays within the target range.
     }
   }
   to = x - y;

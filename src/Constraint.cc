@@ -418,6 +418,9 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Constraint& c) {
     else if (cv != 1) {
       s << cv << "*";
     }
+    else {
+      // A coefficient of one is implicit in the variable's printed form.
+    }
     s << i.variable();
   }
   if (first) {

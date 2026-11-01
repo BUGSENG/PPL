@@ -651,6 +651,9 @@ OR_Matrix<T>::resize_no_copy(const dimension_type new_dim) {
   else if (new_dim < space_dim) {
     shrink(new_dim);
   }
+  else {
+    // The dimension is unchanged, so the existing storage needs no resizing.
+  }
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -691,6 +694,9 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     }
     else if (is_plus_infinity(y_i)) {
       goto pinf;
+    }
+    else {
+      // Neither entry needs the plus-infinity shortcut; compare their values below.
     }
     const Temp* tmp1p;
     const Temp* tmp2p;

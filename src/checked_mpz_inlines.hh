@@ -237,6 +237,9 @@ construct_mpz_float(mpz_class& to, const From& from, Rounding_Dir dir) {
   else if (is_pinf<From_Policy>(from)) {
     return construct_special<To_Policy>(to, VC_PLUS_INFINITY, dir);
   }
+  else {
+    // The source is finite; use the regular floating-to-integer construction below.
+  }
   if (round_not_requested(dir)) {
     new(&to) mpz_class(from);
     if (!round_strict_relation(dir)) {
@@ -331,6 +334,9 @@ assign_mpz_float(mpz_class& to, const From from, Rounding_Dir dir) {
   else if (is_pinf<From_Policy>(from)) {
     return assign_special<To_Policy>(to, VC_PLUS_INFINITY, dir);
   }
+  else {
+    // The source is finite; use the regular floating-to-integer assignment below.
+  }
   if (round_not_requested(dir)) {
     to = from;
     if (!round_strict_relation(dir)) {
@@ -381,6 +387,9 @@ assign_mpz_long_double(mpz_class& to, const From& from, Rounding_Dir dir) {
   }
   else if (is_pinf<From_Policy>(from)) {
     return assign_special<To_Policy>(to, VC_PLUS_INFINITY, dir);
+  }
+  else {
+    // The source is finite; convert through its exact rational value below.
   }
   PPL_DIRTY_TEMP(mpq_class, tmp);
   // Preserve the exact binary value before applying integer rounding.

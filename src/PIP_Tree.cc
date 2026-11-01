@@ -1562,6 +1562,9 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
       return node;
     }
   }
+  else {
+    // No child needs replacement, and context-redundancy checking was not requested.
+  }
   PPL_ASSERT(OK());
   return this;
 }
@@ -2078,6 +2081,9 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     else if (str != "false") {
       return false;
     }
+    else {
+      // The false token retains the initialized false value.
+    }
     basis.push_back(val);
   }
 
@@ -2249,6 +2255,9 @@ PIP_Solution_Node::row_sign(const Row& x,
         return MIXED;
       }
       sign = NEGATIVE;
+    }
+    else {
+      // A zero coefficient does not change the accumulated row sign.
     }
   }
   return sign;
@@ -2744,6 +2753,9 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       else if ((sign_i == MIXED) && (first_mixed == not_a_dim)) {
         first_mixed = i;
       }
+      else {
+        // This row supplies no as-yet-unrecorded negative or mixed candidate.
+      }
     }
 
     // If no negative parameter row was found, try to refine the sign of
@@ -2783,6 +2795,9 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         }
         else if (i == first_mixed) {
           first_mixed = not_a_dim;
+        }
+        else {
+          // The row is not the recorded mixed candidate, so its new sign needs no index update.
         }
       }
     }
@@ -3050,6 +3065,9 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
               }
               else if (product < 0) {
                 sign_i = POSITIVE;
+              }
+              else {
+                // A zero product leaves the row sign zero.
               }
               break;
             case POSITIVE:
@@ -3346,6 +3364,9 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // and return it to caller.
           return safe_node.get_and_release();
         }
+      }
+      else {
+        // Both branches remain feasible; create their decision node below.
       }
 
       // Here both t_node and f_node are feasible:

@@ -116,6 +116,9 @@ Grid_Generator::Grid_Generator(const Grid_Generator& g,
     expr.set_coefficient(Variable(space_dim),
                          g.expr.coefficient(Variable(old_space_dim)));
   }
+  else {
+    // The unchanged dimension leaves the parameter divisor in its correct column.
+  }
   PPL_ASSERT(OK());
   PPL_ASSERT(space_dimension() == space_dim);
 }
@@ -133,6 +136,9 @@ Grid_Generator::Grid_Generator(const Grid_Generator& g,
   else if (space_dim < old_space_dim) {
     expr.set_coefficient(Variable(space_dim),
                          g.expr.coefficient(Variable(old_space_dim)));
+  }
+  else {
+    // The unchanged dimension leaves the parameter divisor in its correct column.
   }
   PPL_ASSERT(OK());
   PPL_ASSERT(space_dimension() == space_dim);

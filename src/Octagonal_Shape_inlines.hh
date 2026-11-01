@@ -142,6 +142,9 @@ Octagonal_Shape<T>::Octagonal_Shape(const dimension_type num_dimensions,
     // A (non zero-dim) universe octagon is strongly closed.
     set_strongly_closed();
   }
+  else {
+    // The initialized status already represents the nonempty zero-dimensional universe.
+  }
   PPL_ASSERT(OK());
 }
 
@@ -175,6 +178,9 @@ Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y,
   }
   else if (y.marked_zero_dim_univ()) {
     set_zero_dim_univ();
+  }
+  else {
+    // The copied matrix needs no empty or zero-dimensional status flag.
   }
 }
 
@@ -243,6 +249,9 @@ Octagonal_Shape<T>::Octagonal_Shape(const Box<Interval>& box,
       set_strongly_closed();
     }
   }
+  else {
+    // The initialized octagon already represents the nonempty zero-dimensional box.
+  }
 }
 
 /*! @satisfies PPL-SPEC-001165 */
@@ -270,6 +279,9 @@ Octagonal_Shape<T>::Octagonal_Shape(const Grid& grid,
       ::assign_octagonal_bounds(matrix, space_dim, support);
     set_strongly_closed();
   }
+  else {
+    // The initialized octagon already represents the nonempty zero-dimensional grid.
+  }
 }
 
 /*! @satisfies PPL-SPEC-001166 */
@@ -290,6 +302,9 @@ Octagonal_Shape<T>::Octagonal_Shape(const BD_Shape<U>& bd,
     else if (bd.space_dimension() > 0) {
       set_strongly_closed();
       refine_with_constraints(bd.constraints());
+    }
+    else {
+      // The initialized octagon already represents the nonempty zero-dimensional shape.
     }
   }
   else {

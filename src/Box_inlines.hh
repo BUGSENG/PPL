@@ -455,6 +455,9 @@ Box<ITV>
     // An unknown result invalidates a previous nonempty certificate.
     reset_empty_up_to_date();
   }
+  else {
+    // The component is certified nonempty; keep the box's existing emptiness status.
+  }
   // A certified nonempty component preserves an existing certificate for
   // the whole box, but cannot certify other, previously unchecked components.
   PPL_ASSERT(OK());

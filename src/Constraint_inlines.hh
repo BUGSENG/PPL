@@ -186,6 +186,9 @@ Constraint::Constraint(const Constraint& c, const dimension_type space_dim)
       expr.set_coefficient(Variable(space_dim),
                            c.expr.coefficient(Variable(old_space_dim)));
     }
+    else {
+      // The unchanged dimension leaves the epsilon coefficient in its correct column.
+    }
   }
   if (space_dim < old_space_dim) {
     strong_normalize();
@@ -207,6 +210,9 @@ Constraint::Constraint(const Constraint& c, const dimension_type space_dim,
     else if (space_dim < old_space_dim) {
       expr.set_coefficient(Variable(space_dim),
                            c.expr.coefficient(Variable(old_space_dim)));
+    }
+    else {
+      // The unchanged dimension leaves the epsilon coefficient in its correct column.
     }
   }
   if (space_dim < old_space_dim) {

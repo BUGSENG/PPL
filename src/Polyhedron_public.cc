@@ -109,6 +109,9 @@ PPL::Polyhedron::constraints() const {
   else if (!constraints_are_up_to_date()) {
     update_constraints();
   }
+  else {
+    // The constraint system is already current and has no pending generators.
+  }
 
 #if ENSURE_SORTEDNESS
   // We insist in returning a sorted system of constraints,
@@ -271,6 +274,9 @@ PPL::Polyhedron::relation_with(const Generator& g) const {
   }
   else if (!constraints_are_up_to_date()) {
     update_constraints();
+  }
+  else {
+    // The constraint system is already current and has no pending generators.
   }
   return
     con_sys.satisfies_all_constraints(g)
@@ -493,6 +499,9 @@ PPL::Polyhedron::is_universe() const {
   }
   else if (!constraints_are_minimized()) {
     (void) minimize();
+  }
+  else {
+    // The constraints are already minimized and no generators are pending.
   }
   if (is_necessarily_closed()) {
     return (con_sys.num_rows() == 1)
@@ -779,6 +788,9 @@ PPL::Polyhedron::constrains(const Variable var) const {
     }
     else if (!constraints_are_up_to_date()) {
       update_constraints();
+    }
+    else {
+      // The constraint system is already current and has no pending generators.
     }
     goto syntactic_check;
   }
@@ -1558,6 +1570,9 @@ PPL::Polyhedron::add_recycled_constraints(Constraint_System& cs) {
   else if (!constraints_are_up_to_date()) {
     update_constraints();
   }
+  else {
+    // The constraint system is already current and has no pending generators.
+  }
 
   // Adjust `cs' to the right topology and space dimension.
   // NOTE: we already checked for topology compatibility.
@@ -1601,6 +1616,9 @@ PPL::Polyhedron::add_constraints(const Constraint_System& cs) {
     process_pending_generators();
   } else if (!constraints_are_up_to_date()) {
     update_constraints();
+  }
+  else {
+    // The constraint system is already current and has no pending generators.
   }
   if (can_have_something_pending()) {
     con_sys.insert_pending(cs);
@@ -1845,6 +1863,9 @@ PPL::Polyhedron::refine_with_constraints(const Constraint_System& cs) {
   else if (!constraints_are_up_to_date()) {
     update_constraints();
   }
+  else {
+    // The constraint system is already current and has no pending generators.
+  }
 
   const bool adding_pending = can_have_something_pending();
   for (dimension_type i = cs.num_rows(); i-- > 0; ) {
@@ -1920,6 +1941,9 @@ PPL::Polyhedron::refine_with_congruences(const Congruence_System& cgs) {
     else if (i->is_inconsistent()) {
       set_empty();
       return;
+    }
+    else {
+      // A consistent proper congruence supplies no linear constraint for this polyhedron.
     }
   }
   // Only add cgs if congruences were inserted into cgs, as the
@@ -2040,12 +2064,18 @@ PPL::Polyhedron::intersection_assign(const Polyhedron& y) {
   else if (!x.constraints_are_up_to_date()) {
     x.update_constraints();
   }
+  else {
+    // The constraint system of x is already current and has no pending generators.
+  }
 
   if (y.has_pending_generators()) {
     y.process_pending_generators();
   }
   else if (!y.constraints_are_up_to_date()) {
     y.update_constraints();
+  }
+  else {
+    // The constraint system of y is already current and has no pending generators.
   }
 
   // Here both systems are up-to-date and possibly have pending constraints
@@ -2834,6 +2864,9 @@ affine_image(const Variable var,
     else if (!generators_are_up_to_date()) {
       (void) minimize();
     }
+    else {
+      // The generator system is already current and neither kind of row is pending.
+    }
     if (!marked_empty()) {
       // Generator_System::affine_image() requires the third argument
       // to be a positive Coefficient.
@@ -2925,6 +2958,9 @@ affine_preimage(const Variable var,
     }
     else if (!constraints_are_up_to_date()) {
       (void) minimize();
+    }
+    else {
+      // The constraint system is already current and neither kind of row is pending.
     }
     // Constraint_System::affine_preimage() requires the third argument
     // to be a positive Coefficient.
@@ -3834,6 +3870,9 @@ PPL::Polyhedron::frequency(const Linear_Expression& expr,
       else if (candidate != value) {
         return false;
       }
+      else {
+        // This generator yields the same constant value, so keep the existing candidate.
+      }
     }
   }
 
@@ -3939,6 +3978,9 @@ PPL::operator==(const Polyhedron& x, const Polyhedron& y) {
   }
   else if (x.space_dim == 0) {
     return true;
+  }
+  else {
+    // The remaining positive-dimensional case needs the equivalence tests below.
   }
 
   switch (x.quick_equivalence_test(y)) {

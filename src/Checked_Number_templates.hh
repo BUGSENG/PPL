@@ -101,6 +101,9 @@ checked_finite_sum_less(const N* const* left, const N* const* right,
     else if (lhs != rhs) {
       return lhs < rhs;
     }
+    else {
+      // Equal stored values need the exact comparison below.
+    }
   }
   N lower;
   if (lhs < rhs) {

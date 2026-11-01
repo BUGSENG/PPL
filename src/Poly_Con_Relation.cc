@@ -52,6 +52,9 @@ PPL::Poly_Con_Relation::ascii_dump(std::ostream& s) const {
       s << "SATURATES";
       f &= ~SATURATES;
     }
+    else {
+      // A valid nonzero relation always has one of the flags tested above.
+    }
     if (f != NOTHING) {
       s << " & ";
     }

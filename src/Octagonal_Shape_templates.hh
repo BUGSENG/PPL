@@ -86,6 +86,9 @@ exact_half_assign(Checked_Number<Raw, Policy>& to,
       else if (value != 0) {
         return false;
       }
+      else {
+        // Zero halves exactly even when the format has no subnormal values.
+      }
     }
     div_2exp_assign_r(to, from, 1, ROUND_NOT_NEEDED);
     return true;
@@ -839,6 +842,9 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
         PPL_ASSERT(OK());
         return;
       }
+      else {
+        // The remaining distinct-variable sign patterns are checked below.
+      }
       if (is_left_coeff_one && is_right_coeff_minus_one) {
         const dimension_type n_left = left_w_id * 2;
         const dimension_type n_right = right_w_id * 2;
@@ -892,6 +898,9 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
         return;
       }
     }
+  }
+  else {
+    // The remaining left-hand form needs the general octagonal refinement below.
   }
 
   // General case.
@@ -1271,6 +1280,9 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
                      || ((magnitude == bound_magnitude) && (low < bound_low)))) {
             return false;
           }
+          else {
+            // Both values are nonnegative and the strict magnitude comparison succeeded.
+          }
         }
       }
       return true;
@@ -1431,9 +1443,16 @@ Octagonal_Shape<T>::native_affine_certificate(
         else if (leaders[j] != leader) {
           return false;
         }
+        else {
+          // This finite predecessor already belongs to the selected zero-equivalence class.
+        }
       }
       else if (leaders[j] == leader) {
         return false;
+      }
+      else {
+        // The infinite bound separates this predecessor from the selected zero-equivalence
+        // class.
       }
     }
     leaders[i] = leader;
@@ -1777,6 +1796,9 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
         origin_interior = false;
         break;
       }
+      else {
+        // This diagonal, positive bound or plus infinity does not exclude an interior origin.
+      }
     }
   }
   if (origin_interior) {
@@ -1831,6 +1853,9 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
           cgs->insert(denom * Variable(leader / 2)
                       + denom * Variable(i / 2) + numer == 0);
         }
+      }
+      else {
+        // This coordinate leads a free class, so no affine equality needs to be emitted.
       }
     }
     return free_coordinates;
@@ -3238,6 +3263,9 @@ Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
     g.set_space_dimension(space_dim);
     return true;
   }
+  else {
+    // A nonconstant objective is unbounded over the universe; use the failure return below.
+  }
   // The `expr' is unbounded.
   return false;
 }
@@ -3892,6 +3920,9 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
           if (product > 0) {
             return Poly_Gen_Relation::nothing();
           }
+        else {
+          // This generator satisfies the bound; continue checking the remaining constraints.
+        }
       }
       if (!is_plus_infinity(m_ii_i)) {
         // The constraint has form ax <= b.
@@ -3985,6 +4016,10 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
           else if (product > 0) {
             return Poly_Gen_Relation::nothing();
           }
+          else {
+            // This generator satisfies the difference bound; continue checking the remaining
+            // constraints.
+          }
         }
         if (!is_plus_infinity(m_ii_jj)) {
           // The constraint has form -a*x + a*y <= b.
@@ -4007,6 +4042,10 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
           }
           else if (product > 0) {
             return Poly_Gen_Relation::nothing();
+          }
+          else {
+            // This generator satisfies the difference bound; continue checking the remaining
+            // constraints.
           }
         }
       }
@@ -4054,6 +4093,10 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
           else if (product > 0) {
             return Poly_Gen_Relation::nothing();
           }
+          else {
+            // This generator satisfies the sum bound; continue checking the remaining
+            // constraints.
+          }
         }
         if (!is_plus_infinity(m_ii_j)) {
           // The constraint has form a*x + a*y <= b.
@@ -4075,6 +4118,10 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
           }
           else if (product > 0) {
             return Poly_Gen_Relation::nothing();
+          }
+          else {
+            // This generator satisfies the sum bound; continue checking the remaining
+            // constraints.
           }
         }
       }
@@ -4912,6 +4959,9 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
       else if (!is_plus_infinity(matrix_at(i, j))) {
         lower[index] = cached_bound(i, j);
       }
+      else {
+        // An infinite matrix entry keeps the initialized lower-bound sentinel.
+      }
     }
   }
   // A complete graph permits a branch-free inner loop after range and
@@ -5665,6 +5715,9 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
       }
       else if (!x_non_redundant[coherent_index(j)][ci]) {
         continue;
+      }
+      else {
+        // The coherently stored constraint is nonredundant; compare its bounds below.
       }
       N& yy_i_j = yy.matrix_at(i, j);
       const N& x_i_j = x.matrix_at(i, j);
@@ -6765,6 +6818,9 @@ Octagonal_Shape<T>::refine(const Variable var,
             add_octagonal_constraint(n_var + 1, n_w, d);
           }
         }
+        else {
+          // The coefficient has neither supported unit ratio, so no octagonal bound is added.
+        }
         break;
       }
 
@@ -6793,6 +6849,9 @@ Octagonal_Shape<T>::refine(const Variable var,
           else {
             add_octagonal_constraint(n_var, n_w + 1, d);
           }
+        }
+        else {
+          // The coefficient has neither supported unit ratio, so no octagonal bound is added.
         }
         break;
       }
@@ -6917,6 +6976,9 @@ Octagonal_Shape<T>::refine(const Variable var,
                 neg_pinf_index = id;
               }
             }
+          }
+          else {
+            // A zero coefficient contributes nothing to either approximation.
           }
         }
         // Return immediately if no approximation could be computed.
@@ -7175,6 +7237,9 @@ Octagonal_Shape<T>::refine(const Variable var,
             }
           }
         }
+        else {
+          // Unbounded terms or an infinite outward sum provide no finite octagonal refinement.
+        }
         break;
       }
 
@@ -7307,6 +7372,9 @@ Octagonal_Shape<T>::refine(const Variable var,
               }
             }
           }
+        }
+        else {
+          // Unbounded terms or an infinite outward sum provide no finite octagonal refinement.
         }
         break;
       }
@@ -7673,6 +7741,9 @@ Octagonal_Shape<T>::affine_image(const Variable var,
           neg_pinf_index = id;
         }
       }
+    }
+    else {
+      // A zero coefficient contributes nothing to either approximation.
     }
   }
 
@@ -8766,6 +8837,9 @@ Octagonal_Shape<T>
           }
         }
       }
+      else {
+        // Unbounded terms or an infinite outward sum provide no finite octagonal image bound.
+      }
       break;
     }
 
@@ -8916,6 +8990,9 @@ Octagonal_Shape<T>
           }
         }
       }
+      else {
+        // Unbounded terms or an infinite outward sum provide no finite octagonal image bound.
+      }
       break;
     }
 
@@ -9022,6 +9099,9 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       }
       else if (relsym == GREATER_OR_EQUAL) {
         new_relsym = LESS_OR_EQUAL;
+      }
+      else {
+        // Equality is unchanged by negating both sides of the relation.
       }
     }
     Linear_Expression expr = rhs - b_lhs;
@@ -9334,6 +9414,9 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
         }
       }
     }
+    else {
+      // A zero coefficient contributes nothing to the lower approximation.
+    }
   }
 
   // Apply the affine upper bound.
@@ -9414,6 +9497,9 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
           }
         }
       }
+    else {
+      // The sole unbounded contribution is the target variable, so no binary bound is obtained.
+    }
   }
 
   PPL_ASSERT(OK());
@@ -9580,6 +9666,9 @@ Octagonal_Shape<T>
       }
       else if (relsym == GREATER_OR_EQUAL) {
         new_relsym = LESS_OR_EQUAL;
+      }
+      else {
+        // Equality is unchanged by negating both sides of the relation.
       }
     }
     Linear_Expression expr = rhs - b_lhs;
@@ -10057,6 +10146,9 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
     *this = y;
     return true;
   }
+  else {
+    // Both octagons are nonempty; continue with the exactness test below.
+  }
 
   // Here both `x' and `y' are known to be non-empty.
   PPL_ASSERT(x.marked_strongly_closed());
@@ -10290,6 +10382,9 @@ Octagonal_Shape<T>
   else if (y.is_empty() || y.tight_coherence_would_make_empty()) {
     tight_closure_assign();
     return true;
+  }
+  else {
+    // Both octagons contain integral points; continue with the integer exactness test below.
   }
 
   // Here both `x' and `y' are known to be non-empty (and Z-consistent).

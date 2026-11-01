@@ -375,6 +375,9 @@ PPL::Generator::fancy_print(std::ostream& s) const {
     else if (c != 1) {
       s << c << "*";
     }
+    else {
+      // A coefficient of one is implicit in the variable's printed form.
+    }
     (void) IO_Operators::operator<<(s, i.variable());
   }
   if (first) {

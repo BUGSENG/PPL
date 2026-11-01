@@ -310,6 +310,9 @@ PPL::Constraint_System::satisfies_all_constraints(const Generator& g) const {
           if (sp_sign != 0) {
             return false;
           }
+        else {
+          // The generator satisfies this equality; continue with the next constraint.
+        }
       }
       break;
     }
