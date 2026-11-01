@@ -65,7 +65,7 @@ operator<<(std::ostream& s, const Grid& gr);
 
 //! Swaps \p x with \p y.
 /*! \relates Grid */
-void swap(Grid& x, Grid& y);
+void swap(Grid& x, Grid& y) noexcept;
 
 /*! \brief
   Returns <CODE>true</CODE> if and only if \p x and \p y are the same
@@ -2023,7 +2023,7 @@ public:
     Swaps \p *this with grid \p y.  (\p *this and \p y can be
     dimension-incompatible.)
   */
-  void m_swap(Grid& y);
+  void m_swap(Grid& y) noexcept;
 
   PPL_OUTPUT_DECLARATIONS
 

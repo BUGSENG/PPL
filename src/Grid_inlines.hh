@@ -260,7 +260,7 @@ Grid::minimized_constraints() const {
 
 /*! @satisfies PPL-SPEC-001244 */
 inline void
-Grid::m_swap(Grid& y) {
+Grid::m_swap(Grid& y) noexcept {
   using std::swap;
   swap(con_sys, y.con_sys);
   swap(gen_sys, y.gen_sys);
@@ -452,7 +452,7 @@ Grid::topological_closure_assign() {
 /*! \relates Grid */
 /*! @satisfies PPL-SPEC-001244 */
 inline void
-swap(Grid& x, Grid& y) {
+swap(Grid& x, Grid& y) noexcept {
   x.m_swap(y);
 }
 

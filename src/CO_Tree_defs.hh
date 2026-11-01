@@ -229,7 +229,7 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed const positions. */
-    void m_swap(const_iterator& itr);
+    void m_swap(const_iterator& itr) noexcept;
 
     //! Assigns \p itr to *this .
     /*!
@@ -404,7 +404,7 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed mutable positions. */
-    void m_swap(iterator& itr);
+    void m_swap(iterator& itr) noexcept;
 
     //! Assigns \p itr to *this .
     /*!
@@ -806,7 +806,7 @@ public:
     This method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000605 Exchanges complete owners while refreshing each cached end. */
-  void m_swap(CO_Tree& x);
+  void m_swap(CO_Tree& x) noexcept;
 
   //! Returns an iterator that points at the first element.
   /*!
@@ -1647,21 +1647,21 @@ private:
 /*! \relates CO_Tree */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000605 Exchanges complete coefficient-map owners. */
-void swap(CO_Tree& x, CO_Tree& y);
+void swap(CO_Tree& x, CO_Tree& y) noexcept;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
 /*! \relates CO_Tree::const_iterator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed const positions. */
-void swap(CO_Tree::const_iterator& x, CO_Tree::const_iterator& y);
+void swap(CO_Tree::const_iterator& x, CO_Tree::const_iterator& y) noexcept;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
 /*! \relates CO_Tree::iterator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed mutable positions. */
-void swap(CO_Tree::iterator& x, CO_Tree::iterator& y);
+void swap(CO_Tree::iterator& x, CO_Tree::iterator& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 

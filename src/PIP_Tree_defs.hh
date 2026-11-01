@@ -417,7 +417,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001500
   */
-  void m_swap(Artificial_Parameter& y);
+  void m_swap(Artificial_Parameter& y) noexcept;
 
   //! Returns \c true if and only if \p *this and \p y are equal.
   /*!
@@ -492,7 +492,7 @@ private:
 */
 void
 swap(PIP_Tree_Node::Artificial_Parameter& x,
-     PIP_Tree_Node::Artificial_Parameter& y);
+     PIP_Tree_Node::Artificial_Parameter& y) noexcept;
 
 
 //! A tree node representing part of the space of solutions.

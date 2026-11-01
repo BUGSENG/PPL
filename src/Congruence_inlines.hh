@@ -270,7 +270,7 @@ Congruence::total_memory_in_bytes() const {
 }
 
 inline void
-Congruence::m_swap(Congruence& y) {
+Congruence::m_swap(Congruence& y) noexcept {
   using std::swap;
   swap(expr, y.expr);
   swap(modulus_, y.modulus_);
@@ -283,7 +283,7 @@ Congruence::swap_space_dimensions(const Variable v1, const Variable v2) {
 
 /*! \relates Congruence */
 inline void
-swap(Congruence& x, Congruence& y) {
+swap(Congruence& x, Congruence& y) noexcept {
   x.m_swap(y);
 }
 

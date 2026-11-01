@@ -574,7 +574,7 @@ Generator::ascii_load(std::istream& s) {
 }
 
 inline void
-Generator::m_swap(Generator& y) {
+Generator::m_swap(Generator& y) noexcept {
   using std::swap;
   swap(expr, y.expr);
   swap(kind_, y.kind_);
@@ -784,7 +784,7 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
 /*! \relates Generator */
 inline void
-swap(Generator& x, Generator& y) {
+swap(Generator& x, Generator& y) noexcept {
   x.m_swap(y);
 }
 

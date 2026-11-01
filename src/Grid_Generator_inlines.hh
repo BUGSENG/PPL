@@ -317,7 +317,7 @@ Grid_Generator::strong_normalize() {
 }
 
 inline void
-Grid_Generator::m_swap(Grid_Generator& y) {
+Grid_Generator::m_swap(Grid_Generator& y) noexcept {
   using std::swap;
   swap(expr, y.expr);
   swap(kind_, y.kind_);
@@ -381,7 +381,7 @@ grid_point(const Linear_Expression& e, const Representation r) {
 
 /*! \relates Grid_Generator */
 inline void
-swap(Grid_Generator& x, Grid_Generator& y) {
+swap(Grid_Generator& x, Grid_Generator& y) noexcept {
   x.m_swap(y);
 }
 

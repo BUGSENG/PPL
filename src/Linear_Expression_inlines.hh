@@ -193,7 +193,7 @@ operator-=(Linear_Expression& e, Coefficient_traits::const_reference n) {
 }
 
 inline void
-Linear_Expression::m_swap(Linear_Expression& y) {
+Linear_Expression::m_swap(Linear_Expression& y) noexcept {
   using std::swap;
   swap(impl, y.impl);
 }
@@ -653,7 +653,7 @@ Linear_Expression::const_iterator
 }
 
 inline void
-Linear_Expression::const_iterator::m_swap(const_iterator& i) {
+Linear_Expression::const_iterator::m_swap(const_iterator& i) noexcept {
   using std::swap;
   swap(itr, i.itr);
 }
@@ -851,14 +851,14 @@ operator<<(std::ostream& s, const Linear_Expression& e) {
 
 /*! \relates Parma_Polyhedra_Library::Linear_Expression */
 inline void
-swap(Linear_Expression& x, Linear_Expression& y) {
+swap(Linear_Expression& x, Linear_Expression& y) noexcept {
   x.m_swap(y);
 }
 
 /*! \relates Linear_Expression::const_iterator */
 inline void
 swap(Linear_Expression::const_iterator& x,
-     Linear_Expression::const_iterator& y) {
+     Linear_Expression::const_iterator& y) noexcept {
   x.m_swap(y);
 }
 

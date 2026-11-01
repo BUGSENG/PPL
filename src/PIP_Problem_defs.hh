@@ -54,7 +54,7 @@ operator<<(std::ostream& s, const PIP_Problem& pip);
 /*!
   @satisfies PPL-SPEC-001485
 */
-void swap(PIP_Problem& x, PIP_Problem& y);
+void swap(PIP_Problem& x, PIP_Problem& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
@@ -808,7 +808,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001485
   */
-  void m_swap(PIP_Problem& y);
+  void m_swap(PIP_Problem& y) noexcept;
 
   //! Possible names for PIP_Problem control parameters.
   /*!

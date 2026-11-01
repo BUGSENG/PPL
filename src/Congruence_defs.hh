@@ -414,7 +414,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000145 */
-  void m_swap(Congruence& y);
+  void m_swap(Congruence& y) noexcept;
 
   //! Copy-constructs with the specified space dimension.
   /*!
@@ -604,7 +604,7 @@ operator/(const Constraint& c, Coefficient_traits::const_reference m);
   @satisfies PPL-SPEC-000145
 */
 void
-swap(Congruence& x, Congruence& y);
+swap(Congruence& x, Congruence& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 

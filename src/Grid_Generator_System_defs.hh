@@ -51,7 +51,7 @@ std::ostream& operator<<(std::ostream& s, const Grid_Generator_System& gs);
 /*! \relates Grid_Generator_System
   @satisfies PPL-SPEC-000236
 */
-void swap(Grid_Generator_System& x, Grid_Generator_System& y);
+void swap(Grid_Generator_System& x, Grid_Generator_System& y) noexcept;
 
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
 /*! \relates Grid_Generator_System
@@ -452,7 +452,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000236 */
-  void m_swap(Grid_Generator_System& y);
+  void m_swap(Grid_Generator_System& y) noexcept;
 
 private:
   //! Returns a constant reference to the \p k- th generator of the system.

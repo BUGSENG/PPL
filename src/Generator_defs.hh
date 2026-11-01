@@ -75,7 +75,7 @@ std::ostream& operator<<(std::ostream& s, const Generator& g);
 /*! \relates Generator
   @satisfies PPL-SPEC-000185
 */
-void swap(Generator& x, Generator& y);
+void swap(Generator& x, Generator& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
@@ -566,7 +566,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000185 */
-  void m_swap(Generator& y);
+  void m_swap(Generator& y) noexcept;
 
   //! The type of the (adapted) internal expression.
   typedef Expression_Hide_Last<Expression_Hide_Inhomo<Linear_Expression> >

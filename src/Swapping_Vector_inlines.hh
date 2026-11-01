@@ -134,7 +134,7 @@ Swapping_Vector<T>::empty() const {
 
 template <typename T>
 inline void
-Swapping_Vector<T>::m_swap(Swapping_Vector& v) {
+Swapping_Vector<T>::m_swap(Swapping_Vector& v) noexcept {
   using std::swap;
   swap(impl, v.impl);
 }
@@ -260,7 +260,7 @@ Swapping_Vector<T>::max_num_rows() {
 /*! @satisfies PPL-SPEC-000590 */
 template <typename T>
 inline void
-swap(Swapping_Vector<T>& vec1, Swapping_Vector<T>& vec2) {
+swap(Swapping_Vector<T>& vec1, Swapping_Vector<T>& vec2) noexcept {
   vec1.m_swap(vec2);
 }
 

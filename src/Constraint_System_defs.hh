@@ -69,7 +69,7 @@ bool operator!=(const Constraint_System& x, const Constraint_System& y);
   @satisfies PPL-SPEC-000115
 */
 void
-swap(Constraint_System& x, Constraint_System& y);
+swap(Constraint_System& x, Constraint_System& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
@@ -300,7 +300,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000115 */
-  void m_swap(Constraint_System& y);
+  void m_swap(Constraint_System& y) noexcept;
 
 private:
   Linear_System<Constraint> sys;

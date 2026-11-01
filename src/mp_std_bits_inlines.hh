@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
     @satisfies PPL-SPEC-001633
 */
 inline void
-swap(mpz_class& x, mpz_class& y) {
+swap(mpz_class& x, mpz_class& y) noexcept {
   mpz_swap(x.get_mpz_t(), y.get_mpz_t());
 }
 
@@ -35,7 +35,7 @@ swap(mpz_class& x, mpz_class& y) {
     @satisfies PPL-SPEC-001633
 */
 inline void
-swap(mpq_class& x, mpq_class& y) {
+swap(mpq_class& x, mpq_class& y) noexcept {
   mpq_swap(x.get_mpq_t(), y.get_mpq_t());
 }
 

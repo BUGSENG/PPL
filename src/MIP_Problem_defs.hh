@@ -56,7 +56,7 @@ operator<<(std::ostream& s, const MIP_Problem& mip);
 /*!
   @satisfies PPL-SPEC-001470
 */
-void swap(MIP_Problem& x, MIP_Problem& y);
+void swap(MIP_Problem& x, MIP_Problem& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
@@ -636,7 +636,7 @@ class const_iterator {
   /*!
     @satisfies PPL-SPEC-001470
   */
-  void m_swap(MIP_Problem& y);
+  void m_swap(MIP_Problem& y) noexcept;
 
   //! Names of MIP problems' control parameters.
   /*!

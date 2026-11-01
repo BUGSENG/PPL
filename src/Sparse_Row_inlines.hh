@@ -52,7 +52,7 @@ Sparse_Row::Sparse_Row(const Sparse_Row& y, dimension_type sz, dimension_type)
 }
 
 inline void
-Sparse_Row::m_swap(Sparse_Row& x) {
+Sparse_Row::m_swap(Sparse_Row& x) noexcept {
   using std::swap;
   swap(tree, x.tree);
   swap(size_, x.size_);
@@ -381,7 +381,7 @@ Sparse_Row::total_memory_in_bytes(dimension_type /* capacity */) const {
     @satisfies PPL-SPEC-000285 Exchanges complete sparse row owners. */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 inline void
-swap(Sparse_Row& x, Sparse_Row& y) {
+swap(Sparse_Row& x, Sparse_Row& y) noexcept {
   x.m_swap(y);
 }
 

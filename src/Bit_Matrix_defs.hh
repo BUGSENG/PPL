@@ -70,7 +70,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000463 Exchanges complete shapes and storage ownership. */
-  void m_swap(Bit_Matrix& y);
+  void m_swap(Bit_Matrix& y) noexcept;
 
   //! Subscript operator.
   /*! @satisfies PPL-SPEC-000464 Borrows a stored row whose set bits must respect the matrix width. */

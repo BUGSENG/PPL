@@ -84,7 +84,7 @@ public:
     This method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000363 */
-  void m_swap(Matrix& x);
+  void m_swap(Matrix& x) noexcept;
 
   //! Returns the number of rows in the matrix.
   /*!
@@ -461,7 +461,7 @@ namespace Parma_Polyhedra_Library {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000363 */
 template <typename Row>
-void swap(Matrix<Row>& x, Matrix<Row>& y);
+void swap(Matrix<Row>& x, Matrix<Row>& y) noexcept;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x and \p y are identical.

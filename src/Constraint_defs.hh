@@ -617,7 +617,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000104 */
-  void m_swap(Constraint& y);
+  void m_swap(Constraint& y) noexcept;
 
   //! Returns the zero-dimension space constraint \f$\epsilon \geq 0\f$.
   static const Constraint& epsilon_geq_zero();
@@ -937,7 +937,7 @@ operator!=(const Constraint& x, const Constraint& y);
 /*! \relates Constraint
   @satisfies PPL-SPEC-000104
 */
-void swap(Constraint& x, Constraint& y);
+void swap(Constraint& x, Constraint& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 

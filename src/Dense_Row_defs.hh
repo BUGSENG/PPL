@@ -111,7 +111,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000285 */
-  void m_swap(Dense_Row& y);
+  void m_swap(Dense_Row& y) noexcept;
 
   //! Resizes the row to \p new_size.
   /*! @satisfies PPL-SPEC-000286 */
@@ -622,7 +622,7 @@ namespace Parma_Polyhedra_Library {
 /*! \relates Dense_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000285 */
-void swap(Dense_Row& x, Dense_Row& y);
+void swap(Dense_Row& x, Dense_Row& y) noexcept;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps objects referred by \p x and \p y.

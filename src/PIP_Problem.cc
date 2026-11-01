@@ -88,7 +88,7 @@ PPL::PIP_Problem::~PIP_Problem() {
 }
 
 void
-PPL::PIP_Problem::m_swap(PIP_Problem& y) {
+PPL::PIP_Problem::m_swap(PIP_Problem& y) noexcept {
   using std::swap;
   swap(external_space_dim, y.external_space_dim);
   swap(internal_space_dim, y.internal_space_dim);

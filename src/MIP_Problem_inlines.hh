@@ -180,7 +180,7 @@ MIP_Problem::set_control_parameter(Control_Parameter_Value value) {
 }
 
 inline void
-MIP_Problem::m_swap(MIP_Problem& y) {
+MIP_Problem::m_swap(MIP_Problem& y) noexcept {
   using std::swap;
   swap(external_space_dim, y.external_space_dim);
   swap(internal_space_dim, y.internal_space_dim);
@@ -324,7 +324,7 @@ MIP_Problem::const_iterator::operator!=(const const_iterator& y) const {
 
 /*! \relates MIP_Problem */
 inline void
-swap(MIP_Problem& x, MIP_Problem& y) {
+swap(MIP_Problem& x, MIP_Problem& y) noexcept {
   x.m_swap(y);
 }
 

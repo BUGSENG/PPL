@@ -69,7 +69,7 @@ PIP_Problem::get_big_parameter_dimension() const {
 
 /*! \relates PIP_Problem */
 inline void
-swap(PIP_Problem& x, PIP_Problem& y) {
+swap(PIP_Problem& x, PIP_Problem& y) noexcept {
   x.m_swap(y);
 }
 

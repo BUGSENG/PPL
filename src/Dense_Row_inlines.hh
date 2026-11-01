@@ -172,7 +172,7 @@ Dense_Row::destroy() {
 }
 
 inline void
-Dense_Row::m_swap(Dense_Row& y) {
+Dense_Row::m_swap(Dense_Row& y) noexcept {
   using std::swap;
   swap(impl.size, y.impl.size);
   swap(impl.capacity, y.impl.capacity);
@@ -532,7 +532,7 @@ linear_combine(Dense_Row& x, const Dense_Row& y,
 
 /*! \relates Dense_Row */
 inline void
-swap(Dense_Row& x, Dense_Row& y) {
+swap(Dense_Row& x, Dense_Row& y) noexcept {
   x.m_swap(y);
 }
 

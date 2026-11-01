@@ -535,7 +535,7 @@ public:
 
       @satisfies PPL-SPEC-000081
     */
-    void m_swap(const_iterator& i);
+    void m_swap(const_iterator& i) noexcept;
 
     //! Assigns \p i to *this .
     /*!
@@ -791,7 +791,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000073 */
-  void m_swap(Linear_Expression& y);
+  void m_swap(Linear_Expression& y) noexcept;
 
   //! Copy constructor with a specified space dimension.
   /*! @satisfies PPL-SPEC-000072 */
@@ -1121,14 +1121,14 @@ namespace Parma_Polyhedra_Library {
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000073
 */
-void swap(Linear_Expression& x, Linear_Expression& y);
+void swap(Linear_Expression& x, Linear_Expression& y) noexcept;
 
 //! Swaps \p x with \p y.
 /*! \relates Linear_Expression::const_iterator
   @satisfies PPL-SPEC-000081
 */
 void swap(Linear_Expression::const_iterator& x,
-          Linear_Expression::const_iterator& y);
+          Linear_Expression::const_iterator& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 

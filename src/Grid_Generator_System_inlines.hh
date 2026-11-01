@@ -129,7 +129,7 @@ Grid_Generator_System::clear() {
 }
 
 inline void
-Grid_Generator_System::m_swap(Grid_Generator_System& y) {
+Grid_Generator_System::m_swap(Grid_Generator_System& y) noexcept {
   swap(sys, y.sys);
 }
 
@@ -263,7 +263,7 @@ operator==(const Grid_Generator_System& x,
 
 /*! \relates Grid_Generator_System */
 inline void
-swap(Grid_Generator_System& x, Grid_Generator_System& y) {
+swap(Grid_Generator_System& x, Grid_Generator_System& y) noexcept {
   x.m_swap(y);
 }
 

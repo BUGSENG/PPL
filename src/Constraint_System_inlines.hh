@@ -208,7 +208,7 @@ Constraint_System::add_low_level_constraints() {
 }
 
 inline void
-Constraint_System::m_swap(Constraint_System& y) {
+Constraint_System::m_swap(Constraint_System& y) noexcept {
   swap(sys, y.sys);
 }
 
@@ -405,7 +405,7 @@ operator!=(const Constraint_System& x, const Constraint_System& y) {
 
 /*! \relates Constraint_System */
 inline void
-swap(Constraint_System& x, Constraint_System& y) {
+swap(Constraint_System& x, Constraint_System& y) noexcept {
   x.m_swap(y);
 }
 

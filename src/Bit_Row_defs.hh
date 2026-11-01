@@ -139,7 +139,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000449 */
-  void m_swap(Bit_Row& y);
+  void m_swap(Bit_Row& y) noexcept;
 
   //! Returns the truth value corresponding to the bit in position \p k.
   /*! @satisfies PPL-SPEC-000443 */

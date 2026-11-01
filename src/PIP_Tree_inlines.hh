@@ -115,7 +115,7 @@ PIP_Tree_Node::Artificial_Parameter::denominator() const & {
 }
 
 inline void
-PIP_Tree_Node::Artificial_Parameter::m_swap(Artificial_Parameter& y) {
+PIP_Tree_Node::Artificial_Parameter::m_swap(Artificial_Parameter& y) noexcept {
   Linear_Expression::m_swap(y);
   using std::swap;
   swap(denom, y.denom);
@@ -124,7 +124,7 @@ PIP_Tree_Node::Artificial_Parameter::m_swap(Artificial_Parameter& y) {
 /*! \relates PIP_Tree_Node::Artificial_Parameter */
 inline void
 swap(PIP_Tree_Node::Artificial_Parameter& x,
-     PIP_Tree_Node::Artificial_Parameter& y) {
+     PIP_Tree_Node::Artificial_Parameter& y) noexcept {
   x.m_swap(y);
 }
 

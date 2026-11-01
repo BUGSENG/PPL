@@ -84,7 +84,7 @@ public:
 
   /*! @satisfies PPL-SPEC-000590 Exchanges complete sequences and capacities.
   */
-  void m_swap(Swapping_Vector& v);
+  void m_swap(Swapping_Vector& v) noexcept;
 
   /*! @satisfies PPL-SPEC-000584 Borrows a mutable indexed element.
   */
@@ -146,7 +146,7 @@ private:
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000590 Exchanges complete swapping-vector owners. */
 template <typename T>
-void swap(Swapping_Vector<T>& x, Swapping_Vector<T>& y);
+void swap(Swapping_Vector<T>& x, Swapping_Vector<T>& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 

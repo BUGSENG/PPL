@@ -95,7 +95,7 @@ std::ostream& operator<<(std::ostream& s, const Grid_Generator& g);
 /*! \relates Grid_Generator
   @satisfies PPL-SPEC-000225
 */
-void swap(Grid_Generator& x, Grid_Generator& y);
+void swap(Grid_Generator& x, Grid_Generator& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
@@ -587,7 +587,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000225 */
-  void m_swap(Grid_Generator& y);
+  void m_swap(Grid_Generator& y) noexcept;
 
   /*! \brief
     Scales \p *this to be represented with a divisor of \p d (if

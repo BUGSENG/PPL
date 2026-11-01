@@ -51,7 +51,7 @@ bool less(Variable v, Variable w);
   @satisfies PPL-SPEC-000015 Exchanges the two variable values.
 */
 void
-swap(Variable& x, Variable& y);
+swap(Variable& x, Variable& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
@@ -154,7 +154,7 @@ public:
 
   //! Swaps *this and v.
   /*! @satisfies PPL-SPEC-000015 Exchanges the two variable values. */
-  void m_swap(Variable& v);
+  void m_swap(Variable& v) noexcept;
 
 private:
   //! The index of the Cartesian axis.

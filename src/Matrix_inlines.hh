@@ -38,7 +38,7 @@ Matrix<Row>::max_num_columns() {
 
 template <typename Row>
 inline void
-Matrix<Row>::m_swap(Matrix& x) {
+Matrix<Row>::m_swap(Matrix& x) noexcept {
   using std::swap;
   swap(rows, x.rows);
   swap(num_columns_, x.num_columns_);
@@ -195,7 +195,7 @@ Matrix<Row>::total_memory_in_bytes() const {
 /*! @satisfies PPL-SPEC-000363 */
 template <typename Row>
 inline void
-swap(Matrix<Row>& x, Matrix<Row>& y) {
+swap(Matrix<Row>& x, Matrix<Row>& y) noexcept {
   x.m_swap(y);
 }
 

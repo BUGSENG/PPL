@@ -202,7 +202,7 @@ CO_Tree::erase(const iterator itr) {
 }
 
 inline void
-CO_Tree::m_swap(CO_Tree& x) {
+CO_Tree::m_swap(CO_Tree& x) noexcept {
   using std::swap;
   swap(max_depth, x.max_depth);
   swap(indexes, x.indexes);
@@ -427,7 +427,7 @@ CO_Tree::const_iterator::const_iterator(const iterator& itr) {
 }
 
 inline void
-CO_Tree::const_iterator::m_swap(const_iterator& itr) {
+CO_Tree::const_iterator::m_swap(const_iterator& itr) noexcept {
   using std::swap;
   swap(current_data, itr.current_data);
   swap(current_index, itr.current_index);
@@ -592,7 +592,7 @@ CO_Tree::iterator::iterator(const iterator& itr) {
 }
 
 inline void
-CO_Tree::iterator::m_swap(iterator& itr) {
+CO_Tree::iterator::m_swap(iterator& itr) noexcept {
   using std::swap;
   swap(current_data, itr.current_data);
   swap(current_index, itr.current_index);
@@ -926,19 +926,19 @@ CO_Tree::tree_iterator::depth() const {
 
 /*! @satisfies PPL-SPEC-000605 */
 inline void
-swap(CO_Tree& x, CO_Tree& y) {
+swap(CO_Tree& x, CO_Tree& y) noexcept {
   x.m_swap(y);
 }
 
 /*! @satisfies PPL-SPEC-000606 */
 inline void
-swap(CO_Tree::const_iterator& x, CO_Tree::const_iterator& y) {
+swap(CO_Tree::const_iterator& x, CO_Tree::const_iterator& y) noexcept {
   x.m_swap(y);
 }
 
 /*! @satisfies PPL-SPEC-000606 */
 inline void
-swap(CO_Tree::iterator& x, CO_Tree::iterator& y) {
+swap(CO_Tree::iterator& x, CO_Tree::iterator& y) noexcept {
   x.m_swap(y);
 }
 

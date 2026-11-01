@@ -424,7 +424,7 @@ public:
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000157 */
-  void m_swap(Congruence_System& y);
+  void m_swap(Congruence_System& y) noexcept;
 
   /*! \brief
     Adds \p dims rows and \p dims space dimensions to the matrix,
@@ -607,7 +607,7 @@ operator<<(std::ostream& s, const Congruence_System& cgs);
   @satisfies PPL-SPEC-000157
 */
 void
-swap(Congruence_System& x, Congruence_System& y);
+swap(Congruence_System& x, Congruence_System& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 

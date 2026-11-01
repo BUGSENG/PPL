@@ -146,7 +146,7 @@ public:
     This method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000285 */
-  void m_swap(Sparse_Row& x);
+  void m_swap(Sparse_Row& x) noexcept;
 
   //! Returns the size of the row.
   /*!
@@ -899,7 +899,7 @@ namespace Parma_Polyhedra_Library {
 /*! \relatesalso Sparse_Row */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
-          Parma_Polyhedra_Library::Sparse_Row& y);
+          Parma_Polyhedra_Library::Sparse_Row& y) noexcept;
 
 /*! @satisfies PPL-SPEC-000285 */
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,

@@ -85,14 +85,14 @@ Variable::Compare::operator()(const Variable x, const Variable y) const {
 }
 
 inline void
-Variable::m_swap(Variable& v) {
+Variable::m_swap(Variable& v) noexcept {
   using std::swap;
   swap(varid, v.varid);
 }
 
 /*! @satisfies PPL-SPEC-000015 */
 inline void
-swap(Variable& x, Variable& y) {
+swap(Variable& x, Variable& y) noexcept {
   x.m_swap(y);
 }
 

@@ -76,7 +76,7 @@ Bit_Matrix::remove_trailing_columns(const dimension_type n) {
 }
 
 inline void
-Bit_Matrix::m_swap(Bit_Matrix& y) {
+Bit_Matrix::m_swap(Bit_Matrix& y) noexcept {
   std::swap(row_size, y.row_size);
   std::swap(rows, y.rows);
 }
@@ -139,7 +139,7 @@ operator!=(const Bit_Matrix& x, const Bit_Matrix& y) {
 
 /*! \relates Bit_Matrix */
 inline void
-swap(Bit_Matrix& x, Bit_Matrix& y) {
+swap(Bit_Matrix& x, Bit_Matrix& y) noexcept {
   x.m_swap(y);
 }
 

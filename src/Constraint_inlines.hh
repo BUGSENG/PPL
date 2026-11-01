@@ -592,7 +592,7 @@ Constraint::epsilon_leq_one() {
 }
 
 inline void
-Constraint::m_swap(Constraint& y) {
+Constraint::m_swap(Constraint& y) noexcept {
   using std::swap;
   swap(expr, y.expr);
   swap(kind_, y.kind_);
@@ -613,7 +613,7 @@ Constraint::set_epsilon_coefficient(Coefficient_traits::const_reference n) {
 
 /*! \relates Constraint */
 inline void
-swap(Constraint& x, Constraint& y) {
+swap(Constraint& x, Constraint& y) noexcept {
   x.m_swap(y);
 }
 

@@ -246,7 +246,7 @@ Congruence_System::empty() const {
 }
 
 inline void
-Congruence_System::m_swap(Congruence_System& y) {
+Congruence_System::m_swap(Congruence_System& y) noexcept {
   using std::swap;
   swap(rows, y.rows);
   swap(space_dimension_, y.space_dimension_);
@@ -267,7 +267,7 @@ Congruence_System::total_memory_in_bytes() const {
 
 /*! \relates Congruence_System */
 inline void
-swap(Congruence_System& x, Congruence_System& y) {
+swap(Congruence_System& x, Congruence_System& y) noexcept {
   x.m_swap(y);
 }
 

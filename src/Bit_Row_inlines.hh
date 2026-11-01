@@ -106,7 +106,7 @@ Bit_Row::empty() const {
 }
 
 inline void
-Bit_Row::m_swap(Bit_Row& y) {
+Bit_Row::m_swap(Bit_Row& y) noexcept {
   mpz_swap(vec, y.vec);
 }
 
@@ -224,7 +224,7 @@ last_one(const unsigned long long ull) {
 
 /*! \relatesalso Bit_Row */
 inline void
-swap(Bit_Row& x, Bit_Row& y) {
+swap(Bit_Row& x, Bit_Row& y) noexcept {
   x.m_swap(y);
 }
 
