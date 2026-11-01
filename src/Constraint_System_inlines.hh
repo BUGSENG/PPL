@@ -176,14 +176,14 @@ Constraint_System_const_iterator(const Linear_System<Constraint>::const_iterator
   : i(iter), csp(&cs.sys) {
 }
 
-inline Constraint_System_const_iterator
+inline Constraint_System::const_iterator
 Constraint_System::begin() const {
   const_iterator i(sys.begin(), *this);
   i.skip_forward();
   return i;
 }
 
-inline Constraint_System_const_iterator
+inline Constraint_System::const_iterator
 Constraint_System::end() const {
   const Constraint_System_const_iterator i(sys.end(), *this);
   return i;

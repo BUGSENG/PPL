@@ -2109,8 +2109,8 @@ private:
   //! Marks \p *this as possibly not strongly closed.
   void reset_strongly_closed();
 
-  N& matrix_at(dimension_type i, dimension_type j);
-  const N& matrix_at(dimension_type i, dimension_type j) const;
+  coefficient_type& matrix_at(dimension_type i, dimension_type j);
+  const coefficient_type& matrix_at(dimension_type i, dimension_type j) const;
 
   /*! \brief
     Returns an upper bound for \p lf according to the constraints

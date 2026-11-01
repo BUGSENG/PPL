@@ -513,7 +513,7 @@ CO_Tree::const_iterator::operator--(int) {
   return itr;
 }
 
-inline Coefficient_traits::const_reference
+inline CO_Tree::data_type_const_reference
 CO_Tree::const_iterator::operator*() const {
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
@@ -700,7 +700,7 @@ CO_Tree::iterator::operator*() {
   return *current_data;
 }
 
-inline Coefficient_traits::const_reference
+inline CO_Tree::data_type_const_reference
 CO_Tree::iterator::operator*() const {
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
