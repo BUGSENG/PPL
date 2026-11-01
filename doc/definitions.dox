@@ -723,8 +723,8 @@ the generators (or parametric) representation.
 
 \subsection Constraints_Representation Constraints Representation
 
-In the sequel, we will simply write ``equality'' and ``inequality''
-to mean ``linear equality'' and ``linear inequality'', respectively;
+In the sequel, we will simply write "equality" and "inequality"
+to mean "linear equality" and "linear inequality", respectively;
 also, we will refer to either an equality or an inequality
 as a <EM>constraint</EM>.
 
@@ -911,7 +911,7 @@ than one that is not necessarily closed.
 Moreover, operators restricted to work on closed polyhedra only
 can be implemented more efficiently.
 For this reason the library provides two alternative
-``topological kinds'' for a polyhedron, <EM>NNC</EM> and <EM>C</EM>.
+"topological kinds" for a polyhedron, <EM>NNC</EM> and <EM>C</EM>.
 We shall abuse terminology by referring to the topological kind of
 a polyhedron as its <EM>topology</EM>.
 
@@ -992,7 +992,7 @@ if the maximum number of affinely independent points in \f$\cP\f$ is
 We remark that the above definition only applies to polyhedra
 that are not empty, so that \f$0 \leq \pdim(\cP) \leq n\f$.
 By convention, the affine dimension of an empty polyhedron is 0
-(even though the ``natural'' generalization of the definition above
+(even though the "natural" generalization of the definition above
 would imply that the affine dimension of an empty polyhedron is \f$-1\f$).
 
 \note
@@ -1337,7 +1337,7 @@ can be specified by means of a shorthand notation:
  - the vector \f$\vect{x}' = (x'_0, \ldots, x'_{n-1})^\transpose\f$
    of <EM>primed</EM> variables is used to represent the
    space dimensions of the range of \f$\phi\f$;
- - any primed variable that ``does not occur'' in the shorthand
+ - any primed variable that "does not occur" in the shorthand
    specification is meant to be <EM>unaffected</EM> by the relation;
    namely, for each index \f$i \in \{0, \ldots, n-1\}\f$,
    if in the syntactic specification of the relation
@@ -1772,7 +1772,7 @@ in a finite number of steps.
 \anchor limited_extrapolation
 In particular, for each of the two widenings there is a corresponding
 <EM>limited</EM> extrapolation operator, which can be used to implement
-the <EM>widening ``up to''</EM> technique as described in
+the <EM>widening "up to"</EM> technique as described in
 \ref HPR97 "[HPR97]".
 Each limited extrapolation operator takes a constraint system as an
 additional parameter and uses it to improve the approximation yielded
@@ -1857,8 +1857,8 @@ as defined in \ref BCCetal02 "[BCCetal02]" with
 
 The PPL provides support for computations on numerical domains that,
 in selected contexts, can achieve a better precision/efficiency ratio
-with respect to the corresponding computations on a ``fully
-relational'' domain of convex polyhedra.  This is achieved by
+with respect to the corresponding computations on a "fully
+relational" domain of convex polyhedra.  This is achieved by
 restricting the syntactic form of the constraints that can be used to
 describe the domain elements.
 
@@ -1893,7 +1893,7 @@ either \f$\cP\f$ can be expressed as the intersection of a finite number
 of octagonal constraints or \f$n = 0\f$ and \f$\cP = \emptyset\f$.
 
 Note that, since any bounded difference is also an octagonal constraint,
-any BDS is also an OS. The name ``octagonal'' comes from the fact that,
+any BDS is also an OS. The name "octagonal" comes from the fact that,
 in a vector space of dimension 2, a bounded OS can have eight sides
 at most.
 
@@ -2603,7 +2603,7 @@ in a finite number of steps.
 In particular, for each grid widening that is provided,
 there is a corresponding
 <EM>limited</EM> extrapolation operator, which can be used to implement
-the <EM>widening ``up to''</EM> technique as described in
+the <EM>widening "up to"</EM> technique as described in
 \ref HPR97 "[HPR97]".
 Each limited extrapolation operator takes a congruence system as an
 additional parameter and uses it to improve the approximation yielded
@@ -2627,16 +2627,16 @@ of this construction described in Section \ref pointset_powerset).
 \subsection The_Powerset_Domain The Powerset Domain
 
 The domain is built from a pre-existing base-level domain
-\f$D\f$ which must include an entailment relation `\f$\mathord{\entails}\f$',
-meet operation `\f$\mathord{\meet}\f$', a top element `\f$\true\f$' and
-bottom element `\f$\false\f$'.
+\f$D\f$ which must include an entailment relation "\f$\mathord{\entails}\f$",
+meet operation "\f$\mathord{\meet}\f$", a top element "\f$\true\f$" and
+bottom element "\f$\false\f$".
 
 A set \f$\cS \in \wp(D)\f$ is called <EM>non-redundant</EM>
-with respect to `\f$\mathord{\entails}\f$' if and only if
+with respect to "\f$\mathord{\entails}\f$" if and only if
 \f$\false \notin \cS\f$
 and \f$\forall d_1, d_2 \in \cS \itc d_1 \entails d_2 \implies d_1 = d_2\f$.
 The set of finite non-redundant subsets of \f$D\f$
-(with respect to `\f$\mathord{\entails}\f$')
+(with respect to "\f$\mathord{\entails}\f$")
 is denoted by \f$\wpfn{D}{\entails}\f$.
 The function
 \f$\fund{\nonredmap}{\wpf(D)}{\wpfn{D}{\entails}}\f$,
@@ -2668,7 +2668,7 @@ set of the maximal elements of \f$\cS\f$.
 The <EM>finite powerset domain</EM> over a domain \f$D\f$ is the set
 of all finite non-redundant sets of \f$D\f$ and denoted by \f$D_{\smallP}\f$.
 The domain includes an approximation ordering
-`\f$\mathord{\entailsP}\f$' defined so that,
+"\f$\mathord{\entailsP}\f$" defined so that,
 for any \f$\cS_1\f$ and \f$\cS_2 \in D_{\smallP}\f$,
 \f$\cS_1 \entailsP \cS_2\f$ if and only if
 \f[
@@ -3051,8 +3051,8 @@ templates \p D1 and \p D2:
 
 \subsection On_Object_Orientation_and_Polymorphism_A_Disclaimer On Object-Orientation and Polymorphism: A Disclaimer
 
-The PPL library is mainly a collection of so-called ``concrete data
-types'': while providing the user with a clean and friendly interface,
+The PPL library is mainly a collection of so-called "concrete data
+types": while providing the user with a clean and friendly interface,
 these types are not meant to --- i.e., they should not --- be used
 polymorphically (since, e.g., most of the destructors are not declared
 <CODE>virtual</CODE>). In practice, this restriction means that the
@@ -3065,7 +3065,7 @@ of inheritance; even when there is the need to override a
 \subsection On_Const_Correctness_A_Warning_about_the_Use_of_References_and_Iterators On Const-Correctness: A Warning about the Use of References and Iterators
 
 Most operators of the library depend on one or more parameters
-that are declared ``const'', meaning that they will not be changed
+that are declared "const", meaning that they will not be changed
 by the application of the considered operator.
 Due to the adoption of lazy computation techniques, in many cases
 such a const-correctness guarantee only holds at the semantic level,
@@ -3082,16 +3082,16 @@ or an indirect one, such as an iterator) will no longer be valid.
 For this reason, code fragments such as the following should be
 avoided, as they may result in undefined behavior:
 \code
-// Find a reference to the first point of the non-empty polyhedron `ph'.
+// Find a reference to the first point of the non-empty polyhedron "ph".
 const Generator_System& gs = ph.generators();
 Generator_System::const_iterator i = gs.begin();
 for (Generator_System::const_iterator gs_end = gs.end(); i != gs_end; ++i)
   if (i->is_point())
     break;
 const Generator& p = *i;
-// Get the constraints of `ph'.
+// Get the constraints of "ph".
 const Constraint_System& cs = ph.constraints();
-// Both the const iterator `i' and the reference `p'
+// Both the const iterator "i" and the reference "p"
 // are no longer valid at this point.
 cout << p.divisor() << endl;  // Undefined behavior!
 ++i;                          // Undefined behavior!

@@ -156,6 +156,7 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ../../ppl_interface_generator_common_procedure_generators.m4 \
 ../ppl_interface_generator_java_procedure_generators.m4
 
+if BUILD_JAVA_INTERFACE
 BUILT_SOURCES = \
 java_classes.stamp
 
@@ -164,6 +165,7 @@ java_classes.stamp: $(all_java_sources)
 		$(AM_JAVACFLAGS) $(JAVACFLAGS) \
 		$(all_java_sources)
 	echo timestamp >$@
+endif BUILD_JAVA_INTERFACE
 
 source_generation.stamp: $(interface_generator_dependencies)
 	$(M4) --prefix-builtin -I../.. \

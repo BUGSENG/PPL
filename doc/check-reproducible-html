@@ -30,12 +30,14 @@ for variant in first second; do
   printf '/** @mainpage Reproducible documentation */\n' > "$source_root/doc/definitions.dox"
   printf '/** @page AGPL License */\n' > "$source_root/doc/agpl.dox"
   printf '/** @page GFDL License */\n' > "$source_root/doc/fdl.dox"
+  printf '/** @requirement PPL-SPEC-900001 A reproducible specification. */\n' \
+    > "$build_root/doc/requirements.dox"
   cat > "$build_root/src/ppl.hh" <<'EOF'
 /** @file ppl.hh A header. */
 /** A class. */
 class Example {
 public:
-  /** A value. */
+  /** A value. @satisfies PPL-SPEC-900001 */
   int value;
   /** Destructor. */
   ~Example();
@@ -44,7 +46,13 @@ EOF
   (
     cd "$build_root/doc"
     "$MAKE" -f "$abs_builddir/Makefile" abs_top_srcdir="$source_root" \
-      abs_top_builddir="$build_root" doxygen-source doxygen-build
+      abs_top_builddir="$build_root" doxygen-source doxygen-build &
+    alias_first=$!
+    "$MAKE" -f "$abs_builddir/Makefile" abs_top_srcdir="$source_root" \
+      abs_top_builddir="$build_root" doxygen-source doxygen-build &
+    alias_second=$!
+    wait "$alias_first"
+    wait "$alias_second"
     cp "$abs_builddir/user.doxyconf-html" Doxyfile
     # Diagrams are irrelevant to the input-path regression; preserve all
     # configured INPUT paths, page generation and directory navigation.

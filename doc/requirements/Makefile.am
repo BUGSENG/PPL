@@ -265,12 +265,13 @@ strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \
 doxygen_test_filter.py repair_doxygen_requirements_html.py \
-test_requirement_links.py test_doxygen_test_filter.py
+test_requirement_links.py test_doxygen_test_filter.py test_doxygen_requirements.py
 
 if HAVE_PYTHON3
 check-local:
 	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_requirement_links.py"
 	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_test_filter.py"
+	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_requirements.py" "$(PERL)"
 endif HAVE_PYTHON3
 
 if HAVE_STRICTDOC

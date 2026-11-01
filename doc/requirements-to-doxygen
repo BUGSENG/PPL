@@ -1,0 +1,51 @@
+#!/usr/bin/env perl
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+#
+# This file is part of the Parma Polyhedra Library (PPL).
+#
+# The PPL is free software; you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation; version 3 of the License only.
+#
+# The PPL is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+# License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+use strict;
+use warnings;
+use open ':std', ':encoding(UTF-8)';
+
+# Index specification identities and titles from the authoritative StrictDoc
+# sources. Full statements remain in the requirements documentation.
+my %titles;
+for my $path (@ARGV) {
+    open my $file, '<', $path or die "$path: $!\n";
+    local $/;
+    my $text = <$file>;
+    $text =~ s/\r\n/\n/g;
+    while ($text =~ /^\[SW_SPEC\]\s*\n(.*?)(?=^\[SW_SPEC\]|\z)/msg) {
+        my $record = $1;
+        my ($uid) = $record =~ /^UID:[ \t]*(PPL-SPEC-\d+)[ \t]*$/m;
+        my ($title) = $record =~ /^TITLE:[ \t]*(\S[^\n]*)$/m;
+        defined($uid) && defined($title)
+            or die "$path: specification requires a UID and title\n";
+        !exists($titles{$uid}) or die "$path: duplicate specification $uid\n";
+        $title =~ s/\s+$//;
+        $title =~ s/&/&amp;/g;
+        $title =~ s/</&lt;/g;
+        $title =~ s/>/&gt;/g;
+        $title =~ s/\*/&#42;/g;
+        $title =~ s/\\/&#92;/g;
+        $title =~ s/\@/&#64;/g;
+        $titles{$uid} = $title;
+    }
+}
+keys(%titles) or die "no specifications found\n";
+print "// Generated from StrictDoc specification identities and titles.\n";
+for my $uid (sort keys %titles) {
+    print "/*! \\requirement $uid $titles{$uid}\n*/\n";
+}

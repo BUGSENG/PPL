@@ -633,6 +633,10 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 
+clean-local:
+	rm -f *-installed$(EXEEXT)
+	rm -rf *-installed$(EXEEXT).dSYM
+
 TESTS += constraintcrop1
 check_PROGRAMS += constraintcrop1
 constraintcrop1_SOURCES = constraintcrop1.cc
