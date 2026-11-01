@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <string>
 #include <deque>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -605,14 +606,15 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
     return 0;
   }
 
+  if (representation() == SPARSE) {
+    return gauss_sparse(n_lines_or_equalities);
+  }
+
   dimension_type rank = 0;
   // Will keep track of the variations on the system of equalities.
   bool changed = false;
   const dimension_type num_cols
     = is_necessarily_closed() ? (space_dimension() + 1) : (space_dimension() + 2);
-  // TODO: Consider exploiting the row (possible) sparseness of rows in the
-  // following loop, if needed. It would probably make it more cache-efficient
-  // for dense rows, too.
   for (dimension_type j = num_cols; j-- > 0; ) {
     for (dimension_type i = rank; i < n_lines_or_equalities; ++i) {
       // Search for the first row having a non-zero coefficient
@@ -650,6 +652,57 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
     sorted = false;
   }
 
+  PPL_ASSERT(OK());
+  return rank;
+}
+
+/*! \brief Uses sparse row tails to skip zero pivot columns.
+    @satisfies PPL-SPEC-001649
+*/
+template <typename Row>
+dimension_type
+Linear_System<Row>::gauss_sparse(const dimension_type n_lines_or_equalities) {
+  PPL_ASSERT(representation() == SPARSE);
+  PPL_ASSERT(n_lines_or_equalities > 0);
+  dimension_type rank = 0;
+  bool changed = false;
+  dimension_type end_column = is_necessarily_closed()
+    ? space_dimension() + 1 : space_dimension() + 2;
+  while ((rank < n_lines_or_equalities) && (end_column != 0)) {
+    dimension_type pivot = n_lines_or_equalities;
+    dimension_type column = 0;
+    for (dimension_type i = rank; i < n_lines_or_equalities; ++i) {
+      const dimension_type last = rows[i].expr.last_nonzero();
+      if ((last > column)
+          || (std::is_same_v<Row, Constraint>
+              && (pivot == n_lines_or_equalities)
+              && (rows[i].expr.get(dimension_type{0}) != 0))) {
+        column = last;
+        pivot = i;
+        if (column + 1 == end_column) {
+          break;
+        }
+      }
+    }
+    if (pivot == n_lines_or_equalities) {
+      break;
+    }
+    if (pivot > rank) {
+      swap(rows[pivot], rows[rank]);
+      changed = true;
+    }
+    for (dimension_type k = pivot + 1; k < n_lines_or_equalities; ++k) {
+      if (rows[k].expr.get(column) != 0) {
+        rows[k].linear_combine(rows[rank], column);
+        changed = true;
+      }
+    }
+    ++rank;
+    end_column = column;
+  }
+  if (changed) {
+    sorted = false;
+  }
   PPL_ASSERT(OK());
   return rank;
 }
