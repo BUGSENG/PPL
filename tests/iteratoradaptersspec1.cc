@@ -301,6 +301,12 @@ struct Node : Impl::Doubly_Linked_Object {
 
 using Linked = Impl::EList_Iterator<Node>;
 using Const_Linked = Impl::EList_Iterator<const Node>;
+static_assert(std::is_constructible_v<Const_Linked,
+                                    const Impl::Doubly_Linked_Object*>);
+static_assert(!std::is_constructible_v<Linked,
+                                     const Impl::Doubly_Linked_Object*>);
+static_assert(sizeof(Linked) == sizeof(Const_Linked));
+
 static_assert(std::is_same<decltype(*std::declval<Linked&>()), Node&>::value);
 static_assert(
   std::is_same<decltype(*std::declval<Const_Linked&>()), const Node&>::value);
