@@ -86,9 +86,9 @@ PPL::Polyhedron
   // to obtain the corresponding polyhedral double description.
   if (!y.is_necessarily_closed()) {
     // Force strong minimization of constraints.
-    y.strongly_minimize_constraints();
+    (void) y.strongly_minimize_constraints();
     // Recompute generators (without compromising constraint minimization).
-    y.update_generators();
+    (void) y.update_generators();
   }
 
   // Obtain a sorted copy of `y.sat_g'.
@@ -511,7 +511,7 @@ PPL::Polyhedron
   Polyhedron result = H79;
   result.add_recycled_constraints(new_cs);
   // Force minimization.
-  result.minimize();
+  (void) result.minimize();
 
   // Check for stabilization with respect to `y_cert' and improvement
   // over `H79'.
@@ -582,7 +582,7 @@ PPL::Polyhedron::BHRZ03_evolving_points(const Polyhedron& y,
   result.add_recycled_generators(candidate_rays);
   result.intersection_assign(H79);
   // Force minimization.
-  result.minimize();
+  (void) result.minimize();
 
   // Check for stabilization with respect to `y_cert' and improvement
   // over `H79'.
@@ -725,7 +725,7 @@ PPL::Polyhedron::BHRZ03_evolving_rays(const Polyhedron& y,
   result.add_recycled_generators(candidate_rays);
   result.intersection_assign(H79);
   // Force minimization.
-  result.minimize();
+  (void) result.minimize();
 
   // Check for stabilization with respect to `y' and improvement over `H79'.
   if (y_cert.is_stabilizing(result) && !result.contains(H79)) {
@@ -767,7 +767,7 @@ PPL::Polyhedron::BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp) {
     return;
   }
   // `x.con_sys' and `x.gen_sys' should be in minimal form.
-  x.minimize();
+  (void) x.minimize();
 
   // Compute certificate info for polyhedron `y'.
   const BHRZ03_Certificate y_cert(y);
@@ -805,7 +805,7 @@ PPL::Polyhedron::BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp) {
   Polyhedron H79(topol, x.space_dim, UNIVERSE);
   H79.add_recycled_constraints(H79_cs);
   // Force minimization.
-  H79.minimize();
+  (void) H79.minimize();
 
   // NOTE: none of the following widening heuristics is intrusive:
   // they will modify `x' only when returning successfully.

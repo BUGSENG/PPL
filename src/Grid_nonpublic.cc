@@ -588,7 +588,7 @@ PPL::Grid::minimize() const {
         bool empty = simplify(gr.con_sys, gr.dim_kinds);
         PPL_ASSERT(!empty);
 #else
-        simplify(gr.con_sys, gr.dim_kinds);
+        (void) simplify(gr.con_sys, gr.dim_kinds);
 #endif
         gr.set_congruences_minimized();
         if (!generators_are_minimized()) {

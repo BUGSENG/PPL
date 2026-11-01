@@ -825,7 +825,7 @@ struct cmp_function_struct {
 template <typename Policy, typename Type>
 inline Result
 assign_nan(Type& to, Result r) {
-  assign_special<Policy>(to, VC_NAN, ROUND_IGNORE);
+  (void) assign_special<Policy>(to, VC_NAN, ROUND_IGNORE);
   return r;
 }
 

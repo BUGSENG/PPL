@@ -124,7 +124,7 @@ struct Rounding_Guard {
   int saved = std::fegetround();
   ~Rounding_Guard() {
     if (saved != -1) {
-      static_cast<void>(std::fesetround(saved));
+      (void) std::fesetround(saved);
     }
   }
 };

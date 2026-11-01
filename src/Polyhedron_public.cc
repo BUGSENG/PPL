@@ -82,7 +82,7 @@ PPL::Polyhedron::constraints() const {
       // The 0-dim unsatisfiable constraint is extended to
       // the appropriate dimension and then stored in `con_sys'.
       Constraint_System unsat_cs = Constraint_System::zero_dim_empty();
-      unsat_cs.adjust_topology_and_space_dimension(topology(), space_dim);
+      (void) unsat_cs.adjust_topology_and_space_dimension(topology(), space_dim);
       swap(const_cast<Constraint_System&>(con_sys), unsat_cs);
     }
     else {
@@ -124,10 +124,10 @@ PPL::Polyhedron::minimized_constraints() const {
   // `minimize()' or `strongly_minimize_constraints()'
   // will process any pending constraints or generators.
   if (is_necessarily_closed()) {
-    minimize();
+    (void) minimize();
   }
   else {
-    strongly_minimize_constraints();
+    (void) strongly_minimize_constraints();
   }
   return constraints();
 }
@@ -140,7 +140,7 @@ PPL::Polyhedron::generators() const {
     // even though it is an empty generator system.
     if (gen_sys.space_dimension() != space_dim) {
       Generator_System gs;
-      gs.adjust_topology_and_space_dimension(topology(), space_dim);
+      (void) gs.adjust_topology_and_space_dimension(topology(), space_dim);
       swap(const_cast<Generator_System&>(gen_sys), gs);
     }
     return gen_sys;
@@ -162,7 +162,7 @@ PPL::Polyhedron::generators() const {
     // even though it is an empty generator system.
     if (gen_sys.space_dimension() != space_dim) {
       Generator_System gs;
-      gs.adjust_topology_and_space_dimension(topology(), space_dim);
+      (void) gs.adjust_topology_and_space_dimension(topology(), space_dim);
       swap(const_cast<Generator_System&>(gen_sys), gs);
     }
     return gen_sys;
@@ -191,10 +191,10 @@ PPL::Polyhedron::minimized_generators() const {
   // `minimize()' or `strongly_minimize_generators()'
   // will process any pending constraints or generators.
   if (is_necessarily_closed()) {
-    minimize();
+    (void) minimize();
   }
   else {
-    strongly_minimize_generators();
+    (void) strongly_minimize_generators();
   }
   // Note: calling generators() on a strongly minimized NNC generator
   // system will also ensure sortedness, which is required to correctly
@@ -492,7 +492,7 @@ PPL::Polyhedron::is_universe() const {
     process_pending_generators();
   }
   else if (!constraints_are_minimized()) {
-    minimize();
+    (void) minimize();
   }
   if (is_necessarily_closed()) {
     return (con_sys.num_rows() == 1)
@@ -595,7 +595,7 @@ PPL::Polyhedron::is_topologically_closed() const {
 
   // A polyhedron is closed if, after strong minimization
   // of its constraint system, it has no strict inequalities.
-  strongly_minimize_constraints();
+  (void) strongly_minimize_constraints();
   return marked_empty() || !con_sys.has_strict_inequalities();
 }
 
@@ -712,13 +712,13 @@ PPL::Polyhedron::contains_integer_point() const {
           Linear_Expression le(c.expression());
           le -= inhomogeneous;
           // Tighten the inhomogeneous term.
-          assign_r(rational_inhomogeneous.get_num(),
+          (void) assign_r(rational_inhomogeneous.get_num(),
                    inhomogeneous, ROUND_NOT_NEEDED);
-          assign_r(rational_inhomogeneous.get_den(),
+          (void) assign_r(rational_inhomogeneous.get_den(),
                    homogeneous_gcd, ROUND_NOT_NEEDED);
           // Note: canonicalization is not needed (as gcd == 1).
           PPL_ASSERT(is_canonical(rational_inhomogeneous));
-          assign_r(tightened_inhomogeneous,
+          (void) assign_r(tightened_inhomogeneous,
                    rational_inhomogeneous, ROUND_DOWN);
           tightened_inhomogeneous *= homogeneous_gcd;
           le += tightened_inhomogeneous;
@@ -1019,7 +1019,7 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
       gs_without_pending.unset_pending_rows();
       Generator_System copy_of_gen_sys = gs_without_pending;
       Bit_Matrix new_sat_c;
-      minimize(false, copy_of_gen_sys, new_con_sys, new_sat_c);
+      (void) minimize(false, copy_of_gen_sys, new_con_sys, new_sat_c);
       const dimension_type copy_num_lines = copy_of_gen_sys.num_lines();
       if (generators_are_minimized()
           && ((gs_without_pending.num_rows() != copy_of_gen_sys.num_rows())
@@ -1392,7 +1392,7 @@ PPL::Polyhedron::add_generator(const Generator& g) {
       gen_sys.insert(g);
       // Since `gen_sys' was empty, after inserting `g' we have to resize
       // the system of generators to have the right dimension.
-      gen_sys.adjust_topology_and_space_dimension(topology(), space_dim);
+      (void) gen_sys.adjust_topology_and_space_dimension(topology(), space_dim);
       if (!is_necessarily_closed()) {
         // In the NNC topology, each point has to be matched by
         // a corresponding closure point:
@@ -1416,7 +1416,7 @@ PPL::Polyhedron::add_generator(const Generator& g) {
       gen_sys.insert(Generator::point(nc_expr, g.divisor()));
       // Since `gen_sys' was empty, after inserting `g' we have to resize
       // the system of generators to have the right dimension.
-      gen_sys.adjust_topology_and_space_dimension(topology(), space_dim);
+      (void) gen_sys.adjust_topology_and_space_dimension(topology(), space_dim);
     }
     // No longer empty, generators up-to-date and minimized.
     clear_empty();
@@ -1561,7 +1561,7 @@ PPL::Polyhedron::add_recycled_constraints(Constraint_System& cs) {
 
   // Adjust `cs' to the right topology and space dimension.
   // NOTE: we already checked for topology compatibility.
-  cs.adjust_topology_and_space_dimension(topology(), space_dim);
+  (void) cs.adjust_topology_and_space_dimension(topology(), space_dim);
 
   const bool adding_pending = can_have_something_pending();
 
@@ -1644,7 +1644,7 @@ PPL::Polyhedron::add_recycled_generators(Generator_System& gs) {
 
   // Adjust `gs' to the right topology and dimensions.
   // NOTE: we already checked for topology compatibility.
-  gs.adjust_topology_and_space_dimension(topology(), space_dim);
+  (void) gs.adjust_topology_and_space_dimension(topology(), space_dim);
   // For NNC polyhedra, each point must be matched by
   // the corresponding closure point.
   if (!is_necessarily_closed()) {
@@ -2709,7 +2709,7 @@ PPL::Polyhedron::poly_difference_assign(const Polyhedron& y) {
   if (!y.minimize()) {
     return;
   }
-  x.minimize();
+  (void) x.minimize();
 
   Polyhedron new_polyhedron(topology(), x.space_dim, EMPTY);
 
@@ -2829,10 +2829,10 @@ affine_image(const Variable var,
     // The transformation is not invertible.
     // We need an up-to-date system of generators.
     if (has_something_pending()) {
-      remove_pending_to_obtain_generators();
+      (void) remove_pending_to_obtain_generators();
     }
     else if (!generators_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
     if (!marked_empty()) {
       // Generator_System::affine_image() requires the third argument
@@ -2924,7 +2924,7 @@ affine_preimage(const Variable var,
       remove_pending_to_obtain_constraints();
     }
     else if (!constraints_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
     // Constraint_System::affine_preimage() requires the third argument
     // to be a positive Coefficient.
@@ -3183,7 +3183,7 @@ generalized_affine_image(const Variable var,
       // While adding the ray, we minimize the generators
       // in order to avoid adding too many redundant generators later.
       add_generator(ray((relsym == GREATER_THAN) ? var : -var));
-      minimize();
+      (void) minimize();
 
       // We split each point of the generator system into two generators:
       // a closure point, having the same coordinates of the given point,
@@ -3823,8 +3823,8 @@ PPL::Polyhedron::frequency(const Linear_Expression& expr,
       PPL_ASSERT(gen_sys_i.is_point() || gen_sys_i.is_closure_point());
       // Notice that we are ignoring the constant term in `expr' here.
       // We will add it to the value if there is a constant value.
-      assign_r(candidate.get_num(), sp, ROUND_NOT_NEEDED);
-      assign_r(candidate.get_den(), gen_sys_i.expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
+      (void) assign_r(candidate.get_num(), sp, ROUND_NOT_NEEDED);
+      (void) assign_r(candidate.get_den(), gen_sys_i.expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
       candidate.canonicalize();
       if (first_candidate) {
         // We have a (new) candidate value.
@@ -3839,7 +3839,7 @@ PPL::Polyhedron::frequency(const Linear_Expression& expr,
 
   // Add in the constant term in `expr'.
   PPL_DIRTY_TEMP(mpz_class, n);
-  assign_r(n, expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
+  (void) assign_r(n, expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
   value += n;
   val_n = value.get_num();
   val_d = value.get_den();

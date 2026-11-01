@@ -441,8 +441,8 @@ inline typename Enable_If<Is_Singleton<From>::value
                           || Is_Interval<From>::value, I_Result>::type
 Interval<To_Boundary, To_Info>::intersect_assign(const From& x) {
   PPL_ASSERT(f_OK(x));
-  max_assign(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x));
-  min_assign(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x));
+  (void) max_assign(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x));
+  (void) min_assign(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x));
   PPL_ASSERT(OK());
   return is_empty() ? I_EMPTY : I_NOT_EMPTY;
 }
@@ -571,7 +571,7 @@ Interval<To_Boundary, To_Info>
           != static_cast<const void*>(std::addressof(source_info))) {
         info().clear_boundary_properties(UPPER);
       }
-      Boundary_NS::assign(UPPER, upper(), info(),
+      (void) Boundary_NS::assign(UPPER, upper(), info(),
                           UPPER, f_upper(x), source_info, true);
       return I_ANY;
     }
@@ -581,7 +581,7 @@ Interval<To_Boundary, To_Info>
         return combine(V_EQ, V_EQ);
       }
       info().clear_boundary_properties(UPPER);
-      Boundary_NS::assign(UPPER, upper(), info(),
+      (void) Boundary_NS::assign(UPPER, upper(), info(),
                           UPPER, f_upper(x), f_info(x));
       return I_ANY;
     }
@@ -595,7 +595,7 @@ Interval<To_Boundary, To_Info>
           != static_cast<const void*>(std::addressof(source_info))) {
         info().clear_boundary_properties(LOWER);
       }
-      Boundary_NS::assign(LOWER, lower(), info(),
+      (void) Boundary_NS::assign(LOWER, lower(), info(),
                           LOWER, f_lower(x), source_info, true);
       return I_ANY;
     }
@@ -605,7 +605,7 @@ Interval<To_Boundary, To_Info>
         return combine(V_EQ, V_EQ);
       }
       info().clear_boundary_properties(LOWER);
-      Boundary_NS::assign(LOWER, lower(), info(),
+      (void) Boundary_NS::assign(LOWER, lower(), info(),
                           LOWER, f_lower(x), f_info(x));
       return I_ANY;
     }

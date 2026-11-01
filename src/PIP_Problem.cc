@@ -283,7 +283,7 @@ PPL::PIP_Problem::solve() const {
 PPL::PIP_Tree
 PPL::PIP_Problem::solution() const {
   if (status == PARTIALLY_SATISFIABLE) {
-    solve();
+    (void) solve();
   }
   return current_solution;
 }
@@ -291,7 +291,7 @@ PPL::PIP_Problem::solution() const {
 PPL::PIP_Tree
 PPL::PIP_Problem::optimizing_solution() const {
   if (status == PARTIALLY_SATISFIABLE) {
-    solve();
+    (void) solve();
   }
   return current_solution;
 }
@@ -762,7 +762,7 @@ PPL::PIP_Problem::add_constraints(const Constraint_System& cs) {
 bool
 PPL::PIP_Problem::is_satisfiable() const {
   if (status == PARTIALLY_SATISFIABLE) {
-    solve();
+    (void) solve();
   }
   return status == OPTIMIZED;
 }

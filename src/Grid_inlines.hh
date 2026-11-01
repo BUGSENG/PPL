@@ -248,7 +248,7 @@ Grid::constraints() const {
   if (!marked_empty()
       && !generators_are_up_to_date()
       && !congruences_are_minimized()) {
-    minimized_congruences();
+    (void) minimized_congruences();
   }
   return Constraint_System(congruences());
 }

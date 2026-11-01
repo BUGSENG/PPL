@@ -56,7 +56,7 @@ PPL::H79_Certificate::H79_Certificate(const Polyhedron& ph)
   // system. The future, lazy implementation of the strong minimization
   // process will solve this problem.
   if (!ph.is_necessarily_closed()) {
-    ph.minimize();
+    (void) ph.minimize();
   }
 }
 
@@ -101,7 +101,7 @@ PPL::H79_Certificate::compare(const Polyhedron& ph) const {
   // system. The future, lazy implementation of the strong minimization
   // process will solve this problem.
   if (!ph.is_necessarily_closed()) {
-    ph.minimize();
+    (void) ph.minimize();
   }
 
   // If the affine dimension of `ph' is increasing, the chain is stabilizing.

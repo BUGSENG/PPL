@@ -135,7 +135,7 @@ PPL::Polyhedron::add_space_dimensions_and_project(dimension_type m) {
       gen_sys.insert(Generator::zero_dim_closure_point());
     }
     gen_sys.insert(Generator::zero_dim_point());
-    gen_sys.adjust_topology_and_space_dimension(topology(), m);
+    (void) gen_sys.adjust_topology_and_space_dimension(topology(), m);
     set_generators_minimized();
     space_dim = m;
     PPL_ASSERT_HEAVY(OK());

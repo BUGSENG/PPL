@@ -401,7 +401,7 @@ inline Linear_Expression&
 add_mul_assign(Linear_Expression& e,
                Coefficient_traits::const_reference n,
                const Variable v) {
-  e.impl->add_mul_assign(n, v);
+  (void) e.impl->add_mul_assign(n, v);
   return e;
 }
 

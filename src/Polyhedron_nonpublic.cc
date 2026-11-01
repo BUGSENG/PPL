@@ -62,7 +62,7 @@ PPL::Polyhedron::Polyhedron(const Topology topol,
   }
   else if (num_dimensions > 0) {
     con_sys.add_low_level_constraints();
-    con_sys.adjust_topology_and_space_dimension(topol, num_dimensions);
+    (void) con_sys.adjust_topology_and_space_dimension(topol, num_dimensions);
     set_constraints_minimized();
   }
   space_dim = num_dimensions;
@@ -672,8 +672,8 @@ PPL::Polyhedron::max_min(const Linear_Expression& expr,
       // Notice that we are ignoring the constant term in `expr' here.
       // We will add it to the extremum as soon as we find it.
       PPL_DIRTY_TEMP(mpq_class, candidate);
-      assign_r(candidate.get_num(), sp, ROUND_NOT_NEEDED);
-      assign_r(candidate.get_den(), gen_sys_i.expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
+      (void) assign_r(candidate.get_num(), sp, ROUND_NOT_NEEDED);
+      (void) assign_r(candidate.get_den(), gen_sys_i.expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
       candidate.canonicalize();
       const bool g_is_point = gen_sys_i.is_point();
       if (first_candidate
@@ -698,7 +698,7 @@ PPL::Polyhedron::max_min(const Linear_Expression& expr,
 
   // Add in the constant term in `expr'.
   PPL_DIRTY_TEMP(mpz_class, n);
-  assign_r(n, expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
+  (void) assign_r(n, expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
   extremum += n;
 
   // The polyhedron is bounded in the right direction and we have
@@ -815,7 +815,7 @@ PPL::Polyhedron::process_pending_generators() const {
     return;
   }
 
-  add_and_minimize(false, x.gen_sys, x.con_sys, x.sat_g);
+  (void) add_and_minimize(false, x.gen_sys, x.con_sys, x.sat_g);
   PPL_ASSERT(x.gen_sys.num_pending_rows() == 0);
 
   x.clear_pending_generators();
@@ -881,7 +881,7 @@ PPL::Polyhedron::update_constraints() const {
   PPL_ASSERT(!has_something_pending());
 
   Polyhedron& x = const_cast<Polyhedron&>(*this);
-  minimize(false, x.gen_sys, x.con_sys, x.sat_c);
+  (void) minimize(false, x.gen_sys, x.con_sys, x.sat_c);
   // `sat_c' is the only saturation matrix up-to-date.
   x.set_sat_c_up_to_date();
   x.clear_sat_g_up_to_date();

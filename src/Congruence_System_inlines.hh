@@ -206,7 +206,7 @@ Congruence_System::const_iterator::operator++() {
 inline Congruence_System::const_iterator
 Congruence_System::const_iterator::operator++(int) {
   const const_iterator tmp = *this;
-  operator++();
+  (void) operator++();
   return tmp;
 }
 

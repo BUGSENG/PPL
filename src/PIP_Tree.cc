@@ -1276,7 +1276,7 @@ PIP_Tree_Node::parent_merge() {
   const PIP_Decision_Node& parent = *parent_;
 
   // Merge the parent's artificial parameters.
-  artificial_parameters.insert(artificial_parameters.begin(),
+  (void) artificial_parameters.insert(artificial_parameters.begin(),
                                parent.art_parameter_begin(),
                                parent.art_parameter_end());
 
@@ -3334,7 +3334,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             cs.insert(*i);
           }
           // b) append into `aps' the parameters of t_node;
-          aps.insert(aps.end(),
+          (void) aps.insert(aps.end(),
                      t_node->artificial_parameters.begin(),
                      t_node->artificial_parameters.end());
           // c) swap the updated `cs' and `aps' into t_node.

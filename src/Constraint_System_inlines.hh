@@ -155,7 +155,7 @@ Constraint_System_const_iterator::operator++() {
 inline Constraint_System_const_iterator
 Constraint_System_const_iterator::operator++(int) {
   const Constraint_System_const_iterator tmp = *this;
-  operator++();
+  (void) operator++();
   return tmp;
 }
 

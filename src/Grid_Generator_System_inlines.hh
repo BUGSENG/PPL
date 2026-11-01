@@ -187,7 +187,7 @@ Grid_Generator_System::const_iterator::operator++() {
 inline Grid_Generator_System::const_iterator
 Grid_Generator_System::const_iterator::operator++(int) {
   const const_iterator tmp = *this;
-  operator++();
+  (void) operator++();
   return tmp;
 }
 

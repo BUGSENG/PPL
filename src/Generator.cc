@@ -375,7 +375,7 @@ PPL::Generator::fancy_print(std::ostream& s) const {
     else if (c != 1) {
       s << c << "*";
     }
-    IO_Operators::operator<<(s, i.variable());
+    (void) IO_Operators::operator<<(s, i.variable());
   }
   if (first) {
     // A point or closure point in the origin.

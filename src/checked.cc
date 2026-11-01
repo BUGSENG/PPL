@@ -236,7 +236,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
         }
       }
       else {
-        is.unget();
+        (void) is.unget();
       }
     }
   }
@@ -340,7 +340,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
         }
         continue;
       }
-      is.unget();
+      (void) is.unget();
       goto ok;
     case EXPONENT:
       const int d = get_digit(c, 10);
@@ -356,10 +356,10 @@ parse_number_part(std::istream& is, number_struct& numer) {
       if (empty_exponent) {
         goto unexpected_char;
       }
-      is.unget();
+      (void) is.unget();
       goto ok;
     }
-    is.get(c);
+    (void) is.get(c);
   } while (!is.fail());
 
   if (empty_mantissa || ((state == EXPONENT) && empty_exponent) || is.bad()) {
@@ -391,7 +391,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
   }
 
  unexpected_char:
-  is.unget();
+  (void) is.unget();
   return V_CVT_STR_UNK;
 }
 
@@ -411,7 +411,7 @@ parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
     return r;
   }
   char c;
-  is.get(c);
+  (void) is.get(c);
   if (is.bad()) {
     return V_CVT_STR_UNK;
   }
@@ -420,7 +420,7 @@ parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
     return r;
   }
   if (c != '/') {
-    is.unget();
+    (void) is.unget();
     denom.base = 0;
     return r;
   }
@@ -471,13 +471,13 @@ input_mpq(mpq_class& to, std::istream& is) {
   }
   const mpz_ptr numer = to.get_num().get_mpz_t();
   const mpz_ptr denom = to.get_den().get_mpz_t();
-  mpz_set_str(numer, numer_struct.mantissa.c_str(),
+  (void) mpz_set_str(numer, numer_struct.mantissa.c_str(),
               static_cast<int>(numer_struct.base));
   if (denom_struct.base != 0) {
     if (numer_struct.neg_mantissa != denom_struct.neg_mantissa) {
       mpz_neg(numer, numer);
     }
-    mpz_set_str(denom, denom_struct.mantissa.c_str(),
+    (void) mpz_set_str(denom, denom_struct.mantissa.c_str(),
                 static_cast<int>(denom_struct.base));
     if ((numer_struct.exponent != 0) || (denom_struct.exponent != 0)) {
       // Multiply the exponents into the numerator and denominator.
@@ -554,7 +554,7 @@ std::string float_mpq_to_string(mpq_class& q) {
   }
   std::vector<char> buffer(bufsize);
   char* const buf = &buffer[0];
-  mpz_get_str(buf, 10, n);
+  (void) mpz_get_str(buf, 10, n);
   if (decimals != 0) {
     // Keep the optional sign outside the magnitude's decimal placement.
     char* const digits = &buffer[buf[0] == '-'];

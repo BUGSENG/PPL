@@ -265,7 +265,7 @@ PPL::MIP_Problem::is_satisfiable() const {
         // Temporarily relax the MIP into an LP problem.
         RAII_Temporary_Real_Relaxation relaxed(x);
         Generator p = point();
-        relaxed.lp.is_lp_satisfiable(false);
+        (void) relaxed.lp.is_lp_satisfiable(false);
 #if PPL_NOISY_SIMPLEX
         mip_recursion_level = 0;
 #endif // PPL_NOISY_SIMPLEX
@@ -2009,8 +2009,8 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
     // Do not call optimizing_point().
     p = mip.last_generator;
     mip.evaluate_objective_function(p, tmp_coeff1, tmp_coeff2);
-    assign_r(tmp_rational.get_num(), tmp_coeff1, ROUND_NOT_NEEDED);
-    assign_r(tmp_rational.get_den(), tmp_coeff2, ROUND_NOT_NEEDED);
+    (void) assign_r(tmp_rational.get_num(), tmp_coeff1, ROUND_NOT_NEEDED);
+    (void) assign_r(tmp_rational.get_den(), tmp_coeff2, ROUND_NOT_NEEDED);
     PPL_ASSERT(is_canonical(tmp_rational));
     if (have_incumbent_solution
         && (((mip.optimization_mode() == MAXIMIZATION)
@@ -2068,12 +2068,12 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
 
   PPL_ASSERT(non_int_dim < mip.space_dimension());
 
-  assign_r(tmp_rational.get_num(), p.coefficient(Variable(non_int_dim)),
+  (void) assign_r(tmp_rational.get_num(), p.coefficient(Variable(non_int_dim)),
            ROUND_NOT_NEEDED);
-  assign_r(tmp_rational.get_den(), p_divisor, ROUND_NOT_NEEDED);
+  (void) assign_r(tmp_rational.get_den(), p_divisor, ROUND_NOT_NEEDED);
   tmp_rational.canonicalize();
-  assign_r(tmp_coeff1, tmp_rational, ROUND_DOWN);
-  assign_r(tmp_coeff2, tmp_rational, ROUND_UP);
+  (void) assign_r(tmp_coeff1, tmp_rational, ROUND_DOWN);
+  (void) assign_r(tmp_coeff2, tmp_rational, ROUND_UP);
   {
     MIP_Problem mip_aux(mip, Inherit_Constraints());
     mip_aux.add_constraint(Variable(non_int_dim) <= tmp_coeff1);
@@ -2239,12 +2239,12 @@ PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
 
   PPL_ASSERT(non_int_dim < mip.space_dimension());
 
-  assign_r(tmp_rational.get_num(), p.coefficient(Variable(non_int_dim)),
+  (void) assign_r(tmp_rational.get_num(), p.coefficient(Variable(non_int_dim)),
            ROUND_NOT_NEEDED);
-  assign_r(tmp_rational.get_den(), p_divisor, ROUND_NOT_NEEDED);
+  (void) assign_r(tmp_rational.get_den(), p_divisor, ROUND_NOT_NEEDED);
   tmp_rational.canonicalize();
-  assign_r(tmp_coeff1, tmp_rational, ROUND_DOWN);
-  assign_r(tmp_coeff2, tmp_rational, ROUND_UP);
+  (void) assign_r(tmp_coeff1, tmp_rational, ROUND_DOWN);
+  (void) assign_r(tmp_coeff2, tmp_rational, ROUND_UP);
   {
     MIP_Problem mip_aux(mip, Inherit_Constraints());
     mip_aux.add_constraint(Variable(non_int_dim) <= tmp_coeff1);

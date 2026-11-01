@@ -321,7 +321,7 @@ Generator_System_const_iterator::operator++() {
 inline Generator_System_const_iterator
 Generator_System_const_iterator::operator++(int) {
   const Generator_System_const_iterator tmp = *this;
-  operator++();
+  (void) operator++();
   return tmp;
 }
 

@@ -101,7 +101,7 @@ PPL::Variables_Set::ascii_load(std::istream& s) {
     if (!(s >> variable_value)) {
       return false;
     }
-    insert(variable_value);
+    (void) insert(variable_value);
   }
   return true;
 }

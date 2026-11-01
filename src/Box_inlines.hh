@@ -282,7 +282,7 @@ Box<ITV>::has_lower_bound(const Variable var,
   closed = !seq_k.lower_is_open();
 
   PPL_DIRTY_TEMP(mpq_class, lr);
-  assign_r(lr, seq_k.lower(), ROUND_NOT_NEEDED);
+  (void) assign_r(lr, seq_k.lower(), ROUND_NOT_NEEDED);
   n = lr.get_num();
   d = lr.get_den();
 
@@ -307,7 +307,7 @@ Box<ITV>::has_upper_bound(const Variable var,
   closed = !seq_k.upper_is_open();
 
   PPL_DIRTY_TEMP(mpq_class, ur);
-  assign_r(ur, seq_k.upper(), ROUND_NOT_NEEDED);
+  (void) assign_r(ur, seq_k.upper(), ROUND_NOT_NEEDED);
   n = ur.get_num();
   d = ur.get_den();
 

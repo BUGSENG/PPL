@@ -269,14 +269,14 @@ MIP_Problem::const_iterator::operator--() {
 inline MIP_Problem::const_iterator
 MIP_Problem::const_iterator::operator++(int) {
   const_iterator x = *this;
-  operator++();
+  (void) operator++();
   return x;
 }
 
 inline MIP_Problem::const_iterator
 MIP_Problem::const_iterator::operator--(int) {
   const_iterator x = *this;
-  operator--();
+  (void) operator--();
   return x;
 }
 

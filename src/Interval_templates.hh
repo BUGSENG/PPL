@@ -50,7 +50,7 @@ Interval<Boundary, Info>::lower_extend(const C& c) {
     PPL_UNREACHABLE;
     return I_NOT_EMPTY | I_EXACT | I_UNCHANGED;
   }
-  min_assign(LOWER, lower(), info(), LOWER, c.value(), f_info(c.value(), open));
+  (void) min_assign(LOWER, lower(), info(), LOWER, c.value(), f_info(c.value(), open));
   PPL_ASSERT(OK());
   return I_ANY;
 }
@@ -77,7 +77,7 @@ Interval<Boundary, Info>::upper_extend(const C& c) {
     PPL_UNREACHABLE;
     return I_NOT_EMPTY | I_EXACT | I_UNCHANGED;
   }
-  max_assign(UPPER, upper(), info(), UPPER, c.value(), f_info(c.value(), open));
+  (void) max_assign(UPPER, upper(), info(), UPPER, c.value(), f_info(c.value(), open));
   PPL_ASSERT(OK());
   return I_ANY;
 }
@@ -105,7 +105,7 @@ Interval<Boundary, Info>::CC76_widening_assign(const From& y,
         }
       }
       else {
-        x.upper_extend();
+        (void) x.upper_extend();
       }
     }
   }
@@ -123,7 +123,7 @@ Interval<Boundary, Info>::CC76_widening_assign(const From& y,
             x_lb = *--k;
           }
           else {
-            x.lower_extend();
+            (void) x.lower_extend();
           }
         }
       }
@@ -132,7 +132,7 @@ Interval<Boundary, Info>::CC76_widening_assign(const From& y,
           x_lb = *--k;
         }
         else {
-          x.lower_extend();
+          (void) x.lower_extend();
         }
       }
     }

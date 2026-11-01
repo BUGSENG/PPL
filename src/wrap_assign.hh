@@ -295,12 +295,12 @@ wrap_assign(PSET& pointset,
       goto set_full_range;
     }
 
-    div_assign_r(l_n, l_n, l_d, ROUND_DOWN);
-    div_assign_r(u_n, u_n, u_d, ROUND_DOWN);
+    (void) div_assign_r(l_n, l_n, l_d, ROUND_DOWN);
+    (void) div_assign_r(u_n, u_n, u_d, ROUND_DOWN);
     l_n -= min_value;
     u_n -= min_value;
-    div_2exp_assign_r(l_n, l_n, w, ROUND_DOWN);
-    div_2exp_assign_r(u_n, u_n, w, ROUND_DOWN);
+    (void) div_2exp_assign_r(l_n, l_n, w, ROUND_DOWN);
+    (void) div_2exp_assign_r(u_n, u_n, w, ROUND_DOWN);
     Coefficient& first_quadrant = l_n;
     const Coefficient& last_quadrant = u_n;
 

@@ -210,7 +210,7 @@ Polyhedron::minimize(const bool con_to_gen,
     // indexed by constraints (the rows of `source'), we have to
     // transpose it to obtain the saturation matrix needed by simplify().
     sat.transpose_assign(tmp_sat);
-    simplify<Source_Linear_System, preserve_on_failure>(source, sat);
+    (void) simplify<Source_Linear_System, preserve_on_failure>(source, sat);
     return false;
   }
 }
@@ -331,7 +331,7 @@ Polyhedron::add_and_minimize(const bool con_to_gen,
     sat.transpose();
     // Constraint integration preserves its authoritative conjunction if an
     // equality rewrite fails. The dual generator specialization is unchanged.
-    simplify<Source_Linear_System,
+    (void) simplify<Source_Linear_System,
              std::is_same<Source_Linear_System, Constraint_System>::value>
       (source, sat);
     // Transposing back.

@@ -308,7 +308,7 @@ PPL::Grid::generator_widening_assign(const Grid& y, unsigned* tp) {
     }
   }
   else {
-    x.update_generators();
+    (void) x.update_generators();
   }
 
   if (x.marked_empty()) {
@@ -325,7 +325,7 @@ PPL::Grid::generator_widening_assign(const Grid& y, unsigned* tp) {
     }
   }
   else {
-    yy.update_generators();
+    (void) yy.update_generators();
   }
 
   if (gen_sys.num_rows() > yy.gen_sys.num_rows()) {

@@ -796,7 +796,7 @@ assign_unsigned_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
         to = 0;
       }
       else {
-        mpz_export(&to, nullptr, -1, sizeof(To), 0, 0, m);
+        (void) mpz_export(&to, nullptr, -1, sizeof(To), 0, 0, m);
         if (To_Policy::check_overflow
             && PPL_GT_SILENT(to, (Extended_Int<To_Policy, To>::max))) {
           return set_pos_overflow_int<To_Policy>(to, dir);

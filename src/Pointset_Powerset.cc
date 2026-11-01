@@ -48,7 +48,7 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
         partition = linear_partition(ph_yi, itr->pointset());
       const Pointset_Powerset<NNC_Polyhedron>& residues = partition.second;
       // Append the contents of `residues' to `tmp_sequence'.
-      std::copy(residues.begin(), residues.end(), back_inserter(tmp_sequence));
+      (void) std::copy(residues.begin(), residues.end(), back_inserter(tmp_sequence));
     }
     swap(tmp_sequence, new_sequence);
   }
@@ -310,7 +310,7 @@ PPL::Pointset_Powerset<PPL::Grid>
         = approximate_partition(gr_yi, itr->pointset(), finite_partition);
       const Pointset_Powerset<Grid>& residues = partition.second;
       // Append the contents of `residues' to `tmp_sequence'.
-      std::copy(residues.begin(), residues.end(), back_inserter(tmp_sequence));
+      (void) std::copy(residues.begin(), residues.end(), back_inserter(tmp_sequence));
     }
     swap(tmp_sequence, new_sequence);
   }

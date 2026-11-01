@@ -472,7 +472,7 @@ Linear_System<Row>::sort_rows(const dimension_type first_row,
     typedef typename std::iterator_traits<Iter>::difference_type diff_t;
     Iter last = rows.begin() + static_cast<diff_t>(last_row);
     Iter first = last - + static_cast<diff_t>(num_duplicates);
-    rows.erase(first, last);
+    (void) rows.erase(first, last);
   }
 
   if (sorting_pending) {

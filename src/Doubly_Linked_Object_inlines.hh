@@ -70,7 +70,7 @@ Doubly_Linked_Object::erase() {
 
 inline
 Doubly_Linked_Object::~Doubly_Linked_Object() {
-  erase();
+  (void) erase();
 }
 
 } // namespace Implementation

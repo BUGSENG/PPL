@@ -195,12 +195,12 @@ Box<ITV>::Box(const Generator_System& gs)
         // This is not the first point: `seq' already contains valid values.
         // Zero coordinates contribute to the coordinate hull, too.
         for (dimension_type i = space_dim; i-- > 0; ) {
-          assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
-          assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
+          (void) assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+          (void) assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
           q.canonicalize();
           PPL_DIRTY_TEMP(ITV, iq);
-          iq.build(i_constraint(EQUAL, q));
-          seq[i].join_assign(iq);
+          (void) iq.build(i_constraint(EQUAL, q));
+          (void) seq[i].join_assign(iq);
         }
       }
       else {
@@ -208,10 +208,10 @@ Box<ITV>::Box(const Generator_System& gs)
         point_seen = true;
         // Zero coordinates contribute to the coordinate hull, too.
         for (dimension_type i = space_dim; i-- > 0; ) {
-          assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
-          assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
+          (void) assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+          (void) assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
           q.canonicalize();
-          seq[i].build(i_constraint(EQUAL, q));
+          (void) seq[i].build(i_constraint(EQUAL, q));
         }
       }
     }
@@ -233,7 +233,7 @@ Box<ITV>::Box(const Generator_System& gs)
       for (Generator::expr_type::const_iterator i = g.expression().begin(),
               i_end = g.expression().end();
               i != i_end; ++i) {
-          seq[i.variable().id()].assign(UNIVERSE);
+          (void) seq[i.variable().id()].assign(UNIVERSE);
       }
       break;
     case Generator::RAY:
@@ -242,10 +242,10 @@ Box<ITV>::Box(const Generator_System& gs)
               i != i_end; ++i) {
         switch (sgn(*i)) {
         case 1:
-          seq[i.variable().id()].upper_extend();
+          (void) seq[i.variable().id()].upper_extend();
           break;
         case -1:
-          seq[i.variable().id()].lower_extend();
+          (void) seq[i.variable().id()].lower_extend();
           break;
         default:
           PPL_UNREACHABLE;
@@ -258,12 +258,12 @@ Box<ITV>::Box(const Generator_System& gs)
         const Coefficient& d = g.divisor();
         // Zero coordinates contribute to the coordinate hull, too.
         for (dimension_type i = space_dim; i-- > 0; ) {
-          assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
-          assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
+          (void) assign_r(q.get_num(), g.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+          (void) assign_r(q.get_den(), d, ROUND_NOT_NEEDED);
           q.canonicalize();
           ITV& seq_i = seq[i];
-          seq_i.lower_extend(i_constraint(GREATER_THAN, q));
-          seq_i.upper_extend(i_constraint(LESS_THAN, q));
+          (void) seq_i.lower_extend(i_constraint(GREATER_THAN, q));
+          (void) seq_i.upper_extend(i_constraint(LESS_THAN, q));
         }
       }
       break;
@@ -425,7 +425,7 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
     // optimization paths initialize them from actual bounds; keep this
     // initialization delayed instead of doing it for every conversion.
     for (dimension_type i = space_dim; i-- > 0; ) {
-      seq[i].assign(UNIVERSE);
+      (void) seq[i].assign(UNIVERSE);
     }
     // Get a simplified version of the constraints.
     const Constraint_System cs = ph.simplified_constraints();
@@ -477,8 +477,8 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
       if (lp.solve() == OPTIMIZED_MIP_PROBLEM) {
         g = lp.optimizing_point();
         lp.evaluate_objective_function(g, bound_numer, bound_denom);
-        assign_r(upper_bound.get_num(), bound_numer, ROUND_NOT_NEEDED);
-        assign_r(upper_bound.get_den(), bound_denom, ROUND_NOT_NEEDED);
+        (void) assign_r(upper_bound.get_num(), bound_numer, ROUND_NOT_NEEDED);
+        (void) assign_r(upper_bound.get_den(), bound_denom, ROUND_NOT_NEEDED);
         PPL_ASSERT(is_canonical(upper_bound));
         upper.set(LESS_OR_EQUAL, upper_bound);
       }
@@ -487,12 +487,12 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
       if (lp.solve() == OPTIMIZED_MIP_PROBLEM) {
         g = lp.optimizing_point();
         lp.evaluate_objective_function(g, bound_numer, bound_denom);
-        assign_r(lower_bound.get_num(), bound_numer, ROUND_NOT_NEEDED);
-        assign_r(lower_bound.get_den(), bound_denom, ROUND_NOT_NEEDED);
+        (void) assign_r(lower_bound.get_num(), bound_numer, ROUND_NOT_NEEDED);
+        (void) assign_r(lower_bound.get_den(), bound_denom, ROUND_NOT_NEEDED);
         PPL_ASSERT(is_canonical(lower_bound));
         lower.set(GREATER_OR_EQUAL, lower_bound);
       }
-      seq_i.build(lower, upper);
+      (void) seq_i.build(lower, upper);
     }
   }
   else {
@@ -2819,7 +2819,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       {
         const Relation_Symbol rel
           = (open == T_YES) ? GREATER_THAN : GREATER_OR_EQUAL;
-        seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
+        (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
       }
       reset_empty_up_to_date();
     maybe_refine_upper_1:
@@ -2911,7 +2911,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       }
       const Relation_Symbol rel
         = (open == T_YES) ? LESS_THAN : LESS_OR_EQUAL;
-      seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
+      (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
       reset_empty_up_to_date();
     }
     else {
@@ -3005,7 +3005,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       {
         const Relation_Symbol rel
           = (open == T_YES) ? LESS_THAN : LESS_OR_EQUAL;
-        seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
+        (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
       }
       reset_empty_up_to_date();
     maybe_refine_upper_2:
@@ -3097,7 +3097,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       }
       const Relation_Symbol rel
         = (open == T_YES) ? GREATER_THAN : GREATER_OR_EQUAL;
-      seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
+      (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
       reset_empty_up_to_date();
     }
   next_k:

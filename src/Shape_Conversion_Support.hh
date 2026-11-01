@@ -109,11 +109,11 @@ public:
     PPL_ASSERT(base.is_point());
     point.resize(dimension);
     for (dimension_type i = 0; i < dimension; ++i) {
-      assign_r(point[i], base.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+      (void) assign_r(point[i], base.coefficient(Variable(i)), ROUND_NOT_NEEDED);
     }
     if (base.divisor() != 1) {
       PPL_DIRTY_TEMP(mpq_class, divisor);
-      assign_r(divisor, base.divisor(), ROUND_NOT_NEEDED);
+      (void) assign_r(divisor, base.divisor(), ROUND_NOT_NEEDED);
       for (dimension_type i = 0; i < dimension; ++i) {
         point[i] /= divisor;
       }

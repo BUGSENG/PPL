@@ -107,7 +107,7 @@ Watchdog::Watchdog(long csecs, void (* const function)())
     in_critical_section = was_in_critical_section;
     throw;
   }
-  handler_owner.release();
+  (void) handler_owner.release();
   in_critical_section = was_in_critical_section;
 }
 

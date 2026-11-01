@@ -176,7 +176,7 @@ PPL::Bit_Row::set_until(unsigned long k) {
   // preserves higher bits and avoids a separate temporary mask allocation.
   mpz_setbit(vec, k - 1);
   const unsigned long full_limbs = k / GMP_NUMB_BITS;
-  std::fill_n(vec->_mp_d, full_limbs, GMP_NUMB_MASK);
+  (void) std::fill_n(vec->_mp_d, full_limbs, GMP_NUMB_MASK);
   const unsigned long remaining = k % GMP_NUMB_BITS;
   if (remaining != 0) {
     vec->_mp_d[full_limbs] |= (static_cast<mp_limb_t>(1) << remaining) - 1;

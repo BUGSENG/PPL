@@ -310,7 +310,7 @@ PPL::Watchdog::new_watchdog_event(long csecs,
       set_timer(deadline);
     }
     catch (...) {
-      pending.erase(position);
+      (void) pending.erase(position);
       throw;
     }
     time_so_far = Time(0);
@@ -331,7 +331,7 @@ PPL::Watchdog::new_watchdog_event(long csecs,
         set_timer(deadline);
       }
       catch (...) {
-        pending.erase(position);
+        (void) pending.erase(position);
         throw;
       }
       time_so_far = current_time;
@@ -376,7 +376,7 @@ PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) noexcep
     // Retain the old timer and its bookkeeping. Its timeout is a
     // checkpoint which will process only events that are actually due.
   }
-  pending.erase(position);
+  (void) pending.erase(position);
 }
 
 PPL::Implementation::Watchdog::Time PPL::Watchdog::reschedule_time(1);

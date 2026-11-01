@@ -100,7 +100,7 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
         The supplied system is authoritative and nonpending.
     */
     void preserve(Linear_System1& source) {
-      saved.emplace(source);
+      (void) saved.emplace(source);
       target = &source;
     }
 

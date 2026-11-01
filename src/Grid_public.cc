@@ -287,7 +287,7 @@ PPL::Grid::affine_dimension() const {
     }
   }
   else {
-    minimized_congruences();
+    (void) minimized_congruences();
   }
   PPL_ASSERT(congruences_are_minimized());
   dimension_type d = space_dim;
@@ -2081,7 +2081,7 @@ PPL::Grid::affine_image(const Variable var,
     // The transformation is not invertible.
     // We need an up-to-date system of generators.
     if (!generators_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
     if (!marked_empty()) {
       // Grid_Generator_System::affine_image() requires the third argument
@@ -2173,7 +2173,7 @@ affine_preimage(const Variable var,
     // The transformation is not invertible.
     // We need an up-to-date system of congruences.
     if (!congruences_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
     // Congruence_System::affine_preimage() requires the third argument
     // to be a positive Coefficient.
@@ -2238,7 +2238,7 @@ generalized_affine_image(const Variable var,
     }
 
     if (!generators_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
 
     // Any image of an empty grid is empty.
@@ -2266,7 +2266,7 @@ generalized_affine_image(const Variable var,
   // Modulate dimension `var' according to `modulus'.
 
   if (!generators_are_up_to_date()) {
-    minimize();
+    (void) minimize();
   }
 
   // Test if minimization, possibly in affine_image, found an empty
@@ -2332,7 +2332,7 @@ generalized_affine_preimage(const Variable var,
     }
 
     if (!generators_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
 
     // Any image of an empty grid is empty.
@@ -2379,7 +2379,7 @@ generalized_affine_preimage(const Variable var,
     modulus_copy = modulus;
     affine_image(var, inverse_expr, inverse_denominator);
     if (!generators_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
     if (marked_empty()) {
       return;
@@ -2459,7 +2459,7 @@ generalized_affine_image(const Linear_Expression& lhs,
     }
 
     if (!generators_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
 
     // Any image of an empty grid is empty.
@@ -2520,7 +2520,7 @@ generalized_affine_image(const Linear_Expression& lhs,
       // Adjust `new_lines' to the right dimension.
       new_lines.set_space_dimension(space_dim);
       // Add the lines to `gen_sys' (first make sure they are up-to-date).
-      update_generators();
+      (void) update_generators();
       gen_sys.insert(new_lines, Recycle_Input());
       normalize_divisors(gen_sys);
       // Update the flags.
@@ -2595,7 +2595,7 @@ generalized_affine_preimage(const Linear_Expression& lhs,
     }
 
     if (!generators_are_up_to_date()) {
-      minimize();
+      (void) minimize();
     }
     // Any image of an empty grid is empty.
     if (marked_empty()) {
@@ -2656,7 +2656,7 @@ generalized_affine_preimage(const Linear_Expression& lhs,
       // Adjust `new_lines' to the right dimension.
       new_lines.set_space_dimension(space_dim);
       // Add the lines to `gen_sys' (first make sure they are up-to-date).
-      update_generators();
+      (void) update_generators();
       gen_sys.insert(new_lines, Recycle_Input());
       normalize_divisors(gen_sys);
       // Update the flags.
@@ -3218,8 +3218,8 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
         PPL_DIRTY_TEMP_COEFFICIENT(last);
         first = min_value - v_n;
         last = max_value - v_n;
-        div_assign_r(first, first, f_n, ROUND_UP);
-        div_assign_r(last, last, f_n, ROUND_DOWN);
+        (void) div_assign_r(first, first, f_n, ROUND_UP);
+        (void) div_assign_r(last, last, f_n, ROUND_DOWN);
         if (first > last) {
           set_empty();
           return;

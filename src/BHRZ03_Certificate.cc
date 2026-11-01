@@ -35,7 +35,7 @@ PPL::BHRZ03_Certificate::BHRZ03_Certificate(const Polyhedron& ph)
 
   // The computation of the certificate requires both the
   // constraint and the generator systems in minimal form.
-  ph.minimize();
+  (void) ph.minimize();
   // It is assumed that `ph' is not an empty polyhedron.
   PPL_ASSERT(!ph.marked_empty());
 
@@ -89,7 +89,7 @@ PPL::BHRZ03_Certificate::BHRZ03_Certificate(const Polyhedron& ph)
   // system. The future, lazy implementation of the strong minimization
   // process will solve this problem.
   if (!ph.is_necessarily_closed()) {
-    ph.minimize();
+    (void) ph.minimize();
   }
 }
 
@@ -130,7 +130,7 @@ PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
 
   // The computation of the certificate requires both the
   // constraint and the generator systems in minimal form.
-  ph.minimize();
+  (void) ph.minimize();
   // It is assumed that `ph' is a polyhedron containing the
   // polyhedron described by `*this': hence, it cannot be empty.
   PPL_ASSERT(!ph.marked_empty());
@@ -159,7 +159,7 @@ PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
   // system. The future, lazy implementation of the strong minimization
   // process will solve this problem.
   if (!ph.is_necessarily_closed()) {
-    ph.minimize();
+    (void) ph.minimize();
   }
   // If the dimension of `ph' is increasing, the chain is stabilizing.
   if (ph_affine_dim > affine_dim) {
@@ -198,7 +198,7 @@ PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
   // system. The future, lazy implementation of the strong minimization
   // process will solve this problem.
   if (!ph.is_necessarily_closed()) {
-    ph.minimize();
+    (void) ph.minimize();
   }
   // If the dimension of the lineality space is increasing,
   // then the chain is stabilizing.

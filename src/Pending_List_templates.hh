@@ -51,7 +51,7 @@ Pending_List<Traits>::insert(const typename Traits::Threshold& deadline,
   }
   else {
     pending_element_p = free_list.begin();
-    free_list.erase(pending_element_p);
+    (void) free_list.erase(pending_element_p);
     pending_element_p->assign(deadline, handler, expired_flag);
   }
   iterator r = active_list.insert(position, *pending_element_p);

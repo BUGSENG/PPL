@@ -259,7 +259,7 @@ public:
   /*! @satisfies PPL-SPEC-000720 Enlarges the lower endpoint to the carrier extent. */
   I_Result lower_extend() {
     info().clear_boundary_properties(LOWER);
-    set_unbounded(LOWER, lower(), info());
+    (void) set_unbounded(LOWER, lower(), info());
     return I_ANY;
   }
 
@@ -271,7 +271,7 @@ public:
   /*! @satisfies PPL-SPEC-000720 Enlarges the upper endpoint to the carrier extent. */
   I_Result upper_extend() {
     info().clear_boundary_properties(UPPER);
-    set_unbounded(UPPER, upper(), info());
+    (void) set_unbounded(UPPER, upper(), info());
     return I_ANY;
   }
 
@@ -303,7 +303,7 @@ public:
     case V_GE:
     case V_EQ:
     case V_NE:
-      assign(UNIVERSE);
+      (void) assign(UNIVERSE);
       rs = static_cast<Relation_Symbol>(c.rel());
       return refine_existential(rs, c.value());
     }
@@ -332,7 +332,7 @@ public:
     default:
       break;
     }
-    build(c1);
+    (void) build(c1);
     const I_Result r = add_constraint(c2);
     return r - (I_CHANGED | I_UNCHANGED);
   }
@@ -342,7 +342,7 @@ public:
   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
   add_constraint(const C& c) {
     Interval x;
-    x.build(c);
+    (void) x.build(c);
     return intersect_assign(x);
   }
 
@@ -357,8 +357,8 @@ public:
       r = I_EMPTY | I_EXACT;
       break;
     case UNIVERSE:
-      set_unbounded(LOWER, lower(), info());
-      set_unbounded(UPPER, upper(), info());
+      (void) set_unbounded(LOWER, lower(), info());
+      (void) set_unbounded(UPPER, upper(), info());
       r = I_UNIVERSE | I_EXACT;
       break;
     default:

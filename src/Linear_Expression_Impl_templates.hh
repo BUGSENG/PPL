@@ -592,7 +592,7 @@ Linear_Expression_Impl<Row>::print(std::ostream& s) const {
     else if (ev != 1) {
       s << ev << "*";
     }
-    IO_Operators::operator<<(s, Variable(i.index() - 1));
+    (void) IO_Operators::operator<<(s, Variable(i.index() - 1));
   }
   // Inhomogeneous term.
   PPL_DIRTY_TEMP_COEFFICIENT(it);
