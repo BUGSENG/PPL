@@ -281,11 +281,11 @@ public:
 
     @satisfies PPL-SPEC-001318
   */
-  C_Polyhedron& operator=(const C_Polyhedron& y);
+  C_Polyhedron& operator=(const C_Polyhedron& y) &;
 
   //! Assigns to \p *this the topological closure of the NNC polyhedron \p y.
   //! @satisfies PPL-SPEC-001322
-  C_Polyhedron& operator=(const NNC_Polyhedron& y);
+  C_Polyhedron& operator=(const NNC_Polyhedron& y) &;
 
   //! Destructor.
   //! @satisfies PPL-SPEC-001318

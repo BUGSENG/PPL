@@ -245,7 +245,7 @@ PPL::Grid::Grid(const Polyhedron& ph,
 
 /*! @satisfies PPL-SPEC-001243 */
 PPL::Grid&
-PPL::Grid::operator=(const Grid& y) {
+PPL::Grid::operator=(const Grid& y) & {
   space_dim = y.space_dim;
   dim_kinds = y.dim_kinds;
   if (y.marked_empty()) {
@@ -296,7 +296,7 @@ PPL::Grid::affine_dimension() const {
 
 /*! @satisfies PPL-SPEC-001250 */
 const PPL::Congruence_System&
-PPL::Grid::congruences() const {
+PPL::Grid::congruences() const & {
   if (marked_empty()) {
     return con_sys;
   }
@@ -332,7 +332,7 @@ PPL::Grid::minimized_congruences() const {
 
 /*! @satisfies PPL-SPEC-001250 */
 const PPL::Grid_Generator_System&
-PPL::Grid::grid_generators() const {
+PPL::Grid::grid_generators() const & {
   if (space_dim == 0) {
     PPL_ASSERT(gen_sys.space_dimension() == 0
                && gen_sys.num_rows() == (marked_empty() ? 0U : 1U));
@@ -355,7 +355,7 @@ PPL::Grid::grid_generators() const {
 
 /*! @satisfies PPL-SPEC-001250 */
 const PPL::Grid_Generator_System&
-PPL::Grid::minimized_grid_generators() const {
+PPL::Grid::minimized_grid_generators() const & {
   if (space_dim == 0) {
     PPL_ASSERT(gen_sys.space_dimension() == 0
                && gen_sys.num_rows() == (marked_empty() ? 0U : 1U));

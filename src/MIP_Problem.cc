@@ -218,7 +218,7 @@ PPL::MIP_Problem::set_objective_function(const Linear_Expression& obj) {
 }
 
 const PPL::Generator&
-PPL::MIP_Problem::feasible_point() const {
+PPL::MIP_Problem::feasible_point() const & {
   if (is_satisfiable()) {
     return last_generator;
   }
@@ -229,7 +229,7 @@ PPL::MIP_Problem::feasible_point() const {
 }
 
 const PPL::Generator&
-PPL::MIP_Problem::optimizing_point() const {
+PPL::MIP_Problem::optimizing_point() const & {
   if (solve() == OPTIMIZED_MIP_PROBLEM) {
     return last_generator;
   }

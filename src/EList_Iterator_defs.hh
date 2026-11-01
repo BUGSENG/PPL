@@ -61,7 +61,7 @@ public:
 
   //! Changes \p *this so that it points to \p p.
   /*! @satisfies PPL-SPEC-000638 Binds the supplied node pointer and returns this wrapper. */
-  EList_Iterator& operator=(Doubly_Linked_Object* p);
+  EList_Iterator& operator=(Doubly_Linked_Object* p) &;
 
   //! Indirect member selector.
   /*! @satisfies PPL-SPEC-000639 Returns the live typed node pointer. */
@@ -73,7 +73,7 @@ public:
 
   //! Preincrement operator.
   /*! @satisfies PPL-SPEC-000640 Follows the forward embedded link and returns this wrapper. */
-  EList_Iterator& operator++();
+  EList_Iterator& operator++() &;
 
   //! Postincrement operator.
   /*! @satisfies PPL-SPEC-000640 Follows the forward link while returning the preceding position. */

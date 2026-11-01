@@ -45,7 +45,7 @@ PIP_Solution_Node::Tableau::~Tableau() {
 
 /*! @satisfies PPL-SPEC-001489 */
 inline Coefficient_traits::const_reference
-PIP_Solution_Node::Tableau::denominator() const {
+PIP_Solution_Node::Tableau::denominator() const & {
   return denom;
 }
 
@@ -65,7 +65,7 @@ PIP_Tree_Node::get_owner() const {
 }
 
 inline const Constraint_System&
-PIP_Tree_Node::constraints() const {
+PIP_Tree_Node::constraints() const & {
   return constraints_;
 }
 
@@ -110,7 +110,7 @@ PIP_Tree_Node::Artificial_Parameter
 }
 
 inline Coefficient_traits::const_reference
-PIP_Tree_Node::Artificial_Parameter::denominator() const {
+PIP_Tree_Node::Artificial_Parameter::denominator() const & {
   return denom;
 }
 

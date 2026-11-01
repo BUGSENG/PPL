@@ -72,10 +72,11 @@ invalid_records() {
   mismatch.replace(
     0, 11, "space_dim " + std::to_string(Grid::max_space_dimension() + 1));
   records.push_back({"unsupported dimension", mismatch});
+  const Grid empty_grid(2, EMPTY);
   records.push_back(
     {"empty current generators",
      replace_system(base, "gen_sys",
-                    system_dump(Grid(2, EMPTY).grid_generators()))});
+                    system_dump(empty_grid.grid_generators()))});
   Grid_Generator_System directions;
   directions.insert(grid_line(x + 0 * y));
   records.push_back(

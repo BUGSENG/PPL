@@ -136,34 +136,43 @@ public:
   void m_swap(Interval& y);
 
   /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
-  Info& info() {
+  Info& info() & {
     return *this;
   }
 
   /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
-  const Info& info() const {
+  const Info& info() const & {
     return *this;
   }
 
+  //! Prevent borrowing from a temporary object.
+  const Info& info() const && = delete;
+
   /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
-  Boundary& lower() {
+  Boundary& lower() & {
     return lower_;
   }
 
   /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
-  const Boundary& lower() const {
+  const Boundary& lower() const & {
     return lower_;
   }
 
+  //! Prevent borrowing from a temporary object.
+  const Boundary& lower() const && = delete;
+
   /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
-  Boundary& upper() {
+  Boundary& upper() & {
     return upper_;
   }
 
   /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
-  const Boundary& upper() const {
+  const Boundary& upper() const & {
     return upper_;
   }
+
+  //! Prevent borrowing from a temporary object.
+  const Boundary& upper() const && = delete;
 
   /*! @satisfies PPL-SPEC-000707 Captures endpoint relation and the selected cutoff ownership. */
   I_Constraint<boundary_type> lower_constraint() const {

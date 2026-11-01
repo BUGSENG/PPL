@@ -129,13 +129,13 @@ NNC_Polyhedron::NNC_Polyhedron(const NNC_Polyhedron& y, Complexity_Class)
 }
 
 inline NNC_Polyhedron&
-NNC_Polyhedron::operator=(const NNC_Polyhedron& y) {
+NNC_Polyhedron::operator=(const NNC_Polyhedron& y) & {
   (void) Polyhedron::operator=(y);
   return *this;
 }
 
 inline NNC_Polyhedron&
-NNC_Polyhedron::operator=(const C_Polyhedron& y) {
+NNC_Polyhedron::operator=(const C_Polyhedron& y) & {
   NNC_Polyhedron nnc_y(y);
   m_swap(nnc_y);
   return *this;

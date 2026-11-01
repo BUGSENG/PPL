@@ -575,7 +575,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001485
   */
-  PIP_Problem& operator=(const PIP_Problem& y);
+  PIP_Problem& operator=(const PIP_Problem& y) &;
 
   //! Returns the maximum space dimension a PIP_Problem can handle.
   /*!
@@ -596,7 +596,10 @@ public:
   /*!
     @satisfies PPL-SPEC-001487
   */
-  const Variables_Set& parameter_space_dimensions() const;
+  const Variables_Set& parameter_space_dimensions() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Variables_Set& parameter_space_dimensions() const && = delete;
 
 private:
   //! A type alias for a sequence of constraints.

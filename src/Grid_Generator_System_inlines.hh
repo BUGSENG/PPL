@@ -87,7 +87,7 @@ Grid_Generator_System::~Grid_Generator_System() {
 }
 
 inline Grid_Generator_System&
-Grid_Generator_System::operator=(const Grid_Generator_System& y) {
+Grid_Generator_System::operator=(const Grid_Generator_System& y) & {
   Grid_Generator_System tmp = y;
   swap(*this, tmp);
   return *this;
@@ -163,7 +163,7 @@ Grid_Generator_System::const_iterator::~const_iterator() {
 }
 
 inline Grid_Generator_System::const_iterator&
-Grid_Generator_System::const_iterator::operator=(const const_iterator& y) {
+Grid_Generator_System::const_iterator::operator=(const const_iterator& y) & {
   i = y.i;
   return *this;
 }
@@ -179,7 +179,7 @@ Grid_Generator_System::const_iterator::operator->() const {
 }
 
 inline Grid_Generator_System::const_iterator&
-Grid_Generator_System::const_iterator::operator++() {
+Grid_Generator_System::const_iterator::operator++() & {
   ++i;
   return *this;
 }

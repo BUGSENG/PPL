@@ -63,8 +63,13 @@ operation(unsigned form, bool observe, long position) {
     rows.set_space_dimension(2);
     rows.insert((2 * x == 1) / 0);
     rows.insert((y %= 1) / 3);
-    const Grid source =
-      form < 7 ? Grid(rows) : Grid(Grid(rows).grid_generators());
+    const Grid source = [&rows, form] {
+      if (form < 7) {
+        return Grid(rows);
+      }
+      const Grid row_grid(rows);
+      return Grid(row_grid.grid_generators());
+    }();
     const Linear_Expression expr = query == 6 ? x + y : x;
     const auto old_expr = O::record(expr), old_rows = O::record(rows);
     Coefficient n = 17, d = 19, vn = 23, vd = 29;

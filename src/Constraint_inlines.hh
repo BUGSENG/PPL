@@ -227,7 +227,7 @@ Constraint::~Constraint() {
 }
 
 inline Constraint&
-Constraint::operator=(const Constraint& c) {
+Constraint::operator=(const Constraint& c) & {
   Constraint tmp = c;
   swap(*this, tmp);
 

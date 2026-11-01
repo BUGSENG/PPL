@@ -397,7 +397,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000104 */
-  Constraint& operator=(const Constraint& c);
+  Constraint& operator=(const Constraint& c) &;
 
   //! Returns the maximum space dimension a Constraint can handle.
   /*! @satisfies PPL-SPEC-000106 */

@@ -247,7 +247,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001470
   */
-  MIP_Problem& operator=(const MIP_Problem& y);
+  MIP_Problem& operator=(const MIP_Problem& y) &;
 
   //! Returns the maximum space dimension an MIP_Problem can handle.
   /*!
@@ -268,7 +268,10 @@ public:
   /*!
     @satisfies PPL-SPEC-001471
   */
-  const Variables_Set& integer_space_dimensions() const;
+  const Variables_Set& integer_space_dimensions() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Variables_Set& integer_space_dimensions() const && = delete;
 
 private:
   //! A type alias for a sequence of constraints.
@@ -301,13 +304,13 @@ class const_iterator {
     /*!
       @satisfies PPL-SPEC-001471
     */
-    const_iterator& operator++();
+    const_iterator& operator++() &;
 
     //! Prefix decrement.
     /*!
       @satisfies PPL-SPEC-001471
     */
-    const_iterator& operator--();
+    const_iterator& operator--() &;
 
     //! Postfix increment.
     /*!
@@ -325,13 +328,13 @@ class const_iterator {
     /*!
       @satisfies PPL-SPEC-001471
     */
-    const_iterator& operator+=(difference_type n);
+    const_iterator& operator+=(difference_type n) &;
 
     //! Moves iterator backward of \p n positions.
     /*!
       @satisfies PPL-SPEC-001471
     */
-    const_iterator& operator-=(difference_type n);
+    const_iterator& operator-=(difference_type n) &;
 
     //! Returns an iterator \p n positions forward.
     /*!
@@ -409,7 +412,10 @@ class const_iterator {
   /*!
     @satisfies PPL-SPEC-001471
   */
-  const Linear_Expression& objective_function() const;
+  const Linear_Expression& objective_function() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Linear_Expression& objective_function() const && = delete;
 
   //! Returns the optimization mode.
   /*!
@@ -554,7 +560,10 @@ class const_iterator {
   /*!
     @satisfies PPL-SPEC-001478
   */
-  const Generator& feasible_point() const;
+  const Generator& feasible_point() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Generator& feasible_point() const && = delete;
 
   //! Returns an optimal point for \p *this, if it exists.
   /*!
@@ -565,7 +574,10 @@ class const_iterator {
   /*!
     @satisfies PPL-SPEC-001479
   */
-  const Generator& optimizing_point() const;
+  const Generator& optimizing_point() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Generator& optimizing_point() const && = delete;
 
   /*! \brief
     Sets \p numer and \p denom so that

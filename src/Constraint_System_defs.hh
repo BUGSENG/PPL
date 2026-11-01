@@ -175,7 +175,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000115 */
-  Constraint_System& operator=(const Constraint_System& y);
+  Constraint_System& operator=(const Constraint_System& y) &;
 
   //! Returns the current representation of *this.
   /*! @satisfies PPL-SPEC-000115 */
@@ -657,7 +657,7 @@ public:
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000118 */
   Constraint_System_const_iterator&
-  operator=(const Constraint_System_const_iterator& y);
+  operator=(const Constraint_System_const_iterator& y) &;
 
   //! Dereference operator.
   /*! @satisfies PPL-SPEC-000118 */
@@ -669,7 +669,7 @@ public:
 
   //! Prefix increment operator.
   /*! @satisfies PPL-SPEC-000118 */
-  Constraint_System_const_iterator& operator++();
+  Constraint_System_const_iterator& operator++() &;
 
   //! Postfix increment operator.
   /*! @satisfies PPL-SPEC-000118 */

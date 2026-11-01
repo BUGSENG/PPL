@@ -325,7 +325,7 @@ PPL::Polyhedron::Polyhedron(const Topology topol,
 }
 
 PPL::Polyhedron&
-PPL::Polyhedron::operator=(const Polyhedron& y) {
+PPL::Polyhedron::operator=(const Polyhedron& y) & {
   // Being a protected method, we simply assert that topologies do match.
   PPL_ASSERT(topology() == y.topology());
   space_dim = y.space_dim;

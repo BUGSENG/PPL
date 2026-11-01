@@ -63,7 +63,7 @@ public:
 
     @satisfies PPL-SPEC-000007 Provides strong copy assignment.
   */
-  Partial_Function& operator=(const Partial_Function& source);
+  Partial_Function& operator=(const Partial_Function& source) &;
 
   /*! \brief
     Transfers the map from \p source, leaving \p source empty.
@@ -87,7 +87,7 @@ public:
 
     @satisfies PPL-SPEC-000010 Provides move assignment and source reuse.
   */
-  Partial_Function& operator=(Partial_Function&& source) noexcept;
+  Partial_Function& operator=(Partial_Function&& source) & noexcept;
 
   /*! \brief
     Returns \c true if and only if the represented partial function

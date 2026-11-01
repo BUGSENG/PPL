@@ -66,7 +66,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000463 Copies the complete rectangular value into its target. */
-  Bit_Matrix& operator=(const Bit_Matrix& y);
+  Bit_Matrix& operator=(const Bit_Matrix& y) &;
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000463 Exchanges complete shapes and storage ownership. */

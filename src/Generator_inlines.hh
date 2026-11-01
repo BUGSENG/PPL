@@ -230,7 +230,7 @@ Generator::~Generator() {
 }
 
 inline Generator&
-Generator::operator=(const Generator& g) {
+Generator::operator=(const Generator& g) & {
   Generator tmp = g;
   swap(*this, tmp);
 

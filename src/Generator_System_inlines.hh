@@ -65,7 +65,7 @@ Generator_System::~Generator_System() {
 }
 
 inline Generator_System&
-Generator_System::operator=(const Generator_System& y) {
+Generator_System::operator=(const Generator_System& y) & {
   Generator_System tmp = y;
   swap(*this, tmp);
   return *this;
@@ -293,7 +293,7 @@ Generator_System_const_iterator::~Generator_System_const_iterator() {
 
 inline
 Generator_System_const_iterator&
-Generator_System_const_iterator::operator=(const Generator_System_const_iterator& y) {
+Generator_System_const_iterator::operator=(const Generator_System_const_iterator& y) & {
   i = y.i;
   gsp = y.gsp;
   return *this;
@@ -310,7 +310,7 @@ Generator_System_const_iterator::operator->() const {
 }
 
 inline Generator_System_const_iterator&
-Generator_System_const_iterator::operator++() {
+Generator_System_const_iterator::operator++() & {
   ++i;
   if (!gsp->is_necessarily_closed()) {
     skip_forward();

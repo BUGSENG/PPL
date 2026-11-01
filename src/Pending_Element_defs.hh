@@ -56,7 +56,10 @@ public:
   //! Returns the deadline of the event.
   /*! @satisfies PPL-SPEC-000804 Borrows the node-owned threshold value.
   */
-  const Threshold& deadline() const;
+  const Threshold& deadline() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Threshold& deadline() const && = delete;
 
   //! Returns the handler associated to the event.
   /*! @satisfies PPL-SPEC-000804 Borrows the selected external action object.

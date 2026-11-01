@@ -137,7 +137,7 @@ MIP_Problem::set_optimization_mode(const Optimization_Mode mode) {
 }
 
 inline const Linear_Expression&
-MIP_Problem::objective_function() const {
+MIP_Problem::objective_function() const & {
   return input_obj_function;
 }
 
@@ -163,7 +163,7 @@ MIP_Problem::constraints_end() const {
 }
 
 inline const Variables_Set&
-MIP_Problem::integer_space_dimensions() const {
+MIP_Problem::integer_space_dimensions() const & {
   return i_variables;
 }
 
@@ -201,7 +201,7 @@ MIP_Problem::m_swap(MIP_Problem& y) {
 }
 
 inline MIP_Problem&
-MIP_Problem::operator=(const MIP_Problem& y) {
+MIP_Problem::operator=(const MIP_Problem& y) & {
   MIP_Problem tmp(y);
   m_swap(tmp);
   return *this;
@@ -255,13 +255,13 @@ MIP_Problem::const_iterator::operator-(const const_iterator& y) const {
 }
 
 inline MIP_Problem::const_iterator&
-MIP_Problem::const_iterator::operator++() {
+MIP_Problem::const_iterator::operator++() & {
   ++itr;
   return *this;
 }
 
 inline MIP_Problem::const_iterator&
-MIP_Problem::const_iterator::operator--() {
+MIP_Problem::const_iterator::operator--() & {
   --itr;
   return *this;
 }
@@ -291,13 +291,13 @@ MIP_Problem::const_iterator::operator-(difference_type n) const {
 }
 
 inline MIP_Problem::const_iterator&
-MIP_Problem::const_iterator::operator+=(difference_type n) {
+MIP_Problem::const_iterator::operator+=(difference_type n) & {
   itr += n;
   return *this;
 }
 
 inline MIP_Problem::const_iterator&
-MIP_Problem::const_iterator::operator-=(difference_type n) {
+MIP_Problem::const_iterator::operator-=(difference_type n) & {
   itr -= n;
   return *this;
 }

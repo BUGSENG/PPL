@@ -525,7 +525,7 @@ protected:
     The assignment operator.
     (\p *this and \p y can be dimension-incompatible.)
   */
-  Polyhedron& operator=(const Polyhedron& y);
+  Polyhedron& operator=(const Polyhedron& y) &;
 
 public:
   //! \name Member Functions that Do Not Modify the Polyhedron
@@ -546,7 +546,10 @@ public:
 
   //! Returns the system of constraints.
   //! @satisfies PPL-SPEC-001327
-  const Constraint_System& constraints() const;
+  const Constraint_System& constraints() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Constraint_System& constraints() const && = delete;
 
   //! Returns the system of constraints, with no redundant constraint.
   //! @satisfies PPL-SPEC-001327
@@ -554,7 +557,10 @@ public:
 
   //! Returns the system of generators.
   //! @satisfies PPL-SPEC-001327
-  const Generator_System& generators() const;
+  const Generator_System& generators() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Generator_System& generators() const && = delete;
 
   //! Returns the system of generators, with no redundant generator.
   //! @satisfies PPL-SPEC-001327

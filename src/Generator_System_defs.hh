@@ -217,7 +217,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000196 */
-  Generator_System& operator=(const Generator_System& y);
+  Generator_System& operator=(const Generator_System& y) &;
 
   //! Returns the current representation of *this.
   /*! @satisfies PPL-SPEC-000196 */
@@ -729,7 +729,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000199 */
-  Generator_System_const_iterator& operator=(const Generator_System_const_iterator& y);
+  Generator_System_const_iterator& operator=(const Generator_System_const_iterator& y) &;
 
   //! Dereference operator.
   /*! @satisfies PPL-SPEC-000199 */
@@ -741,7 +741,7 @@ public:
 
   //! Prefix increment operator.
   /*! @satisfies PPL-SPEC-000199 */
-  Generator_System_const_iterator& operator++();
+  Generator_System_const_iterator& operator++() &;
 
   //! Postfix increment operator.
   /*! @satisfies PPL-SPEC-000199 */

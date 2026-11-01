@@ -356,9 +356,9 @@ public:
   void negate(dimension_type first, dimension_type last) override;
 
   Linear_Expression_Impl&
-  operator+=(Coefficient_traits::const_reference n) override;
+  operator+=(Coefficient_traits::const_reference n) & override;
   Linear_Expression_Impl&
-  operator-=(Coefficient_traits::const_reference n) override;
+  operator-=(Coefficient_traits::const_reference n) & override;
 
   //! The basic comparison function.
   /*! \relates Linear_Expression_Impl
@@ -375,29 +375,29 @@ public:
   int compare(const Linear_Expression_Interface& y) const override;
 
   Linear_Expression_Impl&
-  operator+=(const Linear_Expression_Interface& e2) override;
-  Linear_Expression_Impl& operator+=(const Variable v) override;
+  operator+=(const Linear_Expression_Interface& e2) & override;
+  Linear_Expression_Impl& operator+=(const Variable v) & override;
   Linear_Expression_Impl&
-  operator-=(const Linear_Expression_Interface& e2) override;
-  Linear_Expression_Impl& operator-=(const Variable v) override;
+  operator-=(const Linear_Expression_Interface& e2) & override;
+  Linear_Expression_Impl& operator-=(const Variable v) & override;
   //! \p n must not refer to a coefficient stored in \p *this.
   Linear_Expression_Impl&
-  operator*=(Coefficient_traits::const_reference n) override;
+  operator*=(Coefficient_traits::const_reference n) & override;
   //! \p n must not refer to a coefficient stored in \p *this.
   Linear_Expression_Impl&
-  operator/=(Coefficient_traits::const_reference n) override;
+  operator/=(Coefficient_traits::const_reference n) & override;
 
   void negate() override;
 
   //! \p n must not refer to a coefficient stored in \p *this.
   Linear_Expression_Impl&
   add_mul_assign(Coefficient_traits::const_reference n,
-                 const Variable v) override;
+                 const Variable v) & override;
 
   //! \p n must not refer to a coefficient stored in \p *this.
   Linear_Expression_Impl&
   sub_mul_assign(Coefficient_traits::const_reference n,
-                 const Variable v) override;
+                 const Variable v) & override;
 
   //! \p e2 must be distinct from \p *this; \p factor must not refer to
   //! coefficients stored in \p *this.
@@ -677,9 +677,9 @@ public:
   bool is_equal_to(const Linear_Expression_Impl<Row2>& x) const;
 
   template <typename Row2>
-  Linear_Expression_Impl& operator+=(const Linear_Expression_Impl<Row2>& e2);
+  Linear_Expression_Impl& operator+=(const Linear_Expression_Impl<Row2>& e2) &;
   template <typename Row2>
-  Linear_Expression_Impl& operator-=(const Linear_Expression_Impl<Row2>& e2);
+  Linear_Expression_Impl& operator-=(const Linear_Expression_Impl<Row2>& e2) &;
 
   //! \p y must be distinct from \p *this; \p n must not refer to
   //! coefficients stored in \p *this.

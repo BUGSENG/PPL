@@ -45,12 +45,12 @@ PIP_Problem::constraints_end() const {
 }
 
 inline const Variables_Set&
-PIP_Problem::parameter_space_dimensions() const {
+PIP_Problem::parameter_space_dimensions() const & {
   return parameters;
 }
 
 inline PIP_Problem&
-PIP_Problem::operator=(const PIP_Problem& y) {
+PIP_Problem::operator=(const PIP_Problem& y) & {
   PIP_Problem tmp(y);
   m_swap(tmp);
   return *this;

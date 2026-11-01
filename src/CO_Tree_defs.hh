@@ -239,7 +239,7 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000606 Assigns the borrowed const position. */
-    const_iterator& operator=(const const_iterator& itr);
+    const_iterator& operator=(const const_iterator& itr) &;
 
     //! Assigns \p itr to *this .
     /*!
@@ -249,21 +249,21 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000606 Assigns a mutable position to its const view. */
-    const_iterator& operator=(const iterator& itr);
+    const_iterator& operator=(const iterator& itr) &;
 
     //! Navigates to the next element.
     /*!
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
-    const_iterator& operator++();
+    const_iterator& operator++() &;
 
     //! Navigates to the previous element.
     /*!
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
-    const_iterator& operator--();
+    const_iterator& operator--() &;
 
     //! Navigates to the next element.
     /*!
@@ -414,7 +414,7 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000606 Assigns the borrowed mutable position. */
-    iterator& operator=(const iterator& itr);
+    iterator& operator=(const iterator& itr) &;
 
     //! Assigns \p itr to *this .
     /*!
@@ -424,21 +424,21 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000615 Assigns the live internal node position. */
-    iterator& operator=(const tree_iterator& itr);
+    iterator& operator=(const tree_iterator& itr) &;
 
     //! Navigates to the next element in the tree.
     /*!
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
-    iterator& operator++();
+    iterator& operator++() &;
 
     //! Navigates to the previous element in the tree.
     /*!
       This method takes \f$O(1)\f$ time.
     */
     /*! @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
-    iterator& operator--();
+    iterator& operator--() &;
 
     //! Navigates to the next element in the tree.
     /*!
@@ -500,7 +500,7 @@ public:
     CO_Tree* tree;
 #endif
 
-    friend const_iterator& const_iterator::operator=(const iterator&);
+    friend const_iterator& const_iterator::operator=(const iterator&) &;
     friend dimension_type CO_Tree::dfs_index(iterator itr) const;
   };
 
@@ -551,7 +551,7 @@ public:
     This method takes \f$O(n)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000603 Replaces the target by a source-preserving copy or a reusable empty failure state. */
-  CO_Tree& operator=(const CO_Tree& y);
+  CO_Tree& operator=(const CO_Tree& y) &;
 
   //! Removes all elements from the tree.
   /*!
@@ -825,7 +825,7 @@ public:
     This method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000609 Returns the owner-stable mutable cached end object. */
-  const iterator& end();
+  const iterator& end() &;
 
   //! Equivalent to cbegin().
   /*! @satisfies PPL-SPEC-000609 Returns the first const entry or empty end. */
@@ -833,7 +833,10 @@ public:
 
   //! Equivalent to cend().
   /*! @satisfies PPL-SPEC-000609 Returns the owner-stable const cached end object. */
-  const const_iterator& end() const;
+  const const_iterator& end() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const const_iterator& end() const && = delete;
 
   //! Returns a const_iterator that points at the first element.
   /*!
@@ -852,7 +855,10 @@ public:
     This method takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000609 Returns the same owner-stable const cached end object. */
-  const const_iterator& cend() const;
+  const const_iterator& cend() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const const_iterator& cend() const && = delete;
 
   //! Searches an element with key \p key using bisection.
   /*!
@@ -1471,14 +1477,14 @@ public:
     \param itr
     The %iterator that will be assigned into *this.
   */
-  tree_iterator& operator=(const tree_iterator& itr);
+  tree_iterator& operator=(const tree_iterator& itr) &;
 
   //! The assignment operator from an iterator.
   /*!
     \param itr
     The iterator that will be assigned into *this.
   */
-  tree_iterator& operator=(const iterator& itr);
+  tree_iterator& operator=(const iterator& itr) &;
 
   //! Compares *this with \p itr.
   /*!

@@ -165,7 +165,7 @@ Linear_Expression_Impl<Row>::total_memory_in_bytes() const {
 /*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline Linear_Expression_Impl<Row>&
-Linear_Expression_Impl<Row>::operator+=(Coefficient_traits::const_reference n) {
+Linear_Expression_Impl<Row>::operator+=(Coefficient_traits::const_reference n) & {
   typename Row::iterator itr = row.insert(0);
   (*itr) += n;
   if (*itr == 0) {
@@ -178,7 +178,7 @@ Linear_Expression_Impl<Row>::operator+=(Coefficient_traits::const_reference n) {
 /*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline Linear_Expression_Impl<Row>&
-Linear_Expression_Impl<Row>::operator-=(Coefficient_traits::const_reference n) {
+Linear_Expression_Impl<Row>::operator-=(Coefficient_traits::const_reference n) & {
   typename Row::iterator itr = row.insert(0);
   (*itr) -= n;
   if (*itr == 0) {

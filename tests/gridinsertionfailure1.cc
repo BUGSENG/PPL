@@ -207,9 +207,13 @@ operation(unsigned form, bool observe, long position) {
       rows.insert((2 * x == 1) / 0);
       rows.insert((y %= 1) / 3);
     }
-    Grid source = kind == 1   ? Grid(Grid(rows).grid_generators())
-                  : kind == 3 ? Grid(2, EMPTY)
-                              : Grid(rows);
+    Grid source = [&rows, kind] {
+      if (kind == 1) {
+        const Grid row_grid(rows);
+        return Grid(row_grid.grid_generators());
+      }
+      return kind == 3 ? Grid(2, EMPTY) : Grid(rows);
+    }();
     Grid_Generator_System input;
     if (kind < 4) {
       input.insert(grid_point(3 * x + 2 * y, 3));

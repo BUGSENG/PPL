@@ -122,14 +122,20 @@ public:
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
-  virtual const PIP_Solution_Node* as_solution() const = 0;
+  virtual const PIP_Solution_Node* as_solution() const & = 0;
+
+  //! Prevent borrowing from a temporary object.
+  const PIP_Solution_Node* as_solution() const && = delete;
 
   //! Returns \p this if \p *this is a decision node, 0 otherwise.
   /*!
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
-  virtual const PIP_Decision_Node* as_decision() const = 0;
+  virtual const PIP_Decision_Node* as_decision() const & = 0;
+
+  //! Prevent borrowing from a temporary object.
+  const PIP_Decision_Node* as_decision() const && = delete;
 
   /*! \brief
     Returns the system of parameter constraints controlling \p *this.
@@ -141,7 +147,10 @@ public:
   /*!
     @satisfies PPL-SPEC-001497
   */
-  const Constraint_System& constraints() const;
+  const Constraint_System& constraints() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Constraint_System& constraints() const && = delete;
 
   class Artificial_Parameter;
 
@@ -290,7 +299,7 @@ protected:
                                const Matrix<Row>& context,
                                const Variables_Set& params,
                                dimension_type space_dim,
-                               int indent_level) = 0;
+                               int indent_level) & = 0;
 
   //! Inserts a new parametric constraint in internal row format.
   void add_constraint(const Row& row, const Variables_Set& parameters);
@@ -399,7 +408,10 @@ public:
   /*!
     @satisfies PPL-SPEC-001500
   */
-  Coefficient_traits::const_reference denominator() const;
+  Coefficient_traits::const_reference denominator() const &;
+
+  //! Prevent borrowing from a temporary object.
+  Coefficient_traits::const_reference denominator() const && = delete;
 
   //! Swaps \p *this with \p y.
   /*!
@@ -516,14 +528,20 @@ public:
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
-  const PIP_Solution_Node* as_solution() const override;
+  const PIP_Solution_Node* as_solution() const & override;
+
+  //! Prevent borrowing from a temporary object.
+  const PIP_Solution_Node* as_solution() const && = delete;
 
   //! Returns 0, since \p this is not a decision node.
   /*!
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
-  const PIP_Decision_Node* as_decision() const override;
+  const PIP_Decision_Node* as_decision() const & override;
+
+  //! Prevent borrowing from a temporary object.
+  const PIP_Decision_Node* as_decision() const && = delete;
 
   /*! \brief
     Returns a parametric expression for the values of problem variable \p var.
@@ -667,7 +685,10 @@ private:
                          const dimension_type col_1) const;
 
     //! Returns the value of the denominator.
-    Coefficient_traits::const_reference denominator() const;
+    Coefficient_traits::const_reference denominator() const &;
+
+    //! Prevent borrowing from a temporary object.
+    Coefficient_traits::const_reference denominator() const && = delete;
 
     //! Dumps to \p os an ASCII representation of \p *this.
     /*!
@@ -875,7 +896,7 @@ protected:
                        const Matrix<Row>& context,
                        const Variables_Set& params,
                        dimension_type space_dim,
-                       int indent_level) override;
+                       int indent_level) & override;
 
   /*! \brief
     Generate a Gomory cut using non-integer tableau row \p index.
@@ -936,14 +957,20 @@ public:
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
-  const PIP_Decision_Node* as_decision() const override;
+  const PIP_Decision_Node* as_decision() const & override;
+
+  //! Prevent borrowing from a temporary object.
+  const PIP_Decision_Node* as_decision() const && = delete;
 
   //! Returns 0, since \p this is not a solution node.
   /*!
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
-  const PIP_Solution_Node* as_solution() const override;
+  const PIP_Solution_Node* as_solution() const & override;
+
+  //! Prevent borrowing from a temporary object.
+  const PIP_Solution_Node* as_solution() const && = delete;
 
   //! Returns a const pointer to the \p b (true or false) branch of \p *this.
   /*!
@@ -1072,7 +1099,7 @@ protected:
                        const Matrix<Row>& context,
                        const Variables_Set& params,
                        dimension_type space_dim,
-                       int indent_level) override;
+                       int indent_level) & override;
 
   //! Prints on \p s the tree rooted in \p *this.
   void print_tree(std::ostream& s, int indent,

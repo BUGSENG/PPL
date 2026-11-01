@@ -120,7 +120,7 @@ Congruence_System::~Congruence_System() {
 }
 
 inline Congruence_System&
-Congruence_System::operator=(const Congruence_System& y) {
+Congruence_System::operator=(const Congruence_System& y) & {
   Congruence_System tmp = y;
   swap(*this, tmp);
   return *this;
@@ -180,7 +180,7 @@ Congruence_System::const_iterator::~const_iterator() {
 }
 
 inline Congruence_System::const_iterator&
-Congruence_System::const_iterator::operator=(const const_iterator& y) {
+Congruence_System::const_iterator::operator=(const const_iterator& y) & {
   i = y.i;
   csp = y.csp;
   return *this;
@@ -197,7 +197,7 @@ Congruence_System::const_iterator::operator->() const {
 }
 
 inline Congruence_System::const_iterator&
-Congruence_System::const_iterator::operator++() {
+Congruence_System::const_iterator::operator++() & {
   ++i;
   skip_forward();
   return *this;

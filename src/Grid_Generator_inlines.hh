@@ -278,7 +278,7 @@ Grid_Generator::set_is_parameter_or_point() {
 }
 
 inline Grid_Generator&
-Grid_Generator::operator=(const Grid_Generator& g) {
+Grid_Generator::operator=(const Grid_Generator& g) & {
   Grid_Generator tmp = g;
   swap(*this, tmp);
 

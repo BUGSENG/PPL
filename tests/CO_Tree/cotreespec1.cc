@@ -18,6 +18,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
+#include <iterator>
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
 #include <algorithm>
@@ -550,14 +551,14 @@ cached_end_references_track_their_owners() {
   source.insert(9, -7);
   tree = source;
   if (&tree.end() != end_object || &view.cend() != const_end_object ||
-      ++tree.begin() != end) {
+      std::ranges::next(tree.begin()) != end) {
     return false;
   }
   CO_Tree other;
   other.insert(3, 8);
   tree.m_swap(other);
-  if (tree.begin().index() != 3 || ++tree.begin() != end ||
-      ++view.begin() != cend) {
+  if (tree.begin().index() != 3 || std::ranges::next(tree.begin()) != end ||
+      std::ranges::next(view.begin()) != cend) {
     return false;
   }
   tree.clear();

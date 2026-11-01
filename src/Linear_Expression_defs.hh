@@ -457,7 +457,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000073 */
-  Linear_Expression& operator=(const Linear_Expression& e);
+  Linear_Expression& operator=(const Linear_Expression& e) &;
 
   //! Destructor.
   /*! @satisfies PPL-SPEC-000073 */
@@ -546,7 +546,7 @@ public:
 
       @satisfies PPL-SPEC-000081
     */
-    const_iterator& operator=(const const_iterator& i);
+    const_iterator& operator=(const const_iterator& i) &;
 
     //! Navigates to the next nonzero coefficient.
     /*!
@@ -555,7 +555,7 @@ public:
 
       @satisfies PPL-SPEC-000081
     */
-    const_iterator& operator++();
+    const_iterator& operator++() &;
 
     //! Navigates to the previous nonzero coefficient.
     /*!
@@ -564,7 +564,7 @@ public:
 
       @satisfies PPL-SPEC-000081
     */
-    const_iterator& operator--();
+    const_iterator& operator--() &;
 
     //! Returns the current element.
     /*! @satisfies PPL-SPEC-000081 */

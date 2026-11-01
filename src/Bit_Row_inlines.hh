@@ -73,7 +73,7 @@ Bit_Row::~Bit_Row() {
 }
 
 inline Bit_Row&
-Bit_Row::operator=(const Bit_Row& y) {
+Bit_Row::operator=(const Bit_Row& y) & {
   mpz_set(vec, y.vec);
   return *this;
 }

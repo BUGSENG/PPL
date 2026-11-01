@@ -73,7 +73,7 @@ PPL::Polyhedron::affine_dimension() const {
 }
 
 const PPL::Constraint_System&
-PPL::Polyhedron::constraints() const {
+PPL::Polyhedron::constraints() const & {
   if (marked_empty()) {
     // We want `con_sys' to only contain the unsatisfiable constraint
     // of the appropriate dimension.
@@ -135,7 +135,7 @@ PPL::Polyhedron::minimized_constraints() const {
 }
 
 const PPL::Generator_System&
-PPL::Polyhedron::generators() const {
+PPL::Polyhedron::generators() const & {
   if (marked_empty()) {
     PPL_ASSERT(gen_sys.has_no_rows());
     // We want `gen_sys' to have the appropriate space dimension,

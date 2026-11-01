@@ -80,7 +80,7 @@ public:
   iterator_to_const(const iterator_to_const& y);
 
   //! Assignment operator.
-  iterator_to_const& operator=(const iterator_to_const& y);
+  iterator_to_const& operator=(const iterator_to_const& y) &;
 
   //! Dereference operator.
   reference operator*() const;
@@ -89,7 +89,7 @@ public:
   pointer operator->() const;
 
   //! Prefix increment operator.
-  iterator_to_const& operator++();
+  iterator_to_const& operator++() &;
 
   //! Postfix increment operator.
   iterator_to_const operator++(int);
@@ -169,7 +169,7 @@ public:
   pointer operator->() const;
 
   //! Prefix increment operator.
-  const_iterator_to_const& operator++();
+  const_iterator_to_const& operator++() &;
 
   //! Postfix increment operator.
   const_iterator_to_const operator++(int);

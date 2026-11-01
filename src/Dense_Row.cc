@@ -288,7 +288,7 @@ PPL::Dense_Row::init(const Sparse_Row& row) {
 }
 
 PPL::Dense_Row&
-PPL::Dense_Row::operator=(const Sparse_Row& row) {
+PPL::Dense_Row::operator=(const Sparse_Row& row) & {
   if (size() > row.size()) {
     // Shrink retains the coefficient allocation; overwrite the live prefix.
     shrink(row.size());

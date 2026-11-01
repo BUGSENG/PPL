@@ -103,11 +103,11 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000285 */
-  Dense_Row& operator=(const Dense_Row& y);
+  Dense_Row& operator=(const Dense_Row& y) &;
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000285 */
-  Dense_Row& operator=(const Sparse_Row& row);
+  Dense_Row& operator=(const Sparse_Row& row) &;
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000285 */
@@ -538,12 +538,12 @@ public:
   dimension_type index() const;
 
   /*! @satisfies PPL-SPEC-000289 */
-  iterator& operator++();
+  iterator& operator++() &;
   /*! @satisfies PPL-SPEC-000289 */
   iterator operator++(int);
 
   /*! @satisfies PPL-SPEC-000289 */
-  iterator& operator--();
+  iterator& operator--() &;
   /*! @satisfies PPL-SPEC-000289 */
   iterator operator--(int);
 
@@ -592,12 +592,12 @@ public:
   dimension_type index() const;
 
   /*! @satisfies PPL-SPEC-000289 */
-  const_iterator& operator++();
+  const_iterator& operator++() &;
   /*! @satisfies PPL-SPEC-000289 */
   const_iterator operator++(int);
 
   /*! @satisfies PPL-SPEC-000289 */
-  const_iterator& operator--();
+  const_iterator& operator--() &;
   /*! @satisfies PPL-SPEC-000289 */
   const_iterator operator--(int);
 

@@ -71,7 +71,7 @@ Time::microseconds() const {
 }
 
 inline Time&
-Time::operator+=(const Time& y) {
+Time::operator+=(const Time& y) & {
   long r_microsecs = microsecs + y.microsecs;
   const long carry = (r_microsecs >= USECS_PER_SEC);
   if (secs > (LONG_MAX - y.secs - carry)) {
@@ -88,7 +88,7 @@ Time::operator+=(const Time& y) {
 }
 
 inline Time&
-Time::operator-=(const Time& y) {
+Time::operator-=(const Time& y) & {
   if ((secs < y.secs) || ((secs == y.secs) && (microsecs < y.microsecs))) {
     secs = 0;
     microsecs = 0;

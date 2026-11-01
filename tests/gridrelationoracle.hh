@@ -190,7 +190,8 @@ congruences(const Product& a, bool coupled) {
 inline Grid_Generator_System
 generators(const Product& a, bool coupled, bool redundant = false) {
   if (empty(a)) {
-    return Grid(2, EMPTY).grid_generators();
+    const Grid empty_grid(2, EMPTY);
+    return empty_grid.grid_generators();
   }
   Grid_Generator_System gs;
   mpz_class d;

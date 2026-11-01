@@ -67,7 +67,7 @@ Constraint_System::~Constraint_System() {
 }
 
 inline Constraint_System&
-Constraint_System::operator=(const Constraint_System& y) {
+Constraint_System::operator=(const Constraint_System& y) & {
   Constraint_System tmp = y;
   swap(*this, tmp);
   return *this;
@@ -129,7 +129,7 @@ Constraint_System_const_iterator::~Constraint_System_const_iterator() {
 }
 
 inline Constraint_System_const_iterator&
-Constraint_System_const_iterator::operator=(const Constraint_System_const_iterator& y) {
+Constraint_System_const_iterator::operator=(const Constraint_System_const_iterator& y) & {
   i = y.i;
   csp = y.csp;
   return *this;
@@ -146,7 +146,7 @@ Constraint_System_const_iterator::operator->() const {
 }
 
 inline Constraint_System_const_iterator&
-Constraint_System_const_iterator::operator++() {
+Constraint_System_const_iterator::operator++() & {
   ++i;
   skip_forward();
   return *this;

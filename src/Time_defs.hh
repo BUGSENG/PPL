@@ -144,7 +144,7 @@ public:
   /*! @satisfies PPL-SPEC-000827 Adds exact normalized values with supported self-aliasing and the stated fatal range policy.
       @satisfies PPL-SPEC-000829
   */
-  Time& operator+=(const Time& y);
+  Time& operator+=(const Time& y) &;
 
   /*! \brief
     Subtracts \p y from \p *this; if \p *this is shorter than \p y,
@@ -153,7 +153,7 @@ public:
   /*! @satisfies PPL-SPEC-000828 Subtracts exact interval values with saturation at zero.
       @satisfies PPL-SPEC-000829
   */
-  Time& operator-=(const Time& y);
+  Time& operator-=(const Time& y) &;
 
   //! Checks if all the invariants are satisfied.
   /*! @satisfies PPL-SPEC-000825 Checks the nonnegative normalized component invariant.

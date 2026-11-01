@@ -267,9 +267,9 @@ public:
   virtual void negate(dimension_type first, dimension_type last) = 0;
 
   virtual Linear_Expression_Interface&
-  operator+=(Coefficient_traits::const_reference n) = 0;
+  operator+=(Coefficient_traits::const_reference n) & = 0;
   virtual Linear_Expression_Interface&
-  operator-=(Coefficient_traits::const_reference n) = 0;
+  operator-=(Coefficient_traits::const_reference n) & = 0;
 
   //! The basic comparison function.
   /*! \relates Linear_Expression_Interface
@@ -285,29 +285,29 @@ public:
   virtual int compare(const Linear_Expression_Interface& y) const = 0;
 
   virtual Linear_Expression_Interface&
-  operator+=(const Linear_Expression_Interface& e2) = 0;
+  operator+=(const Linear_Expression_Interface& e2) & = 0;
   virtual Linear_Expression_Interface&
-  operator+=(const Variable v) = 0;
+  operator+=(const Variable v) & = 0;
   virtual Linear_Expression_Interface&
-  operator-=(const Linear_Expression_Interface& e2) = 0;
+  operator-=(const Linear_Expression_Interface& e2) & = 0;
   virtual Linear_Expression_Interface&
-  operator-=(const Variable v) = 0;
+  operator-=(const Variable v) & = 0;
   //! \p n must not refer to a coefficient stored in \p *this.
   virtual Linear_Expression_Interface&
-  operator*=(Coefficient_traits::const_reference n) = 0;
+  operator*=(Coefficient_traits::const_reference n) & = 0;
   //! \p n must not refer to a coefficient stored in \p *this.
   virtual Linear_Expression_Interface&
-  operator/=(Coefficient_traits::const_reference n) = 0;
+  operator/=(Coefficient_traits::const_reference n) & = 0;
 
   virtual void negate() = 0;
 
   //! \p n must not refer to a coefficient stored in \p *this.
   virtual Linear_Expression_Interface&
-  add_mul_assign(Coefficient_traits::const_reference n, const Variable v) = 0;
+  add_mul_assign(Coefficient_traits::const_reference n, const Variable v) & = 0;
 
   //! \p n must not refer to a coefficient stored in \p *this.
   virtual Linear_Expression_Interface&
-  sub_mul_assign(Coefficient_traits::const_reference n, const Variable v) = 0;
+  sub_mul_assign(Coefficient_traits::const_reference n, const Variable v) & = 0;
 
   //! \p e2 must be distinct from \p *this; \p factor must not refer to
   //! coefficients stored in \p *this.

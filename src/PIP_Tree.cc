@@ -1169,22 +1169,22 @@ PIP_Decision_Node::check_ownership(const PIP_Problem* owner) const {
 }
 
 const PIP_Decision_Node*
-PIP_Decision_Node::as_decision() const {
+PIP_Decision_Node::as_decision() const & {
   return this;
 }
 
 const PIP_Decision_Node*
-PIP_Solution_Node::as_decision() const {
+PIP_Solution_Node::as_decision() const & {
   return nullptr;
 }
 
 const PIP_Solution_Node*
-PIP_Decision_Node::as_solution() const {
+PIP_Decision_Node::as_solution() const & {
   return nullptr;
 }
 
 const PIP_Solution_Node*
-PIP_Solution_Node::as_solution() const {
+PIP_Solution_Node::as_solution() const & {
   return this;
 }
 
@@ -1445,7 +1445,7 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
                          const Matrix<Row>& context,
                          const Variables_Set& params,
                          dimension_type space_dim,
-                         const int indent_level) {
+                         const int indent_level) & {
   PPL_ASSERT(indent_level >= 0);
 #ifdef NOISY_PIP_TREE_STRUCTURE
   indent_and_print(std::cerr, indent_level, "=== SOLVING DECISION NODE\n");
@@ -2686,7 +2686,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
                          const Matrix<Row>& context,
                          const Variables_Set& params,
                          dimension_type space_dim,
-                         const int indent_level) {
+                         const int indent_level) & {
   PPL_ASSERT(indent_level >= 0);
 #ifdef NOISY_PIP_TREE_STRUCTURE
   indent_and_print(std::cerr, indent_level, "=== SOLVING NODE\n");

@@ -49,7 +49,7 @@ public:
 
   //! Returns a reference to the encapsulated item.
 /*! @satisfies PPL-SPEC-000895 Borrows the currently leased element. */
-  T& item();
+  T& item() &;
 
 private:
   //! The encapsulated item.
@@ -132,7 +132,7 @@ public:
 
   //! Returns the value of the held item.
 /*! @satisfies PPL-SPEC-000898 Borrows the local element with its declared qualification. */
-  T& item();
+  T& item() &;
 
 private:
   //! Copy constructor: private and intentionally not implemented.

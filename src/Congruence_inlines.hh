@@ -149,7 +149,7 @@ Congruence::zero_dim_false() {
 }
 
 inline Congruence&
-Congruence::operator=(const Congruence& y) {
+Congruence::operator=(const Congruence& y) & {
   Congruence tmp = y;
   swap(*this, tmp);
   return *this;
@@ -167,7 +167,7 @@ operator/(const Constraint& c, Coefficient_traits::const_reference m) {
 }
 
 inline Congruence&
-Congruence::operator/=(Coefficient_traits::const_reference k) {
+Congruence::operator/=(Coefficient_traits::const_reference k) & {
   if (k >= 0) {
     modulus_ *= k;
   }
@@ -232,7 +232,7 @@ Congruence::inhomogeneous_term() const {
 }
 
 inline Coefficient_traits::const_reference
-Congruence::modulus() const {
+Congruence::modulus() const & {
   return modulus_;
 }
 

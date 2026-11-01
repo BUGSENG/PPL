@@ -183,7 +183,7 @@ Dense_Row::m_swap(Dense_Row& y) {
 }
 
 inline Dense_Row&
-Dense_Row::operator=(const Dense_Row& y) {
+Dense_Row::operator=(const Dense_Row& y) & {
 
   if ((this != &y) && (size() == y.size())) {
     // Avoid reallocation.
@@ -386,7 +386,7 @@ Dense_Row::iterator::index() const {
 }
 
 inline Dense_Row::iterator&
-Dense_Row::iterator::operator++() {
+Dense_Row::iterator::operator++() & {
   PPL_ASSERT(idx < row->size());
   ++idx;
   PPL_ASSERT(OK());
@@ -401,7 +401,7 @@ Dense_Row::iterator::operator++(int) {
 }
 
 inline Dense_Row::iterator&
-Dense_Row::iterator::operator--() {
+Dense_Row::iterator::operator--() & {
   PPL_ASSERT(idx > 0);
   --idx;
   PPL_ASSERT(OK());
@@ -465,7 +465,7 @@ Dense_Row::const_iterator::index() const {
 }
 
 inline Dense_Row::const_iterator&
-Dense_Row::const_iterator::operator++() {
+Dense_Row::const_iterator::operator++() & {
   PPL_ASSERT(idx < row->size());
   ++idx;
   PPL_ASSERT(OK());
@@ -480,7 +480,7 @@ Dense_Row::const_iterator::operator++(int) {
 }
 
 inline Dense_Row::const_iterator&
-Dense_Row::const_iterator::operator--() {
+Dense_Row::const_iterator::operator--() & {
   PPL_ASSERT(idx > 0);
   --idx;
   PPL_ASSERT(OK());

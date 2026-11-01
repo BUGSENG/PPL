@@ -192,7 +192,8 @@ congruences(const Model& m) {
 inline Grid_Generator_System
 generators(const Model& m, const std::vector<unsigned>& order) {
   if (m.empty) {
-    return Grid(m.n, EMPTY).grid_generators();
+    const Grid empty_grid(m.n, EMPTY);
+    return empty_grid.grid_generators();
   }
   Grid_Generator_System result;
   for (unsigned i : order) {

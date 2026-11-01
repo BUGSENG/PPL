@@ -40,7 +40,7 @@ public:
   }
 
   /*! @satisfies PPL-SPEC-000284 */
-  Sparse_Row_from_Dense_Row_helper_iterator& operator++() {
+  Sparse_Row_from_Dense_Row_helper_iterator& operator++() & {
     PPL_ASSERT(idx < sz);
     ++idx;
     while ((idx < sz) && (row[idx] == 0)) {
@@ -104,7 +104,7 @@ PPL::Sparse_Row::Sparse_Row(const Dense_Row& row, dimension_type sz,
 }
 
 PPL::Sparse_Row&
-PPL::Sparse_Row::operator=(const PPL::Dense_Row& row) {
+PPL::Sparse_Row::operator=(const PPL::Dense_Row& row) & {
   Sparse_Row tmp(row);
   swap(*this, tmp);
   PPL_ASSERT(OK());
@@ -277,7 +277,7 @@ public:
   }
 
   /*! @satisfies PPL-SPEC-000298 */
-  PPL::Coefficient_traits::const_reference operator*() {
+  PPL::Coefficient_traits::const_reference operator*() & {
     return current_value;
   }
 

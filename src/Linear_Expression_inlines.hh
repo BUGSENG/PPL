@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 inline Linear_Expression&
-Linear_Expression::operator=(const Linear_Expression& e) {
+Linear_Expression::operator=(const Linear_Expression& e) & {
   Linear_Expression tmp = e;
   swap(*this, tmp);
   return *this;
@@ -660,7 +660,7 @@ Linear_Expression::const_iterator::m_swap(const_iterator& i) {
 
 inline Linear_Expression::const_iterator&
 Linear_Expression::const_iterator
-::operator=(const const_iterator& i) {
+::operator=(const const_iterator& i) & {
   const_iterator tmp = i;
   using std::swap;
   swap(*this, tmp);
@@ -669,7 +669,7 @@ Linear_Expression::const_iterator
 
 inline Linear_Expression::const_iterator&
 Linear_Expression::const_iterator
-::operator++() {
+::operator++() & {
   PPL_ASSERT(itr != nullptr);
   ++(*itr);
   return *this;
@@ -677,7 +677,7 @@ Linear_Expression::const_iterator
 
 inline Linear_Expression::const_iterator&
 Linear_Expression::const_iterator
-::operator--() {
+::operator--() & {
   PPL_ASSERT(itr != nullptr);
   --(*itr);
   return *this;

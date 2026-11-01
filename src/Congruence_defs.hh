@@ -206,7 +206,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000145 */
-  Congruence& operator=(const Congruence& y);
+  Congruence& operator=(const Congruence& y) &;
 
   //! Returns the current representation of *this.
   /*! @satisfies PPL-SPEC-000145 */
@@ -248,7 +248,10 @@ public:
 
   //! Returns a const reference to the modulus of \p *this.
   /*! @satisfies PPL-SPEC-000147 */
-  Coefficient_traits::const_reference modulus() const;
+  Coefficient_traits::const_reference modulus() const &;
+
+  //! Prevent borrowing from a temporary object.
+  Coefficient_traits::const_reference modulus() const && = delete;
 
   //! Sets the modulus of \p *this to \p m .
   //! If \p m is 0, the congruence becomes an equality.
@@ -287,7 +290,7 @@ public:
     @satisfies PPL-SPEC-000148
   */
   Congruence&
-  operator/=(Coefficient_traits::const_reference k);
+  operator/=(Coefficient_traits::const_reference k) &;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is a tautology

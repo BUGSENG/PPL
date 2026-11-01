@@ -58,7 +58,7 @@ Pending_Element<Threshold>::assign(const Threshold& deadline,
 
 template <typename Threshold>
 inline const Threshold&
-Pending_Element<Threshold>::deadline() const {
+Pending_Element<Threshold>::deadline() const & {
   return d;
 }
 

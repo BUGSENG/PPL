@@ -371,7 +371,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000185 */
-  Generator& operator=(const Generator& g);
+  Generator& operator=(const Generator& g) &;
 
   //! Returns the current representation of *this.
   /*! @satisfies PPL-SPEC-000186 */

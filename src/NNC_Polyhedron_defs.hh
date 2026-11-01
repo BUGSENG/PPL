@@ -256,11 +256,11 @@ public:
 
     @satisfies PPL-SPEC-001322
   */
-  NNC_Polyhedron& operator=(const NNC_Polyhedron& y);
+  NNC_Polyhedron& operator=(const NNC_Polyhedron& y) &;
 
   //! Assigns to \p *this the C polyhedron \p y.
   //! @satisfies PPL-SPEC-001322
-  NNC_Polyhedron& operator=(const C_Polyhedron& y);
+  NNC_Polyhedron& operator=(const C_Polyhedron& y) &;
 
   //! Destructor.
   //! @satisfies PPL-SPEC-001318

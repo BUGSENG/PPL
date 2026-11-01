@@ -33,7 +33,7 @@ Partial_Function::Partial_Function()
 }
 
 inline Partial_Function&
-Partial_Function::operator=(const Partial_Function& source) {
+Partial_Function::operator=(const Partial_Function& source) & {
   if (this != &source) {
     Partial_Function copy(source);
     m_swap(copy);
@@ -53,7 +53,7 @@ Partial_Function::Partial_Function(Partial_Function&& source)
 }
 
 inline Partial_Function&
-Partial_Function::operator=(Partial_Function&& source) noexcept {
+Partial_Function::operator=(Partial_Function&& source) & noexcept {
   if (this != &source) {
     vec.clear();
     max = 0;

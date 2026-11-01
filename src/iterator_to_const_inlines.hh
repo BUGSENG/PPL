@@ -42,7 +42,7 @@ iterator_to_const<Container>::iterator_to_const(const iterator_to_const& y)
 /*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline iterator_to_const<Container>&
-iterator_to_const<Container>::operator=(const iterator_to_const& y) {
+iterator_to_const<Container>::operator=(const iterator_to_const& y) & {
   base = y.base;
   return *this;
 }
@@ -71,7 +71,7 @@ iterator_to_const<Container>::operator->() const {
 /*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline iterator_to_const<Container>&
-iterator_to_const<Container>::operator++() {
+iterator_to_const<Container>::operator++() & {
   ++base;
   return *this;
 }
@@ -155,7 +155,7 @@ const_iterator_to_const<Container>::operator->() const {
 /*! @satisfies PPL-SPEC-001597 */
 template <typename Container>
 inline const_iterator_to_const<Container>&
-const_iterator_to_const<Container>::operator++() {
+const_iterator_to_const<Container>::operator++() & {
   ++base;
   return *this;
 }

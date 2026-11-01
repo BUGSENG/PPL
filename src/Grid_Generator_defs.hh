@@ -389,7 +389,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000225 */
-  Grid_Generator& operator=(const Grid_Generator& g);
+  Grid_Generator& operator=(const Grid_Generator& g) &;
 
   //! Returns the current representation of *this.
   /*! @satisfies PPL-SPEC-000226 */

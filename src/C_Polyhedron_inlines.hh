@@ -130,13 +130,13 @@ C_Polyhedron::C_Polyhedron(const C_Polyhedron& y, Complexity_Class)
 }
 
 inline C_Polyhedron&
-C_Polyhedron::operator=(const C_Polyhedron& y) {
+C_Polyhedron::operator=(const C_Polyhedron& y) & {
   (void) Polyhedron::operator=(y);
   return *this;
 }
 
 inline C_Polyhedron&
-C_Polyhedron::operator=(const NNC_Polyhedron& y) {
+C_Polyhedron::operator=(const NNC_Polyhedron& y) & {
   C_Polyhedron c_y(y);
   m_swap(c_y);
   return *this;

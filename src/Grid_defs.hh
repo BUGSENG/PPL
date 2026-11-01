@@ -598,7 +598,7 @@ public:
     The assignment operator.  (\p *this and \p y can be
     dimension-incompatible.)
   */
-  Grid& operator=(const Grid& y);
+  Grid& operator=(const Grid& y) &;
 
   //! \name Member Functions that Do Not Modify the Grid
   //@{
@@ -627,16 +627,25 @@ public:
   Constraint_System minimized_constraints() const;
 
   //! Returns the system of congruences.
-  const Congruence_System& congruences() const;
+  const Congruence_System& congruences() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Congruence_System& congruences() const && = delete;
 
   //! Returns the system of congruences in minimal form.
   const Congruence_System& minimized_congruences() const;
 
   //! Returns the system of generators.
-  const Grid_Generator_System& grid_generators() const;
+  const Grid_Generator_System& grid_generators() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Grid_Generator_System& grid_generators() const && = delete;
 
   //! Returns the minimized system of generators.
-  const Grid_Generator_System& minimized_grid_generators() const;
+  const Grid_Generator_System& minimized_grid_generators() const &;
+
+  //! Prevent borrowing from a temporary object.
+  const Grid_Generator_System& minimized_grid_generators() const && = delete;
 
   //! Returns the relations holding between \p *this and \p cg.
   /*!

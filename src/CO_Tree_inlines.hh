@@ -60,7 +60,7 @@ CO_Tree::CO_Tree(const CO_Tree& y) {
 }
 
 inline CO_Tree&
-CO_Tree::operator=(const CO_Tree& y) {
+CO_Tree::operator=(const CO_Tree& y) & {
   if (this != &y) {
     destroy();
     data_allocator = y.data_allocator;
@@ -224,7 +224,7 @@ CO_Tree::begin() {
 }
 
 inline const CO_Tree::iterator&
-CO_Tree::end() {
+CO_Tree::end() & {
   return cached_end;
 }
 
@@ -234,7 +234,7 @@ CO_Tree::begin() const {
 }
 
 inline const CO_Tree::const_iterator&
-CO_Tree::end() const {
+CO_Tree::end() const & {
   return cached_const_end;
 }
 
@@ -244,7 +244,7 @@ CO_Tree::cbegin() const {
 }
 
 inline const CO_Tree::const_iterator&
-CO_Tree::cend() const {
+CO_Tree::cend() const & {
   return cached_const_end;
 }
 
@@ -439,7 +439,7 @@ CO_Tree::const_iterator::m_swap(const_iterator& itr) {
 }
 
 inline CO_Tree::const_iterator&
-CO_Tree::const_iterator::operator=(const const_iterator& itr) {
+CO_Tree::const_iterator::operator=(const const_iterator& itr) & {
   current_index = itr.current_index;
   current_data = itr.current_data;
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -450,7 +450,7 @@ CO_Tree::const_iterator::operator=(const const_iterator& itr) {
 }
 
 inline CO_Tree::const_iterator&
-CO_Tree::const_iterator::operator=(const iterator& itr) {
+CO_Tree::const_iterator::operator=(const iterator& itr) & {
   current_index = itr.current_index;
   current_data = itr.current_data;
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -461,7 +461,7 @@ CO_Tree::const_iterator::operator=(const iterator& itr) {
 }
 
 inline CO_Tree::const_iterator&
-CO_Tree::const_iterator::operator++() {
+CO_Tree::const_iterator::operator++() & {
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -478,7 +478,7 @@ CO_Tree::const_iterator::operator++() {
 }
 
 inline CO_Tree::const_iterator&
-CO_Tree::const_iterator::operator--() {
+CO_Tree::const_iterator::operator--() & {
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
   --current_index;
@@ -604,7 +604,7 @@ CO_Tree::iterator::m_swap(iterator& itr) {
 }
 
 inline CO_Tree::iterator&
-CO_Tree::iterator::operator=(const tree_iterator& itr) {
+CO_Tree::iterator::operator=(const tree_iterator& itr) & {
   current_index = &(itr.tree.indexes[itr.dfs_index()]);
   current_data = &(itr.tree.data[itr.dfs_index()]);
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -615,7 +615,7 @@ CO_Tree::iterator::operator=(const tree_iterator& itr) {
 }
 
 inline CO_Tree::iterator&
-CO_Tree::iterator::operator=(const iterator& itr) {
+CO_Tree::iterator::operator=(const iterator& itr) & {
   current_index = itr.current_index;
   current_data = itr.current_data;
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -626,7 +626,7 @@ CO_Tree::iterator::operator=(const iterator& itr) {
 }
 
 inline CO_Tree::iterator&
-CO_Tree::iterator::operator++() {
+CO_Tree::iterator::operator++() & {
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -644,7 +644,7 @@ CO_Tree::iterator::operator++() {
 }
 
 inline CO_Tree::iterator&
-CO_Tree::iterator::operator--() {
+CO_Tree::iterator::operator--() & {
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
   --current_index;
@@ -758,7 +758,7 @@ CO_Tree::tree_iterator::tree_iterator(const tree_iterator& itr)
 
 /*! @satisfies PPL-SPEC-001629 */
 inline CO_Tree::tree_iterator&
-CO_Tree::tree_iterator::operator=(const tree_iterator& itr) {
+CO_Tree::tree_iterator::operator=(const tree_iterator& itr) & {
   PPL_ASSERT(&tree == &(itr.tree));
   i = itr.i;
   offset = itr.offset;
@@ -767,7 +767,7 @@ CO_Tree::tree_iterator::operator=(const tree_iterator& itr) {
 
 /*! @satisfies PPL-SPEC-001629 */
 inline CO_Tree::tree_iterator&
-CO_Tree::tree_iterator::operator=(const iterator& itr) {
+CO_Tree::tree_iterator::operator=(const iterator& itr) & {
   PPL_ASSERT(itr != tree.end());
   i = tree.dfs_index(itr);
   offset = least_significant_one_mask(i);

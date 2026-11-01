@@ -34,7 +34,7 @@ Temp_Item<T>::Temp_Item()
 
 template <typename T>
 inline T&
-Temp_Item<T>::item() {
+Temp_Item<T>::item() & {
     return item_;
 }
 
@@ -101,7 +101,7 @@ Temp_Value_Holder<T>::Temp_Value_Holder() {
 
 template <typename T>
 inline T&
-Temp_Value_Holder<T>::item() {
+Temp_Value_Holder<T>::item() & {
   return item_;
 }
 

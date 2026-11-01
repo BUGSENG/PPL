@@ -213,7 +213,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000236 */
-  Grid_Generator_System& operator=(const Grid_Generator_System& y);
+  Grid_Generator_System& operator=(const Grid_Generator_System& y) &;
 
   //! Returns the current representation of *this.
   /*! @satisfies PPL-SPEC-000236 */
@@ -329,7 +329,7 @@ public:
 
     //! Assignment operator.
     /*! @satisfies PPL-SPEC-000238 */
-    const_iterator& operator=(const const_iterator& y);
+    const_iterator& operator=(const const_iterator& y) &;
 
     //! Dereference operator.
     /*! @satisfies PPL-SPEC-000238 */
@@ -341,7 +341,7 @@ public:
 
     //! Prefix increment operator.
     /*! @satisfies PPL-SPEC-000238 */
-    const_iterator& operator++();
+    const_iterator& operator++() &;
 
     //! Postfix increment operator.
     /*! @satisfies PPL-SPEC-000238 */

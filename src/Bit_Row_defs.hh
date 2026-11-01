@@ -135,7 +135,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000442 */
-  Bit_Row& operator=(const Bit_Row& y);
+  Bit_Row& operator=(const Bit_Row& y) &;
 
   //! Swaps \p *this with \p y.
   /*! @satisfies PPL-SPEC-000449 */

@@ -61,20 +61,26 @@ struct Grid_Status_Test_Access {
       value = Grid(2, EMPTY);
       value.con_sys = Congruence_System(3);
       break;
-    case 3:
+    case 3: {
       value = Grid(2, EMPTY);
-      value.gen_sys = Grid(2).grid_generators();
+      const Grid universe_grid(2);
+      value.gen_sys = universe_grid.grid_generators();
       break;
-    case 4:
+    }
+    case 4: {
       value = Grid();
-      value.con_sys = Grid(0, EMPTY).congruences();
+      const Grid empty_grid(0, EMPTY);
+      value.con_sys = empty_grid.congruences();
       break;
+    }
     case 5:
       value.con_sys = Congruence_System(1);
       break;
-    case 6:
-      value.gen_sys = Grid(1).grid_generators();
+    case 6: {
+      const Grid universe_grid(1);
+      value.gen_sys = universe_grid.grid_generators();
       break;
+    }
     case 7:
       value.dim_kinds.clear();
       break;
@@ -86,16 +92,19 @@ struct Grid_Status_Test_Access {
       value.gen_sys = points;
       break;
     }
-    case 10:
+    case 10: {
       value = Grid(2, EMPTY);
-      value.gen_sys = Grid(1, EMPTY).grid_generators();
+      const Grid empty_grid(1, EMPTY);
+      value.gen_sys = empty_grid.grid_generators();
       break;
+    }
     case 11:
       value = Grid(2, EMPTY);
       [[fallthrough]];
     case 9: {
+      const Grid empty_grid(2, EMPTY);
       auto data = Grid_Persistence_Oracle::system_dump(
-        Grid(2, EMPTY).grid_generators());
+        empty_grid.grid_generators());
       data.replace(data.find("not_sorted"), 10, "sorted");
       std::istringstream input(data);
       value.gen_sys.ascii_load(input);
@@ -210,7 +219,8 @@ nested_systems_reject_incompatible_encoded_state() {
     nout << "Accepted row dimension mismatch\n";
     result = false;
   }
-  auto gs = O::system_dump(Grid(2, EMPTY).grid_generators());
+  const Grid empty_grid(2, EMPTY);
+  auto gs = O::system_dump(empty_grid.grid_generators());
   for (bool topology : {false, true}) {
     auto malformed = gs;
     if (topology) {

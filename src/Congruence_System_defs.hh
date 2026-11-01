@@ -161,7 +161,7 @@ public:
 
   //! Assignment operator.
   /*! @satisfies PPL-SPEC-000157 */
-  Congruence_System& operator=(const Congruence_System& y);
+  Congruence_System& operator=(const Congruence_System& y) &;
 
   //! Returns the current representation of *this.
   /*! @satisfies PPL-SPEC-000157 */
@@ -306,7 +306,7 @@ public:
 
     //! Assignment operator.
     /*! @satisfies PPL-SPEC-000159 */
-    const_iterator& operator=(const const_iterator& y);
+    const_iterator& operator=(const const_iterator& y) &;
 
     //! Dereference operator.
     /*! @satisfies PPL-SPEC-000159 */
@@ -318,7 +318,7 @@ public:
 
     //! Prefix increment operator.
     /*! @satisfies PPL-SPEC-000159 */
-    const_iterator& operator++();
+    const_iterator& operator++() &;
 
     //! Postfix increment operator.
     /*! @satisfies PPL-SPEC-000159 */

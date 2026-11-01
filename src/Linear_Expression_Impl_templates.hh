@@ -349,7 +349,7 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>&
-Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) {
+Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) & {
   if (static_cast<const void*>(this) == static_cast<const void*>(&e)) {
     for (typename Row::iterator i = row.begin(), i_end = row.end();
          i != i_end; ++i) {
@@ -367,7 +367,7 @@ Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) {
 */
 template <typename Row>
 Linear_Expression_Impl<Row>&
-Linear_Expression_Impl<Row>::operator+=(const Variable v) {
+Linear_Expression_Impl<Row>::operator+=(const Variable v) & {
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
     throw std::length_error("Linear_Expression_Impl& "
@@ -392,7 +392,7 @@ Linear_Expression_Impl<Row>::operator+=(const Variable v) {
 template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>&
-Linear_Expression_Impl<Row>::operator-=(const Linear_Expression_Impl<Row2>& e2) {
+Linear_Expression_Impl<Row>::operator-=(const Linear_Expression_Impl<Row2>& e2) & {
   if (static_cast<const void*>(this) == static_cast<const void*>(&e2)) {
     row.clear();
     PPL_ASSERT(OK());
@@ -407,7 +407,7 @@ Linear_Expression_Impl<Row>::operator-=(const Linear_Expression_Impl<Row2>& e2) 
 */
 template <typename Row>
 Linear_Expression_Impl<Row>&
-Linear_Expression_Impl<Row>::operator-=(const Variable v) {
+Linear_Expression_Impl<Row>::operator-=(const Variable v) & {
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
     throw std::length_error("Linear_Expression_Impl& "
@@ -431,7 +431,7 @@ Linear_Expression_Impl<Row>::operator-=(const Variable v) {
 */
 template <typename Row>
 Linear_Expression_Impl<Row>&
-Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) {
+Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) & {
   PPL_EXPECT(!coefficient_is_owned(n));
   if (n == 0) {
     row.clear();
@@ -451,7 +451,7 @@ Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) {
 */
 template <typename Row>
 Linear_Expression_Impl<Row>&
-Linear_Expression_Impl<Row>::operator/=(Coefficient_traits::const_reference n) {
+Linear_Expression_Impl<Row>::operator/=(Coefficient_traits::const_reference n) & {
   PPL_EXPECT(!coefficient_is_owned(n));
   typename Row::iterator i = row.begin();
   const typename Row::iterator& i_end = row.end();
@@ -487,7 +487,7 @@ Linear_Expression_Impl<Row>::negate() {
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::add_mul_assign(Coefficient_traits::const_reference n,
-                                            const Variable v) {
+                                            const Variable v) & {
   PPL_EXPECT(!coefficient_is_owned(n));
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
@@ -517,7 +517,7 @@ template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
 ::sub_mul_assign(Coefficient_traits::const_reference n,
-                 const Variable v) {
+                 const Variable v) & {
   PPL_EXPECT(!coefficient_is_owned(n));
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
@@ -1126,7 +1126,7 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
-::operator+=(const Linear_Expression_Interface& e2) {
+::operator+=(const Linear_Expression_Interface& e2) & {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2); p != nullptr) {
@@ -1147,7 +1147,7 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
-::operator-=(const Linear_Expression_Interface& e2) {
+::operator-=(const Linear_Expression_Interface& e2) & {
   typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
   typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
   if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&e2); p != nullptr) {

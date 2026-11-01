@@ -136,7 +136,7 @@ public:
   Sparse_Row(const Dense_Row& row, dimension_type sz, dimension_type capacity);
 
   /*! @satisfies PPL-SPEC-000285 */
-  Sparse_Row& operator=(const Dense_Row& row);
+  Sparse_Row& operator=(const Dense_Row& row) &;
 
   //! Swaps *this and x.
   /*!
