@@ -9036,6 +9036,30 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       lhs_vars.push_back(i.variable());
     }
 
+    // Save old-state extrema before any left-hand coordinate is forgotten.
+    // Only a representable two-coordinate left expression can contribute
+    // new constraints in this domain; other updated coordinates remain free.
+    dimension_type num_vars = 0;
+    dimension_type first = 0;
+    dimension_type second = 0;
+    PPL_DIRTY_TEMP_COEFFICIENT(coefficient);
+    PPL_DIRTY_TEMP_COEFFICIENT(term);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_d);
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_d);
+    bool upper_bounded = false;
+    bool lower_bounded = false;
+    bool included = false;
+    if (Octagonal_Shape_Helper::extract_octagonal_difference(
+        lhs <= 0, lhs_space_dim, num_vars, first, second, coefficient, term)) {
+      if (relsym != GREATER_OR_EQUAL) {
+        upper_bounded = maximize(rhs, upper_n, upper_d, included);
+      }
+      if (relsym != LESS_OR_EQUAL) {
+        lower_bounded = minimize(rhs, lower_n, lower_d, included);
+      }
+    }
     const dimension_type num_common_dims = std::min(lhs_space_dim, rhs_space_dim);
     if (!lhs.have_a_common_variable(rhs, Variable(0), Variable(num_common_dims))) {
       // `lhs' and `rhs' variables are disjoint.
@@ -9046,8 +9070,8 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       }
       // Constrain the left hand side expression so that it is related to
       // the right hand side expression as dictated by `relsym'.
-      // TODO: if the following constraint is NOT an octagonal difference,
-      // it will be simply ignored. Should we compute approximations for it?
+      // A nonrepresentable full relation is ignored here; the saved scalar
+      // bounds below retain its representable left-expression consequences.
       switch (relsym) {
       case LESS_OR_EQUAL:
         refine_no_check(lhs <= rhs);
@@ -9065,13 +9089,17 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       }
     }
     else {
-      // Some variables in `lhs' also occur in `rhs'.
-      // TODO: Approximate their relation to retain octagonal
-      // consequences when possible.
+      // The old right-hand expression may mention coordinates being reset.
       for (dimension_type i = lhs_vars.size(); i-- > 0; ) {
         dimension_type lhs_vars_i = lhs_vars[i].id();
         forget_all_octagonal_constraints(lhs_vars_i);
       }
+    }
+    if (upper_bounded) {
+      refine_no_check(upper_d * lhs <= upper_n);
+    }
+    if (lower_bounded) {
+      refine_no_check(lower_d * lhs >= lower_n);
     }
   }
 

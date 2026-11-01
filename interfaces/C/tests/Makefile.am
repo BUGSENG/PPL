@@ -82,6 +82,7 @@ $(top_builddir)/interfaces/C/libppl_c.la \
 @extra_libraries@
 
 TESTS = \
+box_widening \
 ccontractsspec1 \
 cerrorsspec1 \
 formatted_output \
@@ -148,6 +149,9 @@ $(top_builddir)/src/libppl.la \
 
 partitions_SOURCES = partitions.c
 nodist_EXTRA_partitions_SOURCES = dummy.cc
+
+box_widening_SOURCES = box_widening.c
+nodist_EXTRA_box_widening_SOURCES = dummy.cc
 
 powersets_SOURCES = powersets.c
 nodist_EXTRA_powersets_SOURCES = dummy.cc

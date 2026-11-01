@@ -882,7 +882,29 @@ m4_ocaml_fixture_helpers
   let expected = if grid then make 1 [] else make 1 [v0 >=/ linear_expression_of_int 0] in
   check_bool (name ^ ": widening contains current") true (ppl_@CLASS@_contains_@CLASS@ current before);
   check_bool (name ^ ": widened geometry") true (ppl_@CLASS@_geometrically_equals_@CLASS@ current expected);
-  check_domain (name ^ ": previous preserved") before_previous previous
+  check_domain (name ^ ": previous preserved") before_previous previous;
+  if "@A_DISJUNCT_WIDEN@" = "CC76" then (
+    let fixed = make 1 [v0 <=/ linear_expression_of_int (-4)] in
+    let expected = make 1 [v0 >=/ linear_expression_of_int 0] in
+    ppl_@CLASS@_upper_bound_assign expected fixed;
+    let initial = point 0 in
+    ppl_@CLASS@_upper_bound_assign initial fixed;
+    let rec advance previous step =
+      check (name ^ ": finite stabilization") (step <= 12);
+      if step <= 12 then (
+        let current = copy previous in
+        let input = make 1 [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int step] in
+        ppl_@CLASS@_upper_bound_assign current input;
+        let before = copy current and saved = copy previous in
+        ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign current previous;
+        check (name ^ ": history coverage") (ppl_@CLASS@_contains_@CLASS@ current before && ppl_@CLASS@_OK current);
+        check_domain (name ^ ": history operand preserved") saved previous;
+        if ppl_@CLASS@_geometrically_equals_@CLASS@ current previous then
+          check (name ^ ": stabilized future coverage") (ppl_@CLASS@_geometrically_covers_@CLASS@ current expected)
+        else advance current (step + 1)
+      )
+    in advance initial 1
+  )
 );;
 ')
 

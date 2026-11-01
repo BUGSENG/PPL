@@ -1184,7 +1184,7 @@ ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
   @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
   pph1.BHZ03_widening_assign<@A_DISJUNCT_WIDEN@_Certificate>
     (pph2,
-     widen_fun_ref(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign));;
+     widen_fun_ref<@A_DISJUNCT@>(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign));;
   CAMLreturn(Val_unit);
 }
 CATCH_ALL

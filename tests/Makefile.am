@@ -1873,3 +1873,8 @@ TESTS += intervalnativecomplementspec1
 check_PROGRAMS += intervalnativecomplementspec1
 intervalnativecomplementspec1_SOURCES = intervalnativecomplementspec1.cc
 intervalnativecomplementspec1_LDADD = $(float1_LDADD)
+
+TESTS += generalizedaffineboundsspec1
+check_PROGRAMS += generalizedaffineboundsspec1
+generalizedaffineboundsspec1_SOURCES = generalizedaffineboundsspec1.cc
+generalizedaffineboundsspec1_LDADD = $(float1_LDADD)

@@ -881,7 +881,7 @@ ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
   @CPP_CLASS@& xx = *to_nonconst(x);
   const @CPP_CLASS@& yy = *to_const(y);
   xx.BHZ03_widening_assign<@A_DISJUNCT_WIDEN@_Certificate>(yy,
-       widen_fun_ref(
+       widen_fun_ref<@A_DISJUNCT@>(
          &@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign));
   return 0;
 }

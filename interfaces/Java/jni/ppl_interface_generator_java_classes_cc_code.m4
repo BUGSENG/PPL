@@ -1084,7 +1084,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_BHZ03_1@1A_DISJUNCT_WIDEN@_1@1DISJUNCT_W
     = reinterpret_cast<@CPP_CLASS@*>(get_ptr(env, j_y));
   this_ptr->BHZ03_widening_assign<@A_DISJUNCT_WIDEN@_Certificate>
     (*y_ptr,
-     widen_fun_ref(
+     widen_fun_ref<@A_DISJUNCT@>(
        &@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign));
 }
 CATCH_ALL

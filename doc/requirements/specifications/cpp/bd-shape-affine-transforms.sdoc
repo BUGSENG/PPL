@@ -461,6 +461,16 @@ only coordinates outside :math:`U` shall remain valid. Separately stored
 source expressions shall remain unchanged; ``lhs`` and ``rhs`` may denote the
 same live expression.
 
+When the homogeneous part of :math:`l` has two nonzero coefficients and
+is representable as a bounded-difference expression up to scaling, the
+finite entry-state supremum of :math:`r` shall be retained as an upper bound
+on the new :math:`l` for ``EQUAL`` and ``LESS_OR_EQUAL``. Its finite infimum
+shall be retained as a lower bound for ``EQUAL`` and ``GREATER_OR_EQUAL``.
+These bounds shall be computed before forgetting updated coordinates and
+shall also apply to disjoint left/right supports. Rational boundaries shall
+retain the exact extrema; other boundary profiles shall retain their native
+outward guarantees. An unbounded direction shall add no finite bound.
+
 The ambient dimension shall remain unchanged on successful return. Empty input
 shall remain empty after argument validation. An expression of greater ambient
 dimension shall throw ``std::invalid_argument`` before changing the
@@ -490,8 +500,20 @@ Public header: ``<ppl.hh>``; member of
 RATIONALE: >>>
 The support of the left expression determines which coordinates are assigned
 together; all occurrences on the right refer to the entry state.
+
+Finite right-hand ranges are evaluated in the entry shape. Native optimization
+uses cached bounds for representable objectives and may invoke the linear
+programming solver for a general right expression. Saving those bounds before
+projection avoids confusing old and new occurrences of the same coordinate.
+
 <<<
 VERIFICATION_CRITERIA: >>>
+Check the retained left-expression ranges against an independently assembled
+old/new polyhedron followed by projection, and literal rational fixtures.
+Include positive/negative scaling, arbitrary right expressions, disjoint and
+overlapping supports, shared expressions, one-sided/unbounded ranges, framed
+coordinates, dense/sparse expressions and rational/floating/integral bounds.
+
 Use independent old/new relations for constant, single-variable and
 multi-variable left sides, disjoint/overlapping supports, shared lhs/rhs, all
 admitted relations and rejected symbols. Check full frame constraints and
@@ -502,6 +524,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Sections 3.2 and 7 (bounded-difference shape semantics and floating-point implementation background).
 <<<
 SOURCE: >>>
+``tests/generalizedaffineboundsspec1.cc``;
 ``tests/shapeunsignedaffinespec1.cc``;
 ``doc/definitions.dox``;
 ``src/BD_Shape_defs.hh``;
