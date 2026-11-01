@@ -167,6 +167,9 @@ parse_number_part(std::istream& is, number_struct& numer) {
     }
   } while (is_space(c));
   switch (c) {
+  default:
+    // The mantissa parser below handles digits and rejects other characters.
+    break;
   case '-':
     numer.neg_mantissa = true;
     FALLTHROUGH;

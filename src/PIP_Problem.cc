@@ -436,6 +436,7 @@ PPL::PIP_Problem::ascii_dump(std::ostream& s) const {
       break;
     default:
       s << "Invalid control parameter value";
+      break;
     }
     s << "\n";
   }

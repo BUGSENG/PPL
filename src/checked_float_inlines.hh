@@ -415,6 +415,9 @@ result_relation(Rounding_Dir dir) {
   if (Policy::check_fpu_inexact
       && !round_not_needed(dir) && round_strict_relation(dir)) {
     switch (fpu_check_inexact()) {
+    default:
+      // All documented inexact-query results are handled by the case labels.
+      break;
     case 0:
       return V_EQ;
     case -1:

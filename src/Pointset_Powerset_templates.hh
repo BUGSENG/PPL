@@ -1756,6 +1756,9 @@ is_cert_multiset_stabilizing(const std::map<Cert, size_type,
     const Cert& xi_cert = xi->first;
     const Cert& yi_cert = yi->first;
     switch (xi_cert.compare(yi_cert)) {
+    default:
+      // All documented comparison outcomes are handled by the case labels.
+      break;
     case 0:
       // xi_cert == yi_cert: check the number of multiset occurrences.
       {

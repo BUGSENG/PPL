@@ -2062,6 +2062,9 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
       }
       min_numer += c.inhomogeneous_term() * min_denom;
       switch (sgn(min_numer)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case 1:
         if (c.is_equality()) {
           return Poly_Con_Relation::is_disjoint();
@@ -2079,6 +2082,9 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
     if (!bounded_below) {
       max_numer += c.inhomogeneous_term() * max_denom;
       switch (sgn(max_numer)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case 1:
         return Poly_Con_Relation::strictly_intersects();
       case 0:
@@ -2094,8 +2100,14 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
       max_numer += c.inhomogeneous_term() * max_denom;
       min_numer += c.inhomogeneous_term() * min_denom;
       switch (sgn(max_numer)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case 1:
         switch (sgn(min_numer)) {
+        default:
+          // All possible sign results are handled by the case labels.
+          break;
         case 1:
           if (c.is_equality()) {
             return Poly_Con_Relation::is_disjoint();
@@ -2137,6 +2149,9 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
   if (num_vars == 0) {
     // Dealing with a trivial constraint.
     switch (sgn(c.inhomogeneous_term())) {
+    default:
+      // All possible sign results are handled by the case labels.
+      break;
     case -1:
       return Poly_Con_Relation::is_disjoint();
     case 0:
@@ -2144,17 +2159,13 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
         return Poly_Con_Relation::saturates()
           && Poly_Con_Relation::is_disjoint();
       }
-      else {
-        return Poly_Con_Relation::saturates()
-          && Poly_Con_Relation::is_included();
-      }
+      return Poly_Con_Relation::saturates()
+        && Poly_Con_Relation::is_included();
     case 1:
       if (c.is_equality()) {
         return Poly_Con_Relation::is_disjoint();
       }
-      else {
-        return Poly_Con_Relation::is_included();
-      }
+      return Poly_Con_Relation::is_included();
     }
   }
 

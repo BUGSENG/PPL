@@ -48,6 +48,9 @@ PPL::Grid::select_wider_congruences(const Grid& y,
     PPL_ASSERT(dim_kinds[dim] == CON_VIRTUAL
            || dim_kinds[dim] == y.dim_kinds[dim]);
     switch (dim_kinds[dim]) {
+    default:
+      // All valid dimension kinds are handled by the case labels.
+      break;
     case PROPER_CONGRUENCE:
       {
         const Congruence& cg = con_sys[x_row];
@@ -251,6 +254,9 @@ PPL::Grid::select_wider_generators(const Grid& y,
            || y.dim_kinds[dim] == GEN_VIRTUAL
            || dim_kinds[dim] == y.dim_kinds[dim]);
     switch (dim_kinds[dim]) {
+    default:
+      // All valid dimension kinds are handled by the case labels.
+      break;
     case PARAMETER:
       {
         const Grid_Generator& gg = gen_sys[x_row];

@@ -266,9 +266,7 @@ public:
       if (t == LOWER) {
         return get_bit(bitset, lower_special_bit);
       }
-      else {
-        return get_bit(bitset, upper_special_bit);
-      }
+      return get_bit(bitset, upper_special_bit);
     case Boundary_NS::Property::OPEN_:
       if (!store_open) {
         return false;

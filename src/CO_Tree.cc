@@ -1198,12 +1198,15 @@ PPL::CO_Tree::move_data_from(CO_Tree& tree) {
       root.get_right_child();
       break;
 
-#ifndef NDEBUG
     case 3:
       break;
 
     default:
+#ifndef NDEBUG
       PPL_UNREACHABLE;
+#else
+      // Other operation codes leave navigation to the pending visit below.
+      break;
 #endif
     }
 

@@ -95,13 +95,15 @@ CO_Tree::CO_Tree(Iterator i, const dimension_type n) {
     case 2:
       root.get_right_child();
       break;
-#ifndef NDEBUG
     case 3:
       break;
 
     default:
-      // We should not be here
+#ifndef NDEBUG
       PPL_UNREACHABLE;
+#else
+      // Other operation codes leave navigation to the pending visit below.
+      break;
 #endif
     }
 

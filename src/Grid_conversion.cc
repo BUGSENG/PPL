@@ -513,6 +513,9 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
 
   for (dimension_type i = dest.sys.rows.size() - 1, dim = dims; dim-- > 1; ) {
     switch (dim_kinds[dim]) {
+    default:
+      // All valid dimension kinds are handled by the case labels.
+      break;
     case PARAMETER:
       dest.sys.rows[i].set_divisor(system_divisor);
       FALLTHROUGH;

@@ -304,8 +304,6 @@ public:
     case V_GT_MINUS_INFINITY:
     case V_LT_PLUS_INFINITY:
       return assign(UNIVERSE);
-    default:
-      return assign(EMPTY);
     case V_LT:
     case V_LE:
     case V_GT:
@@ -315,6 +313,8 @@ public:
       (void) assign(UNIVERSE);
       rs = static_cast<Relation_Symbol>(c.rel());
       return refine_existential(rs, c.value());
+    default:
+      return assign(EMPTY);
     }
   }
 

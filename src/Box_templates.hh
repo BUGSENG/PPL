@@ -656,6 +656,9 @@ Box<ITV>::bounds(const Linear_Expression& expr, const bool from_above) const {
           i_end = expr.end(); i != i_end; ++i) {
     const Variable v = i.variable();
     switch (sgn(*i) * from_above_sign) {
+    default:
+      // All possible sign results are handled by the case labels.
+      break;
     case 1:
       if (seq[v.id()].upper_is_boundary_infinity()) {
         return false;
@@ -699,6 +702,9 @@ interval_relation(const ITV& i,
       assign_r(bound_diff, i.upper(), ROUND_NOT_NEEDED);
       sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
       switch (sgn(bound_diff)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case 1:
         return Poly_Con_Relation::strictly_intersects();
       case 0:
@@ -713,6 +719,9 @@ interval_relation(const ITV& i,
       assign_r(bound_diff, i.lower(), ROUND_NOT_NEEDED);
       sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
       switch (sgn(bound_diff)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case 1:
         return Poly_Con_Relation::is_disjoint();
       case 0:
@@ -732,15 +741,16 @@ interval_relation(const ITV& i,
           assign_r(bound_diff, i.upper(), ROUND_NOT_NEEDED);
           sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
           switch (sgn(bound_diff)) {
+          default:
+            // All possible sign results are handled by the case labels.
+            break;
           case 1:
             return Poly_Con_Relation::strictly_intersects();
           case 0:
             if (i.upper_is_open()) {
               return Poly_Con_Relation::is_disjoint();
             }
-            else {
-              return Poly_Con_Relation::strictly_intersects();
-            }
+            return Poly_Con_Relation::strictly_intersects();
           case -1:
             return Poly_Con_Relation::is_disjoint();
           }
@@ -756,6 +766,9 @@ interval_relation(const ITV& i,
       assign_r(bound_diff, i.upper(), ROUND_NOT_NEEDED);
       sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
       switch (sgn(bound_diff)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case 1:
         return Poly_Con_Relation::strictly_intersects();
       case 0:
@@ -763,9 +776,7 @@ interval_relation(const ITV& i,
             || i.upper_is_open()) {
           return Poly_Con_Relation::is_disjoint();
         }
-        else {
-          return Poly_Con_Relation::strictly_intersects();
-        }
+        return Poly_Con_Relation::strictly_intersects();
       case -1:
         return Poly_Con_Relation::is_disjoint();
       }
@@ -774,6 +785,9 @@ interval_relation(const ITV& i,
       assign_r(bound_diff, i.lower(), ROUND_NOT_NEEDED);
       sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
       switch (sgn(bound_diff)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case 1:
         return Poly_Con_Relation::is_included();
       case 0:
@@ -792,9 +806,7 @@ interval_relation(const ITV& i,
             return Poly_Con_Relation::is_disjoint()
               && Poly_Con_Relation::saturates();
           }
-          else {
-            return Poly_Con_Relation::strictly_intersects();
-          }
+          return Poly_Con_Relation::strictly_intersects();
         }
       case -1:
         if (i.upper_is_boundary_infinity()) {
@@ -804,6 +816,9 @@ interval_relation(const ITV& i,
           assign_r(bound_diff, i.upper(), ROUND_NOT_NEEDED);
           sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
           switch (sgn(bound_diff)) {
+          default:
+            // All possible sign results are handled by the case labels.
+            break;
           case 1:
             return Poly_Con_Relation::strictly_intersects();
           case 0:
@@ -811,9 +826,7 @@ interval_relation(const ITV& i,
                 || i.upper_is_open()) {
               return Poly_Con_Relation::is_disjoint();
             }
-            else {
-              return Poly_Con_Relation::strictly_intersects();
-            }
+            return Poly_Con_Relation::strictly_intersects();
           case -1:
             return Poly_Con_Relation::is_disjoint();
           }
@@ -828,6 +841,9 @@ interval_relation(const ITV& i,
       assign_r(bound_diff, i.lower(), ROUND_NOT_NEEDED);
       sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
       switch (sgn(bound_diff)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case 1:
         return Poly_Con_Relation::is_disjoint();
       case 0:
@@ -843,6 +859,9 @@ interval_relation(const ITV& i,
       assign_r(bound_diff, i.upper(), ROUND_NOT_NEEDED);
       sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
       switch (sgn(bound_diff)) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case -1:
         return Poly_Con_Relation::is_included();
       case 0:
@@ -861,9 +880,7 @@ interval_relation(const ITV& i,
             return Poly_Con_Relation::is_disjoint()
               && Poly_Con_Relation::saturates();
           }
-          else {
-            return Poly_Con_Relation::strictly_intersects();
-          }
+          return Poly_Con_Relation::strictly_intersects();
         }
       case 1:
         if (i.lower_is_boundary_infinity()) {
@@ -873,6 +890,9 @@ interval_relation(const ITV& i,
           assign_r(bound_diff, i.lower(), ROUND_NOT_NEEDED);
           sub_assign_r(bound_diff, bound_diff, bound, ROUND_NOT_NEEDED);
           switch (sgn(bound_diff)) {
+          default:
+            // All possible sign results are handled by the case labels.
+            break;
           case -1:
             return Poly_Con_Relation::strictly_intersects();
           case 0:
@@ -880,9 +900,7 @@ interval_relation(const ITV& i,
                 || i.lower_is_open()) {
               return Poly_Con_Relation::is_disjoint();
             }
-            else {
-              return Poly_Con_Relation::strictly_intersects();
-            }
+            return Poly_Con_Relation::strictly_intersects();
           case 1:
             return Poly_Con_Relation::is_disjoint();
           }
@@ -1029,6 +1047,9 @@ Box<ITV>::relation_with(const Constraint& c) const {
     if (c_num_vars == 0) {
       // c is a trivial constraint.
       switch (sgn(c.inhomogeneous_term())) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
       case -1:
         return Poly_Con_Relation::is_disjoint();
       case 0:
@@ -1036,10 +1057,8 @@ Box<ITV>::relation_with(const Constraint& c) const {
           return Poly_Con_Relation::saturates()
             && Poly_Con_Relation::is_disjoint();
         }
-        else {
-          return Poly_Con_Relation::saturates()
-            && Poly_Con_Relation::is_included();
-        }
+        return Poly_Con_Relation::saturates()
+          && Poly_Con_Relation::is_included();
       case 1:
         return c.is_equality()
           ? Poly_Con_Relation::is_disjoint()
@@ -1121,6 +1140,9 @@ Box<ITV>::relation_with(const Generator& g) const {
            i != i_end; ++i) {
         const Variable v = i.variable();
         switch (sgn(*i)) {
+        default:
+          // All possible sign results are handled by the case labels.
+          break;
         case 1:
           if (!seq[v.id()].upper_is_boundary_infinity()) {
             return Poly_Gen_Relation::nothing();
@@ -1238,6 +1260,9 @@ Box<ITV>::max_min(const Linear_Expression& expr,
     const ITV& seq_i = seq[i.variable().id()];
     assign_r(expr_i, *i, ROUND_NOT_NEEDED);
     switch (sgn(expr_i) * maximize_sign) {
+    default:
+      // All possible sign results are handled by the case labels.
+      break;
     case 1:
       if (seq_i.upper_is_boundary_infinity()) {
         return false;
@@ -1303,6 +1328,9 @@ Box<ITV>::max_min(const Linear_Expression& expr,
   for (dimension_type i = space_dimension(); i-- > 0; ) {
     const ITV& seq_i = seq[i];
     switch (sgn(expr.coefficient(Variable(i))) * maximize_sign) {
+    default:
+      // All possible sign results are handled by the case labels.
+      break;
     case 1:
       assign_r(g_coord, seq_i.upper(), ROUND_NOT_NEEDED);
       break;

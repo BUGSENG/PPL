@@ -3981,13 +3981,9 @@ PPL::operator==(const Polyhedron& x, const Polyhedron& y) {
       if (x.marked_empty()) {
         return y.is_empty();
       }
-      else {
-        return y.is_included_in(x);
-      }
+      return y.is_included_in(x);
     }
-    else {
-      return false;
-    }
+    return false;
   }
 }
 

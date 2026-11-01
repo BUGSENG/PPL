@@ -391,6 +391,9 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
   for (dimension_type i = ggs.sys.rows.size() - 1,
          dim = num_columns - 1; dim > 0; --dim) {
     switch (dim_kinds[dim]) {
+    default:
+      // All valid dimension kinds are handled by the case labels.
+      break;
     case PARAMETER:
       ggs.sys.rows[i].set_divisor(system_divisor);
       FALLTHROUGH;

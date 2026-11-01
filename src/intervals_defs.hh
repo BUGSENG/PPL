@@ -292,18 +292,14 @@ public:
       if (r == V_EQ) {
         return V_EQ;
       }
-      else {
-        return V_EMPTY;
-      }
+      return V_EMPTY;
     case V_NE:
       r = assign_r(to, c.value(), ROUND_CHECK);
       r = result_relation_class(r);
       if (r == V_EQ) {
         return V_NE;
       }
-      else {
-        return V_LGE;
-      }
+      return V_LGE;
     default:
       break;
     }
