@@ -20,32 +20,20 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 
 #define supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(T)                                      \
-  do {                                                          \
-    nout << #T "::max_space_dimension() = "                     \
-      << T::max_space_dimension() << endl;                      \
-    if (T::max_space_dimension() < max_space_dimension()) {     \
-      return false;                                             \
-    }                                                           \
+  do {                                                              \
+    const dimension_type domain_limit = T::max_space_dimension();   \
+    nout << #T "::max_space_dimension() = " << domain_limit << endl;\
+    expected_limit = std::min(expected_limit, domain_limit);        \
+    if (domain_limit < common_limit) {                              \
+      return false;                                                 \
+    }                                                               \
   } while (false)
 
-#if PPL_SUPPORTED_FLOAT
-#define supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_FLOAT(WRD) supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<float>)
-#else
-#define supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_FLOAT(WRD) do { } while (false)
-#endif
-#if PPL_SUPPORTED_DOUBLE
-#define supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_DOUBLE(WRD) supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<double>)
-#else
-#define supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_DOUBLE(WRD) do { } while (false)
-#endif
-#if PPL_SUPPORTED_LONG_DOUBLE
-#define supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_LONG_DOUBLE(WRD) supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<long double>)
-#else
-#define supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_LONG_DOUBLE(WRD) do { } while (false)
-#endif
-
+// These queries check storage limits, even when coefficient arithmetic is
+// unsupported. All built-in coefficient types contribute to the common limit.
 #define supported_domains_advertise_constructible_maximum_dimensions_DO_WRD(WRD)                      \
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<int8_t>);                 \
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<int16_t>);                \
@@ -53,15 +41,15 @@ site: http://bugseng.com/products/ppl/ . */
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<int64_t>);                \
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<mpz_class>);              \
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<mpq_class>);              \
-  supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_FLOAT(WRD);                     \
-  supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_DOUBLE(WRD);                    \
-  supported_domains_advertise_constructible_maximum_dimensions_DO_WRD_LONG_DOUBLE(WRD)
+  supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<float>);                     \
+  supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<double>);                    \
+  supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(WRD<long double>)
 
 #define supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_CLASS(CONSTR, T)                               \
   do {                                                                  \
     nout << #CONSTR "<" #T ">::max_space_dimension() = "                \
          << CONSTR<T>::max_space_dimension() << endl;                   \
-    if (CONSTR<T>::max_space_dimension() < max_space_dimension()) {     \
+    if (CONSTR<T>::max_space_dimension() < common_limit) {               \
       return false;                                                     \
     }                                                                   \
   } while (false)
@@ -101,6 +89,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 static bool
 supported_domains_advertise_constructible_maximum_dimensions() {
+  const dimension_type common_limit = max_space_dimension();
+  dimension_type expected_limit = not_a_dimension();
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(Variable);
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(Variables_Set);
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(Linear_Expression);
@@ -118,6 +108,7 @@ supported_domains_advertise_constructible_maximum_dimensions() {
   // Box/maxspacedim1 checks the other built-in interval specializations.
   // User-defined interval types must consult their own Box storage limit.
   supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(Rational_Box);
+  supported_domains_advertise_constructible_maximum_dimensions_DO_CLASS(Box<Integer_Interval>);
   supported_domains_advertise_constructible_maximum_dimensions_DO_WRD(BD_Shape);
   supported_domains_advertise_constructible_maximum_dimensions_DO_WRD(Octagonal_Shape);
   supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_CLASS(Pointset_Powerset, C_Polyhedron);
@@ -127,11 +118,14 @@ supported_domains_advertise_constructible_maximum_dimensions() {
   supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_WRD(Pointset_Powerset, Octagonal_Shape);
 
   nout << "Parma_Polyhedra_Library::max_space_dimension() = "
-       << max_space_dimension() << endl;
+       << common_limit << endl
+       << "minimum built-in domain limit = " << expected_limit << endl;
 
-  // 9458 is the value of max_space_dimension()
-  // computed on a 32bit architecture.
-  return max_space_dimension() >= 9458;
+  // Storage bounds depend on the ABI and coefficient representation. Check
+  // the common-limit contract instead of a fixed architecture-specific floor.
+  return common_limit > 0 && common_limit < not_a_dimension()
+    && common_limit == expected_limit
+    && max_space_dimension() == common_limit;
 }
 
 BEGIN_MAIN
