@@ -57,16 +57,19 @@ enum Result_Relation : int {
   VR_GT = 4U,
 
   //! \hideinitializer Not equal. This need to be accompanied by a value.
-  VR_NE = VR_LT | VR_GT,
+  VR_NE = static_cast<unsigned int>(VR_LT) | static_cast<unsigned int>(VR_GT),
 
   //! \hideinitializer Less or equal. This need to be accompanied by a value.
-  VR_LE = VR_EQ | VR_LT,
+  VR_LE = static_cast<unsigned int>(VR_EQ) | static_cast<unsigned int>(VR_LT),
 
   //! \hideinitializer Greater or equal. This need to be accompanied by a value.
-  VR_GE = VR_EQ | VR_GT,
+  VR_GE = static_cast<unsigned int>(VR_EQ) | static_cast<unsigned int>(VR_GT),
 
   //! \hideinitializer All values satisfy the relation.
-  VR_LGE = VR_LT | VR_EQ | VR_GT,
+  VR_LGE
+    = static_cast<unsigned int>(VR_LT)
+      | static_cast<unsigned int>(VR_EQ)
+      | static_cast<unsigned int>(VR_GT),
 
   VR_MASK = VR_LGE
 };
@@ -103,58 +106,58 @@ enum Result : int {
   V_OVERFLOW = 1U << 6,
 
   //! \hideinitializer A negative integer overflow occurred (rounding up).
-  V_LT_INF = V_LT | V_OVERFLOW,
+  V_LT_INF = static_cast<unsigned int>(V_LT) | static_cast<unsigned int>(V_OVERFLOW),
 
   //! \hideinitializer A positive integer overflow occurred (rounding down).
-  V_GT_SUP = V_GT | V_OVERFLOW,
+  V_GT_SUP = static_cast<unsigned int>(V_GT) | static_cast<unsigned int>(V_OVERFLOW),
 
   //! \hideinitializer A positive integer overflow occurred (rounding up).
-  V_LT_PLUS_INFINITY = V_LT | static_cast<unsigned>(VC_PLUS_INFINITY),
+  V_LT_PLUS_INFINITY = static_cast<unsigned int>(V_LT) | static_cast<unsigned>(VC_PLUS_INFINITY),
 
   //! \hideinitializer A negative integer overflow occurred (rounding down).
-  V_GT_MINUS_INFINITY = V_GT | static_cast<unsigned>(VC_MINUS_INFINITY),
+  V_GT_MINUS_INFINITY = static_cast<unsigned int>(V_GT) | static_cast<unsigned>(VC_MINUS_INFINITY),
 
   //! \hideinitializer Negative infinity result.
-  V_EQ_MINUS_INFINITY = V_EQ | static_cast<unsigned>(VC_MINUS_INFINITY),
+  V_EQ_MINUS_INFINITY = static_cast<unsigned int>(V_EQ) | static_cast<unsigned>(VC_MINUS_INFINITY),
 
   //! \hideinitializer Positive infinity result.
-  V_EQ_PLUS_INFINITY = V_EQ | static_cast<unsigned>(VC_PLUS_INFINITY),
+  V_EQ_PLUS_INFINITY = static_cast<unsigned int>(V_EQ) | static_cast<unsigned>(VC_PLUS_INFINITY),
 
   //! \hideinitializer Not a number result.
   V_NAN = static_cast<unsigned>(VC_NAN),
 
   //! \hideinitializer Converting from unknown string.
-  V_CVT_STR_UNK = V_NAN | (1U << 8),
+  V_CVT_STR_UNK = static_cast<unsigned int>(V_NAN) | (1U << 8),
 
   //! \hideinitializer Dividing by zero.
-  V_DIV_ZERO = V_NAN | (2U << 8),
+  V_DIV_ZERO = static_cast<unsigned int>(V_NAN) | (2U << 8),
 
   //! \hideinitializer Adding two infinities having opposite signs.
-  V_INF_ADD_INF = V_NAN | (3U << 8),
+  V_INF_ADD_INF = static_cast<unsigned int>(V_NAN) | (3U << 8),
 
   //! \hideinitializer Dividing two infinities.
-  V_INF_DIV_INF = V_NAN | (4U << 8),
+  V_INF_DIV_INF = static_cast<unsigned int>(V_NAN) | (4U << 8),
 
   //! \hideinitializer Taking the modulus of an infinity.
-  V_INF_MOD = V_NAN | (5U << 8),
+  V_INF_MOD = static_cast<unsigned int>(V_NAN) | (5U << 8),
 
   //! \hideinitializer Multiplying an infinity by zero.
-  V_INF_MUL_ZERO = V_NAN | (6U << 8),
+  V_INF_MUL_ZERO = static_cast<unsigned int>(V_NAN) | (6U << 8),
 
   //! \hideinitializer Subtracting two infinities having the same sign.
-  V_INF_SUB_INF = V_NAN | (7U << 8),
+  V_INF_SUB_INF = static_cast<unsigned int>(V_NAN) | (7U << 8),
 
   //! \hideinitializer Computing a remainder modulo zero.
-  V_MOD_ZERO = V_NAN | (8U << 8),
+  V_MOD_ZERO = static_cast<unsigned int>(V_NAN) | (8U << 8),
 
   //! \hideinitializer Taking the square root of a negative number.
-  V_SQRT_NEG = V_NAN | (9U << 8),
+  V_SQRT_NEG = static_cast<unsigned int>(V_NAN) | (9U << 8),
 
   //! \hideinitializer Unknown result due to intermediate negative overflow.
-  V_UNKNOWN_NEG_OVERFLOW = V_NAN | (10U << 8),
+  V_UNKNOWN_NEG_OVERFLOW = static_cast<unsigned int>(V_NAN) | (10U << 8),
 
   //! \hideinitializer Unknown result due to intermediate positive overflow.
-  V_UNKNOWN_POS_OVERFLOW = V_NAN | (11U << 8),
+  V_UNKNOWN_POS_OVERFLOW = static_cast<unsigned int>(V_NAN) | (11U << 8),
 
   //! \hideinitializer The computed result is not representable.
   V_UNREPRESENTABLE = 1U << 7

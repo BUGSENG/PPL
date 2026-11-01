@@ -225,7 +225,8 @@ Linear_Expression_Impl<Sparse_Row>::num_zeroes(dimension_type start,
                                                dimension_type end) const {
   PPL_ASSERT(start <= end);
   return (end - start)
-    - std::distance(row.lower_bound(start), row.lower_bound(end));
+    - static_cast<dimension_type>(
+        std::distance(row.lower_bound(start), row.lower_bound(end)));
 }
 
 /*! @satisfies PPL-SPEC-001624 */

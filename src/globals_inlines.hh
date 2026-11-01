@@ -67,7 +67,7 @@ Weightwatch_Traits::compute_delta(unsigned long unscaled, unsigned scale) {
   if (unscaled == 0) {
     return 0;
   }
-  if ((scale >= std::numeric_limits<Delta>::digits)
+  if ((scale >= static_cast<unsigned int>(std::numeric_limits<Delta>::digits))
       || ((std::numeric_limits<Delta>::max() >> scale) < unscaled)) {
     throw std::invalid_argument("PPL::Weightwatch_Traits::"
                                 "compute_delta(u, s):\n"
@@ -223,7 +223,7 @@ ascii_load(std::istream& s, Representation& r) {
 */
 inline bool
 is_space(char c) {
-  return isspace(static_cast<unsigned char>(c)) != 0;
+  return isspace(static_cast<int>(static_cast<unsigned char>(c))) != 0;
 }
 
 /*!

@@ -78,9 +78,9 @@ wrap_string(const std::string& src_string,
     }
     PPL_ASSERT(split_pos != npos);
     if ((split_pos > 0) && (line > 0) && (indent_depth > 0)) {
-      (void) dst_string.append(indent_depth, ' ');
+      (void) dst_string.append(static_cast<std::string::size_type>(indent_depth), ' ');
     }
-    (void) dst_string.append(src, split_pos);
+    (void) dst_string.append(src, static_cast<std::string::size_type>(split_pos));
     src += split_pos;
     if (is_space(*src)) {
       ++src;

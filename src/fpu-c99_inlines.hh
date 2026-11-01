@@ -69,7 +69,7 @@ fpu_get_rounding_direction() {
 */
 inline void
 fpu_set_rounding_direction(fpu_rounding_direction_type dir) {
-  fesetround(dir);
+  fesetround(static_cast<int>(dir));
 }
 
 /*!
@@ -79,7 +79,7 @@ inline fpu_rounding_control_word_type
 fpu_save_rounding_direction(fpu_rounding_direction_type dir) {
   const fpu_rounding_control_word_type old
     = static_cast<fpu_rounding_control_word_type>(fegetround());
-  fesetround(dir);
+  fesetround(static_cast<int>(dir));
   return old;
 }
 
@@ -98,7 +98,7 @@ fpu_reset_inexact() {
 */
 inline void
 fpu_restore_rounding_direction(fpu_rounding_control_word_type w) {
-  fesetround(w);
+  fesetround(static_cast<int>(w));
 }
 
 /*!

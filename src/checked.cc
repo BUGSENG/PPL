@@ -488,7 +488,8 @@ input_mpq(mpq_class& to, std::istream& is) {
       mpz_init(z);
       if (numer_struct.exponent != 0) {
         mpz_ui_pow_ui(z,
-                      numer_struct.base_for_exponent, numer_struct.exponent);
+                      static_cast<unsigned long>(numer_struct.base_for_exponent),
+                      numer_struct.exponent);
         if (numer_struct.neg_exponent) {
           mpz_mul(denom, denom, z);
         }
@@ -498,7 +499,8 @@ input_mpq(mpq_class& to, std::istream& is) {
       }
       if (denom_struct.exponent != 0) {
         mpz_ui_pow_ui(z,
-                      denom_struct.base_for_exponent, denom_struct.exponent);
+                      static_cast<unsigned long>(denom_struct.base_for_exponent),
+                      denom_struct.exponent);
         if (denom_struct.neg_exponent) {
           mpz_mul(numer, numer, z);
         }
@@ -517,14 +519,16 @@ input_mpq(mpq_class& to, std::istream& is) {
       if (numer_struct.neg_exponent) {
         // Add the negative exponent as a denominator.
         mpz_ui_pow_ui(denom,
-                      numer_struct.base_for_exponent, numer_struct.exponent);
+                      static_cast<unsigned long>(numer_struct.base_for_exponent),
+                      numer_struct.exponent);
         goto end;
       }
       // Multiply the exponent into the numerator.
       mpz_t z{};
       mpz_init(z);
       mpz_ui_pow_ui(z,
-                    numer_struct.base_for_exponent, numer_struct.exponent);
+                    static_cast<unsigned long>(numer_struct.base_for_exponent),
+                      numer_struct.exponent);
       mpz_mul(numer, numer, z);
       mpz_clear(z);
     }

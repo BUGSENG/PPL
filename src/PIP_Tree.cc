@@ -2643,8 +2643,9 @@ PIP_Solution_Node
               // We have skipped some zero coefficients.
               // Update p_index and v_index accordingly.
               const dimension_type n
-                = std::distance(parameters.lower_bound(last_dim),
-                                parameters.lower_bound(dim - 1));
+                = static_cast<dimension_type>(
+                    std::distance(parameters.lower_bound(last_dim),
+                                  parameters.lower_bound(dim - 1)));
               const dimension_type num_skipped = dim - last_dim - 1;
               p_index += n;
               v_index += (num_skipped - n);

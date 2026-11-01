@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "Boundary_defs.hh"
 #include <iostream>
+#include <limits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -195,20 +196,25 @@ public:
   static constexpr bool store_open = Policy::store_open;
   static constexpr bool cache_empty = Policy::cache_empty;
   static constexpr bool cache_singleton = Policy::cache_singleton;
-  static constexpr int lower_special_bit = Policy::next_bit;
-  static constexpr int lower_open_bit
-    = lower_special_bit + (store_special ? 1 : 0);
-  static constexpr int upper_special_bit
-    = lower_open_bit + (store_open ? 1 : 0);
-  static constexpr int upper_open_bit
-    = upper_special_bit + (store_special ? 1 : 0);
-  static constexpr int cardinality_is_bit
-    = upper_open_bit + (store_open ? 1 : 0);
-  static constexpr int cardinality_0_bit
-    = cardinality_is_bit + ((cache_empty || cache_singleton) ? 1 : 0);
-  static constexpr int cardinality_1_bit
-    = cardinality_0_bit + (cache_empty ? 1 : 0);
-  static constexpr int next_bit = cardinality_1_bit + (cache_singleton ? 1 : 0);
+  static_assert((Policy::next_bit >= 0)
+                && (Policy::next_bit <= std::numeric_limits<T>::digits),
+                "interval metadata prefix must fit the unsigned word");
+  static constexpr unsigned int lower_special_bit = static_cast<unsigned int>(Policy::next_bit);
+  static constexpr unsigned int lower_open_bit
+    = lower_special_bit + (store_special ? 1U : 0U);
+  static constexpr unsigned int upper_special_bit
+    = lower_open_bit + (store_open ? 1U : 0U);
+  static constexpr unsigned int upper_open_bit
+    = upper_special_bit + (store_special ? 1U : 0U);
+  static constexpr unsigned int cardinality_is_bit
+    = upper_open_bit + (store_open ? 1U : 0U);
+  static constexpr unsigned int cardinality_0_bit
+    = cardinality_is_bit + ((cache_empty || cache_singleton) ? 1U : 0U);
+  static constexpr unsigned int cardinality_1_bit
+    = cardinality_0_bit + (cache_empty ? 1U : 0U);
+  static constexpr unsigned int next_bit = cardinality_1_bit + (cache_singleton ? 1U : 0U);
+  static_assert(next_bit <= static_cast<unsigned int>(std::numeric_limits<T>::digits),
+                "interval metadata layout must fit the unsigned word");
 
   /*! @satisfies PPL-SPEC-000665 Initializes the complete metadata word to zero. */
   Interval_Info_Bitset()

@@ -46,7 +46,8 @@ Sparse_Row::Sparse_Row(const Sparse_Row& y, dimension_type)
 inline
 Sparse_Row::Sparse_Row(const Sparse_Row& y, dimension_type sz, dimension_type)
   : tree(y.begin(),
-         std::distance(y.begin(), y.lower_bound(std::min(y.size(), sz)))),
+         static_cast<dimension_type>(
+           std::distance(y.begin(), y.lower_bound(std::min(y.size(), sz))))),
     size_(sz) {
   PPL_ASSERT(OK());
 }

@@ -55,19 +55,25 @@ enum I_Result : int {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! \hideinitializer Result is not empty.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  I_NOT_EMPTY = I_SINGLETON | I_SOME | I_UNIVERSE,
+  I_NOT_EMPTY
+    = static_cast<unsigned int>(I_SINGLETON)
+      | static_cast<unsigned int>(I_SOME)
+      | static_cast<unsigned int>(I_UNIVERSE),
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! \hideinitializer Result may be empty or not empty.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  I_ANY = I_EMPTY | I_NOT_EMPTY,
+  I_ANY = static_cast<unsigned int>(I_EMPTY) | static_cast<unsigned int>(I_NOT_EMPTY),
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! \hideinitializer Result may be empty or not empty.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  I_NOT_UNIVERSE = I_EMPTY | I_SINGLETON | I_SOME,
+  I_NOT_UNIVERSE
+    = static_cast<unsigned int>(I_EMPTY)
+      | static_cast<unsigned int>(I_SINGLETON)
+      | static_cast<unsigned int>(I_SOME),
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! \hideinitializer Result is neither empty nor the domain universe.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  I_NOT_DEGENERATE = I_SINGLETON | I_SOME,
+  I_NOT_DEGENERATE = static_cast<unsigned int>(I_SINGLETON) | static_cast<unsigned int>(I_SOME),
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! \hideinitializer Result is definitely exact.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)

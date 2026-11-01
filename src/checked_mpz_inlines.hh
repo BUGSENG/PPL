@@ -610,16 +610,16 @@ div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
   const mpz_srcptr n = x.get_mpz_t();
   if (round_not_requested(dir)) {
     const int sign = (round_strict_relation(dir) && !round_not_needed(dir)
-                     && (mpz_divisible_2exp_p(n, exp) == 0)) ? ::sgn(x) : 0;
-    mpz_tdiv_q_2exp(to.get_mpz_t(), n, exp);
+                     && (mpz_divisible_2exp_p(n, static_cast<mp_bitcnt_t>(exp)) == 0)) ? ::sgn(x) : 0;
+    mpz_tdiv_q_2exp(to.get_mpz_t(), n, static_cast<mp_bitcnt_t>(exp));
     return !round_strict_relation(dir) ? V_LGE
            : (sign == 0) ? V_EQ : ((sign < 0) ? V_LT : V_GT);
   }
   const bool strict_relation = round_strict_relation(dir);
   const bool exact
-    = strict_relation && (mpz_divisible_2exp_p(n, exp) != 0);
+    = strict_relation && (mpz_divisible_2exp_p(n, static_cast<mp_bitcnt_t>(exp)) != 0);
   if (round_down(dir)) {
-    mpz_fdiv_q_2exp(to.get_mpz_t(), n, exp);
+    mpz_fdiv_q_2exp(to.get_mpz_t(), n, static_cast<mp_bitcnt_t>(exp));
     if (strict_relation) {
       return exact ? V_EQ : V_GT;
     }
@@ -627,7 +627,7 @@ div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
   }
   else {
     PPL_ASSERT(round_up(dir));
-    mpz_cdiv_q_2exp(to.get_mpz_t(), n, exp);
+    mpz_cdiv_q_2exp(to.get_mpz_t(), n, static_cast<mp_bitcnt_t>(exp));
     if (strict_relation) {
       return exact ? V_EQ : V_LT;
     }

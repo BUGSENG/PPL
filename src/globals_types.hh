@@ -45,13 +45,13 @@ enum Relation_Symbol : int {
   //! \hideinitializer Less than.
   LESS_THAN = 2U,
   //! \hideinitializer Less than or equal to.
-  LESS_OR_EQUAL = LESS_THAN | EQUAL,
+  LESS_OR_EQUAL = static_cast<unsigned int>(LESS_THAN) | static_cast<unsigned int>(EQUAL),
   //! \hideinitializer Greater than.
   GREATER_THAN = 4U,
   //! \hideinitializer Greater than or equal to.
-  GREATER_OR_EQUAL = GREATER_THAN | EQUAL,
+  GREATER_OR_EQUAL = static_cast<unsigned int>(GREATER_THAN) | static_cast<unsigned int>(EQUAL),
   //! \hideinitializer Not equal to.
-  NOT_EQUAL = LESS_THAN | GREATER_THAN
+  NOT_EQUAL = static_cast<unsigned int>(LESS_THAN) | static_cast<unsigned int>(GREATER_THAN)
 };
 
 //! Complexity pseudo-classes.

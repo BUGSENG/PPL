@@ -3139,19 +3139,19 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
   // Set the wrap frequency for variables of width `w'.
   // This is independent of the signedness `s'.
   PPL_DIRTY_TEMP_COEFFICIENT(wrap_frequency);
-  mul_2exp_assign(wrap_frequency, Coefficient_one(), w);
+  mul_2exp_assign(wrap_frequency, Coefficient_one(), static_cast<unsigned int>(w));
   // Set `min_value' and `max_value' to the minimum and maximum values
   // a variable of width `w' and signedness `s' can take.
   PPL_DIRTY_TEMP_COEFFICIENT(min_value);
   PPL_DIRTY_TEMP_COEFFICIENT(max_value);
   if (r == UNSIGNED) {
     min_value = 0;
-    mul_2exp_assign(max_value, Coefficient_one(), w);
+    mul_2exp_assign(max_value, Coefficient_one(), static_cast<unsigned int>(w));
     --max_value;
   }
   else {
     PPL_ASSERT(r == SIGNED_2_COMPLEMENT);
-    mul_2exp_assign(max_value, Coefficient_one(), w-1);
+    mul_2exp_assign(max_value, Coefficient_one(), static_cast<unsigned int>(w - 1));
     neg_assign(min_value, max_value);
     --max_value;
   }

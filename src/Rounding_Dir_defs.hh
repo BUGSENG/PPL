@@ -65,7 +65,9 @@ enum Rounding_Dir : int {
    */
   ROUND_STRICT_RELATION = 8U,
 
-  ROUND_CHECK = ROUND_DIRECT | ROUND_STRICT_RELATION
+  ROUND_CHECK
+    = static_cast<unsigned int>(ROUND_DIRECT)
+      | static_cast<unsigned int>(ROUND_STRICT_RELATION)
 };
 
 //! \name Functions Inspecting and/or Combining Rounding_Dir Values

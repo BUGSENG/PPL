@@ -215,7 +215,7 @@ PPL::Watchdog::get_timer(Implementation::Watchdog::Time& time) {
   using namespace Implementation::Watchdog;
   my_getitimer(THE_TIMER, &current_timer_status);
   time = Time(current_timer_status.it_value.tv_sec,
-              current_timer_status.it_value.tv_usec);
+              static_cast<long>(current_timer_status.it_value.tv_usec));
 }
 
 void

@@ -70,7 +70,7 @@ wrap_assign_ind(PSET& pointset,
     for (quadrant = first_quadrant; quadrant <= last_quadrant; ++quadrant) {
       PSET p(pointset);
       if (quadrant != 0) {
-        mul_2exp_assign(shift, quadrant, w);
+        mul_2exp_assign(shift, quadrant, static_cast<unsigned int>(w));
         p.affine_image(x, x - shift, 1);
       }
       // `x' has just been wrapped.
@@ -148,7 +148,7 @@ wrap_assign_col(PSET& dest,
     PPL_DIRTY_TEMP_COEFFICIENT(quadrant);
     for (quadrant = first_quadrant; quadrant <= last_quadrant; ++quadrant) {
       if (quadrant != 0) {
-        mul_2exp_assign(shift, quadrant, w);
+        mul_2exp_assign(shift, quadrant, static_cast<unsigned int>(w));
         PSET p(src);
         p.affine_image(x, x - shift, 1);
         wrap_assign_col(dest, p, vars, first+1, end, w, min_value, max_value,
@@ -231,12 +231,12 @@ wrap_assign(PSET& pointset,
   PPL_DIRTY_TEMP_COEFFICIENT(max_value);
   if (r == UNSIGNED) {
     min_value = 0;
-    mul_2exp_assign(max_value, Coefficient_one(), w);
+    mul_2exp_assign(max_value, Coefficient_one(), static_cast<unsigned int>(w));
     --max_value;
   }
   else {
     PPL_ASSERT(r == SIGNED_2_COMPLEMENT);
-    mul_2exp_assign(max_value, Coefficient_one(), w-1);
+    mul_2exp_assign(max_value, Coefficient_one(), static_cast<unsigned int>(w - 1));
     neg_assign(min_value, max_value);
     --max_value;
   }
@@ -296,8 +296,8 @@ wrap_assign(PSET& pointset,
     (void) div_assign_r(u_n, u_n, u_d, ROUND_DOWN);
     l_n -= min_value;
     u_n -= min_value;
-    (void) div_2exp_assign_r(l_n, l_n, w, ROUND_DOWN);
-    (void) div_2exp_assign_r(u_n, u_n, w, ROUND_DOWN);
+    (void) div_2exp_assign_r(l_n, l_n, static_cast<unsigned int>(w), ROUND_DOWN);
+    (void) div_2exp_assign_r(u_n, u_n, static_cast<unsigned int>(w), ROUND_DOWN);
     Coefficient& first_quadrant = l_n;
     const Coefficient& last_quadrant = u_n;
 
@@ -363,7 +363,7 @@ wrap_assign(PSET& pointset,
       for ( ; quadrant <= last_quadrant; ++quadrant) {
         PSET p(pointset);
         if (quadrant != 0) {
-          mul_2exp_assign(shift, quadrant, w);
+          mul_2exp_assign(shift, quadrant, static_cast<unsigned int>(w));
           p.affine_image(x, x - shift, 1);
         }
         p.refine_with_constraint(min_value <= x);

@@ -36,12 +36,12 @@ Concrete_Expression_Type
                   const Bounded_Integer_Type_Representation representation,
                   const Bounded_Integer_Type_Overflow overflow) {
   Implementation impl;
-  impl.bounded_integer = true;
+  impl.bounded_integer = 1U;
   impl.bounded_integer_type_width = width;
-  impl.bounded_integer_type_representation = representation;
-  impl.bounded_integer_type_overflow = overflow;
+  impl.bounded_integer_type_representation = static_cast<unsigned char>(representation);
+  impl.bounded_integer_type_overflow = static_cast<unsigned char>(overflow);
   // Arbitrary choice to ensure determinism.
-  impl.floating_point_format = IEEE754_HALF;
+  impl.floating_point_format = static_cast<unsigned char>(IEEE754_HALF);
   return Concrete_Expression_Type(impl);
 }
 
@@ -49,23 +49,23 @@ inline Concrete_Expression_Type
 Concrete_Expression_Type
 ::floating_point(const Floating_Point_Format format) {
   Implementation impl;
-  impl.bounded_integer = false;
-  impl.floating_point_format = format;
+  impl.bounded_integer = 0U;
+  impl.floating_point_format = static_cast<unsigned char>(format);
   // Arbitrary choices to ensure determinism.
-  impl.bounded_integer_type_width = BITS_128;
-  impl.bounded_integer_type_representation =  SIGNED_2_COMPLEMENT;
-  impl.bounded_integer_type_overflow = OVERFLOW_IMPOSSIBLE;
+  impl.bounded_integer_type_width = static_cast<unsigned int>(BITS_128);
+  impl.bounded_integer_type_representation = static_cast<unsigned char>(SIGNED_2_COMPLEMENT);
+  impl.bounded_integer_type_overflow = static_cast<unsigned char>(OVERFLOW_IMPOSSIBLE);
   return Concrete_Expression_Type(impl);
 }
 
 inline bool
 Concrete_Expression_Type::is_bounded_integer() const {
-  return static_cast<bool>(impl.bounded_integer);
+  return impl.bounded_integer != 0U;
 }
 
 inline bool
 Concrete_Expression_Type::is_floating_point() const {
-  return !static_cast<bool>(impl.bounded_integer);
+  return impl.bounded_integer == 0U;
 }
 
 inline Bounded_Integer_Type_Width

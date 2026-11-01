@@ -27,8 +27,7 @@ namespace PPL = Parma_Polyhedra_Library;
 
 bool
 PPL::Concrete_Expression_Type::OK() const {
-  if (static_cast<bool>(
-             impl.bounded_integer)) {
+  if (impl.bounded_integer != 0U) {
     if ((static_cast<Bounded_Integer_Type_Width>(
              impl.bounded_integer_type_width) != BITS_8)
         && (static_cast<Bounded_Integer_Type_Width>(
