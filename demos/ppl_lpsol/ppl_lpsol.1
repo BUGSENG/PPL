@@ -45,6 +45,11 @@ prints this help text to stdout
 .TP
 \fB\-oPATH\fR, \fB\-\-output\fR=\fIPATH\fR
 appends output to PATH
+.IP
+In a build configured for thread safety, this option is required and PATH
+must be a nonempty name of an existing output directory. Each input's output
+is appended to a file named after its basename with the suffix .out in that
+directory.
 .TP
 \fB\-e\fR, \fB\-\-enumerate\fR
 use the (expensive!) enumeration method

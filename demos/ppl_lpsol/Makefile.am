@@ -28,6 +28,7 @@ check_output_test \
 check_options_test \
 check_incremental_test \
 check_quiet_test \
+check_worker_output_test \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \
@@ -54,6 +55,7 @@ bin_PROGRAMS = ppl_lpsol
 # dummy.cc serves the only purpose to force linking using the C++ compiler.
 ppl_lpsol_SOURCES = \
 ppl_lpsol.c \
+output_name.h \
 dummy.cc
 
 if GCC
@@ -69,9 +71,18 @@ $(top_builddir)/interfaces/C/libppl_c.la \
 $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
-check_PROGRAMS = timings1 timings1_noassert memory1
+check_PROGRAMS = timings1 timings1_noassert memory1 outputname1 outputname1_windows
 TESTS = $(check_PROGRAMS) check_output_test check_options_test \
 check_incremental_test check_quiet_test
+if THREAD_SAFE
+TESTS += check_worker_output_test
+endif THREAD_SAFE
+outputname1_SOURCES = outputname1.c output_name.h
+outputname1_CFLAGS = $(ppl_lpsol_CFLAGS)
+outputname1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_LPSOL_WINDOWS_PATHS=0
+outputname1_windows_SOURCES = $(outputname1_SOURCES)
+outputname1_windows_CFLAGS = $(ppl_lpsol_CFLAGS)
+outputname1_windows_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_LPSOL_WINDOWS_PATHS=1
 memory1_SOURCES = memory1.c dummy.cc
 memory1_CFLAGS = $(ppl_lpsol_CFLAGS)
 memory1_LDADD = $(ppl_lpsol_LDADD)
