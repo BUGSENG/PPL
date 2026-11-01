@@ -670,11 +670,13 @@ ppl_reset_timeout PPL_PROTO((void));
   an exponential amount of time.
 
   \return
-  <code>PPL_ERROR_LOGIC_ERROR</code> if the library was configured with
-  <code>--enable-thread-safe</code>, where deterministic timeouts are not
-  supported; otherwise, <CODE>PPL_ERROR_INVALID_ARGUMENT</CODE> if
-  \p unscaled_weight is zero or if the computed weight threshold exceeds
-  the maximum allowed value.
+  <CODE>PPL_ERROR_INVALID_ARGUMENT</CODE> if \p unscaled_weight is zero
+  or if the computed weight threshold exceeds the maximum allowed value.
+
+  In a thread-safe build the budget belongs to the calling initialized
+  thread. Other threads may independently compute, set or reset their own
+  budgets. Thread and library finalization cancel the calling thread's
+  deterministic timeout before native teardown.
 
   \param unscaled_weight
   The unscaled maximum computational weight; it has to be non-zero.

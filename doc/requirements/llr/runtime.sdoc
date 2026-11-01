@@ -106,11 +106,11 @@ RATIONALE: >>>
 Expensive computations need a way to return control while retaining a clear distinction between cooperative checks and hard real-time interruption.
 <<<
 VERIFICATION_CRITERIA: >>>
-Exercise caller-owned abandonment requests during solver and polyhedral operations and check exception propagation and persistence until the caller clears the request. Check computational-weight handlers at abandonment checkpoints after their thresholds are reached. Assess binding-owned timeout reset and notification behavior separately under [LINK: PPL-LLR-000439]. Review the single-owner and nonconcurrency restrictions for threshold queues under [LINK: PPL-LLR-000438].
+Exercise caller-owned abandonment requests during solver and polyhedral operations and check exception propagation and persistence until the caller clears the request. Check computational-weight handlers at abandonment checkpoints after their thresholds are reached. Assess binding-owned timeout reset and notification behavior separately under [LINK: PPL-LLR-000439]. Review the per-queue ownership and nonreentrancy restrictions for threshold queues under [LINK: PPL-LLR-000438].
 <<<
 SOURCE: >>>
 src/globals_defs.hh and src/globals_inlines.hh: abandonment request ownership, computational-weight checks, and exception dispatch.
-src/Threshold_Watcher_defs.hh and src/Threshold_Watcher_templates.hh: shared queue restrictions and reached-threshold dispatch.
+src/Threshold_Watcher_defs.hh and src/Threshold_Watcher_templates.hh: configured queue ownership and reached-threshold dispatch.
 tests/PIP_Problem/weightwatch1.cc and tests/Polyhedron/weightwatch1.cc: cooperative interruption scenarios.
 <<<
 COMMENT: >>>
@@ -164,10 +164,10 @@ RATIONALE: >>>
 A thread-safe build can provide thread-specific state while retaining restrictions on mutable objects and process-wide interruption facilities.
 <<<
 VERIFICATION_CRITERIA: >>>
-Review thread-entry and exit protocols across native, C and Java interfaces and the supported regimes of other bindings. Check initialization and finalization sequences and isolation of state promised to be thread-specific. Assess simultaneous-use and object-sharing preconditions and the single-owner rules for computational-weight queues and native watchdog signals. Do not infer unrestricted sharing from a thread-safe configuration token.
+Review thread-entry and exit protocols across native, C and Java interfaces and the supported regimes of other bindings. Check initialization and finalization sequences and isolation of state promised to be thread-specific. Assess simultaneous-use and object-sharing preconditions and the per-thread computational-weight queues and single-owner native watchdog signals. Do not infer unrestricted sharing from a thread-safe configuration token.
 <<<
 SOURCE: >>>
-src/Init_defs.hh and src/Init.cc: library and thread-specific initialization; src/thread_safe.hh: configured thread-local state; src/Threshold_Watcher_defs.hh and src/globals_defs.hh: shared threshold-queue restrictions; src/Watchdog_defs.hh: single-owner signal discipline; interfaces/C/ppl_c_header.h and interfaces/Java/parma_polyhedra_library/Parma_Polyhedra_Library.java: explicit thread entry and exit.
+src/Init_defs.hh and src/Init.cc: library and thread-specific initialization; src/thread_safe.hh: configured thread-local state; src/Threshold_Watcher_defs.hh and src/globals_defs.hh: shared-trait restrictions and per-thread computational-weight queues; src/Watchdog_defs.hh: single-owner signal discipline; interfaces/C/ppl_c_header.h and interfaces/Java/parma_polyhedra_library/Parma_Polyhedra_Library.java: explicit thread entry and exit.
 <<<
 COMMENT: >>>
 Verification covers thread entry and exit, state ownership and supported shared-facility protocols. Thread lifecycle checks and direct state/queue/signal analysis verify the contracts in each supported configuration. The caller must satisfy the declared preconditions; automatic detection of arbitrary sharing or initialization violations is not required. Thread entry and shared-facility conditions complement [LINK: PPL-LLR-000131] without relaxing [LINK: PPL-LLR-000135].

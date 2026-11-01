@@ -179,17 +179,18 @@ compute_capacity(dimension_type requested_size,
   willing to provide a polynomial upper bound to the time spent
   by any invocation of a library operator.
 
-  In a thread-safe build, computational weight is local to each thread.
-  The threshold queue and its checking function are shared, however.
-  While a Threshold_Watcher using these traits exists, all PPL
-  computations and watcher operations must take place in the thread
-  that constructed it; other threads must not use the PPL during this
-  interval.
+  In a thread-safe build, computational weight, its threshold queue and
+  checking function belong to the calling thread. Watcher construction,
+  checking and destruction stay in that thread; other threads can use
+  their own independent computational budgets.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000863
     @satisfies PPL-SPEC-000866 Supplies the computational-weight backend and its admitted circular ordering domain. */
 struct Weightwatch_Traits {
+  //! Select per-thread threshold queues in a thread-safe build.
+  static constexpr bool thread_local_queue = true;
+
   //! The type used to specify thresholds for computational weight.
   typedef unsigned long long Threshold;
 
@@ -239,15 +240,15 @@ struct Weightwatch_Traits {
     A pointer to the function that has to be called when checking
     the reaching of thresholds.
 
-    This pointer is shared by all threads. It can be null if no
-    thresholds are set. Ordinary writes must be externally serialized with
-    PPL activity in other threads. In a thread-safe build the field is a proxy:
-    assignment and conversion preserve function-pointer use while updating
-    the checkpoint dispatcher. It does not provide a function-pointer lvalue
-    or mixed-binary compatibility with the former raw field type.
+    This slot is thread-local in a thread-safe build and can be null if
+    no thresholds are set. It must not be replaced while that thread has
+    pending threshold events. Its proxy retains value-like function-pointer
+    assignment and conversion, including independent copied snapshots.
+    It does not provide a function-pointer lvalue or mixed-binary compatibility
+    with the former shared field. Clients must use matching library headers.
   */
 #ifdef PPL_THREAD_SAFE
-  static Implementation::Watchdog::Checkpoint_Hook check_function;
+  static PPL_TLS Implementation::Watchdog::Checkpoint_Hook check_function;
 #else // !defined(PPL_THREAD_SAFE)
   static void (*check_function)(void);
 #endif // !defined(PPL_THREAD_SAFE)

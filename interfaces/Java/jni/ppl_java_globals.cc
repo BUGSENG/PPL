@@ -826,45 +826,29 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1timeout
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1deterministic_1timeout
 (JNIEnv* env, jclass, jint unscaled_weight, jint scale) {
-#ifdef PPL_THREAD_SAFE
-  (void) unscaled_weight;
-  (void) scale;
-  const std::string e_msg
-    = "set_deterministic_timeout not supported in thread-safe mode";
-  handle_exception(env, std::logic_error(e_msg));
-#else // !defined(PPL_THREAD_SAFE)
-  // FIXME: this implementation of timeouts is not thread-safe.
   try {
     // In case a timeout was already set.
     reset_deterministic_timeout();
     // Note: let `unscaled_weight == 0' result in an exception.
-    assert(unscaled_weight >= 0 && scale >= 0);
     unsigned long cxx_unscaled_weight
       = jtype_to_unsigned<unsigned long>(unscaled_weight);
     unsigned cxx_scale = jtype_to_unsigned<unsigned>(scale);
-    static deterministic_timeout_exception e;
     typedef Parma_Polyhedra_Library::Weightwatch_Traits Traits;
     p_deterministic_timeout_object
       = new Weightwatch(Traits::compute_delta(cxx_unscaled_weight, cxx_scale),
-                        abandon_expensive_computations, e);
+                        abandon_expensive_computations,
+                        get_deterministic_timeout_flag());
   }
   CATCH_ALL;
-#endif // !defined(PPL_THREAD_SAFE)
 }
 
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1deterministic_1timeout
 (JNIEnv* env, jclass) {
-#ifdef PPL_THREAD_SAFE
-  const std::string e_msg
-    = "reset_deterministic_timeout not supported in thread-safe mode";
-  handle_exception(env, std::logic_error(e_msg));
-#else // !defined(PPL_THREAD_SAFE)
   try {
     reset_deterministic_timeout();
   }
   CATCH_ALL;
-#endif // !defined(PPL_THREAD_SAFE)
 }
 
 JNIEXPORT jlong JNICALL

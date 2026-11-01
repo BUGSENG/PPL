@@ -33,10 +33,9 @@ PPL_TLS abandon_type abandon_expensive_computations(nullptr);
 
 // Initialize Weightwatch_Traits static data members.
 PPL_TLS constinit Weightwatch_Traits::Threshold Weightwatch_Traits::weight = 0;
-// Ordinary hook writes require external serialization with other threads'
-// checkpoints, including when the dispatcher uses atomic publication.
+// Ordinary threshold hooks, like their queues and counters, are per-thread.
 #ifdef PPL_THREAD_SAFE
-constinit Implementation::Watchdog::Checkpoint_Hook Weightwatch_Traits::check_function;
+PPL_TLS constinit Implementation::Watchdog::Checkpoint_Hook Weightwatch_Traits::check_function;
 #else // !defined(PPL_THREAD_SAFE)
 void (*Weightwatch_Traits::check_function)(void) = nullptr;
 #endif // !defined(PPL_THREAD_SAFE)

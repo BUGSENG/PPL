@@ -291,12 +291,13 @@ unsupported_timers() {
   CHECK(ppl_set_timeout(100) == PPL_ERROR_LOGIC_ERROR);
   CHECK(notifications == 1 && notified == PPL_ERROR_LOGIC_ERROR);
   notifications = 0;
-  CHECK(ppl_set_deterministic_timeout(1, 0) == PPL_ERROR_LOGIC_ERROR);
-  CHECK(notifications == 1 && notified == PPL_ERROR_LOGIC_ERROR);
+  OK(ppl_set_deterministic_timeout(1, 0));
+  OK(ppl_reset_deterministic_timeout());
+  CHECK(notifications == 0);
 }
-#else
+#endif
 
-#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED && !defined(PPL_THREAD_SAFE)
 bool
 signal_timer_armed() {
   struct itimerval timer;
@@ -323,7 +324,7 @@ deterministic_cleanup() {
   second.add_constraint(A + B >= 1);
   const auto p = reinterpret_cast<ppl_const_MIP_Problem_t>(&first);
   const auto q = reinterpret_cast<ppl_const_MIP_Problem_t>(&second);
-#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED && !defined(PPL_THREAD_SAFE)
   OK(ppl_set_timeout(1000000));
   CHECK(signal_timer_armed());
 #endif
@@ -335,7 +336,7 @@ deterministic_cleanup() {
   CHECK(abandon_expensive_computations == nullptr);
   CHECK(ppl_MIP_Problem_is_satisfiable(q) == 1);
   CHECK(notifications == 1);
-#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED && !defined(PPL_THREAD_SAFE)
   CHECK(signal_timer_armed());
 #endif
   OK(ppl_reset_timeout());
@@ -348,13 +349,13 @@ deterministic_cleanup() {
 */
 void
 finalization_cleanup() {
-#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED && !defined(PPL_THREAD_SAFE)
   OK(ppl_set_timeout(1000000));
   CHECK(signal_timer_armed());
 #endif
   OK(ppl_set_deterministic_timeout(1, 0));
   OK(ppl_finalize());
-#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED && !defined(PPL_THREAD_SAFE)
   CHECK(!signal_timer_armed());
 #endif
   OK(ppl_initialize());
@@ -366,12 +367,11 @@ finalization_cleanup() {
   // reinitialization.
   OK(ppl_set_deterministic_timeout(1, 0));
   OK(ppl_reset_deterministic_timeout());
-#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+#if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED && !defined(PPL_THREAD_SAFE)
   OK(ppl_set_timeout(1000000));
   OK(ppl_reset_timeout());
 #endif
 }
-#endif
 } // namespace
 
 int
@@ -383,10 +383,9 @@ main() {
   allocation_failures();
 #ifdef PPL_THREAD_SAFE
   unsupported_timers();
-#else
+#endif
   deterministic_cleanup();
   finalization_cleanup();
-#endif
   OK(ppl_finalize());
   return 0;
 }

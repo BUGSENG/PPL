@@ -32,10 +32,9 @@ class Handler_Flag;
 class Handler_Function;
 
 #ifdef PPL_THREAD_SAFE
-// Preserves value-like hook assignment while maintaining the checkpoint gate.
-// The raw deterministic function remains shared: ordinary writes must be
-// externally serialized with PPL activity in other threads, as for the
-// original function slot.
+// Value-like deterministic hook snapshots are independent. The library's
+// live hook is thread-local; the shared signal-notification gate contains
+// only wall-watchdog dispatch, never a thread's deterministic checker.
 class Checkpoint_Hook {
 public:
   using Function = void (*)();

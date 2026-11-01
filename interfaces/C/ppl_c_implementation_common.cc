@@ -107,13 +107,14 @@ notify_error(enum ppl_enum_error_code code, const char* description) {
 
 // FIXME: current implementation is not thread-safe.
 static Parma_Polyhedra_Library::Watchdog* p_timeout_object = nullptr;
+static timeout_exception timeout_flag;
 
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher
 <Parma_Polyhedra_Library::Weightwatch_Traits> Weightwatch;
 
-// FIXME: current implementation is not thread-safe.
-static Weightwatch* p_deterministic_timeout_object = nullptr;
+static PPL_C_TLS Weightwatch* p_deterministic_timeout_object = nullptr;
+static deterministic_timeout_exception deterministic_timeout_flag;
 
 void
 reset_timeout() {
@@ -121,6 +122,8 @@ reset_timeout() {
   if (p_timeout_object != nullptr) {
     delete p_timeout_object;
     p_timeout_object = nullptr;
+  }
+  if (abandon_expensive_computations == &timeout_flag) {
     abandon_expensive_computations = nullptr;
   }
 #endif // !defined(PPL_THREAD_SAFE)
@@ -128,13 +131,12 @@ reset_timeout() {
 
 void
 reset_deterministic_timeout() {
-#ifndef PPL_THREAD_SAFE
-  if (p_deterministic_timeout_object != nullptr) {
-    delete p_deterministic_timeout_object;
-    p_deterministic_timeout_object = nullptr;
+  delete p_deterministic_timeout_object;
+  p_deterministic_timeout_object = nullptr;
+  // A distinct wall-clock or client request remains borrowed by its owner.
+  if (abandon_expensive_computations == &deterministic_timeout_flag) {
     abandon_expensive_computations = nullptr;
   }
-#endif // !defined(PPL_THREAD_SAFE)
 }
 
 } // namespace C
@@ -259,6 +261,7 @@ ppl_thread_initialize_aux() {
 // Helper function: C-interface specific thread finalization.
 static inline void
 ppl_thread_finalize_aux() {
+  reset_deterministic_timeout();
   Variable::set_output_function(saved_cxx_Variable_output_function);
 }
 
@@ -343,10 +346,9 @@ ppl_set_timeout(unsigned csecs) try {
                                 "csecs must not exceed LONG_MAX.");
   }
 #endif // UINT_MAX > LONG_MAX && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
-  static timeout_exception e;
   using Parma_Polyhedra_Library::Watchdog;
   p_timeout_object = new Watchdog(static_cast<long>(csecs),
-                                 abandon_expensive_computations, e);
+                                 abandon_expensive_computations, timeout_flag);
   return 0;
 #endif // !defined(PPL_THREAD_SAFE)
 }
@@ -364,26 +366,17 @@ CATCH_ALL
 int
 ppl_set_deterministic_timeout(unsigned long unscaled_weight,
                               unsigned scale) try {
-#ifdef PPL_THREAD_SAFE
-  (void) unscaled_weight;
-  (void) scale;
-  return report_error(PPL_ERROR_LOGIC_ERROR,
-                      "Timeouts are unavailable in a thread-safe C interface");
-#else // !defined(PPL_THREAD_SAFE)
-  // FIXME: this implementation of timeouts is not thread-safe.
   // In case a deterministic timeout was already set.
   reset_deterministic_timeout();
   if (unscaled_weight == 0) {
     throw std::invalid_argument("PPL::ppl_set_deterministic_timeout(u, s):\n"
                                 "u must be greater than zero.");
   }
-  static deterministic_timeout_exception e;
   typedef Parma_Polyhedra_Library::Weightwatch_Traits Traits;
   p_deterministic_timeout_object
     = new Weightwatch(Traits::compute_delta(unscaled_weight, scale),
-                      abandon_expensive_computations, e);
+                      abandon_expensive_computations, deterministic_timeout_flag);
   return 0;
-#endif // !defined(PPL_THREAD_SAFE)
 }
 CATCH_ALL
 

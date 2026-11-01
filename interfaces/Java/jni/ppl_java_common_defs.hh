@@ -142,9 +142,10 @@ typedef
 Parma_Polyhedra_Library::Threshold_Watcher
 <Parma_Polyhedra_Library::Weightwatch_Traits> Weightwatch;
 
-extern Weightwatch* p_deterministic_timeout_object;
+extern PPL_TLS Weightwatch* p_deterministic_timeout_object;
 
 void reset_deterministic_timeout();
+deterministic_timeout_exception& get_deterministic_timeout_flag();
 
 void
 handle_exception(JNIEnv* env, const std::logic_error& e);

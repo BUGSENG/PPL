@@ -25,6 +25,12 @@ site: http://bugseng.com/products/ppl/ . */
 #include <type_traits>
 #include <stdexcept>
 
+#ifdef PPL_THREAD_SAFE
+#include <barrier>
+#include <thread>
+#include "make_threadable.hh"
+#endif
+
 namespace {
 
 using Traits = Parma_Polyhedra_Library::Weightwatch_Traits;
@@ -607,6 +613,52 @@ equal_deadlines_expire_at_the_reached_weight() {
   return true;
 }
 
+
+#ifdef PPL_THREAD_SAFE
+thread_local unsigned independent_calls = 0;
+void count_independent_expiry() { ++independent_calls; }
+
+/*! @verifies PPL-SPEC-000862
+ * @verifies PPL-SPEC-000863 Checks concurrent owner-local queues, counters,
+ * cancellation and hooks without serializing PPL work between threads. */
+bool concurrent_weightwatch_queues_are_independent() {
+  std::barrier phase(2);
+  bool passed[2] = {true, true};
+  std::thread workers[2];
+  for (unsigned id = 0; id < 2; ++id) {
+    workers[id] = std::thread(make_threadable([&, id] {
+      for (unsigned round = 0; round < 32; ++round) {
+        Traits::weight = 0;
+        independent_calls = 0;
+        {
+          Threshold_Watcher<Traits> outer(Delta(7), count_independent_expiry);
+          {
+            Threshold_Watcher<Traits> inner(Delta(2), count_independent_expiry);
+            phase.arrive_and_wait();
+            // Thread zero cancels its inner event; the other expires it.
+            if (id != 0) {
+              Traits::weight = 2;
+              maybe_abandon();
+              passed[id] = passed[id] && independent_calls == 1;
+            }
+          }
+          phase.arrive_and_wait();
+          Traits::weight = 7;
+          maybe_abandon();
+          passed[id] = passed[id] && independent_calls == id + 1
+            && Traits::check_function == nullptr;
+          phase.arrive_and_wait();
+        }
+        passed[id] = passed[id] && Traits::check_function == nullptr
+          && abandon_expensive_computations == nullptr;
+      }
+    }));
+  }
+  for (auto& worker : workers) worker.join();
+  return passed[0] && passed[1];
+}
+#endif // defined(PPL_THREAD_SAFE)
+
 } // namespace
 
 BEGIN_MAIN
@@ -619,4 +671,7 @@ DO_TEST(assertion_scopes_suppress_instrumentation_and_abandonment);
 DO_TEST(product_instrumentation_uses_argument_values);
 DO_TEST(equal_weight_order_is_strict);
 DO_TEST(equal_deadlines_expire_at_the_reached_weight);
+#ifdef PPL_THREAD_SAFE
+DO_TEST(concurrent_weightwatch_queues_are_independent);
+#endif
 END_MAIN
