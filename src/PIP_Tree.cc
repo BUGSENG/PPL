@@ -161,7 +161,7 @@ merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
       itr = x_i.insert(0, inhomogeneous_term);
     }
     // Stop before the zero suffix while retaining parameter ranks.
-    const dimension_type last_nonzero = y_i->representation() == SPARSE
+    const dimension_type last_nonzero = (y_i->representation() == SPARSE)
       ? y_i->expression().last_nonzero() : cs_space_dim;
     // itr may still be end() but it can still be used as a hint.
     for (dimension_type j = 1; pj != param_end; ++pj, ++j) {

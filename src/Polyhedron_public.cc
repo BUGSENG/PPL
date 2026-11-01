@@ -1603,8 +1603,8 @@ PPL::Polyhedron::add_recycled_constraints(Constraint_System& cs) {
 */
 void
 PPL::Polyhedron::add_constraints(const Constraint_System& cs) {
-  if (space_dim == 0 || cs.topology() != topology()
-      || cs.space_dimension() != space_dim) {
+  if ((space_dim == 0) || (cs.topology() != topology())
+      || (cs.space_dimension() != space_dim)) {
     Constraint_System copy = cs;
     add_recycled_constraints(copy);
     return;
@@ -1728,7 +1728,7 @@ PPL::Polyhedron::add_recycled_generators(Generator_System& gs) {
 void
 PPL::Polyhedron::add_generators(const Generator_System& gs) {
   if (!is_necessarily_closed() || !gs.is_necessarily_closed()
-      || gs.space_dimension() != space_dim || space_dim == 0
+      || (gs.space_dimension() != space_dim) || (space_dim == 0)
       || has_pending_constraints() || !generators_are_up_to_date()) {
     Generator_System copy = gs;
     add_recycled_generators(copy);

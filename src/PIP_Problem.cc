@@ -201,7 +201,7 @@ PPL::PIP_Problem::solve() const {
           dimension_type i = 1;
 
           // Stop before the zero suffix while retaining parameter ranks.
-          const dimension_type last_nonzero = c.representation() == SPARSE
+          const dimension_type last_nonzero = (c.representation() == SPARSE)
             ? c.expression().last_nonzero() : c_space_dim;
           // itr may still be end(), but it can still be used as hint.
           for (Variables_Set::const_iterator

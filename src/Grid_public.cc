@@ -900,7 +900,7 @@ PPL::Grid::is_discrete() const {
     // A minimized nonempty system has one row for each independent
     // coordinate pivot and one final integrality congruence. It has no
     // free real direction exactly when every coordinate has a pivot.
-    return con_sys.num_rows() == space_dim + 1;
+    return con_sys.num_rows() == (space_dim + 1);
   }
   // Search for lines in the generator system.
   for (dimension_type row = gen_sys.num_rows(); row-- > 0; ) {
@@ -1488,7 +1488,7 @@ PPL::Grid::add_grid_generators(const Grid_Generator_System& gs) {
   if (gs.has_no_rows()) {
     return;
   }
-  if (space_dim == 0 || marked_empty()
+  if ((space_dim == 0) || marked_empty()
       || (!generators_are_up_to_date() && !update_generators())) {
     Grid_Generator_System gs_copy = gs;
     add_recycled_grid_generators(gs_copy);

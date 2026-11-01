@@ -337,7 +337,7 @@ Linear_System<Row>::insert(const Linear_System& y) {
   }
   PPL_ASSERT(space_dimension() == y.space_dimension());
   if (is_sorted()) {
-    if (!y.is_sorted() || y.num_pending_rows() > 0) {
+    if (!y.is_sorted() || (y.num_pending_rows() > 0)) {
       sorted = false;
     } else if (num_rows() > 0) {
       sorted = compare(rows.back(), y.rows[0]) <= 0;
