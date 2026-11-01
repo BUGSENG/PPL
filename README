@@ -65,12 +65,12 @@ See the file INSTALL for generic build and installation instructions.
 See the file README.configure for more specific configuration instructions.
 See the file README.packaging for downstream packaging guidance and patch review.
 See the file NEWS for recent project news.
-See the file BUGS for known bugs and how to report new ones.
+See the file BUGS for bug-reporting guidance and issue-tracking information.
 See the file CREDITS for a list of people, projects and organizations
 that made the PPL a reality.
 See http://bugseng.com/products/ppl/ for more information on the PPL.
 For any additional questions you might have, please do not hesitate to
-write to ppl-devel@cs.unipr.it.
+write to ppl-devel@bugseng.com.
 
 Source layout
 -------------

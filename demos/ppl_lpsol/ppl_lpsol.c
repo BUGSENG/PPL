@@ -229,7 +229,7 @@ static struct option long_options[] = {
 
 #define USAGE_STRING8                                                   \
   "\n"                                                                  \
-  "Report bugs to <ppl-devel@cs.unipr.it>.\n"
+  "Report bugs at <https://github.com/BUGSENG/PPL/issues>.\n"
 
 
 #define OPTION_LETTERS "bc::eimnMC:R:ho:p:rstVv:"

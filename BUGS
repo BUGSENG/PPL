@@ -1,24 +1,47 @@
+REPORTING BUGS
+==============
 
-The PPL developers encourage you to report any bugs you find using the
-bug tracking system available at https://www.cs.unipr.it/mantis/ .
-Here `bug' should be interpreted in its broadest sense: outright
-software errors, misfeatures, bad interfaces, missing or unclear
-documentation... whatever is a subject for possible improvement.
+Report suspected PPL defects and documentation problems using GitHub Issues:
 
-As far as software bugs are concerned, the best reports are those that
-are reproducible.  Including (or pointing us to) code that exhibits
-the reported misbehavior is the best thing you can do to help us fix
-the library.  Of course, this is not always possible and we will
-welcome any kind of bug report.  Anyway, you may be interested to read
-http://www.chiark.greenend.org.uk/~sgtatham/bugs.html on how to report
-bugs effectively.
+  https://github.com/BUGSENG/PPL/issues
+
+Before opening a new issue, search existing open and closed reports.
+If an existing report describes your problem, add any new information there.
+
+Where possible, include:
+
+- The exact PPL release or development commit, and any downstream package
+  version.
+- A small, self-contained reproducer, its input, and the commands needed
+  to build and run it.
+- The expected behavior, the observed behavior, and complete diagnostics.
+- The relevant operating system, architecture, compiler and dependency
+  versions.
+- The configuration options, coefficient type and language interface used.
+
+For configuration, build or test failures, include the relevant logs,
+such as config.log and the failing test's .log file.
+
+Reports are welcome even when you cannot provide all these details.
+Describe the circumstances and frequency of the problem as clearly as
+possible.
+
+For general questions and discussion, write to:
+
+  ppl-devel@bugseng.com
+
+Further advice is available in Simon Tatham's
+"How to Report Bugs Effectively":
+
+  https://www.chiark.greenend.org.uk/~sgtatham/bugs.html
 
 
-KNOWN BUGS
-==========
+ISSUE STATUS AND HISTORICAL NOTES
+================================
 
-This development tree makes no claim that all known bugs have been resolved.
-Consult the issue tracker for reported defects and TODO for the reviewed
-improvement backlog. A TODO or FIXME marker is not by itself evidence of a
-library defect; report a reproducer and the affected configuration when
-behavior violates the documented contract.
+Consult GitHub Issues for reported problems, their affected versions,
+and their resolution status.
+
+Historical release-specific bug notes are available at:
+
+  https://support.bugseng.com/ppl/bugs/archive/

@@ -669,7 +669,7 @@ static const char* const usage_string
 "NOTE: this version does not support long options.\n"
 #endif
 "\n"
-"Report bugs to <ppl-devel@cs.unipr.it>.\n";
+"Report bugs at <https://github.com/BUGSENG/PPL/issues>.\n";
 
 #if defined(USE_PPL)
 #define OPTION_LETTERS "c:C:R:ho:Pptvi:VfdaFM"
@@ -1219,6 +1219,6 @@ catch (...) {
     std::cerr << program_name << ": checking failed: unexpected error\n";
     return 3;
   }
-  fatal("internal error: please submit a bug report to ppl-devel@cs.unipr.it");
+  fatal("internal error: please submit a bug report at https://github.com/BUGSENG/PPL/issues");
   exit(1);
 }
