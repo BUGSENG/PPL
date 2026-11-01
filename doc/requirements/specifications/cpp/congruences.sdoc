@@ -1104,7 +1104,7 @@ retaining storage.
 ``space_dimension()`` shall report ambient dimension, and
 ``max_space_dimension()`` the congruence limit. Successful
 ``set_space_dimension(n)`` shall resize all row coefficients by truncation or
-zero extension, retain moduli and return ``true``. Swapping/permuting system
+zero extension and retain moduli. Swapping/permuting system
 coordinates shall apply [LINK: PPL-SPEC-000146] to every row. Dimension and
 variable arguments shall satisfy that contract's bounds. These are coefficient
 transformations rather than existential projection.
@@ -1120,7 +1120,7 @@ INTERFACE: >>>
    void Congruence_System::clear();
    static dimension_type Congruence_System::max_space_dimension();
    dimension_type Congruence_System::space_dimension() const;
-   bool Congruence_System::set_space_dimension(dimension_type n);
+   void Congruence_System::set_space_dimension(dimension_type n);
    void Congruence_System::swap_space_dimensions(Variable x, Variable y);
    void Congruence_System::permute_space_dimensions(const std::vector<Variable>& cycle);
 <<<

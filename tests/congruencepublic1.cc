@@ -158,7 +158,8 @@ public_congruence_interface() {
         return false;
       }
     }
-    if (!restored.set_space_dimension(1)) {
+    restored.set_space_dimension(1);
+    if ((restored.space_dimension() != 1) || !restored.OK()) {
       return false;
     }
     restored.clear();

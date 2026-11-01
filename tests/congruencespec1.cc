@@ -623,9 +623,7 @@ congruence_system_construction_and_insertion() {
       return false;
     }
     Congruence_System dimensioned((x + z %= 1) / 2, r);
-    if (!dimensioned.set_space_dimension(1)) {
-      return false;
-    }
+    dimensioned.set_space_dimension(1);
     if (!matches_truth(*dimensioned.begin(), Terms{-1, 1}, 2)) {
       return false;
     }

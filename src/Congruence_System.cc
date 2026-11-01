@@ -85,7 +85,7 @@ PPL::Congruence_System::remove_rows(const dimension_type first,
   PPL_ASSERT(OK());
 }
 
-bool
+void
 PPL::Congruence_System
 ::set_space_dimension(const dimension_type new_space_dim) {
   if (space_dimension() != new_space_dim) {
@@ -95,7 +95,6 @@ PPL::Congruence_System
     }
   }
   PPL_ASSERT(OK());
-  return true;
 }
 
 void

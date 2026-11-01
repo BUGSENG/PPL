@@ -470,7 +470,7 @@ public:
 
     @satisfies PPL-SPEC-000158
   */
-  bool set_space_dimension(dimension_type new_space_dim);
+  void set_space_dimension(dimension_type new_space_dim);
 
   // Note: the following method is protected to allow tests/Grid/congruences2
   // to call it using a derived class.
