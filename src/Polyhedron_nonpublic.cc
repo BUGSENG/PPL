@@ -724,7 +724,7 @@ PPL::Polyhedron::set_zero_dim_univ() {
 }
 
 void
-PPL::Polyhedron::set_empty() {
+PPL::Polyhedron::set_empty() const {
   status.set_empty();
   // The polyhedron is empty: we can thus throw away everything.
   con_sys.clear();
@@ -734,7 +734,7 @@ PPL::Polyhedron::set_empty() {
 }
 
 void
-PPL::Polyhedron::recover_from_constraint_conversion_failure() noexcept {
+PPL::Polyhedron::recover_from_constraint_conversion_failure() const noexcept {
   con_sys.sys.index_first_pending = con_sys.sys.rows.size();
   con_sys.sys.sorted = false;
   clear_pending_constraints();
@@ -747,7 +747,7 @@ PPL::Polyhedron::process_pending_constraints() const {
   PPL_ASSERT(space_dim > 0 && !marked_empty());
   PPL_ASSERT(has_pending_constraints() && !has_pending_generators());
 
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
 
   // Integrate the pending part of the system of constraints and minimize.
   // We need `sat_c' up-to-date and `con_sys' sorted (together with `sat_c').
@@ -798,7 +798,7 @@ PPL::Polyhedron::process_pending_generators() const {
   PPL_ASSERT(space_dim > 0 && !marked_empty());
   PPL_ASSERT(has_pending_generators() && !has_pending_constraints());
 
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
 
   // Integrate the pending part of the system of generators and minimize.
   // We need `sat_g' up-to-date and `gen_sys' sorted (together with `sat_g').
@@ -830,7 +830,7 @@ void
 PPL::Polyhedron::remove_pending_to_obtain_constraints() const {
   PPL_ASSERT(has_something_pending());
 
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
 
   // If the polyhedron has pending constraints, simply unset them.
   if (x.has_pending_constraints()) {
@@ -854,7 +854,7 @@ bool
 PPL::Polyhedron::remove_pending_to_obtain_generators() const {
   PPL_ASSERT(has_something_pending());
 
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
 
   // If the polyhedron has pending generators, simply unset them.
   if (x.has_pending_generators()) {
@@ -883,7 +883,7 @@ PPL::Polyhedron::update_constraints() const {
   // We assume the polyhedron has no pending constraints or generators.
   PPL_ASSERT(!has_something_pending());
 
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
   (void) minimize(false, x.gen_sys, x.con_sys, x.sat_c);
   // `sat_c' is the only saturation matrix up-to-date.
   x.set_sat_c_up_to_date();
@@ -902,7 +902,7 @@ PPL::Polyhedron::update_generators() const {
   // We assume the polyhedron has no pending constraints or generators.
   PPL_ASSERT(!has_something_pending());
 
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
   // If the system of constraints is not consistent the
   // polyhedron is empty.
   bool empty{};
@@ -937,7 +937,7 @@ PPL::Polyhedron::update_sat_c() const {
   // We only consider non-pending rows.
   const dimension_type csr = con_sys.first_pending_row();
   const dimension_type gsr = gen_sys.first_pending_row();
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
 
   // The columns of `sat_c' represent the constraints and
   // its rows represent the generators: resize accordingly.
@@ -972,7 +972,7 @@ PPL::Polyhedron::update_sat_g() const {
   // We only consider non-pending rows.
   const dimension_type csr = con_sys.first_pending_row();
   const dimension_type gsr = gen_sys.first_pending_row();
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
 
   // The columns of `sat_g' represent generators and its
   // rows represent the constraints: resize accordingly.
@@ -1008,7 +1008,7 @@ void
 PPL::Polyhedron::obtain_sorted_constraints() const {
   PPL_ASSERT(constraints_are_up_to_date());
   // `con_sys' will be sorted up to `index_first_pending'.
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
   if (!x.con_sys.is_sorted()) {
     if (x.sat_g_is_up_to_date()) {
       // Sorting constraints keeping `sat_g' consistent.
@@ -1045,7 +1045,7 @@ void
 PPL::Polyhedron::obtain_sorted_generators() const {
   PPL_ASSERT(generators_are_up_to_date());
   // `gen_sys' will be sorted up to `index_first_pending'.
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
   if (!x.gen_sys.is_sorted()) {
     if (x.sat_c_is_up_to_date()) {
       // Sorting generators keeping 'sat_c' consistent.
@@ -1083,7 +1083,7 @@ PPL::Polyhedron::obtain_sorted_constraints_with_sat_c() const {
   PPL_ASSERT(constraints_are_up_to_date());
   PPL_ASSERT(constraints_are_minimized());
   // `con_sys' will be sorted up to `index_first_pending'.
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
   // At least one of the saturation matrices must be up-to-date.
   if (!x.sat_c_is_up_to_date() && !x.sat_g_is_up_to_date()) {
     x.update_sat_c();
@@ -1125,7 +1125,7 @@ void
 PPL::Polyhedron::obtain_sorted_generators_with_sat_g() const {
   PPL_ASSERT(generators_are_up_to_date());
   // `gen_sys' will be sorted up to `index_first_pending'.
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
   // At least one of the saturation matrices must be up-to-date.
   if (!x.sat_c_is_up_to_date() && !x.sat_g_is_up_to_date()) {
     x.update_sat_g();
@@ -1206,7 +1206,7 @@ PPL::Polyhedron::strongly_minimize_constraints() const {
   PPL_ASSERT(!is_necessarily_closed());
 
   // From the user perspective, the polyhedron will not change.
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
 
   // We need `con_sys' (weakly) minimized and `gen_sys' up-to-date.
   // `minimize()' will process any pending constraints or generators.
@@ -1380,7 +1380,7 @@ PPL::Polyhedron::strongly_minimize_generators() const {
   PPL_ASSERT(!is_necessarily_closed());
 
   // From the user perspective, the polyhedron will not change.
-  Polyhedron& x = const_cast<Polyhedron&>(*this);
+  const Polyhedron& x = *this;
 
   // We need `gen_sys' (weakly) minimized and `con_sys' up-to-date.
   // `minimize()' will process any pending constraints or generators.
@@ -1415,8 +1415,8 @@ PPL::Polyhedron::strongly_minimize_generators() const {
 
   // For all points in the generator system, check for eps-redundancy
   // and eventually move them to the bottom part of the system.
-  Generator_System& gs = const_cast<Generator_System&>(gen_sys);
-  Bit_Matrix& sat = const_cast<Bit_Matrix&>(sat_c);
+  Generator_System& gs = gen_sys;
+  Bit_Matrix& sat = sat_c;
   const dimension_type old_gs_rows = gs.num_rows();
   dimension_type gs_rows = old_gs_rows;
   const dimension_type n_lines = gs.num_lines();

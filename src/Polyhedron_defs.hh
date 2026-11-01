@@ -2238,17 +2238,17 @@ private:
   static const Representation default_con_sys_repr = DENSE;
   static const Representation default_gen_sys_repr = DENSE;
 
-  //! The system of constraints.
-  Constraint_System con_sys;
+  //! Constraint representation of the pointset, updated by const queries.
+  mutable Constraint_System con_sys;
 
   //! The system of generators.
-  Generator_System gen_sys;
+  mutable Generator_System gen_sys;
 
   //! The saturation matrix having constraints on its columns.
-  Bit_Matrix sat_c;
+  mutable Bit_Matrix sat_c;
 
   //! The saturation matrix having generators on its columns.
-  Bit_Matrix sat_g;
+  mutable Bit_Matrix sat_g;
 
   // Allows focused tests of the private status contract.
   friend struct Polyhedron_Status_Test_Access;
@@ -2263,7 +2263,7 @@ private:
 #undef PPL_IN_POLYHEDRON_CLASS
 
   //! The status flags to keep track of the polyhedron's internal state.
-  Status status;
+  mutable Status status;
 
   //! The number of dimensions of the enclosing vector space.
   dimension_type space_dim{};
@@ -2362,31 +2362,31 @@ private:
     Sets \p status to express that the polyhedron is empty,
     clearing all corresponding matrices.
   */
-  void set_empty();
+  void set_empty() const;
 
   //! Sets \p status to express that constraints are up-to-date.
-  void set_constraints_up_to_date();
+  void set_constraints_up_to_date() const;
 
   //! Sets \p status to express that generators are up-to-date.
-  void set_generators_up_to_date();
+  void set_generators_up_to_date() const;
 
   //! Sets \p status to express that constraints are minimized.
-  void set_constraints_minimized();
+  void set_constraints_minimized() const;
 
   //! Sets \p status to express that generators are minimized.
-  void set_generators_minimized();
+  void set_generators_minimized() const;
 
   //! Sets \p status to express that constraints are pending.
-  void set_constraints_pending();
+  void set_constraints_pending() const;
 
   //! Sets \p status to express that generators are pending.
-  void set_generators_pending();
+  void set_generators_pending() const;
 
   //! Sets \p status to express that \p sat_c is up-to-date.
-  void set_sat_c_up_to_date();
+  void set_sat_c_up_to_date() const;
 
   //! Sets \p status to express that \p sat_g is up-to-date.
-  void set_sat_g_up_to_date();
+  void set_sat_g_up_to_date() const;
 
   //@} // State Flag Setters: Set Only the Specified Flags
 
@@ -2394,39 +2394,39 @@ private:
   //@{
 
   //! Clears the \p status flag indicating that the polyhedron is empty.
-  void clear_empty();
+  void clear_empty() const;
 
   //! Sets \p status to express that constraints are no longer up-to-date.
   /*!
     This also implies that they are neither minimized
     and both saturation matrices are no longer meaningful.
   */
-  void clear_constraints_up_to_date();
+  void clear_constraints_up_to_date() const;
 
   //! Sets \p status to express that generators are no longer up-to-date.
   /*!
     This also implies that they are neither minimized
     and both saturation matrices are no longer meaningful.
   */
-  void clear_generators_up_to_date();
+  void clear_generators_up_to_date() const;
 
   //! Sets \p status to express that constraints are no longer minimized.
-  void clear_constraints_minimized();
+  void clear_constraints_minimized() const;
 
   //! Sets \p status to express that generators are no longer minimized.
-  void clear_generators_minimized();
+  void clear_generators_minimized() const;
 
   //! Sets \p status to express that there are no longer pending constraints.
-  void clear_pending_constraints();
+  void clear_pending_constraints() const;
 
   //! Sets \p status to express that there are no longer pending generators.
-  void clear_pending_generators();
+  void clear_pending_generators() const;
 
   //! Sets \p status to express that \p sat_c is no longer up-to-date.
-  void clear_sat_c_up_to_date();
+  void clear_sat_c_up_to_date() const;
 
   //! Sets \p status to express that \p sat_g is no longer up-to-date.
-  void clear_sat_g_up_to_date();
+  void clear_sat_g_up_to_date() const;
 
   //@} // State Flag Cleaners: Clear Only the Specified Flag
 
@@ -2778,7 +2778,7 @@ private:
 
     @satisfies PPL-SPEC-001049
   */
-  void recover_from_constraint_conversion_failure() noexcept;
+  void recover_from_constraint_conversion_failure() const noexcept;
 
   //! Builds and simplifies constraints from generators (or vice versa).
   // Detailed Doxygen comment to be found in file minimize.cc.
