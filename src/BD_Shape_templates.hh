@@ -4033,9 +4033,9 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
       }
       selector->set_objective_function(Linear_Expression(c.expression()));
       selector->set_optimization_mode(MINIMIZATION);
-      MIP_Problem_Status status = selector->solve();
-      PPL_ASSERT(status != UNFEASIBLE_MIP_PROBLEM);
-      if (status != OPTIMIZED_MIP_PROBLEM) {
+      MIP_Problem_Status solve_status = selector->solve();
+      PPL_ASSERT(solve_status != UNFEASIBLE_MIP_PROBLEM);
+      if (solve_status != OPTIMIZED_MIP_PROBLEM) {
         continue;
       }
       selector->optimal_value(numer, denom);
@@ -4046,8 +4046,8 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
       }
       else if (sgn(numer) == 0) {
         selector->set_optimization_mode(MAXIMIZATION);
-        status = selector->solve();
-        if (status == OPTIMIZED_MIP_PROBLEM) {
+        solve_status = selector->solve();
+        if (solve_status == OPTIMIZED_MIP_PROBLEM) {
           selector->optimal_value(numer, denom);
           if (sgn(numer) == 0) {
             general_limits.insert(c);
@@ -4082,9 +4082,9 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
           objective -= Variable(i - 1);
         }
         projection.set_objective_function(objective);
-        const MIP_Problem_Status status = projection.solve();
-        PPL_ASSERT(status != UNFEASIBLE_MIP_PROBLEM);
-        if (status == OPTIMIZED_MIP_PROBLEM) {
+        const MIP_Problem_Status solve_status = projection.solve();
+        PPL_ASSERT(solve_status != UNFEASIBLE_MIP_PROBLEM);
+        if (solve_status == OPTIMIZED_MIP_PROBLEM) {
           projection.optimal_value(numer, denom);
           div_round_up(projected.dbm[i][j], numer, denom);
         }
