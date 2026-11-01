@@ -146,8 +146,9 @@ bool
 interval_form_images() {
   const Rounding rounding;
   NNC_Polyhedron entry(2);
+  // Leave headroom for NNC bounded-image intermediates in checked-int8.
   entry.add_constraint(x >= 0);
-  entry.add_constraint(x <= 2);
+  entry.add_constraint(x <= 1);
   entry.add_constraint(y >= -1);
   entry.add_constraint(y <= 1);
   F exact(x);
@@ -156,10 +157,11 @@ interval_form_images() {
   exact += I(Native(0.5));
   NNC_Polyhedron actual(entry), expected(2);
   actual.affine_form_image(x, exact);
+  // For x' = 2*x+y+1/2, the exact range of x'-y is [1/2, 5/2].
   expected.add_constraint(y >= -1);
   expected.add_constraint(y <= 1);
   expected.add_constraint(2 * x - 2 * y >= 1);
-  expected.add_constraint(2 * x - 2 * y <= 9);
+  expected.add_constraint(2 * x - 2 * y <= 5);
   if (actual != expected) {
     return false;
   }
@@ -169,11 +171,13 @@ interval_form_images() {
   uncertain += band(Native(0.5), Native(1));
   actual = entry;
   actual.affine_form_image(x, uncertain);
+  // For x' = a*x+y+b, a in [1,2], b in [1/2,1], every value of
+  // x'-y in [1/2,3] is attainable, independently of y in [-1,1].
   expected = NNC_Polyhedron(2);
   expected.add_constraint(y >= -1);
   expected.add_constraint(y <= 1);
   expected.add_constraint(2 * x - 2 * y >= 1);
-  expected.add_constraint(x - y <= 5);
+  expected.add_constraint(x - y <= 3);
   if (!actual.contains(expected)) {
     return false;
   }

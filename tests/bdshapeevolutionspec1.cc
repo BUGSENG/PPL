@@ -38,6 +38,20 @@ struct Model {
   Rows rows;
 };
 
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+struct Rounding_Scope {
+  fpu_rounding_control_word_type saved;
+
+  Rounding_Scope()
+    : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
+  }
+
+  ~Rounding_Scope() {
+    fpu_restore_rounding_direction(saved);
+  }
+};
+#endif
+
 std::vector<Model>
 models() {
   return {{0, {}},
@@ -164,6 +178,148 @@ bool
 exact_time_evolution() {
   return time_profiles<mpq_class>() && time_profiles<mpz_class>() &&
          time_profiles<std::int32_t>();
+}
+
+// These paths have exact sum zero. Descending native closure can overflow
+// a positive partial sum, or round it upward before the cancellation.
+template <typename T>
+bool
+cancelling_time_path(const mpq_class& a, const mpq_class& b,
+                     bool close_first, bool path_is_state = false) {
+  const std::vector<mpq_class> weights{a, b, -a, -b};
+  C::Halfspaces rows;
+  std::ostringstream dump;
+  // A cold matrix has the zero status word, serialized as +ZE.
+  dump << "+ZE -EM -SPC -SPR\n5\n";
+  for (unsigned i = 0; i < 5; ++i) {
+    for (unsigned j = 0; j < 5; ++j) {
+      const unsigned edge = i == 0 ? 0 : 5 - i;
+      const bool finite = (i == 0 && j == 4) || (i > 1 && j == i - 1);
+      if (finite) {
+        dump << weights[edge] << ' ';
+        C::Halfspace row{std::vector<mpq_class>(4), weights[edge], false};
+        if (i != 0) {
+          row.a[i - 1] = -1;
+        }
+        row.a[j - 1] = 1;
+        rows.push_back(row);
+      }
+      else {
+        dump << "+inf ";
+      }
+    }
+    dump << '\n';
+  }
+  dump << "0 x 0\n";
+  std::istringstream input(dump.str());
+  BD_Shape<T> path(0);
+  if (!path.ascii_load(input)) {
+    return false;
+  }
+  if (close_first) {
+    (void)path.is_empty();
+  }
+  const auto states = C::projected_hull(4, rows);
+  // When the path is the state, evolve only the other coordinates. The
+  // sole retained finite support is zero, within every native profile.
+  const Model stationary_axis{4, {{{1, 0, 0, 0}, 0, 0}}};
+  const Model unit{4, {{{1, 0, 0, 0}, 0, 1}, {{-1, 0, 0, 0}, 1, 1},
+                        {{0, 1, 0, 0}, 0, 1}, {{0, -1, 0, 0}, 1, 1},
+                        {{0, 0, 1, 0}, 0, 1}, {{0, 0, -1, 0}, 1, 1},
+                        {{0, 0, 0, 1}, 0, 1}, {{0, 0, 0, -1}, 1, 1}}};
+  auto value = path_is_state ? path : shape<T>(unit);
+  auto rates = path_is_state ? shape<T>(stationary_axis) : path;
+  const BD_Shape<mpq_class> saved{BD_Shape<T>(rates)};
+  const auto expected = C::converted<T>(E::time(
+    path_is_state ? states : O::conjunction<T>(4, unit.rows),
+    path_is_state ? O::conjunction<T>(4, stationary_axis.rows) : states));
+  value.time_elapse_assign(rates);
+  // Observe exact matrix bounds without exporting through Coefficient:
+  // the checked-int8 library also supports shapes with much larger T bounds.
+  const BD_Shape<mpq_class> rational(value);
+  std::ostringstream text;
+  rational.ascii_dump(text);
+  std::istringstream actual(text.str());
+  std::string token;
+  unsigned size;
+  for (unsigned k = 0; k < 4; ++k) {
+    if (!(actual >> token) || token == "+EM") {
+      return false;
+    }
+  }
+  if (!(actual >> size) || size != 5) {
+    return false;
+  }
+  C::Halfspaces observed;
+  for (unsigned i = 0; i < size; ++i) {
+    for (unsigned j = 0; j < size; ++j) {
+      if (!(actual >> token)) {
+        return false;
+      }
+      if (token != "+inf") {
+        C::Halfspace row{std::vector<mpq_class>(size - 1), mpq_class(token),
+                          false};
+        if (i != 0) {
+          row.a[i - 1] -= 1;
+        }
+        if (j != 0) {
+          row.a[j - 1] += 1;
+        }
+        observed.push_back(row);
+      }
+    }
+  }
+  return actual && value.OK() && rates.OK()
+    && BD_Shape<mpq_class>(rates) == saved
+    && C::subset(4, observed, C::denotation(expected))
+    && C::subset(4, C::denotation(expected), observed);
+}
+
+/*! @verifies PPL-SPEC-001128 Checks cancellation beyond native path range,
+ * both as a rate-sign query and as an outward-rounded state support. */
+bool
+bounded_time_supports() {
+  for (bool cached : {false, true}) {
+    if (!cancelling_time_path<std::int8_t>(100, 100, cached)
+        || !cancelling_time_path<std::int8_t>(100, 100, cached, true)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+#if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+template <typename T>
+bool
+rounded_time_supports() {
+  Rounding_Scope rounding;
+  mpz_class large = 1;
+  large <<= std::numeric_limits<T>::digits;
+  for (bool cached : {false, true}) {
+    if (!cancelling_time_path<T>(mpq_class(large), 1, cached)
+        || !cancelling_time_path<T>(mpq_class(large), 1, cached, true)) {
+      return false;
+    }
+  }
+  return fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
+}
+#endif
+
+/*! @verifies PPL-SPEC-001128 Checks a true zero support obscured by native
+ * upward rounding, including already classified operand histories. */
+bool
+inexact_time_supports() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT
+  okay = rounded_time_supports<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = rounded_time_supports<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = rounded_time_supports<long double>() && okay;
+#endif
+  return okay;
 }
 
 std::vector<unsigned>
@@ -474,17 +630,7 @@ invalid_inputs_and_empty_selection() {
   return false;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
-struct Rounding_Scope {
-  fpu_rounding_control_word_type saved;
 
-  Rounding_Scope()
-    : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
-  }
-
-  ~Rounding_Scope() {
-    fpu_restore_rounding_direction(saved);
-  }
-};
 
 template <typename T>
 bool
@@ -586,6 +732,8 @@ inexact_native_states() {
 BEGIN_MAIN
 DO_TEST(independent_time_models);
 DO_TEST(exact_time_evolution);
+DO_TEST(bounded_time_supports);
+DO_TEST(inexact_time_supports);
 DO_TEST(exact_integer_restrictions);
 DO_TEST(unbounded_integer_restrictions);
 DO_TEST(exact_wrapping);

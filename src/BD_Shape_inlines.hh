@@ -875,23 +875,6 @@ BD_Shape<T>::add_dbm_constraint(const dimension_type i,
 }
 
 template <typename T>
-inline void
-BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
-  // Dimension-compatibility check.
-  if (space_dimension() != y.space_dimension()) {
-    throw_dimension_incompatible("time_elapse_assign(y)", y);
-  }
-  // Compute time-elapse on polyhedra.
-  // TODO: provide a direct implementation.
-  C_Polyhedron ph_x(constraints());
-  C_Polyhedron ph_y(y.constraints());
-  ph_x.time_elapse_assign(ph_y);
-  BD_Shape<T> x(ph_x);
-  m_swap(x);
-  PPL_ASSERT(OK());
-}
-
-template <typename T>
 inline bool
 BD_Shape<T>::strictly_contains(const BD_Shape& y) const {
   const BD_Shape<T>& x = *this;
@@ -991,18 +974,6 @@ BD_Shape<T>::CC76_extrapolation_assign(const BD_Shape& y, unsigned* tp) {
                             tp);
 }
 
-template <typename T>
-inline void
-BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
-  // Compute the H79 widening on polyhedra.
-  // TODO: provide a direct implementation.
-  C_Polyhedron ph_x(constraints());
-  C_Polyhedron ph_y(y.constraints());
-  ph_x.H79_widening_assign(ph_y, tp);
-  BD_Shape x(ph_x);
-  m_swap(x);
-  PPL_ASSERT(OK());
-}
 
 template <typename T>
 inline void
@@ -1010,20 +981,6 @@ BD_Shape<T>::widening_assign(const BD_Shape& y, unsigned* tp) {
   H79_widening_assign(y, tp);
 }
 
-template <typename T>
-inline void
-BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
-                                              const Constraint_System& cs,
-                                              unsigned* tp) {
-  // Compute the limited H79 extrapolation on polyhedra.
-  // TODO: provide a direct implementation.
-  C_Polyhedron ph_x(constraints());
-  C_Polyhedron ph_y(y.constraints());
-  ph_x.limited_H79_extrapolation_assign(ph_y, cs, tp);
-  BD_Shape x(ph_x);
-  m_swap(x);
-  PPL_ASSERT(OK());
-}
 
 /*! \brief Reports the object and its owned external storage.
     @satisfies PPL-SPEC-001140

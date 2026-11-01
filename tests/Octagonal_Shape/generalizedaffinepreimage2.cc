@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "bdshapeconversionoracle.hh"
 #include <initializer_list>
 
 namespace {
@@ -469,7 +470,7 @@ difference_lhs_preimage_preserves_untouched_axis() {
 }
 
 bool
-overlapping_difference_rhs_preserves_untouched_axis() {
+overlapping_difference_rhs_retains_target_lower_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -489,6 +490,9 @@ overlapping_difference_rhs_preserves_untouched_axis() {
   Octagonal_Shape<mpq_class> known_result(3);
   known_result.add_constraint(C <= 1);
   known_result.add_constraint(C >= -2);
+  // A'+B' <= 2 and B' >= 1 imply B'-A'-1 >= -1. Hence
+  // B+3*C-2 >= -1; with framed C <= 1 this requires old B >= -2.
+  known_result.add_constraint(B >= -2);
 
   oct.generalized_affine_preimage(e1, LESS_OR_EQUAL, e2);
 
@@ -593,6 +597,20 @@ difference_lhs_preimage_keeps_only_untouched_bounded_axis() {
   return ok;
 }
 
+
+// Polyhedral generator conversion can overflow narrow Coefficients even
+// when every result inequality fits. Check the frame independently with
+// unbounded GMP-rational halfspaces, without materializing result vertices.
+template <typename Shape>
+bool
+oct_matrix_preserves_frame(const Shape& actual,
+                           const Constraint_System& frame) {
+  namespace Rational = BD_Shape_Conversion_Oracle;
+  const dimension_type dim = actual.space_dimension();
+  return dim == frame.space_dimension()
+    && Rational::subset(dim, Rational::observe(actual.constraints()),
+                        Rational::observe(frame));
+}
 
 // These oracles use an independent post-state coordinate and literal scalar
 // endpoint elimination. General transfers need only contain the exact set;
@@ -714,16 +732,12 @@ oct_matrix_check_cell(unsigned family, unsigned order, bool cached,
   const Shape saved(original);
   Shape actual(original);
   actual.generalized_affine_preimage(A, relation, rhs, divisor);
-  C_Polyhedron frame_poly(4);
-  frame_poly.add_constraints(frame);
   bool ok = actual.OK() && actual.space_dimension() == 4
     && C_Polyhedron(actual).contains(literal)
-    && frame_poly.contains(C_Polyhedron(actual))
+    && oct_matrix_preserves_frame(actual, frame)
     && C_Polyhedron(original) == post && C_Polyhedron(saved) == post;
-  // Only BD's documented distinct-variable w+c substitution is required
-  // to be exact. The general and reflected transfers permit coarser output.
-  if (false && family == 1 && relation == EQUAL)
-    ok = C_Polyhedron(actual) == literal && ok;
+  // General octagonal preimages require sound enclosure. Distinct-variable
+  // copies need not retain every representable predecessor constraint.
   if (family == 9) {
     // A second overwrite C'=-A+1, with both denominator encodings. Substitute
     // that value into every literal first-stage halfspace, then cross-check
@@ -745,12 +759,13 @@ oct_matrix_check_cell(unsigned family, unsigned order, bool cached,
     if (second_projected != second_literal || second_literal.is_empty())
       return false;
     actual.generalized_affine_preimage(C, EQUAL, second_rhs, divisor);
-    C_Polyhedron second_frame(4);
-    second_frame.add_constraint(B >= -2);
-    second_frame.add_constraint(B <= 3);
-    second_frame.add_constraint(D == 5);
+    Constraint_System second_frame;
+    second_frame.set_space_dimension(4);
+    second_frame.insert(B >= -2);
+    second_frame.insert(B <= 3);
+    second_frame.insert(D == 5);
     ok = actual.OK() && C_Polyhedron(actual).contains(second_literal)
-      && second_frame.contains(C_Polyhedron(actual)) && ok;
+      && oct_matrix_preserves_frame(actual, second_frame) && ok;
   }
   if (!ok) {
     nout << "oct_matrix preimage family=" << family << " order=" << order
@@ -847,7 +862,7 @@ BEGIN_MAIN
   DO_TEST(negative_lhs_preimage_matches_reversed_variable_overload);
   DO_TEST(negative_lhs_equality_matches_affine_preimage);
   DO_TEST(difference_lhs_preimage_preserves_untouched_axis);
-  DO_TEST(overlapping_difference_rhs_preserves_untouched_axis);
+  DO_TEST(overlapping_difference_rhs_retains_target_lower_range);
   DO_TEST(difference_lhs_with_self_rhs_bounds_old_source);
   DO_TEST(partially_overlapping_difference_preimage_tightens_old_source);
   DO_TEST(difference_lhs_preimage_keeps_only_untouched_bounded_axis);

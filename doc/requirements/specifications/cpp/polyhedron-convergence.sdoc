@@ -469,8 +469,12 @@ Comparison with a containing nonempty same-dimensional polyhedron shall return
 constraint count; -1 for increasing count and 0 for equal components. Zero shall
 not imply pointset equality. Generic non-polyhedron inputs shall be admitted
 only when their constraint descriptions can be converted to a closed
-polyhedron without strict inequalities. Compatible use in closed-polyhedron
-convergence arguments shall follow the cited limited-growth result.
+polyhedron without strict inequalities. For nonempty same-dimensional closed
+or NNC pointsets :math:`P\subset Q` , if :math:`R` is the result of the default
+tokenless H79 widening of :math:`P` by :math:`Q` , then
+``H79_Certificate(P).compare(R)`` shall return 1. The NNC case shall reconcile
+epsilon representations before strong constraint minimization and saturation
+matching, as established in ``doc/nnc-certificate-compatibility.txt``.
 Certificate-to-certificate comparisons shall use compatible ambient dimensions.
 The comparison predicate shall order larger component tuples first.
 
@@ -509,7 +513,7 @@ RATIONALE: >>>
 Certificate ordering and certified growth have different orientations; neither equality of components nor a negative growth result decides set inclusion.
 <<<
 VERIFICATION_CRITERIA: >>>
-Independently count ranks and facets, check default/copy/assignment, both comparison orientations, containing sets with equal components and generic closed conversion. Check NNC strip statistics across strict/closed endpoints, equivalent generator descriptions and alternating cache histories; these samples shall not be presented as a proof for NNC widening.
+Independently count ranks and facets, check default/copy/assignment, both comparison orientations, containing sets with equal components and generic closed conversion. Check NNC strip statistics across strict/closed endpoints, equivalent generator descriptions and alternating cache histories; these samples shall not be presented as a proof for NNC widening. Inspect doc/nnc-certificate-compatibility.txt and check tokenless widening progress on excluded faces and differing epsilon slopes.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHRZ05SCP | Sections 3–5, limited-growth compatibility and component orderings.
@@ -563,8 +567,13 @@ point or lexicographically examined ray counts is stabilizing. An increase in
 a later examined count may return -1 for a valid containing pair. Zero shall
 not establish set equality. ``is_stabilizing`` shall mean comparison is positive;
 ``OK`` shall test structural consistency of the stored component ranges.
-Compatibility with closed H79/BHRZ03 convergence arguments shall follow the
-cited limited-growth theorem.
+For nonempty same-dimensional closed or NNC pointsets :math:`P\subset Q` ,
+if :math:`R` is the result of the default tokenless H79 or BHRZ03 widening of
+:math:`P` by :math:`Q` , then ``BHRZ03_Certificate(P).compare(R)`` shall return 1.
+The NNC H79 selection path, including the BHRZ03 last resort, shall reconcile
+epsilon representations before strong constraint minimization and saturation
+matching. ``doc/nnc-certificate-compatibility.txt`` establishes this extension
+of the cited closed-polyhedron compatibility argument.
 Certificate-to-certificate comparisons shall use compatible ambient dimensions.
 The comparison predicate shall order larger component tuples first.
 
@@ -596,7 +605,7 @@ RATIONALE: >>>
 Limited growth is a sufficient convergence argument, rather than a restatement of containment. Ray-coordinate counts distinguish later components without asserting geometric equality.
 <<<
 VERIFICATION_CRITERIA: >>>
-Count components independently for flats, simplices, pyramids/prisms and rays; check negative containing comparisons, default/copy, total-order consistency and stabilizing predicates. Check NNC point/closure-point counts and strict inclusions with equal tuples across equivalent representations and cache histories. Inspect the closed-topology scope of the cited compatibility theorem separately.
+Count components independently for flats, simplices, pyramids/prisms and rays; check negative containing comparisons, default/copy, total-order consistency and stabilizing predicates. Check NNC point/closure-point counts and strict inclusions with equal tuples across equivalent representations and cache histories. Inspect the NNC compatibility argument and epsilon preparation separately; test tokenless widening progress across strict facets, excluded lower-dimensional faces and cache histories.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHRZ05SCP | Section 5, Definitions 10–11, Proposition 12 and Theorem 19.

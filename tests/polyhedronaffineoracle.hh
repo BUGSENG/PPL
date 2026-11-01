@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_TEST_POLYHEDRON_AFFINE_ORACLE_HH 1
 
 #include "boxaffinetransferoracle.hh"
+#include "bdshapeconversionoracle.hh"
 
 namespace Polyhedron_Affine_Oracle {
 
@@ -100,13 +101,15 @@ value(const Product& p, unsigned history = 0) {
   return result;
 }
 
-template <class P>
-P
-project(const Product& p, const std::vector<Linear>& relation,
-        bool backward) {
+// Keep the projection and comparison in GMP rationals. Reconstructing a PPL
+// polyhedron as the expected value makes its generator conversions part of
+// the oracle, with the same bounded Coefficient arithmetic as the SUT.
+inline std::vector<Halfspace>
+project_halfspaces(const Product& p, const std::vector<Linear>& relation,
+                   bool backward) {
   const unsigned n = unsigned(p.axes.size());
   if (empty(p)) {
-    return P(n, EMPTY);
+    return {{std::vector<mpq_class>(n), -1, false}};
   }
   std::vector<Halfspace> hs = bounds(p, 2 * n, backward ? n : 0);
   for (const auto& c : relation) {
@@ -127,11 +130,27 @@ project(const Product& p, const std::vector<Linear>& relation,
   for (unsigned j = 0; j < n; ++j) {
     hs = eliminate(hs, backward ? n + j : j);
   }
-  P result(n);
+  std::vector<Halfspace> result;
   for (const auto& h : hs) {
-    result.add_constraint(halfspace(h, n, backward ? 0 : n));
+    Halfspace row{std::vector<mpq_class>(n), h.b, h.strict};
+    for (unsigned j = 0; j < n; ++j) {
+      row.a[j] = h.a[(backward ? 0 : n) + j];
+    }
+    result.push_back(row);
   }
-  return result;
+  return BD_Shape_Conversion_Oracle::parallel_tighten(result);
+}
+
+template <class P>
+bool
+matches(const P& actual, unsigned n,
+        const std::vector<Halfspace>& expected) {
+  if (actual.space_dimension() != n) {
+    return false;
+  }
+  const auto rows = BD_Shape_Conversion_Oracle::observe(actual.constraints());
+  return BD_Shape_Conversion_Oracle::subset(n, rows, expected)
+    && BD_Shape_Conversion_Oracle::subset(n, expected, rows);
 }
 
 inline std::vector<Linear>

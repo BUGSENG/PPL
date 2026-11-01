@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "boxrefinementoracle.hh"
 
 #include <array>
 #include <cmath>
@@ -463,8 +464,40 @@ mixed_system_contradictions() {
   return canonical && configured;
 }
 
-// The NNC intersection and its coordinate projections are independent of
-// interval propagation.  Only the small dyadic controls require exact output;
+// Eliminate the literal halfspace with GMP rationals, independently of PPL
+// propagation and polyhedral generators. Narrow Coefficients must not limit
+// the arithmetic of this oracle.
+Box_Refinement_Oracle::Product
+literal_projection(const Rational_Box& input, const Constraint_System& cs) {
+  using namespace Box_Refinement_Oracle;
+  std::vector<Halfspace> rows;
+  for (const Constraint& c : cs) {
+    Halfspace row{std::vector<mpq_class>(input.space_dimension()), 0,
+                  c.is_strict_inequality()};
+    assign_r(row.b, c.inhomogeneous_term(), ROUND_NOT_NEEDED);
+    for (dimension_type i = 0; i < c.space_dimension(); ++i) {
+      assign_r(row.a[i], c.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+      row.a[i] = -row.a[i];
+    }
+    rows.push_back(row);
+    if (c.is_equality()) {
+      for (mpq_class& a : row.a) {
+        a = -a;
+      }
+      row.b = -row.b;
+      rows.push_back(row);
+    }
+  }
+  return halfspace_hull(observe(input), rows);
+}
+
+Box_Refinement_Oracle::Product
+literal_projection(const Rational_Box& input, const Constraint& c) {
+  return literal_projection(input, Constraint_System(c));
+}
+
+// The literal intersection and its coordinate projections are independent of
+// interval propagation. Only the small dyadic controls require exact output;
 // native arithmetic guard controls require soundness inside the original box.
 template <typename Box_Type>
 bool
@@ -473,10 +506,9 @@ check_projection_propagation(const Rational_Box& input,
                              const Rational_Box& projection,
                              bool exact_output, const char* label) {
   const Rational_Box saved_input(input);
-  NNC_Polyhedron exact(input);
-  exact.add_constraint(literal_constraint);
-  const Rational_Box exact_hull(exact, ANY_COMPLEXITY);
-  const bool oracle = exact_hull == projection && exact.OK();
+  const auto exact_hull = literal_projection(input, literal_constraint);
+  const bool oracle = Box_Refinement_Oracle::same(
+    exact_hull, Box_Refinement_Oracle::observe(projection));
   bool ok = oracle;
   const std::array<Representation, 2> representations = {{ DENSE, SPARSE }};
   for (Representation representation : representations) {
@@ -496,8 +528,10 @@ check_projection_propagation(const Rational_Box& input,
     const Rational_Box system_bounds(system);
     const bool sound = direct_bounds.contains(projection)
       && system_bounds.contains(projection)
-      && NNC_Polyhedron(direct_bounds).contains(exact)
-      && NNC_Polyhedron(system_bounds).contains(exact);
+      && Box_Refinement_Oracle::subset(
+           exact_hull, Box_Refinement_Oracle::observe(direct))
+      && Box_Refinement_Oracle::subset(
+           exact_hull, Box_Refinement_Oracle::observe(system));
     const bool frame = input.contains(direct_bounds)
       && input.contains(system_bounds);
     const bool precision = !exact_output
@@ -542,10 +576,16 @@ check_guard_projection_propagation(const Rational_Box& input,
   return rational && configured;
 }
 
+// Exercise the oversized guards when coefficients can encode them; bounded
+// profiles run the same geometric controls with smaller coefficients. Leave
+// room for the fixture's products by eight and neighboring constants.
 Coefficient
-propagation_power_of_two(unsigned int exponent) {
+propagation_fixture_power_of_two(unsigned int exponent) {
+#if PPL_COEFFICIENT_BITS != 0
+  exponent = std::min(exponent, unsigned(PPL_COEFFICIENT_BITS - 5));
+#endif
   Coefficient result = 1;
-  result <<= exponent;
+  mul_2exp_assign(result, result, exponent);
   return result;
 }
 
@@ -630,7 +670,7 @@ bool
 oversized_constant_inequalities() {
   const Variable A(0);
   const Variable B(1);
-  const Coefficient huge = propagation_power_of_two(20000);
+  const Coefficient huge = propagation_fixture_power_of_two(20000);
   Rational_Box input(2);
   input.add_constraint(A >= -1);
   input.add_constraint(A <= 1);
@@ -650,7 +690,7 @@ bool
 oversized_constant_equality() {
   const Variable A(0);
   const Variable B(1);
-  const Coefficient huge = propagation_power_of_two(20000);
+  const Coefficient huge = propagation_fixture_power_of_two(20000);
   Rational_Box input(2);
   input.add_constraint(B >= -1);
   input.add_constraint(B <= 1);
@@ -668,7 +708,7 @@ bool
 oversized_signed_coefficient_equalities() {
   const Variable A(0);
   const Variable B(1);
-  const Coefficient huge = propagation_power_of_two(20000);
+  const Coefficient huge = propagation_fixture_power_of_two(20000);
   Rational_Box input(2);
   input.add_constraint(A >= -1);
   input.add_constraint(A <= 1);
@@ -712,7 +752,7 @@ finite_coefficient_product_overflow() {
   // huge is finite in the supported binary80/binary128 formats, but
   // multiplication by the donor bound 4 exceeds their finite range.
   // For binary32/binary64 the coefficient conversion may overflow first.
-  const Coefficient huge = propagation_power_of_two(16382);
+  const Coefficient huge = propagation_fixture_power_of_two(16382);
   const Coefficient next = huge + 1;
   Rational_Box negative_input(2);
   negative_input.add_constraint(A >= -8);
@@ -764,7 +804,7 @@ native_finite_product_overflow(unsigned model) {
     const int range = std::numeric_limits<Temporary>::is_integer
       ? std::numeric_limits<Temporary>::digits
       : std::numeric_limits<Temporary>::max_exponent;
-    const Coefficient h = propagation_power_of_two(range - 2);
+    const Coefficient h = propagation_fixture_power_of_two(range - 2);
     const Coefficient next = h + 1;
     Temporary converted_h, converted_next;
     const Result h_result = assign_r(converted_h, h, ROUND_UP);
@@ -891,7 +931,7 @@ bool
 integer_unknown_product_overflow(bool positive) {
 #if PPL_COEFFICIENT_BITS == 0
   const unsigned exponent = std::numeric_limits<long long>::digits - 2;
-  const Coefficient h = propagation_power_of_two(exponent) + 1;
+  const Coefficient h = propagation_fixture_power_of_two(exponent) + 1;
   const Coefficient next = h + 1;
   const Variable Z(0), X(1), Y(2);
   typedef Box<Finite_Integer_Propagation_Interval> Integer_Box;
@@ -1017,7 +1057,7 @@ native_integer_boundary_guard(unsigned model) {
     "negative constant beyond the temporary range"
   }};
   const Variable A(0), B(1), C(2);
-  Coefficient k = propagation_power_of_two(
+  Coefficient k = propagation_fixture_power_of_two(
     std::numeric_limits<long long>::digits);
   if (std::numeric_limits<long long>::min()
       == -std::numeric_limits<long long>::max()) {
@@ -1211,11 +1251,11 @@ check_finite_rounding_propagation(const Rational_Box& input,
                                   const Constraint& c,
                                   const Rational_Box& projection,
                                   bool exact_output, const char* label) {
-  NNC_Polyhedron exact(input);
-  exact.add_constraint(c);
-  const Rational_Box exact_hull(exact, ANY_COMPLEXITY);
-  const bool oracle = !exact.is_empty() && !projection.is_empty()
-    && exact_hull == projection && exact.OK();
+  const auto exact_hull = literal_projection(input, c);
+  const bool oracle = !Box_Refinement_Oracle::empty(exact_hull)
+    && !projection.is_empty()
+    && Box_Refinement_Oracle::same(
+         exact_hull, Box_Refinement_Oracle::observe(projection));
   bool ok = oracle;
   for (Representation representation : { DENSE, SPARSE }) {
     Constraint row(c);
@@ -1232,8 +1272,10 @@ check_finite_rounding_propagation(const Rational_Box& input,
     const Rational_Box direct_bounds(direct), system_bounds(system);
     const bool sound = direct_bounds.contains(projection)
       && system_bounds.contains(projection)
-      && NNC_Polyhedron(direct_bounds).contains(exact)
-      && NNC_Polyhedron(system_bounds).contains(exact);
+      && Box_Refinement_Oracle::subset(
+           exact_hull, Box_Refinement_Oracle::observe(direct))
+      && Box_Refinement_Oracle::subset(
+           exact_hull, Box_Refinement_Oracle::observe(system));
     const bool frame = input.contains(direct_bounds)
       && input.contains(system_bounds);
     const bool precision = !exact_output
@@ -1247,8 +1289,8 @@ check_finite_rounding_propagation(const Rational_Box& input,
          << " frame=" << frame << " precision=" << precision
          << " invariants=" << invariants << std::endl;
     if (!(oracle && sound && frame && precision && invariants)) {
-      // These four cases use only a 54-bit coefficient: retain useful
-      // first-call output without printing the huge guard-case projections.
+      // These cases use at most a 54-bit coefficient: retain useful first-call
+      // output without printing the huge guard-case projections.
       print_constraints(direct, "*** finite-rounding direct output ***");
       print_constraints(system, "*** finite-rounding system output ***");
       print_constraints(projection, "*** exact finite-rounding projection ***");
@@ -1272,7 +1314,7 @@ check_finite_rounding_pair(const Rational_Box& input, const Constraint& c,
 bool
 finite_rounded_negative_quotient() {
   const Variable A(0), B(1);
-  const Coefficient a = propagation_power_of_two(53) + 1;
+  const Coefficient a = propagation_fixture_power_of_two(53) + 1;
   Rational_Box input(2);
   input.add_constraint(A >= -1);
   input.add_constraint(A <= 1);
@@ -1288,7 +1330,7 @@ finite_rounded_negative_quotient() {
 bool
 finite_rounded_positive_quotient() {
   const Variable A(0), B(1);
-  const Coefficient a = propagation_power_of_two(53) + 1;
+  const Coefficient a = propagation_fixture_power_of_two(53) + 1;
   Rational_Box input(2);
   input.add_constraint(A >= -1);
   input.add_constraint(A <= 1);
@@ -1304,7 +1346,7 @@ finite_rounded_positive_quotient() {
 bool
 finite_positive_coefficient_negative_donor() {
   const Variable A(0), B(1);
-  const Coefficient a = propagation_power_of_two(53) + 1;
+  const Coefficient a = propagation_fixture_power_of_two(53) + 1;
   Rational_Box input(2);
   input.add_constraint(A == -1);
   input.add_constraint(B >= -1);
@@ -1318,7 +1360,7 @@ finite_positive_coefficient_negative_donor() {
 bool
 finite_negative_coefficient_positive_donor() {
   const Variable A(0), B(1);
-  const Coefficient a = propagation_power_of_two(53) + 1;
+  const Coefficient a = propagation_fixture_power_of_two(53) + 1;
   Rational_Box input(2);
   input.add_constraint(A == 1);
   input.add_constraint(B >= -1);
@@ -1329,7 +1371,7 @@ finite_negative_coefficient_positive_donor() {
 }
 
 // These finite sign controls require soundness, not an optimal propagated
-// box. The literal coordinate hull and NNC intersection are independent
+// box. The literal coordinate hull and GMP elimination are independent
 // oracles; the donor and unused-coordinate frame must remain unchanged.
 template <typename Box_Type>
 bool
@@ -1340,11 +1382,11 @@ check_finite_sign_zero_propagation(const Rational_Box& input,
   const Variable target(1);
   const Rational_Box saved_input(input);
   const Rational_Box saved_projection(projection);
-  NNC_Polyhedron exact(input);
-  exact.add_constraint(c);
-  const Rational_Box exact_hull(exact, ANY_COMPLEXITY);
-  const bool oracle = !exact.is_empty() && !projection.is_empty()
-    && exact_hull == projection && exact.OK();
+  const auto exact_hull = literal_projection(input, c);
+  const bool oracle = !Box_Refinement_Oracle::empty(exact_hull)
+    && !projection.is_empty()
+    && Box_Refinement_Oracle::same(
+         exact_hull, Box_Refinement_Oracle::observe(projection));
   Rational_Box donor_frame(input);
   donor_frame.remove_space_dimensions(Variables_Set(target));
   bool ok = oracle;
@@ -1365,8 +1407,10 @@ check_finite_sign_zero_propagation(const Rational_Box& input,
     const Rational_Box direct_bounds(direct), system_bounds(system);
     const bool sound = direct_bounds.contains(projection)
       && system_bounds.contains(projection)
-      && NNC_Polyhedron(direct_bounds).contains(exact)
-      && NNC_Polyhedron(system_bounds).contains(exact);
+      && Box_Refinement_Oracle::subset(
+           exact_hull, Box_Refinement_Oracle::observe(direct))
+      && Box_Refinement_Oracle::subset(
+           exact_hull, Box_Refinement_Oracle::observe(system));
     Rational_Box direct_frame(direct_bounds), system_frame(system_bounds);
     direct_frame.remove_space_dimensions(Variables_Set(target));
     system_frame.remove_space_dimensions(Variables_Set(target));
@@ -1407,7 +1451,7 @@ bool
 check_finite_signed_numerator(int target_sign, int numerator_sign,
                               const char* label) {
   const Variable donor(0), target(1), unused(2);
-  const Coefficient a = propagation_power_of_two(53) + 1;
+  const Coefficient a = propagation_fixture_power_of_two(53) + 1;
   const Coefficient coefficient = target_sign*a;
   const Coefficient numerator = numerator_sign;
   Rational_Box input(3);
@@ -1472,7 +1516,7 @@ finite_negative_target_negative_numerator() {
 bool
 finite_zero_numerator_target_signs() {
   const Variable donor(0), target(1), unused(2);
-  const Coefficient a = propagation_power_of_two(53) + 1;
+  const Coefficient a = propagation_fixture_power_of_two(53) + 1;
   Rational_Box input(3);
   input.add_constraint(donor == 0);
   input.add_constraint(target >= -1);
@@ -1497,7 +1541,7 @@ finite_zero_numerator_target_signs() {
 bool
 finite_open_zero_donor_endpoint_limits() {
   const Variable donor(0), target(1), unused(2);
-  const Coefficient a = propagation_power_of_two(53) + 1;
+  const Coefficient a = propagation_fixture_power_of_two(53) + 1;
   bool ok = true;
   for (int donor_side : { -1, 1 }) {
     Rational_Box input(3);
@@ -1546,12 +1590,11 @@ finite_open_zero_donor_endpoint_limits() {
 // dependency path has at most 24 edges, so 26 passes suffice for these systems.
 // Exact rational arithmetic avoids making a claim about native rounding here.
 bool
-check_long_propagation_chain(const Constraint_System& rows,
-                             const Rational_Box& input,
-                             const Rational_Box& hull,
-                             const char* label,
-                             dimension_type first_budget = 20,
-                             bool use_generators = false) {
+check_long_constraint_propagation(const Constraint_System& rows,
+                                  const Rational_Box& input,
+                                  const Rational_Box& hull,
+                                  const char* label,
+                                  dimension_type first_budget) {
   const Constraint_System saved_rows(rows);
   const Rational_Box saved_input(input);
   Rational_Box finite(input);
@@ -1578,28 +1621,41 @@ check_long_propagation_chain(const Constraint_System& rows,
   unrestricted.propagate_constraints(rows);
   ok = unrestricted == hull && unrestricted.OK() && ok;
 
-  // Conversion is checked against the literal hull, not a second interval
-  // propagation. ANY_COMPLEXITY is used only for equality chains with few
-  // generators. Unit-band chains can have exponentially many vertices, so
-  // their closed coordinate hull is checked with polynomial-time simplex.
-  NNC_Polyhedron intersection(input.constraints());
-  intersection.add_constraints(rows);
-  Rational_Box expected_conversion(hull);
-  if (!use_generators) {
-    expected_conversion.topological_closure_assign();
-  }
-  const Rational_Box exact(intersection, use_generators
-                           ? ANY_COMPLEXITY : SIMPLEX_COMPLEXITY);
-  ok = exact == expected_conversion && exact.OK() && ok;
   const bool invariants = rows == saved_rows && input == saved_input
     && input.space_dimension() == hull.space_dimension()
     && finite.space_dimension() == input.space_dimension()
     && repeated.space_dimension() == input.space_dimension();
   nout << "long propagation: " << label << " fixed=" << (repeated == hull)
        << " unrestricted=" << (unrestricted == hull)
-       << " conversion=" << (exact == expected_conversion)
        << " invariants=" << invariants << std::endl;
   return ok && invariants;
+}
+
+bool
+check_long_propagation_chain(const Constraint_System& rows,
+                             const Rational_Box& input,
+                             const Rational_Box& hull,
+                             const char* label,
+                             dimension_type first_budget = 20,
+                             bool use_generators = false) {
+  const bool propagation = check_long_constraint_propagation(
+    rows, input, hull, label, first_budget);
+  // Conversion is checked against the literal hull, not a second interval
+  // propagation. ANY_COMPLEXITY is used only for equality chains with small
+  // generators. Unit-band chains can have exponentially many vertices, so
+  // their closed coordinate hull is checked with polynomial-time simplex.
+  NNC_Polyhedron intersection(input.constraints());
+  intersection.add_constraints(rows);
+  Rational_Box expected(hull);
+  if (!use_generators) {
+    expected.topological_closure_assign();
+  }
+  const Rational_Box exact(intersection, use_generators
+                           ? ANY_COMPLEXITY : SIMPLEX_COMPLEXITY);
+  const bool conversion = exact == expected && exact.OK();
+  nout << "long propagation: " << label << " conversion=" << conversion
+       << std::endl;
+  return propagation && conversion;
 }
 
 // 0 <= x_anchor <= 1 and |x_i-x_(i-1)| <= 1 give exactly
@@ -1745,19 +1801,28 @@ long_chain_dyadic_contraction() {
   rows.insert(Variable(0) >= 0);
   rows.insert(Variable(0) <= 2);
   Rational_Box hull(25);
-  Coefficient denominator = 1;
+  mpq_class radius = 1;
   for (dimension_type i = 0; i != 25; ++i) {
-    hull.add_constraint(denominator*Variable(i) >= denominator - 1);
-    hull.add_constraint(denominator*Variable(i) <= denominator + 1);
+    Rational_Interval factor(EMPTY);
+    factor.build(i_constraint(GREATER_OR_EQUAL, mpq_class(1 - radius), true),
+                 i_constraint(LESS_OR_EQUAL, mpq_class(1 + radius), true));
+    hull.set_interval(Variable(i), factor);
     if (i != 0) {
       rows.insert(2*Variable(i) - Variable(i - 1) == 1);
     }
-    denominator *= 2;
+    radius /= 2;
   }
   // x_i=1+(t-1)/2^i for 0<=t<=2; endpoints are rational and attained.
   // This is an acyclic chain, unlike the existing asymptotic coupled cycle.
-  return check_long_propagation_chain(rows, Rational_Box(25), hull,
-                                      "dyadic contraction", 1, true);
+  // The literal interval oracle supports the 2^24 denominators even
+  // with checked-int8 constraints. A polyhedral generator oracle cannot
+  // encode the segment's endpoints in that coefficient profile.
+  const Rational_Box input(25);
+  const auto exact = literal_projection(input, rows);
+  const bool oracle = Box_Refinement_Oracle::same(
+    exact, Box_Refinement_Oracle::observe(hull));
+  return check_long_constraint_propagation(rows, input, hull,
+                                           "dyadic contraction", 1) && oracle;
 }
 
 /*! @verifies PPL-SPEC-001020 */
@@ -1835,16 +1900,17 @@ long_chain_polynomial_constructor_enclosure() {
     Rational_Box hull(25);
     for (dimension_type i = 0; i != 25; ++i) {
       const Variable current(reverse ? 24 - i : i);
-      const Coefficient index(i);
-      hull.add_constraint(current >= index);
-      hull.add_constraint(current <= index + 1);
+      const Coefficient offset(i % 2);
+      hull.add_constraint(current >= offset);
+      hull.add_constraint(current <= offset + 1);
       if (i != 0) {
         const Variable previous(reverse ? 25 - i : i - 1);
-        rows.insert(current - previous == 1);
+        rows.insert(current - previous == (i % 2 == 0 ? -1 : 1));
       }
     }
-    // The equality chain is the segment x_i=t+i, 0<=t<=1, with two
-    // generators. ANY_COMPLEXITY therefore does not enumerate band vertices.
+    // The segment is x_i=t+(i mod 2), 0<=t<=1. The alternating offsets
+    // keep generator arithmetic small even for checked-int8 coefficients,
+    // while preserving all 24 dependency edges and both variable orders.
     // Keep separate copies so an exact constructor's cache updates cannot
     // select the polynomial constructor's generator-system fast path.
     NNC_Polyhedron bounded_source(rows);
@@ -1868,7 +1934,7 @@ long_chain_cached_and_pending_constructor() {
   rows.insert(Variable(0) >= 0);
   rows.insert(Variable(0) <= 1);
   for (dimension_type i = 1; i != 25; ++i) {
-    rows.insert(Variable(i) - Variable(i - 1) == 1);
+    rows.insert(Variable(i) - Variable(i - 1) == (i % 2 == 0 ? -1 : 1));
   }
   NNC_Polyhedron source(rows);
   // Equality constraints make this a segment with only two endpoints, so
@@ -1878,14 +1944,14 @@ long_chain_cached_and_pending_constructor() {
   Rational_Box old_hull(25);
   Rational_Box new_hull(25);
   for (dimension_type i = 0; i != 25; ++i) {
-    const Coefficient index(i);
-    old_hull.add_constraint(Variable(i) >= index);
-    old_hull.add_constraint(Variable(i) <= index + 1);
-    new_hull.add_constraint(Variable(i) >= index);
-    new_hull.add_constraint(2*Variable(i) <= 2*index + 1);
+    const Coefficient offset(i % 2);
+    old_hull.add_constraint(Variable(i) >= offset);
+    old_hull.add_constraint(Variable(i) <= offset + 1);
+    new_hull.add_constraint(Variable(i) >= offset);
+    new_hull.add_constraint(2*Variable(i) <= 2*offset + 1);
   }
-  // Adding x_24<=24+1/2 restricts the segment parameter to 0<=t<=1/2.
-  source.add_constraint(2*Variable(24) <= 49);
+  // Adding x_24<=1/2 restricts the segment parameter to 0<=t<=1/2.
+  source.add_constraint(2*Variable(24) <= 1);
   NNC_Polyhedron source_for_exact(source);
   const Rational_Box approximate(source, POLYNOMIAL_COMPLEXITY);
   const Rational_Box exact(source_for_exact, ANY_COMPLEXITY);
@@ -1985,7 +2051,7 @@ template <typename Box_Type>
 bool three_term_oversized_negative_donor(bool exact_output) {
 #if PPL_COEFFICIENT_BITS == 0
   const Variable A(0), B(1), C(2);
-  const Coefficient h = propagation_power_of_two(20000);
+  const Coefficient h = propagation_fixture_power_of_two(20000);
   Rational_Box input(3);
   input.add_constraint(A == 0);
   input.add_constraint(B >= 0);

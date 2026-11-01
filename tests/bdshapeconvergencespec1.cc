@@ -179,10 +179,7 @@ base_model(unsigned operation, const Hull& current, const Hull& previous,
   if (previous.empty) {
     return current;
   }
-  if (C::affine_dimension(current) != C::affine_dimension(previous)) {
-    return std::nullopt;
-  }
-  return W::standard_equal_dimension(current, previous);
+  return W::standard(current, previous);
 }
 
 template <typename T>
@@ -385,6 +382,131 @@ polyhedral_standard_transitions() {
     }
   }
   return true;
+}
+
+std::vector<Pair>
+face_pairs() {
+  return {
+    // A stable bound can still describe a codimension-two previous face.
+    {2, {{{1, 0}, 0, 1}, {{-1, 0}, 1, 1},
+          {{0, 1}, 0, 1}, {{0, -1}, 1, 1}},
+        {{{1, 0}, 0, 1}, {{-1, 0}, 2, 1},
+          {{0, 1}, 0, 1}, {{0, -1}, 2, 1}, {{-1, 1}, 1, 1}}},
+    // Two current facets match one previous facet modulo its affine hull.
+    {2, {{{1, -1}, 0, 0}, {{1, 0}, 0, 1}, {{-1, 0}, 1, 1}},
+        {{{1, 0}, 0, 1}, {{-1, 0}, 2, 1},
+          {{0, 1}, 0, 1}, {{0, -1}, 2, 1}}},
+    {2, {{{1, -1}, -1, 0}, {{0, 1}, 0, 1}, {{0, -1}, 1, 1}},
+        {{{1, 0}, -1, 1}, {{-1, 0}, 3, 1},
+          {{0, 1}, 0, 1}, {{0, -1}, 2, 1}}},
+    // An equality of the previous line supports a current halfspace.
+    {2, {{{1, -1}, 0, 0}},
+        {{{1, -1}, 0, 1}, {{-1, 1}, 1, 1}}},
+    {2, {{{1, 0}, -1, 0}, {{0, 1}, 1, 0}},
+        {{{1, 0}, -1, 1}, {{0, 1}, 1, 1}, {{-1, 1}, 4, 1}}},
+    {3, {{{1, -1, 0}, 0, 0}, {{1, 0, 0}, 0, 1},
+          {{-1, 0, 0}, 1, 1}, {{0, 0, 1}, 0, 1}, {{0, 0, -1}, 1, 1}},
+        {{{1, 0, 0}, 0, 1}, {{-1, 0, 0}, 2, 1},
+          {{0, 1, 0}, 0, 1}, {{0, -1, 0}, 2, 1},
+          {{0, 0, 1}, 0, 1}, {{0, 0, -1}, 2, 1}, {{-1, 0, 1}, 1, 1}}}};
+}
+
+template <typename T>
+bool
+face_profile() {
+  const std::vector<mpq_class> stops;
+  for (const Pair& p : face_pairs()) {
+    const Hull current = O::conjunction<T>(p.dimension, p.current),
+      previous = O::conjunction<T>(p.dimension, p.previous);
+    const Hull widened = W::standard(current, previous);
+    for (unsigned history : {0U, 1U, 2U}) {
+      for (int budget : {-1, 0, 2}) {
+        const auto delayed = W::delay(current, widened,
+                                      unsigned(std::max(0, budget)));
+        for (unsigned operation : {6U, 7U}) {
+          auto value = shape<T>(p.dimension, p.current, history);
+          const auto source = shape<T>(p.dimension, p.previous, history);
+          unsigned tokens = unsigned(std::max(0, budget));
+          apply(operation, value, source, Constraint_System(), stops,
+                budget < 0 ? nullptr : &tokens);
+          if (!C::matches(value, C::converted<T>(delayed.value))
+              || !C::matches(source, previous) || tokens != delayed.tokens) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001126 Checks saturation faces with independent exact
+ * elimination/rank, redundant stable bounds, affine offsets, equalities,
+ * multiple current facets per previous facet and token decisions. */
+bool
+standard_widening_faces() {
+  return face_profile<mpq_class>() && face_profile<mpz_class>()
+    && face_profile<std::int8_t>() && face_profile<std::int32_t>()
+    && face_profile<std::int64_t>();
+}
+
+template <typename T>
+bool
+limited_exact_projection_profile() {
+  const std::vector<Pair> inputs{
+    {2, {{{-1, 0}, -1, 1}, {{0, 1}, -2, 1}},
+        {{{-1, 0}, 0, 1}, {{0, 1}, -1, 1}}},
+    {2, {{{-1, 0}, -1, 1}, {{0, 1}, -2, 0}},
+        {{{-1, 0}, 0, 1}, {{0, 1}, -1, 1}, {{0, -1}, 2, 1}}},
+    {2, {{{1, 0}, 0, 0}, {{0, 1}, 0, 0}},
+        {{{1, 0}, 0, 1}, {{0, 1}, 0, 1}}},
+    // This general implication needs the relational x<=y constraint;
+    // independent unary intervals cannot certify x-2*y<=0.
+    {2, {{{1, 0}, 0, 1}, {{0, 1}, 0, 1},
+          {{0, -1}, 1, 1}, {{-1, 1}, 0, 1}},
+        {{{1, 0}, 0, 1}, {{0, 1}, 0, 1},
+          {{0, -1}, 2, 1}, {{-1, 1}, 0, 1}}}};
+  const std::vector<Rows> supplied{
+    {{{-2, 0}, 1, 1}, {{0, 2}, -1, 1}},
+    {{{-3, -1}, 2, 1}, {{0, 2}, -1, 1}},
+    {{{1, 1}, 0, 0}, {{1, 1}, 0, 1}, {{1, 1}, -1, 1}},
+    {{{-1, 2}, 0, 1}, {{-2, -1}, 6, 1}, {{1, 1}, 0, 0}}};
+  for (unsigned k = 0; k < inputs.size(); ++k) {
+    const Pair& p = inputs[k];
+    const auto current = O::conjunction<T>(p.dimension, p.current),
+      previous = O::conjunction<T>(p.dimension, p.previous);
+    const auto widened = W::standard(current, previous);
+    const auto cs = V::constraints(p.dimension, supplied[k]);
+    for (unsigned history : {0U, 1U, 2U}) {
+      for (int budget : {-1, 0, 2}) {
+        const auto delayed = W::delay(current, widened,
+                                      unsigned(std::max(0, budget)));
+        const auto expected = C::converted<T>(
+          W::polyhedral_limit(current, delayed.value, supplied[k]));
+        auto value = shape<T>(p.dimension, p.current, history);
+        const auto source = shape<T>(p.dimension, p.previous, history);
+        unsigned tokens = unsigned(std::max(0, budget));
+        value.limited_H79_extrapolation_assign(source, cs,
+                                                budget < 0 ? nullptr : &tokens);
+        if (!C::matches(value, expected) || !C::matches(source, previous)
+            || tokens != delayed.tokens) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001127 Checks native and general limits before outward
+ * conversion, interacting fractional bounds, rejected general equalities
+ * and token decisions before the limiting intersection. */
+bool
+limited_exact_projection() {
+  return limited_exact_projection_profile<mpq_class>()
+    && limited_exact_projection_profile<mpz_class>()
+    && limited_exact_projection_profile<std::int8_t>()
+    && limited_exact_projection_profile<std::int32_t>();
 }
 
 /*! @verifies PPL-SPEC-001127 Checks all supplied general limiting facets
@@ -607,7 +729,8 @@ template <typename F>
 bool
 floating_profile() {
   Rounding_Scope rounding;
-  return compact_profile<F>() && native_scalar_limits<F>() &&
+  return compact_profile<F>() && native_scalar_limits<F>()
+    && face_profile<F>() && limited_exact_projection_profile<F>() &&
          fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
 }
 #endif
@@ -1009,6 +1132,8 @@ DO_TEST(semantic_widening_transitions);
 DO_TEST(limited_relational_transitions);
 DO_TEST(narrowing_transitions);
 DO_TEST(polyhedral_standard_transitions);
+DO_TEST(standard_widening_faces);
+DO_TEST(limited_exact_projection);
 DO_TEST(polyhedral_limited_transitions);
 DO_TEST(self_aliases);
 DO_TEST(rejected_inputs_preserve_values);

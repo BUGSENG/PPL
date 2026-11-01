@@ -117,7 +117,8 @@ VERIFICATION_CRITERIA: >>>
 Check independent rational point images and substituted constraints, singular/constant maps, both denominator signs, all cache histories, borrowed scalar origins and invalid-input preservation.
 <<<
 SOURCE: >>>
-``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/affineimage1.cc``; ``tests/Polyhedron/affineimage2.cc``; ``tests/Polyhedron/affinepreimage1.cc``; ``tests/Polyhedron/affinepreimagepending1.cc``; ``tests/polyhedronaffinespec1.cc``; ``tests/polyhedronaffineoracle.hh``; ``tests/polyhedralaffineborrow1.cc``.
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/affineimage1.cc``; ``tests/Polyhedron/affineimage2.cc``; ``tests/Polyhedron/affinepreimage1.cc``; ``tests/Polyhedron/affinepreimagepending1.cc``; ``tests/polyhedronaffinespec1.cc``; ``tests/polyhedronaffineoracle.hh``; ``tests/polyhedralaffineborrow1.cc``;
+``src/Constraint_System.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

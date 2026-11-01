@@ -45,6 +45,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #ifdef PPL_LPSOL_MULTI_THREADED
 #include <pthread.h>
+#include "output_name.h"
 /*
   Note: check option is unsupported when using multiple threads,
   because it uses glpk (which is not thread safe).
@@ -229,7 +230,7 @@ static struct option long_options[] = {
 
 #define USAGE_STRING8                                                   \
   "\n"                                                                  \
-  "Report bugs to <ppl-devel@cs.unipr.it>.\n"
+  "Report bugs at <https://github.com/BUGSENG/PPL/issues>.\n"
 
 
 #define OPTION_LETTERS "bc::eimnMC:R:ho:p:rstVv:"
@@ -534,6 +535,8 @@ process_options(int argc, char* argv[]) {
     fatal("at most " xstr(MAX_THREADS) " input files are accepted" );
   if (output_argument == NULL)
     fatal("option -oPATH is mandatory");
+  if (output_argument[0] == '\0')
+    fatal("option -oPATH requires a non-empty output directory");
 #endif /* defined(PPL_LPSOL_MULTI_THREADED) */
 
 }
@@ -1336,48 +1339,13 @@ silence_glpk_terminal_output(void) {
 }
 
 
-#ifdef PPL_LPSOL_MULTI_THREADED
-static const char*
-get_output_name(const char* input_name) {
-  /* FIXME: to be made platform independent. */
-  const char* extension = ".out";
-  int output_length = 0;
-  char* output_name;
-
-  if (strrchr(input_name, '/') != NULL) {
-    input_name = strrchr(input_name, '/') + 1;
-  }
-
-  if (output_argument != 0) {
-    output_length += strlen(output_argument);
-    if (output_argument[strlen(output_argument) - 1] != '/')
-      ++output_length;
-  }
-  output_length += strlen(input_name);
-  output_length += strlen(extension);
-
-  output_name = (char*) malloc(output_length + 1);
-  *output_name = 0;
-
-  if (output_argument != 0) {
-    strcat(output_name, output_argument);
-    if (output_argument[strlen(output_argument) - 1] != '/')
-      strcat(output_name, "/");
-  }
-  strcat(output_name, input_name);
-  strcat(output_name, extension);
-  return output_name;
-}
-#endif /* defined(PPL_LPSOL_MULTI_THREADED) */
-
 static void
 set_output_file(const char* file_name) {
 #ifdef PPL_LPSOL_MULTI_THREADED
-  const char* output_name = NULL;
-  output_name = get_output_name(file_name);
-  output_file = fopen(output_name, "a");
+  output_file = ppl_lpsol_open_output_file(output_argument, file_name);
   if (output_file == NULL)
-    fatal("cannot open output file `%s'", output_name);
+    fatal("cannot open output file for `%s' in `%s': %s",
+          file_name, output_argument, strerror(errno));
 #else /* !defined(PPL_LPSOL_MULTI_THREADED) */
   /* In single threaded mode, output name does not depend on input name. */
   (void) file_name;

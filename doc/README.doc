@@ -69,10 +69,10 @@ working with. The safest way is to go to the top source directory of
 the library and to locate the unique line in the file configure.ac
 containing the string "AC_INIT". This will look like
 
-  AC_INIT([the Parma Polyhedra Library], 0.6.3pre4, ppl-devel@cs.unipr.it, ppl)
+  AC_INIT([the Parma Polyhedra Library],[2.0pre1],[https://github.com/BUGSENG/PPL/issues],[ppl])
 
-from which you determine that the version is 0.6.3pre4 (a.k.a. the 4th
-beta version before release 0.6.3).
+from which you determine that the version is 2.0pre1, the first
+prerelease of PPL 2.0.
 
 Then, if you have not yet done it, build the library itself (see the
 building instructions in the file INSTALL [4] in the top source

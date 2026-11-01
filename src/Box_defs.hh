@@ -532,10 +532,13 @@ public:
     smallest one containing \p ph.
 
     With \p POLYNOMIAL_COMPLEXITY, the construction may use a bounded
-    number of constraint propagation passes. The resulting box still
-    contains \p ph, but can be wider than its smallest enclosing box.
+    number of constraint propagation passes, with a budget that grows
+    linearly with the space dimension. Propagation stops early if no
+    coordinate changes. The resulting box still contains \p ph, but can
+    be wider than its smallest enclosing box.
     The propagation limit and constraint iteration order are implementation
-    details, not guarantees of this constructor.
+    details, not guarantees of this constructor. In particular, cyclic
+    dependencies need not reach a fixed point within this budget.
     @satisfies PPL-SPEC-001049
   */
   explicit Box(const Polyhedron& ph,

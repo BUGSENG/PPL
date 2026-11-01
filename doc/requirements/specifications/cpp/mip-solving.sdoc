@@ -97,7 +97,8 @@ BIBLIOGRAPHY: >>>
 Schrijver99 | Whole work; background on linear and integer optimization.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem2.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem2.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``;
+``tests/MIP_Problem/mipfeasibilityhistories1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

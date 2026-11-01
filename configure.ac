@@ -22,7 +22,7 @@
 # Process this file with Autoconf to produce a configure script.
 
 # Every other copy of the package version number gets its value from here.
-AC_INIT([the Parma Polyhedra Library],[1.3pre1],[ppl-devel@cs.unipr.it],[ppl])
+AC_INIT([the Parma Polyhedra Library],[2.0pre1],[https://github.com/BUGSENG/PPL/issues],[ppl])
 
 # Minimum Autoconf version required.
 AC_PREREQ([2.69])
@@ -1011,7 +1011,7 @@ then
 *** The PPL exploits some implementation details of GMP that were current
 *** until (at least) version 4.1.4 of GMP.  You seem to be using a version
 *** where these details have changed.
-*** Please report this to ppl-devel@cs.unipr.it.])
+*** Please report this at https://github.com/BUGSENG/PPL/issues.])
 fi
 
 extra_includes="${extra_includes}${extra_includes:+ }${gmp_include_options}"

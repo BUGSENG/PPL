@@ -2004,6 +2004,10 @@ PPL::MIP_Problem::is_lp_satisfiable(bool use_cached_point) const {
   PPL_UNREACHABLE;
 }
 
+/*! Solves the integer restrictions and updates an exact incumbent.
+    @satisfies PPL-SPEC-001476
+    @satisfies PPL-SPEC-001478
+*/
 PPL::MIP_Problem_Status
 PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
                             mpq_class& incumbent_solution_value,
@@ -2048,18 +2052,20 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
   }
 
   bool found_satisfiable_generator = true;
-  PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   Coefficient_traits::const_reference p_divisor = p.divisor();
   dimension_type non_int_dim = mip.space_dimension();
-  // TODO: This can be optimized more, exploiting the (possible)
-  // sparseness of p, if the size of i_vars is expected to be greater than
-  // the number of nonzeroes in p in most cases.
-  for (const dimension_type variable_id : std::as_const(i_vars)) {
-    gcd_assign(gcd, p.coefficient(Variable(variable_id)), p_divisor);
-    if (gcd != p_divisor) {
-      non_int_dim = variable_id;
-      found_satisfiable_generator = false;
-      break;
+  if (p_divisor != 1) {
+    PPL_DIRTY_TEMP_COEFFICIENT(gcd);
+    // TODO: This can be optimized more, exploiting the (possible)
+    // sparseness of p, if the size of i_vars is expected to be greater than
+    // the number of nonzeroes in p in most cases.
+    for (const dimension_type variable_id : std::as_const(i_vars)) {
+      gcd_assign(gcd, p.coefficient(Variable(variable_id)), p_divisor);
+      if (gcd != p_divisor) {
+        non_int_dim = variable_id;
+        found_satisfiable_generator = false;
+        break;
+      }
     }
   }
   if (found_satisfiable_generator) {
@@ -2130,6 +2136,9 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
   return have_incumbent_solution ? mip_status : UNFEASIBLE_MIP_PROBLEM;
 }
 
+/*! Tests selected coordinates for integrality and selects a fractional coordinate.
+    @satisfies PPL-SPEC-001475
+*/
 bool
 PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
                                             const Variables_Set& i_vars,
@@ -2140,6 +2149,9 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   const Generator& last_generator = mip.last_generator;
   Coefficient_traits::const_reference last_generator_divisor
     = last_generator.divisor();
+  if (last_generator_divisor == 1) {
+    return true;
+  }
   Variables_Set candidate_variables;
 
   // TODO: This can be optimized more, exploiting the (possible)
@@ -2204,6 +2216,10 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   return false;
 }
 
+/*! Establishes integer feasibility and supplies a feasible witness.
+    @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001478
+*/
 bool
 PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
                                      const Variables_Set& i_vars,
@@ -2239,16 +2255,18 @@ PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
   found_satisfiable_generator
     = choose_branching_variable(mip, i_vars, non_int_dim);
 #else
-  PPL_DIRTY_TEMP_COEFFICIENT(gcd);
-  // TODO: This can be optimized more, exploiting the (possible)
-  // sparseness of p, if the size of i_vars is expected to be greater than
-  // the number of nonzeroes in p in most cases.
-  for (const dimension_type variable_id : std::as_const(i_vars)) {
-    gcd_assign(gcd, p.coefficient(Variable(variable_id)), p_divisor);
-    if (gcd != p_divisor) {
-      non_int_dim = variable_id;
-      found_satisfiable_generator = false;
-      break;
+  if (p_divisor != 1) {
+    PPL_DIRTY_TEMP_COEFFICIENT(gcd);
+    // TODO: This can be optimized more, exploiting the (possible)
+    // sparseness of p, if the size of i_vars is expected to be greater than
+    // the number of nonzeroes in p in most cases.
+    for (const dimension_type variable_id : std::as_const(i_vars)) {
+      gcd_assign(gcd, p.coefficient(Variable(variable_id)), p_divisor);
+      if (gcd != p_divisor) {
+        non_int_dim = variable_id;
+        found_satisfiable_generator = false;
+        break;
+      }
     }
   }
 #endif
@@ -2416,16 +2434,19 @@ PPL::MIP_Problem::OK() const {
     // Check that every integer declared variable is really integer.
     // in the solution found.
     if ((status != PARTIALLY_SATISFIABLE) && !i_variables.empty()) {
-      PPL_DIRTY_TEMP_COEFFICIENT(gcd);
-      // TODO: This can be optimized more, exploiting the (possible)
-      // sparseness of last_generator, if the size of i_variables is expected
-      // to be greater than the number of nonzeroes in last_generator in most
-      // cases.
-      for (const dimension_type variable_id : std::as_const(i_variables)) {
-        gcd_assign(gcd, last_generator.coefficient(Variable(variable_id)),
-                   last_generator.divisor());
-        if (gcd != last_generator.divisor()) {
-          return false;
+      Coefficient_traits::const_reference divisor = last_generator.divisor();
+      if (divisor != 1) {
+        PPL_DIRTY_TEMP_COEFFICIENT(gcd);
+        // TODO: This can be optimized more, exploiting the (possible)
+        // sparseness of last_generator, if the size of i_variables is expected
+        // to be greater than the number of nonzeroes in last_generator in most
+        // cases.
+        for (const dimension_type variable_id : std::as_const(i_variables)) {
+          gcd_assign(gcd, last_generator.coefficient(Variable(variable_id)),
+                     divisor);
+          if (gcd != divisor) {
+            return false;
+          }
         }
       }
     }

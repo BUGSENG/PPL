@@ -150,7 +150,7 @@ internal_error() __attribute__((__noreturn__));
 
 void
 internal_error() {
-  fatal("internal error: please submit a bug report to ppl-devel@cs.unipr.it");
+  fatal("internal error: please submit a bug report at https://github.com/BUGSENG/PPL/issues");
 }
 
 inline char
@@ -248,7 +248,7 @@ struct option long_options[] = {
 "NOTE: this version does not support long options.\n"
 #endif
 "\n"
-"Report bugs to <ppl-devel@cs.unipr.it>.\n";
+"Report bugs at <https://github.com/BUGSENG/PPL/issues>.\n";
 
   while (true) {
 #ifdef PPL_HAVE_GETOPT_H

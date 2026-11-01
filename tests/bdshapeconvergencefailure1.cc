@@ -177,6 +177,111 @@ exercise() {
   return true;
 }
 
+template <typename T>
+bool
+general_limit_failure_profile(bool correlated) {
+  using Rows = std::vector<C::Linear>;
+  const Rows current_rows = correlated
+    ? Rows{{{1, 0}, 0, 1}, {{0, 1}, 0, 1},
+            {{0, -1}, 2, 1}, {{-1, 1}, 0, 1}}
+    : Rows{{{-1, 0}, 0, 1}, {{0, 1}, -1, 1}, {{0, -1}, 2, 1}};
+  const Rows previous_rows = correlated
+    ? Rows{{{1, 0}, 0, 1}, {{0, 1}, 0, 1},
+            {{0, -1}, 1, 1}, {{-1, 1}, 0, 1}}
+    : Rows{{{-1, 0}, -1, 1}, {{0, 1}, -2, 0}};
+  const Rows limit_rows = correlated
+    ? Rows{{{-1, 2}, 0, 1}, {{-2, -1}, 6, 1}, {{1, 1}, 0, 0}}
+    : Rows{{{-3, -1}, 2, 1}, {{0, 2}, -1, 1}};
+  const BD_Shape<T> seed(V::constraints(2, current_rows)),
+    donor(V::constraints(2, previous_rows));
+  const Constraint_System limits = V::constraints(2, limit_rows);
+  const auto current = O::conjunction<T>(2, current_rows),
+    previous = O::conjunction<T>(2, previous_rows);
+  std::ostringstream before;
+  limits.ascii_dump(before);
+  for (unsigned budget : {0U, 2U}) {
+    for (bool alias : {false, true}) {
+      const auto delayed = W::delay(current,
+        W::standard(current, alias ? current : previous), budget);
+      const auto expected = C::converted<T>(
+        W::polyhedral_limit(current, delayed.value, limit_rows));
+      // Prime shared numerical scratch outside the allocation observation,
+      // as in exercise(); only operation-owned allocations are swept.
+      {
+        BD_Shape<T> value(seed), source(donor);
+        unsigned tokens = budget;
+        value.limited_H79_extrapolation_assign(alias ? value : source,
+                                                limits, &tokens);
+        if (!C::matches(value, expected) || tokens != delayed.tokens) {
+          return false;
+        }
+      }
+      const long unlimited = std::numeric_limits<long>::max();
+      long total = 0;
+      for (long position = -1;; ++position) {
+        bool completed = false;
+        unsigned tokens = budget;
+        {
+          BD_Shape<T> value(seed), source(donor);
+          {
+            Box_Allocation::Observe observe;
+            Box_Allocation::fail_after = position < 0 ? unlimited : position;
+            try {
+              value.limited_H79_extrapolation_assign(alias ? value : source,
+                                                      limits, &tokens);
+              if (position < 0) {
+                total = unlimited - Box_Allocation::fail_after;
+              }
+              Box_Allocation::fail_after = -1;
+              completed = true;
+            }
+            catch (const std::bad_alloc&) {
+            }
+            Box_Allocation::fail_after = -1;
+          }
+          std::ostringstream after;
+          limits.ascii_dump(after);
+          if (!value.OK() || !source.OK() || !C::matches(source, previous)
+              || before.str() != after.str()
+              || (completed && (!C::matches(value, expected)
+                                 || tokens != delayed.tokens))) {
+            std::cerr << "invalid general limit owner budget " << budget
+                      << " alias " << alias << " position " << position << '\n';
+            return false;
+          }
+        }
+        if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
+          std::cerr << "orphan general limits budget " << budget << " alias "
+                    << alias << " position " << position << " bytes "
+                    << Box_Allocation::live_bytes() << '\n';
+          return false;
+        }
+        if (position >= 0 && completed) {
+          std::cout << "general limits correlated " << correlated
+                    << " budget " << budget << " alias " << alias
+                    << " sites " << total << " terminal " << position << '\n';
+          break;
+        }
+        if (position >= total) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001127 Sweeps allocation failures through exact
+ * general-limit selection and support projection, including native profiles,
+ * aliases, delayed widening and caller-owned constraint/token storage. */
+bool
+general_limit_failures() {
+  return general_limit_failure_profile<mpq_class>(false)
+    && general_limit_failure_profile<mpq_class>(true)
+    && general_limit_failure_profile<std::int8_t>(false)
+    && general_limit_failure_profile<std::int8_t>(true);
+}
+
 /*! @verifies PPL-SPEC-001120 Exercises threshold-call ownership under
    allocation failure.
     @verifies PPL-SPEC-001121 Exercises default-threshold ownership under
@@ -201,4 +306,5 @@ allocation_failure_histories() {
 
 BEGIN_MAIN
 DO_TEST(allocation_failure_histories);
+DO_TEST(general_limit_failures);
 END_MAIN

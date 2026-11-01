@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <initializer_list>
+#include <type_traits>
 
 namespace {
 
@@ -624,6 +625,60 @@ sequential_affine_cache_histories() {
   return ok;
 }
 
+
+template <typename Domain>
+bool
+affine_normalization_states() {
+  const Variable x(0), y(1), z(2);
+  for (Representation r : {DENSE, SPARSE}) {
+    for (bool strict : {false, true}) {
+      if (strict && std::is_same<Domain, C_Polyhedron>::value) {
+        continue;
+      }
+      Constraint_System input(r);
+      input.insert(strict ? 2*x + 4*y > 2 : 2*x + 4*y >= 2);
+      input.insert(4*y <= 8);
+      input.insert(2*z == 2);
+      Domain result(input);
+      result.affine_preimage(x, x + y + 1, Coefficient(2));
+      Domain expected(3);
+      expected.add_constraint(strict ? x + 5*y > 1 : x + 5*y >= 1);
+      expected.add_constraint(y <= 2);
+      expected.add_constraint(z == 1);
+      if (!result.OK() || result != expected) {
+        return false;
+      }
+    }
+    for (bool constrained : {false, true}) {
+      Constraint_System input(r);
+      input.set_space_dimension(3);
+      if (constrained) {
+        input.insert(x >= 1);
+      }
+      Domain result(input);
+      result.affine_preimage(x, x + 2, Coefficient(2));
+      Domain expected(3);
+      if (constrained) {
+        expected.add_constraint(x >= 0);
+      }
+      if (!result.OK() || result != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! Checks literal affine substitutions with unchanged rows and strict bounds.
+    @verifies PPL-SPEC-001347 Checks normalized constraints in both storage
+    representations, empty descriptions, single restrictions and NNC boundaries.
+*/
+bool
+affine_preimage_preserves_normalized_constraint_descriptions() {
+  return affine_normalization_states<C_Polyhedron>() &&
+         affine_normalization_states<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -646,4 +701,5 @@ BEGIN_MAIN
   DO_TEST(noninvertible_affine_endpoint_matrix);
   DO_TEST(correlated_affine_substitution_matrix);
   DO_TEST(sequential_affine_cache_histories);
+DO_TEST(affine_preimage_preserves_normalized_constraint_descriptions);
 END_MAIN

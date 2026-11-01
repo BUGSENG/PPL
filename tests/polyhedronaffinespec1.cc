@@ -28,11 +28,87 @@ unsigned long checks = 0;
 const Relation_Symbol relations[] = {EQUAL, LESS_OR_EQUAL, GREATER_OR_EQUAL,
                                      LESS_THAN, GREATER_THAN};
 
+std::vector<Product>
+affine_models(unsigned n) {
+  // Small full-dimensional inputs leave room for affine and NNC epsilon
+  // intermediates in checked-int8. The additional fractional point retains
+  // rational source coordinates and exercises lower-dimensional inputs.
+  std::vector<Product> result{{std::vector<Axis>(n), false},
+                              {std::vector<Axis>(n), true}};
+  Product box{std::vector<Axis>(n, Box_Refinement_Oracle::bounded(-1, 1)),
+               false};
+  result.push_back(box);
+  Product open = box;
+  for (unsigned i = 0; i < n; ++i) {
+    open.axes[i] = Box_Refinement_Oracle::bounded(-1, 0, i % 2 == 0,
+                                                i % 2 != 0);
+  }
+  result.push_back(open);
+  Product rays = box;
+  for (unsigned i = 0; i < n; ++i) {
+    rays.axes[i] = ray(i % 2 == 0 ? 0 : 1, i % 2 == 0, i % 2 == 0);
+  }
+  result.push_back(rays);
+  if (n) {
+    Product lazy = box;
+    lazy.axes[n - 1] = Box_Refinement_Oracle::bounded(1, 0);
+    result.push_back(lazy);
+  }
+  result.push_back({std::vector<Axis>(n, Box_Refinement_Oracle::bounded(
+                                         q(1, 2), q(1, 2))), false});
+  return result;
+}
+
+bool
+oracle_controls() {
+  const Variable x(0), y(1);
+  const Product entry{{Box_Refinement_Oracle::bounded(0, 1),
+                        Box_Refinement_Oracle::bounded(0, 2)}, false};
+  auto relation = frame(2, {true, false});
+  relation.push_back(variable_relation(2, 0, {{1, 1}, 0, 0}, 1, EQUAL));
+  const auto image = project_halfspaces(entry, relation, false);
+  const auto preimage = project_halfspaces(entry, relation, true);
+  // x'=x+y, y'=y sends the rectangle to 0<=x'-y'<=1, 0<=y'<=2.
+  // Its preimage instead satisfies 0<=x+y<=1, 0<=y<=2.
+  C_Polyhedron forward(2);
+  forward.add_constraint(x - y >= 0);
+  forward.add_constraint(x - y <= 1);
+  forward.add_constraint(y >= 0);
+  forward.add_constraint(y <= 2);
+  C_Polyhedron narrowed(forward);
+  narrowed.add_constraint(2*x - 2*y <= 1);
+  C_Polyhedron backward(2);
+  backward.add_constraint(x + y >= 0);
+  backward.add_constraint(x + y <= 1);
+  backward.add_constraint(y >= 0);
+  backward.add_constraint(y <= 2);
+  C_Polyhedron rectangle(2);
+  rectangle.add_constraint(x >= 0);
+  rectangle.add_constraint(x <= 3);
+  rectangle.add_constraint(y >= 0);
+  rectangle.add_constraint(y <= 2);
+  const std::vector<Halfspace> strict = {{{-1}, 0, true}};
+  NNC_Polyhedron open(1);
+  open.add_constraint(x > 0);
+  NNC_Polyhedron closed(1);
+  closed.add_constraint(x >= 0);
+  const std::vector<Halfspace> empty = {{{0}, -1, false}};
+  return matches(forward, 2, image) && matches(backward, 2, preimage)
+    && !matches(rectangle, 2, image) && !matches(narrowed, 2, image)
+    && !matches(forward, 2, preimage)
+    && !matches(C_Polyhedron(1), 2, image)
+    && matches(open, 1, strict) && !matches(closed, 1, strict)
+    && matches(NNC_Polyhedron(1, EMPTY), 1, empty)
+    && !matches(NNC_Polyhedron(1), 1, empty)
+    && matches(C_Polyhedron(0), 0, {})
+    && !matches(C_Polyhedron(0, EMPTY), 0, {});
+}
+
 template <class P>
 bool
 single(bool backward, bool generalized, bool nnc) {
   for (unsigned n : {1U, 2U}) {
-    for (const Product& entry : models(n)) {
+    for (const Product& entry : affine_models(n)) {
       if (!nnc && !closed(entry)) {
         continue;
       }
@@ -48,7 +124,8 @@ single(bool backward, bool generalized, bool nnc) {
               changed[target] = true;
               auto relation = frame(n, changed);
               relation.push_back(variable_relation(n, target, e, d, rel));
-              const P expected = project<P>(entry, relation, backward);
+              const auto expected = project_halfspaces(entry, relation,
+                                                       backward);
               for (unsigned history : {0U, 1U, 2U}) {
                 P actual = value<P>(entry, history);
                 const auto expr = expression(e);
@@ -70,7 +147,7 @@ single(bool backward, bool generalized, bool nnc) {
                   }
                 }
                 ++checks;
-                if (actual != expected || !actual.OK()) {
+                if (!matches(actual, n, expected) || !actual.OK()) {
                   return false;
                 }
               }
@@ -87,7 +164,7 @@ template <class P>
 bool
 bounded(bool backward, bool nnc) {
   for (unsigned n : {1U, 2U}) {
-    for (const Product& entry : models(n)) {
+    for (const Product& entry : affine_models(n)) {
       if (!nnc && !closed(entry)) {
         continue;
       }
@@ -102,7 +179,8 @@ bounded(bool backward, bool nnc) {
                 variable_relation(n, target, lower, d, GREATER_OR_EQUAL));
               relation.push_back(
                 variable_relation(n, target, upper, d, LESS_OR_EQUAL));
-              const P expected = project<P>(entry, relation, backward);
+              const auto expected = project_halfspaces(entry, relation,
+                                                       backward);
               for (unsigned history : {0U, 1U, 2U}) {
                 P actual = value<P>(entry, history);
                 if (backward) {
@@ -115,7 +193,7 @@ bounded(bool backward, bool nnc) {
                     Coefficient(d));
                 }
                 ++checks;
-                if (actual != expected || !actual.OK()) {
+                if (!matches(actual, n, expected) || !actual.OK()) {
                   return false;
                 }
               }
@@ -132,7 +210,7 @@ template <class P>
 bool
 multiple(bool backward, bool nnc) {
   for (unsigned n : {1U, 2U}) {
-    for (const Product& entry : models(n)) {
+    for (const Product& entry : affine_models(n)) {
       if (!nnc && !closed(entry)) {
         continue;
       }
@@ -151,7 +229,7 @@ multiple(bool backward, bool nnc) {
             }
             auto relation = frame(n, changed);
             relation.push_back(compare(a, lhs.b - rhs.b, rel));
-            const P expected = project<P>(entry, relation, backward);
+            const auto expected = project_halfspaces(entry, relation, backward);
             for (unsigned history : {0U, 1U, 2U}) {
               P actual = value<P>(entry, history);
               if (backward) {
@@ -162,7 +240,7 @@ multiple(bool backward, bool nnc) {
                                                 expression(rhs));
               }
               ++checks;
-              if (actual != expected || !actual.OK()) {
+              if (!matches(actual, n, expected) || !actual.OK()) {
                 return false;
               }
             }
@@ -248,6 +326,7 @@ bounded_preimages() {
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(oracle_controls);
 DO_TEST(affine_images);
 DO_TEST(affine_preimages);
 DO_TEST(relational_images);

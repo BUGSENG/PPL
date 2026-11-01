@@ -287,7 +287,7 @@ usage(const char* const program) {
     "NOTE: this version does not support long options.\n"
 #endif
     "\n"
-    "Report bugs to <ppl-devel@cs.unipr.it>.\n";
+    "Report bugs at <https://github.com/BUGSENG/PPL/issues>.\n";
 
   fprintf(stdout, usage_string, program
 #if defined(USE_POLKA) && defined(PPL_HAVE_GETOPT_H)
@@ -1619,8 +1619,8 @@ catch (const std::overflow_error& e) {               \
   exit(1);                                           \
 }                                                    \
 catch (...) {                                        \
-  fatal("internal error: please submit a bug report" \
-        "to ppl-devel@cs.unipr.it");                 \
+  fatal("internal error: please submit a bug report at " \
+        "https://github.com/BUGSENG/PPL/issues");        \
   exit(1);                                           \
 }
 

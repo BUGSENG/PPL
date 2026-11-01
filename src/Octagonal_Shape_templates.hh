@@ -635,272 +635,105 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
   // Number of non-zero coefficients in `left': will be set to
   // 0, 1, or 2, the latter value meaning any value greater than 1.
   dimension_type left_t = 0;
-  // Variable-index of the last non-zero coefficient in `left', if any.
+  // Highest variable index with a non-zero coefficient in `left', if any.
   dimension_type left_w_id = 0;
   // Number of non-zero coefficients in `right': will be set to
   // 0, 1, or 2, the latter value meaning any value greater than 1.
   dimension_type right_t = 0;
-  // Variable-index of the last non-zero coefficient in `right', if any.
+  // Highest variable index with a non-zero coefficient in `right', if any.
   dimension_type right_w_id = 0;
 
-  // Get information about the number of non-zero coefficients in `left'.
-  for (dimension_type i = left_space_dim; i-- > 0; ) {
-    const FP_Interval_Type& coefficient = left.coefficient(Variable(i));
-    if (coefficient != 0) {
-      if constexpr (Interval_Info::may_be_empty) {
-        if (coefficient.is_empty()) {
-          return;
-        }
-      }
-      if (left_t++ == 1) {
+  // Count at most two nonzero terms, retaining the highest variable index.
+  // Even after finding two terms, policies that admit empty factors require
+  // checking every remaining coefficient before taking the general path.
+  const auto scan = [](const Linear_Form<FP_Interval_Type>& form,
+                       dimension_type dimension, dimension_type& terms,
+                       dimension_type& variable) {
+    for (dimension_type i = dimension; i-- > 0; ) {
+      const FP_Interval_Type& coefficient = form.coefficient(Variable(i));
+      if (coefficient != 0) {
         if constexpr (Interval_Info::may_be_empty) {
-          while (i != 0) {
-            if (left.coefficient(Variable(--i)).is_empty()) {
-              return;
-            }
+          if (coefficient.is_empty()) {
+            return false;
           }
         }
-        break;
-      }
-      else {
-        left_w_id = i;
+        if (terms++ == 1) {
+          if constexpr (Interval_Info::may_be_empty) {
+            while (i != 0) {
+              if (form.coefficient(Variable(--i)).is_empty()) {
+                return false;
+              }
+            }
+          }
+          break;
+        }
+        variable = i;
       }
     }
+    return true;
+  };
+  if (!scan(left, left_space_dim, left_t, left_w_id)
+      || !scan(right, right_space_dim, right_t, right_w_id)) {
+    return;
   }
 
-  // Get information about the number of non-zero coefficients in `right'.
-  for (dimension_type i = right_space_dim; i-- > 0; ) {
-    const FP_Interval_Type& coefficient = right.coefficient(Variable(i));
-    if (coefficient != 0) {
-      if constexpr (Interval_Info::may_be_empty) {
-        if (coefficient.is_empty()) {
-          return;
-        }
+  if (left_t == 0 && right_t == 0) {
+    // Constant-only constraints remain the analyzer's responsibility.
+    PPL_ASSERT(OK());
+    return;
+  }
+  if (left_t <= 1 && right_t <= 1) {
+    const auto sign = [](const FP_Interval_Type& coefficient) {
+      return coefficient == 1 ? 1 : coefficient == -1 ? -1 : 0;
+    };
+    const int left_sign = left_t == 1
+      ? sign(left.coefficient(Variable(left_w_id))) : 0;
+    const int right_sign = right_t == 1
+      ? sign(right.coefficient(Variable(right_w_id))) : 0;
+    if ((left_t == 0 || left_sign != 0)
+        && (right_t == 0 || right_sign != 0)) {
+      dimension_type i, j;
+      const bool double_bound = left_t == 0 || right_t == 0;
+      if (left_t == 0) {
+        i = 2*right_w_id + (right_sign < 0);
+        j = i ^ 1;
       }
-      if (right_t++ == 1) {
-        if constexpr (Interval_Info::may_be_empty) {
-          while (i != 0) {
-            if (right.coefficient(Variable(--i)).is_empty()) {
-              return;
-            }
-          }
-        }
-        break;
+      else if (right_t == 0) {
+        j = 2*left_w_id + (left_sign < 0);
+        i = j ^ 1;
       }
       else {
-        right_w_id = i;
+        // The matrix encodes signed(j) - signed(i) <= bound.
+        i = 2*right_w_id + (right_sign < 0);
+        j = 2*left_w_id + (left_sign < 0);
+        if (i == j) {
+          // Equal signed variables cancel, leaving a constant-only guard.
+          PPL_ASSERT(OK());
+          return;
+        }
+        if (left_w_id > right_w_id) {
+          // Use the coherent pair stored in the other matrix half.
+          std::swap(i, j);
+          i ^= 1;
+          j ^= 1;
+        }
       }
+      PPL_DIRTY_TEMP(N, bound);
+      sub_assign_r(bound, right.inhomogeneous_term().upper(),
+                   left.inhomogeneous_term().lower(), ROUND_UP);
+      // A single variable has a doubled unary matrix encoding. Opposite
+      // signs on the same variable already supply that factor of two.
+      if (double_bound) {
+        mul_2exp_assign_r(bound, bound, 1, ROUND_UP);
+      }
+      add_octagonal_constraint(i, j, bound);
+      PPL_ASSERT(OK());
+      return;
     }
   }
 
   typedef typename OR_Matrix<N>::row_iterator row_iterator;
   typedef typename OR_Matrix<N>::row_reference_type row_reference;
-
-  // FIXME: there is plenty of duplicate code in the following lines. We could
-  // shorten it at the expense of a bit of efficiency.
-
-  if (left_t == 0) {
-    if (right_t == 0) {
-      // The constraint involves constants only. Ignore it: it is up to
-      // the analyzer to handle it.
-      PPL_ASSERT(OK());
-      return;
-    }
-
-    if (right_t == 1) {
-      // The constraint has the form [a-, a+] <= [b-, b+] + [c-, c+] * x.
-      // Reduce it to the constraint +/-x <= b+ - a- if [c-, c+] = +/-[1, 1].
-      const FP_Interval_Type& right_w_coeff =
-                              right.coefficient(Variable(right_w_id));
-      if (right_w_coeff == 1) {
-        const dimension_type n_right = right_w_id * 2;
-        PPL_DIRTY_TEMP(N, b_plus_minus_a_minus);
-        const FP_Interval_Type& left_a = left.inhomogeneous_term();
-        const FP_Interval_Type& right_b = right.inhomogeneous_term();
-        sub_assign_r(b_plus_minus_a_minus, right_b.upper(), left_a.lower(),
-                     ROUND_UP);
-        mul_2exp_assign_r(b_plus_minus_a_minus, b_plus_minus_a_minus, 1,
-                          ROUND_UP);
-        add_octagonal_constraint(n_right, n_right + 1, b_plus_minus_a_minus);
-        PPL_ASSERT(OK());
-        return;
-      }
-
-      if (right_w_coeff == -1) {
-        const dimension_type n_right = right_w_id * 2;
-        PPL_DIRTY_TEMP(N, b_plus_minus_a_minus);
-        const FP_Interval_Type& left_a = left.inhomogeneous_term();
-        const FP_Interval_Type& right_b = right.inhomogeneous_term();
-        sub_assign_r(b_plus_minus_a_minus, right_b.upper(), left_a.lower(),
-                     ROUND_UP);
-        mul_2exp_assign_r(b_plus_minus_a_minus, b_plus_minus_a_minus, 1,
-                          ROUND_UP);
-        add_octagonal_constraint(n_right + 1, n_right, b_plus_minus_a_minus);
-        PPL_ASSERT(OK());
-        return;
-      }
-    }
-  }
-  else if (left_t == 1) {
-    if (right_t == 0) {
-      // The constraint has the form [b-, b+] + [c-, c+] * x <= [a-, a+]
-      // Reduce it to the constraint +/-x <= a+ - b- if [c-, c+] = +/-[1, 1].
-      const FP_Interval_Type& left_w_coeff =
-                              left.coefficient(Variable(left_w_id));
-      if (left_w_coeff == 1) {
-        const dimension_type n_left = left_w_id * 2;
-        PPL_DIRTY_TEMP(N, a_plus_minus_b_minus);
-        const FP_Interval_Type& left_b = left.inhomogeneous_term();
-        const FP_Interval_Type& right_a = right.inhomogeneous_term();
-        sub_assign_r(a_plus_minus_b_minus, right_a.upper(), left_b.lower(),
-                     ROUND_UP);
-        mul_2exp_assign_r(a_plus_minus_b_minus, a_plus_minus_b_minus, 1,
-                          ROUND_UP);
-        add_octagonal_constraint(n_left + 1, n_left, a_plus_minus_b_minus);
-        PPL_ASSERT(OK());
-        return;
-      }
-
-      if (left_w_coeff == -1) {
-        const dimension_type n_left = left_w_id * 2;
-        PPL_DIRTY_TEMP(N, a_plus_minus_b_minus);
-        const FP_Interval_Type& left_b = left.inhomogeneous_term();
-        const FP_Interval_Type& right_a = right.inhomogeneous_term();
-        sub_assign_r(a_plus_minus_b_minus, right_a.upper(), left_b.lower(),
-                     ROUND_UP);
-        mul_2exp_assign_r(a_plus_minus_b_minus, a_plus_minus_b_minus, 1,
-                          ROUND_UP);
-        add_octagonal_constraint(n_left, n_left + 1, a_plus_minus_b_minus);
-        PPL_ASSERT(OK());
-        return;
-      }
-    }
-
-    if (right_t == 1) {
-      // The constraint has the form
-      // [a-, a+] + [b-, b+] * x <= [c-, c+] + [d-, d+] * y.
-      // Reduce it to the constraint +/-x +/-y <= c+ - a-
-      // if [b-, b+] = +/-[1, 1] and [d-, d+] = +/-[1, 1].
-      const FP_Interval_Type& left_w_coeff =
-                              left.coefficient(Variable(left_w_id));
-      const FP_Interval_Type& right_w_coeff =
-                              right.coefficient(Variable(right_w_id));
-      bool is_left_coeff_one = (left_w_coeff == 1);
-      bool is_left_coeff_minus_one = (left_w_coeff == -1);
-      bool is_right_coeff_one = (right_w_coeff == 1);
-      bool is_right_coeff_minus_one = (right_w_coeff == -1);
-      if (left_w_id == right_w_id) {
-        if ((is_left_coeff_one && is_right_coeff_one)
-            || (is_left_coeff_minus_one && is_right_coeff_minus_one)) {
-          // Here we have an identity or a constants-only constraint.
-          PPL_ASSERT(OK());
-          return;
-        }
-        if (is_left_coeff_one && is_right_coeff_minus_one) {
-          // We fall back to a previous case
-          // (but we do not need to multiply the result by two).
-          const dimension_type n_left = left_w_id * 2;
-          PPL_DIRTY_TEMP(N, a_plus_minus_b_minus);
-          const FP_Interval_Type& left_b = left.inhomogeneous_term();
-          const FP_Interval_Type& right_a = right.inhomogeneous_term();
-          sub_assign_r(a_plus_minus_b_minus, right_a.upper(), left_b.lower(),
-                       ROUND_UP);
-          add_octagonal_constraint(n_left + 1, n_left, a_plus_minus_b_minus);
-          PPL_ASSERT(OK());
-          return;
-        }
-        if (is_left_coeff_minus_one && is_right_coeff_one) {
-          // We fall back to a previous case
-          // (but we do not need to multiply the result by two).
-          const dimension_type n_left = left_w_id * 2;
-          PPL_DIRTY_TEMP(N, a_plus_minus_b_minus);
-          const FP_Interval_Type& left_b = left.inhomogeneous_term();
-          const FP_Interval_Type& right_a = right.inhomogeneous_term();
-          sub_assign_r(a_plus_minus_b_minus, right_a.upper(), left_b.lower(),
-                       ROUND_UP);
-          add_octagonal_constraint(n_left, n_left + 1, a_plus_minus_b_minus);
-          PPL_ASSERT(OK());
-          return;
-        }
-      }
-      else if (is_left_coeff_one && is_right_coeff_one) {
-        const dimension_type n_left = left_w_id * 2;
-        const dimension_type n_right = right_w_id * 2;
-        PPL_DIRTY_TEMP(N, c_plus_minus_a_minus);
-        const FP_Interval_Type& left_a = left.inhomogeneous_term();
-        const FP_Interval_Type& right_c = right.inhomogeneous_term();
-        sub_assign_r(c_plus_minus_a_minus, right_c.upper(), left_a.lower(),
-                     ROUND_UP);
-        if (left_w_id < right_w_id) {
-          add_octagonal_constraint(n_right, n_left, c_plus_minus_a_minus);
-        }
-        else {
-          add_octagonal_constraint(n_left + 1, n_right + 1,
-                                   c_plus_minus_a_minus);
-        }
-        PPL_ASSERT(OK());
-        return;
-      }
-      else {
-        // The remaining distinct-variable sign patterns are checked below.
-      }
-      if (is_left_coeff_one && is_right_coeff_minus_one) {
-        const dimension_type n_left = left_w_id * 2;
-        const dimension_type n_right = right_w_id * 2;
-        PPL_DIRTY_TEMP(N, c_plus_minus_a_minus);
-        const FP_Interval_Type& left_a = left.inhomogeneous_term();
-        const FP_Interval_Type& right_c = right.inhomogeneous_term();
-        sub_assign_r(c_plus_minus_a_minus, right_c.upper(), left_a.lower(),
-                     ROUND_UP);
-        if (left_w_id < right_w_id) {
-          add_octagonal_constraint(n_right + 1, n_left, c_plus_minus_a_minus);
-        }
-        else {
-          add_octagonal_constraint(n_left + 1, n_right, c_plus_minus_a_minus);
-        }
-        PPL_ASSERT(OK());
-        return;
-      }
-      if (is_left_coeff_minus_one && is_right_coeff_one) {
-        const dimension_type n_left = left_w_id * 2;
-        const dimension_type n_right = right_w_id * 2;
-        PPL_DIRTY_TEMP(N, c_plus_minus_a_minus);
-        const FP_Interval_Type& left_a = left.inhomogeneous_term();
-        const FP_Interval_Type& right_c = right.inhomogeneous_term();
-        sub_assign_r(c_plus_minus_a_minus, right_c.upper(), left_a.lower(),
-                     ROUND_UP);
-        if (left_w_id < right_w_id) {
-          add_octagonal_constraint(n_right, n_left + 1, c_plus_minus_a_minus);
-        }
-        else {
-          add_octagonal_constraint(n_left, n_right + 1, c_plus_minus_a_minus);
-        }
-        PPL_ASSERT(OK());
-        return;
-      }
-      if (is_left_coeff_minus_one && is_right_coeff_minus_one) {
-        const dimension_type n_left = left_w_id * 2;
-        const dimension_type n_right = right_w_id * 2;
-        PPL_DIRTY_TEMP(N, c_plus_minus_a_minus);
-        const FP_Interval_Type& left_a = left.inhomogeneous_term();
-        const FP_Interval_Type& right_c = right.inhomogeneous_term();
-        sub_assign_r(c_plus_minus_a_minus, right_c.upper(), left_a.lower(),
-                     ROUND_UP);
-        if (left_w_id < right_w_id) {
-          add_octagonal_constraint(n_right + 1, n_left + 1,
-                                   c_plus_minus_a_minus);
-        }
-        else {
-          add_octagonal_constraint(n_left, n_right, c_plus_minus_a_minus);
-        }
-        PPL_ASSERT(OK());
-        return;
-      }
-    }
-  }
-  else {
-    // The remaining left-hand form needs the general octagonal refinement below.
-  }
 
   // General case.
 
@@ -1050,6 +883,66 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
 /*! Applies supported constraint refinement, including strict relaxation.
     @satisfies PPL-SPEC-001169
 */
+/*! Refines an affine guard without discarding its nonrepresentable parts.
+    @satisfies PPL-SPEC-001210
+    @satisfies PPL-SPEC-001211 */
+template <typename T>
+void
+Octagonal_Shape<T>::refine_affine_guard(const Constraint& c) {
+  PPL_ASSERT(!c.is_strict_inequality());
+  dimension_type num_vars = 0;
+  dimension_type i = 0;
+  dimension_type j = 0;
+  PPL_DIRTY_TEMP_COEFFICIENT(coeff);
+  PPL_DIRTY_TEMP_COEFFICIENT(term);
+  if (Octagonal_Shape_Helper::extract_octagonal_difference(
+        c, c.space_dimension(), num_vars, i, j, coeff, term)) {
+    refine_no_check(c);
+    return;
+  }
+
+  const Linear_Expression expression(c.expression());
+  const auto isolate = [&](const Linear_Expression& direction) {
+    strong_closure_assign();
+    if (marked_empty()) {
+      return;
+    }
+    // expression >= 0 implies direction >= direction - expression.
+    // Optimizing the residual preserves correlations among its variables.
+    // Keep rational bounds until native matrix insertion: integral octagon
+    // cells can retain half units that a scalar integer interval would lose.
+    const Linear_Expression rest = direction - expression;
+    PPL_DIRTY_TEMP_COEFFICIENT(bound_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(bound_d);
+    bool included = false;
+    if (minimize(rest, bound_n, bound_d, included)) {
+      refine_no_check(bound_d * direction >= bound_n);
+    }
+    if (c.is_equality() && maximize(rest, bound_n, bound_d, included)) {
+      refine_no_check(bound_d * direction <= bound_n);
+    }
+  };
+  // One finite pass over native directions formed from one coefficient or
+  // a matching pair. It need not reach a fixed point or a least abstraction.
+  for (auto k = expression.begin(), end = expression.end(); k != end; ++k) {
+    const Coefficient& a = *k;
+    const Linear_Expression unary = a*k.variable();
+    isolate(unary);
+    if (marked_empty()) {
+      return;
+    }
+    auto next = k;
+    for (++next; next != end; ++next) {
+      if (a == *next || a == -*next) {
+        isolate(unary + *next * next.variable());
+        if (marked_empty()) {
+          return;
+        }
+      }
+    }
+  }
+}
+
 template <typename T>
 void
 Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
@@ -4314,6 +4207,125 @@ Octagonal_Shape<T>::strong_closure_assign() const {
   }
   // The octagon is not empty and it is now strongly closed.
   x.set_strongly_closed();
+}
+
+/*! @satisfies PPL-SPEC-001222 */
+template <typename T>
+void
+Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
+  if (space_dim != y.space_dim) {
+    throw_dimension_incompatible("time_elapse_assign(y)", y);
+  }
+  if (marked_empty() || y.marked_empty()) {
+    set_empty();
+    return;
+  }
+  if (space_dim == 0) {
+    return;
+  }
+
+  if constexpr (std::numeric_limits<T>::is_exact
+                && !std::numeric_limits<T>::is_bounded) {
+    strong_closure_assign();
+    y.strong_closure_assign();
+    if (marked_empty() || y.marked_empty()) {
+      set_empty();
+      return;
+    }
+    auto rate = y.matrix.element_begin();
+    for (auto state = matrix.element_begin(), end = matrix.element_end();
+         state != end; ++state, ++rate) {
+      // A support stays finite precisely for a nonpositive rate support.
+      // Integer closure rounds half-sums upward; this preserves their
+      // comparison with zero as well as the least integral state bound.
+      // Read each rate before overwriting its possibly aliased state bound.
+      if (sgn(*rate) > 0) {
+        assign_r(*state, PLUS_INFINITY, ROUND_NOT_NEEDED);
+      }
+    }
+    // Retained normals are closed under both path addition and unary
+    // half-sums, so the resulting matrix remains strongly closed.
+  }
+  else {
+    using namespace Implementation::Shape_Congruence_Queries;
+    const dimension_type size = matrix.num_rows();
+    const auto x_bound = [&](dimension_type i, dimension_type j) -> const N& {
+      return matrix_at(i, j);
+    };
+    const auto y_bound = [&](dimension_type i, dimension_type j) -> const N& {
+      return y.matrix_at(i, j);
+    };
+    PPL_DIRTY_TEMP(mpq_class, weight);
+    PPL_DIRTY_TEMP(mpq_class, candidate);
+    const auto x_feasible
+      = exact_feasible_potential(size, x_bound, weight, candidate);
+    const auto y_feasible
+      = exact_feasible_potential(size, y_bound, weight, candidate);
+    if (!x_feasible.feasible || !y_feasible.feasible) {
+      set_empty();
+      return;
+    }
+    // Cache only the unary distances, then stream the shortest-path rows.
+    // Exact signed support is min(d(i,j), (d(i,ci)+d(cj,j))/2).
+    // Coordinates remain real even with integer stored bounds; halve the
+    // sum exactly before comparing its sign or rounding a state support.
+    const auto unary_distances = [&](const auto& get_bound,
+                                     const auto& potential) {
+      Exact_Distances unary;
+      unary.value.resize(size);
+      unary.reached.resize(size);
+      for (dimension_type i = 0; i < size; ++i) {
+        const auto row = exact_shortest_paths(size, get_bound, potential, i,
+                                              weight, candidate);
+        unary.reached[i] = row.reached[i ^ 1];
+        if (unary.reached[i]) {
+          unary.value[i] = row.value[i ^ 1];
+        }
+      }
+      return unary;
+    };
+    const auto x_unary = unary_distances(x_bound, x_feasible.potential);
+    const auto y_unary = unary_distances(y_bound, y_feasible.potential);
+    const auto support = [&](const Exact_Distances& row,
+                             const Exact_Distances& unary,
+                             dimension_type i, dimension_type j,
+                             mpq_class& out) {
+      bool finite = row.reached[j];
+      if (finite) {
+        out = row.value[j];
+      }
+      if (unary.reached[i] && unary.reached[j ^ 1]) {
+        candidate = (unary.value[i] + unary.value[j ^ 1]) / 2;
+        if (!finite || candidate < out) {
+          out = candidate;
+        }
+        finite = true;
+      }
+      return finite;
+    };
+    Octagonal_Shape result(space_dim);
+    PPL_DIRTY_TEMP(mpq_class, bound);
+    for (dimension_type i = 0; i < size; ++i) {
+      const auto rates
+        = exact_shortest_paths(size, y_bound, y_feasible.potential, i,
+                               weight, candidate);
+      const auto states
+        = exact_shortest_paths(size, x_bound, x_feasible.potential, i,
+                               weight, candidate);
+      for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+        if (i != j && support(rates, y_unary, i, j, bound) && bound <= 0
+            && support(states, x_unary, i, j, bound)) {
+          assign_r(result.matrix[i][j], bound, ROUND_UP);
+        }
+      }
+    }
+    // Every retained bound is the least outward representation of its
+    // exact support. No rounded closure candidate can improve it.
+    // Auxiliary rational storage is linear in the number of signed nodes.
+    result.set_strongly_closed();
+    m_swap(result);
+  }
+  PPL_ASSERT(OK());
 }
 
 /*! Checks exact feasibility when rounded closure cannot certify consistency.
@@ -9130,23 +9142,17 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
   const Coefficient& b_lhs = lhs.inhomogeneous_term();
 
   if (t_lhs == 0) {
-    // `lhs' is a constant.
-    // In principle, it is sufficient to add the constraint `lhs relsym rhs'.
-    // Note that this constraint is an octagonal difference if `t_rhs <= 1'
-    // or `t_rhs > 1' and `rhs == a*v - a*w + b_rhs' or
-    // `rhs == a*v + a*w + b_rhs'. If `rhs' is of a
-    // more general form, it will be simply ignored.
-    // TODO: if it is not an octagonal difference, should we compute
-    // approximations for this constraint?
+    // Every coordinate is framed: refine the guard, including consequences
+    // of constraints outside the domain's native constraint language.
     switch (relsym) {
     case LESS_OR_EQUAL:
-      refine_no_check(lhs <= rhs);
+      refine_affine_guard(lhs <= rhs);
       break;
     case EQUAL:
-      refine_no_check(lhs == rhs);
+      refine_affine_guard(lhs == rhs);
       break;
     case GREATER_OR_EQUAL:
-      refine_no_check(lhs >= rhs);
+      refine_affine_guard(lhs >= rhs);
       break;
     default:
       // We already dealt with the other cases.
@@ -9780,6 +9786,17 @@ Octagonal_Shape<T>
 
   else {
     // Here `lhs' is of the general form, having at least two variables.
+    // Necessary old-state guards follow from the range of the new lhs.
+    // Save these extrema before forgetting any of its coordinates.
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_d);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_d);
+    bool included = false;
+    const bool lower_bounded = relsym != GREATER_OR_EQUAL
+      && minimize(lhs, lower_n, lower_d, included);
+    const bool upper_bounded = relsym != LESS_OR_EQUAL
+      && maximize(lhs, upper_n, upper_d, included);
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
     {
@@ -9794,17 +9811,15 @@ Octagonal_Shape<T>
       // `lhs' and `rhs' variables are disjoint.
       // Constrain the left hand side expression so that it is related to
       // the right hand side expression as dictated by `relsym'.
-      // TODO: if the following constraint is NOT an octagonal difference,
-      // it will be simply ignored. Should we compute approximations for it?
       switch (relsym) {
       case LESS_OR_EQUAL:
-        refine_no_check(lhs <= rhs);
+        refine_affine_guard(lhs <= rhs);
         break;
       case EQUAL:
-        refine_no_check(lhs == rhs);
+        refine_affine_guard(lhs == rhs);
         break;
       case GREATER_OR_EQUAL:
-        refine_no_check(lhs >= rhs);
+        refine_affine_guard(lhs >= rhs);
         break;
       default:
         // We already dealt with the other cases.
@@ -9825,13 +9840,10 @@ Octagonal_Shape<T>
     else {
       // Some variables in `lhs' also occur in `rhs'.
 
-      // More accurate computation that is worth doing only if
-      // the following TODO note is accurately dealt with.
-
       // To ease the computation, we add an additional dimension.
       const Variable new_var(space_dim);
       add_space_dimensions_and_embed(1);
-      // Constrain the new dimension to be equal to `rhs'.
+      // Constrain the new dimension to be equal to `lhs'.
       // NOTE: calling affine_image() instead of refine_no_check()
       // ensures some approximation is tried even when the constraint
       // is not an octagonal difference.
@@ -9846,20 +9858,16 @@ Octagonal_Shape<T>
       }
       // Constrain the new dimension so that it is related to
       // the left hand side as dictated by `relsym'.
-      // Note: if `rhs == v + b_rhs' or `rhs == -v + b_rhs' or `rhs == b_rhs',
-      // one of the following constraints will be added, because they
-      // are octagonal differences.
-      // Else the following constraints are NOT octagonal differences,
-      // so the method refine_no_check() will ignore them.
+      // Nonrepresentable relations also contribute native outward bounds.
       switch (relsym) {
       case LESS_OR_EQUAL:
-        refine_no_check(new_var <= rhs);
+        refine_affine_guard(new_var <= rhs);
         break;
       case EQUAL:
-        refine_no_check(new_var == rhs);
+        refine_affine_guard(new_var == rhs);
         break;
       case GREATER_OR_EQUAL:
-        refine_no_check(new_var >= rhs);
+        refine_affine_guard(new_var >= rhs);
         break;
       default:
         // We already dealt with the other cases.
@@ -9868,6 +9876,12 @@ Octagonal_Shape<T>
       }
       // Remove the temporarily added dimension.
       remove_higher_space_dimensions(space_dim-1);
+    }
+    if (lower_bounded && !marked_empty()) {
+      refine_affine_guard(lower_d * rhs >= lower_n);
+    }
+    if (upper_bounded && !marked_empty()) {
+      refine_affine_guard(upper_d * rhs <= upper_n);
     }
   }
   PPL_ASSERT(OK());

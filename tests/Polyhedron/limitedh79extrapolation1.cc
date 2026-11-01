@@ -508,9 +508,8 @@ contracts_limitedh79extrapolation1_generator_only_affine_rank_growth_obeys_liter
         || contracts_limitedh79extrapolation1_limit_text(limits) != text || !current.OK()
         || old != C_Polyhedron(origin))
       return false;
-    // H79 retains exactly the two facets through the old origin. BHRZ03
-    // can retain the more precise current simplex after affine-rank growth.
-    if (true && current != envelope)
+    // H79 retains exactly the two facets through the old origin.
+    if (current != envelope)
       return false;
   }
   return true;

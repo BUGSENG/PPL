@@ -521,10 +521,12 @@ nonempty. A more precise result obtained from an already available generator
 representation shall also be admitted.
 
 With ``POLYNOMIAL_COMPLEXITY``, the constructor may use a bounded
-constraint-propagation computation. The resulting box shall remain a
-containing approximation; no general least-box, fixed-point propagation, exact
-emptiness detection or implementation-specific iteration-count guarantee shall
-be inferred. Available equivalent source representations may yield different
+constraint-propagation computation whose pass budget grows linearly with the
+space dimension and which stops early when coordinates cease changing.
+The resulting box shall remain a containing approximation; no general
+least-box, fixed-point propagation, exact emptiness detection or
+implementation-specific iteration-count guarantee shall be inferred.
+Available equivalent source representations may yield different
 allowed approximations. Each complexity option shall retain the corresponding
 declared algorithmic complexity bound.
 
@@ -557,8 +559,10 @@ Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
 <<<
 RATIONALE: >>>
 A conversion budget may trade optimal coordinate projections for conservative
-propagation; strict endpoint attainment additionally distinguishes open boxes
-from their closures.
+propagation. A dimension-dependent budget accommodates long bound-dependency
+chains, while a finite cutoff also terminates on asymptotically contracting
+cycles. Strict endpoint attainment additionally distinguishes open boxes from
+their closures.
 <<<
 VERIFICATION_CRITERIA: >>>
 Project independently encoded rational closed/NNC polyhedra using exact
@@ -566,7 +570,10 @@ elimination. Require the least open box for ANY, exact finite extrema with
 optional endpoint closure for nonempty SIMPLEX inputs, and sound containment
 for POLYNOMIAL inputs. Include correlated systems, closed-relaxation-only
 feasibility, cache/representation histories, all complexity values, source
-preservation and target profile conversion. Sweep each measured C++ allocation
+preservation and target profile conversion. Include polynomial conversions of
+long lower/upper bound chains, strict seeds, variable and row permutations,
+dense and sparse storage, and a rational cycle that cannot reach its fixed
+point in finitely many propagation passes. Sweep each measured C++ allocation
 failure position during pending-constraint integration and fresh
 constraint-backed minimization, including existing and discovered affine
 equalities, dense and sparse representations, and closed and NNC sources.

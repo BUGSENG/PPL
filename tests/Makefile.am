@@ -1746,7 +1746,8 @@ polyhedronvaluesspec1_SOURCES = polyhedronvaluesspec1.cc
 polyhedronvaluesspec1_LDADD = $(float1_LDADD)
 polyhedronaffinespec1_SOURCES = \
 polyhedronaffinespec1.cc polyhedronaffineoracle.hh \
-boxaffinetransferoracle.hh boxrefinementoracle.hh
+boxaffinetransferoracle.hh boxrefinementoracle.hh \
+bdshapeconversionoracle.hh bdshapevalueoracle.hh
 polyhedronaffinespec1_LDADD = $(float1_LDADD)
 polyhedronintervalformspec1_SOURCES = polyhedronintervalformspec1.cc
 polyhedronintervalformspec1_LDADD = $(float1_LDADD)
@@ -1884,3 +1885,18 @@ TESTS += generalizedaffineboundsspec1
 check_PROGRAMS += generalizedaffineboundsspec1
 generalizedaffineboundsspec1_SOURCES = generalizedaffineboundsspec1.cc
 generalizedaffineboundsspec1_LDADD = $(float1_LDADD)
+
+TESTS += generalizedaffineguardsspec1
+check_PROGRAMS += generalizedaffineguardsspec1
+generalizedaffineguardsspec1_SOURCES = generalizedaffineguardsspec1.cc
+generalizedaffineguardsspec1_LDADD = $(float1_LDADD)
+
+TESTS += nnccertificatecompatibility1
+check_PROGRAMS += nnccertificatecompatibility1
+nnccertificatecompatibility1_SOURCES = nnccertificatecompatibility1.cc
+nnccertificatecompatibility1_LDADD = $(float1_LDADD)
+
+TESTS += boxpolyhedronpropagation1
+check_PROGRAMS += boxpolyhedronpropagation1
+boxpolyhedronpropagation1_SOURCES = boxpolyhedronpropagation1.cc
+boxpolyhedronpropagation1_LDADD = $(float1_LDADD)

@@ -41,6 +41,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <map>
 #include <iostream>
 #include <type_traits>
+#include <limits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -433,11 +434,18 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
     }
     // Get a simplified version of the constraints.
     const Constraint_System cs = ph.simplified_constraints();
-    // Propagate easy-to-find bounds from the constraints,
-    // allowing for a limited number of passes. Stopping before a fixed point
-    // may reduce precision, but every pass preserves enclosure of `ph'.
-    // FIXME: 20 is just a wild guess.
-    const dimension_type max_iterations = 20;
+    // Allow a pass for each lower/upper endpoint. In an acyclic endpoint
+    // dependency graph, this suffices to transmit bounds along every path,
+    // independently of constraint order. Cycles can require infinitely many
+    // refinements, so keep the budget finite and linear in the dimension.
+    // Retain the old 20-pass budget as a floor: smaller systems must not lose
+    // refinements previously obtained before the cutoff. Every pass preserves
+    // enclosure, even if we stop before a fixed point.
+    const dimension_type limit = std::numeric_limits<dimension_type>::max();
+    const dimension_type endpoint_budget
+      = space_dim <= limit / 2 ? 2 * space_dim : limit;
+    const dimension_type max_iterations
+      = std::max(dimension_type(20), endpoint_budget);
     propagate_constraints_no_check(cs, max_iterations);
   }
   else if (complexity == SIMPLEX_COMPLEXITY) {
