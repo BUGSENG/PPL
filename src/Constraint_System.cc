@@ -323,6 +323,9 @@ PPL::Constraint_System::satisfies_all_constraints(const Generator& g) const {
 }
 
 
+/*! Substitutes a checked affine map in the constraint description.
+    @satisfies PPL-SPEC-001347
+*/
 void
 PPL::Constraint_System
 ::affine_preimage(const Variable v,
@@ -358,8 +361,8 @@ PPL::Constraint_System
     }
   }
 
-  // Strong normalization also resets the sortedness flag.
-  sys.strong_normalize();
+  // Changed rows are normalized above; the remaining rows are unchanged.
+  sys.set_sorted(sys.num_rows() <= 1);
 
   PPL_ASSERT(sys.OK());
 }
