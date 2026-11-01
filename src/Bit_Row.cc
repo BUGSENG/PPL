@@ -31,9 +31,9 @@ unsigned long
 PPL::Bit_Row::first() const {
   const mp_size_t vec_size = vec->_mp_size;
   PPL_ASSERT(vec_size >= 0);
-  mp_srcptr p = vec->_mp_d;
-  for (mp_size_t li = 0; li < vec_size; ++li, ++p) {
-    const mp_limb_t limb = *p;
+  const mp_srcptr p = vec->_mp_d;
+  for (mp_size_t li = 0; li < vec_size; ++li) {
+    const mp_limb_t limb = p[li];
     if (limb != 0) {
       return (static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB)
         + Implementation::first_one(limb);

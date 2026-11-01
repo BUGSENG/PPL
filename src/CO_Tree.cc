@@ -843,13 +843,13 @@ PPL::CO_Tree::rebuild_bigger_tree() {
 
   new_indexes[1] = unused_index;
 
-  for (dimension_type i = 1, j = 2; i <= reserved_size; ++i, ++j) {
+  for (dimension_type i = 1; i <= reserved_size; ++i) {
+    const dimension_type j = 2*i;
     new_indexes[j] = indexes[i];
     if (indexes[i] != unused_index) {
       move_data_element(new_data + j, data + i);
     }
-    ++j;
-    new_indexes[j] = unused_index;
+    new_indexes[j + 1] = unused_index;
   }
 
   // These are used as markers by iterators.

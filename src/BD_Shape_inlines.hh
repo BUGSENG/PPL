@@ -163,8 +163,11 @@ inline
 BD_Shape<T>::BD_Shape(const BD_Shape<U>& y, Complexity_Class)
   // For maximum precision, enforce shortest-path closure
   // before copying the DB matrix.
-  : dbm((checked_space_dimension(y.space_dimension(), "BD_Shape(y, cmpl)"),
-         y.shortest_path_closure_assign(), y.dbm)),
+  : dbm([&y]() -> const auto& {
+      (void) checked_space_dimension(y.space_dimension(), "BD_Shape(y, cmpl)");
+      y.shortest_path_closure_assign();
+      return y.dbm;
+    }()),
     status(),
     redundancy_dbm() {
   // Closure certificates do not transfer across coefficient types:

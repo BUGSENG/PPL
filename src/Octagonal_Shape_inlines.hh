@@ -167,8 +167,11 @@ Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y,
                                     Complexity_Class)
   // For maximum precision, enforce shortest-path closure
   // before copying the DB matrix.
-  : matrix((checked_space_dimension(y.space_dimension(), "Octagonal_Shape(y)"),
-            y.strong_closure_assign(), y.matrix)),
+  : matrix([&y]() -> const auto& {
+      (void) checked_space_dimension(y.space_dimension(), "Octagonal_Shape(y)");
+      y.strong_closure_assign();
+      return y.matrix;
+    }()),
     space_dim(y.space_dim),
     status() {
   // Closure certificates do not transfer across coefficient types:

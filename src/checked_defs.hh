@@ -715,7 +715,11 @@ struct Checked_Number_Transparent_Policy {
 
 } // namespace Parma_Polyhedra_Library
 
-#define CHECK_P(cond, check) ((cond) ? (check) : (assert(!(check)), false))
+#define CHECK_P(cond, check)                    \
+  ((cond) ? (check) : ([&]() {                   \
+    assert(!(check));                           \
+    return false;                              \
+  }()))
 
 #include "checked_inlines.hh"
 #include "checked_int_inlines.hh"
