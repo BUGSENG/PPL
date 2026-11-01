@@ -283,9 +283,8 @@ Termination_Helpers
     // of their conjunction has been established.
     cs = before;
     cs.shift_space_dimensions(Variable(0), before.space_dimension());
-    for (Constraint_System::const_iterator i = after.begin(),
-           end = after.end(); i != end; ++i) {
-      cs.insert(*i);
+    for (const Constraint& current_constraint : std::as_const(after)) {
+      cs.insert(current_constraint);
     }
     if (!Implementation::Termination::strict_constraints_are_satisfiable(cs)) {
       const dimension_type dim = cs.space_dimension();

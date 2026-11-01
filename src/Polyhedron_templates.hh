@@ -252,9 +252,7 @@ Polyhedron::map_space_dimensions(const Partial_Function& pfunc) {
   }
 
   Generator_System new_gensys;
-  for (Generator_System::const_iterator i = old_gensys.begin(),
-         old_gensys_end = old_gensys.end(); i != old_gensys_end; ++i) {
-    const Generator& old_g = *i;
+  for (const Generator& old_g : std::as_const(old_gensys)) {
     const Generator::expr_type old_e = old_g.expression();
     Linear_Expression expr;
     expr.set_space_dimension(new_space_dimension);

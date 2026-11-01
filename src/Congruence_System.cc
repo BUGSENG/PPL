@@ -41,10 +41,9 @@ PPL::Congruence_System::Congruence_System(const Constraint_System& cs,
   : rows(),
     space_dimension_(cs.space_dimension()),
     representation_(r) {
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    if (i->is_equality()) {
-      insert(*i);
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    if (current_constraint.is_equality()) {
+      insert(current_constraint);
     }
   }
 }

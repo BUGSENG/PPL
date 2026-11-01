@@ -824,9 +824,7 @@ Pointset_Powerset<PSET>::affine_dimension() const {
     if (!pi.is_empty()) {
       C_Polyhedron phi(space_dim);
       const Constraint_System& cs = pi.minimized_constraints();
-      for (Constraint_System::const_iterator i = cs.begin(),
-             cs_end = cs.end(); i != cs_end; ++i) {
-        const Constraint& c = *i;
+      for (const Constraint& c : std::as_const(cs)) {
         if (c.is_equality()) {
           phi.add_constraint(c);
         }
@@ -2035,11 +2033,7 @@ linear_partition(const PSET& p, const PSET& q) {
   Pointset_Powerset<NNC_Polyhedron> r(p.space_dimension(), EMPTY);
   PSET pset = q;
   const Constraint_System& p_constraints = p.constraints();
-  for (Constraint_System::const_iterator i = p_constraints.begin(),
-         p_constraints_end = p_constraints.end();
-       i != p_constraints_end;
-       ++i) {
-    const Constraint& c = *i;
+  for (const Constraint& c : std::as_const(p_constraints)) {
     if (c.is_equality()) {
       const Linear_Expression le(c.expression());
       linear_partition_aux(le <= 0, pset, r);

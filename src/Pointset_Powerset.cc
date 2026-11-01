@@ -209,10 +209,8 @@ PPL::approximate_partition(const Grid& p, const Grid& q,
   (void) q.minimized_congruences();
   Grid gr = q;
   const Congruence_System& p_congruences = p.congruences();
-  for (Congruence_System::const_iterator i = p_congruences.begin(),
-         p_congruences_end = p_congruences.end();
-         i != p_congruences_end; ++i) {
-    if (!approximate_partition_aux(*i, gr, r)) {
+  for (const Congruence& current_congruence : std::as_const(p_congruences)) {
+    if (!approximate_partition_aux(current_congruence, gr, r)) {
       // The remaining congruences still contribute to the intersection,
       // even when this congruence prevented a finite partition of the rest.
       gr.intersection_assign(p);

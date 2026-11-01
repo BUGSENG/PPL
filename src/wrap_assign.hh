@@ -82,27 +82,26 @@ wrap_assign_ind(PSET& pointset,
         p.refine_with_constraints(cs);
       }
       else {
-        for (Constraint_System::const_iterator j = cs.begin(),
-               cs_end = cs.end(); j != cs_end; ++j) {
-          const dimension_type guard_space_dim = j->space_dimension();
+        for (const Constraint& current_constraint : std::as_const(cs)) {
+          const dimension_type guard_space_dim = current_constraint.space_dimension();
           bool all_zeroes = true;
           if (vars.space_dimension() <= guard_space_dim) {
-            all_zeroes = j->expression().all_zeroes(vars);
+            all_zeroes = current_constraint.expression().all_zeroes(vars);
           }
           else {
             // Variables beyond the guard's dimension have zero coefficients.
             for (Variables_Set::const_iterator k = vars.begin(),
                    vars_end = vars.end();
                  (k != vars_end) && (*k < guard_space_dim); ++k) {
-              if (j->coefficient(Variable(*k)) != 0) {
+              if (current_constraint.coefficient(Variable(*k)) != 0) {
                 all_zeroes = false;
                 break;
               }
             }
           }
           if (all_zeroes) {
-            // `*j' does not depend on variables in `vars'.
-            p.refine_with_constraint(*j);
+            // `current_constraint' does not depend on variables in `vars'.
+            p.refine_with_constraint(current_constraint);
           }
         }
       }
@@ -131,9 +130,8 @@ wrap_assign_col(PSET& dest,
     if (cs_p != nullptr) {
       p.refine_with_constraints(*cs_p);
     }
-    for (Variables_Set::const_iterator i = vars.begin(),
-           vars_end = vars.end(); i != vars_end; ++i) {
-      const Variable x(*i);
+    for (const dimension_type variable_id : std::as_const(vars)) {
+      const Variable x(variable_id);
       p.refine_with_constraint(min_value <= x);
       p.refine_with_constraint(x <= max_value);
     }
@@ -194,9 +192,7 @@ wrap_assign(PSET& pointset,
     const Constraint_System cs = *cs_p;
     const dimension_type cs_space_dim = cs.space_dimension();
     Variables_Set::const_iterator vars_end = vars.end();
-    for (Constraint_System::const_iterator i = cs.begin(),
-           cs_end = cs.end(); i != cs_end; ++i) {
-      const Constraint& c = *i;
+    for (const Constraint& c : std::as_const(cs)) {
       for (dimension_type d = cs_space_dim; d-- > 0; ) {
         PPL_ASSERT(c.coefficient(Variable(d)) == 0
                    || vars.find(d) != vars_end);
@@ -276,10 +272,9 @@ wrap_assign(PSET& pointset,
   PPL_DIRTY_TEMP_COEFFICIENT(u_n);
   PPL_DIRTY_TEMP_COEFFICIENT(u_d);
 
-  for (Variables_Set::const_iterator i = vars.begin(),
-         vars_end = vars.end(); i != vars_end; ++i) {
+  for (const dimension_type variable_id : std::as_const(vars)) {
 
-    const Variable x(*i);
+    const Variable x(variable_id);
 
     bool extremum{};
 

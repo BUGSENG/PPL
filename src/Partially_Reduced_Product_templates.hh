@@ -48,9 +48,8 @@ Partially_Reduced_Product<D1, D2, R>::constraints() const {
   reduce();
   Constraint_System cs = d2.constraints();
   const Constraint_System& cs1 = d1.constraints();
-  for (Constraint_System::const_iterator i = cs1.begin(),
-         cs_end = cs1.end(); i != cs_end; ++i) {
-    cs.insert(*i);
+  for (const Constraint& current_constraint : std::as_const(cs1)) {
+    cs.insert(current_constraint);
   }
   return cs;
 }
@@ -61,9 +60,8 @@ Partially_Reduced_Product<D1, D2, R>::minimized_constraints() const {
   reduce();
   Constraint_System cs = d2.constraints();
   const Constraint_System& cs1 = d1.constraints();
-  for (Constraint_System::const_iterator i = cs1.begin(),
-         cs_end = cs1.end(); i != cs_end; ++i) {
-    cs.insert(*i);
+  for (const Constraint& current_constraint : std::as_const(cs1)) {
+    cs.insert(current_constraint);
   }
   if (cs.has_strict_inequalities()) {
     NNC_Polyhedron ph(cs);
@@ -81,9 +79,8 @@ Partially_Reduced_Product<D1, D2, R>::congruences() const {
   reduce();
   Congruence_System cgs = d2.congruences();
   const Congruence_System& cgs1 = d1.congruences();
-  for (Congruence_System::const_iterator i = cgs1.begin(),
-         cgs_end = cgs1.end(); i != cgs_end; ++i) {
-    cgs.insert(*i);
+  for (const Congruence& current_congruence : std::as_const(cgs1)) {
+    cgs.insert(current_congruence);
   }
   return cgs;
 }
@@ -94,9 +91,8 @@ Partially_Reduced_Product<D1, D2, R>::minimized_congruences() const {
   reduce();
   Congruence_System cgs = d2.congruences();
   const Congruence_System& cgs1 = d1.congruences();
-  for (Congruence_System::const_iterator i = cgs1.begin(),
-         cgs_end = cgs1.end(); i != cgs_end; ++i) {
-    cgs.insert(*i);
+  for (const Congruence& current_congruence : std::as_const(cgs1)) {
+    cgs.insert(current_congruence);
   }
   Grid gr(cgs);
   return gr.minimized_congruences();
@@ -664,9 +660,7 @@ Congruences_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   }
   // Use the congruences representing d1 to shrink both components.
   const Congruence_System cgs1 = d1.minimized_congruences();
-  for (Congruence_System::const_iterator i = cgs1.begin(),
-         cgs_end = cgs1.end(); i != cgs_end; ++i) {
-    const Congruence& cg1 = *i;
+  for (const Congruence& cg1 : std::as_const(cgs1)) {
     if (cg1.is_equality()) {
       d2.refine_with_congruence(cg1);
     }
@@ -680,9 +674,7 @@ Congruences_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   }
   // Use the congruences representing d2 to shrink both components.
   const Congruence_System cgs2 = d2.minimized_congruences();
-  for (Congruence_System::const_iterator i = cgs2.begin(),
-         cgs_end = cgs2.end(); i != cgs_end; ++i) {
-    const Congruence& cg2 = *i;
+  for (const Congruence& cg2 : std::as_const(cgs2)) {
     if (cg2.is_equality()) {
       d1.refine_with_congruence(cg2);
     }
@@ -714,9 +706,7 @@ Shape_Preserving_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   // Use the constraints representing d2.
   Constraint_System cs = d2.minimized_constraints();
   Constraint_System refining_cs;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    const Constraint& c = *i;
+  for (const Constraint& c : std::as_const(cs)) {
     if (c.is_equality()) {
       continue;
     }
@@ -746,9 +736,7 @@ Shape_Preserving_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   // Use the constraints representing d1.
   cs = d1.minimized_constraints();
   refining_cs.clear();
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    const Constraint& c = *i;
+  for (const Constraint& c : std::as_const(cs)) {
     if (c.is_equality()) {
       // Equalities already shared.
       continue;

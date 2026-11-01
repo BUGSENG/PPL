@@ -444,9 +444,7 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
     }
     else {
       // Adding to `lp' a topologically closed version of `ph_cs'.
-      for (Constraint_System::const_iterator i = ph_cs.begin(),
-             ph_cs_end = ph_cs.end(); i != ph_cs_end; ++i) {
-        const Constraint& c = *i;
+      for (const Constraint& c : std::as_const(ph_cs)) {
         if (c.is_strict_inequality()) {
           const Linear_Expression expr(c.expression());
           lp.add_constraint(expr >= 0);
@@ -1723,9 +1721,8 @@ Box<ITV>::unconstrain(const Variables_Set& vars) {
   // Here the box might still be empty (but we haven't detected it yet):
   // check emptiness of the interval for each of the variables in
   // `vars' before cylindrification.
-  for (Variables_Set::const_iterator vsi = vars.begin(),
-         vsi_end = vars.end(); vsi != vsi_end; ++vsi) {
-    ITV& seq_vsi = seq[*vsi];
+  for (const dimension_type variable_id : std::as_const(vars)) {
+    ITV& seq_vsi = seq[variable_id];
     if (!seq_vsi.is_empty()) {
       seq_vsi.assign(UNIVERSE);
     }
@@ -1866,9 +1863,7 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
   // A map associating interval constraints to variable indexes.
   typedef std::map<dimension_type, std::vector<const Constraint*> > map_type;
   map_type var_cs_map;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         i_end = cs.end(); i != i_end; ++i) {
-    const Constraint& c = *i;
+  for (const Constraint& c : std::as_const(cs)) {
     dimension_type c_num_vars = 0;
     dimension_type c_only_var = 0;
     if (Box_Helpers::extract_interval_constraint(c, c_num_vars, c_only_var)) {
@@ -1968,9 +1963,8 @@ Box<ITV>::drop_some_non_integer_points(const Variables_Set& vars,
     return;
   }
 
-  for (Variables_Set::const_iterator v_i = vars.begin(),
-         v_end = vars.end(); v_i != v_end; ++v_i) {
-    seq[*v_i].drop_some_non_integer_points();
+  for (const dimension_type variable_id : std::as_const(vars)) {
+    seq[variable_id].drop_some_non_integer_points();
   }
 
   reset_empty_up_to_date();
@@ -2440,9 +2434,8 @@ Box<ITV>::fold_space_dimensions(const Variables_Set& vars,
     // Join the interval corresponding to variable `dest' with the intervals
     // corresponding to the variables in `vars'.
     ITV& seq_v = seq[dest.id()];
-    for (Variables_Set::const_iterator i = vars.begin(),
-           vs_end = vars.end(); i != vs_end; ++i) {
-      seq_v.join_assign(seq[*i]);
+    for (const dimension_type variable_id : std::as_const(vars)) {
+      seq_v.join_assign(seq[variable_id]);
     }
   }
   remove_space_dimensions(vars);
@@ -2497,9 +2490,8 @@ Box<ITV>::add_constraints_no_check(const Constraint_System& cs) {
   // Note: even when the box is known to be empty, we need to go
   // through all the constraints to fulfill the method's contract
   // for what concerns exception throwing.
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    add_constraint_no_check(*i);
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    add_constraint_no_check(current_constraint);
   }
   PPL_ASSERT(OK());
 }
@@ -2559,9 +2551,8 @@ Box<ITV>::add_congruences_no_check(const Congruence_System& cgs) {
   // Note: even when the box is known to be empty, we need to go
   // through all the congruences to fulfill the method's contract
   // for what concerns exception throwing.
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); i != cgs_end; ++i) {
-    add_congruence_no_check(*i);
+  for (const Congruence& current_congruence : std::as_const(cgs)) {
+    add_congruence_no_check(current_congruence);
   }
   PPL_ASSERT(OK());
 }
@@ -4270,9 +4261,7 @@ Box<ITV>::get_limiting_box(const Constraint_System& cs,
   // Private method: the caller has to ensure the following.
   PPL_ASSERT(cs.space_dimension() <= space_dimension());
 
-  for (Constraint_System::const_iterator cs_i = cs.begin(),
-         cs_end = cs.end(); cs_i != cs_end; ++cs_i) {
-    const Constraint& c = *cs_i;
+  for (const Constraint& c : std::as_const(cs)) {
     dimension_type c_num_vars = 0;
     dimension_type c_only_var = 0;
     // Constraints that are not interval constraints are ignored.

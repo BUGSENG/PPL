@@ -64,9 +64,8 @@ PPL::Polyhedron::affine_dimension() const {
 
   const Constraint_System& cs = minimized_constraints();
   dimension_type d = space_dim;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    if (i->is_equality()) {
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    if (current_constraint.is_equality()) {
       --d;
     }
   }
@@ -330,11 +329,10 @@ PPL::Polyhedron::relation_with(const Congruence& cg) const {
   const Coefficient& modulus = cg.modulus();
   PPL_DIRTY_TEMP_COEFFICIENT(sp_point);
   PPL_DIRTY_TEMP_COEFFICIENT(signed_remainder);
-  for (Generator_System::const_iterator gs_i = gen_sys.begin(),
-         gs_end = gen_sys.end(); gs_i != gs_end; ++gs_i) {
-    if (gs_i->is_point()) {
-      Scalar_Products::assign(sp_point, expr, gs_i->expr);
-      const Coefficient& divisor = gs_i->divisor();
+  for (const Generator& current_generator : std::as_const(gen_sys)) {
+    if (current_generator.is_point()) {
+      Scalar_Products::assign(sp_point, expr, current_generator.expr);
+      const Coefficient& divisor = current_generator.divisor();
       if (divisor == 1) {
         signed_remainder = sp_point % modulus;
         sp_point -= signed_remainder;
@@ -651,9 +649,7 @@ PPL::Polyhedron::contains_integer_point() const {
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   PPL_DIRTY_TEMP(mpq_class, rational_inhomogeneous);
   PPL_DIRTY_TEMP_COEFFICIENT(tightened_inhomogeneous);
-  for (Constraint_System::const_iterator cs_i = cs.begin(),
-         cs_end = cs.end(); cs_i != cs_end; ++cs_i) {
-    const Constraint& c = *cs_i;
+  for (const Constraint& c : std::as_const(cs)) {
     const Constraint::Type c_type = c.type();
     const Coefficient& inhomogeneous = c.inhomogeneous_term();
     if (c_type == Constraint::STRICT_INEQUALITY) {
@@ -1521,10 +1517,9 @@ PPL::Polyhedron::add_recycled_constraints(Constraint_System& cs) {
   if (is_necessarily_closed() && cs.has_strict_inequalities()) {
     // We check if _all_ strict inequalities in cs are trivially false.
     // (The iterators already filter away trivially true constraints.)
-    for (Constraint_System::const_iterator i = cs.begin(),
-           i_end = cs.end(); i != i_end; ++i) {
-      if (i->is_strict_inequality()
-          && !i->is_inconsistent()) {
+    for (const Constraint& current_constraint : std::as_const(cs)) {
+      if (current_constraint.is_strict_inequality()
+          && !current_constraint.is_inconsistent()) {
         throw_topology_incompatible("add_recycled_constraints(cs)",
                                     "cs", cs);
       }
@@ -1757,9 +1752,7 @@ PPL::Polyhedron::add_congruences(const Congruence_System& cgs) {
 
   Constraint_System cs;
   bool inserted = false;
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); i != cgs_end; ++i) {
-    const Congruence& cg = *i;
+  for (const Congruence& cg : std::as_const(cgs)) {
     if (cg.is_equality()) {
       Linear_Expression le(cg.expression());
       Constraint c(le, Constraint::EQUALITY, NECESSARILY_CLOSED);
@@ -1930,15 +1923,14 @@ PPL::Polyhedron::refine_with_congruences(const Congruence_System& cgs) {
 
   Constraint_System cs;
   bool inserted = false;
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); i != cgs_end; ++i) {
-    if (i->is_equality()) {
-      Linear_Expression le(i->expression());
+  for (const Congruence& current_congruence : std::as_const(cgs)) {
+    if (current_congruence.is_equality()) {
+      Linear_Expression le(current_congruence.expression());
       Constraint c(le, Constraint::EQUALITY, NECESSARILY_CLOSED);
       cs.insert(c, Recycle_Input());
       inserted = true;
     }
-    else if (i->is_inconsistent()) {
+    else if (current_congruence.is_inconsistent()) {
       set_empty();
       return;
     }
@@ -2352,9 +2344,7 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
           const Constraint& c = x_cs[i];
           const Topology_Adjusted_Scalar_Product_Sign sps(c);
           dimension_type num_ruled_out_generators = 0;
-          for (Generator_System::const_iterator k = y_gs.begin(),
-                 y_gs_end = y_gs.end(); k != y_gs_end; ++k) {
-            const Generator& g = *k;
+          for (const Generator& g : std::as_const(y_gs)) {
             const int sp_sign = sps(g, c);
             if (x.is_necessarily_closed()) {
               if (g.is_line()) {
@@ -2744,9 +2734,7 @@ PPL::Polyhedron::poly_difference_assign(const Polyhedron& y) {
   Polyhedron new_polyhedron(topology(), x.space_dim, EMPTY);
 
   const Constraint_System& y_cs = y.constraints();
-  for (Constraint_System::const_iterator i = y_cs.begin(),
-         y_cs_end = y_cs.end(); i != y_cs_end; ++i) {
-    const Constraint& c = *i;
+  for (const Constraint& c : std::as_const(y_cs)) {
     PPL_ASSERT(!c.is_tautological());
     PPL_ASSERT(!c.is_inconsistent());
     // If the polyhedron `x' is included in the polyhedron defined by

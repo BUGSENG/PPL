@@ -49,10 +49,9 @@ PPL::BHRZ03_Certificate::BHRZ03_Certificate(const Polyhedron& ph)
   affine_dim = space_dim;
   PPL_ASSERT(num_constraints == 0);
   const Constraint_System& cs = ph.minimized_constraints();
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
+  for (const Constraint& current_constraint : std::as_const(cs)) {
     ++num_constraints;
-    if (i->is_equality()) {
+    if (current_constraint.is_equality()) {
       --affine_dim;
     }
   }
@@ -60,9 +59,8 @@ PPL::BHRZ03_Certificate::BHRZ03_Certificate(const Polyhedron& ph)
   PPL_ASSERT(lin_space_dim == 0);
   PPL_ASSERT(num_points == 0);
   const Generator_System& gs = ph.minimized_generators();
-  for (Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i) {
-    switch (i->type()) {
+  for (const Generator& current_generator : std::as_const(gs)) {
+    switch (current_generator.type()) {
     case Generator::POINT: // Fall through.
     case Generator::CLOSURE_POINT:
       ++num_points;
@@ -71,7 +69,7 @@ PPL::BHRZ03_Certificate::BHRZ03_Certificate(const Polyhedron& ph)
       // For each i such that 0 <= j < space_dim,
       // `num_rays_null_coord[j]' will be the number of rays
       // having exactly `j' coordinates equal to 0.
-      ++num_rays_null_coord[i->expression().num_zeroes(dimension_type{1}, space_dim + 1)];
+      ++num_rays_null_coord[current_generator.expression().num_zeroes(dimension_type{1}, space_dim + 1)];
       break;
     case Generator::LINE:
       // Since the generator systems is minimized, the dimension of
@@ -146,10 +144,9 @@ PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
   dimension_type ph_affine_dim = space_dim;
   dimension_type ph_num_constraints = 0;
   const Constraint_System& cs = ph.minimized_constraints();
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
+  for (const Constraint& current_constraint : std::as_const(cs)) {
     ++ph_num_constraints;
-    if (i->is_equality()) {
+    if (current_constraint.is_equality()) {
       --ph_affine_dim;
     }
   }
@@ -176,9 +173,8 @@ PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
   dimension_type ph_lin_space_dim = 0;
   dimension_type ph_num_points = 0;
   const Generator_System& gs = ph.minimized_generators();
-  for (Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i) {
-    switch (i->type()) {
+  for (const Generator& current_generator : std::as_const(gs)) {
+    switch (current_generator.type()) {
     case Generator::POINT: // Fall through.
     case Generator::CLOSURE_POINT:
       ++ph_num_points;
@@ -226,10 +222,9 @@ PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
   // The speculative optimization was not worth:
   // compute information about rays.
   std::vector<dimension_type> ph_num_rays_null_coord(ph.space_dim, dimension_type{0});
-  for (Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i) {
-    if (i->is_ray()) {
-      ++ph_num_rays_null_coord[i->expression().num_zeroes(dimension_type{1}, space_dim + 1)];
+  for (const Generator& current_generator : std::as_const(gs)) {
+    if (current_generator.is_ray()) {
+      ++ph_num_rays_null_coord[current_generator.expression().num_zeroes(dimension_type{1}, space_dim + 1)];
     }
   }
   // Compare (lexicographically) the two vectors:

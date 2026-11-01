@@ -144,9 +144,8 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
   }
   // Actually copy the constraints.
   try {
-    for (Constraint_System::const_iterator
-           i = cs.begin(), i_end = cs.end(); i != i_end; ++i) {
-      add_constraint_helper(*i);
+    for (const Constraint& current_constraint : std::as_const(cs)) {
+      add_constraint_helper(current_constraint);
     }
     PPL_ASSERT(OK());
   } catch (...) {
@@ -192,9 +191,8 @@ PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
     throw std::invalid_argument("PPL::MIP_Problem::add_constraints(cs):\n"
                                 "cs contains strict inequalities.");
   }
-  for (Constraint_System::const_iterator
-         i = cs.begin(), i_end = cs.end(); i != i_end; ++i) {
-    add_constraint_helper(*i);
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    add_constraint_helper(current_constraint);
   }
   if (status != UNSATISFIABLE) {
     status = PARTIALLY_SATISFIABLE;
@@ -2029,11 +2027,10 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
   // TODO: This can be optimized more, exploiting the (possible)
   // sparseness of p, if the size of i_vars is expected to be greater than
   // the number of nonzeroes in p in most cases.
-  for (Variables_Set::const_iterator v_begin = i_vars.begin(),
-         v_end = i_vars.end(); v_begin != v_end; ++v_begin) {
-    gcd_assign(gcd, p.coefficient(Variable(*v_begin)), p_divisor);
+  for (const dimension_type variable_id : std::as_const(i_vars)) {
+    gcd_assign(gcd, p.coefficient(Variable(variable_id)), p_divisor);
     if (gcd != p_divisor) {
-      non_int_dim = *v_begin;
+      non_int_dim = variable_id;
       found_satisfiable_generator = false;
       break;
     }
@@ -2122,13 +2119,12 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   // sparseness of last_generator, if the size of i_vars is expected to be
   // greater than the number of nonzeroes in last_generator in most cases.
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
-  for (Variables_Set::const_iterator v_it = i_vars.begin(),
-         v_end = i_vars.end(); v_it != v_end; ++v_it) {
+  for (const dimension_type variable_id : std::as_const(i_vars)) {
     gcd_assign(gcd,
-               last_generator.coefficient(Variable(*v_it)),
+               last_generator.coefficient(Variable(variable_id)),
                last_generator_divisor);
     if (gcd != last_generator_divisor) {
-      (void) candidate_variables.insert(*v_it);
+      (void) candidate_variables.insert(variable_id);
     }
   }
   // If this set is empty, we have finished.
@@ -2162,22 +2158,20 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
     // TODO: This can be optimized more, exploiting the (possible)
     // sparseness of input_cs, if the size of candidate_variables is expected
     // to be greater than the number of nonzeroes of most rows.
-    for (Variables_Set::const_iterator v_it = candidate_variables.begin(),
-            v_end = candidate_variables.end(); v_it != v_end; ++v_it) {
-      if (*v_it >= input_cs[i]->space_dimension()) {
+    for (const dimension_type variable_id : std::as_const(candidate_variables)) {
+      if (variable_id >= input_cs[i]->space_dimension()) {
         break;
       }
-      if (input_cs[i]->coefficient(Variable(*v_it)) != 0) {
-        ++num_appearances[*v_it];
+      if (input_cs[i]->coefficient(Variable(variable_id)) != 0) {
+        ++num_appearances[variable_id];
       }
     }
   }
-  for (Variables_Set::const_iterator v_it = candidate_variables.begin(),
-         v_end = candidate_variables.end(); v_it != v_end; ++v_it) {
-    const dimension_type n = num_appearances[*v_it];
+  for (const dimension_type variable_id : std::as_const(candidate_variables)) {
+    const dimension_type n = num_appearances[variable_id];
     if (n >= winning_num_appearances) {
       winning_num_appearances = n;
-      branching_index = *v_it;
+      branching_index = variable_id;
     }
   }
   return false;
@@ -2222,11 +2216,10 @@ PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
   // TODO: This can be optimized more, exploiting the (possible)
   // sparseness of p, if the size of i_vars is expected to be greater than
   // the number of nonzeroes in p in most cases.
-  for (Variables_Set::const_iterator v_begin = i_vars.begin(),
-         v_end = i_vars.end(); v_begin != v_end; ++v_begin) {
-    gcd_assign(gcd, p.coefficient(Variable(*v_begin)), p_divisor);
+  for (const dimension_type variable_id : std::as_const(i_vars)) {
+    gcd_assign(gcd, p.coefficient(Variable(variable_id)), p_divisor);
     if (gcd != p_divisor) {
-      non_int_dim = *v_begin;
+      non_int_dim = variable_id;
       found_satisfiable_generator = false;
       break;
     }
@@ -2401,9 +2394,8 @@ PPL::MIP_Problem::OK() const {
       // sparseness of last_generator, if the size of i_variables is expected
       // to be greater than the number of nonzeroes in last_generator in most
       // cases.
-      for (Variables_Set::const_iterator v_it = i_variables.begin(),
-             v_end = i_variables.end(); v_it != v_end; ++v_it) {
-        gcd_assign(gcd, last_generator.coefficient(Variable(*v_it)),
+      for (const dimension_type variable_id : std::as_const(i_variables)) {
+        gcd_assign(gcd, last_generator.coefficient(Variable(variable_id)),
                    last_generator.divisor());
         if (gcd != last_generator.divisor()) {
           return false;

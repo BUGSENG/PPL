@@ -147,9 +147,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
   }
 
   // See if there is at least one inconsistent constraint in `ph.con_sys'.
-  for (Constraint_System::const_iterator i = ph.con_sys.begin(),
-         cs_end = ph.con_sys.end(); i != cs_end; ++i) {
-    if (i->is_inconsistent()) {
+  for (const Constraint& current_constraint : std::as_const(ph.con_sys)) {
+    if (current_constraint.is_inconsistent()) {
       *this = Octagonal_Shape(num_dimensions, EMPTY);
       return;
     }
@@ -167,9 +166,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
     }
     else {
       // Adding to `lp' a topologically closed version of `ph_cs'.
-      for (Constraint_System::const_iterator i = ph_cs.begin(),
-             ph_cs_end = ph_cs.end(); i != ph_cs_end; ++i) {
-        const Constraint& c = *i;
+      for (const Constraint& c : std::as_const(ph_cs)) {
         if (c.is_strict_inequality()) {
           Linear_Expression expr(c.expression());
           lp.add_constraint(expr >= 0);
@@ -5433,9 +5430,7 @@ Octagonal_Shape<T>::difference_assign(const Octagonal_Shape& y) {
   // consider its complementary. Then we intersect the union
   // of these complementary constraints with the octagon x.
   const Constraint_System& y_cs = y.constraints();
-  for (Constraint_System::const_iterator i = y_cs.begin(),
-         y_cs_end = y_cs.end(); i != y_cs_end; ++i) {
-    const Constraint& c = *i;
+  for (const Constraint& c : std::as_const(y_cs)) {
     // If the octagon `x' is included the octagon defined by `c',
     // then `c' _must_ be skipped, as adding its complement to `x'
     // would result in the empty octagon, and as we would obtain
@@ -6118,9 +6113,7 @@ Octagonal_Shape<T>
   PPL_DIRTY_TEMP_COEFFICIENT(term);
   PPL_DIRTY_TEMP(N, d);
 
-  for (Constraint_System::const_iterator cs_i = cs.begin(),
-         cs_end = cs.end(); cs_i != cs_end; ++cs_i) {
-    const Constraint& c = *cs_i;
+  for (const Constraint& c : std::as_const(cs)) {
     dimension_type num_vars = 0;
     dimension_type i = 0;
     dimension_type j = 0;
@@ -6680,9 +6673,8 @@ Octagonal_Shape<T>::unconstrain(const Variables_Set& vars) {
     return;
   }
 
-  for (Variables_Set::const_iterator vsi = vars.begin(),
-         vsi_end = vars.end(); vsi != vsi_end; ++vsi) {
-    forget_all_octagonal_constraints(*vsi);
+  for (const dimension_type variable_id : std::as_const(vars)) {
+    forget_all_octagonal_constraints(variable_id);
   }
   // Strong closure is preserved.
   PPL_ASSERT(OK());
@@ -10090,9 +10082,8 @@ Octagonal_Shape<T>::fold_space_dimensions(const Variables_Set& vars,
   row_iterator v_iter = m_begin + n_dest;
   row_reference m_v = *v_iter;
   row_reference m_cv = *(v_iter + 1);
-  for (Variables_Set::const_iterator i = vars.begin(),
-         vs_end = vars.end(); i != vs_end; ++i) {
-    const dimension_type tbf_id = *i;
+  for (const dimension_type variable_id : std::as_const(vars)) {
+    const dimension_type tbf_id = variable_id;
     const dimension_type tbf_var = 2*tbf_id;
     row_iterator tbf_iter = m_begin + tbf_var;
     row_reference m_tbf = *tbf_iter;

@@ -71,9 +71,8 @@ PPL::Grid::Grid(const Constraint_System& cs)
 
   if (space_dim == 0) {
     // See if an inconsistent constraint has been passed.
-    for (Constraint_System::const_iterator i = cs.begin(),
-           cs_end = cs.end(); i != cs_end; ++i) {
-      if (i->is_inconsistent()) {
+    for (const Constraint& current_constraint : std::as_const(cs)) {
+      if (current_constraint.is_inconsistent()) {
         // Inconsistent constraint found: the grid is empty.
         status.set_empty();
         // Insert the zero dim false congruence system into `con_sys'.
@@ -89,10 +88,9 @@ PPL::Grid::Grid(const Constraint_System& cs)
   }
 
   Congruence_System cgs(cs.space_dimension());
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    if (i->is_equality()) {
-      cgs.insert(*i);
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    if (current_constraint.is_equality()) {
+      cgs.insert(current_constraint);
     }
     else {
       throw_invalid_constraints("Grid(cs)", "cs");
@@ -115,9 +113,8 @@ PPL::Grid::Grid(Constraint_System& cs, Recycle_Input)
 
   if (space_dim == 0) {
     // See if an inconsistent constraint has been passed.
-    for (Constraint_System::const_iterator i = cs.begin(),
-           cs_end = cs.end(); i != cs_end; ++i) {
-      if (i->is_inconsistent()) {
+    for (const Constraint& current_constraint : std::as_const(cs)) {
+      if (current_constraint.is_inconsistent()) {
         // Inconsistent constraint found: the grid is empty.
         status.set_empty();
         // Insert the zero dim false congruence system into `con_sys'.
@@ -133,11 +130,10 @@ PPL::Grid::Grid(Constraint_System& cs, Recycle_Input)
   }
 
   Congruence_System cgs(space_dim, cs.representation());
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    if (i->is_equality()) {
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    if (current_constraint.is_equality()) {
       // The donor is writable even though its public iterator is const.
-      Constraint& c = const_cast<Constraint&>(*i);
+      Constraint& c = const_cast<Constraint&>(current_constraint);
       Congruence cg(c.expr, Coefficient_zero(), Recycle_Input());
       // An NNC equality has a hidden, zero epsilon coefficient.
       cg.set_space_dimension(space_dim);
@@ -195,10 +191,9 @@ PPL::Grid::Grid(const Polyhedron& ph,
     PPL_ASSERT(ph.constraints_are_up_to_date());
     const Constraint_System& cs = ph.constraints();
     Congruence_System cgs(space_dim);
-    for (Constraint_System::const_iterator i = cs.begin(),
-           cs_end = cs.end(); i != cs_end; ++i) {
-      if (i->is_equality()) {
-        cgs.insert(*i);
+    for (const Constraint& current_constraint : std::as_const(cs)) {
+      if (current_constraint.is_equality()) {
+        cgs.insert(current_constraint);
       }
     }
     construct(cgs);
@@ -212,12 +207,11 @@ PPL::Grid::Grid(const Polyhedron& ph,
     Linear_Expression point_expr;
     point_expr.set_space_dimension(space_dim);
     PPL_DIRTY_TEMP_COEFFICIENT(point_divisor);
-    for (Generator_System::const_iterator g = gs.begin(),
-           gs_end = gs.end(); g != gs_end; ++g) {
-      if (g->is_point() || g->is_closure_point()) {
-        point_expr.linear_combine(g->expr, Coefficient_one(), Coefficient_one(),
+    for (const Generator& current_generator : std::as_const(gs)) {
+      if (current_generator.is_point() || current_generator.is_closure_point()) {
+        point_expr.linear_combine(current_generator.expr, Coefficient_one(), Coefficient_one(),
                                   1, space_dim + 1);
-        point_divisor = g->divisor();
+        point_divisor = current_generator.divisor();
         ggs.insert(grid_point(point_expr, point_divisor));
         break;
       }
@@ -226,21 +220,20 @@ PPL::Grid::Grid(const Polyhedron& ph,
     // If the polyhedron's generator is a (closure) point, the grid line must
     // have the direction given by a line that joins the grid point already
     // inserted and the new point.
-    for (Generator_System::const_iterator g = gs.begin(),
-           gs_end = gs.end(); g != gs_end; ++g) {
+    for (const Generator& current_generator : std::as_const(gs)) {
       Linear_Expression e;
       e.set_space_dimension(space_dim);
-      if (g->is_point() || g->is_closure_point()) {
-        e.linear_combine(point_expr, Coefficient_one(), g->divisor(),
+      if (current_generator.is_point() || current_generator.is_closure_point()) {
+        e.linear_combine(point_expr, Coefficient_one(), current_generator.divisor(),
                          1, space_dim + 1);
-        e.linear_combine(g->expr, Coefficient_one(), -point_divisor,
+        e.linear_combine(current_generator.expr, Coefficient_one(), -point_divisor,
                          1, space_dim + 1);
         if (e.all_homogeneous_terms_are_zero()) {
           continue;
         }
       }
       else {
-        e.linear_combine(g->expr, Coefficient_one(), Coefficient_one(),
+        e.linear_combine(current_generator.expr, Coefficient_one(), Coefficient_one(),
                          1, space_dim + 1);
       }
       ggs.insert(grid_line(e));
@@ -451,9 +444,7 @@ PPL::Grid::relation_with(const Congruence& cg) const {
   bool divisor_initialized = false;
   bool parameter_precedes_point = false;
 
-  for (Grid_Generator_System::const_iterator i = gen_sys.begin(),
-         i_end = gen_sys.end(); i != i_end; ++i) {
-    const Grid_Generator& g = *i;
+  for (const Grid_Generator& g : std::as_const(gen_sys)) {
     if (!divisor_initialized && !g.is_line()) {
       // Points and parameters share a divisor.  Use their common numerator
       // units for both scalar products and the congruence modulus.
@@ -719,9 +710,7 @@ PPL::Grid::relation_with(const Constraint& c) const {
   bool point_saturates = false;
   const Grid_Generator* first_point = nullptr;
 
-  for (Grid_Generator_System::const_iterator i = gen_sys.begin(),
-         i_end = gen_sys.end(); i != i_end; ++i) {
-    const Grid_Generator& g = *i;
+  for (const Grid_Generator& g : std::as_const(gen_sys)) {
     switch (g.type()) {
     case Grid_Generator::POINT:
       {
@@ -1315,9 +1304,8 @@ PPL::Grid::add_constraints(const Constraint_System& cs) {
     return;
   }
 
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    add_constraint_no_check(*i);
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    add_constraint_no_check(current_constraint);
     if (marked_empty()) {
       return;
     }
@@ -1604,9 +1592,8 @@ PPL::Grid::unconstrain(const Variables_Set& vars) {
   PPL_ASSERT(generators_are_up_to_date());
   // Since `gen_sys' is not empty, the space dimension of the inserted
   // generators are automatically adjusted.
-  for (Variables_Set::const_iterator vsi = vars.begin(),
-         vsi_end = vars.end(); vsi != vsi_end; ++vsi) {
-    Grid_Generator l = grid_line(Variable(*vsi));
+  for (const dimension_type variable_id : std::as_const(vars)) {
+    Grid_Generator l = grid_line(Variable(variable_id));
     gen_sys.insert(l, Recycle_Input());
   }
   // Constraints are no longer up-to-date.
@@ -1761,9 +1748,7 @@ PPL::Grid::difference_assign(const Grid& y) {
   Grid new_grid(x.space_dim, EMPTY);
 
   const Congruence_System& y_cgs = y.congruences();
-  for (Congruence_System::const_iterator i = y_cgs.begin(),
-         y_cgs_end = y_cgs.end(); i != y_cgs_end; ++i) {
-    const Congruence& cg = *i;
+  for (const Congruence& cg : std::as_const(y_cgs)) {
 
     // The 2-complement cg2 of cg = ((e %= 0) / m) is the congruence
     // defining the sets of points exactly half-way between successive
@@ -1955,9 +1940,7 @@ PPL::Grid::simplify_using_context_assign(const Grid& y) {
 
         const Grid_Generator_System& y_gs = y.gen_sys;
         dimension_type num_ruled_out_generators = 0;
-        for (Grid_Generator_System::const_iterator k = y_gs.begin(),
-               y_gs_end = y_gs.end(); k != y_gs_end; ++k) {
-          const Grid_Generator& g = *k;
+        for (const Grid_Generator& g : std::as_const(y_gs)) {
           // If the generator is not to be ruled out,
           // it must saturate the congruence.
           Scalar_Products::assign(sp, c, g);
@@ -3160,9 +3143,8 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
     PPL_DIRTY_TEMP_COEFFICIENT(f_d);
     PPL_DIRTY_TEMP_COEFFICIENT(v_n);
     PPL_DIRTY_TEMP_COEFFICIENT(v_d);
-    for (Variables_Set::const_iterator i = vars.begin(),
-           vars_end = vars.end(); i != vars_end; ++i) {
-      const Variable x(*i);
+    for (const dimension_type variable_id : std::as_const(vars)) {
+      const Variable x(variable_id);
       // Find the frequency and a value for `x' in `gr'.
       if (!gr.frequency_no_check(x, f_n, f_d, v_n, v_d)) {
         continue;
@@ -3308,9 +3290,8 @@ PPL::Grid::wrap_assign(const Variables_Set& vars,
   const Coefficient& div = point.divisor();
   max_value *= div;
   min_value *= div;
-  for (Variables_Set::const_iterator i = vars.begin(),
-         vars_end = vars.end(); i != vars_end; ++i) {
-    const Variable x(*i);
+  for (const dimension_type variable_id : std::as_const(vars)) {
+    const Variable x(variable_id);
     if (!gr.bounds_no_check(x)) {
       // `x' is not a constant in `gr'.
       // We know that `x' is not a constant, so `x' may wrap to any
@@ -3382,9 +3363,8 @@ PPL::Grid::drop_some_non_integer_points(const Variables_Set& vars,
   // those points that have integer coordinates for all the dimensions
   // in vars. All points in \p *this with non-integral coordinates for
   // the dimensions in vars are removed.
-  for (Variables_Set::const_iterator i = vars.begin(),
-         vars_end = vars.end(); i != vars_end; ++i) {
-    add_congruence(Variable(*i) %= 0);
+  for (const dimension_type variable_id : std::as_const(vars)) {
+    add_congruence(Variable(variable_id) %= 0);
   }
 
   PPL_ASSERT(OK());

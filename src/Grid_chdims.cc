@@ -427,9 +427,7 @@ PPL::Grid::expand_space_dimension(const Variable var, const dimension_type m) {
 
   const Congruence_System& cgs = congruences();
   Congruence_System new_congruences;
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); i != cgs_end; ++i) {
-    const Congruence& cg = *i;
+  for (const Congruence& cg : std::as_const(cgs)) {
 
     Coefficient_traits::const_reference coeff = cg.coefficient(var);
 
@@ -487,10 +485,9 @@ PPL::Grid::fold_space_dimensions(const Variables_Set& vars,
   // Having grid generators, we now know if the grid is empty:
   // in that case, folding is equivalent to just removing space dimensions.
   if (!marked_empty()) {
-    for (Variables_Set::const_iterator i = vars.begin(),
-           vs_end = vars.end(); i != vs_end; ++i) {
+    for (const dimension_type variable_id : std::as_const(vars)) {
       Grid copy = *this;
-      copy.affine_image(dest, Linear_Expression(Variable(*i)));
+      copy.affine_image(dest, Linear_Expression(Variable(variable_id)));
       upper_bound_assign(copy);
     }
   }

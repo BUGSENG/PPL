@@ -426,9 +426,7 @@ PPL::Polyhedron::expand_space_dimension(Variable var, dimension_type m) {
 
   const Constraint_System& cs = constraints();
   Constraint_System new_constraints(cs.topology());
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    const Constraint& c = *i;
+  for (const Constraint& c : std::as_const(cs)) {
 
     Coefficient_traits::const_reference coeff = c.coefficient(var);
 
@@ -489,10 +487,9 @@ PPL::Polyhedron::fold_space_dimensions(const Variables_Set& vars,
   // Having generators, we now know if the polyhedron is empty:
   // in that case, folding is equivalent to just removing space dimensions.
   if (!marked_empty()) {
-    for (Variables_Set::const_iterator i = vars.begin(),
-           vs_end = vars.end(); i != vs_end; ++i) {
+    for (const dimension_type variable_id : std::as_const(vars)) {
       Polyhedron copy = *this;
-      copy.affine_image(dest, Linear_Expression(Variable(*i)));
+      copy.affine_image(dest, Linear_Expression(Variable(variable_id)));
       poly_hull_assign(copy);
     }
   }

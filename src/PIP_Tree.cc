@@ -1225,9 +1225,8 @@ PIP_Tree_Node::OK() const {
 #endif
 
   // Parameter constraint system should contain no strict inequalities.
-  for (Constraint_System::const_iterator
-         i = constraints_.begin(), i_end = constraints_.end(); i != i_end; ++i) {
-    if (i->is_strict_inequality()) {
+  for (const Constraint& current_constraint : std::as_const(constraints_)) {
+    if (current_constraint.is_strict_inequality()) {
 #ifndef NDEBUG
       cerr << "The feasible region of the PIP_Problem parameter context"
            << "is defined by a constraint system containing strict "
@@ -1532,17 +1531,16 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
     // them if not necessary.
     Constraint_System cs;
     swap(cs, constraints_);
-    for (Constraint_System::const_iterator ci = cs.begin(),
-           ci_end = cs.end(); ci != ci_end; ++ci) {
+    for (const Constraint& current_constraint : std::as_const(cs)) {
       Matrix<Row> ctx_copy(context);
       // Lift the parent context without adding the guard being tested.
       add_artificial_parameters(ctx_copy, num_art_params);
-      merge_assign(ctx_copy, Constraint_System(*ci), all_params);
+      merge_assign(ctx_copy, Constraint_System(current_constraint), all_params);
       Row& last = ctx_copy[ctx_copy.num_rows()-1];
       complement_assign(last, last, 1);
       if (compatibility_check(ctx_copy)) {
         // The constraint is not redundant with the context: keep it.
-        constraints_.insert(*ci);
+        constraints_.insert(current_constraint);
       }
     }
     // If the constraints set has become empty, only keep the true child.
@@ -3924,9 +3922,8 @@ PIP_Tree_Node::print(std::ostream& s, const int indent) const {
   const Variables_Set& pip_params = get_owner()->parameter_space_dimensions();
 
   std::vector<bool> pip_dim_is_param(pip_space_dim);
-  for (Variables_Set::const_iterator p = pip_params.begin(),
-         p_end = pip_params.end(); p != p_end; ++p) {
-    pip_dim_is_param[*p] = true;
+  for (const dimension_type variable_id : std::as_const(pip_params)) {
+    pip_dim_is_param[variable_id] = true;
   }
 
   dimension_type first_art_dim = pip_space_dim;
@@ -4043,9 +4040,8 @@ PIP_Solution_Node::parametric_values(const Variable var) const {
 
   dimension_type solution_index = var.id();
   const Variables_Set& params = pip->parameter_space_dimensions();
-  for (Variables_Set::const_iterator p = params.begin(),
-         p_end = params.end(); p != p_end; ++p) {
-    const dimension_type param_index = *p;
+  for (const dimension_type variable_id : std::as_const(params)) {
+    const dimension_type param_index = variable_id;
     if (param_index < var.id()) {
       --solution_index;
     }
@@ -4074,9 +4070,8 @@ PIP_Solution_Node::update_solution() const {
   PPL_ASSERT(pip != nullptr);
   std::vector<bool> pip_dim_is_param(pip->space_dimension());
   const Variables_Set& params = pip->parameter_space_dimensions();
-  for (Variables_Set::const_iterator p = params.begin(),
-         p_end = params.end(); p != p_end; ++p) {
-    pip_dim_is_param[*p] = true;
+  for (const dimension_type variable_id : std::as_const(params)) {
+    pip_dim_is_param[variable_id] = true;
   }
 
   update_solution(pip_dim_is_param);

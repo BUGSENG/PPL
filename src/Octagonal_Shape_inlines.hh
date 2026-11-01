@@ -701,9 +701,8 @@ Octagonal_Shape<T>::add_constraints(const Constraint_System& cs) {
   if (cs.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("add_constraints(cs)", cs.space_dimension());
   }
-  for (Constraint_System::const_iterator i = cs.begin(),
-         i_end = cs.end(); i != i_end; ++i) {
-    add_constraint(*i);
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    add_constraint(current_constraint);
   }
 }
 
@@ -733,9 +732,8 @@ Octagonal_Shape<T>::add_congruences(const Congruence_System& cgs) {
   if (cgs.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("add_congruences(cgs)", cgs.space_dimension());
   }
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); i != cgs_end; ++i) {
-    add_congruence(*i);
+  for (const Congruence& current_congruence : std::as_const(cgs)) {
+    add_congruence(current_congruence);
   }
 }
 

@@ -40,10 +40,9 @@ PPL::H79_Certificate::H79_Certificate(const Polyhedron& ph)
   const Constraint_System& cs = ph.minimized_constraints();
   // It is assumed that `ph' is not an empty polyhedron.
   PPL_ASSERT(!ph.marked_empty());
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
+  for (const Constraint& current_constraint : std::as_const(cs)) {
     ++num_constraints;
-    if (i->is_equality()) {
+    if (current_constraint.is_equality()) {
       --affine_dim;
     }
   }
@@ -86,10 +85,9 @@ PPL::H79_Certificate::compare(const Polyhedron& ph) const {
   // It is assumed that `ph' is a polyhedron containing the
   // polyhedron described by `*this': hence, it cannot be empty.
   PPL_ASSERT(!ph.marked_empty());
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
+  for (const Constraint& current_constraint : std::as_const(cs)) {
     ++ph_num_constraints;
-    if (i->is_equality()) {
+    if (current_constraint.is_equality()) {
       --ph_affine_dim;
     }
   }

@@ -36,9 +36,7 @@ assign_all_inequalities_approximation(const Constraint_System& cs_in,
   if (cs_in.has_strict_inequalities() || cs_in.has_equalities()) {
     // Here we have some strict inequality and/or equality constraints:
     // translate them into non-strict inequality constraints.
-    for (Constraint_System::const_iterator i = cs_in.begin(),
-           i_end = cs_in.end(); i != i_end; ++i) {
-      const Constraint& c = *i;
+    for (const Constraint& c : std::as_const(cs_in)) {
       if (c.is_equality()) {
         // Insert the two corresponding opposing inequalities.
         const Linear_Expression expr(c.expression());
@@ -70,9 +68,7 @@ assign_all_inequalities_approximation(const C_Polyhedron& ph,
   const Constraint_System& ph_cs = ph.minimized_constraints();
   if (ph_cs.has_equalities()) {
     // Translate equalities into inequalities.
-    for (Constraint_System::const_iterator i = ph_cs.begin(),
-           i_end = ph_cs.end(); i != i_end; ++i) {
-      const Constraint& c = *i;
+    for (const Constraint& c : std::as_const(ph_cs)) {
       if (c.is_equality()) {
         // Insert the two corresponding opposing inequalities.
         const Linear_Expression expr(c.expression());
@@ -175,15 +171,14 @@ fill_constraint_systems_MS(const Constraint_System& cs,
 
   dimension_type y = y_begin;
   dimension_type z = z_begin;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
+  for (const Constraint& current_constraint : std::as_const(cs)) {
     const Variable v_y(y);
     const Variable v_z(z);
     ++y;
     ++z;
     cs_out1.insert(v_y >= 0);
     cs_out2.insert(v_z >= 0);
-    const Constraint& c_i = *i;
+    const Constraint& c_i = current_constraint;
     Coefficient_traits::const_reference b_i = c_i.inhomogeneous_term();
     if (b_i != 0) {
       // Note that b_i is to the left ot the relation sign, hence here
@@ -529,10 +524,9 @@ one_affine_ranking_function_MS(const Constraint_System& cs, Generator& mu) {
 static bool
 origin_satisfies_constraints_MS(const Constraint_System& cs) {
   PPL_ASSERT(!cs.has_strict_inequalities());
-  for (Constraint_System::const_iterator i = cs.begin(),
-         end = cs.end(); i != end; ++i) {
-    Coefficient_traits::const_reference constant = i->inhomogeneous_term();
-    if (i->is_equality() ? (constant != 0) : (constant < 0)) {
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    Coefficient_traits::const_reference constant = current_constraint.inhomogeneous_term();
+    if (current_constraint.is_equality() ? (constant != 0) : (constant < 0)) {
       return false;
     }
   }
@@ -1099,9 +1093,8 @@ Termination_Helpers::pair_constraints_are_satisfiable
   }
   Constraint_System exact(before);
   exact.shift_space_dimensions(Variable(dimension_type{0}), before.space_dimension());
-  for (Constraint_System::const_iterator i = after.begin(), after_end = after.end();
-       i != after_end; ++i) {
-    exact.insert(*i);
+  for (const Constraint& current_constraint : std::as_const(after)) {
+    exact.insert(current_constraint);
   }
   return !NNC_Polyhedron(exact).is_empty();
 }

@@ -715,9 +715,8 @@ PPL::PIP_Problem
   const dimension_type original_size = parameters.size();
   parameters.insert(p_vars.begin(), p_vars.end());
   // Do not allow to turn variables into parameters.
-  for (Variables_Set::const_iterator p = p_vars.begin(),
-         end = p_vars.end(); p != end; ++p) {
-    if (*p < internal_space_dim) {
+  for (const dimension_type variable_id : std::as_const(p_vars)) {
+    if (variable_id < internal_space_dim) {
       throw std::invalid_argument("PPL::PIP_Problem::"
                                   "add_to_parameter_space_dimension(p_vars):"
                                   "p_vars contain variable indices.");
@@ -753,9 +752,8 @@ PPL::PIP_Problem::add_constraints(const Constraint_System& cs) {
     throw std::invalid_argument("PPL::PIP_Problem::add_constraints(cs): "
                                 "incompatible dimensions.");
   }
-  for (Constraint_System::const_iterator ci = cs.begin(),
-         ci_end = cs.end(); ci != ci_end; ++ci) {
-    add_constraint(*ci);
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    add_constraint(current_constraint);
   }
 }
 

@@ -244,9 +244,8 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
   }
 
   // See if there is at least one inconsistent constraint in `ph.con_sys'.
-  for (Constraint_System::const_iterator i = ph.con_sys.begin(),
-         cs_end = ph.con_sys.end(); i != cs_end; ++i) {
-    if (i->is_inconsistent()) {
+  for (const Constraint& current_constraint : std::as_const(ph.con_sys)) {
+    if (current_constraint.is_inconsistent()) {
       *this = BD_Shape<T>(num_dimensions, EMPTY);
       return;
     }
@@ -264,9 +263,7 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
     }
     else {
       // Adding to `lp' a topologically closed version of `ph_cs'.
-      for (Constraint_System::const_iterator i = ph_cs.begin(),
-             ph_cs_end = ph_cs.end(); i != ph_cs_end; ++i) {
-        const Constraint& c = *i;
+      for (const Constraint& c : std::as_const(ph_cs)) {
         if (c.is_strict_inequality()) {
           Linear_Expression expr(c.expression());
           lp.add_constraint(expr >= 0);
@@ -2921,9 +2918,7 @@ BD_Shape<T>::difference_assign(const BD_Shape& y) {
   // consider its complementary. Then we intersect the union
   // of these complementary constraints with the system x.
   const Constraint_System& y_cs = y.constraints();
-  for (Constraint_System::const_iterator i = y_cs.begin(),
-         y_cs_end = y_cs.end(); i != y_cs_end; ++i) {
-    const Constraint& c = *i;
+  for (const Constraint& c : std::as_const(y_cs)) {
     // If the bounded difference shape `x' is included
     // in the bounded difference shape defined by `c',
     // then `c' _must_ be skipped, as adding its complement to `x'
@@ -3615,9 +3610,7 @@ BD_Shape<T>::get_limiting_shape(const Constraint_System& cs,
   PPL_DIRTY_TEMP_COEFFICIENT(minus_c_term);
   PPL_DIRTY_TEMP(N, d);
   PPL_DIRTY_TEMP(N, d1);
-  for (Constraint_System::const_iterator cs_i = cs.begin(),
-         cs_end = cs.end(); cs_i != cs_end; ++cs_i) {
-    const Constraint& c = *cs_i;
+  for (const Constraint& c : std::as_const(cs)) {
     dimension_type num_vars = 0;
     dimension_type i = 0;
     dimension_type j = 0;
@@ -4094,9 +4087,8 @@ BD_Shape<T>::unconstrain(const Variables_Set& vars) {
   if (marked_empty()) {
     return;
   }
-  for (Variables_Set::const_iterator vsi = vars.begin(),
-         vsi_end = vars.end(); vsi != vsi_end; ++vsi) {
-    forget_all_dbm_constraints(*vsi + 1);
+  for (const dimension_type variable_id : std::as_const(vars)) {
+    forget_all_dbm_constraints(variable_id + 1);
   }
   // Shortest-path closure is preserved, but not reduction.
   reset_shortest_path_reduced();
@@ -8180,9 +8172,8 @@ BD_Shape<T>::fold_space_dimensions(const Variables_Set& vars,
     // variable `vars'.
     const dimension_type v_id = dest.id() + 1;
     DB_Row<N>& dbm_v = dbm[v_id];
-    for (Variables_Set::const_iterator i = vars.begin(),
-           vs_end = vars.end(); i != vs_end; ++i) {
-      const dimension_type to_be_folded_id = *i + 1;
+    for (const dimension_type variable_id : std::as_const(vars)) {
+      const dimension_type to_be_folded_id = variable_id + 1;
       const DB_Row<N>& dbm_to_be_folded_id = dbm[to_be_folded_id];
       for (dimension_type j = space_dim + 1; j-- > 0; ) {
         max_assign(dbm[j][v_id], dbm[j][to_be_folded_id]);
