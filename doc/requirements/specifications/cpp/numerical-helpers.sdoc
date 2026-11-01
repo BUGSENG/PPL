@@ -637,3 +637,73 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001650
+TITLE: Native finite affine interval congruence classification
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``native_interval_relation<Halve>()`` shall require finite native bounds,
+a positive ``magnitude`` :math:`a`, a positive ``modulus`` :math:`m` and
+exact unbounded native arithmetic. With :math:`h=2` when ``Halve`` is true
+and :math:`h=1` otherwise, its admitted affine interval shall be nonempty:
+:math:`L=c-a\,\mathit{neg\_lower}/h\leq
+U=c+a\,\mathit{upper}/h`, where :math:`c` is
+``expr.inhomogeneous_term()``. The selected halving operation shall be exact.
+
+The result shall be disjoint exactly when :math:`[L,U]\cap m\mathbb{Z}`
+is empty. It shall be included and saturating exactly when
+:math:`L=U\in m\mathbb{Z}`. Otherwise it shall strictly intersect.
+Expression, magnitude, modulus and supplied bounds shall be preserved.
+Supported numerical and allocation failures may propagate; temporaries
+shall release their owned resources. Numerical initialization, lifetime and
+synchronization prerequisites shall follow [LINK: PPL-SPEC-001056] and
+[LINK: PPL-SPEC-001146] for the calling domain.
+<<<
+INTERFACE: >>>
+Internal source header: ``Shape_Congruence_Queries.hh``; namespace
+``Parma_Polyhedra_Library::Implementation::Shape_Congruence_Queries``.
+
+.. code-block:: cpp
+
+   template <bool Halve, typename N>
+   Poly_Con_Relation native_interval_relation(
+     const Linear_Expression& expr, const Coefficient& magnitude,
+     const N& neg_lower, const N& upper, const Coefficient& modulus);
+<<<
+RATIONALE: >>>
+A convex affine image meets a modulus lattice according to its two
+endpoints; computing both together permits one expression classification.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare results with independently enumerated lattice levels for positive,
+negative, zero and fractional endpoints, nonzero offsets, multiple magnitudes,
+congruent and incongruent singletons, narrow gaps and nontrivial intervals.
+Exercise both halving choices. Check domain queries against analytic images,
+including general expressions, empty and unbounded sets and cold/warm caches.
+<<<
+SOURCE: >>>
+``src/Shape_Congruence_Queries.hh``; ``src/BD_Shape_templates.hh``;
+``src/Octagonal_Shape_templates.hh``; ``tests/shapequerycertificatespec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000014
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
