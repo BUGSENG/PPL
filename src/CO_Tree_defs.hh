@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Coefficient_defs.hh"
 #include <memory>
 #include <cstddef>
+#include <type_traits>
 
 #ifndef PPL_CO_TREE_EXTRA_DEBUG
 #ifdef PPL_ABI_BREAKING_EXTRA_DEBUG
@@ -114,7 +115,10 @@ private:
                 >= sizeof_to_bits(sizeof(dimension_type)),
                 "height_t is too small to store depths.");
 
-  class tree_iterator;
+  template <bool Const>
+  class basic_tree_iterator;
+  using tree_iterator = basic_tree_iterator<false>;
+  using const_tree_iterator = basic_tree_iterator<true>;
 
   // Allows focused tests of the private tree-iterator contract.
   friend struct CO_Tree_Test_Access;
@@ -1181,7 +1185,7 @@ private:
     \param itr
     A tree_iterator pointing to the root of the desired subtree.
   */
-  static void dump_subtree(tree_iterator itr);
+  static void dump_subtree(const_tree_iterator itr);
 
   //! Increases the tree's reserved size.
   /*!
@@ -1333,7 +1337,7 @@ private:
     This method takes \f$O(k)\f$ time, where k is the number of elements in
     the subtree.
   */
-  static dimension_type count_used_in_subtree(tree_iterator itr);
+  static dimension_type count_used_in_subtree(const_tree_iterator itr);
 
   //! Relocates the coefficient at \p from into the storage at \p to.
   /*!
@@ -1432,21 +1436,24 @@ private:
   dimension_type size_;
 };
 
-class CO_Tree::tree_iterator {
+template <bool Const>
+class CO_Tree::basic_tree_iterator {
 
 public:
+  using tree_type = std::conditional_t<Const, const CO_Tree, CO_Tree>;
+
 
   /*!
-    \brief Constructs a tree_iterator pointing at the root node of the
+    \brief Constructs a basic_tree_iterator pointing at the root node of the
            specified tree
 
     \param source_tree
     The tree to which the new %iterator will point to.
     It must not be empty.
   */
-  explicit tree_iterator(CO_Tree& source_tree);
+  explicit basic_tree_iterator(tree_type& source_tree);
 
-  //! Constructs a tree_iterator pointing at the specified node of the tree.
+  //! Constructs a basic_tree_iterator pointing at the specified node of the tree.
   /*!
     \param source_tree
     The tree to which the new %iterator will point to.
@@ -1456,50 +1463,55 @@ public:
     The index of the element in \p source_tree to which the new %iterator will point
     to.
   */
-  tree_iterator(CO_Tree& source_tree, dimension_type node_index);
+  basic_tree_iterator(tree_type& source_tree, dimension_type node_index);
+
+  //! Converts a writable position into a read-only position.
+  template <bool Other>
+    requires (Const && !Other)
+  explicit basic_tree_iterator(const basic_tree_iterator<Other>& itr);
 
   //! Copy constructor.
-  tree_iterator(const tree_iterator& itr);
+  basic_tree_iterator(const basic_tree_iterator& itr);
 
-  //! Constructs a tree_iterator from an iterator.
+  //! Constructs a basic_tree_iterator from an iterator.
   /*!
     \param itr
-    The iterator that will be converted into a tree_iterator.
+    The iterator that will be converted into a basic_tree_iterator.
     It must not be end().
 
     \param source_tree
     The tree to which the new %iterator will point to.
     It must not be empty.
   */
-  tree_iterator(const iterator& itr, CO_Tree& source_tree);
+  basic_tree_iterator(const iterator& itr, tree_type& source_tree);
 
   //! The assignment operator.
   /*!
     \param itr
     The %iterator that will be assigned into *this.
   */
-  tree_iterator& operator=(const tree_iterator& itr) &;
+  basic_tree_iterator& operator=(const basic_tree_iterator& itr) &;
 
   //! The assignment operator from an iterator.
   /*!
     \param itr
     The iterator that will be assigned into *this.
   */
-  tree_iterator& operator=(const iterator& itr) &;
+  basic_tree_iterator& operator=(const iterator& itr) &;
 
   //! Compares *this with \p itr.
   /*!
     \param itr
     The %iterator that will compared with *this.
   */
-  bool operator==(const tree_iterator& itr) const;
+  bool operator==(const basic_tree_iterator& itr) const;
 
   //! Compares *this with \p itr.
   /*!
     \param itr
     The %iterator that will compared with *this.
   */
-  bool operator!=(const tree_iterator& itr) const;
+  bool operator!=(const basic_tree_iterator& itr) const;
 
   //! Makes the %iterator point to the root of \p tree.
   /*!
@@ -1576,7 +1588,7 @@ public:
   bool is_leaf() const;
 
   //! Returns the key and value of the current node.
-  data_type& operator*();
+  data_type& operator*() requires (!Const);
 
   //! Returns the key and value of the current node.
   Coefficient_traits::const_reference operator*() const;
@@ -1585,7 +1597,7 @@ public:
   /*!
     \returns a reference to the index of the element pointed to by \c *this.
   */
-  dimension_type& index();
+  dimension_type& index() requires (!Const);
 
   //! Returns the index of the element pointed to by \c *this.
   /*!
@@ -1601,7 +1613,7 @@ public:
   dimension_type key() const;
 
   //! The tree containing the element pointed to by this %iterator.
-  CO_Tree& tree;
+  tree_type& tree;
 
   /*!
     \brief Returns the index of the current node in the DFS layout of the
@@ -1627,6 +1639,9 @@ public:
   height_t depth() const;
 
 private:
+  template <bool>
+  friend class basic_tree_iterator;
+
   //! Checks the internal invariant.
   bool OK() const;
 
@@ -1642,6 +1657,11 @@ private:
   */
   dimension_type offset;
 };
+
+extern template bool CO_Tree::basic_tree_iterator<false>::OK() const;
+extern template bool CO_Tree::basic_tree_iterator<true>::OK() const;
+extern template void CO_Tree::basic_tree_iterator<false>::go_down_searching_key(dimension_type key);
+extern template void CO_Tree::basic_tree_iterator<true>::go_down_searching_key(dimension_type key);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Swaps \p x with \p y.
