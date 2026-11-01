@@ -687,4 +687,235 @@ begin
 end
 EOF
 
+# Runtime capacity tests use only small workspaces.  The upper arithmetic
+# boundary is tested with a header rejected before any workspace allocation.
+runtime_checks=0
+runtime_bound_checks=0
+if ! grep 'does not support long options' "$workdir/help" >/dev/null; then
+  if ! grep -F -e '--polka-max-rows=N' "$workdir/help" >/dev/null; then
+    echo 'Standalone Polka help omits the runtime workspace option.' >&2
+    exit 1
+  fi
+  cp "$workdir/expected" "$workdir/cube expected"
+  cp "$workdir/actual" "$workdir/cube solution"
+  mkfifo "$workdir/runtime unread input" "$workdir/runtime guard ready"
+  runtime_stdin=/dev/null
+
+  # The named-input FIFO has no writer.  Invalid options must return before
+  # opening it, rather than merely fail after reading a normal input file.
+  # A separate nonproducing writer is used for the stdin test below.
+  runtime_run () {
+    runtime_checks=$((runtime_checks + 1))
+    rm -f "$workdir/runtime wall timeout"
+    (
+      sleep 10 &
+      sleeper=$!
+      trap 'kill "$sleeper" 2>/dev/null || :; wait "$sleeper" 2>/dev/null || :; exit 0' 1 2 3 15
+      printf 'ready\n' >"$workdir/runtime guard ready"
+      wait "$sleeper"
+      IFS= read -r watched_pid <"$workdir/runtime conversion pid"
+      if kill -0 "$watched_pid" 2>/dev/null; then
+        : >"$workdir/runtime wall timeout"
+        kill -KILL "$watched_pid" 2>/dev/null || :
+      fi
+    ) &
+    guard_pid=$!
+    IFS= read -r ready <"$workdir/runtime guard ready"
+    "$@" <"$runtime_stdin" >"$workdir/actual" 2>"$workdir/diagnostics" &
+    conversion_pid=$!
+    printf '%s\n' "$conversion_pid" >"$workdir/runtime conversion pid"
+    if wait "$conversion_pid"; then status=0; else status=$?; fi
+    conversion_pid=
+    kill -TERM "$guard_pid" 2>/dev/null || :
+    wait "$guard_pid" 2>/dev/null || :
+    guard_pid=
+    if test -e "$workdir/runtime wall timeout"; then
+      echo 'Runtime workspace regression reached its wall-time guard.' >&2
+      exit 1
+    fi
+  }
+
+  runtime_geometry () {
+    runtime_name=$1
+    runtime_expected=$2
+    shift 2
+    runtime_run "$@"
+    if test "$status" -ne 0 || test -s "$workdir/diagnostics"; then
+      echo "$runtime_name: expected a successful runtime workspace conversion." >&2
+      cat "$workdir/diagnostics" >&2
+      exit 1
+    fi
+    canonicalize "$runtime_expected" "$workdir/runtime expected canonical"
+    canonicalize "$workdir/actual" "$workdir/runtime actual canonical"
+    if ! cmp "$workdir/runtime expected canonical" "$workdir/runtime actual canonical"; then
+      echo "$runtime_name: incorrect runtime workspace conversion." >&2
+      exit 1
+    fi
+  }
+
+  runtime_reject () {
+    runtime_name=$1
+    runtime_diagnostic=$2
+    runtime_program=$3
+    shift 3
+    rm -f "$workdir/runtime absent output"
+    runtime_run "$runtime_program" -o "$workdir/runtime absent output" "$@"
+    if test "$status" -ne 1 || test -s "$workdir/actual" \
+        || test -e "$workdir/runtime absent output" \
+        || ! grep -F "$runtime_diagnostic" "$workdir/diagnostics" >/dev/null; then
+      echo "$runtime_name: expected a clean runtime workspace rejection, got exit $status." >&2
+      cat "$workdir/diagnostics" >&2
+      exit 1
+    fi
+  }
+
+  runtime_geometry explicit-default "$workdir/cube expected" \
+    "$PPL_LCDD_POLKA" --polka-max-rows=25000 "$workdir/cube"
+  cmp "$workdir/cube solution" "$workdir/actual"
+  runtime_geometry small-capacity "$workdir/cube expected" \
+    "$PPL_LCDD_POLKA" --polka-max-rows=9 "$workdir/cube"
+  runtime_geometry compiled-default-override "$workdir/cube expected" \
+    "$PPL_LCDD_POLKA_LIMITS" --polka-max-rows=9 "$workdir/cube"
+  runtime_geometry leading-zero-decimal "$workdir/cube expected" \
+    "$PPL_LCDD_POLKA" --polka-max-rows=09 "$workdir/cube"
+  runtime_geometry separate-argument "$workdir/cube expected" \
+    "$PPL_LCDD_POLKA" --polka-max-rows 9 "$workdir/cube"
+  runtime_geometry last-valid-option-wins "$workdir/cube expected" \
+    "$PPL_LCDD_POLKA" --polka-max-rows=7 --polka-max-rows=9 "$workdir/cube"
+
+  # Eight final vertices still require a temporary table larger than eight.
+  for capacity in 7 8; do
+    runtime_reject real-core-exhaustion 'Polka: Chernikova: out of table space' \
+      "$PPL_LCDD_POLKA" --polka-max-rows="$capacity" -t "$workdir/cube"
+    cmp "$workdir/expected diagnostic" "$workdir/diagnostics"
+  done
+  runtime_reject last-small-option-wins 'Polka: Chernikova: out of table space' \
+    "$PPL_LCDD_POLKA" --polka-max-rows=9 --polka-max-rows=7 -t "$workdir/cube"
+  cmp "$workdir/expected diagnostic" "$workdir/diagnostics"
+
+  cat >"$workdir/tiny input" <<'EOF'
+H-representation
+begin
+0 2 integer
+end
+EOF
+  cat >"$workdir/tiny expected" <<'EOF'
+V-representation
+linearity 1 1
+begin
+2 2 rational
+0 1
+1 0
+end
+EOF
+  runtime_geometry small-admitted-dimension "$workdir/tiny expected" \
+    "$PPL_LCDD_POLKA" --polka-max-rows=3 "$workdir/tiny input"
+
+  for capacity in '' 0 00 -1 +1 ' 9' '9 ' 9.0 0x9 9junk 1e2 \
+      999999999999999999999999999999999999999999999999999999999999; do
+    runtime_reject invalid-capacity 'invalid or excessive Polka workspace capacity' \
+      "$PPL_LCDD_POLKA" --polka-max-rows="$capacity" "$workdir/runtime unread input"
+  done
+  runtime_reject invalid-option-cannot-be-overridden 'invalid or excessive Polka workspace capacity' \
+    "$PPL_LCDD_POLKA" --polka-max-rows=0 --polka-max-rows=9 "$workdir/runtime unread input"
+
+  # These boundaries need 32-bit int and the usual 16-bit saturation word.
+  # getconf is optional: absence skips only platform-specific arithmetic.
+  if test "$(getconf INT_MAX 2>/dev/null || :)" = 2147483647 \
+      && test "$(getconf CHAR_BIT 2>/dev/null || :)" = 8 \
+      && test "$(getconf USHRT_MAX 2>/dev/null || :)" = 65535; then
+    for capacity in 185361 400000 2147483648 4294967295 4294967296; do
+      runtime_reject unsafe-capacity 'invalid or excessive Polka workspace capacity' \
+        "$PPL_LCDD_POLKA" --polka-max-rows="$capacity" "$workdir/runtime unread input"
+      runtime_bound_checks=$((runtime_bound_checks + 1))
+    done
+    runtime_reject unsafe-option-cannot-be-overridden 'invalid or excessive Polka workspace capacity' \
+      "$PPL_LCDD_POLKA" --polka-max-rows=185361 --polka-max-rows=9 "$workdir/runtime unread input"
+    cat >"$workdir/boundary header" <<'EOF'
+H-representation
+begin
+1 20000 integer
+end
+EOF
+    runtime_reject safe-capacity-before-allocation 'matrix dimensions' \
+      "$PPL_LCDD_POLKA" --polka-max-rows=185360 "$workdir/boundary header"
+    runtime_bound_checks=$((runtime_bound_checks + 2))
+  fi
+
+  # Isolate row admission from dimension admission with a zero-dimensional
+  # system: one column fits capacity two, while three input rows do not.
+  cat >"$workdir/too many rows" <<'EOF'
+H-representation
+begin
+3 1 integer
+0
+0
+0
+end
+EOF
+  runtime_reject input-row-admission 'matrix dimensions' \
+    "$PPL_LCDD_POLKA" --polka-max-rows=2 "$workdir/too many rows"
+  cat >"$workdir/too many dimensions" <<'EOF'
+H-representation
+begin
+0 3 integer
+end
+EOF
+  runtime_reject input-dimension-admission 'matrix dimensions' \
+    "$PPL_LCDD_POLKA" --polka-max-rows=2 "$workdir/too many dimensions"
+
+  # Invalid capacity must neither create a new output nor change an old one.
+  printf '%s\n' 'preserve invalid-capacity output' >"$workdir/runtime seeded output"
+  cp "$workdir/runtime seeded output" "$workdir/runtime saved output"
+  runtime_run "$PPL_LCDD_POLKA" -o "$workdir/runtime seeded output" \
+    --polka-max-rows=0 "$workdir/runtime unread input"
+  if test "$status" -ne 1 || test -s "$workdir/actual" \
+      || ! grep -F 'invalid or excessive Polka workspace capacity' "$workdir/diagnostics" >/dev/null \
+      || ! cmp "$workdir/runtime saved output" "$workdir/runtime seeded output"; then
+    echo 'Invalid runtime capacity changed an existing output or was not rejected.' >&2
+    exit 1
+  fi
+
+  # An open, nonproducing stdin detects a premature read.  Redirecting from
+  # a writerless FIFO alone would block the shell before the program starts.
+  mkfifo "$workdir/runtime stdin"
+  (exec sleep 30) >"$workdir/runtime stdin" &
+  feed_pid=$!
+  runtime_stdin="$workdir/runtime stdin"
+  runtime_reject invalid-before-stdin 'invalid or excessive Polka workspace capacity' \
+    "$PPL_LCDD_POLKA" --polka-max-rows=0
+  # Keep stdin open and nonproducing for the missing-argument check too:
+  # silently ignoring that option must not pass by failing at ordinary EOF.
+  rm -f "$workdir/runtime absent output"
+  runtime_run "$PPL_LCDD_POLKA" -o "$workdir/runtime absent output" --polka-max-rows
+  if test "$status" -ne 1 \
+      || ! grep -F 'polka-max-rows' "$workdir/diagnostics" >/dev/null \
+      || test -e "$workdir/runtime absent output"; then
+    echo 'Missing runtime capacity argument was not cleanly rejected.' >&2
+    exit 1
+  fi
+  kill -KILL "$feed_pid" 2>/dev/null || :
+  wait "$feed_pid" 2>/dev/null || :
+  feed_pid=
+  runtime_stdin=/dev/null
+
+  if test -n "${PPL_LCDD:-}"; then
+    runtime_run "$PPL_LCDD" -h
+    if test "$status" -ne 0 \
+        || grep -F -e '--polka-max-rows' "$workdir/actual" >/dev/null; then
+      echo 'Ordinary PPL help advertises the Polka-only capacity option.' >&2
+      exit 1
+    fi
+    # Stdin/stdout routing also works for the thread-safe PPL driver.
+    runtime_stdin="$workdir/cube"
+    runtime_run "$PPL_LCDD" --polka-max-rows=9
+    runtime_stdin=/dev/null
+    if test "$status" -ne 1; then
+      echo 'Ordinary PPL accepted the Polka-only capacity option.' >&2
+      exit 1
+    fi
+  fi
+fi
+
 echo "Standalone Polka: 17 conversions, 15 input rejections, 4 unsupported options, 2 timing checks, $cpu_checks CPU expiration checks with finite positive controls and 1 genuine core capacity failure passed."
+echo "Runtime Polka workspace: $runtime_checks invocations, including $runtime_bound_checks platform-specific arithmetic checks, passed."
