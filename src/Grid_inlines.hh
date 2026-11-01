@@ -339,10 +339,44 @@ Grid::add_constraint(const Constraint& c) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001278 */
 inline void
 Grid::add_recycled_constraints(Constraint_System& cs) {
-  // TODO: really recycle the constraints.
-  add_constraints(cs);
+  if (space_dim < cs.space_dimension()) {
+    throw_dimension_incompatible("add_recycled_constraints(cs)", "cs", cs);
+  }
+  if (marked_empty()) {
+    return;
+  }
+
+  for (Constraint_System::const_iterator i = cs.begin(),
+         cs_end = cs.end(); i != cs_end; ++i) {
+    if (i->is_equality() && space_dim > 0) {
+      if (!congruences_are_up_to_date()) {
+        update_congruences();
+      }
+      // The donor is writable even though its public iterator is const.
+      Constraint& c = const_cast<Constraint&>(*i);
+      const dimension_type c_space_dim = c.space_dimension();
+      Congruence cg(c.expr, Coefficient_zero(), Recycle_Input());
+      // Remove the hidden epsilon coordinate of an NNC equality before
+      // insertion extends the row to the grid's ambient dimension.
+      cg.set_space_dimension(c_space_dim);
+      con_sys.insert(cg, Recycle_Input());
+      clear_congruences_minimized();
+      set_congruences_up_to_date();
+      clear_generators_up_to_date();
+      PPL_ASSERT(OK());
+    }
+    else {
+      // Preserve the copying operation's handling of constant conditions
+      // and its rejection of nontrivial inequalities in row order.
+      add_constraint_no_check(*i);
+      if (marked_empty()) {
+        return;
+      }
+    }
+  }
 }
 
 /*! @satisfies PPL-SPEC-001265 */

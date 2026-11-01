@@ -126,7 +126,9 @@ text_interfaces() {
   const char* const digits = "1234567890123456789012345678901234567890";
   std::istringstream large(digits);
   mpz_class unbounded;
-  if (PPL::input(unbounded, large, PPL::ROUND_NOT_NEEDED) != PPL::V_EQ ||
+  if (PPL::input(unbounded, large,
+                 PPL::ROUND_NOT_NEEDED | PPL::ROUND_STRICT_RELATION) !=
+        PPL::V_EQ ||
       unbounded != mpz_class(digits)) {
     return false;
   }

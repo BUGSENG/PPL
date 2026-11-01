@@ -50,12 +50,12 @@ dist-hook:
 	&& $(SED) -e "s/^enableval=thorough$$/enableval=quick/g" \
 	          -e "s/^default_interfaces=\$${available_interfaces}$$/default_interfaces=\$${non_prolog_interfaces}/g" \
 		<$(distdir)/configure.ac >$(distdir)/configure.ac.new \
-	&& touch $(distdir)/configure.ac.new -r $(distdir)/configure.ac \
+	&& touch -r $(distdir)/configure.ac $(distdir)/configure.ac.new \
 	&& mv -f $(distdir)/configure.ac.new $(distdir)/configure.ac
 	$(SED) -e "s/^enableval=thorough$$/enableval=quick/g" \
 	          -e "s/^default_interfaces=\$${available_interfaces}$$/default_interfaces=\$${non_prolog_interfaces}/g" \
 		<$(distdir)/configure >$(distdir)/configure.new \
-	&& touch $(distdir)/configure.new -r $(distdir)/configure \
+	&& touch -r $(distdir)/configure $(distdir)/configure.new \
 	&& mv -f $(distdir)/configure.new $(distdir)/configure \
 	&& chmod +x $(distdir)/configure
 
@@ -90,7 +90,7 @@ DISTCLEANFILES = \
 ppl-config.h
 
 distcleancheck_listfiles = \
-  find -type f -exec sh -c 'test -f $(srcdir)/{} || echo {}' ';'
+  find . -type f -exec sh -c 'test -f "$(srcdir)/$$1" || printf "%s\n" "$$1"' sh {} ';'
 
 # The recursive make keeps the caller's parallelism through the jobserver.
 .PHONY: coverage coverage-report coverage-clean

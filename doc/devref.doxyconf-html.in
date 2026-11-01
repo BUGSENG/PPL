@@ -103,6 +103,7 @@ INPUT                  = doxygen-source/doc/definitions.dox \
                          doxygen-source/src/ \
                          doxygen-source/doc/agpl.dox \
                          doxygen-source/doc/fdl.dox
+INPUT                 += doxygen-build/doc/requirements.dox
 INPUT_ENCODING         = UTF-8
 FILE_PATTERNS          = *_types.hh \
                          *_idefs.hh \

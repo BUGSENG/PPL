@@ -65,8 +65,7 @@ powerset_widening_covers_expanding_horizontal_components() {
   PSet old_P = P;
   typedef void (TBox::*Widening_Member)(const TBox&, unsigned*);
   Widening_Member wm = &TBox::CC76_widening_assign;
-  // FIXME: provide a widening certificate for CC76.
-  P.BHZ03_widening_assign<H79_Certificate>(Q, widen_fun_ref(wm));
+  P.BHZ03_widening_assign<CC76_Certificate>(Q, widen_fun_ref(wm));
 
   nout << "P.BHZ03(Q, CC76)" << " = " << P << endl;
 

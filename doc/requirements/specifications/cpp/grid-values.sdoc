@@ -515,7 +515,10 @@ Check copied and recycled equality systems against independent affine
 solutions, inconsistent equalities and free coordinates. Check rejection of
 positive-dimensional strict/nonstrict inequalities. Enumerate constant
 zero-dimensional truth/falsity conditions, and inject constructor failures
-while respecting recycled-source destruction-only use.
+while respecting recycled-source destruction-only use. Check coefficient
+storage transfer for an equality in the destination representation, and
+conversion of NNC equality rows without retaining the hidden epsilon
+coordinate as a grid dimension.
 <<<
 SOURCE: >>>
 ``src/Grid_public.cc``; ``src/Grid_inlines.hh``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluesfailure1.cc``.

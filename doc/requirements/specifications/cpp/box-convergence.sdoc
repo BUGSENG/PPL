@@ -415,3 +415,108 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001647
+TITLE: Threshold-aware CC76 box convergence certificates
+STATUS: DRAFT
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``CC76_Certificate`` shall record a finite remaining level for a nonempty
+``Box<ITV>`` whose boundary type represents the ordered default stopping points
+:math:`T=\{-2,-1,0,1,2\}`. An unbounded endpoint shall contribute zero. A closed endpoint at a finite
+carrier extent shall also contribute zero; an open endpoint there shall
+contribute one. Any other finite lower endpoint at :math:`b` shall contribute
+:math:`2+2\#\{t\in T:t<b\}+o`, where :math:`o` is one for an open endpoint
+and zero for a closed endpoint. A finite upper endpoint shall instead count
+stopping points strictly greater than its value. The certificate level shall
+be the sum over both endpoints of every coordinate.
+
+Default construction shall describe the zero-dimensional universe. Copying
+and assignment shall preserve the stored level. Comparison shall return 1,
+0 or -1 according as the receiver's level is greater than, equal to or less
+than the argument's level. ``Compare`` shall order larger levels first.
+Comparison with a box shall compute its certificate and use the same ordering.
+Equal levels shall not imply equal sets. Inclusion alone shall not promise a
+nonincreasing level: an endpoint moving inside a threshold cell may also open.
+
+For a fixed dimension and interval policy, consider a nonempty previous box
+and a containing candidate, widened by the tokenless default CC76 overload
+of [LINK: PPL-SPEC-001035]. Each endpoint level shall be nonincreasing over
+that widened step, and every strict set increase shall strictly decrease
+the sum. The sum shall be between zero and 26 times the dimension, proving
+finite stabilization for this base widening and supplying the finite
+certificate required by [LINK: PPL-SPEC-001428]. This compatibility shall not
+extend to arbitrary iterator-supplied stopping points, delayed widening or
+limited extrapolation without a separate argument.
+
+Empty box construction shall throw ``std::invalid_argument``. Unrepresentable
+stopping points shall retain the boundary conversion's exception, or throw
+``std::invalid_argument`` if the converted values are not strictly ordered.
+A dimension for which 26 times the dimension would overflow ``dimension_type``
+shall throw ``std::length_error``. The box lifetime, initialization and
+numerical prerequisites of [LINK: PPL-SPEC-000951] shall apply. Queries may
+normalize lazy caches without changing the represented set.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   CC76_Certificate();
+   template <typename ITV> explicit CC76_Certificate(const Box<ITV>&);
+   CC76_Certificate(const CC76_Certificate&);
+   CC76_Certificate& operator=(const CC76_Certificate&);
+   int compare(const CC76_Certificate&) const;
+   template <typename ITV> int compare(const Box<ITV>&) const;
+   struct Compare {
+     bool operator()(const CC76_Certificate&, const CC76_Certificate&) const;
+   };
+<<<
+RATIONALE: >>>
+If a finite endpoint moves outward, CC76 moves it to a stopping point beyond
+its previous value or extends it to the carrier extent. The threshold count
+or the finite-endpoint contribution then drops by
+at least one, dominating any one-bit openness increase. If the endpoint value
+does not move, containment permits only unchanged membership or closing an
+open endpoint. Summing these finite descending ranks supplies a certificate;
+affine dimension and facet count alone miss movement through stopping points.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check defaults, copies, assignment and ordering. Distinguish threshold progress
+from unchanged H79 facets. Enumerate nested rational endpoint cases with
+strict and closed boundaries on both sides, including within-cell growth,
+exact hits and becoming unbounded. Include a bounded carrier without a special
+infinity representation and check extension to both carrier limits. Check a
+disjunctive ascending history that
+stabilizes under certified BHZ03 while ordinary joins keep growing, and reject
+empty construction. Inspect the finite-rank argument independently of these
+sample histories.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ06STTT | Section 2.1, finite convergence certificates; Section 7,
+Definition 16 and Theorem 3, certificate-based powerset widening.
+BagnaraHZ06STTTerratum | Corrected figures for the preceding article.
+<<<
+SOURCE: >>>
+``src/CC76_Certificate_types.hh``; ``src/CC76_Certificate_defs.hh``;
+``src/CC76_Certificate_inlines.hh``; ``tests/cc76certificatespec1.cc``;
+``tests/Box/bhz03widening1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000024
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

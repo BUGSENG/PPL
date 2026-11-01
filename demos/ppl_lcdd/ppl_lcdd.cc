@@ -66,6 +66,7 @@ typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 #include <cstdio>
 #include <cstring>
 #include <cassert>
+#include <climits>
 
 extern "C" {
 #define bool polka_bool
@@ -90,12 +91,14 @@ struct Polka_Matrix_Deleter {
 typedef std::unique_ptr<poly_t, Polka_Polyhedron_Deleter> POLYHEDRON_TYPE;
 typedef std::unique_ptr<matrix_t, Polka_Matrix_Deleter> Polka_Matrix;
 
-// Keep the historical workspace bound; the regression executable uses a
-// smaller table to exercise the real Chernikova exhaustion path.
+// Keep the historical default; the regression executable uses a smaller
+// default to exercise the real Chernikova exhaustion path.
 #ifndef PPL_POLKA_MAX_ROWS
 #define PPL_POLKA_MAX_ROWS 25000
 #endif
-const unsigned polka_conversion_capacity = PPL_POLKA_MAX_ROWS;
+static_assert(PPL_POLKA_MAX_ROWS > 0 && PPL_POLKA_MAX_ROWS <= INT_MAX,
+              "invalid default Polka workspace capacity");
+unsigned polka_conversion_capacity = PPL_POLKA_MAX_ROWS;
 
 class Polka_Library {
   bool active = false;
@@ -150,6 +153,7 @@ typedef std::unique_ptr<Matrix, PolyLib_Matrix_Deleter> PolyLib_Matrix;
 #include <vector>
 #include <set>
 #include <limits>
+#include <cstddef>
 #include <climits>
 #include <cmath>
 #include <cassert>
@@ -218,6 +222,10 @@ typedef std::unique_ptr<Matrix, PolyLib_Matrix_Deleter> PolyLib_Matrix;
 
 namespace {
 
+#if defined(USE_POLKA) && defined(PPL_HAVE_GETOPT_H)
+const int polka_max_rows_option = 256;
+#endif
+
 #ifdef PPL_HAVE_GETOPT_H
 struct option long_options[] = {
   {"max-cpu",        required_argument, nullptr, 'C'},
@@ -226,6 +234,9 @@ struct option long_options[] = {
   {"output",         required_argument, nullptr, 'o'},
   {"timings",        no_argument,       nullptr, 't'},
   {"verbose",        no_argument,       nullptr, 'v'},
+#if defined(USE_POLKA)
+  {"polka-max-rows", required_argument, nullptr, polka_max_rows_option},
+#endif
 #if defined(USE_PPL)
   {"version",        no_argument,       nullptr, 'V'},
 #if !MULTI_THREADED
@@ -262,6 +273,9 @@ usage(const char* const program) {
 #endif // MULTI_THREADED
     "  -t, --timings           prints timings to stderr\n"
     "  -v, --verbose           produces lots of output\n"
+#if defined(USE_POLKA) && defined(PPL_HAVE_GETOPT_H)
+    "      --polka-max-rows=N   fixes Polka workspace capacity (default: %u rows)\n"
+#endif
 #if defined(USE_PPL)
     "  -V, --version           prints version information to stdout\n"
 #if !MULTI_THREADED
@@ -275,7 +289,11 @@ usage(const char* const program) {
     "\n"
     "Report bugs to <ppl-devel@cs.unipr.it>.\n";
 
-  fprintf(stdout, usage_string, program);
+  fprintf(stdout, usage_string, program
+#if defined(USE_POLKA) && defined(PPL_HAVE_GETOPT_H)
+          , static_cast<unsigned>(PPL_POLKA_MAX_ROWS)
+#endif
+          );
 }
 
 #if defined(USE_PPL)
@@ -311,6 +329,45 @@ fatal(const char* format, ...) {
   va_end(ap);
   exit(1);
 }
+
+#if defined(USE_POLKA)
+bool
+polka_capacity_is_safe(const unsigned capacity) {
+  if (capacity == 0 || capacity > static_cast<unsigned>(INT_MAX)) {
+    return false;
+  }
+  // Match bitindex_size without rounding up by an overflowing addition.
+  const std::size_t words = capacity/bitstring_size
+    + (capacity%bitstring_size != 0);
+  const std::size_t max_bytes = std::numeric_limits<std::size_t>::max();
+  // satmat_alloc multiplies its dimensions as signed int before allocating.
+  // Check both that product and the byte counts, including row pointers and
+  // the dimension scratch array (its length is bounded by capacity below).
+  return capacity <= static_cast<unsigned>(INT_MAX)/words
+    && capacity <= max_bytes/sizeof(bitstring_t)/words
+    && capacity <= max_bytes/sizeof(bitstring_t*)
+    && capacity <= max_bytes/sizeof(pkint_t*)
+    && capacity <= max_bytes/sizeof(int);
+}
+
+#ifdef PPL_HAVE_GETOPT_H
+unsigned
+parse_polka_max_rows(const char* argument) {
+  if (*argument == '\0'
+      || strspn(argument, "0123456789") != strlen(argument)) {
+    fatal("invalid or excessive Polka workspace capacity `%s'", argument);
+  }
+  errno = 0;
+  char* end;
+  const unsigned long value = strtoul(argument, &end, 10);
+  if (errno == ERANGE || *end != '\0' || value > UINT_MAX
+      || !polka_capacity_is_safe(static_cast<unsigned>(value))) {
+    fatal("invalid or excessive Polka workspace capacity `%s'", argument);
+  }
+  return static_cast<unsigned>(value);
+}
+#endif
+#endif // defined(USE_POLKA)
 
 // Note: for uniformity, use a vector even when single-threaded.
 std::vector<const char*> input_file_names;
@@ -540,6 +597,12 @@ process_options(const int argc, char* const argv[]) {
     case 'h':
       usage(argv[0]);
       exit(0);
+
+#if defined(USE_POLKA) && defined(PPL_HAVE_GETOPT_H)
+    case polka_max_rows_option:
+      polka_conversion_capacity = parse_polka_max_rows(optarg);
+      break;
+#endif
 
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 
@@ -1754,6 +1817,9 @@ main(int argc, char* argv[]) try {
 #if defined(USE_POLKA)
   if (polka_integer != 3 || sizeof(polka_bool) != sizeof(int)) {
     fatal("requires the standalone GMP Polka library and compatible C enum ABI");
+  }
+  if (!polka_capacity_is_safe(polka_conversion_capacity)) {
+    fatal("invalid or excessive default Polka workspace capacity");
   }
 #endif
 

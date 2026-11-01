@@ -1550,7 +1550,7 @@ typedef struct ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag const*
 /*@{*/
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
-  Builds a new `iterator' and writes a handle to it
+  Builds a new <CODE>iterator</CODE> and writes a handle to it
   at address \p pit.
 */
 int
@@ -1566,7 +1566,7 @@ ppl_new_Pointset_Powerset_C_Polyhedron_iterator_from_iterator
  ppl_const_Pointset_Powerset_C_Polyhedron_iterator_t y);
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
-  Builds a new `const iterator' and writes a handle to it
+  Builds a new <CODE>const iterator</CODE> and writes a handle to it
   at address \p pit.
 */
 int

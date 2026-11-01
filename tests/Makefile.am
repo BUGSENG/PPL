@@ -633,6 +633,10 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 
+clean-local:
+	rm -f *-installed$(EXEEXT)
+	rm -rf *-installed$(EXEEXT).dSYM
+
 TESTS += constraintcrop1
 check_PROGRAMS += constraintcrop1
 constraintcrop1_SOURCES = constraintcrop1.cc
@@ -799,6 +803,11 @@ TESTS += certificatelifecycles1
 check_PROGRAMS += certificatelifecycles1
 certificatelifecycles1_SOURCES = certificatelifecycles1.cc
 certificatelifecycles1_LDADD = $(float1_LDADD)
+
+TESTS += cc76certificatespec1
+check_PROGRAMS += cc76certificatespec1
+cc76certificatespec1_SOURCES = cc76certificatespec1.cc
+cc76certificatespec1_LDADD = $(float1_LDADD)
 
 TESTS += matrixpublicqueries1
 check_PROGRAMS += matrixpublicqueries1

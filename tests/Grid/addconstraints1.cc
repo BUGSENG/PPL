@@ -404,7 +404,9 @@ equality_insertions_preserve_scaled_rational_intersections() {
               generators.insert(grid_line(Variable(i)));
             }
             std::ostringstream after;
-            input.ascii_dump(after);
+            if (form != 2) {
+              input.ascii_dump(after);
+            }
             if (!value.OK() || value != Grid(generators)
                 || value.space_dimension() != n
                 || (form != 2 && before.str() != after.str())) {
@@ -452,6 +454,50 @@ zero_dimensional_equalities_and_supported_inequalities_keep_their_meaning() {
   return other.is_empty() && other.OK();
 }
 
+/*! @verifies PPL-SPEC-001278 */
+bool
+recycled_systems_preserve_constant_and_inequality_handling() {
+  const Variable x(0), y(1);
+  for (auto representation : {DENSE, SPARSE}) {
+    for (dimension_type dimension : {0, 2}) {
+      for (bool empty : {false, true}) {
+        for (bool truth : {false, true}) {
+          for (bool equality : {false, true}) {
+            Constraint_System donor(representation);
+            donor.set_space_dimension(dimension);
+            const Linear_Expression constant(truth ? 0 : -1);
+            donor.insert(equality ? constant == 0 : constant >= 0);
+            Grid value(dimension, empty ? EMPTY : UNIVERSE);
+            value.add_recycled_constraints(donor);
+            if (!value.OK() || value.space_dimension() != dimension
+                || value.is_empty() != (empty || !truth)) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+    for (bool strict : {false, true}) {
+      Constraint_System donor(representation);
+      donor.insert(x == 0);
+      donor.insert(strict ? y > 0 : y >= 0);
+      Grid value(2);
+      bool rejected = false;
+      try {
+        value.add_recycled_constraints(donor);
+      } catch (const std::invalid_argument&) {
+        rejected = true;
+      }
+      // A consumed donor and a receiver after an exception are destroyed
+      // without querying their state.
+      if (!rejected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -469,4 +515,5 @@ BEGIN_MAIN
   DO_TEST(reject_inequality_with_matching_grid_dimension);
   DO_TEST(equality_insertions_preserve_scaled_rational_intersections);
   DO_TEST(zero_dimensional_equalities_and_supported_inequalities_keep_their_meaning);
+  DO_TEST(recycled_systems_preserve_constant_and_inequality_handling);
 END_MAIN

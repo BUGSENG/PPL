@@ -30,9 +30,6 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
-// TODO: In the Grid constructors adapt and use the given system if it
-//       is modifiable, instead of using a copy.
-
 /*! @satisfies PPL-SPEC-001243 */
 PPL::Grid::Grid(const Grid& y, Complexity_Class)
   : con_sys(),
@@ -135,11 +132,16 @@ PPL::Grid::Grid(Constraint_System& cs, Recycle_Input)
     return;
   }
 
-  Congruence_System cgs(space_dim);
+  Congruence_System cgs(space_dim, cs.representation());
   for (Constraint_System::const_iterator i = cs.begin(),
          cs_end = cs.end(); i != cs_end; ++i) {
     if (i->is_equality()) {
-      cgs.insert(*i);
+      // The donor is writable even though its public iterator is const.
+      Constraint& c = const_cast<Constraint&>(*i);
+      Congruence cg(c.expr, Coefficient_zero(), Recycle_Input());
+      // An NNC equality has a hidden, zero epsilon coefficient.
+      cg.set_space_dimension(space_dim);
+      cgs.insert(cg, Recycle_Input());
     }
     else {
       throw_invalid_constraint("Grid(cs)", "cs");

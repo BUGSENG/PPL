@@ -208,10 +208,6 @@ let e3 =
 ;;
 print_linear_expression e3; print_string_if_noisy "\n" ;;
 
-(* Probably the most convenient thing for the user will be to use the
-   the Camlp4 preprocessor: see
-   http://caml.inria.fr/pub/docs/manual-ocaml/manual003.html#htoc10 *)
-
 (* Common constraint and generator fixtures. *)
 
 let constraint1 = (e2 >=/ e2);;

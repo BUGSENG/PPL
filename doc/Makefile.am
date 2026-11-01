@@ -803,10 +803,10 @@ install-html:
 	  test -f $$ball || test -f $(srcdir)/$$ball \
 	    || $(CONTINUE_IF_NO_DOC) || $(MAKE) $$ball; \
 	  dir=`basename $$ball .tar.gz`; \
-	  $(mkinstalldirs) "$(DESTDIR)$(htmldir)/$$dir"; \
+	  $(MKDIR_P) "$(DESTDIR)$(htmldir)/$$dir"; \
 	  gunzip -c `if test -f $$ball; then echo .; else echo $(srcdir); fi`/$$ball | tar xf - ; \
 	  if test -d $$dir/ocamldoc; then \
-	    $(mkinstalldirs) "$(DESTDIR)$(htmldir)/$$dir/ocamldoc"; \
+	    $(MKDIR_P) "$(DESTDIR)$(htmldir)/$$dir/ocamldoc"; \
 	    for file in $$dir/ocamldoc/*; do \
 	      $(INSTALL_DATA) $$file \
 	        "$(DESTDIR)$(htmldir)/$$dir/ocamldoc/`basename $$file`"; \
@@ -821,7 +821,7 @@ install-html:
 installdirs-html:
 	for ball in $(INSTALL_HTML_DOCS); do \
 	  dir=`basename $$ball .tar.gz`; \
-	  $(mkinstalldirs) "$(DESTDIR)$(htmldir)/$$dir"; \
+	  $(MKDIR_P) "$(DESTDIR)$(htmldir)/$$dir"; \
 	done
 
 uninstall-html:
@@ -832,7 +832,7 @@ uninstall-html:
 
 # Installation and uninstallation of PDF documentation.
 install-pdf:
-	$(mkinstalldirs) "$(DESTDIR)$(pdfdir)"
+	$(MKDIR_P) "$(DESTDIR)$(pdfdir)"
 	for file in $(INSTALL_PDF_DOCS); do \
 	  test -f $$file || test -f $(srcdir)/$$file \
 	    || $(CONTINUE_IF_NO_DOC) || $(MAKE) $$file; \
@@ -840,7 +840,7 @@ install-pdf:
 	done
 
 installdirs-pdf:
-	$(mkinstalldirs) "$(DESTDIR)$(pdfdir)"
+	$(MKDIR_P) "$(DESTDIR)$(pdfdir)"
 
 uninstall-pdf:
 	for file in $(INSTALL_PDF_DOCS); do \
@@ -852,7 +852,7 @@ uninstall-pdf:
 # the dependency is needed so as to make sure the PDF documentation
 # is fully built before the conversion is performed.
 install-ps: install-pdf
-	$(mkinstalldirs) "$(DESTDIR)$(psdir)"
+	$(MKDIR_P) "$(DESTDIR)$(psdir)"
 	for file in $(INSTALL_PS_DOCS); do \
 	  test -f $$file || test -f $(srcdir)/$$file \
 	    || $(CONTINUE_IF_NO_DOC) || $(MAKE) $$file; \
@@ -860,7 +860,7 @@ install-ps: install-pdf
 	done
 
 installdirs-ps:
-	$(mkinstalldirs) "$(DESTDIR)$(psdir)"
+	$(MKDIR_P) "$(DESTDIR)$(psdir)"
 
 uninstall-ps:
 	for file in $(INSTALL_PS_DOCS); do \
@@ -869,7 +869,7 @@ uninstall-ps:
 
 # Installation and uninstallation of pure text documentation.
 install-txt:
-	$(mkinstalldirs) "$(DESTDIR)$(txtdir)"
+	$(MKDIR_P) "$(DESTDIR)$(txtdir)"
 	for file in $(srcdir)/*.txt $(srcdir)/README.doc; do \
 	  $(INSTALL_DATA) "$$file" "$(DESTDIR)$(txtdir)/`basename $$file`"; \
 	done
@@ -879,7 +879,7 @@ install-txt:
 	done
 
 installdirs-txt:
-	$(mkinstalldirs) "$(DESTDIR)$(txtdir)"
+	$(MKDIR_P) "$(DESTDIR)$(txtdir)"
 
 uninstall-txt:
 	rm -f "$(DESTDIR)$(txtdir)"/*.txt "$(DESTDIR)$(txtdir)/README.doc"
@@ -920,14 +920,26 @@ TZ=UTC FORCE_SOURCE_DATE=1
 # prerequisites on the real sources; only Doxygen's INPUT/header paths use
 # these aliases.  Order-only prerequisites avoid needless rebuilds.
 doxygen-source:
-	$(AM_V_GEN)$(LN_S) "$(abs_top_srcdir)" $@
+	$(AM_V_GEN)$(PERL) -e 'symlink($$ARGV[0], $$ARGV[1]) || ((readlink($$ARGV[1]) // "") eq $$ARGV[0]) || die "$$ARGV[1]: $$!\n"' "$(abs_top_srcdir)" "$@"
 
 doxygen-build:
-	$(AM_V_GEN)$(LN_S) "$(abs_top_builddir)" $@
+	$(AM_V_GEN)$(PERL) -e 'symlink($$ARGV[0], $$ARGV[1]) || ((readlink($$ARGV[1]) // "") eq $$ARGV[0]) || die "$$ARGV[1]: $$!\n"' "$(abs_top_builddir)" "$@"
+
+# Full-document PDF headers do not affect generated HTML.
+pdf_manual_headers = user.tex devref.tex user-language-interface.tex devref-language-interface.tex
 
 doxygen_latex_dirs = $(patsubst ppl-%-@VERSION@-html,%.latex-dir,$(HTML_DIRS))
-$(HTML_DIRS) $(doxygen_latex_dirs): $(srcdir)/run-doxygen
+requirement_specifications = $(wildcard $(srcdir)/requirements/specifications/*/*.sdoc)
+
+requirements.dox: $(requirement_specifications) $(srcdir)/requirements-to-doxygen
+	tmp="$@.$$$$.tmp"; \
+	  $(PERL) $(srcdir)/requirements-to-doxygen $(requirement_specifications) >"$$tmp" \
+	  && mv -f "$$tmp" "$@" || { rm -f "$$tmp"; exit 1; }
+
+$(HTML_DIRS) $(doxygen_latex_dirs): $(srcdir)/run-doxygen requirements.dox
 $(HTML_DIRS) $(doxygen_latex_dirs): | doxygen-source doxygen-build
+$(filter-out user.latex-dir devref.latex-dir,$(doxygen_latex_dirs)): $(srcdir)/interfaces-latex.sed
+$(filter-out $(USER_CORE_HTML_DIR) $(DEVREF_CORE_HTML_DIR),$(HTML_DIRS)): $(srcdir)/interfaces-html.sed
 
 # Fix only evidenced Doxygen metadata defects, then reject broken local links.
 HTML_NAVIGATION = $(PERL) $(srcdir)/fix-html-navigation
@@ -951,12 +963,12 @@ ppl-devref-@VERSION@.pdf: devref.latex-dir
 	$(TEX_ENV) make -C devref.latex-dir refman.pdf \
 	    && mv -f devref.latex-dir/refman.pdf $@
 
-$(USER_CORE_HTML_DIR): user.doxyconf-html $(USER_CORE_STUFF)
+$(USER_CORE_HTML_DIR): user.doxyconf-html $(filter-out $(pdf_manual_headers),$(USER_CORE_STUFF))
 	rm -rf $@
 	$(TEX_ENV) $(RUN_DOXYGEN) user.doxyconf-html
 	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
-$(DEVREF_CORE_HTML_DIR): devref.doxyconf-html $(DEVREF_CORE_STUFF)
+$(DEVREF_CORE_HTML_DIR): devref.doxyconf-html $(filter-out $(pdf_manual_headers),$(DEVREF_CORE_STUFF))
 	rm -rf $@
 	$(TEX_ENV) $(RUN_DOXYGEN) devref.doxyconf-html
 	$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
@@ -1041,7 +1053,7 @@ ppl-devref-c-interface-@VERSION@.pdf: devref-c-interface.latex-dir
 
 ppl-user-c-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
-$(USER_C_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(USER_C_INTERFACE_STUFF)) $(USER_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_C_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
@@ -1055,7 +1067,7 @@ $(USER_C_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 
 ppl-devref-c-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
-$(DEVREF_C_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(DEVREF_C_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_C_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
@@ -1130,7 +1142,7 @@ ppl-devref-prolog-interface-@VERSION@.pdf: devref-prolog-interface.latex-dir
 
 ppl-user-prolog-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
-$(USER_PROLOG_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(USER_PROLOG_INTERFACE_STUFF)) $(USER_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_PROLOG_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
@@ -1144,7 +1156,7 @@ $(USER_PROLOG_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 
 ppl-devref-prolog-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
-$(DEVREF_PROLOG_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(DEVREF_PROLOG_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_PROLOG_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
@@ -1222,7 +1234,7 @@ ppl-devref-ocaml-interface-@VERSION@.pdf: devref-ocaml-interface.latex-dir
 
 ppl-user-ocaml-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
-$(USER_OCAML_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(USER_OCAML_INTERFACE_STUFF)) $(USER_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_OCAML_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
@@ -1239,7 +1251,7 @@ $(USER_OCAML_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 
 ppl-devref-ocaml-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
-$(DEVREF_OCAML_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(DEVREF_OCAML_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_OCAML_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
@@ -1310,7 +1322,7 @@ ppl-devref-java-interface-@VERSION@.pdf: devref-java-interface.latex-dir
 
 ppl-user-java-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
-$(USER_JAVA_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(USER_JAVA_INTERFACE_STUFF)) $(USER_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_JAVA_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
@@ -1324,7 +1336,7 @@ $(USER_JAVA_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 
 ppl-devref-java-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
-$(DEVREF_JAVA_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(DEVREF_JAVA_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_JAVA_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
@@ -1401,7 +1413,7 @@ devref-configured-c-interface.latex-dir
 
 ppl-user-configured-c-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
-$(USER_CONFIGURED_C_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(USER_CONFIGURED_C_INTERFACE_STUFF)) $(USER_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_CONFIGURED_C_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
@@ -1415,7 +1427,7 @@ $(USER_CONFIGURED_C_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 
 ppl-devref-configured-c-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
-$(DEVREF_CONFIGURED_C_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(DEVREF_CONFIGURED_C_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_CONFIGURED_C_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
@@ -1498,7 +1510,7 @@ devref-configured-prolog-interface.latex-dir
 
 ppl-user-configured-prolog-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
-$(USER_CONFIGURED_PROLOG_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(USER_CONFIGURED_PROLOG_INTERFACE_STUFF)) $(USER_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_CONFIGURED_PROLOG_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
@@ -1512,7 +1524,7 @@ $(USER_CONFIGURED_PROLOG_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 
 ppl-devref-configured-prolog-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
-$(DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_CONFIGURED_PROLOG_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
@@ -1590,7 +1602,7 @@ devref-configured-ocaml-interface.latex-dir
 
 ppl-user-configured-ocaml-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
-$(USER_CONFIGURED_OCAML_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(USER_CONFIGURED_OCAML_INTERFACE_STUFF)) $(USER_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_CONFIGURED_OCAML_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
@@ -1607,7 +1619,7 @@ $(USER_CONFIGURED_OCAML_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 
 ppl-devref-configured-ocaml-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
-$(DEVREF_CONFIGURED_OCAML_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(DEVREF_CONFIGURED_OCAML_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_CONFIGURED_OCAML_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
@@ -1693,7 +1705,7 @@ devref-configured-java-interface.latex-dir
 
 ppl-user-configured-java-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
-$(USER_CONFIGURED_JAVA_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(USER_CONFIGURED_JAVA_INTERFACE_STUFF)) $(USER_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_CONFIGURED_JAVA_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
@@ -1711,7 +1723,7 @@ $(USER_CONFIGURED_JAVA_INTERFACE_STUFF) $(USER_CORE_HTML_DIR)
 
 ppl-devref-configured-java-interface-@VERSION@-html: \
 devref-language-interface.doxyconf \
-$(DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF) $(DEVREF_CORE_HTML_DIR)
+$(filter-out $(pdf_manual_headers),$(DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	rm -rf $@
 	$(SED) $(SED_CONFIGURED_JAVA_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
@@ -1733,27 +1745,37 @@ endif BUILD_JAVA_INTERFACE
 # These follow the guidelines of Section 27.5 of the Automake manual
 # (distributed files should never depend upon non-distributed built files).
 
-$(USER_CORE_HTML_MANUAL): user.doxyconf-html $(USER_CORE_STUFF) $(srcdir)/make-archive
+manual_source_inputs = $(addprefix $(srcdir)/,$(filter-out $(pdf_manual_headers) ../src/ppl_include_files.hh,$(1)))
+manual_registry_sources = $(requirement_specifications) $(srcdir)/requirements-to-doxygen \
+$(srcdir)/run-doxygen $(srcdir)/fix-html-navigation $(srcdir)/Makefile.am $(top_srcdir)/configure.ac
+
+$(USER_CORE_HTML_MANUAL): $(srcdir)/user.doxyconf-html.in \
+$(call manual_source_inputs,$(USER_CORE_STUFF)) $(wildcard $(PPL_SOURCE_FILES)) \
+$(srcdir)/../src/Makefile.am $(manual_registry_sources) $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_CORE_HTML_DIR)
 	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_CORE_HTML_DIR)" "$@"
 
 $(USER_C_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
-user-language-interface.doxyconf $(USER_C_INTERFACE_STUFF) $(srcdir)/make-archive
+$(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_C_INTERFACE_STUFF)) \
+$(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_C_INTERFACE_HTML_DIR)
 	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_C_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_PROLOG_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
-user-language-interface.doxyconf $(USER_PROLOG_INTERFACE_STUFF) $(srcdir)/make-archive
+$(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_PROLOG_INTERFACE_STUFF)) \
+$(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_PROLOG_INTERFACE_HTML_DIR)
 	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_PROLOG_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_OCAML_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
-user-language-interface.doxyconf $(USER_OCAML_INTERFACE_STUFF) $(srcdir)/make-archive
+$(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_OCAML_INTERFACE_STUFF)) \
+$(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_OCAML_INTERFACE_HTML_DIR)
 	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_OCAML_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_JAVA_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
-user-language-interface.doxyconf $(USER_JAVA_INTERFACE_STUFF) $(srcdir)/make-archive
+$(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_JAVA_INTERFACE_STUFF)) \
+$(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(MAKE) $(AM_MAKEFLAGS) $(USER_JAVA_INTERFACE_HTML_DIR)
 	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_JAVA_INTERFACE_HTML_DIR)" "$@"
 
@@ -1783,6 +1805,7 @@ check-html-navigation \
 check-doxygen-version \
 check-install-manuals \
 run-doxygen \
+requirements-to-doxygen \
 fix-html-navigation \
 make-archive \
 downstream-patches.txt \
@@ -1824,6 +1847,7 @@ mostlyclean-local:
 	rm -rf $(GENERATED_LATEX_HEADER_FILES) Doxyfile.*
 
 CLEANFILES = \
+requirements.dox requirements.dox.*.tmp \
 $(USER_CORE_HTML_DIR).tag \
 $(DEVREF_CORE_HTML_DIR).tag
 

@@ -34,6 +34,13 @@ warning. `--disable-documentation` suppresses automatic export; an explicit
 `make clean` removes the generated output. All requirements sources are included
 in source distributions independently of tool availability.
 
+HTML API manual generation indexes specification IDs and titles directly from the
+StrictDoc sources using `doc/requirements-to-doxygen`. This supplies Doxygen's
+native requirement references without maintaining a second specification list.
+Full requirement statements remain in the StrictDoc documentation.
+PDF API manuals omit the project-wide requirement table to keep the reference
+documents compact and within the default TeX memory limit.
+
 Documentation tool versions checked on 2026-10-21:
 
 - [StrictDoc 0.30.3](https://pypi.org/project/strictdoc/)
