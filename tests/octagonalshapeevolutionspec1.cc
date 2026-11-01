@@ -170,6 +170,103 @@ exact_time_evolution() {
          time_profiles<std::int64_t>();
 }
 
+template <typename T>
+bool
+half_integral_time_profile() {
+  const Model state{2, {{{1, 0}, 0, 1}, {{-1, 0}, 1, 1},
+                         {{0, 1}, 0, 1}, {{0, -1}, 1, 1}}};
+  for (long y_bound : {-2L, -1L, 0L}) {
+    const Model rates{2, {{{-2, 0}, 1, 1}, {{0, -2}, y_bound, 1}}};
+    for (unsigned h : {0U, 1U, 2U}) {
+      if (!time_case<T>(state, rates, h) || !time_case<T>(rates, rates, h, true)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001222 Checks exact zero, positive half and negative
+ * half rate supports with odd doubled unary bounds over real coordinates. */
+bool
+half_integral_time_supports() {
+  return half_integral_time_profile<mpq_class>()
+    && half_integral_time_profile<mpz_class>()
+    && half_integral_time_profile<std::int8_t>();
+}
+
+// A unary anchor followed by three difference edges has exact support zero
+// for the first coordinate, despite an out-of-range or rounded partial sum.
+template <typename T>
+bool
+cancelling_time_path(const mpq_class& a, const mpq_class& b,
+                     bool close_first, bool path_is_state = false) {
+  std::ostringstream dump;
+  // A cold matrix has the zero status word, serialized as +ZE.
+  dump << "space_dim 4\n+ZE -EM -SC\n4\n";
+  for (unsigned i = 0; i < 8; ++i) {
+    for (unsigned j = 0; j < i + 2 - i % 2; ++j) {
+      if (i == 7 && j == 6) {
+        dump << 2 * a << ' ';
+      }
+      else if (i == 6 && j == 4) {
+        dump << b << ' ';
+      }
+      else if (i == 4 && j == 2) {
+        dump << -a << ' ';
+      }
+      else if (i == 2 && j == 0) {
+        dump << -b << ' ';
+      }
+      else {
+        dump << "+inf ";
+      }
+    }
+    dump << '\n';
+  }
+  std::istringstream input(dump.str());
+  Octagonal_Shape<T> path(0);
+  if (!path.ascii_load(input)) {
+    return false;
+  }
+  if (close_first) {
+    (void)path.is_empty();
+  }
+  const C::Halfspaces rows{
+    {{0, 0, 0, 1}, a, false}, {{0, 0, 1, -1}, b, false},
+    {{0, 1, -1, 0}, -a, false}, {{1, -1, 0, 0}, -b, false}};
+  const Hull states{4, false, rows};
+  // When the path is the state, evolve only the other coordinates. The
+  // sole retained finite support is zero, within every native profile.
+  const Model stationary_axis{4, {{{1, 0, 0, 0}, 0, 0}}};
+  const Model unit{4, {{{1, 0, 0, 0}, 0, 1}, {{-1, 0, 0, 0}, 1, 1},
+                        {{0, 1, 0, 0}, 0, 1}, {{0, -1, 0, 0}, 1, 1},
+                        {{0, 0, 1, 0}, 0, 1}, {{0, 0, -1, 0}, 1, 1},
+                        {{0, 0, 0, 1}, 0, 1}, {{0, 0, 0, -1}, 1, 1}}};
+  auto value = path_is_state ? path : shape<T>(unit);
+  auto rates = path_is_state ? shape<T>(stationary_axis) : path;
+  const Octagonal_Shape<mpq_class> saved{Octagonal_Shape<T>(rates)};
+  const auto expected = E::converted<T>(E::time(
+    path_is_state ? states : E::conjunction<T>(4, unit.rows),
+    path_is_state ? E::conjunction<T>(4, stationary_axis.rows) : states));
+  value.time_elapse_assign(rates);
+  return value.OK() && rates.OK() && Octagonal_Shape<mpq_class>(rates) == saved
+    && E::matches(value, expected);
+}
+
+/*! @verifies PPL-SPEC-001222 Checks native overflow in signed shortest paths
+ * without exporting an out-of-range constraint coefficient. */
+bool
+bounded_time_supports() {
+  for (bool cached : {false, true}) {
+    if (!cancelling_time_path<std::int8_t>(50, 100, cached)
+        || !cancelling_time_path<std::int8_t>(50, 100, cached, true)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 std::vector<unsigned>
 all(unsigned n) {
   std::vector<unsigned> r;
@@ -627,6 +724,21 @@ struct Rounding_Scope {
 
 template <typename T>
 bool
+rounded_time_supports() {
+  Rounding_Scope rounding;
+  mpz_class large = 1;
+  large <<= std::numeric_limits<T>::digits;
+  for (bool cached : {false, true}) {
+    if (!cancelling_time_path<T>(mpq_class(large), 1, cached)
+        || !cancelling_time_path<T>(mpq_class(large), 1, cached, true)) {
+      return false;
+    }
+  }
+  return fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
+}
+
+template <typename T>
+bool
 native_profile() {
   Rounding_Scope rounding;
   return time_profiles<T>() && integer_profiles<T>() &&
@@ -653,6 +765,23 @@ native_profiles() {
   ok = ok && native_profile<long double>();
 #endif
   return ok;
+}
+
+/*! @verifies PPL-SPEC-001222 Checks exact rate signs and outward state
+ * supports when native path addition loses a cancelling unit. */
+bool
+inexact_time_supports() {
+  bool okay = true;
+#if PPL_SUPPORTED_FLOAT
+  okay = rounded_time_supports<float>() && okay;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  okay = rounded_time_supports<double>() && okay;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  okay = rounded_time_supports<long double>() && okay;
+#endif
+  return okay;
 }
 
 template <typename T>
@@ -1009,6 +1138,9 @@ inexact_native_states() {
 BEGIN_MAIN
 DO_TEST(independent_time_models);
 DO_TEST(exact_time_evolution);
+DO_TEST(half_integral_time_supports);
+DO_TEST(bounded_time_supports);
+DO_TEST(inexact_time_supports);
 DO_TEST(exact_integer_restrictions);
 DO_TEST(unbounded_integer_restrictions);
 DO_TEST(half_integral_integer_profiles);

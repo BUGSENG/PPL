@@ -4180,6 +4180,125 @@ Octagonal_Shape<T>::strong_closure_assign() const {
   x.set_strongly_closed();
 }
 
+/*! @satisfies PPL-SPEC-001222 */
+template <typename T>
+void
+Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
+  if (space_dim != y.space_dim) {
+    throw_dimension_incompatible("time_elapse_assign(y)", y);
+  }
+  if (marked_empty() || y.marked_empty()) {
+    set_empty();
+    return;
+  }
+  if (space_dim == 0) {
+    return;
+  }
+
+  if constexpr (std::numeric_limits<T>::is_exact
+                && !std::numeric_limits<T>::is_bounded) {
+    strong_closure_assign();
+    y.strong_closure_assign();
+    if (marked_empty() || y.marked_empty()) {
+      set_empty();
+      return;
+    }
+    auto rate = y.matrix.element_begin();
+    for (auto state = matrix.element_begin(), end = matrix.element_end();
+         state != end; ++state, ++rate) {
+      // A support stays finite precisely for a nonpositive rate support.
+      // Integer closure rounds half-sums upward; this preserves their
+      // comparison with zero as well as the least integral state bound.
+      // Read each rate before overwriting its possibly aliased state bound.
+      if (sgn(*rate) > 0) {
+        assign_r(*state, PLUS_INFINITY, ROUND_NOT_NEEDED);
+      }
+    }
+    // Retained normals are closed under both path addition and unary
+    // half-sums, so the resulting matrix remains strongly closed.
+  }
+  else {
+    using namespace Implementation::Shape_Congruence_Queries;
+    const dimension_type size = matrix.num_rows();
+    const auto x_bound = [&](dimension_type i, dimension_type j) -> const N& {
+      return matrix_at(i, j);
+    };
+    const auto y_bound = [&](dimension_type i, dimension_type j) -> const N& {
+      return y.matrix_at(i, j);
+    };
+    PPL_DIRTY_TEMP(mpq_class, weight);
+    PPL_DIRTY_TEMP(mpq_class, candidate);
+    const auto x_feasible
+      = exact_feasible_potential(size, x_bound, weight, candidate);
+    const auto y_feasible
+      = exact_feasible_potential(size, y_bound, weight, candidate);
+    if (!x_feasible.feasible || !y_feasible.feasible) {
+      set_empty();
+      return;
+    }
+    // Cache only the unary distances, then stream the shortest-path rows.
+    // Exact signed support is min(d(i,j), (d(i,ci)+d(cj,j))/2).
+    // Coordinates remain real even with integer stored bounds; halve the
+    // sum exactly before comparing its sign or rounding a state support.
+    const auto unary_distances = [&](const auto& get_bound,
+                                     const auto& potential) {
+      Exact_Distances unary;
+      unary.value.resize(size);
+      unary.reached.resize(size);
+      for (dimension_type i = 0; i < size; ++i) {
+        const auto row = exact_shortest_paths(size, get_bound, potential, i,
+                                              weight, candidate);
+        unary.reached[i] = row.reached[i ^ 1];
+        if (unary.reached[i]) {
+          unary.value[i] = row.value[i ^ 1];
+        }
+      }
+      return unary;
+    };
+    const auto x_unary = unary_distances(x_bound, x_feasible.potential);
+    const auto y_unary = unary_distances(y_bound, y_feasible.potential);
+    const auto support = [&](const Exact_Distances& row,
+                             const Exact_Distances& unary,
+                             dimension_type i, dimension_type j,
+                             mpq_class& out) {
+      bool finite = row.reached[j];
+      if (finite) {
+        out = row.value[j];
+      }
+      if (unary.reached[i] && unary.reached[j ^ 1]) {
+        candidate = (unary.value[i] + unary.value[j ^ 1]) / 2;
+        if (!finite || candidate < out) {
+          out = candidate;
+        }
+        finite = true;
+      }
+      return finite;
+    };
+    Octagonal_Shape result(space_dim);
+    PPL_DIRTY_TEMP(mpq_class, bound);
+    for (dimension_type i = 0; i < size; ++i) {
+      const auto rates
+        = exact_shortest_paths(size, y_bound, y_feasible.potential, i,
+                               weight, candidate);
+      const auto states
+        = exact_shortest_paths(size, x_bound, x_feasible.potential, i,
+                               weight, candidate);
+      for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+        if (i != j && support(rates, y_unary, i, j, bound) && bound <= 0
+            && support(states, x_unary, i, j, bound)) {
+          assign_r(result.matrix[i][j], bound, ROUND_UP);
+        }
+      }
+    }
+    // Every retained bound is the least outward representation of its
+    // exact support. No rounded closure candidate can improve it.
+    // Auxiliary rational storage is linear in the number of signed nodes.
+    result.set_strongly_closed();
+    m_swap(result);
+  }
+  PPL_ASSERT(OK());
+}
+
 /*! Checks exact feasibility when rounded closure cannot certify consistency.
     @satisfies PPL-SPEC-001146
 */

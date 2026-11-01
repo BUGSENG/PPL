@@ -909,27 +909,7 @@ Octagonal_Shape<T>::CC76_extrapolation_assign(const Octagonal_Shape& y,
                             + sizeof(stop_points)/sizeof(stop_points[0]),
                             tp);
 }
-/*! @satisfies PPL-SPEC-001222 */
-template <typename T>
-inline void
-Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
-  // Dimension-compatibility check.
-  if (space_dimension() != y.space_dimension()) {
-    throw_dimension_incompatible("time_elapse_assign(y)", y);
-  }
-  // Compute time-elapse on polyhedra.
-  // TODO: provide a direct implementation.
-  C_Polyhedron ph_x(constraints());
-  C_Polyhedron ph_y(y.constraints());
-  ph_x.time_elapse_assign(ph_y);
-  Octagonal_Shape<T> x(ph_x);
-  m_swap(x);
-  PPL_ASSERT(OK());
-}
 
-/*!
-    @satisfies PPL-SPEC-001156
-*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::strictly_contains(const Octagonal_Shape& y) const {

@@ -330,6 +330,86 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
   refine_with_constraints(ph.constraints());
 }
 
+/*! @satisfies PPL-SPEC-001128 */
+template <typename T>
+void
+BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
+  const dimension_type n = space_dimension();
+  if (n != y.space_dimension()) {
+    throw_dimension_incompatible("time_elapse_assign(y)", y);
+  }
+  if (marked_empty() || y.marked_empty()) {
+    set_empty();
+    return;
+  }
+  if (n == 0) {
+    return;
+  }
+
+  if constexpr (std::numeric_limits<T>::is_exact
+                && !std::numeric_limits<T>::is_bounded) {
+    shortest_path_closure_assign();
+    y.shortest_path_closure_assign();
+    if (marked_empty() || y.marked_empty()) {
+      set_empty();
+      return;
+    }
+    reset_shortest_path_reduced();
+    // A finite state support survives precisely when the corresponding
+    // rate support is nonpositive. This also handles self-aliasing: each
+    // rate entry is read before its own state entry can be discarded.
+    for (dimension_type i = 0; i <= n; ++i) {
+      for (dimension_type j = 0; j <= n; ++j) {
+        if (sgn(y.dbm[i][j]) > 0) {
+          assign_r(dbm[i][j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+        }
+      }
+    }
+    // The retained directions are closed under addition of path normals,
+    // so discarding the other bounds preserves shortest-path closure.
+  }
+  else {
+    using namespace Implementation::Shape_Congruence_Queries;
+    Affine_Hull_Analysis x_analysis, y_analysis;
+    if (!compute_feasible_potential(x_analysis)
+        || !y.compute_feasible_potential(y_analysis)) {
+      set_empty();
+      return;
+    }
+    const auto x_potential = exact_potential_from_analysis(x_analysis);
+    const auto y_potential = exact_potential_from_analysis(y_analysis);
+    const auto x_bound = [&](dimension_type i, dimension_type j) -> const N& {
+      return dbm[i][j];
+    };
+    const auto y_bound = [&](dimension_type i, dimension_type j) -> const N& {
+      return y.dbm[i][j];
+    };
+    BD_Shape result(n);
+    PPL_DIRTY_TEMP(mpq_class, weight);
+    PPL_DIRTY_TEMP(mpq_class, candidate);
+    for (dimension_type i = 0; i <= n; ++i) {
+      const Exact_Distances rates
+        = exact_shortest_paths(n + 1, y_bound, y_potential, i,
+                               weight, candidate);
+      const Exact_Distances states
+        = exact_shortest_paths(n + 1, x_bound, x_potential, i,
+                               weight, candidate);
+      for (dimension_type j = 0; j <= n; ++j) {
+        if (i != j && rates.reached[j] && rates.value[j] <= 0
+            && states.reached[j]) {
+          assign_r(result.dbm[i][j], states.value[j], ROUND_UP);
+        }
+      }
+    }
+    // Rounded native closure need not expose exact supports or even their
+    // signs. Exact graph rows avoid both lost zero rates and prematurely
+    // rounded state bounds, using only linear auxiliary rational storage.
+    result.set_shortest_path_closed();
+    m_swap(result);
+  }
+  PPL_ASSERT(OK());
+}
+
 template <typename T>
 bool
 BD_Shape<T>::compute_feasible_potential(Affine_Hull_Analysis& analysis) const {

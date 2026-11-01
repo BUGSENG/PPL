@@ -868,23 +868,6 @@ BD_Shape<T>::add_dbm_constraint(const dimension_type i,
 }
 
 template <typename T>
-inline void
-BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
-  // Dimension-compatibility check.
-  if (space_dimension() != y.space_dimension()) {
-    throw_dimension_incompatible("time_elapse_assign(y)", y);
-  }
-  // Compute time-elapse on polyhedra.
-  // TODO: provide a direct implementation.
-  C_Polyhedron ph_x(constraints());
-  C_Polyhedron ph_y(y.constraints());
-  ph_x.time_elapse_assign(ph_y);
-  BD_Shape<T> x(ph_x);
-  m_swap(x);
-  PPL_ASSERT(OK());
-}
-
-template <typename T>
 inline bool
 BD_Shape<T>::strictly_contains(const BD_Shape& y) const {
   const BD_Shape<T>& x = *this;
