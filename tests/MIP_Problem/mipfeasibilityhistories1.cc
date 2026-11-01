@@ -514,6 +514,97 @@ pending_cross_row_after_integer_incumbent_feasibility() {
   return incumbent_basis_entry(true);
 }
 
+
+/*! Checks integral witnesses with both positive and negative coordinates.
+    @verifies PPL-SPEC-001475 Checks feasibility with all coordinates integral.
+    @verifies PPL-SPEC-001476 Checks zero-objective optimization.
+    @verifies PPL-SPEC-001478 Checks literal integer coordinates.
+    @verifies PPL-SPEC-001482 Checks cached integer-feasibility invariants.
+*/
+bool
+unit_denominator_integer_witnesses() {
+  for (Representation r : {DENSE, SPARSE}) {
+    Constraint_System constraints(r);
+    Variables_Set integers;
+    for (dimension_type i = 0; i < 8; ++i) {
+      constraints.insert(Variable(i) == (i % 2 == 0 ? -1 : 1));
+      integers.insert(Variable(i));
+    }
+    MIP_Problem problem(8, constraints, Linear_Expression(0), MINIMIZATION);
+    problem.set_control_parameter(MIP_Problem::PRICING_TEXTBOOK);
+    problem.add_to_integer_space_dimensions(integers);
+    if (!problem.is_satisfiable() || !literal_optimum(problem, 0) ||
+        !problem.OK()) {
+      return false;
+    }
+    const Generator& witness = problem.feasible_point();
+    if (witness.divisor() != 1) {
+      return false;
+    }
+    for (dimension_type i = 0; i < 8; ++i) {
+      if (witness.coefficient(Variable(i)) != (i % 2 == 0 ? -1 : 1)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! Checks fractional points against selected integer coordinates.
+    @verifies PPL-SPEC-001475 Checks infeasible fixed fractions, permitted
+    fractional real coordinates and feasible integer branching.
+    @verifies PPL-SPEC-001476 Checks the literal optimum after branching.
+    @verifies PPL-SPEC-001478 Checks witnesses with unit and nonunit divisors.
+    @verifies PPL-SPEC-001482 Checks cached selected-coordinate integrality.
+*/
+bool
+fractional_integer_selection_and_branching() {
+  const Variable x(0), y(1);
+  for (Representation r : {DENSE, SPARSE}) {
+    for (int fractional_y : {0, 1}) {
+      Constraint_System constraints(r);
+      constraints.insert(2*x >= 1);
+      constraints.insert(x <= 2);
+      constraints.insert(2*y == fractional_y);
+      MIP_Problem problem(2, constraints, x, MINIMIZATION);
+      problem.set_control_parameter(MIP_Problem::PRICING_TEXTBOOK);
+      problem.add_to_integer_space_dimensions(Variables_Set(x));
+      if (!problem.is_satisfiable() || !literal_optimum(problem, 1) ||
+          !problem.OK()) {
+        return false;
+      }
+      const Generator& witness = problem.feasible_point();
+      if (witness.coefficient(x) != witness.divisor() ||
+          2*witness.coefficient(y) != fractional_y*witness.divisor()) {
+        return false;
+      }
+    }
+    Constraint_System fixed(r);
+    fixed.insert(x == 1);
+    fixed.insert(2*y == 1);
+    MIP_Problem feasible(2, fixed, Linear_Expression(0), MINIMIZATION);
+    feasible.set_control_parameter(MIP_Problem::PRICING_TEXTBOOK);
+    feasible.add_to_integer_space_dimensions(Variables_Set(x));
+    if (!feasible.is_satisfiable() || !literal_optimum(feasible, 0) ||
+        !feasible.OK()) {
+      return false;
+    }
+    const Generator& witness = feasible.feasible_point();
+    if (witness.coefficient(x) != witness.divisor() ||
+        2*witness.coefficient(y) != witness.divisor()) {
+      return false;
+    }
+    MIP_Problem infeasible(2, fixed, Linear_Expression(0), MINIMIZATION);
+    infeasible.set_control_parameter(MIP_Problem::PRICING_TEXTBOOK);
+    infeasible.add_to_integer_space_dimensions(Variables_Set(y));
+    if (infeasible.is_satisfiable() ||
+        infeasible.solve() != UNFEASIBLE_MIP_PROBLEM || !infeasible.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -531,4 +622,6 @@ DO_TEST(explicit_constant_false_equality_invalidates_feasibility);
 DO_TEST(pending_cross_row_after_negative_optimum);
 DO_TEST(pending_cross_row_after_integer_incumbent_optimization);
 DO_TEST(pending_cross_row_after_integer_incumbent_feasibility);
+DO_TEST(unit_denominator_integer_witnesses);
+DO_TEST(fractional_integer_selection_and_branching);
 END_MAIN
