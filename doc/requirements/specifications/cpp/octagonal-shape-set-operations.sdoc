@@ -288,7 +288,10 @@ feasibility. Require complete decisions for unbounded rational profiles,
 exact real-union equality on every success and entry-set preservation on
 false. Include touching and separated intervals, signed relational slices,
 rays, half-integral integer-bound inputs, aliases, empty/zero dimensions and
-range-sensitive rounded certificates.
+range-sensitive rounded certificates. Keep overflow and adjacent-floating-bound
+witnesses in arbitrary-precision test models, independently of the configured
+``Coefficient`` range. Check exact representability of the typed inputs,
+midpoint gaps or literal cover proofs, source preservation and resulting sets.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ10CGTA | Section 6.2, Theorem 6.3, exact join detection for rational octagonal shapes.
@@ -410,8 +413,9 @@ proved finite boxes, build the rational signed-support hull of the two
 integer sets, and enumerate every integer point of that candidate hull.
 Compare the exactness Boolean, required success hull and false preservation.
 Use analytic integer lattice models for selected unbounded cases. Include
-half-integral real singletons, odd unary bounds, empty integer hulls,
-real-inexact/integer-exact joins, aliases and all supported integral profiles.
+half-integral real singletons, odd and already-even unary bounds, empty
+integer hulls, cold and cached closure, idempotence, real-inexact/integer-exact
+joins, aliases and all supported integral profiles.
 Reject nonintegral template instantiations through a meaningful capability
 check.
 <<<

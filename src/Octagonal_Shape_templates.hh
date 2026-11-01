@@ -4429,8 +4429,8 @@ Octagonal_Shape<T>::tight_closure_assign() {
   static_assert(std::numeric_limits<T>::is_integer,
                 "Octagonal_Shape<T>::tight_closure_assign():"
                 " T in not an integer datatype.");
-  // FIXME: this is just an executable specification.
-  // (The following call could be replaced by shortest-path closure.)
+  // Nonempty exact-union operands are already strongly closed. Reuse
+  // that cache; an empty-operand path can still supply an unclosed input.
   strong_closure_assign();
   if (marked_empty()) {
     return;
@@ -4440,6 +4440,7 @@ Octagonal_Shape<T>::tight_closure_assign() {
   }
   else {
     // Tighten the unary constraints.
+    bool tightened = false;
     PPL_DIRTY_TEMP(N, temp_one);
     assign_r(temp_one, 1, ROUND_NOT_NEEDED);
     for (dimension_type i = 0; i < (2*space_dim); i += 2) {
@@ -4447,14 +4448,19 @@ Octagonal_Shape<T>::tight_closure_assign() {
       N& mat_i_ci = matrix[i][ci];
       if (!is_plus_infinity(mat_i_ci) && !is_even(mat_i_ci)) {
         sub_assign_r(mat_i_ci, mat_i_ci, temp_one, ROUND_UP);
+        tightened = true;
       }
       N& mat_ci_i = matrix[ci][i];
       if (!is_plus_infinity(mat_ci_i) && !is_even(mat_ci_i)) {
         sub_assign_r(mat_ci_i, mat_ci_i, temp_one, ROUND_UP);
+        tightened = true;
       }
     }
-    // Propagate tightened unary constraints.
-    strong_coherence_assign();
+    // A strongly closed matrix with even unary bounds is already tight.
+    // Propagate only when a unary bound has actually changed.
+    if (tightened) {
+      strong_coherence_assign();
+    }
   }
   PPL_ASSERT(OK());
 }

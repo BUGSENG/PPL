@@ -2412,7 +2412,9 @@ private:
     This is \e not marked as a <code>const</code> method,
     as it may modify the rational-valued geometric shape by cutting away
     non-integral points. The method is only available if the template
-    parameter \c T is bound to an integer data type.
+    parameter \c T is bound to an integer data type. A strongly closed
+    value whose finite unary bounds are all even is already tightly closed;
+    otherwise tightened unary bounds must be propagated by strong coherence.
   */
   void tight_closure_assign();
 

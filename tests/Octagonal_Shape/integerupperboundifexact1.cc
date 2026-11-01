@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <array>
+#include <cstdint>
 #include <initializer_list>
 
 namespace {
@@ -485,20 +486,22 @@ integer_tight_closure_joins_translated_diagonal_strips() {
 /*!
     @verifies PPL-SPEC-001174
 */
+template <typename T>
 bool
-tight_integer_closure_matches_exhaustive_lattice_enumeration() {
+check_tight_integer_closure_with_lattice_enumeration() {
   const Variable x(0);
   const Variable y(1);
   const std::array<Linear_Expression, 4> directions = {{x, y, x + y, x - y}};
   const std::array<int, 4> bounds[] = {
     {0, 1, 0, 1}, {1, 2, 1, 2}, {-2, -1, -2, -1},
     {1, 1, 0, 0}, {0, 0, 1, 1}, {-2, 2, -1, 1},
-    {-3, -1, 0, 2}, {-1, 3, -2, 0}
+    {-3, -1, 0, 2}, {-1, 3, -2, 0},
+    {-4, 4, -4, 4}, {0, 0, -4, 4}
   };
-  const Octagonal_Shape<mpz_class> empty(2, EMPTY);
+  const Octagonal_Shape<T> empty(2, EMPTY);
   unsigned row = 0;
   for (const auto& b : bounds) {
-    Octagonal_Shape<mpz_class> original(2);
+    Octagonal_Shape<T> original(2);
     original.add_constraint(x >= -2);
     original.add_constraint(x <= 2);
     original.add_constraint(y >= -2);
@@ -531,7 +534,7 @@ tight_integer_closure_matches_exhaustive_lattice_enumeration() {
         has_point = true;
       }
     }
-    Octagonal_Shape<mpz_class> expected(2, has_point ? UNIVERSE : EMPTY);
+    Octagonal_Shape<T> expected(2, has_point ? UNIVERSE : EMPTY);
     if (has_point) {
       for (unsigned j = 0; j < 4; ++j) {
         expected.add_constraint(directions[j] >= minima[j]);
@@ -539,22 +542,45 @@ tight_integer_closure_matches_exhaustive_lattice_enumeration() {
       }
     }
 
-    // Joining with empty invokes tight closure, in either operand order.
-    Octagonal_Shape<mpz_class> forward(original);
-    Octagonal_Shape<mpz_class> reverse(empty);
-    if (!forward.integer_upper_bound_assign_if_exact(empty)
-        || forward != expected
-        || !reverse.integer_upper_bound_assign_if_exact(original)
-        || reverse != expected
-        // Tight closure must also be idempotent.
-        || !forward.integer_upper_bound_assign_if_exact(empty)
-        || forward != expected) {
-      nout << "Wrong enumerated integer hull for bounds row " << row << endl;
-      return false;
+    // Exercise both cold and cached closure, including the case where
+    // all unary bounds are already even and no propagation is required.
+    for (bool warm : {false, true}) {
+      Octagonal_Shape<T> input(original);
+      if (warm) {
+        (void)input.is_empty();
+      }
+      // Joining with empty invokes tight closure in either operand order.
+      Octagonal_Shape<T> forward(input), reverse(empty), alias(input);
+      if (!forward.integer_upper_bound_assign_if_exact(empty)
+          || forward != expected
+          || !reverse.integer_upper_bound_assign_if_exact(input)
+          || reverse != expected || input != original
+          || !alias.integer_upper_bound_assign_if_exact(alias)
+          || alias != expected
+          // Tight closure must also be idempotent.
+          || !forward.integer_upper_bound_assign_if_exact(empty)
+          || forward != expected || !forward.OK() || !reverse.OK()
+          || !alias.OK()) {
+        nout << "Wrong enumerated integer hull for bounds row " << row
+             << ", warm=" << warm << ", type=" << typeid(T).name() << endl;
+        return false;
+      }
     }
     ++row;
   }
   return true;
+}
+
+/*!
+    @verifies PPL-SPEC-001174
+*/
+bool
+tight_integer_closure_matches_exhaustive_lattice_enumeration() {
+  return check_tight_integer_closure_with_lattice_enumeration<mpz_class>()
+    && check_tight_integer_closure_with_lattice_enumeration<std::int8_t>()
+    && check_tight_integer_closure_with_lattice_enumeration<std::int16_t>()
+    && check_tight_integer_closure_with_lattice_enumeration<std::int32_t>()
+    && check_tight_integer_closure_with_lattice_enumeration<std::int64_t>();
 }
 
 /*!
