@@ -642,7 +642,7 @@ inline typename Enable_If<Is_Native_Or_Checked<To1>::value              \
 
 PPL_DEFINE_FUNC4(gcdext_assign_r, gcdext_ext)
 
-#undef PPL_DEFINE_PPL_DEFINE_FUNC4
+#undef PPL_DEFINE_FUNC4
 
 #define PPL_DEFINE_INCREMENT(f, fun) \
 template <typename T, typename Policy> \
@@ -976,7 +976,6 @@ PPL_DEFINE_ASSIGN_FUN3_3(lcm_assign, lcm_assign_r)
 
 #undef PPL_DEFINE_ASSIGN_FUN2_1
 #undef PPL_DEFINE_ASSIGN_FUN2_2
-#undef PPL_DEFINE_ASSIGN_FUN3_2
 #undef PPL_DEFINE_ASSIGN_FUN3_3
 #undef PPL_DEFINE_ASSIGN_FUN5_5
 

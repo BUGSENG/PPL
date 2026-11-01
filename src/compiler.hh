@@ -78,8 +78,10 @@ struct Suppress_Uninitialized_Warnings_Type {
   PPL_U(type) name
 #endif
 
-#define sizeof_to_bits(size)                    \
-  ((size) * static_cast<std::size_t>(CHAR_BIT))
+constexpr std::size_t
+sizeof_to_bits(const std::size_t size) noexcept {
+  return size * static_cast<std::size_t>(CHAR_BIT);
+}
 
 #if !defined(__GNUC__)
 

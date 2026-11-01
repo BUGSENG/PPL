@@ -353,15 +353,11 @@ namespace Checked {
     }                                                                   \
   };
 
-// The `nonconst' macro helps readability of the sequel.
-#ifdef nonconst
-#define PPL_SAVED_nonconst nonconst
-#undef nonconst
-#endif
-#define nonconst
+// An empty qualifier for mutable operands in generated arithmetic wrappers.
+#define PPL_NONCONST
 
 #define PPL_SPECIALIZE_COPY(func, Type)                                 \
-  PPL_SPECIALIZE_FUN2_0_0(copy, func, void, nonconst, Type, const, Type)
+  PPL_SPECIALIZE_FUN2_0_0(copy, func, void, PPL_NONCONST, Type, const, Type)
 #define PPL_SPECIALIZE_SGN(func, From)                                  \
   PPL_SPECIALIZE_FUN1_0_0(sgn, func, Result_Relation, const, From)
 #define PPL_SPECIALIZE_CMP(func, Type1, Type2)                          \
@@ -378,88 +374,88 @@ namespace Checked {
   PPL_SPECIALIZE_FUN1_0_0(is_int, func, bool, const, Type)
 #define PPL_SPECIALIZE_ASSIGN_SPECIAL(func, Type)                       \
   PPL_SPECIALIZE_FUN1_0_2(assign_special, func, Result,                 \
-                          nonconst, Type, Result_Class, Rounding_Dir)
+                          PPL_NONCONST, Type, Result_Class, Rounding_Dir)
 #define PPL_SPECIALIZE_CONSTRUCT_SPECIAL(func, Type)                    \
-  PPL_SPECIALIZE_FUN1_0_2(construct_special, func, Result, nonconst,    \
+  PPL_SPECIALIZE_FUN1_0_2(construct_special, func, Result, PPL_NONCONST,    \
                           Type, Result_Class, Rounding_Dir)
 #define PPL_SPECIALIZE_CONSTRUCT(func, To, From)                        \
-  PPL_SPECIALIZE_FUN2_0_1(construct, func, Result, nonconst, To,        \
+  PPL_SPECIALIZE_FUN2_0_1(construct, func, Result, PPL_NONCONST, To,        \
                           const, From, Rounding_Dir)
 #define PPL_SPECIALIZE_ASSIGN(func, To, From)                   \
-  PPL_SPECIALIZE_FUN2_0_1(assign, func, Result, nonconst, To,   \
+  PPL_SPECIALIZE_FUN2_0_1(assign, func, Result, PPL_NONCONST, To,   \
                           const, From, Rounding_Dir)
 #define PPL_SPECIALIZE_FLOOR(func, To, From)                    \
-  PPL_SPECIALIZE_FUN2_0_1(floor, func, Result, nonconst, To,    \
+  PPL_SPECIALIZE_FUN2_0_1(floor, func, Result, PPL_NONCONST, To,    \
                           const, From, Rounding_Dir)
 #define PPL_SPECIALIZE_CEIL(func, To, From)                     \
-  PPL_SPECIALIZE_FUN2_0_1(ceil, func, Result, nonconst, To,     \
+  PPL_SPECIALIZE_FUN2_0_1(ceil, func, Result, PPL_NONCONST, To,     \
                           const, From, Rounding_Dir)
 #define PPL_SPECIALIZE_TRUNC(func, To, From)                    \
-  PPL_SPECIALIZE_FUN2_0_1(trunc, func, Result, nonconst, To,    \
+  PPL_SPECIALIZE_FUN2_0_1(trunc, func, Result, PPL_NONCONST, To,    \
                           const, From, Rounding_Dir)
 #define PPL_SPECIALIZE_NEG(func, To, From)                      \
-  PPL_SPECIALIZE_FUN2_0_1(neg, func, Result, nonconst, To,      \
+  PPL_SPECIALIZE_FUN2_0_1(neg, func, Result, PPL_NONCONST, To,      \
                           const, From, Rounding_Dir)
 #define PPL_SPECIALIZE_ABS(func, To, From)                      \
-  PPL_SPECIALIZE_FUN2_0_1(abs, func, Result, nonconst, To,      \
+  PPL_SPECIALIZE_FUN2_0_1(abs, func, Result, PPL_NONCONST, To,      \
                           const, From, Rounding_Dir)
 #define PPL_SPECIALIZE_SQRT(func, To, From)                     \
-  PPL_SPECIALIZE_FUN2_0_1(sqrt, func, Result, nonconst, To,     \
+  PPL_SPECIALIZE_FUN2_0_1(sqrt, func, Result, PPL_NONCONST, To,     \
                           const, From, Rounding_Dir)
 #define PPL_SPECIALIZE_ADD(func, To, From1, From2)                      \
-  PPL_SPECIALIZE_FUN3_0_1(add, func, Result, nonconst, To,              \
+  PPL_SPECIALIZE_FUN3_0_1(add, func, Result, PPL_NONCONST, To,              \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_SUB(func, To, From1, From2)                      \
-  PPL_SPECIALIZE_FUN3_0_1(sub, func, Result, nonconst, To,              \
+  PPL_SPECIALIZE_FUN3_0_1(sub, func, Result, PPL_NONCONST, To,              \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_MUL(func, To, From1, From2)                      \
-  PPL_SPECIALIZE_FUN3_0_1(mul, func, Result, nonconst, To,              \
+  PPL_SPECIALIZE_FUN3_0_1(mul, func, Result, PPL_NONCONST, To,              \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_DIV(func, To, From1, From2)                      \
-  PPL_SPECIALIZE_FUN3_0_1(div, func, Result, nonconst, To,              \
+  PPL_SPECIALIZE_FUN3_0_1(div, func, Result, PPL_NONCONST, To,              \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_REM(func, To, From1, From2)                      \
-  PPL_SPECIALIZE_FUN3_0_1(rem, func, Result, nonconst, To,              \
+  PPL_SPECIALIZE_FUN3_0_1(rem, func, Result, PPL_NONCONST, To,              \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_IDIV(func, To, From1, From2)                     \
-  PPL_SPECIALIZE_FUN3_0_1(idiv, func, Result, nonconst, To,             \
+  PPL_SPECIALIZE_FUN3_0_1(idiv, func, Result, PPL_NONCONST, To,             \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_ADD_2EXP(func, To, From)                         \
-  PPL_SPECIALIZE_FUN2_0_2(add_2exp, func, Result, nonconst, To,         \
+  PPL_SPECIALIZE_FUN2_0_2(add_2exp, func, Result, PPL_NONCONST, To,         \
                           const, From, unsigned int, Rounding_Dir)
 #define PPL_SPECIALIZE_SUB_2EXP(func, To, From)                         \
-  PPL_SPECIALIZE_FUN2_0_2(sub_2exp, func, Result, nonconst, To,         \
+  PPL_SPECIALIZE_FUN2_0_2(sub_2exp, func, Result, PPL_NONCONST, To,         \
                           const, From, unsigned int, Rounding_Dir)
 #define PPL_SPECIALIZE_MUL_2EXP(func, To, From)                         \
-  PPL_SPECIALIZE_FUN2_0_2(mul_2exp, func, Result, nonconst, To,         \
+  PPL_SPECIALIZE_FUN2_0_2(mul_2exp, func, Result, PPL_NONCONST, To,         \
                           const, From, unsigned int, Rounding_Dir)
 #define PPL_SPECIALIZE_DIV_2EXP(func, To, From)                         \
-  PPL_SPECIALIZE_FUN2_0_2(div_2exp, func, Result, nonconst, To,         \
+  PPL_SPECIALIZE_FUN2_0_2(div_2exp, func, Result, PPL_NONCONST, To,         \
                           const, From, unsigned int, Rounding_Dir)
 #define PPL_SPECIALIZE_SMOD_2EXP(func, To, From)                        \
-  PPL_SPECIALIZE_FUN2_0_2(smod_2exp, func, Result, nonconst, To,        \
+  PPL_SPECIALIZE_FUN2_0_2(smod_2exp, func, Result, PPL_NONCONST, To,        \
                           const, From, unsigned int, Rounding_Dir)
 #define PPL_SPECIALIZE_UMOD_2EXP(func, To, From)                        \
-  PPL_SPECIALIZE_FUN2_0_2(umod_2exp, func, Result, nonconst, To,        \
+  PPL_SPECIALIZE_FUN2_0_2(umod_2exp, func, Result, PPL_NONCONST, To,        \
                           const, From, unsigned int, Rounding_Dir)
 #define PPL_SPECIALIZE_ADD_MUL(func, To, From1, From2)                  \
-  PPL_SPECIALIZE_FUN3_0_1(add_mul, func, Result, nonconst, To,          \
+  PPL_SPECIALIZE_FUN3_0_1(add_mul, func, Result, PPL_NONCONST, To,          \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_SUB_MUL(func, To, From1, From2)                  \
-  PPL_SPECIALIZE_FUN3_0_1(sub_mul, func, Result, nonconst, To,          \
+  PPL_SPECIALIZE_FUN3_0_1(sub_mul, func, Result, PPL_NONCONST, To,          \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_GCD(func, To, From1, From2)                      \
-  PPL_SPECIALIZE_FUN3_0_1(gcd, func, Result, nonconst, To,              \
+  PPL_SPECIALIZE_FUN3_0_1(gcd, func, Result, PPL_NONCONST, To,              \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_GCDEXT(func, To1, From1, From2, To2, To3)        \
-  PPL_SPECIALIZE_FUN5_0_1(gcdext, func, Result, nonconst, To1,          \
-                          nonconst, To2, nonconst, To3,                 \
+  PPL_SPECIALIZE_FUN5_0_1(gcdext, func, Result, PPL_NONCONST, To1,          \
+                          PPL_NONCONST, To2, PPL_NONCONST, To3,                 \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_LCM(func, To, From1, From2)                      \
-  PPL_SPECIALIZE_FUN3_0_1(lcm, func, Result, nonconst, To,              \
+  PPL_SPECIALIZE_FUN3_0_1(lcm, func, Result, PPL_NONCONST, To,              \
                           const, From1, const, From2, Rounding_Dir)
 #define PPL_SPECIALIZE_INPUT(func, Type)                        \
-  PPL_SPECIALIZE_FUN1_0_2(input, func, Result, nonconst, Type,  \
+  PPL_SPECIALIZE_FUN1_0_2(input, func, Result, PPL_NONCONST, Type,  \
                           std::istream&, Rounding_Dir)
 #define PPL_SPECIALIZE_OUTPUT(func, Type)                       \
   PPL_SPECIALIZE_FUN1_1_2(output, func, Result, std::ostream&,  \
@@ -468,7 +464,7 @@ namespace Checked {
 
 
 PPL_DECLARE_FUN2_0_0(copy,
-                     void, nonconst, Type1, const, Type2)
+                     void, PPL_NONCONST, Type1, const, Type2)
 PPL_DECLARE_FUN1_0_0(sgn,
                      Result_Relation, const, From)
 PPL_DECLARE_FUN2_0_0(cmp,
@@ -484,78 +480,78 @@ PPL_DECLARE_FUN1_0_0(is_pinf,
 PPL_DECLARE_FUN1_0_0(is_int,
                      bool, const, Type)
 PPL_DECLARE_FUN1_0_2(assign_special,
-                     Result, nonconst, Type, Result_Class, Rounding_Dir)
+                     Result, PPL_NONCONST, Type, Result_Class, Rounding_Dir)
 PPL_DECLARE_FUN1_0_2(construct_special,
-                     Result, nonconst, Type, Result_Class, Rounding_Dir)
+                     Result, PPL_NONCONST, Type, Result_Class, Rounding_Dir)
 PPL_DECLARE_FUN2_0_1(construct,
-                     Result, nonconst, To, const, From, Rounding_Dir)
+                     Result, PPL_NONCONST, To, const, From, Rounding_Dir)
 PPL_DECLARE_FUN2_0_1(assign,
-                     Result, nonconst, To, const, From, Rounding_Dir)
+                     Result, PPL_NONCONST, To, const, From, Rounding_Dir)
 PPL_DECLARE_FUN2_0_1(floor,
-                     Result, nonconst, To, const, From, Rounding_Dir)
+                     Result, PPL_NONCONST, To, const, From, Rounding_Dir)
 PPL_DECLARE_FUN2_0_1(ceil,
-                     Result, nonconst, To, const, From, Rounding_Dir)
+                     Result, PPL_NONCONST, To, const, From, Rounding_Dir)
 PPL_DECLARE_FUN2_0_1(trunc,
-                     Result, nonconst, To, const, From, Rounding_Dir)
+                     Result, PPL_NONCONST, To, const, From, Rounding_Dir)
 PPL_DECLARE_FUN2_0_1(neg,
-                     Result, nonconst, To, const, From, Rounding_Dir)
+                     Result, PPL_NONCONST, To, const, From, Rounding_Dir)
 PPL_DECLARE_FUN2_0_1(abs,
-                     Result, nonconst, To, const, From, Rounding_Dir)
+                     Result, PPL_NONCONST, To, const, From, Rounding_Dir)
 PPL_DECLARE_FUN2_0_1(sqrt,
-                     Result, nonconst, To, const, From, Rounding_Dir)
+                     Result, PPL_NONCONST, To, const, From, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(add,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(sub,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(mul,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(div,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(rem,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(idiv,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN2_0_2(add_2exp,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
 PPL_DECLARE_FUN2_0_2(sub_2exp,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
 PPL_DECLARE_FUN2_0_2(mul_2exp,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
 PPL_DECLARE_FUN2_0_2(div_2exp,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
 PPL_DECLARE_FUN2_0_2(smod_2exp,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
 PPL_DECLARE_FUN2_0_2(umod_2exp,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(add_mul,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(sub_mul,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(gcd,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN5_0_1(gcdext,
-                     Result, nonconst, To1, nonconst, To2, nonconst, To3,
+                     Result, PPL_NONCONST, To1, PPL_NONCONST, To2, PPL_NONCONST, To3,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN3_0_1(lcm,
-                     Result, nonconst, To,
+                     Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
 PPL_DECLARE_FUN1_0_2(input,
-                     Result, nonconst, Type, std::istream&, Rounding_Dir)
+                     Result, PPL_NONCONST, Type, std::istream&, Rounding_Dir)
 PPL_DECLARE_FUN1_1_2(output,
                      Result, std::ostream&, const, Type,
                      const Numeric_Format&, Rounding_Dir)
@@ -728,11 +724,7 @@ struct Checked_Number_Transparent_Policy {
 #include "checked_mpq_inlines.hh"
 #include "checked_ext_inlines.hh"
 
-#undef nonconst
-#ifdef PPL_SAVED_nonconst
-#define nonconst PPL_SAVED_nonconst
-#undef PPL_SAVED_nonconst
-#endif
+#undef PPL_NONCONST
 
 #undef PPL_FUNCTION_CLASS
 #undef PPL_NAN

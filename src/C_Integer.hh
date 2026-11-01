@@ -23,7 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_C_INTEGER_HH 1
 
 #include "meta_programming.hh"
-#include <climits>
+#include <limits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -45,8 +45,10 @@ struct C_Integer<char> : public True {
 #else
   typedef signed char other_type;
 #endif
-  static const char min = static_cast<char>(CHAR_MIN);
-  static const char max = static_cast<char>(CHAR_MAX);
+  static constexpr char min
+    = (std::numeric_limits<char>::min)();
+  static constexpr char max
+    = (std::numeric_limits<char>::max)();
 };
 
 template <>
@@ -56,8 +58,10 @@ struct C_Integer<signed char> : public True {
   typedef void smaller_signed_type;
   typedef void smaller_unsigned_type;
   typedef unsigned char other_type;
-  static const signed char min = static_cast<signed char>(SCHAR_MIN);
-  static const signed char max = static_cast<signed char>(SCHAR_MAX);
+  static constexpr signed char min
+    = (std::numeric_limits<signed char>::min)();
+  static constexpr signed char max
+    = (std::numeric_limits<signed char>::max)();
 };
 
 template <>
@@ -67,8 +71,10 @@ struct C_Integer<signed short> : public True {
   typedef signed char smaller_signed_type;
   typedef unsigned char smaller_unsigned_type;
   typedef unsigned short other_type;
-  static const signed short min = static_cast<signed short>(SHRT_MIN);
-  static const signed short max = static_cast<signed short>(SHRT_MAX);
+  static constexpr signed short min
+    = (std::numeric_limits<signed short>::min)();
+  static constexpr signed short max
+    = (std::numeric_limits<signed short>::max)();
 };
 
 template <>
@@ -78,8 +84,10 @@ struct C_Integer<signed int> : public True {
   typedef signed short smaller_signed_type;
   typedef unsigned short smaller_unsigned_type;
   typedef unsigned int other_type;
-  static const signed int min = INT_MIN;
-  static const signed int max = INT_MAX;
+  static constexpr signed int min
+    = (std::numeric_limits<signed int>::min)();
+  static constexpr signed int max
+    = (std::numeric_limits<signed int>::max)();
 };
 
 template <>
@@ -89,8 +97,10 @@ struct C_Integer<signed long> : public True {
   typedef signed int smaller_signed_type;
   typedef unsigned int smaller_unsigned_type;
   typedef unsigned long other_type;
-  static const signed long min = LONG_MIN;
-  static const signed long max = LONG_MAX;
+  static constexpr signed long min
+    = (std::numeric_limits<signed long>::min)();
+  static constexpr signed long max
+    = (std::numeric_limits<signed long>::max)();
 };
 
 template <>
@@ -100,8 +110,10 @@ struct C_Integer<signed long long> : public True {
   typedef signed long smaller_signed_type;
   typedef unsigned long smaller_unsigned_type;
   typedef unsigned long long other_type;
-  static const signed long long min = LLONG_MIN;
-  static const signed long long max = LLONG_MAX;
+  static constexpr signed long long min
+    = (std::numeric_limits<signed long long>::min)();
+  static constexpr signed long long max
+    = (std::numeric_limits<signed long long>::max)();
 };
 
 template <>
@@ -111,8 +123,10 @@ struct C_Integer<unsigned char> : public True {
   typedef void smaller_signed_type;
   typedef void smaller_unsigned_type;
   typedef signed char other_type;
-  static const unsigned char min = static_cast<unsigned char>(0U);
-  static const unsigned char max = static_cast<unsigned char>(UCHAR_MAX);
+  static constexpr unsigned char min
+    = (std::numeric_limits<unsigned char>::min)();
+  static constexpr unsigned char max
+    = (std::numeric_limits<unsigned char>::max)();
 };
 
 template <>
@@ -122,8 +136,10 @@ struct C_Integer<unsigned short> : public True {
   typedef signed char smaller_signed_type;
   typedef unsigned char smaller_unsigned_type;
   typedef signed short other_type;
-  static const unsigned short min = static_cast<unsigned short>(0U);
-  static const unsigned short max = static_cast<unsigned short>(USHRT_MAX);
+  static constexpr unsigned short min
+    = (std::numeric_limits<unsigned short>::min)();
+  static constexpr unsigned short max
+    = (std::numeric_limits<unsigned short>::max)();
 };
 
 template <>
@@ -133,8 +149,10 @@ struct C_Integer<unsigned int> : public True {
   typedef signed short smaller_signed_type;
   typedef unsigned short smaller_unsigned_type;
   typedef signed int other_type;
-  static const unsigned int min = 0U;
-  static const unsigned int max = UINT_MAX;
+  static constexpr unsigned int min
+    = (std::numeric_limits<unsigned int>::min)();
+  static constexpr unsigned int max
+    = (std::numeric_limits<unsigned int>::max)();
 };
 
 template <>
@@ -144,8 +162,10 @@ struct C_Integer<unsigned long> : public True {
   typedef signed int smaller_signed_type;
   typedef unsigned int smaller_unsigned_type;
   typedef signed long other_type;
-  static const unsigned long min = 0UL;
-  static const unsigned long max = ULONG_MAX;
+  static constexpr unsigned long min
+    = (std::numeric_limits<unsigned long>::min)();
+  static constexpr unsigned long max
+    = (std::numeric_limits<unsigned long>::max)();
 };
 
 template <>
@@ -155,8 +175,10 @@ struct C_Integer<unsigned long long> : public True {
   typedef signed long smaller_signed_type;
   typedef unsigned long smaller_unsigned_type;
   typedef signed long long other_type;
-  static const unsigned long long min = 0ULL;
-  static const unsigned long long max = ULLONG_MAX;
+  static constexpr unsigned long long min
+    = (std::numeric_limits<unsigned long long>::min)();
+  static constexpr unsigned long long max
+    = (std::numeric_limits<unsigned long long>::max)();
 };
 
 } // namespace Parma_Polyhedra_Library

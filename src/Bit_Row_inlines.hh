@@ -33,7 +33,7 @@ site: http://bugseng.com/products/ppl/ . */
 # include <string.h>
 #endif
 
-#define PPL_BITS_PER_GMP_LIMB sizeof_to_bits(PPL_SIZEOF_MP_LIMB_T)
+#define PPL_BITS_PER_GMP_LIMB sizeof_to_bits(std::size_t{PPL_SIZEOF_MP_LIMB_T})
 
 namespace Parma_Polyhedra_Library {
 
