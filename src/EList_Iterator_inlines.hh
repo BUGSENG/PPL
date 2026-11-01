@@ -76,7 +76,7 @@ EList_Iterator<T>::operator++(int) {
 
 template <typename T>
 inline EList_Iterator<T>&
-EList_Iterator<T>::operator--() {
+EList_Iterator<T>::operator--() & {
   ptr = ptr->prev;
   return *this;
 }

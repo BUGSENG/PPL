@@ -152,19 +152,24 @@ raw_link_ownership_and_positions() {
     return false;
   }
   anchor.insert_before(second);
-  if (++Position(&third) != Position(&second)) {
+  Position reinserted_position(&third);
+  if (++reinserted_position != Position(&second)) {
     return false;
   }
   const unsigned baseline = Node::alive;
   {
     Node nested(4);
     third.insert_before(nested);
-    if (++Position(&second) != Position(&anchor) ||
-        ++Position(&third) != Position(&second)) {
+    Position second_position(&second);
+    Position third_position(&third);
+    if (++second_position != Position(&anchor) ||
+        ++third_position != Position(&second)) {
       return false;
     }
   }
-  if (Node::alive != baseline || --Position(&third) != Position(&first)) {
+  Position third_position_after_cleanup(&third);
+  if (Node::alive != baseline
+      || --third_position_after_cleanup != Position(&first)) {
     return false;
   }
   {
@@ -176,7 +181,8 @@ raw_link_ownership_and_positions() {
       return false;
     }
   }
-  return ++Position(&second) == Position(&anchor);
+  Position second_position_after_cleanup(&second);
+  return ++second_position_after_cleanup == Position(&anchor);
 }
 
 /*! @verifies PPL-SPEC-000646 Checks empty sentinel ranges, over-aligned node
@@ -380,10 +386,13 @@ detached_nodes_survive_later_chain_edits() {
     first.insert_after(inserted);
     const unsigned destroyed = Node::destroyed;
     removed.reset();
+    Position first_position(&first);
+    Position inserted_position(&inserted);
+    Position last_position(&last);
     if (Node::destroyed != destroyed + 1 ||
-        ++Position(&first) != Position(&inserted) ||
-        ++Position(&inserted) != Position(&last) ||
-        --Position(&last) != Position(&inserted)) {
+        ++first_position != Position(&inserted) ||
+        ++inserted_position != Position(&last) ||
+        --last_position != Position(&inserted)) {
       return false;
     }
   }

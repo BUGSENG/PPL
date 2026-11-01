@@ -81,7 +81,7 @@ public:
 
   //! Predecrement operator.
   /*! @satisfies PPL-SPEC-000640 Follows the backward embedded link and returns this wrapper. */
-  EList_Iterator& operator--();
+  EList_Iterator& operator--() &;
 
   //! Postdecrement operator.
   /*! @satisfies PPL-SPEC-000640 Follows the backward link while returning the preceding position. */
