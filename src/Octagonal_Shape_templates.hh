@@ -5451,41 +5451,49 @@ Octagonal_Shape<T>::difference_assign(const Octagonal_Shape& y) {
     return;
   }
 
-  // TODO: This is just an executable specification.
-  //       Have to find a more efficient method.
   if (y.contains(x)) {
     x.set_empty();
     return;
   }
 
   Octagonal_Shape new_oct(space_dim, EMPTY);
-  // We take a constraint of the octagon y at the time and we
-  // consider its complementary. Then we intersect the union
-  // of these complementary constraints with the octagon x.
-  const Constraint_System& y_cs = y.constraints();
+  // Difference is the union of strict complements of a defining basis of y.
+  // An equivalent irredundant basis avoids reprocessing implied rows.
+  const Constraint_System y_cs = y.minimized_constraints();
   for (const Constraint& c : std::as_const(y_cs)) {
-    // If the octagon `x' is included the octagon defined by `c',
-    // then `c' _must_ be skipped, as adding its complement to `x'
-    // would result in the empty octagon, and as we would obtain
-    // a result that is less precise than the difference.
-    if (x.relation_with(c).implies(Poly_Con_Relation::is_included())) {
+    // Included rows have empty strict complements in x. Keeping their
+    // relaxed boundary as a branch could weaken the abstraction.
+    const auto relation = x.relation_with(c);
+    if (relation.implies(Poly_Con_Relation::is_included())) {
       continue;
+    }
+    // One disjoint conjunct proves that all of x survives subtraction.
+    if (relation.implies(Poly_Con_Relation::is_disjoint())) {
+      return;
     }
     Octagonal_Shape z = x;
     const Linear_Expression e(c.expression());
     z.add_constraint(e <= 0);
     if (!z.is_empty()) {
       new_oct.upper_bound_assign(z);
+      // Every branch is contained in x. Once their join is x, no later
+      // complement can change the answer. Native equality is sufficient.
+      if (new_oct.matrix == x.matrix) {
+        return;
+      }
     }
     if (c.is_equality()) {
       z = x;
       z.add_constraint(e >= 0);
       if (!z.is_empty()) {
         new_oct.upper_bound_assign(z);
+        if (new_oct.matrix == x.matrix) {
+          return;
+        }
       }
     }
   }
-  *this = new_oct;
+  m_swap(new_oct);
   PPL_ASSERT(OK());
 }
 

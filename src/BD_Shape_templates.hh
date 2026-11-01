@@ -3015,7 +3015,6 @@ BD_Shape<T>::difference_assign(const BD_Shape& y) {
   if (space_dim != y.space_dimension()) {
     throw_dimension_incompatible("difference_assign(y)", y);
   }
-  BD_Shape new_bd_shape(space_dim, EMPTY);
 
   BD_Shape& x = *this;
 
@@ -3039,42 +3038,50 @@ BD_Shape<T>::difference_assign(const BD_Shape& y) {
     return;
   }
 
-  // TODO: This is just an executable specification.
-  //       Have to find a more efficient method.
   if (y.contains(x)) {
     x.set_empty();
     return;
   }
 
-  // We take a constraint of the system y at the time and we
-  // consider its complementary. Then we intersect the union
-  // of these complementary constraints with the system x.
-  const Constraint_System& y_cs = y.constraints();
+  BD_Shape new_bd_shape(space_dim, EMPTY);
+
+  // Difference is the union of strict complements of a defining basis of y.
+  // An equivalent irredundant basis avoids reprocessing implied rows.
+  const Constraint_System y_cs = y.minimized_constraints();
   for (const Constraint& c : std::as_const(y_cs)) {
-    // If the bounded difference shape `x' is included
-    // in the bounded difference shape defined by `c',
-    // then `c' _must_ be skipped, as adding its complement to `x'
-    // would result in the empty bounded difference shape,
-    // and as we would obtain a result that is less precise
-    // than the bds-difference.
-    if (x.relation_with(c).implies(Poly_Con_Relation::is_included())) {
+    // Included rows have empty strict complements in x. Keeping their
+    // relaxed boundary as a branch could weaken the abstraction.
+    const auto relation = x.relation_with(c);
+    if (relation.implies(Poly_Con_Relation::is_included())) {
       continue;
+    }
+    // One disjoint conjunct proves that all of x survives subtraction.
+    if (relation.implies(Poly_Con_Relation::is_disjoint())) {
+      return;
     }
     BD_Shape z = x;
     const Linear_Expression e(c.expression());
     z.add_constraint(e <= 0);
     if (!z.is_empty()) {
       new_bd_shape.upper_bound_assign(z);
+      // Every branch is contained in x. Once their join is x, no later
+      // complement can change the answer. Native equality is sufficient.
+      if (new_bd_shape.dbm == x.dbm) {
+        return;
+      }
     }
     if (c.is_equality()) {
       z = x;
       z.add_constraint(e >= 0);
       if (!z.is_empty()) {
         new_bd_shape.upper_bound_assign(z);
+        if (new_bd_shape.dbm == x.dbm) {
+          return;
+        }
       }
     }
   }
-  *this = new_bd_shape;
+  m_swap(new_bd_shape);
   PPL_ASSERT(OK());
 }
 

@@ -542,6 +542,10 @@ bounds. Verify the least target-profile hull, not just containment. Include
 interior removals, an equality, a boundary face, signed lower-dimensional
 sets, fractional witnesses, unbounded/empty/universe/zero-dimensional cases,
 self subtraction, source preservation and dimension errors.
+Compare dense and irredundant defining bases, cold and cached histories,
+and removal that leaves the original closed hull. Include disjointness,
+interior holes, boundary faces and complementary equality branches, with
+proper facet cuts as controls; preserve distinct-source geometry and ownership.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Section 4, Definition 4 and Definition 5, coherent signed-normal encoding and rational strong closure.

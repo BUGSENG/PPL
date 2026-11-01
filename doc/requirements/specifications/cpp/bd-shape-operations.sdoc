@@ -1084,6 +1084,10 @@ the entry set and take primitive support suprema over feasible alternatives
 using independent rational elimination. Include equalities, removed
 boundaries, interior holes, alternating constraints, aliases,
 empty/universe/zero dimensions, numerical target profiles and mismatch errors.
+Compare dense and irredundant defining bases, cold and cached histories,
+and removal that leaves the original closed hull. Include disjointness,
+interior holes, boundary faces and complementary equality branches, with
+proper facet cuts as controls; preserve distinct-source geometry and ownership.
 <<<
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
