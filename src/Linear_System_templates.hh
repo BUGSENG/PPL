@@ -31,7 +31,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iostream>
 #include <string>
 #include <deque>
-#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -674,8 +673,7 @@ Linear_System<Row>::gauss_sparse(const dimension_type n_lines_or_equalities) {
     for (dimension_type i = rank; i < n_lines_or_equalities; ++i) {
       const dimension_type last = rows[i].expr.last_nonzero();
       if ((last > column)
-          || (std::is_same_v<Row, Constraint>
-              && (pivot == n_lines_or_equalities)
+          || ((pivot == n_lines_or_equalities)
               && (rows[i].expr.get(dimension_type{0}) != 0))) {
         column = last;
         pivot = i;

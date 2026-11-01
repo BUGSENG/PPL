@@ -210,7 +210,9 @@ public_congruence_oracles() {
       for (unsigned objective = 0; objective != 7; ++objective) {
         Linear_Expression expression;
         expression.set_space_dimension(dimension);
-        expression.set_inhomogeneous_term(Coefficient(objective % 3));
+        // Retain a common factor in the expression but not in its modulus.
+        expression.set_inhomogeneous_term(
+          Coefficient(objective == 6 ? 2 : objective % 3));
         if (dimension != 0 && objective != 0) {
           expression.set_coefficient(Variable(0), Coefficient(1));
           if (dimension > 1 && objective >= 2) {
