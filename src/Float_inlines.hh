@@ -22,9 +22,9 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_FLOAT_INLINES_HH
 #define PPL_FLOAT_INLINES_HH 1
 
+#include "assertions.hh"
 #include "Variable_defs.hh"
 #include "Linear_Form_defs.hh"
-#include "assertions.hh"
 #include <climits>
 
 namespace Parma_Polyhedra_Library {
@@ -63,13 +63,15 @@ float_ieee754_half::zero_sign() const {
 /*! @satisfies PPL-SPEC-001586 */
 inline void
 float_ieee754_half::negate() {
-  word ^= SGN_MASK;
+  word = static_cast<uint16_t>(static_cast<unsigned int>(word)
+                               ^ static_cast<unsigned int>(SGN_MASK));
 }
 
 /*! @satisfies PPL-SPEC-001586 */
 inline bool
 float_ieee754_half::sign_bit() const {
-  return (word & SGN_MASK) != 0;
+  return (static_cast<unsigned int>(word)
+          & static_cast<unsigned int>(SGN_MASK)) != 0U;
 }
 
 /*! @satisfies PPL-SPEC-001587 */
@@ -89,7 +91,8 @@ inline void
 float_ieee754_half::set_max(const bool negative) {
   word = WRD_MAX;
   if (negative) {
-    word |= SGN_MASK;
+    word = static_cast<uint16_t>(static_cast<unsigned int>(word)
+                                 | static_cast<unsigned int>(SGN_MASK));
   }
 }
 
@@ -100,14 +103,16 @@ float_ieee754_half::build(const bool negative,
   word = static_cast<uint16_t>(mpz_get_ui(mantissa)
                                & ((1UL << MANTISSA_BITS) - 1));
   if (negative) {
-    word |= SGN_MASK;
+    word = static_cast<uint16_t>(static_cast<unsigned int>(word)
+                                 | static_cast<unsigned int>(SGN_MASK));
   }
   const int exponent_repr = exponent + EXPONENT_BIAS;
   PPL_ASSERT(exponent_repr >= 0
              && static_cast<unsigned int>(exponent_repr)
                 < (1U << EXPONENT_BITS));
-  word |= static_cast<uint16_t>(static_cast<unsigned int>(exponent_repr)
-                                << MANTISSA_BITS);
+  word = static_cast<uint16_t>(static_cast<unsigned int>(word)
+                               | (static_cast<unsigned int>(exponent_repr)
+                                  << MANTISSA_BITS));
 }
 
 /*! @satisfies PPL-SPEC-001585 */
@@ -488,7 +493,7 @@ inline void
 float_ieee754_quad::build(const bool negative,
                           mpz_t mantissa, const int exponent) {
   uint64_t parts[2] = {0, 0};
-  (void) mpz_export(parts, nullptr, -1, sizeof(parts[0]), 0, 0, mantissa);
+  (void) mpz_export(parts, nullptr, -1, sizeof(parts[0]), 0, std::size_t{0}, mantissa);
   lsp = parts[0];
   msp = parts[1];
   msp &= ((static_cast<uint64_t>(1) << (MANTISSA_BITS - 64)) - 1);
