@@ -87,8 +87,9 @@ PPL::Polyhedron
   if (!y.is_necessarily_closed()) {
     // Force strong minimization of constraints.
     (void) y.strongly_minimize_constraints();
-    // Recompute generators (without compromising constraint minimization).
-    (void) y.update_generators();
+    // Strong minimization may invalidate generators. Ordinary minimization
+    // restores them when needed and leaves an already coherent pair alone.
+    (void) y.minimize();
   }
 
   // Obtain a sorted copy of `y.sat_g'.
@@ -801,6 +802,15 @@ PPL::Polyhedron::BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp) {
   // Copy into `H79_cs' the constraints that are common to `x' and `y',
   // according to the definition of the H79 widening.
   // The other ones are copied into `x_minus_H79_cs'.
+  if (!y.is_necessarily_closed()) {
+    // As in H79_widening_assign(), reconcile the epsilon representations
+    // before strong constraint minimization and saturation matching. NNC
+    // containment alone does not imply containment of those representations.
+    // This preserves y's pointset and therefore its certificate value.
+    Polyhedron& yy = const_cast<Polyhedron&>(y);
+    yy.intersection_assign(x);
+    (void) yy.minimize();
+  }
   const Topology topol = x.topology();
   Constraint_System H79_cs(topol);
   Constraint_System x_minus_H79_cs(topol);

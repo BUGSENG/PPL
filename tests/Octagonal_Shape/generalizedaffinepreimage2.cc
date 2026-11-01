@@ -469,7 +469,7 @@ difference_lhs_preimage_preserves_untouched_axis() {
 }
 
 bool
-overlapping_difference_rhs_preserves_untouched_axis() {
+overlapping_difference_rhs_retains_target_lower_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -489,6 +489,9 @@ overlapping_difference_rhs_preserves_untouched_axis() {
   Octagonal_Shape<mpq_class> known_result(3);
   known_result.add_constraint(C <= 1);
   known_result.add_constraint(C >= -2);
+  // A'+B' <= 2 and B' >= 1 imply B'-A'-1 >= -1. Hence
+  // B+3*C-2 >= -1; with framed C <= 1 this requires old B >= -2.
+  known_result.add_constraint(B >= -2);
 
   oct.generalized_affine_preimage(e1, LESS_OR_EQUAL, e2);
 
@@ -847,7 +850,7 @@ BEGIN_MAIN
   DO_TEST(negative_lhs_preimage_matches_reversed_variable_overload);
   DO_TEST(negative_lhs_equality_matches_affine_preimage);
   DO_TEST(difference_lhs_preimage_preserves_untouched_axis);
-  DO_TEST(overlapping_difference_rhs_preserves_untouched_axis);
+  DO_TEST(overlapping_difference_rhs_retains_target_lower_range);
   DO_TEST(difference_lhs_with_self_rhs_bounds_old_source);
   DO_TEST(partially_overlapping_difference_preimage_tightens_old_source);
   DO_TEST(difference_lhs_preimage_keeps_only_untouched_bounded_axis);

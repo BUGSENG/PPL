@@ -1416,6 +1416,10 @@ public:
     are computed before resetting any coordinates, including when the two
     expressions have common variables.
 
+    A constant left expression is a guard. Nonrepresentable guards receive
+    a finite pass of native-direction isolation and residual optimization;
+    a least abstract intersection is not promised.
+
     \param lhs
     The left hand side affine expression.
 
@@ -1500,6 +1504,11 @@ public:
     \ref Generalized_Affine_Relations "generalized affine relation"
     \f$\mathrm{lhs}' \relsym \mathrm{rhs}\f$, where
     \f$\mathord{\relsym}\f$ is the relation symbol encoded by \p relsym.
+
+    For a left expression with several variables, finite target-state
+    bounds on \p lhs provide necessary old-state guards on \p rhs.
+    Nonrepresentable guards are approximated by native-direction isolation
+    and residual optimization with outward matrix insertion. This need not compute a least enclosure.
 
     \param lhs
     The left hand side affine expression;
@@ -2138,6 +2147,12 @@ private:
     the behavior is undefined.
   */
   void refine_no_check(const Constraint& c);
+
+  //! Refines an affine guard, approximating nonrepresentable constraints.
+  /*! Uses one pass of native-direction isolation and residual optimization.
+      @satisfies PPL-SPEC-001210
+      @satisfies PPL-SPEC-001211 */
+  void refine_affine_guard(const Constraint& c);
 
   /*! \brief
     Uses the congruence \p cg to refine \p *this.

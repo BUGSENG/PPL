@@ -72,6 +72,12 @@ apply(unsigned operation, BD_Shape<T>& value, const Linear_Expression& e,
   case 8:
     value.generalized_affine_image(left, EQUAL, e);
     break;
+  case 9:
+    value.generalized_affine_image(Linear_Expression(0), LESS_OR_EQUAL, e);
+    break;
+  case 10:
+    value.generalized_affine_image(Linear_Expression(0), EQUAL, e);
+    break;
   }
 }
 
@@ -86,7 +92,7 @@ rational_forms_type(bool difference = false) {
   const auto e_before = record(expression), l_before = record(lhs),
              u_before = record(upper);
   const BD_Shape<T> seed(V::constraints(2, rows));
-  for (unsigned operation = 0; operation < 9; ++operation) {
+  for (unsigned operation = 0; operation < 11; ++operation) {
     const bool backward =
       operation == 1 || operation == 3 || operation == 5 || operation == 7;
     const auto relation =
@@ -94,6 +100,9 @@ rational_forms_type(bool difference = false) {
                                          operation < 2    ? EQUAL
                                          : operation == 2 ? LESS_OR_EQUAL
                                                           : GREATER_OR_EQUAL)
+      : operation >= 9
+        ? O::expression_relation(2, Linear{{0, 0}, 0, 0},
+                                 operation == 9 ? LESS_OR_EQUAL : EQUAL, e)
       : (operation < 6 || operation == 8)
         ? O::expression_relation(
             2, left, operation == 4 ? LESS_OR_EQUAL

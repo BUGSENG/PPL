@@ -1794,6 +1794,7 @@ $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	pdftops $< $@
 
 EXTRA_DIST= \
+nnc-certificate-compatibility.txt \
 $(BIBLIOGRAPHIES) \
 $(DIST_DOCS) \
 $(DOX_FILES) \

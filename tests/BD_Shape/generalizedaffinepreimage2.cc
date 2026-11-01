@@ -396,7 +396,7 @@ difference_lhs_with_overlapping_rhs_bounds_old_axis() {
 
 /*! @verifies PPL-SPEC-001116 */
 bool
-multivariate_equality_preimage_has_universe_difference_hull() {
+multivariate_equality_preimage_retains_scaled_upper_bound() {
   Variable A(0);
   Variable B(1);
   Linear_Expression e1(B - A);
@@ -410,7 +410,10 @@ multivariate_equality_preimage_has_universe_difference_hull() {
 
   bds.generalized_affine_preimage(e1, EQUAL, e2);
 
+  // B' <= 5 and A' >= 2 imply B'-A' <= 3. Equality with 2*A
+  // therefore constrains the old A, independently of the reset B.
   BD_Shape<mpq_class> known_result(3);
+  known_result.add_constraint(2*A <= 3);
 
   bool ok = check_result(bds, known_result);
 
@@ -423,7 +426,7 @@ multivariate_equality_preimage_has_universe_difference_hull() {
 
 /*! @verifies PPL-SPEC-001116 */
 bool
-partially_overlapping_difference_rhs_preserves_untouched_lower_bound() {
+partially_overlapping_difference_rhs_retains_target_range() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -441,6 +444,8 @@ partially_overlapping_difference_rhs_preserves_untouched_lower_bound() {
 
   BD_Shape<mpq_class> known_result(3);
   known_result.add_constraint(C >= -2);
+  // A'-B' >= -3 and A'-B' <= B-C imply C-B <= 3.
+  known_result.add_constraint(C - B <= 3);
 
   bool ok = check_result(bds, known_result);
 
@@ -971,8 +976,8 @@ BEGIN_MAIN
   DO_TEST(sum_lhs_preimage_forgets_both_updated_coordinates);
   DO_TEST(overlapping_sum_lhs_preimage_preserves_untouched_axis);
   DO_TEST(difference_lhs_with_overlapping_rhs_bounds_old_axis);
-  DO_TEST(multivariate_equality_preimage_has_universe_difference_hull);
-  DO_TEST(partially_overlapping_difference_rhs_preserves_untouched_lower_bound);
+  DO_TEST(multivariate_equality_preimage_retains_scaled_upper_bound);
+  DO_TEST(partially_overlapping_difference_rhs_retains_target_range);
   DO_TEST(unbounded_target_postcondition_projects_to_other_axes);
   DO_TEST(self_overlapping_equality_preimage_keeps_other_difference_bounds);
   DO_TEST(incompatible_difference_postcondition_has_empty_preimage);

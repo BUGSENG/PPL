@@ -844,6 +844,64 @@ BD_Shape<T>::add_congruence(const Congruence& cg) {
   add_constraint(c);
 }
 
+/*! Refines an affine guard without discarding its nonrepresentable parts.
+    @satisfies PPL-SPEC-001115
+    @satisfies PPL-SPEC-001116 */
+template <typename T>
+void
+BD_Shape<T>::refine_affine_guard(const Constraint& c) {
+  PPL_ASSERT(!c.is_strict_inequality());
+  dimension_type num_vars = 0;
+  dimension_type i = 0;
+  dimension_type j = 0;
+  PPL_DIRTY_TEMP_COEFFICIENT(coeff);
+  if (BD_Shape_Helpers::extract_bounded_difference(c, num_vars, i, j, coeff)) {
+    refine_no_check(c);
+    return;
+  }
+
+  const Linear_Expression expression(c.expression());
+  const auto isolate = [&](const Linear_Expression& direction) {
+    shortest_path_closure_assign();
+    if (marked_empty()) {
+      return;
+    }
+    // expression >= 0 implies direction >= direction - expression.
+    // Optimizing the residual preserves correlations among its variables.
+    // Keep rational bounds until native matrix insertion: integral octagon
+    // cells can retain half units that a scalar integer interval would lose.
+    const Linear_Expression rest = direction - expression;
+    PPL_DIRTY_TEMP_COEFFICIENT(bound_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(bound_d);
+    bool included = false;
+    if (minimize(rest, bound_n, bound_d, included)) {
+      refine_no_check(bound_d * direction >= bound_n);
+    }
+    if (c.is_equality() && maximize(rest, bound_n, bound_d, included)) {
+      refine_no_check(bound_d * direction <= bound_n);
+    }
+  };
+  // One finite pass over native directions formed from one coefficient or
+  // a matching pair. It need not reach a fixed point or a least abstraction.
+  for (auto k = expression.begin(), end = expression.end(); k != end; ++k) {
+    const Coefficient& a = *k;
+    const Linear_Expression unary = a*k.variable();
+    isolate(unary);
+    if (marked_empty()) {
+      return;
+    }
+    auto next = k;
+    for (++next; next != end; ++next) {
+      if (a == -*next) {
+        isolate(unary + *next * next.variable());
+        if (marked_empty()) {
+          return;
+        }
+      }
+    }
+  }
+}
+
 template <typename T>
 void
 BD_Shape<T>::refine_no_check(const Constraint& c) {
@@ -6840,22 +6898,17 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
   const Coefficient& b_lhs = lhs.inhomogeneous_term();
 
   if (t_lhs == 0) {
-    // `lhs' is a constant.
-    // In principle, it is sufficient to add the constraint `lhs relsym rhs'.
-    // Note that this constraint is a bounded difference if `t_rhs <= 1'
-    // or `t_rhs > 1' and `rhs == a*v - a*w + b_rhs'. If `rhs' is of a
-    // more general form, it will be simply ignored.
-    // TODO: if it is not a bounded difference, should we compute
-    // approximations for this constraint?
+    // Every coordinate is framed: refine the guard, including consequences
+    // of constraints outside the domain's native constraint language.
     switch (relsym) {
     case LESS_OR_EQUAL:
-      refine_no_check(lhs <= rhs);
+      refine_affine_guard(lhs <= rhs);
       break;
     case EQUAL:
-      refine_no_check(lhs == rhs);
+      refine_affine_guard(lhs == rhs);
       break;
     case GREATER_OR_EQUAL:
-      refine_no_check(lhs >= rhs);
+      refine_affine_guard(lhs >= rhs);
       break;
     default:
       // We already dealt with the other cases.
@@ -7123,6 +7176,17 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
   }
   else {
     // Here `lhs' is of the general form, having at least two variables.
+    // Necessary old-state guards follow from the range of the new lhs.
+    // Save these extrema before forgetting any of its coordinates.
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_d);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_d);
+    bool included = false;
+    const bool lower_bounded = relsym != GREATER_OR_EQUAL
+      && minimize(lhs, lower_n, lower_d, included);
+    const bool upper_bounded = relsym != LESS_OR_EQUAL
+      && maximize(lhs, upper_n, upper_d, included);
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
     for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
@@ -7135,17 +7199,15 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
 
       // Constrain the left hand side expression so that it is related to
       // the right hand side expression as dictated by `relsym'.
-      // TODO: if the following constraint is NOT a bounded difference,
-      // it will be simply ignored. Should we compute approximations for it?
       switch (relsym) {
       case LESS_OR_EQUAL:
-        refine_no_check(lhs <= rhs);
+        refine_affine_guard(lhs <= rhs);
         break;
       case EQUAL:
-        refine_no_check(lhs == rhs);
+        refine_affine_guard(lhs == rhs);
         break;
       case GREATER_OR_EQUAL:
-        refine_no_check(lhs >= rhs);
+        refine_affine_guard(lhs >= rhs);
         break;
       default:
         // We already dealt with the other cases.
@@ -7182,20 +7244,16 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       }
       // Constrain the new dimension so that it is related to
       // the left hand side as dictated by `relsym'.
-      // Note: if `rhs == a_rhs*v + b_rhs' where `a_rhs' is in {0, 1},
-      // then one of the following constraints will be added,
-      // since it is a bounded difference. Else the method
-      // refine_no_check() will ignore it, because the
-      // constraint is NOT a bounded difference.
+      // Nonrepresentable relations also contribute native outward bounds.
       switch (relsym) {
       case LESS_OR_EQUAL:
-        refine_no_check(new_var <= rhs);
+        refine_affine_guard(new_var <= rhs);
         break;
       case EQUAL:
-        refine_no_check(new_var == rhs);
+        refine_affine_guard(new_var == rhs);
         break;
       case GREATER_OR_EQUAL:
-        refine_no_check(new_var >= rhs);
+        refine_affine_guard(new_var >= rhs);
         break;
       default:
         // We already dealt with the other cases.
@@ -7204,6 +7262,12 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       }
       // Remove the temporarily added dimension.
       remove_higher_space_dimensions(bds_space_dim);
+    }
+    if (lower_bounded && !marked_empty()) {
+      refine_affine_guard(lower_d * rhs >= lower_n);
+    }
+    if (upper_bounded && !marked_empty()) {
+      refine_affine_guard(upper_d * rhs <= upper_n);
     }
   }
 

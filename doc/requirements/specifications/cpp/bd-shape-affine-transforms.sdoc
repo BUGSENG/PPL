@@ -461,6 +461,18 @@ only coordinates outside :math:`U` shall remain valid. Separately stored
 source expressions shall remain unchanged; ``lhs`` and ``rhs`` may denote the
 same live expression.
 
+For a constant left expression, a representable guard shall be added
+natively. Other guards shall receive one finite pass over native directions
+formed from each nonzero coefficient and each representable matching pair,
+in increasing coordinate order. For a guard expression :math:`e\ge0` and
+such a direction :math:`d` , the finite infimum of the residual :math:`d-e`
+shall supply :math:`d\ge\inf(d-e)` . Equality shall also use its finite
+supremum to supply :math:`d\le\sup(d-e)` . Closure shall propagate earlier
+deductions before each direction is considered. Residual optimization shall
+preserve its supported correlations; returned rational bounds shall be
+inserted directly, without an intermediate scalar-interval conversion. This pass need not reach a fixed point or compute a least
+abstract intersection. General residuals may require linear programming.
+
 When the homogeneous part of :math:`l` has two nonzero coefficients and
 is representable as a bounded-difference expression up to scaling, the
 finite entry-state supremum of :math:`r` shall be retained as an upper bound
@@ -590,6 +602,18 @@ coordinates outside :math:`U` shall remain valid. Separately stored source
 expressions shall remain unchanged; the same live expression may supply both
 ``lhs`` and ``rhs`` .
 
+For a left expression with at least two nonzero homogeneous coefficients,
+the finite target-state infimum of :math:`l` shall supply the necessary guard
+:math:`r\ge\inf_X l` for ``EQUAL`` and ``LESS_OR_EQUAL``; the finite supremum
+shall supply :math:`r\le\sup_X l` for ``EQUAL`` and ``GREATER_OR_EQUAL``.
+These extrema shall be computed before forgetting updated coordinates. The
+guards shall be refined in the old-state coordinates using the same native
+native-direction approximation as constant-left images. An unbounded
+direction shall contribute no finite guard. Existing relational deductions
+and framed-coordinate constraints shall also be preserved. Rational boundary
+arithmetic shall use exact extrema; other profiles shall retain their native
+outward guarantees. These deductions need not give a least preimage enclosure.
+
 The ambient dimension shall remain unchanged on successful return. Empty input
 shall remain empty after argument validation. An expression of greater ambient
 dimension shall throw ``std::invalid_argument`` before changing the
@@ -622,7 +646,8 @@ forward operation, with the postcondition placed on new coordinates.
 <<<
 VERIFICATION_CRITERIA: >>>
 Eliminate the new coordinates from relational postconditions for
-constant/single/multiple left supports, overlap with the right side, shared
+constant/single/multiple left supports, finite and unbounded target lhs
+ranges, disjoint and overlapping right supports, shared
 expressions and every admitted relation. Include empty/zero-dimensional
 guards, incompatibility and rejected symbols; retain every feasible
 predecessor.

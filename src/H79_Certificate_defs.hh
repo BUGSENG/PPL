@@ -36,9 +36,10 @@ site: http://bugseng.com/products/ppl/ . */
   The convergence of the H79 widening can also be certified by
   BHRZ03_Certificate.
 
-  The published limited-growth compatibility result concerns necessarily
-  closed polyhedra. NNC inputs yield certificate statistics, but their use
-  to certify an NNC widening requires a separate compatibility argument.
+  This certificate is compatible with the default tokenless H79 widening
+  on closed and NNC polyhedra. The NNC case requires epsilon-representation
+  reconciliation and strong minimization of visible constraints. The argument
+  is in doc/nnc-certificate-compatibility.txt in the source distribution.
 
     @satisfies PPL-SPEC-001371
   */

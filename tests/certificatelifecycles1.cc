@@ -283,7 +283,7 @@ nnc_statistics_survive_equivalent_representations_and_cache_histories() {
  * @verifies PPL-SPEC-001372
  */
 bool
-nnc_topology_changes_are_statistics_not_a_closed_widening_proof() {
+nnc_strict_inclusions_need_not_advance_certificate_values() {
   const Variable A(0);
   NNC_Polyhedron open(1);
   open.add_constraint(A > 0);
@@ -316,5 +316,5 @@ DO_TEST(grid_losing_equalities_certifies_affine_growth);
 DO_TEST(grid_modulus_changes_and_losing_discreteness_are_distinct);
 DO_TEST(certificate_sorting_preserves_total_order_and_equivalence);
 DO_TEST(nnc_statistics_survive_equivalent_representations_and_cache_histories);
-DO_TEST(nnc_topology_changes_are_statistics_not_a_closed_widening_proof);
+DO_TEST(nnc_strict_inclusions_need_not_advance_certificate_values);
 END_MAIN

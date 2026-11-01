@@ -48,13 +48,9 @@ PPL::H79_Certificate::H79_Certificate(const Polyhedron& ph)
     }
   }
 
-  // TODO: this is an inefficient workaround.
-  // For NNC polyhedra, generators might be no longer up-to-date
-  // (and hence, neither minimized) due to the strong minimization
-  // process applied to constraints when constructing the certificate.
-  // We have to reinforce the (normal) minimization of the generator
-  // system. The future, lazy implementation of the strong minimization
-  // process will solve this problem.
+  // Strong constraint minimization may invalidate generators. Restore
+  // ordinary dual minimality for subsequent widening operations. This does
+  // no conversion when both descriptions are already coherent.
   if (!ph.is_necessarily_closed()) {
     (void) ph.minimize();
   }
@@ -93,13 +89,9 @@ PPL::H79_Certificate::compare(const Polyhedron& ph) const {
       --ph_affine_dim;
     }
   }
-  // TODO: this is an inefficient workaround.
-  // For NNC polyhedra, generators might be no longer up-to-date
-  // (and hence, neither minimized) due to the strong minimization
-  // process applied to constraints when constructing the certificate.
-  // We have to reinforce the (normal) minimization of the generator
-  // system. The future, lazy implementation of the strong minimization
-  // process will solve this problem.
+  // Strong constraint minimization may invalidate generators. Restore
+  // ordinary dual minimality for subsequent widening operations. This does
+  // no conversion when both descriptions are already coherent.
   if (!ph.is_necessarily_closed()) {
     (void) ph.minimize();
   }

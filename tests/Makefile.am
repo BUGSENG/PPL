@@ -1884,3 +1884,13 @@ TESTS += generalizedaffineboundsspec1
 check_PROGRAMS += generalizedaffineboundsspec1
 generalizedaffineboundsspec1_SOURCES = generalizedaffineboundsspec1.cc
 generalizedaffineboundsspec1_LDADD = $(float1_LDADD)
+
+TESTS += generalizedaffineguardsspec1
+check_PROGRAMS += generalizedaffineguardsspec1
+generalizedaffineguardsspec1_SOURCES = generalizedaffineguardsspec1.cc
+generalizedaffineguardsspec1_LDADD = $(float1_LDADD)
+
+TESTS += nnccertificatecompatibility1
+check_PROGRAMS += nnccertificatecompatibility1
+nnccertificatecompatibility1_SOURCES = nnccertificatecompatibility1.cc
+nnccertificatecompatibility1_LDADD = $(float1_LDADD)

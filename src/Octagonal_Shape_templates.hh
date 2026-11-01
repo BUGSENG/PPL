@@ -1051,6 +1051,66 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
 /*! Applies supported constraint refinement, including strict relaxation.
     @satisfies PPL-SPEC-001169
 */
+/*! Refines an affine guard without discarding its nonrepresentable parts.
+    @satisfies PPL-SPEC-001210
+    @satisfies PPL-SPEC-001211 */
+template <typename T>
+void
+Octagonal_Shape<T>::refine_affine_guard(const Constraint& c) {
+  PPL_ASSERT(!c.is_strict_inequality());
+  dimension_type num_vars = 0;
+  dimension_type i = 0;
+  dimension_type j = 0;
+  PPL_DIRTY_TEMP_COEFFICIENT(coeff);
+  PPL_DIRTY_TEMP_COEFFICIENT(term);
+  if (Octagonal_Shape_Helper::extract_octagonal_difference(
+        c, c.space_dimension(), num_vars, i, j, coeff, term)) {
+    refine_no_check(c);
+    return;
+  }
+
+  const Linear_Expression expression(c.expression());
+  const auto isolate = [&](const Linear_Expression& direction) {
+    strong_closure_assign();
+    if (marked_empty()) {
+      return;
+    }
+    // expression >= 0 implies direction >= direction - expression.
+    // Optimizing the residual preserves correlations among its variables.
+    // Keep rational bounds until native matrix insertion: integral octagon
+    // cells can retain half units that a scalar integer interval would lose.
+    const Linear_Expression rest = direction - expression;
+    PPL_DIRTY_TEMP_COEFFICIENT(bound_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(bound_d);
+    bool included = false;
+    if (minimize(rest, bound_n, bound_d, included)) {
+      refine_no_check(bound_d * direction >= bound_n);
+    }
+    if (c.is_equality() && maximize(rest, bound_n, bound_d, included)) {
+      refine_no_check(bound_d * direction <= bound_n);
+    }
+  };
+  // One finite pass over native directions formed from one coefficient or
+  // a matching pair. It need not reach a fixed point or a least abstraction.
+  for (auto k = expression.begin(), end = expression.end(); k != end; ++k) {
+    const Coefficient& a = *k;
+    const Linear_Expression unary = a*k.variable();
+    isolate(unary);
+    if (marked_empty()) {
+      return;
+    }
+    auto next = k;
+    for (++next; next != end; ++next) {
+      if (a == *next || a == -*next) {
+        isolate(unary + *next * next.variable());
+        if (marked_empty()) {
+          return;
+        }
+      }
+    }
+  }
+}
+
 template <typename T>
 void
 Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
@@ -9060,23 +9120,17 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
   const Coefficient& b_lhs = lhs.inhomogeneous_term();
 
   if (t_lhs == 0) {
-    // `lhs' is a constant.
-    // In principle, it is sufficient to add the constraint `lhs relsym rhs'.
-    // Note that this constraint is an octagonal difference if `t_rhs <= 1'
-    // or `t_rhs > 1' and `rhs == a*v - a*w + b_rhs' or
-    // `rhs == a*v + a*w + b_rhs'. If `rhs' is of a
-    // more general form, it will be simply ignored.
-    // TODO: if it is not an octagonal difference, should we compute
-    // approximations for this constraint?
+    // Every coordinate is framed: refine the guard, including consequences
+    // of constraints outside the domain's native constraint language.
     switch (relsym) {
     case LESS_OR_EQUAL:
-      refine_no_check(lhs <= rhs);
+      refine_affine_guard(lhs <= rhs);
       break;
     case EQUAL:
-      refine_no_check(lhs == rhs);
+      refine_affine_guard(lhs == rhs);
       break;
     case GREATER_OR_EQUAL:
-      refine_no_check(lhs >= rhs);
+      refine_affine_guard(lhs >= rhs);
       break;
     default:
       // We already dealt with the other cases.
@@ -9705,6 +9759,17 @@ Octagonal_Shape<T>
 
   else {
     // Here `lhs' is of the general form, having at least two variables.
+    // Necessary old-state guards follow from the range of the new lhs.
+    // Save these extrema before forgetting any of its coordinates.
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_d);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_d);
+    bool included = false;
+    const bool lower_bounded = relsym != GREATER_OR_EQUAL
+      && minimize(lhs, lower_n, lower_d, included);
+    const bool upper_bounded = relsym != LESS_OR_EQUAL
+      && maximize(lhs, upper_n, upper_d, included);
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
     for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
@@ -9717,17 +9782,15 @@ Octagonal_Shape<T>
       // `lhs' and `rhs' variables are disjoint.
       // Constrain the left hand side expression so that it is related to
       // the right hand side expression as dictated by `relsym'.
-      // TODO: if the following constraint is NOT an octagonal difference,
-      // it will be simply ignored. Should we compute approximations for it?
       switch (relsym) {
       case LESS_OR_EQUAL:
-        refine_no_check(lhs <= rhs);
+        refine_affine_guard(lhs <= rhs);
         break;
       case EQUAL:
-        refine_no_check(lhs == rhs);
+        refine_affine_guard(lhs == rhs);
         break;
       case GREATER_OR_EQUAL:
-        refine_no_check(lhs >= rhs);
+        refine_affine_guard(lhs >= rhs);
         break;
       default:
         // We already dealt with the other cases.
@@ -9748,13 +9811,10 @@ Octagonal_Shape<T>
     else {
       // Some variables in `lhs' also occur in `rhs'.
 
-      // More accurate computation that is worth doing only if
-      // the following TODO note is accurately dealt with.
-
       // To ease the computation, we add an additional dimension.
       const Variable new_var(space_dim);
       add_space_dimensions_and_embed(1);
-      // Constrain the new dimension to be equal to `rhs'.
+      // Constrain the new dimension to be equal to `lhs'.
       // NOTE: calling affine_image() instead of refine_no_check()
       // ensures some approximation is tried even when the constraint
       // is not an octagonal difference.
@@ -9769,20 +9829,16 @@ Octagonal_Shape<T>
       }
       // Constrain the new dimension so that it is related to
       // the left hand side as dictated by `relsym'.
-      // Note: if `rhs == v + b_rhs' or `rhs == -v + b_rhs' or `rhs == b_rhs',
-      // one of the following constraints will be added, because they
-      // are octagonal differences.
-      // Else the following constraints are NOT octagonal differences,
-      // so the method refine_no_check() will ignore them.
+      // Nonrepresentable relations also contribute native outward bounds.
       switch (relsym) {
       case LESS_OR_EQUAL:
-        refine_no_check(new_var <= rhs);
+        refine_affine_guard(new_var <= rhs);
         break;
       case EQUAL:
-        refine_no_check(new_var == rhs);
+        refine_affine_guard(new_var == rhs);
         break;
       case GREATER_OR_EQUAL:
-        refine_no_check(new_var >= rhs);
+        refine_affine_guard(new_var >= rhs);
         break;
       default:
         // We already dealt with the other cases.
@@ -9791,6 +9847,12 @@ Octagonal_Shape<T>
       }
       // Remove the temporarily added dimension.
       remove_higher_space_dimensions(space_dim-1);
+    }
+    if (lower_bounded && !marked_empty()) {
+      refine_affine_guard(lower_d * rhs >= lower_n);
+    }
+    if (upper_bounded && !marked_empty()) {
+      refine_affine_guard(upper_d * rhs <= upper_n);
     }
   }
   PPL_ASSERT(OK());

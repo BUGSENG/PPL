@@ -1,0 +1,203 @@
+NNC polyhedra and widening certificates
+======================================
+
+Scope
+-----
+
+This argument concerns nonempty polyhedra of a fixed ambient dimension n,
+the tokenless H79 widening with H79_Certificate or BHRZ03_Certificate, and
+the tokenless BHRZ03 widening with BHRZ03_Certificate. It extends the
+closed-polyhedron compatibility argument; it does not identify an arbitrary
+strict inclusion with certificate progress. Delayed widenings with tokens
+need the additional finite token budget. Limited extrapolations and arbitrary
+user-supplied widening callbacks are outside this argument.
+
+The statements concern exact polyhedral operations, subject to the usual
+coefficient-intermediate and resource conditions. Empty arguments are handled
+by the widening before constructing a nonempty certificate.
+
+1. Geometric meaning and finite growth
+-------------------------------------
+
+Let C be the closure of a nonempty NNC polyhedron P, considered inside its
+affine hull. A strict supporting inequality removes a face of C. The excluded
+faces form a downward-closed family in the finite face lattice of C. A
+nonredundant visible constraint description has:
+
+* n-d independent affine-hull equalities, where d = dim(P);
+* one inequality for each facet of C, strict when that facet is excluded;
+* one further strict inequality for each maximal excluded face of higher
+  codimension.
+
+A facet inequality cannot be omitted without changing the closure. A maximal
+excluded face cannot be removed by strict inequalities excluding only proper
+subfaces, or by one excluding a larger face containing included points.
+Conversely, one supporting strict inequality per maximal excluded face
+suffices. Thus the number c of nonredundant visible constraints is geometric,
+even though the slopes chosen to exclude a higher-codimension face need not
+be unique. Strong minimization, rather than ordinary minimization of an
+epsilon representation, supplies this count. Positivity and epsilon bounds
+are implementation constraints and are not counted.
+
+In the quotient by lineality, a nonredundant NNC generator description has a
+closure vertex for each vertex of the closed quotient and one actual point
+in each minimal face whose relative interior is included. A point at an
+included vertex replaces the coincident visible closure point. Consequently
+the public point-plus-closure-point count is the closed quotient's vertex
+count plus the number of minimal included faces of positive dimension. It
+does not depend on the chosen interior points. Recession rays and lineality
+are those of C; use the same orthogonal representatives as in the closed
+certificate argument for the ray coordinate counts.
+
+Writing l for lineality dimension, p for the visible point/closure-point
+count, and r_i for the number of rays with i zero coordinates, progress is a
+strict lexicographic decrease of
+
+  H79:    (n-d, c),
+  BHRZ03: (n-d, n-l, c, p, r_0, ..., r_(n-1)).
+
+These finite tuples of natural numbers admit no infinite strict descending
+chain. The compare(Polyhedron) overload returns 1 for precisely the examined
+progress conditions, assuming the argument contains the certified polyhedron.
+The certificate-to-certificate overload is the separately documented total
+ordering used by containers; its sign is not a containment query.
+
+2. Epsilon preparation and saturation matching
+---------------------------------------------
+
+A nonempty epsilon representation has affine hull aff(P) x R: positive epsilon
+witnesses and their zero-epsilon closure points supply the extra direction.
+NNC inclusion P subseteq Q does not imply inclusion of particular epsilon
+representations.
+
+Before saturation selection, intersect the previous epsilon representation
+with the current one. This preserves P, since P subseteq Q, and makes every
+current constraint valid on the intersection E. Ordinary minimization makes
+the visible surviving inequalities facets of E. Strong minimization removes
+epsilon-redundant constraints, retaining a nonredundant visible description
+of P, and ordinary minimization then refreshes generators if necessary. Let
+K denote the resulting epsilon representation.
+
+A retained visible inequality b has a supporting face meeting epsilon = 0:
+for a strict inequality this is the excluded face of cl(P), and for a
+non-strict inequality it is its ordinary supporting face. It remains a facet
+of E after adding any auxiliary positive epsilon upper bound introduced by
+strong minimization. Indeed, interpolate a relative-interior point of that
+facet with a zero-epsilon point of the same face; the resulting points remain
+in its relative interior with arbitrarily small positive epsilon. Such a cap
+therefore cannot erase the visible facet. Let E' be E with that cap, if one
+was introduced. Then E' subseteq K and the affine hulls agree.
+
+Selection matches complete saturation rows, not just saturator counts. If a
+current constraint a matches the row of b, it is nonpositive on every
+generator of the facet b = 0 of K. This formulation includes the implementation's
+possible negative epsilon scalar products at point generators: a nonpositive
+product is recorded in the same way as zero. On the other hand, a is valid
+on E', because it was a constraint of the current representation. Hence a
+vanishes on the full facet b = 0 of E'. Two affine forms vanishing on that
+facet are proportional modulo the common affine-hull equalities. The factor
+is positive, as the matching row also has the same positive nonsaturators.
+Thus a and b encode the same visible inequality on the common affine hull.
+In particular, a selected matching row cannot have a negative product on a
+point of K; negative products are possible only for rejected candidates.
+
+A match to an equality row similarly supplies only an affine-hull consequence.
+Artificial positivity and epsilon-bounding rows are removed from the matching
+matrix and cannot supply visible constraints for the certificate count.
+
+3. H79 compatibility
+--------------------
+
+Let R be the result of widening P by a containing Q. It contains Q. If its
+affine dimension grows, both certificates report progress. Otherwise P and R
+have the same affine hull. By Section 2, the selected constraints are,
+modulo that hull and duplicate rows, a subset of a nonredundant visible
+constraint description of P. If every constraint were retained, R would equal
+P. Therefore whenever R properly contains P, a proper subset is retained and
+its nonredundant visible constraint count is smaller. H79_Certificate reports
+progress; BHRZ03_Certificate also reports progress, since lineality cannot
+decrease under inclusion and its constraint-count comparison precedes its
+point/ray comparisons.
+
+H79_widening_assign performs the epsilon intersection before selecting rows.
+For NNC inputs this also makes the current constraints available, so the
+subsequent saturation-selection path has the preparation used above.
+
+4. BHRZ03 compatibility
+-----------------------
+
+BHRZ03 first accepts the current polyhedron only if its certificate progresses
+or the two pointsets coincide. Each successful widening heuristic is likewise
+accepted only after is_stabilizing returns true. Otherwise its last resort is
+the H79 constraint selection.
+
+The NNC last-resort path must perform the same epsilon intersection as H79,
+then ordinary minimization, before strong minimization and matching. This
+preparation is required even though both public pointsets were already known
+to be nested. The stored certificate remains valid because the intersection
+and normalization preserve P. Section 3 therefore supplies strict progress
+for the last resort too. Combined with Section 1 this gives compatibility
+for the tokenless BHRZ03 operator.
+
+5. Normalization obligations
+---------------------------
+
+Strong constraint minimization can invalidate generators; strong generator
+minimization can invalidate constraints. The five certificate re-minimizations
+restore coherent dual descriptions and must not be deleted just because a
+warm call often has no conversion to perform. Ordinary minimize() checks the
+cache state and returns immediately when both descriptions are already
+minimal. The saturation selector uses this guarded operation instead of an
+unconditional update_generators() conversion.
+
+Tests exercise compatibility, source pointset preservation and finite
+ascending histories across constraint/generator descriptions and pending
+redundant input. They check the implementation of this argument; a finite
+collection of passing histories is not the argument itself.
+
+6. A four-dimensional failure without reconciliation
+----------------------------------------------------
+
+Let P be the nonnegative orthant in (x,y,z,w), excluding its origin, described
+by the four non-strict coordinate bounds and
+
+  x + 2y + 2z + 2w > 0.
+
+Let Q have y,z,w >= 0 and the three distinct strict facets
+
+  x +  y + 2z + 2w > 0,
+  x + 2y +  z + 2w > 0,
+  x + 2y + 2z +  w > 0.
+
+P is properly contained in Q. P has five nonredundant visible constraints;
+Q has six. The old strict epsilon facet has point saturators at the positive
+x-axis point and the half-unit points on the other three axes. Without first
+intersecting the epsilon representations, each new strict row has nonpositive
+products at all four points, including a negative product at one half-unit
+point, and positive products at the same rays as the old row. All three rows
+can therefore match the one old strict row. The alleged H79 last resort is
+then Q itself and the BHRZ03 certificate does not progress. No heuristic can
+repair this while both enclosing Q and being strictly more precise than that
+last resort.
+
+Epsilon reconciliation before strong minimization prevents this match. The
+regression checks containment, certificate progress, preserved source pointsets
+and retained strict bounds across different representation histories.
+
+References
+----------
+
+R. Bagnara, P. M. Hill, E. Ricci and E. Zaffanella, "Precise Widening Operators
+for Convex Polyhedra", Science of Computer Programming 58 (2005), 28-56,
+Definition 8 and Theorem 12. The published polyhedral instance is closed.
+https://doi.org/10.1016/j.scico.2005.02.003
+
+R. Bagnara, P. M. Hill and E. Zaffanella, "Not Necessarily Closed Convex
+Polyhedra and the Double Description Method", Formal Aspects of Computing
+17 (2005), 222-257, Section 6 (epsilon-minimal forms).
+https://doi.org/10.1007/s00165-005-0061-1
+
+R. Bagnara, P. M. Hill and E. Zaffanella, "Widening Operators for Powerset
+Domains", STTT 8 (2006), 449-466, Sections 2 and 7 (finite convergence
+certificates and the generic certificate-based construction).
+https://doi.org/10.1007/s10009-005-0215-8
