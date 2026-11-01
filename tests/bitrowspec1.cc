@@ -397,6 +397,45 @@ owner_exchanges() {
   return matches(x[0], right) && matches(x[1], {1}) && matches(y[0], {}) &&
          matches(first, left) && matches(second, right);
 }
+/*! @verifies PPL-SPEC-001648 Checks literal index translations, composition,
+    zero shifts, limb boundaries, retained copies and empty maximum shifts. */
+bool
+left_shifts_translate_member_positions() {
+  const std::array<unsigned long, 6> shifts{
+    {0, 1, GMP_NUMB_BITS - 1, GMP_NUMB_BITS, GMP_NUMB_BITS + 1,
+     3 * GMP_NUMB_BITS + 3}};
+  for (unsigned mask = 0; mask != 32; ++mask) {
+    const Set original = model(mask);
+    const Bit_Row source = row_from(original);
+    for (unsigned long shift : shifts) {
+      Set expected;
+      for (unsigned long bit : original) {
+        expected.insert(bit + shift);
+      }
+      Bit_Row actual(source);
+      actual.shift_left(shift);
+      if (!matches(actual, expected) || !matches(source, original)) {
+        return false;
+      }
+      Set twice_shifted;
+      for (unsigned long bit : original) {
+        twice_shifted.insert(bit + shift + 1);
+      }
+      actual.shift_left(1);
+      Bit_Row composed(source);
+      composed.shift_left(shift + 1);
+      if (!matches(actual, twice_shifted) || !matches(composed, twice_shifted)
+          || !matches(source, original)) {
+        return false;
+      }
+    }
+  }
+  Bit_Row empty;
+  const memory_size_type bytes = empty.external_memory_in_bytes();
+  empty.shift_left(ULONG_MAX);
+  return matches(empty, {}) && empty.external_memory_in_bytes() == bytes;
+}
+
 } // namespace
 
 int
@@ -408,6 +447,7 @@ main() {
 
   const Case cases[] = {{"owners/copies", owners_and_copies},
                         {"point/range updates", point_and_range_updates},
+                        {"left shifts", left_shifts_translate_member_positions},
                         {"set algebra/aliases", set_algebra_and_aliases},
                         {"traversal", traversal_queries},
                         {"relations/order", relations_and_total_order},

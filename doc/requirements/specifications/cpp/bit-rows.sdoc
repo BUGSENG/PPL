@@ -517,3 +517,56 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001648
+TITLE: Translation of bit-row member positions
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``shift_left(count)`` shall replace the entry set :math:`S` by
+:math:`\{k+\mathit{count}\mid k\in S\}`. Every resulting member shall
+be less than ``ULONG_MAX``; the caller shall ensure this bound before the
+call. A zero shift shall preserve the set. An empty set shall remain empty
+for every ``unsigned long`` count, including ``ULONG_MAX``, without growing
+its owned storage. Translation shall preserve the number of members and
+shall not change independently owned copies.
+
+Valid use and resource conditions shall follow [LINK: PPL-SPEC-000441].
+<<<
+INTERFACE: >>>
+Internal source header: ``Bit_Row_defs.hh``; namespace
+``Parma_Polyhedra_Library``. The signature belongs to ``Bit_Row``.
+
+.. code-block:: cpp
+
+   void shift_left(unsigned long count);
+<<<
+RATIONALE: >>>
+Prepending unconstrained generator directions adds zero leading columns to
+a saturation matrix. Translating stored bit positions preserves the existing
+incidences in their new columns.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare literal finite-set translations and composed shifts across GMP limb
+boundaries. Check zero shifts, independent retained copies, cardinality,
+traversal and empty shifts by the maximum count without storage growth.
+<<<
+SOURCE: >>>
+``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``;
+``tests/bitrowspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000142
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

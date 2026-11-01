@@ -170,6 +170,9 @@ Concatenation combines independently chosen tuples and must not introduce equali
 <<<
 VERIFICATION_CRITERIA: >>>
 Check literal products, self products, both operand orders for zero dimensions, strict endpoints, empty and dimension/topology rejection.
+Check current C, current G and both saturation orientations, constraint-heavy
+fallbacks, zero leading saturation columns across GMP limb boundaries and
+subsequent pending-row processing against literal Cartesian products.
 <<<
 SOURCE: >>>
 ``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/concatenate1.cc``; ``src/Polyhedron_chdims.cc``.

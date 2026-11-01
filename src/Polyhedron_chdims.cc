@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Polyhedron_defs.hh"
 #include "Variables_Set_defs.hh"
 #include "assertions.hh"
+#include <limits>
 
 #define BE_LAZY 1
 
@@ -178,6 +179,7 @@ PPL::Polyhedron::add_space_dimensions_and_project(dimension_type m) {
   PPL_ASSERT_HEAVY(OK());
 }
 
+/*! @satisfies PPL-SPEC-001355 */
 void
 PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
   if (topology() != y.topology()) {
@@ -254,23 +256,36 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
     // because the non-pending parts of `con_sys' and `gen_sys' must still
     // be a DD pair in minimal form.
     gen_sys.add_universe_rows_and_space_dimensions(added_columns);
-    // Since we added new lines at the beginning of `x.gen_sys',
-    // we also have to adjust the saturation matrix `sat_c'.
-    // FIXME: if `sat_c' is not up-to-date, could not we directly update
-    // `sat_g' by resizing it and shifting its columns?
-    if (!sat_c_is_up_to_date()) {
-      sat_c.transpose_assign(sat_g);
-      set_sat_c_up_to_date();
+    // Prepending unconstrained lines adds zero saturation columns in sat_g.
+    bool update_sat_g = !sat_c_is_up_to_date()
+      && sat_g.num_rows() <= sat_g.num_columns();
+    if constexpr (std::numeric_limits<dimension_type>::digits
+                  > std::numeric_limits<unsigned long>::digits) {
+      const dimension_type bit_limit = C_Integer<unsigned long>::max;
+      update_sat_g = update_sat_g && added_columns <= bit_limit
+        && sat_g.num_columns() <= bit_limit - added_columns;
     }
-    clear_sat_g_up_to_date();
-    sat_c.resize(sat_c.num_rows() + added_columns, sat_c.num_columns());
-    // The old saturation rows are copied at the end of the matrix.
-    // The newly introduced lines saturate all the non-pending constraints,
-    // thus their saturation rows are made of zeroes.
-    using std::swap;
-    for (dimension_type i = sat_c.num_rows() - added_columns;
-      i-- > 0; ) {
-      swap(sat_c[i], sat_c[i+added_columns]);
+    if (update_sat_g) {
+      sat_g.resize(sat_g.num_rows(), sat_g.num_columns() + added_columns);
+      for (dimension_type i = sat_g.num_rows(); i-- > 0; ) {
+        sat_g[i].shift_left(static_cast<unsigned long>(added_columns));
+      }
+    }
+    else {
+      if (!sat_c_is_up_to_date()) {
+        sat_c.transpose_assign(sat_g);
+        set_sat_c_up_to_date();
+      }
+      clear_sat_g_up_to_date();
+      sat_c.resize(sat_c.num_rows() + added_columns, sat_c.num_columns());
+      // The old saturation rows are copied at the end of the matrix.
+      // The newly introduced lines saturate all the non-pending constraints,
+      // thus their saturation rows are made of zeroes.
+      using std::swap;
+      for (dimension_type i = sat_c.num_rows() - added_columns;
+        i-- > 0; ) {
+        swap(sat_c[i], sat_c[i+added_columns]);
+      }
     }
     // Since `added_rows > 0', we now have pending constraints.
     set_constraints_pending();
