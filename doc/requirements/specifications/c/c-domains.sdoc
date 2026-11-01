@@ -3372,6 +3372,12 @@ same effect as their tokenless native form. Constraints limiting or bounding
 extrapolation shall retain their native role. These operations shall not be
 reinterpreted as exact joins or intersections.
 
+The Rational_Box powerset BHZ03_CC76_CC76 function shall use the default
+CC76 stopping points and tokenless certificate contract of
+[LINK: PPL-SPEC-001647]. It shall be available when the powerset interface
+is selected, even when the separate Rational_Box interface is not selected.
+Other box types shall remain excluded unless separately certified for export.
+
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
 <<<
@@ -3593,6 +3599,9 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
    int ppl_Constraints_Product_C_Polyhedron_Grid_widening_assign(
        ppl_Constraints_Product_C_Polyhedron_Grid_t x,
        ppl_const_Constraints_Product_C_Polyhedron_Grid_t y);
+   int ppl_Pointset_Powerset_Rational_Box_BHZ03_CC76_CC76_widening_assign(
+       ppl_Pointset_Powerset_Rational_Box_t x,
+       ppl_const_Pointset_Powerset_Rational_Box_t y);
    int ppl_Pointset_Powerset_C_Polyhedron_BHZ03_BHRZ03_BHRZ03_widening_assign(
        ppl_Pointset_Powerset_C_Polyhedron_t x,
        ppl_const_Pointset_Powerset_C_Polyhedron_t y);
@@ -3706,6 +3715,9 @@ Generated forwarding must retain the native mathematical and ownership
 contract.
 <<<
 VERIFICATION_CRITERIA: >>>
+Exercise ascending powerset-box histories, finite stabilization, geometric
+coverage and source preservation, including an isolated powerset selection.
+
 Compare native and C histories, token effects, stable limits, empty/universe
 arguments and required inclusion/dimension conditions.
 <<<

@@ -490,6 +490,9 @@ val ppl_@CLASS@_@INCDEC@_iterator:
 
 m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
 `dnl
+(** Certified BHZ03 widening. Rational_Box uses default CC76 stopping
+    points [-2; -1; 0; 1; 2] without delay tokens. The second operand is
+    preserved; both operands must have the same ambient dimension. *)
 val ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign:
   @!CLASS@ -> @!CLASS@ -> unit
 

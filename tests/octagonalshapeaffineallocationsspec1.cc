@@ -71,6 +71,9 @@ apply(unsigned operation, Octagonal_Shape<T>& value,
   case 7:
     value.bounded_affine_preimage(x, e, high, d);
     break;
+  case 8:
+    value.generalized_affine_image(left, EQUAL, e);
+    break;
   }
 }
 
@@ -85,7 +88,7 @@ rational_forms_type() {
   const auto e_before = record(expression), l_before = record(lhs),
              u_before = record(upper);
   const Octagonal_Shape<T> seed(Q::constraints(2, rows));
-  for (unsigned operation = 0; operation < 8; ++operation) {
+  for (unsigned operation = 0; operation < 9; ++operation) {
     const bool backward =
       operation == 1 || operation == 3 || operation == 5 || operation == 7;
     const auto relation =
@@ -93,9 +96,10 @@ rational_forms_type() {
                                          operation < 2    ? EQUAL
                                          : operation == 2 ? LESS_OR_EQUAL
                                                           : GREATER_OR_EQUAL)
-      : operation < 6
+      : (operation < 6 || operation == 8)
         ? O::expression_relation(
-            2, left, operation == 4 ? LESS_OR_EQUAL : GREATER_OR_EQUAL, e)
+            2, left, operation == 4 ? LESS_OR_EQUAL
+                     : operation == 5 ? GREATER_OR_EQUAL : EQUAL, e)
         : O::bounded_relation(2, 0, e, high, 1);
     const auto expected = O::transfer(2, rows, relation, backward);
     {
@@ -103,8 +107,23 @@ rational_forms_type() {
       apply(operation, warm, expression, lhs, upper,
             expression.inhomogeneous_term());
     }
+    // Measure this operation after warming its pools. Equality transfers
+    // can run two LP optimizations and exceed the old fixed sweep limit.
+    const long counting_limit = 1L << 28;
+    long allocation_sites = 0;
+    {
+      auto measured = seed;
+      {
+        Box_Allocation::Observe observation;
+        Box_Allocation::fail_after = counting_limit;
+        apply(operation, measured, expression, lhs, upper,
+              expression.inhomogeneous_term());
+        allocation_sites = counting_limit - Box_Allocation::fail_after;
+        Box_Allocation::fail_after = -1;
+      }
+    }
     bool completed = false;
-    for (long position = 0; position < 512; ++position) {
+    for (long position = 0; position <= allocation_sites; ++position) {
       {
         auto value = seed;
         {
@@ -121,14 +140,21 @@ rational_forms_type() {
         }
         if (completed && (value.space_dimension() != 2 || !value.OK() ||
                           !C::subset(2, expected, Q::observe(value).rows))) {
+          std::cerr << "Affine allocation result: operation " << operation
+                    << ", position " << position << std::endl;
           return false;
         }
         if (record(expression) != e_before || record(lhs) != l_before ||
             record(upper) != u_before) {
+          std::cerr << "Affine allocation input changed: operation " << operation
+                    << ", position " << position << std::endl;
           return false;
         }
       }
       if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
+        std::cerr << "Affine allocation ownership: operation " << operation
+                  << ", position " << position << ", retained "
+                  << Box_Allocation::live_bytes() << std::endl;
         return false;
       }
       if (completed) {
@@ -136,6 +162,8 @@ rational_forms_type() {
       }
     }
     if (!completed) {
+      std::cerr << "Affine allocation sweep exhausted: operation " << operation
+                << ", measured sites " << allocation_sites << std::endl;
       return false;
     }
   }

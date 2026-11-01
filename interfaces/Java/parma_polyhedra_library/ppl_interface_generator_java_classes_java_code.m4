@@ -484,6 +484,10 @@ m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
 `dnl
 ___END_OF_FILE___
 ___BEGIN_OF_FILE___ @CLASS@.java << ___END_OF_FILE___
+    /** Certified BHZ03 widening. Rational_Box uses the default CC76 stopping
+     * points from -2 to 2 without delay tokens. Preserves y; dimensions
+     * must agree.
+     */
     public native void
     BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign(@CLASS@ y);
 

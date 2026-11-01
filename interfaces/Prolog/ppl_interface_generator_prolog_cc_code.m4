@@ -1686,7 +1686,7 @@ m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
 
     lhs->BHZ03_widening_assign<@A_DISJUNCT_WIDEN@_Certificate>
       (*rhs,
-       widen_fun_ref(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign));
+       widen_fun_ref<@A_DISJUNCT@>(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign));
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;

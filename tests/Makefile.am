@@ -1879,3 +1879,8 @@ TESTS += numericexponentstatus1
 check_PROGRAMS += numericexponentstatus1
 numericexponentstatus1_SOURCES = numericexponentstatus1.cc
 numericexponentstatus1_LDADD = $(float1_LDADD)
+
+TESTS += generalizedaffineboundsspec1
+check_PROGRAMS += generalizedaffineboundsspec1
+generalizedaffineboundsspec1_SOURCES = generalizedaffineboundsspec1.cc
+generalizedaffineboundsspec1_LDADD = $(float1_LDADD)

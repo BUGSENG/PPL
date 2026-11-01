@@ -1456,6 +1456,21 @@ ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens_4_test :-
 m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
 `
 ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_2_test :-
+ (
+  ("@A_DISJUNCT_WIDEN@" == "CC76",
+   (
+    make_vars(1, [Var]),
+    clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(1, universe, Previous),
+    ppl_@CLASS@_refine_with_constraints(Previous, [Var = 0]),
+    clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(1, universe, Fixed),
+    ppl_@CLASS@_refine_with_constraints(Fixed, [Var =< -4]),
+    ppl_@CLASS@_upper_bound_assign(Previous, Fixed),
+    ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_history(Previous, Fixed, 1),
+    ppl_delete_@CLASS@(Previous),
+    ppl_delete_@CLASS@(Fixed)
+   -> fail ; true)
+  )
+ ;
   (
    choose_2_tests(TEST_DATA1, TEST_DATA2, Space_Dim),
    (
@@ -1469,6 +1484,35 @@ ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_2_test :-
      ppl_@CLASS@_wdn_exn_check_code(PS1, PS1_Copy, PS2, PS2_Copy)
    ->
      fail ; true)
+ )
+ ).
+
+ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_history(Previous, Fixed, Step) :-
+ (
+  Step =< 12,
+  make_vars(1, [Var]),
+  ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Previous, Current),
+  clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(1, universe, Input),
+  ppl_@CLASS@_refine_with_constraints(Input, [Var >= 0, Var =< Step]),
+  ppl_@CLASS@_upper_bound_assign(Current, Input),
+  ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Current, Before),
+  ppl_new_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@(Previous, Saved),
+  ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign(Current, Previous),
+  ppl_@CLASS@_contains_@CLASS@(Current, Before),
+  ppl_@CLASS@_equals_@CLASS@(Previous, Saved),
+  ppl_@CLASS@_OK(Current),
+  (ppl_@CLASS@_geometrically_equals_@CLASS@(Current, Previous) ->
+    clean_ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(1, universe, Expected),
+    ppl_@CLASS@_refine_with_constraints(Expected, [Var >= 0]),
+    ppl_@CLASS@_upper_bound_assign(Expected, Fixed),
+    ppl_@CLASS@_geometrically_covers_@CLASS@(Current, Expected),
+    ppl_delete_@CLASS@(Expected)
+   ; Next is Step + 1,
+     ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_history(Current, Fixed, Next)),
+  ppl_delete_@CLASS@(Current),
+  ppl_delete_@CLASS@(Input),
+  ppl_delete_@CLASS@(Before),
+  ppl_delete_@CLASS@(Saved)
  ).
 
 ')

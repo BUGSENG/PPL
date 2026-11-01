@@ -773,6 +773,24 @@ run(() -> {
         check(name + ": contains current",current.contains(before));
         check(name + ": widening geometry",current.geometrically_equals(expected));
         f.same(name + ": previous preserved",saved,previous);
+        if ("@A_DISJUNCT_WIDEN@".equals("CC76")) {
+            @TOPOLOGY@@CLASS@ fixed=f.make(1,le(x(0),n(-4))), limit=f.make(1,ge(x(0),n(0))), prior=f.point(0);
+            limit.upper_bound_assign(fixed);
+            prior.upper_bound_assign(fixed);
+            boolean stable=false;
+            for (int step=1; step<=12 && !stable; ++step) {
+                @TOPOLOGY@@CLASS@ next=f.copy(prior), input=f.make(1,ge(x(0),n(0)),le(x(0),n(step))), old=f.copy(prior);
+                next.upper_bound_assign(input);
+                @TOPOLOGY@@CLASS@ candidate=f.copy(next);
+                next.BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign(prior);
+                check(name + ": history coverage",next.contains(candidate) && next.OK());
+                f.same(name + ": history operand preserved",old,prior);
+                stable=next.geometrically_equals(prior);
+                prior=next;
+            }
+            check(name + ": finite stabilization",stable);
+            check(name + ": stabilized future coverage",prior.geometrically_covers(limit));
+        }
     }
 });
 ')

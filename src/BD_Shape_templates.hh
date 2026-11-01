@@ -6894,6 +6894,29 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
           i != i_end; ++i) {
       lhs_vars.push_back(i.variable());
     }
+    // Save old-state extrema before any left-hand coordinate is forgotten.
+    // Only a representable two-coordinate left expression can contribute
+    // new constraints in this domain; other updated coordinates remain free.
+    dimension_type num_vars = 0;
+    dimension_type first = 0;
+    dimension_type second = 0;
+    PPL_DIRTY_TEMP_COEFFICIENT(coefficient);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(upper_d);
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_n);
+    PPL_DIRTY_TEMP_COEFFICIENT(lower_d);
+    bool upper_bounded = false;
+    bool lower_bounded = false;
+    bool included = false;
+    if (BD_Shape_Helpers::extract_bounded_difference(
+        lhs <= 0, num_vars, first, second, coefficient)) {
+      if (relsym != GREATER_OR_EQUAL) {
+        upper_bounded = maximize(rhs, upper_n, upper_d, included);
+      }
+      if (relsym != LESS_OR_EQUAL) {
+        lower_bounded = minimize(rhs, lower_n, lower_d, included);
+      }
+    }
     const dimension_type num_common_dims = std::min(lhs_space_dim, rhs_space_dim);
     if (!lhs.have_a_common_variable(rhs, Variable(0), Variable(num_common_dims))) {
       // `lhs' and `rhs' variables are disjoint.
@@ -6903,8 +6926,8 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       }
       // Constrain the left hand side expression so that it is related to
       // the right hand side expression as dictated by `relsym'.
-      // TODO: if the following constraint is NOT a bounded difference,
-      // it will be simply ignored. Should we compute approximations for it?
+      // A nonrepresentable full relation is ignored here; the saved scalar
+      // bounds below retain its representable left-expression consequences.
       switch (relsym) {
       case LESS_OR_EQUAL:
         refine_no_check(lhs <= rhs);
@@ -6922,12 +6945,16 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       }
     }
     else {
-      // Some variables in `lhs' also occur in `rhs'.
-      // TODO: Approximate their relation to retain bounded-difference
-      // consequences when possible.
+      // The old right-hand expression may mention coordinates being reset.
       for (dimension_type i = lhs_vars.size(); i-- > 0; ) {
         forget_all_dbm_constraints(lhs_vars[i].id() + 1);
       }
+    }
+    if (upper_bounded) {
+      refine_no_check(upper_d * lhs <= upper_n);
+    }
+    if (lower_bounded) {
+      refine_no_check(lower_d * lhs >= lower_n);
     }
   }
 

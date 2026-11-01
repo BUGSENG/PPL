@@ -449,6 +449,7 @@ grid,
 bd_shape,
 octagonal_shape,
 box,
+uncertified_box,
 pointset_powerset,
 product')
 
@@ -475,7 +476,10 @@ m4_define(`m4_grid_group', Grid)
 m4_define(`m4_bd_shape_group', BD_Shape)
 m4_define(`m4_octagonal_shape_group', Octagonal_Shape)
 m4_define(`m4_box_group',
-  `Rational_Box, Z_Box, Float_Box, Double_Box, Long_Double_Box,
+  `Rational_Box, m4_uncertified_box_group')
+dnl Only Rational_Box currently exposes certified powerset widening.
+m4_define(`m4_uncertified_box_group',
+  `Z_Box, Float_Box, Double_Box, Long_Double_Box,
    Int8_Box, Int16_Box, Int32_Box, Int64_Box,
    Uint8_Box, Uint16_Box, Uint32_Box, Uint64_Box')
 m4_define(`m4_pointset_powerset_group', Pointset_Powerset)
@@ -698,9 +702,8 @@ m4_define(`m4_Polyhedron_a_widen_replacements', `BHRZ03, H79')
 m4_define(`m4_BD_Shape_a_widen_replacements', `H79, H79')
 m4_define(`m4_Octagonal_Shape_a_widen_replacements', `H79')
 m4_define(`m4_Grid_a_widen_replacements', `Grid, Grid')
-dnl CC76_Certificate is available to C++ clients for the default box widening.
-dnl Powerset-box BHZ03 operations are not exposed by the language interfaces;
-dnl retain their empty certificate capability and schema exclusion.
+dnl The binding capability is selected per box type below. In particular,
+dnl unsigned boundaries cannot represent the certificate's stopping points.
 m4_define(`m4_box_a_widen_replacements', `')
 
 dnl ---------------------------------------------------------------------
@@ -799,12 +802,15 @@ dnl pattern == disjunct_widen
 dnl ---------------------------------------------------------------------
 
 m4_define(`m4_disjunct_widen_replacements',
-  `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_widen_replacements)')
+  `m4_ifelse(m4_class_body_group$1, box,
+    `m4_echo_unquoted(m4_box_widen_replacements)',
+    `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_widen_replacements)')')
 
 m4_define(`m4_a_disjunct_widen_replacements',
-  `m4_ifelse(m4_arg_counter(m4_class_body_kind$1, m4_box_group), `',
+  `m4_ifelse(m4_class_body_kind$1, Rational_Box, CC76,
+    m4_arg_counter(m4_class_body_kind$1, m4_box_group), `',
     `m4_echo_unquoted(m4_`'m4_remove_topology(m4_class_body_kind$1)`'_a_widen_replacements)',
-    `m4_errprint(`Powerset-box BHZ03 widening is not exposed by the language interfaces.
+    `m4_errprint(`Certified powerset-box widening is only exposed for Rational_Box.
 ')m4_m4exit(1)')')
 
 dnl ---------------------------------------------------------------------

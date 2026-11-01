@@ -954,6 +954,9 @@ m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
     between \p P_1 and the pointset powerset referenced by
    \c Handle_2|COMMA| using the @DISJUNCT_WIDEN@-widening
     certified by the convergence certificate for @A_DISJUNCT_WIDEN@.</EM>
+   For Rational_Box|COMMA| CC76 uses the default stopping points
+   -2|COMMA| -1|COMMA| 0|COMMA| 1|COMMA| 2 without delay tokens.
+   The second operand is preserved and ambient dimensions must agree.
 
 ')
 

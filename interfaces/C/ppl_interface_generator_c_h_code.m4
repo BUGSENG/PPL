@@ -805,6 +805,10 @@ PPL_PROTO((ppl_@CLASS@_t x,
 
 m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
 `/*! \relates ppl_@CLASS@_tag
+  Uses the @A_DISJUNCT_WIDEN@ certificate with @DISJUNCT_WIDEN@ widening.
+  For Rational_Box CC76 uses the integer stopping points from -2 to 2
+  without delay tokens. The source is preserved and dimensions must agree.
+
   @satisfies PPL-SPEC-001560
 */
 int

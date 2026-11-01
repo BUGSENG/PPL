@@ -7,9 +7,10 @@ the current implementation, requirements and tests before starting work.
 
 - Make all the *affine*image() methods uniform as far as the
   specification is concerned.
-- Improve precision of generalized affine images in BD_Shape and
-  Octagonal_Shape when a multi-variable left expression overlaps the
-  right expression, by approximating relations not representable exactly.
+- Improve precision of nonrepresentable constant guards in generalized
+  affine images for BD_Shape and Octagonal_Shape. Two-variable left
+  expressions now retain the old right-hand expression range, including
+  overlapping and disjoint supports.
 - Add the domain of bounded integers.
 - Intervals are best instantiated with checked numbers with
   particular policies: review all the interfaced boxes,

@@ -1483,6 +1483,12 @@ public:
     \f$\mathrm{lhs}' \relsym \mathrm{rhs}\f$, where
     \f$\mathord{\relsym}\f$ is the relation symbol encoded by \p relsym.
 
+    If the homogeneous part of \p lhs is a two-variable bounded-difference
+    expression up to scaling, finite bounds on the old \p rhs are retained
+    on the new \p lhs in the directions admitted by \p relsym. These bounds
+    are computed before resetting any coordinates, including when the two
+    expressions have common variables.
+
     \param lhs
     The left hand side affine expression.
 

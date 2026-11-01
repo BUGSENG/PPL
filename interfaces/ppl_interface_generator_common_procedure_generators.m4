@@ -128,7 +128,7 @@ ppl_@CLASS@_drop_disjunct/2 +pointset_powerset,
 ppl_@CLASS@_drop_disjuncts/3 +pointset_powerset,
 ppl_@CLASS@_linear_@PARTITION@/4 +simple -grid,
 ppl_@CLASS@_approximate_@PARTITION@/5  +grid,
-ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign/2 +pointset_powerset \box,
+ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign/2 +pointset_powerset \uncertified_box,
 ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign/3 +pointset_powerset \box,
 ppl_@CLASS@_wrap_assign/8 +simple,
 
