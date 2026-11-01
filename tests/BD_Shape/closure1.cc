@@ -727,11 +727,11 @@ rounded_closure_is_sound_across_variable_orders() {
   Coefficient k = 4;
   if (bounded_integer) {
     k = 1;
-    k <<= std::numeric_limits<Coeff>::digits - 1;
+    mul_2exp_assign(k, k, std::numeric_limits<Coeff>::digits - 1);
   }
   else if (!std::numeric_limits<Coeff>::is_exact) {
     k = 1;
-    k <<= std::numeric_limits<Coeff>::digits + 1;
+    mul_2exp_assign(k, k, std::numeric_limits<Coeff>::digits + 1);
   }
 
   // Intermediate bounds round at a significand boundary, or overflow for

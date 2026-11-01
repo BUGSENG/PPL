@@ -92,6 +92,41 @@ standard_equal_dimension(const Hull& current, const Hull& previous) {
   return C::projected_hull(current.dimension, kept);
 }
 
+// Independent H79 selection for affine-dimension changes. A current supporting
+// hyperplane has the saturation pattern of a previous equality or facet iff
+// its nonempty face has codimension zero or one. Exact elimination and rank
+// are independent of the implementation's graph reduction and leader map.
+inline Hull
+standard(const Hull& current, const Hull& previous) {
+  if (current.dimension != previous.dimension || !included(previous, current)) {
+    throw std::invalid_argument("Unordered standard widening inputs.");
+  }
+  if (previous.empty || current.empty || current.dimension == 0) {
+    return current;
+  }
+  const unsigned dimension = C::affine_dimension(previous);
+  if (dimension == C::affine_dimension(current)) {
+    return standard_equal_dimension(current, previous);
+  }
+  Halfspaces kept;
+  for (const auto& bound : C::denotation(current)) {
+    Halfspaces face = C::denotation(previous);
+    Halfspace opposite = bound;
+    for (auto& a : opposite.a) {
+      a = -a;
+    }
+    opposite.b = -opposite.b;
+    face.push_back(opposite);
+    if (!C::project(current.dimension, face,
+                     std::vector<mpq_class>(current.dimension)).empty
+        && C::affine_dimension(Hull{current.dimension, false, face}) + 1
+             >= dimension) {
+      kept.push_back(bound);
+    }
+  }
+  return C::projected_hull(current.dimension, kept);
+}
+
 inline Hull
 bhmz(const Hull& current, const Hull& previous) {
   if (current.dimension != previous.dimension ||

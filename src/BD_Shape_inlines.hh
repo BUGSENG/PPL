@@ -967,18 +967,6 @@ BD_Shape<T>::CC76_extrapolation_assign(const BD_Shape& y, unsigned* tp) {
                             tp);
 }
 
-template <typename T>
-inline void
-BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
-  // Compute the H79 widening on polyhedra.
-  // TODO: provide a direct implementation.
-  C_Polyhedron ph_x(constraints());
-  C_Polyhedron ph_y(y.constraints());
-  ph_x.H79_widening_assign(ph_y, tp);
-  BD_Shape x(ph_x);
-  m_swap(x);
-  PPL_ASSERT(OK());
-}
 
 template <typename T>
 inline void
@@ -986,20 +974,6 @@ BD_Shape<T>::widening_assign(const BD_Shape& y, unsigned* tp) {
   H79_widening_assign(y, tp);
 }
 
-template <typename T>
-inline void
-BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
-                                              const Constraint_System& cs,
-                                              unsigned* tp) {
-  // Compute the limited H79 extrapolation on polyhedra.
-  // TODO: provide a direct implementation.
-  C_Polyhedron ph_x(constraints());
-  C_Polyhedron ph_y(y.constraints());
-  ph_x.limited_H79_extrapolation_assign(ph_y, cs, tp);
-  BD_Shape x(ph_x);
-  m_swap(x);
-  PPL_ASSERT(OK());
-}
 
 /*! \brief Reports the object and its owned external storage.
     @satisfies PPL-SPEC-001140

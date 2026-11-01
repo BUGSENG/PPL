@@ -52,7 +52,10 @@ endpoint(const Shape& value, const Linear_Expression& expression, bool upper,
   if (!finite || !attained || denominator <= 0) {
     return false;
   }
-  result = mpq_class(numerator, denominator);
+  mpq_class divisor;
+  assign_r(result, numerator, ROUND_NOT_NEEDED);
+  assign_r(divisor, denominator, ROUND_NOT_NEEDED);
+  result /= divisor;
   result.canonicalize();
   return true;
 }

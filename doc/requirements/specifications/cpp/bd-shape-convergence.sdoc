@@ -768,7 +768,10 @@ numerical abstraction from the widening decision.
 <<<
 VERIFICATION_CRITERIA: >>>
 For equal affine dimension independently form and filter an irredundant
-description. Check exact rational results, numeric inclusions, the public
+description. For affine-dimension changes independently construct current
+supporting faces of the previous set, test their emptiness and compute their
+exact affine dimensions to distinguish facets and equalities from smaller
+faces. Check exact rational results, numeric inclusions, the public
 alias, affine-dimension changes, empty/universe/lazy/zero-dimensional values,
 representations and source preservation. Exercise tokens and representative
 converging recurrences; inspect the semantic-convergence and conversion
@@ -781,6 +784,7 @@ BagnaraHRZ05SCP | Section 7, widening with tokens (PDF index 29).
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
 ``src/BD_Shape_templates.hh``; ``src/Polyhedron_widenings.cc``;
+``doc/bd-h79-widening.txt``;
 ``tests/bdshapeconvergencespec1.cc``; ``tests/bdshapeconvergenceoracle.hh``;
 ``tests/bdshapeconvergencefailure1.cc``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
@@ -893,6 +897,7 @@ BagnaraHRZ05SCP | Section 7, widening up to a fixed finite constraint set (PDF i
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
 ``src/BD_Shape_templates.hh``; ``src/Polyhedron_widenings.cc``;
+``doc/bd-h79-widening.txt``;
 ``tests/bdshapeconvergencespec1.cc``; ``tests/bdshapeconvergenceoracle.hh``;
 ``tests/bdshapeconvergencefailure1.cc``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
