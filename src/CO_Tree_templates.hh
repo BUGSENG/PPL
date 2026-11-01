@@ -28,7 +28,7 @@ template <typename Iterator>
 CO_Tree::CO_Tree(Iterator i, const dimension_type n) {
 
   if (n == 0) {
-    init(0);
+    init(dimension_type{0});
     PPL_ASSERT(OK());
     return;
   }

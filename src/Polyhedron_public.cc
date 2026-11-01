@@ -645,7 +645,7 @@ PPL::Polyhedron::contains_integer_point() const {
   // integer constraints to non-strict ones and use the homogeneous GCD
   // to tighten inequalities or reject incompatible equalities.
   MIP_Problem mip(space_dim);
-  mip.add_to_integer_space_dimensions(Variables_Set(Variable(0),
+  mip.add_to_integer_space_dimensions(Variables_Set(Variable(dimension_type{0}),
                                                     Variable(space_dim-1)));
   PPL_DIRTY_TEMP_COEFFICIENT(homogeneous_gcd);
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
@@ -660,7 +660,7 @@ PPL::Polyhedron::contains_integer_point() const {
       // The expression view omits the NNC epsilon coordinate.
       // Compute the GCD of the coefficients of c
       // (disregarding the inhomogeneous term and the epsilon dimension).
-      homogeneous_gcd = c.expression().gcd(1, space_dim + 1);
+      homogeneous_gcd = c.expression().gcd(dimension_type{1}, space_dim + 1);
       if (homogeneous_gcd == 0) {
         // NOTE: since tautological constraints are already filtered away
         // by iterators, here we must have an inconsistent constraint.
@@ -691,7 +691,7 @@ PPL::Polyhedron::contains_integer_point() const {
         // Compute the GCD of the coefficients of c
         // (disregarding the inhomogeneous term)
         // to see whether or not the inhomogeneous term can be tightened.
-        homogeneous_gcd = c.expression().gcd(1, space_dim + 1);
+        homogeneous_gcd = c.expression().gcd(dimension_type{1}, space_dim + 1);
         if (homogeneous_gcd == 0) {
           // NOTE: since tautological constraints are already filtered away
           // by iterators, here we must have an inconsistent constraint.
@@ -3055,7 +3055,7 @@ bounded_affine_image(const Variable var,
     // Here `var' occurs in both `lb_expr' and `ub_expr'.
     // To ease the computation, we add an additional dimension.
     const Variable new_var(space_dim);
-    add_space_dimensions_and_embed(1);
+    add_space_dimensions_and_embed(dimension_type{1});
     // Constrain the new dimension to be equal to `ub_expr'.
     refine_no_check(working_denominator*new_var == ub_expr);
     // Apply the affine lower bound.
@@ -3128,7 +3128,7 @@ bounded_affine_preimage(const Variable var,
     // Here `var' occurs in `lb_expr' or `ub_expr'.
     // To ease the computation, add an additional dimension.
     const Variable new_var(space_dim);
-    add_space_dimensions_and_embed(1);
+    add_space_dimensions_and_embed(dimension_type{1});
 
     // Swap dimensions `var' and `new_var'.
     if (constraints_are_up_to_date()) {
@@ -3236,7 +3236,7 @@ generalized_affine_image(const Variable var,
           Generator& old_gen = gen_sys.sys.rows[i];
           Generator& new_gen = gen_sys.sys.rows.back();
           // Transform `old_gen' into a closure point.
-          old_gen.set_epsilon_coefficient(0);
+          old_gen.set_epsilon_coefficient(Coefficient_zero());
           old_gen.expr.normalize();
           PPL_ASSERT(old_gen.OK());
           // Displace `new_gen' by `var' (i.e., along the new ray).
@@ -3457,11 +3457,11 @@ PPL::Polyhedron::generalized_affine_image(const Linear_Expression& lhs,
 
   const dimension_type num_common_dims
     = std::min(lhs.space_dimension(), rhs.space_dimension());
-  if (lhs.have_a_common_variable(rhs, Variable(0), Variable(num_common_dims))) {
+  if (lhs.have_a_common_variable(rhs, Variable(dimension_type{0}), Variable(num_common_dims))) {
     // Some variables in `lhs' also occur in `rhs'.
     // To ease the computation, we add an additional dimension.
     const Variable new_var(space_dim);
-    add_space_dimensions_and_embed(1);
+    add_space_dimensions_and_embed(dimension_type{1});
 
     // Constrain the new dimension to be equal to the right hand side.
     // (check for emptiness because we will add lines).
@@ -3595,11 +3595,11 @@ PPL::Polyhedron::generalized_affine_preimage(const Linear_Expression& lhs,
 
   const dimension_type num_common_dims
     = std::min(lhs.space_dimension(), rhs.space_dimension());
-  if (lhs.have_a_common_variable(rhs, Variable(0), Variable(num_common_dims))) {
+  if (lhs.have_a_common_variable(rhs, Variable(dimension_type{0}), Variable(num_common_dims))) {
     // Some variables in `lhs' also occur in `rhs'.
     // To ease the computation, we add an additional dimension.
     const Variable new_var(space_dim);
-    add_space_dimensions_and_embed(1);
+    add_space_dimensions_and_embed(dimension_type{1});
 
     // Constrain the new dimension to be equal to `lhs'
     // (also check for emptiness because we have to add lines).
@@ -3727,7 +3727,7 @@ PPL::Polyhedron::time_elapse_assign(const Polyhedron& y) {
           }
           // Otherwise, transform the closure point into a ray.
           else {
-            g.expr.set_inhomogeneous_term(0);
+            g.expr.set_inhomogeneous_term(Coefficient_zero());
             // Enforce normalization.
             g.expr.normalize();
             PPL_ASSERT(g.OK());
@@ -3754,7 +3754,7 @@ PPL::Polyhedron::time_elapse_assign(const Polyhedron& y) {
         }
         // Otherwise, transform the point into a ray.
         else {
-          p.expr.set_inhomogeneous_term(0);
+          p.expr.set_inhomogeneous_term(Coefficient_zero());
           // Enforce normalization.
           p.expr.normalize();
           PPL_ASSERT(p.OK());
@@ -3918,7 +3918,7 @@ PPL::Polyhedron::topological_closure_assign() {
     for (dimension_type i = con_sys.num_rows(); i-- > 0; ) {
       Constraint& c = con_sys.sys.rows[i];
       if ((c.epsilon_coefficient() < 0) && !c.is_tautological()) {
-        c.set_epsilon_coefficient(0);
+        c.set_epsilon_coefficient(Coefficient_zero());
         // Enforce normalization.
         c.expr.normalize();
         PPL_ASSERT(c.OK());

@@ -559,7 +559,7 @@ all_affine_ranking_functions_MS(const Constraint_System& cs,
   C_Polyhedron ph2(cs_out2);
   const dimension_type n = cs.space_dimension() / 2;
   ph1.remove_higher_space_dimensions(n);
-  ph1.add_space_dimensions_and_embed(1);
+  ph1.add_space_dimensions_and_embed(dimension_type{1});
   ph2.remove_higher_space_dimensions(n+1);
 
 #if PRINT_DEBUG_INFO
@@ -611,7 +611,7 @@ contains_origin_MS(const C_Polyhedron& ph) {
     bool negative = true;
     for (Generator_System::const_iterator i = ph.generators().begin(),
            end = ph.generators().end(); i != end; ++i) {
-      const int sign = sgn(i->coefficient(Variable(0)));
+      const int sign = sgn(i->coefficient(Variable(dimension_type{0})));
       if (i->is_line()) {
         positive &= sign == 0;
         negative &= sign == 0;
@@ -665,7 +665,7 @@ all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
     bounded_mu_space = C_Polyhedron(n + 1, UNIVERSE);
     return;
   }
-  ph1.add_space_dimensions_and_embed(1);
+  ph1.add_space_dimensions_and_embed(dimension_type{1});
   C_Polyhedron ph2(cs_out2);
   ph2.remove_higher_space_dimensions(n+1);
 
@@ -829,7 +829,7 @@ Termination_Helpers
     Coefficient_traits::const_reference
       fp_i = fp.coefficient(Variable(row_index));
     if (fp_i != 0) {
-      le.linear_combine(i->expr, 1, -fp_i, 1, n + 1);
+      le.linear_combine(i->expr, Coefficient_one(), -fp_i, 1, n + 1);
     }
   }
   // Note that we can neglect the divisor of `fp' since it is positive.
@@ -879,7 +879,7 @@ Termination_Helpers
     const Variable lambda_2(row_index);
     Coefficient_traits::const_reference fp_i = fp.coefficient(lambda_2);
     if (fp_i != 0) {
-      le.linear_combine(i->expr, 1, -fp_i, 1, n + 1);
+      le.linear_combine(i->expr, Coefficient_one(), -fp_i, 1, n + 1);
     }
   }
   // Note that we can neglect the divisor of `fp' since it is positive.
@@ -950,7 +950,7 @@ Termination_Helpers
         Coefficient_traits::const_reference
           g_i = g.coefficient(Variable(row_index));
         if (g_i != 0) {
-          le.linear_combine(i->expr, 1, -g_i, 1, n + 1);
+          le.linear_combine(i->expr, Coefficient_one(), -g_i, 1, n + 1);
         }
       }
 
@@ -977,7 +977,7 @@ Termination_Helpers
 
     mu_space = NNC_Polyhedron(gs_out);
     // mu_0 is zero.
-    mu_space.add_space_dimensions_and_embed(1);
+    mu_space.add_space_dimensions_and_embed(dimension_type{1});
   }
 }
 
@@ -1005,7 +1005,7 @@ Termination_Helpers
   NNC_Polyhedron ph(cs_eqs);
   ph.add_constraint(le_ineq < 0);
   // lambda_2 corresponds to space dimensions m, ..., 2*m-1.
-  const Variables_Set lambda1(Variable(0), Variable(m-1));
+  const Variables_Set lambda1(Variable(dimension_type{0}), Variable(m-1));
   ph.remove_space_dimensions(lambda1);
 
 #if PRINT_DEBUG_INFO
@@ -1035,7 +1035,7 @@ Termination_Helpers
         const Variable lambda2_i(row_index);
         Coefficient_traits::const_reference g_i = g.coefficient(lambda2_i);
         if (g_i != 0) {
-          le.linear_combine(i->expr, 1, -g_i, 1, n + 1);
+          le.linear_combine(i->expr, Coefficient_one(), -g_i, 1, n + 1);
         }
       }
 
@@ -1062,7 +1062,7 @@ Termination_Helpers
 
     mu_space = NNC_Polyhedron(gs_out);
     // mu_0 is zero.
-    mu_space.add_space_dimensions_and_embed(1);
+    mu_space.add_space_dimensions_and_embed(dimension_type{1});
   }
 }
 
@@ -1086,7 +1086,7 @@ Termination_Helpers::pair_constraints_are_satisfiable
   if (next == end) {
     // One row with a nonzero after-state coefficient is solvable for every
     // before state. This certificate needs no dimension-sized scratch array.
-    if (!first->expression().all_zeroes(1, before.space_dimension() + 1)) {
+    if (!first->expression().all_zeroes(dimension_type{1}, before.space_dimension() + 1)) {
       return true;
     }
   }
@@ -1098,7 +1098,7 @@ Termination_Helpers::pair_constraints_are_satisfiable
     // The cheap surjectivity certificate failed; check the exact projection below.
   }
   Constraint_System exact(before);
-  exact.shift_space_dimensions(Variable(0), before.space_dimension());
+  exact.shift_space_dimensions(Variable(dimension_type{0}), before.space_dimension());
   for (Constraint_System::const_iterator i = after.begin(), after_end = after.end();
        i != after_end; ++i) {
     exact.insert(*i);

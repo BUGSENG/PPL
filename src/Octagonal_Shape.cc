@@ -48,7 +48,7 @@ PPL::Octagonal_Shape_Helper
   PPL_ASSERT(c.space_dimension() == c_space_dim);
   PPL_ASSERT(c_num_vars == 0 && c_first_var == 0 && c_second_var == 0);
 
-  c_first_var = c.expression().first_nonzero(1, c_space_dim + 1);
+  c_first_var = c.expression().first_nonzero(dimension_type{1}, c_space_dim + 1);
 
   if (c_first_var == (c_space_dim + 1)) {
     c_term = c.inhomogeneous_term();

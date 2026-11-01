@@ -436,7 +436,7 @@ template <typename Row>
 void
 Linear_System<Row>::sort_rows() {
   // We sort the non-pending rows only.
-  sort_rows(0, first_pending_row());
+  sort_rows(dimension_type{0}, first_pending_row());
   sorted = true;
   PPL_ASSERT(OK());
 }

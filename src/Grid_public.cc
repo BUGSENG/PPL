@@ -994,7 +994,7 @@ PPL::Grid::constrains(const Variable var) const {
         continue;
       }
       if (sgn(g_i.coefficient(var)) != 0) {
-        if (g_i.expression().all_zeroes(1, var.space_dimension())
+        if (g_i.expression().all_zeroes(dimension_type{1}, var.space_dimension())
             && g_i.expression().all_zeroes(var.space_dimension() + 1, space_dim + 1)) {
           // This line allows arbitrary changes to var while leaving
           // all other coordinates fixed.
@@ -2514,11 +2514,11 @@ generalized_affine_image(const Linear_Expression& lhs,
   }
 
   const dimension_type num_common_dims = std::min(lhs_space_dim, rhs_space_dim);
-  if (lhs.have_a_common_variable(rhs, Variable(0), Variable(num_common_dims))) {
+  if (lhs.have_a_common_variable(rhs, Variable(dimension_type{0}), Variable(num_common_dims))) {
     // Some variables in `lhs' also occur in `rhs'.
     // To ease the computation, add an additional dimension.
     const Variable new_var(space_dim);
-    add_space_dimensions_and_embed(1);
+    add_space_dimensions_and_embed(dimension_type{1});
 
     // Constrain the new dimension to be equal to the right hand side.
     add_congruence((new_var %= rhs) / 0);
@@ -2650,11 +2650,11 @@ generalized_affine_preimage(const Linear_Expression& lhs,
 
   const dimension_type num_common_dims
     = std::min(lhs_space_dim, rhs_space_dim);
-  if (lhs.have_a_common_variable(rhs, Variable(0), Variable(num_common_dims))) {
+  if (lhs.have_a_common_variable(rhs, Variable(dimension_type{0}), Variable(num_common_dims))) {
     // Some variables in `lhs' also occur in `rhs'.
     // To ease the computation, add an additional dimension.
     const Variable new_var(space_dim);
-    add_space_dimensions_and_embed(1);
+    add_space_dimensions_and_embed(dimension_type{1});
 
     // Constrain the new dimension to be equal to `lhs'
     add_congruence((new_var %= lhs) / 0);

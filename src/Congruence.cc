@@ -83,7 +83,7 @@ void
 PPL::Congruence::strong_normalize() {
   normalize();
 
-  Coefficient gcd = expr.gcd(0, expr.space_dimension() + 1);
+  Coefficient gcd = expr.gcd(dimension_type{0}, expr.space_dimension() + 1);
   if (gcd == 0) {
     gcd = modulus_;
   }
@@ -122,7 +122,7 @@ PPL::Congruence
 
   scale(denominator);
 
-  expr.linear_combine(replacement_expr, 1, c, 0, replacement_expr.space_dimension() + 1);
+  expr.linear_combine(replacement_expr, Coefficient_one(), c, 0, replacement_expr.space_dimension() + 1);
 
   if ((v.space_dimension() > replacement_expr.space_dimension()) || (replacement_expr.get(v) == 0)) {
     // Not invertible

@@ -145,7 +145,7 @@ Matrix<Row>::remove_trailing_columns(dimension_type n) {
 template <typename Row>
 inline void
 Matrix<Row>::clear() {
-  resize(0, 0);
+  resize(dimension_type{0}, dimension_type{0});
 }
 
 template <typename Row>

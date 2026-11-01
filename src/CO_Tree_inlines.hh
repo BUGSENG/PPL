@@ -47,7 +47,7 @@ CO_Tree::dfs_index(const iterator itr) const {
 
 inline
 CO_Tree::CO_Tree() {
-  init(0);
+  init(dimension_type{0});
   PPL_ASSERT(OK());
 }
 

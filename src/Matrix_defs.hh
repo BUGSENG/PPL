@@ -58,7 +58,7 @@ public:
     This method takes \f$O(n)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000362 */
-  explicit Matrix(dimension_type n = 0);
+  explicit Matrix(dimension_type n = dimension_type{0});
 
   /*!
     \brief Constructs a matrix with the given dimensions, filled with unstored

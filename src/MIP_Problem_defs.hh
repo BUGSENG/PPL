@@ -110,7 +110,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001468
   */
-  explicit MIP_Problem(dimension_type dim = 0);
+  explicit MIP_Problem(dimension_type dim = dimension_type{0});
 
   /*! \brief
     Builds an MIP problem having space dimension \p dim

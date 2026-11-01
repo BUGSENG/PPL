@@ -222,7 +222,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
     return numer.neg_mantissa ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
   }
   if (state != FRACTIONAL) {
-    if (get_digit(c, 10) < 0) {
+    if (get_digit(c, 10U) < 0) {
       goto unexpected_char;
     }
     char d;
@@ -243,7 +243,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
   do {
     switch (state) {
     case BASE:
-      if (get_digit(c, 10) >= 0) {
+      if (get_digit(c, 10U) >= 0) {
         if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
         }
@@ -260,7 +260,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
         numer.base = 0;
         for (std::string::const_iterator
                i = numer.mantissa.begin(); i != numer.mantissa.end(); ++i) {
-          numer.base = (numer.base * 10) + static_cast<unsigned>(get_digit(*i, 10));
+          numer.base = (numer.base * 10) + static_cast<unsigned>(get_digit(*i, 10U));
           if (numer.base > 36) {
             goto unexpected_char;
           }
@@ -343,7 +343,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
       (void) is.unget();
       goto ok;
     case EXPONENT:
-      const int d = get_digit(c, 10);
+      const int d = get_digit(c, 10U);
       if (d >= 0) {
         empty_exponent = false;
         if ((numer.exponent > max_exp_div)
@@ -525,7 +525,7 @@ input_mpq(mpq_class& to, std::istream& is) {
       mpz_mul(numer, numer, z);
       mpz_clear(z);
     }
-    mpz_set_ui(denom, 1);
+    mpz_set_ui(denom, 1UL);
     return V_EQ;
   }
  end:
@@ -541,7 +541,7 @@ std::string float_mpq_to_string(mpq_class& q) {
   const mpz_ptr d = q.get_den().get_mpz_t();
   const unsigned long decimals = mpz_sizeinbase(d, 2) - 1;
   if (decimals != 0) {
-    mpz_ui_pow_ui(d, 5, decimals);
+    mpz_ui_pow_ui(d, 5UL, decimals);
     mpz_mul(n, n, d);
   }
   size_t bufsize = mpz_sizeinbase(n, 10);

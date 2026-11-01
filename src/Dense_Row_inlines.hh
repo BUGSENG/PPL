@@ -167,7 +167,7 @@ Dense_Row::~Dense_Row() {
 
 inline void
 Dense_Row::destroy() {
-  resize(0);
+  resize(dimension_type{0});
   impl.coeff_allocator.deallocate(impl.vec, impl.capacity);
 }
 
@@ -252,12 +252,12 @@ Dense_Row::reset(iterator itr) {
 
 inline Dense_Row::iterator
 Dense_Row::begin() {
-  return iterator(*this, 0);
+  return iterator(*this, dimension_type{0});
 }
 
 inline Dense_Row::const_iterator
 Dense_Row::begin() const {
-  return const_iterator(*this, 0);
+  return const_iterator(*this, dimension_type{0});
 }
 
 inline Dense_Row::iterator

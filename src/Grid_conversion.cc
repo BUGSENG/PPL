@@ -317,7 +317,7 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
     if (dim_kinds[dim] != CON_VIRTUAL) {
       // Factor the "diagonal" congruence out of the preceding rows.
       reduce_reduced<Congruence_System>
-        (dest.rows, dim, i++, 0, dim, dim_kinds, false);
+        (dest.rows, dim, i++, dimension_type{0}, dim, dim_kinds, false);
     }
   }
 
@@ -395,7 +395,7 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
 
       if (dim_kinds[dim] == CON_VIRTUAL) {
         g.set_is_line();
-        g.expr.set(0, Coefficient_zero());
+        g.expr.set(dimension_type{0}, Coefficient_zero());
         g.expr.set(dim, Coefficient_one());
       }
       else {
@@ -405,7 +405,7 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
         PPL_DIRTY_TEMP_COEFFICIENT(tmp);
         exact_div_assign(tmp, diagonal_lcm,
                          source[source_index].expr.get(dim));
-        g.expr.set(0, Coefficient_zero());
+        g.expr.set(dimension_type{0}, Coefficient_zero());
         g.expr.set(dim, tmp);
       }
       // Don't assert g.OK() here, because it may fail.

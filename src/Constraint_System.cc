@@ -346,7 +346,7 @@ PPL::Constraint_System
       if (denominator != 1) {
         row.expr *= denominator;
       }
-      row.expr.linear_combine(expr, 1, c, 0, expr.space_dimension() + 1);
+      row.expr.linear_combine(expr, Coefficient_one(), c, 0, expr.space_dimension() + 1);
       if (not_invertible) {
         row.expr.set_coefficient(v, Coefficient_zero());
       }

@@ -42,7 +42,7 @@ c_streambuf::underflow() {
   const int_type eof = traits_type::eof();
   if (traits_type::eq_int_type(next_char_buf, eof)) {
     char buf;
-    if (cb_read(&buf, 1) == 1) {
+    if (cb_read(&buf, size_t{1}) == 1) {
       next_char_buf = traits_type::to_int_type(buf);
     }
     else {
@@ -120,7 +120,7 @@ c_streambuf::overflow(int_type c) {
   }
   else {
     char buf = static_cast<char>(c);
-    if (cb_write(&buf, 1) == 1) {
+    if (cb_write(&buf, size_t{1}) == 1) {
       return c;
     }
     else {

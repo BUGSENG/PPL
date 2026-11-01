@@ -158,7 +158,7 @@ merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
     Variables_Set::const_iterator pj = param_begin;
     PIP_Tree_Node::Row::iterator itr = x_i.end();
     if (inhomogeneous_term != 0) {
-      itr = x_i.insert(0, inhomogeneous_term);
+      itr = x_i.insert(dimension_type{0}, inhomogeneous_term);
     }
     // Stop before the zero suffix while retaining parameter ranks.
     const dimension_type last_nonzero = (y_i->representation() == SPARSE)
@@ -829,7 +829,7 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
     Coefficient_traits::const_reference s_i0 = s_i.get(0);
     if (s_i0 < 0) {
       dimension_type j;
-      if (!find_lexico_minimal_column(s, mapping, basis, s_i, 1, j)) {
+      if (!find_lexico_minimal_column(s, mapping, basis, s_i, dimension_type{1}, j)) {
         // No positive pivot candidate: unfeasible problem.
         return false;
       }
@@ -972,7 +972,7 @@ PIP_Tree_Node::Artificial_Parameter::normalize_parameter() {
 
   // Compute GCD of parameter expression and denominator.
 
-  Coefficient gcd = param_expr.gcd(0, space_dimension() + 1);
+  Coefficient gcd = param_expr.gcd(dimension_type{0}, space_dimension() + 1);
 
   if (gcd == 1) {
     return;
@@ -2348,7 +2348,7 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
         WEIGHT_ADD(70);
         const dimension_type mi = mapping[i];
         Coefficient_traits::const_reference denom = scaling[mi];
-        if (s[mi].get(0) % denom == 0) {
+        if (s[mi].get(dimension_type{0}) % denom == 0) {
           continue;
         }
         // Here constant term is not integer.
@@ -2877,7 +2877,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         }
         dimension_type j;
         if (!find_lexico_minimal_column(tableau.s, mapping, basis,
-                                        tableau.s[i], 0, j)) {
+                                        tableau.s[i], dimension_type{0}, j)) {
           // A nonpositive parameter row can vanish on a zero face.
           // Preserve that face unless a big parameter fixes a strict sign.
           const Row& t_i = tableau.t[i];
@@ -2939,8 +2939,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       tableau.s.add_zero_rows(1);
       tableau.t.add_zero_rows(1);
       // 2. swap the rows just added with empty ones.
-      Row s_pivot(0);
-      Row t_pivot(0);
+      Row s_pivot(dimension_type{0});
+      Row t_pivot(dimension_type{0});
       swap(s_pivot, tableau.s[num_rows]);
       swap(t_pivot, tableau.t[num_rows]);
       // 3. drop rows previously added at end of tableau.
@@ -3715,9 +3715,9 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
         if ((j != j_end) && (j.index() == 0)) {
           pos_rem_assign(mod, *j, denom);
           if (mod != 0) {
-            itr1 = ctx1.insert(0, denom);
+            itr1 = ctx1.insert(dimension_type{0}, denom);
             *itr1 -= mod;
-            itr2 = ctx2.insert(0, *itr1);
+            itr2 = ctx2.insert(dimension_type{0}, *itr1);
             neg_assign(*itr2);
             // Compute <CODE> ctx2[0] += denom-1; </CODE>
             *itr2 += denom;
@@ -3725,14 +3725,14 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
           }
           else {
             // Compute <CODE> ctx2[0] += denom-1; </CODE>
-            itr2 = ctx2.insert(0, denom);
+            itr2 = ctx2.insert(dimension_type{0}, denom);
             --(*itr2);
           }
           ++j;
         }
         else {
           // Compute <CODE> ctx2[0] += denom-1; </CODE>
-          itr2 = ctx2.insert(0, denom);
+          itr2 = ctx2.insert(dimension_type{0}, denom);
           --(*itr2);
         }
         WEIGHT_BEGIN();

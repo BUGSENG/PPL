@@ -428,7 +428,7 @@ operator>(const Linear_Expression& e1, const Linear_Expression& e2) {
   Constraint c(diff, Constraint::STRICT_INEQUALITY, NOT_NECESSARILY_CLOSED);
 
   // NOTE: this also enforces normalization.
-  c.set_epsilon_coefficient(-1);
+  c.set_epsilon_coefficient(Coefficient{-1});
   PPL_ASSERT(c.OK());
 
   return c;
@@ -446,7 +446,7 @@ operator>(const Variable v1, const Variable v2) {
   diff -= v2;
   Constraint c(diff, Constraint::STRICT_INEQUALITY, NOT_NECESSARILY_CLOSED);
 
-  c.set_epsilon_coefficient(-1);
+  c.set_epsilon_coefficient(Coefficient{-1});
   PPL_ASSERT(c.OK());
 
   return c;
@@ -479,7 +479,7 @@ operator>(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   Constraint c(diff, Constraint::STRICT_INEQUALITY, NOT_NECESSARILY_CLOSED);
 
   // NOTE: this also enforces normalization.
-  c.set_epsilon_coefficient(-1);
+  c.set_epsilon_coefficient(Coefficient{-1});
   PPL_ASSERT(c.OK());
 
   return c;
@@ -509,7 +509,7 @@ operator>(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   Constraint c(diff, Constraint::STRICT_INEQUALITY, NOT_NECESSARILY_CLOSED);
 
   // NOTE: this also enforces normalization.
-  c.set_epsilon_coefficient(-1);
+  c.set_epsilon_coefficient(Coefficient{-1});
   PPL_ASSERT(c.OK());
 
   return c;

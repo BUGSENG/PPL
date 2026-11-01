@@ -38,7 +38,7 @@ Linear_Expression_Impl<Row>::max_space_dimension() {
 template <typename Row>
 inline
 Linear_Expression_Impl<Row>::Linear_Expression_Impl()
-  : row(1) {
+  : row(dimension_type{1}) {
   PPL_ASSERT(OK());
 }
 
@@ -62,9 +62,9 @@ template <typename Row>
 inline
 Linear_Expression_Impl<Row>
 ::Linear_Expression_Impl(Coefficient_traits::const_reference n)
-  : row(1) {
+  : row(dimension_type{1}) {
   if (n != 0) {
-    (void) row.insert(0, n);
+    (void) row.insert(dimension_type{0}, n);
   }
   PPL_ASSERT(OK());
 }
@@ -123,10 +123,10 @@ inline void
 Linear_Expression_Impl<Row>
 ::set_inhomogeneous_term(Coefficient_traits::const_reference n) {
   if (n == 0) {
-    row.reset(0);
+    row.reset(dimension_type{0});
   }
   else {
-    (void) row.insert(0, n);
+    (void) row.insert(dimension_type{0}, n);
   }
   PPL_ASSERT(OK());
 }

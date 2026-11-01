@@ -391,7 +391,7 @@ public:
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
   */
-  explicit Grid(dimension_type num_dimensions = 0,
+  explicit Grid(dimension_type num_dimensions = dimension_type{0},
                 Degenerate_Element kind = UNIVERSE);
 
   //! Builds a grid, copying a system of congruences.

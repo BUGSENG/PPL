@@ -243,7 +243,7 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
     // Steal the constraints from `cs' and put them in `con_sys'
     // using the right displacement for coefficients.
     for (dimension_type i = 0; i < added_rows; ++i) {
-      cs.sys.rows[i].shift_space_dimensions(Variable(0), space_dim);
+      cs.sys.rows[i].shift_space_dimensions(Variable(dimension_type{0}), space_dim);
       con_sys.insert_pending(cs.sys.rows[i], Recycle_Input());
     }
     cs.clear();
@@ -279,7 +279,7 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
     // Steal the constraints from `cs' and put them in `con_sys'
     // using the right displacement for coefficients.
     for (dimension_type i = 0; i < added_rows; ++i) {
-      cs.sys.rows[i].shift_space_dimensions(Variable(0), space_dim);
+      cs.sys.rows[i].shift_space_dimensions(Variable(dimension_type{0}), space_dim);
       con_sys.insert(cs.sys.rows[i], Recycle_Input());
     }
 #if !BE_LAZY

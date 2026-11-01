@@ -78,7 +78,7 @@ Expression_Hide_Last<T>::is_zero() const {
 template <typename T>
 inline bool
 Expression_Hide_Last<T>::all_homogeneous_terms_are_zero() const {
-  return this->inner().all_zeroes(1, space_dimension() + 1);
+  return this->inner().all_zeroes(dimension_type{1}, space_dimension() + 1);
 }
 
 template <typename T>
@@ -143,7 +143,7 @@ template <typename T>
 inline dimension_type
 Expression_Hide_Last<T>::last_nonzero() const {
   const dimension_type end = space_dimension() + 1;
-  const dimension_type index = this->inner().last_nonzero(0, end);
+  const dimension_type index = this->inner().last_nonzero(dimension_type{0}, end);
   return (index == end) ? 0 : index;
 }
 

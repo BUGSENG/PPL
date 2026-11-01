@@ -67,7 +67,7 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim)
   : external_space_dim(dim),
     internal_space_dim(0),
     tableau(),
-    working_cost(0),
+    working_cost(dimension_type{0}),
     mapping(),
     base(),
     status(PARTIALLY_SATISFIABLE),
@@ -100,7 +100,7 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
   : external_space_dim(dim),
     internal_space_dim(0),
     tableau(),
-    working_cost(0),
+    working_cost(dimension_type{0}),
     mapping(),
     base(),
     status(PARTIALLY_SATISFIABLE),
@@ -549,7 +549,7 @@ PPL::MIP_Problem
     const dimension_type cs_i_end = cs_i.space_dimension() + 1;
 
     const dimension_type nonzero_coeff_column_index
-      = cs_i.expression().first_nonzero(1, cs_i_end);
+      = cs_i.expression().first_nonzero(dimension_type{1}, cs_i_end);
     const bool found_a_nonzero_coeff = (nonzero_coeff_column_index != cs_i_end);
     const bool found_many_nonzero_coeffs
       = (found_a_nonzero_coeff
@@ -862,7 +862,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   // (the coefficient of each artificial variable will be 1).
   for (dimension_type i = tableau_num_rows; i-- > 0 ; ) {
     Row& tableau_i = tableau[i];
-    if (tableau_i.get(0) > 0) {
+    if (tableau_i.get(dimension_type{0}) > 0) {
       for (Row::iterator
            j = tableau_i.begin(), j_end = tableau_i.end();
            j != j_end; ++j) {
@@ -966,7 +966,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
             << "." << std::endl;
 #endif // PPL_NOISY_SIMPLEX
 
-  if (!first_phase_successful || (working_cost.get(0) != 0)) {
+  if (!first_phase_successful || (working_cost.get(dimension_type{0}) != 0)) {
     // The feasible region is empty.
     status = UNSATISFIABLE;
     return;
@@ -1462,7 +1462,7 @@ PPL::MIP_Problem
   PPL_DIRTY_TEMP_COEFFICIENT(lcm);
   PPL_DIRTY_TEMP_COEFFICIENT(current_min);
   PPL_DIRTY_TEMP_COEFFICIENT(challenger);
-  Coefficient t_e0 = tableau[exiting_base_index].get(0);
+  Coefficient t_e0 = tableau[exiting_base_index].get(dimension_type{0});
   Coefficient t_ee = tableau[exiting_base_index].get(entering_var_index);
   for (dimension_type i = exiting_base_index + 1; i < tableau_num_rows; ++i) {
     const Row& t_i = tableau[i];
@@ -1507,7 +1507,7 @@ PPL::MIP_Problem::compute_simplex_using_steepest_edge_float() {
   PPL_DIRTY_TEMP_COEFFICIENT(current);
 
   cost_sgn_coeff = working_cost.get(working_cost.size() - 1);
-  current_numer = working_cost.get(0);
+  current_numer = working_cost.get(dimension_type{0});
   if (cost_sgn_coeff < 0) {
     neg_assign(current_numer);
   }
@@ -1550,7 +1550,7 @@ PPL::MIP_Problem::compute_simplex_using_steepest_edge_float() {
     // the `textbook' and the float `steepest-edge' technique.
     cost_sgn_coeff = working_cost.get(working_cost.size() - 1);
 
-    challenger = working_cost.get(0);
+    challenger = working_cost.get(dimension_type{0});
     if (cost_sgn_coeff < 0) {
       neg_assign(challenger);
     }
@@ -1582,7 +1582,7 @@ PPL::MIP_Problem::compute_simplex_using_steepest_edge_float() {
       non_increased_times = 0;
       textbook_pricing = false;
     }
-    current_numer = working_cost.get(0);
+    current_numer = working_cost.get(dimension_type{0});
     if (cost_sgn_coeff < 0) {
       neg_assign(current_numer);
     }
@@ -2151,7 +2151,7 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   dimension_type winning_num_appearances = 0;
 
   std::vector<dimension_type>
-    num_appearances(candidate_variables.space_dimension(), 0);
+    num_appearances(candidate_variables.space_dimension(), dimension_type{0});
 
   // For every candidate variable, check how many times this appear in the
   // active constraints.

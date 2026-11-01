@@ -2394,7 +2394,7 @@ PPL::Polyhedron::drop_some_non_integer_points(const Variables_Set* vars_p,
       // Transform all strict inequalities into non-strict ones,
       // with the inhomogeneous term incremented by 1.
       if (c.epsilon_coefficient() < 0) {
-        c.set_epsilon_coefficient(0);
+        c.set_epsilon_coefficient(Coefficient_zero());
         Linear_Expression& e = c.expr;
         e.set_inhomogeneous_term(e.inhomogeneous_term() - 1);
         // Changing the constant may introduce a common factor.  Normalize
@@ -2407,7 +2407,7 @@ PPL::Polyhedron::drop_some_non_integer_points(const Variables_Set* vars_p,
     }
 
     // Compute the GCD of all the homogeneous terms.
-    gcd = c.expression().gcd(1, space_dim + 1);
+    gcd = c.expression().gcd(dimension_type{1}, space_dim + 1);
 
     if ((gcd != 0) && (gcd != 1)) {
       PPL_ASSERT(c.expr.inhomogeneous_term() % gcd != 0);
@@ -2571,7 +2571,7 @@ PPL::Polyhedron::positive_time_elapse_assign_impl(const Polyhedron& y) {
       if (!g.expr.all_homogeneous_terms_are_zero()) {
         // Turn a copy of g into a ray.
         Generator g_as_a_ray = g;
-        g_as_a_ray.expr.set_inhomogeneous_term(0);
+        g_as_a_ray.expr.set_inhomogeneous_term(Coefficient_zero());
         g_as_a_ray.expr.normalize();
         PPL_ASSERT(g_as_a_ray.OK());
         // Insert the ray.

@@ -91,7 +91,7 @@ PPL::Generator_System::add_corresponding_closure_points() {
     if (g.epsilon_coefficient() > 0) {
       // `g' is a point: adding the closure point.
       Generator cp = g;
-      cp.set_epsilon_coefficient(0);
+      cp.set_epsilon_coefficient(Coefficient_zero());
       // Enforcing normalization.
       cp.expr.normalize();
       gs.insert_pending(cp, Recycle_Input());

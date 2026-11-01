@@ -143,7 +143,7 @@ Grid::reduce_parameter_with_line(Grid_Generator& row,
   // If the elements at column in row and pivot are the same, then
   // just subtract pivot from row.
   if (row_column == pivot_column) {
-    row.expr.linear_combine(pivot.expr, 1, -1, 0, num_columns);
+    row.expr.linear_combine(pivot.expr, Coefficient_one(), Coefficient{-1}, 0, num_columns);
     return;
   }
 
@@ -487,7 +487,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
           }
           else {
             PPL_ASSERT(pivot.is_proper_congruence());
-            reduce_pc_with_pc(row, pivot, dim, 0, dim + 1);
+            reduce_pc_with_pc(row, pivot, dim, dimension_type{0}, dim + 1);
           }
         }
       }
@@ -508,7 +508,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
 
       // Factor this row out of the preceding ones.
       reduce_reduced<Congruence_System>
-        (cgs.rows, dim, pivot_index, 0, dim, dim_kinds, false);
+        (cgs.rows, dim, pivot_index, dimension_type{0}, dim, dim_kinds, false);
 
       PPL_ASSERT(cgs.OK());
 
@@ -628,7 +628,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
   // Since we are reducing the system to "strong minimal form",
   // factor the modified integrality congruence out of the other rows;
   reduce_reduced<Congruence_System>
-    (cgs.rows, 0, cgs.num_rows() - 1, 0, 0, dim_kinds, false);
+    (cgs.rows, dimension_type{0}, cgs.num_rows() - 1, dimension_type{0}, dimension_type{0}, dim_kinds, false);
 
   PPL_ASSERT(cgs.OK());
   return false;

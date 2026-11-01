@@ -132,7 +132,7 @@ PPL::Generator::ray(const Linear_Expression& e, const Representation r) {
   }
 
   Linear_Expression ec(e, r);
-  ec.set_inhomogeneous_term(0);
+  ec.set_inhomogeneous_term(Coefficient_zero());
   const Generator g(ec, Generator::RAY, NECESSARILY_CLOSED);
 
   return g;
@@ -147,7 +147,7 @@ PPL::Generator::line(const Linear_Expression& e, const Representation r) {
   }
 
   Linear_Expression ec(e, r);
-  ec.set_inhomogeneous_term(0);
+  ec.set_inhomogeneous_term(Coefficient_zero());
   const Generator g(ec, Generator::LINE, NECESSARILY_CLOSED);
 
   return g;
@@ -171,7 +171,7 @@ PPL::Generator::remove_space_dimensions(const Variables_Set& vars) {
   if (is_line_or_ray() && expr.all_homogeneous_terms_are_zero()) {
     // Become a point.
     set_is_ray_or_point();
-    expr.set_inhomogeneous_term(1);
+    expr.set_inhomogeneous_term(Coefficient_one());
     if (is_not_necessarily_closed()) {
       set_epsilon_coefficient(1);
     }

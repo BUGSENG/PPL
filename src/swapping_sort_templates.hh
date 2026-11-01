@@ -37,7 +37,7 @@ struct Indirect_Sort_Compare {
 
   /*! @satisfies PPL-SPEC-000531 Stores the borrowed container, base and comparator copy. */
   Indirect_Sort_Compare(const RA_Container& cont,
-                        size_type base = 0,
+                        size_type base = size_type{0},
                         Compare comp = Compare())
     : container(cont), base_index(base), compare(comp) {
   }
@@ -58,7 +58,7 @@ struct Indirect_Unique_Compare {
   typedef typename RA_Container::size_type size_type;
 
   /*! @satisfies PPL-SPEC-000532 Stores the borrowed container and base. */
-  Indirect_Unique_Compare(const RA_Container& cont, size_type base = 0)
+  Indirect_Unique_Compare(const RA_Container& cont, size_type base = size_type{0})
     : container(cont), base_index(base) {
   }
 
@@ -77,7 +77,7 @@ struct Indirect_Swapper {
   typedef typename RA_Container::size_type size_type;
 
   /*! @satisfies PPL-SPEC-000533 Stores a mutable borrowing and base. */
-  Indirect_Swapper(RA_Container& cont, size_type base = 0)
+  Indirect_Swapper(RA_Container& cont, size_type base = size_type{0})
     : container(cont), base_index(base) {
   }
 

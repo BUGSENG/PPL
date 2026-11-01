@@ -172,7 +172,7 @@ PPL::PIP_Problem::solve() const {
 
         // Constraints having a non-zero variable coefficient
         // should not be inserted in context.
-        if (!c.expression().all_zeroes_except(parameters, 1, c_space_dim + 1)) {
+        if (!c.expression().all_zeroes_except(parameters, dimension_type{1}, c_space_dim + 1)) {
           continue;
         }
 
@@ -186,7 +186,7 @@ PPL::PIP_Problem::solve() const {
           Row::iterator itr = row.end();
 
           if (c.inhomogeneous_term() != 0) {
-            itr = row.insert(0, c.inhomogeneous_term());
+            itr = row.insert(dimension_type{0}, c.inhomogeneous_term());
             // Adjust inhomogeneous term if strict.
             if (c.is_strict_inequality()) {
               --(*itr);
@@ -195,7 +195,7 @@ PPL::PIP_Problem::solve() const {
           else {
             // Adjust inhomogeneous term if strict.
             if (c.is_strict_inequality()) {
-              itr = row.insert(0, -1);
+              itr = row.insert(dimension_type{0}, Coefficient{-1});
             }
           }
           dimension_type i = 1;

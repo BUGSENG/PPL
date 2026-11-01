@@ -42,7 +42,7 @@ stdiobuf::underflow() {
 std::streamsize
 stdiobuf::xsgetn(char_type* s, std::streamsize n) {
   PPL_ASSERT(n >= 0);
-  const size_t r = fread(s, 1, static_cast<size_t>(n), fp);
+  const size_t r = fread(s, size_t{1}, static_cast<size_t>(n), fp);
   if (r > 0) {
     unget_char_buf = traits_type::to_int_type(s[r - 1]);
   }
@@ -63,7 +63,7 @@ stdiobuf::pbackfail(int_type c) {
 std::streamsize
 stdiobuf::xsputn(const char_type* s, std::streamsize n) {
   PPL_ASSERT(n >= 0);
-  const size_t r = fwrite(s, 1, static_cast<size_t>(n), fp);
+  const size_t r = fwrite(s, size_t{1}, static_cast<size_t>(n), fp);
   return static_cast<std::streamsize>(r);
 }
 

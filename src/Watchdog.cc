@@ -152,7 +152,7 @@ try_setitimer(const PPL::Implementation::Watchdog::Time& time,
     return false;
   }
   if (capped) {
-    armed_time = Time(maximum_timer_seconds, 0);
+    armed_time = Time(maximum_timer_seconds, 0L);
   }
   else {
     armed_time = time;
@@ -313,7 +313,7 @@ PPL::Watchdog::new_watchdog_event(long csecs,
       (void) pending.erase(position);
       throw;
     }
-    time_so_far = Time(0);
+    time_so_far = Time(0L);
     alarm_clock_running = true;
   }
   else {
@@ -359,7 +359,7 @@ PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) noexcep
           // An earlier failed cancellation may have retained a timer
           // whose deadline differs from the first pending event.
           Time next_interval(next->deadline() - current_time);
-          if (next_interval == Time(0)) {
+          if (next_interval == Time(0L)) {
             next_interval = reschedule_time;
           }
           set_timer(next_interval);
@@ -379,7 +379,7 @@ PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) noexcep
   (void) pending.erase(position);
 }
 
-PPL::Implementation::Watchdog::Time PPL::Watchdog::reschedule_time(1);
+PPL::Implementation::Watchdog::Time PPL::Watchdog::reschedule_time(1L);
 
 /*! @satisfies PPL-SPEC-000888 Installs the one-shot watchdog signal action. */
 void

@@ -2706,7 +2706,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
 
   // Find a space dimension having a non-zero coefficient (if any).
   const dimension_type last_k
-    = c.expression().last_nonzero(1, c_space_dim + 1);
+    = c.expression().last_nonzero(dimension_type{1}, c_space_dim + 1);
   if (last_k == (c_space_dim + 1)) {
     // Constraint c is trivial: check if it is inconsistent.
     if ((c_inhomogeneous_term < 0)

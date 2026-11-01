@@ -85,7 +85,7 @@ public:
     This constructor takes \f$O(1)\f$ time.
   */
   /*! @satisfies PPL-SPEC-000283 */
-  explicit Sparse_Row(dimension_type n = 0);
+  explicit Sparse_Row(dimension_type n = dimension_type{0});
 
   //! Constructs a row with the specified size.
   /*!

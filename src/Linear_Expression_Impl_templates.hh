@@ -173,7 +173,7 @@ Linear_Expression_Impl<Row>
       // The extra coefficients already have unit scaling and need no change.
     }
   }
-  linear_combine(y, c1, c2, 0, y_space_dim + 1);
+  linear_combine(y, c1, c2, dimension_type{0}, y_space_dim + 1);
   PPL_ASSERT(OK());
 }
 
@@ -201,7 +201,7 @@ Linear_Expression_Impl<Row>
       // The extra coefficients already have unit scaling and need no change.
     }
   }
-  linear_combine_lax(y, c1, c2, 0, y_space_dim + 1);
+  linear_combine_lax(y, c1, c2, dimension_type{0}, y_space_dim + 1);
   PPL_ASSERT(OK());
 }
 
@@ -1408,7 +1408,7 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 Linear_Expression_Interface::const_iterator_interface*
 Linear_Expression_Impl<Row>::begin() const {
-  return new const_iterator(row, 1);
+  return new const_iterator(row, dimension_type{1});
 }
 
 /*! @satisfies PPL-SPEC-001627 */

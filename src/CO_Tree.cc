@@ -579,7 +579,7 @@ PPL::CO_Tree::erase(tree_iterator itr) {
 
   PPL_ASSERT(OK());
 
-  itr = rebalance(itr, 0, Coefficient_zero());
+  itr = rebalance(itr, dimension_type{0}, Coefficient_zero());
 
   if (itr.get_offset() < deleted_node.get_offset()) {
     // deleted_node is an ancestor of itr
@@ -823,7 +823,7 @@ PPL::CO_Tree::dump_subtree(tree_iterator itr) {
 void
 PPL::CO_Tree::rebuild_bigger_tree() {
   if (reserved_size == 0) {
-    init(3);
+    init(dimension_type{3});
     PPL_ASSERT(structure_OK());
     return;
   }
@@ -1285,7 +1285,7 @@ PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
     data_allocator.deallocate(data, reserved_size + 1);
 
     // 3. Set the tree to an empty tree and rethrow exception.
-    init(0);
+    init(dimension_type{0});
     throw;
   }
 

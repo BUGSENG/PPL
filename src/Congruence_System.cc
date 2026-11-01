@@ -492,7 +492,7 @@ PPL::Congruence_System::concatenate(const Congruence_System& y) {
   // the source dimension also handles self-concatenation after growth.
   for (dimension_type i = added_rows; i-- > 0; ) {
     Congruence copy(y.rows[i], added_columns, representation());
-    copy.shift_space_dimensions(Variable(0), old_space_dim);
+    copy.shift_space_dimensions(Variable(dimension_type{0}), old_space_dim);
     swap(copy, rows[old_num_rows + i]);
   }
 }

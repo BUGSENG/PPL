@@ -617,7 +617,7 @@ private:
   //! Comparison predicate (used when implementing the unique algorithm).
   struct Unique_Compare {
     Unique_Compare(const Swapping_Vector<Row>& cont,
-                   dimension_type base = 0);
+                   dimension_type base = dimension_type{0});
 
     bool operator()(dimension_type i, dimension_type j) const;
 

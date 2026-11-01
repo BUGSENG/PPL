@@ -513,7 +513,7 @@ Linear_Expression::last_nonzero() const {
 inline void
 Linear_Expression
 ::scalar_product_assign(Coefficient& result, const Linear_Expression& y) const {
-  scalar_product_assign(result, y, 0, space_dimension() + 1);
+  scalar_product_assign(result, y, dimension_type{0}, space_dimension() + 1);
 }
 
 inline void
