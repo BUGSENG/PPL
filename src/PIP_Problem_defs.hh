@@ -811,7 +811,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001491
   */
-  enum Control_Parameter_Name {
+  enum Control_Parameter_Name : int {
     //! Cutting strategy
     CUTTING_STRATEGY,
     //! Pivot row strategy

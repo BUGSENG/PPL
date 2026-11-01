@@ -280,7 +280,7 @@ class Parma_Polyhedra_Library::Grid_Generator {
 public:
 
   //! The possible kinds of Grid_Generator objects.
-  enum Kind {
+  enum Kind : int {
     LINE_OR_EQUALITY = 0,
     RAY_OR_POINT_OR_INEQUALITY = 1
   };

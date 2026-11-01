@@ -30,7 +30,7 @@ namespace Parma_Polyhedra_Library {
 //! Rounding directions for arithmetic computations.
 /*! \ingroup PPL_CXX_interface
     @satisfies PPL-SPEC-000124 Defines numerical rounding requests and relation flags. */
-enum Rounding_Dir {
+enum Rounding_Dir : int {
   /*! \hideinitializer
     Round toward \f$-\infty\f$.
   */

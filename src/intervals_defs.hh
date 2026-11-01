@@ -33,7 +33,7 @@ namespace Parma_Polyhedra_Library {
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000681 Defines independent shape possibilities and definite operation-status flags. */
-enum I_Result {
+enum I_Result : int {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! \hideinitializer Result may be empty.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)

@@ -637,7 +637,7 @@ public:
 private:
 
   //! The possible kinds of Constraint objects.
-  enum Kind {
+  enum Kind : int {
     LINE_OR_EQUALITY = 0,
     RAY_OR_POINT_OR_INEQUALITY = 1
   };

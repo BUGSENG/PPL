@@ -19,7 +19,7 @@ namespace Parma_Polyhedra_Library {
 //! Kinds of polyhedra domains.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-enum Topology {
+enum Topology : int {
   NECESSARILY_CLOSED = 0,
   NOT_NECESSARILY_CLOSED = 1
 };

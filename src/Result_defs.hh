@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 /*! @satisfies PPL-SPEC-000121 Defines numerical computed-value classes. */
-enum Result_Class {
+enum Result_Class : int {
   //! \hideinitializer Representable number result class.
   VC_NORMAL = 0U << 4,
 
@@ -43,7 +43,7 @@ enum Result_Class {
 
 // This must be kept in sync with Relation_Symbol
 /*! @satisfies PPL-SPEC-000121 Defines exact-to-computed value relations. */
-enum Result_Relation {
+enum Result_Relation : int {
   //! \hideinitializer No values satisfies the relation.
   VR_EMPTY = 0U,
 
@@ -74,7 +74,7 @@ enum Result_Relation {
 //! Possible outcomes of a checked arithmetic computation.
 /*! \ingroup PPL_CXX_interface
     @satisfies PPL-SPEC-000121 Encodes numerical outcomes, flags and diagnostics. */
-enum Result {
+enum Result : int {
   //! \hideinitializer The exact result is not comparable.
   V_EMPTY = VR_EMPTY,
 

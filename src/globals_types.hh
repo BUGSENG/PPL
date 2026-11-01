@@ -39,7 +39,7 @@ enum Degenerate_Element {
 //! Relation symbols.
 /*! \ingroup PPL_CXX_interface */
 // This must be kept in sync with Result
-enum Relation_Symbol {
+enum Relation_Symbol : int {
   //! \hideinitializer Equal to.
   EQUAL = 1U,
   //! \hideinitializer Less than.
@@ -82,7 +82,7 @@ enum Optimization_Mode {
   \ref Approximating_Bounded_Integers "approximating bounded integers".
   @satisfies PPL-SPEC-001041
 */
-enum Bounded_Integer_Type_Width {
+enum Bounded_Integer_Type_Width : int {
   //! \hideinitializer 8 bits.
   BITS_8 = 8,
 
@@ -107,7 +107,7 @@ enum Bounded_Integer_Type_Width {
   \ref Approximating_Bounded_Integers "approximating bounded integers".
   @satisfies PPL-SPEC-001041
 */
-enum Bounded_Integer_Type_Representation {
+enum Bounded_Integer_Type_Representation : int {
   //! Unsigned binary.
   UNSIGNED,
 
@@ -126,7 +126,7 @@ enum Bounded_Integer_Type_Representation {
   \ref Approximating_Bounded_Integers "approximating bounded integers".
   @satisfies PPL-SPEC-001041
 */
-enum Bounded_Integer_Type_Overflow {
+enum Bounded_Integer_Type_Overflow : int {
   /*! \brief
     On overflow, wrapping takes place.
 
@@ -194,7 +194,7 @@ enum Representation {
   in file Float_defs.hh.  See the section on \ref floating_point
   "Analysis of floating point computations" for more information.
 */
-enum Floating_Point_Format {
+enum Floating_Point_Format : int {
   //! IEEE 754 half precision, 16 bits (5 exponent, 10 mantissa).
   IEEE754_HALF,
 

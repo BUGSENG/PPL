@@ -2067,7 +2067,7 @@ private:
   //! The number of dimensions of the enclosing vector space.
   dimension_type space_dim;
 
-  enum Dimension_Kind {
+  enum Dimension_Kind : int {
     PARAMETER = 0,
     LINE = 1,
     GEN_VIRTUAL = 2,

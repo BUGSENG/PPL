@@ -47,7 +47,7 @@ inline constexpr Property SPECIAL(Property::SPECIAL_);
 inline constexpr Property OPEN(Property::OPEN_);
 
 /*! @satisfies PPL-SPEC-000661 Identifies lower and upper sides by their bound-rounding encodings. */
-enum Boundary_Type {
+enum Boundary_Type : int {
   LOWER = ROUND_DOWN,
   UPPER = ROUND_UP
 };
