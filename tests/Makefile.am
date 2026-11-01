@@ -1746,7 +1746,8 @@ polyhedronvaluesspec1_SOURCES = polyhedronvaluesspec1.cc
 polyhedronvaluesspec1_LDADD = $(float1_LDADD)
 polyhedronaffinespec1_SOURCES = \
 polyhedronaffinespec1.cc polyhedronaffineoracle.hh \
-boxaffinetransferoracle.hh boxrefinementoracle.hh
+boxaffinetransferoracle.hh boxrefinementoracle.hh \
+bdshapeconversionoracle.hh bdshapevalueoracle.hh
 polyhedronaffinespec1_LDADD = $(float1_LDADD)
 polyhedronintervalformspec1_SOURCES = polyhedronintervalformspec1.cc
 polyhedronintervalformspec1_LDADD = $(float1_LDADD)

@@ -1477,17 +1477,20 @@ disjointness_workspace_failures() {
 
 template <typename T>
 bool
-boundedness_case(Octagonal_Shape<T> value, const C_Polyhedron& expected,
+boundedness_case(Octagonal_Shape<T> value, const Halfspaces& expected,
                  bool bounded) {
-  if (C_Polyhedron(value.constraints()) != expected ||
-      expected.is_bounded() != bounded) {
+  const unsigned n = unsigned(value.space_dimension());
+  // Observe the signed constraint graph with GMP rationals. Polyhedral
+  // conversion and comparison can overflow the configured Coefficient type
+  // even when this octagon's boundary type represents every finite bound.
+  if (!O::matches(value, n, expected) || O::bounded(n, expected) != bounded) {
     return false;
   }
   (void)value.is_empty();
   const auto before = C::record(value);
   return value.is_bounded() == bounded && value.OK() &&
          C::record(value) == before &&
-         C_Polyhedron(value.constraints()) == expected;
+         O::matches(value, n, expected);
 }
 
 template <typename T>
@@ -1499,18 +1502,25 @@ boundedness_graph_profile(const Coefficient& high, const Coefficient& low) {
   component.add_constraint(x >= low);
   component.add_constraint(x + y <= high);
   component.add_constraint(x - y <= high);
-  C_Polyhedron expected(2);
-  expected.add_constraint(y == 0);
-  expected.add_constraint(x >= low);
-  expected.add_constraint(x <= high);
+  const Halfspaces expected = {{{0, 1}, 0, false},
+                               {{0, -1}, 0, false},
+                               {{-1, 0}, -C::integer(low), false},
+                               {{1, 0}, C::integer(high), false}};
   if (!boundedness_case(component, expected, true)) {
     return false;
   }
 
   auto disconnected = component;
   disconnected.concatenate_assign(component);
-  auto product = expected;
-  product.concatenate_assign(expected);
+  Halfspaces product;
+  for (unsigned offset : {0U, 2U}) {
+    for (const auto& h : expected) {
+      C::Halfspace row{std::vector<mpq_class>(4), h.b, h.strict};
+      row.a[offset] = h.a[0];
+      row.a[offset + 1] = h.a[1];
+      product.push_back(row);
+    }
+  }
   if (!boundedness_case(disconnected, product, true)) {
     return false;
   }
@@ -1518,7 +1528,9 @@ boundedness_graph_profile(const Coefficient& high, const Coefficient& low) {
   auto cylinder = component;
   cylinder.add_space_dimensions_and_embed(1);
   auto free_expected = expected;
-  free_expected.add_space_dimensions_and_embed(1);
+  for (auto& h : free_expected) {
+    h.a.resize(3);
+  }
   if (!boundedness_case(cylinder, free_expected, false)) {
     return false;
   }
@@ -1526,14 +1538,14 @@ boundedness_graph_profile(const Coefficient& high, const Coefficient& low) {
   Octagonal_Shape<T> ray(2);
   ray.add_constraint(x == y);
   ray.add_constraint(x >= 0);
-  C_Polyhedron ray_expected(2);
-  ray_expected.add_constraint(x == y);
-  ray_expected.add_constraint(x >= 0);
+  const Halfspaces ray_expected = {{{1, -1}, 0, false},
+                                   {{-1, 1}, 0, false},
+                                   {{-1, 0}, 0, false}};
   if (!boundedness_case(ray, ray_expected, false) ||
-      !boundedness_case(Octagonal_Shape<T>(2), C_Polyhedron(2), false) ||
-      !boundedness_case(Octagonal_Shape<T>(0), C_Polyhedron(0), true) ||
-      !boundedness_case(Octagonal_Shape<T>(2, EMPTY), C_Polyhedron(2, EMPTY),
-                        true)) {
+      !boundedness_case(Octagonal_Shape<T>(2), {}, false) ||
+      !boundedness_case(Octagonal_Shape<T>(0), {}, true) ||
+      !boundedness_case(Octagonal_Shape<T>(2, EMPTY),
+                        {{std::vector<mpq_class>(2), -1, false}}, true)) {
     return false;
   }
 
@@ -1542,11 +1554,10 @@ boundedness_graph_profile(const Coefficient& high, const Coefficient& low) {
   box.add_constraint(x <= 1);
   box.add_constraint(y >= 0);
   box.add_constraint(y <= 1);
-  C_Polyhedron box_expected(2);
-  box_expected.add_constraint(x >= 0);
-  box_expected.add_constraint(x <= 1);
-  box_expected.add_constraint(y >= 0);
-  box_expected.add_constraint(y <= 1);
+  const Halfspaces box_expected = {{{-1, 0}, 0, false},
+                                   {{1, 0}, 1, false},
+                                   {{0, -1}, 0, false},
+                                   {{0, 1}, 1, false}};
   return boundedness_case(box, box_expected, true);
 }
 
@@ -1588,10 +1599,10 @@ boundedness_from_finite_constraint_graphs() {
   actual.add_constraint(x >= 50);
   actual.add_constraint(x + y <= 64);
   actual.add_constraint(x - y <= 64);
-  C_Polyhedron expected(2);
-  expected.add_constraint(y == 0);
-  expected.add_constraint(x >= 50);
-  expected.add_constraint(x <= 64);
+  const Halfspaces expected = {{{0, 1}, 0, false},
+                               {{0, -1}, 0, false},
+                               {{-1, 0}, -50, false},
+                               {{1, 0}, 64, false}};
   okay = boundedness_case(actual, expected, true) && okay;
 
   Octagonal_Shape<std::int8_t> empty_cycle(7);
@@ -1600,7 +1611,9 @@ boundedness_from_finite_constraint_graphs() {
     empty_cycle.add_constraint(Variable((i + 1) % 6) - Variable(i) <=
                                weights[i]);
   }
-  return boundedness_case(empty_cycle, C_Polyhedron(7, EMPTY), true) && okay;
+  return boundedness_case(empty_cycle,
+                          {{std::vector<mpq_class>(7), -1, false}}, true)
+    && okay;
 }
 
 template <typename T>
