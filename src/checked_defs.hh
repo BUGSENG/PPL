@@ -29,6 +29,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Float_defs.hh"
 #include <cassert>
 #include <iostream>
+#include <type_traits>
 #include <gmpxx.h>
 
 namespace Parma_Polyhedra_Library {
