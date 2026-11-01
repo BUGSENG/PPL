@@ -57,7 +57,7 @@ namespace {
 */
 inline int
 get_digit(char c, unsigned int base = 10) {
-  unsigned int n;
+  unsigned int n{};
   switch (c) {
   case '0': n = 0; break;
   case '1': n = 1; break;
@@ -160,7 +160,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
   numer.neg_exponent = false;
   (void) numer.mantissa.erase();
   numer.exponent = 0;
-  char c;
+  char c{};
   do {
     if (!is.get(c)) {
       return V_CVT_STR_UNK;
@@ -225,7 +225,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
     if (get_digit(c, 10U) < 0) {
       goto unexpected_char;
     }
-    char d;
+    char d{};
     if ((c == '0') && !is.get(d).fail()) {
       if ((d == 'x') || (d == 'X')) {
         numer.base = 16;
@@ -374,7 +374,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
       ++exponent_offset;
     }
     (void) numer.mantissa.erase(n);
-    bool neg;
+    bool neg{};
     if (exponent_offset < 0) {
       neg = true;
       exponent_offset = -exponent_offset;
@@ -410,7 +410,7 @@ parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
   if (r != V_EQ) {
     return r;
   }
-  char c;
+  char c{};
   (void) is.get(c);
   if (is.bad()) {
     return V_CVT_STR_UNK;
@@ -481,7 +481,7 @@ input_mpq(mpq_class& to, std::istream& is) {
                 static_cast<int>(denom_struct.base));
     if ((numer_struct.exponent != 0) || (denom_struct.exponent != 0)) {
       // Multiply the exponents into the numerator and denominator.
-      mpz_t z;
+      mpz_t z{};
       mpz_init(z);
       if (numer_struct.exponent != 0) {
         mpz_ui_pow_ui(z,
@@ -518,7 +518,7 @@ input_mpq(mpq_class& to, std::istream& is) {
         goto end;
       }
       // Multiply the exponent into the numerator.
-      mpz_t z;
+      mpz_t z{};
       mpz_init(z);
       mpz_ui_pow_ui(z,
                     numer_struct.base_for_exponent, numer_struct.exponent);

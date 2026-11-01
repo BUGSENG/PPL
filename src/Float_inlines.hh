@@ -270,7 +270,7 @@ float_ieee754_double::set_max(const bool negative) {
 inline void
 float_ieee754_double::build(const bool negative,
                             mpz_t mantissa, const int exponent) {
-  unsigned long m;
+  unsigned long m{};
 #if ULONG_MAX == 0xffffffffUL
   lsp = mpz_get_ui(mantissa);
   mpz_tdiv_q_2exp(mantissa, mantissa, 32);

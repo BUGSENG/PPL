@@ -281,7 +281,7 @@ wrap_assign(PSET& pointset,
 
     const Variable x(*i);
 
-    bool extremum;
+    bool extremum{};
 
     if (!pointset.minimize(x, l_n, l_d, extremum)) {
     set_full_range:

@@ -113,7 +113,7 @@ set_unbounded(const Boundary_Type type, T& x, Info& info) {
                 || std::numeric_limits<T>::is_bounded
                 || std::numeric_limits<T>::has_infinity,
                 "unbounded is not representable");
-  Result r;
+  Result r{};
   if (Info::store_special) {
     r = special_set_boundary_infinity(type, x, info);
   }
@@ -185,7 +185,7 @@ inline Result
 set_boundary_infinity(const Boundary_Type type, T& x, Info& info,
                       const bool open = false) {
   PPL_ASSERT(open || Info::may_contain_infinity);
-  Result r;
+  Result r{};
   if (Info::store_special) {
     r = special_set_boundary_infinity(type, x, info);
   }

@@ -155,8 +155,8 @@ template <typename Row>
 bool
 Matrix<Row>::ascii_load(std::istream& s) {
   std::string str;
-  dimension_type new_num_rows;
-  dimension_type new_num_cols;
+  dimension_type new_num_rows{};
+  dimension_type new_num_cols{};
   if (!(s >> new_num_rows)) {
     return false;
   }

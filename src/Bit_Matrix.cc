@@ -189,8 +189,8 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Bit_Matrix)
 bool
 PPL::Bit_Matrix::ascii_load(std::istream& s) {
   Bit_Matrix& x = *this;
-  dimension_type nrows;
-  dimension_type ncols;
+  dimension_type nrows{};
+  dimension_type ncols{};
   std::string str;
   if (!(s >> nrows)) {
     return false;
@@ -205,7 +205,7 @@ PPL::Bit_Matrix::ascii_load(std::istream& s) {
 
   for (dimension_type i = 0; i < num_rows(); ++i) {
     for (dimension_type j = 0; j < num_columns(); ++j) {
-      int bit;
+      int bit{};
       if (!(s >> bit)) {
         return false;
       }

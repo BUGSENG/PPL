@@ -188,7 +188,7 @@ restore_previous_signal_action() noexcept {
     @satisfies PPL-SPEC-000890 Blocks the selected signal and saves the caller mask. */
 PPL::Watchdog::Signal_Mask::Signal_Mask() {
   const int saved_errno = errno;
-  sigset_t mask;
+  sigset_t mask{};
   sigemptyset(&mask);
   sigaddset(&mask, THE_SIGNAL);
   const int error = pthread_sigmask(SIG_BLOCK, &mask, &previous_mask);
@@ -387,7 +387,7 @@ PPL::Watchdog::initialize() {
   signal_once.it_interval.tv_sec = 0;
   signal_once.it_interval.tv_usec = 0;
 
-  sigset_t mask;
+  sigset_t mask{};
   sigemptyset(&mask);
 
   struct sigaction s;

@@ -316,7 +316,7 @@ PPL::MIP_Problem::solve() const{
       }
 
       // MIP case.
-      MIP_Problem_Status return_value;
+      MIP_Problem_Status return_value{};
       Generator g = point();
       {
         // Temporarily relax the MIP into an LP problem.
@@ -419,7 +419,7 @@ PPL::MIP_Problem::merge_split_variable(dimension_type var_index) {
   // Check if the negative part of the split variable is in base:
   // if so, the corresponding row of the tableau becomes non-feasible.
   {
-    dimension_type base_index;
+    dimension_type base_index{};
     if (is_in_base(removing_column, base_index)) {
       // Set the return value.
       unfeasible_tableau_row = base_index;
@@ -1010,8 +1010,8 @@ PPL::MIP_Problem::steepest_edge_float_entering_index() const {
   double current_value = 0.0;
   // Due to our integer implementation, the `1' term in the denominator
   // of the original formula has to be replaced by `squared_lcm_basis'.
-  double float_tableau_value;
-  double float_tableau_denom;
+  double float_tableau_value{};
+  double float_tableau_denom{};
   dimension_type entering_index = 0;
   const int cost_sign = sgn(working_cost.get(working_cost.size() - 1));
 
@@ -1986,7 +1986,7 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
                             MIP_Problem& mip,
                             const Variables_Set& i_vars) {
   // Solve the problem as a non MIP one, it must be done internally.
-  PPL::MIP_Problem_Status mip_status;
+  PPL::MIP_Problem_Status mip_status{};
   if (mip.is_lp_satisfiable()) {
     mip.second_phase();
     mip_status = (mip.status == OPTIMIZED) ? OPTIMIZED_MIP_PROBLEM
@@ -2210,7 +2210,7 @@ PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
   PPL_DIRTY_TEMP_COEFFICIENT(tmp_coeff1);
   PPL_DIRTY_TEMP_COEFFICIENT(tmp_coeff2);
   bool found_satisfiable_generator = true;
-  dimension_type non_int_dim;
+  dimension_type non_int_dim{};
   p = mip.last_generator;
   Coefficient_traits::const_reference p_divisor = p.divisor();
 
@@ -2636,7 +2636,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type input_cs_size;
+  dimension_type input_cs_size{};
 
   if (!(s >> input_cs_size) || (input_cs_size > input_cs.max_size())) {
     return false;
@@ -2660,7 +2660,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type inherited_count;
+  dimension_type inherited_count{};
   if (!(s >> inherited_count) || (inherited_count > input_cs_size)) {
     return false;
   }
@@ -2772,7 +2772,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type working_cost_dim;
+  dimension_type working_cost_dim{};
 
   if (!(s >> working_cost_dim)) {
     return false;
@@ -2790,7 +2790,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type base_size;
+  dimension_type base_size{};
   if (!(s >> base_size) || (base_size > base.max_size())) {
     return false;
   }
@@ -2800,7 +2800,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   }
 
   for (dimension_type i = 0; i != base_size; ++i) {
-    dimension_type base_value;
+    dimension_type base_value{};
     if (!(s >> base_value) || (base_value >= tableau.num_columns())) {
       return false;
     }
@@ -2819,7 +2819,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type mapping_size;
+  dimension_type mapping_size{};
   if (!(s >> mapping_size) || (mapping_size > mapping.max_size())) {
     return false;
   }
@@ -2834,7 +2834,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   }
 
   for (dimension_type i = 1; i < mapping_size; ++i) {
-    dimension_type index;
+    dimension_type index{};
     if (!(s >> index) || (index != i)) {
       return false;
     }
@@ -2843,7 +2843,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
       return false;
     }
 
-    dimension_type first_value;
+    dimension_type first_value{};
     if (!(s >> first_value) || (first_value >= tableau.num_columns())) {
       return false;
     }
@@ -2852,7 +2852,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
       return false;
     }
 
-    dimension_type second_value;
+    dimension_type second_value{};
     if (!(s >> second_value) || (second_value >= tableau.num_columns())) {
       return false;
     }

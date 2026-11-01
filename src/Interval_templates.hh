@@ -33,7 +33,7 @@ template <typename C>
 typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
 Interval<Boundary, Info>::lower_extend(const C& c) {
   PPL_ASSERT(OK());
-  bool open;
+  bool open{};
   switch (c.rel()) {
   case V_LGE:
     return lower_extend();
@@ -60,7 +60,7 @@ template <typename C>
 typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
 Interval<Boundary, Info>::upper_extend(const C& c) {
   PPL_ASSERT(OK());
-  bool open;
+  bool open{};
   switch (c.rel()) {
   case V_LGE:
     return upper_extend();

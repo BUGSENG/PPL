@@ -2166,7 +2166,7 @@ drop_redundant_inequalities(std::vector<const PPL::Constraint*>& ineqs_p,
   for (dimension_type i = 0; i < num_rows; ++i) {
     if (ineqs_p[i] != nullptr) {
       for (dimension_type j = 0; j < num_rows; ++j) {
-        bool strict_subset;
+        bool strict_subset{};
         if ((ineqs_p[j] != nullptr) && (i != j)
             && subset_or_equal(sat[j], sat[i], strict_subset)) {
           if (strict_subset) {
@@ -3313,7 +3313,7 @@ generalized_affine_preimage(const Variable var,
   }
 
   // Compute the reversed relation symbol to simplify later coding.
-  Relation_Symbol reversed_relsym;
+  Relation_Symbol reversed_relsym{};
   switch (relsym) {
   case LESS_THAN:
     reversed_relsym = GREATER_THAN;

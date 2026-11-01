@@ -267,7 +267,7 @@ PPL::CO_Tree::bisect_near(dimension_type hint, const dimension_type key) const {
     return hint;
   }
 
-  dimension_type new_hint;
+  dimension_type new_hint{};
   dimension_type offset = 1;
 
   if (indexes[hint] > key) {
@@ -832,7 +832,7 @@ PPL::CO_Tree::rebuild_bigger_tree() {
 
   dimension_type* const new_indexes = new dimension_type[new_reserved_size + 2];
 
-  data_type* new_data;
+  data_type* new_data{};
 
   try {
     new_data = data_allocator.allocate(new_reserved_size + 1);
@@ -883,7 +883,7 @@ PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
   PPL_ASSERT(itr.index() == unused_index || itr.is_leaf());
   height_t itr_depth_minus_1 = itr.depth() - 1;
   const height_t height = max_depth - itr_depth_minus_1;
-  dimension_type subtree_size;
+  dimension_type subtree_size{};
   dimension_type subtree_reserved_size = (static_cast<dimension_type>(1)
                                           << height) - 1;
   const bool deleting = itr.index() == unused_index;
@@ -1256,7 +1256,7 @@ PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
     return;
   }
 
-  dimension_type i;
+  dimension_type i{};
   try {
     for (i = tree.reserved_size; i > 0; --i) {
       if (tree.indexes[i] != unused_index) {

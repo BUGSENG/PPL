@@ -3055,7 +3055,7 @@ PPL::Grid::ascii_load(std::istream& s) {
           || (congruences_are_up_to_date() && congruences_are_minimized()))) {
     dim_kinds.resize(space_dim + 1);
     for (Dimension_Kinds::size_type dim = 0; dim <= space_dim; ++dim) {
-      short unsigned int dim_kind;
+      short unsigned int dim_kind{};
       if (!(s >> dim_kind)) {
         return false;
       }

@@ -329,7 +329,7 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
         // corresponding to `c_2', too, and there is another one lying
         // on the latter but not on the former, then `c_2' is more
         // restrictive than `c_1', i.e., `c_1' is redundant.
-        bool strict_subset;
+        bool strict_subset{};
         if (subset_or_equal(sat[j], sat[i], strict_subset)) {
           if (strict_subset) {
             // All the saturators of the inequality `sys[i]' are

@@ -41,7 +41,7 @@ c_streambuf::int_type
 c_streambuf::underflow() {
   const int_type eof = traits_type::eof();
   if (traits_type::eq_int_type(next_char_buf, eof)) {
-    char buf;
+    char buf{};
     if (cb_read(&buf, size_t{1}) == 1) {
       next_char_buf = traits_type::to_int_type(buf);
     }
@@ -60,7 +60,7 @@ c_streambuf::xsgetn(char_type* s, std::streamsize n) {
   }
   const int_type eof = traits_type::eof();
   const size_t sz_n = static_cast<size_t>(n);
-  size_t a;
+  size_t a{};
   if (traits_type::eq_int_type(next_char_buf, eof)) {
     a = 0;
   }

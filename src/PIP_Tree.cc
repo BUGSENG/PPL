@@ -828,7 +828,7 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
     const PIP_Tree_Node::Row& s_i = s[i];
     Coefficient_traits::const_reference s_i0 = s_i.get(0);
     if (s_i0 < 0) {
-      dimension_type j;
+      dimension_type j{};
       if (!find_lexico_minimal_column(s, mapping, basis, s_i, dimension_type{1}, j)) {
         // No positive pivot candidate: unfeasible problem.
         return false;
@@ -1908,7 +1908,7 @@ PIP_Tree_Node::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type artificial_parameters_size;
+  dimension_type artificial_parameters_size{};
   if (!(s >> artificial_parameters_size)
       || (artificial_parameters_size > artificial_parameters.max_size())) {
     return false;
@@ -2065,7 +2065,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   if (!(is >> str) || (str != "basis")) {
     return false;
   }
-  dimension_type basis_size;
+  dimension_type basis_size{};
   if (!(is >> basis_size)) {
     return false;
   }
@@ -2090,13 +2090,13 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   if (!(is >> str) || (str != "mapping")) {
     return false;
   }
-  dimension_type mapping_size;
+  dimension_type mapping_size{};
   if (!(is >> mapping_size)) {
     return false;
   }
   mapping.clear();
   for (dimension_type i = 0; i < mapping_size; ++i) {
-    dimension_type val;
+    dimension_type val{};
     if (!(is >> val)) {
       return false;
     }
@@ -2106,13 +2106,13 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   if (!(is >> str) || (str != "var_row")) {
     return false;
   }
-  dimension_type var_row_size;
+  dimension_type var_row_size{};
   if (!(is >> var_row_size)) {
     return false;
   }
   var_row.clear();
   for (dimension_type i = 0; i < var_row_size; ++i) {
-    dimension_type val;
+    dimension_type val{};
     if (!(is >> val)) {
       return false;
     }
@@ -2122,13 +2122,13 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   if (!(is >> str) || (str != "var_column")) {
     return false;
   }
-  dimension_type var_column_size;
+  dimension_type var_column_size{};
   if (!(is >> var_column_size)) {
     return false;
   }
   var_column.clear();
   for (dimension_type i = 0; i < var_column_size; ++i) {
-    dimension_type val;
+    dimension_type val{};
     if (!(is >> val)) {
       return false;
     }
@@ -2152,7 +2152,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   if (!(is >> str) || (str != "sign")) {
     return false;
   }
-  dimension_type sign_size;
+  dimension_type sign_size{};
   if (!(is >> sign_size)) {
     return false;
   }
@@ -2162,7 +2162,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     if (!(is >> str)) {
       return false;
     }
-    Row_Sign val;
+    Row_Sign val{};
     if (str == "UNKNOWN") {
       val = UNKNOWN;
     }
@@ -2187,7 +2187,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   if (!(is >> str) || (str != "solution")) {
     return false;
   }
-  dimension_type solution_size;
+  dimension_type solution_size{};
   if (!(is >> solution_size)) {
     return false;
   }
@@ -2875,7 +2875,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         if (sign[i] != NEGATIVE) {
           continue;
         }
-        dimension_type j;
+        dimension_type j{};
         if (!find_lexico_minimal_column(tableau.s, mapping, basis,
                                         tableau.s[i], dimension_type{0}, j)) {
           // A nonpositive parameter row can vanish on a zero face.

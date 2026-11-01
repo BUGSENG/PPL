@@ -368,8 +368,8 @@ Interval<To_Boundary, To_Info>::join_assign(const From& x) {
   if (check_empty_arg(x)) {
     return combine(V_EQ, V_EQ);
   }
-  Result rl;
-  Result ru;
+  Result rl{};
+  Result ru{};
   rl = min_assign(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x));
   ru = max_assign(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x));
   PPL_ASSERT(OK());

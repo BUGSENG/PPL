@@ -496,7 +496,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type input_cs_size;
+  dimension_type input_cs_size{};
 
   if (!(s >> input_cs_size) || (input_cs_size > input_cs.max_size())) {
     return false;
@@ -569,7 +569,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     if (!(s >> str)) {
       return false;
     }
-    Control_Parameter_Value value;
+    Control_Parameter_Value value{};
     if (str == "CUTTING_STRATEGY_FIRST") {
       value = CUTTING_STRATEGY_FIRST;
     }

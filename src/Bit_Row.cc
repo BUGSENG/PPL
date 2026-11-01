@@ -121,7 +121,7 @@ PPL::Bit_Row::prev(unsigned long position) const {
   const unsigned long uli = position / PPL_BITS_PER_GMP_LIMB;
   mp_size_t li = static_cast<mp_size_t>(uli);
 
-  mp_limb_t limb;
+  mp_limb_t limb{};
   mp_srcptr p = vec->_mp_d;
 
   // Get the first limb.
@@ -247,8 +247,8 @@ PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y,
   mp_srcptr xp = x.vec->_mp_d;
   mp_srcptr yp = y.vec->_mp_d;
   strict_subset = (x_size < y_size);
-  mp_limb_t xl;
-  mp_limb_t yl;
+  mp_limb_t xl{};
+  mp_limb_t yl{};
   if (strict_subset) {
     while (x_size > 0) {
       xl = *xp;

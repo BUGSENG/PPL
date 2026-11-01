@@ -289,7 +289,7 @@ public:
   template <typename C>
   typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
   build(const C& c) {
-    Relation_Symbol rs;
+    Relation_Symbol rs{};
     switch (c.rel()) {
     case V_LGE:
     case V_GT_MINUS_INFINITY:
@@ -348,7 +348,7 @@ public:
 
   /*! @satisfies PPL-SPEC-000711 Establishes the selected empty or universe value. */
   I_Result assign(Degenerate_Element e) {
-    I_Result r;
+    I_Result r{};
     info().clear();
     switch (e) {
     case EMPTY:

@@ -154,7 +154,7 @@ Linear_System<Row>::ascii_load(std::istream& s) {
 
   clear();
 
-  Topology t;
+  Topology t{};
   if (str == "NECESSARILY_CLOSED") {
     t = NECESSARILY_CLOSED;
   }
@@ -167,8 +167,8 @@ Linear_System<Row>::ascii_load(std::istream& s) {
 
   set_topology(t);
 
-  dimension_type nrows;
-  dimension_type space_dims;
+  dimension_type nrows{};
+  dimension_type space_dims{};
   if (!(s >> nrows)) {
     return false;
   }
@@ -189,7 +189,7 @@ Linear_System<Row>::ascii_load(std::istream& s) {
     return false;
   }
   const bool sortedness = (str == "(sorted)");
-  dimension_type index;
+  dimension_type index{};
   if (!(s >> str) || (str != "index_first_pending")) {
     return false;
   }

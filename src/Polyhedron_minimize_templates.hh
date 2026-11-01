@@ -163,7 +163,7 @@ Polyhedron::minimize(const bool con_to_gen,
   // Points can be detected by looking at:
   // - the divisor, for necessarily closed polyhedra;
   // - the epsilon coordinate, for NNC polyhedra.
-  dimension_type first_point;
+  dimension_type first_point{};
   if (dest.is_necessarily_closed()) {
     for (first_point = num_lines_or_equalities;
         first_point < dest_num_rows;
@@ -282,7 +282,7 @@ Polyhedron::add_and_minimize(const bool con_to_gen,
   // Points can be detected by looking at:
   // - the divisor, for necessarily closed polyhedra;
   // - the epsilon coordinate, for NNC polyhedra.
-  dimension_type first_point;
+  dimension_type first_point{};
   if (dest.is_necessarily_closed()) {
     for (first_point = num_lines_or_equalities;
         first_point < dest_num_rows;

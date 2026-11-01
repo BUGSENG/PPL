@@ -1441,7 +1441,7 @@ assign_mpq_numeric_float(mpq_class& to, const long double from) {
   }
   mpz_class& num = to.get_num();
   mpz_class& den = to.get_den();
-  int exp;
+  int exp{};
   long double n = std::frexp(from, &exp);
   bool neg = false;
   if (n < 0.0L) {

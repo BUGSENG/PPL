@@ -533,7 +533,7 @@ PPL::Dense_Row::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "size")) {
     return false;
   }
-  dimension_type new_size;
+  dimension_type new_size{};
   if (!(s >> new_size)) {
     return false;
   }

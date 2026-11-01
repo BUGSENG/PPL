@@ -710,14 +710,14 @@ PPL::Sparse_Row::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type n_elements;
+  dimension_type n_elements{};
   if (!(s >> n_elements)) {
     return false;
   }
 
   PPL_DIRTY_TEMP_COEFFICIENT(current_data);
   for (dimension_type i = 0; i < n_elements; ++i) {
-    dimension_type current_key;
+    dimension_type current_key{};
     if (!(s >> str) || (str != "[")) {
       return false;
     }

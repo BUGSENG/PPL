@@ -341,8 +341,8 @@ PPL_OUTPUT_DEFINITIONS(Congruence_System)
 bool
 PPL::Congruence_System::ascii_load(std::istream& s) {
   std::string str;
-  dimension_type num_rows;
-  dimension_type space_dim;
+  dimension_type num_rows{};
+  dimension_type space_dim{};
   if (!(s >> num_rows)) {
     return false;
   }

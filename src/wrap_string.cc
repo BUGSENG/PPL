@@ -43,7 +43,7 @@ wrap_string(const std::string& src_string,
     unsigned last_comma = npos;
     unsigned last_space = npos;
     unsigned split_pos = npos;
-    unsigned idx;
+    unsigned idx{};
     for (idx = 0; idx <= line_length; ++idx) {
       if ((src[idx] == '\0') || (src[idx] == '\n')) {
         split_pos = idx;

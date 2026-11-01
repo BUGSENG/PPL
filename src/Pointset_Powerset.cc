@@ -263,7 +263,7 @@ PPL::check_containment(const Grid& ph,
           ++j;
         }
         else {
-          bool finite_partition;
+          bool finite_partition{};
           const std::pair<Grid, Pointset_Powerset<Grid> >
             partition = approximate_partition(pi, pj, finite_partition);
 
@@ -305,7 +305,7 @@ PPL::Pointset_Powerset<PPL::Grid>
     Sequence tmp_sequence;
     for (Sequence_const_iterator itr = new_sequence.begin(),
            ns_end = new_sequence.end(); itr != ns_end; ++itr) {
-      bool finite_partition;
+      bool finite_partition{};
       const std::pair<Grid, Pointset_Powerset<Grid> > partition
         = approximate_partition(gr_yi, itr->pointset(), finite_partition);
       const Pointset_Powerset<Grid>& residues = partition.second;

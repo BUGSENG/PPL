@@ -1523,7 +1523,7 @@ Linear_Expression_Impl<Row>::ascii_load(std::istream& s) {
     return false;
   }
 
-  dimension_type new_size;
+  dimension_type new_size{};
   if (!(s >> new_size)) {
     return false;
   }

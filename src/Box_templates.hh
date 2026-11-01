@@ -2723,7 +2723,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
   Temp_Boundary_Type t_bound;
   Temp_Boundary_Type t_a;
   Temp_Boundary_Type t_x;
-  Ternary open;
+  Ternary open{};
   const Constraint::expr_type c_e = c.expression();
   for (Constraint::expr_type::const_iterator k = c_e.begin(),
          k_end = c_e.lower_bound(Variable(last_k)); k != k_end; ++k) {
@@ -2733,7 +2733,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
     if (sgn_a_k == 0) {
       continue;
     }
-    Result r;
+    Result r{};
     if (sgn_a_k > 0) {
       open = (c_type == Constraint::STRICT_INEQUALITY) ? T_YES : T_NO;
       if (open == T_NO) {
@@ -3126,7 +3126,7 @@ Box<ITV>
     = Implementation::num_constraints(cs) * space_dim;
 
   Sequence copy;
-  bool changed;
+  bool changed{};
   dimension_type num_iterations = 0;
   do {
     WEIGHT_BEGIN();

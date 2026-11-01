@@ -767,7 +767,7 @@ PPL::Polyhedron::process_pending_constraints() const {
     return true;
   }
 
-  bool empty;
+  bool empty{};
   try {
     empty = add_and_minimize(true, x.con_sys, x.gen_sys, x.sat_c);
   }
@@ -905,7 +905,7 @@ PPL::Polyhedron::update_generators() const {
   Polyhedron& x = const_cast<Polyhedron&>(*this);
   // If the system of constraints is not consistent the
   // polyhedron is empty.
-  bool empty;
+  bool empty{};
   try {
     empty = minimize<true>(true, x.con_sys, x.gen_sys, x.sat_g);
   }

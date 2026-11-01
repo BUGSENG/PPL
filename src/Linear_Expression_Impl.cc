@@ -195,7 +195,7 @@ template <>
 Coefficient
 Linear_Expression_Impl<Dense_Row>::gcd(dimension_type start,
                                        dimension_type end) const {
-  dimension_type i;
+  dimension_type i{};
 
   for (i = start; i < end; ++i) {
     if (row[i] != 0) {

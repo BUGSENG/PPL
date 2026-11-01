@@ -909,7 +909,7 @@ Polyhedron::conversion(Source_Linear_System& source,
     } // End of loop on `i'.
     // Now we substitute the rays in Q- (i.e., the rays violating
     // the constraint) with the newly added rays.
-    dimension_type j;
+    dimension_type j{};
     if (source_k.is_ray_or_point_or_inequality()) {
       // The constraint is an inequality:
       // the violating generators are those in Q-.
