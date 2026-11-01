@@ -535,7 +535,9 @@ check_affine_rectangle(int upper_u, bool generator_history,
   const Variable A(0), B(1), C(2), D(3), E(4), F(5);
   C_Polyhedron source(6);
   source.add_constraint(A >= -1);
-  source.add_constraint(A <= 2);
+  // Keep generator conversion intermediates within checked-int8 range,
+  // including the NNC epsilon representation and the pending u<=0 cut.
+  source.add_constraint(A <= 1);
   source.add_constraint(B >= 0);
   source.add_constraint(B <= 3);
   const std::array<Constraint, 3> rows = {{C == A + 2*B + 1,
@@ -547,7 +549,7 @@ check_affine_rectangle(int upper_u, bool generator_history,
   if (generator_history) {
     source.generators();
   }
-  if (upper_u != 2) {
+  if (upper_u != 1) {
     // Preserve a previously materialized description with a pending cut.
     source.add_constraint(A <= upper_u);
   }
@@ -597,8 +599,8 @@ check_affine_rectangle(int upper_u, bool generator_history,
 bool
 affine_rectangle_pending_constraints() {
   for (bool reversed : {false, true}) {
-    if (!check_affine_rectangle(2, false, reversed)
-        || !check_affine_rectangle(1, false, reversed)) {
+    if (!check_affine_rectangle(1, false, reversed)
+        || !check_affine_rectangle(0, false, reversed)) {
       return false;
     }
   }
@@ -609,8 +611,8 @@ affine_rectangle_pending_constraints() {
 bool
 affine_rectangle_generator_histories() {
   for (bool reversed : {false, true}) {
-    if (!check_affine_rectangle(2, true, reversed)
-        || !check_affine_rectangle(1, true, reversed)) {
+    if (!check_affine_rectangle(1, true, reversed)
+        || !check_affine_rectangle(0, true, reversed)) {
       return false;
     }
   }

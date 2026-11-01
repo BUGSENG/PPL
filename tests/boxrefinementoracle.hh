@@ -308,7 +308,7 @@ eliminate(const std::vector<Halfspace>& hs, std::size_t k) {
 }
 
 inline Product
-exact_hull(const Product& entry, const std::vector<Linear>& cs) {
+halfspace_hull(const Product& entry, const std::vector<Halfspace>& cs) {
   const std::size_t n = entry.axes.size();
   Product result{std::vector<Axis>(n), empty(entry)};
   if (result.forced_empty) {
@@ -328,20 +328,7 @@ exact_hull(const Product& entry, const std::vector<Linear>& cs) {
       hs.push_back(h);
     }
   }
-  for (const Linear& c : cs) {
-    Halfspace h{std::vector<mpq_class>(n), mpq_class(c.b), c.relation == 2};
-    for (std::size_t i = 0; i < c.a.size(); ++i) {
-      h.a[i] = -c.a[i];
-    }
-    hs.push_back(h);
-    if (c.relation == 0) {
-      for (mpq_class& a : h.a) {
-        a = -a;
-      }
-      h.b = -h.b;
-      hs.push_back(h);
-    }
-  }
+  hs.insert(hs.end(), cs.begin(), cs.end());
   if (n == 0) {
     for (const Halfspace& h : hs) {
       result.forced_empty |= impossible(h);
@@ -378,6 +365,30 @@ exact_hull(const Product& entry, const std::vector<Linear>& cs) {
     }
   }
   return result;
+}
+
+inline Product
+exact_hull(const Product& entry, const std::vector<Linear>& cs) {
+  if (empty(entry)) {
+    return {std::vector<Axis>(entry.axes.size()), true};
+  }
+  std::vector<Halfspace> hs;
+  for (const Linear& c : cs) {
+    Halfspace h{std::vector<mpq_class>(entry.axes.size()), mpq_class(c.b),
+                c.relation == 2};
+    for (std::size_t i = 0; i < c.a.size(); ++i) {
+      h.a[i] = -c.a[i];
+    }
+    hs.push_back(h);
+    if (c.relation == 0) {
+      for (mpq_class& a : h.a) {
+        a = -a;
+      }
+      h.b = -h.b;
+      hs.push_back(h);
+    }
+  }
+  return halfspace_hull(entry, hs);
 }
 
 inline std::vector<Product>
