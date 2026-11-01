@@ -864,7 +864,7 @@ bool
 shape_context_multiple_relevant_and_disjoint() {
   Pointset_Powerset<Shape> source(2, EMPTY);
   source.add_disjunct(context_affine_segment<Shape, sum_frame>(-2, 2));
-  source.add_disjunct(context_affine_segment<Shape, sum_frame>(8, 9));
+  source.add_disjunct(context_affine_segment<Shape, sum_frame>(4, 5));
   Pointset_Powerset<C_Polyhedron> expected(2, EMPTY);
   expected.add_disjunct(literal_context_segment<sum_frame>(-2, -1));
   expected.add_disjunct(literal_context_segment<sum_frame>(1, 2));
@@ -873,10 +873,10 @@ shape_context_multiple_relevant_and_disjoint() {
     Pointset_Powerset<Shape> context(2, EMPTY);
     // Place the irrelevant context before and after both relevant ones.
     context.add_disjunct(context_affine_segment<Shape, sum_frame>
-                         (reverse ? 20 : -3, reverse ? 21 : -1));
+                         (reverse ? 7 : -3, reverse ? 8 : -1));
     context.add_disjunct(context_affine_segment<Shape, sum_frame>(1, 3));
     context.add_disjunct(context_affine_segment<Shape, sum_frame>
-                         (reverse ? -3 : 20, reverse ? -1 : 21));
+                         (reverse ? -3 : 7, reverse ? -1 : 8));
     ok = check_shape_context(source, context, expected) && ok;
   }
   return ok;
@@ -1079,6 +1079,174 @@ octagonal_context_refinement_after_closure() {
 
 
 template <typename Shape>
+Shape
+literal_window(int al, int au, int bl, int bu) {
+  const Variable A(0), B(1);
+  Shape shape(2);
+  shape.add_constraint(A >= al);
+  shape.add_constraint(A <= au);
+  shape.add_constraint(B >= bl);
+  shape.add_constraint(B <= bu);
+  return shape;
+}
+
+template <typename Shape>
+bool
+multi_context_progress() {
+  using Cover = Pointset_Powerset<Shape>;
+  const Variable A(0), B(1);
+  const Shape square = literal_window<Shape>(0, 1, 0, 1);
+  {
+    Cover source(square), context(2, EMPTY);
+    context.add_disjunct(literal_window<Shape>(-1, 2, -1, 2));
+    context.add_disjunct(literal_window<Shape>(3, 4, 0, 1));
+    context.add_disjunct(literal_window<Shape>(5, 6, 2, 3));
+    const Pointset_Powerset<C_Polyhedron> expected(
+      literal_window<C_Polyhedron>(0, 1, 0, 1));
+    if (!check_shape_context(source, context, expected)) {
+      return false;
+    }
+  }
+  {
+    // No individual simplified result is the original square; the first
+    // two context intersections together restore all four source bounds.
+    Shape vertical(2), horizontal(2);
+    vertical.add_constraint(A >= 0);
+    vertical.add_constraint(A <= 1);
+    horizontal.add_constraint(B >= 0);
+    horizontal.add_constraint(B <= 1);
+    Cover context(vertical);
+    context.add_disjunct(horizontal);
+    context.add_disjunct(literal_window<Shape>(3, 4, 3, 4));
+    context.add_disjunct(literal_window<Shape>(5, 6, 5, 6));
+    if (!check_shape_context(Cover(square), context,
+          Pointset_Powerset<C_Polyhedron>(
+            literal_window<C_Polyhedron>(0, 1, 0, 1)))) {
+      return false;
+    }
+  }
+  {
+    // The first two contexts make the C bounds redundant, while retaining
+    // complementary A and B bounds. The third context needs the original
+    // C bounds again: a reused candidate must be reset to the source.
+    const Variable C(2);
+    Shape cube(3), first(3), second(3), third(3);
+    cube.add_constraint(A >= 0);
+    cube.add_constraint(A <= 1);
+    cube.add_constraint(B >= 0);
+    cube.add_constraint(B <= 1);
+    cube.add_constraint(C >= 0);
+    cube.add_constraint(C <= 1);
+    first.add_constraint(A >= 0);
+    first.add_constraint(A <= 1);
+    first.add_constraint(C >= 0);
+    first.add_constraint(C <= 1);
+    second.add_constraint(B >= 0);
+    second.add_constraint(B <= 1);
+    second.add_constraint(C >= 0);
+    second.add_constraint(C <= 1);
+    third.add_constraint(A == 0);
+    third.add_constraint(B == 0);
+    Cover context(first);
+    context.add_disjunct(second);
+    context.add_disjunct(third);
+    C_Polyhedron expected(3);
+    expected.add_constraint(A >= 0);
+    expected.add_constraint(A <= 1);
+    expected.add_constraint(B >= 0);
+    expected.add_constraint(B <= 1);
+    expected.add_constraint(C >= 0);
+    expected.add_constraint(C <= 1);
+    if (!check_shape_context(Cover(cube), context,
+          Pointset_Powerset<C_Polyhedron>(expected))) {
+      return false;
+    }
+  }
+  for (bool reverse : {false, true}) {
+    // The first disjoint context can leave the source halfspace unchanged.
+    // That fixed geometry cannot justify a false result before the final
+    // overlapping context has been considered.
+    Shape ray(2);
+    ray.add_constraint(A >= 0);
+    Cover context(2, EMPTY);
+    for (int k = 0; k < 3; ++k) {
+      const int j = reverse ? 2 - k : k;
+      Shape piece(2);
+      piece.add_constraint(B == j);
+      if (j < 2) {
+        piece.add_constraint(A <= -1 - j);
+      }
+      else {
+        piece.add_constraint(A >= 0);
+        piece.add_constraint(A <= 1);
+      }
+      context.add_disjunct(piece);
+    }
+    if (!check_shape_context(Cover(ray), context,
+          Pointset_Powerset<C_Polyhedron>(
+            literal_window<C_Polyhedron>(0, 1, 2, 2)))) {
+      return false;
+    }
+  }
+  {
+    Shape strip(2);
+    strip.add_constraint(A >= 0);
+    strip.add_constraint(A <= 1);
+    Cover context(2, EMPTY);
+    context.add_disjunct(literal_window<Shape>(-1, 0, 0, 0));
+    context.add_disjunct(literal_window<Shape>(-3, -2, 1, 1));
+    context.add_disjunct(literal_window<Shape>(0, 2, 2, 2));
+    Pointset_Powerset<C_Polyhedron> expected(
+      literal_window<C_Polyhedron>(0, 0, 0, 0));
+    expected.add_disjunct(literal_window<C_Polyhedron>(0, 1, 2, 2));
+    if (!check_shape_context(Cover(strip), context, expected)) {
+      return false;
+    }
+  }
+  {
+    Cover source(square);
+    source.add_disjunct(literal_window<Shape>(3, 4, 3, 4));
+    const Pointset_Powerset<C_Polyhedron> original(source);
+    const auto original_count = source.size();
+    if (!source.simplify_using_context_assign(source) || !source.OK()
+        || source.size() > original_count) {
+      return false;
+    }
+    Pointset_Powerset<C_Polyhedron> meet(source);
+    meet.intersection_assign(original);
+    if (!meet.geometrically_equals(original)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001412 Checks immediate and accumulated fixed points,
+ * restored source bounds, a disjoint prefix followed by an overlap,
+ * empty effective contexts, unchanged distinct contexts, copy-on-write
+ * aliases and literal meets. */
+bool
+multi_context_progress_cases() {
+  return multi_context_progress<C_Polyhedron>()
+    && multi_context_progress<NNC_Polyhedron>()
+    && multi_context_progress<Rational_Box>()
+    && multi_context_progress<BD_Shape<mpq_class>>()
+    && multi_context_progress<Octagonal_Shape<mpq_class>>();
+}
+
+bool
+grid_disjoint_prefix_has_late_overlap() {
+  const Variable A(0);
+  Grid_Powerset source(residue_grid(1, A, 1, 4)), context(1, EMPTY),
+    expected(residue_grid(1, A, 1, 12));
+  context.add_disjunct(residue_grid(1, A, 0, 4));
+  context.add_disjunct(residue_grid(1, A, 2, 4));
+  context.add_disjunct(residue_grid(1, A, 3, 4));
+  context.add_disjunct(residue_grid(1, A, 1, 6));
+  return check_grid_context(source, context, expected);
+}
+
+template <typename Shape>
 bool
 require_dimension_exception(bool empty_source) {
   Pointset_Powerset<Shape> source(empty_source ? 0 : 1,
@@ -1155,6 +1323,8 @@ BEGIN_MAIN
   DO_TEST(octagonal_context_empty_and_universe);
   DO_TEST(octagonal_context_unbounded_tails);
   DO_TEST(octagonal_context_refinement_after_closure);
+  DO_TEST(multi_context_progress_cases);
+  DO_TEST(grid_disjoint_prefix_has_late_overlap);
   DO_TEST(bd_empty_source);
   DO_TEST(bd_empty_context);
   DO_TEST(octagonal_empty_source);

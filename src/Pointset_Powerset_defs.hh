@@ -1534,8 +1534,8 @@ private:
     \p *this.  If \c false is returned, then the intersection is empty.
 
     \note
-    It is assumed that \p *this and \p dest are topology-compatible
-    and dimension-compatible.
+    It is assumed that \p *this is nonempty and that \p *this and
+    \p dest are topology-compatible and dimension-compatible.
   */
   bool intersection_preserving_enlarge_element(PSET& dest) const;
 

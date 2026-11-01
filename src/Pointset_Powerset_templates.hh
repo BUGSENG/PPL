@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Variables_Set_defs.hh"
 #include <algorithm>
 #include <deque>
+#include <optional>
 #include <string>
 #include <iostream>
 #include <sstream>
@@ -1083,25 +1084,56 @@ template <typename PSET>
 bool
 Pointset_Powerset<PSET>
 ::intersection_preserving_enlarge_element(PSET& dest) const {
-  // FIXME: this is just an executable specification.
   const Pointset_Powerset& context = *this;
   PPL_ASSERT(context.space_dimension() == dest.space_dimension());
-  bool nonempty_intersection = false;
-  // TODO: maybe use a *sorted* constraint system?
-  PSET enlarged(context.space_dimension(), UNIVERSE);
-  {
-    Sequence_const_iterator si = context.sequence.begin();
-    for (Sequence_const_iterator s_end = context.sequence.end();
-         si != s_end; ++si) {
-      PSET context_i(si->pointset());
-      context_i.intersection_assign(enlarged);
-      PSET enlarged_i(dest);
-      if (enlarged_i.simplify_using_context_assign(context_i)) {
-        nonempty_intersection = true;
-      }
-      // TODO: merge the sorted constraints of `enlarged' and `enlarged_i'?
-      enlarged.intersection_assign(enlarged_i);
+  auto si = context.sequence.begin();
+  const auto end = context.sequence.end();
+  PPL_ASSERT(si != end);
+  auto last = end;
+  --last;
+  // The first effective context is the original context: intersecting it
+  // with an initial universe and intersecting its result with that universe
+  // only copy shapes and discard useful cached representations.
+  PSET enlarged(dest);
+  bool nonempty_intersection
+    = enlarged.simplify_using_context_assign(si->pointset());
+  bool last_nonempty = nonempty_intersection;
+  // Every intermediate enlargement contains the original dest. Once it
+  // is contained in dest, later intersections cannot change it. Check only
+  // after consecutive potentially nonempty contexts and when more than one
+  // context remains, to amortize containment on paths with disjoint tails.
+  bool check_fixed_point = false;
+  std::optional<PSET> context_i;
+  std::optional<PSET> enlarged_i;
+  for (++si; si != end; ++si) {
+    if (check_fixed_point && si != last && dest.contains(enlarged)) {
+      return true;
     }
+    if (context_i) {
+      *context_i = si->pointset();
+    }
+    else {
+      context_i.emplace(si->pointset());
+    }
+    context_i->intersection_assign(enlarged);
+    // An empty effective context imposes no new restriction on enlarged.
+    if (context_i->is_empty()) {
+      last_nonempty = false;
+      check_fixed_point = false;
+      continue;
+    }
+    if (enlarged_i) {
+      *enlarged_i = dest;
+    }
+    else {
+      enlarged_i.emplace(dest);
+    }
+    const bool current_nonempty
+      = enlarged_i->simplify_using_context_assign(*context_i);
+    check_fixed_point = last_nonempty && current_nonempty;
+    last_nonempty = current_nonempty;
+    nonempty_intersection = nonempty_intersection || current_nonempty;
+    enlarged.intersection_assign(*enlarged_i);
   }
   swap(dest, enlarged);
   return nonempty_intersection;
@@ -1135,7 +1167,11 @@ Pointset_Powerset<PSET>
     return false;
   }
 
-  if (y.size() == 1) {
+  const bool singleton_context = (y.size() == 1);
+  // Component simplification can enlarge disjuncts or remove them. An
+  // interrupted call must not retain the previous reduction certificate.
+  x.reduced = false;
+  if (singleton_context) {
     // More efficient, special handling of the singleton context case.
     const PSET& y_i = y.sequence.begin()->pointset();
     {
@@ -1167,7 +1203,6 @@ Pointset_Powerset<PSET>
       }
     }
   }
-  x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
   return !x.sequence.empty();
 }
