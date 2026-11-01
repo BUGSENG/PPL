@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_INTERVAL_INLINES_HH
 #define PPL_INTERVAL_INLINES_HH 1
 
+#include <type_traits>
+
 namespace Parma_Polyhedra_Library {
 
 template <typename Boundary, typename Info>
@@ -234,7 +236,8 @@ template <typename T>
 inline typename Enable_If<Is_Singleton<T>::value
                           || Is_Interval<T>::value, bool>::type
 check_empty_arg(const T& x) {
-  if (f_info(x).may_be_empty) {
+  using Info = std::remove_cvref_t<decltype(f_info(x))>;
+  if (Info::may_be_empty) {
     return f_is_empty(x);
   }
   else {
