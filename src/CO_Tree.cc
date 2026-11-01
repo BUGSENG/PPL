@@ -618,7 +618,8 @@ PPL::CO_Tree::init(const dimension_type n) {
   max_depth = 0;
 
   if (n > 0) {
-    const dimension_type max_d = integer_log2(n) + 1;
+    const dimension_type max_d
+      = static_cast<dimension_type>(integer_log2(n) + 1);
     const height_t new_max_depth = static_cast<height_t>(max_d);
     const dimension_type new_reserved_size
       = (static_cast<dimension_type>(1) << new_max_depth) - 1;

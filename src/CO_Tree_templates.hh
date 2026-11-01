@@ -33,7 +33,8 @@ CO_Tree::CO_Tree(Iterator i, const dimension_type n) {
     return;
   }
 
-  const dimension_type new_max_depth = integer_log2(n) + 1;
+  const dimension_type new_max_depth
+    = static_cast<dimension_type>(integer_log2(n) + 1);
   reserved_size = (static_cast<dimension_type>(1) << new_max_depth) - 1;
 
   if (is_greater_than_ratio(n, reserved_size, max_density_percent)
