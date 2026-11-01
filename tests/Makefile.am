@@ -1864,3 +1864,9 @@ TESTS += intervalnativecomplementspec1
 check_PROGRAMS += intervalnativecomplementspec1
 intervalnativecomplementspec1_SOURCES = intervalnativecomplementspec1.cc
 intervalnativecomplementspec1_LDADD = $(float1_LDADD)
+
+# Exercise numeric exponent failure propagation with short bounded tokens.
+TESTS += numericexponentstatus1
+check_PROGRAMS += numericexponentstatus1
+numericexponentstatus1_SOURCES = numericexponentstatus1.cc
+numericexponentstatus1_LDADD = $(float1_LDADD)

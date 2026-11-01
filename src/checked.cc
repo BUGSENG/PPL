@@ -113,11 +113,12 @@ get_digit(char c, unsigned int base = 10) {
   <CODE>false</CODE> is the result cannot be represented; returns
   <CODE>true</CODE> otherwise.
 */
+template <unsigned long Magnitude_Max = C_Integer<unsigned long>::max>
 inline bool
 sum_sign(bool& a_neg, unsigned long& a_mod,
          bool b_neg, unsigned long b_mod) {
   if (a_neg == b_neg) {
-    if (a_mod > (C_Integer<unsigned long>::max - b_mod)) {
+    if (a_mod > (Magnitude_Max - b_mod)) {
       return false;
     }
     a_mod += b_mod;
@@ -142,6 +143,8 @@ sum_sign(bool& a_neg, unsigned long& a_mod,
   denominator part of a number from \p is into \p numer, returning the
   appropriate Result value.
 */
+template <long Encoded_Max = C_Integer<long>::max,
+          unsigned long Magnitude_Max = C_Integer<unsigned long>::max>
 static Result
 parse_number_part(std::istream& is, number_struct& numer) {
   enum anonymous_enum { BASE, INTEGER, FRACTIONAL, EXPONENT } state = BASE;
@@ -322,7 +325,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
       exponent:
         state = EXPONENT;
         PPL_ASSERT(numer.base >= 2);
-        const long l_max = C_Integer<long>::max;
+        const long l_max = Encoded_Max;
         max_exp_div = static_cast<unsigned long>(l_max) / 10;
         max_exp_rem = static_cast<int>(l_max % 10);
         if (!is.get(c)) {
@@ -379,8 +382,11 @@ parse_number_part(std::istream& is, number_struct& numer) {
     else {
       neg = false;
     }
-    sum_sign(numer.neg_exponent, numer.exponent,
-             neg, static_cast<unsigned long>(exponent_offset) * exponent_offset_scale);
+    if (!sum_sign<Magnitude_Max>(
+          numer.neg_exponent, numer.exponent, neg,
+          static_cast<unsigned long>(exponent_offset) * exponent_offset_scale)) {
+      return V_CVT_STR_UNK;
+    }
     return V_EQ;
   }
 
