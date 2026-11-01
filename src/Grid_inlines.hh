@@ -349,14 +349,13 @@ Grid::add_recycled_constraints(Constraint_System& cs) {
     return;
   }
 
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i) {
-    if (i->is_equality() && space_dim > 0) {
+  for (const Constraint& donor : cs) {
+    if (donor.is_equality() && space_dim > 0) {
       if (!congruences_are_up_to_date()) {
         update_congruences();
       }
       // The donor is writable even though its public iterator is const.
-      Constraint& c = const_cast<Constraint&>(*i);
+      Constraint& c = const_cast<Constraint&>(donor);
       const dimension_type c_space_dim = c.space_dimension();
       Congruence cg(c.expr, Coefficient_zero(), Recycle_Input());
       // Remove the hidden epsilon coordinate of an NNC equality before
@@ -371,7 +370,7 @@ Grid::add_recycled_constraints(Constraint_System& cs) {
     else {
       // Preserve the copying operation's handling of constant conditions
       // and its rejection of nontrivial inequalities in row order.
-      add_constraint_no_check(*i);
+      add_constraint_no_check(donor);
       if (marked_empty()) {
         return;
       }
