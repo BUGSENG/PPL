@@ -53,10 +53,13 @@ PPL::Polyhedron
 
   // Note: the loop index `i' goes upward to avoid reversing
   // the ordering of the chosen constraints.
-  for (dimension_type i = 0, end = y.con_sys.num_rows(); i < end; ++i) {
-    const Constraint& c = y.con_sys[i];
-    if (gen_sys.satisfied_by_all_generators(c)) {
-      cs_selection.insert(c);
+  {
+    dimension_type i = 0;
+    for (dimension_type end = y.con_sys.num_rows(); i < end; ++i) {
+      const Constraint& c = y.con_sys[i];
+      if (gen_sys.satisfied_by_all_generators(c)) {
+        cs_selection.insert(c);
+      }
     }
   }
 }
@@ -129,30 +132,33 @@ PPL::Polyhedron
   Bit_Row buffer;
   // Note: the loop index `i' goes upward to avoid reversing
   // the ordering of the chosen constraints.
-  for (dimension_type i = 0, end = con_sys.num_rows(); i < end; ++i) {
-    const Constraint& ci = con_sys[i];
-    // The saturation row `buffer' is built considering
-    // the `i'-th constraint of the polyhedron `x' and
-    // all the generators of the polyhedron `y'.
-    buffer.clear();
-    for (dimension_type j = y.gen_sys.num_rows(); j-- > 0; ) {
-      const int sp_sgn = Scalar_Products::sign(ci, y.gen_sys[j]);
-      // We are assuming that `y <= x'.
-      PPL_ASSERT(sp_sgn >= 0
-             || (!is_necessarily_closed()
-                 && ci.is_strict_inequality()
-                 && y.gen_sys[j].is_point()));
-      if (sp_sgn > 0) {
-        buffer.set(j);
+  {
+    dimension_type i = 0;
+    for (dimension_type end = con_sys.num_rows(); i < end; ++i) {
+      const Constraint& ci = con_sys[i];
+      // The saturation row `buffer' is built considering
+      // the `i'-th constraint of the polyhedron `x' and
+      // all the generators of the polyhedron `y'.
+      buffer.clear();
+      for (dimension_type j = y.gen_sys.num_rows(); j-- > 0; ) {
+        const int sp_sgn = Scalar_Products::sign(ci, y.gen_sys[j]);
+        // We are assuming that `y <= x'.
+        PPL_ASSERT(sp_sgn >= 0
+               || (!is_necessarily_closed()
+                   && ci.is_strict_inequality()
+                   && y.gen_sys[j].is_point()));
+        if (sp_sgn > 0) {
+          buffer.set(j);
+        }
       }
-    }
-    // We check whether `buffer' is a row of `tmp_sat_g',
-    // exploiting its sortedness in order to have faster comparisons.
-    if (tmp_sat_g.sorted_contains(buffer)) {
-      cs_selected.insert(ci);
-    }
-    else {
-      cs_not_selected.insert(ci);
+      // We check whether `buffer' is a row of `tmp_sat_g',
+      // exploiting its sortedness in order to have faster comparisons.
+      if (tmp_sat_g.sorted_contains(buffer)) {
+        cs_selected.insert(ci);
+      }
+      else {
+        cs_not_selected.insert(ci);
+      }
     }
   }
 }

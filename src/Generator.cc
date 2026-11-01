@@ -354,31 +354,34 @@ PPL::Generator::fancy_print(std::ostream& s) const {
 
   PPL_DIRTY_TEMP_COEFFICIENT(c);
   bool first = true;
-  for (Linear_Expression::const_iterator i = expr.begin(),
-          i_end = expr.lower_bound(Variable(num_variables)); i != i_end; ++i) {
-    c = *i;
-    if (!first) {
-      if (c > 0) {
-        s << " + ";
+  {
+    Linear_Expression::const_iterator i = expr.begin();
+    for (Linear_Expression::const_iterator i_end = expr.lower_bound(Variable(num_variables));
+         i != i_end; ++i) {
+      c = *i;
+      if (!first) {
+        if (c > 0) {
+          s << " + ";
+        }
+        else {
+          s << " - ";
+          neg_assign(c);
+        }
       }
       else {
-        s << " - ";
-        neg_assign(c);
+        first = false;
       }
+      if (c == -1) {
+        s << "-";
+      }
+      else if (c != 1) {
+        s << c << "*";
+      }
+      else {
+        // A coefficient of one is implicit in the variable's printed form.
+      }
+      (void) IO_Operators::operator<<(s, i.variable());
     }
-    else {
-      first = false;
-    }
-    if (c == -1) {
-      s << "-";
-    }
-    else if (c != 1) {
-      s << c << "*";
-    }
-    else {
-      // A coefficient of one is implicit in the variable's printed form.
-    }
-    (void) IO_Operators::operator<<(s, i.variable());
   }
   if (first) {
     // A point or closure point in the origin.

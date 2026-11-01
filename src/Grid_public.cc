@@ -1144,26 +1144,28 @@ PPL::Grid::OK(bool check_not_empty) const {
         }
 
         // Check that dim_kinds corresponds to the row kinds in gen_sys.
-        for (dimension_type dim = space_dim,
-               row = gen_sys.num_rows(); dim > 0; --dim) {
-          if (dim_kinds[dim] == GEN_VIRTUAL) {
-            goto ok;
-          }
-          if (gen_sys[--row].is_parameter_or_point()
-              && (dim_kinds[dim] == PARAMETER)) {
-            goto ok;
-          }
-          PPL_ASSERT(gen_sys[row].is_line());
-          if (dim_kinds[dim] == LINE) {
-            goto ok;
-          }
+        {
+          dimension_type dim = space_dim;
+          for (dimension_type row = gen_sys.num_rows(); dim > 0; --dim) {
+            if (dim_kinds[dim] == GEN_VIRTUAL) {
+              goto ok;
+            }
+            if (gen_sys[--row].is_parameter_or_point()
+                && (dim_kinds[dim] == PARAMETER)) {
+              goto ok;
+            }
+            PPL_ASSERT(gen_sys[row].is_line());
+            if (dim_kinds[dim] == LINE) {
+              goto ok;
+            }
 #ifndef NDEBUG
-          cerr << "Kinds in dim_kinds should match those in gen_sys."
-               << endl;
+            cerr << "Kinds in dim_kinds should match those in gen_sys."
+                 << endl;
 #endif
-          goto fail;
-        ok:
-          PPL_ASSERT(row <= dim);
+            goto fail;
+          ok:
+            PPL_ASSERT(row <= dim);
+          }
         }
 
         // A reduced generator system must be the same as a temporary
@@ -1264,22 +1266,25 @@ PPL::Grid::OK(bool check_not_empty) const {
       }
 
       // Check that dim_kinds corresponds to the row kinds in con_sys.
-      for (dimension_type dim = space_dim, row = 0; dim > 0; --dim) {
-        if (dim_kinds[dim] == CON_VIRTUAL) {
+      {
+        dimension_type dim = space_dim;
+        for (dimension_type row = 0; dim > 0; --dim) {
+          if (dim_kinds[dim] == CON_VIRTUAL) {
+              continue;
+          }
+          if (con_sys[row++].is_proper_congruence()
+              && (dim_kinds[dim] == PROPER_CONGRUENCE)) {
             continue;
-        }
-        if (con_sys[row++].is_proper_congruence()
-            && (dim_kinds[dim] == PROPER_CONGRUENCE)) {
-          continue;
-        }
-        PPL_ASSERT(con_sys[row-1].is_equality());
-        if (dim_kinds[dim] == EQUALITY) {
-          continue;
-        }
+          }
+          PPL_ASSERT(con_sys[row-1].is_equality());
+          if (dim_kinds[dim] == EQUALITY) {
+            continue;
+          }
 #ifndef NDEBUG
-        cerr << "Kinds in dim_kinds should match those in con_sys." << endl;
+          cerr << "Kinds in dim_kinds should match those in con_sys." << endl;
 #endif
-        goto fail;
+          goto fail;
+        }
       }
     }
   }
@@ -1540,9 +1545,12 @@ PPL::Grid::refine_with_constraints(const Constraint_System& cs) {
     throw_dimension_incompatible("refine_with_constraints(cs)", "cs", cs);
   }
 
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); !marked_empty() && (i != cs_end); ++i) {
-    refine_no_check(*i);
+  {
+    Constraint_System::const_iterator i = cs.begin();
+    for (Constraint_System::const_iterator cs_end = cs.end();
+         !marked_empty() && (i != cs_end); ++i) {
+      refine_no_check(*i);
+    }
   }
 }
 
@@ -1932,40 +1940,43 @@ PPL::Grid::simplify_using_context_assign(const Grid& y) {
     PPL_DIRTY_TEMP_COEFFICIENT(sp);
     PPL_DIRTY_TEMP_COEFFICIENT(div);
 
-    for (dimension_type i = 0, j = 0; i < x_cs_num_rows; ++i) {
-      if (!redundant_by_y[i]) {
-        const Congruence& c = x_cs[i];
-        const Coefficient& modulus = c.modulus();
-        div = modulus;
+    {
+      dimension_type i = 0;
+      for (dimension_type j = 0; i < x_cs_num_rows; ++i) {
+        if (!redundant_by_y[i]) {
+          const Congruence& c = x_cs[i];
+          const Coefficient& modulus = c.modulus();
+          div = modulus;
 
-        const Grid_Generator_System& y_gs = y.gen_sys;
-        dimension_type num_ruled_out_generators = 0;
-        for (const Grid_Generator& g : std::as_const(y_gs)) {
-          // If the generator is not to be ruled out,
-          // it must saturate the congruence.
-          Scalar_Products::assign(sp, c, g);
-          // If `c' is a proper congruence the scalar product must be
-          // reduced modulo a (possibly scaled) modulus.
-          if (c.is_proper_congruence()) {
-            // If `g' is a parameter the congruence modulus must be scaled
-            // up by the divisor of the generator.
-            if (g.is_parameter()) {
-              sp %= (div * g.divisor());
-            }
-            else {
-              if (g.is_point()) {
-                sp %= div;
+          const Grid_Generator_System& y_gs = y.gen_sys;
+          dimension_type num_ruled_out_generators = 0;
+          for (const Grid_Generator& g : std::as_const(y_gs)) {
+            // If the generator is not to be ruled out,
+            // it must saturate the congruence.
+            Scalar_Products::assign(sp, c, g);
+            // If `c' is a proper congruence the scalar product must be
+            // reduced modulo a (possibly scaled) modulus.
+            if (c.is_proper_congruence()) {
+              // If `g' is a parameter the congruence modulus must be scaled
+              // up by the divisor of the generator.
+              if (g.is_parameter()) {
+                sp %= (div * g.divisor());
+              }
+              else {
+                if (g.is_point()) {
+                  sp %= div;
+                }
               }
             }
+            if (sp == 0) {
+              continue;
+            }
+            ++num_ruled_out_generators;
           }
-          if (sp == 0) {
-            continue;
-          }
-          ++num_ruled_out_generators;
+          ruled_out_vec[j].congruence_index = i;
+          ruled_out_vec[j].num_ruled_out = num_ruled_out_generators;
+          ++j;
         }
-        ruled_out_vec[j].congruence_index = i;
-        ruled_out_vec[j].num_ruled_out = num_ruled_out_generators;
-        ++j;
       }
     }
     std::sort(ruled_out_vec.begin(), ruled_out_vec.end(),
@@ -1975,20 +1986,21 @@ PPL::Grid::simplify_using_context_assign(const Grid& y) {
 
     // Add the congruences in the "ruled out" order to `w'
     // until the result is the intersection.
-    for (std::vector<Ruled_Out_Pair>::const_iterator
-           j = ruled_out_vec.begin(), ruled_out_vec_end = ruled_out_vec.end();
-         j != ruled_out_vec_end;
-         ++j) {
-      const Congruence& c = x_cs[j->congruence_index];
-      result_cs.insert(c);
-      w.add_congruence(c);
-      if ((empty_intersection && w.is_empty())
-          || (!empty_intersection && w.is_included_in(z))) {
-        Grid result_gr(x.space_dim, UNIVERSE);
-        result_gr.add_congruences(result_cs);
-        x.m_swap(result_gr);
-        PPL_ASSERT(x.OK());
-        return !empty_intersection;
+    {
+      std::vector<Ruled_Out_Pair>::const_iterator j = ruled_out_vec.begin();
+      for (std::vector<Ruled_Out_Pair>::const_iterator ruled_out_vec_end = ruled_out_vec.end();
+           j != ruled_out_vec_end; ++j) {
+        const Congruence& c = x_cs[j->congruence_index];
+        result_cs.insert(c);
+        w.add_congruence(c);
+        if ((empty_intersection && w.is_empty())
+            || (!empty_intersection && w.is_included_in(z))) {
+          Grid result_gr(x.space_dim, UNIVERSE);
+          result_gr.add_congruences(result_cs);
+          x.m_swap(result_gr);
+          PPL_ASSERT(x.OK());
+          return !empty_intersection;
+        }
       }
     }
     // Cannot exit from here.
@@ -2461,9 +2473,11 @@ generalized_affine_image(const Linear_Expression& lhs,
       return;
     }
 
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
-          i != i_end; ++i) {
-      add_grid_generator(grid_line(i.variable()));
+    {
+      Linear_Expression::const_iterator i = lhs.begin();
+      for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
+        add_grid_generator(grid_line(i.variable()));
+      }
     }
 
     PPL_ASSERT(OK());
@@ -2491,9 +2505,12 @@ generalized_affine_image(const Linear_Expression& lhs,
   // Gather in `new_lines' the collections of all the lines having the
   // direction of variables occurring in `lhs'.
   Grid_Generator_System new_lines;
-  for (Linear_Expression::const_iterator i = lhs.begin(),
-        i_end = lhs.lower_bound(Variable(lhs_space_dim)); i != i_end; ++i) {
-    new_lines.insert(grid_line(i.variable()));
+  {
+    Linear_Expression::const_iterator i = lhs.begin();
+    for (Linear_Expression::const_iterator i_end = lhs.lower_bound(Variable(lhs_space_dim));
+         i != i_end; ++i) {
+      new_lines.insert(grid_line(i.variable()));
+    }
   }
 
   const dimension_type num_common_dims = std::min(lhs_space_dim, rhs_space_dim);
@@ -2596,9 +2613,11 @@ generalized_affine_preimage(const Linear_Expression& lhs,
       return;
     }
 
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
-          i != i_end; ++i) {
-      add_grid_generator(grid_line(i.variable()));
+    {
+      Linear_Expression::const_iterator i = lhs.begin();
+      for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
+        add_grid_generator(grid_line(i.variable()));
+      }
     }
 
     PPL_ASSERT(OK());
@@ -2626,9 +2645,12 @@ generalized_affine_preimage(const Linear_Expression& lhs,
   // Gather in `new_lines' the collections of all the lines having
   // the direction of variables occurring in `lhs'.
   Grid_Generator_System new_lines;
-  for (Linear_Expression::const_iterator i = lhs.begin(),
-        i_end = lhs.lower_bound(Variable(lhs_space_dim)); i != i_end; ++i) {
-      new_lines.insert(grid_line(i.variable()));
+  {
+    Linear_Expression::const_iterator i = lhs.begin();
+    for (Linear_Expression::const_iterator i_end = lhs.lower_bound(Variable(lhs_space_dim));
+         i != i_end; ++i) {
+        new_lines.insert(grid_line(i.variable()));
+    }
   }
 
   const dimension_type num_common_dims

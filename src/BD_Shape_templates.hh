@@ -166,10 +166,13 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
           assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
         }
       }
-      for (Generator::expr_type::const_iterator i = g.expression().begin(),
-            i_end = g.expression().end(); i != i_end; ++i) {
-        assign_r(dbm_0[i.variable().space_dimension()],
-                 PLUS_INFINITY, ROUND_NOT_NEEDED);
+      {
+        Generator::expr_type::const_iterator i = g.expression().begin();
+        for (Generator::expr_type::const_iterator i_end = g.expression().end();
+             i != i_end; ++i) {
+          assign_r(dbm_0[i.variable().space_dimension()],
+                   PLUS_INFINITY, ROUND_NOT_NEEDED);
+        }
       }
       break;
     case Generator::RAY:
@@ -188,11 +191,14 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
           assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
         }
       }
-      for (Generator::expr_type::const_iterator i = g.expression().begin(),
-            i_end = g.expression().end(); i != i_end; ++i) {
-        if (*i > 0) {
-          assign_r(dbm_0[i.variable().space_dimension()],
-                   PLUS_INFINITY, ROUND_NOT_NEEDED);
+      {
+        Generator::expr_type::const_iterator i = g.expression().begin();
+        for (Generator::expr_type::const_iterator i_end = g.expression().end();
+             i != i_end; ++i) {
+          if (*i > 0) {
+            assign_r(dbm_0[i.variable().space_dimension()],
+                     PLUS_INFINITY, ROUND_NOT_NEEDED);
+          }
         }
       }
       break;
@@ -1273,25 +1279,28 @@ BD_Shape<T>::frequency(const Linear_Expression& expr,
     // have non-zero coefficient in `le'.
     else {
       bool constant_v = false;
-      for (Linear_Expression::const_iterator j = le.begin(),
-            j_end = le.lower_bound(Variable(i - 1)); j != j_end; ++j) {
-        const Variable vj = j.variable();
-        const dimension_type j_dim = vj.space_dimension();
-        assign_r(tmp, dbm_i[j_dim], ROUND_NOT_NEEDED);
-        if (is_additive_inverse(dbm[j_dim][i], tmp)) {
-          // The coefficient for `vj' in `le' is not 0
-          // and the difference with `v' in the BD shape is constant.
-          // So apply this equality to eliminate `v' in `le'.
-          numer_denom(tmp, numer, denom);
-          // Modifying le invalidates the iterators, but it's not a problem
-          // since we are going to exit the loop.
-          sub_mul_assign(le, coeff, v);
-          add_mul_assign(le, coeff, vj);
-          le *= denom;
-          le -= numer*coeff;
-          val_denom *= denom;
-          constant_v = true;
-          break;
+      {
+        Linear_Expression::const_iterator j = le.begin();
+        for (Linear_Expression::const_iterator j_end = le.lower_bound(Variable(i - 1));
+             j != j_end; ++j) {
+          const Variable vj = j.variable();
+          const dimension_type j_dim = vj.space_dimension();
+          assign_r(tmp, dbm_i[j_dim], ROUND_NOT_NEEDED);
+          if (is_additive_inverse(dbm[j_dim][i], tmp)) {
+            // The coefficient for `vj' in `le' is not 0
+            // and the difference with `v' in the BD shape is constant.
+            // So apply this equality to eliminate `v' in `le'.
+            numer_denom(tmp, numer, denom);
+            // Modifying le invalidates the iterators, but it's not a problem
+            // since we are going to exit the loop.
+            sub_mul_assign(le, coeff, v);
+            add_mul_assign(le, coeff, vj);
+            le *= denom;
+            le -= numer*coeff;
+            val_denom *= denom;
+            constant_v = true;
+            break;
+          }
         }
       }
       if (!constant_v) {
@@ -1380,13 +1389,16 @@ BD_Shape<T>::compute_leaders(std::vector<dimension_type>& leaders) const {
   compute_predecessors(leaders);
   // Flatten the predecessor chains so as to obtain leaders.
   PPL_ASSERT(leaders[0] == 0);
-  for (dimension_type i = 1, l_size = leaders.size(); i != l_size; ++i) {
-    const dimension_type leaders_i = leaders[i];
-    PPL_ASSERT(leaders_i <= i);
-    if (leaders_i != i) {
-      const dimension_type leaders_leaders_i = leaders[leaders_i];
-      PPL_ASSERT(leaders_leaders_i == leaders[leaders_leaders_i]);
-      leaders[i] = leaders_leaders_i;
+  {
+    dimension_type i = 1;
+    for (dimension_type l_size = leaders.size(); i != l_size; ++i) {
+      const dimension_type leaders_i = leaders[i];
+      PPL_ASSERT(leaders_i <= i);
+      if (leaders_i != i) {
+        const dimension_type leaders_leaders_i = leaders[leaders_i];
+        PPL_ASSERT(leaders_leaders_i == leaders[leaders_leaders_i]);
+        leaders[i] = leaders_leaders_i;
+      }
     }
   }
 }
@@ -3915,44 +3927,47 @@ BD_Shape<T>
   PPL_DIRTY_TEMP(mpq_class, q);
   PPL_DIRTY_TEMP(mpq_class, ub_u);
   PPL_DIRTY_TEMP(N, up_approx);
-  for (Linear_Expression::const_iterator u = sc_expr.begin(),
-        u_end = sc_expr.lower_bound(Variable(last_v)); u != u_end; ++u) {
-    const dimension_type u_dim = u.variable().space_dimension();
-    if (u_dim == v) {
-      continue;
-    }
-    const Coefficient& expr_u = *u;
-    if (expr_u < 0) {
-      continue;
-    }
-    PPL_ASSERT(expr_u > 0);
-    if (expr_u >= sc_denom) {
-      // Deducing `v - u <= ub_v - ub_u'.
-      sub_assign_r(up_approx, ub_v, dbm_0[u_dim], ROUND_UP);
-      add_dbm_constraint(u_dim, v, up_approx);
-    }
-    else {
-      DB_Row<N>& dbm_u = dbm[u_dim];
-      const N& dbm_u0 = dbm_u[0];
-      if (!is_plus_infinity(dbm_u0)) {
-        // Let `ub_u' and `lb_u' be the known upper and lower bound
-        // for `u', respectively. Letting `q = expr_u/sc_denom' be the
-        // rational coefficient of `u' in `sc_expr/sc_denom',
-        // the upper bound for `v - u' is computed as
-        // `ub_v - (q * ub_u + (1-q) * lb_u)', i.e.,
-        // `ub_v + (-lb_u) - q * (ub_u + (-lb_u))'.
-        assign_r(minus_lb_u, dbm_u0, ROUND_NOT_NEEDED);
-        assign_r(q, expr_u, ROUND_NOT_NEEDED);
-        div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
-        assign_r(ub_u, dbm_0[u_dim], ROUND_NOT_NEEDED);
-        // Compute `ub_u - lb_u'.
-        add_assign_r(ub_u, ub_u, minus_lb_u, ROUND_NOT_NEEDED);
-        // Compute `(-lb_u) - q * (ub_u - lb_u)'.
-        sub_mul_assign_r(minus_lb_u, q, ub_u, ROUND_NOT_NEEDED);
-        assign_r(up_approx, minus_lb_u, ROUND_UP);
-        // Deducing `v - u <= ub_v - (q * ub_u + (1-q) * lb_u)'.
-        add_assign_r(up_approx, ub_v, up_approx, ROUND_UP);
+  {
+    Linear_Expression::const_iterator u = sc_expr.begin();
+    for (Linear_Expression::const_iterator u_end = sc_expr.lower_bound(Variable(last_v));
+         u != u_end; ++u) {
+      const dimension_type u_dim = u.variable().space_dimension();
+      if (u_dim == v) {
+        continue;
+      }
+      const Coefficient& expr_u = *u;
+      if (expr_u < 0) {
+        continue;
+      }
+      PPL_ASSERT(expr_u > 0);
+      if (expr_u >= sc_denom) {
+        // Deducing `v - u <= ub_v - ub_u'.
+        sub_assign_r(up_approx, ub_v, dbm_0[u_dim], ROUND_UP);
         add_dbm_constraint(u_dim, v, up_approx);
+      }
+      else {
+        DB_Row<N>& dbm_u = dbm[u_dim];
+        const N& dbm_u0 = dbm_u[0];
+        if (!is_plus_infinity(dbm_u0)) {
+          // Let `ub_u' and `lb_u' be the known upper and lower bound
+          // for `u', respectively. Letting `q = expr_u/sc_denom' be the
+          // rational coefficient of `u' in `sc_expr/sc_denom',
+          // the upper bound for `v - u' is computed as
+          // `ub_v - (q * ub_u + (1-q) * lb_u)', i.e.,
+          // `ub_v + (-lb_u) - q * (ub_u + (-lb_u))'.
+          assign_r(minus_lb_u, dbm_u0, ROUND_NOT_NEEDED);
+          assign_r(q, expr_u, ROUND_NOT_NEEDED);
+          div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
+          assign_r(ub_u, dbm_0[u_dim], ROUND_NOT_NEEDED);
+          // Compute `ub_u - lb_u'.
+          add_assign_r(ub_u, ub_u, minus_lb_u, ROUND_NOT_NEEDED);
+          // Compute `(-lb_u) - q * (ub_u - lb_u)'.
+          sub_mul_assign_r(minus_lb_u, q, ub_u, ROUND_NOT_NEEDED);
+          assign_r(up_approx, minus_lb_u, ROUND_UP);
+          // Deducing `v - u <= ub_v - (q * ub_u + (1-q) * lb_u)'.
+          add_assign_r(up_approx, ub_v, up_approx, ROUND_UP);
+          add_dbm_constraint(u_dim, v, up_approx);
+        }
       }
     }
   }
@@ -3989,45 +4004,48 @@ BD_Shape<T>
   PPL_DIRTY_TEMP(mpq_class, minus_lb_u);
   PPL_DIRTY_TEMP(N, up_approx);
   // No need to consider indices greater than `last_v'.
-  for (Linear_Expression::const_iterator u = sc_expr.begin(),
-        u_end = sc_expr.lower_bound(Variable(last_v)); u != u_end; ++u) {
-    const Variable u_var = u.variable();
-    const dimension_type u_dim = u_var.space_dimension();
-    if (u_var.space_dimension() == v) {
-      continue;
-    }
-    const Coefficient& expr_u = *u;
-    if (expr_u < 0) {
-      continue;
-    }
-    PPL_ASSERT(expr_u > 0);
-    if (expr_u >= sc_denom) {
-      // Deducing `u - v <= lb_u - lb_v',
-      // i.e., `u - v <= (-lb_v) - (-lb_u)'.
-      sub_assign_r(up_approx, minus_lb_v, dbm[u_dim][0], ROUND_UP);
-      add_dbm_constraint(v, u_dim, up_approx);
-    }
-    else {
-      const N& dbm_0u = dbm_0[u_dim];
-      if (!is_plus_infinity(dbm_0u)) {
-        // Let `ub_u' and `lb_u' be the known upper and lower bound
-        // for `u', respectively. Letting `q = expr_u/sc_denom' be the
-        // rational coefficient of `u' in `sc_expr/sc_denom',
-        // the upper bound for `u - v' is computed as
-        // `(q * lb_u + (1-q) * ub_u) - lb_v', i.e.,
-        // `ub_u - q * (ub_u + (-lb_u)) + minus_lb_v'.
-        assign_r(ub_u, dbm_0u, ROUND_NOT_NEEDED);
-        assign_r(q, expr_u, ROUND_NOT_NEEDED);
-        div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
-        assign_r(minus_lb_u, dbm[u_dim][0], ROUND_NOT_NEEDED);
-        // Compute `ub_u - lb_u'.
-        add_assign_r(minus_lb_u, minus_lb_u, ub_u, ROUND_NOT_NEEDED);
-        // Compute `ub_u - q * (ub_u - lb_u)'.
-        sub_mul_assign_r(ub_u, q, minus_lb_u, ROUND_NOT_NEEDED);
-        assign_r(up_approx, ub_u, ROUND_UP);
-        // Deducing `u - v <= (q*lb_u + (1-q)*ub_u) - lb_v'.
-        add_assign_r(up_approx, up_approx, minus_lb_v, ROUND_UP);
+  {
+    Linear_Expression::const_iterator u = sc_expr.begin();
+    for (Linear_Expression::const_iterator u_end = sc_expr.lower_bound(Variable(last_v));
+         u != u_end; ++u) {
+      const Variable u_var = u.variable();
+      const dimension_type u_dim = u_var.space_dimension();
+      if (u_var.space_dimension() == v) {
+        continue;
+      }
+      const Coefficient& expr_u = *u;
+      if (expr_u < 0) {
+        continue;
+      }
+      PPL_ASSERT(expr_u > 0);
+      if (expr_u >= sc_denom) {
+        // Deducing `u - v <= lb_u - lb_v',
+        // i.e., `u - v <= (-lb_v) - (-lb_u)'.
+        sub_assign_r(up_approx, minus_lb_v, dbm[u_dim][0], ROUND_UP);
         add_dbm_constraint(v, u_dim, up_approx);
+      }
+      else {
+        const N& dbm_0u = dbm_0[u_dim];
+        if (!is_plus_infinity(dbm_0u)) {
+          // Let `ub_u' and `lb_u' be the known upper and lower bound
+          // for `u', respectively. Letting `q = expr_u/sc_denom' be the
+          // rational coefficient of `u' in `sc_expr/sc_denom',
+          // the upper bound for `u - v' is computed as
+          // `(q * lb_u + (1-q) * ub_u) - lb_v', i.e.,
+          // `ub_u - q * (ub_u + (-lb_u)) + minus_lb_v'.
+          assign_r(ub_u, dbm_0u, ROUND_NOT_NEEDED);
+          assign_r(q, expr_u, ROUND_NOT_NEEDED);
+          div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
+          assign_r(minus_lb_u, dbm[u_dim][0], ROUND_NOT_NEEDED);
+          // Compute `ub_u - lb_u'.
+          add_assign_r(minus_lb_u, minus_lb_u, ub_u, ROUND_NOT_NEEDED);
+          // Compute `ub_u - q * (ub_u - lb_u)'.
+          sub_mul_assign_r(ub_u, q, minus_lb_u, ROUND_NOT_NEEDED);
+          assign_r(up_approx, ub_u, ROUND_UP);
+          // Deducing `u - v <= (q*lb_u + (1-q)*ub_u) - lb_v'.
+          add_assign_r(up_approx, up_approx, minus_lb_v, ROUND_UP);
+          add_dbm_constraint(v, u_dim, up_approx);
+        }
       }
     }
   }
@@ -4259,62 +4277,65 @@ BD_Shape<T>::refine(const Variable var,
       // Approximate the homogeneous part of `sc_expr'.
       // Note: indices above `w' can be disregarded, as they all have
       // a zero coefficient in `expr'.
-      for (Linear_Expression::const_iterator i = sc_expr.begin(),
-            i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
-        const dimension_type i_dim = i.variable().space_dimension();
-        const Coefficient& sc_i = *i;
-        const int sign_i = sgn(sc_i);
-        PPL_ASSERT(sign_i != 0);
-        if (sign_i > 0) {
-          assign_r(coeff_i, sc_i, ROUND_UP);
-          // Approximating `sc_expr'.
-          if (pinf_count <= 1) {
-            const N& approx_i = dbm_0[i_dim];
-            if (!is_plus_infinity(approx_i)) {
-              add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
+      {
+        Linear_Expression::const_iterator i = sc_expr.begin();
+        for (Linear_Expression::const_iterator i_end = sc_expr.lower_bound(Variable(w));
+             i != i_end; ++i) {
+          const dimension_type i_dim = i.variable().space_dimension();
+          const Coefficient& sc_i = *i;
+          const int sign_i = sgn(sc_i);
+          PPL_ASSERT(sign_i != 0);
+          if (sign_i > 0) {
+            assign_r(coeff_i, sc_i, ROUND_UP);
+            // Approximating `sc_expr'.
+            if (pinf_count <= 1) {
+              const N& approx_i = dbm_0[i_dim];
+              if (!is_plus_infinity(approx_i)) {
+                add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
+              }
+              else {
+                ++pinf_count;
+                pinf_index = i_dim;
+              }
             }
-            else {
-              ++pinf_count;
-              pinf_index = i_dim;
-            }
-          }
-          // Approximating `-sc_expr'.
-          if (neg_pinf_count <= 1) {
-            const N& approx_minus_i = dbm[i_dim][0];
-            if (!is_plus_infinity(approx_minus_i)) {
-              add_mul_assign_r(neg_sum, coeff_i, approx_minus_i, ROUND_UP);
-            }
-            else {
-              ++neg_pinf_count;
-              neg_pinf_index = i_dim;
-            }
-          }
-        }
-        else {
-          PPL_ASSERT(sign_i < 0);
-          neg_assign(minus_sc_i, sc_i);
-          // Note: using temporary named `coeff_i' to store -coeff_i.
-          assign_r(coeff_i, minus_sc_i, ROUND_UP);
-          // Approximating `sc_expr'.
-          if (pinf_count <= 1) {
-            const N& approx_minus_i = dbm[i_dim][0];
-            if (!is_plus_infinity(approx_minus_i)) {
-              add_mul_assign_r(sum, coeff_i, approx_minus_i, ROUND_UP);
-            }
-            else {
-              ++pinf_count;
-              pinf_index = i_dim;
+            // Approximating `-sc_expr'.
+            if (neg_pinf_count <= 1) {
+              const N& approx_minus_i = dbm[i_dim][0];
+              if (!is_plus_infinity(approx_minus_i)) {
+                add_mul_assign_r(neg_sum, coeff_i, approx_minus_i, ROUND_UP);
+              }
+              else {
+                ++neg_pinf_count;
+                neg_pinf_index = i_dim;
+              }
             }
           }
-          // Approximating `-sc_expr'.
-          if (neg_pinf_count <= 1) {
-            const N& approx_i = dbm_0[i_dim];
-            if (!is_plus_infinity(approx_i)) {
-              add_mul_assign_r(neg_sum, coeff_i, approx_i, ROUND_UP);
+          else {
+            PPL_ASSERT(sign_i < 0);
+            neg_assign(minus_sc_i, sc_i);
+            // Note: using temporary named `coeff_i' to store -coeff_i.
+            assign_r(coeff_i, minus_sc_i, ROUND_UP);
+            // Approximating `sc_expr'.
+            if (pinf_count <= 1) {
+              const N& approx_minus_i = dbm[i_dim][0];
+              if (!is_plus_infinity(approx_minus_i)) {
+                add_mul_assign_r(sum, coeff_i, approx_minus_i, ROUND_UP);
+              }
+              else {
+                ++pinf_count;
+                pinf_index = i_dim;
+              }
             }
-            else {
-              ++neg_pinf_count;
-              neg_pinf_index = i_dim;
+            // Approximating `-sc_expr'.
+            if (neg_pinf_count <= 1) {
+              const N& approx_i = dbm_0[i_dim];
+              if (!is_plus_infinity(approx_i)) {
+                add_mul_assign_r(neg_sum, coeff_i, approx_i, ROUND_UP);
+              }
+              else {
+                ++neg_pinf_count;
+                neg_pinf_index = i_dim;
+              }
             }
           }
         }
@@ -4403,29 +4424,32 @@ BD_Shape<T>::refine(const Variable var,
     // Approximate the homogeneous part of `sc_expr'.
     // Note: indices above `w' can be disregarded, as they all have
     // a zero coefficient in `expr'.
-    for (Linear_Expression::const_iterator i = sc_expr.begin(),
-          i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
-      const Coefficient& sc_i = *i;
-      const dimension_type i_dim = i.variable().space_dimension();
-      const int sign_i = sgn(sc_i);
-      PPL_ASSERT(sign_i != 0);
-      // Choose carefully: we are approximating `sc_expr'.
-      const N& approx_i = (sign_i > 0) ? dbm_0[i_dim] : dbm[i_dim][0];
-      if (is_plus_infinity(approx_i)) {
-        if (++pinf_count > 1) {
-          break;
+    {
+      Linear_Expression::const_iterator i = sc_expr.begin();
+      for (Linear_Expression::const_iterator i_end = sc_expr.lower_bound(Variable(w));
+           i != i_end; ++i) {
+        const Coefficient& sc_i = *i;
+        const dimension_type i_dim = i.variable().space_dimension();
+        const int sign_i = sgn(sc_i);
+        PPL_ASSERT(sign_i != 0);
+        // Choose carefully: we are approximating `sc_expr'.
+        const N& approx_i = (sign_i > 0) ? dbm_0[i_dim] : dbm[i_dim][0];
+        if (is_plus_infinity(approx_i)) {
+          if (++pinf_count > 1) {
+            break;
+          }
+          pinf_index = i_dim;
+          continue;
         }
-        pinf_index = i_dim;
-        continue;
+        if (sign_i > 0) {
+          assign_r(coeff_i, sc_i, ROUND_UP);
+        }
+        else {
+          neg_assign(minus_sc_i, sc_i);
+          assign_r(coeff_i, minus_sc_i, ROUND_UP);
+        }
+        add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
       }
-      if (sign_i > 0) {
-        assign_r(coeff_i, sc_i, ROUND_UP);
-      }
-      else {
-        neg_assign(minus_sc_i, sc_i);
-        assign_r(coeff_i, minus_sc_i, ROUND_UP);
-      }
-      add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
     }
 
     // Divide by the (sign corrected) denominator (if needed).
@@ -4472,29 +4496,32 @@ BD_Shape<T>::refine(const Variable var,
     assign_r(sum, minus_sc_b, ROUND_UP);
 
     // Approximate the homogeneous part of `-sc_expr'.
-    for (Linear_Expression::const_iterator i = sc_expr.begin(),
-          i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
-      const Coefficient& sc_i = *i;
-      const dimension_type i_dim = i.variable().space_dimension();
-      const int sign_i = sgn(sc_i);
-      PPL_ASSERT(sign_i != 0);
-      // Choose carefully: we are approximating `-sc_expr'.
-      const N& approx_i = (sign_i > 0) ? dbm[i_dim][0] : dbm_0[i_dim];
-      if (is_plus_infinity(approx_i)) {
-        if (++pinf_count > 1) {
-          break;
+    {
+      Linear_Expression::const_iterator i = sc_expr.begin();
+      for (Linear_Expression::const_iterator i_end = sc_expr.lower_bound(Variable(w));
+           i != i_end; ++i) {
+        const Coefficient& sc_i = *i;
+        const dimension_type i_dim = i.variable().space_dimension();
+        const int sign_i = sgn(sc_i);
+        PPL_ASSERT(sign_i != 0);
+        // Choose carefully: we are approximating `-sc_expr'.
+        const N& approx_i = (sign_i > 0) ? dbm[i_dim][0] : dbm_0[i_dim];
+        if (is_plus_infinity(approx_i)) {
+          if (++pinf_count > 1) {
+            break;
+          }
+          pinf_index = i_dim;
+          continue;
         }
-        pinf_index = i_dim;
-        continue;
+        if (sign_i > 0) {
+          assign_r(coeff_i, sc_i, ROUND_UP);
+        }
+        else {
+          neg_assign(minus_sc_i, sc_i);
+          assign_r(coeff_i, minus_sc_i, ROUND_UP);
+        }
+        add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
       }
-      if (sign_i > 0) {
-        assign_r(coeff_i, sc_i, ROUND_UP);
-      }
-      else {
-        neg_assign(minus_sc_i, sc_i);
-        assign_r(coeff_i, minus_sc_i, ROUND_UP);
-      }
-      add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
     }
 
     // Divide by the (sign corrected) denominator (if needed).
@@ -4802,61 +4829,64 @@ BD_Shape<T>::affine_image(const Variable var,
 
   // Note: indices above `w' can be disregarded, as they all have
   // a zero coefficient in `sc_expr'.
-  for (Linear_Expression::const_iterator i = sc_expr.begin(),
-        i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
-    const Coefficient& sc_i = *i;
-    const dimension_type i_dim = i.variable().space_dimension();
-    const int sign_i = sgn(sc_i);
-    if (sign_i > 0) {
-      assign_r(coeff_i, sc_i, ROUND_UP);
-      // Approximating `sc_expr'.
-      if (pos_pinf_count <= 1) {
-        const N& up_approx_i = dbm_0[i_dim];
-        if (!is_plus_infinity(up_approx_i)) {
-          add_mul_assign_r(pos_sum, coeff_i, up_approx_i, ROUND_UP);
+  {
+    Linear_Expression::const_iterator i = sc_expr.begin();
+    for (Linear_Expression::const_iterator i_end = sc_expr.lower_bound(Variable(w));
+         i != i_end; ++i) {
+      const Coefficient& sc_i = *i;
+      const dimension_type i_dim = i.variable().space_dimension();
+      const int sign_i = sgn(sc_i);
+      if (sign_i > 0) {
+        assign_r(coeff_i, sc_i, ROUND_UP);
+        // Approximating `sc_expr'.
+        if (pos_pinf_count <= 1) {
+          const N& up_approx_i = dbm_0[i_dim];
+          if (!is_plus_infinity(up_approx_i)) {
+            add_mul_assign_r(pos_sum, coeff_i, up_approx_i, ROUND_UP);
+          }
+          else {
+            ++pos_pinf_count;
+            pos_pinf_index = i_dim;
+          }
         }
-        else {
-          ++pos_pinf_count;
-          pos_pinf_index = i_dim;
-        }
-      }
-      // Approximating `-sc_expr'.
-      if (neg_pinf_count <= 1) {
-        const N& up_approx_minus_i = dbm[i_dim][0];
-        if (!is_plus_infinity(up_approx_minus_i)) {
-          add_mul_assign_r(neg_sum, coeff_i, up_approx_minus_i, ROUND_UP);
-        }
-        else {
-          ++neg_pinf_count;
-          neg_pinf_index = i_dim;
-        }
-      }
-    }
-    else {
-      PPL_ASSERT(sign_i < 0);
-      neg_assign(minus_sc_i, sc_i);
-      // Note: using temporary named `coeff_i' to store -coeff_i.
-      assign_r(coeff_i, minus_sc_i, ROUND_UP);
-      // Approximating `sc_expr'.
-      if (pos_pinf_count <= 1) {
-        const N& up_approx_minus_i = dbm[i_dim][0];
-        if (!is_plus_infinity(up_approx_minus_i)) {
-          add_mul_assign_r(pos_sum, coeff_i, up_approx_minus_i, ROUND_UP);
-        }
-        else {
-          ++pos_pinf_count;
-          pos_pinf_index = i_dim;
+        // Approximating `-sc_expr'.
+        if (neg_pinf_count <= 1) {
+          const N& up_approx_minus_i = dbm[i_dim][0];
+          if (!is_plus_infinity(up_approx_minus_i)) {
+            add_mul_assign_r(neg_sum, coeff_i, up_approx_minus_i, ROUND_UP);
+          }
+          else {
+            ++neg_pinf_count;
+            neg_pinf_index = i_dim;
+          }
         }
       }
-      // Approximating `-sc_expr'.
-      if (neg_pinf_count <= 1) {
-        const N& up_approx_i = dbm_0[i_dim];
-        if (!is_plus_infinity(up_approx_i)) {
-          add_mul_assign_r(neg_sum, coeff_i, up_approx_i, ROUND_UP);
+      else {
+        PPL_ASSERT(sign_i < 0);
+        neg_assign(minus_sc_i, sc_i);
+        // Note: using temporary named `coeff_i' to store -coeff_i.
+        assign_r(coeff_i, minus_sc_i, ROUND_UP);
+        // Approximating `sc_expr'.
+        if (pos_pinf_count <= 1) {
+          const N& up_approx_minus_i = dbm[i_dim][0];
+          if (!is_plus_infinity(up_approx_minus_i)) {
+            add_mul_assign_r(pos_sum, coeff_i, up_approx_minus_i, ROUND_UP);
+          }
+          else {
+            ++pos_pinf_count;
+            pos_pinf_index = i_dim;
+          }
         }
-        else {
-          ++neg_pinf_count;
-          neg_pinf_index = i_dim;
+        // Approximating `-sc_expr'.
+        if (neg_pinf_count <= 1) {
+          const N& up_approx_i = dbm_0[i_dim];
+          if (!is_plus_infinity(up_approx_i)) {
+            add_mul_assign_r(neg_sum, coeff_i, up_approx_i, ROUND_UP);
+          }
+          else {
+            ++neg_pinf_count;
+            neg_pinf_index = i_dim;
+          }
         }
       }
     }
@@ -5745,99 +5775,101 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
 
   assign_r(result, lf.inhomogeneous_term().upper(), ROUND_NOT_NEEDED);
 
-  for (dimension_type curr_var = 0, n_var = 0; curr_var < lf_space_dimension;
-       ++curr_var) {
-    n_var = curr_var + 1;
-    const FP_Interval_Type&
-      curr_coefficient = lf.coefficient(Variable(curr_var));
-    assign_r(curr_lb, curr_coefficient.lower(), ROUND_NOT_NEEDED);
-    assign_r(curr_ub, curr_coefficient.upper(), ROUND_NOT_NEEDED);
-    if ((curr_lb != 0) || (curr_ub != 0)) {
-      assign_r(curr_var_ub, dbm[0][n_var], ROUND_NOT_NEEDED);
-      neg_assign_r(curr_minus_var_ub, dbm[n_var][0], ROUND_NOT_NEEDED);
-      // Optimize the most commons cases: curr = +/-[1, 1].
-      if (curr_lb == 1 && curr_ub == 1) {
-        add_assign_r(result, result, std::max(curr_var_ub, curr_minus_var_ub),
-                     ROUND_UP);
-      }
-      else if (curr_lb == -1 && curr_ub == -1) {
-        neg_assign_r(negator, std::min(curr_var_ub, curr_minus_var_ub),
-                     ROUND_NOT_NEEDED);
-        add_assign_r(result, result, negator, ROUND_UP);
-      }
-      else {
-        // Handle absent variable bounds without multiplying by infinity.
-        if (is_plus_infinity(curr_var_ub)) {
-          if ((curr_ub > 0) || is_minus_infinity(curr_minus_var_ub)) {
-            assign_r(result, PLUS_INFINITY, ROUND_NOT_NEEDED);
-            return;
-          }
-          // The nonzero coefficient interval is nonpositive. The finite
-          // lower endpoint supplies the supremum, which can be negative.
-          assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
-          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          if (curr_minus_var_ub != 0) {
-            add_mul_assign_r(first_comparison_term, curr_minus_var_ub, curr_ub,
-                             ROUND_UP);
-            add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
-                             ROUND_UP);
-          }
-          assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                   second_comparison_term),
-                   ROUND_NOT_NEEDED);
+  {
+    dimension_type curr_var = 0;
+    for (dimension_type n_var = 0; curr_var < lf_space_dimension; ++curr_var) {
+      n_var = curr_var + 1;
+      const FP_Interval_Type&
+        curr_coefficient = lf.coefficient(Variable(curr_var));
+      assign_r(curr_lb, curr_coefficient.lower(), ROUND_NOT_NEEDED);
+      assign_r(curr_ub, curr_coefficient.upper(), ROUND_NOT_NEEDED);
+      if ((curr_lb != 0) || (curr_ub != 0)) {
+        assign_r(curr_var_ub, dbm[0][n_var], ROUND_NOT_NEEDED);
+        neg_assign_r(curr_minus_var_ub, dbm[n_var][0], ROUND_NOT_NEEDED);
+        // Optimize the most commons cases: curr = +/-[1, 1].
+        if (curr_lb == 1 && curr_ub == 1) {
+          add_assign_r(result, result, std::max(curr_var_ub, curr_minus_var_ub),
+                       ROUND_UP);
         }
-        else if (is_minus_infinity(curr_minus_var_ub)) {
-          if (curr_lb < 0) {
-            assign_r(result, PLUS_INFINITY, ROUND_NOT_NEEDED);
-            return;
-          }
-          // The nonzero coefficient interval is nonnegative. The finite
-          // upper endpoint supplies the supremum, which can be negative.
-          assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
-          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          if (curr_var_ub != 0) {
-            add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
-                             ROUND_UP);
-            add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
-                             ROUND_UP);
-          }
-          assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                   second_comparison_term),
-                   ROUND_NOT_NEEDED);
+        else if (curr_lb == -1 && curr_ub == -1) {
+          neg_assign_r(negator, std::min(curr_var_ub, curr_minus_var_ub),
+                       ROUND_NOT_NEEDED);
+          add_assign_r(result, result, negator, ROUND_UP);
         }
         else {
-          // Preserve the four-corner order while omitting zero products.
-          const bool lower_nonzero = (curr_minus_var_ub != 0);
-          assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
-          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          if (curr_var_ub != 0) {
-            add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
-                             ROUND_UP);
-            add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
-                             ROUND_UP);
+          // Handle absent variable bounds without multiplying by infinity.
+          if (is_plus_infinity(curr_var_ub)) {
+            if ((curr_ub > 0) || is_minus_infinity(curr_minus_var_ub)) {
+              assign_r(result, PLUS_INFINITY, ROUND_NOT_NEEDED);
+              return;
+            }
+            // The nonzero coefficient interval is nonpositive. The finite
+            // lower endpoint supplies the supremum, which can be negative.
+            assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
+            assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+            if (curr_minus_var_ub != 0) {
+              add_mul_assign_r(first_comparison_term, curr_minus_var_ub, curr_ub,
+                               ROUND_UP);
+              add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
+                               ROUND_UP);
+            }
+            assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                     second_comparison_term),
+                     ROUND_NOT_NEEDED);
           }
-          assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                   second_comparison_term),
-                   ROUND_NOT_NEEDED);
-          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          if (lower_nonzero) {
-            add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
-                             ROUND_UP);
+          else if (is_minus_infinity(curr_minus_var_ub)) {
+            if (curr_lb < 0) {
+              assign_r(result, PLUS_INFINITY, ROUND_NOT_NEEDED);
+              return;
+            }
+            // The nonzero coefficient interval is nonnegative. The finite
+            // upper endpoint supplies the supremum, which can be negative.
+            assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
+            assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+            if (curr_var_ub != 0) {
+              add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
+                               ROUND_UP);
+              add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
+                               ROUND_UP);
+            }
+            assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                     second_comparison_term),
+                     ROUND_NOT_NEEDED);
           }
-          assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                   second_comparison_term),
-                   ROUND_NOT_NEEDED);
-          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-          if (lower_nonzero) {
-            add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
-                             ROUND_UP);
+          else {
+            // Preserve the four-corner order while omitting zero products.
+            const bool lower_nonzero = (curr_minus_var_ub != 0);
+            assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
+            assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+            if (curr_var_ub != 0) {
+              add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
+                               ROUND_UP);
+              add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
+                               ROUND_UP);
+            }
+            assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                     second_comparison_term),
+                     ROUND_NOT_NEEDED);
+            assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+            if (lower_nonzero) {
+              add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
+                               ROUND_UP);
+            }
+            assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                     second_comparison_term),
+                     ROUND_NOT_NEEDED);
+            assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+            if (lower_nonzero) {
+              add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
+                               ROUND_UP);
+            }
+            assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                     second_comparison_term),
+                     ROUND_NOT_NEEDED);
           }
-          assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                   second_comparison_term),
-                   ROUND_NOT_NEEDED);
-        }
 
-        add_assign_r(result, result, first_comparison_term, ROUND_UP);
+          add_assign_r(result, result, first_comparison_term, ROUND_UP);
+        }
       }
     }
   }
@@ -6187,39 +6219,42 @@ BD_Shape<T>
   PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
   // Note: indices above `w' can be disregarded, as they all have
   // a zero coefficient in `sc_expr'.
-  for (Linear_Expression::const_iterator i = sc_expr.begin(),
-        i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
-    const Coefficient& sc_i = *i;
-    const dimension_type i_dim = i.variable().space_dimension();
-    const int sign_i = sgn(sc_i);
-    if (sign_i > 0) {
-      assign_r(coeff_i, sc_i, ROUND_UP);
-      // Approximating `sc_expr'.
-      if (pos_pinf_count <= 1) {
-        const N& up_approx_i = dbm_0[i_dim];
-        if (!is_plus_infinity(up_approx_i)) {
-          add_mul_assign_r(pos_sum, coeff_i, up_approx_i, ROUND_UP);
-        }
-        else {
-          ++pos_pinf_count;
-          pos_pinf_index = i_dim;
+  {
+    Linear_Expression::const_iterator i = sc_expr.begin();
+    for (Linear_Expression::const_iterator i_end = sc_expr.lower_bound(Variable(w));
+         i != i_end; ++i) {
+      const Coefficient& sc_i = *i;
+      const dimension_type i_dim = i.variable().space_dimension();
+      const int sign_i = sgn(sc_i);
+      if (sign_i > 0) {
+        assign_r(coeff_i, sc_i, ROUND_UP);
+        // Approximating `sc_expr'.
+        if (pos_pinf_count <= 1) {
+          const N& up_approx_i = dbm_0[i_dim];
+          if (!is_plus_infinity(up_approx_i)) {
+            add_mul_assign_r(pos_sum, coeff_i, up_approx_i, ROUND_UP);
+          }
+          else {
+            ++pos_pinf_count;
+            pos_pinf_index = i_dim;
+          }
         }
       }
-    }
-    else {
-      PPL_ASSERT(sign_i < 0);
-      neg_assign(minus_sc_i, sc_i);
-      // Note: using temporary named `coeff_i' to store -coeff_i.
-      assign_r(coeff_i, minus_sc_i, ROUND_UP);
-      // Approximating `sc_expr'.
-      if (pos_pinf_count <= 1) {
-        const N& up_approx_minus_i = dbm[i_dim][0];
-        if (!is_plus_infinity(up_approx_minus_i)) {
-          add_mul_assign_r(pos_sum, coeff_i, up_approx_minus_i, ROUND_UP);
-        }
-        else {
-          ++pos_pinf_count;
-          pos_pinf_index = i_dim;
+      else {
+        PPL_ASSERT(sign_i < 0);
+        neg_assign(minus_sc_i, sc_i);
+        // Note: using temporary named `coeff_i' to store -coeff_i.
+        assign_r(coeff_i, minus_sc_i, ROUND_UP);
+        // Approximating `sc_expr'.
+        if (pos_pinf_count <= 1) {
+          const N& up_approx_minus_i = dbm[i_dim][0];
+          if (!is_plus_infinity(up_approx_minus_i)) {
+            add_mul_assign_r(pos_sum, coeff_i, up_approx_minus_i, ROUND_UP);
+          }
+          else {
+            ++pos_pinf_count;
+            pos_pinf_index = i_dim;
+          }
         }
       }
     }
@@ -6620,29 +6655,32 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
     // Note: indices above `w' can be disregarded, as they all have
     // a zero coefficient in `sc_expr'.
     PPL_ASSERT(w != 0);
-    for (Linear_Expression::const_iterator i = sc_expr.begin(),
-        i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
-      const Coefficient& sc_i = *i;
-      const dimension_type i_dim = i.variable().space_dimension();
-      const int sign_i = sgn(sc_i);
-      PPL_ASSERT(sign_i != 0);
-      // Choose carefully: we are approximating `sc_expr'.
-      const N& approx_i = (sign_i > 0) ? dbm_0[i_dim] : dbm[i_dim][0];
-      if (is_plus_infinity(approx_i)) {
-        if (++pinf_count > 1) {
-          break;
+    {
+      Linear_Expression::const_iterator i = sc_expr.begin();
+      for (Linear_Expression::const_iterator i_end = sc_expr.lower_bound(Variable(w));
+           i != i_end; ++i) {
+        const Coefficient& sc_i = *i;
+        const dimension_type i_dim = i.variable().space_dimension();
+        const int sign_i = sgn(sc_i);
+        PPL_ASSERT(sign_i != 0);
+        // Choose carefully: we are approximating `sc_expr'.
+        const N& approx_i = (sign_i > 0) ? dbm_0[i_dim] : dbm[i_dim][0];
+        if (is_plus_infinity(approx_i)) {
+          if (++pinf_count > 1) {
+            break;
+          }
+          pinf_index = i_dim;
+          continue;
         }
-        pinf_index = i_dim;
-        continue;
+        if (sign_i > 0) {
+          assign_r(coeff_i, sc_i, ROUND_UP);
+        }
+        else {
+          neg_assign(minus_sc_i, sc_i);
+          assign_r(coeff_i, minus_sc_i, ROUND_UP);
+        }
+        add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
       }
-      if (sign_i > 0) {
-        assign_r(coeff_i, sc_i, ROUND_UP);
-      }
-      else {
-        neg_assign(minus_sc_i, sc_i);
-        assign_r(coeff_i, minus_sc_i, ROUND_UP);
-      }
-      add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
     }
 
     // Remove all constraints on `v'.
@@ -6701,29 +6739,32 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
     // Approximate the inhomogeneous term.
     assign_r(sum, minus_sc_b, ROUND_UP);
     // Approximate the homogeneous part of `-sc_expr'.
-    for (Linear_Expression::const_iterator i = sc_expr.begin(),
-        i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
-      const Coefficient& sc_i = *i;
-      const int sign_i = sgn(sc_i);
-      PPL_ASSERT(sign_i != 0);
-      const dimension_type i_dim = i.variable().space_dimension();
-      // Choose carefully: we are approximating `-sc_expr'.
-      const N& approx_i = (sign_i > 0) ? dbm[i_dim][0] : dbm_0[i_dim];
-      if (is_plus_infinity(approx_i)) {
-        if (++pinf_count > 1) {
-          break;
+    {
+      Linear_Expression::const_iterator i = sc_expr.begin();
+      for (Linear_Expression::const_iterator i_end = sc_expr.lower_bound(Variable(w));
+           i != i_end; ++i) {
+        const Coefficient& sc_i = *i;
+        const int sign_i = sgn(sc_i);
+        PPL_ASSERT(sign_i != 0);
+        const dimension_type i_dim = i.variable().space_dimension();
+        // Choose carefully: we are approximating `-sc_expr'.
+        const N& approx_i = (sign_i > 0) ? dbm[i_dim][0] : dbm_0[i_dim];
+        if (is_plus_infinity(approx_i)) {
+          if (++pinf_count > 1) {
+            break;
+          }
+          pinf_index = i_dim;
+          continue;
         }
-        pinf_index = i_dim;
-        continue;
+        if (sign_i > 0) {
+          assign_r(coeff_i, sc_i, ROUND_UP);
+        }
+        else {
+          neg_assign(minus_sc_i, sc_i);
+          assign_r(coeff_i, minus_sc_i, ROUND_UP);
+        }
+        add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
       }
-      if (sign_i > 0) {
-        assign_r(coeff_i, sc_i, ROUND_UP);
-      }
-      else {
-        neg_assign(minus_sc_i, sc_i);
-        assign_r(coeff_i, minus_sc_i, ROUND_UP);
-      }
-      add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
     }
 
     // Remove all constraints on `var'.
@@ -6893,9 +6934,11 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     reset_shortest_path_reduced();
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
-          i != i_end; ++i) {
-      lhs_vars.push_back(i.variable());
+    {
+      Linear_Expression::const_iterator i = lhs.begin();
+      for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
+        lhs_vars.push_back(i.variable());
+      }
     }
     // Save old-state extrema before any left-hand coordinate is forgotten.
     // Only a representable two-coordinate left expression can contribute
@@ -7128,9 +7171,11 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
     // Here `lhs' is of the general form, having at least two variables.
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
-          i != i_end; ++i) {
-      lhs_vars.push_back(i.variable());
+    {
+      Linear_Expression::const_iterator i = lhs.begin();
+      for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
+        lhs_vars.push_back(i.variable());
+      }
     }
     const dimension_type num_common_dims = std::min(lhs_space_dim, rhs_space_dim);
     if (!lhs.have_a_common_variable(rhs, Variable(0), Variable(num_common_dims))) {

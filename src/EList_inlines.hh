@@ -94,18 +94,25 @@ template <typename T>
 inline
 EList<T>::~EList() {
   // Erase and deallocate all the elements.
-  for (iterator i = begin(), lend = end(), next; i != lend; i = next) {
-    next = erase(i);
-    delete &*i;
+  {
+    iterator i = begin();
+    iterator lend = end();
+    for (iterator next; i != lend; i = next) {
+      next = erase(i);
+      delete &*i;
+    }
   }
 }
 
 template <typename T>
 inline bool
 EList<T>::OK() const {
-  for (const_iterator i = begin(), lend = end(); i != lend; ++i) {
-    if (!i->OK()) {
-      return false;
+  {
+    const_iterator i = begin();
+    for (const_iterator lend = end(); i != lend; ++i) {
+      if (!i->OK()) {
+        return false;
+      }
     }
   }
 

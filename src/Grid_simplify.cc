@@ -377,33 +377,37 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
   // Later elimination can rescale point and parameter rows independently
   // of earlier line pivots. Reduce from the first such pivot after all
   // scales are final, including later parameter pivots affected by it.
-  for (dimension_type dim = first_line, row = first_line_index;
-       dim < num_columns; ++dim) {
-    if (dim_kinds[dim] != GEN_VIRTUAL) {
-      reduce_reduced<Grid_Generator_System>
-        (ggs.sys.rows, dim, row++, dim, num_columns - 1, dim_kinds);
+  {
+    dimension_type dim = first_line;
+    for (dimension_type row = first_line_index; dim < num_columns; ++dim) {
+      if (dim_kinds[dim] != GEN_VIRTUAL) {
+        reduce_reduced<Grid_Generator_System>
+          (ggs.sys.rows, dim, row++, dim, num_columns - 1, dim_kinds);
+      }
     }
   }
 
   // Ensure that the parameter divisors are the same as the system
   // divisor.
   const Coefficient& system_divisor = ggs.sys.rows[0].expr.inhomogeneous_term();
-  for (dimension_type i = ggs.sys.rows.size() - 1,
-         dim = num_columns - 1; dim > 0; --dim) {
-    switch (dim_kinds[dim]) {
-    default:
-      // All valid dimension kinds are handled by the case labels.
-      break;
-    case PARAMETER:
-      ggs.sys.rows[i].set_divisor(system_divisor);
-      FALLTHROUGH;
-      // Fall through.
-    case LINE:
-      PPL_ASSERT(ggs.sys.rows[i].OK());
-      --i;
-      break;
-    case GEN_VIRTUAL:
-      break;
+  {
+    dimension_type i = ggs.sys.rows.size() - 1;
+    for (dimension_type dim = num_columns - 1; dim > 0; --dim) {
+      switch (dim_kinds[dim]) {
+      default:
+        // All valid dimension kinds are handled by the case labels.
+        break;
+      case PARAMETER:
+        ggs.sys.rows[i].set_divisor(system_divisor);
+        FALLTHROUGH;
+        // Fall through.
+      case LINE:
+        PPL_ASSERT(ggs.sys.rows[i].OK());
+        --i;
+        break;
+      case GEN_VIRTUAL:
+        break;
+      }
     }
   }
 

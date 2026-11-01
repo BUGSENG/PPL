@@ -230,26 +230,30 @@ Box<ITV>::Box(const Generator_System& gs)
     const Generator& g = *gs_i;
     switch (g.type()) {
     case Generator::LINE:
-      for (Generator::expr_type::const_iterator i = g.expression().begin(),
-              i_end = g.expression().end();
-              i != i_end; ++i) {
-          (void) seq[i.variable().id()].assign(UNIVERSE);
+      {
+        Generator::expr_type::const_iterator i = g.expression().begin();
+        for (Generator::expr_type::const_iterator i_end = g.expression().end();
+             i != i_end; ++i) {
+            (void) seq[i.variable().id()].assign(UNIVERSE);
+        }
       }
       break;
     case Generator::RAY:
-      for (Generator::expr_type::const_iterator i = g.expression().begin(),
-              i_end = g.expression().end();
-              i != i_end; ++i) {
-        switch (sgn(*i)) {
-        case 1:
-          (void) seq[i.variable().id()].upper_extend();
-          break;
-        case -1:
-          (void) seq[i.variable().id()].lower_extend();
-          break;
-        default:
-          PPL_UNREACHABLE;
-          break;
+      {
+        Generator::expr_type::const_iterator i = g.expression().begin();
+        for (Generator::expr_type::const_iterator i_end = g.expression().end();
+             i != i_end; ++i) {
+          switch (sgn(*i)) {
+          case 1:
+            (void) seq[i.variable().id()].upper_extend();
+            break;
+          case -1:
+            (void) seq[i.variable().id()].lower_extend();
+            break;
+          default:
+            PPL_UNREACHABLE;
+            break;
+          }
         }
       }
       break;
@@ -652,26 +656,28 @@ Box<ITV>::bounds(const Linear_Expression& expr, const bool from_above) const {
     return true;
   }
   const int from_above_sign = from_above ? 1 : -1;
-  for (Linear_Expression::const_iterator i = expr.begin(),
-          i_end = expr.end(); i != i_end; ++i) {
-    const Variable v = i.variable();
-    switch (sgn(*i) * from_above_sign) {
-    default:
-      // All possible sign results are handled by the case labels.
-      break;
-    case 1:
-      if (seq[v.id()].upper_is_boundary_infinity()) {
-        return false;
+  {
+    Linear_Expression::const_iterator i = expr.begin();
+    for (Linear_Expression::const_iterator i_end = expr.end(); i != i_end; ++i) {
+      const Variable v = i.variable();
+      switch (sgn(*i) * from_above_sign) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
+      case 1:
+        if (seq[v.id()].upper_is_boundary_infinity()) {
+          return false;
+        }
+        break;
+      case 0:
+        PPL_UNREACHABLE;
+        break;
+      case -1:
+        if (seq[v.id()].lower_is_boundary_infinity()) {
+          return false;
+        }
+        break;
       }
-      break;
-    case 0:
-      PPL_UNREACHABLE;
-      break;
-    case -1:
-      if (seq[v.id()].lower_is_boundary_infinity()) {
-        return false;
-      }
-      break;
     }
   }
   return true;
@@ -949,17 +955,20 @@ Box<ITV>::relation_with(const Congruence& cg) const {
   PPL_DIRTY_TEMP(Rational_Interval, t);
   PPL_DIRTY_TEMP(mpq_class, m);
   r = 0;
-  for (Congruence::expr_type::const_iterator i = cg.expression().begin(),
-      i_end = cg.expression().end(); i != i_end; ++i) {
-    const Coefficient& cg_i = *i;
-    const Variable v = i.variable();
-    assign_r(m, cg_i, ROUND_NOT_NEEDED);
-    // Reuse GMP endpoint storage across terms. Scalar add_mul creates a
-    // fresh product; interval multiplication also handles sign, openness
-    // and unbounded endpoints, which a scalar replacement would lose.
-    t.build(seq[v.id()].lower_constraint(), seq[v.id()].upper_constraint());
-    t *= m;
-    r += t;
+  {
+    Congruence::expr_type::const_iterator i = cg.expression().begin();
+    for (Congruence::expr_type::const_iterator i_end = cg.expression().end();
+         i != i_end; ++i) {
+      const Coefficient& cg_i = *i;
+      const Variable v = i.variable();
+      assign_r(m, cg_i, ROUND_NOT_NEEDED);
+      // Reuse GMP endpoint storage across terms. Scalar add_mul creates a
+      // fresh product; interval multiplication also handles sign, openness
+      // and unbounded endpoints, which a scalar replacement would lose.
+      t.build(seq[v.id()].lower_constraint(), seq[v.id()].upper_constraint());
+      t *= m;
+      r += t;
+    }
   }
 
   if (r.lower_is_boundary_infinity() || r.upper_is_boundary_infinity()) {
@@ -1080,15 +1089,17 @@ Box<ITV>::relation_with(const Constraint& c) const {
     PPL_DIRTY_TEMP(mpq_class, m);
     r = 0;
     const Constraint::expr_type& e = c.expression();
-    for (Constraint::expr_type::const_iterator i = e.begin(), i_end = e.end();
-          i != i_end; ++i) {
-      assign_r(m, *i, ROUND_NOT_NEEDED);
-      const Variable v = i.variable();
-      // Keep the reusable interval product: it preserves endpoint sign,
-      // openness and infinities, while reusing allocated GMP storage.
-      t.build(seq[v.id()].lower_constraint(), seq[v.id()].upper_constraint());
-      t *= m;
-      r += t;
+    {
+      Constraint::expr_type::const_iterator i = e.begin();
+      for (Constraint::expr_type::const_iterator i_end = e.end(); i != i_end; ++i) {
+        assign_r(m, *i, ROUND_NOT_NEEDED);
+        const Variable v = i.variable();
+        // Keep the reusable interval product: it preserves endpoint sign,
+        // openness and infinities, while reusing allocated GMP storage.
+        t.build(seq[v.id()].lower_constraint(), seq[v.id()].upper_constraint());
+        t *= m;
+        r += t;
+      }
     }
     return interval_relation(r,
                              c.type(),
@@ -1125,10 +1136,13 @@ Box<ITV>::relation_with(const Generator& g) const {
   if (g.is_line_or_ray()) {
     if (g.is_line()) {
       const Generator::expr_type& e = g.expression();
-      for (Generator::expr_type::const_iterator i = e.begin(), i_end = e.end();
-           i != i_end; ++i) {
-        if (!seq[i.variable().id()].is_universe()) {
-          return Poly_Gen_Relation::nothing();
+      {
+        Generator::expr_type::const_iterator i = e.begin();
+        for (Generator::expr_type::const_iterator i_end = e.end();
+             i != i_end; ++i) {
+          if (!seq[i.variable().id()].is_universe()) {
+            return Poly_Gen_Relation::nothing();
+          }
         }
       }
       return Poly_Gen_Relation::subsumes();
@@ -1136,26 +1150,29 @@ Box<ITV>::relation_with(const Generator& g) const {
     else {
       PPL_ASSERT(g.is_ray());
       const Generator::expr_type& e = g.expression();
-      for (Generator::expr_type::const_iterator i = e.begin(), i_end = e.end();
-           i != i_end; ++i) {
-        const Variable v = i.variable();
-        switch (sgn(*i)) {
-        default:
-          // All possible sign results are handled by the case labels.
-          break;
-        case 1:
-          if (!seq[v.id()].upper_is_boundary_infinity()) {
-            return Poly_Gen_Relation::nothing();
+      {
+        Generator::expr_type::const_iterator i = e.begin();
+        for (Generator::expr_type::const_iterator i_end = e.end();
+             i != i_end; ++i) {
+          const Variable v = i.variable();
+          switch (sgn(*i)) {
+          default:
+            // All possible sign results are handled by the case labels.
+            break;
+          case 1:
+            if (!seq[v.id()].upper_is_boundary_infinity()) {
+              return Poly_Gen_Relation::nothing();
+            }
+            break;
+          case 0:
+            PPL_UNREACHABLE;
+            break;
+          case -1:
+            if (!seq[v.id()].lower_is_boundary_infinity()) {
+              return Poly_Gen_Relation::nothing();
+            }
+            break;
           }
-          break;
-        case 0:
-          PPL_UNREACHABLE;
-          break;
-        case -1:
-          if (!seq[v.id()].lower_is_boundary_infinity()) {
-            return Poly_Gen_Relation::nothing();
-          }
-          break;
         }
       }
       return Poly_Gen_Relation::subsumes();
@@ -1255,37 +1272,39 @@ Box<ITV>::max_min(const Linear_Expression& expr,
   const int maximize_sign = maximize ? 1 : -1;
   PPL_DIRTY_TEMP(mpq_class, bound_i);
   PPL_DIRTY_TEMP(mpq_class, expr_i);
-  for (Linear_Expression::const_iterator i = expr.begin(),
-          i_end = expr.end(); i != i_end; ++i) {
-    const ITV& seq_i = seq[i.variable().id()];
-    assign_r(expr_i, *i, ROUND_NOT_NEEDED);
-    switch (sgn(expr_i) * maximize_sign) {
-    default:
-      // All possible sign results are handled by the case labels.
-      break;
-    case 1:
-      if (seq_i.upper_is_boundary_infinity()) {
-        return false;
+  {
+    Linear_Expression::const_iterator i = expr.begin();
+    for (Linear_Expression::const_iterator i_end = expr.end(); i != i_end; ++i) {
+      const ITV& seq_i = seq[i.variable().id()];
+      assign_r(expr_i, *i, ROUND_NOT_NEEDED);
+      switch (sgn(expr_i) * maximize_sign) {
+      default:
+        // All possible sign results are handled by the case labels.
+        break;
+      case 1:
+        if (seq_i.upper_is_boundary_infinity()) {
+          return false;
+        }
+        assign_r(bound_i, seq_i.upper(), ROUND_NOT_NEEDED);
+        add_mul_assign_r(result, bound_i, expr_i, ROUND_NOT_NEEDED);
+        if (seq_i.upper_is_open()) {
+          is_included = false;
+        }
+        break;
+      case 0:
+        PPL_UNREACHABLE;
+        break;
+      case -1:
+        if (seq_i.lower_is_boundary_infinity()) {
+          return false;
+        }
+        assign_r(bound_i, seq_i.lower(), ROUND_NOT_NEEDED);
+        add_mul_assign_r(result, bound_i, expr_i, ROUND_NOT_NEEDED);
+        if (seq_i.lower_is_open()) {
+          is_included = false;
+        }
+        break;
       }
-      assign_r(bound_i, seq_i.upper(), ROUND_NOT_NEEDED);
-      add_mul_assign_r(result, bound_i, expr_i, ROUND_NOT_NEEDED);
-      if (seq_i.upper_is_open()) {
-        is_included = false;
-      }
-      break;
-    case 0:
-      PPL_UNREACHABLE;
-      break;
-    case -1:
-      if (seq_i.lower_is_boundary_infinity()) {
-        return false;
-      }
-      assign_r(bound_i, seq_i.lower(), ROUND_NOT_NEEDED);
-      add_mul_assign_r(result, bound_i, expr_i, ROUND_NOT_NEEDED);
-      if (seq_i.lower_is_open()) {
-        is_included = false;
-      }
-      break;
     }
   }
   // Extract output info.
@@ -1683,22 +1702,24 @@ Box<ITV>::frequency(const Linear_Expression& expr,
   PPL_DIRTY_TEMP_COEFFICIENT(val_denom);
   val_denom = 1;
 
-  for (Linear_Expression::const_iterator i = expr.begin(), i_end = expr.end();
-       i != i_end; ++i) {
-    const ITV& seq_i = seq[i.variable().id()];
-    // Check if `v' is constant in the BD shape.
-    if (seq_i.is_singleton()) {
-      // If `v' is constant, replace it in `le' by the value.
-      assign_r(tmp, seq_i.lower(), ROUND_NOT_NEEDED);
-      numer = tmp.get_num();
-      denom = tmp.get_den();
-      c *= denom;
-      c += numer * val_denom * (*i);
-      val_denom *= denom;
-      continue;
+  {
+    Linear_Expression::const_iterator i = expr.begin();
+    for (Linear_Expression::const_iterator i_end = expr.end(); i != i_end; ++i) {
+      const ITV& seq_i = seq[i.variable().id()];
+      // Check if `v' is constant in the BD shape.
+      if (seq_i.is_singleton()) {
+        // If `v' is constant, replace it in `le' by the value.
+        assign_r(tmp, seq_i.lower(), ROUND_NOT_NEEDED);
+        numer = tmp.get_num();
+        denom = tmp.get_den();
+        c *= denom;
+        c += numer * val_denom * (*i);
+        val_denom *= denom;
+        continue;
+      }
+      // The expression `expr' is not constant.
+      return false;
     }
-    // The expression `expr' is not constant.
-    return false;
   }
 
   // The expression `expr' is constant.
@@ -2619,9 +2640,12 @@ template <typename ITV>
 void
 Box<ITV>::refine_no_check(const Constraint_System& cs) {
   PPL_ASSERT(cs.space_dimension() <= space_dimension());
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); !marked_empty() && i != cs_end; ++i) {
-    refine_no_check(*i);
+  {
+    Constraint_System::const_iterator i = cs.begin();
+    for (Constraint_System::const_iterator cs_end = cs.end();
+         !marked_empty() && i != cs_end; ++i) {
+      refine_no_check(*i);
+    }
   }
   PPL_ASSERT(OK());
 }
@@ -2651,9 +2675,12 @@ template <typename ITV>
 void
 Box<ITV>::refine_no_check(const Congruence_System& cgs) {
   PPL_ASSERT(cgs.space_dimension() <= space_dimension());
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); !marked_empty() && i != cgs_end; ++i) {
-    refine_no_check(*i);
+  {
+    Congruence_System::const_iterator i = cgs.begin();
+    for (Congruence_System::const_iterator cgs_end = cgs.end();
+         !marked_empty() && i != cgs_end; ++i) {
+      refine_no_check(*i);
+    }
   }
   PPL_ASSERT(OK());
 }
@@ -2744,389 +2771,404 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
   Temp_Boundary_Type t_x;
   Ternary open{};
   const Constraint::expr_type c_e = c.expression();
-  for (Constraint::expr_type::const_iterator k = c_e.begin(),
-         k_end = c_e.lower_bound(Variable(last_k)); k != k_end; ++k) {
-    const Coefficient& a_k = *k;
-    const Variable k_var = k.variable();
-    const int sgn_a_k = sgn(a_k);
-    if (sgn_a_k == 0) {
-      continue;
-    }
-    Result r{};
-    if (sgn_a_k > 0) {
-      open = (c_type == Constraint::STRICT_INEQUALITY) ? T_YES : T_NO;
-      if (open == T_NO) {
-        maybe_reset_fpu_inexact<Temp_Boundary_Type>();
-      }
-      r = assign_r(t_bound, c_inhomogeneous_term, ROUND_UP);
-      if (propagate_constraint_check_result(r, open)) {
-        goto maybe_refine_upper_1;
-      }
-      r = neg_assign_r(t_bound, t_bound, ROUND_DOWN);
-      if (propagate_constraint_check_result(r, open)) {
-        goto maybe_refine_upper_1;
-      }
-      for (Constraint::expr_type::const_iterator i = c_e.begin(),
-            i_end = c_e.lower_bound(Variable(last_k)); i != i_end; ++i) {
-        const Variable i_var = i.variable();
-        if (i_var.id() == k_var.id()) {
-          continue;
-        }
-        const Coefficient& a_i = *i;
-        const int sgn_a_i = sgn(a_i);
-        ITV& x_i = seq[i_var.id()];
-        if (sgn_a_i < 0) {
-          if (x_i.lower_is_boundary_infinity()) {
-            goto maybe_refine_upper_1;
-          }
-          r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_1;
-          }
-          if (x_i.lower_is_open()) {
-            open = T_YES;
-          }
-          // A zero temporary endpoint removes this term; retain its openness.
-          if (t_x == 0) {
-            continue;
-          }
-          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_1;
-          }
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_1;
-          }
-        }
-        else {
-          PPL_ASSERT(sgn_a_i > 0);
-          if (x_i.upper_is_boundary_infinity()) {
-            goto maybe_refine_upper_1;
-          }
-          r = assign_r(t_x, x_i.upper(), ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_1;
-          }
-          if (x_i.upper_is_open()) {
-            open = T_YES;
-          }
-          if (t_x == 0) {
-            continue;
-          }
-          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_1;
-          }
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_1;
-          }
-        }
-      }
-      // A zero numerator is unaffected by coefficient rounding.
-      if (t_bound != 0) {
-        r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_DOWN : ROUND_UP);
-        if (propagate_constraint_check_result(r, open)) {
-          goto maybe_refine_upper_1;
-        }
-        r = div_assign_r(t_bound, t_bound, t_a, ROUND_DOWN);
-        if (propagate_constraint_check_result(r, open)) {
-          goto maybe_refine_upper_1;
-        }
-      }
-
-      // Refine the lower bound of `seq[k]' with `t_bound'.
-      if (open == T_MAYBE
-          && maybe_check_fpu_inexact<Temp_Boundary_Type>() == 1) {
-        open = T_YES;
-      }
-      {
-        const Relation_Symbol rel
-          = (open == T_YES) ? GREATER_THAN : GREATER_OR_EQUAL;
-        (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
-      }
-      reset_empty_up_to_date();
-    maybe_refine_upper_1:
-      if (c_type != Constraint::EQUALITY) {
+  {
+    Constraint::expr_type::const_iterator k = c_e.begin();
+    for (Constraint::expr_type::const_iterator k_end = c_e.lower_bound(Variable(last_k));
+         k != k_end; ++k) {
+      const Coefficient& a_k = *k;
+      const Variable k_var = k.variable();
+      const int sgn_a_k = sgn(a_k);
+      if (sgn_a_k == 0) {
         continue;
       }
-      open = T_NO;
-      maybe_reset_fpu_inexact<Temp_Boundary_Type>();
-      r = assign_r(t_bound, c_inhomogeneous_term, ROUND_DOWN);
-      if (propagate_constraint_check_result(r, open)) {
-        goto next_k;
-      }
-      r = neg_assign_r(t_bound, t_bound, ROUND_UP);
-      if (propagate_constraint_check_result(r, open)) {
-        goto next_k;
-      }
-      for (Constraint::expr_type::const_iterator i = c_e.begin(),
-            i_end = c_e.lower_bound(Variable(c_space_dim)); i != i_end; ++i) {
-        const Variable i_var = i.variable();
-        if (i_var.id() == k_var.id()) {
-          continue;
+      Result r{};
+      if (sgn_a_k > 0) {
+        open = (c_type == Constraint::STRICT_INEQUALITY) ? T_YES : T_NO;
+        if (open == T_NO) {
+          maybe_reset_fpu_inexact<Temp_Boundary_Type>();
         }
-        const Coefficient& a_i = *i;
-        const int sgn_a_i = sgn(a_i);
-        ITV& x_i = seq[i_var.id()];
-        if (sgn_a_i < 0) {
-          if (x_i.upper_is_boundary_infinity()) {
-            goto next_k;
-          }
-          r = assign_r(t_x, x_i.upper(), ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-          if (x_i.upper_is_open()) {
-            open = T_YES;
-          }
-          if (t_x == 0) {
-            continue;
-          }
-          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-        }
-        else {
-          PPL_ASSERT(sgn_a_i > 0);
-          if (x_i.lower_is_boundary_infinity()) {
-            goto next_k;
-          }
-          r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-          if (x_i.lower_is_open()) {
-            open = T_YES;
-          }
-          if (t_x == 0) {
-            continue;
-          }
-          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-        }
-      }
-      if (t_bound != 0) {
-        r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_UP : ROUND_DOWN);
+        r = assign_r(t_bound, c_inhomogeneous_term, ROUND_UP);
         if (propagate_constraint_check_result(r, open)) {
-          goto next_k;
+          goto maybe_refine_upper_1;
         }
-        r = div_assign_r(t_bound, t_bound, t_a, ROUND_UP);
+        r = neg_assign_r(t_bound, t_bound, ROUND_DOWN);
         if (propagate_constraint_check_result(r, open)) {
-          goto next_k;
+          goto maybe_refine_upper_1;
         }
-      }
+        {
+          Constraint::expr_type::const_iterator i = c_e.begin();
+          for (Constraint::expr_type::const_iterator i_end = c_e.lower_bound(Variable(last_k));
+               i != i_end; ++i) {
+            const Variable i_var = i.variable();
+            if (i_var.id() == k_var.id()) {
+              continue;
+            }
+            const Coefficient& a_i = *i;
+            const int sgn_a_i = sgn(a_i);
+            ITV& x_i = seq[i_var.id()];
+            if (sgn_a_i < 0) {
+              if (x_i.lower_is_boundary_infinity()) {
+                goto maybe_refine_upper_1;
+              }
+              r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_1;
+              }
+              if (x_i.lower_is_open()) {
+                open = T_YES;
+              }
+              // A zero temporary endpoint removes this term; retain its openness.
+              if (t_x == 0) {
+                continue;
+              }
+              r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_1;
+              }
+              r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_1;
+              }
+            }
+            else {
+              PPL_ASSERT(sgn_a_i > 0);
+              if (x_i.upper_is_boundary_infinity()) {
+                goto maybe_refine_upper_1;
+              }
+              r = assign_r(t_x, x_i.upper(), ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_1;
+              }
+              if (x_i.upper_is_open()) {
+                open = T_YES;
+              }
+              if (t_x == 0) {
+                continue;
+              }
+              r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_1;
+              }
+              r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_1;
+              }
+            }
+          }
+        }
+        // A zero numerator is unaffected by coefficient rounding.
+        if (t_bound != 0) {
+          r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_DOWN : ROUND_UP);
+          if (propagate_constraint_check_result(r, open)) {
+            goto maybe_refine_upper_1;
+          }
+          r = div_assign_r(t_bound, t_bound, t_a, ROUND_DOWN);
+          if (propagate_constraint_check_result(r, open)) {
+            goto maybe_refine_upper_1;
+          }
+        }
 
-      // Refine the upper bound of seq[k] with t_bound.
-      if (open == T_MAYBE
-          && maybe_check_fpu_inexact<Temp_Boundary_Type>() == 1) {
-        open = T_YES;
-      }
-      const Relation_Symbol rel
-        = (open == T_YES) ? LESS_THAN : LESS_OR_EQUAL;
-      (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
-      reset_empty_up_to_date();
-    }
-    else {
-      PPL_ASSERT(sgn_a_k < 0);
-      open = (c_type == Constraint::STRICT_INEQUALITY) ? T_YES : T_NO;
-      if (open == T_NO) {
-        maybe_reset_fpu_inexact<Temp_Boundary_Type>();
-      }
-      r = assign_r(t_bound, c_inhomogeneous_term, ROUND_UP);
-      if (propagate_constraint_check_result(r, open)) {
-        goto maybe_refine_upper_2;
-      }
-      r = neg_assign_r(t_bound, t_bound, ROUND_DOWN);
-      if (propagate_constraint_check_result(r, open)) {
-        goto maybe_refine_upper_2;
-      }
-      for (Constraint::expr_type::const_iterator i = c_e.begin(),
-            i_end = c_e.lower_bound(Variable(c_space_dim)); i != i_end; ++i) {
-        const Variable i_var = i.variable();
-        if (i_var.id() == k_var.id()) {
+        // Refine the lower bound of `seq[k]' with `t_bound'.
+        if (open == T_MAYBE
+            && maybe_check_fpu_inexact<Temp_Boundary_Type>() == 1) {
+          open = T_YES;
+        }
+        {
+          const Relation_Symbol rel
+            = (open == T_YES) ? GREATER_THAN : GREATER_OR_EQUAL;
+          (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
+        }
+        reset_empty_up_to_date();
+      maybe_refine_upper_1:
+        if (c_type != Constraint::EQUALITY) {
           continue;
         }
-        const Coefficient& a_i = *i;
-        const int sgn_a_i = sgn(a_i);
-        ITV& x_i = seq[i_var.id()];
-        if (sgn_a_i < 0) {
-          if (x_i.lower_is_boundary_infinity()) {
-            goto maybe_refine_upper_2;
-          }
-          r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_2;
-          }
-          if (x_i.lower_is_open()) {
-            open = T_YES;
-          }
-          if (t_x == 0) {
-            continue;
-          }
-          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_2;
-          }
-          // A lower numerator bound gives an upper bound after division
-          // by the negative coefficient a_k.
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_2;
-          }
-        }
-        else {
-          PPL_ASSERT(sgn_a_i > 0);
-          if (x_i.upper_is_boundary_infinity()) {
-            goto maybe_refine_upper_2;
-          }
-          r = assign_r(t_x, x_i.upper(), ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_2;
-          }
-          if (x_i.upper_is_open()) {
-            open = T_YES;
-          }
-          if (t_x == 0) {
-            continue;
-          }
-          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_2;
-          }
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto maybe_refine_upper_2;
-          }
-        }
-      }
-      if (t_bound != 0) {
-        r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_UP : ROUND_DOWN);
+        open = T_NO;
+        maybe_reset_fpu_inexact<Temp_Boundary_Type>();
+        r = assign_r(t_bound, c_inhomogeneous_term, ROUND_DOWN);
         if (propagate_constraint_check_result(r, open)) {
-          goto maybe_refine_upper_2;
+          goto next_k;
         }
-        r = div_assign_r(t_bound, t_bound, t_a, ROUND_UP);
+        r = neg_assign_r(t_bound, t_bound, ROUND_UP);
         if (propagate_constraint_check_result(r, open)) {
-          goto maybe_refine_upper_2;
+          goto next_k;
         }
-      }
-      // Refine the upper bound of seq[k] with t_bound.
-      if (open == T_MAYBE
-          && maybe_check_fpu_inexact<Temp_Boundary_Type>() == 1) {
-        open = T_YES;
-      }
-      {
+        {
+          Constraint::expr_type::const_iterator i = c_e.begin();
+          for (Constraint::expr_type::const_iterator i_end = c_e.lower_bound(Variable(c_space_dim));
+               i != i_end; ++i) {
+            const Variable i_var = i.variable();
+            if (i_var.id() == k_var.id()) {
+              continue;
+            }
+            const Coefficient& a_i = *i;
+            const int sgn_a_i = sgn(a_i);
+            ITV& x_i = seq[i_var.id()];
+            if (sgn_a_i < 0) {
+              if (x_i.upper_is_boundary_infinity()) {
+                goto next_k;
+              }
+              r = assign_r(t_x, x_i.upper(), ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+              if (x_i.upper_is_open()) {
+                open = T_YES;
+              }
+              if (t_x == 0) {
+                continue;
+              }
+              r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+              r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+            }
+            else {
+              PPL_ASSERT(sgn_a_i > 0);
+              if (x_i.lower_is_boundary_infinity()) {
+                goto next_k;
+              }
+              r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+              if (x_i.lower_is_open()) {
+                open = T_YES;
+              }
+              if (t_x == 0) {
+                continue;
+              }
+              r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+              r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+            }
+          }
+        }
+        if (t_bound != 0) {
+          r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_UP : ROUND_DOWN);
+          if (propagate_constraint_check_result(r, open)) {
+            goto next_k;
+          }
+          r = div_assign_r(t_bound, t_bound, t_a, ROUND_UP);
+          if (propagate_constraint_check_result(r, open)) {
+            goto next_k;
+          }
+        }
+
+        // Refine the upper bound of seq[k] with t_bound.
+        if (open == T_MAYBE
+            && maybe_check_fpu_inexact<Temp_Boundary_Type>() == 1) {
+          open = T_YES;
+        }
         const Relation_Symbol rel
           = (open == T_YES) ? LESS_THAN : LESS_OR_EQUAL;
         (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
+        reset_empty_up_to_date();
       }
-      reset_empty_up_to_date();
-    maybe_refine_upper_2:
-      if (c_type != Constraint::EQUALITY) {
-        continue;
-      }
-      open = T_NO;
-      maybe_reset_fpu_inexact<Temp_Boundary_Type>();
-      r = assign_r(t_bound, c_inhomogeneous_term, ROUND_DOWN);
-      if (propagate_constraint_check_result(r, open)) {
-        goto next_k;
-      }
-      r = neg_assign_r(t_bound, t_bound, ROUND_UP);
-      if (propagate_constraint_check_result(r, open)) {
-        goto next_k;
-      }
-      for (Constraint::expr_type::const_iterator i = c_e.begin(),
-            i_end = c_e.lower_bound(Variable(c_space_dim)); i != i_end; ++i) {
-        const Variable i_var = i.variable();
-        if (i_var.id() == k_var.id()) {
+      else {
+        PPL_ASSERT(sgn_a_k < 0);
+        open = (c_type == Constraint::STRICT_INEQUALITY) ? T_YES : T_NO;
+        if (open == T_NO) {
+          maybe_reset_fpu_inexact<Temp_Boundary_Type>();
+        }
+        r = assign_r(t_bound, c_inhomogeneous_term, ROUND_UP);
+        if (propagate_constraint_check_result(r, open)) {
+          goto maybe_refine_upper_2;
+        }
+        r = neg_assign_r(t_bound, t_bound, ROUND_DOWN);
+        if (propagate_constraint_check_result(r, open)) {
+          goto maybe_refine_upper_2;
+        }
+        {
+          Constraint::expr_type::const_iterator i = c_e.begin();
+          for (Constraint::expr_type::const_iterator i_end = c_e.lower_bound(Variable(c_space_dim));
+               i != i_end; ++i) {
+            const Variable i_var = i.variable();
+            if (i_var.id() == k_var.id()) {
+              continue;
+            }
+            const Coefficient& a_i = *i;
+            const int sgn_a_i = sgn(a_i);
+            ITV& x_i = seq[i_var.id()];
+            if (sgn_a_i < 0) {
+              if (x_i.lower_is_boundary_infinity()) {
+                goto maybe_refine_upper_2;
+              }
+              r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_2;
+              }
+              if (x_i.lower_is_open()) {
+                open = T_YES;
+              }
+              if (t_x == 0) {
+                continue;
+              }
+              r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_2;
+              }
+              // A lower numerator bound gives an upper bound after division
+              // by the negative coefficient a_k.
+              r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_2;
+              }
+            }
+            else {
+              PPL_ASSERT(sgn_a_i > 0);
+              if (x_i.upper_is_boundary_infinity()) {
+                goto maybe_refine_upper_2;
+              }
+              r = assign_r(t_x, x_i.upper(), ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_2;
+              }
+              if (x_i.upper_is_open()) {
+                open = T_YES;
+              }
+              if (t_x == 0) {
+                continue;
+              }
+              r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_DOWN : ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_2;
+              }
+              r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto maybe_refine_upper_2;
+              }
+            }
+          }
+        }
+        if (t_bound != 0) {
+          r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_UP : ROUND_DOWN);
+          if (propagate_constraint_check_result(r, open)) {
+            goto maybe_refine_upper_2;
+          }
+          r = div_assign_r(t_bound, t_bound, t_a, ROUND_UP);
+          if (propagate_constraint_check_result(r, open)) {
+            goto maybe_refine_upper_2;
+          }
+        }
+        // Refine the upper bound of seq[k] with t_bound.
+        if (open == T_MAYBE
+            && maybe_check_fpu_inexact<Temp_Boundary_Type>() == 1) {
+          open = T_YES;
+        }
+        {
+          const Relation_Symbol rel
+            = (open == T_YES) ? LESS_THAN : LESS_OR_EQUAL;
+          (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
+        }
+        reset_empty_up_to_date();
+      maybe_refine_upper_2:
+        if (c_type != Constraint::EQUALITY) {
           continue;
         }
-        const Coefficient& a_i = *i;
-        const int sgn_a_i = sgn(a_i);
-        ITV& x_i = seq[i_var.id()];
-        if (sgn_a_i < 0) {
-          if (x_i.upper_is_boundary_infinity()) {
-            goto next_k;
-          }
-          r = assign_r(t_x, x_i.upper(), ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-          if (x_i.upper_is_open()) {
-            open = T_YES;
-          }
-          if (t_x == 0) {
-            continue;
-          }
-          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-        }
-        else {
-          PPL_ASSERT(sgn_a_i > 0);
-          if (x_i.lower_is_boundary_infinity()) {
-            goto next_k;
-          }
-          r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-          if (x_i.lower_is_open()) {
-            open = T_YES;
-          }
-          if (t_x == 0) {
-            continue;
-          }
-          r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-          r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
-          if (propagate_constraint_check_result(r, open)) {
-            goto next_k;
-          }
-        }
-      }
-      if (t_bound != 0) {
-        r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_DOWN : ROUND_UP);
+        open = T_NO;
+        maybe_reset_fpu_inexact<Temp_Boundary_Type>();
+        r = assign_r(t_bound, c_inhomogeneous_term, ROUND_DOWN);
         if (propagate_constraint_check_result(r, open)) {
           goto next_k;
         }
-        r = div_assign_r(t_bound, t_bound, t_a, ROUND_DOWN);
+        r = neg_assign_r(t_bound, t_bound, ROUND_UP);
         if (propagate_constraint_check_result(r, open)) {
           goto next_k;
         }
-      }
+        {
+          Constraint::expr_type::const_iterator i = c_e.begin();
+          for (Constraint::expr_type::const_iterator i_end = c_e.lower_bound(Variable(c_space_dim));
+               i != i_end; ++i) {
+            const Variable i_var = i.variable();
+            if (i_var.id() == k_var.id()) {
+              continue;
+            }
+            const Coefficient& a_i = *i;
+            const int sgn_a_i = sgn(a_i);
+            ITV& x_i = seq[i_var.id()];
+            if (sgn_a_i < 0) {
+              if (x_i.upper_is_boundary_infinity()) {
+                goto next_k;
+              }
+              r = assign_r(t_x, x_i.upper(), ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+              if (x_i.upper_is_open()) {
+                open = T_YES;
+              }
+              if (t_x == 0) {
+                continue;
+              }
+              r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+              r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+            }
+            else {
+              PPL_ASSERT(sgn_a_i > 0);
+              if (x_i.lower_is_boundary_infinity()) {
+                goto next_k;
+              }
+              r = assign_r(t_x, x_i.lower(), ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+              if (x_i.lower_is_open()) {
+                open = T_YES;
+              }
+              if (t_x == 0) {
+                continue;
+              }
+              r = assign_r(t_a, a_i, (t_x < 0) ? ROUND_UP : ROUND_DOWN);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+              r = sub_mul_assign_r(t_bound, t_a, t_x, ROUND_UP);
+              if (propagate_constraint_check_result(r, open)) {
+                goto next_k;
+              }
+            }
+          }
+        }
+        if (t_bound != 0) {
+          r = assign_r(t_a, a_k, (t_bound < 0) ? ROUND_DOWN : ROUND_UP);
+          if (propagate_constraint_check_result(r, open)) {
+            goto next_k;
+          }
+          r = div_assign_r(t_bound, t_bound, t_a, ROUND_DOWN);
+          if (propagate_constraint_check_result(r, open)) {
+            goto next_k;
+          }
+        }
 
-      // Refine the lower bound of seq[k] with t_bound.
-      if (open == T_MAYBE
-          && maybe_check_fpu_inexact<Temp_Boundary_Type>() == 1) {
-        open = T_YES;
+        // Refine the lower bound of seq[k] with t_bound.
+        if (open == T_MAYBE
+            && maybe_check_fpu_inexact<Temp_Boundary_Type>() == 1) {
+          open = T_YES;
+        }
+        const Relation_Symbol rel
+          = (open == T_YES) ? GREATER_THAN : GREATER_OR_EQUAL;
+        (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
+        reset_empty_up_to_date();
       }
-      const Relation_Symbol rel
-        = (open == T_YES) ? GREATER_THAN : GREATER_OR_EQUAL;
-      (void) seq[k_var.id()].add_constraint(i_constraint(rel, t_bound));
-      reset_empty_up_to_date();
+    next_k:
+      ;
     }
-  next_k:
-    ;
   }
 }
 
@@ -3202,12 +3244,14 @@ Box<ITV>::affine_image(const Variable var,
   Tmp_Interval_Type temp0;
   Tmp_Interval_Type temp1;
   expr_value.assign(expr.inhomogeneous_term());
-  for (Linear_Expression::const_iterator i = expr.begin(),
-          i_end = expr.end(); i != i_end; ++i) {
-    temp0.assign(*i);
-    temp1.assign(seq[i.variable().id()]);
-    temp0.mul_assign(temp0, temp1);
-    expr_value.add_assign(expr_value, temp0);
+  {
+    Linear_Expression::const_iterator i = expr.begin();
+    for (Linear_Expression::const_iterator i_end = expr.end(); i != i_end; ++i) {
+      temp0.assign(*i);
+      temp1.assign(seq[i.variable().id()]);
+      temp0.mul_assign(temp0, temp1);
+      expr_value.add_assign(expr_value, temp0);
+    }
   }
   if (denominator != 1) {
     temp0.assign(denominator);
@@ -3292,12 +3336,14 @@ Box<ITV>::affine_preimage(const Variable var,
     Tmp_Interval_Type temp0;
     Tmp_Interval_Type temp1;
     expr_value.assign(expr.inhomogeneous_term());
-    for (Linear_Expression::const_iterator i = expr.begin(),
-            i_end = expr.end(); i != i_end; ++i) {
-      temp0.assign(*i);
-      temp1.assign(seq[i.variable().id()]);
-      temp0.mul_assign(temp0, temp1);
-      expr_value.add_assign(expr_value, temp0);
+    {
+      Linear_Expression::const_iterator i = expr.begin();
+      for (Linear_Expression::const_iterator i_end = expr.end(); i != i_end; ++i) {
+        temp0.assign(*i);
+        temp1.assign(seq[i.variable().id()]);
+        temp0.mul_assign(temp0, temp1);
+        expr_value.add_assign(expr_value, temp0);
+      }
     }
     if (denominator != 1) {
       temp0.assign(denominator);
@@ -4199,29 +4245,33 @@ Box<ITV>::generalized_affine_preimage(const Linear_Expression& lhs,
   Linear_Expression revised_lhs = lhs;
   Linear_Expression revised_rhs = rhs;
   bool needs_forgetting = false;
-  for (Linear_Expression::const_iterator i = lhs.begin(),
-         i_end = lhs.end(); i != i_end; ++i) {
-    const Variable var = i.variable();
-    PPL_DIRTY_TEMP_COEFFICIENT(tmp);
-    const Coefficient& rhs_coeff = rhs.coefficient(var);
-    if (rhs_coeff == 0) {
-      needs_forgetting = true;
+  {
+    Linear_Expression::const_iterator i = lhs.begin();
+    for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
+      const Variable var = i.variable();
+      PPL_DIRTY_TEMP_COEFFICIENT(tmp);
+      const Coefficient& rhs_coeff = rhs.coefficient(var);
+      if (rhs_coeff == 0) {
+        needs_forgetting = true;
+      }
+      tmp = *i;
+      tmp += rhs_coeff;
+      sub_mul_assign(revised_rhs, tmp, var);
+      sub_mul_assign(revised_lhs, tmp, var);
     }
-    tmp = *i;
-    tmp += rhs_coeff;
-    sub_mul_assign(revised_rhs, tmp, var);
-    sub_mul_assign(revised_lhs, tmp, var);
   }
   generalized_affine_image(revised_lhs, relsym, revised_rhs);
   // A variable present only in the original lhs disappears from revised_lhs:
   // the inverse image above still keeps its post-state interval.  Forget it
   // only after using that interval in the relation, preserving empty results.
   if (needs_forgetting) {
-    for (Linear_Expression::const_iterator i = lhs.begin(),
-           i_end = lhs.end(); i != i_end; ++i) {
-      const Variable var = i.variable();
-      if (rhs.coefficient(var) == 0) {
-        unconstrain(var);
+    {
+      Linear_Expression::const_iterator i = lhs.begin();
+      for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
+        const Variable var = i.variable();
+        if (rhs.coefficient(var) == 0) {
+          unconstrain(var);
+        }
       }
     }
   }
@@ -4555,15 +4605,17 @@ IO_Operators::operator<<(std::ostream& s, const Box<ITV>& box) {
     s << "true";
   }
   else {
-    for (dimension_type k = 0,
-           space_dim = box.space_dimension(); k < space_dim; ) {
-      s << Variable(k) << " in " << box[k];
-      ++k;
-      if (k < space_dim) {
-        s << ", ";
-      }
-      else {
-        break;
+    {
+      dimension_type k = 0;
+      for (dimension_type space_dim = box.space_dimension(); k < space_dim; ) {
+        s << Variable(k) << " in " << box[k];
+        ++k;
+        if (k < space_dim) {
+          s << ", ";
+        }
+        else {
+          break;
+        }
       }
     }
   }

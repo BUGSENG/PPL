@@ -79,29 +79,32 @@ Matrix<Row>::permute_columns(const std::vector<dimension_type>& cycles) {
   PPL_ASSERT(cycles[n - 1] == 0);
   for (dimension_type k = num_rows(); k-- > 0; ) {
     Row& rows_k = (*this)[k];
-    for (dimension_type i = 0, j = 0; i < n; i = ++j) {
-      // Make `j' be the index of the next cycle terminator.
-      while (cycles[j] != 0) {
-        ++j;
-      }
-      // Cycles of length less than 2 are not allowed.
-      PPL_ASSERT(j - i >= 2);
-      if ((j - i) == 2) {
-        // For cycles of length 2 no temporary is needed, just a swap.
-        rows_k.swap_coefficients(cycles[i], cycles[i + 1]);
-      }
-      else {
-        // Longer cycles need a temporary.
-        tmp = rows_k.get(cycles[j - 1]);
-        for (dimension_type l = (j - 1); l > i; --l) {
-          rows_k.swap_coefficients(cycles[l-1], cycles[l]);
+    {
+      dimension_type i = 0;
+      for (dimension_type j = 0; i < n; i = ++j) {
+        // Make `j' be the index of the next cycle terminator.
+        while (cycles[j] != 0) {
+          ++j;
         }
-        if (tmp == 0) {
-          rows_k.reset(cycles[i]);
+        // Cycles of length less than 2 are not allowed.
+        PPL_ASSERT(j - i >= 2);
+        if ((j - i) == 2) {
+          // For cycles of length 2 no temporary is needed, just a swap.
+          rows_k.swap_coefficients(cycles[i], cycles[i + 1]);
         }
         else {
-          using std::swap;
-          swap(tmp, rows_k[cycles[i]]);
+          // Longer cycles need a temporary.
+          tmp = rows_k.get(cycles[j - 1]);
+          for (dimension_type l = (j - 1); l > i; --l) {
+            rows_k.swap_coefficients(cycles[l-1], cycles[l]);
+          }
+          if (tmp == 0) {
+            rows_k.reset(cycles[i]);
+          }
+          else {
+            using std::swap;
+            swap(tmp, rows_k[cycles[i]]);
+          }
         }
       }
     }
@@ -141,8 +144,11 @@ void
 Matrix<Row>::ascii_dump(std::ostream& s) const {
   s << num_rows() << " x ";
   s << num_columns() << "\n";
-  for (const_iterator i = begin(), i_end = end(); i !=i_end; ++i) {
-    i->ascii_dump(s);
+  {
+    const_iterator i = begin();
+    for (const_iterator i_end = end(); i !=i_end; ++i) {
+      i->ascii_dump(s);
+    }
   }
 }
 
@@ -167,9 +173,11 @@ Matrix<Row>::ascii_load(std::istream& s) {
     return false;
   }
 
-  for (iterator i = rows.begin(), i_end = rows.end();
-       i != i_end; ++i) {
-    i->clear();
+  {
+    iterator i = rows.begin();
+    for (iterator i_end = rows.end(); i != i_end; ++i) {
+      i->clear();
+    }
   }
 
   resize(new_num_rows, new_num_cols);
@@ -195,9 +203,12 @@ Matrix<Row>::external_memory_in_bytes() const {
 template <typename Row>
 bool
 Matrix<Row>::OK() const {
-  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
-    if (i->size() != num_columns_) {
-      return false;
+  {
+    const_iterator i = begin();
+    for (const_iterator i_end = end(); i != i_end; ++i) {
+      if (i->size() != num_columns_) {
+        return false;
+      }
     }
   }
   return true;

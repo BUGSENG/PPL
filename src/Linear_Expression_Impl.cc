@@ -42,14 +42,16 @@ Linear_Expression_Impl<Sparse_Row>::OK() const {
   if (row.size() == 0) {
     return false;
   }
-  for (Sparse_Row::const_iterator i = row.begin(),
-         i_end = row.end(); i != i_end; ++i) {
-    if (*i == 0) {
-      std::cerr << "Linear_Expression_Impl<Sparse_Row>::OK() failed."
-                << " row was:\n";
-      row.ascii_dump(std::cerr);
-      // Found a stored zero.
-      return false;
+  {
+    Sparse_Row::const_iterator i = row.begin();
+    for (Sparse_Row::const_iterator i_end = row.end(); i != i_end; ++i) {
+      if (*i == 0) {
+        std::cerr << "Linear_Expression_Impl<Sparse_Row>::OK() failed."
+                  << " row was:\n";
+        row.ascii_dump(std::cerr);
+        // Found a stored zero.
+        return false;
+      }
     }
   }
   return true;
@@ -343,10 +345,12 @@ Linear_Expression_Impl<Sparse_Row>
 
   PPL_ASSERT(start != 0);
   PPL_ASSERT(start <= end);
-  for (Sparse_Row::const_iterator i = row.lower_bound(start),
-         i_end = row.lower_bound(end); i != i_end; ++i) {
-    if (vars.count(i.index() - 1) == 0) {
-      return false;
+  {
+    Sparse_Row::const_iterator i = row.lower_bound(start);
+    for (Sparse_Row::const_iterator i_end = row.lower_bound(end); i != i_end; ++i) {
+      if (vars.count(i.index() - 1) == 0) {
+        return false;
+      }
     }
   }
 
@@ -404,9 +408,12 @@ Linear_Expression_Impl<Dense_Row>
 ::has_a_free_dimension_helper(std::set<dimension_type>& x) const {
   typedef std::set<dimension_type> set_t;
   set_t result;
-  for (set_t::const_iterator i = x.begin(), i_end = x.end(); i != i_end; ++i) {
-    if (row[*i] == 0) {
-      (void) result.insert(*i);
+  {
+    set_t::const_iterator i = x.begin();
+    for (set_t::const_iterator i_end = x.end(); i != i_end; ++i) {
+      if (row[*i] == 0) {
+        (void) result.insert(*i);
+      }
     }
   }
   using std::swap;
@@ -472,10 +479,12 @@ Linear_Expression_Impl<Sparse_Row>
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= row.size());
   PPL_ASSERT(end <= y.row.size());
-  for (Sparse_Row::const_iterator i = row.lower_bound(start),
-        i_end = row.lower_bound(end); i != i_end; ++i) {
-    if (y.row[i.index()] != 0) {
-      return true;
+  {
+    Sparse_Row::const_iterator i = row.lower_bound(start);
+    for (Sparse_Row::const_iterator i_end = row.lower_bound(end); i != i_end; ++i) {
+      if (y.row[i.index()] != 0) {
+        return true;
+      }
     }
   }
   return false;

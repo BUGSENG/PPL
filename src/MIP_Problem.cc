@@ -149,9 +149,12 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
     }
     PPL_ASSERT(OK());
   } catch (...) {
-    for (Constraint_Sequence::const_iterator
-           i = input_cs.begin(), i_end = input_cs.end(); i != i_end; ++i) {
-      delete *i;
+    {
+      Constraint_Sequence::const_iterator i = input_cs.begin();
+      for (Constraint_Sequence::const_iterator i_end = input_cs.end();
+           i != i_end; ++i) {
+        delete *i;
+      }
     }
     throw;
   }
@@ -719,22 +722,25 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   dimension_type additional_problem_vars = 0;
   if (external_space_dim > internal_space_dim) {
     const dimension_type space_diff = external_space_dim - internal_space_dim;
-    for (dimension_type i = 0, j = 0; i < space_diff; ++i) {
-      // Let `mapping' associate the variable index with the corresponding
-      // tableau column: split the variable into positive and negative
-      // parts if it is not known to be nonnegative.
-      const dimension_type positive = first_free_tableau_index + j;
-      if (is_nonnegative_variable[internal_space_dim + i]) {
-        // Do not split.
-        mapping.push_back(std::make_pair(positive, 0));
-        ++j;
-        ++additional_problem_vars;
-      }
-      else {
-        // Split: negative index is positive + 1.
-        mapping.push_back(std::make_pair(positive, positive + 1));
-        j += 2;
-        additional_problem_vars += 2;
+    {
+      dimension_type i = 0;
+      for (dimension_type j = 0; i < space_diff; ++i) {
+        // Let `mapping' associate the variable index with the corresponding
+        // tableau column: split the variable into positive and negative
+        // parts if it is not known to be nonnegative.
+        const dimension_type positive = first_free_tableau_index + j;
+        if (is_nonnegative_variable[internal_space_dim + i]) {
+          // Do not split.
+          mapping.push_back(std::make_pair(positive, 0));
+          ++j;
+          ++additional_problem_vars;
+        }
+        else {
+          // Split: negative index is positive + 1.
+          mapping.push_back(std::make_pair(positive, positive + 1));
+          j += 2;
+          additional_problem_vars += 2;
+        }
       }
     }
   }
@@ -804,53 +810,58 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
     : 0;
 
   // Proceed with the insertion of the constraints.
-  for (dimension_type k = tableau_num_rows,
-       i = input_cs.size() - first_pending_constraint; i-- > 0; ) {
-    if (!is_tableau_constraint[i]) {
-      continue;
-    }
-    // Copy the original constraint in the tableau.
-    Row& tableau_k = tableau[--k];
-    Row::iterator itr = tableau_k.end();
+  {
+    dimension_type k = tableau_num_rows;
+    for (dimension_type i = input_cs.size() - first_pending_constraint; i-- > 0; ) {
+      if (!is_tableau_constraint[i]) {
+        continue;
+      }
+      // Copy the original constraint in the tableau.
+      Row& tableau_k = tableau[--k];
+      Row::iterator itr = tableau_k.end();
 
-    const Constraint& c = *(input_cs[i + first_pending_constraint]);
-    const Constraint::expr_type c_e = c.expression();
-    for (Constraint::expr_type::const_iterator j = c_e.begin(),
-           j_end = c_e.end(); j != j_end; ++j) {
-      Coefficient_traits::const_reference coeff_sd = *j;
-      const std::pair<dimension_type, dimension_type> mapped
-        = mapping[j.variable().space_dimension()];
-      itr = tableau_k.insert(itr, mapped.first, coeff_sd);
-      // Split if needed.
-      if (mapped.second != 0) {
-        itr = tableau_k.insert(itr, mapped.second);
-        neg_assign(*itr, coeff_sd);
+      const Constraint& c = *(input_cs[i + first_pending_constraint]);
+      const Constraint::expr_type c_e = c.expression();
+      {
+        Constraint::expr_type::const_iterator j = c_e.begin();
+        for (Constraint::expr_type::const_iterator j_end = c_e.end();
+             j != j_end; ++j) {
+          Coefficient_traits::const_reference coeff_sd = *j;
+          const std::pair<dimension_type, dimension_type> mapped
+            = mapping[j.variable().space_dimension()];
+          itr = tableau_k.insert(itr, mapped.first, coeff_sd);
+          // Split if needed.
+          if (mapped.second != 0) {
+            itr = tableau_k.insert(itr, mapped.second);
+            neg_assign(*itr, coeff_sd);
+          }
+        }
       }
-    }
-    Coefficient_traits::const_reference inhomo = c.inhomogeneous_term();
-    if (inhomo != 0) {
-      (void) tableau_k.insert(itr, mapping[0].first, inhomo);
-      // Split if needed.
-      if (mapping[0].second != 0) {
-        itr = tableau_k.insert(itr, mapping[0].second);
-        neg_assign(*itr, inhomo);
+      Coefficient_traits::const_reference inhomo = c.inhomogeneous_term();
+      if (inhomo != 0) {
+        (void) tableau_k.insert(itr, mapping[0].first, inhomo);
+        // Split if needed.
+        if (mapping[0].second != 0) {
+          itr = tableau_k.insert(itr, mapping[0].second);
+          neg_assign(*itr, inhomo);
+        }
       }
-    }
 
-    // Add the slack variable, if needed.
-    if (c.is_inequality()) {
-      neg_assign(tableau_k[--slack_index], Coefficient_one());
-      // If the constraint is already satisfied, we will not use artificial
-      // variables to compute a feasible base: this to speed up
-      // the algorithm.
-      if (is_satisfied_inequality[i]) {
-        base[k] = slack_index;
-        worked_out_row[k] = true;
+      // Add the slack variable, if needed.
+      if (c.is_inequality()) {
+        neg_assign(tableau_k[--slack_index], Coefficient_one());
+        // If the constraint is already satisfied, we will not use artificial
+        // variables to compute a feasible base: this to speed up
+        // the algorithm.
+        if (is_satisfied_inequality[i]) {
+          base[k] = slack_index;
+          worked_out_row[k] = true;
+        }
       }
-    }
-    for (dimension_type j = base_size; j-- > 0; ) {
-      if ((k != j) && (base[j] != 0) && (tableau_k.get(base[j]) != 0)) {
-        linear_combine(tableau_k, tableau[j], base[j]);
+      for (dimension_type j = base_size; j-- > 0; ) {
+        if ((k != j) && (base[j] != 0) && (tableau_k.get(base[j]) != 0)) {
+          linear_combine(tableau_k, tableau[j], base[j]);
+        }
       }
     }
   }
@@ -861,10 +872,11 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   for (dimension_type i = tableau_num_rows; i-- > 0 ; ) {
     Row& tableau_i = tableau[i];
     if (tableau_i.get(dimension_type{0}) > 0) {
-      for (Row::iterator
-           j = tableau_i.begin(), j_end = tableau_i.end();
-           j != j_end; ++j) {
-        neg_assign(*j);
+      {
+        Row::iterator j = tableau_i.begin();
+        for (Row::iterator j_end = tableau_i.end(); j != j_end; ++j) {
+          neg_assign(*j);
+        }
       }
     }
   }
@@ -1074,12 +1086,16 @@ PPL::MIP_Problem::steepest_edge_float_entering_index() const {
   }
   // The candidates are processed backwards to get the same result in both
   // this implementation and the dense implementation below.
-  for (std::vector<std::pair<dimension_type, double> >::const_reverse_iterator
-       i = columns.rbegin(), i_end = columns.rend(); i != i_end; ++i) {
-    const double challenger_value = sqrt(i->second);
-    if ((entering_index == 0) || (challenger_value > current_value)) {
-      current_value = challenger_value;
-      entering_index = i->first;
+  {
+    std::vector<std::pair<dimension_type, double> >::const_reverse_iterator i
+      = columns.rbegin();
+    for (std::vector<std::pair<dimension_type, double> >::const_reverse_iterator i_end = columns.rend();
+         i != i_end; ++i) {
+      const double challenger_value = sqrt(i->second);
+      if ((entering_index == 0) || (challenger_value > current_value)) {
+        current_value = challenger_value;
+        entering_index = i->first;
+      }
     }
   }
 
@@ -1234,43 +1250,47 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
     }
   }
   working_cost_type::const_iterator itr = working_cost.end();
-  for (std::vector<std::pair<dimension_type, Coefficient> >::reverse_iterator
-       k = columns.rbegin(), k_end = columns.rend(); k != k_end; ++k) {
-    itr = working_cost.lower_bound(itr, k->first);
-    if ((itr != working_cost.end()) && (itr.index() == k->first)) {
-      // We cannot compute the (exact) square root of abs(\Delta x_j).
-      // The workaround is to compute the square of `cost[j]'.
-      challenger_numer = (*itr) * (*itr);
-      // Initialization during the first loop.
-      if (entering_index == 0) {
-        swap(current_numer, challenger_numer);
-        swap(current_denom, k->second);
-        entering_index = k->first;
-        continue;
+  {
+    std::vector<std::pair<dimension_type, Coefficient> >::reverse_iterator k
+      = columns.rbegin();
+    for (std::vector<std::pair<dimension_type, Coefficient> >::reverse_iterator k_end = columns.rend();
+         k != k_end; ++k) {
+      itr = working_cost.lower_bound(itr, k->first);
+      if ((itr != working_cost.end()) && (itr.index() == k->first)) {
+        // We cannot compute the (exact) square root of abs(\Delta x_j).
+        // The workaround is to compute the square of `cost[j]'.
+        challenger_numer = (*itr) * (*itr);
+        // Initialization during the first loop.
+        if (entering_index == 0) {
+          swap(current_numer, challenger_numer);
+          swap(current_denom, k->second);
+          entering_index = k->first;
+          continue;
+        }
+        challenger_value = challenger_numer * current_denom;
+        current_value = current_numer * k->second;
+        // Update the values, if the challenger wins.
+        if (challenger_value > current_value) {
+          swap(current_numer, challenger_numer);
+          swap(current_denom, k->second);
+          entering_index = k->first;
+        }
       }
-      challenger_value = challenger_numer * current_denom;
-      current_value = current_numer * k->second;
-      // Update the values, if the challenger wins.
-      if (challenger_value > current_value) {
-        swap(current_numer, challenger_numer);
-        swap(current_denom, k->second);
-        entering_index = k->first;
-      }
-    }
-    else {
-      PPL_ASSERT(working_cost.get(k->first) == 0);
-      // Initialization during the first loop.
-      if (entering_index == 0) {
-        current_numer = 0;
-        swap(current_denom, k->second);
-        entering_index = k->first;
-        continue;
-      }
-      // Update the values, if the challenger wins.
-      if (0 > (sgn(current_numer) * sgn(k->second))) {
-        current_numer = 0;
-        swap(current_denom, k->second);
-        entering_index = k->first;
+      else {
+        PPL_ASSERT(working_cost.get(k->first) == 0);
+        // Initialization during the first loop.
+        if (entering_index == 0) {
+          current_numer = 0;
+          swap(current_denom, k->second);
+          entering_index = k->first;
+          continue;
+        }
+        // Update the values, if the challenger wins.
+        if (0 > (sgn(current_numer) * sgn(k->second))) {
+          current_numer = 0;
+          swap(current_denom, k->second);
+          entering_index = k->first;
+        }
       }
     }
   }
@@ -1386,24 +1406,27 @@ PPL::MIP_Problem::is_unbounded_obj_function(
   const std::vector<std::pair<dimension_type, dimension_type> >& mapping,
   Optimization_Mode optimization_mode) {
 
-  for (Linear_Expression::const_iterator i = obj_function.begin(),
-         i_end = obj_function.end(); i != i_end; ++i) {
-    // If a the value of a variable in the objective function is
-    // different from zero, the final status is unbounded.
-    // In the first part the variable is constrained to be greater or equal
-    // than zero.
-    if (mapping[i.variable().space_dimension()].second != 0) {
-      return true;
-    }
-    if (optimization_mode == MAXIMIZATION) {
-      if (*i > 0) {
+  {
+    Linear_Expression::const_iterator i = obj_function.begin();
+    for (Linear_Expression::const_iterator i_end = obj_function.end();
+         i != i_end; ++i) {
+      // If a the value of a variable in the objective function is
+      // different from zero, the final status is unbounded.
+      // In the first part the variable is constrained to be greater or equal
+      // than zero.
+      if (mapping[i.variable().space_dimension()].second != 0) {
         return true;
       }
-    }
-    else {
-      PPL_ASSERT(optimization_mode == MINIMIZATION);
-      if (*i < 0) {
-        return true;
+      if (optimization_mode == MAXIMIZATION) {
+        if (*i > 0) {
+          return true;
+        }
+      }
+      else {
+        PPL_ASSERT(optimization_mode == MINIMIZATION);
+        if (*i < 0) {
+          return true;
+        }
       }
     }
   }
@@ -1840,9 +1863,11 @@ PPL::MIP_Problem::second_phase() {
 
   // Negate the cost function if we are minimizing.
   if (opt_mode == MINIMIZATION) {
-    for (Row::iterator i = new_cost.begin(),
-           i_end = new_cost.end(); i != i_end; ++i) {
-      neg_assign(*i);
+    {
+      Row::iterator i = new_cost.begin();
+      for (Row::iterator i_end = new_cost.end(); i != i_end; ++i) {
+        neg_assign(*i);
+      }
     }
   }
 
@@ -1859,15 +1884,17 @@ PPL::MIP_Problem::second_phase() {
       = working_cost.insert(cost_zero_size - 1, Coefficient_one());
 
     // Split the variables in the cost function.
-    for (Row::const_iterator i = new_cost.lower_bound(1),
-           i_end = new_cost.end(); i != i_end; ++i) {
-      const dimension_type index = i.index();
-      const dimension_type original_var = mapping[index].first;
-      const dimension_type split_var = mapping[index].second;
-      itr = working_cost.insert(itr, original_var, *i);
-      if (mapping[index].second != 0) {
-        itr = working_cost.insert(itr, split_var);
-        neg_assign(*itr, *i);
+    {
+      Row::const_iterator i = new_cost.lower_bound(1);
+      for (Row::const_iterator i_end = new_cost.end(); i != i_end; ++i) {
+        const dimension_type index = i.index();
+        const dimension_type original_var = mapping[index].first;
+        const dimension_type split_var = mapping[index].second;
+        itr = working_cost.insert(itr, original_var, *i);
+        if (mapping[index].second != 0) {
+          itr = working_cost.insert(itr, split_var);
+          neg_assign(*itr, *i);
+        }
       }
     }
   }
@@ -2598,10 +2625,12 @@ PPL_OUTPUT_DEFINITIONS(MIP_Problem)
 bool
 PPL::MIP_Problem::ascii_load(std::istream& s) {
   // Release owned constraints and reuse the destination's array capacities.
-  for (Constraint_Sequence::const_iterator
-         i = nth_iter(input_cs, inherited_constraints), end = input_cs.end();
-       i != end; ++i) {
-    delete *i;
+  {
+    Constraint_Sequence::const_iterator i
+      = nth_iter(input_cs, inherited_constraints);
+    for (Constraint_Sequence::const_iterator end = input_cs.end(); i != end; ++i) {
+      delete *i;
+    }
   }
   input_cs.clear();
   inherited_constraints = 0;
@@ -2879,9 +2908,12 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const MIP_Problem& mip) {
   s << "Constraints:";
-  for (MIP_Problem::const_iterator i = mip.constraints_begin(),
-         i_end = mip.constraints_end(); i != i_end; ++i) {
-    s << "\n" << *i;
+  {
+    MIP_Problem::const_iterator i = mip.constraints_begin();
+    for (MIP_Problem::const_iterator i_end = mip.constraints_end();
+         i != i_end; ++i) {
+      s << "\n" << *i;
+    }
   }
   s << "\nObjective function: "
     << mip.objective_function()

@@ -30,8 +30,11 @@ void
 Sparse_Row::combine_needs_first(const Sparse_Row& y,
                                 const Func1& f, const Func2& g) {
   if (this == &y) {
-    for (iterator i = begin(), i_end = end(); i != i_end; ++i) {
-      g(*i, *i);
+    {
+      iterator i = begin();
+      for (iterator i_end = end(); i != i_end; ++i) {
+        g(*i, *i);
+      }
     }
   }
   else {
@@ -88,18 +91,24 @@ Sparse_Row::combine_needs_second(const Sparse_Row& y,
                                  const Func1& g,
                                  const Func2& /* h */) {
   if (this == &y) {
-    for (iterator i = begin(), i_end = end(); i != i_end; ++i) {
-      g(*i, *i);
+    {
+      iterator i = begin();
+      for (iterator i_end = end(); i != i_end; ++i) {
+        g(*i, *i);
+      }
     }
     return;
   }
 
   iterator i = begin();
-  for (const_iterator j = y.begin(), j_end = y.end(); j != j_end; ++j) {
-    i = insert(i, j.index());
-    g(*i, *j);
-    if (*i == 0) {
-      i = reset(i);
+  {
+    const_iterator j = y.begin();
+    for (const_iterator j_end = y.end(); j != j_end; ++j) {
+      i = insert(i, j.index());
+      g(*i, *j);
+      if (*i == 0) {
+        i = reset(i);
+      }
     }
   }
 }
@@ -109,8 +118,11 @@ void
 Sparse_Row::combine(const Sparse_Row& y, const Func1& f,
                     const Func2& g, const Func3& h) {
   if (this == &y) {
-    for (iterator i = begin(), i_end = end(); i != i_end; ++i) {
-      g(*i, *i);
+    {
+      iterator i = begin();
+      for (iterator i_end = end(); i != i_end; ++i) {
+        g(*i, *i);
+      }
     }
   }
   else {

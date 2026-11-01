@@ -2213,71 +2213,74 @@ Octagonal_Shape<T>::minimized_congruences() const {
 
   PPL_DIRTY_TEMP_COEFFICIENT(numer);
   PPL_DIRTY_TEMP_COEFFICIENT(denom);
-  for (dimension_type i = 0, i_end = 2*space_dim; i != i_end; i += 2) {
-    const dimension_type lead_i = leaders[i];
-    if (i == lead_i) {
-      if (leaders[i + 1] == i) {
-        // `i' is the leader of the singular equivalence class.
-        goto singular;
+  {
+    dimension_type i = 0;
+    for (dimension_type i_end = 2*space_dim; i != i_end; i += 2) {
+      const dimension_type lead_i = leaders[i];
+      if (i == lead_i) {
+        if (leaders[i + 1] == i) {
+          // `i' is the leader of the singular equivalence class.
+          goto singular;
+        }
+        else {
+          // `i' is the leader of a non-singular equivalence class.
+          continue;
+        }
       }
       else {
-        // `i' is the leader of a non-singular equivalence class.
-        continue;
+        // `i' is not a leader.
+        if (leaders[i + 1] == lead_i) {
+          // `i' belongs to the singular equivalence class.
+          goto singular;
+        }
+        else {
+          // `i' does not belong to the singular equivalence class.
+          goto non_singular;
+        }
       }
-    }
-    else {
-      // `i' is not a leader.
-      if (leaders[i + 1] == lead_i) {
-        // `i' belongs to the singular equivalence class.
-        goto singular;
-      }
-      else {
-        // `i' does not belong to the singular equivalence class.
-        goto non_singular;
-      }
-    }
 
-  singular:
-    // `i' belongs to the singular equivalence class:
-    // we have a unary equality constraint.
-    {
-      const Variable x(i/2);
-      const auto m_ii = matrix[i + 1];
-      const N& c_ii_i = m_ii[i];
+    singular:
+      // `i' belongs to the singular equivalence class:
+      // we have a unary equality constraint.
+      {
+        const Variable x(i/2);
+        const auto m_ii = matrix[i + 1];
+        const N& c_ii_i = m_ii[i];
 #ifndef NDEBUG
-      const auto m_i = matrix[i];
-      const N& c_i_ii = m_i[i + 1];
-      PPL_ASSERT(is_additive_inverse(c_i_ii, c_ii_i));
+        const auto m_i = matrix[i];
+        const N& c_i_ii = m_i[i + 1];
+        PPL_ASSERT(is_additive_inverse(c_i_ii, c_ii_i));
 #endif
-      numer_denom(c_ii_i, numer, denom);
-      denom *= 2;
-      cgs.insert(denom*x == numer);
-    }
-    continue;
+        numer_denom(c_ii_i, numer, denom);
+        denom *= 2;
+        cgs.insert(denom*x == numer);
+      }
+      continue;
 
-  non_singular:
-    // `i' does not belong to the singular equivalence class.
-    // we have a binary equality constraint.
-    {
-      const auto m_i = matrix[i];
-      const N& c_i_li = m_i[lead_i];
+    non_singular:
+      // `i' does not belong to the singular equivalence class.
+      // we have a binary equality constraint.
+      {
+        const auto m_i = matrix[i];
+        const N& c_i_li = m_i[lead_i];
 #ifndef NDEBUG
-      using namespace Implementation::Octagonal_Shapes;
-      const auto m_ii = matrix[i + 1];
-      const N& c_ii_lii = m_ii[coherent_index(lead_i)];
-      PPL_ASSERT(is_additive_inverse(c_ii_lii, c_i_li));
+        using namespace Implementation::Octagonal_Shapes;
+        const auto m_ii = matrix[i + 1];
+        const N& c_ii_lii = m_ii[coherent_index(lead_i)];
+        PPL_ASSERT(is_additive_inverse(c_ii_lii, c_i_li));
 #endif
-      const Variable x(lead_i/2);
-      const Variable y(i/2);
-      numer_denom(c_i_li, numer, denom);
-      if ((lead_i % 2) == 0) {
-        cgs.insert(denom*x - denom*y == numer);
+        const Variable x(lead_i/2);
+        const Variable y(i/2);
+        numer_denom(c_i_li, numer, denom);
+        if ((lead_i % 2) == 0) {
+          cgs.insert(denom*x - denom*y == numer);
+        }
+        else {
+          cgs.insert(denom*x + denom*y + numer == 0);
+        }
       }
-      else {
-        cgs.insert(denom*x + denom*y + numer == 0);
-      }
+      continue;
     }
-    continue;
   }
   return cgs;
 }
@@ -2327,13 +2330,15 @@ Octagonal_Shape<T>::concatenate_assign(const Octagonal_Shape& y) {
   add_space_dimensions_and_embed(y.space_dim);
   typename OR_Matrix<N>::const_element_iterator
     y_it = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::row_iterator
-         i = matrix.row_begin() + old_num_rows,
-         matrix_row_end = matrix.row_end(); i != matrix_row_end; ++i) {
-    typename OR_Matrix<N>::row_reference_type r = *i;
-    dimension_type rs_i = i.row_size();
-    for (dimension_type j = old_num_rows; j < rs_i; ++j, ++y_it) {
-      r[j] = *y_it;
+  {
+    typename OR_Matrix<N>::row_iterator i = matrix.row_begin() + old_num_rows;
+    for (typename OR_Matrix<N>::row_iterator matrix_row_end = matrix.row_end();
+         i != matrix_row_end; ++i) {
+      typename OR_Matrix<N>::row_reference_type r = *i;
+      dimension_type rs_i = i.row_size();
+      for (dimension_type j = old_num_rows; j < rs_i; ++j, ++y_it) {
+        r[j] = *y_it;
+      }
     }
   }
 
@@ -2377,12 +2382,14 @@ Octagonal_Shape<T>::contains(const Octagonal_Shape& y) const {
 
   // `*this' contains `y' if and only if every element of `*this'
   // is greater than or equal to the correspondent one of `y'.
-  for (typename OR_Matrix<N>::const_element_iterator
-         i = matrix.element_begin(), j = y.matrix.element_begin(),
-         matrix_element_end = matrix.element_end();
-       i != matrix_element_end; ++i, ++j) {
-    if (*i < *j) {
-      return false;
+  {
+    typename OR_Matrix<N>::const_element_iterator i = matrix.element_begin();
+    typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
+    for (typename OR_Matrix<N>::const_element_iterator matrix_element_end = matrix.element_end();
+         i != matrix_element_end; ++i, ++j) {
+      if (*i < *j) {
+        return false;
+      }
     }
   }
   return true;
@@ -2481,12 +2488,13 @@ Octagonal_Shape<T>::is_universe() const {
   }
 
   // An universe octagon can only contains trivial  constraints.
-  for (typename OR_Matrix<N>::const_element_iterator
-         i = matrix.element_begin(), matrix_element_end = matrix.element_end();
-       i != matrix_element_end;
-       ++i) {
-    if (!is_plus_infinity(*i)) {
-      return false;
+  {
+    typename OR_Matrix<N>::const_element_iterator i = matrix.element_begin();
+    for (typename OR_Matrix<N>::const_element_iterator matrix_element_end = matrix.element_end();
+         i != matrix_element_end; ++i) {
+      if (!is_plus_infinity(*i)) {
+        return false;
+      }
     }
   }
 
@@ -2606,14 +2614,17 @@ Octagonal_Shape<T>::is_bounded() const {
   }
 
   // With unbounded arithmetic, closure exposes every finite bound.
-  for (typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin(),
-         matrix_row_end = matrix.row_end(); i != matrix_row_end; ++i) {
-    typename OR_Matrix<N>::const_row_reference_type x_i = *i;
-    const dimension_type i_index = i.index();
-    for (dimension_type j = i.row_size(); j-- > 0; ) {
-      if (i_index != j) {
-        if (is_plus_infinity(x_i[j])) {
-          return false;
+  {
+    typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin();
+    for (typename OR_Matrix<N>::const_row_iterator matrix_row_end = matrix.row_end();
+         i != matrix_row_end; ++i) {
+      typename OR_Matrix<N>::const_row_reference_type x_i = *i;
+      const dimension_type i_index = i.index();
+      for (dimension_type j = i.row_size(); j-- > 0; ) {
+        if (i_index != j) {
+          if (is_plus_infinity(x_i[j])) {
+            return false;
+          }
         }
       }
     }
@@ -2650,19 +2661,21 @@ Octagonal_Shape<T>::contains_integer_point() const {
   typedef Octagonal_Shape<mpz_class>::N Z;
   bool all_integers = true;
   typename OR_Matrix<N>::const_element_iterator x_i = matrix.element_begin();
-  for (typename OR_Matrix<Z>::element_iterator
-         z_i = oct_z.matrix.element_begin(),
-         z_end = oct_z.matrix.element_end(); z_i != z_end; ++z_i, ++x_i) {
-    const N& d = *x_i;
-    if (is_plus_infinity(d)) {
-      continue;
-    }
-    if (is_integer(d)) {
-      assign_r(*z_i, d, ROUND_NOT_NEEDED);
-    }
-    else {
-      all_integers = false;
-      assign_r(*z_i, d, ROUND_DOWN);
+  {
+    typename OR_Matrix<Z>::element_iterator z_i = oct_z.matrix.element_begin();
+    for (typename OR_Matrix<Z>::element_iterator z_end = oct_z.matrix.element_end();
+         z_i != z_end; ++z_i, ++x_i) {
+      const N& d = *x_i;
+      if (is_plus_infinity(d)) {
+        continue;
+      }
+      if (is_integer(d)) {
+        assign_r(*z_i, d, ROUND_NOT_NEEDED);
+      }
+      else {
+        all_integers = false;
+        assign_r(*z_i, d, ROUND_DOWN);
+      }
     }
   }
   // Restore strong closure.
@@ -2955,16 +2968,19 @@ Octagonal_Shape<T>::is_strongly_reduced() const {
   Octagonal_Shape x = *this;
   // The matrix representing an OS is strongly reduced if, by removing
   // any constraint, the resulting matrix describes a different OS.
-  for (typename OR_Matrix<N>::const_row_iterator iter = matrix.row_begin(),
-         matrix_row_end = matrix.row_end(); iter != matrix_row_end; ++iter) {
-    typename OR_Matrix<N>::const_row_reference_type m_i = *iter;
-    const dimension_type i = iter.index();
-    for (dimension_type j = iter.row_size(); j-- > 0; ) {
-      if (!is_plus_infinity(m_i[j])) {
-        Octagonal_Shape x_copy = *this;
-        assign_r(x_copy.matrix[i][j], PLUS_INFINITY, ROUND_NOT_NEEDED);
-        if (x == x_copy) {
-          return false;
+  {
+    typename OR_Matrix<N>::const_row_iterator iter = matrix.row_begin();
+    for (typename OR_Matrix<N>::const_row_iterator matrix_row_end = matrix.row_end();
+         iter != matrix_row_end; ++iter) {
+      typename OR_Matrix<N>::const_row_reference_type m_i = *iter;
+      const dimension_type i = iter.index();
+      for (dimension_type j = iter.row_size(); j-- > 0; ) {
+        if (!is_plus_infinity(m_i[j])) {
+          Octagonal_Shape x_copy = *this;
+          assign_r(x_copy.matrix[i][j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+          if (x == x_copy) {
+            return false;
+          }
         }
       }
     }
@@ -3328,20 +3344,23 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
       origin = true;
       for (dimension_type i = 0; (i < (2*space_dim)) && origin; ++i) {
         const auto row = matrix[i];
-        for (dimension_type j = 0, end = matrix.row_size(i); j < end; ++j) {
-          const int sign = sgn(row[j]);
-          if (sign < 0) {
-            origin = false;
-            break;
-          }
-          if ((sign == 0) && try_axis) {
-            const int di = ((i/2) == axis) ? (((i%2) == 0) ? 1 : -1) : 0;
-            const int dj = ((j/2) == axis) ? (((j%2) == 0) ? 1 : -1) : 0;
-            if (dj > di) {
-              positive = false;
+        {
+          dimension_type j = 0;
+          for (dimension_type end = matrix.row_size(i); j < end; ++j) {
+            const int sign = sgn(row[j]);
+            if (sign < 0) {
+              origin = false;
+              break;
             }
-            if (dj < di) {
-              negative = false;
+            if ((sign == 0) && try_axis) {
+              const int di = ((i/2) == axis) ? (((i%2) == 0) ? 1 : -1) : 0;
+              const int dj = ((j/2) == axis) ? (((j%2) == 0) ? 1 : -1) : 0;
+              if (dj > di) {
+                positive = false;
+              }
+              if (dj < di) {
+                negative = false;
+              }
             }
           }
         }
@@ -4331,29 +4350,34 @@ Octagonal_Shape<T>::strong_coherence_assign() {
   //       ci = i - 1, if i is odd.
   // Ditto for cj.
   PPL_DIRTY_TEMP(N, semi_sum);
-  for (typename OR_Matrix<N>::row_iterator i_iter = matrix.row_begin(),
-         i_end = matrix.row_end(); i_iter != i_end; ++i_iter) {
-    typename OR_Matrix<N>::row_reference_type x_i = *i_iter;
-    const dimension_type i = i_iter.index();
-    using namespace Implementation::Octagonal_Shapes;
-    const N& x_i_ci = x_i[coherent_index(i)];
-    // Avoid to do unnecessary sums.
-    if (!is_plus_infinity(x_i_ci)) {
-      for (dimension_type j = 0, rs_i = i_iter.row_size();
-           j < rs_i; ++j) {
-        if (i != j) {
-          const auto x_cj = matrix[coherent_index(j)];
-          const N& x_cj_j = x_cj[j];
-          if (!is_plus_infinity(x_cj_j)) {
-            if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
-                          && std::numeric_limits<coefficient_type_base>::is_bounded) {
-              finite_upward_average_assign(semi_sum, x_i_ci, x_cj_j);
+  {
+    typename OR_Matrix<N>::row_iterator i_iter = matrix.row_begin();
+    for (typename OR_Matrix<N>::row_iterator i_end = matrix.row_end();
+         i_iter != i_end; ++i_iter) {
+      typename OR_Matrix<N>::row_reference_type x_i = *i_iter;
+      const dimension_type i = i_iter.index();
+      using namespace Implementation::Octagonal_Shapes;
+      const N& x_i_ci = x_i[coherent_index(i)];
+      // Avoid to do unnecessary sums.
+      if (!is_plus_infinity(x_i_ci)) {
+        {
+          dimension_type j = 0;
+          for (dimension_type rs_i = i_iter.row_size(); j < rs_i; ++j) {
+            if (i != j) {
+              const auto x_cj = matrix[coherent_index(j)];
+              const N& x_cj_j = x_cj[j];
+              if (!is_plus_infinity(x_cj_j)) {
+                if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
+                              && std::numeric_limits<coefficient_type_base>::is_bounded) {
+                  finite_upward_average_assign(semi_sum, x_i_ci, x_cj_j);
+                }
+                else {
+                  add_assign_r(semi_sum, x_i_ci, x_cj_j, ROUND_UP);
+                  div_2exp_assign_r(semi_sum, semi_sum, 1, ROUND_UP);
+                }
+                min_assign(x_i[j], semi_sum);
+              }
             }
-            else {
-              add_assign_r(semi_sum, x_i_ci, x_cj_j, ROUND_UP);
-              div_2exp_assign_r(semi_sum, semi_sum, 1, ROUND_UP);
-            }
-            min_assign(x_i[j], semi_sum);
           }
         }
       }
@@ -4628,19 +4652,21 @@ Octagonal_Shape<T>
     leaders.push_back(i);
   }
   // Now compute actual leaders.
-  for (typename OR_Matrix<N>::const_row_iterator i_iter = matrix.row_begin(),
-         matrix_row_end = matrix.row_end();
-       i_iter != matrix_row_end; ++i_iter) {
-    typename OR_Matrix<N>::const_row_reference_type m_i = *i_iter;
-    dimension_type i = i_iter.index();
-    typename OR_Matrix<N>::const_row_reference_type m_ci
-      = ((i % 2) != 0) ? *(i_iter-1) : *(i_iter + 1);
-    for (dimension_type j = 0; j < i; ++j) {
-      using namespace Implementation::Octagonal_Shapes;
-      dimension_type cj = coherent_index(j);
-      if (is_additive_inverse(m_ci[cj], m_i[j])) {
-        // Choose as leader the variable having the smaller index.
-        leaders[i] = leaders[j];
+  {
+    typename OR_Matrix<N>::const_row_iterator i_iter = matrix.row_begin();
+    for (typename OR_Matrix<N>::const_row_iterator matrix_row_end = matrix.row_end();
+         i_iter != matrix_row_end; ++i_iter) {
+      typename OR_Matrix<N>::const_row_reference_type m_i = *i_iter;
+      dimension_type i = i_iter.index();
+      typename OR_Matrix<N>::const_row_reference_type m_ci
+        = ((i % 2) != 0) ? *(i_iter-1) : *(i_iter + 1);
+      for (dimension_type j = 0; j < i; ++j) {
+        using namespace Implementation::Octagonal_Shapes;
+        dimension_type cj = coherent_index(j);
+        if (is_additive_inverse(m_ci[cj], m_i[j])) {
+          // Choose as leader the variable having the smaller index.
+          leaders[i] = leaders[j];
+        }
       }
     }
   }
@@ -4704,10 +4730,13 @@ Octagonal_Shape<T>::strong_reduction_assign() const {
     typename OR_Matrix<N>::element_iterator x_i = x.matrix.element_begin();
     for (dimension_type i = 0; i < (2 * space_dim); ++i) {
       const Bit_Row& non_red_i = non_red[i];
-      for (dimension_type j = 0,
-             j_end = OR_Matrix<N>::row_size(i); j < j_end; ++j, ++x_i) {
-        if (!non_red_i[j]) {
-          assign_r(*x_i, PLUS_INFINITY, ROUND_NOT_NEEDED);
+      {
+        dimension_type j = 0;
+        for (dimension_type j_end = OR_Matrix<N>::row_size(i);
+             j < j_end; ++j, ++x_i) {
+          if (!non_red_i[j]) {
+            assign_r(*x_i, PLUS_INFINITY, ROUND_NOT_NEEDED);
+          }
         }
       }
     }
@@ -5390,10 +5419,12 @@ Octagonal_Shape<T>::upper_bound_assign(const Octagonal_Shape& y) {
 
   // The oct-hull is obtained by computing maxima.
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
-         matrix_element_end = matrix.element_end();
-       i != matrix_element_end; ++i, ++j) {
-    max_assign(*i, *j);
+  {
+    typename OR_Matrix<N>::element_iterator i = matrix.element_begin();
+    for (typename OR_Matrix<N>::element_iterator matrix_element_end = matrix.element_end();
+         i != matrix_element_end; ++i, ++j) {
+      max_assign(*i, *j);
+    }
   }
 
   // The result is still closed.
@@ -5814,13 +5845,16 @@ Octagonal_Shape<T>::add_space_dimensions_and_project(dimension_type m) {
   add_space_dimensions_and_embed(m);
   // We insert 0 where it needs.
   // Attention: now num_rows of matrix is update!
-  for (typename OR_Matrix<N>::row_iterator i = matrix.row_begin() + n,
-         matrix_row_end =  matrix.row_end(); i != matrix_row_end; i += 2) {
-    typename OR_Matrix<N>::row_reference_type x_i = *i;
-    typename OR_Matrix<N>::row_reference_type x_ci = *(i + 1);
-    const dimension_type ind = i.index();
-    assign_r(x_i[ind + 1], 0, ROUND_NOT_NEEDED);
-    assign_r(x_ci[ind], 0, ROUND_NOT_NEEDED);
+  {
+    typename OR_Matrix<N>::row_iterator i = matrix.row_begin() + n;
+    for (typename OR_Matrix<N>::row_iterator matrix_row_end = matrix.row_end();
+         i != matrix_row_end; i += 2) {
+      typename OR_Matrix<N>::row_reference_type x_i = *i;
+      typename OR_Matrix<N>::row_reference_type x_ci = *(i + 1);
+      const dimension_type ind = i.index();
+      assign_r(x_i[ind + 1], 0, ROUND_NOT_NEEDED);
+      assign_r(x_ci[ind], 0, ROUND_NOT_NEEDED);
+    }
   }
 
   if (marked_strongly_closed()) {
@@ -5936,46 +5970,48 @@ Octagonal_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
 
   row_iterator m_begin = x.row_begin();
 
-  for (row_iterator i_iter = matrix.row_begin(), i_end = matrix.row_end();
-       i_iter != i_end; i_iter += 2) {
-    dimension_type new_i;
-    dimension_type i = i_iter.index()/2;
-    // We copy and place in the position into `x' the only cells of
-    // the `matrix' that refer to both mapped variables,
-    // the variable `i' and `j'.
-    if (pfunc.maps(i, new_i)) {
-      row_reference r_i = *i_iter;
-      row_reference r_ii = *(i_iter + 1);
-      dimension_type double_new_i = 2*new_i;
-      row_iterator x_iter = m_begin + double_new_i;
-      row_reference x_i = *x_iter;
-      row_reference x_ii = *(x_iter + 1);
-      for (dimension_type j = 0; j <= i; ++j) {
-        dimension_type new_j;
-        // If also the second variable is mapped, we work.
-        if (pfunc.maps(j, new_j)) {
-          dimension_type dj = 2*j;
-          dimension_type double_new_j = 2*new_j;
-          // Mapped the constraints, exchanging the indexes.
-          // Attention: our matrix is pseudo-triangular.
-          // If new_j > new_i, we must consider, as rows, the rows of
-          // the variable new_j, and not of new_i ones.
-          if (new_i >= new_j) {
-            assign_or_swap(x_i[double_new_j], r_i[dj]);
-            assign_or_swap(x_ii[double_new_j], r_ii[dj]);
-            assign_or_swap(x_ii[double_new_j + 1], r_ii[dj + 1]);
-            assign_or_swap(x_i[double_new_j + 1], r_i[dj + 1]);
-          }
-          else {
-            row_iterator x_j_iter = m_begin + double_new_j;
-            row_reference x_j = *x_j_iter;
-            row_reference x_jj = *(x_j_iter + 1);
-            assign_or_swap(x_jj[double_new_i + 1], r_i[dj]);
-            assign_or_swap(x_jj[double_new_i], r_ii[dj]);
-            assign_or_swap(x_j[double_new_i + 1], r_i[dj + 1]);
-            assign_or_swap(x_j[double_new_i], r_ii[dj + 1]);
-          }
+  {
+    row_iterator i_iter = matrix.row_begin();
+    for (row_iterator i_end = matrix.row_end(); i_iter != i_end; i_iter += 2) {
+      dimension_type new_i;
+      dimension_type i = i_iter.index()/2;
+      // We copy and place in the position into `x' the only cells of
+      // the `matrix' that refer to both mapped variables,
+      // the variable `i' and `j'.
+      if (pfunc.maps(i, new_i)) {
+        row_reference r_i = *i_iter;
+        row_reference r_ii = *(i_iter + 1);
+        dimension_type double_new_i = 2*new_i;
+        row_iterator x_iter = m_begin + double_new_i;
+        row_reference x_i = *x_iter;
+        row_reference x_ii = *(x_iter + 1);
+        for (dimension_type j = 0; j <= i; ++j) {
+          dimension_type new_j;
+          // If also the second variable is mapped, we work.
+          if (pfunc.maps(j, new_j)) {
+            dimension_type dj = 2*j;
+            dimension_type double_new_j = 2*new_j;
+            // Mapped the constraints, exchanging the indexes.
+            // Attention: our matrix is pseudo-triangular.
+            // If new_j > new_i, we must consider, as rows, the rows of
+            // the variable new_j, and not of new_i ones.
+            if (new_i >= new_j) {
+              assign_or_swap(x_i[double_new_j], r_i[dj]);
+              assign_or_swap(x_ii[double_new_j], r_ii[dj]);
+              assign_or_swap(x_ii[double_new_j + 1], r_ii[dj + 1]);
+              assign_or_swap(x_i[double_new_j + 1], r_i[dj + 1]);
+            }
+            else {
+              row_iterator x_j_iter = m_begin + double_new_j;
+              row_reference x_j = *x_j_iter;
+              row_reference x_jj = *(x_j_iter + 1);
+              assign_or_swap(x_jj[double_new_i + 1], r_i[dj]);
+              assign_or_swap(x_jj[double_new_i], r_ii[dj]);
+              assign_or_swap(x_j[double_new_i + 1], r_i[dj + 1]);
+              assign_or_swap(x_j[double_new_i], r_ii[dj + 1]);
+            }
 
+          }
         }
       }
     }
@@ -6016,15 +6052,16 @@ Octagonal_Shape<T>::intersection_assign(const Octagonal_Shape& y) {
   bool changed = false;
 
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
-         matrix_element_end = matrix.element_end();
-       i != matrix_element_end;
-       ++i, ++j) {
-    N& elem = *i;
-    const N& y_elem = *j;
-    if (y_elem < elem) {
-      elem = y_elem;
-      changed = true;
+  {
+    typename OR_Matrix<N>::element_iterator i = matrix.element_begin();
+    for (typename OR_Matrix<N>::element_iterator matrix_element_end = matrix.element_end();
+         i != matrix_element_end; ++i, ++j) {
+      N& elem = *i;
+      const N& y_elem = *j;
+      if (y_elem < elem) {
+        elem = y_elem;
+        changed = true;
+      }
     }
   }
 
@@ -6086,21 +6123,22 @@ Octagonal_Shape<T>::CC76_extrapolation_assign(const Octagonal_Shape& y,
   // to the inhomogeneous term. If no such entry exists, the constraint
   // is removed altogether.
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
-         matrix_element_end = matrix.element_end();
-       i != matrix_element_end;
-       ++i, ++j) {
-    const N& y_elem = *j;
-    N& elem = *i;
-    if (y_elem < elem) {
-      Iterator k = std::lower_bound(first, last, elem);
-      if (k != last) {
-        if (elem < *k) {
-          assign_r(elem, *k, ROUND_UP);
+  {
+    typename OR_Matrix<N>::element_iterator i = matrix.element_begin();
+    for (typename OR_Matrix<N>::element_iterator matrix_element_end = matrix.element_end();
+         i != matrix_element_end; ++i, ++j) {
+      const N& y_elem = *j;
+      N& elem = *i;
+      if (y_elem < elem) {
+        Iterator k = std::lower_bound(first, last, elem);
+        if (k != last) {
+          if (elem < *k) {
+            assign_r(elem, *k, ROUND_UP);
+          }
         }
-      }
-      else {
-        assign_r(elem, PLUS_INFINITY, ROUND_NOT_NEEDED);
+        else {
+          assign_r(elem, PLUS_INFINITY, ROUND_NOT_NEEDED);
+        }
       }
     }
   }
@@ -6265,16 +6303,17 @@ Octagonal_Shape<T>::BHMZ05_widening_assign(const Octagonal_Shape& y,
 
   // Extrapolate unstable bounds.
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
-       matrix_element_end = matrix.element_end();
-       i != matrix_element_end;
-       ++i, ++j) {
-    N& elem = *i;
-      // Note: in the following line the use of `!=' (as opposed to
-      // the use of `<' that would seem -but is not- equivalent) is
-      // intentional.
-    if (*j != elem) {
-      assign_r(elem, PLUS_INFINITY, ROUND_NOT_NEEDED);
+  {
+    typename OR_Matrix<N>::element_iterator i = matrix.element_begin();
+    for (typename OR_Matrix<N>::element_iterator matrix_element_end = matrix.element_end();
+         i != matrix_element_end; ++i, ++j) {
+      N& elem = *i;
+        // Note: in the following line the use of `!=' (as opposed to
+        // the use of `<' that would seem -but is not- equivalent) is
+        // intentional.
+      if (*j != elem) {
+        assign_r(elem, PLUS_INFINITY, ROUND_NOT_NEEDED);
+      }
     }
   }
   reset_strongly_closed();
@@ -6363,15 +6402,16 @@ Octagonal_Shape<T>::CC76_narrowing_assign(const Octagonal_Shape& y) {
   // we take the value of the corresponding constraint of `y'.
   bool is_oct_changed = false;
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
-         matrix_element_end = matrix.element_end();
-       i != matrix_element_end;
-       ++i, ++j) {
-    if (!is_plus_infinity(*i)
-        && !is_plus_infinity(*j)
-        && *i != *j) {
-      *i = *j;
-      is_oct_changed = true;
+  {
+    typename OR_Matrix<N>::element_iterator i = matrix.element_begin();
+    for (typename OR_Matrix<N>::element_iterator matrix_element_end = matrix.element_end();
+         i != matrix_element_end; ++i, ++j) {
+      if (!is_plus_infinity(*i)
+          && !is_plus_infinity(*j)
+          && *i != *j) {
+        *i = *j;
+        is_oct_changed = true;
+      }
     }
   }
 
@@ -6410,90 +6450,93 @@ Octagonal_Shape<T>
   PPL_DIRTY_TEMP(N, up_approx);
   PPL_DIRTY_TEMP_COEFFICIENT(minus_expr_u);
 
-  for (Linear_Expression::const_iterator u = sc_expr.begin(),
-      u_end = sc_expr.lower_bound(Variable(last_id + 1)); u != u_end; ++u) {
-    const dimension_type u_id = u.variable().id();
-    // Skip the case when `u_id == v_id'.
-    if (u_id == v_id) {
-      continue;
-    }
-    const Coefficient& expr_u = *u;
-
-    const dimension_type n_u = u_id*2;
-    // If `expr_u' is positive, we can improve `v - u'.
-    if (expr_u > 0) {
-      if (expr_u >= sc_denom) {
-        // Here q >= 1: deducing `v - u <= ub_v - ub_u'.
-        // We avoid to check if `ub_u' is plus infinity, because
-        // it is used for the computation of `ub_v'.
-        // Let half = m_cu_u / 2.
-        div_2exp_assign_r(half, matrix[n_u + 1][n_u], 1, ROUND_UP);
-        N& m_v_minus_u = (n_v < n_u) ? matrix[n_u][n_v] : m_cv[n_u + 1];
-        sub_assign_r(m_v_minus_u, ub_v, half, ROUND_UP);
+  {
+    Linear_Expression::const_iterator u = sc_expr.begin();
+    for (Linear_Expression::const_iterator u_end = sc_expr.lower_bound(Variable(last_id + 1));
+         u != u_end; ++u) {
+      const dimension_type u_id = u.variable().id();
+      // Skip the case when `u_id == v_id'.
+      if (u_id == v_id) {
+        continue;
       }
-      else {
-        // Here 0 < q < 1.
-        typename OR_Matrix<N>::row_reference_type m_u = matrix[n_u];
-        const N& m_u_cu = m_u[n_u + 1];
-        if (!is_plus_infinity(m_u_cu)) {
-          // Let `ub_u' and `lb_u' be the known upper and lower bound
-          // for `u', respectively. The upper bound for `v - u' is
-          // computed as `ub_v - (q * ub_u + (1-q) * lb_u)',
-          // i.e., `ub_v + (-lb_u) - q * (ub_u + (-lb_u))'.
-          assign_r(minus_lb_u, m_u_cu, ROUND_NOT_NEEDED);
-          div_2exp_assign_r(minus_lb_u, minus_lb_u, 1, ROUND_NOT_NEEDED);
-          assign_r(q, expr_u, ROUND_NOT_NEEDED);
-          div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
-          assign_r(ub_u, matrix[n_u + 1][n_u], ROUND_NOT_NEEDED);
-          div_2exp_assign_r(ub_u, ub_u, 1, ROUND_NOT_NEEDED);
-          // Compute `ub_u - lb_u'.
-          add_assign_r(ub_u, ub_u, minus_lb_u, ROUND_NOT_NEEDED);
-          // Compute `(-lb_u) - q * (ub_u - lb_u)'.
-          sub_mul_assign_r(minus_lb_u, q, ub_u, ROUND_NOT_NEEDED);
-          assign_r(up_approx, minus_lb_u, ROUND_UP);
-          // Deducing `v - u <= ub_v - (q * ub_u + (1-q) * lb_u)'.
-          N& m_v_minus_u = (n_v < n_u) ? m_u[n_v] : m_cv[n_u + 1];
-          add_assign_r(m_v_minus_u, ub_v, up_approx, ROUND_UP);
+      const Coefficient& expr_u = *u;
+
+      const dimension_type n_u = u_id*2;
+      // If `expr_u' is positive, we can improve `v - u'.
+      if (expr_u > 0) {
+        if (expr_u >= sc_denom) {
+          // Here q >= 1: deducing `v - u <= ub_v - ub_u'.
+          // We avoid to check if `ub_u' is plus infinity, because
+          // it is used for the computation of `ub_v'.
+          // Let half = m_cu_u / 2.
+          div_2exp_assign_r(half, matrix[n_u + 1][n_u], 1, ROUND_UP);
+          N& m_v_minus_u = (n_v < n_u) ? matrix[n_u][n_v] : m_cv[n_u + 1];
+          sub_assign_r(m_v_minus_u, ub_v, half, ROUND_UP);
+        }
+        else {
+          // Here 0 < q < 1.
+          typename OR_Matrix<N>::row_reference_type m_u = matrix[n_u];
+          const N& m_u_cu = m_u[n_u + 1];
+          if (!is_plus_infinity(m_u_cu)) {
+            // Let `ub_u' and `lb_u' be the known upper and lower bound
+            // for `u', respectively. The upper bound for `v - u' is
+            // computed as `ub_v - (q * ub_u + (1-q) * lb_u)',
+            // i.e., `ub_v + (-lb_u) - q * (ub_u + (-lb_u))'.
+            assign_r(minus_lb_u, m_u_cu, ROUND_NOT_NEEDED);
+            div_2exp_assign_r(minus_lb_u, minus_lb_u, 1, ROUND_NOT_NEEDED);
+            assign_r(q, expr_u, ROUND_NOT_NEEDED);
+            div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
+            assign_r(ub_u, matrix[n_u + 1][n_u], ROUND_NOT_NEEDED);
+            div_2exp_assign_r(ub_u, ub_u, 1, ROUND_NOT_NEEDED);
+            // Compute `ub_u - lb_u'.
+            add_assign_r(ub_u, ub_u, minus_lb_u, ROUND_NOT_NEEDED);
+            // Compute `(-lb_u) - q * (ub_u - lb_u)'.
+            sub_mul_assign_r(minus_lb_u, q, ub_u, ROUND_NOT_NEEDED);
+            assign_r(up_approx, minus_lb_u, ROUND_UP);
+            // Deducing `v - u <= ub_v - (q * ub_u + (1-q) * lb_u)'.
+            N& m_v_minus_u = (n_v < n_u) ? m_u[n_v] : m_cv[n_u + 1];
+            add_assign_r(m_v_minus_u, ub_v, up_approx, ROUND_UP);
+          }
         }
       }
-    }
-    else {
-      PPL_ASSERT(expr_u < 0);
-      // If `expr_u' is negative, we can improve `v + u'.
-      neg_assign(minus_expr_u, expr_u);
-      if (minus_expr_u >= sc_denom) {
-        // Here q <= -1: Deducing `v + u <= ub_v + lb_u'.
-        // We avoid to check if `lb_u' is plus infinity, because
-        // it is used for the computation of `ub_v'.
-        // Let half = m_u_cu / 2.
-        div_2exp_assign_r(half, matrix[n_u][n_u + 1], 1, ROUND_UP);
-        N& m_v_plus_u = (n_v < n_u) ? matrix[n_u + 1][n_v] : m_cv[n_u];
-        sub_assign_r(m_v_plus_u, ub_v, half, ROUND_UP);
-      }
       else {
-        // Here -1 < q < 0.
-        typename OR_Matrix<N>::row_reference_type m_cu = matrix[n_u + 1];
-        const N& m_cu_u = m_cu[n_u];
-        if (!is_plus_infinity(m_cu_u)) {
-          // Let `ub_u' and `lb_u' be the known upper and lower bound
-          // for `u', respectively. The upper bound for `v + u' is
-          // computed as `ub_v + ((-q) * lb_u + (1 + q) * ub_u)',
-          // i.e., `ub_v + ub_u + (-q) * (lb_u - ub_u)'.
-          assign_r(ub_u, m_cu[n_u], ROUND_NOT_NEEDED);
-          div_2exp_assign_r(ub_u, ub_u, 1, ROUND_NOT_NEEDED);
-          assign_r(minus_q, minus_expr_u, ROUND_NOT_NEEDED);
-          div_assign_r(minus_q, minus_q, mpq_sc_denom, ROUND_NOT_NEEDED);
-          assign_r(lb_u, matrix[n_u][n_u + 1], ROUND_NOT_NEEDED);
-          div_2exp_assign_r(lb_u, lb_u, 1, ROUND_NOT_NEEDED);
-          neg_assign_r(lb_u, lb_u, ROUND_NOT_NEEDED);
-          // Compute `lb_u - ub_u'.
-          sub_assign_r(lb_u, lb_u, ub_u, ROUND_NOT_NEEDED);
-          // Compute `ub_u + (-q) * (lb_u - ub_u)'.
-          add_mul_assign_r(ub_u, minus_q, lb_u, ROUND_NOT_NEEDED);
-          assign_r(up_approx, ub_u, ROUND_UP);
-          // Deducing `v + u <= ub_v + ((-q) * lb_u + (1 + q) * ub_u)'.
-          N& m_v_plus_u = (n_v < n_u) ? m_cu[n_v] : m_cv[n_u];
-          add_assign_r(m_v_plus_u, ub_v, up_approx, ROUND_UP);
+        PPL_ASSERT(expr_u < 0);
+        // If `expr_u' is negative, we can improve `v + u'.
+        neg_assign(minus_expr_u, expr_u);
+        if (minus_expr_u >= sc_denom) {
+          // Here q <= -1: Deducing `v + u <= ub_v + lb_u'.
+          // We avoid to check if `lb_u' is plus infinity, because
+          // it is used for the computation of `ub_v'.
+          // Let half = m_u_cu / 2.
+          div_2exp_assign_r(half, matrix[n_u][n_u + 1], 1, ROUND_UP);
+          N& m_v_plus_u = (n_v < n_u) ? matrix[n_u + 1][n_v] : m_cv[n_u];
+          sub_assign_r(m_v_plus_u, ub_v, half, ROUND_UP);
+        }
+        else {
+          // Here -1 < q < 0.
+          typename OR_Matrix<N>::row_reference_type m_cu = matrix[n_u + 1];
+          const N& m_cu_u = m_cu[n_u];
+          if (!is_plus_infinity(m_cu_u)) {
+            // Let `ub_u' and `lb_u' be the known upper and lower bound
+            // for `u', respectively. The upper bound for `v + u' is
+            // computed as `ub_v + ((-q) * lb_u + (1 + q) * ub_u)',
+            // i.e., `ub_v + ub_u + (-q) * (lb_u - ub_u)'.
+            assign_r(ub_u, m_cu[n_u], ROUND_NOT_NEEDED);
+            div_2exp_assign_r(ub_u, ub_u, 1, ROUND_NOT_NEEDED);
+            assign_r(minus_q, minus_expr_u, ROUND_NOT_NEEDED);
+            div_assign_r(minus_q, minus_q, mpq_sc_denom, ROUND_NOT_NEEDED);
+            assign_r(lb_u, matrix[n_u][n_u + 1], ROUND_NOT_NEEDED);
+            div_2exp_assign_r(lb_u, lb_u, 1, ROUND_NOT_NEEDED);
+            neg_assign_r(lb_u, lb_u, ROUND_NOT_NEEDED);
+            // Compute `lb_u - ub_u'.
+            sub_assign_r(lb_u, lb_u, ub_u, ROUND_NOT_NEEDED);
+            // Compute `ub_u + (-q) * (lb_u - ub_u)'.
+            add_mul_assign_r(ub_u, minus_q, lb_u, ROUND_NOT_NEEDED);
+            assign_r(up_approx, ub_u, ROUND_UP);
+            // Deducing `v + u <= ub_v + ((-q) * lb_u + (1 + q) * ub_u)'.
+            N& m_v_plus_u = (n_v < n_u) ? m_cu[n_v] : m_cv[n_u];
+            add_assign_r(m_v_plus_u, ub_v, up_approx, ROUND_UP);
+          }
         }
       }
     }
@@ -6527,92 +6570,95 @@ Octagonal_Shape<T>
   PPL_DIRTY_TEMP(N, up_approx);
   PPL_DIRTY_TEMP_COEFFICIENT(minus_expr_u);
 
-  for (Linear_Expression::const_iterator u = sc_expr.begin(),
-      u_end = sc_expr.lower_bound(Variable(last_id + 1)); u != u_end; ++u) {
-    const dimension_type u_id = u.variable().id();
-    // Skip the case when `u_id == v_id'.
-    if (u_id == v_id) {
-      continue;
-    }
-    const Coefficient& expr_u = *u;
-
-    const dimension_type n_u = u_id*2;
-    // If `expr_u' is positive, we can improve `-v + u'.
-    if (expr_u > 0) {
-      if (expr_u >= sc_denom) {
-        // Here q >= 1: deducing `-v + u <= lb_u - lb_v',
-        // i.e., `u - v <= (-lb_v) - (-lb_u)'.
-        // We avoid to check if `lb_u' is plus infinity, because
-        // it is used for the computation of `lb_v'.
-        // Let half = m_u_cu / 2.
-        div_2exp_assign_r(half, matrix[n_u][n_u + 1], 1, ROUND_UP);
-        N& m_u_minus_v = (n_v < n_u) ? matrix[n_u + 1][n_v + 1] : m_v[n_u];
-        sub_assign_r(m_u_minus_v, minus_lb_v, half, ROUND_UP);
+  {
+    Linear_Expression::const_iterator u = sc_expr.begin();
+    for (Linear_Expression::const_iterator u_end = sc_expr.lower_bound(Variable(last_id + 1));
+         u != u_end; ++u) {
+      const dimension_type u_id = u.variable().id();
+      // Skip the case when `u_id == v_id'.
+      if (u_id == v_id) {
+        continue;
       }
-      else {
-        // Here 0 < q < 1.
-        typename OR_Matrix<N>::row_reference_type m_cu = matrix[n_u + 1];
-        const N& m_cu_u = m_cu[n_u];
-        if (!is_plus_infinity(m_cu_u)) {
-          // Let `ub_u' and `lb_u' be the known upper and lower bound
-          // for `u', respectively. The upper bound for `u - v' is
-          // computed as `(q * lb_u + (1-q) * ub_u) - lb_v',
-          // i.e., `ub_u - q * (ub_u + (-lb_u)) + minus_lb_v'.
-          assign_r(ub_u, m_cu[n_u], ROUND_NOT_NEEDED);
-          div_2exp_assign_r(ub_u, ub_u, 1, ROUND_NOT_NEEDED);
-          assign_r(q, expr_u, ROUND_NOT_NEEDED);
-          div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
-          assign_r(minus_lb_u, matrix[n_u][n_u + 1], ROUND_NOT_NEEDED);
-          div_2exp_assign_r(minus_lb_u, minus_lb_u, 1, ROUND_NOT_NEEDED);
-          // Compute `ub_u - lb_u'.
-          add_assign_r(minus_lb_u, ub_u, minus_lb_u, ROUND_NOT_NEEDED);
-          // Compute `ub_u - q * (ub_u - lb_u)'.
-          sub_mul_assign_r(ub_u, q, minus_lb_u, ROUND_NOT_NEEDED);
-          assign_r(up_approx, ub_u, ROUND_UP);
-          // Deducing `u - v <= -lb_v - (q * lb_u + (1-q) * ub_u)'.
-          N& m_u_minus_v = (n_v < n_u) ? m_cu[n_v + 1] : m_v[n_u];
-          add_assign_r(m_u_minus_v, minus_lb_v, up_approx, ROUND_UP);
+      const Coefficient& expr_u = *u;
+
+      const dimension_type n_u = u_id*2;
+      // If `expr_u' is positive, we can improve `-v + u'.
+      if (expr_u > 0) {
+        if (expr_u >= sc_denom) {
+          // Here q >= 1: deducing `-v + u <= lb_u - lb_v',
+          // i.e., `u - v <= (-lb_v) - (-lb_u)'.
+          // We avoid to check if `lb_u' is plus infinity, because
+          // it is used for the computation of `lb_v'.
+          // Let half = m_u_cu / 2.
+          div_2exp_assign_r(half, matrix[n_u][n_u + 1], 1, ROUND_UP);
+          N& m_u_minus_v = (n_v < n_u) ? matrix[n_u + 1][n_v + 1] : m_v[n_u];
+          sub_assign_r(m_u_minus_v, minus_lb_v, half, ROUND_UP);
+        }
+        else {
+          // Here 0 < q < 1.
+          typename OR_Matrix<N>::row_reference_type m_cu = matrix[n_u + 1];
+          const N& m_cu_u = m_cu[n_u];
+          if (!is_plus_infinity(m_cu_u)) {
+            // Let `ub_u' and `lb_u' be the known upper and lower bound
+            // for `u', respectively. The upper bound for `u - v' is
+            // computed as `(q * lb_u + (1-q) * ub_u) - lb_v',
+            // i.e., `ub_u - q * (ub_u + (-lb_u)) + minus_lb_v'.
+            assign_r(ub_u, m_cu[n_u], ROUND_NOT_NEEDED);
+            div_2exp_assign_r(ub_u, ub_u, 1, ROUND_NOT_NEEDED);
+            assign_r(q, expr_u, ROUND_NOT_NEEDED);
+            div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
+            assign_r(minus_lb_u, matrix[n_u][n_u + 1], ROUND_NOT_NEEDED);
+            div_2exp_assign_r(minus_lb_u, minus_lb_u, 1, ROUND_NOT_NEEDED);
+            // Compute `ub_u - lb_u'.
+            add_assign_r(minus_lb_u, ub_u, minus_lb_u, ROUND_NOT_NEEDED);
+            // Compute `ub_u - q * (ub_u - lb_u)'.
+            sub_mul_assign_r(ub_u, q, minus_lb_u, ROUND_NOT_NEEDED);
+            assign_r(up_approx, ub_u, ROUND_UP);
+            // Deducing `u - v <= -lb_v - (q * lb_u + (1-q) * ub_u)'.
+            N& m_u_minus_v = (n_v < n_u) ? m_cu[n_v + 1] : m_v[n_u];
+            add_assign_r(m_u_minus_v, minus_lb_v, up_approx, ROUND_UP);
+          }
         }
       }
-    }
-    else {
-      PPL_ASSERT(expr_u < 0);
-      // If `expr_u' is negative, we can improve `-v - u'.
-      neg_assign(minus_expr_u, expr_u);
-      if (minus_expr_u >= sc_denom) {
-        // Here q <= -1: Deducing `-v - u <= -lb_v - ub_u'.
-        // We avoid to check if `ub_u' is plus infinity, because
-        // it is used for the computation of `lb_v'.
-        // Let half = m_cu_u / 2.
-        div_2exp_assign_r(half, matrix[n_u + 1][n_u], 1, ROUND_UP);
-        N& m_minus_v_minus_u = (n_v < n_u)
-          ? matrix[n_u][n_v + 1]
-          : m_v[n_u + 1];
-        sub_assign_r(m_minus_v_minus_u, minus_lb_v, half, ROUND_UP);
-      }
       else {
-        // Here -1 < q < 0.
-        typename OR_Matrix<N>::row_reference_type m_u = matrix[n_u];
-        const N& m_u_cu = m_u[n_u + 1];
-        if (!is_plus_infinity(m_u_cu)) {
-          // Let `ub_u' and `lb_u' be the known upper and lower bound
-          // for `u', respectively. The upper bound for `-v - u' is
-          // computed as `-lb_v - ((-q)*ub_u + (1 + q)*lb_u)',
-          // i.e., `minus_lb_v - lb_u + q*(ub_u - lb_u)'.
-          assign_r(ub_u, matrix[n_u + 1][n_u], ROUND_NOT_NEEDED);
-          div_2exp_assign_r(ub_u, ub_u, 1, ROUND_NOT_NEEDED);
-          assign_r(q, expr_u, ROUND_NOT_NEEDED);
-          div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
-          assign_r(minus_lb_u, m_u[n_u + 1], ROUND_NOT_NEEDED);
-          div_2exp_assign_r(minus_lb_u, minus_lb_u, 1, ROUND_NOT_NEEDED);
-          // Compute `ub_u - lb_u'.
-          add_assign_r(ub_u, ub_u, minus_lb_u, ROUND_NOT_NEEDED);
-          // Compute `-lb_u + q*(ub_u - lb_u)'.
-          add_mul_assign_r(minus_lb_u, q, ub_u, ROUND_NOT_NEEDED);
-          assign_r(up_approx, minus_lb_u, ROUND_UP);
-          // Deducing `-v - u <= -lb_v - ((-q) * ub_u + (1 + q) * lb_u)'.
-          N& m_minus_v_minus_u = (n_v < n_u) ? m_u[n_v + 1] : m_v[n_u + 1];
-          add_assign_r(m_minus_v_minus_u, minus_lb_v, up_approx, ROUND_UP);
+        PPL_ASSERT(expr_u < 0);
+        // If `expr_u' is negative, we can improve `-v - u'.
+        neg_assign(minus_expr_u, expr_u);
+        if (minus_expr_u >= sc_denom) {
+          // Here q <= -1: Deducing `-v - u <= -lb_v - ub_u'.
+          // We avoid to check if `ub_u' is plus infinity, because
+          // it is used for the computation of `lb_v'.
+          // Let half = m_cu_u / 2.
+          div_2exp_assign_r(half, matrix[n_u + 1][n_u], 1, ROUND_UP);
+          N& m_minus_v_minus_u = (n_v < n_u)
+            ? matrix[n_u][n_v + 1]
+            : m_v[n_u + 1];
+          sub_assign_r(m_minus_v_minus_u, minus_lb_v, half, ROUND_UP);
+        }
+        else {
+          // Here -1 < q < 0.
+          typename OR_Matrix<N>::row_reference_type m_u = matrix[n_u];
+          const N& m_u_cu = m_u[n_u + 1];
+          if (!is_plus_infinity(m_u_cu)) {
+            // Let `ub_u' and `lb_u' be the known upper and lower bound
+            // for `u', respectively. The upper bound for `-v - u' is
+            // computed as `-lb_v - ((-q)*ub_u + (1 + q)*lb_u)',
+            // i.e., `minus_lb_v - lb_u + q*(ub_u - lb_u)'.
+            assign_r(ub_u, matrix[n_u + 1][n_u], ROUND_NOT_NEEDED);
+            div_2exp_assign_r(ub_u, ub_u, 1, ROUND_NOT_NEEDED);
+            assign_r(q, expr_u, ROUND_NOT_NEEDED);
+            div_assign_r(q, q, mpq_sc_denom, ROUND_NOT_NEEDED);
+            assign_r(minus_lb_u, m_u[n_u + 1], ROUND_NOT_NEEDED);
+            div_2exp_assign_r(minus_lb_u, minus_lb_u, 1, ROUND_NOT_NEEDED);
+            // Compute `ub_u - lb_u'.
+            add_assign_r(ub_u, ub_u, minus_lb_u, ROUND_NOT_NEEDED);
+            // Compute `-lb_u + q*(ub_u - lb_u)'.
+            add_mul_assign_r(minus_lb_u, q, ub_u, ROUND_NOT_NEEDED);
+            assign_r(up_approx, minus_lb_u, ROUND_UP);
+            // Deducing `-v - u <= -lb_v - ((-q) * ub_u + (1 + q) * lb_u)'.
+            N& m_minus_v_minus_u = (n_v < n_u) ? m_u[n_v + 1] : m_v[n_u + 1];
+            add_assign_r(m_minus_v_minus_u, minus_lb_v, up_approx, ROUND_UP);
+          }
         }
       }
     }
@@ -6912,78 +6958,80 @@ Octagonal_Shape<T>::refine(const Variable var,
         PPL_DIRTY_TEMP(N, minus_coeff_i);
         // Note: indices above `w' can be disregarded, as they all have
         // a zero coefficient in `sc_expr'.
-        for (Row_iterator m_iter = m_begin,
-               m_iter_end = m_begin + ((2 * w_id) + 2);
-             m_iter != m_iter_end; ) {
-          const dimension_type n_i = m_iter.index();
-          const dimension_type id = n_i/2;
-          Row_reference m_i = *m_iter;
-          ++m_iter;
-          Row_reference m_ci = *m_iter;
-          ++m_iter;
-          const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
-          const int sign_i = sgn(sc_i);
-          if (sign_i > 0) {
-            assign_r(coeff_i, sc_i, ROUND_UP);
-            // Approximating `sc_expr'.
-            if (pinf_count <= 1) {
-              const N& double_approx_i = m_ci[n_i];
-              if (!is_plus_infinity(double_approx_i)) {
-                // Let half = double_approx_i / 2.
-                div_2exp_assign_r(half, double_approx_i, 1, ROUND_UP);
-                add_mul_assign_r(sum, coeff_i, half, ROUND_UP);
+        {
+          Row_iterator m_iter = m_begin;
+          for (Row_iterator m_iter_end = m_begin + ((2 * w_id) + 2);
+               m_iter != m_iter_end; ) {
+            const dimension_type n_i = m_iter.index();
+            const dimension_type id = n_i/2;
+            Row_reference m_i = *m_iter;
+            ++m_iter;
+            Row_reference m_ci = *m_iter;
+            ++m_iter;
+            const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
+            const int sign_i = sgn(sc_i);
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, ROUND_UP);
+              // Approximating `sc_expr'.
+              if (pinf_count <= 1) {
+                const N& double_approx_i = m_ci[n_i];
+                if (!is_plus_infinity(double_approx_i)) {
+                  // Let half = double_approx_i / 2.
+                  div_2exp_assign_r(half, double_approx_i, 1, ROUND_UP);
+                  add_mul_assign_r(sum, coeff_i, half, ROUND_UP);
+                }
+                else {
+                  ++pinf_count;
+                  pinf_index = id;
+                }
               }
-              else {
-                ++pinf_count;
-                pinf_index = id;
-              }
-            }
-            // Approximating `-sc_expr'.
-            if (neg_pinf_count <= 1) {
-              const N& double_approx_minus_i = m_i[n_i + 1];
-              if (!is_plus_infinity(double_approx_minus_i)) {
-                // Let half = double_approx_minus_i / 2.
-                div_2exp_assign_r(half, double_approx_minus_i, 1, ROUND_UP);
-                add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
-              }
-              else {
-                ++neg_pinf_count;
-                neg_pinf_index = id;
-              }
-            }
-          }
-          else if (sign_i < 0) {
-            neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
-            assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
-            // Approximating `sc_expr'.
-            if (pinf_count <= 1) {
-              const N& double_approx_minus_i = m_i[n_i + 1];
-              if (!is_plus_infinity(double_approx_minus_i)) {
-                // Let half = double_approx_minus_i / 2.
-                div_2exp_assign_r(half, double_approx_minus_i, 1, ROUND_UP);
-                add_mul_assign_r(sum, minus_coeff_i, half, ROUND_UP);
-              }
-              else {
-                ++pinf_count;
-                pinf_index = id;
+              // Approximating `-sc_expr'.
+              if (neg_pinf_count <= 1) {
+                const N& double_approx_minus_i = m_i[n_i + 1];
+                if (!is_plus_infinity(double_approx_minus_i)) {
+                  // Let half = double_approx_minus_i / 2.
+                  div_2exp_assign_r(half, double_approx_minus_i, 1, ROUND_UP);
+                  add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
+                }
+                else {
+                  ++neg_pinf_count;
+                  neg_pinf_index = id;
+                }
               }
             }
-            // Approximating `-sc_expr'.
-            if (neg_pinf_count <= 1) {
-              const N& double_approx_i = m_ci[n_i];
-              if (!is_plus_infinity(double_approx_i)) {
-                // Let half = double_approx_i / 2.
-                div_2exp_assign_r(half, double_approx_i, 1, ROUND_UP);
-                add_mul_assign_r(neg_sum, minus_coeff_i, half, ROUND_UP);
+            else if (sign_i < 0) {
+              neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+              assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
+              // Approximating `sc_expr'.
+              if (pinf_count <= 1) {
+                const N& double_approx_minus_i = m_i[n_i + 1];
+                if (!is_plus_infinity(double_approx_minus_i)) {
+                  // Let half = double_approx_minus_i / 2.
+                  div_2exp_assign_r(half, double_approx_minus_i, 1, ROUND_UP);
+                  add_mul_assign_r(sum, minus_coeff_i, half, ROUND_UP);
+                }
+                else {
+                  ++pinf_count;
+                  pinf_index = id;
+                }
               }
-              else {
-                ++neg_pinf_count;
-                neg_pinf_index = id;
+              // Approximating `-sc_expr'.
+              if (neg_pinf_count <= 1) {
+                const N& double_approx_i = m_ci[n_i];
+                if (!is_plus_infinity(double_approx_i)) {
+                  // Let half = double_approx_i / 2.
+                  div_2exp_assign_r(half, double_approx_i, 1, ROUND_UP);
+                  add_mul_assign_r(neg_sum, minus_coeff_i, half, ROUND_UP);
+                }
+                else {
+                  ++neg_pinf_count;
+                  neg_pinf_index = id;
+                }
               }
             }
-          }
-          else {
-            // A zero coefficient contributes nothing to either approximation.
+            else {
+              // A zero coefficient contributes nothing to either approximation.
+            }
           }
         }
         // Return immediately if no approximation could be computed.
@@ -7130,59 +7178,61 @@ Octagonal_Shape<T>::refine(const Variable var,
         PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
         // Note: indices above `w_id' can be disregarded, as they all have
         // a zero coefficient in `expr'.
-        for (row_iterator m_iter = m_begin,
-               m_iter_end = m_begin + ((2 * w_id) + 2);
-             m_iter != m_iter_end; ) {
-          const dimension_type n_i = m_iter.index();
-          const dimension_type id = n_i/2;
-          row_reference m_i = *m_iter;
-          ++m_iter;
-          row_reference m_ci = *m_iter;
-          ++m_iter;
-          const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
-          const int sign_i = sgn(sc_i);
-          if (sign_i == 0) {
-            continue;
-          }
-          // Choose carefully: we are approximating `sc_expr'.
-          const N& double_approx_i = (sign_i > 0) ? m_ci[n_i] : m_i[n_i + 1];
-          if (is_plus_infinity(double_approx_i)) {
-            if (++pinf_count > 1) {
-              break;
-            }
-            pinf_index = id;
-            continue;
-          }
-          if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
-                        || std::numeric_limits<coefficient_type_base>::is_bounded) {
-            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
-            // Keep the exact zero product before a coefficient can overflow.
-            if (approx_i == 0) {
+        {
+          row_iterator m_iter = m_begin;
+          for (row_iterator m_iter_end = m_begin + ((2 * w_id) + 2);
+               m_iter != m_iter_end; ) {
+            const dimension_type n_i = m_iter.index();
+            const dimension_type id = n_i/2;
+            row_reference m_i = *m_iter;
+            ++m_iter;
+            row_reference m_ci = *m_iter;
+            ++m_iter;
+            const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
+            const int sign_i = sgn(sc_i);
+            if (sign_i == 0) {
               continue;
             }
-            // A negative selected endpoint reverses coefficient rounding.
-            const Rounding_Dir coefficient_rounding
-              = (std::numeric_limits<coefficient_type_base>::is_signed
-                && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
-            if (sign_i > 0) {
-              assign_r(coeff_i, sc_i, coefficient_rounding);
+            // Choose carefully: we are approximating `sc_expr'.
+            const N& double_approx_i = (sign_i > 0) ? m_ci[n_i] : m_i[n_i + 1];
+            if (is_plus_infinity(double_approx_i)) {
+              if (++pinf_count > 1) {
+                break;
+              }
+              pinf_index = id;
+              continue;
+            }
+            if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                          || std::numeric_limits<coefficient_type_base>::is_bounded) {
+              div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
+              // Keep the exact zero product before a coefficient can overflow.
+              if (approx_i == 0) {
+                continue;
+              }
+              // A negative selected endpoint reverses coefficient rounding.
+              const Rounding_Dir coefficient_rounding
+                = (std::numeric_limits<coefficient_type_base>::is_signed
+                  && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
+              if (sign_i > 0) {
+                assign_r(coeff_i, sc_i, coefficient_rounding);
+              }
+              else {
+                neg_assign(minus_sc_i, sc_i);
+                assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+              }
             }
             else {
-              neg_assign(minus_sc_i, sc_i);
-              assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+              if (sign_i > 0) {
+                assign_r(coeff_i, sc_i, ROUND_UP);
+              }
+              else {
+                neg_assign(minus_sc_i, sc_i);
+                assign_r(coeff_i, minus_sc_i, ROUND_UP);
+              }
+              div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
             }
+            add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
           }
-          else {
-            if (sign_i > 0) {
-              assign_r(coeff_i, sc_i, ROUND_UP);
-            }
-            else {
-              neg_assign(minus_sc_i, sc_i);
-              assign_r(coeff_i, minus_sc_i, ROUND_UP);
-            }
-            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
-          }
-          add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
         }
         // Divide by the (sign corrected) denominator (if needed).
         if (sc_denom != 1) {
@@ -7261,59 +7311,61 @@ Octagonal_Shape<T>::refine(const Variable var,
         PPL_DIRTY_TEMP(N, coeff_i);
         PPL_DIRTY_TEMP(N, approx_i);
         PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
-        for (row_iterator m_iter = m_begin,
-               m_iter_end = m_begin + ((2 * w_id) + 2);
-             m_iter != m_iter_end; ) {
-          const dimension_type n_i = m_iter.index();
-          const dimension_type id = n_i/2;
-          row_reference m_i = *m_iter;
-          ++m_iter;
-          row_reference m_ci = *m_iter;
-          ++m_iter;
-          const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
-          const int sign_i = sgn(sc_i);
-          if (sign_i == 0) {
-            continue;
-          }
-          // Choose carefully: we are approximating `-sc_expr'.
-          const N& double_approx_i = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
-          if (is_plus_infinity(double_approx_i)) {
-            if (++pinf_count > 1) {
-              break;
-            }
-            pinf_index = id;
-            continue;
-          }
-          if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
-                        || std::numeric_limits<coefficient_type_base>::is_bounded) {
-            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
-            // Keep the exact zero product before a coefficient can overflow.
-            if (approx_i == 0) {
+        {
+          row_iterator m_iter = m_begin;
+          for (row_iterator m_iter_end = m_begin + ((2 * w_id) + 2);
+               m_iter != m_iter_end; ) {
+            const dimension_type n_i = m_iter.index();
+            const dimension_type id = n_i/2;
+            row_reference m_i = *m_iter;
+            ++m_iter;
+            row_reference m_ci = *m_iter;
+            ++m_iter;
+            const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
+            const int sign_i = sgn(sc_i);
+            if (sign_i == 0) {
               continue;
             }
-            // A negative selected endpoint reverses coefficient rounding.
-            const Rounding_Dir coefficient_rounding
-              = (std::numeric_limits<coefficient_type_base>::is_signed
-                && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
-            if (sign_i > 0) {
-              assign_r(coeff_i, sc_i, coefficient_rounding);
+            // Choose carefully: we are approximating `-sc_expr'.
+            const N& double_approx_i = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
+            if (is_plus_infinity(double_approx_i)) {
+              if (++pinf_count > 1) {
+                break;
+              }
+              pinf_index = id;
+              continue;
+            }
+            if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                          || std::numeric_limits<coefficient_type_base>::is_bounded) {
+              div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
+              // Keep the exact zero product before a coefficient can overflow.
+              if (approx_i == 0) {
+                continue;
+              }
+              // A negative selected endpoint reverses coefficient rounding.
+              const Rounding_Dir coefficient_rounding
+                = (std::numeric_limits<coefficient_type_base>::is_signed
+                  && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
+              if (sign_i > 0) {
+                assign_r(coeff_i, sc_i, coefficient_rounding);
+              }
+              else {
+                neg_assign(minus_sc_i, sc_i);
+                assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+              }
             }
             else {
-              neg_assign(minus_sc_i, sc_i);
-              assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+              if (sign_i > 0) {
+                assign_r(coeff_i, sc_i, ROUND_UP);
+              }
+              else {
+                neg_assign(minus_sc_i, sc_i);
+                assign_r(coeff_i, minus_sc_i, ROUND_UP);
+              }
+              div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
             }
+            add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
           }
-          else {
-            if (sign_i > 0) {
-              assign_r(coeff_i, sc_i, ROUND_UP);
-            }
-            else {
-              neg_assign(minus_sc_i, sc_i);
-              assign_r(coeff_i, minus_sc_i, ROUND_UP);
-            }
-            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
-          }
-          add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
         }
 
         // Divide by the (sign corrected) denominator (if needed).
@@ -7622,133 +7674,136 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   // Note: indices above `w' can be disregarded, as they all have
   // a zero coefficient in `sc_expr'.
   const row_iterator m_begin = matrix.row_begin();
-  for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + ((2 * w_id) + 2);
-       m_iter != m_iter_end; ) {
-    const dimension_type n_i = m_iter.index();
-    const dimension_type id = n_i/2;
-    Row_reference m_i = *m_iter;
-    ++m_iter;
-    Row_reference m_ci = *m_iter;
-    ++m_iter;
-    const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
-    const int sign_i = sgn(sc_i);
-    if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
-                  || std::numeric_limits<coefficient_type_base>::is_bounded) {
-      if (sign_i == 0) {
-        continue;
-      }
-      // Convert only for a nonzero selected endpoint, rounding the
-      // magnitude in the direction that gives an upper product bound.
-      // Reuse the conversion when both products need the same direction.
-      Rounding_Dir coeff_dir = ROUND_NOT_NEEDED;
-      bool coeff_exact = false;
-      if (pos_pinf_count <= 1) {
-        const N& double_up = (sign_i > 0) ? m_ci[n_i] : m_i[n_i + 1];
-        if (!is_plus_infinity(double_up)) {
-          div_2exp_assign_r(half, double_up, 1, ROUND_UP);
-          if (half != 0) {
-            if (sign_i < 0) {
-              neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
-            }
-            coeff_dir
-              = (std::numeric_limits<coefficient_type_base>::is_signed
-                && half < 0) ? ROUND_DOWN : ROUND_UP;
-            const Result r
-              = assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, coeff_dir);
-            coeff_exact = result_relation(r) == VR_EQ;
-            add_mul_assign_r(pos_sum, coeff_i, half, ROUND_UP);
-          }
+  {
+    Row_iterator m_iter = m_begin;
+    for (Row_iterator m_iter_end = m_begin + ((2 * w_id) + 2);
+         m_iter != m_iter_end; ) {
+      const dimension_type n_i = m_iter.index();
+      const dimension_type id = n_i/2;
+      Row_reference m_i = *m_iter;
+      ++m_iter;
+      Row_reference m_ci = *m_iter;
+      ++m_iter;
+      const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
+      const int sign_i = sgn(sc_i);
+      if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                    || std::numeric_limits<coefficient_type_base>::is_bounded) {
+        if (sign_i == 0) {
+          continue;
         }
-        else {
-          ++pos_pinf_count;
-          pos_pinf_index = id;
-        }
-      }
-      if (neg_pinf_count <= 1) {
-        const N& double_up = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
-        if (!is_plus_infinity(double_up)) {
-          div_2exp_assign_r(half, double_up, 1, ROUND_UP);
-          if (half != 0) {
-            const Rounding_Dir dir
-              = (std::numeric_limits<coefficient_type_base>::is_signed
-                && half < 0) ? ROUND_DOWN : ROUND_UP;
-            if ((coeff_dir != dir) && !coeff_exact) {
-              if ((coeff_dir == ROUND_NOT_NEEDED) && (sign_i < 0)) {
+        // Convert only for a nonzero selected endpoint, rounding the
+        // magnitude in the direction that gives an upper product bound.
+        // Reuse the conversion when both products need the same direction.
+        Rounding_Dir coeff_dir = ROUND_NOT_NEEDED;
+        bool coeff_exact = false;
+        if (pos_pinf_count <= 1) {
+          const N& double_up = (sign_i > 0) ? m_ci[n_i] : m_i[n_i + 1];
+          if (!is_plus_infinity(double_up)) {
+            div_2exp_assign_r(half, double_up, 1, ROUND_UP);
+            if (half != 0) {
+              if (sign_i < 0) {
                 neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
               }
-              assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, dir);
+              coeff_dir
+                = (std::numeric_limits<coefficient_type_base>::is_signed
+                  && half < 0) ? ROUND_DOWN : ROUND_UP;
+              const Result r
+                = assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, coeff_dir);
+              coeff_exact = result_relation(r) == VR_EQ;
+              add_mul_assign_r(pos_sum, coeff_i, half, ROUND_UP);
             }
-            add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
+          }
+          else {
+            ++pos_pinf_count;
+            pos_pinf_index = id;
           }
         }
-        else {
-          ++neg_pinf_count;
-          neg_pinf_index = id;
+        if (neg_pinf_count <= 1) {
+          const N& double_up = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
+          if (!is_plus_infinity(double_up)) {
+            div_2exp_assign_r(half, double_up, 1, ROUND_UP);
+            if (half != 0) {
+              const Rounding_Dir dir
+                = (std::numeric_limits<coefficient_type_base>::is_signed
+                  && half < 0) ? ROUND_DOWN : ROUND_UP;
+              if ((coeff_dir != dir) && !coeff_exact) {
+                if ((coeff_dir == ROUND_NOT_NEEDED) && (sign_i < 0)) {
+                  neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+                }
+                assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, dir);
+              }
+              add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
+            }
+          }
+          else {
+            ++neg_pinf_count;
+            neg_pinf_index = id;
+          }
+        }
+        continue;
+      }
+      if (sign_i > 0) {
+        assign_r(coeff_i, sc_i, ROUND_UP);
+        // Approximating `sc_expr'.
+        if (pos_pinf_count <= 1) {
+          const N& double_up_approx_i = m_ci[n_i];
+          if (!is_plus_infinity(double_up_approx_i)) {
+            // Let half = double_up_approx_i / 2.
+            div_2exp_assign_r(half, double_up_approx_i, 1, ROUND_UP);
+            add_mul_assign_r(pos_sum, coeff_i, half, ROUND_UP);
+          }
+          else {
+            ++pos_pinf_count;
+            pos_pinf_index = id;
+          }
+        }
+        // Approximating `-sc_expr'.
+        if (neg_pinf_count <= 1) {
+          const N& double_up_approx_minus_i = m_i[n_i + 1];
+          if (!is_plus_infinity(double_up_approx_minus_i)) {
+            // Let half = double_up_approx_minus_i / 2.
+            div_2exp_assign_r(half, double_up_approx_minus_i, 1, ROUND_UP);
+            add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
+          }
+          else {
+            ++neg_pinf_count;
+            neg_pinf_index = id;
+          }
         }
       }
-      continue;
-    }
-    if (sign_i > 0) {
-      assign_r(coeff_i, sc_i, ROUND_UP);
-      // Approximating `sc_expr'.
-      if (pos_pinf_count <= 1) {
-        const N& double_up_approx_i = m_ci[n_i];
-        if (!is_plus_infinity(double_up_approx_i)) {
-          // Let half = double_up_approx_i / 2.
-          div_2exp_assign_r(half, double_up_approx_i, 1, ROUND_UP);
-          add_mul_assign_r(pos_sum, coeff_i, half, ROUND_UP);
+      else if (sign_i < 0) {
+        neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+        assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
+        // Approximating `sc_expr'.
+        if (pos_pinf_count <= 1) {
+          const N& double_up_approx_minus_i = m_i[n_i + 1];
+          if (!is_plus_infinity(double_up_approx_minus_i)) {
+            // Let half = double_up_approx_minus_i / 2.
+            div_2exp_assign_r(half, double_up_approx_minus_i, 1, ROUND_UP);
+            add_mul_assign_r(pos_sum, minus_coeff_i, half, ROUND_UP);
+          }
+          else {
+            ++pos_pinf_count;
+            pos_pinf_index = id;
+          }
         }
-        else {
-          ++pos_pinf_count;
-          pos_pinf_index = id;
-        }
-      }
-      // Approximating `-sc_expr'.
-      if (neg_pinf_count <= 1) {
-        const N& double_up_approx_minus_i = m_i[n_i + 1];
-        if (!is_plus_infinity(double_up_approx_minus_i)) {
-          // Let half = double_up_approx_minus_i / 2.
-          div_2exp_assign_r(half, double_up_approx_minus_i, 1, ROUND_UP);
-          add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
-        }
-        else {
-          ++neg_pinf_count;
-          neg_pinf_index = id;
-        }
-      }
-    }
-    else if (sign_i < 0) {
-      neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
-      assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
-      // Approximating `sc_expr'.
-      if (pos_pinf_count <= 1) {
-        const N& double_up_approx_minus_i = m_i[n_i + 1];
-        if (!is_plus_infinity(double_up_approx_minus_i)) {
-          // Let half = double_up_approx_minus_i / 2.
-          div_2exp_assign_r(half, double_up_approx_minus_i, 1, ROUND_UP);
-          add_mul_assign_r(pos_sum, minus_coeff_i, half, ROUND_UP);
-        }
-        else {
-          ++pos_pinf_count;
-          pos_pinf_index = id;
+        // Approximating `-sc_expr'.
+        if (neg_pinf_count <= 1) {
+          const N& double_up_approx_i = m_ci[n_i];
+          if (!is_plus_infinity(double_up_approx_i)) {
+            // Let half = double_up_approx_i / 2.
+            div_2exp_assign_r(half, double_up_approx_i, 1, ROUND_UP);
+            add_mul_assign_r(neg_sum, minus_coeff_i, half, ROUND_UP);
+          }
+          else {
+            ++neg_pinf_count;
+            neg_pinf_index = id;
+          }
         }
       }
-      // Approximating `-sc_expr'.
-      if (neg_pinf_count <= 1) {
-        const N& double_up_approx_i = m_ci[n_i];
-        if (!is_plus_infinity(double_up_approx_i)) {
-          // Let half = double_up_approx_i / 2.
-          div_2exp_assign_r(half, double_up_approx_i, 1, ROUND_UP);
-          add_mul_assign_r(neg_sum, minus_coeff_i, half, ROUND_UP);
-        }
-        else {
-          ++neg_pinf_count;
-          neg_pinf_index = id;
-        }
+      else {
+        // A zero coefficient contributes nothing to either approximation.
       }
-    }
-    else {
-      // A zero coefficient contributes nothing to either approximation.
     }
   }
 
@@ -8123,18 +8178,20 @@ Octagonal_Shape<T>::affine_form_image(const Variable var,
   row_iterator m_end = matrix.row_end();
 
   // Update binary constraints on var FIRST.
-  for (dimension_type curr_var = var_id,
-         n_curr_var = n_var - 2; curr_var-- > 0; ) {
-    Variable current(curr_var);
-    linear_form_upper_bound(lf + current, upper_bound);
-    assign_r(var_cv_ite[n_curr_var], upper_bound, ROUND_NOT_NEEDED);
-    linear_form_upper_bound(lf - current, upper_bound);
-    assign_r(var_cv_ite[n_curr_var + 1], upper_bound, ROUND_NOT_NEEDED);
-    linear_form_upper_bound(minus_lf + current, upper_bound);
-    assign_r(var_ite[n_curr_var], upper_bound, ROUND_NOT_NEEDED);
-    linear_form_upper_bound(minus_lf - current, upper_bound);
-    assign_r(var_ite[n_curr_var + 1], upper_bound, ROUND_NOT_NEEDED);
-    n_curr_var -= 2;
+  {
+    dimension_type curr_var = var_id;
+    for (dimension_type n_curr_var = n_var - 2; curr_var-- > 0; ) {
+      Variable current(curr_var);
+      linear_form_upper_bound(lf + current, upper_bound);
+      assign_r(var_cv_ite[n_curr_var], upper_bound, ROUND_NOT_NEEDED);
+      linear_form_upper_bound(lf - current, upper_bound);
+      assign_r(var_cv_ite[n_curr_var + 1], upper_bound, ROUND_NOT_NEEDED);
+      linear_form_upper_bound(minus_lf + current, upper_bound);
+      assign_r(var_ite[n_curr_var], upper_bound, ROUND_NOT_NEEDED);
+      linear_form_upper_bound(minus_lf - current, upper_bound);
+      assign_r(var_ite[n_curr_var + 1], upper_bound, ROUND_NOT_NEEDED);
+      n_curr_var -= 2;
+    }
   }
   for (dimension_type curr_var = var_id + 1; m_iter != m_end; ++m_iter) {
     row_reference m_v_ite = *m_iter;
@@ -8194,70 +8251,72 @@ linear_form_upper_bound(const Linear_Form< Interval<T, Interval_Info> >& lf,
 
   assign_r(result, lf.inhomogeneous_term().upper(), ROUND_NOT_NEEDED);
 
-  for (dimension_type curr_var = 0, n_var = 0; curr_var < lf_space_dimension;
-       ++curr_var) {
-    const FP_Interval_Type& curr_coefficient =
-                            lf.coefficient(Variable(curr_var));
-    assign_r(curr_lb, curr_coefficient.lower(), ROUND_NOT_NEEDED);
-    assign_r(curr_ub, curr_coefficient.upper(), ROUND_NOT_NEEDED);
-    if ((curr_lb != 0) || (curr_ub != 0)) {
-      assign_r(curr_var_ub, matrix[n_var + 1][n_var], ROUND_NOT_NEEDED);
-      div_2exp_assign_r(curr_var_ub, curr_var_ub, 1, ROUND_UP);
-      neg_assign_r(curr_minus_var_ub, matrix[n_var][n_var + 1],
-                   ROUND_NOT_NEEDED);
-      div_2exp_assign_r(curr_minus_var_ub, curr_minus_var_ub, 1, ROUND_DOWN);
-      // Optimize the most common case: curr = +/-[1, 1].
-      if (curr_lb == 1 && curr_ub == 1) {
-        add_assign_r(result, result, std::max(curr_var_ub, curr_minus_var_ub),
-                     ROUND_UP);
-      }
-      else if (curr_lb == -1 && curr_ub == -1) {
-        neg_assign_r(negator, std::min(curr_var_ub, curr_minus_var_ub),
+  {
+    dimension_type curr_var = 0;
+    for (dimension_type n_var = 0; curr_var < lf_space_dimension; ++curr_var) {
+      const FP_Interval_Type& curr_coefficient =
+                              lf.coefficient(Variable(curr_var));
+      assign_r(curr_lb, curr_coefficient.lower(), ROUND_NOT_NEEDED);
+      assign_r(curr_ub, curr_coefficient.upper(), ROUND_NOT_NEEDED);
+      if ((curr_lb != 0) || (curr_ub != 0)) {
+        assign_r(curr_var_ub, matrix[n_var + 1][n_var], ROUND_NOT_NEEDED);
+        div_2exp_assign_r(curr_var_ub, curr_var_ub, 1, ROUND_UP);
+        neg_assign_r(curr_minus_var_ub, matrix[n_var][n_var + 1],
                      ROUND_NOT_NEEDED);
-        add_assign_r(result, result, negator, ROUND_UP);
-      }
-      else {
-        // A zero endpoint contributes zero, including when the other
-        // factor is an unbounded endpoint of a derived interval form.
-        const bool var_ub_nonzero = (curr_var_ub != 0);
-        const bool var_lb_nonzero = (curr_minus_var_ub != 0);
-        const bool coeff_ub_nonzero = (curr_ub != 0);
-        const bool coeff_lb_nonzero = (curr_lb != 0);
-        assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
-        assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        if (var_ub_nonzero && coeff_ub_nonzero) {
-          add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
-                           ROUND_UP);
+        div_2exp_assign_r(curr_minus_var_ub, curr_minus_var_ub, 1, ROUND_DOWN);
+        // Optimize the most common case: curr = +/-[1, 1].
+        if (curr_lb == 1 && curr_ub == 1) {
+          add_assign_r(result, result, std::max(curr_var_ub, curr_minus_var_ub),
+                       ROUND_UP);
         }
-        if (var_ub_nonzero && coeff_lb_nonzero) {
-          add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
-                           ROUND_UP);
+        else if (curr_lb == -1 && curr_ub == -1) {
+          neg_assign_r(negator, std::min(curr_var_ub, curr_minus_var_ub),
+                       ROUND_NOT_NEEDED);
+          add_assign_r(result, result, negator, ROUND_UP);
         }
-        assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                 second_comparison_term),
-                 ROUND_NOT_NEEDED);
-        assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        if (var_lb_nonzero && coeff_ub_nonzero) {
-          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
-                           ROUND_UP);
-        }
-        assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                 second_comparison_term),
-                 ROUND_NOT_NEEDED);
-        assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
-        if (var_lb_nonzero && coeff_lb_nonzero) {
-          add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
-                           ROUND_UP);
-        }
-        assign_r(first_comparison_term, std::max(first_comparison_term,
-                                                 second_comparison_term),
-                 ROUND_NOT_NEEDED);
+        else {
+          // A zero endpoint contributes zero, including when the other
+          // factor is an unbounded endpoint of a derived interval form.
+          const bool var_ub_nonzero = (curr_var_ub != 0);
+          const bool var_lb_nonzero = (curr_minus_var_ub != 0);
+          const bool coeff_ub_nonzero = (curr_ub != 0);
+          const bool coeff_lb_nonzero = (curr_lb != 0);
+          assign_r(first_comparison_term, 0, ROUND_NOT_NEEDED);
+          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+          if (var_ub_nonzero && coeff_ub_nonzero) {
+            add_mul_assign_r(first_comparison_term, curr_var_ub, curr_ub,
+                             ROUND_UP);
+          }
+          if (var_ub_nonzero && coeff_lb_nonzero) {
+            add_mul_assign_r(second_comparison_term, curr_var_ub, curr_lb,
+                             ROUND_UP);
+          }
+          assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                   second_comparison_term),
+                   ROUND_NOT_NEEDED);
+          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+          if (var_lb_nonzero && coeff_ub_nonzero) {
+            add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_ub,
+                             ROUND_UP);
+          }
+          assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                   second_comparison_term),
+                   ROUND_NOT_NEEDED);
+          assign_r(second_comparison_term, 0, ROUND_NOT_NEEDED);
+          if (var_lb_nonzero && coeff_lb_nonzero) {
+            add_mul_assign_r(second_comparison_term, curr_minus_var_ub, curr_lb,
+                             ROUND_UP);
+          }
+          assign_r(first_comparison_term, std::max(first_comparison_term,
+                                                   second_comparison_term),
+                   ROUND_NOT_NEEDED);
 
-        add_assign_r(result, result, first_comparison_term, ROUND_UP);
+          add_assign_r(result, result, first_comparison_term, ROUND_UP);
+        }
       }
+
+      n_var += 2;
     }
-
-    n_var += 2;
   }
 }
 
@@ -8721,58 +8780,61 @@ Octagonal_Shape<T>
       PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
       // Note: indices above `w' can be disregarded, as they all have
       // a zero coefficient in `sc_expr'.
-      for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + ((2 * w_id) + 2);
-           m_iter != m_iter_end; ) {
-        const dimension_type n_i = m_iter.index();
-        const dimension_type id = n_i/2;
-        Row_reference m_i = *m_iter;
-        ++m_iter;
-        Row_reference m_ci = *m_iter;
-        ++m_iter;
-        const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
-        const int sign_i = sgn(sc_i);
-        if (sign_i == 0) {
-          continue;
-        }
-        // Choose carefully: we are approximating `sc_expr'.
-        const N& double_approx_i = (sign_i > 0) ? m_ci[n_i] : m_i[n_i + 1];
-        if (is_plus_infinity(double_approx_i)) {
-          if (++pinf_count > 1) {
-            break;
-          }
-          pinf_index = id;
-          continue;
-        }
-        if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
-                      || std::numeric_limits<coefficient_type_base>::is_bounded) {
-          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
-          // Keep the exact zero product before a coefficient can overflow.
-          if (approx_i == 0) {
+      {
+        Row_iterator m_iter = m_begin;
+        for (Row_iterator m_iter_end = m_begin + ((2 * w_id) + 2);
+             m_iter != m_iter_end; ) {
+          const dimension_type n_i = m_iter.index();
+          const dimension_type id = n_i/2;
+          Row_reference m_i = *m_iter;
+          ++m_iter;
+          Row_reference m_ci = *m_iter;
+          ++m_iter;
+          const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
+          const int sign_i = sgn(sc_i);
+          if (sign_i == 0) {
             continue;
           }
-          // A negative selected endpoint reverses coefficient rounding.
-          const Rounding_Dir coefficient_rounding
-            = (std::numeric_limits<coefficient_type_base>::is_signed
-              && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
-          if (sign_i > 0) {
-            assign_r(coeff_i, sc_i, coefficient_rounding);
+          // Choose carefully: we are approximating `sc_expr'.
+          const N& double_approx_i = (sign_i > 0) ? m_ci[n_i] : m_i[n_i + 1];
+          if (is_plus_infinity(double_approx_i)) {
+            if (++pinf_count > 1) {
+              break;
+            }
+            pinf_index = id;
+            continue;
+          }
+          if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                        || std::numeric_limits<coefficient_type_base>::is_bounded) {
+            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
+            // Keep the exact zero product before a coefficient can overflow.
+            if (approx_i == 0) {
+              continue;
+            }
+            // A negative selected endpoint reverses coefficient rounding.
+            const Rounding_Dir coefficient_rounding
+              = (std::numeric_limits<coefficient_type_base>::is_signed
+                && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, coefficient_rounding);
+            }
+            else {
+              neg_assign(minus_sc_i, sc_i);
+              assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+            }
           }
           else {
-            neg_assign(minus_sc_i, sc_i);
-            assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, ROUND_UP);
+            }
+            else {
+              neg_assign(minus_sc_i, sc_i);
+              assign_r(coeff_i, minus_sc_i, ROUND_UP);
+            }
+            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
           }
+          add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
         }
-        else {
-          if (sign_i > 0) {
-            assign_r(coeff_i, sc_i, ROUND_UP);
-          }
-          else {
-            neg_assign(minus_sc_i, sc_i);
-            assign_r(coeff_i, minus_sc_i, ROUND_UP);
-          }
-          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
-        }
-        add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
       }
       // Remove all constraints on `v'.
       forget_all_octagonal_constraints(var_id);
@@ -8860,58 +8922,61 @@ Octagonal_Shape<T>
       PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
       PPL_DIRTY_TEMP(N, approx_i);
       // Approximate the homogeneous part of `-sc_expr'.
-      for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + ((2 * w_id) + 2);
-           m_iter != m_iter_end; ) {
-        const dimension_type n_i = m_iter.index();
-        const dimension_type id = n_i/2;
-        Row_reference m_i = *m_iter;
-        ++m_iter;
-        Row_reference m_ci = *m_iter;
-        ++m_iter;
-        const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
-        const int sign_i = sgn(sc_i);
-        if (sign_i == 0) {
-          continue;
-        }
-        // Choose carefully: we are approximating `-sc_expr'.
-        const N& double_approx_i = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
-        if (is_plus_infinity(double_approx_i)) {
-          if (++pinf_count > 1) {
-            break;
-          }
-          pinf_index = id;
-          continue;
-        }
-        if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
-                      || std::numeric_limits<coefficient_type_base>::is_bounded) {
-          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
-          // Keep the exact zero product before a coefficient can overflow.
-          if (approx_i == 0) {
+      {
+        Row_iterator m_iter = m_begin;
+        for (Row_iterator m_iter_end = m_begin + ((2 * w_id) + 2);
+             m_iter != m_iter_end; ) {
+          const dimension_type n_i = m_iter.index();
+          const dimension_type id = n_i/2;
+          Row_reference m_i = *m_iter;
+          ++m_iter;
+          Row_reference m_ci = *m_iter;
+          ++m_iter;
+          const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
+          const int sign_i = sgn(sc_i);
+          if (sign_i == 0) {
             continue;
           }
-          // A negative selected endpoint reverses coefficient rounding.
-          const Rounding_Dir coefficient_rounding
-            = (std::numeric_limits<coefficient_type_base>::is_signed
-              && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
-          if (sign_i > 0) {
-            assign_r(coeff_i, sc_i, coefficient_rounding);
+          // Choose carefully: we are approximating `-sc_expr'.
+          const N& double_approx_i = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
+          if (is_plus_infinity(double_approx_i)) {
+            if (++pinf_count > 1) {
+              break;
+            }
+            pinf_index = id;
+            continue;
+          }
+          if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                        || std::numeric_limits<coefficient_type_base>::is_bounded) {
+            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
+            // Keep the exact zero product before a coefficient can overflow.
+            if (approx_i == 0) {
+              continue;
+            }
+            // A negative selected endpoint reverses coefficient rounding.
+            const Rounding_Dir coefficient_rounding
+              = (std::numeric_limits<coefficient_type_base>::is_signed
+                && approx_i < 0) ? ROUND_DOWN : ROUND_UP;
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, coefficient_rounding);
+            }
+            else {
+              neg_assign(minus_sc_i, sc_i);
+              assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+            }
           }
           else {
-            neg_assign(minus_sc_i, sc_i);
-            assign_r(coeff_i, minus_sc_i, coefficient_rounding);
+            if (sign_i > 0) {
+              assign_r(coeff_i, sc_i, ROUND_UP);
+            }
+            else {
+              neg_assign(minus_sc_i, sc_i);
+              assign_r(coeff_i, minus_sc_i, ROUND_UP);
+            }
+            div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
           }
+          add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
         }
-        else {
-          if (sign_i > 0) {
-            assign_r(coeff_i, sc_i, ROUND_UP);
-          }
-          else {
-            neg_assign(minus_sc_i, sc_i);
-            assign_r(coeff_i, minus_sc_i, ROUND_UP);
-          }
-          div_2exp_assign_r(approx_i, double_approx_i, 1, ROUND_UP);
-        }
-        add_mul_assign_r(sum, coeff_i, approx_i, ROUND_UP);
       }
 
       // Remove all constraints on `var'.
@@ -9116,9 +9181,11 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     // Here `lhs' is of the general form, having at least two variables.
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
-          i != i_end; ++i) {
-      lhs_vars.push_back(i.variable());
+    {
+      Linear_Expression::const_iterator i = lhs.begin();
+      for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
+        lhs_vars.push_back(i.variable());
+      }
     }
 
     // Save old-state extrema before any left-hand coordinate is forgotten.
@@ -9380,75 +9447,78 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
   // Note: indices above `w' can be disregarded, as they all have
   // a zero coefficient in `sc_expr'.
-  for (Row_iterator m_iter = m_begin, m_iter_end = m_begin + ((2 * w_id) + 2);
-       m_iter != m_iter_end; ) {
-    const dimension_type n_i = m_iter.index();
-    const dimension_type id = n_i/2;
-    Row_reference m_i = *m_iter;
-    ++m_iter;
-    Row_reference m_ci = *m_iter;
-    ++m_iter;
-    const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
-    const int sign_i = sgn(sc_i);
-    if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
-                  || std::numeric_limits<coefficient_type_base>::is_bounded) {
-      if ((sign_i != 0) && (neg_pinf_count <= 1)) {
-        const N& double_up = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
-        if (!is_plus_infinity(double_up)) {
-          div_2exp_assign_r(half, double_up, 1, ROUND_UP);
-          if (half != 0) {
-            if (sign_i < 0) {
-              neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+  {
+    Row_iterator m_iter = m_begin;
+    for (Row_iterator m_iter_end = m_begin + ((2 * w_id) + 2);
+         m_iter != m_iter_end; ) {
+      const dimension_type n_i = m_iter.index();
+      const dimension_type id = n_i/2;
+      Row_reference m_i = *m_iter;
+      ++m_iter;
+      Row_reference m_ci = *m_iter;
+      ++m_iter;
+      const Coefficient& sc_i = sc_expr.coefficient(Variable(id));
+      const int sign_i = sgn(sc_i);
+      if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
+                    || std::numeric_limits<coefficient_type_base>::is_bounded) {
+        if ((sign_i != 0) && (neg_pinf_count <= 1)) {
+          const N& double_up = (sign_i > 0) ? m_i[n_i + 1] : m_ci[n_i];
+          if (!is_plus_infinity(double_up)) {
+            div_2exp_assign_r(half, double_up, 1, ROUND_UP);
+            if (half != 0) {
+              if (sign_i < 0) {
+                neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+              }
+              const Rounding_Dir dir
+                = (std::numeric_limits<coefficient_type_base>::is_signed
+                  && half < 0) ? ROUND_DOWN : ROUND_UP;
+              assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, dir);
+              add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
             }
-            const Rounding_Dir dir
-              = (std::numeric_limits<coefficient_type_base>::is_signed
-                && half < 0) ? ROUND_DOWN : ROUND_UP;
-            assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, dir);
-            add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
+          }
+          else {
+            ++neg_pinf_count;
+            neg_pinf_index = id;
           }
         }
-        else {
-          ++neg_pinf_count;
-          neg_pinf_index = id;
+        continue;
+      }
+      if (sign_i > 0) {
+        assign_r(coeff_i, sc_i, ROUND_UP);
+        // Approximating `-sc_expr'.
+        if (neg_pinf_count <= 1) {
+          const N& double_up_approx_minus_i = m_i[n_i + 1];
+          if (!is_plus_infinity(double_up_approx_minus_i)) {
+            // Let half = double_up_approx_minus_i / 2.
+            div_2exp_assign_r(half, double_up_approx_minus_i, 1, ROUND_UP);
+            add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
+          }
+          else {
+            ++neg_pinf_count;
+            neg_pinf_index = id;
+          }
         }
       }
-      continue;
-    }
-    if (sign_i > 0) {
-      assign_r(coeff_i, sc_i, ROUND_UP);
-      // Approximating `-sc_expr'.
-      if (neg_pinf_count <= 1) {
-        const N& double_up_approx_minus_i = m_i[n_i + 1];
-        if (!is_plus_infinity(double_up_approx_minus_i)) {
-          // Let half = double_up_approx_minus_i / 2.
-          div_2exp_assign_r(half, double_up_approx_minus_i, 1, ROUND_UP);
-          add_mul_assign_r(neg_sum, coeff_i, half, ROUND_UP);
-        }
-        else {
-          ++neg_pinf_count;
-          neg_pinf_index = id;
-        }
-      }
-    }
-    else if (sign_i < 0) {
-      neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
-      assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
-      // Approximating `-sc_expr'.
-      if (neg_pinf_count <= 1) {
-        const N& double_up_approx_i = m_ci[n_i];
-        if (!is_plus_infinity(double_up_approx_i)) {
-          // Let half = double_up_approx_i / 2.
-          div_2exp_assign_r(half, double_up_approx_i, 1, ROUND_UP);
-          add_mul_assign_r(neg_sum, minus_coeff_i, half, ROUND_UP);
-        }
-        else {
-          ++neg_pinf_count;
-          neg_pinf_index = id;
+      else if (sign_i < 0) {
+        neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+        assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
+        // Approximating `-sc_expr'.
+        if (neg_pinf_count <= 1) {
+          const N& double_up_approx_i = m_ci[n_i];
+          if (!is_plus_infinity(double_up_approx_i)) {
+            // Let half = double_up_approx_i / 2.
+            div_2exp_assign_r(half, double_up_approx_i, 1, ROUND_UP);
+            add_mul_assign_r(neg_sum, minus_coeff_i, half, ROUND_UP);
+          }
+          else {
+            ++neg_pinf_count;
+            neg_pinf_index = id;
+          }
         }
       }
-    }
-    else {
-      // A zero coefficient contributes nothing to the lower approximation.
+      else {
+        // A zero coefficient contributes nothing to the lower approximation.
+      }
     }
   }
 
@@ -9712,9 +9782,11 @@ Octagonal_Shape<T>
     // Here `lhs' is of the general form, having at least two variables.
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
-          i != i_end; ++i) {
-      lhs_vars.push_back(i.variable());
+    {
+      Linear_Expression::const_iterator i = lhs.begin();
+      for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
+        lhs_vars.push_back(i.variable());
+      }
     }
 
     const dimension_type num_common_dims = std::min(lhs_space_dim, rhs_space_dim);
@@ -10589,9 +10661,12 @@ Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
     return;
   }
 
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
-         i_end = matrix.element_end(); i != i_end; ++i) {
-    drop_some_non_integer_points_helper(*i);
+  {
+    typename OR_Matrix<N>::element_iterator i = matrix.element_begin();
+    for (typename OR_Matrix<N>::element_iterator i_end = matrix.element_end();
+         i != i_end; ++i) {
+      drop_some_non_integer_points_helper(*i);
+    }
   }
 
   // Unary constraints should have an even integer boundary.
@@ -11042,36 +11117,42 @@ Octagonal_Shape<T>::OK() const {
   }
 
   // MINUS_INFINITY cannot occur at all.
-  for (typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin(),
-         matrix_row_end = matrix.row_end(); i != matrix_row_end; ++i) {
-    typename OR_Matrix<N>::const_row_reference_type x_i = *i;
-    for (dimension_type j = i.row_size(); j-- > 0; ) {
-      if (is_minus_infinity(x_i[j])) {
+  {
+    typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin();
+    for (typename OR_Matrix<N>::const_row_iterator matrix_row_end = matrix.row_end();
+         i != matrix_row_end; ++i) {
+      typename OR_Matrix<N>::const_row_reference_type x_i = *i;
+      for (dimension_type j = i.row_size(); j-- > 0; ) {
+        if (is_minus_infinity(x_i[j])) {
 #ifndef NDEBUG
-        using namespace Parma_Polyhedra_Library::IO_Operators;
-        std::cerr << "Octagonal_Shape::"
-                  << "matrix[" << i.index() << "][" << j << "] = "
-                  << x_i[j] << "!"
-                  << std::endl;
+          using namespace Parma_Polyhedra_Library::IO_Operators;
+          std::cerr << "Octagonal_Shape::"
+                    << "matrix[" << i.index() << "][" << j << "] = "
+                    << x_i[j] << "!"
+                    << std::endl;
 #endif
-        return false;
+          return false;
+        }
       }
     }
   }
 
   // On the main diagonal only PLUS_INFINITY can occur.
-  for (typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin(),
-         m_end = matrix.row_end(); i != m_end; ++i) {
-    typename OR_Matrix<N>::const_row_reference_type r = *i;
-    const N& m_i_i = r[i.index()];
-    if (!is_plus_infinity(m_i_i)) {
+  {
+    typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin();
+    for (typename OR_Matrix<N>::const_row_iterator m_end = matrix.row_end();
+         i != m_end; ++i) {
+      typename OR_Matrix<N>::const_row_reference_type r = *i;
+      const N& m_i_i = r[i.index()];
+      if (!is_plus_infinity(m_i_i)) {
 #ifndef NDEBUG
-      const dimension_type j = i.index();
-      using namespace Parma_Polyhedra_Library::IO_Operators;
-      std::cerr << "Octagonal_Shape::matrix[" << j << "][" << j << "] = "
-                << m_i_i << "!  (+inf was expected.)\n";
+        const dimension_type j = i.index();
+        using namespace Parma_Polyhedra_Library::IO_Operators;
+        std::cerr << "Octagonal_Shape::matrix[" << j << "][" << j << "] = "
+                  << m_i_i << "!  (+inf was expected.)\n";
 #endif
-      return false;
+        return false;
+      }
     }
   }
 

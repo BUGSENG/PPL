@@ -614,9 +614,11 @@ OR_Matrix<T>::grow(const dimension_type new_dim) {
       // We cannot recycle the old vec.
       OR_Matrix<T> new_matrix(new_dim);
       element_iterator j = new_matrix.element_begin();
-      for (element_iterator i = element_begin(),
-             mend = element_end(); i != mend; ++i, ++j) {
-        assign_or_swap(*j, *i);
+      {
+        element_iterator i = element_begin();
+        for (element_iterator mend = element_end(); i != mend; ++i, ++j) {
+          assign_or_swap(*j, *i);
+        }
       }
       m_swap(new_matrix);
     }
@@ -677,45 +679,48 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     return false;
   }
   assign_r(tmp0, 0, ROUND_NOT_NEEDED);
-  for (typename OR_Matrix<T>::const_element_iterator
-         i = x.element_begin(), j = y.element_begin(),
-         mat_end = x.element_end(); i != mat_end; ++i, ++j) {
-    const T& x_i = *i;
-    const T& y_i = *j;
-    if (is_plus_infinity(x_i)) {
-      if (is_plus_infinity(y_i)) {
-        continue;
+  {
+    typename OR_Matrix<T>::const_element_iterator i = x.element_begin();
+    typename OR_Matrix<T>::const_element_iterator j = y.element_begin();
+    for (typename OR_Matrix<T>::const_element_iterator mat_end = x.element_end();
+         i != mat_end; ++i, ++j) {
+      const T& x_i = *i;
+      const T& y_i = *j;
+      if (is_plus_infinity(x_i)) {
+        if (is_plus_infinity(y_i)) {
+          continue;
+        }
+        else {
+        pinf:
+          assign_r(r, PLUS_INFINITY, ROUND_NOT_NEEDED);
+          return true;
+        }
+      }
+      else if (is_plus_infinity(y_i)) {
+        goto pinf;
       }
       else {
-      pinf:
-        assign_r(r, PLUS_INFINITY, ROUND_NOT_NEEDED);
-        return true;
+        // Neither entry needs the plus-infinity shortcut; compare their values below.
       }
-    }
-    else if (is_plus_infinity(y_i)) {
-      goto pinf;
-    }
-    else {
-      // Neither entry needs the plus-infinity shortcut; compare their values below.
-    }
-    const Temp* tmp1p;
-    const Temp* tmp2p;
-    if (x_i > y_i) {
-      maybe_assign(tmp1p, tmp1, x_i, dir);
-      maybe_assign(tmp2p, tmp2, y_i, inverse(dir));
-    }
-    else {
-      maybe_assign(tmp1p, tmp1, y_i, dir);
-      maybe_assign(tmp2p, tmp2, x_i, inverse(dir));
-    }
-    sub_assign_r(tmp1, *tmp1p, *tmp2p, dir);
-    if constexpr (Distance_Difference_Needs_Clamp<T, Temp>::value) {
-      if (round_down(dir) && sgn(tmp1) < 0) {
-        assign_r(tmp1, 0, ROUND_NOT_NEEDED);
+      const Temp* tmp1p;
+      const Temp* tmp2p;
+      if (x_i > y_i) {
+        maybe_assign(tmp1p, tmp1, x_i, dir);
+        maybe_assign(tmp2p, tmp2, y_i, inverse(dir));
       }
+      else {
+        maybe_assign(tmp1p, tmp1, y_i, dir);
+        maybe_assign(tmp2p, tmp2, x_i, inverse(dir));
+      }
+      sub_assign_r(tmp1, *tmp1p, *tmp2p, dir);
+      if constexpr (Distance_Difference_Needs_Clamp<T, Temp>::value) {
+        if (round_down(dir) && sgn(tmp1) < 0) {
+          assign_r(tmp1, 0, ROUND_NOT_NEEDED);
+        }
+      }
+      PPL_ASSERT(sgn(tmp1) >= 0);
+      Specialization::combine(tmp0, tmp1, dir);
     }
-    PPL_ASSERT(sgn(tmp1) >= 0);
-    Specialization::combine(tmp0, tmp1, dir);
   }
 
   Specialization::finalize(tmp0, dir);

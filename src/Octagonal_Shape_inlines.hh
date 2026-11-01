@@ -766,9 +766,12 @@ Octagonal_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
                            "cs and *this are space-dimension incompatible");
   }
 
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); !marked_empty() && i != cs_end; ++i) {
-    refine_no_check(*i);
+  {
+    Constraint_System::const_iterator i = cs.begin();
+    for (Constraint_System::const_iterator cs_end = cs.end();
+         !marked_empty() && i != cs_end; ++i) {
+      refine_no_check(*i);
+    }
   }
 }
 
@@ -798,9 +801,12 @@ Octagonal_Shape<T>::refine_with_congruences(const Congruence_System& cgs) {
                            "cgs and *this are space-dimension incompatible");
   }
 
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); !marked_empty() && i != cgs_end; ++i) {
-    refine_no_check(*i);
+  {
+    Congruence_System::const_iterator i = cgs.begin();
+    for (Congruence_System::const_iterator cgs_end = cgs.end();
+         !marked_empty() && i != cgs_end; ++i) {
+      refine_no_check(*i);
+    }
   }
 }
 

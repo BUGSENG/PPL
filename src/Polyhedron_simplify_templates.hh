@@ -227,16 +227,16 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
     // Note that we exit the loop either because we have removed all
     // redundant equalities or because we have moved all the
     // inequalities.
-    for (dimension_type redundant = rank,
-           erasing = num_rows;
-         (redundant < num_lines_or_equalities)
-           && (erasing > num_lines_or_equalities);
-         ) {
-      --erasing;
-      sys.remove_row(redundant);
-      swap(sat[redundant], sat[erasing]);
-      num_saturators[redundant] = num_saturators[erasing];
-      ++redundant;
+    {
+      dimension_type redundant = rank;
+      for (dimension_type erasing = num_rows;
+           (redundant < num_lines_or_equalities) && (erasing > num_lines_or_equalities); ) {
+        --erasing;
+        sys.remove_row(redundant);
+        swap(sat[redundant], sat[erasing]);
+        num_saturators[redundant] = num_saturators[erasing];
+        ++redundant;
+      }
     }
     // Adjusting the value of `num_rows' to the number of meaningful
     // rows of `sys': `num_lines_or_equalities' - `rank' is the number of

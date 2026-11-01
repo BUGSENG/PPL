@@ -32,9 +32,11 @@ PPL::CO_Tree::external_memory_in_bytes() const {
     memory_size += (reserved_size + 1)*sizeof(data[0]);
     // Add the size of indexes[]
     memory_size += (reserved_size + 2)*sizeof(indexes[0]);
-    for (const_iterator itr = begin(), itr_end = end();
-         itr != itr_end; ++itr) {
-      memory_size += PPL::external_memory_in_bytes(*itr);
+    {
+      const_iterator itr = begin();
+      for (const_iterator itr_end = end(); itr != itr_end; ++itr) {
+        memory_size += PPL::external_memory_in_bytes(*itr);
+      }
     }
   }
   return memory_size;
@@ -762,8 +764,11 @@ PPL::CO_Tree::OK() const {
   {
     dimension_type real_size = 0;
 
-    for (const_iterator itr = begin(), itr_end = end(); itr != itr_end; ++itr) {
-      ++real_size;
+    {
+      const_iterator itr = begin();
+      for (const_iterator itr_end = end(); itr != itr_end; ++itr) {
+        ++real_size;
+      }
     }
 
     if (real_size != size_) {

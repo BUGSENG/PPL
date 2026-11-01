@@ -43,36 +43,39 @@ PPL::Grid::select_wider_congruences(const Grid& y,
 
   // Note: row counters start at 0, to preserve the original order in
   // the selected congruences.
-  for (dimension_type dim = con_sys.space_dimension(), x_row = 0, y_row = 0;
-       dim > 0; --dim) {
-    PPL_ASSERT(dim_kinds[dim] == CON_VIRTUAL
-           || dim_kinds[dim] == y.dim_kinds[dim]);
-    switch (dim_kinds[dim]) {
-    default:
-      // All valid dimension kinds are handled by the case labels.
-      break;
-    case PROPER_CONGRUENCE:
-      {
-        const Congruence& cg = con_sys[x_row];
-        const Congruence& y_cg = y.con_sys[y_row];
-        if (cg.is_equal_at_dimension(Variable(dim - 1), y_cg)) {
-          // The leading diagonal entries are equal.
-          selected_cgs.insert(cg);
+  {
+    dimension_type dim = con_sys.space_dimension();
+    dimension_type x_row = 0;
+    for (dimension_type y_row = 0; dim > 0; --dim) {
+      PPL_ASSERT(dim_kinds[dim] == CON_VIRTUAL
+             || dim_kinds[dim] == y.dim_kinds[dim]);
+      switch (dim_kinds[dim]) {
+      default:
+        // All valid dimension kinds are handled by the case labels.
+        break;
+      case PROPER_CONGRUENCE:
+        {
+          const Congruence& cg = con_sys[x_row];
+          const Congruence& y_cg = y.con_sys[y_row];
+          if (cg.is_equal_at_dimension(Variable(dim - 1), y_cg)) {
+            // The leading diagonal entries are equal.
+            selected_cgs.insert(cg);
+          }
+          ++x_row;
+          ++y_row;
         }
+        break;
+      case EQUALITY:
+        selected_cgs.insert(con_sys[x_row]);
         ++x_row;
         ++y_row;
+        break;
+      case CON_VIRTUAL:
+        if (y.dim_kinds[dim] != CON_VIRTUAL) {
+          ++y_row;
+        }
+        break;
       }
-      break;
-    case EQUALITY:
-      selected_cgs.insert(con_sys[x_row]);
-      ++x_row;
-      ++y_row;
-      break;
-    case CON_VIRTUAL:
-      if (y.dim_kinds[dim] != CON_VIRTUAL) {
-        ++y_row;
-      }
-      break;
     }
   }
 }
@@ -248,42 +251,45 @@ PPL::Grid::select_wider_generators(const Grid& y,
 
   // Note: row counters start at 0, to preserve the original order in
   // the selected generators.
-  for (dimension_type dim = 0, x_row = 0, y_row = 0;
-       dim <= gen_sys.space_dimension(); ++dim) {
-    PPL_ASSERT(dim_kinds[dim] == LINE
-           || y.dim_kinds[dim] == GEN_VIRTUAL
-           || dim_kinds[dim] == y.dim_kinds[dim]);
-    switch (dim_kinds[dim]) {
-    default:
-      // All valid dimension kinds are handled by the case labels.
-      break;
-    case PARAMETER:
-      {
-        const Grid_Generator& gg = gen_sys[x_row];
-        const Grid_Generator& y_gg = y.gen_sys[y_row];
-        if (gg.is_equal_at_dimension(dim, y_gg)) {
-          // The leading diagonal entry is equal.
-          widened_ggs.insert(gg);
+  {
+    dimension_type dim = 0;
+    dimension_type x_row = 0;
+    for (dimension_type y_row = 0; dim <= gen_sys.space_dimension(); ++dim) {
+      PPL_ASSERT(dim_kinds[dim] == LINE
+             || y.dim_kinds[dim] == GEN_VIRTUAL
+             || dim_kinds[dim] == y.dim_kinds[dim]);
+      switch (dim_kinds[dim]) {
+      default:
+        // All valid dimension kinds are handled by the case labels.
+        break;
+      case PARAMETER:
+        {
+          const Grid_Generator& gg = gen_sys[x_row];
+          const Grid_Generator& y_gg = y.gen_sys[y_row];
+          if (gg.is_equal_at_dimension(dim, y_gg)) {
+            // The leading diagonal entry is equal.
+            widened_ggs.insert(gg);
+          }
+          else {
+            const Linear_Expression expr(gg.expression());
+            Grid_Generator line = grid_line(expr);
+            widened_ggs.insert(line, Recycle_Input());
+          }
+          ++x_row;
+          ++y_row;
         }
-        else {
-          const Linear_Expression expr(gg.expression());
-          Grid_Generator line = grid_line(expr);
-          widened_ggs.insert(line, Recycle_Input());
-        }
+        break;
+      case LINE:
+        widened_ggs.insert(gen_sys[x_row]);
         ++x_row;
         ++y_row;
+        break;
+      case GEN_VIRTUAL:
+        if (y.dim_kinds[dim] != GEN_VIRTUAL) {
+          ++y_row;
+        }
+        break;
       }
-      break;
-    case LINE:
-      widened_ggs.insert(gen_sys[x_row]);
-      ++x_row;
-      ++y_row;
-      break;
-    case GEN_VIRTUAL:
-      if (y.dim_kinds[dim] != GEN_VIRTUAL) {
-        ++y_row;
-      }
-      break;
     }
   }
 }

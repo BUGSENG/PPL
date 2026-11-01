@@ -351,9 +351,11 @@ template <typename Row2>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) & {
   if (static_cast<const void*>(this) == static_cast<const void*>(&e)) {
-    for (typename Row::iterator i = row.begin(), i_end = row.end();
-         i != i_end; ++i) {
-      *i += *i;
+    {
+      typename Row::iterator i = row.begin();
+      for (typename Row::iterator i_end = row.end(); i != i_end; ++i) {
+        *i += *i;
+      }
     }
     PPL_ASSERT(OK());
     return *this;
@@ -438,9 +440,11 @@ Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) &
     PPL_ASSERT(OK());
     return *this;
   }
-  for (typename Row::iterator i = row.begin(),
-         i_end = row.end(); i != i_end; ++i) {
-    (*i) *= n;
+  {
+    typename Row::iterator i = row.begin();
+    for (typename Row::iterator i_end = row.end(); i != i_end; ++i) {
+      (*i) *= n;
+    }
   }
   PPL_ASSERT(OK());
   return *this;
@@ -474,9 +478,11 @@ Linear_Expression_Impl<Row>::operator/=(Coefficient_traits::const_reference n) &
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::negate() {
-  for (typename Row::iterator i = row.begin(),
-         i_end = row.end(); i != i_end; ++i) {
-    neg_assign(*i);
+  {
+    typename Row::iterator i = row.begin();
+    for (typename Row::iterator i_end = row.end(); i != i_end; ++i) {
+      neg_assign(*i);
+    }
   }
   PPL_ASSERT(OK());
 }
@@ -574,34 +580,36 @@ void
 Linear_Expression_Impl<Row>::print(std::ostream& s) const {
   PPL_DIRTY_TEMP_COEFFICIENT(ev);
   bool first = true;
-  for (typename Row::const_iterator i = row.lower_bound(1), i_end = row.end();
-       i != i_end; ++i) {
-    ev = *i;
-    if (ev == 0) {
-      continue;
-    }
-    if (!first) {
-      if (ev > 0) {
-        s << " + ";
+  {
+    typename Row::const_iterator i = row.lower_bound(1);
+    for (typename Row::const_iterator i_end = row.end(); i != i_end; ++i) {
+      ev = *i;
+      if (ev == 0) {
+        continue;
+      }
+      if (!first) {
+        if (ev > 0) {
+          s << " + ";
+        }
+        else {
+          s << " - ";
+          neg_assign(ev);
+        }
       }
       else {
-        s << " - ";
-        neg_assign(ev);
+        first = false;
       }
+      if (ev == -1) {
+        s << "-";
+      }
+      else if (ev != 1) {
+        s << ev << "*";
+      }
+      else {
+        // A coefficient of one is implicit in the variable's printed form.
+      }
+      (void) IO_Operators::operator<<(s, Variable(i.index() - 1));
     }
-    else {
-      first = false;
-    }
-    if (ev == -1) {
-      s << "-";
-    }
-    else if (ev != 1) {
-      s << ev << "*";
-    }
-    else {
-      // A coefficient of one is implicit in the variable's printed form.
-    }
-    (void) IO_Operators::operator<<(s, Variable(i.index() - 1));
   }
   // Inhomogeneous term.
   PPL_DIRTY_TEMP_COEFFICIENT(it);
@@ -659,9 +667,11 @@ Linear_Expression_Impl<Row>
   // NOTE: Since all coefficients in [start,end) are multiple of c,
   // each of the resulting coefficients will be nonzero iff the initial
   // coefficient was.
-  for (typename Row::iterator i = row.lower_bound(start),
-         i_end = row.lower_bound(end); i != i_end; ++i) {
-    Parma_Polyhedra_Library::exact_div_assign(*i, *i, c);
+  {
+    typename Row::iterator i = row.lower_bound(start);
+    for (typename Row::iterator i_end = row.lower_bound(end); i != i_end; ++i) {
+      Parma_Polyhedra_Library::exact_div_assign(*i, *i, c);
+    }
   }
   PPL_ASSERT(OK());
 }
@@ -681,10 +691,11 @@ Linear_Expression_Impl<Row>
     }
   }
   else {
-    for (typename Row::iterator
-      i = row.lower_bound(start), i_end = row.lower_bound(end);
-      i != i_end; ++i) {
-      (*i) *= n;
+    {
+      typename Row::iterator i = row.lower_bound(start);
+      for (typename Row::iterator i_end = row.lower_bound(end); i != i_end; ++i) {
+        (*i) *= n;
+      }
     }
   }
   PPL_ASSERT(OK());
@@ -790,9 +801,11 @@ Linear_Expression_Impl<Row>
     if (c2 == 0) {
       PPL_ASSERT(c1 != 0);
       PPL_ASSERT(c2 == 0);
-      for (typename Row::iterator i = row.lower_bound(start),
-             i_end = row.lower_bound(end); i != i_end; ++i) {
-        (*i) *= c1;
+      {
+        typename Row::iterator i = row.lower_bound(start);
+        for (typename Row::iterator i_end = row.lower_bound(end); i != i_end; ++i) {
+          (*i) *= c1;
+        }
       }
     }
     else {
