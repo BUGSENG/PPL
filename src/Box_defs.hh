@@ -1991,7 +1991,7 @@ private:
 #undef PPL_IN_BOX_CLASS
 
   //! The status flags to keep track of the internal state.
-  Status status;
+  mutable Status status;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the box is known to be empty.
@@ -2007,7 +2007,7 @@ public:
 
 private:
   //! Marks \p *this as definitely not empty.
-  void set_nonempty();
+  void set_nonempty() const;
 
   //! Asserts the validity of the empty flag of \p *this.
   void set_empty_up_to_date();

@@ -1585,14 +1585,14 @@ template <typename ITV>
 bool
 Box<ITV>::check_empty() const {
   PPL_ASSERT(!marked_empty());
-  Box<ITV>& x = const_cast<Box<ITV>&>(*this);
   for (dimension_type k = seq.size(); k-- > 0; ) {
     if (seq[k].is_empty()) {
-      x.set_empty();
+      status.set_empty();
+      status.set_empty_up_to_date();
       return true;
     }
   }
-  x.set_nonempty();
+  set_nonempty();
   return false;
 }
 

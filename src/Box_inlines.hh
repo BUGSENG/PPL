@@ -46,7 +46,7 @@ Box<ITV>::set_empty() {
 
 template <typename ITV>
 inline void
-Box<ITV>::set_nonempty() {
+Box<ITV>::set_nonempty() const {
   status.reset_empty();
   status.set_empty_up_to_date();
 }
