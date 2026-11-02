@@ -6,7 +6,13 @@
 set -eu
 LC_ALL=C
 export LC_ALL
-command -v autoconf >/dev/null 2>&1 || exit 77
+# This override is an executable path, not a shell command.  AUTOCONF also
+# permits a verified provider selected by the build environment.
+autoconf_program=${PPL_GMP_TEST_AUTOCONF:-${AUTOCONF:-autoconf}}
+if ! command -v "$autoconf_program" >/dev/null 2>&1; then
+  echo "GMP include regression: Autoconf is unavailable: $autoconf_program"
+  exit 77
+fi
 : "${SED:=sed}"
 : "${GREP:=grep}"
 export GREP
@@ -37,6 +43,9 @@ fail () {
   echo "GMP include regression: $*" >&2
   if test -n "${case_directory-}" && test -r "$case_directory/configure.log"; then
     cat "$case_directory/configure.log" >&2
+    if test -r "$case_directory/config.log"; then
+      cat "$case_directory/config.log" >&2
+    fi
   fi
   exit 1
 }
@@ -54,6 +63,32 @@ grep_fixed () {
        exit "$gmp_grep_status" ;;
   esac
 }
+
+# A generator that reports fatal configure errors as success invalidates
+# every positive and negative case below.  Check its generated exit handling
+# independently of compilers, GMP and the PPL macro.
+mkdir "$work/autoconf-sanity"
+cat >"$work/autoconf-sanity/configure.ac" <<'EOF_SANITY'
+AC_INIT([PPL GMP Autoconf exit regression], [1])
+AC_MSG_ERROR([PPL_GMP_TEST_EXPECTED_AUTOCONF_REJECTION])
+AC_OUTPUT
+EOF_SANITY
+"$autoconf_program" --version >"$work/autoconf-version.log" 2>&1 \
+  || fail 'cannot identify the selected Autoconf'
+(cd "$work/autoconf-sanity" && "$autoconf_program" >autoconf.log 2>&1) \
+  || fail 'cannot generate the Autoconf exit-status control'
+test -s "$work/autoconf-sanity/configure" \
+  || fail 'Autoconf did not generate its exit-status control'
+(cd "$work/autoconf-sanity" && CONFIG_SITE=/dev/null ./configure \
+  >configure.log 2>&1) && sanity_status=0 || sanity_status=$?
+if test "$sanity_status" -ne 1; then
+  cat "$work/autoconf-sanity/configure.log" >&2
+  fail "selected Autoconf does not preserve fatal configure status (expected 1, got $sanity_status)"
+fi
+grep_fixed 'PPL_GMP_TEST_EXPECTED_AUTOCONF_REJECTION' \
+  "$work/autoconf-sanity/configure.log" >/dev/null \
+  || fail 'the Autoconf exit-status control did not exercise its rejection'
+echo "GMP include regression Autoconf: $autoconf_program"
 
 cp "$macro" "$work/ac_check_gmp.m4"
 
@@ -213,7 +248,7 @@ cppflags_after=@CPPFLAGS@
 libs_before=@GMP_TEST_ORIGINAL_LIBS@
 libs_after=@LIBS@
 EOF_RESULT
-(cd "$work" && autoconf >autoconf.log 2>&1) \
+(cd "$work" && "$autoconf_program" >autoconf.log 2>&1) \
   || fail 'cannot generate the isolated configure driver'
 
 base_cppflags="$CPPFLAGS${GMP_TEST_CPPFLAGS:+ $GMP_TEST_CPPFLAGS}"
@@ -245,6 +280,8 @@ run () {
   ) && status=0 || status=$?
   test "$status" -eq "$expected" || fail "$name expected status $expected, got $status"
   if test "$expected" -eq 0; then
+    test -s "$case_directory/result" \
+      || fail "$name returned success without generating its result"
     before=$(configured_sed -n 's/^cppflags_before=//p' "$case_directory/result")
     after=$(configured_sed -n 's/^cppflags_after=//p' "$case_directory/result")
     test "$before" = "$after" || fail "$name changed CPPFLAGS"
