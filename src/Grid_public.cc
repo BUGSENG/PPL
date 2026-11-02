@@ -1793,7 +1793,7 @@ PPL::Grid::difference_assign(const Grid& y) {
     return;
   }
 
-  *this = new_grid;
+  m_swap(new_grid);
 
   PPL_ASSERT(OK());
 }

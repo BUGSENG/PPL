@@ -509,8 +509,85 @@ noncontained_rational_cut_removes_exactly_the_even_integers() {
   return grid_difference_matches(source, cut, expected);
 }
 
+
+/*!
+ * @verifies PPL-SPEC-001284
+ */
+bool
+difference_cosets_own_their_representations() {
+  for (const Representation rep : {DENSE, SPARSE}) {
+    for (const dimension_type dim : {1U, 2U, 8U, 16U}) {
+      const Variable a(0);
+      for (unsigned kind = 0; kind < 7; ++kind) {
+        Congruence_System cs(rep);
+        cs.set_space_dimension(dim);
+        for (dimension_type i = 0; i < dim; ++i) {
+          cs.insert(Variable(i) %= 0);
+        }
+        if (kind == 4) {
+          cs.insert((a %= 0) / 2);
+        }
+        if (kind == 6) {
+          cs.insert(a == 0);
+        }
+        const Grid entry = kind == 0 ? Grid(dim, EMPTY) : Grid(cs);
+        for (unsigned history = 0; history < 3; ++history) {
+          Grid actual(entry), expected(entry);
+          {
+            Grid operand(dim);
+            if (kind == 1) {
+              operand = Grid(dim, EMPTY);
+            }
+            else if (kind == 5) {
+              operand.add_constraint(a == 0);
+            }
+            else if (kind == 3) {
+              operand.add_congruence((a %= 0) / 2);
+            }
+            else if (kind != 2) {
+              operand.add_congruence((a %= 1) / 2);
+            }
+            if (kind == 2) {
+              expected = Grid(dim, EMPTY);
+            }
+            else if (kind == 3) {
+              // Z minus 2Z is the odd coset; all other factors stay Z.
+              expected.add_congruence((a %= 1) / 2);
+            }
+            if (history != 0) {
+              actual.minimized_congruences();
+              actual.minimized_grid_generators();
+              operand.minimized_congruences();
+              operand.minimized_grid_generators();
+            }
+            if (history == 2) {
+              actual.add_congruence(a %= 0);
+            }
+            const Grid operand_copy(operand);
+            actual.difference_assign(operand);
+            if (operand != operand_copy) {
+              return false;
+            }
+          }
+          if (actual != expected || !actual.OK()
+              || actual.space_dimension() != dim) {
+            return false;
+          }
+          Grid independent(actual);
+          actual.difference_assign(actual);
+          if (!actual.is_empty() || !actual.OK() || independent != expected) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 BEGIN_MAIN
+  DO_TEST(difference_cosets_own_their_representations);
   DO_TEST(integer_lattice_minus_even_lattice_is_odd_lattice);
   DO_TEST(universe_minus_itself_is_empty);
   DO_TEST(contained_grid_difference_is_empty);
