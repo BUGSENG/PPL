@@ -11,14 +11,14 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
-solver=./ppl_lpsol
-test -x "$solver" || solver=./ppl_lpsol.exe
 workdir=check-quiet-test.$$
 (umask 077 && mkdir "$workdir") || exit 1
 trap 'rm -rf "$workdir"' 0
 trap 'exit 1' 1 2 3 15
 LC_ALL=C
 export LC_ALL
+. "${srcdir:-.}/lpsol_test_functions"
+lpsol_init || exit 1
 
 cat >"$workdir/bounded.mps" <<'EOF'
 NAME QUIET
@@ -33,25 +33,25 @@ ENDATA
 EOF
 
 for mode in batch incremental; do
-  if test "$mode" = incremental; then
-    set -- -i
-  else
+  for check in plain checked; do
     set --
-  fi
-  for operation in -M -m -n; do
-    if ! "$solver" -s -r -v0 "$@" "$operation" \
-         "-o$workdir/result" "$workdir/bounded.mps" \
-         >"$workdir/stdout" 2>"$workdir/stderr"; then
-      echo "$mode $operation: quiet solver failed" >&2
-      cat "$workdir/stderr" >&2
-      exit 1
-    fi
-    for stream in stdout stderr result; do
-      if test -s "$workdir/$stream"; then
-        echo "$mode $operation: unexpected quiet $stream" >&2
-        cat "$workdir/$stream" >&2
+    if test "$mode" = incremental; then set -- "$@" -i; fi
+    if test "$check" = checked; then set -- "$@" -c0; fi
+    for operation in -M -m -n; do
+      if ! lpsol_run "$workdir/result" -s -r -v0 "$@" "$operation" \
+           "$workdir/bounded.mps" \
+           >"$workdir/stdout" 2>"$workdir/stderr"; then
+        echo "$mode $check $operation: quiet solver failed" >&2
+        cat "$workdir/stderr" >&2
         exit 1
       fi
+      for stream in stdout stderr result; do
+        if test -s "$workdir/$stream"; then
+          echo "$mode $check $operation: unexpected quiet $stream" >&2
+          cat "$workdir/$stream" >&2
+          exit 1
+        fi
+      done
     done
   done
 done
@@ -59,7 +59,7 @@ done
 # Quiet mode must still identify unreadable input and return failure.
 echo 'not an MPS file' >"$workdir/malformed.mps"
 for input in malformed missing; do
-  if "$solver" -s -r -v0 "$workdir/$input.mps" \
+  if lpsol_run "$workdir/result" -s -r -v0 "$workdir/$input.mps" \
        >"$workdir/stdout" 2>"$workdir/stderr"; then
     echo "$input: quiet solver unexpectedly succeeded" >&2
     exit 1
@@ -74,7 +74,7 @@ for input in malformed missing; do
 done
 
 # Ordinary verbosity must continue to report the result.
-if ! "$solver" -s -r -v2 "-o$workdir/result" "$workdir/bounded.mps" \
+if ! lpsol_run "$workdir/result" -s -r -v2 "$workdir/bounded.mps" \
      >"$workdir/stdout" 2>"$workdir/stderr" \
      || ! grep '^Optimum value: ' "$workdir/result" >/dev/null; then
   echo 'ordinary verbosity: missing solver result' >&2
@@ -82,4 +82,4 @@ if ! "$solver" -s -r -v2 "-o$workdir/result" "$workdir/bounded.mps" \
   exit 1
 fi
 
-echo 'Quiet output and read-failure diagnostics passed (9 runs).'
+echo 'Quiet output and read-failure diagnostics passed (15 runs).'

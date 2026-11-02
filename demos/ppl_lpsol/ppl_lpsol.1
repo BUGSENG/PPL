@@ -16,8 +16,14 @@ for information on the MPS format.
 .TP
 \fB\-c\fR, \fB\-\-check\fR[=\fITHRESHOLD\fR] checks the obtained results using GLPK;
 optima are checked with a tolerance of
-THRESHOLD (default 1e\-09);  input data
-are also perturbed the same way as GLPK does
+THRESHOLD (default 1e\-09).
+LP checks preserve the imported coefficients and prove primal feasibility,
+dual feasibility and complementary slackness using exact arithmetic.
+Numerical candidates are accepted only after this exact verification.
+An exact-solver fallback is used otherwise; failure to represent its lossless
+scaling is reported as a verification failure. Checking does not change the
+problem solved by PPL. GLPK checks run on the main thread, including in
+thread-safe builds.
 .TP
 \fB\-i\fR, \fB\-\-incremental\fR
 solves the problem incrementally

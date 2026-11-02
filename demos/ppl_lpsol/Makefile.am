@@ -24,10 +24,13 @@ SUBDIRS = examples
 EXTRA_DIST = \
 ppl_lpsol.c \
 check_output \
+lpsol_test_functions \
+run_lpsol \
 check_output_test \
 check_options_test \
 check_incremental_test \
 check_quiet_test \
+check_objective_test \
 check_worker_output_test \
 expected_mpz \
 expected_mpz_a \
@@ -65,15 +68,15 @@ ppl_lpsol_CFLAGS = -pedantic
 endif GCC
 
 ppl_lpsol_LDADD = \
-libglpk_set_d_eps.a \
+libexact_lp.a \
 -lglpk \
 $(top_builddir)/interfaces/C/libppl_c.la \
 $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
-check_PROGRAMS = timings1 timings1_noassert memory1 outputname1 outputname1_windows
+check_PROGRAMS = timings1 timings1_noassert memory1 outputname1 outputname1_windows exactlp1
 TESTS = $(check_PROGRAMS) check_output_test check_options_test \
-check_incremental_test check_quiet_test
+check_incremental_test check_quiet_test check_objective_test
 if THREAD_SAFE
 TESTS += check_worker_output_test
 endif THREAD_SAFE
@@ -83,6 +86,8 @@ outputname1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_LPSOL_WINDOWS_PATHS=0
 outputname1_windows_SOURCES = $(outputname1_SOURCES)
 outputname1_windows_CFLAGS = $(ppl_lpsol_CFLAGS)
 outputname1_windows_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_LPSOL_WINDOWS_PATHS=1
+exactlp1_SOURCES = exactlp1.c
+exactlp1_LDADD = -lglpk @extra_libraries@
 memory1_SOURCES = memory1.c dummy.cc
 memory1_CFLAGS = $(ppl_lpsol_CFLAGS)
 memory1_LDADD = $(ppl_lpsol_LDADD)
@@ -94,9 +99,8 @@ timings1_noassert_CFLAGS = $(ppl_lpsol_CFLAGS)
 timings1_noassert_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_LPSOL_TEST_NDEBUG
 timings1_noassert_LDADD = $(ppl_lpsol_LDADD)
 
-noinst_LIBRARIES = libglpk_set_d_eps.a
-libglpk_set_d_eps_a_SOURCES = \
-glpk_set_d_eps.c
+noinst_LIBRARIES = libexact_lp.a
+libexact_lp_a_SOURCES = exact_lp.c exact_lp.h
 
 COEFFICIENT_MNEMONIC = @coefficient_mnemonic@
 
@@ -204,10 +208,10 @@ modglob.mps
 # NOTE: use exact steepest-edge pricing (-p1) instead float-based one.
 # This has an efficiency penalty, but it guarantees deterministic
 # results across different architectures.
-SIMPLEX = ./ppl_lpsol$(EXEEXT) -s -p1 $(CHECK_OPTION) -oobtained
-SIMPLEX_NOCHECK = ./ppl_lpsol$(EXEEXT) -s -p1 -oobtained
-ECHO_SIMPLEX = echo "***" $(SIMPLEX)
-ECHO_SIMPLEX_NOCHECK = echo "***" $(SIMPLEX_NOCHECK)
+SIMPLEX = $(SHELL) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -s -p1 $(CHECK_OPTION)
+SIMPLEX_NOCHECK = $(SHELL) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -s -p1
+ECHO_SIMPLEX = echo "***" ./ppl_lpsol$(EXEEXT) -s -p1 $(CHECK_OPTION) -oobtained
+ECHO_SIMPLEX_NOCHECK = echo "***" ./ppl_lpsol$(EXEEXT) -s -p1 -oobtained
 
 # Save the status even for an expected bounded-coefficient overflow.
 RECORD_STATUS = status=$$?; echo $$status >>obtained_status || exit 1
@@ -266,7 +270,7 @@ check-local: ppl_lpsol$(EXEEXT)
 	  $(FGREP) $$file individually_checked_problems >/dev/null 2>&1 && continue; \
 	  $(FGREP) $$file tough_examples >/dev/null 2>&1 && continue; \
 	  echo "*** ppl_lpsol -e -r $$m -oobtained $$file" >>obtained; \
-	  ./ppl_lpsol$(EXEEXT) -e -r $(CHECK_OPTION) $$m -oobtained $$path >/dev/null; $(RECORD_STATUS); \
+	  $(SHELL) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -e -r $(CHECK_OPTION) $$m $$path >/dev/null; $(RECORD_STATUS); \
 	done
 	$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000518 boeing1.mps" >>obtained
 	LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000518 $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)

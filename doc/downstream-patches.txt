@@ -12,6 +12,8 @@ Follow-up: 2026-10-30, documentation archives and C watchdog test repaired
            on requirements after the baseline review; see items 2 and 7.
 Follow-up: 2026-10-31, explicit manual-install policy, discovery metadata and
            installed binding checks added; downstream rebuilds remain pending.
+Follow-up: 2026-11-02, native i686/PPC64 and MinGW cross-archive controls
+           at devel 5c8b04dda; see the target follow-up below.
 
 This is a source audit of the named downstream recipes and patches, not a
 claim that their packages have been rebuilt with 1.3.  The recipes inspected
@@ -52,6 +54,17 @@ The inspected series lists nine patches, in the following order.
    has no equivalent explicit dependency.  Reproduce the ordering/link issue
    with the Debian build, especially static and cross configurations.  Do not
    declare it redundant solely because GMP appears on the final link line.
+   The exact dependency assignment must not be imported verbatim: with a
+   nonstandard GMP prefix, extra_libraries contains a -L directory option,
+   which make treats as a required file and rejects before archive creation.
+   Native Debian i686 controls on 2026-11-02 built the helper archive and
+   passed selected clients with static-only PPL and with fully static
+   executables.  The original dependency value also succeeds with system
+   GMP; adding a nonstandard -L prefix reproduces the prerequisite failure.
+   No additional archive dependency was needed in these native controls.
+   A foreign test-helper archive also builds in the MinGW control below.
+   The old report did not recur in these controls; full downstream cross-
+   package builds still require their own validation.
 
 2. reproducible_builds_gzip_n -- ADDRESSED in the follow-up.
    The baseline file-input %.gz rule retained input names and timestamps;
@@ -325,11 +338,107 @@ HTML comparison reused formula images already verified identical during
 the initial independent renders.  Other binding manuals and full manual
 PDFs were not regenerated in this follow-up.
 
-The audit does not cover all distribution branches or all external toolchain
-patches.  No Debian/RPM/BSD/MSYS2 package builds, cross builds, PPC64/32-bit
-reproductions or LTO matrix were run.
-Native build/install checks cannot replace those downstream validations.
+The original audit does not cover all distribution branches or all external
+toolchain patches.  Its native build/install checks do not replace downstream
+package or LTO validation.  The follow-up below adds native i686/PPC64 and
+cross-archive evidence; no downstream package or foreign runtime is claimed.
 Update this dated census when those results or new patch series are available.
+
+
+Target follow-up -- 2026-11-02
+-----------------------------
+
+These are upstream controls at devel 5c8b04dda (2.0pre1).  Native builds use
+assertions, GMP 6.3.0, C++20, strict floating-point flags and -O1.  They do
+not rebuild historical PPL 1.2 packages or exhaust the old toolchain matrix.
+
+- Debian 13 i686, GCC 14.2: helper-archive and selected static-link tests
+  pass, including fully static executables.  Box containsintegerpoint1
+  passes with rational, float, double and long-double intervals.  The old
+  Box test deletion has no reproducer in these profiles.
+- Debian i686 to Windows x86-64, GCC 14 MinGW-posix, private target GMP
+  6.3.0: cross configuration, public headers and libppl_tests.a build pass.
+  The test objects are Windows COFF.  Floating-point abstractions are
+  disabled in this cross control.  Replaying the old dependency assignment
+  fails on its -L prerequisite here too.  No foreign executable is run.
+- Debian PPC64 big endian, GCC 16.2, and Alpine PPC64 little endian,
+  GCC 15.2: mipproblem2 passes 65 independent runs per target.  Each run
+  reaches the real watchdog path.  The historical intermittent failure
+  did not recur in these 130 runs; this does not disprove the old report.
+- Debian i686 with GLPK 5.0: five of the six existing Boeing cases pass.
+  Boeing1 minimization reproduces a comparison failure: PPL reports about
+  -335.2135675125604 and GLPK reports -335.2135675072915, a gap of about
+  5.27e-9 against the existing 5.18e-9 tolerance.  GLPK's exact-workspace
+  objective also differs from its reported double objective.  A reliable
+  comparison must resolve the rational input interpretation and reported
+  floating-point arithmetic; no PPL mathematical-solver defect is established
+  by this discrepancy.  Retain the Boeing inputs, assertions and tolerances.
+
+Small objective-import controls exposed a separate upstream defect: the
+objective constant's denominator was omitted when clearing denominators,
+so fractional constants could change before solving.  The import now includes
+that denominator.  check_objective_test verifies literal positive and negative
+fractional optima in batch and incremental modes, with serial and worker
+protocols; exactly representable controls use zero GLPK comparison tolerance.
+
+Initial worker-mode validation also exposed stale LP test invocation paths:
+the full check-local recipe and check_quiet_test/check_incremental_test assumed
+the single-thread output-file protocol, while the worker solver required an
+output directory and did not support comparison mode.  The subsequent repair
+below resolves these invocation and comparison problems.  Full downstream
+cross-build coverage remains a separate follow-up.
+
+LP driver and reference-comparison repair -- 2026-11-02
+-----------------------------------------------------
+
+The regression drivers now adapt the serial output-file and worker
+output-directory protocols while retaining every case, numerical assertion,
+exit-status check and comparison tolerance.  Worker results keep their own
+GLPK reference models; GLPK checks run on the main thread after joining the
+workers.  Workers retain PPL's rounding mode for solving and restore the caller's
+rounding only for numeric formatting; initialization installs the
+thread-specific C error handler.  Concurrent controls use
+different objectives to detect reference-model reuse.
+
+Comparison mode now preserves the same imported binary coefficients as
+ordinary solving.  A numerical GLPK candidate is accepted only after exact
+GMP checks of primal feasibility, dual feasibility and complementary
+slackness.  If that proof fails, positive power-of-two row, variable and
+objective scalings produce an exactly equivalent integer-data reference for
+glp_exact.  The numerical basis is reused as a starting point; exact primal
+and dual solutions share a fraction-free factorization with primitive rows
+and zero arithmetic omitted.  The final certificate remains exact.
+This avoids both GLPK's private input-approximation heuristics and its
+rounded, cancellation-sensitive reported objective.  The copied GLPK 4.44
+approximation helper is retired.  MIP reference checking continues to use
+GLPK's numerical simplex and integer optimizer; the exact LP certificate
+does not extend that claim to MIP.  Ordinary solving does not retain a GLPK
+reference model or allocate and canonicalize a saved verification objective.
+
+Performance comparisons with the old comparison mode must distinguish
+verification cost from the effect of its input perturbation.  The repaired
+mode can take longer on problems that became easier after perturbation,
+even when its checking cost is small.  The ordinary-mode solver retains its
+previous numeric interpretation and worker rounding during computation.
+
+Updated arbitrary-precision transcripts reflect the unperturbed inputs.
+Bounded-profile
+updates retain overflow diagnostics and their signs.  In checked-int64,
+two formerly approximated cases (rout satisfiability and sc50a maximization)
+now overflow on the exact imported data, just as in ordinary mode; their
+mathematical results remain covered by the arbitrary-precision tests.
+Cancellation-sensitive objectives, fractional bounds, empty/unbounded LPs,
+invalid certificates and an unrepresentable lossless scaling are covered by
+exactlp1.  Quiet and incremental checks exercise comparison mode too.
+
+The repaired full LP suite passes on ARM64 and Debian i686 in serial and
+worker modes.  All six original Boeing cases pass with their original
+options and tolerances; both optimization directions for both Boeing models
+also pass at zero tolerance in both i686 modes.  Checked-int8/int16/int32/int64
+fixtures are exercised with and without assertions.  Native integration
+includes the subsequent devel changes through 5facd6e39; i686 controls use
+the frozen 004abe940 baseline plus the LP-tool repair.  The independent
+checker controls also pass AddressSanitizer and UndefinedBehaviorSanitizer.
 
 
 --------

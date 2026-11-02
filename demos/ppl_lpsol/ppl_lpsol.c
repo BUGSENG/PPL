@@ -46,19 +46,18 @@ site: http://bugseng.com/products/ppl/ . */
 #ifdef PPL_LPSOL_MULTI_THREADED
 #include <pthread.h>
 #include "output_name.h"
-/*
-  Note: check option is unsupported when using multiple threads,
-  because it uses glpk (which is not thread safe).
-*/
-#else  /* !defined(PPL_LPSOL_MULTI_THREADED) */
-# define PPL_LPSOL_SUPPORTS_CHECK_OPTION
-#endif /* !defined(PPL_LPSOL_MULTI_THREADED) */
+#endif /* defined(PPL_LPSOL_MULTI_THREADED) */
+
+/* All GLPK calls, including result checks, run on the main thread. */
+#define PPL_LPSOL_SUPPORTS_CHECK_OPTION
 
 #if defined(PPL_HAVE_GLPK_GLPK_H)
 #include <glpk/glpk.h>
 #elif defined(PPL_HAVE_GLPK_H)
 #include <glpk.h>
 #endif
+
+#include "exact_lp.h"
 
 #ifdef PPL_HAVE_GETOPT_H
 # include <getopt.h>
@@ -170,8 +169,7 @@ static struct option long_options[] = {
 #define USAGE_STRING1                                                   \
   "  -c, --check[=THRESHOLD] checks the obtained results using GLPK;\n" \
   "                          optima are checked with a tolerance of\n"  \
-  "                          THRESHOLD (default %.10g);  input data\n"  \
-  "                          are also perturbed the same way as GLPK does\n"
+  "                          THRESHOLD (default %.10g)\n"
 #endif /* defined(PPL_LPSOL_SUPPORTS_CHECK_OPTION) */
 
 #define USAGE_STRING2                                                   \
@@ -288,6 +286,9 @@ typedef struct {
   int num_integer_variables;
   ppl_dimension_type* integer_variables;
   mpz_t den_lcm;
+  glp_prob* reference;
+  int result_status;
+  mpq_t result_value;
 #ifdef PPL_LPSOL_SUPPORTS_TIMINGS
   struct timeval saved_ru_utime;
 #endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
@@ -295,6 +296,15 @@ typedef struct {
 
 static void
 my_exit(int status) {
+#ifdef PPL_LPSOL_MULTI_THREADED
+  /* A failing worker must not finalize PPL while other workers use it. */
+  if (status != 0) {
+    if (output_file != NULL)
+      fflush(output_file);
+    fflush(stderr);
+    _Exit(status);
+  }
+#endif
   (void) ppl_finalize();
   exit(status);
 }
@@ -311,7 +321,6 @@ fatal(const char* format, ...) {
 }
 
 
-/* Avoid unused function warning in multi-threaded mode. */
 #ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION
 static void
 error(const char* format, ...) {
@@ -382,7 +391,8 @@ process_options(int argc, char* argv[]) {
       if (optarg) {
         errno = 0;
         d = strtod(optarg, &endptr);
-        if (*endptr || errno == ERANGE || d < 0.0)
+        if (endptr == optarg || *endptr || errno == ERANGE
+            || !isfinite(d) || d < 0.0)
           fatal("only a non-negative floating point number can `-c'");
         else
           check_threshold = d;
@@ -650,9 +660,17 @@ limit_virtual_memory(unsigned long bytes ATTRIBUTE_UNUSED) {
 static void
 my_timeout(int dummy ATTRIBUTE_UNUSED) {
   fprintf(stderr, "TIMEOUT\n");
-  if (output_argument)
+  if (output_argument && output_file != NULL)
     fprintf(output_file, "TIMEOUT\n");
+#ifdef PPL_LPSOL_MULTI_THREADED
+  /* The signal can interrupt the master while workers are still using PPL. */
+  if (output_file != NULL)
+    fflush(output_file);
+  fflush(stderr);
+  _Exit(0);
+#else
   my_exit(0);
+#endif
 }
 
 #endif /* defined(PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME) */
@@ -661,24 +679,29 @@ static mpz_t tmp_z;
 static ppl_Coefficient_t ppl_coeff;
 static glp_prob* glpk_lp;
 
+/* Workers publish exact results; the main thread checks them after joining. */
 static void
-maybe_check_results(args_t* args,
-                    const int ppl_status,
-                    const double ppl_optimum_value) {
-#ifndef PPL_LPSOL_SUPPORTS_CHECK_OPTION
+record_result(args_t* args, int status, mpq_srcptr value) {
+  if (!check_results)
+    return;
+  args->result_status = status;
+  if (value != NULL) {
+    mpq_set(args->result_value, value);
+    mpq_canonicalize(args->result_value);
+  }
+}
 
-  /* Do nothing at all. */
-  (void) args;
-  (void) ppl_status;
-  (void) ppl_optimum_value;
-
-#else /* defined(PPL_LPSOL_SUPPORTS_CHECK_OPTION) */
-
+static void
+check_result(args_t* args) {
+  const int ppl_status = args->result_status;
+  glp_prob* glpk_lp = args->reference;
   const char* ppl_status_string;
   const char* glpk_status_string;
   int glpk_status;
   int treat_as_lp = 0;
   glp_smcp glpk_smcp;
+  mpq_t reference_value, difference, tolerance;
+  const char* diagnostic;
 
   if (!check_results)
     return;
@@ -686,6 +709,7 @@ maybe_check_results(args_t* args,
   if (no_mip || args->num_integer_variables == 0)
     treat_as_lp = 1;
 
+  mpq_inits(reference_value, difference, tolerance, NULL);
   glp_set_obj_dir(glpk_lp, (maximize ? GLP_MAX : GLP_MIN));
 
   glp_init_smcp(&glpk_smcp);
@@ -693,10 +717,12 @@ maybe_check_results(args_t* args,
   glpk_smcp.msg_lev = GLP_MSG_OFF;
 
   if (treat_as_lp) {
-    /* Set the problem class to LP: MIP problems are thus treated as
-       LP ones. */
-    glp_exact(glpk_lp, &glpk_smcp);
-    glpk_status = glp_get_status(glpk_lp);
+    if (!ppl_lpsol_exact_lp(glpk_lp, &glpk_status, reference_value,
+                            &diagnostic)) {
+      error("check failed: %s", diagnostic);
+      check_results_failed = 1;
+      goto done;
+    }
   }
   else {
     /* MIP case. */
@@ -710,6 +736,8 @@ maybe_check_results(args_t* args,
       glp_intopt(glpk_lp, &glpk_iocp);
       glpk_status = glp_mip_status(glpk_lp);
     }
+    if (glpk_status == GLP_OPT)
+      mpq_set_d(reference_value, glp_mip_obj_val(glpk_lp));
   }
   /* If no_optimization is enabled, the second case is not possibile. */
   if (!((ppl_status == PPL_MIP_PROBLEM_STATUS_UNFEASIBLE
@@ -758,17 +786,18 @@ maybe_check_results(args_t* args,
   else if (!no_optimization
            && ppl_status == PPL_MIP_PROBLEM_STATUS_OPTIMIZED) {
 
-    double glpk_optimum_value
-      = (treat_as_lp ? glp_get_obj_val(glpk_lp) : glp_mip_obj_val(glpk_lp));
-
-    if (fabs(ppl_optimum_value - glpk_optimum_value) > check_threshold) {
+    mpq_sub(difference, args->result_value, reference_value);
+    mpq_abs(difference, difference);
+    mpq_set_d(tolerance, check_threshold);
+    if (mpq_cmp(difference, tolerance) > 0) {
       error("check failed: for GLPK the problem's optimum is %.20g,"
-            " not %.20g", glpk_optimum_value, ppl_optimum_value);
+            " not %.20g", mpq_get_d(reference_value),
+            mpq_get_d(args->result_value));
       check_results_failed = 1;
     }
   }
-
-#endif /* defined(PPL_LPSOL_SUPPORTS_CHECK_OPTION) */
+ done:
+  mpq_clears(reference_value, difference, tolerance, NULL);
 
 }
 
@@ -947,15 +976,14 @@ solve_with_generators(args_t* args,
 
   if (empty) {
     print_problem_status(args, "Unfeasible");
-    maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_UNFEASIBLE, 0.0);
+    record_result(args, PPL_MIP_PROBLEM_STATUS_UNFEASIBLE, NULL);
     goto exit;
   }
 
   if (!empty && no_optimization) {
     print_problem_status(args, "Feasible");
-    /* Kludge: let's pass PPL_MIP_PROBLEM_STATUS_OPTIMIZED,
-       to let work `maybe_check_results'. */
-    maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED, 0.0);
+    /* Satisfiability checking also accepts an unbounded reference LP. */
+    record_result(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED, NULL);
     goto exit;
   }
 
@@ -978,7 +1006,7 @@ solve_with_generators(args_t* args,
 
   if (unbounded) {
     print_problem_status(args, "Unbounded");
-    maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_UNBOUNDED, 0.0);
+    record_result(args, PPL_MIP_PROBLEM_STATUS_UNBOUNDED, NULL);
     goto exit;
   }
 
@@ -1105,19 +1133,18 @@ solve_with_simplex(args_t* args,
   if ((no_optimization && !satisfiable)
       || (!no_optimization && status == PPL_MIP_PROBLEM_STATUS_UNFEASIBLE)) {
     print_problem_status(args, "Unfeasible");
-    maybe_check_results(args, status, 0.0);
+    record_result(args, PPL_MIP_PROBLEM_STATUS_UNFEASIBLE, NULL);
     goto exit;
   }
   else if (no_optimization && satisfiable) {
     print_problem_status(args, "Feasible");
-    /* Kludge: let's pass PPL_MIP_PROBLEM_STATUS_OPTIMIZED,
-       to let work `maybe_check_results'. */
-    maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED, 0.0);
+    /* Satisfiability checking also accepts an unbounded reference LP. */
+    record_result(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED, NULL);
     goto exit;
   }
   else if (status == PPL_MIP_PROBLEM_STATUS_UNBOUNDED) {
     print_problem_status(args, "Unbounded");
-    maybe_check_results(args, status, 0.0);
+    record_result(args, status, NULL);
     goto exit;
   }
   else if (status == PPL_MIP_PROBLEM_STATUS_OPTIMIZED) {
@@ -1135,18 +1162,10 @@ solve_with_simplex(args_t* args,
   return optimum_found;
 }
 
-extern void set_d_eps(mpq_t x, double val);
-
+/* Check mode must solve the same imported problem as ordinary mode. */
 static void
 set_mpq_t_from_double(mpq_t q, double d) {
-#ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION
-  if (check_results)
-    set_d_eps(q, d);
-  else
-    mpq_set_d(q, d);
-#else
   mpq_set_d(q, d);
-#endif
 }
 
 #ifndef NDEBUG
@@ -1227,6 +1246,11 @@ process_args(void* vp) {
     ppl_Coefficient_to_mpz_t(optimum_d, z);
     mpz_mul(z, z, args->den_lcm);
     mpq_set_den(optimum, z);
+#ifdef PPL_LPSOL_MULTI_THREADED
+    /* Preserve PPL's solver rounding; match serial numeric formatting. */
+    if (verbosity >= 2 && ppl_restore_pre_PPL_rounding() < 0)
+      fatal("cannot restore output rounding mode");
+#endif
     if (verbosity == 1)
       fprintf(output_file, "Optimized problem.\n");
     if (verbosity >= 2)
@@ -1243,11 +1267,14 @@ process_args(void* vp) {
         fprintf(output_file, " = %.10g\n", mpq_get_d(q));
       }
     }
+#ifdef PPL_LPSOL_MULTI_THREADED
+    if (verbosity >= 2 && ppl_set_rounding_for_PPL() < 0)
+      fatal("cannot restore solver rounding mode");
+#endif
 #ifndef NDEBUG
     check_solution(ppl_cs_copy, optimum_location, args->dimension);
 #endif
-    maybe_check_results(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED,
-                        mpq_get_d(optimum));
+    record_result(args, PPL_MIP_PROBLEM_STATUS_OPTIMIZED, optimum);
 
     ppl_delete_Coefficient(coeff);
     mpq_clear(q);
@@ -1273,17 +1300,38 @@ process_args(void* vp) {
   free(args->integer_variables);
   mpz_clear(args->den_lcm);
   assert(args->output_file == output_file);
-  fclose(output_file);
+  output_file = NULL;
+}
+
+static void
+finish_args(args_t* args) {
+  output_file = args->output_file;
+  if (check_results) {
+    check_result(args);
+    glp_delete_prob(args->reference);
+    mpq_clear(args->result_value);
+  }
+  if (fclose(output_file) != 0)
+    fatal("cannot close output file: %s", strerror(errno));
   output_file = NULL;
   free(args);
 }
 
+static void error_handler(enum ppl_enum_error_code code,
+                          const char* description);
+
 #ifdef PPL_LPSOL_MULTI_THREADED
 static void*
 thread_process_args(void* vp) {
-  ppl_thread_initialize();
+  args_t* args = (args_t*) vp;
+  output_file = args->output_file;
+  if (ppl_thread_initialize() < 0)
+    fatal("cannot initialize worker thread");
+  if (ppl_set_error_handler(error_handler) < 0)
+    fatal("cannot install worker error handler");
   process_args(vp);
-  ppl_thread_finalize();
+  if (ppl_thread_finalize() < 0)
+    fatal("cannot finalize worker thread");
   return NULL;
 }
 #endif /* defined(PPL_LPSOL_MULTI_THREADED) */
@@ -1291,7 +1339,7 @@ thread_process_args(void* vp) {
 static void
 error_handler(enum ppl_enum_error_code code,
               const char* description) {
-  if (output_argument)
+  if (output_argument && output_file != NULL)
     fprintf(output_file, "PPL error code %d: %s\n", code, description);
   fatal("PPL error code %d: %s", code, description);
 }
@@ -1529,11 +1577,10 @@ prepare_args(const char* file_name) {
   /* Deal with the objective function. */
   objective = (mpq_t*) malloc((dimension+1)*sizeof(mpq_t));
 
-  /* Initialize the least common multiple computation. */
-  mpz_set_si(den_lcm, 1);
-
   mpq_init(objective[0]);
   set_mpq_t_from_double(objective[0], glp_get_obj_coef(glpk_lp, 0));
+  /* Include the constant term when clearing objective denominators. */
+  mpz_set(den_lcm, mpq_denref(objective[0]));
   for (i = 1; i <= dimension; ++i) {
     mpq_init(objective[i]);
     set_mpq_t_from_double(objective[i], glp_get_obj_coef(glpk_lp, i));
@@ -1588,6 +1635,14 @@ prepare_args(const char* file_name) {
   args->num_integer_variables = num_integer_variables;
   args->integer_variables = integer_variables;
   mpz_init_set(args->den_lcm, den_lcm);
+  args->reference = NULL;
+  args->result_status = 0;
+  if (check_results) {
+    args->reference = glpk_lp;
+    mpq_init(args->result_value);
+  }
+  else
+    glp_delete_prob(glpk_lp);
 #ifdef PPL_LPSOL_SUPPORTS_TIMINGS
   args->saved_ru_utime = saved_ru_utime;
 #endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
@@ -1602,8 +1657,9 @@ main(int argc, char* argv[]) {
   args_t* args;
   const char* file_name;
 #ifdef PPL_LPSOL_MULTI_THREADED
-  pthread_t* worker;
+  args_t* pending[MAX_THREADS];
   int i, num_threads;
+  int thread_error;
   struct timeval master_thread_time;
 #endif
 
@@ -1662,8 +1718,7 @@ main(int argc, char* argv[]) {
   file_name = argv[optind];
   args = prepare_args(file_name);
   process_args(args);
-  /* Finalize glpk_lp (only once). */
-  glp_delete_prob(glpk_lp);
+  finish_args(args);
 
 #else /* defined(PPL_LPSOL_MULTI_THEADED) */
 
@@ -1674,17 +1729,23 @@ main(int argc, char* argv[]) {
     glpk_lp = glp_create_prob();
     file_name = argv[optind++];
     args = prepare_args(file_name);
-    /* Finalize glpk_lp (once per thread). */
-    glp_delete_prob(glpk_lp);
-    /* Closing output_file is up to thread_process_args. */
+    pending[num_threads] = args;
     output_file = NULL;
-    worker = &threads[num_threads++];
-    pthread_create(worker, NULL, thread_process_args, args);
+    thread_error = pthread_create(&threads[num_threads], NULL,
+                                  thread_process_args, args);
+    if (thread_error != 0)
+      fatal("cannot create worker thread: %s", strerror(thread_error));
+    ++num_threads;
   }
 
   /* Join all threads. */
+  for (i = 0; i < num_threads; ++i) {
+    thread_error = pthread_join(threads[i], NULL);
+    if (thread_error != 0)
+      fatal("cannot join worker thread: %s", strerror(thread_error));
+  }
   for (i = 0; i < num_threads; ++i)
-    pthread_join(threads[i], NULL);
+    finish_args(pending[i]);
 
 #ifdef PPL_LPSOL_SUPPORTS_TIMINGS
   if (print_timings) {
