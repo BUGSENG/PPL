@@ -179,6 +179,10 @@ public:
   /*! @satisfies PPL-SPEC-000445 */
   void union_assign(const Bit_Row& x, const Bit_Row& y);
 
+  //! Assigns the union of \p x and \p y and returns its number of set bits.
+  /*! @satisfies PPL-SPEC-000445 */
+  unsigned long union_assign_and_count(const Bit_Row& x, const Bit_Row& y);
+
   //! Assigns to \p *this the set-theoretic intersection of \p x and \p y.
   /*! @satisfies PPL-SPEC-000445 */
   void intersection_assign(const Bit_Row& x, const Bit_Row& y);

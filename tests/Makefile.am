@@ -1916,3 +1916,8 @@ TESTS += generatorsparsedistances1
 check_PROGRAMS += generatorsparsedistances1
 generatorsparsedistances1_SOURCES = generatorsparsedistances1.cc
 generatorsparsedistances1_LDADD = $(float1_LDADD)
+
+TESTS += bitrowunioncount1
+check_PROGRAMS += bitrowunioncount1
+bitrowunioncount1_SOURCES = bitrowunioncount1.cc
+bitrowunioncount1_LDADD = $(fpu1_LDADD)

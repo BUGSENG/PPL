@@ -224,6 +224,10 @@ The two-source constructor shall represent :math:`Y\cup Z`.
 sets on entry. Either or both operands may designate the target, including
 all-three-equal calls. A distinct source shall remain unchanged.
 
+``union_assign_and_count(x,y)`` shall replace the target by the same entry
+union and return its exact number of set bits, with the same source-alias
+and capacity-retention guarantees as ``union_assign``.
+
 Union assignment shall retain the target's allocated bit capacity when it
 is sufficient for the result and shall not shrink that capacity.
 
@@ -241,6 +245,7 @@ Internal source header: ``Bit_Row_defs.hh``. Names belong to
 
    Bit_Row(const Bit_Row& y, const Bit_Row& z);
    void union_assign(const Bit_Row& x, const Bit_Row& y);
+   unsigned long union_assign_and_count(const Bit_Row& x, const Bit_Row& y);
    void intersection_assign(const Bit_Row& x, const Bit_Row& y);
    void difference_assign(const Bit_Row& x, const Bit_Row& y);
 <<<
@@ -248,11 +253,13 @@ RATIONALE: >>>
 Algorithms reuse bit rows as operands and targets; storage reuse must preserve entry-value set algebra.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check union cardinality against an independent finite set across limb boundaries,
+including empty, aliased, preallocated and recycled targets.
 Exhaust independent small set masks spread over several limbs for distinct and aliased targets, both source orders, equal operands, empty/nonempty size asymmetry and unchanged distinct sources. Check that union assignment retains sufficient capacity when the result becomes smaller or empty.
 <<<
 SOURCE: >>>
 ``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
-``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``; ``tests/bitrowreuse1.cc``.
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``; ``tests/bitrowreuse1.cc``; ``tests/bitrowunioncount1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
