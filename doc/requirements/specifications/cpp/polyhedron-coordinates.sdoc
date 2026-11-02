@@ -431,6 +431,7 @@ Folding merges alternative coordinate origins through a polyhedral hull rather t
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare with independently permuted/projected hulls, strict boundaries, destinations before/after deleted coordinates, empty selection and invalid overlap/indices.
+Compare the result with the hull of independent affine images of the entry value followed by projection, for closed and NNC topology, dense/sparse rows, zero/single/multiple noncontiguous sources, different destination positions, rational correlations, rays, lines and pending or minimized caches.
 <<<
 SOURCE: >>>
 ``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/foldspacedims1.cc``; ``tests/Polyhedron/foldspacedims2.cc``; ``src/Polyhedron_chdims.cc``.
