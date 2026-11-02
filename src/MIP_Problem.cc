@@ -53,6 +53,25 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+namespace {
+
+/*! Tests whether a finite point coordinate is integral.
+    The divisor is positive. Native remainder cannot encounter its only
+    signed overflow case (minimum / -1), nor division by zero.
+    @satisfies PPL-SPEC-001651
+*/
+inline bool
+coordinate_is_integral(PPL::Coefficient_traits::const_reference numerator,
+                       PPL::Coefficient_traits::const_reference divisor) {
+#ifdef PPL_GMP_INTEGERS
+  return mpz_divisible_p(numerator.get_mpz_t(), divisor.get_mpz_t()) != 0;
+#else
+  return raw_value(numerator) % raw_value(divisor) == 0;
+#endif
+}
+
+} // namespace
+
 #if PPL_NOISY_SIMPLEX
 namespace {
 
@@ -2055,13 +2074,12 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
   Coefficient_traits::const_reference p_divisor = p.divisor();
   dimension_type non_int_dim = mip.space_dimension();
   if (p_divisor != 1) {
-    PPL_DIRTY_TEMP_COEFFICIENT(gcd);
     // TODO: This can be optimized more, exploiting the (possible)
     // sparseness of p, if the size of i_vars is expected to be greater than
     // the number of nonzeroes in p in most cases.
     for (const dimension_type variable_id : std::as_const(i_vars)) {
-      gcd_assign(gcd, p.coefficient(Variable(variable_id)), p_divisor);
-      if (gcd != p_divisor) {
+      if (!coordinate_is_integral(p.coefficient(Variable(variable_id)),
+                                  p_divisor)) {
         non_int_dim = variable_id;
         found_satisfiable_generator = false;
         break;
@@ -2157,12 +2175,9 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   // TODO: This can be optimized more, exploiting the (possible)
   // sparseness of last_generator, if the size of i_vars is expected to be
   // greater than the number of nonzeroes in last_generator in most cases.
-  PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   for (const dimension_type variable_id : std::as_const(i_vars)) {
-    gcd_assign(gcd,
-               last_generator.coefficient(Variable(variable_id)),
-               last_generator_divisor);
-    if (gcd != last_generator_divisor) {
+    if (!coordinate_is_integral(last_generator.coefficient(Variable(variable_id)),
+                                last_generator_divisor)) {
       (void) candidate_variables.insert(variable_id);
     }
   }
@@ -2256,13 +2271,12 @@ PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
     = choose_branching_variable(mip, i_vars, non_int_dim);
 #else
   if (p_divisor != 1) {
-    PPL_DIRTY_TEMP_COEFFICIENT(gcd);
     // TODO: This can be optimized more, exploiting the (possible)
     // sparseness of p, if the size of i_vars is expected to be greater than
     // the number of nonzeroes in p in most cases.
     for (const dimension_type variable_id : std::as_const(i_vars)) {
-      gcd_assign(gcd, p.coefficient(Variable(variable_id)), p_divisor);
-      if (gcd != p_divisor) {
+      if (!coordinate_is_integral(p.coefficient(Variable(variable_id)),
+                                  p_divisor)) {
         non_int_dim = variable_id;
         found_satisfiable_generator = false;
         break;
@@ -2436,15 +2450,13 @@ PPL::MIP_Problem::OK() const {
     if ((status != PARTIALLY_SATISFIABLE) && !i_variables.empty()) {
       Coefficient_traits::const_reference divisor = last_generator.divisor();
       if (divisor != 1) {
-        PPL_DIRTY_TEMP_COEFFICIENT(gcd);
         // TODO: This can be optimized more, exploiting the (possible)
         // sparseness of last_generator, if the size of i_variables is expected
         // to be greater than the number of nonzeroes in last_generator in most
         // cases.
         for (const dimension_type variable_id : std::as_const(i_variables)) {
-          gcd_assign(gcd, last_generator.coefficient(Variable(variable_id)),
-                     divisor);
-          if (gcd != divisor) {
+          if (!coordinate_is_integral(
+                last_generator.coefficient(Variable(variable_id)), divisor)) {
             return false;
           }
         }
