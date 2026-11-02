@@ -763,3 +763,6 @@ endif ENABLE_STATIC
 
 TESTS += rankingpairs1
 rankingpairs1_SOURCES = rankingpairs1.cc
+
+ORIGINAL_TESTS += saturationreuse1
+saturationreuse1_SOURCES = saturationreuse1.cc

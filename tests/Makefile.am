@@ -1906,3 +1906,8 @@ TESTS += boxpolyhedronpropagation1
 check_PROGRAMS += boxpolyhedronpropagation1
 boxpolyhedronpropagation1_SOURCES = boxpolyhedronpropagation1.cc
 boxpolyhedronpropagation1_LDADD = $(float1_LDADD)
+
+TESTS += bitrowreuse1
+check_PROGRAMS += bitrowreuse1
+bitrowreuse1_SOURCES = bitrowreuse1.cc
+bitrowreuse1_LDADD = $(fpu1_LDADD)

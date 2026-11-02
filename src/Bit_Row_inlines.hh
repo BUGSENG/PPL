@@ -141,13 +141,17 @@ Bit_Row::union_assign(const Bit_Row& x, const Bit_Row& y) {
   if (x_size < y_size) {
     PPL_ASSERT(static_cast<unsigned long>(y_size)
                <= C_Integer<unsigned long>::max / PPL_BITS_PER_GMP_LIMB);
-    mpz_realloc2(vec, static_cast<unsigned long>(y_size) * PPL_BITS_PER_GMP_LIMB);
+    if (vec->_mp_alloc < y_size) {
+      mpz_realloc2(vec, static_cast<unsigned long>(y_size) * PPL_BITS_PER_GMP_LIMB);
+    }
     union_helper(x, y);
   }
   else {
     PPL_ASSERT(static_cast<unsigned long>(x_size)
                <= C_Integer<unsigned long>::max / PPL_BITS_PER_GMP_LIMB);
-    mpz_realloc2(vec, static_cast<unsigned long>(x_size) * PPL_BITS_PER_GMP_LIMB);
+    if (vec->_mp_alloc < x_size) {
+      mpz_realloc2(vec, static_cast<unsigned long>(x_size) * PPL_BITS_PER_GMP_LIMB);
+    }
     union_helper(y, x);
   }
 }
