@@ -1394,14 +1394,18 @@ BD_Shape<T>::frequency(const Linear_Expression& expr,
   PPL_DIRTY_TEMP_COEFFICIENT(val_denom);
   val_denom = 1;
 
-  // TODO: This loop can be optimized more, if needed, exploiting the
-  // (possible) sparseness of le.
-  for (dimension_type i = dbm.num_rows(); i-- > 1; ) {
-    const Variable v(i-1);
-    coeff = le.coefficient(v);
+  for (dimension_type i = expr.space_dimension() + 1; i-- > 1; ) {
+    coeff = le.coefficient(Variable(i - 1));
     if (coeff == 0) {
-      continue;
+      // Substitutions may have cancelled lower coefficients: search le anew.
+      const dimension_type position = le.last_nonzero(1, i);
+      if (position == i) {
+        break;
+      }
+      i = position;
+      coeff = le.coefficient(Variable(i - 1));
     }
+    const Variable v(i - 1);
     const DB_Row<N>& dbm_i = dbm[i];
     // Check if `v' is constant in the BD shape.
     assign_r(tmp, dbm_i[0], ROUND_NOT_NEEDED);

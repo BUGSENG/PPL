@@ -1327,6 +1327,9 @@ Determine constancy by independent rational affine ranges/equality spans.
 Include correlated fixed differences on unbounded sets, fractional constants,
 free directions, empty/zero dimensions, negative/zero values, canonical
 outputs, unchanged sentinels and dimension rejection.
+Include sparse expressions with zero gaps, cancellations caused by successive
+substitutions, both expression representations and expressions with fewer
+declared dimensions than the receiver.
 <<<
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
@@ -1334,7 +1337,8 @@ SOURCE: >>>
 ``tests/bdshapevalueoracle.hh``; ``tests/boxrefinementoracle.hh``;
 ``tests/boxsetoracle.hh``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapevaluespublic1.cc``;
-``tests/BD_Shape/frequency1.cc``.
+``tests/BD_Shape/frequency1.cc``;
+``tests/BD_Shape/sparsefrequency1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
