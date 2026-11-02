@@ -96,7 +96,6 @@ private:
   Coefficient c;
 }; // class Add_Mul_Assign_Row_Helper1
 
-
 /*! @satisfies PPL-SPEC-001489 */
 // Compute x += c * y
 inline void
@@ -108,7 +107,6 @@ add_mul_assign_row(PIP_Tree_Node::Row& x,
   x.combine_needs_second(y, g, g);
   WEIGHT_ADD_MUL(108, x.size());
 }
-
 
 struct Sub_Assign_Helper1 {
   /*! @satisfies PPL-SPEC-001489 */
@@ -1713,7 +1711,6 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
   return check_decision_invariants();
 }
 
-
 /*! @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node::Tableau::normalize() {
@@ -3169,7 +3166,6 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       continue;
     } // if (first_negative != not_a_dim)
 
-
     PPL_ASSERT(first_negative == not_a_dim);
     // If no negative parameter row was found,
     // but a mixed parameter row was found ...
@@ -3461,7 +3457,6 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       // and return it to the caller.
       return safe_node.get_and_release();
     } // if (first_mixed != not_a_dim)
-
 
     PPL_ASSERT(first_negative == not_a_dim);
     PPL_ASSERT(first_mixed == not_a_dim);
@@ -3904,7 +3899,6 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
   sign.push_back(NEGATIVE);
 }
 
-
 memory_size_type
 PIP_Tree_Node::Artificial_Parameter::external_memory_in_bytes() const {
   return Linear_Expression::external_memory_in_bytes()
@@ -4141,7 +4135,6 @@ PIP_Solution_Node::parametric_values(const Variable var) const {
   return solution[solution_index];
 }
 
-
 void
 PIP_Solution_Node::update_solution() const {
   // Avoid doing useless work.
@@ -4167,9 +4160,6 @@ PIP_Solution_Node
     return;
   }
 
-  // const_cast required so as to refresh the solution cache.
-  PIP_Solution_Node& x = const_cast<PIP_Solution_Node&>(*this);
-
   const dimension_type num_pip_dims = pip_dim_is_param.size();
   const dimension_type num_pip_vars = tableau.s.num_columns();
   const dimension_type num_pip_params = num_pip_dims - num_pip_vars;
@@ -4177,7 +4167,7 @@ PIP_Solution_Node
   const dimension_type num_art_params = num_all_params - num_pip_params;
 
   if (solution.size() != num_pip_vars) {
-    x.solution.resize(num_pip_vars);
+    solution.resize(num_pip_vars);
   }
 
   // Compute external "names" (i.e., indices) for all parameters.
@@ -4198,11 +4188,10 @@ PIP_Solution_Node
     all_param_names[num_pip_params + i] = num_pip_dims + i;
   }
 
-
   PPL_DIRTY_TEMP_COEFFICIENT(norm_coeff);
   Coefficient_traits::const_reference denom = tableau.denominator();
   for (dimension_type i = num_pip_vars; i-- > 0; ) {
-    Linear_Expression& sol_i = x.solution[i];
+    Linear_Expression& sol_i = solution[i];
     sol_i = Linear_Expression(0);
     if (basis[i]) {
       continue;
@@ -4232,7 +4221,7 @@ PIP_Solution_Node
   }
 
   // Mark solution as valid.
-  x.solution_valid = true;
+  solution_valid = true;
 }
 
 } // namespace Parma_Polyhedra_Library

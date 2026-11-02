@@ -1916,3 +1916,8 @@ TESTS += gridconstcaches1
 check_PROGRAMS += gridconstcaches1
 gridconstcaches1_SOURCES = gridconstcaches1.cc
 gridconstcaches1_LDADD = $(float1_LDADD)
+
+TESTS += pipconstcaches1
+check_PROGRAMS += pipconstcaches1
+pipconstcaches1_SOURCES = pipconstcaches1.cc
+pipconstcaches1_LDADD = $(float1_LDADD)

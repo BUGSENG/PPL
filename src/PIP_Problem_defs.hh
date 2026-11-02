@@ -897,7 +897,7 @@ private:
     The space dimension of the current (partial) solution of the
     PIP problem; it may be smaller than \p external_space_dim.
   */
-  dimension_type internal_space_dim;
+  mutable dimension_type internal_space_dim;
 
   //! An enumerated type describing the internal status of the PIP problem.
   enum Status {
@@ -913,17 +913,17 @@ private:
     PARTIALLY_SATISFIABLE
   };
 
-  //! The internal state of the MIP problem.
-  Status status;
+  //! The internal state of the PIP problem.
+  mutable Status status;
 
   //! The current solution decision tree
-  PIP_Tree_Node* current_solution;
+  mutable PIP_Tree_Node* current_solution;
 
   //! The sequence of constraints describing the feasible region.
   Constraint_Sequence input_cs;
 
   //! The first index of `input_cs' containing a pending constraint.
-  dimension_type first_pending_constraint;
+  mutable dimension_type first_pending_constraint;
 
   /*! \brief
     A set containing all the indices of space dimensions that are
@@ -942,7 +942,7 @@ private:
 
     Contains problem constraints on parameters only
   */
-  Matrix<Row> initial_context;
+  mutable Matrix<Row> initial_context;
 
   //! The control parameters for the problem object.
   std::array<Control_Parameter_Value, CONTROL_PARAMETER_NAME_SIZE>

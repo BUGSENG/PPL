@@ -814,10 +814,10 @@ private:
   std::vector<Row_Sign> sign;
 
   //! Parametric values for the solution.
-  std::vector<Linear_Expression> solution;
+  mutable std::vector<Linear_Expression> solution;
 
   //! An indicator for solution validity.
-  bool solution_valid;
+  mutable bool solution_valid;
 
   //! Returns the sign of row \p x.
   static Row_Sign row_sign(const Row& x,
