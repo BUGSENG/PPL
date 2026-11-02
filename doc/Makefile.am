@@ -31,8 +31,10 @@ RUN_DOXYGEN = $(SHELL) $(srcdir)/run-doxygen "$(DOXYGEN)"
 
 SUBDIRS = requirements
 
-TESTS = check-reproducible check-html-navigation check-doxygen-version check-install-manuals
+# Keep documentation regressions out of --disable-documentation builds.
+TESTS =
 if BUILD_DOCUMENTATION
+TESTS += check-reproducible check-html-navigation check-doxygen-version check-install-manuals
 TESTS += check-reproducible-pdf check-reproducible-html
 endif BUILD_DOCUMENTATION
 LOG_COMPILER = $(SHELL)
