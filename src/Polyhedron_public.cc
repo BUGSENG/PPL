@@ -3946,8 +3946,8 @@ PPL::Polyhedron::topological_closure_assign() {
     else {
       // We cannot have pending generators; this also implies
       // that generators may have lost their sortedness.
-      gen_sys.unset_pending_rows();
       gen_sys.set_sorted(false);
+      gen_sys.unset_pending_rows();
       // Constraints are not up-to-date and generators are not minimized.
       clear_constraints_up_to_date();
       clear_generators_minimized();

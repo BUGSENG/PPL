@@ -163,6 +163,7 @@ closure_completes_pending_generator_quadrant() {
   return ok;
 }
 
+
 } // namespace
 
 
@@ -234,9 +235,51 @@ bool closure_commutes_with_the_independently_eliminated_invertible_shear() {
   expected.add_constraint(B>=0);expected.add_constraint(B<=1);
   return map_first==expected && close_first==expected && map_first.OK() && close_first.OK();
 }
+
+// Keep the original cache state: invariant checks on a copy cannot normalize it.
+/*!
+ * @verifies PPL-SPEC-001364
+ */
+bool
+closure_integrates_unsorted_boundary_points() {
+  for (const Representation rep : {DENSE, SPARSE}) {
+    for (const unsigned count : {1U, 2U, 8U}) {
+      Generator_System gs(rep);
+      Generator_System closed(rep);
+      for (unsigned k = 0; k < count; ++k) {
+        Linear_Expression e(rep);
+        e.set_space_dimension(2);
+        e.set_coefficient(Variable(k % 2), Coefficient(k % 5 + 1));
+        gs.insert(closure_point(e, 3));
+        gs.insert(point(e + Variable((k + 1) % 2), 3));
+        closed.insert(point(e, 3));
+        closed.insert(point(e + Variable((k + 1) % 2), 3));
+      }
+      NNC_Polyhedron actual(gs);
+      actual.minimized_constraints();
+      actual.minimized_generators();
+      const NNC_Polyhedron input_copy(actual);
+      if (!input_copy.OK(true)) {
+        return false;
+      }
+      actual.topological_closure_assign();
+      const NNC_Polyhedron expected(closed);
+      if (actual != expected || !actual.OK(true)) {
+        return false;
+      }
+      actual.topological_closure_assign();
+      if (actual != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(closure_integrates_unsorted_boundary_points);
   DO_TEST(closure_agrees_across_constraint_and_generator_representations);
   DO_TEST(closure_preserves_zero_universe_and_empty);
   DO_TEST(closed_diagonal_halfline_is_unchanged);
