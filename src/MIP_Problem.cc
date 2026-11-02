@@ -2156,6 +2156,7 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
 
 /*! Tests selected coordinates for integrality and selects a fractional coordinate.
     @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001652
 */
 bool
 PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
@@ -2184,6 +2185,12 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   // If this set is empty, we have finished.
   if (candidate_variables.empty()) {
     return true;
+  }
+
+  // With one candidate, scoring cannot change the chosen variable.
+  if (candidate_variables.size() == 1) {
+    branching_index = *candidate_variables.begin();
+    return false;
   }
 
   // Check how many `active constraints' we have and track them.

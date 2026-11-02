@@ -368,7 +368,8 @@ SOURCE: >>>
 ``src/MIP_Problem.cc``;
 ``tests/MIP_Problem/integrality1.cc``;
 ``tests/MIP_Problem/integrality1_impl.cc``;
-``tests/MIP_Problem/integralityfallback1_impl.cc``.
+``tests/MIP_Problem/integralityfallback1_impl.cc``;
+``tests/MIP_Problem/branching1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -379,6 +380,86 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001652
+TITLE: Fractional branching-variable selection
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``choose_branching_variable`` shall inspect the cached rational point of
+``mip`` and the variable indices in ``i_vars`` without changing either.
+The cached point shall be valid, have ``mip.space_dimension()`` coordinates,
+and satisfy the input constraints. The helper shall be called at a solver
+state where this cached point and these input rows are meaningful; it shall
+not require the tableau to determine this selection. Every index in
+``i_vars`` shall belong to the ambient dimension. Scalar arithmetic and
+synchronization shall satisfy [LINK: PPL-SPEC-001466].
+
+Let :math:`C` be the indices in ``i_vars`` whose cached coordinates are not
+integers. If :math:`C=\varnothing`, the helper shall return ``true`` and
+preserve ``branching_index``. Otherwise it shall return ``false`` and assign
+a member of :math:`C`. When :math:`|C|=1`, that member shall be selected
+without evaluating constraint-appearance scores.
+
+For more than one candidate, an active input row shall be an equality or an
+inequality saturated by the cached point. A candidate's score shall be the
+number of active input rows having a nonzero coefficient at that candidate.
+Rows shall contribute individually, including repeated rows. Coefficients
+beyond a row's dimension and constant terms shall not contribute. The helper
+shall select a maximum-score candidate, choosing the greatest variable index
+when scores tie, including when all scores are zero. Dense and sparse row
+representations shall have the same selection semantics.
+<<<
+INTERFACE: >>>
+Private static member of ``Parma_Polyhedra_Library::MIP_Problem``;
+``src/MIP_Problem_defs.hh`` and ``src/MIP_Problem.cc``.
+
+.. code-block:: cpp
+
+   static bool choose_branching_variable(
+       const MIP_Problem& mip, const Variables_Set& i_vars,
+       dimension_type& branching_index);
+<<<
+RATIONALE: >>>
+Branching must select a fractional integer-constrained coordinate. The
+appearance heuristic and its tie rule determine a reproducible choice;
+a singleton needs no scoring. Sparse storage changes which zeros are visited,
+not the mathematical counts.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use independent exact rational candidate and active-row evaluation.
+Check divisor one, empty integer subsets, integral zero coordinates, singleton
+candidates, multiple candidates, ties, equalities, saturated and inactive
+inequalities, constant/short rows, noncandidate nonzero coefficients and
+candidate suffixes beyond a row's dimension. Compare both point and row
+representations and preserve input values and empty-case output sentinels.
+<<<
+SOURCE: >>>
+``src/MIP_Problem_defs.hh``; ``src/MIP_Problem.cc``;
+``tests/MIP_Problem/branching_test.hh``;
+``tests/MIP_Problem/branching1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000102
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000103
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000311
