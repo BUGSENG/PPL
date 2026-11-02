@@ -498,9 +498,9 @@ A successful recycled-row insertion shall append the donor's previous
 bit set and preserve all earlier rows and the column count. The donor
 shall be a separate live row, not borrowed from the target matrix, with
 all set positions below the matrix width. The resulting row count shall
-fit the row-storage limit. After successful return the caller shall use
-the donor only for destruction; the appended row shall own its storage
-independently of that destruction.
+fit the row-storage limit. After successful return the donor shall be
+empty and reusable; the appended row shall own its storage independently
+of subsequent assignment to or destruction of the donor.
 <<<
 INTERFACE: >>>
 Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
@@ -514,11 +514,11 @@ RATIONALE: >>>
 Explicit ownership transfer avoids copying bit storage while retaining the matrix-width invariant.
 <<<
 VERIFICATION_CRITERIA: >>>
-Append external empty and populated donors through repeated capacity growth and reuse, destroy each donor, and compare all earlier and appended rows with independent literal arrays.
+Append external empty and populated donors through repeated capacity growth and reuse, check that each donor is empty, assign new values to and destroy donors, and compare all earlier and appended rows with independent literal arrays.
 <<<
 SOURCE: >>>
 ``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
-``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
+``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``; ``tests/bitrowreuse1.cc``;
 ``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
 <<<
 RELATIONS:

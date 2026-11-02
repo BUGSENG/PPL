@@ -224,6 +224,9 @@ The two-source constructor shall represent :math:`Y\cup Z`.
 sets on entry. Either or both operands may designate the target, including
 all-three-equal calls. A distinct source shall remain unchanged.
 
+Union assignment shall retain the target's allocated bit capacity when it
+is sufficient for the result and shall not shrink that capacity.
+
 Difference shall use a lazily owned unbounded-integer temporary. In a
 non-thread-safe configuration, calls shall be serialized against other PPL
 arithmetic sharing that temporary machinery, even on distinct row objects.
@@ -245,11 +248,11 @@ RATIONALE: >>>
 Algorithms reuse bit rows as operands and targets; storage reuse must preserve entry-value set algebra.
 <<<
 VERIFICATION_CRITERIA: >>>
-Exhaust independent small set masks spread over several limbs for distinct and aliased targets, both source orders, equal operands, empty/nonempty size asymmetry and unchanged distinct sources.
+Exhaust independent small set masks spread over several limbs for distinct and aliased targets, both source orders, equal operands, empty/nonempty size asymmetry and unchanged distinct sources. Check that union assignment retains sufficient capacity when the result becomes smaller or empty.
 <<<
 SOURCE: >>>
 ``src/Bit_Row_defs.hh``; ``src/Bit_Row_inlines.hh``; ``src/Bit_Row.cc``;
-``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``.
+``tests/bitrowprefix1.cc``; ``tests/bitrowspec1.cc``; ``tests/bitrowreuse1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

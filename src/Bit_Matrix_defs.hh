@@ -127,7 +127,7 @@ public:
     \param row
     The row whose implementation will be recycled.
 
-    The only thing that can be done with \p row upon return is destruction.
+    Upon return, \p row is empty and can be assigned or reused.
   */
   /*! @satisfies PPL-SPEC-000470 Transfers an external width-compatible donor into the appended row. */
   void add_recycled_row(Bit_Row& row);

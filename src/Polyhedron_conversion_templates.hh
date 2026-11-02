@@ -756,6 +756,10 @@ Polyhedron::conversion(Source_Linear_System& source,
     const dimension_type max_saturators = k - redundant_source_rows.size();
 #endif // PPL_QUICK_NON_ADJ_TEST
 
+    // Rejected candidate pairs can reuse this allocation.  An accepted
+    // row may take its storage or replace it with a recycled row.
+    Bit_Row new_satrow;
+
     // In the following loop,
     // `i' runs through the generators in the set Q+ and
     // `j' runs through the generators in the set Q-.
@@ -775,7 +779,7 @@ Polyhedron::conversion(Source_Linear_System& source,
         // `new_satrow' corresponds to a ray that saturates all the
         // constraints saturated by both `dest_rows[i]' and
         // `dest_rows[j]'.
-        Bit_Row new_satrow(sat[i], sat[j]);
+        new_satrow.union_assign(sat[i], sat[j]);
 
         // Even before actually creating the new ray as a
         // positive combination of `dest_rows[i]' and `dest_rows[j]',
