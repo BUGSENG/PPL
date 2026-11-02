@@ -81,6 +81,7 @@ test -s "$work/autoconf-sanity/configure" \
   || fail 'Autoconf did not generate its exit-status control'
 (cd "$work/autoconf-sanity" && CONFIG_SITE=/dev/null ./configure \
   >configure.log 2>&1) && sanity_status=0 || sanity_status=$?
+printf '%s\n' "$sanity_status" >"$work/autoconf-sanity/exit-status"
 if test "$sanity_status" -ne 1; then
   cat "$work/autoconf-sanity/configure.log" >&2
   fail "selected Autoconf does not preserve fatal configure status (expected 1, got $sanity_status)"
@@ -330,6 +331,9 @@ run () {
       PPL_GMP_TEST_EVENTS="$case_directory/events" \
       CONFIG_SITE=/dev/null "$work/configure" "$@" >configure.log 2>&1
   ) && status=0 || status=$?
+  printf '%s\n' "$status" >"$case_directory/exit-status"
+  printf 'GMP include regression case %s: exit %s (expected %s)\n' \
+    "$name" "$status" "$expected"
   test "$status" -eq "$expected" || fail "$name expected status $expected, got $status"
   if test "$expected" -eq 0; then
     test -s "$case_directory/result" \
