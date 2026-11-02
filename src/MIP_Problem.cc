@@ -45,6 +45,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <limits>
 
 #if PPL_NOISY_SIMPLEX
 #include <iostream>
@@ -1011,6 +1013,209 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
 
 namespace {
 
+#if defined(PPL_GMP_INTEGERS) && PPL_USE_SPARSE_MATRIX
+
+// Integer bounds discard only provably inferior exact-pricing candidates.
+// Fifteen leading bits per factor keep the squared product within uint64_t;
+// a separate power-of-two scale preserves arbitrarily large coefficients.
+struct Pricing_Bounds {
+  std::uint64_t lower, upper;
+};
+struct Pricing_Leading {
+  std::uint64_t lower, upper;
+  mp_bitcnt_t shift;
+};
+Pricing_Leading
+pricing_leading(const mpz_class& value, mpz_class& scratch) {
+  Pricing_Leading r;
+  const auto bits = mpz_sizeinbase(value.get_mpz_t(), 2);
+  r.shift = bits > 15 ? bits - 15 : 0;
+  mpz_tdiv_q_2exp(scratch.get_mpz_t(), value.get_mpz_t(), r.shift);
+  r.lower = mpz_get_ui(scratch.get_mpz_t());
+  r.upper = r.lower + (r.shift != 0);
+  return r;
+}
+
+// Outward rounding encloses a squared product divided by 2^scale.  On
+// overflow, leave the sum unchanged and retain exact evaluation instead.
+bool
+pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
+                   const Pricing_Leading& b, mp_bitcnt_t scale) {
+  std::uint64_t lo = a.lower * b.lower, hi = a.upper * b.upper;
+  lo *= lo;
+  hi *= hi;
+  const auto shift = 2 * (a.shift + b.shift);
+  if (shift >= scale) {
+    const auto n = shift - scale;
+    if (n >= 64 || hi > (std::numeric_limits<std::uint64_t>::max() >> n)) {
+      return false;
+    }
+    lo <<= n;
+    hi <<= n;
+  }
+  else {
+    const auto n = scale - shift;
+    if (n >= 64) {
+      lo = 0;
+      hi = hi != 0;
+    }
+    else {
+      lo >>= n;
+      hi = (hi >> n) + ((hi & ((std::uint64_t{1} << n) - 1)) != 0);
+    }
+  }
+  if (result.upper > std::numeric_limits<std::uint64_t>::max() - hi) {
+    return false;
+  }
+  result.lower += lo;
+  result.upper += hi;
+  return true;
+}
+
+mpz_class
+pricing_integer(std::uint64_t n) {
+  mpz_class r;
+  // unsigned long can be narrower than uint64_t.
+  mpz_import(r.get_mpz_t(), 1, 1, sizeof(n), 0, 0, &n);
+  return r;
+}
+
+// Compare dyadic bounds without materializing arbitrarily long zero tails.
+int
+pricing_compare(const mpz_class& x, mp_bitcnt_t sx, const mpz_class& y,
+                mp_bitcnt_t sy) {
+  if (x == 0 || y == 0) {
+    return mpz_cmp(x.get_mpz_t(), y.get_mpz_t());
+  }
+  const auto bx = mpz_sizeinbase(x.get_mpz_t(), 2) + sx,
+             by = mpz_sizeinbase(y.get_mpz_t(), 2) + sy;
+  if (bx != by) {
+    return bx > by ? 1 : -1;
+  }
+  mpz_class z;
+  if (sx > sy) {
+    mpz_mul_2exp(z.get_mpz_t(), x.get_mpz_t(), sx - sy);
+    return mpz_cmp(z.get_mpz_t(), y.get_mpz_t());
+  }
+  mpz_mul_2exp(z.get_mpz_t(), y.get_mpz_t(), sy - sx);
+  return mpz_cmp(x.get_mpz_t(), z.get_mpz_t());
+}
+
+void
+prune_exact_pricing_columns(
+    const PPL::Matrix<PPL::Sparse_Row>& tableau,
+    const PPL::Sparse_Row& working_cost,
+    const std::vector<PPL::Coefficient>& norm_factor,
+    const mpz_class& squared_lcm_basis,
+    std::vector<std::pair<PPL::dimension_type, PPL::Coefficient>>& columns) {
+  const auto tableau_num_rows = tableau.num_rows();
+
+  const size_t count = columns.size();
+  PPL_ASSERT(count > 1);
+  PPL_ASSERT(mpz_sizeinbase(squared_lcm_basis.get_mpz_t(), 2) > 30);
+  std::vector<size_t> max_product(
+      count, (mpz_sizeinbase(squared_lcm_basis.get_mpz_t(), 2) + 1) / 2);
+  std::vector<Pricing_Leading> factors;
+  factors.reserve(tableau_num_rows);
+  mpz_class scratch;
+  for (PPL::dimension_type i = 0; i < tableau_num_rows; ++i) {
+    factors.push_back(pricing_leading(norm_factor[i], scratch));
+    const auto fbits = mpz_sizeinbase(norm_factor[i].get_mpz_t(), 2);
+    auto j = tableau[i].begin();
+    size_t k = 0;
+    while (j != tableau[i].end() && k < count) {
+      while (k < count && j.index() > columns[k].first) {
+        ++k;
+      }
+      if (k == count) {
+        break;
+      }
+      if (j.index() < columns[k].first) {
+        j = tableau[i].lower_bound(j, columns[k].first);
+      }
+      else {
+        max_product[k] = std::max(
+          max_product[k], fbits + mpz_sizeinbase((*j).get_mpz_t(), 2));
+        ++j;
+        ++k;
+      }
+    }
+  }
+  std::vector<mp_bitcnt_t> scale(count);
+  std::vector<Pricing_Bounds> norms(count, {0, 0});
+  std::vector<Pricing_Leading> costs;
+  costs.reserve(count);
+  for (size_t k = 0; k < count; ++k) {
+    // Keep each summand within 30 significant bits. The initial quotient
+    // also fits unsigned long on 32-bit platforms.
+    scale[k] = 2 * max_product[k] - 30;
+    mpz_tdiv_q_2exp(scratch.get_mpz_t(), squared_lcm_basis.get_mpz_t(),
+                   scale[k]);
+    norms[k].lower = mpz_get_ui(scratch.get_mpz_t());
+    mpz_cdiv_q_2exp(scratch.get_mpz_t(), squared_lcm_basis.get_mpz_t(),
+                   scale[k]);
+    norms[k].upper = mpz_get_ui(scratch.get_mpz_t());
+    costs.push_back(
+        pricing_leading(working_cost.get(columns[k].first), scratch));
+    costs.back().lower *= costs.back().lower;
+    costs.back().upper *= costs.back().upper;
+    costs.back().shift *= 2;
+  }
+  for (PPL::dimension_type i = 0; i < tableau_num_rows; ++i) {
+    const PPL::Sparse_Row& row = tableau[i];
+    auto j = row.begin();
+    size_t k = 0;
+    while (j != row.end() && k < count) {
+      while (k < count && j.index() > columns[k].first) {
+        ++k;
+      }
+      if (k == count) {
+        break;
+      }
+      if (j.index() < columns[k].first) {
+        j = row.lower_bound(j, columns[k].first);
+      }
+      else {
+        if (!pricing_add_square(norms[k], pricing_leading(*j, scratch),
+                                factors[i], scale[k])) {
+          return;
+        }
+        ++j;
+        ++k;
+      }
+    }
+  }
+  // The lower score uses the upper norm. Discard a challenger only if its
+  // upper score is strictly smaller, keeping ties and overlapping bounds
+  // for the original exact calculation and reverse-column tie ordering.
+  size_t best = 0;
+  for (size_t k = 1; k < count; ++k) {
+    if (pricing_compare(mpz_class(pricing_integer(costs[k].lower) *
+                                  pricing_integer(norms[best].upper)),
+                        costs[k].shift + scale[best],
+                        mpz_class(pricing_integer(costs[best].lower) *
+                                  pricing_integer(norms[k].upper)),
+                        costs[best].shift + scale[k]) > 0) {
+      best = k;
+    }
+  }
+  size_t out = 0;
+  for (size_t k = 0; k < count; ++k) {
+    if (k == best ||
+        pricing_compare(mpz_class(pricing_integer(costs[best].lower) *
+                                  pricing_integer(norms[k].lower)),
+                        costs[best].shift + scale[k],
+                        mpz_class(pricing_integer(costs[k].upper) *
+                                  pricing_integer(norms[best].upper)),
+                        costs[k].shift + scale[best]) <= 0) {
+      columns[out++].first = columns[k].first;
+    }
+  }
+  columns.resize(out);
+}
+
+#endif // defined(PPL_GMP_INTEGERS) && PPL_USE_SPARSE_MATRIX
+
 // NOTE: the following `assign' helper function is needed to
 // handle the assignment of a Coefficient to a double in method
 //     MIP_Problem::steepest_edge_float_entering_index().
@@ -1227,6 +1432,17 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
       }
     }
   }
+#ifdef PPL_GMP_INTEGERS
+  // For a short common basis denominator, direct exact arithmetic is cheaper.
+  if (columns.size() > 1
+      && mpz_sizeinbase(squared_lcm_basis.get_mpz_t(), 2) > 2048) {
+    prune_exact_pricing_columns(tableau, working_cost, norm_factor,
+                                squared_lcm_basis, columns);
+    if (columns.size() == 1) {
+      return columns.front().first;
+    }
+  }
+#endif
   for (dimension_type i = tableau_num_rows; i-- > 0; ) {
     const Row& tableau_i = tableau[i];
     Row::const_iterator j = tableau_i.begin();

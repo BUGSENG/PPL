@@ -285,6 +285,13 @@ shall be floating steepest-edge pricing. Names and values passed to these
 accessors shall belong to their documented enumerations. A floating heuristic
 shall not weaken the exact meaning of a completed mathematical result.
 
+Exact steepest-edge pricing shall compare the squared reduced costs divided
+by ``1 + sum_i (tableau[i][j] / tableau[i][base[i]])^2``. Equal scores
+shall retain the candidate with the highest column index. Candidate pruning
+shall exclude a column only when integer bounds prove its score strictly
+smaller than another candidate's; overlapping bounds shall retain exact
+comparison.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -301,9 +308,14 @@ Pivot selection can alter effort and resource use without changing the mathemati
 <<<
 VERIFICATION_CRITERIA: >>>
 Check defaults, round trips of each control value and independently justified statuses/witnesses under all three choices.
+
+Compare exact entering-column choices with independent rational score oracles,
+including sparse gaps, signed basis coefficients, unequal coefficient sizes,
+equal scores and near ties. Check outward integer bounds and arithmetic-limit
+fallbacks against unbounded integer calculations.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem3.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem3.cc``; ``tests/MIP_Problem/pricing1.cc``; ``tests/MIP_Problem/pricing1_impl.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

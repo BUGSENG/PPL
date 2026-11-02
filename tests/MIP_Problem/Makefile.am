@@ -117,3 +117,6 @@ sparsebranching1_SOURCES = sparsebranching1.cc
 TESTS += sparsecandidates1
 sparsecandidates1_SOURCES = sparsecandidates1.cc
 EXTRA_DIST = branching_test.hh
+
+TESTS += pricing1
+pricing1_SOURCES = pricing1.cc pricing1_impl.cc
