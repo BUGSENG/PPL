@@ -1784,7 +1784,9 @@ $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 %.tar: % $(srcdir)/make-archive
 	$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
 
-%.gz: %
+SUFFIXES = .ps .ps.gz
+
+.ps.ps.gz:
 	gzip -n --best --force "$<"
 
 %.pdf: %.tex
