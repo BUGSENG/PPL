@@ -579,7 +579,80 @@ Generator::m_swap(Generator& y) noexcept {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Generator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001582 */
+/*! Evaluates admitted equal-dimensional points with the original arithmetic
+    order. Standard norms may collapse common-zero runs to one zero step,
+    preserving signed zero, workspaces and floating-point exception flags.
+    @satisfies PPL-SPEC-001653
+*/
+template <bool Skip_Common_Zero_Runs, typename Specialization,
+          typename Temp, typename To>
+inline bool
+l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
+                         const Generator& x, const Generator& y,
+                         const Rounding_Dir dir, Temp& tmp0,
+                         Temp& tmp1, Temp& tmp2) {
+  const dimension_type x_space_dim = x.space_dimension();
+  PPL_DIRTY_TEMP(mpq_class, x_coord);
+  PPL_DIRTY_TEMP(mpq_class, y_coord);
+  PPL_DIRTY_TEMP(mpq_class, x_div);
+  PPL_DIRTY_TEMP(mpq_class, y_div);
+  assign_r(x_div, x.divisor(), ROUND_NOT_NEEDED);
+  assign_r(y_div, y.divisor(), ROUND_NOT_NEEDED);
+
+  assign_r(tmp0, 0, ROUND_NOT_NEEDED);
+  for (dimension_type i = x_space_dim; i-- > 0; ) {
+    if constexpr (Skip_Common_Zero_Runs) {
+      Coefficient_traits::const_reference x_coefficient = x.coefficient(Variable(i));
+      Coefficient_traits::const_reference y_coefficient = y.coefficient(Variable(i));
+      if (x_coefficient == 0 && y_coefficient == 0 && i != 0) {
+        const dimension_type end = i + 1;
+        const dimension_type x_last = x.expression().last_nonzero(1, end);
+        const dimension_type y_last = y.expression().last_nonzero(1, end);
+        i = std::max(x_last == end ? dimension_type(0) : x_last,
+                     y_last == end ? dimension_type(0) : y_last);
+      }
+      assign_r(x_coord, x_coefficient, ROUND_NOT_NEEDED);
+      div_assign_r(x_coord, x_coord, x_div, ROUND_NOT_NEEDED);
+      assign_r(y_coord, y_coefficient, ROUND_NOT_NEEDED);
+      div_assign_r(y_coord, y_coord, y_div, ROUND_NOT_NEEDED);
+    }
+    else {
+      assign_r(x_coord, x.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+      div_assign_r(x_coord, x_coord, x_div, ROUND_NOT_NEEDED);
+      assign_r(y_coord, y.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+      div_assign_r(y_coord, y_coord, y_div, ROUND_NOT_NEEDED);
+    }
+    const Temp* tmp1p;
+    const Temp* tmp2p;
+
+    if (x_coord > y_coord) {
+      maybe_assign(tmp1p, tmp1, x_coord, dir);
+      maybe_assign(tmp2p, tmp2, y_coord, inverse(dir));
+    }
+    else {
+      maybe_assign(tmp1p, tmp1, y_coord, dir);
+      maybe_assign(tmp2p, tmp2, x_coord, inverse(dir));
+    }
+    sub_assign_r(tmp1, *tmp1p, *tmp2p, dir);
+    if constexpr (Distance_Difference_Needs_Clamp<mpq_class, Temp>::value) {
+      if (round_down(dir) && (sgn(tmp1) < 0)) {
+        assign_r(tmp1, 0, ROUND_NOT_NEEDED);
+      }
+    }
+    PPL_ASSERT(sgn(tmp1) >= 0);
+    Specialization::combine(tmp0, tmp1, dir);
+  }
+  Specialization::finalize(tmp0, dir);
+  assign_r(r, tmp0, dir);
+  return true;
+}
+
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \relates Generator */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! Computes a generator distance with admission and workspace validation.
+    @satisfies PPL-SPEC-001582
+*/
 template <typename Specialization, typename Temp, typename To>
 inline bool
 l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -606,43 +679,23 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     return true;
   }
 
-  PPL_DIRTY_TEMP(mpq_class, x_coord);
-  PPL_DIRTY_TEMP(mpq_class, y_coord);
-  PPL_DIRTY_TEMP(mpq_class, x_div);
-  PPL_DIRTY_TEMP(mpq_class, y_div);
-  assign_r(x_div, x.divisor(), ROUND_NOT_NEEDED);
-  assign_r(y_div, y.divisor(), ROUND_NOT_NEEDED);
-
-  assign_r(tmp0, 0, ROUND_NOT_NEEDED);
-  // TODO: This loop can be optimized more, if needed.
-  for (dimension_type i = x_space_dim; i-- > 0; ) {
-    assign_r(x_coord, x.coefficient(Variable(i)), ROUND_NOT_NEEDED);
-    div_assign_r(x_coord, x_coord, x_div, ROUND_NOT_NEEDED);
-    assign_r(y_coord, y.coefficient(Variable(i)), ROUND_NOT_NEEDED);
-    div_assign_r(y_coord, y_coord, y_div, ROUND_NOT_NEEDED);
-    const Temp* tmp1p;
-    const Temp* tmp2p;
-
-    if (x_coord > y_coord) {
-      maybe_assign(tmp1p, tmp1, x_coord, dir);
-      maybe_assign(tmp2p, tmp2, y_coord, inverse(dir));
-    }
-    else {
-      maybe_assign(tmp1p, tmp1, y_coord, dir);
-      maybe_assign(tmp2p, tmp2, x_coord, inverse(dir));
-    }
-    sub_assign_r(tmp1, *tmp1p, *tmp2p, dir);
-    if constexpr (Distance_Difference_Needs_Clamp<mpq_class, Temp>::value) {
-      if (round_down(dir) && (sgn(tmp1) < 0)) {
-        assign_r(tmp1, 0, ROUND_NOT_NEEDED);
+  if constexpr (std::is_same_v<Specialization, Rectilinear_Distance_Specialization<Temp>>
+                || std::is_same_v<Specialization, Euclidean_Distance_Specialization<Temp>>
+                || std::is_same_v<Specialization, L_Infinity_Distance_Specialization<Temp>>) {
+    if (x_space_dim >= 64 && x.representation() == SPARSE
+        && y.representation() == SPARSE) {
+      const dimension_type maximum_nonzero = x_space_dim / 8;
+      if (x.expression().num_zeroes(1, x_space_dim + 1)
+            >= x_space_dim - maximum_nonzero
+          && y.expression().num_zeroes(1, x_space_dim + 1)
+            >= x_space_dim - maximum_nonzero) {
+        return l_m_distance_assign_impl<true, Specialization>(r, x, y, dir,
+                                                               tmp0, tmp1, tmp2);
       }
     }
-    PPL_ASSERT(sgn(tmp1) >= 0);
-    Specialization::combine(tmp0, tmp1, dir);
   }
-  Specialization::finalize(tmp0, dir);
-  assign_r(r, tmp0, dir);
-  return true;
+  return l_m_distance_assign_impl<false, Specialization>(r, x, y, dir,
+                                                         tmp0, tmp1, tmp2);
 }
 
 /*! \relates Generator

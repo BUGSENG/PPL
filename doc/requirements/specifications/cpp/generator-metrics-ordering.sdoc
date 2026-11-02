@@ -434,3 +434,99 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001653
+TITLE: Admitted generator-distance evaluation kernel
+STATUS: DRAFT
+COMPONENT: GEOMETRIC_DESCRIPTORS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``l_m_distance_assign_impl`` shall evaluate a valid point or closure-point
+pair of equal strictly positive dimension. Callers shall meet the source,
+workspace, output-alias, rounding, initialization, synchronization and
+backend conditions of [LINK: PPL-SPEC-001582] before entering this kernel;
+it shall not perform the public admission checks.
+
+With ``Skip_Common_Zero_Runs`` equal to ``false``, the kernel shall process
+every coordinate in decreasing index order, using each source's own positive
+divisor. It shall initialize ``tmp0`` to zero, form the directed nonnegative
+coordinate differences, call ``Specialization::combine`` once for each
+coordinate, call ``Specialization::finalize`` once after accumulation, and
+assign the result from ``tmp0``. The applicable numerical obligations of
+[LINK: PPL-SPEC-001579], [LINK: PPL-SPEC-001580] or [LINK: PPL-SPEC-001581]
+shall apply for their corresponding standard specialization.
+
+With ``Skip_Common_Zero_Runs`` equal to ``true``, both sources shall have
+sparse representation and ``Specialization`` shall be the standard
+rectilinear, Euclidean or infinity-distance specialization for ``Work``.
+The kernel may replace a maximal run of coordinates zero in both sources
+by one ordinary zero-coordinate step. Successful completion shall preserve
+the full traversal's result, final scratch values, directed rounding and
+floating-point zero signs and status effects. Contributions at nonzero
+coordinates shall retain their decreasing-index order. The skipping path
+shall not allocate coefficient vectors or polymorphic expression iterators.
+
+Successful numerical completion shall return ``true``. Numerical or
+allocation failures shall retain the failure channels and partial-state
+conditions of [LINK: PPL-SPEC-001582]. The public dispatcher shall retain
+ordinary traversal for other specialization types; callbacks of those types
+shall not lose coordinate invocations.
+<<<
+INTERFACE: >>>
+Internal function template in namespace ``Parma_Polyhedra_Library``;
+``src/Generator_inlines.hh`` and public header ``<ppl.hh>``.
+
+.. code-block:: cpp
+
+   template <bool Skip_Common_Zero_Runs, typename Specialization,
+             typename Work, typename To>
+   bool l_m_distance_assign_impl(
+       Checked_Number<To, Extended_Number_Policy>& result,
+       const Generator& x, const Generator& y, Rounding_Dir dir,
+       Work& tmp0, Work& tmp1, Work& tmp2);
+<<<
+RATIONALE: >>>
+Zero contributions do not change the three standard norms. Retaining one
+zero step per run preserves idempotent signed-zero and scratch effects,
+while ordering all nonzero contributions preserves directed accumulation.
+The same assumption is unavailable for arbitrary specialization callbacks.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare sparse evaluations with dense full traversal and independent exact
+rational norms or squared Euclidean bounds. Check zero runs before, between
+and after nonzero coordinates, one-dimensional zeros, equal inexact rational
+coordinates, overlapping/disjoint supports, density and dimension boundaries,
+asymmetric supports, both directed and strict directions, raw/checked
+workspaces and each output alias. Compare final scratch values, floating-point
+bits and status, rounding state and unchanged sources. Count invocations for
+a custom specialization and inspect the skipping path's allocation behavior.
+<<<
+SOURCE: >>>
+``src/Generator_inlines.hh``;
+``tests/generatorspec1.cc``;
+``tests/generatormetricsspec1.cc``;
+``tests/generatorsparsedistances1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000015
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000431
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
