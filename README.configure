@@ -59,9 +59,8 @@ Distribution packagers should also read README.packaging for explicit
 interface selection, staged installation, testing and ABI transition guidance.
 
 Manual generation and installation are independent.  --disable-documentation
-skips automatic generation and documentation checks. --disable-install-manuals
-skips automatic installation of HTML, PDF and PostScript, including prebuilt
-manuals.
+skips automatic generation; --disable-install-manuals skips automatic
+installation of HTML, PDF and PostScript, including prebuilt manuals.
 Text licences and notices are installed in both cases.  By default, prebuilt
 manuals are installed even when generation is disabled.  Explicit
 make -C doc install-html (or install-pdf/install-ps) still requests that
