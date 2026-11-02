@@ -1854,6 +1854,15 @@ mostlyclean-local:
 	rm -rf $(HTML_DIRS) $(LATEX_DIRS) $(NONDIST_MANUALS) *.aux *.log
 	rm -rf $(GENERATED_LATEX_HEADER_FILES) Doxyfile.*
 
+# A VPATH build can regenerate distributed manuals.  Remove its copies even
+# when the corresponding optional interface is disabled, but preserve the
+# distributed originals when cleaning an in-source build.
+distclean-local:
+	if test "$(abs_srcdir)" != "$(abs_builddir)"; then \
+	  rm -f ppl-*-@VERSION@-html.tar.gz \
+	    ppl-*-@VERSION@.pdf ppl-*-@VERSION@.ps.gz; \
+	fi
+
 CLEANFILES = \
 requirements.dox requirements.dox.*.tmp \
 $(USER_CORE_HTML_DIR).tag \

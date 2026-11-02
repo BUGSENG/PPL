@@ -243,6 +243,7 @@ Relation_Symbol.class \
 Termination.class \
 Timeout_Exception.class \
 Variable.class \
+Variable_Stringifier.class \
 Variables_Set.class
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
