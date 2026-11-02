@@ -845,12 +845,12 @@ assign_int_mpq(To& to, const mpq_class& from, Rounding_Dir dir) {
     return !round_strict_relation(dir) ? V_LGE
            : (sign == 0) ? V_EQ : ((sign < 0) ? V_LT : V_GT);
   }
-  mpz_t rem;
-  int sign;
-  mpz_init(rem);
-  mpz_tdiv_qr(q_z, rem, n, d);
-  sign = (mpz_sgn(rem));
-  mpz_clear(rem);
+  int sign{};
+  {
+    mpz_class remainder;
+    mpz_tdiv_qr(q_z, remainder.get_mpz_t(), n, d);
+    sign = ::sgn(remainder);
+  }
   Result r = assign<To_Policy, void>(to, q, dir);
   if (r != V_EQ) {
     return r;
@@ -881,37 +881,17 @@ PPL_SPECIALIZE_ASSIGN(assign_int_mpq, unsigned long long, mpq_class)
 #error "Only two's complement is supported"
 #endif
 
-#if UCHAR_MAX == 0xff
-#define CHAR_BITS 8
-#else
-#error "Unexpected max for unsigned char"
-#endif
-
-#if USHRT_MAX == 0xffff
-#define SHRT_BITS 16
-#else
-#error "Unexpected max for unsigned short"
-#endif
-
-#if UINT_MAX == 0xffffffffU
-#define INT_BITS 32
-#else
-#error "Unexpected max for unsigned int"
-#endif
-
-#if ULONG_MAX == 0xffffffffUL
-#define LONG_BITS 32
-#elif ULONG_MAX == 0xffffffffffffffffULL
-#define LONG_BITS 64
-#else
-#error "Unexpected max for unsigned long"
-#endif
-
-#if ULLONG_MAX == 0xffffffffffffffffULL
-#define LONG_LONG_BITS 64
-#else
-#error "Unexpected max for unsigned long long"
-#endif
+static_assert(std::numeric_limits<unsigned char>::digits == 8,
+              "Unexpected max for unsigned char");
+static_assert(std::numeric_limits<unsigned short>::digits == 16,
+              "Unexpected max for unsigned short");
+static_assert(std::numeric_limits<unsigned int>::digits == 32,
+              "Unexpected max for unsigned int");
+static_assert((std::numeric_limits<unsigned long>::digits == 32)
+              || (std::numeric_limits<unsigned long>::digits == 64),
+              "Unexpected max for unsigned long");
+static_assert(std::numeric_limits<unsigned long long>::digits == 64,
+              "Unexpected max for unsigned long long");
 
 
 template <typename T>
@@ -993,9 +973,9 @@ struct Larger<unsigned short> {
 
 template <>
 struct Larger<signed int> {
-  static constexpr bool use_for_neg = (LONG_BITS == 64);
-  static constexpr bool use_for_add = (LONG_BITS == 64);
-  static constexpr bool use_for_sub = (LONG_BITS == 64);
+  static constexpr bool use_for_neg = (std::numeric_limits<unsigned long>::digits == 64);
+  static constexpr bool use_for_add = (std::numeric_limits<unsigned long>::digits == 64);
+  static constexpr bool use_for_sub = (std::numeric_limits<unsigned long>::digits == 64);
   static constexpr bool use_for_mul = true;
   typedef int_fast64_t type_for_neg;
   typedef int_fast64_t type_for_add;
@@ -1005,9 +985,9 @@ struct Larger<signed int> {
 
 template <>
 struct Larger<unsigned int> {
-  static constexpr bool use_for_neg = (LONG_BITS == 64);
-  static constexpr bool use_for_add = (LONG_BITS == 64);
-  static constexpr bool use_for_sub = (LONG_BITS == 64);
+  static constexpr bool use_for_neg = (std::numeric_limits<unsigned long>::digits == 64);
+  static constexpr bool use_for_add = (std::numeric_limits<unsigned long>::digits == 64);
+  static constexpr bool use_for_sub = (std::numeric_limits<unsigned long>::digits == 64);
   static constexpr bool use_for_mul = true;
   typedef int_fast64_t type_for_neg;
   typedef uint_fast64_t type_for_add;
@@ -1020,7 +1000,7 @@ struct Larger<signed long> {
   static constexpr bool use_for_neg = false;
   static constexpr bool use_for_add = false;
   static constexpr bool use_for_sub = false;
-  static constexpr bool use_for_mul = (LONG_BITS == 32);
+  static constexpr bool use_for_mul = (std::numeric_limits<unsigned long>::digits == 32);
   typedef int_fast64_t type_for_neg;
   typedef int_fast64_t type_for_add;
   typedef int_fast64_t type_for_sub;
@@ -1032,7 +1012,7 @@ struct Larger<unsigned long> {
   static constexpr bool use_for_neg = false;
   static constexpr bool use_for_add = false;
   static constexpr bool use_for_sub = false;
-  static constexpr bool use_for_mul = (LONG_BITS == 32);
+  static constexpr bool use_for_mul = (std::numeric_limits<unsigned long>::digits == 32);
   typedef int_fast64_t type_for_neg;
   typedef uint_fast64_t type_for_add;
   typedef int_fast64_t type_for_sub;

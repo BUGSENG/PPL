@@ -25,7 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "assertions.hh"
 #include "Variable_defs.hh"
 #include "Linear_Form_defs.hh"
-#include <climits>
+#include <limits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -282,15 +282,16 @@ inline void
 float_ieee754_double::build(const bool negative,
                             mpz_t mantissa, const int exponent) {
   unsigned long m{};
-#if ULONG_MAX == 0xffffffffUL
-  lsp = mpz_get_ui(mantissa);
-  mpz_tdiv_q_2exp(mantissa, mantissa, 32);
-  m = mpz_get_ui(mantissa);
-#else
-  m = mpz_get_ui(mantissa);
-  lsp = static_cast<uint32_t>(m & LSP_MAX);
-  m >>= 32;
-#endif
+  if constexpr (std::numeric_limits<unsigned long>::digits == 32) {
+    lsp = static_cast<uint32_t>(mpz_get_ui(mantissa));
+    mpz_tdiv_q_2exp(mantissa, mantissa, 32);
+    m = mpz_get_ui(mantissa);
+  }
+  else {
+    m = mpz_get_ui(mantissa);
+    lsp = static_cast<uint32_t>(m & LSP_MAX);
+    m = static_cast<unsigned long>(static_cast<uint64_t>(m) >> 32);
+  }
   msp = static_cast<uint32_t>(m & ((1UL << (MANTISSA_BITS - 32)) - 1));
   if (negative) {
     msp |= MSP_SGN_MASK;
@@ -391,12 +392,13 @@ float_intel_double_extended::set_max(const bool negative) {
 inline void
 float_intel_double_extended::build(const bool negative,
                                    mpz_t mantissa, const int exponent) {
-#if ULONG_MAX == 0xffffffffUL
-  lsp = 0;
-  mpz_export(&lsp, 0, -1, sizeof(lsp), 0, 0, mantissa);
-#else
-  lsp = mpz_get_ui(mantissa);
-#endif
+  if constexpr (std::numeric_limits<unsigned long>::digits == 32) {
+    lsp = 0;
+    (void) mpz_export(&lsp, nullptr, -1, sizeof(lsp), 0, 0, mantissa);
+  }
+  else {
+    lsp = mpz_get_ui(mantissa);
+  }
   msp = (negative ? MSP_SGN_MASK : 0);
   const int exponent_repr = exponent + EXPONENT_BIAS;
   PPL_ASSERT(exponent_repr >= 0

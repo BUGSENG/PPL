@@ -677,35 +677,35 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
     return;
   }
 
-  if (left_t == 0 && right_t == 0) {
+  if ((left_t == 0) && (right_t == 0)) {
     // Constant-only constraints remain the analyzer's responsibility.
     PPL_ASSERT(OK());
     return;
   }
-  if (left_t <= 1 && right_t <= 1) {
+  if ((left_t <= 1) && (right_t <= 1)) {
     const auto sign = [](const FP_Interval_Type& coefficient) {
-      return coefficient == 1 ? 1 : coefficient == -1 ? -1 : 0;
+      return (coefficient == 1) ? 1 : (coefficient == -1) ? -1 : 0;
     };
-    const int left_sign = left_t == 1
+    const int left_sign = (left_t == 1)
       ? sign(left.coefficient(Variable(left_w_id))) : 0;
-    const int right_sign = right_t == 1
+    const int right_sign = (right_t == 1)
       ? sign(right.coefficient(Variable(right_w_id))) : 0;
-    if ((left_t == 0 || left_sign != 0)
-        && (right_t == 0 || right_sign != 0)) {
+    if (((left_t == 0) || (left_sign != 0))
+        && ((right_t == 0) || (right_sign != 0))) {
       dimension_type i, j;
-      const bool double_bound = left_t == 0 || right_t == 0;
+      const bool double_bound = (left_t == 0) || (right_t == 0);
       if (left_t == 0) {
-        i = 2*right_w_id + (right_sign < 0);
+        i = (2*right_w_id) + (right_sign < 0);
         j = i ^ 1;
       }
       else if (right_t == 0) {
-        j = 2*left_w_id + (left_sign < 0);
+        j = (2*left_w_id) + (left_sign < 0);
         i = j ^ 1;
       }
       else {
         // The matrix encodes signed(j) - signed(i) <= bound.
-        i = 2*right_w_id + (right_sign < 0);
-        j = 2*left_w_id + (left_sign < 0);
+        i = (2*right_w_id) + (right_sign < 0);
+        j = (2*left_w_id) + (left_sign < 0);
         if (i == j) {
           // Equal signed variables cancel, leaving a constant-only guard.
           PPL_ASSERT(OK());
@@ -933,7 +933,7 @@ Octagonal_Shape<T>::refine_affine_guard(const Constraint& c) {
     }
     auto next = k;
     for (++next; next != end; ++next) {
-      if (a == *next || a == -*next) {
+      if ((a == *next) || (a == -*next)) {
         isolate(unary + *next * next.variable());
         if (marked_empty()) {
           return;
@@ -4296,7 +4296,7 @@ Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
       }
       if (unary.reached[i] && unary.reached[j ^ 1]) {
         candidate = (unary.value[i] + unary.value[j ^ 1]) / 2;
-        if (!finite || candidate < out) {
+        if (!finite || (candidate < out)) {
           out = candidate;
         }
         finite = true;
@@ -4941,7 +4941,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         UnsignedWord magnitude = 0;
         size_t words = 0;
         mpz_export(&magnitude, &words, 1, sizeof(magnitude), 0, 0, numerator);
-        const bool negative = ((mpz_sgn(numerator))) < 0;
+        const bool negative = (::sgn(exact_bound) < 0);
         if ((words > 1) || (magnitude > positive_limit + unsigned(negative))) {
           return false;
         }

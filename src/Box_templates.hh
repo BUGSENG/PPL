@@ -443,7 +443,7 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
     // enclosure, even if we stop before a fixed point.
     const dimension_type limit = std::numeric_limits<dimension_type>::max();
     const dimension_type endpoint_budget
-      = space_dim <= limit / 2 ? 2 * space_dim : limit;
+      = (space_dim <= (limit / 2)) ? (2 * space_dim) : limit;
     const dimension_type max_iterations
       = std::max(dimension_type(20), endpoint_budget);
     propagate_constraints_no_check(cs, max_iterations);

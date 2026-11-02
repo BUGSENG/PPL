@@ -399,7 +399,7 @@ BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
         = exact_shortest_paths(n + 1, x_bound, x_potential, i,
                                weight, candidate);
       for (dimension_type j = 0; j <= n; ++j) {
-        if (i != j && rates.reached[j] && rates.value[j] <= 0
+        if ((i != j) && rates.reached[j] && (rates.value[j] <= 0)
             && states.reached[j]) {
           assign_r(result.dbm[i][j], states.value[j], ROUND_UP);
         }
@@ -3882,7 +3882,7 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
     throw_dimension_incompatible("H79_widening_assign(y)", y);
   }
   PPL_EXPECT_HEAVY(copy_contains(*this, y));
-  if (n == 0 || marked_empty() || y.marked_empty() || this == &y) {
+  if ((n == 0) || marked_empty() || y.marked_empty() || (this == &y)) {
     return;
   }
 
@@ -3900,7 +3900,7 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
     for (dimension_type i = 0; i <= n; ++i) {
       for (dimension_type j = 0; j <= n; ++j) {
         const N& bound = dbm[i][j];
-        if (is_plus_infinity(bound) || bound != y.dbm[i][j]) {
+        if (is_plus_infinity(bound) || (bound != y.dbm[i][j])) {
           continue;
         }
         const dimension_type li = leaders[i], lj = leaders[j];
@@ -3910,12 +3910,12 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
         // Use the leaders' facet, not the particular chosen basis edge:
         // affine-dimension changes can make several current constraints
         // match the same previous face, and all of them must survive.
-        if (li == lj || !y.redundancy_dbm[li][lj]) {
+        if ((li == lj) || !y.redundancy_dbm[li][lj]) {
           assign_r(result.dbm[i][j], bound, ROUND_NOT_NEEDED);
         }
       }
     }
-    if (tp != nullptr && *tp > 0) {
+    if ((tp != nullptr) && (*tp > 0)) {
       // The token decision concerns the exact widening before any outward
       // profile conversion or subsequent limiting intersection.
       if (!contains(result)) {
@@ -3929,7 +3929,7 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
   else {
     // Rounded closure and reduction do not supply exact support faces.
     // Embed native bounds losslessly and convert only the final result.
-    const bool delayed = tp != nullptr && *tp > 0;
+    const bool delayed = (tp != nullptr) && (*tp > 0);
     BD_Shape<mpq_class> exact(*this), previous(y);
     exact.H79_widening_assign(previous, tp);
     if (!delayed) {
@@ -3958,7 +3958,7 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
     throw_invalid_argument("limited_H79_extrapolation_assign(y, cs)",
                            "cs has strict inequalities");
   }
-  if (cs.empty() || (tp != nullptr && *tp > 0)) {
+  if (cs.empty() || ((tp != nullptr) && (*tp > 0))) {
     // A delayed widening leaves X unchanged. Every selected limit contains
     // X, so limiting cannot change it either. Decide the token before any
     // limiting intersection, even if that intersection would recover X.
@@ -3966,7 +3966,7 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
     return;
   }
   PPL_EXPECT_HEAVY(copy_contains(*this, y));
-  if (n == 0 || marked_empty() || y.marked_empty() || this == &y) {
+  if ((n == 0) || marked_empty() || y.marked_empty() || (this == &y)) {
     return;
   }
 
@@ -4008,7 +4008,7 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
           if (sign == 0) {
             continue;
           }
-          const auto& endpoint = sign > 0 ? exact.dbm[v + 1][0]
+          const auto& endpoint = (sign > 0) ? exact.dbm[v + 1][0]
                                           : exact.dbm[0][v + 1];
           if (is_plus_infinity(endpoint)) {
             finite = false;
@@ -4023,7 +4023,7 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
             lower += term * bound;
           }
         }
-        if (finite && sgn(lower) >= 0) {
+        if (finite && (sgn(lower) >= 0)) {
           general_limits.insert(c);
           continue;
         }

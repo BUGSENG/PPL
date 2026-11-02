@@ -350,7 +350,7 @@ Grid::add_recycled_constraints(Constraint_System& cs) {
   }
 
   for (const Constraint& donor : cs) {
-    if (donor.is_equality() && space_dim > 0) {
+    if (donor.is_equality() && (space_dim > 0)) {
       if (!congruences_are_up_to_date()) {
         update_congruences();
       }

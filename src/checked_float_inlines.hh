@@ -797,7 +797,7 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
   PPL_DIRTY_TEMP(mpz_class, integer);
   mpz_tdiv_q(integer.get_mpz_t(), numerator.get_num().get_mpz_t(),
               numerator.get_den().get_mpz_t());
-  if ((mpz_sgn(integer.get_mpz_t())) == 0) {
+  if (::sgn(integer) == 0) {
     // Rational integers do not encode the native quotient's signed zero.
     to = std::copysign(Type(0), temp);
     return V_EQ;
@@ -1268,12 +1268,14 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
       // A zero shift needs no power-of-two scaling of the numerator or denominator.
     }
   }
-  mpz_t r;
-  mpz_init(r);
-  mpz_tdiv_qr(mantissa, r, numer_z, denom_z);
-  size_t bits = mpz_sizeinbase(mantissa, 2);
-  bool inexact = ((mpz_sgn(r)) != 0);
-  mpz_clear(r);
+  size_t bits{};
+  bool inexact{};
+  {
+    mpz_class remainder;
+    mpz_tdiv_qr(mantissa, remainder.get_mpz_t(), numer_z, denom_z);
+    bits = mpz_sizeinbase(mantissa, 2);
+    inexact = (::sgn(remainder) != 0);
+  }
   if (bits == (needed_bits + 1)) {
     inexact = (inexact || mpz_odd_p(mantissa));
     mpz_tdiv_q_2exp(mantissa, mantissa, 1);
