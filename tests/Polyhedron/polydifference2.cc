@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <type_traits>
 
 namespace {
 
@@ -176,9 +177,164 @@ universe_minus_latent_empty_is_unchanged() {
   return ok;
 }
 
+
+// Literal halfspace complements and restored hulls provide independent oracles.
+template <typename PH>
+bool
+difference_result_for_topology() {
+  for (const Representation rep : {DENSE, SPARSE}) {
+    for (const dimension_type dim : {1U, 2U, 8U, 16U}) {
+      const Variable a(0);
+      for (unsigned kind = 0; kind < 8; ++kind) {
+        Constraint_System cs(rep);
+        cs.set_space_dimension(dim);
+        if (kind == 7) {
+          for (dimension_type i = 0; i < dim; ++i) {
+            cs.insert(Variable(i) == 0);
+          }
+        }
+        else if (kind != 6) {
+          cs.insert(a >= -1);
+          cs.insert(a <= 2);
+          if (dim > 1) {
+            cs.insert(Variable(1) >= -1);
+            cs.insert(Variable(1) <= 2);
+          }
+        }
+        const PH entry = kind == 0 ? PH(dim, EMPTY) : PH(cs);
+        for (unsigned history = 0; history < 3; ++history) {
+          PH actual(entry), alias(entry), expected(entry);
+          {
+            PH operand(dim);
+            if (kind == 1) {
+              operand = PH(dim, EMPTY);
+            }
+            else if (kind == 3 || kind == 7) {
+              operand.add_constraint(a >= 3);
+            }
+            else if (kind == 5) {
+              operand.add_constraint(a == 0);
+            }
+            else if (kind != 2) {
+              operand.add_constraint(a >= 0);
+            }
+            if (kind == 2) {
+              expected = PH(dim, EMPTY);
+            }
+            else if (kind == 4 || kind == 6) {
+              if constexpr (std::is_same_v<PH, C_Polyhedron>) {
+                expected.add_constraint(a <= 0);
+              }
+              else {
+                expected.add_constraint(a < 0);
+              }
+            }
+            if (history != 0) {
+              actual.minimized_constraints();
+              actual.minimized_generators();
+              operand.minimized_constraints();
+              operand.minimized_generators();
+            }
+            if (history == 2) {
+              actual.add_constraint(a >= -2);
+              if (kind == 6) {
+                expected.add_constraint(a >= -2);
+              }
+            }
+            alias = actual;
+            const PH operand_copy(operand);
+            actual.poly_difference_assign(operand);
+            alias.difference_assign(operand);
+            if (operand != operand_copy) {
+              return false;
+            }
+          }
+          // Both the operand and the implementation's temporary are gone.
+          if (actual != expected || alias != expected || !actual.OK()
+              || !alias.OK() || actual.space_dimension() != dim) {
+            return false;
+          }
+          PH self(actual);
+          self.poly_difference_assign(self);
+          if (!self.is_empty() || !self.OK()) {
+            return false;
+          }
+          actual.intersection_assign(PH(dim, EMPTY));
+          if (!actual.is_empty() || alias != expected) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*!
+ * @verifies PPL-SPEC-001343
+ */
+bool
+closed_difference_results_own_their_representations() {
+  return difference_result_for_topology<C_Polyhedron>();
+}
+
+/*!
+ * @verifies PPL-SPEC-001343
+ */
+bool
+nnc_difference_results_own_their_representations() {
+  return difference_result_for_topology<NNC_Polyhedron>();
+}
+
+
+template <typename PH>
+bool
+difference_rejects_operand(PH& receiver, const Polyhedron& operand) {
+  const PH before(receiver);
+  for (const bool alias : {false, true}) {
+    bool rejected = false;
+    try {
+      if (alias) {
+        receiver.difference_assign(operand);
+      }
+      else {
+        receiver.poly_difference_assign(operand);
+      }
+    }
+    catch (const std::invalid_argument&) {
+      rejected = true;
+    }
+    if (!rejected || receiver != before) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*!
+ * @verifies PPL-SPEC-001343
+ */
+bool
+difference_rejects_incompatible_operands_before_mutation() {
+  for (const Degenerate_Element kind : {UNIVERSE, EMPTY}) {
+    C_Polyhedron closed(2, kind), closed_larger(3, kind);
+    NNC_Polyhedron nnc(2, kind), nnc_larger(3, kind);
+    if (!difference_rejects_operand(closed, nnc)
+        || !difference_rejects_operand(closed, closed_larger)
+        || !difference_rejects_operand(nnc, closed)
+        || !difference_rejects_operand(nnc, nnc_larger)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(difference_rejects_incompatible_operands_before_mutation);
+  DO_TEST(closed_difference_results_own_their_representations);
+  DO_TEST(nnc_difference_results_own_their_representations);
   DO_TEST(nnc_square_minus_boundary_line_opens_facet);
   DO_TEST(quadrant_minus_open_halfspace_keeps_closed_cut);
   DO_TEST(unbounded_polygon_difference_keeps_upper_wedge);

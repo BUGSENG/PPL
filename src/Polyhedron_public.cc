@@ -2781,7 +2781,7 @@ PPL::Polyhedron::poly_difference_assign(const Polyhedron& y) {
     }
     new_polyhedron.poly_hull_assign(z);
   }
-  *this = new_polyhedron;
+  m_swap(new_polyhedron);
 
   PPL_ASSERT_HEAVY(OK());
 }
