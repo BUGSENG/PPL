@@ -251,6 +251,45 @@ EOF_RESULT
 (cd "$work" && "$autoconf_program" >autoconf.log 2>&1) \
   || fail 'cannot generate the isolated configure driver'
 
+# AC_PROG_CC also links with the configured GMP libraries in this fixture.
+# Its native conftests have no Libtool executable wrapper to supply their
+# runtime lookup.  Use only directories from the configured library flags,
+# and extend the loader environment solely inside each private configure.
+gmp_runtime_paths=
+append_runtime_directory () {
+  test -d "$1" || return 0
+  case :$gmp_runtime_paths: in
+    *:"$1":*) ;;
+    *) gmp_runtime_paths=${gmp_runtime_paths:+$gmp_runtime_paths:}$1 ;;
+  esac
+}
+case $- in
+  *f*) gmp_restore_globbing=no ;;
+  *) gmp_restore_globbing=yes; set -f ;;
+esac
+gmp_library_directory_next=no
+for gmp_library_argument in $GMP_TEST_LIBS; do
+  if test "$gmp_library_directory_next" = yes; then
+    append_runtime_directory "$gmp_library_argument"
+    gmp_library_directory_next=no
+    continue
+  fi
+  case $gmp_library_argument in
+    -L) gmp_library_directory_next=yes ;;
+    -L*) append_runtime_directory "${gmp_library_argument#-L}" ;;
+    *.la)
+      gmp_la_directory=$(dirname "$gmp_library_argument")
+      append_runtime_directory "$gmp_la_directory/.libs"
+      append_runtime_directory "$gmp_la_directory" ;;
+  esac
+done
+if test "$gmp_restore_globbing" = yes; then
+  set +f
+fi
+test "$gmp_library_directory_next" = no \
+  || fail 'configured GMP library flags end with a bare -L'
+gmp_runtime_system=$(uname -s)
+
 base_cppflags="$CPPFLAGS${GMP_TEST_CPPFLAGS:+ $GMP_TEST_CPPFLAGS}"
 base_libs="$LIBS${GMP_TEST_LIBS:+ $GMP_TEST_LIBS}"
 run () {
@@ -266,6 +305,19 @@ run () {
   (
     cd "$case_directory"
     unset ppl_cv_c_cxx_isystem
+    if test -n "$gmp_runtime_paths"; then
+      case $gmp_runtime_system in
+        AIX)
+          LIBPATH=$gmp_runtime_paths${LIBPATH:+:$LIBPATH}
+          export LIBPATH ;;
+        Darwin)
+          DYLD_LIBRARY_PATH=$gmp_runtime_paths${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}
+          export DYLD_LIBRARY_PATH ;;
+        *)
+          LD_LIBRARY_PATH=$gmp_runtime_paths${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+          export LD_LIBRARY_PATH ;;
+      esac
+    fi
     if test "$cache" != auto; then
       ppl_cv_c_cxx_isystem=$cache
       export ppl_cv_c_cxx_isystem
