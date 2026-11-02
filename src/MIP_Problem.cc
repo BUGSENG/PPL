@@ -2173,13 +2173,37 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   }
   Variables_Set candidate_variables;
 
-  // TODO: This can be optimized more, exploiting the (possible)
-  // sparseness of last_generator, if the size of i_vars is expected to be
-  // greater than the number of nonzeroes in last_generator in most cases.
-  for (const dimension_type variable_id : std::as_const(i_vars)) {
-    if (!coordinate_is_integral(last_generator.coefficient(Variable(variable_id)),
+  // Use a bounded prefix probe, then stop seeking if a dense suffix appears.
+  auto variable = i_vars.begin();
+  if (i_vars.size() >= 64 && last_generator.representation() == SPARSE
+      && last_generator.expression().num_zeroes(1, 33) >= 28) {
+    const auto expression = last_generator.expression();
+    const dimension_type end = last_generator.space_dimension() + 1;
+    unsigned consecutive_matches = 0;
+    while (variable != i_vars.end() && consecutive_matches != 4) {
+      const dimension_type position
+        = expression.first_nonzero(*variable + 1, end);
+      if (position == end) {
+        variable = i_vars.end();
+        break;
+      }
+      if (position != *variable + 1) {
+        variable = i_vars.lower_bound(position - 1);
+        consecutive_matches = 0;
+        continue;
+      }
+      if (!coordinate_is_integral(last_generator.coefficient(Variable(*variable)),
+                                  last_generator_divisor)) {
+        (void) candidate_variables.insert(*variable);
+      }
+      ++variable;
+      ++consecutive_matches;
+    }
+  }
+  for (; variable != i_vars.end(); ++variable) {
+    if (!coordinate_is_integral(last_generator.coefficient(Variable(*variable)),
                                 last_generator_divisor)) {
-      (void) candidate_variables.insert(variable_id);
+      (void) candidate_variables.insert(*variable);
     }
   }
   // If this set is empty, we have finished.
