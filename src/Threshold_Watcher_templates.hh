@@ -30,7 +30,7 @@ Threshold_Watcher<Traits>::add_threshold(typename Traits::Threshold threshold,
                                          const TW_Handler& handler,
                                          bool& expired_flag) {
   typename TW_Pending_List::iterator position
-    = init.pending.insert(threshold, handler, expired_flag);
+    = state().pending.insert(threshold, handler, expired_flag);
   Traits::check_function = Threshold_Watcher::check;
   return position;
 }
@@ -39,8 +39,8 @@ template <typename Traits>
 typename Threshold_Watcher<Traits>::TW_Pending_List::iterator
 Threshold_Watcher<Traits>
 ::remove_threshold(typename TW_Pending_List::iterator position) {
-  typename TW_Pending_List::iterator i = init.pending.erase(position);
-  if (init.pending.empty()) {
+  typename TW_Pending_List::iterator i = state().pending.erase(position);
+  if (state().pending.empty()) {
     Traits::check_function = nullptr;
   }
   return i;
@@ -59,14 +59,14 @@ Threshold_Watcher<Traits>::~Threshold_Watcher() {
 template <typename Traits>
 void
 Threshold_Watcher<Traits>::check() {
-  typename TW_Pending_List::iterator i = init.pending.begin();
-  assert(i != init.pending.end());
+  typename TW_Pending_List::iterator i = state().pending.begin();
+  assert(i != state().pending.end());
   const typename Traits::Threshold& current = Traits::get();
   while (!Traits::less_than(current, i->deadline())) {
     i->handler().act();
     i->expired_flag() = true;
     i = remove_threshold(i);
-    if (i == init.pending.end()) {
+    if (i == state().pending.end()) {
       break;
     }
   }

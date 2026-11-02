@@ -22,9 +22,9 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_ASSIGN_OR_SWAP_HH
 #define PPL_ASSIGN_OR_SWAP_HH 1
 
-#include "meta_programming.hh"
 #include "Has_Assign_Or_Swap.hh"
 #include "Slow_Copy.hh"
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -37,7 +37,7 @@ namespace Parma_Polyhedra_Library {
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline typename Enable_If<Has_Assign_Or_Swap<T>::value, void>::type
+inline std::enable_if_t<Has_Assign_Or_Swap<T>::value, void>
 assign_or_swap(T& to, T& from) {
   to.assign_or_swap(from);
 }
@@ -51,8 +51,8 @@ assign_or_swap(T& to, T& from) {
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline typename Enable_If<!Has_Assign_Or_Swap<T>::value
-                          && !Slow_Copy<T>::value, void>::type
+inline std::enable_if_t<!Has_Assign_Or_Swap<T>::value && !Slow_Copy<T>::value,
+                        void>
 assign_or_swap(T& to, T& from) {
   to = from;
 }
@@ -63,8 +63,8 @@ assign_or_swap(T& to, T& from) {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-inline typename Enable_If<!Has_Assign_Or_Swap<T>::value
-                          && Slow_Copy<T>::value, void>::type
+inline std::enable_if_t<!Has_Assign_Or_Swap<T>::value && Slow_Copy<T>::value,
+                        void>
 assign_or_swap(T& to, T& from) {
   using std::swap;
   swap(to, from);

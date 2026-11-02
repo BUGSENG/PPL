@@ -25,8 +25,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "H79_Certificate_types.hh"
 #include "Polyhedron_types.hh"
 #include "globals_types.hh"
-#include "meta_programming.hh"
 #include <vector>
+#include <type_traits>
 
 //! A convergence certificate for the H79 widening operator.
 /*! \ingroup PPL_CXX_interface
@@ -55,8 +55,8 @@ public:
     they must not contain strict inequalities.
   */
   template <typename PH,
-            typename = typename Enable_If<
-              !Is_Same_Or_Derived<Polyhedron, PH>::value, void>::type>
+            typename = std::enable_if_t<
+              !std::is_convertible_v<const PH&, const Polyhedron&>, void>>
   /*!
     @satisfies PPL-SPEC-001371
   */
@@ -97,7 +97,7 @@ public:
     domain, whose constraints must not contain strict inequalities.
   */
   template <typename PH>
-  typename Enable_If<!Is_Same_Or_Derived<Polyhedron, PH>::value, int>::type
+  std::enable_if_t<!std::is_convertible_v<const PH&, const Polyhedron&>, int>
   /*!
     @satisfies PPL-SPEC-001371
   */

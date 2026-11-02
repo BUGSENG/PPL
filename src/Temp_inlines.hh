@@ -22,7 +22,6 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_TEMP_INLINES_HH
 #define PPL_TEMP_INLINES_HH 1
 
-#include "meta_programming.hh"
 
 namespace Parma_Polyhedra_Library {
 

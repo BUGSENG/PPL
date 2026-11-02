@@ -161,6 +161,16 @@ public:
   /*! @satisfies PPL-SPEC-000444 */
   void clear_from(unsigned long k);
 
+  /*! \brief Translates each set-bit index by \p count.
+
+    Bit \f$k+\mathrm{count}\f$ receives the old value of bit \f$k\f$;
+    all lower bits become zero. The number of set bits is preserved.
+    The caller shall ensure that every resulting set-bit index is less
+    than \c ULONG_MAX, which is reserved as the scan sentinel.
+    @satisfies PPL-SPEC-001648
+  */
+  void shift_left(unsigned long count);
+
   //! Clears all the bits of the row.
   /*! @satisfies PPL-SPEC-000444 */
   void clear();

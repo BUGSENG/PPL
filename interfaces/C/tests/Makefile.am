@@ -85,6 +85,7 @@ TESTS = \
 box_widening \
 ccontractsspec1 \
 cerrorsspec1 \
+deterministictimeouts1 \
 formatted_output \
 grid_generator_expression \
 polyhedra \
@@ -115,6 +116,10 @@ $(top_builddir)/src/libppl.la \
 cerrorsspec1_SOURCES = cerrorsspec1.cc
 cerrorsspec1_CPPFLAGS = $(ccontractsspec1_CPPFLAGS)
 cerrorsspec1_LDADD = $(ccontractsspec1_LDADD)
+
+deterministictimeouts1_SOURCES = deterministictimeouts1.cc
+deterministictimeouts1_CPPFLAGS = $(ccontractsspec1_CPPFLAGS)
+deterministictimeouts1_LDADD = $(ccontractsspec1_LDADD)
 
 formatted_output_SOURCES = \
 formatted_output.c \

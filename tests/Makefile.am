@@ -1015,6 +1015,12 @@ TESTS += boundedrationalexponents1
 check_PROGRAMS += boundedrationalexponents1
 boundedrationalexponents1_SOURCES = boundedrationalexponents1.cc
 boundedrationalexponents1_LDADD = $(float1_LDADD)
+
+TESTS += powersetcontextfailure1
+check_PROGRAMS += powersetcontextfailure1
+powersetcontextfailure1_SOURCES = powersetcontextfailure1.cc boxallocationfixture.hh
+powersetcontextfailure1_LDADD = $(float1_LDADD)
+
 TESTS += powersetinterruptedproducts1
 check_PROGRAMS += powersetinterruptedproducts1
 powersetinterruptedproducts1_SOURCES = powersetinterruptedproducts1.cc

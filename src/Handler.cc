@@ -49,11 +49,6 @@ volatile std::sig_atomic_t Handler_Atomic_Timeout::fallback_pending = 0;
 
 Checkpoint_Hook& Checkpoint_Hook::operator=(Function f) noexcept {
   function = f;
-  // A local snapshot must not change the process checkpoint gate.
-  if constexpr (use_fast_path) {
-    if (this == &Weightwatch_Traits::check_function)
-      refresh();
-  }
   return *this;
 }
 
@@ -62,7 +57,7 @@ void Checkpoint_Hook::refresh() noexcept {
     // Acquire the release notification whose dispatch target we overwrite.
     // A later signal retains dispatch; observing pending carries that read
     // through our own release store to the next acquiring refresh.
-    target.exchange(Weightwatch_Traits::check_function, std::memory_order_acq_rel);
+    target.exchange(nullptr, std::memory_order_acq_rel);
     if (timer_pending.load(std::memory_order_relaxed))
       target.store(dispatch, std::memory_order_release);
   }
@@ -70,10 +65,6 @@ void Checkpoint_Hook::refresh() noexcept {
 
 void Checkpoint_Hook::dispatch() {
   Handler_Atomic_Timeout::check();
-  // The raw threshold hook was installed before draining, or remains
-  // live in a nonowner. Never overwrite a later signal with a rearm store.
-  if (Function f = Weightwatch_Traits::check_function)
-    f();
 }
 
 Handler_Atomic_Timeout::Handler_Atomic_Timeout()
@@ -123,9 +114,8 @@ void Handler_Atomic_Timeout::check() noexcept {
   bool scan = true;
   if constexpr (Checkpoint_Hook::use_fast_path) {
     // Acknowledge before scanning. Never overwrite a later signal with a
-    // raw-function rearm store, including after a deterministic callback.
-    Checkpoint_Hook::target.exchange(Weightwatch_Traits::check_function,
-                                     std::memory_order_acq_rel);
+    // rearm store, including after a deterministic callback.
+    Checkpoint_Hook::target.exchange(nullptr, std::memory_order_acq_rel);
     scan = Checkpoint_Hook::timer_pending.exchange(false,
                                                   std::memory_order_relaxed);
   }

@@ -538,6 +538,17 @@ public:
   bool OK() const;
 
 private:
+  /*! \brief Eliminates a nonempty sparse equality/line prefix.
+
+    Requires the same valid row grouping and no-pending state as gauss(),
+    with sparse representation and a positive prefix size.
+    Rightmost stored coefficients select the same pivot columns and row order as
+    the column scan. Sortedness and augmented rank follow gauss().
+
+    @satisfies PPL-SPEC-001649
+  */
+  dimension_type gauss_sparse(dimension_type n_lines_or_equalities);
+
   //! Makes the system shrink by removing its i-th row.
   /*!
     When \p keep_sorted is \p true and the system is sorted, sortedness will

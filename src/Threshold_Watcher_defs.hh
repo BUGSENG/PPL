@@ -43,12 +43,14 @@ site: http://bugseng.com/products/ppl/ . */
   watchers and their checking function are unchanged.
 
   \note
-  Watchers using the same Traits share their pending threshold queue.
-  Construction, destruction and threshold checks must not run
-  concurrently. When using Weightwatch_Traits, while any watcher exists,
-  all PPL computations and watcher operations must take place in the
-  thread that constructed it; other threads must not use the PPL during
-  this interval.
+  Watchers using the same Traits and storage scope share their pending queue.
+  Construction, destruction and checks on one queue must not overlap or
+  reenter its dispatch. In a thread-safe build, traits may opt into a
+  per-thread queue with a static constexpr bool thread_local_queue = true;
+  their current-value state and checking slot must also be thread-local.
+  Weightwatch_Traits uses this policy. Such watchers and their bindings
+  must remain in their constructing thread and be destroyed before it exits;
+  other threads may independently compute and use their own watchers.
 */
 /*! @satisfies PPL-SPEC-000851
     @satisfies PPL-SPEC-000855
@@ -70,8 +72,8 @@ public:
       publication fills only a null holder; existing requests win without
       priority or dynamic-type inspection. Holder and flag lifetimes must
       cover the watcher and any later reader of a published flag. Cancel
-      before clearing/releasing the binding. Shared-queue exclusivity and
-      owning-thread requirements are unchanged. */
+      before clearing/releasing the binding. Queue exclusivity and
+      owning-thread requirements still apply. */
   template <typename Flag_Base, typename Flag>
   Threshold_Watcher(const typename Traits::Delta& delta,
                     std::atomic<const Flag_Base*>& holder,
@@ -103,7 +105,20 @@ private:
     //! The ordered queue of pending thresholds.
     TW_Pending_List pending;
   };
-  static Initialize init;
+  // Traits may opt into a per-thread queue in thread-safe builds. Their
+  // current-value state and checking slot must then also be thread-local.
+  static Initialize& state() {
+#ifdef PPL_THREAD_SAFE
+    if constexpr (requires { Traits::thread_local_queue; }) {
+      if constexpr (Traits::thread_local_queue) {
+        static thread_local Initialize local;
+        return local;
+      }
+    }
+#endif // defined(PPL_THREAD_SAFE)
+    static Initialize shared;
+    return shared;
+  }
 
   /*! @satisfies PPL-SPEC-000855
     @satisfies PPL-SPEC-000856
@@ -128,11 +143,6 @@ private:
 }; // class Parma_Polyhedra_Library::Threshold_Watcher
 
 
-// Templatic initialization of static data member.
-template <typename Traits>
-typename
-Parma_Polyhedra_Library::Threshold_Watcher<Traits>::Initialize
-Parma_Polyhedra_Library::Threshold_Watcher<Traits>::init;
 
 #include "Threshold_Watcher_inlines.hh"
 #include "Threshold_Watcher_templates.hh"

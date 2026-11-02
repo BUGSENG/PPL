@@ -23,7 +23,6 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_FLOAT_DEFS_HH 1
 
 #include "globals_types.hh"
-#include "meta_programming.hh"
 #include "compiler.hh"
 #include "Concrete_Expression_types.hh"
 #include "Variable_types.hh"
@@ -32,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cmath>
 #include <map>
 #include <gmp.h>
+#include <type_traits>
 
 #ifdef NAN
 #define PPL_NAN NAN
@@ -275,11 +275,11 @@ struct float_ieee754_quad {
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-class Float : public False { };
+class Float : public std::false_type {};
 
 #if PPL_SUPPORTED_FLOAT
 template <>
-class Float<float> : public True {
+class Float<float> : public std::true_type {
 public:
 #if PPL_CXX_FLOAT_BINARY_FORMAT == PPL_FLOAT_IEEE754_HALF
   typedef float_ieee754_half Binary;
@@ -306,7 +306,7 @@ public:
 
 #if PPL_SUPPORTED_DOUBLE
 template <>
-class Float<double> : public True {
+class Float<double> : public std::true_type {
 public:
 #if PPL_CXX_DOUBLE_BINARY_FORMAT == PPL_FLOAT_IEEE754_HALF
   typedef float_ieee754_half Binary;
@@ -333,7 +333,7 @@ public:
 
 #if PPL_SUPPORTED_LONG_DOUBLE
 template <>
-class Float<long double> : public True {
+class Float<long double> : public std::true_type {
 public:
 #if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_IEEE754_HALF
   typedef float_ieee754_half Binary;

@@ -35,16 +35,17 @@ multivariate_equality_preimage_preserves_only_untouched_axes() {
 
   TBD_Shape bds(4);
   bds.add_constraint(A <= 1);
-  bds.add_constraint(B <= 13);
-  bds.add_constraint(C <= 5);
+  bds.add_constraint(B <= 1);
+  bds.add_constraint(C <= 1);
   bds.add_constraint(D <= 2);
   bds.add_constraint(A >= 0);
-  bds.add_constraint(B >= 9);
-  bds.add_constraint(C >= 3);
+  bds.add_constraint(B >= 0);
+  bds.add_constraint(C >= 0);
   bds.add_constraint(D >= 0);
 
   print_constraints(bds, "*** bds ***");
 
+  // Every A in [0, 1] admits post-state B = 2*A/3 and C = 0.
   bds.generalized_affine_preimage(e1, EQUAL, e2);
 
   BD_Shape<mpq_class> known_result(4);
@@ -165,10 +166,30 @@ reject_expression_preimage_strict_less_relation() {
   return false;
 }
 
+/*! @verifies PPL-SPEC-001116 Checks inconsistent finite post-state
+    guards before forgetting the overwritten coordinates. */
+bool
+infeasible_multivariate_equality_preimage_is_empty() {
+  const Variable A(0), B(1), C(2), D(3);
+  TBD_Shape bds(4);
+  bds.add_constraint(A >= 0);
+  bds.add_constraint(A <= 1);
+  bds.add_constraint(B >= 9);
+  bds.add_constraint(B <= 13);
+  bds.add_constraint(C >= 3);
+  bds.add_constraint(C <= 5);
+  bds.add_constraint(D >= 0);
+  bds.add_constraint(D <= 2);
+  // The post-state requires 3*B+C >= 30, but untouched 2*A <= 2.
+  bds.generalized_affine_preimage(3*B + C, EQUAL, 2*A);
+  return bds.is_empty() && bds.space_dimension() == 4 && bds.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(multivariate_equality_preimage_preserves_only_untouched_axes);
+  DO_TEST(infeasible_multivariate_equality_preimage_is_empty);
   DO_TEST(reject_expression_preimage_rhs_outside_space);
   DO_TEST(reject_expression_preimage_lhs_outside_space);
   DO_TEST(reject_expression_preimage_strict_greater_relation);

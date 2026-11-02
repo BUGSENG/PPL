@@ -47,9 +47,8 @@ low_bits_mask(const unsigned n) {
 }
 
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
-numer_denom(const T& from,
-            Coefficient& numer, Coefficient& denom) {
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+numer_denom(const T& from, Coefficient& numer, Coefficient& denom) {
   PPL_ASSERT(!is_not_a_number(from)
          && !is_minus_infinity(from)
          && !is_plus_infinity(from));
@@ -60,9 +59,8 @@ numer_denom(const T& from,
 }
 
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, void>::type
-div_round_up(T& to,
-             Coefficient_traits::const_reference x,
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+div_round_up(T& to, Coefficient_traits::const_reference x,
              Coefficient_traits::const_reference y) {
   PPL_DIRTY_TEMP(mpq_class, q_x);
   PPL_DIRTY_TEMP(mpq_class, q_y);
@@ -91,7 +89,7 @@ max_assign(N& x, const N& y) {
 }
 
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_even(const T& x) {
   T mod;
   return (umod_2exp_assign_r(mod, x, 1, ROUND_DIRECT | ROUND_STRICT_RELATION) == V_EQ)
@@ -101,7 +99,7 @@ is_even(const T& x) {
 /*! Tests additive inverses without negating a finite bounded minimum.
     Special-enabled policies retain their checked special-value handling. */
 template <typename T>
-inline typename Enable_If<Is_Native_Or_Checked<T>::value, bool>::type
+inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_additive_inverse(const T& x, const T& y) {
   using Raw = std::remove_cvref_t<decltype
     (Native_Checked_From_Wrapper<T>::raw_value(x))>;

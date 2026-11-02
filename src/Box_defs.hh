@@ -47,6 +47,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Linear_Form_types.hh"
 #include <vector>
 #include <iosfwd>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -1521,9 +1522,9 @@ public:
     @satisfies PPL-SPEC-001035
   */
   template <typename T>
-  typename Enable_If<Is_Same<T, Box>::value
-                     && Is_Same_Or_Derived<Interval_Base, ITV>::value,
-                     void>::type
+  std::enable_if_t<std::is_same_v<T, Box> &&
+                     std::is_convertible_v<const ITV&, const Interval_Base&>,
+                   void>
   CC76_widening_assign(const T& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -1544,11 +1545,10 @@ public:
     @satisfies PPL-SPEC-001034
   */
   template <typename T, typename Iterator>
-  typename Enable_If<Is_Same<T, Box>::value
-                     && Is_Same_Or_Derived<Interval_Base, ITV>::value,
-                     void>::type
-  CC76_widening_assign(const T& y,
-                       Iterator first, Iterator last);
+  std::enable_if_t<std::is_same_v<T, Box> &&
+                     std::is_convertible_v<const ITV&, const Interval_Base&>,
+                   void>
+  CC76_widening_assign(const T& y, Iterator first, Iterator last);
 
   /*! Same as CC76_widening_assign(y, tp).
       @satisfies PPL-SPEC-001035
@@ -1606,9 +1606,9 @@ public:
     @satisfies PPL-SPEC-001037
   */
   template <typename T>
-  typename Enable_If<Is_Same<T, Box>::value
-                     && Is_Same_Or_Derived<Interval_Base, ITV>::value,
-                     void>::type
+  std::enable_if_t<std::is_same_v<T, Box> &&
+                     std::is_convertible_v<const ITV&, const Interval_Base&>,
+                   void>
   CC76_narrowing_assign(const T& y);
 
   //@} Space-Dimension Preserving Member Functions that May Modify [...]

@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_H79_CERTIFICATE_INLINES_HH 1
 
 #include "Polyhedron_defs.hh"
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -59,7 +60,8 @@ H79_Certificate::H79_Certificate(const PH& ph)
 }
 
 template <typename PH>
-inline typename Enable_If<!Is_Same_Or_Derived<Polyhedron, PH>::value, int>::type
+inline std::enable_if_t<!std::is_convertible_v<const PH&, const Polyhedron&>,
+                        int>
 H79_Certificate::compare(const PH& ph) const {
   return this->compare(Polyhedron(NECESSARILY_CLOSED, ph.constraints()));
 }

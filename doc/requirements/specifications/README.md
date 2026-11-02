@@ -481,6 +481,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000427 | Simplification of equality and line subsystems |
 | PPL-SPEC-000428 | Sorting rows together with their saturation records |
 | PPL-SPEC-000429 | Adding processed rows for new coordinate axes |
+| PPL-SPEC-001649 | Sparse equality and line pivot selection |
 
 ## Internal rectangular bit matrices
 
@@ -2594,4 +2595,4 @@ complete-tree cursor in PPL-SPEC-001629.
 
 | Document | Identifiers |
 | --- | --- |
-| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638 |
+| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638; PPL-SPEC-001650 |

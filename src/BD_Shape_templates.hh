@@ -2086,62 +2086,32 @@ BD_Shape<T>::relation_with(const Congruence& cg) const {
                                   magnitude, le.inhomogeneous_term(), modulus);
   }
 
-  // Find the lower bound for a hyperplane with direction
-  // defined by the congruence.
-  Linear_Expression le = Linear_Expression(cg.expression());
-  PPL_DIRTY_TEMP_COEFFICIENT(min_numer);
-  PPL_DIRTY_TEMP_COEFFICIENT(min_denom);
-  bool min_included;
-  bool bounded_below = minimize(le, min_numer, min_denom, min_included);
-
-  // If there is no lower bound, then some of the hyperplanes defined by
-  // the congruence will strictly intersect the shape.
-  if (!bounded_below) {
-    return Poly_Con_Relation::strictly_intersects();
-  }
-  // TODO: Consider adding a max_and_min() method, performing both
-  // maximization and minimization so as to possibly exploit
-  // incrementality of the MIP solver.
-
-  // Find the upper bound for a hyperplane with direction
-  // defined by the congruence.
-  PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
-  PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
-  bool max_included;
-  bool bounded_above = maximize(le, max_numer, max_denom, max_included);
-
-  // If there is no upper bound, then some of the hyperplanes defined by
-  // the congruence will strictly intersect the shape.
-  if (!bounded_above) {
-    return Poly_Con_Relation::strictly_intersects();
-  }
-  PPL_DIRTY_TEMP_COEFFICIENT(signed_distance);
-
-  // Find the position value for the hyperplane that satisfies the congruence
-  // and is at or above the lower bound for the shape.
-  PPL_DIRTY_TEMP_COEFFICIENT(min_value);
-  min_value = min_numer / min_denom;
+  using namespace Implementation::Shape_Congruence_Queries;
+  Linear_Expression le(cg.expression());
   const Coefficient& modulus = cg.modulus();
-  signed_distance = min_value % modulus;
-  min_value -= signed_distance;
-  if (min_value * min_denom < min_numer) {
-    min_value += modulus;
+  const Constraint c(le <= 0);
+  dimension_type num_vars = 0;
+  dimension_type i = 0;
+  dimension_type j = 0;
+  PPL_DIRTY_TEMP_COEFFICIENT(coeff);
+  if (!BD_Shape_Helpers
+      ::extract_bounded_difference(c, num_vars, i, j, coeff)) {
+    return mip_relation(*this, le, modulus);
   }
-  // Compare the first congruent value at or above the lower bound with
-  // the upper bound.  No congruent value lies in the interval if it is
-  // above the upper bound.
-  PPL_DIRTY_TEMP_COEFFICIENT(scaled_value);
-  scaled_value = min_value * max_denom;
-  if (scaled_value > max_numer) {
-    return Poly_Con_Relation::is_disjoint();
+  if (num_vars == 0) {
+    return constant_relation(le.inhomogeneous_term(), modulus);
   }
-  // Equal endpoints at this congruent value place the entire shape
-  // in a single congruent hyperplane.
-  if ((scaled_value == max_numer) && (min_value * min_denom == min_numer)) {
-    return Poly_Con_Relation::saturates()
-      && Poly_Con_Relation::is_included();
+  const N& neg_lower = (coeff < 0) ? dbm[j][i] : dbm[i][j];
+  const N& upper = (coeff < 0) ? dbm[i][j] : dbm[j][i];
+  if (is_plus_infinity(neg_lower) || is_plus_infinity(upper)) {
+    return Poly_Con_Relation::strictly_intersects();
   }
-  return Poly_Con_Relation::strictly_intersects();
+  PPL_DIRTY_TEMP_COEFFICIENT(magnitude);
+  magnitude = le.coefficient(Variable(i - 1));
+  if (magnitude < 0) {
+    neg_assign(magnitude);
+  }
+  return native_interval_relation<false>(le, magnitude, neg_lower, upper, modulus);
 }
 
 
@@ -3045,7 +3015,6 @@ BD_Shape<T>::difference_assign(const BD_Shape& y) {
   if (space_dim != y.space_dimension()) {
     throw_dimension_incompatible("difference_assign(y)", y);
   }
-  BD_Shape new_bd_shape(space_dim, EMPTY);
 
   BD_Shape& x = *this;
 
@@ -3069,42 +3038,50 @@ BD_Shape<T>::difference_assign(const BD_Shape& y) {
     return;
   }
 
-  // TODO: This is just an executable specification.
-  //       Have to find a more efficient method.
   if (y.contains(x)) {
     x.set_empty();
     return;
   }
 
-  // We take a constraint of the system y at the time and we
-  // consider its complementary. Then we intersect the union
-  // of these complementary constraints with the system x.
-  const Constraint_System& y_cs = y.constraints();
+  BD_Shape new_bd_shape(space_dim, EMPTY);
+
+  // Difference is the union of strict complements of a defining basis of y.
+  // An equivalent irredundant basis avoids reprocessing implied rows.
+  const Constraint_System y_cs = y.minimized_constraints();
   for (const Constraint& c : std::as_const(y_cs)) {
-    // If the bounded difference shape `x' is included
-    // in the bounded difference shape defined by `c',
-    // then `c' _must_ be skipped, as adding its complement to `x'
-    // would result in the empty bounded difference shape,
-    // and as we would obtain a result that is less precise
-    // than the bds-difference.
-    if (x.relation_with(c).implies(Poly_Con_Relation::is_included())) {
+    // Included rows have empty strict complements in x. Keeping their
+    // relaxed boundary as a branch could weaken the abstraction.
+    const auto relation = x.relation_with(c);
+    if (relation.implies(Poly_Con_Relation::is_included())) {
       continue;
+    }
+    // One disjoint conjunct proves that all of x survives subtraction.
+    if (relation.implies(Poly_Con_Relation::is_disjoint())) {
+      return;
     }
     BD_Shape z = x;
     const Linear_Expression e(c.expression());
     z.add_constraint(e <= 0);
     if (!z.is_empty()) {
       new_bd_shape.upper_bound_assign(z);
+      // Every branch is contained in x. Once their join is x, no later
+      // complement can change the answer. Native equality is sufficient.
+      if (new_bd_shape.dbm == x.dbm) {
+        return;
+      }
     }
     if (c.is_equality()) {
       z = x;
       z.add_constraint(e >= 0);
       if (!z.is_empty()) {
         new_bd_shape.upper_bound_assign(z);
+        if (new_bd_shape.dbm == x.dbm) {
+          return;
+        }
       }
     }
   }
-  *this = new_bd_shape;
+  m_swap(new_bd_shape);
   PPL_ASSERT(OK());
 }
 

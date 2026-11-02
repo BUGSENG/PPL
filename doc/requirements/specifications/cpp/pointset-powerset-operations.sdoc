@@ -339,10 +339,16 @@ RATIONALE: >>>
 Preservation inside a context allows dropping irrelevant disjuncts and relaxing relevant ones.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check singleton and multiple contexts, empty intersections, cardinality, and independent before/after intersection equality.
+Check singleton and multiple contexts, empty intersections, cardinality, and
+independent before/after intersection equality. Include late overlaps after
+unchanged disjoint prefixes, accumulated simplifications reaching a fixed
+point, restoring source bounds needed by a later context, empty effective
+contexts, aliases, and preservation of distinct contexts. Inject allocation
+failures after a disjunct has been enlarged and
+check ownership and invalidation of stale reduction certificates.
 <<<
 SOURCE: >>>
-``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/simplifyusingcontext1.cc``.
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/simplifyusingcontext1.cc``; ``tests/powersetcontextfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

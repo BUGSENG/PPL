@@ -22,7 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_HAS_ASSIGN_OR_SWAP_HH
 #define PPL_HAS_ASSIGN_OR_SWAP_HH 1
 
-#include "meta_programming.hh"
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -32,20 +32,18 @@ namespace Parma_Polyhedra_Library {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Enable = void>
-struct Has_Assign_Or_Swap : public False {
-};
+struct Has_Assign_Or_Swap : public std::false_type {};
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface
-  The assign_or_swap() method is present if it is present (!).
+  Detects an assign_or_swap() method with the required signature.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-struct Has_Assign_Or_Swap<T,
-                          typename Enable_If_Is<void (T::*)(T& x),
-                                                &T::assign_or_swap>::type>
-  : public True {
-};
+  requires requires {
+    typename std::integral_constant<void (T::*)(T&), &T::assign_or_swap>;
+  }
+struct Has_Assign_Or_Swap<T> : public std::true_type {};
 
 } // namespace Parma_Polyhedra_Library
 

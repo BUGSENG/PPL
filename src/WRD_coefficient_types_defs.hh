@@ -22,8 +22,6 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_WRD_COEFFICIENT_TYPES_DEFS_HH
 #define PPL_WRD_COEFFICIENT_TYPES_DEFS_HH 1
 
-#include "meta_programming.hh"
-
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

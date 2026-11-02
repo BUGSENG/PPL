@@ -74,6 +74,55 @@ bounded_relation(const Coefficient& min_numer, const Coefficient& min_denom,
   return Poly_Con_Relation::strictly_intersects();
 }
 
+/*! \brief Classifies a finite native interval with the existing endpoint policy.
+    @satisfies PPL-SPEC-001650
+
+    N has exact, unbounded base arithmetic. The stored lower bound bounds
+    the negated variable expression. Halving is requested only for an
+    octagonal unary expression and retains its directed native division.
+    The magnitude is positive and both stored bounds are finite.
+*/
+template <bool Halve, typename N>
+Poly_Con_Relation
+native_interval_relation(const Linear_Expression& expr,
+                         const Coefficient& magnitude,
+                         const N& neg_lower, const N& upper,
+                         const Coefficient& modulus) {
+  PPL_DIRTY_TEMP(N, coefficient);
+  assign_r(coefficient, magnitude, ROUND_UP);
+  PPL_DIRTY_TEMP(N, value);
+  PPL_DIRTY_TEMP_COEFFICIENT(min_numer);
+  PPL_DIRTY_TEMP_COEFFICIENT(min_denom);
+  PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
+  PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
+  const auto endpoint = [&](const N& bound, const bool maximize,
+                            Coefficient& numer, Coefficient& denom) {
+    if (maximize) {
+      assign_r(value, expr.inhomogeneous_term(), ROUND_UP);
+    }
+    else {
+      PPL_DIRTY_TEMP_COEFFICIENT(negative_constant);
+      neg_assign(negative_constant, expr.inhomogeneous_term());
+      assign_r(value, negative_constant, ROUND_UP);
+    }
+    if constexpr (Halve) {
+      PPL_DIRTY_TEMP(N, half_bound);
+      div_2exp_assign_r(half_bound, bound, 1, ROUND_UP);
+      add_mul_assign_r(value, coefficient, half_bound, ROUND_UP);
+    }
+    else {
+      add_mul_assign_r(value, coefficient, bound, ROUND_UP);
+    }
+    numer_denom(value, numer, denom);
+    if (!maximize) {
+      neg_assign(numer);
+    }
+  };
+  endpoint(neg_lower, false, min_numer, min_denom);
+  endpoint(upper, true, max_numer, max_denom);
+  return bounded_relation(min_numer, min_denom, max_numer, max_denom, modulus);
+}
+
 /*! \brief Certifies feasibility of the supplied real difference graph.
 
   The getter supplies finite native edge bounds or positive infinity for an

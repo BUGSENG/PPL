@@ -73,7 +73,7 @@ struct alignas(64) Owned {
 namespace Parma_Polyhedra_Library {
 
 template <unsigned Id>
-struct Slow_Copy<::Owned<Slow_Tag, Id>> : True {};
+struct Slow_Copy<::Owned<Slow_Tag, Id>> : std::true_type {};
 } // namespace Parma_Polyhedra_Library
 
 namespace {

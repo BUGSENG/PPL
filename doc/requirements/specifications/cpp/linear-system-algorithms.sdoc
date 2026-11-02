@@ -46,6 +46,8 @@ Forward elimination computes a basis of coefficient rows independently of whethe
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare rank and coefficient-row spans with independent exact rational elimination using the opposite pivot direction. Check basis rank, descending pivot columns, zero dependent tails, unchanged other rows and constant-pivot cases.
+Check wide empty prefixes, early complete bases, full-column scans, dependent
+tails and unchanged nonbasis rows, processing state and sorted certificates.
 <<<
 SOURCE: >>>
 ``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
@@ -297,6 +299,68 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001649
+TITLE: Sparse equality and line pivot selection
+STATUS: DRAFT
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``gauss_sparse(k)`` shall require sparse representation, a positive leading
+line/equality count ``k`` and the valid no-pending grouping required by
+[LINK: PPL-SPEC-000425]. It shall return the augmented rational rank and
+establish the same ordered coefficient rows and common metadata as descending
+column elimination under that contract. Among remaining rows it shall choose
+the greatest nonzero column and the first row containing that column.
+Constant-only equality pivots shall participate; an all-zero remainder shall
+end elimination. A line's divisor column shall remain zero.
+
+The equality/line row span, row count, topology, dimension, storage and
+nonbasis rows shall be preserved. The sorted certificate shall be cleared
+when rows are swapped or combined. Valid sparse expression storage shall
+satisfy [LINK: PPL-SPEC-001628]; its stored entries shall be nonzero.
+Numerical and lifetime prerequisites shall follow [LINK: PPL-SPEC-000401].
+<<<
+INTERFACE: >>>
+Internal source header: ``Linear_System_defs.hh``; namespace
+``Parma_Polyhedra_Library``. The private member belongs to
+``Linear_System<Row>`` for ``Row`` equal to ``Constraint`` or ``Generator``.
+
+.. code-block:: cpp
+
+   dimension_type gauss_sparse(dimension_type k);
+<<<
+RATIONALE: >>>
+The greatest last-nonzero index of the remaining rows identifies the same
+pivot as a descending column scan while skipping columns that are all zero.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare exact ordered rows with dense elimination and rank and spans with an
+independent rational oracle. Include tied tails, row swaps, sparse gaps,
+constant-only pivots, zero residuals, closed and NNC systems, and unchanged
+nonbasis rows, pending state and sorted certificates.
+<<<
+SOURCE: >>>
+``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
+``tests/linearsystemalgorithmsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000442

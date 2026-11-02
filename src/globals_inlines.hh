@@ -23,12 +23,14 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_GLOBALS_INLINES_HH 1
 
 #include "compiler.hh"
+#include "Is_Native.hh"
 #include <limits>
 #include <cassert>
 #include <istream>
 #include <ostream>
 #include <cctype>
 #include <stdexcept>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -96,12 +98,10 @@ maybe_abandon() {
   if (const auto f = Checkpoint_Hook::load()) {
     f();
   }
-  if constexpr (!Checkpoint_Hook::use_fast_path) {
-    // Without admitted signal-safe atomics, the TLS hook drains first and
-    // the original deterministic function remains a separate ordinary poll.
-    if (const Checkpoint_Hook::Function f = Weightwatch_Traits::check_function) {
-      f();
-    }
+  // Signal notifications publish first. The deterministic checker belongs
+  // to this thread and must never be dispatched through another's budget.
+  if (const Checkpoint_Hook::Function f = Weightwatch_Traits::check_function) {
+    f();
   }
 #else // !defined(PPL_THREAD_SAFE)
   if (Weightwatch_Traits::check_function != nullptr) {
@@ -134,8 +134,7 @@ compute_capacity(const dimension_type requested_size,
     @satisfies PPL-SPEC-001632
 */
 template <typename T>
-inline typename
-Enable_If<Is_Native<T>::value, memory_size_type>::type
+inline std::enable_if_t<Is_Native<T>::value, memory_size_type>
 external_memory_in_bytes(const T&) {
   return 0;
 }
@@ -144,8 +143,7 @@ external_memory_in_bytes(const T&) {
     @satisfies PPL-SPEC-001632
 */
 template <typename T>
-inline typename
-Enable_If<Is_Native<T>::value, memory_size_type>::type
+inline std::enable_if_t<Is_Native<T>::value, memory_size_type>
 total_memory_in_bytes(const T&) {
   return sizeof(T);
 }

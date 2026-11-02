@@ -555,6 +555,204 @@ product_empty_then_extend() {
     && last.space_dimension() == 2 && !last.is_empty() && ok;
 }
 
+// Explicit-instantiation arguments may name private members. Keep this access
+// inside the fixture: it selects coherent cache orientations and checks them
+// before any public query can rebuild a different orientation.
+template <typename Tag, typename Tag::type Member>
+struct Saturation_Access {
+  friend typename Tag::type saturation_member(Tag) { return Member; }
+};
+
+struct Sat_C {
+  using type = Bit_Matrix Polyhedron::*;
+  friend type saturation_member(Sat_C);
+};
+struct Sat_G {
+  using type = Bit_Matrix Polyhedron::*;
+  friend type saturation_member(Sat_G);
+};
+struct C_Current {
+  using type = bool (Polyhedron::*)() const;
+  friend type saturation_member(C_Current);
+};
+struct G_Current {
+  using type = bool (Polyhedron::*)() const;
+  friend type saturation_member(G_Current);
+};
+struct Set_C_Current {
+  using type = void (Polyhedron::*)() const;
+  friend type saturation_member(Set_C_Current);
+};
+struct Set_G_Current {
+  using type = void (Polyhedron::*)() const;
+  friend type saturation_member(Set_G_Current);
+};
+struct Clear_C_Current {
+  using type = void (Polyhedron::*)() const;
+  friend type saturation_member(Clear_C_Current);
+};
+struct Clear_G_Current {
+  using type = void (Polyhedron::*)() const;
+  friend type saturation_member(Clear_G_Current);
+};
+template struct Saturation_Access<Sat_C, &Polyhedron::sat_c>;
+template struct Saturation_Access<Sat_G, &Polyhedron::sat_g>;
+template struct Saturation_Access<C_Current, &Polyhedron::sat_c_is_up_to_date>;
+template struct Saturation_Access<G_Current, &Polyhedron::sat_g_is_up_to_date>;
+template struct Saturation_Access<Set_C_Current, &Polyhedron::set_sat_c_up_to_date>;
+template struct Saturation_Access<Set_G_Current, &Polyhedron::set_sat_g_up_to_date>;
+template struct Saturation_Access<Clear_C_Current,
+                                  &Polyhedron::clear_sat_c_up_to_date>;
+template struct Saturation_Access<Clear_G_Current,
+                                  &Polyhedron::clear_sat_g_up_to_date>;
+
+template <typename PH>
+void
+constrain_product_factor(PH& shape, bool cross_polytope) {
+  if (cross_polytope) {
+    // |x|+|y|+|z|+|w| <= 1, without using a domain conversion.
+    for (unsigned signs = 0; signs != 16; ++signs) {
+      Linear_Expression expression;
+      for (unsigned i = 0; i != 4; ++i) {
+        if ((signs & (1U << i)) != 0) {
+          expression += Variable(i);
+        } else {
+          expression -= Variable(i);
+        }
+      }
+      shape.add_constraint(expression <= 1);
+    }
+  } else {
+    for (unsigned i = 0; i != 3; ++i) {
+      shape.add_constraint(Variable(i) >= -1);
+      shape.add_constraint(Variable(i) <= 1);
+    }
+  }
+}
+
+template <typename PH>
+bool
+saturation_orientation_product_oracles() {
+  for (bool cross_polytope : {false, true}) {
+    for (unsigned cache = 0; cache != 3; ++cache) {
+      for (dimension_type added :
+           {dimension_type(1), dimension_type(GMP_NUMB_BITS - 1),
+            dimension_type(GMP_NUMB_BITS), dimension_type(GMP_NUMB_BITS + 1)}) {
+        const dimension_type factor_dimensions = cross_polytope ? 4 : 3;
+        PH left(factor_dimensions, UNIVERSE), right(added, UNIVERSE);
+        constrain_product_factor(left, cross_polytope);
+        left.minimized_generators();
+        left.minimized_constraints();
+        Bit_Matrix& sat_c = left.*saturation_member(Sat_C{});
+        Bit_Matrix& sat_g = left.*saturation_member(Sat_G{});
+        if (!(left.*saturation_member(C_Current{}))()) {
+          sat_c.transpose_assign(sat_g);
+          (left.*saturation_member(Set_C_Current{}))();
+        }
+        if (!(left.*saturation_member(G_Current{}))()) {
+          sat_g.transpose_assign(sat_c);
+          (left.*saturation_member(Set_G_Current{}))();
+        }
+        const Bit_Matrix before(sat_g);
+        if ((before.num_rows() > before.num_columns()) != cross_polytope) {
+          return false;
+        }
+        if (cache == 0) {
+          (left.*saturation_member(Clear_C_Current{}))();
+        } else if (cache == 1) {
+          (left.*saturation_member(Clear_G_Current{}))();
+        }
+        if (!left.OK()) {
+          return false;
+        }
+        PH expected(factor_dimensions + added, UNIVERSE);
+        constrain_product_factor(expected, cross_polytope);
+        const PH donor(right);
+        left.concatenate_assign(right);
+        const bool c_current = (left.*saturation_member(C_Current{}))();
+        const bool g_current = (left.*saturation_member(G_Current{}))();
+        const bool keep_g = cache == 0 && !cross_polytope;
+        if (!left.OK() || c_current != !keep_g || g_current != keep_g) {
+          return false;
+        }
+        const Bit_Matrix& matrix = keep_g ? sat_g : sat_c;
+        if (matrix.num_rows() !=
+              (keep_g ? before.num_rows() : before.num_columns() + added) ||
+            matrix.num_columns() !=
+              (keep_g ? before.num_columns() + added : before.num_rows())) {
+          return false;
+        }
+        // Compare logical positions in sat_g, regardless of stored orientation.
+        for (dimension_type i = 0; i < before.num_rows(); ++i) {
+          for (dimension_type j = 0; j < before.num_columns() + added; ++j) {
+            const bool expected_bit = j < added ? false : before[i][j - added];
+            const bool actual_bit = keep_g ? matrix[i][j] : matrix[j][i];
+            if (actual_bit != expected_bit) {
+              return false;
+            }
+          }
+        }
+        // Force pending-row processing, then reconstruct both descriptions.
+        left.minimized_generators();
+        left.minimized_constraints();
+        const PH from_generators(left.generators());
+        const PH from_constraints(left.constraints());
+        if (!left.OK() || left != expected || from_generators != expected ||
+            from_constraints != expected || right != donor) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001355 Checks literal Cartesian products and exact
+    saturation bits for both retained orientations, the constraint-heavy
+    fallback, cross-limb shifts and subsequent pending-row processing. */
+bool
+product_preserves_saturation_orientations() {
+  return saturation_orientation_product_oracles<C_Polyhedron>() &&
+         saturation_orientation_product_oracles<NNC_Polyhedron>();
+}
+
+/*! @verifies PPL-SPEC-001355 Checks topology rejection before mutation
+    and an empty right factor with nonempty receiver. */
+bool
+product_rejects_topology_mismatch_and_absorbs_empty_donor() {
+  // Explicit topology values survive the generated NNC test's type rewrite.
+  class With_Topology : public Polyhedron {
+  public:
+    With_Topology(Topology topology, dimension_type dimension,
+                  Degenerate_Element kind = UNIVERSE)
+      : Polyhedron(topology, dimension, kind) {
+    }
+  };
+  for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED}) {
+    const Topology other = topology == NECESSARILY_CLOSED
+                            ? NOT_NECESSARILY_CLOSED : NECESSARILY_CLOSED;
+    With_Topology receiver(topology, 1);
+    const With_Topology entry(receiver);
+    const With_Topology incompatible(other, 2);
+    try {
+      receiver.concatenate_assign(incompatible);
+      return false;
+    } catch (const std::invalid_argument&) {
+      if (receiver != entry || incompatible.space_dimension() != 2 ||
+          incompatible.is_empty()) {
+        return false;
+      }
+    }
+    const With_Topology empty(topology, 2, EMPTY);
+    receiver.concatenate_assign(empty);
+    if (receiver.space_dimension() != 3 || !receiver.is_empty() || !receiver.OK()
+        || empty.space_dimension() != 2 || !empty.is_empty()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -574,4 +772,6 @@ BEGIN_MAIN
   DO_TEST(product_sequential_blocks);
   DO_TEST(product_saturation_word_boundaries);
   DO_TEST(product_empty_then_extend);
+  DO_TEST(product_preserves_saturation_orientations);
+  DO_TEST(product_rejects_topology_mismatch_and_absorbs_empty_donor);
 END_MAIN

@@ -25,9 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "globals_types.hh"
 #include "Handler_types.hh"
 #include "C_Integer.hh"
-#include "meta_programming.hh"
 #include "Slow_Copy.hh"
 #include "Temp_defs.hh"
+#include "Is_Native.hh"
 #include <exception>
 #include <type_traits>
 #include <utility>
@@ -132,7 +132,7 @@ hash_code_from_dimension(dimension_type dim);
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline typename Enable_If<Slow_Copy<T>::value, void>::type
+inline std::enable_if_t<Slow_Copy<T>::value, void>
 swap(T&, T&) {
   static_assert(!Slow_Copy<T>::value, "missing swap specialization");
 }
@@ -179,17 +179,18 @@ compute_capacity(dimension_type requested_size,
   willing to provide a polynomial upper bound to the time spent
   by any invocation of a library operator.
 
-  In a thread-safe build, computational weight is local to each thread.
-  The threshold queue and its checking function are shared, however.
-  While a Threshold_Watcher using these traits exists, all PPL
-  computations and watcher operations must take place in the thread
-  that constructed it; other threads must not use the PPL during this
-  interval.
+  In a thread-safe build, computational weight, its threshold queue and
+  checking function belong to the calling thread. Watcher construction,
+  checking and destruction stay in that thread; other threads can use
+  their own independent computational budgets.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000863
     @satisfies PPL-SPEC-000866 Supplies the computational-weight backend and its admitted circular ordering domain. */
 struct Weightwatch_Traits {
+  //! Select per-thread threshold queues in a thread-safe build.
+  static constexpr bool thread_local_queue = true;
+
   //! The type used to specify thresholds for computational weight.
   typedef unsigned long long Threshold;
 
@@ -239,15 +240,15 @@ struct Weightwatch_Traits {
     A pointer to the function that has to be called when checking
     the reaching of thresholds.
 
-    This pointer is shared by all threads. It can be null if no
-    thresholds are set. Ordinary writes must be externally serialized with
-    PPL activity in other threads. In a thread-safe build the field is a proxy:
-    assignment and conversion preserve function-pointer use while updating
-    the checkpoint dispatcher. It does not provide a function-pointer lvalue
-    or mixed-binary compatibility with the former raw field type.
+    This slot is thread-local in a thread-safe build and can be null if
+    no thresholds are set. It must not be replaced while that thread has
+    pending threshold events. Its proxy retains value-like function-pointer
+    assignment and conversion, including independent copied snapshots.
+    It does not provide a function-pointer lvalue or mixed-binary compatibility
+    with the former shared field. Clients must use matching library headers.
   */
 #ifdef PPL_THREAD_SAFE
-  static Implementation::Watchdog::Checkpoint_Hook check_function;
+  static PPL_TLS Implementation::Watchdog::Checkpoint_Hook check_function;
 #else // !defined(PPL_THREAD_SAFE)
   static void (*check_function)(void);
 #endif // !defined(PPL_THREAD_SAFE)
@@ -472,11 +473,10 @@ struct Recycle_Input {
 bool is_space(char c);
 
 template <typename T, long long v, typename Enable = void>
-struct Fit : public False {
-};
+struct Fit : public std::false_type {};
 
 template <typename T, long long v>
-struct Fit<T, v, typename Enable_If<C_Integer<T>::value>::type>  {
+struct Fit<T, v, std::enable_if_t<C_Integer<T>::value>> {
   //! Integer type with the same range as T, accepted by std::in_range.
   using range_type = std::conditional_t<std::is_signed_v<T>,
                                         std::make_signed_t<T>,
@@ -493,20 +493,24 @@ struct Constant_ : public std::integral_constant<T, v> {
 // Keep Doxygen off until it learns how to deal properly with `||'.
 
 template <typename T, long long v, bool prefer_signed>
-struct Constant_<T, v, prefer_signed,
-                 typename Enable_If<(Fit<typename C_Integer<T>::smaller_signed_type, v>::value
-                                     && (prefer_signed
-                                         || !Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value))>::type>
-  : public Constant_<typename C_Integer<T>::smaller_signed_type, v, prefer_signed> {
-};
+struct Constant_<
+  T, v, prefer_signed,
+  std::enable_if_t<(
+    Fit<typename C_Integer<T>::smaller_signed_type, v>::value &&
+    (prefer_signed ||
+     !Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value))>>
+  : public Constant_<typename C_Integer<T>::smaller_signed_type, v,
+                     prefer_signed> {};
 
 template <typename T, long long v, bool prefer_signed>
-struct Constant_<T, v, prefer_signed,
-                 typename Enable_If<(Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value
-                                     && (!prefer_signed
-                                         || !Fit<typename C_Integer<T>::smaller_signed_type, v>::value))>::type>
-  : public Constant_<typename C_Integer<T>::smaller_unsigned_type, v, prefer_signed> {
-};
+struct Constant_<
+  T, v, prefer_signed,
+  std::enable_if_t<(
+    Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value &&
+    (!prefer_signed ||
+     !Fit<typename C_Integer<T>::smaller_signed_type, v>::value))>>
+  : public Constant_<typename C_Integer<T>::smaller_unsigned_type, v,
+                     prefer_signed> {};
 
 //! \endcond
 
@@ -526,7 +530,7 @@ struct Constant : public Constant_<long long, v, prefer_signed> {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-typename Enable_If<Is_Native<T>::value, memory_size_type>::type
+std::enable_if_t<Is_Native<T>::value, memory_size_type>
 total_memory_in_bytes(const T&);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -536,7 +540,7 @@ total_memory_in_bytes(const T&);
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-typename Enable_If<Is_Native<T>::value, memory_size_type>::type
+std::enable_if_t<Is_Native<T>::value, memory_size_type>
 external_memory_in_bytes(const T&);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -567,20 +571,20 @@ external_memory_in_bytes(const mpq_class& x);
 //@} // Memory Size Inspection Functions
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 
-
 template <typename T, typename Enable = void>
-struct Has_OK : public False { };
+struct Has_OK : public std::false_type {};
 
 template <typename T>
-struct Has_OK<T, typename Enable_If_Is<bool (T::*)() const, &T::OK>::type>
-  : public True {
-};
+  requires requires {
+    typename std::integral_constant<bool (T::*)() const, &T::OK>;
+  }
+struct Has_OK<T> : public std::true_type {};
 
 /*!
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline typename Enable_If<Has_OK<T>::value, bool>::type
+inline std::enable_if_t<Has_OK<T>::value, bool>
 f_OK(const T& to) {
   return to.OK();
 }

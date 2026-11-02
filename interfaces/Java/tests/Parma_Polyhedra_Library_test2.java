@@ -21,6 +21,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 import parma_polyhedra_library.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 public class Parma_Polyhedra_Library_test2 {
     static {
@@ -49,18 +51,88 @@ public class Parma_Polyhedra_Library_test2 {
     }
 
     // This code tests the deterministic timeout functions.
-    public static boolean test_deterministic_timeouts_expire_or_are_rejected_in_thread_safe_builds() {
-        int weight = 2000;
-        if (Boolean.getBoolean("ppl.thread_safe")) {
-            boolean set_rejected = rejects_timeout_operation(
-                () -> Parma_Polyhedra_Library.set_deterministic_timeout(weight, 0));
-            boolean reset_rejected = rejects_timeout_operation(
-                () -> Parma_Polyhedra_Library.reset_deterministic_timeout());
-            return set_rejected && reset_rejected;
+    public static boolean test_deterministic_timeouts_expire_in_both_build_modes() {
+        return weighted_compute_open_hypercube_generators(2000, 20);
+    }
+
+    public static boolean test_invalid_deterministic_arguments_are_rejected() {
+        int[][] arguments = {{-1, 0}, {0, 0}, {0, Integer.MAX_VALUE},
+                             {1, -1}, {1, Integer.MAX_VALUE}};
+        for (int[] argument : arguments) {
+            boolean caught = false;
+            try {
+                Parma_Polyhedra_Library.set_deterministic_timeout(argument[0], argument[1]);
+            } catch (Invalid_Argument_Exception expected) {
+                caught = true;
+            } finally {
+                Parma_Polyhedra_Library.reset_deterministic_timeout();
+            }
+            if (!caught) return false;
         }
-        int max_dimension = 20;
-        return weighted_compute_open_hypercube_generators(weight,
-                                                          max_dimension);
+        return true;
+    }
+
+    public static boolean test_concurrent_budgets_and_thread_finalization() {
+        if (!Boolean.getBoolean("ppl.thread_safe")) return true;
+        CountDownLatch armed = new CountDownLatch(2);
+        CountDownLatch canceled = new CountDownLatch(1);
+        boolean[] passed = {false, false};
+        Throwable[] failure = {null, null};
+        Thread[] workers = new Thread[2];
+        for (int index = 0; index < 2; ++index) {
+            final int id = index;
+            workers[id] = new Thread(() -> {
+                boolean entered = false;
+                try {
+                    Parma_Polyhedra_Library.initialize_thread(); entered = true;
+                    Parma_Polyhedra_Library.set_deterministic_timeout(2000, 0);
+                    armed.countDown();
+                    if (!armed.await(10, TimeUnit.SECONDS))
+                        throw new AssertionError("Missing concurrent timeout owner");
+                    if (id == 0) {
+                        Parma_Polyhedra_Library.reset_deterministic_timeout();
+                        canceled.countDown();
+                        // Finalization must cancel an unfinished budget. Reenter
+                        // the same native thread and compute with a fresh session.
+                        Parma_Polyhedra_Library.set_deterministic_timeout(1, 0);
+                        Parma_Polyhedra_Library.finalize_thread(); entered = false;
+                        Parma_Polyhedra_Library.initialize_thread(); entered = true;
+                        NNC_Polyhedron probe = new NNC_Polyhedron(3, Degenerate_Element.UNIVERSE);
+                        try { open_hypercube(3, probe); probe.generators(); }
+                        finally { probe.free(); }
+                        if (!weighted_compute_open_hypercube_generators(2000, 12))
+                            throw new AssertionError("Reentered budget did not expire");
+                        passed[id] = true;
+                    } else {
+                        if (!canceled.await(10, TimeUnit.SECONDS))
+                            throw new AssertionError("Missing canceled owner");
+                        boolean expired = false;
+                        for (int dimension = 0; dimension <= 10; ++dimension) {
+                            NNC_Polyhedron value = new NNC_Polyhedron(dimension, Degenerate_Element.UNIVERSE);
+                            try {
+                                open_hypercube(dimension, value);
+                                value.generators();
+                            } catch (Timeout_Exception expected) {
+                                expired = true;
+                                break;
+                            } finally { value.free(); }
+                        }
+                        passed[id] = expired;
+                    }
+                } catch (Throwable e) { failure[id] = e; }
+                finally {
+                    if (entered) Parma_Polyhedra_Library.finalize_thread();
+                }
+            });
+            workers[id].start();
+        }
+        for (Thread worker : workers) {
+            try { worker.join(20000); }
+            catch (InterruptedException e) { Thread.currentThread().interrupt(); return false; }
+            if (worker.isAlive()) throw new AssertionError("Timeout worker did not finish");
+        }
+        for (Throwable e : failure) if (e != null) e.printStackTrace();
+        return passed[0] && passed[1];
     }
 
     private static boolean rejects_timeout_operation(Runnable operation) {
@@ -101,8 +173,6 @@ public class Parma_Polyhedra_Library_test2 {
     // deterministic threshold. The bounded loop is a control on retained
     // cancellation state, not a test that arms an operating-system timer.
     public static boolean test_rejected_wall_clock_calls_preserve_an_active_deterministic_timeout() {
-        if (Boolean.getBoolean("ppl.thread_safe"))
-            return true;
         Parma_Polyhedra_Library.set_deterministic_timeout(2000, 0);
         try {
             if (!rejects_timeout_operation(
@@ -111,10 +181,10 @@ public class Parma_Polyhedra_Library_test2 {
                     () -> Parma_Polyhedra_Library.reset_timeout()))
                 return false;
             for (int i = 0; i <= 10; ++i) {
-                Polyhedron ph
+                NNC_Polyhedron ph
                     = new NNC_Polyhedron(i, Degenerate_Element.UNIVERSE);
-                open_hypercube(i, ph);
-                ph.generators();
+                try { open_hypercube(i, ph); ph.generators(); }
+                finally { ph.free(); }
             }
         } catch (Timeout_Exception e) {
             PPL_Test.println_if_noisy("Retained deterministic timeout caught:");
@@ -163,10 +233,10 @@ public class Parma_Polyhedra_Library_test2 {
         weighted_compute_open_hypercube_generators(int weight,
                                                    int max_dimension) {
         for (int i = 0; i <= max_dimension; ++i) {
-            Polyhedron ph = new NNC_Polyhedron(i, Degenerate_Element.UNIVERSE);
-            open_hypercube(i, ph);
-            PPL_Test.println_if_noisy("Hypercube of dimension " + i);
+            NNC_Polyhedron ph = new NNC_Polyhedron(i, Degenerate_Element.UNIVERSE);
             try {
+                open_hypercube(i, ph);
+                PPL_Test.println_if_noisy("Hypercube of dimension " + i);
                 Parma_Polyhedra_Library.set_deterministic_timeout(weight, 0);
                 try {
                     ph.generators();
@@ -181,7 +251,7 @@ public class Parma_Polyhedra_Library_test2 {
                 PPL_Test.println_if_noisy("Unexpected exception caught:");
                 PPL_Test.println_if_noisy(e.getMessage());
                 return false;
-            }
+            } finally { ph.free(); }
         }
         // Should not reach this point.
         PPL_Test.println_if_noisy("Expected timeout exception NOT caught!");

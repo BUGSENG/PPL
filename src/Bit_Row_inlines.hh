@@ -110,6 +110,13 @@ Bit_Row::m_swap(Bit_Row& y) noexcept {
   mpz_swap(vec, y.vec);
 }
 
+/*! @satisfies PPL-SPEC-001648 */
+inline void
+Bit_Row::shift_left(const unsigned long count) {
+  PPL_ASSERT(empty() || count < C_Integer<unsigned long>::max - last());
+  mpz_mul_2exp(vec, vec, count);
+}
+
 inline void
 Bit_Row::clear() {
   mpz_set_ui(vec, 0UL);

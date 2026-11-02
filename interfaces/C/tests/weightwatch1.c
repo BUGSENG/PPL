@@ -26,7 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdarg.h>
 #include <stdio.h>
 
-#if defined(PPL_TEST_Polyhedron) && !defined(PPL_THREAD_SAFE)
+#if defined(PPL_TEST_Polyhedron)
 
 static const char* program_name = 0;
 
@@ -184,4 +184,4 @@ main(void) {
   return 77;
 }
 
-#endif /* defined(PPL_TEST_Polyhedron) && !defined(PPL_THREAD_SAFE) */
+#endif /* defined(PPL_TEST_Polyhedron) */

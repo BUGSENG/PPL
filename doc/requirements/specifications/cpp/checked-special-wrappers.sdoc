@@ -64,12 +64,12 @@ Public header: ``<ppl.hh>``; members of an admitted
 
    template <typename Special>
    Checked_Number(const Special&, Rounding_Dir dir,
-       typename Enable_If<Is_Special<Special>::value, bool>::type
+       std::enable_if_t<Is_Special<Special>::value, bool>
            ignored = false);
 
    template <typename Special>
    Checked_Number(const Special&,
-       typename Enable_If<Is_Special<Special>::value, bool>::type
+       std::enable_if_t<Is_Special<Special>::value, bool>
            ignored = false);
 
    template <typename From>

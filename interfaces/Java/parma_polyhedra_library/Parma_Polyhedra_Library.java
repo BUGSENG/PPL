@@ -299,8 +299,7 @@ public class Parma_Polyhedra_Library {
       rejection takes precedence over duration validation.
 
       No timer is armed or reset, and any deterministic timeout threshold is
-      left unchanged. For supported computation interruption in a non-thread-safe
-      build, use <CODE>set_deterministic_timeout()</CODE>.
+      left unchanged. For supported computation interruption, use <CODE>set_deterministic_timeout()</CODE>.
 
       \param csecs
       The requested duration in centiseconds; its value is ignored.
@@ -361,8 +360,9 @@ public class Parma_Polyhedra_Library {
       the actual computational complexity. As a consequence, client
       applications should be ready to reconsider the tuning of these
       weight thresholds when upgrading to newer version of the PPL.
-      In a thread-safe build, this method throws
-      <CODE>Logic_Error_Exception</CODE>, since timeouts are unsupported.
+      In a thread-safe build this budget belongs to the calling initialized
+      thread. Other initialized threads may use independent budgets. Thread
+      finalization cancels its pending deterministic timeout.
     */
     public static native void set_deterministic_timeout(int unscaled_weight,
                                                         int scale);
@@ -370,8 +370,8 @@ public class Parma_Polyhedra_Library {
     /*! \brief
       Resets the deterministic timeout so that the computation is not
       interrupted.
-      In a thread-safe build, this method throws
-      <CODE>Logic_Error_Exception</CODE>.
+      Only the calling thread's deterministic timeout is canceled. An
+      unrelated interruption request is preserved.
     */
     public static native void reset_deterministic_timeout();
 

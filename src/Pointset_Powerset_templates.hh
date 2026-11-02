@@ -29,12 +29,15 @@ site: http://bugseng.com/products/ppl/ . */
 #include "NNC_Polyhedron_defs.hh"
 #include "Rational_Box.hh"
 #include "Variables_Set_defs.hh"
+#include "Is_Native.hh"
 #include <algorithm>
 #include <deque>
+#include <optional>
 #include <string>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -49,41 +52,44 @@ namespace Pointset_Powersets {
     @satisfies PPL-SPEC-001419
 */
 template <typename PSET>
-struct Strict_Affine_Admission { static constexpr int value = -1; };
+struct Strict_Affine_Admission { static constexpr int value = -1;
+};
+
 template <>
-struct Strict_Affine_Admission<C_Polyhedron> : False {};
+struct Strict_Affine_Admission<C_Polyhedron> : std::false_type {};
+
 template <>
-struct Strict_Affine_Admission<NNC_Polyhedron> : True {};
+struct Strict_Affine_Admission<NNC_Polyhedron> : std::true_type {};
+
 template <>
-struct Strict_Affine_Admission<Grid> : True {};
+struct Strict_Affine_Admission<Grid> : std::true_type {};
+
 template <typename Interval>
-struct Strict_Affine_Admission<Box<Interval> > : True {};
+struct Strict_Affine_Admission<Box<Interval>> : std::true_type {};
+
 template <typename T>
-struct Strict_Affine_Admission<BD_Shape<T> > : False {};
+struct Strict_Affine_Admission<BD_Shape<T>> : std::false_type {};
+
 template <typename T>
-struct Strict_Affine_Admission<Octagonal_Shape<T> > : False {};
+struct Strict_Affine_Admission<Octagonal_Shape<T>> : std::false_type {};
 
 // Preserve reduction only when converting a disjunct to NNC_Polyhedron is
 // known to preserve its represented set. Derived/custom domains must prove
 // this independently, even when their base class has an exact conversion.
 template <typename QH>
-struct NNC_Conversion_Is_Exact : public False {
-};
+struct NNC_Conversion_Is_Exact : public std::false_type {};
 
 template <>
-struct NNC_Conversion_Is_Exact<C_Polyhedron> : public True {
-};
+struct NNC_Conversion_Is_Exact<C_Polyhedron> : public std::true_type {};
 
 template <>
-struct NNC_Conversion_Is_Exact<NNC_Polyhedron> : public True {
-};
+struct NNC_Conversion_Is_Exact<NNC_Polyhedron> : public std::true_type {};
 
 // Rational_Box has no discrete restrictions. The NNC Box constructor copies
 // its rational endpoints and their openness exactly. Other interval policies
 // are deliberately not covered by this specialization.
 template <>
-struct NNC_Conversion_Is_Exact<Rational_Box> : public True {
-};
+struct NNC_Conversion_Is_Exact<Rational_Box> : public std::true_type {};
 
 // These NNC constructors import constraints(), which describes the entire
 // shape. For PPL's explicitly supported native/GMP coefficient types,
@@ -1083,25 +1089,56 @@ template <typename PSET>
 bool
 Pointset_Powerset<PSET>
 ::intersection_preserving_enlarge_element(PSET& dest) const {
-  // FIXME: this is just an executable specification.
   const Pointset_Powerset& context = *this;
   PPL_ASSERT(context.space_dimension() == dest.space_dimension());
-  bool nonempty_intersection = false;
-  // TODO: maybe use a *sorted* constraint system?
-  PSET enlarged(context.space_dimension(), UNIVERSE);
-  {
-    Sequence_const_iterator si = context.sequence.begin();
-    for (Sequence_const_iterator s_end = context.sequence.end();
-         si != s_end; ++si) {
-      PSET context_i(si->pointset());
-      context_i.intersection_assign(enlarged);
-      PSET enlarged_i(dest);
-      if (enlarged_i.simplify_using_context_assign(context_i)) {
-        nonempty_intersection = true;
-      }
-      // TODO: merge the sorted constraints of `enlarged' and `enlarged_i'?
-      enlarged.intersection_assign(enlarged_i);
+  auto si = context.sequence.begin();
+  const auto end = context.sequence.end();
+  PPL_ASSERT(si != end);
+  auto last = end;
+  --last;
+  // The first effective context is the original context: intersecting it
+  // with an initial universe and intersecting its result with that universe
+  // only copy shapes and discard useful cached representations.
+  PSET enlarged(dest);
+  bool nonempty_intersection
+    = enlarged.simplify_using_context_assign(si->pointset());
+  bool last_nonempty = nonempty_intersection;
+  // Every intermediate enlargement contains the original dest. Once it
+  // is contained in dest, later intersections cannot change it. Check only
+  // after consecutive potentially nonempty contexts and when more than one
+  // context remains, to amortize containment on paths with disjoint tails.
+  bool check_fixed_point = false;
+  std::optional<PSET> context_i;
+  std::optional<PSET> enlarged_i;
+  for (++si; si != end; ++si) {
+    if (check_fixed_point && si != last && dest.contains(enlarged)) {
+      return true;
     }
+    if (context_i) {
+      *context_i = si->pointset();
+    }
+    else {
+      context_i.emplace(si->pointset());
+    }
+    context_i->intersection_assign(enlarged);
+    // An empty effective context imposes no new restriction on enlarged.
+    if (context_i->is_empty()) {
+      last_nonempty = false;
+      check_fixed_point = false;
+      continue;
+    }
+    if (enlarged_i) {
+      *enlarged_i = dest;
+    }
+    else {
+      enlarged_i.emplace(dest);
+    }
+    const bool current_nonempty
+      = enlarged_i->simplify_using_context_assign(*context_i);
+    check_fixed_point = last_nonempty && current_nonempty;
+    last_nonempty = current_nonempty;
+    nonempty_intersection = nonempty_intersection || current_nonempty;
+    enlarged.intersection_assign(*enlarged_i);
   }
   swap(dest, enlarged);
   return nonempty_intersection;
@@ -1135,7 +1172,11 @@ Pointset_Powerset<PSET>
     return false;
   }
 
-  if (y.size() == 1) {
+  const bool singleton_context = (y.size() == 1);
+  // Component simplification can enlarge disjuncts or remove them. An
+  // interrupted call must not retain the previous reduction certificate.
+  x.reduced = false;
+  if (singleton_context) {
     // More efficient, special handling of the singleton context case.
     const PSET& y_i = y.sequence.begin()->pointset();
     {
@@ -1167,7 +1208,6 @@ Pointset_Powerset<PSET>
       }
     }
   }
-  x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
   return !x.sequence.empty();
 }

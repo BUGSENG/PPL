@@ -50,19 +50,16 @@ namespace Implementation {
 namespace Boxes {
 
 template <typename ITV>
-struct Universe_Fill_Is_Safe : public False {
-};
+struct Universe_Fill_Is_Safe : public std::false_type {};
 
 template <typename Boundary, typename T, typename Policy>
-struct Universe_Fill_Is_Safe
-  <Interval<Boundary, Interval_Info_Bitset<T, Policy> > >
-  : public Bool<std::is_floating_point<Boundary>::value
-                && std::is_integral<T>::value
-                && !Interval_Info_Bitset<T, Policy>::store_special
-                && std::is_trivially_copy_constructible
-                     <Interval<Boundary,
-                               Interval_Info_Bitset<T, Policy> > >::value> {
-};
+struct Universe_Fill_Is_Safe<
+  Interval<Boundary, Interval_Info_Bitset<T, Policy>>>
+  : public std::bool_constant<
+      std::is_floating_point<Boundary>::value && std::is_integral<T>::value &&
+      !Interval_Info_Bitset<T, Policy>::store_special &&
+      std::is_trivially_copy_constructible<
+        Interval<Boundary, Interval_Info_Bitset<T, Policy>>>::value> {};
 
 /*! @satisfies PPL-SPEC-000952 */
 template <typename ITV>
@@ -4288,11 +4285,11 @@ Box<ITV>::generalized_affine_preimage(const Linear_Expression& lhs,
 
 template <typename ITV>
 template <typename T, typename Iterator>
-typename Enable_If<Is_Same<T, Box<ITV> >::value
-                   && Is_Same_Or_Derived<Interval_Base, ITV>::value,
-                   void>::type
-Box<ITV>::CC76_widening_assign(const T& y,
-                               const Iterator first, const Iterator last) {
+std::enable_if_t<std::is_same_v<T, Box<ITV>> &&
+                   std::is_convertible_v<const ITV&, const Interval_Base&>,
+                 void>
+Box<ITV>::CC76_widening_assign(const T& y, const Iterator first,
+                               const Iterator last) {
   if (space_dimension() != y.space_dimension()) {
     throw_dimension_incompatible("CC76_widening_assign(y, first, last)", y);
   }
@@ -4308,9 +4305,9 @@ Box<ITV>::CC76_widening_assign(const T& y,
 
 template <typename ITV>
 template <typename T>
-typename Enable_If<Is_Same<T, Box<ITV> >::value
-                   && Is_Same_Or_Derived<Interval_Base, ITV>::value,
-                   void>::type
+std::enable_if_t<std::is_same_v<T, Box<ITV>> &&
+                   std::is_convertible_v<const ITV&, const Interval_Base&>,
+                 void>
 Box<ITV>::CC76_widening_assign(const T& y, unsigned* const tp) {
   if (space_dimension() != y.space_dimension()) {
     throw_dimension_incompatible("CC76_widening_assign(y, tp)", y);
@@ -4416,9 +4413,9 @@ Box<ITV>::limited_CC76_extrapolation_assign(const Box& y,
 
 template <typename ITV>
 template <typename T>
-typename Enable_If<Is_Same<T, Box<ITV> >::value
-                   && Is_Same_Or_Derived<Interval_Base, ITV>::value,
-                   void>::type
+std::enable_if_t<std::is_same_v<T, Box<ITV>> &&
+                   std::is_convertible_v<const ITV&, const Interval_Base&>,
+                 void>
 Box<ITV>::CC76_narrowing_assign(const T& y) {
   const dimension_type space_dim = space_dimension();
 

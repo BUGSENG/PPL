@@ -20,6 +20,9 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "octagonalshapevalueoracle.hh"
+#include <cstdint>
+#include <sstream>
 #include <limits>
 #include <type_traits>
 #include <initializer_list>
@@ -870,7 +873,89 @@ join_translated_weighted_gap() {
                             false);
 }
 
-// Each coefficient is an exactly represented input bound.  Opposite
+// These boundary values can exceed the configured Coefficient range.
+// Keep their literal halfspaces in the arbitrary-precision test model and
+// load exactly representable matrix bounds through the public record format.
+// No closure or exact-union algorithm is used to construct the expected set.
+namespace Large_Join_Oracle = Octagonal_Shape_Value_Oracle;
+
+template <typename T>
+Octagonal_Shape<T>
+load_large_join_shape(unsigned dimension,
+                      const Large_Join_Oracle::Halfspaces& rows) {
+  std::ostringstream record;
+  record << "space_dim " << dimension << "\n+ZE -EM -SC\n"
+         << dimension << '\n';
+  for (unsigned i = 0; i < 2*dimension; ++i) {
+    for (unsigned j = 0; j < i + 2 - i%2; ++j) {
+      bool finite = false;
+      mpq_class bound;
+      if (i != j) {
+        // Matrix entry (i,j) bounds sj*x[j/2] - si*x[i/2].
+        // A unary literal therefore needs its doubled bound.
+        std::vector<mpq_class> normal(dimension);
+        normal[j/2] += j%2 ? -1 : 1;
+        normal[i/2] -= i%2 ? -1 : 1;
+        for (const auto& row : rows) {
+          for (int scale : {1, 2}) {
+            bool matches = true;
+            for (unsigned v = 0; v < dimension; ++v) {
+              matches = matches && normal[v] == scale*row.a[v];
+            }
+            const mpq_class candidate = scale*row.b;
+            if (matches && (!finite || candidate < bound)) {
+              bound = candidate;
+              finite = true;
+            }
+          }
+        }
+      }
+      if (finite) {
+        record << bound << ' ';
+      }
+      else {
+        record << "+inf ";
+      }
+    }
+    record << '\n';
+  }
+  Octagonal_Shape<T> result(dimension);
+  std::istringstream input(record.str());
+  if (!result.ascii_load(input)) {
+    throw std::logic_error(std::string("Unrepresentable large exact-union fixture: ")
+                           + typeid(T).name());
+  }
+  return result;
+}
+
+template <typename T>
+bool
+check_large_literal_join(const char* label, unsigned dimension,
+                         const Large_Join_Oracle::Halfspaces& left,
+                         const Large_Join_Oracle::Halfspaces& right,
+                         const Large_Join_Oracle::Halfspaces& hull,
+                         bool exact) {
+  bool ok = true;
+  for (bool reverse : {false, true}) {
+    const auto& before_x = reverse ? right : left;
+    const auto& before_y = reverse ? left : right;
+    auto x = load_large_join_shape<T>(dimension, before_x);
+    auto y = load_large_join_shape<T>(dimension, before_y);
+    const bool exact_inputs = Large_Join_Oracle::matches(x, dimension, before_x)
+      && Large_Join_Oracle::matches(y, dimension, before_y);
+    const bool accepted = x.upper_bound_assign_if_exact(y);
+    const bool preserved = Large_Join_Oracle::matches(y, dimension, before_y);
+    const bool result_ok = Large_Join_Oracle::matches(x, dimension,
+                                                    exact ? hull : before_x);
+    nout << label << ", type=" << typeid(T).name() << ", reverse=" << reverse
+         << ": exact=" << accepted << ", inputs_ok=" << exact_inputs
+         << ", source_ok=" << preserved << ", result_ok=" << result_ok << '\n';
+    ok = exact_inputs && accepted == exact && preserved && result_ok && ok;
+  }
+  return ok;
+}
+
+// Each literal is an exactly represented input bound. Opposite
 // operand points have a midpoint outside both sets, so their union is
 // nonconvex independently of the implementation's closure and join.
 template <typename T>
@@ -889,34 +974,33 @@ join_bound_overflow_for(bool capped) {
     exponent = 1023;
   }
   --exponent;
-  Coefficient h = 1;
+  mpz_class h = 1;
   mpz_mul_2exp(h.get_mpz_t(), h.get_mpz_t(), exponent);
-  const Coefficient low = 3*h/4, high = 3*h/2, middle = 9*h/8;
+  const mpz_class low = 3*h/4, high = 3*h/2, middle = 9*h/8;
   const bool witness = low <= h && high > h && middle > h
     && 2*middle == low + high && middle <= high;
-  const Variable A(0), B(1);
   bool ok = witness;
   for (int sign : {-1, 1}) {
-    const Linear_Expression a = sign*A, b = sign*B;
-    Constraint_System left, right;
-    left.insert(a <= h);
-    left.set_space_dimension(2);
-    right.insert(b <= h);
+    Large_Join_Oracle::Halfspaces left = {{{sign, 0}, mpq_class(h), false}};
+    Large_Join_Oracle::Halfspaces right = {{{0, sign}, mpq_class(h), false}};
     if (capped) {
-      left.insert(b <= high);
-      right.insert(a <= high);
+      left.push_back({{0, sign}, mpq_class(high), false});
+      right.push_back({{sign, 0}, mpq_class(high), false});
     }
-    const C_Polyhedron literal_left(left), literal_right(right);
-    for (bool reverse : {false, true}) {
-      Octagonal_Shape<T> x(reverse ? right : left), y(reverse ? left : right);
-      const C_Polyhedron before_x(reverse ? literal_right : literal_left);
-      const C_Polyhedron before_y(reverse ? literal_left : literal_right);
-      const bool exact_inputs = C_Polyhedron(x) == before_x
-        && C_Polyhedron(y) == before_y;
-      const bool accepted = x.upper_bound_assign_if_exact(y);
-      ok = exact_inputs && !accepted && C_Polyhedron(x) == before_x
-        && C_Polyhedron(y) == before_y && x.OK() && y.OK() && ok;
-    }
+    const std::vector<mpq_class> first
+      = {sign*mpq_class(low), sign*mpq_class(high)};
+    const std::vector<mpq_class> second
+      = {sign*mpq_class(high), sign*mpq_class(low)};
+    const std::vector<mpq_class> midpoint
+      = {sign*mpq_class(middle), sign*mpq_class(middle)};
+    const bool midpoint_witness = Large_Join_Oracle::member(left, first)
+      && Large_Join_Oracle::member(right, second)
+      && !Large_Join_Oracle::member(left, midpoint)
+      && !Large_Join_Oracle::member(right, midpoint);
+    ok = check_large_literal_join<T>(capped ? "finite rhs overflow"
+                                           : "unbounded rhs overflow",
+                                     2, left, right, {}, false)
+      && midpoint_witness && ok;
   }
   return ok;
 }
@@ -949,6 +1033,12 @@ join_bound_overflow(bool capped) {
   if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, long long>::value) {
     ok = join_bound_overflow_for<long long>(capped) && ok;
   }
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, std::int8_t>::value) {
+    ok = join_bound_overflow_for<std::int8_t>(capped) && ok;
+  }
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, mpz_class>::value) {
+    ok = join_bound_overflow_for<mpz_class>(capped) && ok;
+  }
   return ok;
 }
 
@@ -976,32 +1066,32 @@ join_finite_rounding_gap_for() {
   }
   const unsigned precision = std::numeric_limits<T>::is_bounded
     ? std::numeric_limits<T>::digits : 53;
-  Coefficient c = 1, denominator = 1;
+  mpz_class c = 1, denominator = 1;
   mpz_mul_2exp(c.get_mpz_t(), c.get_mpz_t(), precision);
   mpz_mul_2exp(denominator.get_mpz_t(), denominator.get_mpz_t(), precision - 2);
-  const Coefficient a = c - 1, b = 13*(denominator/4), d = b + 1;
+  const mpz_class a = c - 1, b = 13*(denominator/4), d = b + 1;
   const bool witness = a < c && b < d;
-  const Variable A(0), B(1);
-  Constraint_System left, right;
-  left.insert(A <= a);
-  left.insert(denominator*B <= d);
-  right.insert(A <= c);
-  right.insert(denominator*B <= b);
-  const C_Polyhedron literal_left(left), literal_right(right);
-  bool ok = witness;
-  // (a,d/denominator) and (c,b/denominator) belong to opposite
-  // operands. Their midpoint violates both excluded rectangle corners.
-  for (bool reverse : {false, true}) {
-    Octagonal_Shape<T> x(reverse ? right : left), y(reverse ? left : right);
-    const C_Polyhedron before_x(reverse ? literal_right : literal_left);
-    const C_Polyhedron before_y(reverse ? literal_left : literal_right);
-    const bool exact_inputs = C_Polyhedron(x) == before_x
-      && C_Polyhedron(y) == before_y;
-    const bool accepted = x.upper_bound_assign_if_exact(y);
-    ok = exact_inputs && !accepted && C_Polyhedron(x) == before_x
-      && C_Polyhedron(y) == before_y && x.OK() && y.OK() && ok;
-  }
-  return ok;
+  const mpq_class upper_b = mpq_class(b)/denominator;
+  const mpq_class upper_d = mpq_class(d)/denominator;
+  const Large_Join_Oracle::Halfspaces left = {
+    {{1, 0}, mpq_class(a), false}, {{0, 1}, upper_d, false}
+  };
+  const Large_Join_Oracle::Halfspaces right = {
+    {{1, 0}, mpq_class(c), false}, {{0, 1}, upper_b, false}
+  };
+  // The opposite rectangle corners belong to the respective operands;
+  // their exact midpoint lies outside both, even across adjacent floats.
+  const std::vector<mpq_class> first = {mpq_class(a), upper_d};
+  const std::vector<mpq_class> second = {mpq_class(c), upper_b};
+  const std::vector<mpq_class> midpoint
+    = {(mpq_class(a)+c)/2, (upper_d+upper_b)/2};
+  const bool midpoint_witness = Large_Join_Oracle::member(left, first)
+    && Large_Join_Oracle::member(right, second)
+    && !Large_Join_Oracle::member(left, midpoint)
+    && !Large_Join_Oracle::member(right, midpoint);
+  return check_large_literal_join<T>("finite rounding gap", 2, left, right,
+                                     {}, false)
+    && witness && midpoint_witness;
 }
 
 /*!
@@ -1053,34 +1143,27 @@ join_large_difference_cover_for(bool overflow) {
   if (overflow) {
     --exponent;
   }
-  Coefficient c = 1;
+  mpz_class c = 1;
   mpz_mul_2exp(c.get_mpz_t(), c.get_mpz_t(), exponent);
-  const Coefficient a = overflow ? c : Coefficient(c - 1);
-  const Coefficient b = overflow ? c : Coefficient(2);
-  const Coefficient d = overflow ? c : Coefficient(1);
-  const Variable A(0), B(1), C(2);
-  Constraint_System hull, left, right;
-  hull.insert(C <= c);
-  hull.insert(A-B <= d);
-  left = hull;
-  left.insert(A <= a);
-  right = hull;
-  right.insert(C-B <= b);
-  // a+b=c+d. Violating both owners would give
-  // C > B+b >= A-d+b > a-d+b = c, contradicting the common hull.
-  // Thus these two three-dimensional shapes cover the literal hull.
-  const C_Polyhedron literal_hull(hull), literal_left(left), literal_right(right);
-  bool ok = a+b == c+d;
-  for (bool reverse : {false, true}) {
-    Octagonal_Shape<T> x(reverse ? right : left), y(reverse ? left : right);
-    const C_Polyhedron before_x(reverse ? literal_right : literal_left);
-    const C_Polyhedron before_y(reverse ? literal_left : literal_right);
-    const bool exact_inputs = C_Polyhedron(x) == before_x
-      && C_Polyhedron(y) == before_y;
-    ok = x.upper_bound_assign_if_exact(y) && C_Polyhedron(x) == literal_hull
-      && C_Polyhedron(y) == before_y && exact_inputs && x.OK() && y.OK() && ok;
-  }
-  return ok;
+  const mpz_class a = overflow ? c : mpz_class(c - 1);
+  const mpz_class b = overflow ? c : mpz_class(2);
+  const mpz_class d = overflow ? c : mpz_class(1);
+  const Large_Join_Oracle::Halfspaces hull = {
+    {{0, 0, 1}, mpq_class(c), false}, {{1, -1, 0}, mpq_class(d), false}
+  };
+  auto left = hull, right = hull;
+  left.push_back({{1, 0, 0}, mpq_class(a), false});
+  right.push_back({{0, -1, 1}, mpq_class(b), false});
+  // a+b=c+d. Violating both cuts would imply
+  // C > B+b >= A-d+b > a-d+b = c, contradicting the hull.
+  // Check this cover independently by rational elimination too.
+  auto omitted = hull;
+  omitted.push_back({{-1, 0, 0}, mpq_class(-a), true});
+  omitted.push_back({{0, 1, -1}, mpq_class(-b), true});
+  return check_large_literal_join<T>(overflow ? "large equal-sum cover"
+                                            : "finite equal-sum cover",
+                                     3, left, right, hull, true)
+    && a+b == c+d && Large_Join_Oracle::empty(3, omitted);
 }
 
 bool
@@ -1110,6 +1193,12 @@ join_large_difference_cover(bool overflow) {
   }
   if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, long long>::value) {
     ok = join_large_difference_cover_for<long long>(overflow) && ok;
+  }
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, std::int8_t>::value) {
+    ok = join_large_difference_cover_for<std::int8_t>(overflow) && ok;
+  }
+  if constexpr (!std::is_same<OCTAGONAL_SHAPE_INSTANCE, mpz_class>::value) {
+    ok = join_large_difference_cover_for<mpz_class>(overflow) && ok;
   }
   return ok;
 }

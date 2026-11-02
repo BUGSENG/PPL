@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cstdint>
 
 namespace {
 
@@ -535,6 +536,70 @@ dimension_rejection_preserves_operands() {
     && rejected(3, 2, UNIVERSE, UNIVERSE);
 }
 
+
+template <typename T>
+bool defining_basis_and_difference_fixed_points() {
+  using Shape = BD_Shape<T>;
+  const Variable A(0), B(1), C(2);
+  const auto cube = [](int lower, int upper) {
+    Shape result(3);
+    for (unsigned i = 0; i < 3; ++i) {
+      result.add_constraint(Variable(i) >= lower);
+      result.add_constraint(Variable(i) <= upper);
+    }
+    return result;
+  };
+  const Shape original = cube(0, 4);
+  for (unsigned kind = 0; kind < 6; ++kind) {
+    Shape context(3), expected(original);
+    switch (kind) {
+    case 0: context = cube(5, 6); break;
+    case 1: context = cube(1, 3); break;
+    case 2: context.add_constraint(A == B); context.add_constraint(B == C); break;
+    case 3:
+      context = cube(-1, 5); context.add_constraint(A >= 2);
+      expected.add_constraint(A <= 2); break;
+    case 4: context.add_constraint(A >= 4); break;
+    default: context = cube(-1, 5); expected = Shape(3, EMPTY); break;
+    }
+    // Disjoint removal, an interior hole and lower-dimensional removal all
+    // have the original cube as their least closed enclosure. A removed
+    // boundary face also leaves that enclosure unchanged; a proper facet
+    // cut is a control requiring a strict change, and a covering set empties it.
+    for (unsigned history = 0; history < 3; ++history) {
+      Shape value(original), donor(context), saved(context);
+      if (history != 0) { (void)value.is_empty(); (void)donor.is_empty(); }
+      if (history == 2) { (void)donor.minimized_constraints(); }
+      value.difference_assign(donor);
+      if (value != expected || donor != saved || !value.OK() || !donor.OK()) {
+        nout << "difference basis/fixed point kind=" << kind
+             << ", history=" << history << ", type=" << typeid(T).name() << '\n';
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001100 Checks least literal hulls with dense, closed
+ * and reduced subtrahends, disjointness, boundary-only removal, complementary
+ * equality branches, unchanged donors and a proper facet-cut control. */
+bool dense_and_reduced_difference_histories() {
+  bool ok = defining_basis_and_difference_fixed_points<mpq_class>()
+    && defining_basis_and_difference_fixed_points<mpz_class>()
+    && defining_basis_and_difference_fixed_points<std::int8_t>()
+    && defining_basis_and_difference_fixed_points<std::int32_t>();
+#if PPL_SUPPORTED_DOUBLE
+  struct Rounding {
+    fpu_rounding_control_word_type saved
+      = fpu_save_rounding_direction(round_fpu_dir(ROUND_UP));
+    ~Rounding() { fpu_restore_rounding_direction(saved); }
+  } rounding;
+  ok = defining_basis_and_difference_fixed_points<double>() && ok;
+#endif
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -556,4 +621,5 @@ BEGIN_MAIN
   DO_TEST(contradictory_subtrahend_cache_histories);
   DO_TEST(zero_dimensional_difference_table);
   DO_TEST(dimension_rejection_preserves_operands);
+  DO_TEST(dense_and_reduced_difference_histories);
 END_MAIN

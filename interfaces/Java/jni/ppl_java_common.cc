@@ -345,18 +345,22 @@ handle_exception(JNIEnv* env) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
-// FIXME: current implementation is not thread-safe.
-Weightwatch* p_deterministic_timeout_object = nullptr;
+PPL_TLS Weightwatch* p_deterministic_timeout_object = nullptr;
+// Immutable notification identity, shared safely by independent TLS holders.
+static deterministic_timeout_exception deterministic_timeout_flag;
 
 void
 reset_deterministic_timeout() {
-#ifndef PPL_THREAD_SAFE
-  if (p_deterministic_timeout_object) {
-    delete p_deterministic_timeout_object;
-    p_deterministic_timeout_object = nullptr;
+  delete p_deterministic_timeout_object;
+  p_deterministic_timeout_object = nullptr;
+  if (abandon_expensive_computations == &deterministic_timeout_flag) {
     abandon_expensive_computations = nullptr;
   }
-#endif // !defined(PPL_THREAD_SAFE)
+}
+
+deterministic_timeout_exception&
+get_deterministic_timeout_flag() {
+  return deterministic_timeout_flag;
 }
 
 jobject

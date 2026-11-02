@@ -245,7 +245,7 @@ RELATIONS:
 
 [SW_SPEC]
 UID: PPL-SPEC-000855
-TITLE: Shared per-trait event ordering and multiplicity
+TITLE: Per-trait event ordering and multiplicity
 STATUS: DRAFT
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
@@ -253,8 +253,10 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-All live watchers of one trait shall share its pending queue. Each
-successful construction shall add one event, preserving all existing
+Watchers shall share their trait's pending queue within the storage policy
+in [LINK: PPL-SPEC-000862]: one per thread for an opted-in thread-safe trait,
+otherwise one shared queue per trait. Each successful construction shall
+add one event, preserving all existing
 watchers and nondecreasing threshold order under
 [LINK: PPL-SPEC-000807]. Equivalent future thresholds shall be admitted
 as distinct events; no relative dispatch order among equivalent events
@@ -641,14 +643,17 @@ actions shall retain the valid handler/flag/function bindings of
 [LINK: PPL-SPEC-000819] and shall not
 destroy a watcher whose handler or expiration state is being accessed.
 The trait's current-value result shall remain valid through its use.
-Clients shall not replace the shared hook while events remain.
+Clients shall not replace a queue's hook while its events remain.
 
-For ``Weightwatch_Traits``, all watcher operations and PPL computations
-while any such watcher exists shall take place in its constructing
-thread; other threads shall not use the PPL in that interval. Other
-traits shall retain their own shared-state synchronization requirements.
-A library configured for thread safety shall not remove these queue
-ownership restrictions.
+In a thread-safe configuration, a trait may opt into per-thread queues
+with ``static constexpr bool thread_local_queue = true``. Its current-value
+state and checking slot shall then also be thread-local. ``Weightwatch_Traits``
+shall use this policy. Watchers and their borrowed bindings shall remain in
+their constructing thread and be destroyed before that thread exits. Other
+threads may independently compute, register, cancel and check their own
+queues. Exclusivity and nonreentrancy shall apply separately to each queue.
+Traits without that opt-in, and ordinary non-thread-safe configurations,
+shall retain the shared-state synchronization requirements above.
 <<<
 INTERFACE: >>>
 Public C++ header: ``ppl.hh``; defining source header:
@@ -662,16 +667,16 @@ trait-owned callback-slot protocol.
    template <typename Traits> class Threshold_Watcher;
 <<<
 RATIONALE: >>>
-Queue state, callback execution and borrowed watcher fields must remain live under the shared single-owner protocol.
+Queue state, callback execution and borrowed watcher fields must remain live under the configured queue's single-owner protocol.
 <<<
 VERIFICATION_CRITERIA: >>>
-Inspect actual queue/handler accesses and thread restrictions; exercise admitted serial construction/check/destruction and trait isolation without racing or destroying executing actions.
+Inspect actual queue/handler accesses and trait storage policy. Exercise serial shared traits and simultaneous per-thread weightwatch queues, including independent cancellation and expiry, without destroying executing actions.
 <<<
 SOURCE: >>>
 ``src/Threshold_Watcher_defs.hh``; ``src/Threshold_Watcher_inlines.hh``;
 ``src/Threshold_Watcher_templates.hh``; ``src/Pending_List_defs.hh``;
 ``tests/thresholdwatcherspec1.cc``; ``tests/thresholdwatcherlegacy1.cc``;
-``tests/thresholdwatcherlegacy1_handler.cc``.
+``tests/thresholdwatcherlegacy1_handler.cc``; ``tests/weightwatchspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

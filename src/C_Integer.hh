@@ -22,16 +22,16 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_C_INTEGER_HH
 #define PPL_C_INTEGER_HH 1
 
-#include "meta_programming.hh"
 #include <limits>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
 template <typename T>
-struct C_Integer : public False { };
+struct C_Integer : public std::false_type {};
 
 template <>
-struct C_Integer<char> : public True {
+struct C_Integer<char> : public std::true_type {
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
   static constexpr bool is_signed = true;
 #else
@@ -52,7 +52,7 @@ struct C_Integer<char> : public True {
 };
 
 template <>
-struct C_Integer<signed char> : public True {
+struct C_Integer<signed char> : public std::true_type {
   static constexpr bool is_signed = true;
   typedef void smaller_type;
   typedef void smaller_signed_type;
@@ -65,7 +65,7 @@ struct C_Integer<signed char> : public True {
 };
 
 template <>
-struct C_Integer<signed short> : public True {
+struct C_Integer<signed short> : public std::true_type {
   static constexpr bool is_signed = true;
   typedef signed char smaller_type;
   typedef signed char smaller_signed_type;
@@ -78,7 +78,7 @@ struct C_Integer<signed short> : public True {
 };
 
 template <>
-struct C_Integer<signed int> : public True {
+struct C_Integer<signed int> : public std::true_type {
   static constexpr bool is_signed = true;
   typedef signed short smaller_type;
   typedef signed short smaller_signed_type;
@@ -91,7 +91,7 @@ struct C_Integer<signed int> : public True {
 };
 
 template <>
-struct C_Integer<signed long> : public True {
+struct C_Integer<signed long> : public std::true_type {
   static constexpr bool is_signed = true;
   typedef signed int smaller_type;
   typedef signed int smaller_signed_type;
@@ -104,7 +104,7 @@ struct C_Integer<signed long> : public True {
 };
 
 template <>
-struct C_Integer<signed long long> : public True {
+struct C_Integer<signed long long> : public std::true_type {
   static constexpr bool is_signed = true;
   typedef signed long smaller_type;
   typedef signed long smaller_signed_type;
@@ -117,7 +117,7 @@ struct C_Integer<signed long long> : public True {
 };
 
 template <>
-struct C_Integer<unsigned char> : public True {
+struct C_Integer<unsigned char> : public std::true_type {
   static constexpr bool is_signed = false;
   typedef void smaller_type;
   typedef void smaller_signed_type;
@@ -130,7 +130,7 @@ struct C_Integer<unsigned char> : public True {
 };
 
 template <>
-struct C_Integer<unsigned short> : public True {
+struct C_Integer<unsigned short> : public std::true_type {
   static constexpr bool is_signed = false;
   typedef unsigned char smaller_type;
   typedef signed char smaller_signed_type;
@@ -143,7 +143,7 @@ struct C_Integer<unsigned short> : public True {
 };
 
 template <>
-struct C_Integer<unsigned int> : public True {
+struct C_Integer<unsigned int> : public std::true_type {
   static constexpr bool is_signed = false;
   typedef unsigned short smaller_type;
   typedef signed short smaller_signed_type;
@@ -156,7 +156,7 @@ struct C_Integer<unsigned int> : public True {
 };
 
 template <>
-struct C_Integer<unsigned long> : public True {
+struct C_Integer<unsigned long> : public std::true_type {
   static constexpr bool is_signed = false;
   typedef unsigned int smaller_type;
   typedef signed int smaller_signed_type;
@@ -169,7 +169,7 @@ struct C_Integer<unsigned long> : public True {
 };
 
 template <>
-struct C_Integer<unsigned long long> : public True {
+struct C_Integer<unsigned long long> : public std::true_type {
   static constexpr bool is_signed = false;
   typedef unsigned long smaller_type;
   typedef signed long smaller_signed_type;

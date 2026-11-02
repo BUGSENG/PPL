@@ -385,10 +385,10 @@ self_clearing_hook() {
   Traits::check_function = nullptr;
 }
 
-/*! @verifies PPL-SPEC-000863 Local hook snapshots and global restore preserve
+/*! @verifies PPL-SPEC-000863 Local hook snapshots and owner restore preserve
  * dispatch. */
 bool
-proxy_snapshots_are_local_and_global_restore_updates_gate() {
+proxy_snapshots_and_live_hooks_are_owner_local() {
   State state;
   hook_calls = 0;
   if (!notification_idle()) {
@@ -493,27 +493,28 @@ null_hook_refresh_and_worker_preserve_pending_owner_notification() {
       worker_ok = worker_notification_state() &&
                   abandon_expensive_computations == nullptr;
       maybe_abandon();
-      worker_ok = worker_ok && hook_calls == 1 && worker_notification_state();
-      // This ordinary write is externally serialized with all owner PPL
-      // calls. It refreshes the shared gate in a thread having no timeout
-      // bindings.
+      worker_ok = worker_ok && hook_calls == 0 && worker_notification_state();
+      // The worker changes only its own deterministic hook. It must not
+      // clear the owner's hook or its pending wall notification.
       Traits::check_function = nullptr;
       maybe_abandon();
       worker_ok = worker_ok && worker_notification_state() &&
                   abandon_expensive_computations == nullptr;
     }));
     worker.join();
-    if (!worker_ok || calls || abandon_expensive_computations ||
-        notification_idle()) {
+    if (!worker_ok || calls || hook_calls || abandon_expensive_computations ||
+        notification_idle() || Traits::check_function != ordinary_hook) {
       return false;
     }
     maybe_abandon();
-    if (calls != 1 || abandon_expensive_computations != &flag ||
+    if (calls != 1 || hook_calls != 1
+        || abandon_expensive_computations != &flag ||
         !unexpired_poll_matches_configuration()) {
       return false;
     }
   }
   abandon_expensive_computations = nullptr;
+  Traits::check_function = nullptr;
   return notification_idle();
 }
 
@@ -689,7 +690,7 @@ DO_TEST(
 DO_TEST(failed_wall_constructor_restores_notification_hook);
 DO_TEST(signal_action_notifies_without_touching_tls_holder_or_flag);
 DO_TEST(pending_owner_notifications_do_not_cross_into_another_thread);
-DO_TEST(proxy_snapshots_are_local_and_global_restore_updates_gate);
+DO_TEST(proxy_snapshots_and_live_hooks_are_owner_local);
 DO_TEST(throwing_hook_remains_ready_until_explicitly_removed);
 DO_TEST(self_clearing_hook_resets_gate_after_one_call);
 DO_TEST(null_hook_refresh_and_worker_preserve_pending_owner_notification);

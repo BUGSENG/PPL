@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_INTERVAL_TEMPLATES_HH
 #define PPL_INTERVAL_TEMPLATES_HH 1
 
+#include "Is_Native.hh"
 #include <algorithm>
 #include <cmath>
 #include <type_traits>
@@ -30,7 +31,8 @@ namespace Parma_Polyhedra_Library {
 
 template <typename Boundary, typename Info>
 template <typename C>
-typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
+std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
+                 I_Result>
 Interval<Boundary, Info>::lower_extend(const C& c) {
   PPL_ASSERT(OK());
   bool open{};
@@ -57,7 +59,8 @@ Interval<Boundary, Info>::lower_extend(const C& c) {
 
 template <typename Boundary, typename Info>
 template <typename C>
-typename Enable_If<Is_Same_Or_Derived<I_Constraint_Base, C>::value, I_Result>::type
+std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
+                 I_Result>
 Interval<Boundary, Info>::upper_extend(const C& c) {
   PPL_ASSERT(OK());
   bool open{};
@@ -84,9 +87,8 @@ Interval<Boundary, Info>::upper_extend(const C& c) {
 
 template <typename Boundary, typename Info>
 template <typename From, typename Iterator>
-typename Enable_If<Is_Interval<From>::value, void>::type
-Interval<Boundary, Info>::CC76_widening_assign(const From& y,
-                                               Iterator first,
+std::enable_if_t<Is_Interval<From>::value, void>
+Interval<Boundary, Info>::CC76_widening_assign(const From& y, Iterator first,
                                                Iterator last) {
   // We assume that `y' is contained in or equal to `*this'.
   PPL_ASSERT(contains(y));
@@ -442,7 +444,7 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
 
 template <typename Boundary, typename Info>
 template <typename From>
-typename Enable_If<Is_Interval<From>::value, bool>::type
+std::enable_if_t<Is_Interval<From>::value, bool>
 Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
   if (check_empty_arg(*this) || check_empty_arg(y)) {
     return false;
@@ -470,7 +472,7 @@ Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
 
 template <typename Boundary, typename Info>
 template <typename From>
-typename Enable_If<Is_Interval<From>::value, void>::type
+std::enable_if_t<Is_Interval<From>::value, void>
 Interval<Boundary, Info>::empty_intersection_assign(const From& y) {
   PPL_ASSERT(f_OK(y));
   if (f_is_empty(y)) {

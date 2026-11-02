@@ -368,9 +368,14 @@ setting before admitting the replacement; reset shall release its C-owned
 watcher and notification state. A deterministic interruption shall release that
 deterministic watcher before reporting the timeout category. It shall not
 remain active merely because the signal-timeout cleanup path was selected
-instead. Thread-safe C configurations shall reject this unsupported facility
-without arming it. Library finalization shall release remaining C-owned
-deterministic state before native teardown.
+instead. Reset shall clear only the C-owned deterministic request and
+preserve unrelated borrowed interruption requests. In thread-safe C
+configurations, each initialized thread shall own its independent watcher,
+threshold queue, checker and budget counter. Setting, canceling or expiring
+one thread's budget shall not alter another's. Thread and library finalization
+shall release the calling thread's remaining C-owned deterministic state
+before native teardown; a later thread session shall inherit no pending
+C deterministic timeout.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -390,13 +395,16 @@ An observed timeout must not repeatedly poison independent later computations.
 VERIFICATION_CRITERIA: >>>
 Force a threshold crossing, check exactly one translated notification, then run
 an independent query without an explicit client reset; check
-invalid/replacement/reset/finalization transitions.
+invalid/replacement/reset/finalization transitions. Exercise simultaneous
+thread budgets, cross-module native/C watchers, unrelated borrowed requests
+and finalization/reentry with a pending budget.
 <<<
 SOURCE: >>>
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
 ``interfaces/C/tests/weightwatch1.c``;
-``interfaces/C/tests/cerrorsspec1.cc``.
+``interfaces/C/tests/cerrorsspec1.cc``;
+``interfaces/C/tests/deterministictimeouts1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

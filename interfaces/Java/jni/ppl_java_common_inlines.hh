@@ -53,6 +53,7 @@ java_thread_initialize_aux(JNIEnv* /* env */) {
 // Java-interface specific thread finalization.
 inline void
 java_thread_finalize_aux(JNIEnv* env) {
+  reset_deterministic_timeout();
   cached_TLSs.clear_Variable_Stringifier_data(env);
 }
 

@@ -957,10 +957,211 @@ simplification_retains_inconsistent_equalities() {
   return true;
 }
 
+template <typename Row>
+bool
+wide_elimination_oracles() {
+  for (Representation storage : {DENSE, SPARSE}) {
+    for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED}) {
+      for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                       dimension_type(65), dimension_type(257)}) {
+        for (unsigned pattern = 0; pattern != 5; ++pattern) {
+          if ((dimension == 0 && pattern != 0) ||
+              (std::is_same<Row, Generator>::value && pattern == 4)) {
+            continue;
+          }
+          for (bool certificate : {false, true}) {
+            if (certificate && pattern != 0) {
+              continue;
+            }
+            Linear_System<Row> system(NECESSARILY_CLOSED, dimension, storage);
+            const dimension_type count = pattern == 0 ? 0
+              : pattern >= 3 ? 2 : std::min(dimension, dimension_type(2));
+            for (dimension_type i = 0; i < count; ++i) {
+              const dimension_type column = pattern == 1 ? dimension - 1 - i
+                : pattern == 2 ? i : dimension - 1;
+              Linear_Expression expression;
+              expression.set_space_dimension(dimension);
+              expression.set_coefficient(Variable(column), Coefficient(1));
+              if constexpr (std::is_same<Row, Constraint>::value) {
+                if (pattern == 4) {
+                  expression.set_inhomogeneous_term(Coefficient(i));
+                }
+              }
+              system.insert(basis_row<Row>(expression));
+            }
+            if constexpr (std::is_same<Row, Constraint>::value) {
+              system.insert(dimension == 0 ? Constraint(Linear_Expression(1) >= 0)
+                                          : Constraint(Variable(0) >= -1));
+            } else {
+              system.insert(point(Linear_Expression(0)));
+            }
+            if (topology == NOT_NECESSARILY_CLOSED) {
+              system.set_not_necessarily_closed();
+            }
+            system.set_sorted(certificate);
+            const Matrix basis = rref(leading_vectors(system, count));
+            std::ostringstream before_tail;
+            system[count].ascii_dump(before_tail);
+            const dimension_type rank = system.gauss(count);
+            std::ostringstream after_tail;
+            system[count].ascii_dump(after_tail);
+            if (!system.OK() || rank != basis.size() ||
+                rref(leading_vectors(system, rank)) != basis ||
+                system.num_rows() != count + 1 ||
+                system.first_pending_row() != count + 1 ||
+                system.num_pending_rows() != 0 ||
+                system.space_dimension() != dimension ||
+                system.topology() != topology ||
+                system.representation() != storage ||
+                before_tail.str() != after_tail.str() ||
+                (count == 0 && system.is_sorted() != certificate)) {
+              return false;
+            }
+            for (dimension_type i = rank; i < count; ++i) {
+              for (const Q& entry : stored_vector(system[i])) {
+                if (entry != 0) {
+                  return false;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000425 Checks empty and completed wide prefixes,
+    full-column scans, dependent tails, augmented constant pivots,
+    nonbasis rows and processing metadata against rational row reduction. */
+bool
+wide_prefix_elimination_preserves_rank_and_metadata() {
+  return wide_elimination_oracles<Constraint>() &&
+         wide_elimination_oracles<Generator>();
+}
+
+template <typename Row>
+bool
+sparse_pivot_oracles() {
+  for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED}) {
+    for (dimension_type dimension : {dimension_type(1), dimension_type(8),
+                                     dimension_type(257)}) {
+      for (unsigned pattern = 0; pattern != 9; ++pattern) {
+        std::vector<Linear_Expression> expressions;
+        const Variable low(0), high(dimension - 1);
+        switch (pattern) {
+        case 0: break;
+        case 1: expressions = {low}; break;
+        case 2: expressions = {low, high}; break;
+        case 3: expressions = {high + low, high, low}; break;
+        case 4: expressions = {high, high, high}; break;
+        case 5: expressions = {low, high + low, high}; break;
+        case 6:
+          for (dimension_type i = 0; i < std::min(dimension, dimension_type(8));
+               ++i) {
+            expressions.emplace_back(Variable(i));
+          }
+          break;
+        case 7:
+          if constexpr (std::is_same_v<Row, Constraint>) {
+            expressions = {Linear_Expression(1), Linear_Expression(1)};
+          }
+          break;
+        case 8:
+          if constexpr (std::is_same_v<Row, Constraint>) {
+            expressions = {Linear_Expression(0), low, low + 1};
+          }
+          break;
+        }
+        Linear_System<Row> dense(NECESSARILY_CLOSED, dimension, DENSE);
+        Linear_System<Row> sparse(NECESSARILY_CLOSED, dimension, SPARSE);
+        for (const auto& expression : expressions) {
+          dense.insert(basis_row<Row>(expression));
+          sparse.insert(basis_row<Row>(expression));
+        }
+        const dimension_type count = dense.num_rows();
+        if constexpr (std::is_same_v<Row, Constraint>) {
+          dense.insert(low >= -1);
+          sparse.insert(low >= -1);
+        } else {
+          dense.insert(point(Linear_Expression(0)));
+          sparse.insert(point(Linear_Expression(0)));
+        }
+        if (topology == NOT_NECESSARILY_CLOSED) {
+          dense.set_not_necessarily_closed();
+          sparse.set_not_necessarily_closed();
+        }
+        dense.set_sorted(false);
+        sparse.set_sorted(false);
+        const Matrix input = rref(leading_vectors(dense, count));
+        const Vector tail = stored_vector(sparse[count]);
+        const dimension_type dense_rank = dense.gauss(count);
+        const dimension_type sparse_rank = sparse.gauss(count);
+        if (dense_rank != input.size() || sparse_rank != dense_rank ||
+            rref(leading_vectors(sparse, sparse_rank)) != input ||
+            leading_vectors(dense, count + 1) !=
+              leading_vectors(sparse, count + 1) ||
+            stored_vector(sparse[count]) != tail ||
+            sparse.num_rows() != count + 1 ||
+            sparse.first_pending_row() != count + 1 ||
+            sparse.num_pending_rows() != 0 ||
+            sparse.space_dimension() != dimension ||
+            sparse.topology() != topology || sparse.representation() != SPARSE ||
+            sparse.is_sorted() != dense.is_sorted() || !sparse.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+
+template <typename Row>
+bool
+sorted_sparse_pivot_oracles() {
+  const Variable x(0), y(1);
+  for (Representation storage : {DENSE, SPARSE}) {
+    for (bool combine : {false, true}) {
+      Linear_System<Row> system(NECESSARILY_CLOSED, dimension_type(2), storage);
+      system.insert(basis_row<Row>(x + y));
+      if (combine) {
+        system.insert(basis_row<Row>(y));
+      }
+      if constexpr (std::is_same_v<Row, Constraint>) {
+        system.insert(x >= -1);
+      } else {
+        system.insert(point(Linear_Expression(0)));
+      }
+      system.sort_rows();
+      const dimension_type count = combine ? 2 : 1;
+      if (!system.is_sorted() || system.gauss(count) != count ||
+          system.is_sorted() != !combine || !system.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000425
+    @verifies PPL-SPEC-001649 Checks sparse pivot ties, swaps, constant-only
+    pivots and zero residuals against dense elimination and rational row spans.
+*/
+bool
+sparse_pivot_selection_matches_dense_elimination() {
+  return sparse_pivot_oracles<Constraint>() && sparse_pivot_oracles<Generator>() &&
+         sorted_sparse_pivot_oracles<Constraint>() &&
+         sorted_sparse_pivot_oracles<Generator>();
+}
+
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(forward_elimination_matches_rational_rank);
+DO_TEST(wide_prefix_elimination_preserves_rank_and_metadata);
+DO_TEST(sparse_pivot_selection_matches_dense_elimination);
 DO_TEST(back_substitution_preserves_independent_quotients);
 DO_TEST(simplification_preserves_exact_relations);
 DO_TEST(paired_sort_retains_saturation_associations);

@@ -28,7 +28,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Congruence_System_inlines.hh"
 #include "Interval_defs.hh"
 #include "Linear_Form_defs.hh"
-#include "meta_programming.hh"
 #include "Shape_Congruence_Queries.hh"
 #include "assertions.hh"
 #include <vector>
@@ -3274,7 +3273,7 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
     PPL_DIRTY_TEMP_COEFFICIENT(term);
     if (!Octagonal_Shape_Helper
         ::extract_octagonal_difference(c, c.space_dimension(), num_vars,
-                                        i, j, coeff, term)) {
+                                      i, j, coeff, term)) {
       return mip_relation(*this, le, modulus);
     }
     const auto get_bound = [&](dimension_type row,
@@ -3318,65 +3317,37 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
                                  magnitude, le.inhomogeneous_term(), modulus);
   }
 
-  // Find the lower bound for a hyperplane with direction
-  // defined by the congruence.
+  using namespace Implementation::Shape_Congruence_Queries;
   Linear_Expression le(cg.expression());
-  PPL_DIRTY_TEMP_COEFFICIENT(min_numer);
-  PPL_DIRTY_TEMP_COEFFICIENT(min_denom);
-  bool min_included;
-  bool bounded_below = minimize(le, min_numer, min_denom, min_included);
-
-  // If there is no lower bound, then some of the hyperplanes defined by
-  // the congruence will strictly intersect the shape.
-  if (!bounded_below) {
-    return Poly_Con_Relation::strictly_intersects();
-  }
-
-  // TODO: Consider adding a max_and_min() method, performing both
-  // maximization and minimization so as to possibly exploit
-  // incrementality of the MIP solver.
-
-  // Find the upper bound for a hyperplane with direction
-  // defined by the congruence.
-  PPL_DIRTY_TEMP_COEFFICIENT(max_numer);
-  PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
-  bool max_included;
-  bool bounded_above = maximize(le, max_numer, max_denom, max_included);
-
-  // If there is no upper bound, then some of the hyperplanes defined by
-  // the congruence will strictly intersect the shape.
-  if (!bounded_above) {
-    return Poly_Con_Relation::strictly_intersects();
-  }
-
-  PPL_DIRTY_TEMP_COEFFICIENT(signed_distance);
-
-  // Find the position value for the hyperplane that satisfies the congruence
-  // and is at or above the lower bound for the shape.
-  PPL_DIRTY_TEMP_COEFFICIENT(min_value);
-  min_value = min_numer / min_denom;
   const Coefficient& modulus = cg.modulus();
-  signed_distance = min_value % modulus;
-  min_value -= signed_distance;
-  if (min_value * min_denom < min_numer) {
-    min_value += modulus;
+  const Constraint c(le <= 0);
+  dimension_type num_vars = 0;
+  dimension_type i = 0;
+  dimension_type j = 0;
+  PPL_DIRTY_TEMP_COEFFICIENT(coeff);
+  PPL_DIRTY_TEMP_COEFFICIENT(term);
+  if (!Octagonal_Shape_Helper
+      ::extract_octagonal_difference(c, c.space_dimension(), num_vars,
+                                    i, j, coeff, term)) {
+    return mip_relation(*this, le, modulus);
   }
-
-  // Compare the first congruent value at or above the lower bound with
-  // the upper bound.  No congruent value lies in the interval if it is
-  // above the upper bound.
-  PPL_DIRTY_TEMP_COEFFICIENT(scaled_value);
-  scaled_value = min_value * max_denom;
-  if (scaled_value > max_numer) {
-    return Poly_Con_Relation::is_disjoint();
+  if (num_vars == 0) {
+    return constant_relation(le.inhomogeneous_term(), modulus);
   }
-  // Equal endpoints at this congruent value place the entire shape
-  // in a single congruent hyperplane.
-  if ((scaled_value == max_numer) && (min_value * min_denom == min_numer)) {
-    return Poly_Con_Relation::saturates()
-      && Poly_Con_Relation::is_included();
+  const N& neg_lower = matrix[i ^ 1][j ^ 1];
+  const N& upper = matrix[i][j];
+  if (is_plus_infinity(neg_lower) || is_plus_infinity(upper)) {
+    return Poly_Con_Relation::strictly_intersects();
   }
-  return Poly_Con_Relation::strictly_intersects();
+  PPL_DIRTY_TEMP_COEFFICIENT(magnitude);
+  magnitude = le.coefficient(Variable(i/2));
+  if (magnitude < 0) {
+    neg_assign(magnitude);
+  }
+  if (num_vars == 1) {
+    return native_interval_relation<true>(le, magnitude, neg_lower, upper, modulus);
+  }
+  return native_interval_relation<false>(le, magnitude, neg_lower, upper, modulus);
 }
 
 /*!
@@ -4429,8 +4400,8 @@ Octagonal_Shape<T>::tight_closure_assign() {
   static_assert(std::numeric_limits<T>::is_integer,
                 "Octagonal_Shape<T>::tight_closure_assign():"
                 " T in not an integer datatype.");
-  // FIXME: this is just an executable specification.
-  // (The following call could be replaced by shortest-path closure.)
+  // Nonempty exact-union operands are already strongly closed. Reuse
+  // that cache; an empty-operand path can still supply an unclosed input.
   strong_closure_assign();
   if (marked_empty()) {
     return;
@@ -4440,6 +4411,7 @@ Octagonal_Shape<T>::tight_closure_assign() {
   }
   else {
     // Tighten the unary constraints.
+    bool tightened = false;
     PPL_DIRTY_TEMP(N, temp_one);
     assign_r(temp_one, 1, ROUND_NOT_NEEDED);
     for (dimension_type i = 0; i < (2*space_dim); i += 2) {
@@ -4447,14 +4419,19 @@ Octagonal_Shape<T>::tight_closure_assign() {
       N& mat_i_ci = matrix[i][ci];
       if (!is_plus_infinity(mat_i_ci) && !is_even(mat_i_ci)) {
         sub_assign_r(mat_i_ci, mat_i_ci, temp_one, ROUND_UP);
+        tightened = true;
       }
       N& mat_ci_i = matrix[ci][i];
       if (!is_plus_infinity(mat_ci_i) && !is_even(mat_ci_i)) {
         sub_assign_r(mat_ci_i, mat_ci_i, temp_one, ROUND_UP);
+        tightened = true;
       }
     }
-    // Propagate tightened unary constraints.
-    strong_coherence_assign();
+    // A strongly closed matrix with even unary bounds is already tight.
+    // Propagate only when a unary bound has actually changed.
+    if (tightened) {
+      strong_coherence_assign();
+    }
   }
   PPL_ASSERT(OK());
 }
@@ -5474,41 +5451,49 @@ Octagonal_Shape<T>::difference_assign(const Octagonal_Shape& y) {
     return;
   }
 
-  // TODO: This is just an executable specification.
-  //       Have to find a more efficient method.
   if (y.contains(x)) {
     x.set_empty();
     return;
   }
 
   Octagonal_Shape new_oct(space_dim, EMPTY);
-  // We take a constraint of the octagon y at the time and we
-  // consider its complementary. Then we intersect the union
-  // of these complementary constraints with the octagon x.
-  const Constraint_System& y_cs = y.constraints();
+  // Difference is the union of strict complements of a defining basis of y.
+  // An equivalent irredundant basis avoids reprocessing implied rows.
+  const Constraint_System y_cs = y.minimized_constraints();
   for (const Constraint& c : std::as_const(y_cs)) {
-    // If the octagon `x' is included the octagon defined by `c',
-    // then `c' _must_ be skipped, as adding its complement to `x'
-    // would result in the empty octagon, and as we would obtain
-    // a result that is less precise than the difference.
-    if (x.relation_with(c).implies(Poly_Con_Relation::is_included())) {
+    // Included rows have empty strict complements in x. Keeping their
+    // relaxed boundary as a branch could weaken the abstraction.
+    const auto relation = x.relation_with(c);
+    if (relation.implies(Poly_Con_Relation::is_included())) {
       continue;
+    }
+    // One disjoint conjunct proves that all of x survives subtraction.
+    if (relation.implies(Poly_Con_Relation::is_disjoint())) {
+      return;
     }
     Octagonal_Shape z = x;
     const Linear_Expression e(c.expression());
     z.add_constraint(e <= 0);
     if (!z.is_empty()) {
       new_oct.upper_bound_assign(z);
+      // Every branch is contained in x. Once their join is x, no later
+      // complement can change the answer. Native equality is sufficient.
+      if (new_oct.matrix == x.matrix) {
+        return;
+      }
     }
     if (c.is_equality()) {
       z = x;
       z.add_constraint(e >= 0);
       if (!z.is_empty()) {
         new_oct.upper_bound_assign(z);
+        if (new_oct.matrix == x.matrix) {
+          return;
+        }
       }
     }
   }
-  *this = new_oct;
+  m_swap(new_oct);
   PPL_ASSERT(OK());
 }
 
