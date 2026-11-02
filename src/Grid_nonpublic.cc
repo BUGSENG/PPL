@@ -458,9 +458,8 @@ PPL::Grid::max_min(const Linear_Expression& expr,
     // Grid::bounds above ensures the generators are up to date.
     if (!generators_are_minimized()) {
       // Minimize the generator system.
-      Grid& gr = const_cast<Grid&>(*this);
-      gr.simplify(gr.gen_sys, gr.dim_kinds);
-      gr.set_generators_minimized();
+      simplify(gen_sys, dim_kinds);
+      set_generators_minimized();
     }
 
     const Grid_Generator& gen = gen_sys[0];
@@ -493,7 +492,7 @@ PPL::Grid::set_zero_dim_univ() {
 }
 
 void
-PPL::Grid::set_empty() {
+PPL::Grid::set_empty() const {
   status.set_empty();
 
   // Replace gen_sys with an empty system of the right dimension.
@@ -515,10 +514,8 @@ PPL::Grid::update_congruences() const {
   PPL_ASSERT(!gen_sys.has_no_rows());
   PPL_ASSERT(gen_sys.space_dimension() > 0);
 
-  Grid& gr = const_cast<Grid&>(*this);
-
   if (!generators_are_minimized()) {
-    gr.simplify(gr.gen_sys, gr.dim_kinds);
+    simplify(gen_sys, dim_kinds);
   }
 
   // `gen_sys' contained rows before being reduced, so it should
@@ -527,11 +524,11 @@ PPL::Grid::update_congruences() const {
 
   // Populate `con_sys' with congruences characterizing the grid
   // described by `gen_sys'.
-  gr.conversion(gr.gen_sys, gr.con_sys, gr.dim_kinds);
+  conversion(gen_sys, con_sys, dim_kinds);
 
   // Both systems are minimized.
-  gr.set_congruences_minimized();
-  gr.set_generators_minimized();
+  set_congruences_minimized();
+  set_generators_minimized();
 }
 
 bool
@@ -540,23 +537,21 @@ PPL::Grid::update_generators() const {
   PPL_ASSERT(!marked_empty());
   PPL_ASSERT(congruences_are_up_to_date());
 
-  Grid& x = const_cast<Grid&>(*this);
-
   if (!congruences_are_minimized()) {
     // Either the system of congruences is consistent, or the grid is
     // empty.
-    if (simplify(x.con_sys, x.dim_kinds)) {
-      x.set_empty();
+    if (simplify(con_sys, dim_kinds)) {
+      set_empty();
       return false;
     }
   }
   // Populate gen_sys with generators characterizing the grid
   // described by con_sys.
-  conversion(x.con_sys, x.gen_sys, x.dim_kinds);
+  conversion(con_sys, gen_sys, dim_kinds);
 
   // Both systems are minimized.
-  x.set_congruences_minimized();
-  x.set_generators_minimized();
+  set_congruences_minimized();
+  set_generators_minimized();
   return true;
 }
 
@@ -577,27 +572,26 @@ PPL::Grid::minimize() const {
   // depending on the state of the systems.
   if (congruences_are_up_to_date()) {
     if (generators_are_up_to_date()) {
-      Grid& gr = const_cast<Grid&>(*this);
       // Only one of the systems can be minimized here.
       if (congruences_are_minimized()) {
         // Minimize the generator system.
-        gr.simplify(gr.gen_sys, gr.dim_kinds);
-        gr.set_generators_minimized();
+        simplify(gen_sys, dim_kinds);
+        set_generators_minimized();
       }
       else {
 #ifndef NDEBUG
         // Both systems are up to date, and the empty case is handled
         // above, so the grid should contain points.
-        bool empty = simplify(gr.con_sys, gr.dim_kinds);
+        bool empty = simplify(con_sys, dim_kinds);
         PPL_ASSERT(!empty);
 #else
-        (void) simplify(gr.con_sys, gr.dim_kinds);
+        (void) simplify(con_sys, dim_kinds);
 #endif
-        gr.set_congruences_minimized();
+        set_congruences_minimized();
         if (!generators_are_minimized()) {
           // Minimize the generator system.
-          gr.simplify(gr.gen_sys, gr.dim_kinds);
-          gr.set_generators_minimized();
+          simplify(gen_sys, dim_kinds);
+          set_generators_minimized();
         }
       }
     }

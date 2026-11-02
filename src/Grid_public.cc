@@ -319,12 +319,11 @@ const PPL::Congruence_System&
 PPL::Grid::minimized_congruences() const {
   if (congruences_are_up_to_date() && !congruences_are_minimized()) {
     // Minimize the congruences.
-    Grid& gr = const_cast<Grid&>(*this);
-    if (gr.simplify(gr.con_sys, gr.dim_kinds)) {
-      gr.set_empty();
+    if (simplify(con_sys, dim_kinds)) {
+      set_empty();
     }
     else {
-      gr.set_congruences_minimized();
+      set_congruences_minimized();
     }
   }
   return congruences();
@@ -346,7 +345,7 @@ PPL::Grid::grid_generators() const & {
 
   if (!generators_are_up_to_date() && !update_generators()) {
     // Updating found the grid empty.
-    const_cast<Grid&>(*this).set_empty();
+    set_empty();
     return gen_sys;
   }
 
@@ -370,14 +369,13 @@ PPL::Grid::minimized_grid_generators() const & {
   if (generators_are_up_to_date()) {
     if (!generators_are_minimized()) {
       // Minimize the generators.
-      Grid& gr = const_cast<Grid&>(*this);
-      gr.simplify(gr.gen_sys, gr.dim_kinds);
-      gr.set_generators_minimized();
+      simplify(gen_sys, dim_kinds);
+      set_generators_minimized();
     }
   }
   else if (!update_generators()) {
     // Updating found the grid empty.
-    const_cast<Grid&>(*this).set_empty();
+    set_empty();
     return gen_sys;
   }
   else {
@@ -794,12 +792,11 @@ PPL::Grid::is_empty() const {
     return false;
   }
   // Minimize the congruences to check if the grid is empty.
-  Grid& gr = const_cast<Grid&>(*this);
-  if (gr.simplify(gr.con_sys, gr.dim_kinds)) {
-    gr.set_empty();
+  if (simplify(con_sys, dim_kinds)) {
+    set_empty();
     return true;
   }
-  gr.set_congruences_minimized();
+  set_congruences_minimized();
   return false;
 }
 

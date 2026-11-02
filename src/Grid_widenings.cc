@@ -112,7 +112,7 @@ PPL::Grid::congruence_widening_assign(const Grid& y, unsigned* tp) {
   }
 
   // Ensure that the `y' congruences are in minimal form.
-  Grid& yy = const_cast<Grid&>(y);
+  const Grid& yy = y;
   if (yy.congruences_are_up_to_date()) {
     if (!yy.congruences_are_minimized()) {
       if (simplify(yy.con_sys, yy.dim_kinds)) {
@@ -328,7 +328,7 @@ PPL::Grid::generator_widening_assign(const Grid& y, unsigned* tp) {
   }
 
   // Ensure that the `y' generators are in minimal form.
-  Grid& yy = const_cast<Grid&>(y);
+  const Grid& yy = y;
   if (yy.generators_are_up_to_date()) {
     if (!yy.generators_are_minimized()) {
       simplify(yy.gen_sys, yy.dim_kinds);

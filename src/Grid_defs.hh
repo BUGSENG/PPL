@@ -2053,10 +2053,10 @@ public:
 private:
 
   //! The system of congruences.
-  Congruence_System con_sys;
+  mutable Congruence_System con_sys;
 
   //! The system of generators.
-  Grid_Generator_System gen_sys;
+  mutable Grid_Generator_System gen_sys;
 
   // Allows focused tests of the private status contract.
   friend struct Grid_Status_Test_Access;
@@ -2071,7 +2071,7 @@ private:
 #undef PPL_IN_GRID_CLASS
 
   //! The status flags to keep track of the grid's internal state.
-  Status status;
+  mutable Status status;
 
   //! The number of dimensions of the enclosing vector space.
   dimension_type space_dim{};
@@ -2093,7 +2093,7 @@ private:
   // given in this vector.  As the congruence system is reduced to an
   // upside-down lower triangular form the ordering of the congruence
   // types is last to first.
-  Dimension_Kinds dim_kinds;
+  mutable Dimension_Kinds dim_kinds;
 
   //! Builds a grid universe or empty grid.
   /*!
@@ -2162,19 +2162,19 @@ private:
     Sets \p status to express that the grid is empty, clearing all
     corresponding matrices.
   */
-  void set_empty();
+  void set_empty() const;
 
   //! Sets \p status to express that congruences are up-to-date.
-  void set_congruences_up_to_date();
+  void set_congruences_up_to_date() const;
 
   //! Sets \p status to express that generators are up-to-date.
-  void set_generators_up_to_date();
+  void set_generators_up_to_date() const;
 
   //! Sets \p status to express that congruences are minimized.
-  void set_congruences_minimized();
+  void set_congruences_minimized() const;
 
   //! Sets \p status to express that generators are minimized.
-  void set_generators_minimized();
+  void set_generators_minimized() const;
 
   //@} // State Flag Setters: Set Only the Specified Flags
 
@@ -2182,19 +2182,19 @@ private:
   //@{
 
   //! Clears the \p status flag indicating that the grid is empty.
-  void clear_empty();
+  void clear_empty() const;
 
   //! Sets \p status to express that congruences are out of date.
-  void clear_congruences_up_to_date();
+  void clear_congruences_up_to_date() const;
 
   //! Sets \p status to express that generators are out of date.
-  void clear_generators_up_to_date();
+  void clear_generators_up_to_date() const;
 
   //! Sets \p status to express that congruences are no longer minimized.
-  void clear_congruences_minimized();
+  void clear_congruences_minimized() const;
 
   //! Sets \p status to express that generators are no longer minimized.
-  void clear_generators_minimized();
+  void clear_generators_minimized() const;
 
   //@} // State Flag Cleaners: Clear Only the Specified Flag
 

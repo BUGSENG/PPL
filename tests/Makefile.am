@@ -1911,3 +1911,8 @@ TESTS += bitrowreuse1
 check_PROGRAMS += bitrowreuse1
 bitrowreuse1_SOURCES = bitrowreuse1.cc
 bitrowreuse1_LDADD = $(fpu1_LDADD)
+
+TESTS += gridconstcaches1
+check_PROGRAMS += gridconstcaches1
+gridconstcaches1_SOURCES = gridconstcaches1.cc
+gridconstcaches1_LDADD = $(float1_LDADD)
