@@ -56,6 +56,7 @@ ascii_dump_load1 \
 boundedcontexts1 \
 contextrefinement1 \
 exceptions1 \
+initialtableau1 \
 pipproblem1 pipproblem2 pipproblem3 \
 weightwatch1
 
@@ -74,6 +75,8 @@ boundedcontexts1_SOURCES = boundedcontexts1.cc
 contextrefinement1_SOURCES = contextrefinement1.cc
 
 exceptions1_SOURCES = exceptions1.cc
+
+initialtableau1_SOURCES = initialtableau1.cc
 
 pipproblem1_SOURCES = pipproblem1.cc
 pipproblem2_SOURCES = pipproblem2.cc

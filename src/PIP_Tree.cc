@@ -2526,6 +2526,22 @@ PIP_Solution_Node
                  const Constraint_Sequence& input_cs,
                  const Variables_Set& parameters) {
 
+  // An ordinary problem with a pristine tableau has no substitutions yet:
+  // the original variables will form the identity basis and denom is one.
+  // Keep all existing-tableau, parameter and big-parameter updates on the
+  // general path below, where contributions may have to be accumulated.
+  const bool initial_ordinary_tableau
+    = parameters.empty()
+      && pip.big_parameter_dimension == not_a_dimension()
+      && pip.internal_space_dim == 0 && first_pending_constraint == 0
+      && tableau.s.num_rows() == 0 && tableau.t.num_rows() == 0
+      && tableau.s.num_columns() == 0 && tableau.t.num_columns() <= 1
+      && basis.empty() && mapping.empty()
+      && var_row.empty() && var_column.empty()
+      && big_dimension == not_a_dimension()
+      && special_equality_row == 0 && artificial_parameters.empty()
+      && tableau.denominator() == 1;
+
   // Make sure a parameter column exists, for the inhomogeneous term.
   if (tableau.t.num_columns() == 0) {
     tableau.t.add_zero_columns(1);
@@ -2634,7 +2650,17 @@ PIP_Solution_Node
         WEIGHT_BEGIN();
         dimension_type last_dim = 0;
         const Constraint::expr_type e = constraint.expression();
-        {
+        if (initial_ordinary_tableau) {
+          Row::iterator hint = v_row.end();
+          for (Constraint::expr_type::const_iterator i = e.begin(),
+                 i_end = e.end(); i != i_end; ++i) {
+            // Each original variable occurs once in the expression. In a
+            // fresh row assignment equals adding its coefficient times one.
+            WEIGHT_ADD(140);
+            hint = v_row.insert(hint, i.variable().id(), *i);
+          }
+        }
+        else {
           Constraint::expr_type::const_iterator i = e.begin();
           for (Constraint::expr_type::const_iterator i_end = e.end();
                i != i_end; ++i) {
