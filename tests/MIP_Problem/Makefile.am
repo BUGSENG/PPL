@@ -107,3 +107,10 @@ $(top_builddir)/src/libppl.la:
 
 TESTS += persistenceadmission1
 persistenceadmission1_SOURCES = persistenceadmission1.cc
+
+TESTS += integrality1 integralityfallback1 branching1 sparsebranching1
+integrality1_SOURCES = integrality1.cc integrality1_impl.cc
+integralityfallback1_SOURCES = integrality1.cc integralityfallback1_impl.cc
+branching1_SOURCES = branching1.cc
+sparsebranching1_SOURCES = sparsebranching1.cc
+EXTRA_DIST = branching_test.hh

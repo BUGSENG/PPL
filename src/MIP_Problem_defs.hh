@@ -1133,6 +1133,7 @@ private:
     \param branching_index
     If \c false is returned, this will encode the non-integral variable
     index on which the branch and bound algorithm should be applied.
+      @satisfies PPL-SPEC-001652
   */
   static bool choose_branching_variable(const MIP_Problem& mip,
                                         const Variables_Set& i_vars,

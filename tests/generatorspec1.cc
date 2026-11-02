@@ -1031,6 +1031,40 @@ generator_metric_pair(const Generator& x, const Generator& y,
 
 template <typename Raw>
 bool
+generator_sparse_metric_catalog() {
+  for (unsigned pattern = 0; pattern != 9; ++pattern) {
+    const dimension_type dimension = pattern == 8 ? 63 : 64;
+    Linear_Expression x, y;
+    x.set_space_dimension(dimension);
+    y.set_space_dimension(dimension);
+    Generator_Metric_Coordinates left(dimension, 0), right(dimension, 0);
+    for (dimension_type i = 0; i != dimension; ++i) {
+      const bool xa = pattern == 0 || pattern == 2 || pattern == 5 ? false
+                      : pattern == 4 ? true : i == 1;
+      const bool ya = pattern == 0 || pattern == 1 ? false
+                      : pattern == 4 || pattern == 5 ? true
+                      : pattern == 3 ? i == 3 : i == 1;
+      if (xa) {
+        x.set_coefficient(Variable(i), Coefficient(1));
+        left[i] = mpq_class(1, 3);
+      }
+      if (ya) {
+        y.set_coefficient(Variable(i), Coefficient(1));
+        right[i] = mpq_class(1, 3);
+      }
+    }
+    const Representation xr = pattern == 6 ? DENSE : SPARSE;
+    const Representation yr = pattern == 7 ? DENSE : SPARSE;
+    if (!generator_metric_pair<Raw>(point(x, 3, xr), closure_point(y, 3, yr),
+                                     left, right)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename Raw>
+bool
 generator_metric_catalog() {
   const Variable x(0), y(1);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -1078,7 +1112,7 @@ generator_metric_catalog() {
       }
     }
   }
-  return true;
+  return generator_sparse_metric_catalog<Raw>();
 }
 
 template <typename Float>
@@ -1117,6 +1151,7 @@ native_generator_metric_catalog() {
     @verifies PPL-SPEC-001580
     @verifies PPL-SPEC-001581
     @verifies PPL-SPEC-001582
+    @verifies PPL-SPEC-001653
 */
 bool
 generator_directed_distances_preserve_sources() {

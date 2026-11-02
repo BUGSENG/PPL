@@ -1912,6 +1912,11 @@ check_PROGRAMS += bitrowreuse1
 bitrowreuse1_SOURCES = bitrowreuse1.cc
 bitrowreuse1_LDADD = $(fpu1_LDADD)
 
+TESTS += generatorsparsedistances1
+check_PROGRAMS += generatorsparsedistances1
+generatorsparsedistances1_SOURCES = generatorsparsedistances1.cc
+generatorsparsedistances1_LDADD = $(float1_LDADD)
+
 TESTS += gridconstcaches1
 check_PROGRAMS += gridconstcaches1
 gridconstcaches1_SOURCES = gridconstcaches1.cc
