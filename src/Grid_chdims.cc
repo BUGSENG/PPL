@@ -453,8 +453,6 @@ PPL::Grid::expand_space_dimension(const Variable var, const dimension_type m) {
 void
 PPL::Grid::fold_space_dimensions(const Variables_Set& vars,
                                  const Variable dest) {
-  // TODO: this implementation is _really_ an executable specification.
-
   // `dest' should be one of the dimensions of the grid.
   if (dest.space_dimension() > space_dim) {
     throw_dimension_incompatible("fold_space_dimensions(vs, v)", "v", dest);
@@ -485,10 +483,20 @@ PPL::Grid::fold_space_dimensions(const Variables_Set& vars,
   // Having grid generators, we now know if the grid is empty:
   // in that case, folding is equivalent to just removing space dimensions.
   if (!marked_empty()) {
-    for (const dimension_type variable_id : std::as_const(vars)) {
+    if (vars.size() == 1) {
       Grid copy = *this;
-      copy.affine_image(dest, Linear_Expression(Variable(variable_id)));
+      copy.affine_image(dest, Linear_Expression(Variable(*vars.begin())));
       upper_bound_assign(copy);
+    }
+    else {
+      Grid_Generator_System image = gen_sys;
+      // Each image overwrites only dest, leaving all source coordinates
+      // intact, so the same original generator system can be reused.
+      for (const dimension_type variable_id : std::as_const(vars)) {
+        image.affine_image(dest, Linear_Expression(Variable(variable_id)),
+                           Coefficient_one());
+        add_grid_generators(image);
+      }
     }
   }
   remove_space_dimensions(vars);

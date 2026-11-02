@@ -549,6 +549,7 @@ VERIFICATION_CRITERIA: >>>
 Compute independent affine alternatives, their grid hull and projection. Check
 multiple sources, correlations, empty selection/input and each
 invalid-selection/destination case.
+Compare independent entry-grid affine images followed by grid join and projection, with zero/single/multiple noncontiguous sources, different destination positions, dense/sparse rows, rational anchors, destination-only periods or lines, correlations and pending or minimized caches.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
