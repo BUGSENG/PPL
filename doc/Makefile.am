@@ -776,14 +776,18 @@ $(INSTALL_PROLOG_INTERFACE_PS_DOCS)
 
 # Text licences and project notices are installed in either mode.
 if INSTALL_MANUALS
-automatic_manual_formats = html pdf ps
+automatic_manual_install_targets = install-html install-pdf install-ps
+automatic_manual_installdirs_targets = installdirs-html installdirs-pdf installdirs-ps
+automatic_manual_uninstall_targets = uninstall-html uninstall-pdf uninstall-ps
 else !INSTALL_MANUALS
-automatic_manual_formats =
+automatic_manual_install_targets =
+automatic_manual_installdirs_targets =
+automatic_manual_uninstall_targets =
 endif !INSTALL_MANUALS
 
-install-data-local: install-txt $(addprefix install-,$(automatic_manual_formats))
-installdirs-local: installdirs-txt $(addprefix installdirs-,$(automatic_manual_formats))
-uninstall-local: uninstall-txt $(addprefix uninstall-,$(automatic_manual_formats))
+install-data-local: install-txt $(automatic_manual_install_targets)
+installdirs-local: installdirs-txt $(automatic_manual_installdirs_targets)
+uninstall-local: uninstall-txt $(automatic_manual_uninstall_targets)
 
 
 if BUILD_DOCUMENTATION
