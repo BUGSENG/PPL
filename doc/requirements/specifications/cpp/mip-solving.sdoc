@@ -446,7 +446,8 @@ representations and preserve input values and empty-case output sentinels.
 SOURCE: >>>
 ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem.cc``;
 ``tests/MIP_Problem/branching_test.hh``;
-``tests/MIP_Problem/branching1.cc``.
+``tests/MIP_Problem/branching1.cc``;
+``tests/MIP_Problem/sparsebranching1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

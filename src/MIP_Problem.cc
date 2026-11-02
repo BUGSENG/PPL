@@ -2216,15 +2216,35 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
     if (!satisfiable_constraints[i]) {
       continue;
     }
-    // TODO: This can be optimized more, exploiting the (possible)
-    // sparseness of input_cs, if the size of candidate_variables is expected
-    // to be greater than the number of nonzeroes of most rows.
-    for (const dimension_type variable_id : std::as_const(candidate_variables)) {
-      if (variable_id >= input_cs[i]->space_dimension()) {
-        break;
+    const Constraint& constraint = *input_cs[i];
+    if (constraint.representation() == SPARSE) {
+      const auto expression = constraint.expression();
+      const dimension_type end = constraint.space_dimension() + 1;
+      auto variable = candidate_variables.begin();
+      const auto variables_end = candidate_variables.end();
+      while (variable != variables_end && *variable < constraint.space_dimension()) {
+        const dimension_type position = expression.first_nonzero(*variable + 1, end);
+        if (position == end) {
+          break;
+        }
+        const dimension_type id = position - 1;
+        if (id == *variable) {
+          ++num_appearances[id];
+          ++variable;
+        }
+        else {
+          variable = candidate_variables.lower_bound(id);
+        }
       }
-      if (input_cs[i]->coefficient(Variable(variable_id)) != 0) {
-        ++num_appearances[variable_id];
+    }
+    else {
+      for (const dimension_type variable_id : std::as_const(candidate_variables)) {
+        if (variable_id >= input_cs[i]->space_dimension()) {
+          break;
+        }
+        if (input_cs[i]->coefficient(Variable(variable_id)) != 0) {
+          ++num_appearances[variable_id];
+        }
       }
     }
   }
