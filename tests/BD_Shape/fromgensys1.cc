@@ -423,6 +423,13 @@ test_bd_generator_point_float_state() {
   return Generator_Construction_Fixture::floating_state<BD_Shape<double>>();
 }
 
+
+/*! @verifies PPL-SPEC-001072 */
+bool
+test_bd_generator_direction_support() {
+  return Generator_Construction_Fixture::direction_cases<TBD_Shape>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -444,4 +451,5 @@ BEGIN_MAIN
   DO_TEST(test_bd_generator_point_support);
   DO_TEST(test_bd_generator_point_source_lifetime);
   DO_TEST(test_bd_generator_point_float_state);
+  DO_TEST(test_bd_generator_direction_support);
 END_MAIN

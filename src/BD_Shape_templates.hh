@@ -168,18 +168,24 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
     const Generator& g = *gs_i;
     switch (g.type()) {
     case Generator::LINE:
-      // TODO: Check if the following loop can be optimized used
-      // Generator::expr_type::const_iterator.
       for (dimension_type i = space_dim; i > 0; --i) {
         const Coefficient& g_i = g.expression().get(Variable(i - 1));
         DB_Row<N>& dbm_i = dbm[i];
-        // The loop correctly handles the case when i == j.
-        for (dimension_type j = space_dim; j > 0; --j) {
-          if (g_i != g.expression().get(Variable(j - 1))) {
+        if (g_i == 0) {
+          const auto expression = g.expression();
+          for (dimension_type j = expression.first_nonzero(1, space_dim + 1);
+               j <= space_dim;
+               j = expression.first_nonzero(j + 1, space_dim + 1)) {
             assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
           }
         }
-        if (g_i != 0) {
+        else {
+          // The loop correctly handles the case when i == j.
+          for (dimension_type j = space_dim; j > 0; --j) {
+            if (g_i != g.expression().get(Variable(j - 1))) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
+          }
           assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
         }
       }
@@ -193,19 +199,29 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
       }
       break;
     case Generator::RAY:
-      // TODO: Check if the following loop can be optimized used
-      // Generator::expr_type::const_iterator.
       for (dimension_type i = space_dim; i > 0; --i) {
         const Coefficient& g_i = g.expression().get(Variable(i - 1));
         DB_Row<N>& dbm_i = dbm[i];
-        // The loop correctly handles the case when i == j.
-        for (dimension_type j = space_dim; j > 0; --j) {
-          if (g_i < g.expression().get(Variable(j - 1))) {
-            assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+        if (g_i == 0) {
+          const auto expression = g.expression();
+          for (dimension_type j = expression.first_nonzero(1, space_dim + 1);
+               j <= space_dim;
+               j = expression.first_nonzero(j + 1, space_dim + 1)) {
+            if (expression.get(j) > 0) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
           }
         }
-        if (g_i < 0) {
-          assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
+        else {
+          // The loop correctly handles the case when i == j.
+          for (dimension_type j = space_dim; j > 0; --j) {
+            if (g_i < g.expression().get(Variable(j - 1))) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
+          }
+          if (g_i < 0) {
+            assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
+          }
         }
       }
       {

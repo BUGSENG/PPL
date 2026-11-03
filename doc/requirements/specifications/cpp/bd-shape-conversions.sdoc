@@ -84,6 +84,12 @@ and unchanged native floating state. Bound additional C++ allocation against
 independently constructed matrix storage, including value-returning coefficient
 traits, and sweep observed allocation failures after numeric-pool warmup;
 require incomplete-result cleanup and unchanged source values.
+Compare every stored support bound for positive and negative first, middle
+and last coordinate lines and rays, zero-coordinate rows, equal/opposite
+pairs and fixed nonzero point coordinates in dense and sparse storage.
+Exercise exact, integral and native boundaries and require finite bounds for
+zero directional products. Retain the selected coefficient profile's admitted
+arithmetic and failure behavior.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ05FAC | Section 4.1, Definition 4.2 and Theorem 4.4.
