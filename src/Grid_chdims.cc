@@ -344,6 +344,21 @@ PPL::Grid::remove_higher_space_dimensions(const dimension_type new_dimension) {
     return;
   }
 
+  // Keep a minimal congruence system when its triangular row kinds survive.
+  if (congruences_are_minimized()
+      && (!generators_are_up_to_date() || generators_are_minimized())) {
+    con_sys.set_space_dimension(new_dimension);
+    // Count the actual number of rows that are now redundant.
+    dimension_type num_redundant = 0;
+    for (dimension_type row = space_dim; row > new_dimension; --row) {
+      if (dim_kinds[row] != CON_VIRTUAL) {
+        ++num_redundant;
+      }
+    }
+
+    con_sys.remove_rows(0, num_redundant, true);
+  }
+
   // Favor the generators, as is done by is_empty().
   if (generators_are_up_to_date()) {
     gen_sys.set_space_dimension(new_dimension);
@@ -361,29 +376,19 @@ PPL::Grid::remove_higher_space_dimensions(const dimension_type new_dimension) {
         gen_sys.unset_pending_rows();
       }
       dim_kinds.resize(new_dimension + 1);
-      // TODO: Consider if it is worth also preserving the congruences
-      //       if they are also in minimal form.
     }
-    clear_congruences_up_to_date();
-    // Extend the zero dim false congruence system to the appropriate
-    // dimension and then swap it with `con_sys'.
-    Congruence_System cgs(Congruence::zero_dim_false());
-    // Extra 2 columns for inhomogeneous term and modulus.
-    cgs.set_space_dimension(new_dimension + 2);
-    swap(con_sys, cgs);
+    if (!generators_are_minimized() || !congruences_are_minimized()) {
+      clear_congruences_up_to_date();
+      // Extend the zero dim false congruence system to the appropriate
+      // dimension and then swap it with `con_sys'.
+      Congruence_System cgs(Congruence::zero_dim_false());
+      // Extra 2 columns for inhomogeneous term and modulus.
+      cgs.set_space_dimension(new_dimension + 2);
+      swap(con_sys, cgs);
+    }
   }
   else {
     PPL_ASSERT(congruences_are_minimized());
-    con_sys.set_space_dimension(new_dimension);
-    // Count the actual number of rows that are now redundant.
-    dimension_type num_redundant = 0;
-    for (dimension_type row = space_dim; row > new_dimension; --row) {
-      if (dim_kinds[row] != CON_VIRTUAL) {
-        ++num_redundant;
-      }
-    }
-
-    con_sys.remove_rows(0, num_redundant, true);
     (void) dim_kinds.erase(dim_kinds.begin() + (new_dimension + 1),
                            dim_kinds.end());
 

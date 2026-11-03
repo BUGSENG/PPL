@@ -324,6 +324,11 @@ projection.
 VERIFICATION_CRITERIA: >>>
 Compare with independent generator truncation and selected-coordinate removal,
 including latent empty, every prefix and greater-dimension rejection.
+Compare literal prefix descriptions of equalities, independent residue lattices
+and coupled modular rows across dense and sparse representations, both minimal
+systems, each minimal system alone and current nonminimal generators. Check
+that compatible minimal caches survive projection before querying them again,
+then reconstruct and compare both representations of the result.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.

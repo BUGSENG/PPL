@@ -493,9 +493,120 @@ latent_inconsistent_phase_dimension_history() {
   return ok;
 }
 
+// Independent prefix descriptions, without using either projection algorithm.
+Grid
+prefix_grid(dimension_type dimension, unsigned pattern, Representation rep) {
+  Congruence_System cs(rep);
+  cs.set_space_dimension(dimension);
+  for (dimension_type i = 0; i < dimension; ++i) {
+    const Variable v(i);
+    if (pattern == 1 && i % 2 == 0) {
+      cs.insert(2*v == static_cast<int>(i % 3));
+    }
+    else if (pattern == 2) {
+      cs.insert((v %= static_cast<int>(i % 2)) / 2);
+    }
+    else if (pattern == 3) {
+      if (i == 0) {
+        cs.insert((v %= 0) / 2);
+      }
+      else {
+        cs.insert(((v - Variable(0)) %= static_cast<int>(i % 2)) / 2);
+      }
+    }
+  }
+  return Grid(cs);
+}
+
+/*! Exact prefix projections preserve compatible minimal representations.
+ * @verifies PPL-SPEC-001299
+ */
+bool
+suffix_projection_preserves_minimal_cache_histories() {
+  for (dimension_type dimension : {2U, 4U, 8U, 16U}) {
+    for (Representation rep : {DENSE, SPARSE}) {
+      for (unsigned pattern = 0; pattern < 4; ++pattern) {
+        for (unsigned history = 0; history < 3; ++history) {
+          Grid entry = prefix_grid(dimension, pattern, rep);
+          if (history == 0) {
+            (void) entry.minimized_congruences();
+            (void) entry.minimized_grid_generators();
+          }
+          else if (history == 1) {
+            Grid generators(entry.minimized_grid_generators());
+            entry.m_swap(generators);
+            (void) entry.minimized_grid_generators();
+          }
+          else {
+            Grid congruences(entry.minimized_congruences());
+            entry.m_swap(congruences);
+            (void) entry.minimized_congruences();
+          }
+          for (dimension_type keep : {dimension_type(1), dimension / 2,
+                                      dimension - 1}) {
+            Grid actual(entry);
+            actual.remove_higher_space_dimensions(keep);
+            // Inspect the cache before queries can reconstruct it.
+            std::ostringstream state;
+            actual.ascii_dump(state);
+            if (history != 1 && state.str().find("+CM") == std::string::npos) {
+              return false;
+            }
+            const Grid expected = prefix_grid(keep, pattern, rep);
+            if (actual.space_dimension() != keep || !actual.OK(true)
+                || Grid(actual.minimized_congruences()) != expected
+                || Grid(actual.minimized_grid_generators()) != expected
+                || !entry.OK(true)) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! Prefix projection also accepts current, nonminimal generator systems.
+ * @verifies PPL-SPEC-001299
+ */
+bool
+suffix_projection_handles_nonminimal_box_generators() {
+  for (dimension_type dimension : {4U, 8U, 16U}) {
+    Rational_Box box(dimension);
+    for (dimension_type i = 0; i < dimension; i += 2) {
+      box.add_constraint(2*Variable(i) == 1);
+    }
+    for (bool minimize_congruences : {false, true}) {
+      Grid actual(box);
+      if (minimize_congruences) {
+        (void) actual.minimized_congruences();
+      }
+      std::ostringstream before;
+      actual.ascii_dump(before);
+      if (before.str().find("-GM") == std::string::npos) {
+        return false;
+      }
+      actual.remove_higher_space_dimensions(dimension - 1);
+      Grid expected(dimension - 1);
+      for (dimension_type i = 0; i < dimension - 1; i += 2) {
+        expected.add_constraint(2*Variable(i) == 1);
+      }
+      if (!actual.OK(true)
+          || Grid(actual.minimized_congruences()) != expected
+          || Grid(actual.minimized_grid_generators()) != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(suffix_projection_preserves_minimal_cache_histories);
+  DO_TEST(suffix_projection_handles_nonminimal_box_generators);
   DO_TEST(suffix_projection_eliminates_coupled_congruence_coordinate);
   DO_TEST(suffix_projection_preserves_empty_grid);
   DO_TEST(suffix_projection_preserves_universe);
