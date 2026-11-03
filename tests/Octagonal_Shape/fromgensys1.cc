@@ -542,6 +542,13 @@ test_octagonal_generator_point_float_state() {
   return Generator_Construction_Fixture::floating_state<Octagonal_Shape<double>>();
 }
 
+
+/*! @verifies PPL-SPEC-001162 */
+bool
+test_octagonal_generator_direction_support() {
+  return Generator_Construction_Fixture::direction_cases<TOctagonal_Shape>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -567,4 +574,5 @@ BEGIN_MAIN
   DO_TEST(test_octagonal_generator_point_support);
   DO_TEST(test_octagonal_generator_point_source_lifetime);
   DO_TEST(test_octagonal_generator_point_float_state);
+  DO_TEST(test_octagonal_generator_direction_support);
 END_MAIN

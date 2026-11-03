@@ -125,6 +125,14 @@ bd_generator_direction_boundary_profiles() {
          G::direction_cases<BD_Shape<std::int64_t>>();
 }
 
+
+/*! @verifies PPL-SPEC-001162 */
+bool
+octagonal_generator_direction_boundary_profiles() {
+  return G::direction_cases<Octagonal_Shape<double>>() &&
+         G::direction_cases<Octagonal_Shape<std::int64_t>>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -133,4 +141,5 @@ BEGIN_MAIN
   DO_TEST(octagonal_generator_point_boundary_profiles);
   DO_TEST(octagonal_generator_point_allocation_cleanup);
   DO_TEST(bd_generator_direction_boundary_profiles);
+  DO_TEST(octagonal_generator_direction_boundary_profiles);
 END_MAIN

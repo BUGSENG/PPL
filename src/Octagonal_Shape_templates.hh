@@ -401,30 +401,51 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
     const Generator& g = *k;
     switch (g.type()) {
     case Generator::LINE:
-        // TODO: This can be optimized more, if needed, exploiting the
-        // (possible) sparseness of g. Also consider if OR_Matrix should be
-        // sparse, too.
         for (dimension_type i = 0; i < space_dim; ++i) {
           const Coefficient& g_i = g.coefficient(Variable(i));
           const dimension_type di = 2*i;
           row_reference x_i = *(mat_begin + di);
           row_reference x_ii = *(mat_begin + (di + 1));
-          for (dimension_type j = 0; j < i; ++j) {
-            const Coefficient& g_j = g.coefficient(Variable(j));
-            const dimension_type dj = 2*j;
-            // Set for any line the right limit.
-            if (g_i != g_j) {
-              // Hyperplane: X_i - X_j <=/>= +Inf.
+          if (g_i == 0) {
+            const auto expression = g.expression();
+            for (dimension_type j = expression.first_nonzero(1, i + 1);
+                 j <= i;
+                 j = expression.first_nonzero(j + 1, i + 1)) {
+              const dimension_type dj = 2*(j - 1);
+#if defined(PPL_GMP_INTEGERS)
               assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
               assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-            }
-            if (g_i != -g_j) {
-              // Hyperplane: X_i + X_j <=/>= +Inf.
               assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
               assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+#else
+              const Coefficient& g_j = expression.get(j);
+              if (g_i != g_j) {
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i != -g_j) {
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+#endif
             }
           }
-          if (g_i != 0) {
+          else {
+            for (dimension_type j = 0; j < i; ++j) {
+              const Coefficient& g_j = g.coefficient(Variable(j));
+              const dimension_type dj = 2*j;
+              // Set for any line the right limit.
+              if (g_i != g_j) {
+                // Hyperplane: X_i - X_j <=/>= +Inf.
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i != -g_j) {
+                // Hyperplane: X_i + X_j <=/>= +Inf.
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+            }
             // Hyperplane: X_i <=/>= +Inf.
             assign_r(x_i[di + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
             assign_r(x_ii[di], PLUS_INFINITY, ROUND_NOT_NEEDED);
@@ -432,44 +453,75 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
         }
       break;
     case Generator::RAY:
-        // TODO: This can be optimized more, if needed, exploiting the
-        // (possible) sparseness of g. Also consider if OR_Matrix should be
-        // sparse, too.
         for (dimension_type i = 0; i < space_dim; ++i) {
           const Coefficient& g_i = g.coefficient(Variable(i));
           const dimension_type di = 2*i;
           row_reference x_i = *(mat_begin + di);
           row_reference x_ii = *(mat_begin + (di + 1));
-          for (dimension_type j = 0; j < i; ++j) {
-            const Coefficient& g_j = g.coefficient(Variable(j));
-            const dimension_type dj = 2*j;
-            // Set for any ray the right limit in the case
-            // of the binary constraints.
-            if (g_i < g_j) {
-              // Hyperplane: X_i - X_j >= +Inf.
-              assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
-            }
-            if (g_i > g_j) {
-              // Hyperplane: X_i - X_j <= +Inf.
-              assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-            }
-            if (g_i < -g_j) {
-              // Hyperplane: X_i + X_j >= +Inf.
-              assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-            }
-            if (g_i > -g_j) {
-              // Hyperplane: X_i + X_j <= +Inf.
-              assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+          if (g_i == 0) {
+            const auto expression = g.expression();
+            for (dimension_type j = expression.first_nonzero(1, i + 1);
+                 j <= i;
+                 j = expression.first_nonzero(j + 1, i + 1)) {
+              const dimension_type dj = 2*(j - 1);
+#if defined(PPL_GMP_INTEGERS)
+              if (expression.get(j) > 0) {
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              else {
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+#else
+              const Coefficient& g_j = expression.get(j);
+              if (g_i < g_j) {
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i > g_j) {
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i < -g_j) {
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i > -g_j) {
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+#endif
             }
           }
-          // Case: unary constraints.
-          if (g_i < 0) {
-            // Hyperplane: X_i  = +Inf.
-            assign_r(x_i[di + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-          }
-          if (g_i > 0) {
-            // Hyperplane: X_i  = +Inf.
-            assign_r(x_ii[di], PLUS_INFINITY, ROUND_NOT_NEEDED);
+          else {
+            for (dimension_type j = 0; j < i; ++j) {
+              const Coefficient& g_j = g.coefficient(Variable(j));
+              const dimension_type dj = 2*j;
+              // Set for any ray the right limit in the case
+              // of the binary constraints.
+              if (g_i < g_j) {
+                // Hyperplane: X_i - X_j >= +Inf.
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i > g_j) {
+                // Hyperplane: X_i - X_j <= +Inf.
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i < -g_j) {
+                // Hyperplane: X_i + X_j >= +Inf.
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i > -g_j) {
+                // Hyperplane: X_i + X_j <= +Inf.
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+            }
+            // Case: unary constraints.
+            if (g_i < 0) {
+              // Hyperplane: X_i  = +Inf.
+              assign_r(x_i[di + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
+            if (g_i > 0) {
+              // Hyperplane: X_i  = +Inf.
+              assign_r(x_ii[di], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
           }
         }
       break;
