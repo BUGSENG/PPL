@@ -73,6 +73,10 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
   DB_Row<N>& dbm_0 = dbm[0];
   PPL_DIRTY_TEMP(N, tmp);
 
+  const bool cache_coefficients
+    = std::is_lvalue_reference_v<Coefficient_traits::const_reference>
+      && space_dim >= 64 && gs.representation() == SPARSE;
+  std::unique_ptr<const Coefficient*[]> coefficients;
   bool dbm_initialized = false;
   bool point_seen = false;
   // Going through all the points and closure points.
@@ -84,26 +88,39 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
       point_seen = true;
       FALLTHROUGH;
       // Fall through.
-    case Generator::CLOSURE_POINT:
+    case Generator::CLOSURE_POINT: {
+      const auto expression = g.expression();
+      if (cache_coefficients) {
+        if (!coefficients) {
+          coefficients.reset(new const Coefficient*[space_dim]);
+        }
+        // The immutable generator owns all borrowed coefficients.
+        for (dimension_type i = 0; i < space_dim; ++i) {
+          const Coefficient& c = expression.get(Variable(i));
+          coefficients[i] = &c;
+        }
+      }
+      const auto coefficient = [&](dimension_type i)
+        -> Coefficient_traits::const_reference {
+        return cache_coefficients ? *coefficients[i] : expression.get(Variable(i));
+      };
       if (!dbm_initialized) {
         // When handling the first (closure) point, we initialize the DBM.
         dbm_initialized = true;
         const Coefficient& d = g.divisor();
-        // TODO: Check if the following loop can be optimized used
-        // Generator::expr_type::const_iterator.
         for (dimension_type i = space_dim; i > 0; --i) {
-          const Coefficient& g_i = g.expression().get(Variable(i - 1));
+          const Coefficient& g_i = coefficient(i - 1);
           DB_Row<N>& dbm_i = dbm[i];
           for (dimension_type j = space_dim; j > 0; --j) {
             if (i != j) {
-              const Coefficient& g_j = g.expression().get(Variable(j - 1));
+              const Coefficient& g_j = coefficient(j - 1);
               div_round_up(dbm_i[j], g_j - g_i, d);
             }
           }
           div_round_up(dbm_i[0], -g_i, d);
         }
         for (dimension_type j = space_dim; j > 0; --j) {
-          const Coefficient& g_j = g.expression().get(Variable(j - 1));
+          const Coefficient& g_j = coefficient(j - 1);
           div_round_up(dbm_0[j], g_j, d);
         }
         // Note: no need to initialize the first element of the main diagonal.
@@ -112,14 +129,12 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
         // This is not the first point: the DBM already contains
         // valid values and we must compute maxima.
         const Coefficient& d = g.divisor();
-        // TODO: Check if the following loop can be optimized used
-        // Generator::expr_type::const_iterator.
         for (dimension_type i = space_dim; i > 0; --i) {
-          const Coefficient& g_i = g.expression().get(Variable(i - 1));
+          const Coefficient& g_i = coefficient(i - 1);
           DB_Row<N>& dbm_i = dbm[i];
           // The loop correctly handles the case when i == j.
           for (dimension_type j = space_dim; j > 0; --j) {
-            const Coefficient& g_j = g.expression().get(Variable(j - 1));
+            const Coefficient& g_j = coefficient(j - 1);
             div_round_up(tmp, g_j - g_i, d);
             max_assign(dbm_i[j], tmp);
           }
@@ -127,12 +142,13 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
           max_assign(dbm_i[0], tmp);
         }
         for (dimension_type j = space_dim; j > 0; --j) {
-          const Coefficient& g_j = g.expression().get(Variable(j - 1));
+          const Coefficient& g_j = coefficient(j - 1);
           div_round_up(tmp, g_j, d);
           max_assign(dbm_0[j], tmp);
         }
       }
       break;
+    }
     default:
       // Lines and rays temporarily ignored.
       break;

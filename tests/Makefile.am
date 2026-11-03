@@ -411,7 +411,7 @@ Random_Number_Generator_defs.hh \
 Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
-EXTRA_DIST = coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
+EXTRA_DIST = generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
@@ -1921,3 +1921,12 @@ TESTS += bitrowunioncount1
 check_PROGRAMS += bitrowunioncount1
 bitrowunioncount1_SOURCES = bitrowunioncount1.cc
 bitrowunioncount1_LDADD = $(fpu1_LDADD)
+
+TESTS += generatorconstructionallocationsspec1
+check_PROGRAMS += generatorconstructionallocationsspec1
+generatorconstructionallocationsspec1_SOURCES = \
+  generatorconstructionallocationsspec1.cc generatorconstructionfixture.hh \
+  bdshapeconversionoracle.hh bdshapevalueoracle.hh boxrefinementoracle.hh \
+  boxsetoracle.hh boxallocationfixture.hh
+generatorconstructionallocationsspec1_LDADD = $(float1_LDADD)
+generatorconstructionallocationsspec1_LDFLAGS = -static
