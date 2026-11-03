@@ -1566,6 +1566,62 @@ copied_assigned_and_swapped_infeasibility_is_independent_of_clear() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-001487 */
+bool processed_parameter_reselection_preserves_solution() {
+  const Variable x(0), y(1), z(2);
+  PIP_Problem problem(2);
+  const Variables_Set parameters(y);
+  problem.add_to_parameter_space_dimensions(parameters);
+  problem.add_to_parameter_space_dimensions(parameters);
+  problem.add_constraint(x >= y);
+  (void) problem.solve();
+  std::ostringstream before;
+  problem.ascii_dump(before);
+  problem.add_to_parameter_space_dimensions(parameters);
+  problem.add_to_parameter_space_dimensions(problem.parameter_space_dimensions());
+  problem.add_to_parameter_space_dimensions(Variables_Set());
+  std::ostringstream after;
+  problem.ascii_dump(after);
+  if (before.str() != after.str()) return false;
+  problem.add_space_dimensions_and_embed(1, 0);
+  problem.add_to_parameter_space_dimensions(Variables_Set(y, z));
+  if (problem.parameter_space_dimensions() != Variables_Set(y, z)) return false;
+
+  const Variable a(0), p(1), b(2), q(3), fresh(5);
+  PIP_Problem multiple(4);
+  multiple.add_to_parameter_space_dimensions(Variables_Set(p, q));
+  multiple.add_constraint(a >= p); multiple.add_constraint(b >= q);
+  (void) multiple.solve();
+  multiple.add_to_parameter_space_dimensions(Variables_Set(p, q));
+  multiple.add_space_dimensions_and_embed(2, 0);
+  Variables_Set mixed(p, q); mixed.insert(fresh);
+  multiple.add_to_parameter_space_dimensions(mixed);
+  if (multiple.parameter_space_dimensions() != mixed) return false;
+
+  PIP_Problem infeasible(1);
+  infeasible.add_constraint(x < 0);
+  if (infeasible.solve() != UNFEASIBLE_PIP_PROBLEM) return false;
+  infeasible.add_space_dimensions_and_embed(1, 0);
+  infeasible.add_to_parameter_space_dimensions(Variables_Set(y));
+  return !infeasible.is_satisfiable();
+}
+
+/*! @verifies PPL-SPEC-001487 */
+bool processed_decision_parameter_promotion_is_rejected() {
+  const Variable x(0), y(1), outside(2);
+  PIP_Problem invalid(2);
+  invalid.add_constraint(x >= y);
+  (void) invalid.solve();
+  try { invalid.add_to_parameter_space_dimensions(Variables_Set(x)); }
+  catch (const std::invalid_argument&) {
+    PIP_Problem dimensioned(2);
+    try { dimensioned.add_to_parameter_space_dimensions(Variables_Set(outside)); }
+    catch (const std::invalid_argument&) { return true; }
+  }
+  return false;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1621,4 +1677,6 @@ BEGIN_MAIN
   DO_TEST(fresh_unused_parameter_promotion_preserves_odd_parity_infeasibility);
   DO_TEST(additional_compatible_rows_cannot_revive_odd_parity_problems);
   DO_TEST(copied_assigned_and_swapped_infeasibility_is_independent_of_clear);
+  DO_TEST(processed_parameter_reselection_preserves_solution);
+  DO_TEST(processed_decision_parameter_promotion_is_rejected);
 END_MAIN

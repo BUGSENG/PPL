@@ -98,6 +98,10 @@ Changing an already solved decision coordinate into a parameter would reinterpre
 <<<
 VERIFICATION_CRITERIA: >>>
 Select fresh coordinates, repeat parameter selections, reject processed decision variables, inspect descriptors and compare valid histories with fresh models.
+Repeat processed parameter selections and an aliased public parameter view
+without changing the solved state. Exercise empty requests, multiple processed
+parameters, a mixed processed/fresh suffix and rejection of processed decision
+coordinates; retain ordinary fresh-coordinate additions.
 <<<
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/pipproblem2.cc``; ``tests/PIP_Problem/pipproblem3.cc``.

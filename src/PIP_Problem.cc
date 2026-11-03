@@ -716,16 +716,19 @@ PPL::PIP_Problem
                                 "*this and p_vars are dimension "
                                 "incompatible.");
   }
-  const dimension_type original_size = parameters.size();
-  parameters.insert(p_vars.begin(), p_vars.end());
-  // Do not allow to turn variables into parameters.
-  for (const dimension_type variable_id : std::as_const(p_vars)) {
-    if (variable_id < internal_space_dim) {
+  // Only the processed prefix can contain forbidden decision variables.
+  auto first_unprocessed = p_vars.begin();
+  const auto p_end = p_vars.end();
+  for (; first_unprocessed != p_end
+         && *first_unprocessed < internal_space_dim; ++first_unprocessed) {
+    if (parameters.count(*first_unprocessed) == 0) {
       throw std::invalid_argument("PPL::PIP_Problem::"
                                   "add_to_parameter_space_dimension(p_vars):"
                                   "p_vars contain variable indices.");
     }
   }
+  const dimension_type original_size = parameters.size();
+  parameters.insert(first_unprocessed, p_end);
 
   // If a new parameter was inserted, set the internal status to
   // PARTIALLY_SATISFIABLE.
