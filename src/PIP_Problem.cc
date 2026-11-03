@@ -551,7 +551,8 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!parameters.ascii_load(s) || (parameters.space_dimension() > external_space_dim)) {
+  if (!parameters.ascii_load(s)
+      || (!parameters.empty() && (*parameters.rbegin() >= external_space_dim))) {
     return false;
   }
 

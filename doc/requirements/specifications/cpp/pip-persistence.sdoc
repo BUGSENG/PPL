@@ -99,6 +99,11 @@ A valid tree depends on a compatible problem, context and owner; retaining old d
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip every solver state and heuristic into fresh/populated destinations, then refine; check recursive false branches, owners, truncations, incompatible parameter dimensions, status/tree contradictions and malformed controls.
+Reject raw coordinate sets containing the largest ``dimension_type`` value,
+reserved indices and indices outside the ambient dimension before using a
+derived coordinate-set dimension. Exercise unsolved and solved records, zero
+ambient dimensions, empty/unsorted/duplicate valid sets, trailing input and
+complete valid replacement after false.
 <<<
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/ascii_dump_load1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipmalformedvalues1.cc``.
