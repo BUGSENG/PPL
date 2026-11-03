@@ -82,15 +82,9 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
             gcd_assign(u_n, l_d, point_divisor);
             // `u_n' now holds the gcd.
             exact_div_assign(u_n, point_divisor, u_n);
-            if (l_d < 0) {
-              neg_assign(u_n);
-            }
-            // l_d * u_n == abs(l_d * (point_divisor / gcd(l_d, point_divisor)))
+            // Both divisors are positive: l_d * u_n is their lcm.
             point.scale_to_divisor(l_d * u_n);
             // Set dimension k of the point to the lower bound.
-            if (l_d < 0) {
-              neg_assign(u_n);
-            }
             // point[k + 1] = l_n * point_divisor / gcd(l_d, point_divisor)
             point.expr.set(Variable(k), l_n * u_n);
             PPL_ASSERT(point.OK());

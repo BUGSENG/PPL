@@ -632,9 +632,59 @@ canonical_box_endpoints_distinguish_singletons() {
     && check_canonical_box_endpoints<db_r_oc>();
 }
 
+
+template <typename Interval>
+bool
+check_negative_box_singletons() {
+  for (dimension_type dimension : {1U, 4U, 63U, 64U, 65U}) {
+    Box<Interval> box(dimension);
+    Grid expected(dimension);
+    for (dimension_type i = 0; i < dimension; ++i) {
+      const Variable v(i);
+      const int numerator = i % 3 == 1 ? -1 : -3;
+      const int denominator = i % 3 == 0 ? 1 : i % 3 == 1 ? 2 : 4;
+      const Constraint fixed = denominator*v == numerator;
+      box.add_constraint(fixed);
+      expected.add_constraint(fixed);
+      Coefficient ln, ld, un, ud;
+      bool lc = false;
+      bool uc = false;
+      if (!box.has_lower_bound(v, ln, ld, lc)
+          || !box.has_upper_bound(v, un, ud, uc) || !lc || !uc
+          || ln != numerator || un != numerator
+          || ld != denominator || ud != denominator) {
+        return false;
+      }
+    }
+    const Box<Interval> saved(box);
+    const int mode = std::fegetround();
+    const int flags = std::fetestexcept(FE_ALL_EXCEPT);
+    Grid actual(box);
+    if (std::fegetround() != mode || std::fetestexcept(FE_ALL_EXCEPT) != flags
+        || !actual.OK(true) || actual != expected || box != saved
+        || Grid(actual.minimized_congruences()) != expected
+        || Grid(actual.minimized_grid_generators()) != expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! Negative singleton coordinates retain positive canonical divisors.
+ * @verifies PPL-SPEC-001312
+ * @verifies PPL-SPEC-001030
+ */
+bool
+negative_box_singletons_keep_positive_divisors() {
+  return check_negative_box_singletons<Rational_Box::interval_type>()
+    && check_negative_box_singletons<rt_r_oc>()
+    && check_negative_box_singletons<db_r_oc>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(negative_box_singletons_keep_positive_divisors);
   DO_TEST(canonical_box_endpoints_distinguish_singletons);
   DO_TEST(box_minimal_forms_match_fixed_axis_hulls);
   DO_TEST(box_minimal_forms_preserve_floating_environment);
