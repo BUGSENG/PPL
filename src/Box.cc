@@ -24,7 +24,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
-/*! @satisfies PPL-SPEC-001016
+/*!
+  @satisfies PPL-SPEC-001016
     @satisfies PPL-SPEC-001018
     @satisfies PPL-SPEC-001044 */
 bool
@@ -36,7 +37,7 @@ PPL::Box_Helpers::extract_interval_constraint(const Constraint& c,
 
   c_only_var = c.expression().first_nonzero(dimension_type{1}, c.space_dimension() + 1);
   if (c_only_var == (c.space_dimension() + 1)) {
-    // All the inhomogeneous coefficients are zero.
+    // All homogeneous coefficients are zero.
     return true;
   }
 
@@ -45,7 +46,8 @@ PPL::Box_Helpers::extract_interval_constraint(const Constraint& c,
   return c.expression().all_zeroes(c_only_var + 2, c.space_dimension() + 1);
 }
 
-/*! @satisfies PPL-SPEC-001017
+/*!
+  @satisfies PPL-SPEC-001017
     @satisfies PPL-SPEC-001019
     @satisfies PPL-SPEC-001045 */
 bool
@@ -59,7 +61,7 @@ PPL::Box_Helpers::extract_interval_congruence(const Congruence& cg,
 
   cg_only_var = cg.expression().first_nonzero(dimension_type{1}, cg.space_dimension() + 1);
   if (cg_only_var == (cg.space_dimension() + 1)) {
-    // All the inhomogeneous coefficients are zero.
+    // All homogeneous coefficients are zero.
     return true;
   }
 

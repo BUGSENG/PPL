@@ -580,19 +580,19 @@ struct G_Current {
   friend type saturation_member(G_Current);
 };
 struct Set_C_Current {
-  using type = void (Polyhedron::*)();
+  using type = void (Polyhedron::*)() const;
   friend type saturation_member(Set_C_Current);
 };
 struct Set_G_Current {
-  using type = void (Polyhedron::*)();
+  using type = void (Polyhedron::*)() const;
   friend type saturation_member(Set_G_Current);
 };
 struct Clear_C_Current {
-  using type = void (Polyhedron::*)();
+  using type = void (Polyhedron::*)() const;
   friend type saturation_member(Clear_C_Current);
 };
 struct Clear_G_Current {
-  using type = void (Polyhedron::*)();
+  using type = void (Polyhedron::*)() const;
   friend type saturation_member(Clear_G_Current);
 };
 template struct Saturation_Access<Sat_C, &Polyhedron::sat_c>;

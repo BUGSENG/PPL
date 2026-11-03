@@ -50,7 +50,6 @@ Interval<Boundary, Info>::lower_extend(const C& c) {
     break;
   default:
     PPL_UNREACHABLE;
-    return I_NOT_EMPTY | I_EXACT | I_UNCHANGED;
   }
   (void) min_assign(LOWER, lower(), info(), LOWER, c.value(), f_info(c.value(), open));
   PPL_ASSERT(OK());
@@ -78,7 +77,6 @@ Interval<Boundary, Info>::upper_extend(const C& c) {
     break;
   default:
     PPL_UNREACHABLE;
-    return I_NOT_EMPTY | I_EXACT | I_UNCHANGED;
   }
   (void) max_assign(UPPER, upper(), info(), UPPER, c.value(), f_info(c.value(), open));
   PPL_ASSERT(OK());
@@ -188,7 +186,6 @@ Interval<Boundary, Info>::Interval(const char* s) {
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
   switch (upper_r) {
   case V_EQ: // Fall through.
@@ -215,7 +212,6 @@ Interval<Boundary, Info>::Interval(const char* s) {
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
 
   if (!lower_boundary_infinity
@@ -243,9 +239,16 @@ Interval<Boundary, Info>::Interval(const char* s) {
 }
 
 
-/*! \relates Parma_Polyhedra_Library::Interval
-    @satisfies PPL-SPEC-000726
-  Reads bracketed interval text. When the policy and boundary representation
+/*! \brief Reads bracketed interval text with outward endpoint conversion.
+
+  Set failbit for malformed syntax or rejected NaN, retaining the receiver
+  when rejection precedes a complete accepted record. Consumed input is not
+  rewound. A singleton printed without brackets is not accepted here.
+
+  \relates Parma_Polyhedra_Library::Interval
+  @satisfies PPL-SPEC-000726
+
+  When parsing infinities, When the policy and boundary representation
   support actual infinity points and empty intervals, equal exact infinite
   endpoints denote the signed singleton if both brackets are closed, and the
   empty interval otherwise. A finite input rounded outward to infinity is not
@@ -383,7 +386,6 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     return is;
   default:
     PPL_UNREACHABLE;
-    break;
   }
   switch (upper_r) {
   case V_EQ: // Fall through.
@@ -413,7 +415,6 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
 
   if (!lower_boundary_infinity

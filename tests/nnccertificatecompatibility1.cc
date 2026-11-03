@@ -48,7 +48,7 @@ check(const NNC_Polyhedron& old, const NNC_Polyhedron& current) {
   const BHRZ03_Certificate fine(snapshot);
   for (unsigned cache = 0; cache != 3; ++cache) {
     for (bool use_bhrz03 : {false, true}) {
-      NNC_Polyhedron previous = history(old, cache);
+      const NNC_Polyhedron previous = history(old, cache);
       NNC_Polyhedron result = history(current, cache);
       if (use_bhrz03) result.BHRZ03_widening_assign(previous);
       else result.H79_widening_assign(previous);
@@ -143,7 +143,7 @@ four_dimensional_strict_slopes_need_epsilon_reconciliation() {
     return false;
   if (!check(old, current)) return false;
   for (unsigned cache = 0; cache != 3; ++cache) {
-    NNC_Polyhedron previous = history(old, cache);
+    const NNC_Polyhedron previous = history(old, cache);
     NNC_Polyhedron result = history(current, cache);
     result.BHRZ03_widening_assign(previous);
     bool retained_strict_bound = false;

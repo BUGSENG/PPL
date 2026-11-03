@@ -36,7 +36,8 @@ struct Wrap_Dim_Translations {
   Variable var;
   Coefficient first_quadrant;
   Coefficient last_quadrant;
-  /*! @satisfies PPL-SPEC-001225 */
+  /*!
+    @satisfies PPL-SPEC-001225 */
   Wrap_Dim_Translations(Variable v,
                         Coefficient_traits::const_reference f,
                         Coefficient_traits::const_reference l)
@@ -45,7 +46,8 @@ struct Wrap_Dim_Translations {
 };
 
 typedef std::vector<Wrap_Dim_Translations> Wrap_Translations;
-/*! Wraps translated coordinates independently. @satisfies PPL-SPEC-001225 */
+/*! Wraps translated coordinates independently.
+  @satisfies PPL-SPEC-001225 */
 template <typename PSET>
 void
 wrap_assign_ind(PSET& pointset,
@@ -114,7 +116,19 @@ wrap_assign_ind(PSET& pointset,
     pointset.m_swap(hull);
   }
 }
-/*! Combines jointly translated and guarded slices. @satisfies PPL-SPEC-001225 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Joins the guarded slices for every remaining joint quadrant choice.
+
+  Recurse through the stable translation range, shifting each selected
+  coordinate by its quadrant times 2^w. At a leaf refine the copied source
+  with the optional result guard and all selected machine-range bounds,
+  then join it into dest. Source/translation/guard storage must remain
+  independent of mutated destination and scratch storage. Numerical and
+  pointset-operation prerequisites apply to every slice.
+
+  @satisfies PPL-SPEC-001225
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename PSET>
 void
 wrap_assign_col(PSET& dest,
@@ -161,7 +175,24 @@ wrap_assign_col(PSET& dest,
     }
   }
 }
-/*! Applies bounded-integer wrapping and overflow modes. @satisfies PPL-SPEC-001225 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Encloses selected-integer outcomes under the modeled overflow policy.
+
+  Require named width, representation and overflow values; guard coefficients
+  may depend only on selected coordinates. Validate dimensions before empty
+  shortcuts. Wrapping enumerates translations when affordable, individually
+  or jointly; unbounded ranges or excessive combinations may lose relations
+  by unconstraining coordinates and imposing the full machine range.
+
+  OVERFLOW_IMPOSSIBLE can discard overflowing inputs; OVERFLOW_UNDEFINED
+  allows the full modeled result range for them. Apply the guard to resulting
+  coordinates. No least-hull guarantee or complete integer filtering follows.
+  Machine limits, quadrant arithmetic, translations and all chosen pointset
+  operations must satisfy their backend range/FPU/initialization conditions.
+
+  @satisfies PPL-SPEC-001225
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename PSET>
 void
 wrap_assign(PSET& pointset,

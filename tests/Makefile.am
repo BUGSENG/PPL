@@ -1917,6 +1917,16 @@ check_PROGRAMS += generatorsparsedistances1
 generatorsparsedistances1_SOURCES = generatorsparsedistances1.cc
 generatorsparsedistances1_LDADD = $(float1_LDADD)
 
+TESTS += gridconstcaches1
+check_PROGRAMS += gridconstcaches1
+gridconstcaches1_SOURCES = gridconstcaches1.cc
+gridconstcaches1_LDADD = $(float1_LDADD)
+
+TESTS += pipconstcaches1
+check_PROGRAMS += pipconstcaches1
+pipconstcaches1_SOURCES = pipconstcaches1.cc
+pipconstcaches1_LDADD = $(float1_LDADD)
+
 TESTS += bitrowunioncount1
 check_PROGRAMS += bitrowunioncount1
 bitrowunioncount1_SOURCES = bitrowunioncount1.cc

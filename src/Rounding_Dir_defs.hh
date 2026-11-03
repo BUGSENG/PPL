@@ -83,11 +83,13 @@ Rounding_Dir operator&(Rounding_Dir x, Rounding_Dir y);
 */
 Rounding_Dir operator|(Rounding_Dir x, Rounding_Dir y);
 
-/*! \ingroup PPL_CXX_interface
-  \brief
-  Returns the inverse rounding mode of \p dir,
-  <CODE>ROUND_IGNORE</CODE> being the inverse of itself.
-  @satisfies PPL-SPEC-000125 Inverts an admitted bound direction.
+/*! \brief Exchanges upward and downward rounding, retaining the strict flag.
+
+  ROUND_IGNORE is its own inverse, with or without ROUND_STRICT_RELATION.
+  ROUND_NOT_NEEDED is not admitted. No hardware direction is read or changed.
+
+  \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000125
 */
 Rounding_Dir inverse(Rounding_Dir dir);
 

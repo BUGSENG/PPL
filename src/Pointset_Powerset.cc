@@ -92,6 +92,7 @@ PPL::check_containment(const NNC_Polyhedron& ph,
   if (ph.is_empty()) {
     return true;
   }
+  // tmp is the portion of ph not yet covered by processed disjuncts.
   Pointset_Powerset<NNC_Polyhedron> tmp(ph.space_dimension(), EMPTY);
   tmp.add_disjunct(ph);
   {
@@ -139,12 +140,16 @@ PPL::check_containment(const NNC_Polyhedron& ph,
 namespace {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Uses the congruence \p c to approximately partition the grid \p gr.
-/*! \relates Parma_Polyhedra_Library::Pointset_Powerset
-  On exit, the intersection of \p gr and congruence \p c is stored
-  in \p gr, whereas a finite set of grids whose set-theoretic union
-  contains the intersection of \p gr with the negation of \p c
-  is added, as a set of new disjuncts, to the powerset \p r.
+/*! \brief Splits a grid at one congruence, reporting finite exact residue.
+
+  Intersect gr with c and append residue grids to r. A disjoint cut appends
+  the original grid exactly. For a nontrivial equality cut or a continuous
+  value direction, keep the original as a sound residue enclosure and return
+  false. Otherwise enumerate the other finite value-lattice cosets using
+  the rational frequency and modulus. True certifies an exact finite split;
+  gr always retains the computed intersection.
+
+  @satisfies PPL-SPEC-001430
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool
@@ -244,6 +249,7 @@ PPL::check_containment(const Grid& ph,
   if (ph.is_empty()) {
     return true;
   }
+  // Only certified finite residues replace a remaining uncovered grid.
   Pointset_Powerset<Grid> tmp(ph.space_dimension(), EMPTY);
   tmp.add_disjunct(ph);
   {

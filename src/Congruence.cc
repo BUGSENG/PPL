@@ -165,7 +165,14 @@ PPL::Congruence::throw_dimension_incompatible(const char* const method,
   throw_invalid_argument(method, str.c_str());
 }
 
-/*! \relates Parma_Polyhedra_Library::Congruence */
+/*! \brief Writes an affine equality, with a modulus suffix when proper.
+
+  Use the active Variable formatter and print the negated constant on the
+  right. Return the supplied stream without a newline. Coefficient negations
+  must be representable; output failure can leave a partial presentation.
+
+  \relates Parma_Polyhedra_Library::Congruence
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Congruence& c) {
   const dimension_type num_variables = c.space_dimension();

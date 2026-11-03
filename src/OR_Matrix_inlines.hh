@@ -68,7 +68,8 @@ OR_Matrix<T>::Pseudo_Row<U>::Pseudo_Row()
 {
 }
 
-/*! @satisfies PPL-SPEC-000778 */
+/*!
+  @satisfies PPL-SPEC-000778 */
 template <typename T>
 template <typename U>
 inline
@@ -162,7 +163,8 @@ OR_Matrix<T>::any_row_iterator<U>
     i(y.i) {
 }
 
-/*! @satisfies PPL-SPEC-000780 */
+/*!
+  @satisfies PPL-SPEC-000780 */
 template <typename T>
 template <typename U>
 template <typename V>
@@ -255,6 +257,8 @@ inline typename OR_Matrix<T>::template any_row_iterator<U>&
 OR_Matrix<T>::any_row_iterator<U>::operator+=(const difference_type m) {
   difference_type e_dt = static_cast<difference_type>(e);
   difference_type i_dt = static_cast<difference_type>(i);
+  // Subtract the two pseudo-triangular row offsets in closed form.
+  // An odd displacement from an even row needs one parity correction.
   difference_type increment = m + ((m * m) / 2) + (m * e_dt);
   if (((e_dt % 2) == 0) && ((m % 2) != 0)) {
     ++increment;
@@ -451,14 +455,15 @@ OR_Matrix<T>::m_swap(OR_Matrix& y) {
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns the integer square root of \p x.
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! \brief Returns the integer floor square root across dimension_type.
+/*! \brief Returns the floor square root of a dimension_type value.
 
-  The digit-pair update keeps its intermediate values within the input type.
+  Process the radicand in bit pairs from most to least significant, using
+  trial subtraction rather than a possibly overflowing square. The result
+  r satisfies r*r <= x < (r+1)*(r+1) as mathematical integer inequalities.
 
   @satisfies PPL-SPEC-000800
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 inline dimension_type
 isqrt(dimension_type x) {
   dimension_type r = 0;
@@ -658,13 +663,31 @@ OR_Matrix<T>::resize_no_copy(const dimension_type new_dim) {
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates OR_Matrix */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000796 Applies the selected norm to the physical flattened coefficient domain.
-    @satisfies PPL-SPEC-000797
-    @satisfies PPL-SPEC-000798
-    @satisfies PPL-SPEC-000799
+/*! \brief Applies a distance specialization to physical matrix entries.
+
+  Traverse the flat storage once. Sort each finite pair before directed
+  subtraction, then combine its nonnegative difference with the selected
+  norm accumulator and finalize. If downward conversion filters cross,
+  clamp a negative difference to zero rather than feed it to the norm.
+  Equal positive infinities contribute zero; an unmatched one ends the
+  calculation with positive infinity. NaN and negative infinity are
+  outside the domain.
+
+  The library's rectilinear, Euclidean or maximum-coordinate specialization
+  must match Temp. Dimension mismatch returns false before any output
+  change. On success, convert the finalized accumulator to r and return
+  true. The three workspaces must be pairwise distinct and independent
+  of matrix entries; r may alias one workspace or one input entry when
+  its type permits. Arithmetic, rounding and resource prerequisites apply
+  to every intermediate operation.
+
+  \relates OR_Matrix
+  @satisfies PPL-SPEC-000796
+  @satisfies PPL-SPEC-000797
+  @satisfies PPL-SPEC-000798
+  @satisfies PPL-SPEC-000799
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Specialization, typename Temp, typename To, typename T>
 inline bool
 l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

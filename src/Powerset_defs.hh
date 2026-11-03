@@ -31,41 +31,55 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-//! Swaps \p x with \p y.
-/*! \relates Powerset */
-template <typename D>
-/*!
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates Powerset
   @satisfies PPL-SPEC-001380
 */
+template <typename D>
+
 void swap(Powerset<D>& x, Powerset<D>& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are equivalent.
-/*! \relates Powerset */
-template <typename D>
-bool
-/*!
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are equivalent.
+
+  \relates Powerset
   @satisfies PPL-SPEC-001381
 */
+template <typename D>
+bool
+
+/*!
+  @satisfies PPL-SPEC-001381 */
 operator==(const Powerset<D>& x, const Powerset<D>& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are not equivalent.
-/*! \relates Powerset */
-template <typename D>
-bool
-/*!
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are not equivalent.
+
+  \relates Powerset
   @satisfies PPL-SPEC-001381
 */
+template <typename D>
+bool
+
+/*!
+  @satisfies PPL-SPEC-001381 */
 operator!=(const Powerset<D>& x, const Powerset<D>& y);
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Powerset */
-template <typename D>
-std::ostream&
-/*!
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Powerset
   @satisfies PPL-SPEC-001387
 */
+template <typename D>
+std::ostream&
+
+/*!
+  @satisfies PPL-SPEC-001387 */
 operator<<(std::ostream& s, const Powerset<D>& x);
 
 } // namespace IO_Operators
@@ -73,95 +87,97 @@ operator<<(std::ostream& s, const Powerset<D>& x);
 } // namespace Parma_Polyhedra_Library
 
 
-//! The powerset construction on a base-level domain.
-/*! \ingroup PPL_CXX_interface
-  This class offers a generic implementation of a
-  <EM>powerset</EM> domain as defined in Section \ref powerset.
+/*! \brief
+  The powerset construction on a base-level domain.
 
-  Besides invoking the available methods on the disjuncts of a Powerset,
-  this class also provides bidirectional iterators that allow for a
-  direct inspection of these disjuncts. For a consistent handling of
-  Omega-reduction, all the iterators are <EM>read-only</EM>, meaning
-  that the disjuncts cannot be overwritten. Rather, by using the class
-  <CODE>iterator</CODE>, it is possible to drop one or more disjuncts
-  (possibly so as to later add back modified versions).  As an example
-  of iterator usage, the following template function drops from
-  powerset \p ps all the disjuncts that would have become redundant by
-  the addition of an external element \p d.
+  \ingroup PPL_CXX_interface
+    This class offers a generic implementation of a
+    <EM>powerset</EM> domain as defined in Section \ref powerset.
 
-  \code
-template <typename D>
-void
-drop_subsumed(Powerset<D>& ps, const D& d) {
-  for (typename Powerset<D>::iterator i = ps.begin(),
-         ps_end = ps.end(), i != ps_end; )
-    if (i->definitely_entails(d))
-      i = ps.drop_disjunct(i);
-    else
-      ++i;
-}
-  \endcode
+    Besides invoking the available methods on the disjuncts of a Powerset,
+    this class also provides bidirectional iterators that allow for a
+    direct inspection of these disjuncts. For a consistent handling of
+    Omega-reduction, all the iterators are <EM>read-only</EM>, meaning
+    that the disjuncts cannot be overwritten. Rather, by using the class
+    <CODE>iterator</CODE>, it is possible to drop one or more disjuncts
+    (possibly so as to later add back modified versions).  As an example
+    of iterator usage, the following template function drops from
+    powerset \p ps all the disjuncts that would have become redundant by
+    the addition of an external element \p d.
 
-  The template class D must provide the following methods.
-  \code
-    memory_size_type total_memory_in_bytes() const
-  \endcode
-  Returns a lower bound on the total size in bytes of the memory
-  occupied by the instance of D.
-  \code
-    bool is_top() const
-  \endcode
-  Returns <CODE>true</CODE> if and only if the instance of D is the top
-  element of the domain.
-  \code
-    bool is_bottom() const
-  \endcode
-  Returns <CODE>true</CODE> if and only if the instance of D is the
-  bottom element of the domain.
-  \code
-    bool definitely_entails(const D& y) const
-  \endcode
-  Returns <CODE>true</CODE> if the instance of D definitely entails
-  <CODE>y</CODE>.  Returns <CODE>false</CODE> if the instance may not
-  entail <CODE>y</CODE> (i.e., if the instance does not entail
-  <CODE>y</CODE> or if entailment could not be decided).
-  \code
-    void upper_bound_assign(const D& y)
-  \endcode
-  Assigns to the instance of D an upper bound of the instance and
-  <CODE>y</CODE>.
-  \code
-    void meet_assign(const D& y)
-  \endcode
-  Assigns to the instance of D the meet of the instance and
-  <CODE>y</CODE>.
-  \code
-    bool OK() const
-  \endcode
-  Returns <CODE>true</CODE> if the instance of D is in a consistent
-  state, else returns <CODE>false</CODE>.
+    \code
+  template <typename D>
+  void
+  drop_subsumed(Powerset<D>& ps, const D& d) {
+    for (typename Powerset<D>::iterator i = ps.begin(),
+           ps_end = ps.end(), i != ps_end; )
+      if (i->definitely_entails(d))
+        i = ps.drop_disjunct(i);
+      else
+        ++i;
+  }
+    \endcode
 
-  The following operators on the template class D must be defined.
-  \code
-    operator<<(std::ostream& s, const D& x)
-  \endcode
-  Writes a textual representation of the instance of D on
-  <CODE>s</CODE>.
-  \code
-    operator==(const D& x, const D& y)
-  \endcode
-  Returns <CODE>true</CODE> if and only if <CODE>x</CODE> and
-  <CODE>y</CODE> are equivalent D's.
-  \code
-    operator!=(const D& x, const D& y)
-  \endcode
-  Returns <CODE>true</CODE> if and only if <CODE>x</CODE> and
-  <CODE>y</CODE> are different D's.
+    The template class D must provide the following methods.
+    \code
+      memory_size_type total_memory_in_bytes() const
+    \endcode
+    Returns a lower bound on the total size in bytes of the memory
+    occupied by the instance of D.
+    \code
+      bool is_top() const
+    \endcode
+    Returns <CODE>true</CODE> if and only if the instance of D is the top
+    element of the domain.
+    \code
+      bool is_bottom() const
+    \endcode
+    Returns <CODE>true</CODE> if and only if the instance of D is the
+    bottom element of the domain.
+    \code
+      bool definitely_entails(const D& y) const
+    \endcode
+    Returns <CODE>true</CODE> if the instance of D definitely entails
+    <CODE>y</CODE>.  Returns <CODE>false</CODE> if the instance may not
+    entail <CODE>y</CODE> (i.e., if the instance does not entail
+    <CODE>y</CODE> or if entailment could not be decided).
+    \code
+      void upper_bound_assign(const D& y)
+    \endcode
+    Assigns to the instance of D an upper bound of the instance and
+    <CODE>y</CODE>.
+    \code
+      void meet_assign(const D& y)
+    \endcode
+    Assigns to the instance of D the meet of the instance and
+    <CODE>y</CODE>.
+    \code
+      bool OK() const
+    \endcode
+    Returns <CODE>true</CODE> if the instance of D is in a consistent
+    state, else returns <CODE>false</CODE>.
+
+    The following operators on the template class D must be defined.
+    \code
+      operator<<(std::ostream& s, const D& x)
+    \endcode
+    Writes a textual representation of the instance of D on
+    <CODE>s</CODE>.
+    \code
+      operator==(const D& x, const D& y)
+    \endcode
+    Returns <CODE>true</CODE> if and only if <CODE>x</CODE> and
+    <CODE>y</CODE> are equivalent D's.
+    \code
+      operator!=(const D& x, const D& y)
+    \endcode
+    Returns <CODE>true</CODE> if and only if <CODE>x</CODE> and
+    <CODE>y</CODE> are different D's.
+
+    @satisfies PPL-SPEC-001379
 */
 template <typename D>
-/*!
-  @satisfies PPL-SPEC-001379
-*/
+
 class Parma_Polyhedra_Library::Powerset {
 public:
   //! \name Constructors and Destructor
@@ -170,14 +186,15 @@ public:
   /*! \brief
     Default constructor: builds the bottom of the powerset constraint
     system (i.e., the empty powerset).
+
+  @satisfies PPL-SPEC-001380
   */
-  /*!
-    @satisfies PPL-SPEC-001380
-  */
+
   Powerset();
 
-  //! Copy constructor.
-  /*!
+  /*! \brief
+    Copy constructor.
+
     @satisfies PPL-SPEC-001380
   */
   Powerset(const Powerset& y);
@@ -185,14 +202,15 @@ public:
   /*! \brief
     If \p d is not bottom, builds a powerset containing only \p d.
     Builds the empty powerset otherwise.
+
+  @satisfies PPL-SPEC-001380
   */
-  /*!
-    @satisfies PPL-SPEC-001380
-  */
+
   explicit Powerset(const D& d);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001380
   */
   ~Powerset();
@@ -207,71 +225,75 @@ public:
     Returns <CODE>false</CODE> if \p *this may not entail \p y
     (i.e., if \p *this does not entail \p y or if entailment could
     not be decided).
+
+  @satisfies PPL-SPEC-001381
   */
-  /*!
-    @satisfies PPL-SPEC-001381
-  */
+
   bool definitely_entails(const Powerset& y) const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this is the top
-    element of the powerset constraint system (i.e., it represents
-    the universe).
-  */
-  /*!
+    Tests for a singleton base top after removing entailment redundancies.
+
+    This is the top test of the powerset domain. It does not prove that a
+    geometric union of several proper disjuncts fails to cover an entire
+    space.
+
     @satisfies PPL-SPEC-001381
   */
+
   bool is_top() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is the bottom
     element of the powerset constraint system (i.e., it represents
     the empty set).
+
+  @satisfies PPL-SPEC-001381
   */
-  /*!
-    @satisfies PPL-SPEC-001381
-  */
+
   bool is_bottom() const;
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
+
+  @satisfies PPL-SPEC-001387
   */
-  /*!
-    @satisfies PPL-SPEC-001387
-  */
+
   memory_size_type total_memory_in_bytes() const;
 
   /*! \brief
     Returns a lower bound to the size in bytes of the memory
     managed by \p *this.
+
+  @satisfies PPL-SPEC-001387
   */
-  /*!
-    @satisfies PPL-SPEC-001387
-  */
+
   memory_size_type external_memory_in_bytes() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*!
-    Checks each disjunct's invariants and verifies omega-reduction when
-    \p *this claims to be omega-reduced.
+  /*! \brief
+    Checks if all the invariants are satisfied.
 
-    \param disallow_bottom
-    If <CODE>true</CODE>, also requires that no disjunct is a bottom element.
-    The default, <CODE>false</CODE>, allows bottom disjuncts in a powerset
-    that does not claim to be omega-reduced.  An empty powerset is valid
-    with either value of this parameter.
-  */
-  /*!
+    Checks each disjunct's invariants and verifies omega-reduction when
+      \p *this claims to be omega-reduced.
+
+      \param disallow_bottom
+      If <CODE>true</CODE>, also requires that no disjunct is a bottom element.
+      The default, <CODE>false</CODE>, allows bottom disjuncts in a powerset
+      that does not claim to be omega-reduced.  An empty powerset is valid
+      with either value of this parameter.
+
     @satisfies PPL-SPEC-001387
   */
+
   bool OK(bool disallow_bottom = false) const;
 
   //@} // Member Functions that Do Not Modify the Powerset Object
 
 protected:
-  //! A powerset is implemented as a sequence of elements.
-  /*!
+  /*! \brief
+    A powerset is implemented as a sequence of elements.
+
     The particular sequence employed must support efficient deletion
     in any position and efficient back insertion.
   */
@@ -325,38 +347,42 @@ public:
     This method is declared <CODE>const</CODE> because, even though
     Omega-reduction may change the syntactic representation of \p *this,
     its semantics will be unchanged.
+
+  @satisfies PPL-SPEC-001383
   */
-  /*!
-    @satisfies PPL-SPEC-001383
-  */
+
   void omega_reduce() const;
 
-  //! Returns the number of disjuncts.
-  /*!
+  /*! \brief
+    Returns the number of disjuncts.
+
     @satisfies PPL-SPEC-001382
   */
   size_type size() const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if there are no disjuncts in
-    \p *this.
+    Tests whether the stored collection has no disjuncts.
+
+    This does not reduce stored bottom elements. Use is_bottom() for the
+    semantic bottom test; size() likewise reports raw stored cardinality.
+
+  @satisfies PPL-SPEC-001382
   */
-  /*!
-    @satisfies PPL-SPEC-001382
-  */
+
   bool empty() const;
 
   /*! \brief
     Returns an iterator pointing to the first disjunct, if \p *this
     is not empty; otherwise, returns the past-the-end iterator.
+
+  @satisfies PPL-SPEC-001382
   */
-  /*!
-    @satisfies PPL-SPEC-001382
-  */
+
   iterator begin();
 
-  //! Returns the past-the-end iterator.
-  /*!
+  /*! \brief
+    Returns the past-the-end iterator.
+
     @satisfies PPL-SPEC-001382
   */
   iterator end();
@@ -364,14 +390,15 @@ public:
   /*! \brief
     Returns a const_iterator pointing to the first disjunct, if \p *this
     is not empty; otherwise, returns the past-the-end const_iterator.
+
+  @satisfies PPL-SPEC-001382
   */
-  /*!
-    @satisfies PPL-SPEC-001382
-  */
+
   const_iterator begin() const;
 
-  //! Returns the past-the-end const_iterator.
-  /*!
+  /*! \brief
+    Returns the past-the-end const_iterator.
+
     @satisfies PPL-SPEC-001382
   */
   const_iterator end() const;
@@ -379,14 +406,15 @@ public:
   /*! \brief
     Returns a reverse_iterator pointing to the last disjunct, if \p *this
     is not empty; otherwise, returns the before-the-start reverse_iterator.
+
+  @satisfies PPL-SPEC-001382
   */
-  /*!
-    @satisfies PPL-SPEC-001382
-  */
+
   reverse_iterator rbegin();
 
-  //! Returns the before-the-start reverse_iterator.
-  /*!
+  /*! \brief
+    Returns the before-the-start reverse_iterator.
+
     @satisfies PPL-SPEC-001382
   */
   reverse_iterator rend();
@@ -395,20 +423,22 @@ public:
     Returns a const_reverse_iterator pointing to the last disjunct,
     if \p *this is not empty; otherwise, returns the before-the-start
     const_reverse_iterator.
+
+  @satisfies PPL-SPEC-001382
   */
-  /*!
-    @satisfies PPL-SPEC-001382
-  */
+
   const_reverse_iterator rbegin() const;
 
-  //! Returns the before-the-start const_reverse_iterator.
-  /*!
+  /*! \brief
+    Returns the before-the-start const_reverse_iterator.
+
     @satisfies PPL-SPEC-001382
   */
   const_reverse_iterator rend() const;
 
-  //! Adds to \p *this the disjunct \p d.
-  /*!
+  /*! \brief
+    Adds to \p *this the disjunct \p d.
+
     @satisfies PPL-SPEC-001384
   */
   void add_disjunct(const D& d);
@@ -416,20 +446,22 @@ public:
   /*! \brief
     Drops the disjunct in \p *this pointed to by \p position, returning
     an iterator to the disjunct following \p position.
+
+  @satisfies PPL-SPEC-001382
   */
-  /*!
-    @satisfies PPL-SPEC-001382
-  */
+
   iterator drop_disjunct(iterator position);
 
-  //! Drops all the disjuncts from \p first to \p last (excluded).
-  /*!
+  /*! \brief
+    Drops all the disjuncts from \p first to \p last (excluded).
+
     @satisfies PPL-SPEC-001382
   */
   void drop_disjuncts(iterator first, iterator last);
 
-  //! Drops all the disjuncts, making \p *this an empty powerset.
-  /*!
+  /*! \brief
+    Drops all the disjuncts, making \p *this an empty powerset.
+
     @satisfies PPL-SPEC-001382
   */
   void clear();
@@ -439,95 +471,104 @@ public:
   //! \name Member Functions that May Modify the Powerset Object
   //@{
 
-  //! The assignment operator.
-  /*!
+  /*! \brief
+    The assignment operator.
+
     @satisfies PPL-SPEC-001380
   */
   Powerset& operator=(const Powerset& y);
 
-  //! Swaps \p *this with \p y.
-  /*!
+  /*! \brief
+    Swaps \p *this with \p y.
+
     @satisfies PPL-SPEC-001380
   */
   void m_swap(Powerset& y);
 
-  //! Assigns to \p *this the least upper bound of \p *this and \p y.
-  /*!
+  /*! \brief
+    Assigns to \p *this the least upper bound of \p *this and \p y.
+
     @satisfies PPL-SPEC-001384
   */
   void least_upper_bound_assign(const Powerset& y);
 
-  //! Assigns to \p *this an upper bound of \p *this and \p y.
-  /*!
+  /*! \brief
+    Assigns to \p *this an upper bound of \p *this and \p y.
+
     The result will be the least upper bound of \p *this and \p y.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001384
   */
+
   void upper_bound_assign(const Powerset& y);
 
   /*! \brief
-    Assigns to \p *this the least upper bound of \p *this and \p y
-    and returns \c true.
+    Assigns the exact disjunctive union with y and returns true.
 
-    \exception std::invalid_argument
-    Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+    No base convexification is performed. Use the same base-domain admission
+    prerequisites as least_upper_bound_assign(); this generic container
+    provides no separate ambient-dimension validation.
+
     @satisfies PPL-SPEC-001384
   */
+
   bool upper_bound_assign_if_exact(const Powerset& y);
 
-  //! Assigns to \p *this the meet of \p *this and \p y.
-  /*!
+  /*! \brief
+    Assigns to \p *this the meet of \p *this and \p y.
+
     @satisfies PPL-SPEC-001385
   */
   void meet_assign(const Powerset& y);
 
   /*! \brief
-    If \p *this is not empty (i.e., it is not the bottom element),
-    it is reduced to a singleton obtained by computing an upper-bound
-    of all the disjuncts.
-  */
-  /*!
+    Replaces a nonempty collection by a base-domain upper bound of its
+    disjuncts.
+
+    Leave an empty stored collection unchanged. The union may enlarge when
+    the base join is inexact; do not confuse collapse with removal of
+    entailment redundancies.
+
     @satisfies PPL-SPEC-001386
   */
+
   void collapse();
 
   //@} // Member Functions that May Modify the Powerset element
 
 protected:
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this does not contain
-    non-maximal elements.
-  */
-  /*!
+    Returns or establishes the cached nonredundancy claim.
+
+    An unknown state is checked without removing elements. A cached true
+    claim is trusted; derived mutations must invalidate it whenever they can
+    introduce a bottom or comparable pair.
+
     @satisfies PPL-SPEC-001383
   */
+
   bool is_omega_reduced() const;
 
   /*! \brief Upon return, \p *this will contain at most \p
     max_disjuncts elements; the set of disjuncts in positions greater
     than or equal to \p max_disjuncts, will be replaced at that
     position by their upper-bound.
+
+  @satisfies PPL-SPEC-001386
   */
-  /*!
-    @satisfies PPL-SPEC-001386
-  */
+
   void collapse(unsigned max_disjuncts);
 
   /*! \brief
-    Adds to \p *this the disjunct \p d,
-    assuming \p d is not the bottom element and ensuring
-    partial Omega-reduction.
+    Adds non-bottom d while reducing only the selected disjunct range.
 
-    If \p d is not the bottom element and is not Omega-redundant with
-    respect to elements in positions between \p first and \p last, all
-    elements in these positions that would be made Omega-redundant by the
-    addition of \p d are dropped and \p d is added to the reduced
-    sequence.
-    If \p *this is reduced before an invocation of this method,
-    it will be reduced upon successful return from the method.
+    Require a valid same-collection range [first,last). Reject d if it
+    entails an existing range member; otherwise remove range members
+    entailing d and append a value copy. Return the updated range beginning,
+    not the inserted position. To preserve a global reduced claim, d must
+    also be incomparable with retained elements outside the compared range.
+
+
   */
   iterator add_non_bottom_disjunct_preserve_reduction(const D& d,
                                                       iterator first,
@@ -543,34 +584,41 @@ protected:
   void add_non_bottom_disjunct_preserve_reduction(const D& d);
 
   /*! \brief
-    Assigns to \p *this the result of applying \p op_assign pairwise
-    to the elements in \p *this and \p y.
+    Lifts op_assign over every ordered pair of reduced operand disjuncts.
 
-    The elements of the powerset result are obtained by applying
-    \p op_assign to each pair of elements whose components are drawn
-    from \p *this and \p y, respectively.
-  */
-  template <typename Binary_Operator_Assign>
-  /*!
+    Copy each receiver disjunct before applying the operation with a const
+    donor, then collect non-bottom results and mark reduction unknown. Self-
+    operand calls use the original pair collection. The base function
+    determines mathematical precision and must admit its argument values and
+    aliases.
+
     @satisfies PPL-SPEC-001385
   */
+  template <typename Binary_Operator_Assign>
+
   void pairwise_apply_assign(const Powerset& y,
                              Binary_Operator_Assign op_assign);
 
 private:
   /*! \brief
-    Does the hard work of checking whether \p *this contains non-maximal
-    elements and returns <CODE>true</CODE> if and only if it does not.
+    Tests for bottom disjuncts and distinct comparable pairs.
+
+    Examine the stored collection without removing elements or consulting
+    its cached reduced flag. Empty is nonredundant. Each base
+    entailment/emptiness query must retain its own admitted-value and
+    synchronization prerequisites.
+
+
   */
   bool check_omega_reduced() const;
 
   /*! \brief
     Replaces the disjunct \p *sink by an upper bound of itself and
     all the disjuncts following it.
+
+  @satisfies PPL-SPEC-001386
   */
-  /*!
-    @satisfies PPL-SPEC-001386
-  */
+
   void collapse(Sequence_iterator sink);
 };
 

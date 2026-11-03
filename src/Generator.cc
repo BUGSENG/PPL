@@ -396,14 +396,26 @@ PPL::Generator::fancy_print(std::ostream& s) const {
   s << ")";
 }
 
-/*! \relates Parma_Polyhedra_Library::Generator */
+/*! \brief Writes the named generator kind token: LINE, RAY, POINT or CLOSURE_POINT.
+
+  Require an admitted enumeration value. Return the supplied stream; state
+  and exception masks govern output failure.
+
+  \relates Parma_Polyhedra_Library::Generator
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Generator& g) {
   g.fancy_print(s);
   return s;
 }
 
-/*! \relates Parma_Polyhedra_Library::Generator */
+/*! \brief Writes the named generator kind token: LINE, RAY, POINT or CLOSURE_POINT.
+
+  Require an admitted enumeration value. Return the supplied stream; state
+  and exception masks govern output failure.
+
+  \relates Parma_Polyhedra_Library::Generator
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Generator::Type& t) {
   const char* n = nullptr;

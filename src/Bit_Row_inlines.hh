@@ -98,6 +98,7 @@ inline unsigned long
 Bit_Row::count_ones() const {
   const mp_size_t x_size = vec->_mp_size;
   PPL_ASSERT(x_size >= 0);
+  // The low-level limb counter requires a nonempty limb range.
   return (x_size == 0) ? 0UL : mpn_popcount(vec->_mp_d, x_size);
 }
 
@@ -111,7 +112,8 @@ Bit_Row::m_swap(Bit_Row& y) noexcept {
   mpz_swap(vec, y.vec);
 }
 
-/*! @satisfies PPL-SPEC-001648 */
+/*!
+  @satisfies PPL-SPEC-001648 */
 inline void
 Bit_Row::shift_left(const unsigned long count) {
   PPL_ASSERT(empty() || count < C_Integer<unsigned long>::max - last());
@@ -206,7 +208,8 @@ Bit_Row::difference_assign(const Bit_Row& x, const Bit_Row& y) {
 
 namespace Implementation {
 
-/*! @satisfies PPL-SPEC-001630 */
+/*!
+  @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p u is nonzero, returns the index of the first set bit in \p u.
 */
@@ -215,7 +218,8 @@ first_one(const unsigned int u) {
   return ctz(u);
 }
 
-/*! @satisfies PPL-SPEC-001630 */
+/*!
+  @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p ul is nonzero, returns the index of the first set bit in
   \p ul.
@@ -225,7 +229,8 @@ first_one(const unsigned long ul) {
   return ctz(ul);
 }
 
-/*! @satisfies PPL-SPEC-001630 */
+/*!
+  @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p ull is nonzero, returns the index of the first set bit in
   \p ull.
@@ -235,7 +240,8 @@ first_one(const unsigned long long ull) {
   return ctz(ull);
 }
 
-/*! @satisfies PPL-SPEC-001630 */
+/*!
+  @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p u is nonzero, returns the index of the last set bit in \p u.
 */
@@ -245,7 +251,8 @@ last_one(const unsigned int u) {
     - 1U - clz(u);
 }
 
-/*! @satisfies PPL-SPEC-001630 */
+/*!
+  @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p ul is nonzero, returns the index of the last set bit in
   \p ul.
@@ -256,7 +263,8 @@ last_one(const unsigned long ul) {
     - 1U - clz(ul);
 }
 
-/*! @satisfies PPL-SPEC-001630 */
+/*!
+  @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p ull is nonzero, returns the index of the last set bit in
   \p ull.

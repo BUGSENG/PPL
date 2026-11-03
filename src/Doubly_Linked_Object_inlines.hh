@@ -53,11 +53,9 @@ Doubly_Linked_Object::insert_after(Doubly_Linked_Object& y) {
   next = &y;
 }
 
-/*! \brief Returns the former successor and leaves this node self-linked,
-    independently destructible and eligible for reinsertion.
-    @satisfies PPL-SPEC-000645
-    @satisfies PPL-SPEC-000648
-*/
+/*!
+  @satisfies PPL-SPEC-000645
+    @satisfies PPL-SPEC-000648 */
 inline Doubly_Linked_Object*
 Doubly_Linked_Object::erase() {
   Doubly_Linked_Object* const following = next;

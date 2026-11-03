@@ -49,7 +49,8 @@ BD_Shape<T>::max_space_dimension() {
                   DB_Matrix<N>::max_num_columns() - 1);
 }
 
-/*! @satisfies PPL-SPEC-001057
+/*!
+  @satisfies PPL-SPEC-001057
     @satisfies PPL-SPEC-001059
     @satisfies PPL-SPEC-001061
     @satisfies PPL-SPEC-001062
@@ -162,6 +163,8 @@ inline
 BD_Shape<T>::BD_Shape(const BD_Shape<U>& y, Complexity_Class)
   // For maximum precision, enforce shortest-path closure
   // before copying the DB matrix.
+  // Validate the destination dimension before source shortest-path closure
+  // or allocation of the converted matrix.
   : dbm([&y]() -> const auto& {
       (void) checked_space_dimension(y.space_dimension(), "BD_Shape(y, cmpl)");
       y.shortest_path_closure_assign();
@@ -1060,7 +1063,8 @@ BD_Shape<T>
   store.intersection_assign(Box<FP_Interval_Type>(*this));
 }
 
-/*! @satisfies PPL-SPEC-001129 Forms an integer-coordinate bound by downward rounding.
+/*!
+  @satisfies PPL-SPEC-001129 Forms an integer-coordinate bound by downward rounding.
     @satisfies PPL-SPEC-001130 Forms selected-coordinate integer bounds by downward rounding. */
 template <typename T>
 inline void

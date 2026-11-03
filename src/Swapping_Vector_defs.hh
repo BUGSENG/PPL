@@ -29,13 +29,18 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! A wrapper for std::vector that calls a swap() method instead of copying
-//! elements, when possible.
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000581 Owns an ordered element sequence independently of spare capacity.
-    @satisfies PPL-SPEC-000583 Uses the implicit vector copy/move and destruction operations for element ownership.
-    @satisfies PPL-SPEC-000592 Retains element-dependent failure and partial-owner cleanup guarantees.
+/*! \brief Relocates vector elements by swaps into default-constructed slots.
+
+  Own an ordered element sequence independently of spare capacity. Selected
+  operations require the element construction, copy, destruction and swap
+  operations they instantiate. Element swaps and destruction must not throw.
+  Borrowed elements and iterators follow vector range and invalidation rules.
+
+  @satisfies PPL-SPEC-000581
+  @satisfies PPL-SPEC-000583
+  @satisfies PPL-SPEC-000592
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 class Swapping_Vector {
 
@@ -44,97 +49,199 @@ public:
   typedef typename std::vector<T>::iterator iterator;
   typedef typename std::vector<T>::size_type size_type;
 
-  /*! @satisfies PPL-SPEC-000582 Constructs an empty sequence.
-  */
+  /*! \brief
+  Constructs an empty sequence.
+
+  @satisfies PPL-SPEC-000582
+*/
   Swapping_Vector();
-  /*! @satisfies PPL-SPEC-000582 Constructs the specified number of value-initialized elements.
+  /*! \brief
+  Constructs the specified number of value-initialized elements.
+
+  @satisfies PPL-SPEC-000582
       @satisfies PPL-SPEC-000592 Destroys partial element storage if construction fails.
-  */
+*/
   explicit Swapping_Vector(dimension_type new_size);
-  /*! @satisfies PPL-SPEC-000582 Constructs element copies of the fill argument.
+  /*! \brief
+  Constructs element copies of the fill argument.
+
+  @satisfies PPL-SPEC-000582
       @satisfies PPL-SPEC-000592 Destroys partial fill construction on failure.
-  */
+*/
   Swapping_Vector(dimension_type new_size, const T& x);
 
-  /*! @satisfies PPL-SPEC-000590 Destroys live elements while retaining vector capacity.
-  */
+  /*! \brief
+  Destroys live elements while retaining vector capacity.
+
+  @satisfies PPL-SPEC-000590
+*/
   void clear();
-  /*! @satisfies PPL-SPEC-000585 Prepares replacement storage and transfers existing elements by swaps.
+  /*! \brief
+  Prepares replacement storage and transfers existing elements by swaps.
+
+
+  Requests within capacity preserve element locations. Larger requests
+  default-construct replacement slots and swap each live value into them;
+  no element copy is required for relocation. With nonthrowing swaps,
+  failed replacement preparation leaves the original allocation intact.
+  @satisfies PPL-SPEC-000585
       @satisfies PPL-SPEC-000592 Cleans incomplete replacement preparation without altering the old sequence.
-  */
+*/
   void reserve(dimension_type new_capacity);
-  /*! @satisfies PPL-SPEC-000586 Retains the common prefix and value-initializes introduced elements.
+  /*! \brief
+  Retains the common prefix and value-initializes introduced elements.
+
+
+  Retain the common prefix and destroy a removed suffix. Growth value-
+  initializes added elements and may relocate existing storage by swaps.
+  Recoverable construction failure preserves the preceding logical sequence,
+  but a completed preliminary reservation may have invalidated borrows.
+  @satisfies PPL-SPEC-000586
       @satisfies PPL-SPEC-000592 Propagates element-construction failure while retaining owned storage.
-  */
+*/
   void resize(dimension_type new_size);
-  /*! @satisfies PPL-SPEC-000586 Retains the common prefix and copies the fill value into introduced elements.
+  /*! \brief
+  Retains the common prefix and copies the fill value into introduced
+  elements.
+
+
+  Use x's entry value, admitting a borrow from a retained element even when
+  growth reallocates. Capture it before relocation can invalidate the
+  reference. Recoverable growth failure preserves the preceding logical
+  sequence; a completed reservation may have changed element locations.
+  @satisfies PPL-SPEC-000586
       @satisfies PPL-SPEC-000592 Propagates fill-construction failure while retaining owned storage.
-  */
+*/
   void resize(dimension_type new_size, const T& x);
 
-  /*! @satisfies PPL-SPEC-000584 Reports the live element count.
-  */
+  /*! \brief
+  Reports the live element count.
+
+  @satisfies PPL-SPEC-000584
+*/
   dimension_type size() const;
-  /*! @satisfies PPL-SPEC-000584 Reports allocated element slots.
-  */
+  /*! \brief
+  Reports allocated element slots.
+
+  @satisfies PPL-SPEC-000584
+*/
   dimension_type capacity() const;
-  /*! @satisfies PPL-SPEC-000584 Reports whether the live sequence is empty.
-  */
+  /*! \brief
+  Reports whether the live sequence is empty.
+
+  @satisfies PPL-SPEC-000584
+*/
   bool empty() const;
 
-  /*! @satisfies PPL-SPEC-000590 Exchanges complete sequences and capacities.
-  */
+  /*! \brief
+  Exchanges complete sequences and capacities.
+
+  @satisfies PPL-SPEC-000590
+*/
   void m_swap(Swapping_Vector& v) noexcept;
 
-  /*! @satisfies PPL-SPEC-000584 Borrows a mutable indexed element.
-  */
+  /*! \brief
+  Borrows a mutable indexed element.
+
+  @satisfies PPL-SPEC-000584
+*/
   T& operator[](dimension_type i);
-  /*! @satisfies PPL-SPEC-000584 Borrows a const indexed element.
-  */
+  /*! \brief
+  Borrows a const indexed element.
+
+  @satisfies PPL-SPEC-000584
+*/
   const T& operator[](dimension_type i) const;
 
-  /*! @satisfies PPL-SPEC-000584 Borrows the final live element.
-  */
+  /*! \brief
+  Borrows the final live element.
+
+  @satisfies PPL-SPEC-000584
+*/
   T& back();
-  /*! @satisfies PPL-SPEC-000584 Borrows the final live element through a const owner.
-  */
+  /*! \brief
+  Borrows the final live element through a const owner.
+
+  @satisfies PPL-SPEC-000584
+*/
   const T& back() const;
 
-  /*! @satisfies PPL-SPEC-000587 Appends an element copy after any needed reservation.
+  /*! \brief
+  Appends an element copy after any needed reservation.
+
+
+  x may borrow an existing element. Capture its entry value before a
+  reservation can invalidate the borrow. Recoverable copy/allocation failure
+  preserves the old sequence, although reservation may change locations.
+  @satisfies PPL-SPEC-000587
       @satisfies PPL-SPEC-000592 Retains owned storage when append copying reports failure.
-  */
+*/
   void push_back(const T& x);
-  /*! @satisfies PPL-SPEC-000587 Destroys exactly the final element.
-  */
+  /*! \brief
+  Destroys exactly the final element.
+
+  @satisfies PPL-SPEC-000587
+*/
   void pop_back();
 
-  /*! @satisfies PPL-SPEC-000584 Begins mutable ordered traversal.
-  */
+  /*! \brief
+  Begins mutable ordered traversal.
+
+  @satisfies PPL-SPEC-000584
+*/
   iterator begin();
-  /*! @satisfies PPL-SPEC-000584 Ends mutable ordered traversal.
-  */
+  /*! \brief
+  Ends mutable ordered traversal.
+
+  @satisfies PPL-SPEC-000584
+*/
   iterator end();
-  /*! @satisfies PPL-SPEC-000584 Begins const ordered traversal.
-  */
+  /*! \brief
+  Begins const ordered traversal.
+
+  @satisfies PPL-SPEC-000584
+*/
   const_iterator begin() const;
-  /*! @satisfies PPL-SPEC-000584 Ends const ordered traversal.
-  */
+  /*! \brief
+  Ends const ordered traversal.
+
+  @satisfies PPL-SPEC-000584
+*/
   const_iterator end() const;
 
-  /*! @satisfies PPL-SPEC-000588 Removes one element by survivor swaps and returns its successor position.
-  */
+  /*! \brief
+  Removes one element by survivor swaps and returns its successor position.
+
+
+  itr must be an occupied same-vector position. Shift survivors by swaps,
+  retain capacity and return the shifted successor or the new end().
+  @satisfies PPL-SPEC-000588
+*/
   iterator erase(iterator itr);
-  /*! @satisfies PPL-SPEC-000589 Removes a half-open range while retaining ordered survivor values.
-  */
+  /*! \brief
+  Removes a half-open range while retaining ordered survivor values.
+
+
+  Require an ordered same-vector half-open range, admitting empty and full
+  ranges. Retain capacity and survivor order. Return the first position
+  after the retained prefix, possibly the new end().
+  @satisfies PPL-SPEC-000589
+*/
   iterator erase(iterator first, iterator last);
 
   // This is defined only if T has an external_memory_in_bytes() method.
-  /*! @satisfies PPL-SPEC-000591 Accounts for allocated element slots and every live element payload.
-  */
+  /*! \brief
+  Accounts for allocated element slots and every live element payload.
+
+  @satisfies PPL-SPEC-000591
+*/
   memory_size_type external_memory_in_bytes() const;
 
-  /*! @satisfies PPL-SPEC-000584 Reports the underlying vector element limit.
-  */
+  /*! \brief
+  Reports the underlying vector element limit.
+
+  @satisfies PPL-SPEC-000584
+*/
   dimension_type max_num_rows();
 
 private:
@@ -144,7 +251,13 @@ private:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Swapping_Vector */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000590 Exchanges complete swapping-vector owners. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Exchanges complete swapping-vector owners.
+
+  @satisfies PPL-SPEC-000590
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 void swap(Swapping_Vector<T>& x, Swapping_Vector<T>& y) noexcept;
 

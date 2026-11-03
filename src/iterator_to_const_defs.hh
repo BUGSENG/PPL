@@ -27,8 +27,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iterator>
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! An iterator on a sequence of read-only objects.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  An iterator on a sequence of read-only objects.
+
+  \ingroup PPL_CXX_interface
   This template class implements a bidirectional <EM>read-only</EM>
   iterator on the sequence of objects <CODE>Container</CODE>.
   By using this iterator class it is not possible to modify the objects
@@ -39,12 +41,20 @@ site: http://bugseng.com/products/ppl/ . */
   for a reliable enforcement of invariants (such as sortedness of the
   objects in the sequence).
 
+  Copying or assigning the wrapper copies a borrowed position, not an
+  element. Position validity and invalidation follow the underlying
+  container. Dereference requires an occupied position; increment of end()
+  and decrement of begin() are outside the admitted range. A nonempty
+  range permits decrement of end(). Prefix movement returns this wrapper;
+  postfix movement returns the preceding position.
+
   \note
   For any developers' need, suitable friend declarations allow for
   accessing the low-level iterators on the sequence of objects.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001595 */
+/*!
+  @satisfies PPL-SPEC-001595 */
 template <typename Container>
 class Parma_Polyhedra_Library::iterator_to_const {
 private:
@@ -79,7 +89,7 @@ public:
   //! Copy constructor.
   iterator_to_const(const iterator_to_const& y);
 
-  //! Assignment operator.
+  //! Copies the borrowed position from y and returns this wrapper.
   iterator_to_const& operator=(const iterator_to_const& y) &;
 
   //! Dereference operator.
@@ -114,14 +124,18 @@ public:
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! A %const_iterator on a sequence of read-only objects.
-/*! \ingroup PPL_CXX_interface
-  This class, besides implementing a read-only bidirectional iterator
-  on a read-only sequence of objects, ensures interoperability
-  with template class iterator_to_const.
+/*! \brief
+  A %const_iterator on a sequence of read-only objects.
+
+  \ingroup PPL_CXX_interface
+  This class provides constant element access with the position lifetime,
+  invalidation and traversal prerequisites of iterator_to_const. Conversion
+  from its mutable-container counterpart preserves the underlying position;
+  comparison through either wrapper compares positions rather than values.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001595 */
+/*!
+  @satisfies PPL-SPEC-001595 */
 template <typename Container>
 class Parma_Polyhedra_Library::const_iterator_to_const {
 private:
@@ -154,8 +168,11 @@ public:
   //! Copy constructor.
   const_iterator_to_const(const const_iterator_to_const& y);
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-001595 */
+  /*! \brief
+    Assignment operator.
+
+    @satisfies PPL-SPEC-001595
+  */
   const_iterator_to_const&
   operator=(const const_iterator_to_const& y) = default;
 

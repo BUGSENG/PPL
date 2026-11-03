@@ -29,8 +29,14 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \ingroup PPL_CXX_interface
-  If there is an assign_or_swap() method, use it.
+/*! \brief Delegates value transfer to the detected member assign_or_swap().
+
+  Invoke to.assign_or_swap(from) once. The member determines source mutation,
+  admitted aliases and exception guarantees; no unconditional preservation of
+  from is implied. The other overloads use ordinary assignment for cheap-copy
+  types and an unqualified swap for slow-copy types without this member.
+
+  \ingroup PPL_CXX_interface
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*!

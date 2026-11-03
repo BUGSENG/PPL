@@ -43,8 +43,10 @@ operator==(const Congruence_System& x, const Congruence_System& y);
 
 }
 
-//! A system of congruences.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A system of congruences.
+
+  \ingroup PPL_CXX_interface
     An object of the class Congruence_System is a system of congruences,
     i.e., a multiset of objects of the class Congruence.
     When inserting congruences in a system, space dimensions are
@@ -109,17 +111,26 @@ public:
 
   static const Representation default_representation = SPARSE;
 
-  //! Default constructor: builds an empty system of congruences.
-  /*! @satisfies PPL-SPEC-000156 */
+  /*! \brief
+    Default constructor: builds an empty system of congruences.
+
+    @satisfies PPL-SPEC-000156
+  */
   explicit Congruence_System(Representation r = default_representation);
 
-  //! Builds an empty (i.e. zero rows) system of dimension \p d.
-  /*! @satisfies PPL-SPEC-000156 */
+  /*! \brief
+    Builds an empty (i.e. zero rows) system of dimension \p d.
+
+    @satisfies PPL-SPEC-000156
+  */
   explicit Congruence_System(dimension_type d,
                              Representation r = default_representation);
 
-  //! Builds the singleton system containing only congruence \p cg.
-  /*! @satisfies PPL-SPEC-000156 */
+  /*! \brief
+    Builds the singleton system containing only congruence \p cg.
+
+    @satisfies PPL-SPEC-000156
+  */
   explicit Congruence_System(const Congruence& cg,
                              Representation r = default_representation);
 
@@ -136,13 +147,17 @@ public:
   explicit Congruence_System(const Constraint& c,
                              Representation r = default_representation);
 
-  //! Builds a system containing copies of any equalities in \p cs.
-  /*! @satisfies PPL-SPEC-000156 */
+  /*! \brief
+    Builds a system containing copies of any equalities in \p cs.
+
+    @satisfies PPL-SPEC-000156
+  */
   explicit Congruence_System(const Constraint_System& cs,
                              Representation r = default_representation);
 
-  //! Ordinary copy constructor.
-  /*!
+  /*! \brief
+    Ordinary copy constructor.
+
     \note
     The new Congruence_System will have the same Representation as \c cgs
     so that it's indistinguishable from \c cgs.
@@ -151,20 +166,36 @@ public:
   */
   Congruence_System(const Congruence_System& cgs);
 
-  //! Copy constructor with specified representation.
-  /*! @satisfies PPL-SPEC-000157 */
+  /*! \brief
+    Copy constructor with specified representation.
+
+    @satisfies PPL-SPEC-000157
+  */
   Congruence_System(const Congruence_System& cgs, Representation r);
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000157 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000157
+  */
   ~Congruence_System();
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000157 */
+  /*! \brief
+    Replaces this system with an independently owned copy of y.
+
+    Preserve the source value and representation, return *this and admit
+    self-assignment. Construct the replacement before exchanging ownership,
+    so failed copying preserves the target.
+
+    @satisfies PPL-SPEC-000157
+  */
   Congruence_System& operator=(const Congruence_System& y) &;
 
-  //! Returns the current representation of *this.
-  /*! @satisfies PPL-SPEC-000157 */
+  /*! \brief
+    Returns the current representation of *this.
+
+    @satisfies PPL-SPEC-000157
+  */
   Representation representation() const;
 
   /*! \brief
@@ -175,12 +206,18 @@ public:
   */
   void set_representation(Representation r);
 
-  //! Returns the maximum space dimension a Congruence_System can handle.
-  /*! @satisfies PPL-SPEC-000158 */
+  /*! \brief
+    Returns the maximum space dimension a Congruence_System can handle.
+
+    @satisfies PPL-SPEC-000158
+  */
   static dimension_type max_space_dimension();
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*! @satisfies PPL-SPEC-000158 */
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
+    @satisfies PPL-SPEC-000158
+  */
   dimension_type space_dimension() const;
 
   /*! \brief
@@ -199,8 +236,11 @@ public:
   */
   bool has_linear_equalities() const;
 
-  //! Removes all the congruences and sets the space dimension to 0.
-  /*! @satisfies PPL-SPEC-000158 */
+  /*! \brief
+    Removes all the congruences and sets the space dimension to 0.
+
+    @satisfies PPL-SPEC-000158
+  */
   void clear();
 
   /*! \brief
@@ -240,10 +280,11 @@ public:
   void insert(const Constraint& c);
 
   /*! \brief
-    Inserts in \p *this a copy of the congruences in \p y,
-    increasing the number of space dimensions if needed.
+    Conjoins copies of the source entry row sequence in aligned dimensions.
 
-    The inserted copies will be strongly normalized.
+    Retain receiver storage and preserve the source, including self-
+    insertion. Zero-extend shorter rows and keep their entry normalization;
+    this overload does not itself strongly normalize the copied rows.
 
     @satisfies PPL-SPEC-000158
   */
@@ -260,29 +301,39 @@ public:
   //! Initializes the class.
   static void initialize();
 
-  //! Finalizes the class.
+  /*! \brief
+    Releases the shared dimension-zero system and clears its pointer.
+
+    Require balanced successful initialization and no remaining borrowed
+    uses in the owning thread.
+  */
   static void finalize();
 
-  //! Returns the system containing only Congruence::zero_dim_false().
-  /*! @satisfies PPL-SPEC-000156 */
+  /*! \brief
+    Returns the system containing only Congruence::zero_dim_false().
+
+    @satisfies PPL-SPEC-000156
+  */
   static const Congruence_System& zero_dim_empty();
 
-  //! An iterator over a system of congruences.
-  /*! \ingroup PPL_CXX_interface
-    A const_iterator is used to provide read-only access
-    to each congruence contained in an object of Congruence_System.
+  /*! \brief
+    An iterator over a system of congruences.
 
-    \par Example
-    The following code prints the system of congruences
-    defining the grid <CODE>gr</CODE>:
-    \code
-  const Congruence_System& cgs = gr.congruences();
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); i != cgs_end; ++i)
-    cout << *i << endl;
-    \endcode
+    \ingroup PPL_CXX_interface
+      A const_iterator is used to provide read-only access
+      to each congruence contained in an object of Congruence_System.
 
-    @satisfies PPL-SPEC-000159
+      \par Example
+      The following code prints the system of congruences
+      defining the grid <CODE>gr</CODE>:
+      \code
+    const Congruence_System& cgs = gr.congruences();
+    for (Congruence_System::const_iterator i = cgs.begin(),
+           cgs_end = cgs.end(); i != cgs_end; ++i)
+      cout << *i << endl;
+      \endcode
+
+      @satisfies PPL-SPEC-000159
   */
   class const_iterator {
   public:
@@ -292,36 +343,60 @@ public:
     typedef const Congruence* pointer;
     typedef const Congruence& reference;
 
-    //! Default constructor.
-    /*! @satisfies PPL-SPEC-000159 */
+    /*! \brief
+      Default constructor.
+
+      @satisfies PPL-SPEC-000159
+    */
     const_iterator();
 
-    //! Ordinary copy constructor.
-    /*! @satisfies PPL-SPEC-000159 */
+    /*! \brief
+      Ordinary copy constructor.
+
+      @satisfies PPL-SPEC-000159
+    */
     const_iterator(const const_iterator& y);
 
-    //! Destructor.
-    /*! @satisfies PPL-SPEC-000159 */
+    /*! \brief
+      Destructor.
+
+      @satisfies PPL-SPEC-000159
+    */
     ~const_iterator();
 
-    //! Assignment operator.
-    /*! @satisfies PPL-SPEC-000159 */
+    /*! \brief
+      Assignment operator.
+
+      @satisfies PPL-SPEC-000159
+    */
     const_iterator& operator=(const const_iterator& y) &;
 
-    //! Dereference operator.
-    /*! @satisfies PPL-SPEC-000159 */
+    /*! \brief
+      Dereference operator.
+
+      @satisfies PPL-SPEC-000159
+    */
     const Congruence& operator*() const;
 
-    //! Indirect member selector.
-    /*! @satisfies PPL-SPEC-000159 */
+    /*! \brief
+      Indirect member selector.
+
+      @satisfies PPL-SPEC-000159
+    */
     const Congruence* operator->() const;
 
-    //! Prefix increment operator.
-    /*! @satisfies PPL-SPEC-000159 */
+    /*! \brief
+      Prefix increment operator.
+
+      @satisfies PPL-SPEC-000159
+    */
     const_iterator& operator++() &;
 
-    //! Postfix increment operator.
-    /*! @satisfies PPL-SPEC-000159 */
+    /*! \brief
+      Postfix increment operator.
+
+      @satisfies PPL-SPEC-000159
+    */
     const_iterator operator++(int);
 
     /*! \brief
@@ -353,12 +428,21 @@ public:
     const_iterator(const Swapping_Vector<Congruence>::const_iterator& iter,
                    const Congruence_System& cgs);
 
-    //! \p *this skips to the next non-trivial congruence.
+  /*! \brief
+    Advances past stored tautologies to the next exposed row or end.
+
+    Require a valid borrowed position in an unchanged owner. This only
+    filters individual tautologies; it does not remove redundant rows or
+    prove consistency of their conjunction.
+  */
     void skip_forward();
   };
 
-  //! Returns <CODE>true</CODE> if and only if \p *this has no congruences.
-  /*! @satisfies PPL-SPEC-000159 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this has no congruences.
+
+    @satisfies PPL-SPEC-000159
+  */
   bool empty() const;
 
   /*! \brief
@@ -370,81 +454,88 @@ public:
   */
   const_iterator begin() const;
 
-  //! Returns the past-the-end const_iterator.
-  /*! @satisfies PPL-SPEC-000159 */
+  /*! \brief
+    Returns the past-the-end const_iterator.
+
+    @satisfies PPL-SPEC-000159
+  */
   const_iterator end() const;
 
-  //! Checks if all the invariants are satisfied.
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  /*!
-    Returns <CODE>true</CODE> if and only if all rows have space dimension
-    space_dimension_, each row in the system is a valid Congruence and the
-    space dimension is consistent with the number of congruences.
+  /*! \brief
+    Checks every row's dimension, representation and nonnegative modulus.
+
+    Require live inspectable row storage. The declared dimension need not be
+    related to the number of rows, and the conjunction need not be
+    satisfiable or minimized.
+    @satisfies PPL-SPEC-000155
   */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  /*! @satisfies PPL-SPEC-000155 */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
 
-  /*! @fn void Congruence_System::ascii_dump(std::ostream& s) const
-      @satisfies PPL-SPEC-000160 Writes the reloadable representation.
-  */
-  /*! @fn void Congruence_System::ascii_dump() const
-      @satisfies PPL-SPEC-000160 Writes the reloadable form to standard error.
-  */
-  /*! @fn void Congruence_System::print() const
-      @satisfies PPL-SPEC-000154 Displays public congruence relations.
-  */
-
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads a complete compatible stored-system record.
+
+    Replace encoded dimension, row sequence and storage/state metadata. A
+    false result can leave partial replacement and consumed input; establish
+    a valid complete value before geometric use. Compatible numeric formats
+    and representable coefficients are required. This interface does not
+    promise rollback or cross-version wire-format stability.
 
     @satisfies PPL-SPEC-000160
+    @satisfies PPL-SPEC-000154
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*! @satisfies PPL-SPEC-000155 */
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
+    @satisfies PPL-SPEC-000155
+  */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000155 */
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000155
+  */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Returns the number of equalities.
-  /*! @satisfies PPL-SPEC-000159 */
+  /*! \brief
+    Returns the number of equalities.
+
+    @satisfies PPL-SPEC-000159
+  */
   dimension_type num_equalities() const;
 
-  //! Returns the number of proper congruences.
-  /*! @satisfies PPL-SPEC-000159 */
+  /*! \brief
+    Returns the number of proper congruences.
+
+    @satisfies PPL-SPEC-000159
+  */
   dimension_type num_proper_congruences() const;
 
-  //! Swaps \p *this with \p y.
-  /*! @satisfies PPL-SPEC-000157 */
+  /*! \brief
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-000157
+  */
   void m_swap(Congruence_System& y) noexcept;
 
   /*! \brief
-    Adds \p dims rows and \p dims space dimensions to the matrix,
-    initializing the added rows as in the unit congruence system.
+    Adds new coordinate-zero equalities before the existing congruence rows.
 
-    \param dims
-    The number of rows and space dimensions to be added: must be strictly
-    positive.
-
-    Turns the \f$r \times c\f$ matrix \f$A\f$ into the \f$(r+dims) \times
-    (c+dims)\f$ matrix
-    \f$\bigl(\genfrac{}{}{0pt}{}{0}{A} \genfrac{}{}{0pt}{}{B}{A}\bigr)\f$
-    where \f$B\f$ is the \f$dims \times dims\f$ unit matrix of the form
-    \f$\bigl(\genfrac{}{}{0pt}{}{0}{1} \genfrac{}{}{0pt}{}{1}{0}\bigr)\f$.
-    The matrix is expanded avoiding reallocation whenever possible.
+    Require a positive admitted dimension increase. Extend existing rows by
+    zero coefficients. Prepend one modulus-zero equality for each new
+    coordinate, in descending coordinate order, constraining all new
+    coordinates to zero. Retain existing row order and receiver
+    representation.
   */
   void add_unit_rows_and_space_dimensions(dimension_type dims);
 
-  //! Permutes the space dimensions of the system.
-  /*!
+  /*! \brief
+    Permutes the space dimensions of the system.
+
     \param cycle
     A vector representing a cycle of the permutation according to which the
     columns must be rearranged.
@@ -459,12 +550,16 @@ public:
   */
   void permute_space_dimensions(const std::vector<Variable>& cycle);
 
-  //! Swaps the columns having indexes \p i and \p j.
-  /*! @satisfies PPL-SPEC-000158 */
+  /*! \brief
+    Swaps the columns having indexes \p i and \p j.
+
+    @satisfies PPL-SPEC-000158
+  */
   void swap_space_dimensions(Variable v1, Variable v2);
 
-  //! Sets the number of space dimensions to \p new_space_dim.
-  /*!
+  /*! \brief
+    Sets the number of space dimensions to \p new_space_dim.
+
     If \p new_space_dim is lower than the current space dimension, the
     coefficients referring to the removed space dimensions are lost.
 
@@ -475,7 +570,17 @@ public:
   // Note: the following method is protected to allow tests/Grid/congruences2
   // to call it using a derived class.
 protected:
-  //! Returns <CODE>true</CODE> if \p g satisfies all the congruences.
+  /*! \brief
+    Tests a point or admissible displacement against every retained
+    congruence.
+
+    Require g's dimension at most the system dimension, with missing
+    coordinates zero. A line needs zero full product against every affine
+    row. A point or parameter needs zero product for equalities and
+    divisibility by modulus times its own divisor for proper congruences.
+    The system must already satisfy the caller's nonempty-grid protocol;
+    this helper does not detect inconsistent descriptions by itself.
+  */
   bool satisfies_all_congruences(const Grid_Generator& g) const;
 
 private:
@@ -488,7 +593,15 @@ private:
   //! Returns a constant reference to the \p k- th congruence of the system.
   const Congruence& operator[](dimension_type k) const;
 
-  //! Adjusts all expressions to have the same moduli.
+  /*! \brief
+    Scales every proper congruence to the least common multiple of positive
+    moduli.
+
+    Leave equalities unchanged. Multiply each proper row's expression and
+    modulus by the same positive ratio, preserving its relation. Empty
+    systems and equality-only systems are unchanged. All LCM, ratio and
+    scaling intermediates must be representable.
+  */
   void normalize_moduli();
 
   /*! \brief
@@ -556,14 +669,21 @@ private:
   */
   void insert_verbatim(Congruence& cg, Recycle_Input);
 
-  //! Makes the system shrink by removing the rows in [first,last).
-  /*!
+  /*! \brief
+    Makes the system shrink by removing the rows in [first,last).
+
     If \p keep_sorted is <CODE>true</CODE>, the ordering of the remaining rows
     will be preserved.
   */
   void remove_rows(dimension_type first, dimension_type last,
                    bool keep_sorted);
 
+  /*! \brief
+    Removes exactly the final n stored rows.
+
+    Require n <= num_rows(). Retain dimension and representation; this does
+    not filter tautologies or minimize the remaining conjunction.
+  */
   void remove_trailing_rows(dimension_type n);
 
   /*! \brief
@@ -590,8 +710,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*!
+/*! \brief
+  Output operator.
+
   \relates Parma_Polyhedra_Library::Congruence_System
   Writes <CODE>true</CODE> if \p cgs is empty.  Otherwise, writes on
   \p s the congruences of \p cgs, all in one row and separated by ", ".

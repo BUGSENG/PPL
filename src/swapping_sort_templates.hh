@@ -30,19 +30,22 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-/*! @satisfies PPL-SPEC-000531 Borrows offset entries for comparisons with a stored comparator. */
+/*!
+  @satisfies PPL-SPEC-000531 Borrows offset entries for comparisons with a stored comparator. */
 template <typename RA_Container, typename Compare>
 struct Indirect_Sort_Compare {
   typedef typename RA_Container::size_type size_type;
 
-  /*! @satisfies PPL-SPEC-000531 Stores the borrowed container, base and comparator copy. */
+  /*!
+    @satisfies PPL-SPEC-000531 Stores the borrowed container, base and comparator copy. */
   Indirect_Sort_Compare(const RA_Container& cont,
                         size_type base = size_type{0},
                         Compare comp = Compare())
     : container(cont), base_index(base), compare(comp) {
   }
 
-  /*! @satisfies PPL-SPEC-000531 Compares the current values at the computed offset indices. */
+  /*!
+    @satisfies PPL-SPEC-000531 Compares the current values at the computed offset indices. */
   bool operator()(size_type i, size_type j) const {
     return compare(container[base_index + i], container[base_index + j]);
   }
@@ -52,17 +55,20 @@ struct Indirect_Sort_Compare {
   const Compare compare;
 }; // struct Indirect_Sort_Compare
 
-/*! @satisfies PPL-SPEC-000532 Borrows offset entries for equality comparisons. */
+/*!
+  @satisfies PPL-SPEC-000532 Borrows offset entries for equality comparisons. */
 template <typename RA_Container>
 struct Indirect_Unique_Compare {
   typedef typename RA_Container::size_type size_type;
 
-  /*! @satisfies PPL-SPEC-000532 Stores the borrowed container and base. */
+  /*!
+    @satisfies PPL-SPEC-000532 Stores the borrowed container and base. */
   Indirect_Unique_Compare(const RA_Container& cont, size_type base = size_type{0})
     : container(cont), base_index(base) {
   }
 
-  /*! @satisfies PPL-SPEC-000532 Compares current offset entries for equality. */
+  /*!
+    @satisfies PPL-SPEC-000532 Compares current offset entries for equality. */
   bool operator()(size_type i, size_type j) const {
     return container[base_index + i] == container[base_index + j];
   }
@@ -71,17 +77,26 @@ struct Indirect_Unique_Compare {
   const size_type base_index;
 }; // struct Indirect_Unique_Compare
 
-/*! @satisfies PPL-SPEC-000533 Exchanges indexed values through standard and argument-dependent swap lookup. */
+/*!
+  @satisfies PPL-SPEC-000533 Exchanges indexed values through standard and argument-dependent swap lookup. */
 template <typename RA_Container>
 struct Indirect_Swapper {
   typedef typename RA_Container::size_type size_type;
 
-  /*! @satisfies PPL-SPEC-000533 Stores a mutable borrowing and base. */
+  /*!
+    @satisfies PPL-SPEC-000533 Stores a mutable borrowing and base. */
   Indirect_Swapper(RA_Container& cont, size_type base = size_type{0})
     : container(cont), base_index(base) {
   }
 
-  /*! @satisfies PPL-SPEC-000533 Swaps the two offset entries. */
+  /*! \brief Swaps the two entries selected relative to the stored base index.
+
+    The borrowed container must be live and both translated indices valid.
+    Use unqualified swap with std::swap available; element self-swap and
+    exception behavior apply.
+
+    @satisfies PPL-SPEC-000533
+  */
   void operator()(size_type i, size_type j) const {
     using std::swap;
     swap(container[base_index + i], container[base_index + j]);
@@ -91,17 +106,20 @@ struct Indirect_Swapper {
   const size_type base_index;
 }; // struct Indirect_Swapper
 
-/*! @satisfies PPL-SPEC-000534 Applies the same sequential indexed swaps to two borrowed containers. */
+/*!
+  @satisfies PPL-SPEC-000534 Applies the same sequential indexed swaps to two borrowed containers. */
 template <typename RA_Container1, typename RA_Container2>
 struct Indirect_Swapper2 {
   typedef typename RA_Container1::size_type size_type;
 
-  /*! @satisfies PPL-SPEC-000534 Stores both mutable container borrows. */
+  /*!
+    @satisfies PPL-SPEC-000534 Stores both mutable container borrows. */
   Indirect_Swapper2(RA_Container1& cont1, RA_Container2& cont2)
     : container1(cont1), container2(cont2) {
   }
 
-  /*! @satisfies PPL-SPEC-000534 Swaps first-container entries and then second-container entries. */
+  /*!
+    @satisfies PPL-SPEC-000534 Swaps first-container entries and then second-container entries. */
   void operator()(size_type i, size_type j) const {
     using std::swap;
     swap(container1[i], container1[j]);
@@ -112,7 +130,8 @@ struct Indirect_Swapper2 {
   RA_Container2& container2;
 }; // struct Indirect_Swapper2
 
-/*! @satisfies PPL-SPEC-000535 Establishes the sorted distinct prefix while retaining every complete owned record.
+/*!
+  @satisfies PPL-SPEC-000535 Establishes the sorted distinct prefix while retaining every complete owned record.
     @satisfies PPL-SPEC-000536 Checks abandonment while only private indices change and preserves owned permutations on comparator failures.
 */
 template <typename Sort_Comparer, typename Unique_Comparer, typename Swapper>

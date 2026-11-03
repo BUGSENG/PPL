@@ -42,6 +42,11 @@ site: http://bugseng.com/products/ppl/ . */
   - <EM>zero-dim universe</EM> excludes any other assertion;
   - <EM>empty</EM>: excludes any other assertion.
 
+  Individual updates record claims without inspecting the owning object.
+  Except for the explicitly documented combined updates, they do not
+  reconcile dependent flags. The owner must establish the numerical
+  facts and restore a consistent conjunction before using it.
+
   The zero-word test describes the flag encoding. Status does not store the
   ambient dimension; the owning class supplies that context.
 
@@ -61,35 +66,53 @@ public:
 
   //! \name Test, remove or add an individual assertion from the conjunction.
   //@{
+  //! Returns true exactly when the stored flag word is zero.
   bool test_zero_dim_univ() const;
+  //! Replaces a zero word by empty-only flags; preserves a nonzero word.
   void reset_zero_dim_univ();
+  //! Clears all flags, selecting the zero-dimensional-universe encoding.
   void set_zero_dim_univ();
 
+  //! Returns the stored claim for emptiness.
   bool test_empty() const;
+  //! Clears only the stored claim for emptiness.
   void reset_empty();
+  //! Replaces all flags by the empty-only state.
   void set_empty();
 
+  //! Returns the stored claim for strong closure.
   bool test_strongly_closed() const;
+  //! Clears only the stored claim for strong closure.
   void reset_strongly_closed();
+  //! Sets only the stored claim for strong closure.
   void set_strongly_closed();
   //@}
 
-  /*! Checks status-condition compatibility. @satisfies PPL-SPEC-001229   @satisfies PPL-SPEC-001619
+  /*! Checks status-condition compatibility.
+    @satisfies PPL-SPEC-001229
+    @satisfies PPL-SPEC-001619
   */
   bool OK() const;
 
   /*! \brief
     Writes to \p s an ASCII representation of the internal
     representation of \p *this.
-  @satisfies PPL-SPEC-001227   @satisfies PPL-SPEC-001620
+  @satisfies PPL-SPEC-001227
+    @satisfies PPL-SPEC-001620
   */
   void ascii_dump(std::ostream& s) const;
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  @satisfies PPL-SPEC-001228   @satisfies PPL-SPEC-001621
+    Loads the signed status fields produced by ascii_dump(std::ostream&).
+
+    Returns true only for a complete record with consistent flags.
+    Accepted fields update the stored flags immediately. Rejection or a
+    stream exception can leave partial or inconsistent flags; there
+    is no rollback. Restore consistent status before using it as
+    domain state.
+
+    @satisfies PPL-SPEC-001228
+    @satisfies PPL-SPEC-001621
   */
   bool ascii_load(std::istream& s);
 
@@ -107,10 +130,10 @@ private:
   //! This holds the current bitset.
   flags_t flags;
 
-  //! Check whether <EM>all</EM> bits in \p mask are set.
+  //! Returns true if all bits in \p mask are set, including a zero mask.
   bool test_all(flags_t mask) const;
 
-  //! Check whether <EM>at least one</EM> bit in \p mask is set.
+  //! Returns true if any bit in \p mask is set; false for a zero mask.
   bool test_any(flags_t mask) const;
 
   //! Set the bits in \p mask.

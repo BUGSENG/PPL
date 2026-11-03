@@ -48,19 +48,22 @@ Interval<Boundary, Info>::m_swap(Interval<Boundary, Info>& y) {
   swap(info(), y.info());
 }
 
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename Boundary, typename Info>
 inline bool
 f_is_empty(const Interval<Boundary, Info>& x) {
   return x.is_empty();
 }
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename Boundary, typename Info>
 inline bool
 f_is_singleton(const Interval<Boundary, Info>& x) {
   return x.is_singleton();
 }
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename Boundary, typename Info>
 inline int
 infinity_sign(const Interval<Boundary, Info>& x) {
@@ -69,19 +72,22 @@ infinity_sign(const Interval<Boundary, Info>& x) {
 
 namespace Interval_NS {
 
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename Boundary, typename Info>
 inline const Boundary&
 f_lower(const Interval<Boundary, Info>& x) {
   return x.lower();
 }
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename Boundary, typename Info>
 inline const Boundary&
 f_upper(const Interval<Boundary, Info>& x) {
   return x.upper();
 }
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename Boundary, typename Info>
 inline const Info&
 f_info(const Interval<Boundary, Info>& x) {
@@ -102,40 +108,46 @@ inline constexpr Scalar_As_Interval_Info SCALAR_INFO;
 typedef Interval_Info_Null_Open<Scalar_As_Interval_Policy>
 Scalar_As_Interval_Info_Open;
 
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value, const T&>
 f_lower(const T& x) {
   return x;
 }
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value, const T&>
 f_upper(const T& x) {
   return x;
 }
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value,
                         const Scalar_As_Interval_Info&>
 f_info(const T&) {
   return SCALAR_INFO;
 }
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value, Scalar_As_Interval_Info_Open>
 f_info(const T&, bool open) {
   return Scalar_As_Interval_Info_Open(open);
 }
 
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value, bool>
 f_is_empty(const T& x) {
   return is_not_a_number(x);
 }
 
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value, bool>
 f_is_singleton(const T& x) {
@@ -194,7 +206,6 @@ Interval<Boundary, Info>::wrap_assign_stable(
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
   if (le(LOWER, lower(), info(), UPPER, upper(), info())) {
     return intersect_assign(refinement);
@@ -222,14 +233,16 @@ Interval<Boundary, Info>::wrap_assign_stable(
   return join_assign(tmp);
 }
 
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
 is_singleton_integer(const T& x) {
   return f_is_singleton(x) && is_integer(f_lower(x));
 }
 
-/*! @satisfies PPL-SPEC-001642 */
+/*!
+  @satisfies PPL-SPEC-001642 */
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
 check_empty_arg(const T& x) {
@@ -630,7 +643,6 @@ Interval<To_Boundary, To_Info>::refine_existential(Relation_Symbol rel,
     }
   default:
     PPL_UNREACHABLE;
-    return I_EMPTY;
   }
 }
 
@@ -755,7 +767,6 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
     return difference_assign(x);
   default:
     PPL_UNREACHABLE;
-    return I_EMPTY;
   }
 }
 
@@ -886,7 +897,7 @@ Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
 |xl<0 xu>0|xl*yu,xu*yu|xu*yl,xl*yl|min(xl*yu,xu*yl),|
 |         |           |           |max(xl*yl,xu*yu) |
 +---------+-----------+-----------+-----------------+
-**/
+*/
 template <typename To_Boundary, typename To_Info>
 template <typename From1, typename From2>
 inline std::enable_if_t<
@@ -1065,7 +1076,7 @@ Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
   return combine(rl, ru);
 }
 
-/**
+/*
 +-----------+-----------+-----------+
 |     /     |  yu < 0   |  yl > 0   |
 +-----------+-----------+-----------+
@@ -1075,7 +1086,7 @@ Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
 +-----------+-----------+-----------+
 |   xl>=0   |xu/yu,xl/yl|xl/yu,xu/yl|
 +-----------+-----------+-----------+
-**/
+*/
 template <typename To_Boundary, typename To_Info>
 template <typename From1, typename From2>
 inline std::enable_if_t<
@@ -1303,8 +1314,15 @@ operator/(const Interval<B, Info>& x, const Interval<B, Info>& y) {
   return z;
 }
 
-/*! \relates Parma_Polyhedra_Library::Interval
-    @satisfies PPL-SPEC-000725 Presents empty, singleton or bracketed interval values through the supplied stream. */
+/*! \brief Writes empty, scalar-singleton or bracketed interval presentation.
+
+  Return the supplied stream; output failure follows its state and exception
+  mask. A singleton has no brackets, so this presentation is not in general
+  an input record for operator>>(). Metadata infinities need no payload read.
+
+  \relates Parma_Polyhedra_Library::Interval
+  @satisfies PPL-SPEC-000725
+*/
 template <typename Boundary, typename Info>
 inline std::ostream&
 operator<<(std::ostream& os, const Interval<Boundary, Info>& x) {

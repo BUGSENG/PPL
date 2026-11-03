@@ -40,149 +40,191 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-//! Returns the constraint \p e1 \< \p e2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e1 \< \p e2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator<(const Linear_Expression& e1, const Linear_Expression& e2);
 
-//! Returns the constraint \p v1 \< \p v2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p v1 \< \p v2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator<(Variable v1, Variable v2);
 
-//! Returns the constraint \p e \< \p n.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e \< \p n.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator<(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
-//! Returns the constraint \p n \< \p e.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p n \< \p e.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator<(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
-//! Returns the constraint \p e1 \> \p e2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e1 \> \p e2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator>(const Linear_Expression& e1, const Linear_Expression& e2);
 
-//! Returns the constraint \p v1 \> \p v2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p v1 \> \p v2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator>(Variable v1, Variable v2);
 
-//! Returns the constraint \p e \> \p n.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e \> \p n.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator>(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
-//! Returns the constraint \p n \> \p e.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p n \> \p e.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator>(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
-//! Returns the constraint \p e1 = \p e2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e1 = \p e2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator==(const Linear_Expression& e1, const Linear_Expression& e2);
 
-//! Returns the constraint \p v1 = \p v2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p v1 = \p v2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator==(Variable v1, Variable v2);
 
-//! Returns the constraint \p e = \p n.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e = \p n.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator==(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
-//! Returns the constraint \p n = \p e.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p n = \p e.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator==(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
-//! Returns the constraint \p e1 \<= \p e2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e1 \<= \p e2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator<=(const Linear_Expression& e1, const Linear_Expression& e2);
 
-//! Returns the constraint \p v1 \<= \p v2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p v1 \<= \p v2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator<=(Variable v1, Variable v2);
 
-//! Returns the constraint \p e \<= \p n.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e \<= \p n.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator<=(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
-//! Returns the constraint \p n \<= \p e.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p n \<= \p e.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator<=(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
-//! Returns the constraint \p e1 \>= \p e2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e1 \>= \p e2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator>=(const Linear_Expression& e1, const Linear_Expression& e2);
 
-//! Returns the constraint \p v1 \>= \p v2.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p v1 \>= \p v2.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator>=(Variable v1, Variable v2);
 
-//! Returns the constraint \p e \>= \p n.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p e \>= \p n.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator>=(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
-//! Returns the constraint \p n \>= \p e.
-/*! \relates Constraint
+/*! \brief
+  Returns the constraint \p n \>= \p e.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000102
 */
 Constraint
 operator>=(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! The basic comparison function.
-/*! \relates Constraint
+/*! \brief
+  The basic comparison function.
+
+  \relates Constraint
   \return
   The returned absolute value can be \f$0\f$, \f$1\f$ or \f$2\f$.
 
@@ -221,8 +263,10 @@ int compare(const Constraint& x, const Constraint& y);
 
 }
 
-//! A linear equality or inequality.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A linear equality or inequality.
+
+  \ingroup PPL_CXX_interface
   An object of the class Constraint is either:
   - an equality: \f$\sum_{i=0}^{n-1} a_i x_i + b = 0\f$;
   - a non-strict inequality: \f$\sum_{i=0}^{n-1} a_i x_i + b \geq 0\f$; or
@@ -334,20 +378,25 @@ public:
     STRICT_INEQUALITY
   };
 
-  //! The representation used for new Constraints.
-  /*!
+  /*! \brief
+    The representation used for new Constraints.
+
     \note The copy constructor and the copy constructor with specified size
-          use the representation of the original object, so that it is
-          indistinguishable from the original object.
+    use the representation of the original object, so that it is
+    indistinguishable from the original object.
   */
   static const Representation default_representation = SPARSE;
 
-  //! Constructs the \f$0<=0\f$ constraint.
-  /*! @satisfies PPL-SPEC-000103 */
+  /*! \brief
+    Constructs the \f$0<=0\f$ constraint.
+
+    @satisfies PPL-SPEC-000103
+  */
   explicit Constraint(Representation r = default_representation);
 
-  //! Ordinary copy constructor.
-  /*!
+  /*! \brief
+    Ordinary copy constructor.
+
     \note The new Constraint will have the same representation as \c c,
           not default_representation, so that they are indistinguishable.
 
@@ -355,8 +404,9 @@ public:
   */
   Constraint(const Constraint& c);
 
-  //! Copy constructor with given size.
-  /*!
+  /*! \brief
+    Copy constructor with given size.
+
     \note The new Constraint will have the same representation as \c c,
           not default_representation, so that they are indistinguishable.
 
@@ -364,17 +414,24 @@ public:
   */
   Constraint(const Constraint& c, dimension_type space_dim);
 
-  //! Copy constructor with given representation.
-  /*! @satisfies PPL-SPEC-000104 */
+  /*! \brief
+    Copy constructor with given representation.
+
+    @satisfies PPL-SPEC-000104
+  */
   Constraint(const Constraint& c, Representation r);
 
-  //! Copy constructor with given size and representation.
-  /*! @satisfies PPL-SPEC-000106 */
+  /*! \brief
+    Copy constructor with given size and representation.
+
+    @satisfies PPL-SPEC-000106
+  */
   Constraint(const Constraint& c, dimension_type space_dim,
              Representation r);
 
-  //! Copy-constructs from equality congruence \p cg.
-  /*!
+  /*! \brief
+    Copy-constructs from equality congruence \p cg.
+
     \exception std::invalid_argument
     Thrown if \p cg is a proper congruence.
 
@@ -383,33 +440,52 @@ public:
   explicit Constraint(const Congruence& cg,
                       Representation r = default_representation);
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000104 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000104
+  */
   ~Constraint();
 
-  //! Returns the current representation of *this.
-  /*! @satisfies PPL-SPEC-000105 */
+  /*! \brief
+    Returns the current representation of *this.
+
+    @satisfies PPL-SPEC-000105
+  */
   Representation representation() const;
 
-  //! Converts *this to the specified representation.
-  /*! @satisfies PPL-SPEC-000105 */
+  /*! \brief
+    Converts *this to the specified representation.
+
+    @satisfies PPL-SPEC-000105
+  */
   void set_representation(Representation r);
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000104 */
+  /*! \brief
+    Assignment operator.
+
+    @satisfies PPL-SPEC-000104
+  */
   Constraint& operator=(const Constraint& c) &;
 
-  //! Returns the maximum space dimension a Constraint can handle.
-  /*! @satisfies PPL-SPEC-000106 */
+  /*! \brief
+    Returns the maximum space dimension a Constraint can handle.
+
+    @satisfies PPL-SPEC-000106
+  */
   static dimension_type max_space_dimension();
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*! @satisfies PPL-SPEC-000106 */
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
+    @satisfies PPL-SPEC-000106
+  */
   dimension_type space_dimension() const;
 
-  //! Sets the dimension of the vector space enclosing \p *this to
-  //! \p space_dim .
-  /*!
+  /*! \brief
+    Sets the dimension of the vector space enclosing \p *this to \p
+    space_dim .
+
     Added variables have zero coefficients. When the dimension is decreased,
     the coefficients of the removed higher-index variables are discarded,
     and the retained coefficients may be normalized. This changes the
@@ -421,12 +497,16 @@ public:
   */
   void set_space_dimension(dimension_type space_dim);
 
-  //! Swaps the coefficients of the variables \p v1 and \p v2 .
-  /*! @satisfies PPL-SPEC-000106 */
+  /*! \brief
+    Swaps the coefficients of the variables \p v1 and \p v2 .
+
+    @satisfies PPL-SPEC-000106
+  */
   void swap_space_dimensions(Variable v1, Variable v2);
 
-  //! Removes all the specified dimensions from the constraint.
-  /*!
+  /*! \brief
+    Removes all the specified dimensions from the constraint.
+
     The space dimension of the variable with the highest space
     dimension in \p vars must be at most the space dimension
     of \p this.
@@ -438,8 +518,9 @@ public:
   */
   bool remove_space_dimensions(const Variables_Set& vars);
 
-  //! Permutes the space dimensions of the constraint.
-  /*!
+  /*! \brief
+    Permutes the space dimensions of the constraint.
+
     \param cycle
     A vector representing a cycle of the permutation according to which the
     space dimensions must be rearranged.
@@ -454,13 +535,21 @@ public:
   */
   void permute_space_dimensions(const std::vector<Variable>& cycle);
 
-  //! Shift by \p n positions the coefficients of variables, starting from
-  //! the coefficient of \p v. This increases the space dimension by \p n.
-  /*! @satisfies PPL-SPEC-000106 */
+  /*! \brief
+    Shift by \p n positions the coefficients of variables, starting from the
+    coefficient of \p v.
+
+    This increases the space dimension by \p n.
+
+    @satisfies PPL-SPEC-000106
+  */
   void shift_space_dimensions(Variable v, dimension_type n);
 
-  //! Returns the constraint type of \p *this.
-  /*! @satisfies PPL-SPEC-000107 */
+  /*! \brief
+    Returns the constraint type of \p *this.
+
+    @satisfies PPL-SPEC-000107
+  */
   Type type() const;
 
   /*! \brief
@@ -495,8 +584,9 @@ public:
   */
   bool is_strict_inequality() const;
 
-  //! Returns the coefficient of \p v in \p *this.
-  /*!
+  /*! \brief
+    Returns the coefficient of \p v in \p *this.
+
     \exception std::invalid_argument thrown if the index of \p v
     is greater than or equal to the space dimension of \p *this.
 
@@ -504,18 +594,35 @@ public:
   */
   Coefficient_traits::const_reference coefficient(Variable v) const;
 
-  //! Returns the inhomogeneous term of \p *this.
-  /*! @satisfies PPL-SPEC-000107 */
+  /*! \brief
+    Returns the inhomogeneous term of \p *this.
+
+    @satisfies PPL-SPEC-000107
+  */
   Coefficient_traits::const_reference inhomogeneous_term() const;
 
-  //! Initializes the class.
+  /*! \brief
+    Constructs the shared false, positivity and epsilon-bound constraints.
+
+    Publish all four pointers only after every allocation/construction
+    succeeds. Library setup owns balanced calling-thread initialization and
+    finalization; partial construction releases its resources.
+  */
   static void initialize();
 
-  //! Finalizes the class.
+  /*! \brief
+    Releases the four shared constraint constants and clears their pointers.
+
+    Require balanced successful initialization and no further borrowed uses
+    in their owning thread.
+  */
   static void finalize();
 
-  //! The unsatisfiable (zero-dimension space) constraint \f$0 = 1\f$.
-  /*! @satisfies PPL-SPEC-000103 */
+  /*! \brief
+    The unsatisfiable (zero-dimension space) constraint \f$0 = 1\f$.
+
+    @satisfies PPL-SPEC-000103
+  */
   static const Constraint& zero_dim_false();
 
   /*! \brief
@@ -534,8 +641,11 @@ public:
   */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000113 */
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000113
+  */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -581,8 +691,9 @@ public:
   */
   bool is_equivalent_to(const Constraint& y) const;
 
-  //! Returns <CODE>true</CODE> if \p *this is identical to \p y.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if \p *this is identical to \p y.
+
     This is faster than is_equivalent_to(), but it may return \c false even
     for equivalent constraints.
 
@@ -590,33 +701,48 @@ public:
   */
   bool is_equal_to(const Constraint& y) const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000113 */
+  /*! \brief
+    Checks the required epsilon slot and the equality strictness
+    restriction.
+
+    An NNC row needs storage for epsilon; an NNC equality must have zero
+    epsilon. A normalized copy is compared through semantic constraint
+    equality, so that comparison alone does not certify primitive original
+    storage. Require live inspectable expression storage.
+
+    @satisfies PPL-SPEC-000113
+  */
   bool OK() const;
 
+  /*! \fn void ascii_dump(std::ostream& s) const
+      \brief Exports the full coefficient row, relation and topology encoding.
+
+      Preserve the relation and include the hidden epsilon field needed by
+      compatible reloading. Output failure follows stream state/exceptions.
+  */
   PPL_OUTPUT_DECLARATIONS
 
-  /*! @fn void Constraint::ascii_dump(std::ostream& s) const
-      @satisfies PPL-SPEC-000111 Writes the reloadable representation.
-  */
-  /*! @fn void Constraint::ascii_dump() const
-      @satisfies PPL-SPEC-000111 Writes the reloadable form to standard error.
-  */
-  /*! @fn void Constraint::print() const
-      @satisfies PPL-SPEC-000112 Displays the public constraint relation.
-  */
-
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads stored expression, relation kind and topology from a compatible
+    record.
+
+    Return false for rejected fields or extraction failure, possibly
+    retaining partial replacement. The stored expression already contains
+    its full epsilon layout; topology is reinterpreted without adding
+    another slot. A false result requires complete valid replacement before
+    geometric use. A successful compatible export/load retains the
+    destination storage choice.
 
     @satisfies PPL-SPEC-000111
+    @satisfies PPL-SPEC-000112
   */
   bool ascii_load(std::istream& s);
 
-  //! Swaps \p *this with \p y.
-  /*! @satisfies PPL-SPEC-000104 */
+  /*! \brief
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-000104
+  */
   void m_swap(Constraint& y) noexcept;
 
   //! Returns the zero-dimension space constraint \f$\epsilon \geq 0\f$.
@@ -630,8 +756,11 @@ public:
 
   //! The type of the (adapted) internal expression.
   typedef Expression_Hide_Last<Linear_Expression> expr_type;
-  //! Partial read access to the (adapted) internal expression.
-  /*! @satisfies PPL-SPEC-000107 */
+  /*! \brief
+    Partial read access to the (adapted) internal expression.
+
+    @satisfies PPL-SPEC-000107
+  */
   expr_type expression() const;
 
 private:
@@ -733,17 +862,25 @@ private:
   //! \name Flags coercion methods
   //@{
 
-  //! Sets the topology to \p x, adding or removing the hidden epsilon coordinate.
+  /*! \brief
+    Converts the stored row layout, adding or discarding epsilon.
+
+    Preserve public dimension and ordinary affine coefficients. Dropping
+    epsilon makes a strict inequality nonstrict; adding zero epsilon does
+    not make a nonstrict relation strict. This is an internal
+    interpretation/layout change, not an existential projection.
+  */
   void set_topology(Topology x);
 
   //@} // Flags coercion methods
 
-  //! Sets the dimension of the vector space enclosing \p *this to
-  //! \p space_dim .
-  //! Sets the space dimension of the rows in the system to \p space_dim .
-  /*!
-    This method is for internal use, it does *not* assert OK() at the end,
-    so it can be used for invalid objects.
+  /*! \brief
+    Resizes ordinary coefficient coordinates while relocating epsilon.
+
+    Retain the constant and low-index coordinates; extend by zeros or
+    discard the high tail, renormalizing after truncation. Do not quantify
+    removed variables. Omit the final OK() assertion to admit internal
+    temporary states.
   */
   void set_space_dimension_no_ok(dimension_type space_dim);
 
@@ -769,15 +906,17 @@ private:
   //! Sets the epsilon coefficient to \p n. The constraint must be NNC.
   void set_epsilon_coefficient(Coefficient_traits::const_reference n);
 
-  //! Marks the epsilon dimension as a standard dimension.
-  /*!
+  /*! \brief
+    Marks the epsilon dimension as a standard dimension.
+
     The row topology is changed to <CODE>NOT_NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is increased by 1.
   */
   void mark_as_necessarily_closed();
 
-  //! Marks the last dimension as the epsilon dimension.
-  /*!
+  /*! \brief
+    Marks the last dimension as the epsilon dimension.
+
     The row topology is changed to <CODE>NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is decreased by 1.
   */
@@ -786,16 +925,18 @@ private:
   //! Sets the constraint type to <CODE>EQUALITY</CODE>.
   void set_is_equality();
 
-  //! Sets the constraint to be an inequality.
-  /*!
+  /*! \brief
+    Sets the constraint to be an inequality.
+
     Whether the constraint type will become <CODE>NONSTRICT_INEQUALITY</CODE>
     or <CODE>STRICT_INEQUALITY</CODE> depends on the topology and the value
     of the low-level coefficients of the constraint.
   */
   void set_is_inequality();
 
-  //! Linearly combines \p *this with \p y so that i-th coefficient is 0.
-  /*!
+  /*! \brief
+    Linearly combines \p *this with \p y so that i-th coefficient is 0.
+
     \param y
     The Constraint that will be combined with \p *this object;
 
@@ -906,29 +1047,37 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Constraint
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Constraint
   @satisfies PPL-SPEC-000112
 */
 std::ostream& operator<<(std::ostream& s, const Constraint& c);
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Constraint
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Constraint
   @satisfies PPL-SPEC-000112
 */
 std::ostream& operator<<(std::ostream& s, const Constraint::Type& t);
 
 } // namespace IO_Operators
 
-//! Returns <CODE>true</CODE> if and only if \p x is equivalent to \p y.
-/*! \relates Constraint
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x is equivalent to \p y.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000109
 */
 bool
 operator==(const Constraint& x, const Constraint& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x is not equivalent to \p y.
-/*! \relates Constraint
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x is not equivalent to \p y.
+
+  \relates Constraint
   @satisfies PPL-SPEC-000109
 */
 bool

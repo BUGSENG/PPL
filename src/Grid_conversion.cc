@@ -33,7 +33,7 @@ namespace Parma_Polyhedra_Library {
 // Where X is greater than zero and x is an integer.
 bool
 Grid::lower_triangular(const Congruence_System& sys,
-                       const Dimension_Kinds& dim_kinds) {
+                       const Dimension_Kinds& dimension_kinds) {
   const dimension_type num_columns = sys.space_dimension() + 1;
 
   // Check for easy square failure case.
@@ -45,7 +45,7 @@ Grid::lower_triangular(const Congruence_System& sys,
 
   dimension_type row = 0;
   for (dimension_type dim = num_columns; dim-- > 0; ) {
-    if (dim_kinds[dim] == CON_VIRTUAL) {
+    if (dimension_kinds[dim] == CON_VIRTUAL) {
       continue;
     }
     const Congruence& cg = sys[row];
@@ -71,7 +71,7 @@ Grid::lower_triangular(const Congruence_System& sys,
 // Where X is greater than zero and x is an integer.
 bool
 Grid::upper_triangular(const Grid_Generator_System& sys,
-                       const Dimension_Kinds& dim_kinds) {
+                       const Dimension_Kinds& dimension_kinds) {
   dimension_type num_columns = sys.space_dimension() + 1;
   dimension_type row = sys.num_rows();
 
@@ -83,7 +83,7 @@ Grid::upper_triangular(const Grid_Generator_System& sys,
   // Check triangularity.
   while (num_columns > 0) {
     --num_columns;
-    if (dim_kinds[num_columns] == GEN_VIRTUAL) {
+    if (dimension_kinds[num_columns] == GEN_VIRTUAL) {
       continue;
     }
     const Grid_Generator& gen = sys[--row];
@@ -156,11 +156,11 @@ Grid::multiply_grid(const Coefficient& multiplier, Congruence& cg,
  */
 void
 Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
-                 Dimension_Kinds& dim_kinds) {
+                 Dimension_Kinds& dimension_kinds) {
   // Quite similar to the congruence to generator version below.
   // Changes here may be needed there too.
 
-  PPL_ASSERT(upper_triangular(source, dim_kinds));
+  PPL_ASSERT(upper_triangular(source, dimension_kinds));
 
   // Initialize matrix row number counters and compute the LCM of the
   // diagonal entries of the parameters in `source'.
@@ -174,13 +174,13 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   const dimension_type dims = source.space_dimension() + 1;
   dimension_type source_index = source.num_rows();
   for (dimension_type dim = dims; dim-- > 0; ) {
-    if (dim_kinds[dim] == GEN_VIRTUAL) {
+    if (dimension_kinds[dim] == GEN_VIRTUAL) {
       // Virtual generators map to equalities.
       ++dest_num_rows;
     }
     else {
       --source_index;
-      if (dim_kinds[dim] == PARAMETER) {
+      if (dimension_kinds[dim] == PARAMETER) {
         // Dimension `dim' has a parameter row at `source_index' in
         // `source', so include in `diagonal_lcm' the `dim'th element
         // of that row.
@@ -204,20 +204,20 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   // diagonal elements.
   source_index = source.num_rows();
   for (dimension_type dim = dims; dim-- > 0; ) {
-    if (dim_kinds[dim] == LINE) {
+    if (dimension_kinds[dim] == LINE) {
       --source_index;
     }
     else {
       Linear_Expression le;
       le.set_space_dimension(dest.space_dimension());
 
-      if (dim_kinds[dim] == GEN_VIRTUAL) {
+      if (dimension_kinds[dim] == GEN_VIRTUAL) {
         le.set(dim, Coefficient_one());
         Congruence cg(le, Coefficient_zero(), Recycle_Input());
         dest.insert_verbatim(cg, Recycle_Input());
       }
       else {
-        PPL_ASSERT(dim_kinds[dim] == PARAMETER);
+        PPL_ASSERT(dimension_kinds[dim] == PARAMETER);
         --source_index;
         PPL_DIRTY_TEMP_COEFFICIENT(tmp);
         exact_div_assign(tmp, diagonal_lcm,
@@ -230,7 +230,7 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   }
 
   PPL_ASSERT(source_index == 0);
-  PPL_ASSERT(lower_triangular(dest, dim_kinds));
+  PPL_ASSERT(lower_triangular(dest, dimension_kinds));
 
   // Convert.
   //
@@ -244,7 +244,7 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   PPL_DIRTY_TEMP_COEFFICIENT(multiplier);
 
   for (dimension_type dim = dims; dim-- > 0; ) {
-    if (dim_kinds[dim] != GEN_VIRTUAL) {
+    if (dimension_kinds[dim] != GEN_VIRTUAL) {
       --source_index;
       const Coefficient& source_dim = source[source_index].expr.get(dim);
 
@@ -271,11 +271,11 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
     // rows in `dest' that follow `dim_index' have zeroes at index
     // `dim'.
     dimension_type tmp_source_index = source_index;
-    if (dim_kinds[dim] != LINE) {
+    if (dimension_kinds[dim] != LINE) {
       ++dest_index;
     }
     for (dimension_type dim_prec = dim; dim_prec-- > 0; ) {
-      if (dim_kinds[dim_prec] != GEN_VIRTUAL) {
+      if (dimension_kinds[dim_prec] != GEN_VIRTUAL) {
         --tmp_source_index;
         const Coefficient& source_dim = source[tmp_source_index].expr.get(dim);
 
@@ -308,7 +308,7 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
     }
   }
 
-  PPL_ASSERT(lower_triangular(dest, dim_kinds));
+  PPL_ASSERT(lower_triangular(dest, dimension_kinds));
 
   // Since we are reducing the system to "strong minimal form",
   // reduce the coefficients in the congruence system
@@ -316,10 +316,10 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   {
     dimension_type dim = dims;
     for (dimension_type i = 0; dim-- > 0; ) {
-      if (dim_kinds[dim] != CON_VIRTUAL) {
+      if (dimension_kinds[dim] != CON_VIRTUAL) {
         // Factor the "diagonal" congruence out of the preceding rows.
         reduce_reduced<Congruence_System>
-          (dest.rows, dim, i++, dimension_type{0}, dim, dim_kinds, false);
+          (dest.rows, dim, i++, dimension_type{0}, dim, dimension_kinds, false);
       }
     }
   }
@@ -340,11 +340,11 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
  */
 void
 Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
-                 Dimension_Kinds& dim_kinds) {
+                 Dimension_Kinds& dimension_kinds) {
   // Quite similar to the generator to congruence version above.
   // Changes here may be needed there too.
 
-  PPL_ASSERT(lower_triangular(source, dim_kinds));
+  PPL_ASSERT(lower_triangular(source, dimension_kinds));
 
   // Initialize matrix row number counters and compute the LCM of the
   // diagonal entries of the proper congruences in `source'.
@@ -354,12 +354,12 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   diagonal_lcm = 1;
   const dimension_type dims = source.space_dimension() + 1;
   for (dimension_type dim = dims; dim-- > 0; ) {
-    if (dim_kinds[dim] == CON_VIRTUAL) {
+    if (dimension_kinds[dim] == CON_VIRTUAL) {
       // Virtual congruences map to lines.
       ++dest_num_rows;
     }
     else {
-      if (dim_kinds[dim] == PROPER_CONGRUENCE) {
+      if (dimension_kinds[dim] == PROPER_CONGRUENCE) {
         // Dimension `dim' has a proper congruence row at
         // `source_num_rows' in `source', so include in `diagonal_lcm'
         // the `dim'th element of that row.
@@ -388,7 +388,7 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   dimension_type source_index = source_num_rows;
   // The generator system has a bottom-up ordering.
   for (dimension_type dim = 0; dim < dims; ++dim) {
-    if (dim_kinds[dim] == EQUALITY) {
+    if (dimension_kinds[dim] == EQUALITY) {
       --source_index;
     }
     else {
@@ -396,13 +396,13 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
       g.set_topology(dest.topology());
       g.expr.set_space_dimension(dims);
 
-      if (dim_kinds[dim] == CON_VIRTUAL) {
+      if (dimension_kinds[dim] == CON_VIRTUAL) {
         g.set_is_line();
         g.expr.set(dimension_type{0}, Coefficient_zero());
         g.expr.set(dim, Coefficient_one());
       }
       else {
-        PPL_ASSERT(dim_kinds[dim] == PROPER_CONGRUENCE);
+        PPL_ASSERT(dimension_kinds[dim] == PROPER_CONGRUENCE);
         g.set_is_parameter_or_point();
         --source_index;
         PPL_DIRTY_TEMP_COEFFICIENT(tmp);
@@ -419,7 +419,7 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
 
   PPL_ASSERT(dest.num_rows() == dest_num_rows);
   PPL_ASSERT(dest.first_pending_row() == dest_num_rows);
-  PPL_ASSERT(upper_triangular(dest, dim_kinds));
+  PPL_ASSERT(upper_triangular(dest, dimension_kinds));
 
   // Convert.
   //
@@ -433,7 +433,7 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   PPL_DIRTY_TEMP_COEFFICIENT(reduced_source_dim);
 
   for (dimension_type dim = 0; dim < dims; ++dim) {
-    if (dim_kinds[dim] != CON_VIRTUAL) {
+    if (dimension_kinds[dim] != CON_VIRTUAL) {
       --source_index;
       Coefficient_traits::const_reference source_dim
         = source[source_index].expr.get(dim);
@@ -464,11 +464,11 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
     // rows in `dest' that follow row `dest_index' are zero at index
     // `dim'.
     dimension_type tmp_source_index = source_index;
-    if (dim_kinds[dim] != EQUALITY) {
+    if (dimension_kinds[dim] != EQUALITY) {
       ++dest_index;
     }
     for (dimension_type dim_fol = dim + 1; dim_fol < dims; ++dim_fol) {
-      if (dim_kinds[dim_fol] != CON_VIRTUAL) {
+      if (dimension_kinds[dim_fol] != CON_VIRTUAL) {
         --tmp_source_index;
         Coefficient_traits::const_reference source_dim
           = source[tmp_source_index].expr.get(dim);
@@ -496,7 +496,7 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
     }
   }
 
-  PPL_ASSERT(upper_triangular(dest, dim_kinds));
+  PPL_ASSERT(upper_triangular(dest, dimension_kinds));
 
   // Since we are reducing the system to "strong minimal form",
   // reduce the coordinates in the grid_generator system
@@ -504,10 +504,10 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   {
     dimension_type dim = 0;
     for (dimension_type i = 0; dim < dims; ++dim) {
-      if (dim_kinds[dim] != GEN_VIRTUAL) {
+      if (dimension_kinds[dim] != GEN_VIRTUAL) {
         // Factor the "diagonal" generator out of the preceding rows.
         reduce_reduced<Grid_Generator_System>
-          (dest.sys.rows, dim, i++, dim, dims - 1, dim_kinds);
+          (dest.sys.rows, dim, i++, dim, dims - 1, dimension_kinds);
       }
     }
   }
@@ -520,7 +520,7 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   {
     dimension_type i = dest.sys.rows.size() - 1;
     for (dimension_type dim = dims; dim-- > 1; ) {
-      switch (dim_kinds[dim]) {
+      switch (dimension_kinds[dim]) {
       default:
         // All valid dimension kinds are handled by the case labels.
         break;

@@ -34,7 +34,8 @@ namespace Implementation {
 
 namespace Shape_Congruence_Queries {
 
-/*! @satisfies PPL-SPEC-001068
+/*!
+  @satisfies PPL-SPEC-001068
     @satisfies PPL-SPEC-001158 */
 inline Poly_Con_Relation
 empty_relation() {
@@ -42,7 +43,8 @@ empty_relation() {
          Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates();
 }
 
-/*! @satisfies PPL-SPEC-001068
+/*!
+  @satisfies PPL-SPEC-001068
     @satisfies PPL-SPEC-001158 */
 inline Poly_Con_Relation
 constant_relation(const Coefficient& value, const Coefficient& modulus) {
@@ -51,8 +53,20 @@ constant_relation(const Coefficient& value, const Coefficient& modulus) {
                               : Poly_Con_Relation::is_disjoint();
 }
 
-/*! @satisfies PPL-SPEC-001068
-    @satisfies PPL-SPEC-001158 */
+/*! \brief
+  Classifies a nonempty closed rational interval against a positive modulus
+  lattice.
+
+  Require positive endpoint denominators, ordered endpoints and a strictly
+  positive modulus. Find the first multiple of the modulus not below the
+  lower endpoint. Return disjoint if it exceeds the upper endpoint, included
+  and saturating only for a singleton lattice value, and strictly
+  intersecting otherwise. All quotient, remainder and cross-product steps
+  must be representable.
+
+  @satisfies PPL-SPEC-001158
+  @satisfies PPL-SPEC-001068
+*/
 inline Poly_Con_Relation
 bounded_relation(const Coefficient& min_numer, const Coefficient& min_denom,
                  const Coefficient& max_numer, const Coefficient& max_denom,
@@ -79,7 +93,7 @@ bounded_relation(const Coefficient& min_numer, const Coefficient& min_denom,
 
     N has exact, unbounded base arithmetic. The stored lower bound bounds
     the negated variable expression. Halving is requested only for an
-    octagonal unary expression and retains its directed native division.
+    octagonal unary expression and must be exact in this fast path.
     The magnitude is positive and both stored bounds are finite.
 */
 template <bool Halve, typename N>
@@ -169,11 +183,20 @@ has_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001068
-    @satisfies PPL-SPEC-001158 */
-// The caller supplies a nonempty closed cache, strongly closed for octagons.
-// Both native endpoints are exact when a feasible potential attains each.
-// Rounded construction is only a candidate: its inequalities are certified.
+/*! \brief
+  Certifies attainment of both finite cached bounds by feasible potentials.
+
+  Require a nonempty closed difference cache, strongly closed for octagons.
+  Build one candidate potential for each bound direction and certify its
+  finite edge inequalities unless exact unbounded integer octagonal
+  arithmetic already establishes them. Binary octagonal candidates must also
+  attain the corresponding signed real endpoint exactly. False is
+  inconclusive; rounded candidate construction alone proves neither
+  infeasibility nor unattainability.
+
+  @satisfies PPL-SPEC-001068
+  @satisfies PPL-SPEC-001158
+*/
 template <bool octagonal, typename N, typename Get_Bound>
 bool
 cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
@@ -257,8 +280,20 @@ cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001068
-    @satisfies PPL-SPEC-001158 */
+/*! \brief
+  Classifies a congruence from exact affine extrema over the shape
+  constraints.
+
+  Construct a real linear optimization problem without integer-coordinate
+  restrictions. Infeasibility yields the simultaneous empty-set flags. A
+  one-sided unbounded affine image strictly intersects a positive modulus
+  lattice; otherwise minimize and maximize, reusing the feasible basis, and
+  classify the closed rational endpoint interval. Require a positive modulus
+  and the shape/solver coefficient prerequisites.
+
+  @satisfies PPL-SPEC-001158
+  @satisfies PPL-SPEC-001068
+*/
 template <typename Shape>
 Poly_Con_Relation
 mip_relation(const Shape& shape, const Linear_Expression& expr,

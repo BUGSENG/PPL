@@ -744,18 +744,14 @@ PPL::CO_Tree::structure_OK() const {
 
   if (size_ == 0) {
 
-    // This const_cast could be removed by adding a const_tree_iterator,
-    // but it would add much code duplication without a real need.
-    tree_iterator itr(*const_cast<CO_Tree*>(this));
+    const_tree_iterator itr(*this);
     if (itr.index() != unused_index) {
       return false;
     }
 
   }
   else {
-    // This const_cast could be removed by adding a const_tree_iterator,
-    // but it would add much code duplication without a real need.
-    const tree_iterator itr(*const_cast<CO_Tree*>(this));
+    const const_tree_iterator itr(*this);
     const dimension_type real_size = count_used_in_subtree(itr);
     if (real_size != size_) {
       // There are \p real_size elements in the tree that are reachable by the
@@ -840,7 +836,7 @@ PPL::CO_Tree::integer_log2(dimension_type n) {
 }
 
 void
-PPL::CO_Tree::dump_subtree(tree_iterator itr) {
+PPL::CO_Tree::dump_subtree(const_tree_iterator itr) {
   if (!itr.is_leaf()) {
     itr.get_left_child();
     dump_subtree(itr);
@@ -958,7 +954,7 @@ PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
     else {
       itr.get_right_child();
     }
-    subtree_size += count_used_in_subtree(itr);
+    subtree_size += count_used_in_subtree(const_tree_iterator{itr});
     itr.get_parent();
     PPL_ASSERT(itr.index() != unused_index);
     ++subtree_size;
@@ -1145,7 +1141,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
       PPL_ASSERT(stack_first_empty + 2
                  < stack + sizeof(stack)/sizeof(stack[0]));
 
-      const dimension_type offset = (top_i & -top_i) / 2;
+      const dimension_type offset = (top_i & (dimension_type{0} - top_i)) / 2;
       const dimension_type half = (top_n + 1) / 2;
 
       PPL_ASSERT(half > 0);
@@ -1337,7 +1333,7 @@ PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
 }
 
 PPL::dimension_type
-PPL::CO_Tree::count_used_in_subtree(const tree_iterator itr) {
+PPL::CO_Tree::count_used_in_subtree(const const_tree_iterator itr) {
   dimension_type n = 0;
 
   const dimension_type k = itr.get_offset();
@@ -1442,14 +1438,15 @@ PPL::CO_Tree::iterator::OK() const {
 }
 
 /*! @satisfies PPL-SPEC-001629 */
+template <bool Const>
 bool
-PPL::CO_Tree::tree_iterator::OK() const {
+PPL::CO_Tree::basic_tree_iterator<Const>::OK() const {
   if ((i == 0) || (i > tree.reserved_size)) {
     return false;
   }
 
-  // This assumes two's complement encoding.
-  const dimension_type correct_offset = i & -i;
+  // Unsigned subtraction isolates the least significant set bit.
+  const dimension_type correct_offset = i & (dimension_type{0} - i);
 
   if (offset != correct_offset) {
     return false;
@@ -1459,8 +1456,9 @@ PPL::CO_Tree::tree_iterator::OK() const {
 }
 
 /*! @satisfies PPL-SPEC-001629 */
+template <bool Const>
 void
-PPL::CO_Tree::tree_iterator::go_down_searching_key(const dimension_type key) {
+PPL::CO_Tree::basic_tree_iterator<Const>::go_down_searching_key(const dimension_type key) {
   // *this points to a node, so the tree is not empty.
   PPL_ASSERT(!tree.empty());
   PPL_ASSERT(key != unused_index);
@@ -1485,3 +1483,9 @@ PPL::CO_Tree::tree_iterator::go_down_searching_key(const dimension_type key) {
     }
   }
 }
+
+
+template bool PPL::CO_Tree::basic_tree_iterator<false>::OK() const;
+template bool PPL::CO_Tree::basic_tree_iterator<true>::OK() const;
+template void PPL::CO_Tree::basic_tree_iterator<false>::go_down_searching_key(PPL::dimension_type key);
+template void PPL::CO_Tree::basic_tree_iterator<true>::go_down_searching_key(PPL::dimension_type key);

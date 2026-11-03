@@ -29,7 +29,8 @@ namespace Implementation {
 
 namespace Termination {
 
-/*! @satisfies PPL-SPEC-001506 */
+/*!
+  @satisfies PPL-SPEC-001506 */
 void
 assign_all_inequalities_approximation(const Constraint_System& cs_in,
                                       Constraint_System& cs_out) {
@@ -60,7 +61,8 @@ assign_all_inequalities_approximation(const Constraint_System& cs_in,
   }
 }
 
-/*! @satisfies PPL-SPEC-001506 */
+/*!
+  @satisfies PPL-SPEC-001506 */
 template <>
 void
 assign_all_inequalities_approximation(const C_Polyhedron& ph,
@@ -87,7 +89,8 @@ assign_all_inequalities_approximation(const C_Polyhedron& ph,
   }
 }
 
-/*! @satisfies PPL-SPEC-001509
+/*!
+  @satisfies PPL-SPEC-001509
     @satisfies PPL-SPEC-001513 */
 bool
 strict_constraints_are_satisfiable(const Constraint_System& cs) {
@@ -95,7 +98,8 @@ strict_constraints_are_satisfiable(const Constraint_System& cs) {
   return !NNC_Polyhedron(cs).is_empty();
 }
 
-/*! @satisfies PPL-SPEC-001509
+/*!
+  @satisfies PPL-SPEC-001509
     @satisfies PPL-SPEC-001510 */
 /*! \brief
   Fill the constraint system(s) for the application of the
@@ -241,7 +245,8 @@ fill_constraint_systems_MS(const Constraint_System& cs,
 #endif
 }
 
-/*! @satisfies PPL-SPEC-001513 */
+/*!
+  @satisfies PPL-SPEC-001513 */
 /*! \brief
   Fill the constraint system(s) for the application of the
   Podelski and Rybalchenko improved termination tests.
@@ -446,7 +451,15 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
   }
 }
 
-/*! @satisfies PPL-SPEC-001513 */
+/*! \brief
+  Builds the original PR nonnegative-multiplier certificate.
+
+  Requires a 2n-dimensional input with after coordinates first and no
+  equalities or strict inequalities. Fresh outputs receive two nonnegative
+  multiplier blocks, the three families of zero equations, and the bound
+  expression. A negative bound is the remaining strict-decrease obligation.
+  @satisfies PPL-SPEC-001513
+*/
 static void
 fill_constraint_system_PR_original(const Constraint_System& cs,
                                    Constraint_System& cs_out,
@@ -512,7 +525,8 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
   }
 }
 
-/*! @satisfies PPL-SPEC-001507 */
+/*!
+  @satisfies PPL-SPEC-001507 */
 bool
 termination_test_MS(const Constraint_System& cs) {
   Constraint_System cs_mip;
@@ -522,7 +536,8 @@ termination_test_MS(const Constraint_System& cs) {
   return mip.is_satisfiable();
 }
 
-/*! @satisfies PPL-SPEC-001508 */
+/*!
+  @satisfies PPL-SPEC-001508 */
 bool
 one_affine_ranking_function_MS(const Constraint_System& cs, Generator& mu) {
   Constraint_System cs_mip;
@@ -540,8 +555,16 @@ one_affine_ranking_function_MS(const Constraint_System& cs, Generator& mu) {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001509
-    @satisfies PPL-SPEC-001510 */
+/*! \brief
+  Tests the zero coefficient tuple against non-strict linear constraints.
+
+  Only the inhomogeneous terms matter at the origin: equalities require zero
+  and inequalities require a nonnegative term. The caller must exclude
+  strict inequalities.
+
+  @satisfies PPL-SPEC-001510
+  @satisfies PPL-SPEC-001509
+*/
 static bool
 origin_satisfies_constraints_MS(const Constraint_System& cs) {
   PPL_ASSERT(!cs.has_strict_inequalities());
@@ -554,14 +577,16 @@ origin_satisfies_constraints_MS(const Constraint_System& cs) {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001509 */
+/*!
+  @satisfies PPL-SPEC-001509 */
 void
 all_affine_ranking_functions_MS(const Constraint_System& cs,
                                 C_Polyhedron& mu_space) {
   all_affine_ranking_functions_MS(cs, mu_space, false);
 }
 
-/*! @satisfies PPL-SPEC-001509 */
+/*!
+  @satisfies PPL-SPEC-001509 */
 void
 all_affine_ranking_functions_MS(const Constraint_System& cs,
                                 C_Polyhedron& mu_space,
@@ -614,8 +639,17 @@ all_affine_ranking_functions_MS(const Constraint_System& cs,
   mu_space.m_swap(ph1);
 }
 
-/*! @satisfies PPL-SPEC-001509
-    @satisfies PPL-SPEC-001510 */
+/*! \brief
+  Tests whether a projected closed MS coefficient space contains zero.
+
+  First uses the already available generators to rule out zero when every
+  point has a common strict sign in the first coordinate and all directions
+  preserve that sign. Otherwise checks the constraints at zero; a failed
+  sign certificate alone is inconclusive.
+
+  @satisfies PPL-SPEC-001510
+  @satisfies PPL-SPEC-001509
+*/
 static bool
 contains_origin_MS(const C_Polyhedron& ph) {
   if (ph.space_dimension() != 0) {
@@ -653,7 +687,8 @@ contains_origin_MS(const C_Polyhedron& ph) {
   return origin_satisfies_constraints_MS(ph.constraints());
 }
 
-/*! @satisfies PPL-SPEC-001510 */
+/*!
+  @satisfies PPL-SPEC-001510 */
 void
 all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                       C_Polyhedron& decreasing_mu_space,
@@ -662,7 +697,8 @@ all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                         bounded_mu_space, false);
 }
 
-/*! @satisfies PPL-SPEC-001510 */
+/*!
+  @satisfies PPL-SPEC-001510 */
 void
 all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                       C_Polyhedron& decreasing_mu_space,
@@ -710,7 +746,8 @@ all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
   bounded_mu_space.m_swap(ph2);
 }
 
-/*! @satisfies PPL-SPEC-001511 */
+/*!
+  @satisfies PPL-SPEC-001511 */
 bool
 termination_test_PR_original(const Constraint_System& cs) {
   PPL_ASSERT(cs.space_dimension() % 2 == 0);
@@ -726,7 +763,8 @@ termination_test_PR_original(const Constraint_System& cs) {
   return mip.is_satisfiable();
 }
 
-/*! @satisfies PPL-SPEC-001511 */
+/*!
+  @satisfies PPL-SPEC-001511 */
 bool
 termination_test_PR(const Constraint_System& cs_before,
                     const Constraint_System& cs_after) {
@@ -758,7 +796,8 @@ termination_test_PR(const Constraint_System& cs_before,
   return mip.is_satisfiable();
 }
 
-/*! @satisfies PPL-SPEC-001512 */
+/*!
+  @satisfies PPL-SPEC-001512 */
 bool
 one_affine_ranking_function_PR(const Constraint_System& cs_before,
                                const Constraint_System& cs_after,
@@ -767,14 +806,16 @@ one_affine_ranking_function_PR(const Constraint_System& cs_before,
     ::one_affine_ranking_function_PR(cs_before, cs_after, mu);
 }
 
-/*! @satisfies PPL-SPEC-001512 */
+/*!
+  @satisfies PPL-SPEC-001512 */
 bool
 one_affine_ranking_function_PR_original(const Constraint_System& cs,
                                         Generator& mu) {
   return Termination_Helpers::one_affine_ranking_function_PR_original(cs, mu);
 }
 
-/*! @satisfies PPL-SPEC-001513 */
+/*!
+  @satisfies PPL-SPEC-001513 */
 void
 all_affine_ranking_functions_PR(const Constraint_System& cs_before,
                                 const Constraint_System& cs_after,
@@ -783,7 +824,8 @@ all_affine_ranking_functions_PR(const Constraint_System& cs_before,
                                                        mu_space);
 }
 
-/*! @satisfies PPL-SPEC-001513 */
+/*!
+  @satisfies PPL-SPEC-001513 */
 void
 all_affine_ranking_functions_PR_original(const Constraint_System& cs,
                                          NNC_Polyhedron& mu_space) {
@@ -794,7 +836,8 @@ all_affine_ranking_functions_PR_original(const Constraint_System& cs,
 
 } // namespace Implementation
 
-/*! @satisfies PPL-SPEC-001512 */
+/*!
+  @satisfies PPL-SPEC-001512 */
 bool
 Termination_Helpers
 ::one_affine_ranking_function_PR(const Constraint_System& cs_before,
@@ -856,7 +899,8 @@ Termination_Helpers
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001512 */
+/*!
+  @satisfies PPL-SPEC-001512 */
 bool
 Termination_Helpers
 ::one_affine_ranking_function_PR_original(const Constraint_System& cs,
@@ -909,7 +953,8 @@ Termination_Helpers
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001513 */
+/*!
+  @satisfies PPL-SPEC-001513 */
 void
 Termination_Helpers
 ::all_affine_ranking_functions_PR(const Constraint_System& cs_before,
@@ -1004,7 +1049,8 @@ Termination_Helpers
   }
 }
 
-/*! @satisfies PPL-SPEC-001513 */
+/*!
+  @satisfies PPL-SPEC-001513 */
 void
 Termination_Helpers
 ::all_affine_ranking_functions_PR_original(const Constraint_System& cs,
@@ -1094,10 +1140,9 @@ Termination_Helpers
 
 } // namespace Parma_Polyhedra_Library
 
-/*! Preserves conjunction emptiness when aligning paired ranking inputs.
-    @satisfies PPL-SPEC-001513
-*/
 namespace Parma_Polyhedra_Library {
+/*!
+  @satisfies PPL-SPEC-001513 */
 bool
 Termination_Helpers::pair_constraints_are_satisfiable
   (const Constraint_System& before, const Constraint_System& after) {

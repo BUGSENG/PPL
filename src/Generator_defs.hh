@@ -49,8 +49,10 @@ namespace Parma_Polyhedra_Library {
 // Put them in the namespace here to declare them friend later.
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Compares generator rows with a common topology.
-/*! \relates Generator
+/*! \brief
+  Compares generator rows with a common topology.
+
+  \relates Generator
   Compares homogeneous coefficients before divisor and, for NNC rows,
   epsilon. Missing trailing coefficients count as zero. Lines precede
   other kinds. The result has sign according to stored row order and
@@ -63,16 +65,20 @@ int compare(const Generator& x, const Generator& y);
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Generator
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Generator
   @satisfies PPL-SPEC-000193
 */
 std::ostream& operator<<(std::ostream& s, const Generator& g);
 
 } // namespace IO_Operators
 
-//! Swaps \p x with \p y.
-/*! \relates Generator
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates Generator
   @satisfies PPL-SPEC-000185
 */
 void swap(Generator& x, Generator& y) noexcept;
@@ -80,8 +86,10 @@ void swap(Generator& x, Generator& y) noexcept;
 } // namespace Parma_Polyhedra_Library
 
 
-//! A line, ray, point or closure point.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A line, ray, point or closure point.
+
+  \ingroup PPL_CXX_interface
   An object of the class Generator is one of the following:
 
   - a line \f$\vect{l} = (a_0, \ldots, a_{n-1})^\transpose\f$;
@@ -263,16 +271,18 @@ void swap(Generator& x, Generator& y) noexcept;
 class Parma_Polyhedra_Library::Generator {
 public:
 
-  //! The representation used for new Generators.
-  /*!
+  /*! \brief
+    The representation used for new Generators.
+
     \note The copy constructor and the copy constructor with specified size
-          use the representation of the original object, so that it is
-          indistinguishable from the original object.
+    use the representation of the original object, so that it is
+    indistinguishable from the original object.
   */
   static const Representation default_representation = SPARSE;
 
-  //! Returns the line of direction \p e.
-  /*!
+  /*! \brief
+    Returns the line of direction \p e.
+
     \exception std::invalid_argument
     Thrown if the homogeneous part of \p e represents the origin of
     the vector space.
@@ -282,8 +292,9 @@ public:
   static Generator line(const Linear_Expression& e,
                         Representation r = default_representation);
 
-  //! Returns the ray of direction \p e.
-  /*!
+  /*! \brief
+    Returns the ray of direction \p e.
+
     \exception std::invalid_argument
     Thrown if the homogeneous part of \p e represents the origin of
     the vector space.
@@ -293,8 +304,9 @@ public:
   static Generator ray(const Linear_Expression& e,
                        Representation r = default_representation);
 
-  //! Returns the point at \p e / \p d.
-  /*!
+  /*! \brief
+    Returns the point at \p e / \p d.
+
     Both \p e and \p d are optional arguments, with default values
     Linear_Expression::zero() and Coefficient_one(), respectively.
 
@@ -309,21 +321,31 @@ public:
                          = Coefficient_one(),
                          Representation r = default_representation);
 
-  //! Returns the origin.
-  /*! @satisfies PPL-SPEC-000183 */
+  /*! \brief
+    Returns the origin.
+
+    @satisfies PPL-SPEC-000183
+  */
   static Generator point(Representation r);
 
-  //! Returns the point at \p e.
-  /*! @satisfies PPL-SPEC-000183 */
+  /*! \brief
+    Returns the point at \p e.
+
+    @satisfies PPL-SPEC-000183
+  */
   static Generator point(const Linear_Expression& e,
                          Representation r);
 
-  //! Constructs the point at the origin.
-  /*! @satisfies PPL-SPEC-000184 */
+  /*! \brief
+    Constructs the point at the origin.
+
+    @satisfies PPL-SPEC-000184
+  */
   explicit Generator(Representation r = default_representation);
 
-  //! Returns the closure point at \p e / \p d.
-  /*!
+  /*! \brief
+    Returns the closure point at \p e / \p d.
+
     Both \p e and \p d are optional arguments, with default values
     Linear_Expression::zero() and Coefficient_one(), respectively.
 
@@ -337,69 +359,118 @@ public:
                 Coefficient_traits::const_reference d = Coefficient_one(),
                 Representation r = default_representation);
 
-  //! Returns the closure point at the origin.
-  /*! @satisfies PPL-SPEC-000183 */
+  /*! \brief
+    Returns the closure point at the origin.
+
+    @satisfies PPL-SPEC-000183
+  */
   static Generator
   closure_point(Representation r);
 
-  //! Returns the closure point at \p e.
-  /*! @satisfies PPL-SPEC-000183 */
+  /*! \brief
+    Returns the closure point at \p e.
+
+    @satisfies PPL-SPEC-000183
+  */
   static Generator
   closure_point(const Linear_Expression& e, Representation r);
 
-  //! Ordinary copy constructor.
-  //! The representation of the new Generator will be the same as g.
-  /*! @satisfies PPL-SPEC-000185 */
+  /*! \brief
+    Ordinary copy constructor.
+
+    The representation of the new Generator will be the same as g.
+
+    @satisfies PPL-SPEC-000185
+  */
   Generator(const Generator& g);
 
-  //! Copy constructor with given representation.
-  /*! @satisfies PPL-SPEC-000185 */
+  /*! \brief
+    Copy constructor with given representation.
+
+    @satisfies PPL-SPEC-000185
+  */
   Generator(const Generator& g, Representation r);
 
-  //! Copy constructor with given space dimension.
-  //! The representation of the new Generator will be the same as g.
-  /*! @satisfies PPL-SPEC-000187 */
+  /*! \brief
+    Copy constructor with given space dimension.
+
+    The representation of the new Generator will be the same as g.
+
+    @satisfies PPL-SPEC-000187
+  */
   Generator(const Generator& g, dimension_type space_dim);
 
-  //! Copy constructor with given representation and space dimension.
-  /*! @satisfies PPL-SPEC-000187 */
+  /*! \brief
+    Copy constructor with given representation and space dimension.
+
+    @satisfies PPL-SPEC-000187
+  */
   Generator(const Generator& g, dimension_type space_dim, Representation r);
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000185 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000185
+  */
   ~Generator();
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000185 */
+  /*! \brief
+    Assignment operator.
+
+    @satisfies PPL-SPEC-000185
+  */
   Generator& operator=(const Generator& g) &;
 
-  //! Returns the current representation of *this.
-  /*! @satisfies PPL-SPEC-000186 */
+  /*! \brief
+    Returns the current representation of *this.
+
+    @satisfies PPL-SPEC-000186
+  */
   Representation representation() const;
 
-  //! Converts *this to the specified representation.
-  /*! @satisfies PPL-SPEC-000186 */
+  /*! \brief
+    Converts *this to the specified representation.
+
+    @satisfies PPL-SPEC-000186
+  */
   void set_representation(Representation r);
 
-  //! Returns the maximum space dimension a Generator can handle.
-  /*! @satisfies PPL-SPEC-000187 */
+  /*! \brief
+    Returns the maximum space dimension a Generator can handle.
+
+    @satisfies PPL-SPEC-000187
+  */
   static dimension_type max_space_dimension();
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*! @satisfies PPL-SPEC-000187 */
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
+    @satisfies PPL-SPEC-000187
+  */
   dimension_type space_dimension() const;
 
-  //! Sets the dimension of the vector space enclosing \p *this to
-  //! \p space_dim .
-  /*! @satisfies PPL-SPEC-000187 */
+  /*! \brief
+    Resizes public coordinates while preserving the hidden epsilon position.
+
+    Retain low coordinates and zero-extend or truncate the tail. Truncation
+    may renormalize the stored tuple. A line or ray must retain a nonzero
+    direction; use remove_space_dimensions() when collapse is possible. The
+    internal _no_ok form omits the final validity assertion.
+
+    @satisfies PPL-SPEC-000187
+  */
   void set_space_dimension(dimension_type space_dim);
 
-  //! Swaps the coefficients of the variables \p v1 and \p v2 .
-  /*! @satisfies PPL-SPEC-000188 */
+  /*! \brief
+    Swaps the coefficients of the variables \p v1 and \p v2 .
+
+    @satisfies PPL-SPEC-000188
+  */
   void swap_space_dimensions(Variable v1, Variable v2);
 
-  //! Removes all the specified dimensions from the generator.
-  /*!
+  /*! \brief
+    Removes all the specified dimensions from the generator.
+
     The space dimension of the variable with the highest space
     dimension in \p vars must be at most the space dimension
     of \p this.
@@ -412,8 +483,9 @@ public:
   */
   bool remove_space_dimensions(const Variables_Set& vars);
 
-  //! Permutes the space dimensions of the generator.
-  /*!
+  /*! \brief
+    Permutes the space dimensions of the generator.
+
     \param cycle
     A vector representing a cycle of the permutation according to which the
     space dimensions must be rearranged.
@@ -428,9 +500,14 @@ public:
   */
   void permute_space_dimensions(const std::vector<Variable>& cycle);
 
-  //! Shift by \p n positions the coefficients of variables, starting from
-  //! the coefficient of \p v. This increases the space dimension by \p n.
-  /*! @satisfies PPL-SPEC-000188 */
+  /*! \brief
+    Shift by \p n positions the coefficients of variables, starting from the
+    coefficient of \p v.
+
+    This increases the space dimension by \p n.
+
+    @satisfies PPL-SPEC-000188
+  */
   void shift_space_dimensions(Variable v, dimension_type n);
 
   //! The generator type.
@@ -445,34 +522,51 @@ public:
     CLOSURE_POINT
   };
 
-  //! Returns the generator type of \p *this.
-  /*! @satisfies PPL-SPEC-000190 */
+  /*! \brief
+    Returns the generator type of \p *this.
+
+    @satisfies PPL-SPEC-000190
+  */
   Type type() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is a line.
-  /*! @satisfies PPL-SPEC-000190 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this is a line.
+
+    @satisfies PPL-SPEC-000190
+  */
   bool is_line() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is a ray.
-  /*! @satisfies PPL-SPEC-000190 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this is a ray.
+
+    @satisfies PPL-SPEC-000190
+  */
   bool is_ray() const;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! Returns <CODE>true</CODE> if and only if \p *this is a line or a ray.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  /*! @satisfies PPL-SPEC-000190 */
+  /*!
+    @satisfies PPL-SPEC-000190 */
   bool is_line_or_ray() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is a point.
-  /*! @satisfies PPL-SPEC-000190 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this is a point.
+
+    @satisfies PPL-SPEC-000190
+  */
   bool is_point() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is a closure point.
-  /*! @satisfies PPL-SPEC-000190 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this is a closure point.
+
+    @satisfies PPL-SPEC-000190
+  */
   bool is_closure_point() const;
 
-  //! Returns the coefficient of \p v in \p *this.
-  /*!
+  /*! \brief
+    Returns the coefficient of \p v in \p *this.
+
     \exception std::invalid_argument
     Thrown if the index of \p v is greater than or equal to the
     space dimension of \p *this.
@@ -481,8 +575,9 @@ public:
   */
   Coefficient_traits::const_reference coefficient(Variable v) const;
 
-  //! If \p *this is either a point or a closure point, returns its divisor.
-  /*!
+  /*! \brief
+    If \p *this is either a point or a closure point, returns its divisor.
+
     \exception std::invalid_argument
     Thrown if \p *this is neither a point nor a closure point.
 
@@ -490,14 +585,30 @@ public:
   */
   Coefficient_traits::const_reference divisor() const;
 
-  //! Initializes the class.
+  /*! \brief
+    Creates both shared zero-dimensional origin descriptors.
+
+    Construct both owned values before publishing either pointer, so a
+    failed allocation/construction releases the partial pair. The library
+    initialization protocol owns balanced setup/finalization and calling-
+    thread storage.
+  */
   static void initialize();
 
-  //! Finalizes the class.
+  /*! \brief
+    Releases the shared included and closure origins and clears their
+    pointers.
+
+    Require successful balanced initialization and no remaining use of the
+    borrowed constants in their owning thread.
+  */
   static void finalize();
 
-  //! Returns the origin of the zero-dimensional space \f$\Rset^0\f$.
-  /*! @satisfies PPL-SPEC-000184 */
+  /*! \brief
+    Returns the origin of the zero-dimensional space \f$\Rset^0\f$.
+
+    @satisfies PPL-SPEC-000184
+  */
   static const Generator& zero_dim_point();
 
   /*! \brief
@@ -516,8 +627,11 @@ public:
   */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000194 */
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000194
+  */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -530,8 +644,9 @@ public:
   */
   bool is_equivalent_to(const Generator& y) const;
 
-  //! Returns <CODE>true</CODE> if \p *this is identical to \p y.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if \p *this is identical to \p y.
+
     This is faster than is_equivalent_to(), but it may return \c false even
     for equivalent generators.
 
@@ -539,40 +654,58 @@ public:
   */
   bool is_equal_to(const Generator& y) const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000194 */
+  /*! \brief
+    Checks topology layout, directional nonzeroness and point/divisor
+    fields.
+
+    Require live inspectable expression storage. Directional rows must have
+    zero divisor and epsilon fields; point kinds require positive divisors
+    and the appropriate epsilon sign. The normalization check compares a
+    strongly normalized copy through generator equivalence; it does not
+    independently certify that every original stored coefficient is
+    primitive.
+
+    @satisfies PPL-SPEC-000194
+  */
   bool OK() const;
 
+  /*! \fn void ascii_dump(std::ostream& s) const
+      \brief Exports the complete stored expression and public kind encoding.
+
+      Include epsilon/topology fields needed for compatible reloading.
+      Preserve the source and report delivery failure through stream state
+      or exceptions. Readable output has a different presentation.
+  */
   PPL_OUTPUT_DECLARATIONS
 
-  /*! @fn void Generator::ascii_dump(std::ostream& s) const
-      @satisfies PPL-SPEC-000192 Writes the reloadable representation.
-  */
-  /*! @fn void Generator::ascii_dump() const
-      @satisfies PPL-SPEC-000192 Writes the reloadable form to standard error.
-  */
-  /*! @fn void Generator::print() const
-      @satisfies PPL-SPEC-000193 Displays the generator.
-  */
-
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads stored coefficients, kind and topology from a compatible record.
+
+    A complete valid exported record replaces the descriptor while retaining
+    destination storage. A rejected field can leave partially replaced
+    expression/kind/topology data; reestablish a valid complete value before
+    geometric use.
 
     @satisfies PPL-SPEC-000192
+    @satisfies PPL-SPEC-000193
   */
   bool ascii_load(std::istream& s);
 
-  //! Swaps \p *this with \p y.
-  /*! @satisfies PPL-SPEC-000185 */
+  /*! \brief
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-000185
+  */
   void m_swap(Generator& y) noexcept;
 
   //! The type of the (adapted) internal expression.
   typedef Expression_Hide_Last<Expression_Hide_Inhomo<Linear_Expression> >
   expr_type;
-  //! Partial read access to the (adapted) internal expression.
-  /*! @satisfies PPL-SPEC-000190 */
+  /*! \brief
+    Partial read access to the (adapted) internal expression.
+
+    @satisfies PPL-SPEC-000190
+  */
   expr_type expression() const;
 
 private:
@@ -656,29 +789,40 @@ private:
   //! \name Flags coercion methods
   //@{
 
-  //! Sets to \p x the topological kind of \p *this row.
+  /*! \brief
+    Converts between closed and NNC stored-row layouts.
+
+    Adding a zero epsilon field turns an included closed-layout point into a
+    closure point; discarding epsilon turns an NNC point or closure point
+    into a closed-layout point. Public coordinates and divisor retain their
+    stored values. This internal layout change is not a polyhedron closure
+    operation.
+  */
   void set_topology(Topology x);
 
   //! Sets to \p NOT_NECESSARILY_CLOSED the topological kind of \p *this row.
   void set_not_necessarily_closed();
   //@} // Flags coercion methods
 
-  //! Marks the epsilon dimension as a standard dimension.
-  /*!
+  /*! \brief
+    Marks the epsilon dimension as a standard dimension.
+
     The row topology is changed to <CODE>NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is increased by 1.
   */
   void mark_as_necessarily_closed();
 
-  //! Marks the last dimension as the epsilon dimension.
-  /*!
+  /*! \brief
+    Marks the last dimension as the epsilon dimension.
+
     The row topology is changed to <CODE>NOT_NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is decreased by 1.
   */
   void mark_as_not_necessarily_closed();
 
-  //! Linearly combines \p *this with \p y so that i-th coefficient is 0.
-  /*!
+  /*! \brief
+    Linearly combines \p *this with \p y so that i-th coefficient is 0.
+
     \param y
     The Generator that will be combined with \p *this object;
 
@@ -691,10 +835,12 @@ private:
   */
   void linear_combine(const Generator& y, dimension_type i);
 
-  //! Sets the dimension of the vector space enclosing \p *this to
-  //! \p space_dim .
-  //! Sets the space dimension of the rows in the system to \p space_dim .
-  /*!
+  /*! \brief
+    Sets the dimension of the vector space enclosing \p *this to \p
+    space_dim .
+
+    Sets the space dimension of the rows in the system to \p space_dim .
+
     This method is for internal use, it does *not* assert OK() at the end,
     so it can be used for invalid objects.
   */
@@ -789,15 +935,21 @@ private:
 
 namespace Parma_Polyhedra_Library {
 
-//! Shorthand for Generator::line(const Linear_Expression& e, Representation r).
-/*! \relates Generator
+/*! \brief
+  Shorthand for Generator::line(const Linear_Expression& e, Representation
+  r).
+
+  \relates Generator
   @satisfies PPL-SPEC-000182
 */
 Generator line(const Linear_Expression& e,
                Representation r = Generator::default_representation);
 
-//! Shorthand for Generator::ray(const Linear_Expression& e, Representation r).
-/*! \relates Generator
+/*! \brief
+  Shorthand for Generator::ray(const Linear_Expression& e, Representation
+  r).
+
+  \relates Generator
   @satisfies PPL-SPEC-000182
 */
 Generator ray(const Linear_Expression& e,
@@ -816,8 +968,10 @@ point(const Linear_Expression& e = Linear_Expression::zero(),
       Coefficient_traits::const_reference d = Coefficient_one(),
       Representation r = Generator::default_representation);
 
-//! Shorthand for Generator::point(Representation r).
-/*! \relates Generator
+/*! \brief
+  Shorthand for Generator::point(Representation r).
+
+  \relates Generator
   @satisfies PPL-SPEC-000183
 */
 Generator
@@ -847,8 +1001,10 @@ closure_point(const Linear_Expression& e = Linear_Expression::zero(),
               Coefficient_traits::const_reference d = Coefficient_one(),
               Representation r = Generator::default_representation);
 
-//! Shorthand for Generator::closure_point(Representation r).
-/*! \relates Generator
+/*! \brief
+  Shorthand for Generator::closure_point(Representation r).
+
+  \relates Generator
   @satisfies PPL-SPEC-000183
 */
 Generator
@@ -865,23 +1021,36 @@ closure_point(Representation r);
 Generator
 closure_point(const Linear_Expression& e, Representation r);
 
-//! Returns <CODE>true</CODE> if and only if \p x is equivalent to \p y.
-/*! \relates Generator
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x is equivalent to \p y.
+
+  \relates Generator
   @satisfies PPL-SPEC-000191
 */
 bool operator==(const Generator& x, const Generator& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x is not equivalent to \p y.
-/*! \relates Generator
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x is not equivalent to \p y.
+
+  \relates Generator
   @satisfies PPL-SPEC-000191
 */
 bool operator!=(const Generator& x, const Generator& y);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the rectilinear (or Manhattan) distance between \p x and \p y.
+
+  \relates Generator
   If the rectilinear distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
@@ -898,11 +1067,20 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const Generator& y,
                                  Rounding_Dir dir);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the rectilinear (or Manhattan) distance between \p x and \p y.
+
+  \relates Generator
   If the rectilinear distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
@@ -919,16 +1097,30 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const Generator& y,
                                  Rounding_Dir dir);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the rectilinear (or Manhattan) distance between \p x and \p y.
+
+  \relates Generator
   If the rectilinear distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
   All computations are performed using the temporary variables
   \p tmp0, \p tmp1 and \p tmp2.
+
+  Scratch objects must be pairwise distinct and independent of the source
+  generators. The output must be independent of the sources but may coincide
+  with one scratch object. Numerical failure may leave partial output and
+  scratch values; it does not establish a successful bound.
 
   \note
   Distances are \e only defined between generators that are points and/or
@@ -943,11 +1135,20 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  Temp& tmp1,
                                  Temp& tmp2);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the euclidean distance between \p x and \p y.
+
+  \relates Generator
   If the euclidean distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
@@ -964,11 +1165,20 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const Generator& y,
                                Rounding_Dir dir);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the euclidean distance between \p x and \p y.
+
+  \relates Generator
   If the euclidean distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
@@ -985,16 +1195,30 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const Generator& y,
                                  Rounding_Dir dir);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the euclidean distance between \p x and \p y.
+
+  \relates Generator
   If the euclidean distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
   All computations are performed using the temporary variables
   \p tmp0, \p tmp1 and \p tmp2.
+
+  Scratch objects must be pairwise distinct and independent of the source
+  generators. The output must be independent of the sources but may coincide
+  with one scratch object. Numerical failure may leave partial output and
+  scratch values; it does not establish a successful bound.
 
   \note
   Distances are \e only defined between generators that are points and/or
@@ -1009,11 +1233,20 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                Temp& tmp1,
                                Temp& tmp2);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the \f$L_\infty\f$ distance between \p x and \p y.
+
+  \relates Generator
   If the \f$L_\infty\f$ distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
@@ -1030,11 +1263,20 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const Generator& y,
                                 Rounding_Dir dir);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the \f$L_\infty\f$ distance between \p x and \p y.
+
+  \relates Generator
   If the \f$L_\infty\f$ distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
@@ -1051,16 +1293,30 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const Generator& y,
                                 Rounding_Dir dir);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates Generator
+/*! \brief
+  Computes the \f$L_\infty\f$ distance between \p x and \p y.
+
+  \relates Generator
   If the \f$L_\infty\f$ distance between \p x and \p y is defined,
   stores an approximation of it into \p r and returns <CODE>true</CODE>;
   returns <CODE>false</CODE> otherwise.
+
+  Admit only same-dimensional point/closure-point pairs; reject other
+  kinds or dimension mismatch before modifying output or scratch storage.
+  Use each point's own rational divisor, not its numerator vector alone.
+  Zero-dimensional admitted pairs give exact zero. Boolean success does not
+  imply numerical exactness. Coordinate differences require ROUND_UP or
+  ROUND_DOWN, with the selected numerical/FPU/range prerequisites.
 
   The direction of the approximation is specified by \p dir.
 
   All computations are performed using the temporary variables
   \p tmp0, \p tmp1 and \p tmp2.
+
+  Scratch objects must be pairwise distinct and independent of the source
+  generators. The output must be independent of the sources but may coincide
+  with one scratch object. Numerical failure may leave partial output and
+  scratch values; it does not establish a successful bound.
 
   \note
   Distances are \e only defined between generators that are points and/or
@@ -1077,8 +1333,10 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Generator
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Generator
   @satisfies PPL-SPEC-000193
 */
 std::ostream& operator<<(std::ostream& s, const Generator::Type& t);

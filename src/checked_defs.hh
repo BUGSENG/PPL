@@ -37,10 +37,23 @@ namespace Parma_Polyhedra_Library {
 namespace Checked {
 
 
-// It is a pity that function partial specialization is not permitted
-// by C++.  To (partly) overcome this limitation, we use class
-// encapsulated functions and partial specialization of containing
-// classes.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \file
+  \brief Policy- and storage-selected checked arithmetic dispatch.
+
+  PPL_DECLARE_FUN macros declare an operation's primary function class and
+  its free forwarding function. PPL_SPECIALIZE_FUN macros define partial
+  specializations whose static function forwards directly to the named
+  implementation, passing every policy and operand in its original order.
+  They perform no arithmetic, rounding or result-handler dispatch themselves.
+  The selected implementation defines the operation's numerical contract.
+
+  The digits after FUN count operand-storage types, auxiliary parameters
+  before the operands and auxiliary parameters after them, respectively.
+  Each storage operand has its own policy template argument. Qualifiers and
+  auxiliary parameter types are supplied by the operation-specific macro.
+*/
+#endif
 
 #define PPL_FUNCTION_CLASS(name) name ## _function_struct
 
@@ -209,6 +222,7 @@ namespace Checked {
 #define PPL_SPECIALIZE_FUN1_0_0(name, func, ret_type, qual, type)       \
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(qual) PPL_U(type)& arg) {     \
       return PPL_U(func)<Policy>(arg);                                  \
     }                                                                   \
@@ -217,6 +231,7 @@ namespace Checked {
 #define PPL_SPECIALIZE_FUN1_0_1(name, func, ret_type, qual, type, after1) \
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(qual) PPL_U(type)& arg,       \
                                     PPL_U(after1) a1) {                 \
       return PPL_U(func)<Policy>(arg, a1);                              \
@@ -227,6 +242,7 @@ namespace Checked {
                                 after1, after2)                         \
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(qual) PPL_U(type)& arg,       \
                                     PPL_U(after1) a1, PPL_U(after2) a2) \
     {                                                                   \
@@ -238,6 +254,7 @@ namespace Checked {
                                 after1, after2, after3)                 \
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(qual) PPL_U(type)& arg,       \
                                     PPL_U(after1) a1, PPL_U(after2) a2, \
                                     PPL_U(after3) a3) {                 \
@@ -249,6 +266,7 @@ namespace Checked {
                                 qual, type, after1)                     \
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(before1) b1, PPL_U(qual)      \
                                     PPL_U(type)& arg,                   \
                                     PPL_U(after1) a1) {                 \
@@ -260,6 +278,7 @@ namespace Checked {
                                 qual, type, after1, after2)             \
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(before1) b1, PPL_U(qual)      \
                                     PPL_U(type)& arg,                   \
                                     PPL_U(after1) a1, PPL_U(after2) a2) \
@@ -272,6 +291,7 @@ namespace Checked {
                                 qual, type, after1, after2)             \
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(before1) b1, PPL_U(before2) b2, \
                                     PPL_U(qual) PPL_U(type)& arg,       \
                                     PPL_U(after1) a1, PPL_U(after2) a2) \
@@ -285,6 +305,7 @@ namespace Checked {
   template <typename Policy1, typename Policy2>                         \
   struct PPL_FUNCTION_CLASS(name)<Policy1, Policy2, type1,              \
                                   PPL_U(type2)> {                       \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(qual1) PPL_U(type1)& arg1,    \
                                     PPL_U(qual2) PPL_U(type2) &arg2) {  \
       return PPL_U(func)<Policy1, Policy2>(arg1, arg2);                 \
@@ -296,6 +317,7 @@ namespace Checked {
   template <typename Policy1, typename Policy2>                         \
   struct PPL_FUNCTION_CLASS(name)<Policy1, Policy2, type1,              \
                                   PPL_U(type2)> {                       \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(qual1) PPL_U(type1)& arg1,    \
                                     PPL_U(qual2) PPL_U(type2) &arg2,    \
                                     PPL_U(after1) a1) {                 \
@@ -308,6 +330,7 @@ namespace Checked {
   template <typename Policy1, typename Policy2>                         \
   struct PPL_FUNCTION_CLASS(name)<Policy1, Policy2, type1,              \
                                   PPL_U(type2)> {                       \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline ret_type function(PPL_U(qual1) PPL_U(type1)& arg1,    \
                                     PPL_U(qual2) PPL_U(type2) &arg2,    \
                                     PPL_U(after1) a1, PPL_U(after2) a2) \
@@ -322,6 +345,7 @@ namespace Checked {
   struct PPL_FUNCTION_CLASS(name) <Policy1, Policy2, Policy3,           \
                                    type1, type2,                        \
                                    PPL_U(type3)> {                      \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline Result function(PPL_U(qual1) PPL_U(type1)& arg1,      \
                                   PPL_U(qual2) PPL_U(type2) &arg2,      \
                                   PPL_U(qual3) PPL_U(type3) &arg3,      \
@@ -342,6 +366,7 @@ namespace Checked {
                                    type1, type2,                        \
                                    type3, type4,                        \
                                    PPL_U(type5)> {                      \
+    /*! \brief Delegates to the selected arithmetic implementation. */ \
     static inline Result                                                \
       function(PPL_U(qual1) PPL_U(type1)& arg1, PPL_U(qual2)            \
                PPL_U(type2) &arg2,                                      \
@@ -572,6 +597,25 @@ PPL_DECLARE_FUN1_1_2(output,
 template <typename Policy, typename To>
 Result round(To& to, Result r, Rounding_Dir dir);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Parses one exact finite rational token or reports a nonfinite outcome.
+
+  Accept decimal, hexadecimal or radix^^ mantissas, optional signed exponents
+  and an optional slash denominator under the numeric-text grammar. A finite
+  success stores a canonical rational and returns V_EQ. Special tokens and a
+  zero denominator return their nonfinite outcome without promising a special
+  representation in ordinary mpq_class storage. Syntax rejection sets failbit
+  and returns V_CVT_STR_UNK when stream exceptions permit return.
+
+  Successful finite parsing leaves a looked-ahead terminator available and
+  clears only speculative failbit at end of token, retaining eofbit. Require
+  stream putback support, admitted counters and sufficient exact-arithmetic
+  resources. Failure consumes its prefix and offers no general rollback.
+
+  @satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 Result input_mpq(mpq_class& to, std::istream& is);
 
 /*! \brief
@@ -586,46 +630,57 @@ std::string float_mpq_to_string(mpq_class& q);
 
 } // namespace Checked
 
-/*! @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
+/*!
+  @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Minus_Infinity {
   static const Result_Class vclass = VC_MINUS_INFINITY;
 };
-/*! @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
+/*!
+  @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Plus_Infinity {
   static const Result_Class vclass = VC_PLUS_INFINITY;
 };
-/*! @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
+/*!
+  @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Not_A_Number {
   static const Result_Class vclass = VC_NAN;
 };
 
-/*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
+/*!
+  @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <typename T>
 struct Is_Special : public std::false_type {};
 
-/*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
+/*!
+  @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
 struct Is_Special<Minus_Infinity> : public std::true_type {};
 
-/*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
+/*!
+  @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
 struct Is_Special<Plus_Infinity> : public std::true_type {};
 
-/*! @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
+/*!
+  @satisfies PPL-SPEC-000844 Identifies the admitted typed special-marker forms. */
 template <>
 struct Is_Special<Not_A_Number> : public std::true_type {};
 
-/*! @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
+/*!
+  @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
 extern PPL_TLS constinit Minus_Infinity MINUS_INFINITY;
-/*! @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
+/*!
+  @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
 extern PPL_TLS constinit Plus_Infinity PLUS_INFINITY;
-/*! @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
+/*!
+  @satisfies PPL-SPEC-000844 Provides the corresponding typed special marker. */
 extern PPL_TLS constinit Not_A_Number NOT_A_NUMBER;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000552 Supplies transparent checks, native rounding
+/*!
+  @satisfies PPL-SPEC-000552 Supplies transparent checks, native rounding
     defaults and a no-op result handler. */
 template <typename T>
 struct Checked_Number_Transparent_Policy {

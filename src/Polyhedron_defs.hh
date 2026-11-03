@@ -391,12 +391,23 @@ public:
   */
   static bool can_recycle_constraint_systems();
 
-  //! Initializes the class.
-  //! @satisfies PPL-SPEC-001316
+  /*! \brief
+    Initializes the polyhedral simplification workspace.
+
+    Called by library initialization before use. Establishes the scratch
+    array and its recorded capacity; a second initialization without
+    finalization violates its prerequisites.
+    @satisfies PPL-SPEC-001316
+  */
   static void initialize();
 
-  //! Finalizes the class.
-  //! @satisfies PPL-SPEC-001316
+  /*! \brief
+    Releases the polyhedral simplification workspace.
+
+    Called by library finalization after all uses of this workspace have
+    finished. Clears both the scratch pointer and its recorded capacity.
+    @satisfies PPL-SPEC-001316
+  */
   static void finalize();
 
   /*! \brief
@@ -1078,10 +1089,14 @@ public:
   void refine_with_constraint(const Constraint& c);
 
   /*! \brief
-    Uses a copy of congruence \p cg to refine \p *this.
+    Refines by an equality congruence, conservatively ignoring proper
+    congruences.
 
-    \exception std::invalid_argument
-    Thrown if \p *this and congruence \p cg are dimension-incompatible.
+    Rejects excess descriptor dimension. In positive dimension conjoins
+    equality rows and may retain the receiver for any proper congruence,
+    including a contradiction. In zero dimensions evaluates the constant
+    congruence directly. Bulk refinement also recognizes contradictory
+    proper congruences.
 
     @satisfies PPL-SPEC-001339
   */
@@ -1919,8 +1934,13 @@ public:
   */
   void H79_widening_assign(const Polyhedron& y, unsigned* tp = nullptr);
 
-  //! Same as H79_widening_assign(y, tp).
-  //! @satisfies PPL-SPEC-001365
+  /*! \brief
+    Applies H79 widening with optional finite token delay.
+
+    Has the inclusion, dimension, topology and token requirements of
+    H79_widening_assign().
+    @satisfies PPL-SPEC-001365
+  */
   void widening_assign(const Polyhedron& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -2238,17 +2258,17 @@ private:
   static const Representation default_con_sys_repr = DENSE;
   static const Representation default_gen_sys_repr = DENSE;
 
-  //! The system of constraints.
-  Constraint_System con_sys;
+  //! Constraint representation of the pointset, updated by const queries.
+  mutable Constraint_System con_sys;
 
   //! The system of generators.
-  Generator_System gen_sys;
+  mutable Generator_System gen_sys;
 
   //! The saturation matrix having constraints on its columns.
-  Bit_Matrix sat_c;
+  mutable Bit_Matrix sat_c;
 
   //! The saturation matrix having generators on its columns.
-  Bit_Matrix sat_g;
+  mutable Bit_Matrix sat_g;
 
   // Allows focused tests of the private status contract.
   friend struct Polyhedron_Status_Test_Access;
@@ -2263,7 +2283,7 @@ private:
 #undef PPL_IN_POLYHEDRON_CLASS
 
   //! The status flags to keep track of the polyhedron's internal state.
-  Status status;
+  mutable Status status;
 
   //! The number of dimensions of the enclosing vector space.
   dimension_type space_dim{};
@@ -2353,8 +2373,11 @@ private:
   //@{
 
   /*! \brief
-    Sets \p status to express that the polyhedron is the universe
-    0-dimension vector space, clearing all corresponding matrices.
+    Resets the polyhedron to the zero-dimensional universe.
+
+    Clears the stored constraint and generator systems and resets status and
+    ambient dimension. Previously allocated saturation storage need not be
+    released; its contents are no longer current.
   */
   void set_zero_dim_univ();
 
@@ -2362,31 +2385,31 @@ private:
     Sets \p status to express that the polyhedron is empty,
     clearing all corresponding matrices.
   */
-  void set_empty();
+  void set_empty() const;
 
   //! Sets \p status to express that constraints are up-to-date.
-  void set_constraints_up_to_date();
+  void set_constraints_up_to_date() const;
 
   //! Sets \p status to express that generators are up-to-date.
-  void set_generators_up_to_date();
+  void set_generators_up_to_date() const;
 
   //! Sets \p status to express that constraints are minimized.
-  void set_constraints_minimized();
+  void set_constraints_minimized() const;
 
   //! Sets \p status to express that generators are minimized.
-  void set_generators_minimized();
+  void set_generators_minimized() const;
 
   //! Sets \p status to express that constraints are pending.
-  void set_constraints_pending();
+  void set_constraints_pending() const;
 
   //! Sets \p status to express that generators are pending.
-  void set_generators_pending();
+  void set_generators_pending() const;
 
   //! Sets \p status to express that \p sat_c is up-to-date.
-  void set_sat_c_up_to_date();
+  void set_sat_c_up_to_date() const;
 
   //! Sets \p status to express that \p sat_g is up-to-date.
-  void set_sat_g_up_to_date();
+  void set_sat_g_up_to_date() const;
 
   //@} // State Flag Setters: Set Only the Specified Flags
 
@@ -2394,39 +2417,43 @@ private:
   //@{
 
   //! Clears the \p status flag indicating that the polyhedron is empty.
-  void clear_empty();
+  void clear_empty() const;
 
-  //! Sets \p status to express that constraints are no longer up-to-date.
-  /*!
-    This also implies that they are neither minimized
-    and both saturation matrices are no longer meaningful.
-  */
-  void clear_constraints_up_to_date();
+  /*! \brief
+    Invalidates the constraint description and dependent cache claims.
 
-  //! Sets \p status to express that generators are no longer up-to-date.
-  /*!
-    This also implies that they are neither minimized
-    and both saturation matrices are no longer meaningful.
+    Clears pending constraints, constraint minimality and both saturation-
+    matrix currency flags. Retains the stored rows for possible reuse; does
+    not change the authoritative generator description.
   */
-  void clear_generators_up_to_date();
+  void clear_constraints_up_to_date() const;
+
+  /*! \brief
+    Invalidates the generator description and dependent cache claims.
+
+    Clears pending generators, generator minimality and both saturation-
+    matrix currency flags. Retains the stored rows for possible reuse; does
+    not change the authoritative constraint description.
+  */
+  void clear_generators_up_to_date() const;
 
   //! Sets \p status to express that constraints are no longer minimized.
-  void clear_constraints_minimized();
+  void clear_constraints_minimized() const;
 
   //! Sets \p status to express that generators are no longer minimized.
-  void clear_generators_minimized();
+  void clear_generators_minimized() const;
 
   //! Sets \p status to express that there are no longer pending constraints.
-  void clear_pending_constraints();
+  void clear_pending_constraints() const;
 
   //! Sets \p status to express that there are no longer pending generators.
-  void clear_pending_generators();
+  void clear_pending_generators() const;
 
   //! Sets \p status to express that \p sat_c is no longer up-to-date.
-  void clear_sat_c_up_to_date();
+  void clear_sat_c_up_to_date() const;
 
   //! Sets \p status to express that \p sat_g is no longer up-to-date.
-  void clear_sat_g_up_to_date();
+  void clear_sat_g_up_to_date() const;
 
   //@} // State Flag Cleaners: Clear Only the Specified Flag
 
@@ -2721,10 +2748,33 @@ private:
                               const BHRZ03_Certificate& y_cert,
                               const Polyhedron& H79);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Tries a stabilizing widening improvement from evolving ray directions.
+
+    Requires minimized nonempty operands of matching dimension and topology
+    with \p y contained in the receiver and the receiver contained in \p
+    H79. Builds candidate directions in a temporary result, intersects it
+    with the H79 bound, then commits only if \p y_cert certifies
+    stabilization and the result strictly improves H79. Returns false
+    without changing the receiver set otherwise.
+  */
+#endif
   bool BHRZ03_evolving_rays(const Polyhedron& y,
                             const BHRZ03_Certificate& y_cert,
                             const Polyhedron& H79);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Drops ray coordinates selected by two-dimensional direction evolution.
+
+    Requires compatible homogeneous expressions. Compares coordinate-pair
+    determinants of \p x and \p y, adjusted for the signs of \p x, to choose
+    which components of \p ray to set to zero. Marks discarded components so
+    later pairs do not reconsider them, then normalizes the resulting
+    direction.
+  */
+#endif
   static void modify_according_to_evolution(Linear_Expression& ray,
                                             const Linear_Expression& x,
                                             const Linear_Expression& y);
@@ -2778,7 +2828,7 @@ private:
 
     @satisfies PPL-SPEC-001049
   */
-  void recover_from_constraint_conversion_failure() noexcept;
+  void recover_from_constraint_conversion_failure() const noexcept;
 
   //! Builds and simplifies constraints from generators (or vice versa).
   // Detailed Doxygen comment to be found in file minimize.cc.
@@ -2862,8 +2912,40 @@ protected:
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   bool BFT00_poly_hull_assign_if_exact(const Polyhedron& y);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Assigns the BHZ09 hull exactly when the set union is representable.
+
+    Requires matching dimensions and topology. Handles empty and zero-
+    dimensional operands, then selects the closed or NNC exactness test.
+    False preserves the represented set, although logically const checks can
+    normalize caches.
+  */
+#endif
   bool BHZ09_poly_hull_assign_if_exact(const Polyhedron& y);
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Tests and constructs an exact closed polyhedral union.
+
+    Requires nonempty closed operands of the same positive dimension. Uses
+    affine dimensions, mutually redundant generators and saturation
+    incidence to test BHZ09 exactness conditions. Adds missing generators
+    only after those conditions pass.
+  */
+#endif
   bool BHZ09_C_poly_hull_assign_if_exact(const Polyhedron& y);
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Tests an NNC union without turning excluded boundary points into
+    members.
+
+    Requires nonempty NNC operands of the same positive dimension. Checks
+    the symmetric generator/constraint conditions, distinguishing included
+    points from closure points. A cheap closure-point test may reject;
+    otherwise the conclusive strict-face containment tests decide exactness.
+    Commits the hull only on true.
+  */
+#endif
   bool BHZ09_NNC_poly_hull_assign_if_exact(const Polyhedron& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -2916,6 +2998,14 @@ protected:
   void throw_dimension_incompatible(const char* method,
                                     const char* cgs_name,
                                     const Congruence_System& cgs) const;
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws a dimension-mismatch diagnostic for a linear form.
+
+    Forwards the form name and its declared dimension to the common
+    diagnostic formatter.
+  */
+#endif
   template <typename C>
   void throw_dimension_incompatible(const char* method,
                                     const char* lf_name,
@@ -2995,23 +3085,13 @@ protected:
   Linear_Form<Interval <FP_Format, Interval_Info> >& result);
 
   /*! \brief
-    Helper function that makes \p result become a Linear_Expression obtained
-    by normalizing the denominators in \p lf.
+    Clears denominators in the lower endpoints of a normalized linear form.
 
-    \param lf
-    The linear form on intervals with floating point boundaries to normalize.
-    It should be the result of an application of static method
-    <CODE>overapproximate_linear_form</CODE>.
-
-    \param lf_dimension
-    Must be the space dimension of \p lf.
-
-    \param result
-    Used to store the result.
-
-    This function ignores the upper bound of intervals in \p lf,
-    so that in fact \p result can be seen as \p lf multiplied by a proper
-    normalization constant.
+    Requires finite coefficients, the stated form dimension and separate
+    output storage. Converts each lower endpoint to an exact rational and
+    multiplies by their positive common denominator. The normalized variable
+    coefficients must already be singleton intervals; the upper endpoint of
+    the constant is intentionally ignored for the one-sided filter.
   */
   template <typename FP_Format, typename Interval_Info>
   static void convert_to_integer_expression(
@@ -3019,31 +3099,14 @@ protected:
               const dimension_type lf_dimension,
               Linear_Expression& result);
 
-  //! Normalization helper function.
-  /*!
-    \param lf
-    The linear form on intervals with floating point boundaries to normalize.
-    It should be the result of an application of static method
-    <CODE>overapproximate_linear_form</CODE>.
+  /*! \brief
+    Clears denominators while retaining both endpoints of the constant.
 
-    \param lf_dimension
-    Must be the space dimension of \p lf.
-
-    \param res
-    Stores the normalized linear form, except its inhomogeneous term.
-
-    \param res_low_coeff
-    Stores the lower boundary of the inhomogeneous term of the result.
-
-    \param res_hi_coeff
-    Stores the higher boundary of the inhomogeneous term of the result.
-
-    \param denominator
-    Becomes the common denominator of \p res_low_coeff, \p res_hi_coeff
-    and all coefficients in \p res.
-
-    Results are obtained by normalizing denominators in \p lf, ignoring
-    the upper bounds of variable coefficients in \p lf.
+    Requires a finite normalized linear form with singleton variable
+    coefficients and the stated dimension. Assigns its integer homogeneous
+    part to \p res, its scaled constant endpoints to \p res_low_coeff and \p
+    res_hi_coeff, and their positive common denominator to \p denominator.
+    Outputs must be independent and must not overlap input storage.
   */
   template <typename FP_Format, typename Interval_Info>
   static void
@@ -3056,6 +3119,17 @@ protected:
                                  Coefficient& res_hi_coeff,
                                  Coefficient& denominator);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Retains an equality or line only if it increases the system rank.
+
+    Requires an independent system \p eq_sys and a dimension-compatible
+    equality or line \p eq. Inserts the row and performs Gaussian
+    elimination. On dependence removes the redundant trailing row and
+    returns false; the remaining system may have a different equivalent
+    echelon representation.
+  */
+#endif
   template <typename Linear_System1, typename Row2>
   static bool
   add_to_system_and_check_independence(Linear_System1& eq_sys,

@@ -38,8 +38,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-//! A node of the PIP solution tree.
-/*!
+/*! \brief
+  A node of the PIP solution tree.
+
   This is the base class for the nodes of the binary trees representing
   the solutions of PIP problems. From this one, two classes are derived:
     - PIP_Decision_Node, for the internal nodes of the tree;
@@ -51,35 +52,45 @@ namespace Parma_Polyhedra_Library {
 */
 class PIP_Tree_Node {
 protected:
-  //! Constructor: builds a node owned by \p *owner.
-  /*!
+  /*! \brief
+    Constructor: builds a node owned by \p *owner.
+
     @satisfies PPL-SPEC-001499
   */
   explicit PIP_Tree_Node(const PIP_Problem* owner);
 
-  //! Copy constructor.
-  /*!
+  /*! \brief
+    Copy constructor.
+
     @satisfies PPL-SPEC-001499
   */
   PIP_Tree_Node(const PIP_Tree_Node& y);
 
-  //! Returns a pointer to the PIP_Problem owning object.
-  /*!
+  /*! \brief
+    Returns a pointer to the PIP_Problem owning object.
+
     @satisfies PPL-SPEC-001498
   */
   const PIP_Problem* get_owner() const;
 
-  //! Sets the pointer to the PIP_Problem owning object.
-  /*!
+  /*! \brief
+    Rebinds the nonowning problem association throughout this subtree.
+
+    Retain node ownership and structure; do not solve or copy the tree. A
+    live compatible owner must supply the original coordinate and parameter
+    meanings before interpretation.
+
     @satisfies PPL-SPEC-001498
   */
   virtual void set_owner(const PIP_Problem* owner) = 0;
 
   /*! \brief
-    Returns \c true if and only if all the nodes in the subtree
-    rooted in \p *this are owned by \p *owner.
-  */
-  /*!
+    Tests whether this node and every descendant refer to the supplied
+    problem.
+
+    Compare associations without taking ownership or establishing
+    mathematical feasibility. Require inspectable valid tree ownership.
+
     @satisfies PPL-SPEC-001498
   */
   virtual bool check_ownership(const PIP_Problem* owner) const = 0;
@@ -91,8 +102,9 @@ public:
   typedef Dense_Row Row;
 #endif
 
-  //! Returns a pointer to a dynamically-allocated copy of \p *this.
-  /*!
+  /*! \brief
+    Returns a pointer to a dynamically-allocated copy of \p *this.
+
     The caller owns the returned subtree and must delete it.  The copy owns
     its child nodes and is detached from any parent node.  It retains the
     original PIP_Problem as its context without taking ownership of that
@@ -105,20 +117,23 @@ public:
   */
   virtual PIP_Tree_Node* clone() const = 0;
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001499
   */
   virtual ~PIP_Tree_Node();
 
-  //! Returns \c true if and only if \p *this is well formed.
-  /*!
+  /*! \brief
+    Returns \c true if and only if \p *this is well formed.
+
     @satisfies PPL-SPEC-001505
   */
   virtual bool OK() const = 0;
 
-  //! Returns \p this if \p *this is a solution node, 0 otherwise.
-  /*!
+  /*! \brief
+    Returns \p this if \p *this is a solution node, 0 otherwise.
+
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
@@ -127,8 +142,9 @@ public:
   //! Prevent borrowing from a temporary object.
   const PIP_Solution_Node* as_solution() const && = delete;
 
-  //! Returns \p this if \p *this is a decision node, 0 otherwise.
-  /*!
+  /*! \brief
+    Returns \p this if \p *this is a decision node, 0 otherwise.
+
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
@@ -157,26 +173,31 @@ public:
   //! A type alias for a sequence of Artificial_Parameter's.
   typedef std::vector<Artificial_Parameter> Artificial_Parameter_Sequence;
 
-  //! Returns a const_iterator to the beginning of local artificial parameters.
-  /*!
+  /*! \brief
+    Returns a const_iterator to the beginning of local artificial
+    parameters.
+
     @satisfies PPL-SPEC-001497
   */
   Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const;
 
-  //! Returns a const_iterator to the end of local artificial parameters.
-  /*!
+  /*! \brief
+    Returns a const_iterator to the end of local artificial parameters.
+
     @satisfies PPL-SPEC-001497
   */
   Artificial_Parameter_Sequence::const_iterator art_parameter_end() const;
 
-  //! Returns the number of local artificial parameters.
-  /*!
+  /*! \brief
+    Returns the number of local artificial parameters.
+
     @satisfies PPL-SPEC-001497
   */
   dimension_type art_parameter_count() const;
 
-  //! Prints on \p s the tree rooted in \p *this.
-  /*!
+  /*! \brief
+    Prints on \p s the tree rooted in \p *this.
+
     \param s
     The output stream.
 
@@ -188,29 +209,36 @@ public:
   */
   void print(std::ostream& s, int indent = 0) const;
 
-  //! Dumps to \p s an ASCII representation of \p *this.
-  /*!
+  /*! \brief
+    Dumps to \p s an ASCII representation of \p *this.
+
     @satisfies PPL-SPEC-001502
   */
   void ascii_dump(std::ostream& s) const;
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  */
-  /*!
+    Replaces local guards and artificial parameters from their compatible
+    encodings.
+
+    Retain the existing owner and parent associations. Replace the
+    artificial sequence instead of appending it, and check nonstrict local
+    guards and positive artificial denominators. Failure may leave partial
+    local state; complete compatible replacement is required before
+    interpretation.
+
     @satisfies PPL-SPEC-001502
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*!
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
     @satisfies PPL-SPEC-001505
   */
   virtual memory_size_type total_memory_in_bytes() const = 0;
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     @satisfies PPL-SPEC-001505
   */
   virtual memory_size_type external_memory_in_bytes() const = 0;
@@ -301,14 +329,22 @@ protected:
                                dimension_type space_dim,
                                int indent_level) & = 0;
 
-  //! Inserts a new parametric constraint in internal row format.
+  /*! \brief
+    Converts a compressed parameter row into a nonstrict local guard.
+
+    Column zero is the constant and column j>0 names the j-th increasing
+    parameter index. Every stored nonconstant position must be within that
+    parameter sequence. Preserve zero gaps and insert the resulting affine
+    expression >= 0; require exact admitted coefficient arithmetic.
+  */
   void add_constraint(const Row& row, const Variables_Set& parameters);
 
   //! Merges parent's artificial parameters into \p *this.
   void parent_merge();
 
-  //! Prints on \p s the tree rooted in \p *this.
-  /*!
+  /*! \brief
+    Prints on \p s the tree rooted in \p *this.
+
     \param s
     The output stream.
 
@@ -334,18 +370,26 @@ protected:
   indent_and_print(std::ostream& s, int indent, const char* str);
 
   /*! \brief
-    Checks whether a context matrix is satisfiable.
+    Decides integer feasibility of the nonnegative parameter context in
+    place.
 
-    The satisfiability check is implemented by the revised dual simplex
-    algorithm on the context matrix. The algorithm ensures the feasible
-    solution is integer by applying a cut generation method when
-    intermediate non-integer solutions are found.
+    Column zero is the constant and remaining columns are nonnegative
+    integer parameters. Use revised-simplex pivots with row scaling, then
+    generate modular cuts for fractional original variables until integer
+    feasibility or incompatibility is established. The working matrix is
+    consumed/extended; failures do not establish a mathematical result or
+    promise rollback.
   */
   static bool compatibility_check(Matrix<Row>& s);
 
   /*! \brief
-    Helper method: checks for satisfiability of the restricted context
-    obtained by adding \p row to \p context.
+    Tests whether the context conjoined with row admits nonnegative integer
+    parameters.
+
+    Copy the context and append the compatible logical parameter row before
+    in-place feasibility testing. Row capacity need not match matrix
+    capacity. Preserve both sources; require admitted coefficient
+    arithmetic, dimensions and lifetimes.
   */
   static bool compatibility_check(const Matrix<Row>& context, const Row& row);
 
@@ -366,14 +410,16 @@ protected:
 class PIP_Tree_Node::Artificial_Parameter
   : public Linear_Expression {
 public:
-  //! Default constructor: builds a zero artificial parameter.
-  /*!
+  /*! \brief
+    Default constructor: builds a zero artificial parameter.
+
     @satisfies PPL-SPEC-001500
   */
   Artificial_Parameter();
 
-  //! Constructor.
-  /*!
+  /*! \brief
+    Constructor.
+
     Builds artificial parameter \f$\frac{\mathtt{expr}}{\mathtt{d}}\f$.
 
     \param expr
@@ -395,8 +441,9 @@ public:
   Artificial_Parameter(const Linear_Expression& expr,
                        Coefficient_traits::const_reference d);
 
-  //! Copy constructor.
-  /*!
+  /*! \brief
+    Copy constructor.
+
     @satisfies PPL-SPEC-001500
   */
   Artificial_Parameter(const Artificial_Parameter& y);
@@ -404,8 +451,9 @@ public:
   //! Copy assignment operator.
   Artificial_Parameter& operator=(const Artificial_Parameter&) = default;
 
-  //! Returns the normalized (i.e., positive) denominator.
-  /*!
+  /*! \brief
+    Returns the normalized (i.e., positive) denominator.
+
     @satisfies PPL-SPEC-001500
   */
   Coefficient_traits::const_reference denominator() const &;
@@ -413,14 +461,16 @@ public:
   //! Prevent borrowing from a temporary object.
   Coefficient_traits::const_reference denominator() const && = delete;
 
-  //! Swaps \p *this with \p y.
-  /*!
+  /*! \brief
+    Swaps \p *this with \p y.
+
     @satisfies PPL-SPEC-001500
   */
   void m_swap(Artificial_Parameter& y) noexcept;
 
-  //! Returns \c true if and only if \p *this and \p y are equal.
-  /*!
+  /*! \brief
+    Returns \c true if and only if \p *this and \p y are equal.
+
     Note that two artificial parameters having different space dimensions
     are considered to be different.
   */
@@ -428,8 +478,9 @@ public:
     @satisfies PPL-SPEC-001500
   */
   bool operator==(const Artificial_Parameter& y) const;
-  //! Returns \c true if and only if \p *this and \p y are different.
-  /*!
+  /*! \brief
+    Returns \c true if and only if \p *this and \p y are different.
+
     @satisfies PPL-SPEC-001500
   */
   bool operator!=(const Artificial_Parameter& y) const;
@@ -446,38 +497,53 @@ public:
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads an artificial numerator expression and positive denominator.
 
-    Loading preserves the stored numerator and positive denominator,
-    including any common factor, rather than applying constructor
-    normalization.
-  */
-  /*!
+    Preserve the serialized dimension and coefficients, including an
+    admitted common factor. Constructor normalization is not performed.
+    Reject a missing marker/extraction or nonpositive denominator; failure
+    can leave partial replacement. The node interpretation takes the
+    mathematical floor of the rational expression.
+
     @satisfies PPL-SPEC-001501
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*!
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
     @satisfies PPL-SPEC-001501
   */
   memory_size_type total_memory_in_bytes() const;
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     @satisfies PPL-SPEC-001501
   */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Returns \c true if and only if the parameter is well-formed.
-  /*!
+  /*! \brief
+    Checks that the artificial parameter denominator is positive.
+
+    This does not prove that the expression references only parameters
+    currently in scope. Require live inspectable expression/coefficient
+    storage.
+
     @satisfies PPL-SPEC-001501
   */
   bool OK() const;
 
 private:
-  //! Normalizes the numerator and denominator together during construction.
+  /*! \brief
+    Normalizes the numerator and denominator together without changing their
+    ratio.
+
+    Reject zero denominator, make the denominator positive and divide every
+    expression coefficient/constant and denominator by their common factor.
+    The artificial parameter denotes the floor of this rational expression;
+    constructor normalization does not identify all context-equivalent floor
+    formulas.
+  */
   void normalize_parameter();
 
   //! The normalized (i.e., positive) denominator.
@@ -485,8 +551,11 @@ private:
 }; // class PIP_Tree_Node::Artificial_Parameter
 
 
-//! Swaps \p x with \p y.
-/*! \relates PIP_Tree_Node::Artificial_Parameter */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates PIP_Tree_Node::Artificial_Parameter
+*/
 /*!
   @satisfies PPL-SPEC-001500
 */
@@ -495,21 +564,24 @@ swap(PIP_Tree_Node::Artificial_Parameter& x,
      PIP_Tree_Node::Artificial_Parameter& y) noexcept;
 
 
-//! A tree node representing part of the space of solutions.
-/*!
+/*! \brief
+  A tree node representing part of the space of solutions.
+
   @satisfies PPL-SPEC-001466
 */
 class PIP_Solution_Node : public PIP_Tree_Node {
 public:
 
-  //! Constructor: builds a solution node owned by \p *owner.
-  /*!
+  /*! \brief
+    Constructor: builds a solution node owned by \p *owner.
+
     @satisfies PPL-SPEC-001499
   */
   explicit PIP_Solution_Node(const PIP_Problem* owner);
 
-  //! Returns a pointer to a dynamically-allocated copy of \p *this.
-  /*!
+  /*! \brief
+    Returns a pointer to a dynamically-allocated copy of \p *this.
+
     @satisfies PPL-SPEC-001499
   */
   PIP_Tree_Node* clone() const override;
@@ -517,14 +589,16 @@ public:
   //! Destructor.
   ~PIP_Solution_Node() override;
 
-  //! Returns \c true if and only if \p *this is well formed.
-  /*!
+  /*! \brief
+    Returns \c true if and only if \p *this is well formed.
+
     @satisfies PPL-SPEC-001505
   */
   bool OK() const override;
 
-  //! Returns \p this.
-  /*!
+  /*! \brief
+    Returns \p this.
+
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
@@ -533,8 +607,9 @@ public:
   //! Prevent borrowing from a temporary object.
   const PIP_Solution_Node* as_solution() const && = delete;
 
-  //! Returns 0, since \p this is not a decision node.
-  /*!
+  /*! \brief
+    Returns 0, since \p this is not a decision node.
+
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
@@ -561,37 +636,52 @@ public:
   */
   const Linear_Expression& parametric_values(Variable var) const;
 
-  //! Dumps to \p os an ASCII representation of \p *this.
-  /*!
+  /*! \brief
+    Dumps to \p os an ASCII representation of \p *this.
+
     @satisfies PPL-SPEC-001502
   */
   void ascii_dump(std::ostream& os) const;
 
   /*! \brief
-    Loads from \p is an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  */
-  /*!
+    Loads the local guards, artificial parameters and complete revised-
+    tableau state.
+
+    Retain the live owner association. Replace vectors and cached formulas,
+    then check row/column counts, index ranges, reverse mappings and
+    sign/cache sizes before successful use. Failure may retain partial
+    replacement, with ownership safe for destruction; it is not an
+    unchanged-state guarantee.
+
     @satisfies PPL-SPEC-001502
   */
   bool ascii_load(std::istream& is);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*!
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
     @satisfies PPL-SPEC-001505
   */
   memory_size_type total_memory_in_bytes() const override;
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     @satisfies PPL-SPEC-001505
   */
   memory_size_type external_memory_in_bytes() const override;
 
 private:
-  /*! Checks vector/tableau correspondence before indexing.
-      @satisfies PPL-SPEC-001502
-      @satisfies PPL-SPEC-001505
+  /*! \brief
+    Checks revised-tableau dimensions and bidirectional variable mappings
+    before indexing.
+
+    Require live inspectable vectors/matrices. Check basis/mapping lengths,
+    row/column counts and each mapped index before consulting its reverse
+    map. This establishes local storage correspondence, not feasibility or
+    lexicographic optimality.
+
+    @satisfies PPL-SPEC-001502
+    @satisfies PPL-SPEC-001505
   */
   bool check_mapping_invariants() const;
 
@@ -611,13 +701,25 @@ private:
     //! Destructor.
     ~Tableau();
 
-    //! Multiplies all coefficients and denominator with ratio.
+    /*! \brief
+      Scales both numerator matrices and their denominator by the same
+      positive ratio.
+
+      Require an independent positive multiplier and representable products.
+      Preserve the rational tableau; the ratio must not borrow an entry
+      changed during traversal.
+    */
     void scale(Coefficient_traits::const_reference ratio);
 
-    //! Normalizes the modulo of coefficients so that they are mutually prime.
-    /*!
-      Computes the Greatest Common Divisor (GCD) among the elements of
-      the matrices and normalizes them and the denominator by the GCD itself.
+    /*! \brief
+      Removes a common factor from both tableau matrices and their
+      denominator.
+
+      Require matching row counts and a positive denominator. Compute the
+      gcd of the denominator and every stored entry of both matrices; stop
+      without changes when it is one. Divide all entries and the denominator
+      exactly, preserving represented rational rows. Matrix coefficients
+      alone need not become mutually prime.
     */
     void normalize();
 
@@ -690,24 +792,30 @@ private:
     //! Prevent borrowing from a temporary object.
     Coefficient_traits::const_reference denominator() const && = delete;
 
-    //! Dumps to \p os an ASCII representation of \p *this.
-    /*!
+    /*! \brief
+      Dumps to \p os an ASCII representation of \p *this.
+
       @satisfies PPL-SPEC-001502
     */
     void ascii_dump(std::ostream& os) const;
 
     /*! \brief
-      Loads from \p is an ASCII representation (as produced by
-      ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-      Returns \c true if successful, \c false otherwise.
-    */
-    /*!
+      Loads the shared denominator and the variable/parameter numerator
+      matrices.
+
+      Require matching compatible coefficient/matrix formats. Return false
+      for rejected tokens, failed extraction, a nonpositive denominator or
+      differing matrix row counts. Partial replacement can remain; this
+      component loader does not validate the enclosing node's variable
+      mappings.
+
       @satisfies PPL-SPEC-001502
     */
     bool ascii_load(std::istream& is);
 
-    //! Returns the size in bytes of the memory managed by \p *this.
-    /*!
+    /*! \brief
+      Returns the size in bytes of the memory managed by \p *this.
+
       \note
       No need for a \c total_memory_in_bytes() method, since
       class Tableau is a private inner class of PIP_Solution_Node.
@@ -717,8 +825,9 @@ private:
     */
     memory_size_type external_memory_in_bytes() const;
 
-    //! Returns \c true if and only if \p *this is well formed.
-    /*!
+    /*! \brief
+      Returns \c true if and only if \p *this is well formed.
+
       @satisfies PPL-SPEC-001505
     */
     bool OK() const;
@@ -814,18 +923,28 @@ private:
   std::vector<Row_Sign> sign;
 
   //! Parametric values for the solution.
-  std::vector<Linear_Expression> solution;
+  mutable std::vector<Linear_Expression> solution;
 
   //! An indicator for solution validity.
-  bool solution_valid;
+  mutable bool solution_valid;
 
-  //! Returns the sign of row \p x.
+  /*! \brief
+    Classifies coefficient signs over nonnegative parameters, with an
+    optional dominant one.
+
+    A nonzero big-parameter coefficient determines the asymptotic sign
+    first. Otherwise inspect constant and parameter coefficients: all zero
+    gives ZERO, one nonzero sign gives POSITIVE or NEGATIVE, and both gives
+    MIXED. Nonnegative inputs can make a one-sign row zero; the
+    classification is not a proof of strict sign at every parameter point.
+  */
   static Row_Sign row_sign(const Row& x,
-                           dimension_type big_dimension);
+                           dimension_type big_parameter_dimension);
 
 protected:
-  //! Copy constructor.
-  /*!
+  /*! \brief
+    Copy constructor.
+
     @satisfies PPL-SPEC-001499
   */
   PIP_Solution_Node(const PIP_Solution_Node& y);
@@ -833,8 +952,9 @@ protected:
   //! A tag type to select the alternative copy constructor.
   struct No_Constraints {};
 
-  //! Alternative copy constructor.
-  /*!
+  /*! \brief
+    Alternative copy constructor.
+
     This constructor differs from the default copy constructor in that
     it will not copy the constraint system, nor the artificial parameters.
   */
@@ -849,8 +969,9 @@ protected:
   */
   friend bool PIP_Problem::ascii_load(std::istream& s);
 
-  //! Sets the pointer to the PIP_Problem owning object.
-  /*!
+  /*! \brief
+    Sets the pointer to the PIP_Problem owning object.
+
     @satisfies PPL-SPEC-001498
   */
   void set_owner(const PIP_Problem* owner) override;
@@ -864,7 +985,18 @@ protected:
   */
   bool check_ownership(const PIP_Problem* owner) const override;
 
-  //! Implements pure virtual method PIP_Tree_Node::update_tableau.
+  /*! \brief
+    Incorporates new original coordinates and pending constraints into this
+    leaf tableau.
+
+    Require consistent old mappings and the owning problem's old/new
+    extents. Insert original variables before slack identifiers and new
+    original parameters before artificial columns. Translate strict integer
+    inequalities by subtracting one; substitute existing variable rows, omit
+    parameter-only rows already in the initial context and maintain the
+    aggregate equality row. Recompute references after matrix growth;
+    preserve bidirectional mappings and common scaling.
+  */
   void update_tableau(const PIP_Problem& pip,
                       dimension_type external_space_dim,
                       dimension_type first_pending_constraint,
@@ -872,20 +1004,42 @@ protected:
                       const Variables_Set& parameters) override;
 
   /*! \brief
-    Update the solution values.
+    Materializes the solved leaf's decision formulas in original coordinate
+    order.
 
-    \param pip_dim_is_param
-    A vector of Boolean flags telling which PIP problem dimensions are
-    problem parameters. The size of the vector is equal to the PIP
-    problem internal space dimension (i.e., no artificial parameters).
+    Require a complete integer solution tableau, correct parameter flags for
+    every original coordinate and valid in-scope artificial columns. Every
+    selected numerator must be exactly divisible by the positive
+    denominator. Map original and artificial parameter ranks back to
+    external indices, cache the resulting affine expressions and mark the
+    cache valid only after completion. No formula is a feasible tuple
+    outside the leaf's path guards.
   */
   void update_solution(const std::vector<bool>& pip_dim_is_param) const;
 
-  //! Helper method.
+  /*! \brief
+    Materializes cached decision formulas using the live owner's parameter
+    classification.
+
+    Return immediately when the cache is valid. Otherwise require a
+    compatible live owner and complete solved leaf; construct its original-
+    coordinate parameter flags and delegate to the explicit-flag overload.
+  */
   void update_solution() const;
 
-  //! Implements pure virtual method PIP_Tree_Node::solve.
-  /*!
+  /*! \brief
+    Solves this parametric tableau, returning its surviving or replacement
+    subtree.
+
+    Extend the inherited context with local artificial parameters and
+    guards. Refine row signs, perform exact-scaled pivots, add integral cuts
+    or split the parameter context as required by the selected heuristics.
+    Preserve feasible zero faces and guards on surviving branches. This call
+    may delete the receiver; the caller must replace its owning pointer with
+    the returned node, or null for infeasibility. Returned branches retain
+    context-relative lexicographic meaning; numerical/resource failures are
+    not mathematical conclusions.
+
     @satisfies PPL-SPEC-001489
     @satisfies PPL-SPEC-001490
     @satisfies PPL-SPEC-001492
@@ -899,25 +1053,16 @@ protected:
                        int indent_level) & override;
 
   /*! \brief
-    Generate a Gomory cut using non-integer tableau row \p index.
+    Adds an integral tableau cut, introducing a floor parameter only when
+    needed.
 
-    \param index
-    Row index in simplex tableau from which the cut is generated.
-
-    \param parameters
-    A std::set of the current parameter dimensions (including artificials);
-    to be updated if a new artificial parameter is to be created.
-
-    \param context
-    A set of linear inequalities on the parameters, in matrix form; to be
-    updated if a new artificial parameter is to be created.
-
-    \param space_dimension
-    The current space dimension, including variables and all parameters; to
-    be updated if an extra parameter is to be created.
-
-    \param indent_level
-    The indentation level (for debugging output only).
+    Require a valid fractional row, positive shared denominator and matching
+    parameter/context columns. Form modular remainders of that row. When its
+    parametric part is fractional, reuse an identical in-scope artificial
+    parameter or append a new floor parameter with the two defining integer
+    inequalities. Extend tableau/context metadata consistently, then append
+    the cut row and its mappings. Growth invalidates row borrows, which must
+    be reacquired.
   */
   void generate_cut(dimension_type index, Variables_Set& parameters,
                     Matrix<Row>& context, dimension_type& space_dimension,
@@ -931,14 +1076,16 @@ protected:
 }; // class PIP_Solution_Node
 
 
-//! A tree node representing a decision in the space of solutions.
-/*!
+/*! \brief
+  A tree node representing a decision in the space of solutions.
+
   @satisfies PPL-SPEC-001466
 */
 class PIP_Decision_Node : public PIP_Tree_Node {
 public:
-  //! Returns a pointer to a dynamically-allocated copy of \p *this.
-  /*!
+  /*! \brief
+    Returns a pointer to a dynamically-allocated copy of \p *this.
+
     @satisfies PPL-SPEC-001499
   */
   PIP_Tree_Node* clone() const override;
@@ -946,14 +1093,16 @@ public:
   //! Destructor.
   ~PIP_Decision_Node() override;
 
-  //! Returns \c true if and only if \p *this is well formed.
-  /*!
+  /*! \brief
+    Returns \c true if and only if \p *this is well formed.
+
     @satisfies PPL-SPEC-001505
   */
   bool OK() const override;
 
-  //! Returns \p this.
-  /*!
+  /*! \brief
+    Returns \p this.
+
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
@@ -962,8 +1111,9 @@ public:
   //! Prevent borrowing from a temporary object.
   const PIP_Decision_Node* as_decision() const && = delete;
 
-  //! Returns 0, since \p this is not a solution node.
-  /*!
+  /*! \brief
+    Returns 0, since \p this is not a solution node.
+
     @satisfies PPL-SPEC-001503
     @satisfies PPL-SPEC-001504
   */
@@ -972,8 +1122,9 @@ public:
   //! Prevent borrowing from a temporary object.
   const PIP_Solution_Node* as_solution() const && = delete;
 
-  //! Returns a const pointer to the \p b (true or false) branch of \p *this.
-  /*!
+  /*! \brief
+    Returns a const pointer to the \p b (true or false) branch of \p *this.
+
     A null pointer denotes an absent branch.  A nonnull pointer is borrowed:
     this node owns the child, which must not be deleted separately.
   */
@@ -982,8 +1133,9 @@ public:
   */
   const PIP_Tree_Node* child_node(bool b) const;
 
-  //! Returns a pointer to the \p b (true or false) branch of \p *this.
-  /*!
+  /*! \brief
+    Returns a pointer to the \p b (true or false) branch of \p *this.
+
     The same borrowing and ownership rules as for the const overload apply.
     This overload does not transfer ownership of the child.
   */
@@ -992,29 +1144,35 @@ public:
   */
   PIP_Tree_Node* child_node(bool b);
 
-  //! Dumps to \p s an ASCII representation of \p *this.
-  /*!
+  /*! \brief
+    Dumps to \p s an ASCII representation of \p *this.
+
     @satisfies PPL-SPEC-001502
   */
   void ascii_dump(std::ostream& s) const;
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  */
-  /*!
+    Replaces local data and recursively loads both owned branches.
+
+    Retain the live owner association while constructing children. On
+    complete input restore their parent links and check that a true child
+    exists and a two-branch decision has exactly one guard. Failure can
+    leave partially replaced owned children, safe for destruction but not
+    interpretation.
+
     @satisfies PPL-SPEC-001502
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*!
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
     @satisfies PPL-SPEC-001505
   */
   memory_size_type total_memory_in_bytes() const override;
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     @satisfies PPL-SPEC-001505
   */
   memory_size_type external_memory_in_bytes() const override;
@@ -1067,8 +1225,9 @@ private:
                              PIP_Tree_Node* fcp,
                              PIP_Tree_Node* tcp);
 
-  //! Sets the pointer to the PIP_Problem owning object.
-  /*!
+  /*! \brief
+    Sets the pointer to the PIP_Problem owning object.
+
     @satisfies PPL-SPEC-001498
   */
   void set_owner(const PIP_Problem* owner) override;
@@ -1086,14 +1245,31 @@ protected:
   //! Copy constructor.
   PIP_Decision_Node(const PIP_Decision_Node& y);
 
-  //! Implements pure virtual method PIP_Tree_Node::update_tableau.
+  /*! \brief
+    Propagates pending original-coordinate and constraint updates to both
+    existing branches.
+
+    Require a valid true child and compatible live owner/context metadata.
+    Update the true branch and then any false branch; failure may leave
+    partial subtree updates.
+  */
   void update_tableau(const PIP_Problem& pip,
                       dimension_type external_space_dim,
                       dimension_type first_pending_constraint,
                       const Constraint_Sequence& input_cs,
                       const Variables_Set& parameters) override;
 
-  //! Implements pure virtual method PIP_Tree_Node::solve.
+  /*! \brief
+    Solves guarded children and preserves the context on every surviving
+    branch.
+
+    Lift local artificial parameters and conjoin the true guard; use its
+    integer complement for the false child. Keep a surviving branch under
+    its required guard, and remove guards only when implied by the inherited
+    context. The call can delete this node and return null or a transferred
+    replacement; the caller must update its owning pointer. Parent links and
+    artificial-parameter scope must follow the returned subtree.
+  */
   PIP_Tree_Node* solve(const PIP_Problem& pip,
                        bool check_feasible_context,
                        const Matrix<Row>& context,
@@ -1110,14 +1286,22 @@ protected:
 
 namespace IO_Operators {
 
-//! Output operator: prints the solution tree rooted in \p x.
-/*! \relates Parma_Polyhedra_Library::PIP_Tree_Node */
-/*! @satisfies PPL-SPEC-001505 */
+/*! \brief
+  Output operator: prints the solution tree rooted in \p x.
+
+  \relates Parma_Polyhedra_Library::PIP_Tree_Node
+*/
+/*!
+  @satisfies PPL-SPEC-001505 */
 std::ostream& operator<<(std::ostream& os, const PIP_Tree_Node& x);
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::PIP_Tree_Node::Artificial_Parameter */
-/*! @satisfies PPL-SPEC-001501 */
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::PIP_Tree_Node::Artificial_Parameter
+*/
+/*!
+  @satisfies PPL-SPEC-001501 */
 std::ostream& operator<<(std::ostream& os,
                          const PIP_Tree_Node::Artificial_Parameter& x);
 

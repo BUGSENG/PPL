@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Coefficient_defs.hh"
 #include <memory>
 #include <cstddef>
+#include <type_traits>
 #include <vector>
 
 #ifndef PPL_CO_TREE_EXTRA_DEBUG
@@ -52,8 +53,10 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! A cache-oblivious binary search tree of pairs.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A cache-oblivious binary search tree of pairs.
+
+  \ingroup PPL_CXX_interface
   This class implements a binary search tree with keys of dimension_type type
   and data of Coefficient type, laid out in a dynamically-sized array.
 
@@ -100,7 +103,8 @@ namespace Parma_Polyhedra_Library {
   representable allocation sizes.  Available memory can impose a lower limit.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000601 Owns the ordered key-to-coefficient map independently of physical holes. */
+/*!
+  @satisfies PPL-SPEC-000601 Owns the ordered key-to-coefficient map independently of physical holes. */
 class CO_Tree {
 
 public:
@@ -115,50 +119,62 @@ private:
                 >= sizeof_to_bits(sizeof(dimension_type)),
                 "height_t is too small to store depths.");
 
-  class tree_iterator;
+  template <bool Const>
+  class basic_tree_iterator;
+  using tree_iterator = basic_tree_iterator<false>;
+  using const_tree_iterator = basic_tree_iterator<true>;
 
   // Allows focused tests of the private tree-iterator contract.
   friend struct CO_Tree_Test_Access;
 
   // This must be declared here, because it is a friend of const_iterator.
-  //! Returns the index of the current element in the DFS layout of the
-  //! complete tree.
-  /*!
-    \return the index of the current element in the DFS layout of the complete
+  /*! \brief
+    Returns the index of the current element in the DFS layout of the
+    complete tree.
+
+    \return
+    the index of the current element in the DFS layout of the complete
             tree.
 
-    \param itr the iterator that points to the desired element.
+    \param itr
+    the iterator that points to the desired element.
   */
   dimension_type dfs_index(const_iterator itr) const;
 
   // This must be declared here, because it is a friend of iterator.
-  //! Returns the index of the current element in the DFS layout of the
-  //! complete tree.
-  /*!
-    \return the index of the current element in the DFS layout of the complete
+  /*! \brief
+    Returns the index of the current element in the DFS layout of the
+    complete tree.
+
+    \return
+    the index of the current element in the DFS layout of the complete
             tree.
 
-    \param itr the iterator that points to the desired element.
+    \param itr
+    the iterator that points to the desired element.
   */
   dimension_type dfs_index(iterator itr) const;
 
 public:
 
-  //! The type of the data elements associated with keys.
-  /*!
+  /*! \brief
+    The type of the data elements associated with keys.
+
     If this is changed, occurrences of Coefficient_zero() in the CO_Tree
     implementation have to be replaced with constants of the correct type.
   */
   typedef Coefficient data_type;
   typedef Coefficient_traits::const_reference data_type_const_reference;
 
-  //! A const %iterator on the tree elements, ordered by key.
-  /*!
+  /*! \brief
+    A const %iterator on the tree elements, ordered by key.
+
     Iterator increment and decrement operations are \f$O(1)\f$ time.
     These iterators are invalidated by operations that add or remove elements
     from the tree.
   */
-  /*! @satisfies PPL-SPEC-000606 Holds a borrowed const_iterator position and its conversion/lifetime operations. */
+  /*!
+    @satisfies PPL-SPEC-000606 Holds a borrowed const_iterator position and its conversion/lifetime operations. */
   class const_iterator {
   private:
   public:
@@ -169,25 +185,30 @@ public:
     typedef value_type* pointer;
     typedef data_type_const_reference reference;
 
-    //! Constructs an invalid const_iterator.
-    /*!
+    /*! \brief
+      Constructs an invalid const_iterator.
+
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Constructs an unbound borrowed position. */
+    /*!
+      @satisfies PPL-SPEC-000606 Constructs an unbound borrowed position. */
     explicit const_iterator();
 
-    //! Constructs an %iterator pointing to the first element of the tree.
-    /*!
+    /*! \brief
+      Constructs an %iterator pointing to the first element of the tree.
+
       \param source_tree
       The tree that the new %iterator will point to.
 
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
+    /*!
+      @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
     explicit const_iterator(const CO_Tree& source_tree);
 
-    //! Constructs a const_iterator pointing to the i-th node of the tree.
-    /*!
+    /*! \brief
+      Constructs a const_iterator pointing to the i-th node of the tree.
+
       \param source_tree
       The tree that the new %iterator will point to.
 
@@ -199,112 +220,141 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
+    /*!
+      @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
     const_iterator(const CO_Tree& source_tree, dimension_type i);
 
-    //! The copy constructor.
-    /*!
+    /*! \brief
+      The copy constructor.
+
       \param itr
       The %iterator that will be copied.
 
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Copies the complete borrowed const position. */
+    /*!
+      @satisfies PPL-SPEC-000606 Copies the complete borrowed const position. */
     const_iterator(const const_iterator& itr);
 
-    //! Converts an iterator into a const_iterator.
-    /*!
+    /*! \brief
+      Converts an iterator into a const_iterator.
+
       \param itr
       The iterator that will be converted into a const_iterator.
 
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Converts a mutable position to its const view. */
+    /*!
+      @satisfies PPL-SPEC-000606 Converts a mutable position to its const view. */
     const_iterator(const iterator& itr);
 
-    //! Swaps itr with *this.
-    /*!
+    /*! \brief
+      Swaps itr with *this.
+
       \param itr
       The %iterator that will be swapped with *this.
 
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed const positions. */
+    /*!
+      @satisfies PPL-SPEC-000606 Exchanges complete borrowed const positions. */
     void m_swap(const_iterator& itr) noexcept;
 
-    //! Assigns \p itr to *this .
-    /*!
+    /*! \brief
+      Assigns \p itr to *this .
+
       \param itr
       The %iterator that will be assigned into *this.
 
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Assigns the borrowed const position. */
+    /*!
+      @satisfies PPL-SPEC-000606 Assigns the borrowed const position. */
     const_iterator& operator=(const const_iterator& itr) &;
 
-    //! Assigns \p itr to *this .
-    /*!
+    /*! \brief
+      Assigns \p itr to *this .
+
       \param itr
       The %iterator that will be assigned into *this.
 
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Assigns a mutable position to its const view. */
+    /*!
+      @satisfies PPL-SPEC-000606 Assigns a mutable position to its const view. */
     const_iterator& operator=(const iterator& itr) &;
 
-    //! Navigates to the next element.
-    /*!
+    /*! \brief
+      Navigates to the next element.
+
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
+    /*!
+      @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
     const_iterator& operator++() &;
 
-    //! Navigates to the previous element.
-    /*!
+    /*! \brief
+      Navigates to the previous element.
+
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
+    /*!
+      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
     const_iterator& operator--() &;
 
-    //! Navigates to the next element.
-    /*!
+    /*! \brief
+      Navigates to the next element.
+
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
+    /*!
+      @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
     const_iterator operator++(int);
 
-    //! Navigates to the previous element.
-    /*!
+    /*! \brief
+      Navigates to the previous element.
+
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
+    /*!
+      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
     const_iterator operator--(int);
 
-    //! Returns the current element.
-    /*! @satisfies PPL-SPEC-000607 Reads the coefficient at the occupied position. */
+    /*! \brief
+      Returns the current element.
+
+      @satisfies PPL-SPEC-000607 Reads the coefficient at the occupied position.
+    */
     data_type_const_reference operator*() const;
 
-    //! Returns the index of the element pointed to by \c *this.
-    /*!
-      \returns the index of the element pointed to by \c *this.
+    /*! \brief
+      Returns the index of the element pointed to by \c *this.
+
+      \return
+      the index of the element pointed to by \c *this.
     */
-    /*! @satisfies PPL-SPEC-000607 Reads the logical key at the occupied position. */
+    /*!
+      @satisfies PPL-SPEC-000607 Reads the logical key at the occupied position. */
     dimension_type index() const;
 
-    //! Compares \p *this with x .
-    /*!
+    /*! \brief
+      Compares \p *this with x .
+
       \param x
       The %iterator that will be compared with *this.
     */
-    /*! @satisfies PPL-SPEC-000606 Compares compatible borrowed const positions. */
+    /*!
+      @satisfies PPL-SPEC-000606 Compares compatible borrowed const positions. */
     bool operator==(const const_iterator& x) const;
 
-    //! Compares \p *this with x .
-    /*!
+    /*! \brief
+      Compares \p *this with x .
+
       \param x
       The %iterator that will be compared with *this.
     */
-    /*! @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
+    /*!
+      @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
     bool operator!=(const const_iterator& x) const;
 
   private:
@@ -325,13 +375,15 @@ public:
     friend dimension_type CO_Tree::dfs_index(const_iterator itr) const;
   };
 
-  //! An %iterator on the tree elements, ordered by key.
-  /*!
+  /*! \brief
+    An %iterator on the tree elements, ordered by key.
+
     Iterator increment and decrement operations are \f$O(1)\f$ time.
     These iterators are invalidated by operations that add or remove elements
     from the tree.
   */
-  /*! @satisfies PPL-SPEC-000606 Holds a borrowed iterator position and its conversion/lifetime operations. */
+  /*!
+    @satisfies PPL-SPEC-000606 Holds a borrowed iterator position and its conversion/lifetime operations. */
   class iterator {
   public:
 
@@ -341,25 +393,30 @@ public:
     typedef value_type* pointer;
     typedef value_type& reference;
 
-    //! Constructs an invalid iterator.
-    /*!
+    /*! \brief
+      Constructs an invalid iterator.
+
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Constructs an unbound borrowed position. */
+    /*!
+      @satisfies PPL-SPEC-000606 Constructs an unbound borrowed position. */
     iterator();
 
-    //! Constructs an %iterator pointing to first element of the tree.
-    /*!
+    /*! \brief
+      Constructs an %iterator pointing to first element of the tree.
+
       \param source_tree
       The tree to which the new %iterator will point to.
 
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
+    /*!
+      @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
     explicit iterator(CO_Tree& source_tree);
 
-    //! Constructs an %iterator pointing to the i-th node.
-    /*!
+    /*! \brief
+      Constructs an %iterator pointing to the i-th node.
+
       \param source_tree
       The tree to which the new %iterator will point to.
 
@@ -371,11 +428,13 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
+    /*!
+      @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
     iterator(CO_Tree& source_tree, dimension_type i);
 
-    //! The constructor from a tree_iterator.
-    /*!
+    /*! \brief
+      The constructor from a tree_iterator.
+
       \param itr
       The tree_iterator that will be converted into an iterator.
 
@@ -384,106 +443,136 @@ public:
 
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000615 Converts the live internal node position. */
+    /*!
+      @satisfies PPL-SPEC-000615 Converts the live internal node position. */
     explicit iterator(const tree_iterator& itr);
 
-    //! The copy constructor.
-    /*!
+    /*! \brief
+      The copy constructor.
+
       \param itr
       The %iterator that will be copied.
 
       This constructor takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Copies the complete borrowed mutable position. */
+    /*!
+      @satisfies PPL-SPEC-000606 Copies the complete borrowed mutable position. */
     iterator(const iterator& itr);
 
-    //! Swaps itr with *this.
-    /*!
+    /*! \brief
+      Swaps itr with *this.
+
       \param itr
       The %iterator that will be swapped with *this.
 
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed mutable positions. */
+    /*!
+      @satisfies PPL-SPEC-000606 Exchanges complete borrowed mutable positions. */
     void m_swap(iterator& itr) noexcept;
 
-    //! Assigns \p itr to *this .
-    /*!
+    /*! \brief
+      Assigns \p itr to *this .
+
       \param itr
       The %iterator that will be assigned into *this.
 
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000606 Assigns the borrowed mutable position. */
+    /*!
+      @satisfies PPL-SPEC-000606 Assigns the borrowed mutable position. */
     iterator& operator=(const iterator& itr) &;
 
-    //! Assigns \p itr to *this .
-    /*!
+    /*! \brief
+      Assigns \p itr to *this .
+
       \param itr
       The %iterator that will be assigned into *this.
 
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000615 Assigns the live internal node position. */
+    /*!
+      @satisfies PPL-SPEC-000615 Assigns the live internal node position. */
     iterator& operator=(const tree_iterator& itr) &;
 
-    //! Navigates to the next element in the tree.
-    /*!
+    /*! \brief
+      Navigates to the next element in the tree.
+
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
+    /*!
+      @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
     iterator& operator++() &;
 
-    //! Navigates to the previous element in the tree.
-    /*!
+    /*! \brief
+      Navigates to the previous element in the tree.
+
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
+    /*!
+      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
     iterator& operator--() &;
 
-    //! Navigates to the next element in the tree.
-    /*!
+    /*! \brief
+      Navigates to the next element in the tree.
+
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
+    /*!
+      @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
     iterator operator++(int);
 
-    //! Navigates to the previous element in the tree.
-    /*!
+    /*! \brief
+      Navigates to the previous element in the tree.
+
       This method takes \f$O(1)\f$ time.
     */
-    /*! @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
+    /*!
+      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
     iterator operator--(int);
 
-    //! Returns the current element.
-    /*! @satisfies PPL-SPEC-000607 Borrows the occupied coefficient for direct value updates. */
+    /*! \brief
+      Returns the current element.
+
+      @satisfies PPL-SPEC-000607 Borrows the occupied coefficient for direct value updates.
+    */
     data_type& operator*();
 
-    //! Returns the current element.
-    /*! @satisfies PPL-SPEC-000607 Reads the occupied coefficient through a const iterator object. */
+    /*! \brief
+      Returns the current element.
+
+      @satisfies PPL-SPEC-000607 Reads the occupied coefficient through a const iterator object.
+    */
     data_type_const_reference operator*() const;
 
-    //! Returns the index of the element pointed to by \c *this.
-    /*!
-      \returns the index of the element pointed to by \c *this.
+    /*! \brief
+      Returns the index of the element pointed to by \c *this.
+
+      \return
+      the index of the element pointed to by \c *this.
     */
-    /*! @satisfies PPL-SPEC-000607 Reads the logical key at the occupied position. */
+    /*!
+      @satisfies PPL-SPEC-000607 Reads the logical key at the occupied position. */
     dimension_type index() const;
 
-    //! Compares \p *this with x .
-    /*!
+    /*! \brief
+      Compares \p *this with x .
+
       \param x
       The %iterator that will be compared with *this.
     */
-    /*! @satisfies PPL-SPEC-000606 Compares compatible borrowed mutable positions. */
+    /*!
+      @satisfies PPL-SPEC-000606 Compares compatible borrowed mutable positions. */
     bool operator==(const iterator& x) const;
 
-    //! Compares \p *this with x .
-    /*!
+    /*! \brief
+      Compares \p *this with x .
+
       \param x
       The %iterator that will be compared with *this.
     */
-    /*! @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
+    /*!
+      @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
     bool operator!=(const iterator& x) const;
 
   private:
@@ -506,25 +595,30 @@ public:
     friend dimension_type CO_Tree::dfs_index(iterator itr) const;
   };
 
-  //! Constructs an empty tree.
-  /*!
+  /*! \brief
+    Constructs an empty tree.
+
     This constructor takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000602 Constructs the empty map and its cached ends. */
+  /*!
+    @satisfies PPL-SPEC-000602 Constructs the empty map and its cached ends. */
   CO_Tree();
 
-  //! The copy constructor.
-  /*!
+  /*! \brief
+    The copy constructor.
+
     \param y
     The tree that will be copied.
 
     This constructor takes \f$O(n)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000603 Copies the complete independently owned coefficient map. */
+  /*!
+    @satisfies PPL-SPEC-000603 Copies the complete independently owned coefficient map. */
   CO_Tree(const CO_Tree& y);
 
-  //! A constructor from a sequence of \p n elements.
-  /*!
+  /*! \brief
+    A constructor from a sequence of \p n elements.
+
     \param i
     An iterator that points to the first element of the sequence.
 
@@ -541,65 +635,85 @@ public:
     the construction of an empty tree followed by n insertions, that would
     take \f$O(n*\log^2 n)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000604 Consumes the counted increasing-key input and cleans incomplete construction. */
+  /*!
+    @satisfies PPL-SPEC-000604 Consumes the counted increasing-key input and cleans incomplete construction. */
   template <typename Iterator>
   CO_Tree(Iterator i, dimension_type n);
 
-  //! The assignment operator.
-  /*!
+  /*! \brief
+    The assignment operator.
+
     \param y
     The tree that will be assigned to *this.
 
     This method takes \f$O(n)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000603 Replaces the target by a source-preserving copy or a reusable empty failure state. */
+  /*!
+    @satisfies PPL-SPEC-000603 Replaces the target by a source-preserving copy or a reusable empty failure state. */
   CO_Tree& operator=(const CO_Tree& y) &;
 
-  //! Removes all elements from the tree.
-  /*!
+  /*! \brief
+    Removes all elements from the tree.
+
     This method takes \f$O(n)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000605 Releases entries and backing arrays and refreshes empty cached ends. */
+  /*!
+    @satisfies PPL-SPEC-000605 Releases entries and backing arrays and refreshes empty cached ends. */
   void clear();
 
-  //! The destructor.
-  /*!
+  /*! \brief
+    The destructor.
+
     This destructor takes \f$O(n)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000603 Releases the complete owned tree storage. */
+  /*!
+    @satisfies PPL-SPEC-000603 Releases the complete owned tree storage. */
   ~CO_Tree();
 
-  //! Returns \p true if the tree has no elements.
-  /*!
+  /*! \brief
+    Returns \p true if the tree has no elements.
+
     This method takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000602 Reports whether no entries are stored. */
+  /*!
+    @satisfies PPL-SPEC-000602 Reports whether no entries are stored. */
   bool empty() const;
 
-  //! Returns the number of elements stored in the tree.
-  /*!
+  /*! \brief
+    Returns the number of elements stored in the tree.
+
     This method takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000602 Reports all stored entries including zero coefficients. */
+  /*!
+    @satisfies PPL-SPEC-000602 Reports all stored entries including zero coefficients. */
   dimension_type size() const;
 
-  //! Returns the size() of the largest possible CO_Tree.
-  /*! @satisfies PPL-SPEC-000602 Reports the supported count limit independently of key magnitude. */
+  /*! \brief
+    Returns the size() of the largest possible CO_Tree.
+
+    @satisfies PPL-SPEC-000602 Reports the supported count limit independently of key magnitude.
+  */
   static dimension_type max_size();
 
-  //! Dumps the tree to stdout, for debugging purposes.
-  /*! @satisfies PPL-SPEC-000614 Displays the current tree pairs and physical diagnostic layout. */
+  /*! \brief
+    Dumps the tree to stdout, for debugging purposes.
+
+    @satisfies PPL-SPEC-000614 Displays the current tree pairs and physical diagnostic layout.
+  */
   void dump_tree() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     This method takes \f$O(n)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000613 Accounts for backing arrays, sentinels and live coefficient payloads. */
+  /*!
+    @satisfies PPL-SPEC-000613 Accounts for backing arrays, sentinels and live coefficient payloads. */
   dimension_type external_memory_in_bytes() const;
 
-  //! Inserts an element in the tree.
-  /*!
+  /*! \brief
+    Inserts an element in the tree.
+
     \returns
     An %iterator that points to the inserted pair.
 
@@ -615,13 +729,15 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists, and
     \f$O(\log^2 n)\f$ amortized time otherwise.
   */
-  /*! @satisfies PPL-SPEC-000616 Retains an existing coefficient or creates an explicit zero entry.
+  /*!
+    @satisfies PPL-SPEC-000616 Retains an existing coefficient or creates an explicit zero entry.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(dimension_type key);
 
-  //! Inserts an element in the tree.
-  /*!
+  /*! \brief
+    Inserts an element in the tree.
+
     \returns
     An %iterator that points to the inserted element.
 
@@ -644,13 +760,15 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists, and
     \f$O(\log^2 n)\f$ amortized time otherwise.amortized
   */
-  /*! @satisfies PPL-SPEC-000617 Stores the coefficient argument value from entry, including a live borrowed donor.
+  /*!
+    @satisfies PPL-SPEC-000617 Stores the coefficient argument value from entry, including a live borrowed donor.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(dimension_type key, data_type_const_reference value);
 
-  //! Inserts an element in the tree.
-  /*!
+  /*! \brief
+    Inserts an element in the tree.
+
     \return
     An %iterator that points to the inserted element.
 
@@ -675,13 +793,15 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists, and
     \f$O(\log^2 n)\f$ amortized time otherwise.
   */
-  /*! @satisfies PPL-SPEC-000618 Uses a live hint without changing default-insertion semantics.
+  /*!
+    @satisfies PPL-SPEC-000618 Uses a live hint without changing default-insertion semantics.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(iterator itr, dimension_type key);
 
-  //! Inserts an element in the tree.
-  /*!
+  /*! \brief
+    Inserts an element in the tree.
+
     \return
     An iterator that points to the inserted element.
 
@@ -713,17 +833,20 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists,
     and \f$O(\log^2 n)\f$ amortized time otherwise.
   */
-  /*! @satisfies PPL-SPEC-000618 Uses a live hint without changing explicit-value insertion semantics.
+  /*!
+    @satisfies PPL-SPEC-000618 Uses a live hint without changing explicit-value insertion semantics.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(iterator itr, dimension_type key,
                   data_type_const_reference value);
 
-  //! Erases the element with key \p key from the tree.
-  /*!
+  /*! \brief
+    Erases the element with key \p key from the tree.
+
     This operation invalidates existing iterators.
 
-    \returns an iterator to the next element (or end() if there are no
+    \return
+    an iterator to the next element (or end() if there are no
              elements with key greater than \p key ).
 
     \param key
@@ -732,16 +855,19 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists,
     and \f$O(\log^2 n)\f$ amortized time otherwise.
   */
-  /*! @satisfies PPL-SPEC-000619 Removes a stored key and returns its strict remaining successor.
+  /*!
+    @satisfies PPL-SPEC-000619 Removes a stored key and returns its strict remaining successor.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator erase(dimension_type key);
 
-  //! Erases the element pointed to by \p itr from the tree.
-  /*!
+  /*! \brief
+    Erases the element pointed to by \p itr from the tree.
+
     This operation invalidates existing iterators.
 
-    \returns an iterator to the next element (or end() if there are no
+    \return
+    an iterator to the next element (or end() if there are no
              elements with key greater than \p key ).
 
     \param itr
@@ -750,7 +876,8 @@ public:
     This method takes \f$O(\log n)\f$ time if the element already exists, and
     \f$O(\log^2 n)\f$ amortized time otherwise.
   */
-  /*! @satisfies PPL-SPEC-000620 Removes the occupied entry and returns its strict remaining successor.
+  /*!
+    @satisfies PPL-SPEC-000620 Removes the occupied entry and returns its strict remaining successor.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator erase(iterator itr);
@@ -767,22 +894,27 @@ public:
     This method takes \f$O(k+\log^2 n)\f$ expected time, where k is the number
     of elements with keys greater than \p key.
   */
-  /*! @satisfies PPL-SPEC-000621 Removes the selected coordinate and decrements every later stored key.
+  /*!
+    @satisfies PPL-SPEC-000621 Removes the selected coordinate and decrements every later stored key.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   void erase_element_and_shift_left(dimension_type key);
-  /*! Removes entries mapped to not_a_dimension() and renumbers survivors.
-      index_map must cover every stored key. Its surviving images must be
-      valid, strictly increasing keys. Values, including stored zeroes, are
-      preserved. Iterators and coefficient references must be reacquired.
-      An allocation failure during erasure leaves a valid, possibly partially
-      erased map with its original keys; reindexing itself cannot throw.
-      @satisfies PPL-SPEC-000621
+  /*! \brief
+    Removes entries mapped to not_a_dimension() and renumbers survivors.
+
+    index_map must cover every stored key. Its surviving images must be
+    valid, strictly increasing keys. Values, including stored zeroes, are
+    preserved. Iterators and coefficient references must be reacquired.
+    An allocation failure during erasure leaves a valid, possibly partially
+    erased map with its original keys; reindexing itself cannot throw.
+
+    @satisfies PPL-SPEC-000621
   */
   void erase_and_reindex(const std::vector<dimension_type>& index_map);
 
-  //! Adds \p n to all keys greater than or equal to \p key.
-  /*!
+  /*! \brief
+    Adds \p n to all keys greater than or equal to \p key.
+
     \param key
     The key of the first element whose key will be increased.
 
@@ -792,23 +924,29 @@ public:
     This method takes \f$O(k+\log n)\f$ expected time, where k is the number
     of elements with keys greater than or equal to \p key.
   */
-  /*! @satisfies PPL-SPEC-000622 Adds the coordinate offset to the selected suffix while retaining live positions.
+  /*!
+    @satisfies PPL-SPEC-000622 Adds the coordinate offset to the selected suffix while retaining live positions.
   */
   void increase_keys_from(dimension_type key, dimension_type n);
 
-  //! Sets to \p i the key of *itr. Assumes that i<=itr.index() and that there
-  //! are no elements with keys in [i,itr.index()).
-  /*!
+  /*! \brief
+    Sets to \p i the key of *itr.
+
+    Assumes that i<=itr.index() and that there are no elements with keys in
+    [i,itr.index()).
+
     All existing iterators remain valid.
 
     This method takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000623 Replaces one key within its empty left gap while retaining all live positions.
+  /*!
+    @satisfies PPL-SPEC-000623 Replaces one key within its empty left gap while retaining all live positions.
   */
   void fast_shift(dimension_type i, iterator itr);
 
-  //! Swaps x with *this.
-  /*!
+  /*! \brief
+    Swaps x with *this.
+
     \param x
     The tree that will be swapped with *this.
 
@@ -816,18 +954,22 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000605 Exchanges complete owners while refreshing each cached end. */
+  /*!
+    @satisfies PPL-SPEC-000605 Exchanges complete owners while refreshing each cached end. */
   void m_swap(CO_Tree& x) noexcept;
 
-  //! Returns an iterator that points at the first element.
-  /*!
+  /*! \brief
+    Returns an iterator that points at the first element.
+
     This method takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000609 Returns the first mutable entry or empty end. */
+  /*!
+    @satisfies PPL-SPEC-000609 Returns the first mutable entry or empty end. */
   iterator begin();
 
-  //! Returns an iterator that points after the last element.
-  /*!
+  /*! \brief
+    Returns an iterator that points after the last element.
+
     This method always returns a reference to the same internal %iterator,
     that is updated at each operation that modifies the structure.
     Client code can keep a const reference to that %iterator instead of
@@ -835,29 +977,39 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000609 Returns the owner-stable mutable cached end object. */
+  /*!
+    @satisfies PPL-SPEC-000609 Returns the owner-stable mutable cached end object. */
   const iterator& end() &;
 
-  //! Equivalent to cbegin().
-  /*! @satisfies PPL-SPEC-000609 Returns the first const entry or empty end. */
+  /*! \brief
+    Equivalent to cbegin().
+
+    @satisfies PPL-SPEC-000609 Returns the first const entry or empty end.
+  */
   const_iterator begin() const;
 
-  //! Equivalent to cend().
-  /*! @satisfies PPL-SPEC-000609 Returns the owner-stable const cached end object. */
+  /*! \brief
+    Equivalent to cend().
+
+    @satisfies PPL-SPEC-000609 Returns the owner-stable const cached end object.
+  */
   const const_iterator& end() const &;
 
   //! Prevent borrowing from a temporary object.
   const const_iterator& end() const && = delete;
 
-  //! Returns a const_iterator that points at the first element.
-  /*!
+  /*! \brief
+    Returns a const_iterator that points at the first element.
+
     This method takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000609 Returns the first const entry or empty end. */
+  /*!
+    @satisfies PPL-SPEC-000609 Returns the first const entry or empty end. */
   const_iterator cbegin() const;
 
-  //! Returns a const_iterator that points after the last element.
-  /*!
+  /*! \brief
+    Returns a const_iterator that points after the last element.
+
     This method always returns a reference to the same internal %iterator,
     that is updated at each operation that modifies the structure.
     Client code can keep a const reference to that %iterator instead of
@@ -865,14 +1017,16 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000609 Returns the same owner-stable const cached end object. */
+  /*!
+    @satisfies PPL-SPEC-000609 Returns the same owner-stable const cached end object. */
   const const_iterator& cend() const &;
 
   //! Prevent borrowing from a temporary object.
   const const_iterator& cend() const && = delete;
 
-  //! Searches an element with key \p key using bisection.
-  /*!
+  /*! \brief
+    Searches an element with key \p key using bisection.
+
     \param key
     The key that will be searched for.
 
@@ -883,11 +1037,13 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000610 Returns an exact key or an adjacent mutable candidate. */
+  /*!
+    @satisfies PPL-SPEC-000610 Returns an exact key or an adjacent mutable candidate. */
   iterator bisect(dimension_type key);
 
-  //! Searches an element with key \p key using bisection.
-  /*!
+  /*! \brief
+    Searches an element with key \p key using bisection.
+
     \param key
     The key that will be searched for.
 
@@ -898,11 +1054,21 @@ public:
 
     This method takes \f$O(\log n)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000610 Returns an exact key or an adjacent const candidate. */
+  /*!
+    @satisfies PPL-SPEC-000610 Returns an exact key or an adjacent const candidate. */
   const_iterator bisect(dimension_type key) const;
 
-  //! Searches an element with key \p key in [first, last] using bisection.
-  /*!
+  /*! \brief
+    Searches an element with key \p key in [first, last] using bisection.
+
+    \return
+    If the specified key is found, an %iterator pointing to that element is
+    returned; otherwise, the returned %iterator refers to the immediately
+    preceding or succeeding value.
+    If the tree is empty, end() is returned.
+
+    This method takes \f$O(\log(last - first + 1))\f$ time.
+
     \param first
     An %iterator pointing to the first element in the range.
     It must not be end().
@@ -914,20 +1080,22 @@ public:
 
     \param key
     The key that will be searched for.
-
-    \return
-    If the specified key is found, an %iterator pointing to that element is
-    returned; otherwise, the returned %iterator refers to the immediately
-    preceding or succeeding value.
-    If the tree is empty, end() is returned.
-
-    This method takes \f$O(\log(last - first + 1))\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000611 Searches the nonempty inclusive occupied-entry window. */
+  /*!
+    @satisfies PPL-SPEC-000611 Searches the nonempty inclusive occupied-entry window. */
   iterator bisect_in(iterator first, iterator last, dimension_type key);
 
-  //! Searches an element with key \p key in [first, last] using bisection.
-  /*!
+  /*! \brief
+    Searches an element with key \p key in [first, last] using bisection.
+
+    \return
+    If the specified key is found, an %iterator pointing to that element is
+    returned; otherwise, the returned %iterator refers to the immediately
+    preceding or succeeding value.
+    If the tree is empty, end() is returned.
+
+    This method takes \f$O(\log(last - first + 1))\f$ time.
+
     \param first
     An %iterator pointing to the first element in the range.
     It must not be end().
@@ -939,21 +1107,15 @@ public:
 
     \param key
     The key that will be searched for.
-
-    \return
-    If the specified key is found, an %iterator pointing to that element is
-    returned; otherwise, the returned %iterator refers to the immediately
-    preceding or succeeding value.
-    If the tree is empty, end() is returned.
-
-    This method takes \f$O(\log(last - first + 1))\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000611 Searches the nonempty inclusive const-entry window. */
+  /*!
+    @satisfies PPL-SPEC-000611 Searches the nonempty inclusive const-entry window. */
   const_iterator bisect_in(const_iterator first, const_iterator last,
                            dimension_type key) const;
 
-  //! Searches an element with key \p key near \p hint.
-  /*!
+  /*! \brief
+    Searches an element with key \p key near \p hint.
+
     \param hint
     An %iterator used as a hint.
 
@@ -970,11 +1132,13 @@ public:
     This method takes \f$O(\log n)\f$ time. If the distance between the
     returned position and \p hint is \f$O(1)\f$ it takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000612 Uses any live hint while retaining the whole-tree candidate guarantee. */
+  /*!
+    @satisfies PPL-SPEC-000612 Uses any live hint while retaining the whole-tree candidate guarantee. */
   iterator bisect_near(iterator hint, dimension_type key);
 
-  //! Searches an element with key \p key near \p hint.
-  /*!
+  /*! \brief
+    Searches an element with key \p key near \p hint.
+
     \param hint
     An %iterator used as a hint.
 
@@ -991,13 +1155,22 @@ public:
     This method takes \f$O(\log n)\f$ time. If the distance between the
     returned position and \p hint is \f$O(1)\f$ it takes \f$O(1)\f$ time.
   */
-  /*! @satisfies PPL-SPEC-000612 Uses any live const hint while retaining the whole-tree candidate guarantee. */
+  /*!
+    @satisfies PPL-SPEC-000612 Uses any live const hint while retaining the whole-tree candidate guarantee. */
   const_iterator bisect_near(const_iterator hint, dimension_type key) const;
 
 private:
 
-  //! Searches an element with key \p key in [first, last] using bisection.
-  /*!
+  /*! \brief
+    Searches an element with key \p key in [first, last] using bisection.
+
+    \return
+    If the element is found, the index of that element is returned; otherwise,
+    the returned index refers to the immediately preceding or succeeding
+    value.
+
+    This method takes \f$O(\log n)\f$ time.
+
     \param first
     The index of the first element in the range.
     It must be the index of an element with a value.
@@ -1009,25 +1182,12 @@ private:
 
     \param key
     The key that will be searched for.
-
-    \return
-    If the element is found, the index of that element is returned; otherwise,
-    the returned index refers to the immediately preceding or succeeding
-    value.
-
-    This method takes \f$O(\log n)\f$ time.
   */
   dimension_type bisect_in(dimension_type first, dimension_type last,
                            dimension_type key) const;
 
-  //! Searches an element with key \p key near \p hint.
-  /*!
-    \param hint
-    An index used as a hint.
-    It must be the index of an element with a value.
-
-    \param key
-    The key that will be searched for.
+  /*! \brief
+    Searches an element with key \p key near \p hint.
 
     \return
     If the element is found, the index of that element is returned; otherwise,
@@ -1040,11 +1200,19 @@ private:
 
     This method takes \f$O(\log n)\f$ time. If the distance between the
     returned position and \p hint is \f$O(1)\f$ it takes \f$O(1)\f$ time.
+
+    \param hint
+    An index used as a hint.
+    It must be the index of an element with a value.
+
+    \param key
+    The key that will be searched for.
   */
   dimension_type bisect_near(dimension_type hint, dimension_type key) const;
 
-  //! Inserts an element in the tree.
-  /*!
+  /*! \brief
+    Inserts an element in the tree.
+
     If there is already an element with key \p key in the tree, its
     associated data is set to \p value.
 
@@ -1070,19 +1238,21 @@ private:
                                data_type_const_reference value,
                                tree_iterator itr);
 
-  //! Helper for \c insert_precise.
-  /*!
-    This helper method takes the same arguments as \c insert_precise,
-    but besides assuming that \p itr is a correct hint, it also assumes
-    that \p key and \p value are not in the tree; namely, a proper
-    insertion has to be done and the insertion can not invalidate \p value.
+  /*! \brief
+    Inserts a new key after the caller has stabilized its coefficient value.
+
+    The tree must be nonempty, key must be valid and absent, and itr must
+    be its prospective parent. value must not borrow the tree's coefficient
+    storage: growth or redistribution may relocate it. Grow backing arrays
+    if global density requires it, then use an empty child or rebalance
+    the affected subtree. Return the newly occupied node.
   */
   tree_iterator insert_precise_aux(dimension_type key,
                                    data_type_const_reference value,
                                    tree_iterator itr);
 
-  //! Inserts an element in the tree.
-  /*!
+  /*! \brief
+    Inserts an element in the tree.
 
     \param key
     The key that will be inserted into the tree.
@@ -1099,8 +1269,9 @@ private:
   void insert_in_empty_tree(dimension_type key,
                             data_type_const_reference value);
 
-  //! Erases from the tree the element pointed to by \p itr .
-  /*!
+  /*! \brief
+    Erases from the tree the element pointed to by \p itr .
+
     This operation invalidates existing iterators.
 
     \returns
@@ -1114,8 +1285,9 @@ private:
   */
   iterator erase(tree_iterator itr);
 
-  //! Initializes a tree with reserved size at least \p n .
-  /*!
+  /*! \brief
+    Initializes a tree with reserved size at least \p n .
+
     \param n
     A lower bound on the tree's desired reserved size.
 
@@ -1123,8 +1295,9 @@ private:
   */
   void init(dimension_type n);
 
-  //! Deallocates the tree's dynamic arrays.
-  /*!
+  /*! \brief
+    Deallocates the tree's dynamic arrays.
+
     After this call, the tree fields are uninitialized, so init() must be
     called again before using the tree.
 
@@ -1132,14 +1305,24 @@ private:
   */
   void destroy();
 
-  //! Checks the internal invariants, but not the densities.
+  /*! \brief Checks allocation, shape, reachability, key order and cached ends.
+
+    This check deliberately omits density thresholds so it also admits the
+    temporary layouts used while rebuilding the tree. It does not inspect
+    every coefficient's numerical validity.
+  */
   bool structure_OK() const;
 
-  //! Checks the internal invariants.
+  /*! \brief Checks the tree structure, live-entry count and global density.
+
+    The minimum-size three-slot layout admits its stated density exception.
+    This does not establish every coefficient's numerical validity.
+  */
   bool OK() const;
 
-  //! Returns the floor of the base-2 logarithm of \p n .
-  /*!
+  /*! \brief
+    Returns the floor of the base-2 logarithm of \p n .
+
     \param n
     It must be greater than zero.
 
@@ -1147,54 +1330,51 @@ private:
   */
   static unsigned integer_log2(dimension_type n);
 
-  //! Compares the fractions numer/denom with ratio/100.
-  /*!
-    \returns Returns true if the fraction numer/denom is less
-    than the fraction ratio/100.
+  /*! \brief Tests whether numer/denom is strictly less than ratio/100.
 
-    \param ratio
-    It must be less than or equal to 100.
+    Cross multiplication must be representable: numer and denom must not
+    exceed unused_index/100, denom must be positive, and ratio <= 100.
 
     \param numer
-    The numerator of the fraction.
+    Numerator of the tested fraction.
 
     \param denom
-    The denominator of the fraction.
+    Positive denominator of the tested fraction.
 
-    This method takes \f$O(1)\f$ time.
+    \param ratio
+    Percentage threshold, between zero and 100 inclusive.
   */
   static bool is_less_than_ratio(dimension_type numer, dimension_type denom,
                                  dimension_type ratio);
 
-  //! Compares the fractions numer/denom with ratio/100.
-  /*!
-    \returns
-    Returns true if the fraction numer/denom is greater than the fraction
-    ratio/100.
+  /*! \brief Tests whether numer/denom is strictly greater than ratio/100.
 
-    \param ratio
-    It must be less than or equal to 100.
+    Cross multiplication must be representable: numer and denom must not
+    exceed unused_index/100, denom must be positive, and ratio <= 100.
 
     \param numer
-    The numerator of the fraction.
+    Numerator of the tested fraction.
 
     \param denom
-    The denominator of the fraction.
+    Positive denominator of the tested fraction.
 
-    This method takes \f$O(1)\f$ time.
+    \param ratio
+    Percentage threshold, between zero and 100 inclusive.
   */
   static bool is_greater_than_ratio(dimension_type numer, dimension_type denom,
                                     dimension_type ratio);
 
-  //! Dumps the subtree rooted at \p itr to stdout, for debugging purposes.
-  /*!
+  /*! \brief
+    Dumps the subtree rooted at \p itr to stdout, for debugging purposes.
+
     \param itr
     A tree_iterator pointing to the root of the desired subtree.
   */
-  static void dump_subtree(tree_iterator itr);
+  static void dump_subtree(const_tree_iterator itr);
 
-  //! Increases the tree's reserved size.
-  /*!
+  /*! \brief
+    Increases the tree's reserved size.
+
     This is called when the density is about to exceed the maximum density
     (specified by max_density_percent).
 
@@ -1202,8 +1382,9 @@ private:
   */
   void rebuild_bigger_tree();
 
-  //! Decreases the tree's reserved size.
-  /*!
+  /*! \brief
+    Decreases the tree's reserved size.
+
     This is called when the density is about to become less than the minimum
     allowed density (specified by min_density_percent).
 
@@ -1214,8 +1395,9 @@ private:
   */
   void rebuild_smaller_tree();
 
-  //! Re-initializes the cached iterators.
-  /*!
+  /*! \brief
+    Re-initializes the cached iterators.
+
     This method must be called when the indexes[] and data[] vector are
     reallocated.
 
@@ -1223,14 +1405,16 @@ private:
   */
   void refresh_cached_iterators();
 
-  //! Rebalances the tree.
-  /*!
+  /*! \brief
+    Rebalances the tree.
+
     For insertions, it adds the pair (key, value) in the process.
 
     This operation invalidates existing iterators that point to nodes in the
     rebalanced subtree.
 
-    \returns an %iterator pointing to the root of the subtree that was
+    \return
+    an %iterator pointing to the root of the subtree that was
              rebalanced.
 
     \param itr
@@ -1248,8 +1432,9 @@ private:
   tree_iterator rebalance(tree_iterator itr, dimension_type key,
                           data_type_const_reference value);
 
-  //! Moves all elements of a subtree to the rightmost end.
-  /*!
+  /*! \brief
+    Moves all elements of a subtree to the rightmost end.
+
     \returns
     The index of the rightmost unused node in the subtree after the process.
 
@@ -1277,8 +1462,9 @@ private:
     dimension_type key, data_type_const_reference value,
     bool add_element);
 
-  //! Redistributes the elements in the subtree rooted at \p root_index.
-  /*!
+  /*! \brief
+    Redistributes the elements in the subtree rooted at \p root_index.
+
     The subtree's elements must be compacted to the rightmost end.
 
     \param root_index
@@ -1310,8 +1496,9 @@ private:
                                         data_type_const_reference value,
                                         bool add_element);
 
-  //! Moves all data in the tree \p tree into *this.
-  /*!
+  /*! \brief
+    Moves all data in the tree \p tree into *this.
+
     \param tree
     The tree from which the element will be moved into *this.
 
@@ -1322,8 +1509,9 @@ private:
   */
   void move_data_from(CO_Tree& tree);
 
-  //! Copies all data in the tree \p tree into *this.
-  /*!
+  /*! \brief
+    Copies all data in the tree \p tree into *this.
+
     \param tree
     The tree from which the element will be copied into *this.
 
@@ -1335,18 +1523,20 @@ private:
   */
   void copy_data_from(const CO_Tree& tree);
 
-  //! Counts the number of used elements in the subtree rooted at itr.
-  /*!
+  /*! \brief
+    Counts the number of used elements in the subtree rooted at itr.
+
     \param itr
     An %iterator pointing to the root of the desired subtree.
 
     This method takes \f$O(k)\f$ time, where k is the number of elements in
     the subtree.
   */
-  static dimension_type count_used_in_subtree(tree_iterator itr);
+  static dimension_type count_used_in_subtree(const_tree_iterator itr);
 
-  //! Relocates the coefficient at \p from into the storage at \p to.
-  /*!
+  /*! \brief
+    Relocates the coefficient at \p from into the storage at \p to.
+
     \param from
     It must point to a valid, unconsumed coefficient.
 
@@ -1364,20 +1554,23 @@ private:
   */
   static void move_data_element(data_type* to, data_type* from) noexcept;
 
-  //! The maximum density of used nodes.
-  /*!
+  /*! \brief
+    The maximum density of used nodes.
+
     This must be greater than or equal to 50 and lower than 100.
   */
   static const dimension_type max_density_percent = 91;
 
-  //! The minimum density of used nodes.
-  /*!
+  /*! \brief
+    The minimum density of used nodes.
+
     Must be strictly lower than the half of max_density_percent.
   */
   static const dimension_type min_density_percent = 38;
 
-  //! The minimum density at the leaves' depth.
-  /*!
+  /*! \brief
+    The minimum density at the leaves' depth.
+
     Must be greater than zero and strictly lower than min_density_percent.
 
     Increasing the value is safe but leads to time inefficiencies
@@ -1386,20 +1579,23 @@ private:
   */
   static const dimension_type min_leaf_density_percent = 1;
 
-  //! An index used as a marker for unused nodes in the tree.
-  /*!
+  /*! \brief
+    An index used as a marker for unused nodes in the tree.
+
     This must not be used as a key.
   */
   static const dimension_type unused_index = C_Integer<dimension_type>::max;
 
-  //! The %iterator returned by end().
-  /*!
+  /*! \brief
+    The %iterator returned by end().
+
     It is updated when needed, to keep it valid.
   */
   iterator cached_end;
 
-  //! The %iterator returned by the const version of end().
-  /*!
+  /*! \brief
+    The %iterator returned by the const version of end().
+
     It is updated when needed, to keep it valid.
   */
   const_iterator cached_const_end;
@@ -1407,8 +1603,9 @@ private:
   //! The depth of the leaves in the complete tree.
   height_t max_depth;
 
-  //! The vector that contains the keys in the tree.
-  /*!
+  /*! \brief
+    The vector that contains the keys in the tree.
+
     If an element of this vector is \p unused_index , it means that that
     element and the corresponding element of data[] are not used.
 
@@ -1420,8 +1617,9 @@ private:
   //! The allocator used to allocate/deallocate data.
   std::allocator<data_type> data_allocator;
 
-  //! The vector that contains the data of the keys in the tree.
-  /*!
+  /*! \brief
+    The vector that contains the data of the keys in the tree.
+
     If index[i] is \p unused_index, data[i] is unused.
     Otherwise, data[i] contains the data associated to the indexes[i] key.
 
@@ -1431,8 +1629,9 @@ private:
   */
   data_type* data;
 
-  //! The number of nodes in the complete tree.
-  /*!
+  /*! \brief
+    The number of nodes in the complete tree.
+
     It is one less than a power of 2.
     If this is 0, data and indexes are set to nullptr.
   */
@@ -1442,22 +1641,27 @@ private:
   dimension_type size_;
 };
 
-class CO_Tree::tree_iterator {
+template <bool Const>
+class CO_Tree::basic_tree_iterator {
 
 public:
+  using tree_type = std::conditional_t<Const, const CO_Tree, CO_Tree>;
+
 
   /*!
-    \brief Constructs a tree_iterator pointing at the root node of the
+    \brief Constructs a basic_tree_iterator pointing at the root node of the
            specified tree
 
     \param source_tree
     The tree to which the new %iterator will point to.
     It must not be empty.
   */
-  explicit tree_iterator(CO_Tree& source_tree);
+  explicit basic_tree_iterator(tree_type& source_tree);
 
-  //! Constructs a tree_iterator pointing at the specified node of the tree.
-  /*!
+  /*! \brief
+    Constructs a basic_tree_iterator pointing at the specified node of the
+    tree.
+
     \param source_tree
     The tree to which the new %iterator will point to.
     It must not be empty.
@@ -1466,73 +1670,87 @@ public:
     The index of the element in \p source_tree to which the new %iterator will point
     to.
   */
-  tree_iterator(CO_Tree& source_tree, dimension_type node_index);
+  basic_tree_iterator(tree_type& source_tree, dimension_type node_index);
+
+  //! Converts a writable position into a read-only position.
+  template <bool Other>
+    requires (Const && !Other)
+  explicit basic_tree_iterator(const basic_tree_iterator<Other>& itr);
 
   //! Copy constructor.
-  tree_iterator(const tree_iterator& itr);
+  basic_tree_iterator(const basic_tree_iterator& itr);
 
-  //! Constructs a tree_iterator from an iterator.
-  /*!
+  /*! \brief
+    Constructs a basic_tree_iterator from an iterator.
+
     \param itr
-    The iterator that will be converted into a tree_iterator.
+    The iterator that will be converted into a basic_tree_iterator.
     It must not be end().
 
     \param source_tree
     The tree to which the new %iterator will point to.
     It must not be empty.
   */
-  tree_iterator(const iterator& itr, CO_Tree& source_tree);
+  basic_tree_iterator(const iterator& itr, tree_type& source_tree);
 
-  //! The assignment operator.
-  /*!
+  /*! \brief
+    The assignment operator.
+
     \param itr
     The %iterator that will be assigned into *this.
   */
-  tree_iterator& operator=(const tree_iterator& itr) &;
+  basic_tree_iterator& operator=(const basic_tree_iterator& itr) &;
 
-  //! The assignment operator from an iterator.
-  /*!
+  /*! \brief
+    The assignment operator from an iterator.
+
     \param itr
     The iterator that will be assigned into *this.
   */
-  tree_iterator& operator=(const iterator& itr) &;
+  basic_tree_iterator& operator=(const iterator& itr) &;
 
-  //! Compares *this with \p itr.
-  /*!
+  /*! \brief
+    Compares *this with \p itr.
+
     \param itr
     The %iterator that will compared with *this.
   */
-  bool operator==(const tree_iterator& itr) const;
+  bool operator==(const basic_tree_iterator& itr) const;
 
-  //! Compares *this with \p itr.
-  /*!
+  /*! \brief
+    Compares *this with \p itr.
+
     \param itr
     The %iterator that will compared with *this.
   */
-  bool operator!=(const tree_iterator& itr) const;
+  bool operator!=(const basic_tree_iterator& itr) const;
 
-  //! Makes the %iterator point to the root of \p tree.
-  /*!
+  /*! \brief
+    Makes the %iterator point to the root of \p tree.
+
     The values of all fields (beside tree) are overwritten.
 
     This method takes \f$O(1)\f$ time.
   */
   void get_root();
 
-  //! Makes the %iterator point to the left child of the current node.
-  /*!
+  /*! \brief
+    Makes the %iterator point to the left child of the current node.
+
     This method takes \f$O(1)\f$ time.
   */
   void get_left_child();
 
-  //! Makes the %iterator point to the right child of the current node.
-  /*!
+  /*! \brief
+    Makes the %iterator point to the right child of the current node.
+
     This method takes \f$O(1)\f$ time.
   */
   void get_right_child();
 
-  //! Makes the %iterator point to the parent of the current node.
-  /*!
+  /*! \brief
+    Makes the %iterator point to the parent of the current node.
+
     This method takes \f$O(1)\f$ time.
   */
   void get_parent();
@@ -1551,67 +1769,80 @@ public:
   */
   void go_down_searching_key(dimension_type key);
 
-  /*!
-    \brief Follows left children with a value, until it arrives at a leaf or at
-           a node with no value.
+  /*! \brief
+    Selects the occupied minimum-key node of the current complete subtree.
 
-    This method takes \f$O(1)\f$ time.
+    The current node must be occupied. Scan inward from the subtree's
+    physical left boundary until an occupied slot is found, then restore
+    the offset from that slot's least significant set bit. No map entry
+    changes, and the selected node can be the starting node itself.
   */
   void follow_left_children_with_value();
 
-  /*!
-    \brief Follows right children with a value, until it arrives at a leaf or at
-           a node with no value.
+  /*! \brief
+    Selects the occupied maximum-key node of the current complete subtree.
 
-    This method takes \f$O(1)\f$ time.
+    The current node must be occupied. Scan inward from the subtree's
+    physical right boundary until an occupied slot is found, then restore
+    the offset from that slot's least significant set bit. No map entry
+    changes, and the selected node can be the starting node itself.
   */
   void follow_right_children_with_value();
 
-  //! Returns true if the pointed node is the root node.
-  /*!
+  /*! \brief
+    Returns true if the pointed node is the root node.
+
     This method takes \f$O(1)\f$ time.
   */
   bool is_root() const;
 
-  //! Returns true if the pointed node has a parent and is its right child.
-  /*!
+  /*! \brief
+    Returns true if the pointed node has a parent and is its right child.
+
     This method takes \f$O(1)\f$ time.
   */
   bool is_right_child() const;
 
-  //! Returns true if the pointed node is a leaf of the complete tree.
-  /*!
+  /*! \brief
+    Returns true if the pointed node is a leaf of the complete tree.
+
     This method takes \f$O(1)\f$ time.
   */
   bool is_leaf() const;
 
   //! Returns the key and value of the current node.
-  data_type& operator*();
+  data_type& operator*() requires (!Const);
 
   //! Returns the key and value of the current node.
   Coefficient_traits::const_reference operator*() const;
 
-  //! Returns a reference to the index of the element pointed to by \c *this.
-  /*!
-    \returns a reference to the index of the element pointed to by \c *this.
-  */
-  dimension_type& index();
+  /*! \brief
+    Returns a reference to the index of the element pointed to by \c *this.
 
-  //! Returns the index of the element pointed to by \c *this.
-  /*!
-    \returns the index of the element pointed to by \c *this.
+    \return
+    a reference to the index of the element pointed to by \c *this.
+  */
+  dimension_type& index() requires (!Const);
+
+  /*! \brief
+    Returns the index of the element pointed to by \c *this.
+
+    \return
+    the index of the element pointed to by \c *this.
   */
   dimension_type index() const;
 
-  //! Returns the index of the node pointed to by \c *this.
-  /*!
-    \returns the key of the node pointed to by \c *this, or unused_index if
-             the current node does not contain a valid element.
+  /*! \brief
+    Returns the index of the node pointed to by \c *this.
+
+    \return
+    the key of the node pointed to by \c *this, or unused_index if
+    the current node does not contain a valid element.
   */
   dimension_type key() const;
 
   //! The tree containing the element pointed to by this %iterator.
-  CO_Tree& tree;
+  tree_type& tree;
 
   /*!
     \brief Returns the index of the current node in the DFS layout of the
@@ -1630,13 +1861,17 @@ public:
   */
   dimension_type get_offset() const;
 
-  //! Returns the depth of the current node in the complete tree.
-  /*!
+  /*! \brief
+    Returns the depth of the current node in the complete tree.
+
     This method takes \f$O(\log n)\f$ time.
   */
   height_t depth() const;
 
 private:
+  template <bool>
+  friend class basic_tree_iterator;
+
   //! Checks the internal invariant.
   bool OK() const;
 
@@ -1653,25 +1888,42 @@ private:
   dimension_type offset;
 };
 
+extern template bool CO_Tree::basic_tree_iterator<false>::OK() const;
+extern template bool CO_Tree::basic_tree_iterator<true>::OK() const;
+extern template void CO_Tree::basic_tree_iterator<false>::go_down_searching_key(dimension_type key);
+extern template void CO_Tree::basic_tree_iterator<true>::go_down_searching_key(dimension_type key);
+
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Swaps \p x with \p y.
-/*! \relates CO_Tree */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates CO_Tree
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000605 Exchanges complete coefficient-map owners. */
+/*!
+  @satisfies PPL-SPEC-000605 Exchanges complete coefficient-map owners. */
 void swap(CO_Tree& x, CO_Tree& y) noexcept;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Swaps \p x with \p y.
-/*! \relates CO_Tree::const_iterator */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates CO_Tree::const_iterator
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed const positions. */
+/*!
+  @satisfies PPL-SPEC-000606 Exchanges complete borrowed const positions. */
 void swap(CO_Tree::const_iterator& x, CO_Tree::const_iterator& y) noexcept;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Swaps \p x with \p y.
-/*! \relates CO_Tree::iterator */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates CO_Tree::iterator
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000606 Exchanges complete borrowed mutable positions. */
+/*!
+  @satisfies PPL-SPEC-000606 Exchanges complete borrowed mutable positions. */
 void swap(CO_Tree::iterator& x, CO_Tree::iterator& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library

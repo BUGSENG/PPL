@@ -96,8 +96,6 @@ is_even(const T& x) {
     && (mod == 0);
 }
 
-/*! Tests additive inverses without negating a finite bounded minimum.
-    Special-enabled policies retain their checked special-value handling. */
 template <typename T>
 inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_additive_inverse(const T& x, const T& y) {

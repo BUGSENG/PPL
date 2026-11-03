@@ -49,8 +49,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*!
+/*! \brief
+  Output operator.
+
   \relates Parma_Polyhedra_Library::Partially_Reduced_Product
   Writes a textual representation of \p dp on \p s.
 */
@@ -63,8 +64,11 @@ operator<<(std::ostream& s, const Partially_Reduced_Product<D1, D2, R>& dp);
 
 } // namespace IO_Operators
 
-//! Swaps \p x with \p y.
-/*! \relates Partially_Reduced_Product */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates Partially_Reduced_Product
+*/
 template <typename D1, typename D2, typename R>
 /*!
   @satisfies PPL-SPEC-001435
@@ -119,8 +123,9 @@ template <typename D1, typename D2>
 */
 class Parma_Polyhedra_Library::Smash_Reduction {
 public:
-  //! Default constructor.
-  /*!
+  /*! \brief
+    Default constructor.
+
     @satisfies PPL-SPEC-001438
   */
   Smash_Reduction();
@@ -137,14 +142,14 @@ public:
 
     \param d2
     A pointset domain element;
-  */
-  /*!
+
     @satisfies PPL-SPEC-001438
   */
   void product_reduce(D1& d1, D2& d2);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001438
   */
   ~Smash_Reduction();
@@ -165,8 +170,9 @@ template <typename D1, typename D2>
 */
 class Parma_Polyhedra_Library::Constraints_Reduction {
 public:
-  //! Default constructor.
-  /*!
+  /*! \brief
+    Default constructor.
+
     @satisfies PPL-SPEC-001439
   */
   Constraints_Reduction();
@@ -192,14 +198,14 @@ public:
 
     \param d2
     A pointset domain element;
-  */
-  /*!
+
     @satisfies PPL-SPEC-001439
   */
   void product_reduce(D1& d1, D2& d2);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001439
   */
   ~Constraints_Reduction();
@@ -235,8 +241,9 @@ template <typename D1, typename D2>
 */
 class Parma_Polyhedra_Library::Congruences_Reduction {
 public:
-  //! Default constructor.
-  /*!
+  /*! \brief
+    Default constructor.
+
     @satisfies PPL-SPEC-001440
   */
   Congruences_Reduction();
@@ -261,14 +268,14 @@ public:
 
     \param d2
     A pointset domain element;
-  */
-  /*!
+
     @satisfies PPL-SPEC-001440
   */
   void product_reduce(D1& d1, D2& d2);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001440
   */
   ~Congruences_Reduction();
@@ -297,40 +304,38 @@ template <typename D1, typename D2>
 */
 class Parma_Polyhedra_Library::Shape_Preserving_Reduction {
 public:
-  //! Default constructor.
-  /*!
+  /*! \brief
+    Default constructor.
+
     @satisfies PPL-SPEC-001441
   */
   Shape_Preserving_Reduction();
 
-  /*! \brief
-    The congruences reduction operator for detect emptiness or any equalities
-    implied by each of the congruences defining one of the components
-    and the bounds of the other component. It is assumed that the
-    components are already constraints reduced.
+  /*! \brief Tightens component bounds with congruences and frequency values.
 
-    The minimized congruence system defining the domain element \p d1
-    is used to check if \p d2 intersects none, one or more than one
-    of the hyperplanes defined by the congruences: if it intersects none,
-    then product is set empty; if it intersects one, then the equality
-    defining this hyperplane is added to both components; otherwise,
-    the product is unchanged.
-    In each case, the donor domain must provide a congruence system
-    in minimal form.
+    First apply congruence reduction. For each non-equality constraint of
+    one component, query the other's value frequency for that expression.
+    When supported, adjust the bound to the admitted value lattice without
+    changing its inequality direction. Repeat with the components exchanged,
+    then share resulting equalities by constraint reduction. Unsupported
+    frequencies may leave constraints unchanged; no fixed point is promised.
+
+    Require valid same-dimensional components and admitted exact coefficient
+    intermediates. Each donor refinement must preserve the intersection.
 
     \param d1
-    A pointset domain element;
+    First pointset component, refined in place.
 
     \param d2
-    A pointset domain element;
-  */
-  /*!
+    Second pointset component, refined in place.
+
     @satisfies PPL-SPEC-001441
   */
   void product_reduce(D1& d1, D2& d2);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001441
   */
   ~Shape_Preserving_Reduction();
@@ -349,8 +354,9 @@ template <typename D1, typename D2>
 */
 class Parma_Polyhedra_Library::No_Reduction {
 public:
-  //! Default constructor.
-  /*!
+  /*! \brief
+    Default constructor.
+
     @satisfies PPL-SPEC-001438
   */
   No_Reduction();
@@ -359,21 +365,23 @@ public:
     The null reduction operator.
 
     The parameters \p d1 and \p d2 are ignored.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001438
   */
   void product_reduce(D1& d1, D2& d2);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001438
   */
   ~No_Reduction();
 };
 
-//! The partially reduced product of two abstractions.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  The partially reduced product of two abstractions.
+
+  \ingroup PPL_CXX_interface
 
   \warning
   At present, the supported instantiations for the
@@ -494,14 +502,14 @@ public:
   /*! \brief
     Returns the maximum space dimension this product
     can handle.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001434
   */
   static dimension_type max_space_dimension();
 
-  //! Builds an object having the specified properties.
-  /*!
+  /*! \brief
+    Builds an object having the specified properties.
+
     \param num_dimensions
     The number of dimensions of the vector space enclosing the pair;
 
@@ -511,15 +519,15 @@ public:
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001434
   */
   explicit Partially_Reduced_Product(dimension_type num_dimensions = 0,
                                      Degenerate_Element kind = UNIVERSE);
 
-  //! Builds a pair, copying a system of congruences.
-  /*!
+  /*! \brief
+    Builds a pair, copying a system of congruences.
+
     The pair inherits the space dimension of the congruence system.
 
     \param cgs
@@ -528,14 +536,14 @@ public:
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001436
   */
   explicit Partially_Reduced_Product(const Congruence_System& cgs);
 
-  //! Builds a pair, recycling a system of congruences.
-  /*!
+  /*! \brief
+    Builds a pair, recycling a system of congruences.
+
     The pair inherits the space dimension of the congruence system.
 
     \param cgs
@@ -545,14 +553,14 @@ public:
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001436
   */
   explicit Partially_Reduced_Product(Congruence_System& cgs);
 
-  //! Builds a pair, copying a system of constraints.
-  /*!
+  /*! \brief
+    Builds a pair, copying a system of constraints.
+
     The pair inherits the space dimension of the constraint system.
 
     \param cs
@@ -561,14 +569,14 @@ public:
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001436
   */
   explicit Partially_Reduced_Product(const Constraint_System& cs);
 
-  //! Builds a pair, recycling a system of constraints.
-  /*!
+  /*! \brief
+    Builds a pair, recycling a system of constraints.
+
     The pair inherits the space dimension of the constraint system.
 
     \param cs
@@ -577,14 +585,14 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p cs exceeds the maximum allowed
     space dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001436
   */
   explicit Partially_Reduced_Product(Constraint_System& cs);
 
-  //! Builds a product, from a C polyhedron.
-  /*!
+  /*! \brief
+    Builds a product, from a C polyhedron.
+
     Builds a product containing \p ph using algorithms whose
     complexity does not exceed the one specified by \p complexity.
     If \p complexity is \p ANY_COMPLEXITY, then the built product is the
@@ -600,16 +608,16 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p ph exceeds the maximum allowed
     space dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001437
   */
   explicit
   Partially_Reduced_Product(const C_Polyhedron& ph,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a product, from an NNC polyhedron.
-  /*!
+  /*! \brief
+    Builds a product, from an NNC polyhedron.
+
     Builds a product containing \p ph using algorithms whose
     complexity does not exceed the one specified by \p complexity.
     If \p complexity is \p ANY_COMPLEXITY, then the built product is the
@@ -625,16 +633,16 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p ph exceeds the maximum allowed
     space dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001437
   */
   explicit
   Partially_Reduced_Product(const NNC_Polyhedron& ph,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a product, from a grid.
-  /*!
+  /*! \brief
+    Builds a product, from a grid.
+
     Builds a product containing \p gr.
     The product inherits the space dimension of the grid.
 
@@ -647,16 +655,16 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p gr exceeds the maximum allowed
     space dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001437
   */
   explicit
   Partially_Reduced_Product(const Grid& gr,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a product out of a box.
-  /*!
+  /*! \brief
+    Builds a product out of a box.
+
     Builds a product containing \p box.
     The product inherits the space dimension of the box.
 
@@ -677,8 +685,9 @@ public:
   Partially_Reduced_Product(const Box<Interval>& box,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a product out of a BD shape.
-  /*!
+  /*! \brief
+    Builds a product out of a BD shape.
+
     Builds a product containing \p bd.
     The product inherits the space dimension of the BD shape.
 
@@ -699,8 +708,9 @@ public:
   Partially_Reduced_Product(const BD_Shape<U>& bd,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a product out of an octagonal shape.
-  /*!
+  /*! \brief
+    Builds a product out of an octagonal shape.
+
     Builds a product containing \p os.
     The product inherits the space dimension of the octagonal shape.
 
@@ -721,15 +731,17 @@ public:
   Partially_Reduced_Product(const Octagonal_Shape<U>& os,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Ordinary copy constructor.
-  /*!
+  /*! \brief
+    Ordinary copy constructor.
+
     @satisfies PPL-SPEC-001435
   */
   Partially_Reduced_Product(const Partially_Reduced_Product& y,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a conservative, upward approximation of \p y.
-  /*!
+  /*! \brief
+    Builds a conservative, upward approximation of \p y.
+
     The complexity argument is ignored.
   */
   template <typename E1, typename E2, typename S>
@@ -743,8 +755,7 @@ public:
   /*! \brief
     The assignment operator.  (\p *this and \p y can be
     dimension-incompatible.)
-  */
-  /*!
+
     @satisfies PPL-SPEC-001435
   */
   Partially_Reduced_Product& operator=(const Partially_Reduced_Product& y);
@@ -752,8 +763,9 @@ public:
   //! \name Member Functions that Do Not Modify the Partially_Reduced_Product
   //@{
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*!
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
     @satisfies PPL-SPEC-001434
   */
   dimension_type space_dimension() const;
@@ -763,26 +775,40 @@ public:
     "affine dimension"
     (see also \ref Grid_Affine_Dimension "grid affine dimension")
     of the components of \p *this.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001434
   */
   dimension_type affine_dimension() const;
 
-  //! Returns a constant reference to the first of the pair.
-  /*!
+  /*! \brief
+    Applies deferred reduction and borrows the first component.
+
+    The component belongs to this product. Do not retain a coefficient or
+    representation view across another operation that can reduce, mutate
+    or replace it. Reduction preserves the represented intersection.
+
     @satisfies PPL-SPEC-001442
   */
   const D1& domain1() const;
 
-  //! Returns a constant reference to the second of the pair.
-  /*!
+  /*! \brief
+    Applies deferred reduction and borrows the second component.
+
+    The component belongs to this product. Do not retain a coefficient or
+    representation view across another operation that can reduce, mutate
+    or replace it. Reduction preserves the represented intersection.
+
     @satisfies PPL-SPEC-001442
   */
   const D2& domain2() const;
 
-  //! Returns a system of constraints which approximates \p *this.
-  /*!
+  /*! \brief
+    Returns a system of constraints which approximates \p *this.
+
+    Combine both reduced components' implied constraints. Their conjunction
+    may omit modular or other information and need not define the exact
+    product intersection.
+
     @satisfies PPL-SPEC-001443
   */
   Constraint_System constraints() const;
@@ -790,14 +816,22 @@ public:
   /*! \brief
     Returns a system of constraints which approximates \p *this, in
     reduced form.
-  */
-  /*!
+
+    Minimize the combined implied constraints using an auxiliary closed or
+    NNC polyhedron according to strictness. Minimality concerns that
+    exported polyhedron, not every fact expressible by the product.
+
     @satisfies PPL-SPEC-001443
   */
   Constraint_System minimized_constraints() const;
 
-  //! Returns a system of congruences which approximates \p *this.
-  /*!
+  /*! \brief
+    Returns a system of congruences which approximates \p *this.
+
+    Combine both reduced components' implied congruences. The system is an
+    enclosure of the product and need not capture its inequality
+    restrictions.
+
     @satisfies PPL-SPEC-001443
   */
   Congruence_System congruences() const;
@@ -805,60 +839,63 @@ public:
   /*! \brief
     Returns a system of congruences which approximates \p *this, in
     reduced form.
-  */
-  /*!
+
+    Minimize the combined implied congruences in an auxiliary Grid. This
+    normalizes the exported grid enclosure rather than proving the product
+    itself is a grid.
+
     @satisfies PPL-SPEC-001443
   */
   Congruence_System minimized_congruences() const;
 
-  //! Returns the relations holding between \p *this and \p c.
-  /*
-    \exception std::invalid_argument
-    Thrown if \p *this and congruence \p cg are dimension-incompatible.
+  /*! \brief
+    Returns the relations holding between \p *this and \p c.
 
-    Returns the Poly_Con_Relation \p r for \p *this:
-    suppose the first component returns \p r1 and the second \p r2,
-    then \p r implies <CODE>is_included()</CODE>
-    if and only if one or both of \p r1 and \p r2 imply
-    <CODE>is_included()</CODE>;
-    \p r implies <CODE>saturates()</CODE>
-    if and only if one or both of \p r1 and \p r2 imply
-    <CODE>saturates()</CODE>;
-    \p r implies <CODE>is_disjoint()</CODE>
-    if and only if one or both of \p r1 and \p r2 imply
-    <CODE>is_disjoint()</CODE>;
-    and \p r implies <CODE>nothing()</CODE>
-    if and only if both \p r1 and \p r2 imply
-    <CODE>strictly_intersects()</CODE>.
-  */
-  /*!
+    \exception std::invalid_argument
+      Thrown if \p *this and congruence \p cg are dimension-incompatible.
+
+      Returns the Poly_Con_Relation \p r for \p *this:
+      suppose the first component returns \p r1 and the second \p r2,
+      then \p r implies <CODE>is_included()</CODE>
+      if and only if one or both of \p r1 and \p r2 imply
+      <CODE>is_included()</CODE>;
+      \p r implies <CODE>saturates()</CODE>
+      if and only if one or both of \p r1 and \p r2 imply
+      <CODE>saturates()</CODE>;
+      \p r implies <CODE>is_disjoint()</CODE>
+      if and only if one or both of \p r1 and \p r2 imply
+      <CODE>is_disjoint()</CODE>;
+      and \p r implies <CODE>nothing()</CODE>
+      if and only if both \p r1 and \p r2 imply
+      <CODE>strictly_intersects()</CODE>.
+
     @satisfies PPL-SPEC-001445
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
-  //! Returns the relations holding between \p *this and \p cg.
-  /*
+  /*! \brief
+    Returns the relations holding between \p *this and \p cg.
+
     \exception std::invalid_argument
-    Thrown if \p *this and congruence \p cg are dimension-incompatible.
-  */
-  /*!
+      Thrown if \p *this and congruence \p cg are dimension-incompatible.
+
     @satisfies PPL-SPEC-001445
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
-  //! Returns the relations holding between \p *this and \p g.
-  /*
-    \exception std::invalid_argument
-    Thrown if \p *this and generator \p g are dimension-incompatible.
+  /*! \brief
+    Returns the relations holding between \p *this and \p g.
 
-    Returns the Poly_Gen_Relation \p r for \p *this:
-    suppose the first component returns \p r1 and the second \p r2,
-    then \p r = <CODE>subsumes()</CODE>
-    if and only if \p r1 = \p r2 = <CODE>subsumes()</CODE>;
-    and \p r = <CODE>nothing()</CODE>
-    if and only if one or both of \p r1 and \p r2 = <CODE>nothing()</CODE>;
-  */
-  /*!
+    \exception std::invalid_argument
+      Thrown if \p *this and generator \p g are dimension-incompatible.
+
+      Returns the Poly_Gen_Relation \p r for \p *this:
+      suppose the first component returns \p r1 and the second \p r2,
+      then \p r = <CODE>subsumes()</CODE>
+      if and only if \p r1 = \p r2 = <CODE>subsumes()</CODE>;
+      and \p r = <CODE>nothing()</CODE>
+      if and only if one or both of \p r1 and \p r2 = <CODE>nothing()</CODE>;
+
     @satisfies PPL-SPEC-001445
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
@@ -868,6 +905,10 @@ public:
     of \p *this are empty.
   */
   /*!
+    Reduction and these tests have the stated component scope. A false
+    emptiness, boundedness or discreteness result does not refute the
+    corresponding property of the components' intersection.
+
     @satisfies PPL-SPEC-001444
   */
   bool is_empty() const;
@@ -875,8 +916,7 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if both of the components
     of \p *this are the universe.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001444
   */
   bool is_universe() const;
@@ -884,20 +924,20 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if both of the components
     of \p *this are topologically closed subsets of the vector space.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001444
   */
   bool is_topologically_closed() const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \p *this and \p y are
-    componentwise disjoint.
+    Tests whether either corresponding component pair is disjoint.
+
+    Reduce both products before testing. A false result need not imply
+    that the represented intersections overlap.
 
     \exception std::invalid_argument
-    Thrown if \p x and \p y are dimension-incompatible.
-  */
-  /*!
+    Thrown if \p *this and \p y are dimension-incompatible.
+
     @satisfies PPL-SPEC-001444
   */
   bool is_disjoint_from(const Partially_Reduced_Product& y) const;
@@ -905,8 +945,7 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if a component of \p *this
     is discrete.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001444
   */
   bool is_discrete() const;
@@ -914,8 +953,7 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if a component of \p *this
     is bounded.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001444
   */
   bool is_bounded() const;
@@ -926,40 +964,42 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001444
   */
   bool constrains(Variable var) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p expr is bounded in \p *this.
-  /*!
-    This method is the same as bounds_from_below.
+  /*! \brief
+    Tests whether either reduced component bounds \p expr from above.
+
+    A false result need not refute boundedness of the represented
+    intersection. The opposite directional bound is a separate query.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001444
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p expr is bounded in \p *this.
-  /*!
-    This method is the same as bounds_from_above.
+  /*! \brief
+    Tests whether either reduced component bounds \p expr from below.
+
+    A false result need not refute boundedness of the represented
+    intersection. The opposite directional bound is a separate query.
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001444
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
   /*! \brief
     Computes an upper bound for \p expr from the reduced components.
+
     Returns <CODE>false</CODE> if either component is empty or neither
-    component bounds \p expr from above.  Otherwise, returns
+    component bounds \p expr from above. Otherwise, returns
     <CODE>true</CODE> and the smaller of their available supremum values.
 
     Success does not establish that the components' intersection is nonempty,
@@ -988,8 +1028,7 @@ public:
 
     If <CODE>false</CODE> is returned, \p sup_n, \p sup_d and
     \p maximum are left untouched.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001446
   */
   bool maximize(const Linear_Expression& expr,
@@ -997,11 +1036,13 @@ public:
 
   /*! \brief
     Computes an upper bound for \p expr and a witness from the reduced
-    components.  Returns <CODE>false</CODE> if either component is empty
-    or neither component bounds \p expr from above.  Otherwise, returns
+    components.
+
+    Returns <CODE>false</CODE> if either component is empty or neither
+    component bounds \p expr from above. Otherwise, returns
     <CODE>true</CODE> and the smaller of their available supremum values.
-    Success does not establish that the components' intersection is nonempty,
-    and the bound need not be its supremum.
+    Success does not establish that the components' intersection is
+    nonempty, and the bound need not be its supremum.
 
     \param expr
     The linear expression to be maximized subject to \p *this;
@@ -1028,8 +1069,7 @@ public:
 
     If <CODE>false</CODE> is returned, \p sup_n, \p sup_d,
     \p maximum and \p g are left untouched.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001446
   */
   bool maximize(const Linear_Expression& expr,
@@ -1038,11 +1078,12 @@ public:
 
   /*! \brief
     Computes a lower bound for \p expr from the reduced components.
+
     Returns <CODE>false</CODE> if either component is empty or neither
-    component bounds \p expr from below.  Otherwise, returns
+    component bounds \p expr from below. Otherwise, returns
     <CODE>true</CODE> and the larger of their available infimum values.
-    Success does not establish that the components' intersection is nonempty,
-    and the bound need not be its infimum.
+    Success does not establish that the components' intersection is
+    nonempty, and the bound need not be its infimum.
 
     \param expr
     The linear expression to be minimized subject to \p *this;
@@ -1064,8 +1105,7 @@ public:
 
     If <CODE>false</CODE> is returned, \p inf_n, \p inf_d
     and \p minimum are left untouched.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001446
   */
   bool minimize(const Linear_Expression& expr,
@@ -1073,11 +1113,13 @@ public:
 
   /*! \brief
     Computes a lower bound for \p expr and a witness from the reduced
-    components.  Returns <CODE>false</CODE> if either component is empty
-    or neither component bounds \p expr from below.  Otherwise, returns
+    components.
+
+    Returns <CODE>false</CODE> if either component is empty or neither
+    component bounds \p expr from below. Otherwise, returns
     <CODE>true</CODE> and the larger of their available infimum values.
-    Success does not establish that the components' intersection is nonempty,
-    and the bound need not be its infimum.
+    Success does not establish that the components' intersection is
+    nonempty, and the bound need not be its infimum.
 
     \param expr
     The linear expression to be minimized subject to \p *this;
@@ -1104,8 +1146,7 @@ public:
 
     If <CODE>false</CODE> is returned, \p inf_n, \p inf_d,
     \p minimum and \p g are left untouched.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001446
   */
   bool minimize(const Linear_Expression& expr,
@@ -1118,8 +1159,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001447
   */
   bool contains(const Partially_Reduced_Product& y) const;
@@ -1133,22 +1173,21 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001447
   */
   bool strictly_contains(const Partially_Reduced_Product& y) const;
 
-  //! Checks component dimensions and component invariants.
-  /*!
+  /*! \brief
+    Checks component dimensions and component invariants.
+
     Returns <CODE>true</CODE> if the component dimensions match and both
     components satisfy their own invariants.
 
     This check does not certify that the reduction policy has been applied
     to the current pair. Reapplying that policy can legitimately refine the
     components further, so it is not used as a fixed-point test.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001465
   */
   bool OK() const;
@@ -1158,12 +1197,12 @@ public:
   //! \name Space Dimension Preserving Member Functions that May Modify the Partially_Reduced_Product
   //@{
 
-  //! Adds constraint \p c to \p *this.
-  /*!
+  /*! \brief
+    Adds constraint \p c to \p *this.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p c are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void add_constraint(const Constraint& c);
@@ -1176,19 +1215,18 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p c are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void refine_with_constraint(const Constraint& c);
 
-  //! Adds a copy of congruence \p cg to \p *this.
-  /*!
+  /*! \brief
+    Adds a copy of congruence \p cg to \p *this.
+
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are
     dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void add_congruence(const Congruence& cg);
@@ -1201,21 +1239,20 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cg are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void refine_with_congruence(const Congruence& cg);
 
-  //! Adds a copy of the congruences in \p cgs to \p *this.
-  /*!
+  /*! \brief
+    Adds a copy of the congruences in \p cgs to \p *this.
+
     \param cgs
     The congruence system to be added.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void add_congruences(const Congruence_System& cgs);
@@ -1228,14 +1265,14 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cgs are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void refine_with_congruences(const Congruence_System& cgs);
 
-  //! Adds the congruences in \p cgs to *this.
-  /*!
+  /*! \brief
+    Adds the congruences in \p cgs to *this.
+
     \param cgs
     The congruence system to be added that may be recycled.
 
@@ -1245,21 +1282,20 @@ public:
     \warning
     The only assumption that can be made about \p cgs upon successful
     or exceptional return is that it can be safely destroyed.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void add_recycled_congruences(Congruence_System& cgs);
 
-  //! Adds a copy of the constraint system in \p cs to \p *this.
-  /*!
+  /*! \brief
+    Adds a copy of the constraint system in \p cs to \p *this.
+
     \param cs
     The constraint system to be added.
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cs are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void add_constraints(const Constraint_System& cs);
@@ -1272,14 +1308,14 @@ public:
 
      \exception std::invalid_argument
      Thrown if \p *this and \p cs are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void refine_with_constraints(const Constraint_System& cs);
 
-  //! Adds the constraint system in \p cs to \p *this.
-  /*!
+  /*! \brief
+    Adds the constraint system in \p cs to \p *this.
+
     \param cs
     The constraint system to be added that may be recycled.
 
@@ -1289,8 +1325,7 @@ public:
     \warning
     The only assumption that can be made about \p cs upon successful
     or exceptional return is that it can be safely destroyed.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001448
   */
   void add_recycled_constraints(Constraint_System& cs);
@@ -1304,8 +1339,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
   void unconstrain(Variable var);
@@ -1321,8 +1355,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
   void unconstrain(const Variables_Set& vars);
@@ -1332,8 +1365,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001449
   */
   void intersection_assign(const Partially_Reduced_Product& y);
@@ -1347,8 +1379,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001450
   */
   void upper_bound_assign(const Partially_Reduced_Product& y);
@@ -1368,8 +1399,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001450
   */
   bool upper_bound_assign_if_exact(const Partially_Reduced_Product& y);
@@ -1389,8 +1419,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001451
   */
   void difference_assign(const Partially_Reduced_Product& y);
@@ -1416,8 +1445,6 @@ public:
     dimension-incompatible or if \p var is not a space dimension of
     \p *this.
 
-  */
-  /*!
     @satisfies PPL-SPEC-001452
   */
   void affine_image(Variable var,
@@ -1444,8 +1471,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p *this.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001453
   */
   void affine_preimage(Variable var,
@@ -1479,8 +1505,7 @@ public:
     dimension-incompatible or if \p var is not a space dimension of \p *this
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001454
   */
   void generalized_affine_image(Variable var,
@@ -1546,8 +1571,7 @@ public:
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001458
   */
   void generalized_affine_image(const Linear_Expression& lhs,
@@ -1574,8 +1598,7 @@ public:
     Thrown if \p *this is dimension-incompatible with \p lhs or \p rhs
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001458
   */
   void generalized_affine_preimage(const Linear_Expression& lhs,
@@ -1607,8 +1630,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001456
   */
   void bounded_affine_image(Variable var,
@@ -1642,8 +1664,7 @@ public:
     Thrown if \p denominator is zero or if \p lb_expr (resp., \p ub_expr)
     and \p *this are dimension-incompatible or if \p var is not a space
     dimension of \p *this.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001457
   */
   void bounded_affine_preimage(Variable var,
@@ -1659,14 +1680,14 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001461
   */
   void time_elapse_assign(const Partially_Reduced_Product& y);
 
-  //! Assigns to \p *this its topological closure.
-  /*!
+  /*! \brief
+    Assigns to \p *this its topological closure.
+
     @satisfies PPL-SPEC-001461
   */
   void topological_closure_assign();
@@ -1705,8 +1726,7 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001463
   */
   void widening_assign(const Partially_Reduced_Product& y,
@@ -1722,8 +1742,7 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001462
   */
   void drop_some_non_integer_points(Complexity_Class complexity
@@ -1743,8 +1762,7 @@ public:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001462
   */
   void drop_some_non_integer_points(const Variables_Set& vars,
@@ -1766,8 +1784,7 @@ public:
     \exception std::length_error
     Thrown if adding \p m new space dimensions would cause the vector
     space to exceed dimension <CODE>max_space_dimension()</CODE>.
- */
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
   void add_space_dimensions_and_embed(dimension_type m);
@@ -1782,8 +1799,7 @@ public:
     \exception std::length_error
     Thrown if adding \p m new space dimensions would cause the
     vector space to exceed dimension <CODE>max_space_dimension()</CODE>.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
   void add_space_dimensions_and_project(dimension_type m);
@@ -1797,14 +1813,14 @@ public:
     \exception std::length_error
     Thrown if the concatenation would cause the vector space
     to exceed dimension <CODE>max_space_dimension()</CODE>.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001460
   */
   void concatenate_assign(const Partially_Reduced_Product& y);
 
-  //! Removes all the specified dimensions from the vector space.
-  /*!
+  /*! \brief
+    Removes all the specified dimensions from the vector space.
+
     \param vars
     The set of Variable objects corresponding to the space dimensions
     to be removed.
@@ -1812,8 +1828,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with one of the
     Variable objects contained in \p vars.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
   void remove_space_dimensions(const Variables_Set& vars);
@@ -1825,8 +1840,7 @@ public:
     \exception std::invalid_argument
     Thrown if \p new_dimensions is greater than the space dimension of
     \p *this.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
@@ -1885,8 +1899,9 @@ public:
   */
   void map_space_dimensions(const Partial_Function& pfunc);
 
-  //! Creates \p m copies of the space dimension corresponding to \p var.
-  /*!
+  /*! \brief
+    Creates \p m copies of the space dimension corresponding to \p var.
+
     \param var
     The variable corresponding to the space dimension to be replicated;
 
@@ -1907,14 +1922,14 @@ public:
     \ref Expanding_One_Dimension_of_the_Vector_Space_to_Multiple_Dimensions
     "expanded" to \p m new space dimensions
     \f$n\f$, \f$n+1\f$, \f$\dots\f$, \f$n+m-1\f$.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
   void expand_space_dimension(Variable var, dimension_type m);
 
-  //! Folds the space dimensions in \p vars into \p dest.
-  /*!
+  /*! \brief
+    Folds the space dimensions in \p vars into \p dest.
+
     \param vars
     The set of Variable objects corresponding to the space dimensions
     to be folded;
@@ -1936,8 +1951,7 @@ public:
     variables in \p vars are
     \ref Folding_Multiple_Dimensions_of_the_Vector_Space_into_One_Dimension
     "folded" into the \f$k\f$-th space dimension.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
@@ -1960,8 +1974,9 @@ public:
   //! \name Miscellaneous Member Functions
   //@{
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001435
   */
   ~Partially_Reduced_Product();
@@ -1969,19 +1984,21 @@ public:
   /*! \brief
     Swaps \p *this with product \p y.  (\p *this and \p y can be
     dimension-incompatible.)
-  */
-  /*!
+
     @satisfies PPL-SPEC-001435
   */
   void m_swap(Partially_Reduced_Product& y);
 
   /*! @fn void ascii_dump() const
+      \brief Writes the component record and reduction flag to std::cerr.
       @satisfies PPL-SPEC-001464
   */
   /*! @fn void ascii_dump(std::ostream&) const
+      \brief Writes the component record and reduction flag to the stream.
       @satisfies PPL-SPEC-001464
   */
   /*! @fn void print() const
+      \brief Writes the readable, labelled component pair to std::cerr.
       @satisfies PPL-SPEC-001464
   */
   PPL_OUTPUT_DECLARATIONS
@@ -1990,20 +2007,28 @@ public:
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001464
+    Require compatible component records and equal loaded dimensions. Ignore
+    the record's claimed reduction state after complete loading: clear that
+    flag so the selected policy will run before reduced component access.
+    Parse rejection may leave changed flags or partial components, without
+    an old/new complete-value guarantee or rollback. Replace or destroy such
+    a target before ordinary queries.
+
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*!
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
     @satisfies PPL-SPEC-001465
   */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     @satisfies PPL-SPEC-001465
   */
   memory_size_type external_memory_in_bytes() const;
@@ -2013,22 +2038,25 @@ public:
 
     If \p x and \p y are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
-  */
-  /*!
+
     @satisfies PPL-SPEC-001465
   */
   int32_t hash_code() const;
 
   //@} // Miscellaneous Member Functions
 
-  //! Reduce.
-  /*!
+  /*! \brief
+    Applies the selected reduction policy when reduction is unknown.
+
+    A default-constructed policy exchanges information between the two
+    components without changing their intersection or common dimension.
+    The reduced flag records policy application; it does not certify a
+    mathematical fixed point. Applying the policy can leave both
+    components unchanged. This const operation can update representations.
+
     \return
-    <CODE>true</CODE> if the reduction policy is applied, or
-    <CODE>false</CODE> if the product is already marked as reduced.
-    Applying the policy can leave both components unchanged.
-  */
-  /*!
+    true if the policy was applied, false if already marked reduced.
+
     @satisfies PPL-SPEC-001442
   */
   bool reduce() const;
@@ -2063,6 +2091,7 @@ protected:
   bool reduced;
 
 private:
+  //! Throws std::length_error naming the product method and overflow reason.
   void throw_space_dimension_overflow(const char* method,
                                       const char* reason);
 };

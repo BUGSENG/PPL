@@ -156,14 +156,33 @@ output_function_PR(std::ostream& s, const Variable v) {
 }
 #endif
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Builds a non-strict inequality relaxation in a separate empty output
+  system.
+
+  Replaces each equality by opposing inequalities and relaxes each strict
+  inequality to a non-strict one. The input is preserved. The insertion
+  paths require an initially empty output; this helper does not first clear
+  arbitrary old rows.
+*/
+#endif
 void
 assign_all_inequalities_approximation(const Constraint_System& cs_in,
                                       Constraint_System& cs_out);
 
-/*! @satisfies PPL-SPEC-001506 */
-// Sufficient certificate that every old tuple admits a new tuple.
-// Distinct single-variable rows can be solved independently, including
-// strict inequalities; the iterator omits tautologies.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Certifies that every before-state tuple admits an after-state tuple.
+
+    Each non-tautological row must involve exactly one after-state variable,
+    and different rows must choose different variables. Such rows can be
+    solved independently, including strict inequalities. Failure of this
+    sufficient test does not prove infeasibility.
+
+    @satisfies PPL-SPEC-001506
+  */
+#endif
 inline bool
 after_constraints_are_surjective_MS(const Constraint_System& cs,
                                      dimension_type n) {
@@ -202,7 +221,8 @@ after_constraints_are_surjective_MS(const Constraint_System& cs,
 bool
 strict_constraints_are_satisfiable(const Constraint_System& cs);
 
-/*! @satisfies PPL-SPEC-001506 */
+/*!
+  @satisfies PPL-SPEC-001506 */
 template <typename PSET>
 inline void
 assign_all_inequalities_approximation(const PSET& pset,
@@ -210,6 +230,15 @@ assign_all_inequalities_approximation(const PSET& pset,
   assign_all_inequalities_approximation(pset.minimized_constraints(), cs);
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Builds an all-inequality description of a closed polyhedron.
+
+  Uses minimized input constraints and expands each equality into two
+  opposite inequalities. Requires a separate empty output system; no strict
+  relaxation is needed for a closed polyhedron.
+*/
+#endif
 template <>
 void
 assign_all_inequalities_approximation(const C_Polyhedron& ph,
@@ -219,30 +248,90 @@ assign_all_inequalities_approximation(const C_Polyhedron& ph,
 bool
 termination_test_MS(const Constraint_System& cs);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Finds one normalized MS affine ranking from a closed transition
+  description.
+
+  Requires only non-strict inequalities and an even input dimension, with
+  after-state coordinates preceding before-state coordinates. On true,
+  assigns a point containing the slopes followed by the constant; the
+  function is nonnegative and decreases by at least one. Leaves the witness
+  unchanged on false.
+*/
+#endif
 bool
 one_affine_ranking_function_MS(const Constraint_System& cs,
                                Generator& mu);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes the normalized MS coefficient space for a closed transition.
+
+  Returns the same result as the overload with an uncertified transition-
+  nonemptiness argument.
+*/
+#endif
 void
 all_affine_ranking_functions_MS(const Constraint_System& cs,
                                 C_Polyhedron& mu_space);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Intersects the unit-decrease and nonnegative MS coefficient spaces.
+
+  Requires an even-dimensional system of non-strict inequalities. Projects
+  out the Farkas multipliers and returns slopes followed by the constant. If
+  transition nonemptiness is not certified, recognizes an inconsistent
+  relation and returns universe for its vacuous obligations. The true
+  nonemptiness flag must be justified by the caller.
+*/
+#endif
 void
 all_affine_ranking_functions_MS(const Constraint_System& cs,
                                 C_Polyhedron& mu_space,
                                 bool transition_is_nonempty);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes the separate decreasing and nonnegative MS coefficient spaces.
+
+  Calls the overload without a certificate of transition nonemptiness. The
+  two writable outputs must be distinct.
+*/
+#endif
 void
 all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                       C_Polyhedron& decreasing_mu_space,
                                       C_Polyhedron& bounded_mu_space);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Projects the separate MS obligations into distinct coefficient spaces.
+
+  The decreasing space requires a decrease of at least one and leaves the
+  constant free; the bounded space requires a nonnegative function value.
+  Their intersection is the normalized ranking space. If nonemptiness is not
+  certified, an empty relation gives universe in both outputs. Input
+  coordinates and the true nonemptiness flag obey the ranking-space helper
+  contract.
+*/
+#endif
 void
 all_affine_quasi_ranking_functions_MS(const Constraint_System& cs,
                                       C_Polyhedron& decreasing_mu_space,
                                       C_Polyhedron& bounded_mu_space,
                                       bool transition_is_nonempty);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests the PR multiplier certificate for aligned closed transition inputs.
+
+  Requires non-strict inequalities with before and after dimensions n and
+  2n. Tests feasibility of the multiplier equalities and a strictly negative
+  bound by homogeneous scaling. False is inconclusive about termination.
+*/
+#endif
 bool
 termination_test_PR(const Constraint_System& cs_before,
                     const Constraint_System& cs_after);
@@ -257,6 +346,17 @@ all_affine_ranking_functions_PR(const Constraint_System& cs_before,
                                 const Constraint_System& cs_after,
                                 NNC_Polyhedron& mu_space);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests the original PR multiplier certificate for one closed transition
+  system.
+
+  Requires an even-dimensional system of non-strict inequalities. Makes the
+  homogeneous strict-decrease certificate feasible by scaling it to a
+  decrease bound of at least one; this scaling does not impose unit decrease
+  on all returned PR coefficient tuples.
+*/
+#endif
 bool
 termination_test_PR_original(const Constraint_System& cs);
 
@@ -272,7 +372,8 @@ all_affine_ranking_functions_PR_original(const Constraint_System& cs,
 
 } // namespace Implementation
 
-/*! @satisfies PPL-SPEC-001506 */
+/*!
+  @satisfies PPL-SPEC-001506 */
 template <typename PSET>
 bool
 Termination_Helpers
@@ -323,7 +424,8 @@ Termination_Helpers
   return transition_is_nonempty;
 }
 
-/*! @satisfies PPL-SPEC-001506 */
+/*!
+  @satisfies PPL-SPEC-001506 */
 template <typename PSET>
 void
 Termination_Helpers

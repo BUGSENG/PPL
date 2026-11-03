@@ -25,7 +25,14 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
-/*! \relates Parma_Polyhedra_Library::PIP_Problem */
+/*! \brief Displays dimension, constraints, parameters and big-parameter selection.
+
+  Return the supplied stream without solving the problem. Use the active
+  descriptor/Variable formatter; partial output can remain on stream failure.
+  This is a problem description, not its reloadable solver representation.
+
+  \relates Parma_Polyhedra_Library::PIP_Problem
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const PIP_Problem& pip) {
   s << "Space dimension: " << pip.space_dimension();
@@ -133,17 +140,16 @@ PPL::PIP_Problem::solve() const {
 
   case PARTIALLY_SATISFIABLE:
     {
-      PIP_Problem& x = const_cast<PIP_Problem&>(*this);
       // Allocate PIP solution tree root, if needed.
       if (current_solution == nullptr) {
-        x.current_solution = new PIP_Solution_Node(this);
+        current_solution = new PIP_Solution_Node(this);
       }
 
       // Properly resize context matrix.
       const dimension_type new_num_cols = parameters.size() + 1;
       const dimension_type old_num_cols = initial_context.num_columns();
       if (old_num_cols < new_num_cols) {
-        x.initial_context.add_zero_columns(new_num_cols - old_num_cols);
+        initial_context.add_zero_columns(new_num_cols - old_num_cols);
       }
 
       // Computed once for all (to be used inside loop).
@@ -172,9 +178,9 @@ PPL::PIP_Problem::solve() const {
 
           check_feasible_context = true;
 
-          x.initial_context.add_zero_rows(1);
+          initial_context.add_zero_rows(1);
 
-          Row& row = x.initial_context[x.initial_context.num_rows()-1];
+          Row& row = initial_context[initial_context.num_rows()-1];
 
           {
             Row::iterator itr = row.end();
@@ -215,13 +221,13 @@ PPL::PIP_Problem::solve() const {
 
           // If it is an equality, also insert its negation.
           if (c.is_equality()) {
-            x.initial_context.add_zero_rows(1);
+            initial_context.add_zero_rows(1);
 
             // The reference `row' has been invalidated.
 
-            Row& last_row = x.initial_context[x.initial_context.num_rows()-1];
+            Row& last_row = initial_context[initial_context.num_rows()-1];
 
-            last_row = x.initial_context[x.initial_context.num_rows()-2];
+            last_row = initial_context[initial_context.num_rows()-2];
 
             {
               Row::iterator i = last_row.begin();
@@ -238,35 +244,35 @@ PPL::PIP_Problem::solve() const {
         Matrix<Row> ctx_copy(initial_context);
         if (!PIP_Solution_Node::compatibility_check(ctx_copy)) {
           // Problem found to be unfeasible.
-          delete x.current_solution;
-          x.current_solution = nullptr;
-          x.status = UNSATISFIABLE;
+          delete current_solution;
+          current_solution = nullptr;
+          status = UNSATISFIABLE;
           PPL_ASSERT(OK());
           return UNFEASIBLE_PIP_PROBLEM;
         }
       }
 
       // Update tableau and mark constraints as no longer pending.
-      x.current_solution->update_tableau(*this,
-                                         external_space_dim,
-                                         first_pending_constraint,
-                                         input_cs,
-                                         parameters);
-      x.internal_space_dim = external_space_dim;
-      x.first_pending_constraint = input_cs.size();
+      current_solution->update_tableau(*this,
+                                       external_space_dim,
+                                       first_pending_constraint,
+                                       input_cs,
+                                       parameters);
+      internal_space_dim = external_space_dim;
+      first_pending_constraint = input_cs.size();
 
       // Actually solve problem.
-      x.current_solution = x.current_solution->solve(*this,
-                                                     check_feasible_context,
-                                                     initial_context,
-                                                     parameters,
-                                                     external_space_dim,
-                                                     /*indent_level=*/ 0);
+      current_solution = current_solution->solve(*this,
+                                                 check_feasible_context,
+                                                 initial_context,
+                                                 parameters,
+                                                 external_space_dim,
+                                                 /*indent_level=*/ 0);
       // Update problem status.
-      x.status = (x.current_solution != nullptr) ? OPTIMIZED : UNSATISFIABLE;
+      status = (current_solution != nullptr) ? OPTIMIZED : UNSATISFIABLE;
 
       PPL_ASSERT(OK());
-      return (x.current_solution != nullptr)
+      return (current_solution != nullptr)
         ? OPTIMIZED_PIP_PROBLEM
         : UNFEASIBLE_PIP_PROBLEM;
     } // End of handler for PARTIALLY_SATISFIABLE case.

@@ -64,8 +64,10 @@ template <typename T>
 struct Is_Interval
   : public std::is_convertible<const T&, const Interval_Base&> {};
 
-//! A generic, not necessarily closed, possibly restricted interval.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A generic, not necessarily closed, possibly restricted interval.
+
+  \ingroup PPL_CXX_interface
   The class template type parameter \p Boundary represents the type
   of the interval boundaries, and can be chosen, among other possibilities,
   within one of the following number families:
@@ -85,9 +87,16 @@ struct Is_Interval
   - the ability to represent empty intervals in addition to nonempty ones;
   - the ability to represent intervals of extended number families
     that contain positive and negative infinities;
+
+  Integer endpoint storage does not discard noninteger interior points.
+  The represented interval is determined by endpoint predicates and metadata.
+  Returned I_Result flags assert only established logical shape/status claims;
+  they are distinct from scalar Result relations and may remain conservative.
+
+  @satisfies PPL-SPEC-000701 Owns boundary/metadata values and supplies implicit independent copying.
 */
 template <typename Boundary, typename Info>
-/*! @satisfies PPL-SPEC-000701 Owns boundary/metadata values and supplies implicit independent copying. */
+
 class Interval : public Interval_Base, private Info {
 private:
   static_assert(!Info::store_special
@@ -100,7 +109,11 @@ public:
 
   typedef Interval_NS::Property Property;
 
-  /*! @satisfies PPL-SPEC-000711 Assigns the source set through the receiving endpoint policy. */
+  /*! \brief
+    Assigns the source set through the receiving endpoint policy.
+
+    @satisfies PPL-SPEC-000711
+  */
   template <typename T>
   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
   operator=(const T& x) {
@@ -108,6 +121,11 @@ public:
     return *this;
   }
 
+  /*! \brief Delegates to add_assign(*this,x) and returns this interval.
+
+    The arithmetic member supplies endpoint, policy and rounding conditions.
+    This operator discards its logical I_Result flags.
+  */
   template <typename T>
   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
   operator+=(const T& x) {
@@ -115,6 +133,11 @@ public:
     return *this;
   }
 
+  /*! \brief Delegates to sub_assign(*this,x) and returns this interval.
+
+    The arithmetic member supplies endpoint, policy and rounding conditions.
+    This operator discards its logical I_Result flags.
+  */
   template <typename T>
   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
   operator-=(const T& x) {
@@ -122,6 +145,11 @@ public:
     return *this;
   }
 
+  /*! \brief Delegates to mul_assign(*this,x) and returns this interval.
+
+    The arithmetic member supplies endpoint, policy and rounding conditions.
+    This operator discards its logical I_Result flags.
+  */
   template <typename T>
   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
   operator*=(const T& x) {
@@ -129,6 +157,11 @@ public:
     return *this;
   }
 
+  /*! \brief Delegates to div_assign(*this,x) and returns this interval.
+
+    The arithmetic member supplies endpoint, policy and rounding conditions.
+    This operator discards its logical I_Result flags.
+  */
   template <typename T>
   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
   operator/=(const T& x) {
@@ -136,16 +169,27 @@ public:
     return *this;
   }
 
-  //! Swaps \p *this with \p y.
-  /*! @satisfies PPL-SPEC-000706 Exchanges both owned endpoints and metadata. */
+  /*! \brief
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-000706 Exchanges both owned endpoints and metadata.
+  */
   void m_swap(Interval& y);
 
-  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
+  /*! \brief
+    Returns a reference to the corresponding owned storage object.
+
+    @satisfies PPL-SPEC-000702
+  */
   Info& info() & {
     return *this;
   }
 
-  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
+  /*! \brief
+    Returns a reference to the corresponding owned storage object.
+
+    @satisfies PPL-SPEC-000702
+  */
   const Info& info() const & {
     return *this;
   }
@@ -153,12 +197,20 @@ public:
   //! Prevent borrowing from a temporary object.
   const Info& info() const && = delete;
 
-  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
+  /*! \brief
+    Returns a reference to the corresponding owned storage object.
+
+    @satisfies PPL-SPEC-000702
+  */
   Boundary& lower() & {
     return lower_;
   }
 
-  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
+  /*! \brief
+    Returns a reference to the corresponding owned storage object.
+
+    @satisfies PPL-SPEC-000702
+  */
   const Boundary& lower() const & {
     return lower_;
   }
@@ -166,12 +218,20 @@ public:
   //! Prevent borrowing from a temporary object.
   const Boundary& lower() const && = delete;
 
-  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
+  /*! \brief
+    Returns a reference to the corresponding owned storage object.
+
+    @satisfies PPL-SPEC-000702
+  */
   Boundary& upper() & {
     return upper_;
   }
 
-  /*! @satisfies PPL-SPEC-000702 Returns a reference to the corresponding owned storage object. */
+  /*! \brief
+    Returns a reference to the corresponding owned storage object.
+
+    @satisfies PPL-SPEC-000702
+  */
   const Boundary& upper() const & {
     return upper_;
   }
@@ -179,7 +239,18 @@ public:
   //! Prevent borrowing from a temporary object.
   const Boundary& upper() const && = delete;
 
-  /*! @satisfies PPL-SPEC-000707 Captures endpoint relation and the selected cutoff ownership. */
+  /*! \brief
+    Returns a lower-bound constraint with a snapshot of endpoint inclusion.
+
+    Require a nonempty initialized interval. Metadata infinity returns an
+    unconstrained relation whose cutoff must not be read. Otherwise the
+    default cutoff criterion copies fast values and borrows slow ones; a
+    borrow reflects later boundary changes and must not outlive this
+    interval. The returned relation itself does not follow later metadata
+    changes.
+
+    @satisfies PPL-SPEC-000707
+  */
   I_Constraint<boundary_type> lower_constraint() const {
     PPL_ASSERT(!is_empty());
     if (info().get_boundary_property(LOWER, SPECIAL)) {
@@ -188,7 +259,17 @@ public:
     return i_constraint(lower_is_open() ? GREATER_THAN : GREATER_OR_EQUAL,
                         lower(), true);
   }
-  /*! @satisfies PPL-SPEC-000707 Captures endpoint relation and the selected cutoff ownership. */
+  /*! \brief
+    Returns an upper-bound constraint with a snapshot of endpoint inclusion.
+
+    Require a nonempty initialized interval. Metadata infinity returns an
+    unconstrained relation without a meaningful cutoff. The default storage
+    criterion may borrow the owned upper boundary rather than copy it; such
+    a constraint must not outlive its referent. Its relation remains a
+    snapshot.
+
+    @satisfies PPL-SPEC-000707
+  */
   I_Constraint<boundary_type> upper_constraint() const {
     PPL_ASSERT(!is_empty());
     if (info().get_boundary_property(UPPER, SPECIAL)) {
@@ -198,59 +279,100 @@ public:
                         upper(), true);
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool is_empty() const {
     return lt(UPPER, upper(), info(), LOWER, lower(), info());
   }
 
-  /*! @satisfies PPL-SPEC-000708 Trusts definite logical shape claims and otherwise inspects the endpoints. */
+  /*! \brief
+    Trusts definite logical shape claims and otherwise inspects the
+    endpoints.
+
+    @satisfies PPL-SPEC-000708
+  */
   bool check_empty(I_Result r) const {
     return ((r & I_ANY) == I_EMPTY)
       || (((r & I_ANY) != I_NOT_EMPTY) && is_empty());
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool is_singleton() const {
     return eq(LOWER, lower(), info(), UPPER, upper(), info());
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool lower_is_open() const {
     PPL_ASSERT(OK());
     return is_open(LOWER, lower(), info());
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool upper_is_open() const {
     PPL_ASSERT(OK());
     return is_open(UPPER, upper(), info());
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool lower_is_boundary_infinity() const {
     PPL_ASSERT(OK());
     return Boundary_NS::is_boundary_infinity(LOWER, lower(), info());
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool upper_is_boundary_infinity() const {
     PPL_ASSERT(OK());
     return Boundary_NS::is_boundary_infinity(UPPER, upper(), info());
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool lower_is_domain_inf() const {
     PPL_ASSERT(OK());
     return Boundary_NS::is_domain_inf(LOWER, lower(), info());
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool upper_is_domain_sup() const {
     PPL_ASSERT(OK());
     return Boundary_NS::is_domain_sup(UPPER, upper(), info());
   }
 
-  /*! @satisfies PPL-SPEC-000703 Classifies the initialized interval and its endpoint domain. */
+  /*! \brief
+    Classifies the initialized interval and its endpoint domain.
+
+    @satisfies PPL-SPEC-000703
+  */
   bool is_bounded() const {
     PPL_ASSERT(OK());
     return !lower_is_boundary_infinity() && !upper_is_boundary_infinity();
@@ -270,38 +392,81 @@ public:
       && !lower_is_open() && !upper_is_open();
   }
 
-  /*! @satisfies PPL-SPEC-000720 Enlarges the lower endpoint to the carrier extent. */
+  /*! \brief
+    Enlarges the lower endpoint to the carrier extent.
+
+    @satisfies PPL-SPEC-000720
+  */
   I_Result lower_extend() {
     info().clear_boundary_properties(LOWER);
     (void) set_unbounded(LOWER, lower(), info());
     return I_ANY;
   }
 
-  /*! @satisfies PPL-SPEC-000720 Enlarges the lower endpoint using an admitted lower constraint. */
+  /*! \brief
+    Enlarges the lower endpoint using an admitted lower constraint.
+
+    Accept equality or a lower inequality, with strictness selecting
+    endpoint openness. An unconstrained relation extends to the lower
+    carrier extent; a false relation leaves the interval unchanged.
+    Otherwise retain the less restrictive of the old and supplied lower
+    cuts. The cutoff must remain stable during mutation.
+
+    @satisfies PPL-SPEC-000720
+  */
   template <typename C>
   std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
                    I_Result>
   lower_extend(const C& c);
 
-  /*! @satisfies PPL-SPEC-000720 Enlarges the upper endpoint to the carrier extent. */
+  /*! \brief
+    Enlarges the upper endpoint to the carrier extent.
+
+    @satisfies PPL-SPEC-000720
+  */
   I_Result upper_extend() {
     info().clear_boundary_properties(UPPER);
     (void) set_unbounded(UPPER, upper(), info());
     return I_ANY;
   }
 
-  /*! @satisfies PPL-SPEC-000720 Enlarges the upper endpoint using an admitted upper constraint. */
+  /*! \brief
+    Enlarges the upper endpoint using an admitted upper constraint.
+
+    Accept equality or an upper inequality, with strictness selecting
+    endpoint openness. An unconstrained relation extends to the upper
+    carrier extent; a false relation leaves the interval unchanged.
+    Otherwise retain the less restrictive of the old and supplied upper
+    cuts. The cutoff must remain stable during mutation.
+
+    @satisfies PPL-SPEC-000720
+  */
   template <typename C>
   std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
                    I_Result>
   upper_extend(const C& c);
 
-  /*! @satisfies PPL-SPEC-000718 Constructs the ordinary constraint universe. */
+  /*! \brief
+    Constructs the ordinary constraint universe.
+
+    @satisfies PPL-SPEC-000718
+  */
   I_Result build() {
     return assign(UNIVERSE);
   }
 
-  /*! @satisfies PPL-SPEC-000718 Constructs an outward ordinary-real constraint enclosure. */
+  /*! \brief
+    Builds an outward ordinary-real enclosure of one constraint.
+
+    Equality and ordered comparisons use the selected endpoint conversion
+    and openness capabilities. A disequality may need its interval hull,
+    retaining the puncture. Unconstrained and false/special relations follow
+    the declared ordinary-real protocol without reading unused cutoffs. The
+    constraint and any borrowed cutoff must remain stable throughout
+    replacement.
+
+    @satisfies PPL-SPEC-000718
+  */
   template <typename C>
   std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
                    I_Result>
@@ -326,7 +491,17 @@ public:
     }
   }
 
-  /*! @satisfies PPL-SPEC-000718 Intersects the two constraint abstractions. */
+  /*! \brief
+    Intersects the two single-constraint interval enclosures.
+
+    An unconstrained relation is neutral; a NaN relation gives empty without
+    cutoff access. Otherwise build the first enclosure and refine with the
+    second. Exact conjunction requires exact conversions, supported openness
+    and interval-valued individual predicates; an earlier disequality hull
+    may retain its removed point. Both cutoff sources must remain stable.
+
+    @satisfies PPL-SPEC-000718
+  */
   template <typename C1, typename C2>
   std::enable_if_t<
     std::is_convertible_v<const C1&, const I_Constraint_Base&> &&
@@ -354,7 +529,17 @@ public:
     return r - (I_CHANGED | I_UNCHANGED);
   }
 
-  /*! @satisfies PPL-SPEC-000719 Intersects the receiver with a constraint interval abstraction. */
+  /*! \brief
+    Refines this interval with the outward abstraction of c.
+
+    Build a temporary interval for the ordinary-real constraint, then
+    intersect it with the receiver. Preserve all receiver values satisfying
+    the constraint. Exactness depends on endpoint conversion, openness and
+    the abstraction; an interior disequality cannot generally remove its
+    point from an interval hull.
+
+    @satisfies PPL-SPEC-000719
+  */
   template <typename C>
   std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
                    I_Result>
@@ -364,7 +549,16 @@ public:
     return intersect_assign(x);
   }
 
-  /*! @satisfies PPL-SPEC-000711 Establishes the selected empty or universe value. */
+  /*! \brief
+    Establishes the selected empty set or entire numerical carrier.
+
+    Clear metadata before constructing EMPTY as reversed finite bounds or
+    UNIVERSE from the carrier extents. The receiving policy must admit the
+    selected value; a universe with a bounded carrier can have finite
+    limiting endpoints. Return established logical result flags.
+
+    @satisfies PPL-SPEC-000711
+  */
   I_Result assign(Degenerate_Element e) {
     I_Result r{};
     info().clear();
@@ -388,7 +582,17 @@ public:
     return r;
   }
 
-  /*! @satisfies PPL-SPEC-000711 Assigns an admitted included infinity singleton. */
+  /*! \brief
+    Assigns an admitted included-infinity singleton.
+
+    The typed marker must select negative or positive infinity and the
+    receiving policy must admit that value as an element. Set both endpoints
+    using the corresponding directed boundary operations; a metadata
+    infinity used only for unbounded finite intervals is a different
+    meaning.
+
+    @satisfies PPL-SPEC-000711
+  */
   template <typename From>
   std::enable_if_t<Is_Special<From>::value, I_Result>
   assign(const From&) {
@@ -414,7 +618,11 @@ public:
     return combine(rl, ru);
   }
 
-  /*! @satisfies PPL-SPEC-000711 Establishes the interval between admitted included infinities. */
+  /*! \brief
+    Establishes the interval between admitted included infinities.
+
+    @satisfies PPL-SPEC-000711
+  */
   I_Result set_infinities() {
     info().clear();
     Result rl = Boundary_NS::set_minus_infinity(LOWER, lower(), info());
@@ -423,12 +631,20 @@ public:
     return combine(rl, ru);
   }
 
-  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
+  /*! \brief
+    Preserves the policy-specific closure and endpoint-exclusion meaning.
+
+    @satisfies PPL-SPEC-000705
+  */
   static bool is_always_topologically_closed() {
     return !Info::store_open;
   }
 
-  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
+  /*! \brief
+    Preserves the policy-specific closure and endpoint-exclusion meaning.
+
+    @satisfies PPL-SPEC-000705
+  */
   bool is_topologically_closed() const {
     PPL_ASSERT(OK());
     return is_always_topologically_closed()
@@ -437,8 +653,11 @@ public:
           && (upper_is_boundary_infinity() || !upper_is_open()));
   }
 
-  //! Assigns to \p *this its topological closure.
-  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
+  /*! \brief
+    Assigns to \p *this its topological closure.
+
+    @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning.
+  */
   void topological_closure_assign() {
     if (!Info::store_open || is_empty()) {
       return;
@@ -451,7 +670,15 @@ public:
     }
   }
 
-  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
+  /*! \brief Excludes the lower endpoint without moving its numerical value.
+
+    Require a nonempty interval and a policy admitting any resulting empty
+    value. When openness is supported, mark this endpoint open; opening a
+    singleton can make it empty. A policy without openness support leaves
+    the interval unchanged.
+
+    @satisfies PPL-SPEC-000705
+  */
   void remove_inf() {
     PPL_ASSERT(!is_empty());
     if (!Info::store_open) {
@@ -460,7 +687,15 @@ public:
     info().set_boundary_property(LOWER, OPEN, true);
   }
 
-  /*! @satisfies PPL-SPEC-000705 Preserves the policy-specific closure and endpoint-exclusion meaning. */
+  /*! \brief Excludes the upper endpoint without moving its numerical value.
+
+    Require a nonempty interval and a policy admitting any resulting empty
+    value. When openness is supported, mark this endpoint open; opening a
+    singleton can make it empty. A policy without openness support leaves
+    the interval unchanged.
+
+    @satisfies PPL-SPEC-000705
+  */
   void remove_sup() {
     PPL_ASSERT(!is_empty());
     if (!Info::store_open) {
@@ -469,7 +704,16 @@ public:
     info().set_boundary_property(UPPER, OPEN, true);
   }
 
-  /*! @satisfies PPL-SPEC-000703 Distinguishes admitted reverse-infinity singleton signs. */
+  /*! \brief
+    Reports a reverse-infinity endpoint sign, checking the lower side first.
+
+    Return +1 for a positive-infinite lower endpoint, -1 for a negative-
+    infinite upper endpoint and zero otherwise. Ordinary finite intervals
+    and the real-unbounded universe return zero. This classifies endpoint
+    representation and does not itself establish nonemptiness.
+
+    @satisfies PPL-SPEC-000703
+  */
   int infinity_sign() const {
     PPL_ASSERT(OK());
     if (is_reverse_infinity(LOWER, lower(), info())) {
@@ -483,8 +727,16 @@ public:
     }
   }
 
-  /*! \brief Decides integer-point existence, excluding infinity-only singletons.
-      @satisfies PPL-SPEC-000709 */
+  /*! \brief Tests for a finite integer point, excluding infinity singletons.
+
+    Compare the least admitted integer at the lower cut with the greatest
+    admitted integer at the upper cut. Open finite endpoints require the
+    corresponding unit adjustment. Require exact representability of those
+    rounded bounds and adjustments. Ordinary nonempty unbounded intervals
+    contain integers; an included infinity alone is not an integer.
+
+    @satisfies PPL-SPEC-000709
+  */
   bool contains_integer_point() const {
     PPL_ASSERT(OK());
     if (is_empty()) {
@@ -515,7 +767,18 @@ public:
     return u >= l;
   }
 
-  /*! @satisfies PPL-SPEC-000710 Closes effective finite endpoints at their integer hull bounds. */
+  /*! \brief
+    Closes effective finite bounds at their admitted integer hull limits.
+
+    Leave empty and unbounded endpoints unchanged. A finite lower bound
+    becomes ceil(lower), or floor(lower)+1 when open; an upper becomes
+    floor(upper), or ceil(upper)-1 when open. Require exact representability
+    of these integers and unit adjustments for the stated hull guarantee.
+    Interior noninteger points may remain; included extended infinities are
+    not discarded.
+
+    @satisfies PPL-SPEC-000710
+  */
   void drop_some_non_integer_points() {
     if (is_empty()) {
       return;
@@ -542,7 +805,17 @@ public:
     }
   }
 
-  /*! \brief Wraps integer images within the supplied refinement.
+  /*! \brief
+    Encloses wrapped integer images within the supplied refinement.
+
+    Use admitted signed/unsigned residues modulo the selected power of two.
+    Capture entry refinements that borrow a boundary or the receiver before
+    mutation. Unbounded or sufficiently wide inputs may conservatively
+    become the refinement itself. Exact arithmetic with closed integral
+    bounds and a range-contained closed integral refinement gives its least
+    retained wrapped-image hull; otherwise no general least-hull or complete
+    integer-filtering guarantee is made.
+
     @satisfies PPL-SPEC-001042
   */
   template <typename From>
@@ -570,12 +843,18 @@ public:
     return wrap_assign_stable(w, r, refinement);
   }
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*! @satisfies PPL-SPEC-000706 Includes the interval object and owned boundary external allocations. */
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
+    @satisfies PPL-SPEC-000706 Includes the interval object and owned boundary external allocations.
+  */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000706 Sums the two owned scalar allocation metrics. */
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000706 Sums the two owned scalar allocation metrics.
+  */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -584,14 +863,34 @@ public:
     A boundary represented by a SPECIAL metadata flag has a canonical
     zero numeric payload. Its previous inactive payload is not preserved;
     the represented interval and all active boundaries are unchanged.
+
+  @satisfies PPL-SPEC-000727 Exports metadata and framed endpoint payloads with canonical inactive zeros.
   */
-  /*! @satisfies PPL-SPEC-000727 Exports metadata and framed endpoint payloads with canonical inactive zeros. */
   void ascii_dump(std::ostream& s) const;
 
-  //! Loads an interval representation produced by ascii_dump().
-  /*! @satisfies PPL-SPEC-000728 Loads a complete compatible framed record with permitted partial failure state. */
+  /*! \brief
+    Loads an interval representation produced by ascii_dump().
+
+    Require a complete record with compatible scalar and metadata formats
+    and an admitted metadata/payload combination. Return false for a missing
+    label or failed extraction; consumed input and partially replaced
+    components remain. Establish a complete valid value before subsequent
+    mathematical use after failure. This is not an arbitrary-input metadata
+    validator.
+
+    @satisfies PPL-SPEC-000728 Loads a complete compatible framed record with permitted partial failure state.
+  */
   bool ascii_load(std::istream& s);
 
+  /*! \brief Tests admitted emptiness, closed infinity membership and active NaN.
+
+    Require live inspectable scalar storage and metadata. Reject empty when
+    prohibited by Info, closed included infinities when prohibited, and NaN
+    in active numerical payloads. A SPECIAL endpoint's inactive scalar is
+    not inspected. Some reverse-open infinity cases produce debug text
+    without an additional rejection. This is not a validator for corrupted
+    storage or a complete cross-check of all cached cardinality claims.
+  */
   bool OK() const {
     if (!Info::may_be_empty && is_empty()) {
 #ifndef NDEBUG
@@ -659,11 +958,20 @@ public:
     return true;
   }
 
-  /*! @satisfies PPL-SPEC-000701 Default-constructs storage without a common initialized interval value. */
+  /*! \brief
+    Default-constructs storage without a common initialized interval value.
+
+    @satisfies PPL-SPEC-000701
+  */
   Interval() {
   }
 
-  /*! @satisfies PPL-SPEC-000701 Constructs an initialized interval using the admitted assignment semantics. */
+  /*! \brief
+    Constructs an initialized interval using the admitted assignment
+    semantics.
+
+    @satisfies PPL-SPEC-000701
+  */
   template <typename T>
   explicit Interval(const T& x) {
     assign(x);
@@ -672,26 +980,43 @@ public:
   /*! \brief
     Builds the smallest interval containing the number whose textual
     representation is contained in \p s.
+
+  @satisfies PPL-SPEC-000724 Constructs an outward interval enclosure of a scalar numeric literal.
   */
-  /*! @satisfies PPL-SPEC-000724 Constructs an outward interval enclosure of a scalar numeric literal. */
   explicit Interval(const char* s);
 
-  /*! @satisfies PPL-SPEC-000704 Reports exact represented-set inclusion. */
+  /*! \brief
+    Reports exact represented-set inclusion.
+
+    @satisfies PPL-SPEC-000704
+  */
   template <typename T>
   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
   contains(const T& y) const;
 
-  /*! @satisfies PPL-SPEC-000704 Reports proper represented-set inclusion. */
+  /*! \brief
+    Reports proper represented-set inclusion.
+
+    @satisfies PPL-SPEC-000704
+  */
   template <typename T>
   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
   strictly_contains(const T& y) const;
 
-  /*! @satisfies PPL-SPEC-000704 Reports empty represented-set intersection. */
+  /*! \brief
+    Reports empty represented-set intersection.
+
+    @satisfies PPL-SPEC-000704
+  */
   template <typename T>
   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
   is_disjoint_from(const T& y) const;
 
-  /*! @satisfies PPL-SPEC-000711 Converts interval or singleton endpoints outward. */
+  /*! \brief
+    Converts interval or singleton endpoints outward.
+
+    @satisfies PPL-SPEC-000711
+  */
   template <typename From>
   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                    I_Result>
@@ -704,8 +1029,9 @@ public:
     Both operands are nonempty and neither is a singleton at infinity.
     This geometric test does not certify exact endpoint conversion between
     different boundary or information policies.
+
+  @satisfies PPL-SPEC-000713 Decides geometric union gaps independently of endpoint conversion.
   */
-  /*! @satisfies PPL-SPEC-000713 Decides geometric union gaps independently of endpoint conversion. */
   template <typename Type>
   std::enable_if_t<Is_Singleton<Type>::value || Is_Interval<Type>::value,
                    bool>
@@ -715,8 +1041,9 @@ public:
     Assigns an enclosure of the interval hull of \p *this and \p x.
     Endpoint conversion and openness follow this interval's \c Boundary
     and \c Info policies.
+
+  @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values.
   */
-  /*! @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values. */
   template <typename From>
   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                    I_Result>
@@ -726,8 +1053,9 @@ public:
     Assigns to \p *this an enclosure of the interval hull of \p x and \p y.
     Endpoint conversion and openness follow this interval's \c Boundary
     and \c Info policies.
+
+  @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values.
   */
-  /*! @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values. */
   template <typename From1, typename From2>
   std::enable_if_t<
     ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
@@ -735,15 +1063,22 @@ public:
     I_Result>
   join_assign(const From1& x, const From2& y);
 
-  //! Intersects with \p x, returning I_EMPTY or I_NOT_EMPTY for the result.
-  /*! @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness. */
+  /*! \brief
+    Intersects with \p x, returning I_EMPTY or I_NOT_EMPTY for the result.
+
+    @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness.
+  */
   template <typename From>
   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                    I_Result>
   intersect_assign(const From& x);
 
-  //! Intersects \p x with \p y, returning I_EMPTY or I_NOT_EMPTY for the result.
-  /*! @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness. */
+  /*! \brief
+    Intersects \p x with \p y, returning I_EMPTY or I_NOT_EMPTY for the
+    result.
+
+    @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness.
+  */
   template <typename From1, typename From2>
   std::enable_if_t<
     ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
@@ -752,20 +1087,28 @@ public:
   intersect_assign(const From1& x, const From2& y);
 
   /*! \brief
-    Assigns to \p *this the smallest interval containing the set-theoretic
-    difference of \p *this and \p x.
+    Encloses the interval hull of the set difference of *this and x.
+
+    Removing an interior interval can leave the original hull unchanged.
+    Exact endpoint conversion and supported complementary openness give
+    the least hull; otherwise the destination policy may enlarge it.
+
+  @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull.
   */
-  /*! @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull. */
   template <typename From>
   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                    I_Result>
   difference_assign(const From& x);
 
   /*! \brief
-    Assigns to \p *this the smallest interval containing the set-theoretic
-    difference of \p x and \p y.
+    Encloses the interval hull of the set difference of x and y.
+
+    Removing an interior interval can leave the original hull unchanged.
+    Exact endpoint conversion and supported complementary openness give
+    the least hull; otherwise the destination policy may enlarge it.
+
+  @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull.
   */
-  /*! @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull. */
   template <typename From1, typename From2>
   std::enable_if_t<
     ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
@@ -779,8 +1122,9 @@ public:
 
     \return
     \c false if and only if the meet of \p *this and \p y is empty.
+
+  @satisfies PPL-SPEC-000722 Enlarges while preserving intersection with the entry context.
   */
-  /*! @satisfies PPL-SPEC-000722 Enlarges while preserving intersection with the entry context. */
   template <typename From>
   std::enable_if_t<Is_Interval<From>::value, bool>
   simplify_using_context_assign(const From& y);
@@ -799,61 +1143,95 @@ public:
     exists. In that case the cutoff is moved inward by one. If neither
     component can be represented as nonempty, the result is empty; the
     interval policy must permit that result. The argument may alias \p *this.
+
+  @satisfies PPL-SPEC-000723 Constructs a representable component disjoint from the entry context.
   */
-  /*! @satisfies PPL-SPEC-000723 Constructs a representable component disjoint from the entry context. */
   template <typename From>
   std::enable_if_t<Is_Interval<From>::value, void>
   empty_intersection_assign(const From& y);
 
   /*! \brief
-    Refines \p to according to the existential relation \p rel with \p x.
+    Filters this interval by an existential relation with x.
 
-    The \p to interval is restricted to become, upon successful exit,
-    the smallest interval of its type that contains the set
+    The entry interval is restricted to an outward enclosure of the set
     \f[
       \{\,
-        a \in \mathtt{to}
+        a \in \mathtt{*this}
       \mid
         \exists b \in \mathtt{x} \st a \mathrel{\mathtt{rel}} b
       \,\}.
     \f]
+    An empty witness gives empty. Equality is intersection; disequality with
+    a nonsingleton witness leaves the receiver unchanged. Exact conversion
+    and supported membership give the least filtered hull; rounding or
+    unsupported openness may enlarge it. The witness interval may alias the
+    receiver.
+
     \return
     Logical interval shape and status claims under the I_Result protocol.
+
+  @satisfies PPL-SPEC-000716 Filters receiving values by an existential relation with the witness entry set.
   */
-  /*! @satisfies PPL-SPEC-000716 Filters receiving values by an existential relation with the witness entry set. */
   template <typename From>
   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                    I_Result>
   refine_existential(Relation_Symbol rel, const From& x);
 
   /*! \brief
-    Refines \p to so that it satisfies the universal relation \p rel with \p x.
+    Filters this interval by a universal relation with x.
 
-    The \p to interval is restricted to become, upon successful exit,
-    the smallest interval of its type that contains the set
+    The entry interval is restricted to an outward enclosure of the set
     \f[
       \{\,
-        a \in \mathtt{to}
+        a \in \mathtt{*this}
       \mid
         \forall b \in \mathtt{x} \itc a \mathrel{\mathtt{rel}} b
       \,\}.
     \f]
+    An empty witness preserves the receiver by vacuity. Equality with a
+    nonsingleton witness gives empty; disequality encloses the hull of the
+    set difference. Exact conversion and supported membership give the least
+    filtered hull; rounding or unsupported openness may enlarge it. The
+    witness interval may alias the receiver.
+
     \return
     Logical interval shape and status claims under the I_Result protocol.
+
+  @satisfies PPL-SPEC-000717 Filters receiving values by a universal relation with the witness entry set.
   */
-  /*! @satisfies PPL-SPEC-000717 Filters receiving values by a universal relation with the witness entry set. */
   template <typename From>
   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                    I_Result>
   refine_universal(Relation_Symbol rel, const From& x);
 
-  /*! @satisfies PPL-SPEC-000729 Encloses the ordinary-real additive inverse of the source entry set. */
+  /*! \brief
+    Encloses the ordinary-real additive inverse of the source entry set.
+
+    Exchange source endpoint roles while negating. Empty gives empty;
+    endpoint conversion rounds outward and unsupported openness may be
+    relaxed. Interval operands may alias the receiver; scalar references
+    must not borrow overwritten storage. Use admitted numerical operations,
+    representable intermediates and the required caller-owned FPU state.
+
+    @satisfies PPL-SPEC-000729
+  */
   template <typename From>
   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                    I_Result>
   neg_assign(const From& x);
 
-  /*! @satisfies PPL-SPEC-000730 Encloses the ordinary-real sum image. */
+  /*! \brief
+    Encloses the ordinary-real sum image.
+
+    Empty operands give empty. Add corresponding endpoints and round
+    outward; an extremum is attained only when both contributing extrema are
+    attained. Exact admitted arithmetic and supported openness give the
+    exact image. Interval operands may alias the receiver; scalar references
+    must not borrow overwritten storage. Numerical policies, intermediate
+    ranges and caller-owned FPU state must admit the calculation.
+
+    @satisfies PPL-SPEC-000730
+  */
   template <typename From1, typename From2>
   std::enable_if_t<
     ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
@@ -861,7 +1239,19 @@ public:
     I_Result>
   add_assign(const From1& x, const From2& y);
 
-  /*! @satisfies PPL-SPEC-000730 Encloses the ordinary-real difference image. */
+  /*! \brief
+    Encloses the ordinary-real difference image.
+
+    Empty operands give empty. Subtract the second upper endpoint from the
+    first lower, and the second lower from the first upper. Round outward,
+    retaining supported endpoint attainment. Exact admitted arithmetic gives
+    the exact image. Interval operands may alias the receiver; scalar
+    references must not borrow overwritten storage. Numerical policies,
+    intermediate ranges and caller-owned FPU state must admit the
+    calculation.
+
+    @satisfies PPL-SPEC-000730
+  */
   template <typename From1, typename From2>
   std::enable_if_t<
     ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
@@ -869,7 +1259,18 @@ public:
     I_Result>
   sub_assign(const From1& x, const From2& y);
 
-  /*! @satisfies PPL-SPEC-000731 Encloses ordinary-real products with sign and zero attainment. */
+  /*! \brief
+    Encloses ordinary-real products with sign and zero attainment.
+
+    Empty operands give empty. Select extremizing endpoint products by
+    operand signs, accounting for tied extrema and an attained zero. Round
+    outward; exact admitted operations and supported openness give the exact
+    image. Interval operands may alias the receiver; scalar references must
+    not borrow overwritten storage. Numerical policies, intermediate ranges
+    and caller-owned FPU state must admit the calculation.
+
+    @satisfies PPL-SPEC-000731
+  */
   template <typename From1, typename From2>
   std::enable_if_t<
     ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
@@ -877,7 +1278,21 @@ public:
     I_Result>
   mul_assign(const From1& x, const From2& y);
 
-  /*! @satisfies PPL-SPEC-000732 Encloses defined ordinary-real quotients with the declared zero-divisor abstraction. */
+  /*! \brief
+    Encloses defined ordinary-real quotients with the declared zero-divisor
+    abstraction.
+
+    Empty operands and a zero-only divisor give empty. A divisor containing
+    both negative and positive values conservatively gives universe and
+    returns I_UNIVERSE | I_SINGULARITIES, even if a tighter result exists.
+    Otherwise enclose all quotients with a nonzero denominator; a one-sided
+    divisor approaching zero may give an unbounded endpoint. Interval
+    operands may alias the receiver; scalar references must not borrow
+    overwritten storage. Require admitted numerical operations, intermediate
+    ranges and caller-owned FPU state.
+
+    @satisfies PPL-SPEC-000732
+  */
   template <typename From1, typename From2>
   std::enable_if_t<
     ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
@@ -885,12 +1300,32 @@ public:
     I_Result>
   div_assign(const From1& x, const From2& y);
 
-  /*! @satisfies PPL-SPEC-000721 Widens ordered intervals using a fixed finite threshold range. */
+  /*! \brief
+    Widens ordered intervals using a fixed finite threshold range.
+
+    Require nonempty same-profile intervals with y contained in *this. The
+    stable, finite bidirectional range must be sorted and contain exactly
+    representable finite thresholds. Move each numerically expanding bound
+    to the nearest outward threshold, or to the carrier extent if none
+    exists; retain finite openness. Unchanged bounds stay unchanged. A fixed
+    threshold range yields stabilization along the prescribed ascending
+    widening recurrence.
+
+    @satisfies PPL-SPEC-000721
+  */
   template <typename From, typename Iterator>
   std::enable_if_t<Is_Interval<From>::value, void>
   CC76_widening_assign(const From& y, Iterator first, Iterator last);
 
 private:
+  /*! \brief Wraps with a refinement whose entry value is stable during mutation.
+
+    The caller excludes an empty receiver and captures any supported alias.
+    An unbounded span or one covering a full period may return the refinement.
+    Otherwise reduce endpoints modulo the period; when they cross the wrap
+    cut, refine the two resulting arcs separately and join their interval
+    hull. The public wrap contract supplies numerical and precision limits.
+  */
   template <typename From>
   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                    I_Result>
@@ -898,13 +1333,18 @@ private:
                      Bounded_Integer_Type_Representation r,
                      const From& refinement);
 
+  //! Owned lower scalar storage, value-initialized even when inactive.
   Boundary lower_{};
+  //! Owned upper scalar storage, value-initialized even when inactive.
   Boundary upper_{};
 };
 
-//! Swaps \p x with \p y.
-/*! \relates Parma_Polyhedra_Library::Interval
-    @satisfies PPL-SPEC-000706 Exchanges owned interval values through member swap. */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates Parma_Polyhedra_Library::Interval
+  @satisfies PPL-SPEC-000706 Exchanges owned interval values through member swap.
+*/
 template <typename Boundary, typename Info>
 void swap(Interval<Boundary, Info>& x, Interval<Boundary, Info>& y);
 

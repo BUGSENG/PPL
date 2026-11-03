@@ -579,10 +579,16 @@ Generator::m_swap(Generator& y) noexcept {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Generator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! Evaluates admitted equal-dimensional points with the original arithmetic
-    order. Standard norms may collapse common-zero runs to one zero step,
-    preserving signed zero, workspaces and floating-point exception flags.
-    @satisfies PPL-SPEC-001653
+/*! \brief Evaluates a prevalidated positive-dimensional generator distance.
+
+  Public admission, output/scratch separation and numerical prerequisites must
+  already hold. Traverse coordinates in descending order using each divisor.
+  Only standard norms on sparse rows may collapse common-zero runs to one
+  ordinary zero step, preserving arithmetic order elsewhere, signed zero,
+  final workspaces and floating-point exception flags. Other specializations
+  receive every coordinate callback.
+
+  @satisfies PPL-SPEC-001653
 */
 template <bool Skip_Common_Zero_Runs, typename Specialization,
           typename Temp, typename To>
@@ -604,12 +610,12 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
     if constexpr (Skip_Common_Zero_Runs) {
       Coefficient_traits::const_reference x_coefficient = x.coefficient(Variable(i));
       Coefficient_traits::const_reference y_coefficient = y.coefficient(Variable(i));
-      if (x_coefficient == 0 && y_coefficient == 0 && i != 0) {
+      if ((x_coefficient == 0) && (y_coefficient == 0) && (i != 0)) {
         const dimension_type end = i + 1;
         const dimension_type x_last = x.expression().last_nonzero(1, end);
         const dimension_type y_last = y.expression().last_nonzero(1, end);
-        i = std::max(x_last == end ? dimension_type(0) : x_last,
-                     y_last == end ? dimension_type(0) : y_last);
+        i = std::max((x_last == end) ? dimension_type(0) : x_last,
+                     (y_last == end) ? dimension_type(0) : y_last);
       }
       assign_r(x_coord, x_coefficient, ROUND_NOT_NEEDED);
       div_assign_r(x_coord, x_coord, x_div, ROUND_NOT_NEEDED);
@@ -650,7 +656,12 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Generator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! Computes a generator distance with admission and workspace validation.
+/*! \brief Dispatches an admitted point distance to its numerical kernel.
+
+    Reject lines, rays and differing dimensions without output/scratch writes.
+    Workspaces follow the public separation prerequisites; this dispatcher
+    does not dynamically validate their aliases. A zero-dimensional pair
+    assigns zero; standard sparse norms may use the zero-run kernel.
     @satisfies PPL-SPEC-001582
 */
 template <typename Specialization, typename Temp, typename To>
@@ -679,16 +690,16 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     return true;
   }
 
-  if constexpr (std::is_same_v<Specialization, Rectilinear_Distance_Specialization<Temp>>
-                || std::is_same_v<Specialization, Euclidean_Distance_Specialization<Temp>>
-                || std::is_same_v<Specialization, L_Infinity_Distance_Specialization<Temp>>) {
-    if (x_space_dim >= 64 && x.representation() == SPARSE
-        && y.representation() == SPARSE) {
+  if constexpr ((std::is_same_v<Specialization, Rectilinear_Distance_Specialization<Temp>>)
+                || (std::is_same_v<Specialization, Euclidean_Distance_Specialization<Temp>>)
+                || (std::is_same_v<Specialization, L_Infinity_Distance_Specialization<Temp>>)) {
+    if ((x_space_dim >= 64) && (x.representation() == SPARSE)
+        && (y.representation() == SPARSE)) {
       const dimension_type maximum_nonzero = x_space_dim / 8;
-      if (x.expression().num_zeroes(1, x_space_dim + 1)
-            >= x_space_dim - maximum_nonzero
-          && y.expression().num_zeroes(1, x_space_dim + 1)
-            >= x_space_dim - maximum_nonzero) {
+      if ((x.expression().num_zeroes(1, x_space_dim + 1)
+             >= (x_space_dim - maximum_nonzero))
+          && (y.expression().num_zeroes(1, x_space_dim + 1)
+              >= (x_space_dim - maximum_nonzero))) {
         return l_m_distance_assign_impl<true, Specialization>(r, x, y, dir,
                                                                tmp0, tmp1, tmp2);
       }

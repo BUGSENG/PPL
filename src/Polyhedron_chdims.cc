@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Variables_Set_defs.hh"
 #include "assertions.hh"
 #include <limits>
+#include <utility>
 
 #define BE_LAZY 1
 
@@ -258,12 +259,13 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
     gen_sys.add_universe_rows_and_space_dimensions(added_columns);
     // Prepending unconstrained lines adds zero saturation columns in sat_g.
     bool update_sat_g = !sat_c_is_up_to_date()
-      && sat_g.num_rows() <= sat_g.num_columns();
+      && (sat_g.num_rows() <= sat_g.num_columns());
     if constexpr (std::numeric_limits<dimension_type>::digits
                   > std::numeric_limits<unsigned long>::digits) {
       const dimension_type bit_limit = C_Integer<unsigned long>::max;
-      update_sat_g = update_sat_g && added_columns <= bit_limit
-        && sat_g.num_columns() <= bit_limit - added_columns;
+      update_sat_g = update_sat_g
+        && std::in_range<unsigned long>(added_columns)
+        && (sat_g.num_columns() <= (bit_limit - added_columns));
     }
     if (update_sat_g) {
       sat_g.resize(sat_g.num_rows(), sat_g.num_columns() + added_columns);

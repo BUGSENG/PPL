@@ -458,9 +458,8 @@ PPL::Grid::max_min(const Linear_Expression& expr,
     // Grid::bounds above ensures the generators are up to date.
     if (!generators_are_minimized()) {
       // Minimize the generator system.
-      Grid& gr = const_cast<Grid&>(*this);
-      gr.simplify(gr.gen_sys, gr.dim_kinds);
-      gr.set_generators_minimized();
+      simplify(gen_sys, dim_kinds);
+      set_generators_minimized();
     }
 
     const Grid_Generator& gen = gen_sys[0];
@@ -493,7 +492,7 @@ PPL::Grid::set_zero_dim_univ() {
 }
 
 void
-PPL::Grid::set_empty() {
+PPL::Grid::set_empty() const {
   status.set_empty();
 
   // Replace gen_sys with an empty system of the right dimension.
@@ -515,10 +514,8 @@ PPL::Grid::update_congruences() const {
   PPL_ASSERT(!gen_sys.has_no_rows());
   PPL_ASSERT(gen_sys.space_dimension() > 0);
 
-  Grid& gr = const_cast<Grid&>(*this);
-
   if (!generators_are_minimized()) {
-    gr.simplify(gr.gen_sys, gr.dim_kinds);
+    simplify(gen_sys, dim_kinds);
   }
 
   // `gen_sys' contained rows before being reduced, so it should
@@ -527,11 +524,11 @@ PPL::Grid::update_congruences() const {
 
   // Populate `con_sys' with congruences characterizing the grid
   // described by `gen_sys'.
-  gr.conversion(gr.gen_sys, gr.con_sys, gr.dim_kinds);
+  conversion(gen_sys, con_sys, dim_kinds);
 
   // Both systems are minimized.
-  gr.set_congruences_minimized();
-  gr.set_generators_minimized();
+  set_congruences_minimized();
+  set_generators_minimized();
 }
 
 bool
@@ -540,23 +537,21 @@ PPL::Grid::update_generators() const {
   PPL_ASSERT(!marked_empty());
   PPL_ASSERT(congruences_are_up_to_date());
 
-  Grid& x = const_cast<Grid&>(*this);
-
   if (!congruences_are_minimized()) {
     // Either the system of congruences is consistent, or the grid is
     // empty.
-    if (simplify(x.con_sys, x.dim_kinds)) {
-      x.set_empty();
+    if (simplify(con_sys, dim_kinds)) {
+      set_empty();
       return false;
     }
   }
   // Populate gen_sys with generators characterizing the grid
   // described by con_sys.
-  conversion(x.con_sys, x.gen_sys, x.dim_kinds);
+  conversion(con_sys, gen_sys, dim_kinds);
 
   // Both systems are minimized.
-  x.set_congruences_minimized();
-  x.set_generators_minimized();
+  set_congruences_minimized();
+  set_generators_minimized();
   return true;
 }
 
@@ -577,27 +572,26 @@ PPL::Grid::minimize() const {
   // depending on the state of the systems.
   if (congruences_are_up_to_date()) {
     if (generators_are_up_to_date()) {
-      Grid& gr = const_cast<Grid&>(*this);
       // Only one of the systems can be minimized here.
       if (congruences_are_minimized()) {
         // Minimize the generator system.
-        gr.simplify(gr.gen_sys, gr.dim_kinds);
-        gr.set_generators_minimized();
+        simplify(gen_sys, dim_kinds);
+        set_generators_minimized();
       }
       else {
 #ifndef NDEBUG
         // Both systems are up to date, and the empty case is handled
         // above, so the grid should contain points.
-        bool empty = simplify(gr.con_sys, gr.dim_kinds);
+        bool empty = simplify(con_sys, dim_kinds);
         PPL_ASSERT(!empty);
 #else
-        (void) simplify(gr.con_sys, gr.dim_kinds);
+        (void) simplify(con_sys, dim_kinds);
 #endif
-        gr.set_congruences_minimized();
+        set_congruences_minimized();
         if (!generators_are_minimized()) {
           // Minimize the generator system.
-          gr.simplify(gr.gen_sys, gr.dim_kinds);
-          gr.set_generators_minimized();
+          simplify(gen_sys, dim_kinds);
+          set_generators_minimized();
         }
       }
     }
@@ -620,26 +614,26 @@ PPL::Grid::minimize() const {
  * @satisfies PPL-SPEC-001272 */
 void
 PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
-                              Grid_Generator_System& gen_sys) {
+                              Grid_Generator_System& generators) {
 #ifndef NDEBUG
-  const dimension_type num_rows = gen_sys.num_rows();
+  const dimension_type num_rows = generators.num_rows();
 #endif
   PPL_ASSERT(num_rows > 0);
 
-  // Find the first point in gen_sys.
+  // Find the first point in generators.
   dimension_type row = 0;
-  while (gen_sys[row].is_line_or_parameter()) {
+  while (generators[row].is_line_or_parameter()) {
     ++row;
-    // gen_sys should have at least one point.
+    // generators should have at least one point.
     PPL_ASSERT(row < num_rows);
   }
-  const Grid_Generator& first_point = gen_sys[row];
+  const Grid_Generator& first_point = generators[row];
   const Coefficient& gen_sys_divisor = first_point.divisor();
 
 #ifndef NDEBUG
-  // Check that the divisors in gen_sys are equal.
+  // Check that the divisors in generators are equal.
   for (dimension_type i = row + 1; i < num_rows; ++i) {
-    const Grid_Generator& g = gen_sys[i];
+    const Grid_Generator& g = generators[i];
     if (g.is_parameter_or_point()) {
       PPL_ASSERT(gen_sys_divisor == g.divisor());
     }
@@ -653,10 +647,10 @@ PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
   if (divisor != gen_sys_divisor) {
     // Adjust gen_sys to use the new divisor.
     //
-    // The points and parameters in gen_sys share a common divisor
+    // The points and parameters in generators share a common divisor
     // value, so the new divisor will be the LCM of this common
     // divisor and `divisor', hence the third argument.
-    normalize_divisors(gen_sys, divisor, &first_point);
+    normalize_divisors(generators, divisor, &first_point);
   }
 }
 

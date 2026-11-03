@@ -60,7 +60,6 @@ public:
   //! Alias for a linear form with template argument \p FP_Interval_Type.
   typedef Linear_Form<FP_Interval_Type> FP_Linear_Form;
 
-  //! Alias for a box associating coordinate indices with intervals.
   /*! \brief
     Alias for a Box storing lower and upper bounds for floating point
     variables.
@@ -91,18 +90,9 @@ public:
   */
   virtual ~Floating_Point_Expression();
 
-  //! Linearizes a floating point expression.
   /*! \brief
-    Makes \p result become a linear form that correctly approximates the
-    value of the floating point expression in the given composite
+    Approximates this expression by a linear form in a composite
     abstract store.
-
-    \param int_store The interval abstract store.
-    \param lf_store The linear form abstract store.
-    \param result Becomes the linearized expression.
-
-    \return <CODE>true</CODE> if the linearization succeeded,
-    <CODE>false</CODE> otherwise.
 
     Formally, if \p *this represents the expression \f$e\f$,
     \p int_store represents the interval abstract store \f$\rho^{\#}\f$ and
@@ -115,6 +105,19 @@ public:
     an associated interval in \p int_store.
     If this precondition is not met, calling the method causes an
     undefined behavior.
+
+    \return
+    <CODE>true</CODE> if the linearization succeeded,
+    <CODE>false</CODE> otherwise.
+
+    \param int_store
+    The interval abstract store.
+
+    \param lf_store
+    The linear form abstract store.
+
+    \param result
+    Becomes the linearized expression.
 
     @satisfies PPL-SPEC-001000
   */
@@ -142,11 +145,14 @@ public:
   // Keep their entry points here; the oracle-based analysis interface
   // provides corresponding operations through Linear_Form.
   /*! \brief
-    Verifies if a given linear form overflows.
-    \param lf The linear form to verify.
+    Tests whether any coefficient interval, including the constant, is unbounded.
+
     \return
     Returns <CODE>false</CODE> if all coefficients in \p lf are bounded,
     <CODE>true</CODE> otherwise.
+
+    \param lf
+    The linear form to verify.
 
     @satisfies PPL-SPEC-001000
   */
@@ -155,10 +161,18 @@ public:
   /*! \brief
     Computes the relative error of a given linear form.
 
+    Require bounded coefficient intervals and admitted outward arithmetic.
+    Preserve the input dimension; output may alias the source form because
+    that case is calculated separately before replacement.
+
     Static helper method that is used by <CODE>linearize</CODE>
     to account for the relative errors on \p lf.
-    \param lf The linear form used to compute the relative error.
-    \param result Becomes the linear form corresponding to a relative
+
+    \param lf
+    The linear form used to compute the relative error.
+
+    \param result
+    Becomes the linear form corresponding to a relative
     error committed on \p lf.
 
     This method makes <CODE>result</CODE> become a linear form
@@ -189,9 +203,19 @@ public:
     Makes \p result become an interval that overapproximates all the
     possible values of \p lf in the interval abstract store \p store.
 
-    \param lf The linear form to aproximate.
-    \param store The abstract store.
-    \param result The linear form that will be modified.
+    Require a box interval for every declared form coordinate. The output
+    must be independent of form-coefficient and box-factor storage. Interval
+    evaluation loses correlations between coordinates; no exact image is
+    promised.
+
+    \param lf
+    The linear form to approximate.
+
+    \param store
+    The abstract store.
+
+    \param result
+    The separate interval owner receiving the enclosure.
 
     This method makes <CODE>result</CODE> become
     \f$\iota(lf)\rho^{\#}\f$, that is an interval defined as:

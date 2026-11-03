@@ -26,16 +26,20 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-/*! @satisfies PPL-SPEC-000917 Classifies primary-template scalar types as unrelated to native floating state. */
+/*!
+  @satisfies PPL-SPEC-000917 Classifies primary-template scalar types as unrelated to native floating state. */
 template <typename T>
 struct FPU_Related : public std::false_type {};
-/*! @satisfies PPL-SPEC-000917 Identifies the unqualified native float type. */
+/*!
+  @satisfies PPL-SPEC-000917 Identifies the unqualified native float type. */
 template <>
 struct FPU_Related<float> : public std::true_type {};
-/*! @satisfies PPL-SPEC-000917 Identifies the unqualified native double type. */
+/*!
+  @satisfies PPL-SPEC-000917 Identifies the unqualified native double type. */
 template <>
 struct FPU_Related<double> : public std::true_type {};
-/*! @satisfies PPL-SPEC-000917 Identifies the unqualified native long double type. */
+/*!
+  @satisfies PPL-SPEC-000917 Identifies the unqualified native long double type. */
 template <>
 struct FPU_Related<long double> : public std::true_type {};
 
@@ -58,16 +62,26 @@ inline constexpr bool handles_special_values
   = !FPU_Related<std::remove_const_t<std::remove_reference_t<Type>>>::value
     && (Policy::has_infinity || Policy::has_nan);
 
-/*! @satisfies PPL-SPEC-000920 Classifies policy-admitted non-native special values. */
+/*!
+  @satisfies PPL-SPEC-000920 Classifies policy-admitted non-native special values. */
 template <typename Policy, typename Type>
 inline bool
 ext_to_handle(const Type&) {
   return handles_special_values<Policy, Type>;
 }
 
-/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
-    @satisfies PPL-SPEC-000920 Interprets the sign of policy-admitted infinities.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Returns the sign relation, interpreting policy-admitted specials.
+
+  Non-native special handling returns VR_EMPTY for NaN and the corresponding
+  strict sign for either infinity. Other values delegate to the selected
+  scalar implementation.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000920
 */
+#endif
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_ext(const Type& x) {
@@ -88,9 +102,18 @@ sgn_ext(const Type& x) {
   return sgn<Policy>(x);
 }
 
-/*!
-    @satisfies PPL-SPEC-001636
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Constructs scalar storage, interpreting source-policy specials first.
+
+  NaN and infinities use construct_special() under the destination policy;
+  other values use construct(). The destination must meet that constructor's
+  aligned unconstructed-storage and lifetime requirements. This wrapper does
+  not invoke a result handler.
+
+  @satisfies PPL-SPEC-001636
 */
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -112,12 +135,20 @@ construct_ext(To& to, const From& x, Rounding_Dir dir) {
   return construct<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*!
-    @satisfies PPL-SPEC-000324
-    @satisfies PPL-SPEC-000557
-    @satisfies PPL-SPEC-000844
-    @satisfies PPL-SPEC-000845
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Assigns a scalar, interpreting source-policy specials first.
+
+  NaN and infinities use assign_special() under the destination policy;
+  other values delegate to assign(). The destination must be live and
+  writable. This wrapper does not invoke a result handler.
+
+  @satisfies PPL-SPEC-000324
+  @satisfies PPL-SPEC-000557
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000845
 */
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -139,7 +170,17 @@ assign_ext(To& to, const From& x, Rounding_Dir dir) {
   return assign<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*! @satisfies PPL-SPEC-000836 Dispatches finite native integer unary arithmetic. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Negates a scalar with policy-aware special-value handling.
+
+  Propagate NaN and reverse the sign of an infinity using the destination
+  policy. Delegate finite values, and native floating special handling, to
+  the selected negation implementation.
+
+  @satisfies PPL-SPEC-000836
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -161,7 +202,17 @@ neg_ext(To& to, const From& x, Rounding_Dir dir) {
   return neg<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*! @satisfies PPL-SPEC-000835 Dispatches finite native integer rounding identities. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a scalar floor, propagating policy-admitted specials.
+
+  Non-native NaN and signed infinities are assigned through the destination
+  policy. Delegate other values to floor(); its Result describes the floor
+  function itself.
+
+  @satisfies PPL-SPEC-000835
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -183,7 +234,17 @@ floor_ext(To& to, const From& x, Rounding_Dir dir) {
   return floor<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*! @satisfies PPL-SPEC-000835 Dispatches finite native integer rounding identities. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a scalar ceiling, propagating policy-admitted specials.
+
+  Non-native NaN and signed infinities are assigned through the destination
+  policy. Delegate other values to ceil(); its Result describes the ceiling
+  function itself.
+
+  @satisfies PPL-SPEC-000835
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -205,7 +266,17 @@ ceil_ext(To& to, const From& x, Rounding_Dir dir) {
   return ceil<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*! @satisfies PPL-SPEC-000835 Dispatches finite native integer rounding identities. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Truncates a scalar toward zero, propagating admitted specials.
+
+  Non-native NaN and signed infinities are assigned through the destination
+  policy. Delegate other values to trunc(); its Result describes truncation
+  itself.
+
+  @satisfies PPL-SPEC-000835
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -227,7 +298,16 @@ trunc_ext(To& to, const From& x, Rounding_Dir dir) {
   return trunc<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*! @satisfies PPL-SPEC-000836 Dispatches finite native integer unary arithmetic. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a scalar absolute value with admitted special handling.
+
+  Propagate NaN and map either infinity to positive infinity through the
+  destination policy. Delegate other values to abs().
+
+  @satisfies PPL-SPEC-000836
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -246,8 +326,20 @@ abs_ext(To& to, const From& x, Rounding_Dir dir) {
   return abs<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*! @satisfies PPL-SPEC-000831 Dispatches finite same-storage native integer arithmetic.
-    @satisfies PPL-SPEC-000834 Preserves native integer range reports. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Adds scalars while interpreting non-native special encodings.
+
+  Propagate a source NaN. An infinity determines the result except for
+  opposite infinities, which require the corresponding enabled diagnostic
+  check. Assign the resulting infinity through the destination policy so
+  representability and direction are respected. Finite arithmetic delegates
+  to add().
+
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -291,8 +383,19 @@ add_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000831 Dispatches finite same-storage native integer arithmetic.
-    @satisfies PPL-SPEC-000834 Preserves native integer range reports. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Subtracts scalars while interpreting non-native special encodings.
+
+  Propagate a source NaN. Negate the second infinity's contribution;
+  subtracting equal infinities requires the corresponding enabled diagnostic
+  check. Assign the resulting infinity through the destination policy.
+  Finite arithmetic delegates to sub().
+
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -336,8 +439,18 @@ sub_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000831 Dispatches finite same-storage native integer arithmetic.
-    @satisfies PPL-SPEC-000834 Preserves native integer range reports. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Multiplies scalars while interpreting non-native special encodings.
+
+  Propagate NaN, determine an infinite product's sign from both operands and
+  assign it through the destination policy. Infinity times zero requires its
+  diagnostic policy capability. Finite arithmetic delegates to mul().
+
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -401,7 +514,19 @@ mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 
-/*! @satisfies PPL-SPEC-000842 Delegates finite native accumulated products. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Accumulates a product with non-native special-value handling.
+
+  Propagate NaN from the entry accumulator or either factor. Determine an
+  infinite product's sign, then combine it with the entry accumulator:
+  opposing infinities and infinity times zero require their corresponding
+  diagnostic capabilities. Assign a determined infinity through the
+  destination policy; otherwise delegate to add_mul().
+
+  @satisfies PPL-SPEC-000842
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -485,7 +610,18 @@ add_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000842 Delegates finite native accumulated products. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Subtracts a product with non-native special-value handling.
+
+  Propagate NaN from the entry accumulator or either factor. Determine the
+  product's sign and reverse its contribution before combining it with the
+  accumulator. Equal accumulator/product infinities and infinity times zero
+  require their diagnostic capabilities. Otherwise delegate to sub_mul().
+
+  @satisfies PPL-SPEC-000842
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -569,8 +705,19 @@ sub_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000832 Dispatches directed native integer division.
-    @satisfies PPL-SPEC-000834 Preserves native integer quotient range reports. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Divides scalars with policy-aware non-native special handling.
+
+  Propagate NaN. Finite input divided by an admitted infinity gives exact
+  zero; an infinite numerator and nonzero finite divisor select a signed
+  infinity. Infinity divided by infinity and division by zero require their
+  corresponding diagnostic capabilities. Other values delegate to div().
+
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -628,8 +775,18 @@ div_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 
-/*! @satisfies PPL-SPEC-000833 Dispatches exact native truncated quotient or remainder.
-    @satisfies PPL-SPEC-000834 Preserves native integer quotient range reports. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes an integer quotient with non-native special handling.
+
+  Non-native NaN and infinity cases follow div_ext(). Delegate other values
+  to idiv(), whose finite mathematical operation truncates the exact
+  quotient toward zero before destination rounding.
+
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -687,7 +844,8 @@ idiv_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 
-/*! @satisfies PPL-SPEC-000833 Dispatches exact native truncated quotient or remainder. */
+/*!
+  @satisfies PPL-SPEC-000833 Dispatches exact native truncated quotient or remainder. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -714,7 +872,18 @@ rem_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   return rem<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
 }
 
-/*! @satisfies PPL-SPEC-000837 Delegates finite native integer dyadic addition. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Adds a power of two, propagating non-native specials.
+
+  Non-native NaN and signed infinities are assigned through the destination
+  policy. Other inputs delegate to add_2exp(); that implementation
+  determines exponent admission, precision, domain and rounding
+  requirements.
+
+  @satisfies PPL-SPEC-000837
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -736,7 +905,18 @@ add_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return add_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-/*! @satisfies PPL-SPEC-000837 Delegates finite native integer dyadic subtraction. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Subtracts a power of two, propagating non-native specials.
+
+  Non-native NaN and signed infinities are assigned through the destination
+  policy. Other inputs delegate to sub_2exp(); that implementation
+  determines exponent admission, precision, domain and rounding
+  requirements.
+
+  @satisfies PPL-SPEC-000837
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -758,7 +938,18 @@ sub_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return sub_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-/*! @satisfies PPL-SPEC-000837 Delegates finite native integer dyadic scaling. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Multiplies by a power of two, propagating non-native specials.
+
+  Non-native NaN and signed infinities are assigned through the destination
+  policy. Other inputs delegate to mul_2exp(); that implementation
+  determines exponent admission, precision, domain and rounding
+  requirements.
+
+  @satisfies PPL-SPEC-000837
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -780,7 +971,18 @@ mul_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return mul_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-/*! @satisfies PPL-SPEC-000838 Delegates finite native integer dyadic division. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Divides by a power of two, propagating non-native specials.
+
+  Non-native NaN and signed infinities are assigned through the destination
+  policy. Other inputs delegate to div_2exp(); that implementation
+  determines exponent admission, precision, domain and rounding
+  requirements.
+
+  @satisfies PPL-SPEC-000838
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -802,7 +1004,17 @@ div_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return div_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-/*! @satisfies PPL-SPEC-000839 Delegates finite native integer centered residues. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a centered residue with non-native special handling.
+
+  Propagate NaN. An infinite source requires the infinity-modulus diagnostic
+  capability and yields V_INF_MOD. Other inputs delegate to smod_2exp(),
+  retaining its residue convention and exponent requirements.
+
+  @satisfies PPL-SPEC-000839
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -822,7 +1034,17 @@ smod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return smod_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-/*! @satisfies PPL-SPEC-000839 Delegates finite native integer nonnegative residues. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a nonnegative residue with non-native special handling.
+
+  Propagate NaN. An infinite source requires the infinity-modulus diagnostic
+  capability and yields V_INF_MOD. Other inputs delegate to umod_2exp(),
+  retaining its residue convention and exponent requirements.
+
+  @satisfies PPL-SPEC-000839
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -842,7 +1064,17 @@ umod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return umod_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-/*! @satisfies PPL-SPEC-000840 Delegates finite native integer square roots. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a square root with non-native special-value handling.
+
+  Propagate NaN and positive infinity through the destination policy.
+  Negative infinity yields V_SQRT_NEG. Other values delegate to the selected
+  sqrt() implementation and its domain, precision and rounding requirements.
+
+  @satisfies PPL-SPEC-000840
+*/
+#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -864,7 +1096,8 @@ sqrt_ext(To& to, const From& x, Rounding_Dir dir) {
   return sqrt<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*! @satisfies PPL-SPEC-000841 Delegates finite native integer gcd calculation. */
+/*!
+  @satisfies PPL-SPEC-000841 Delegates finite native integer gcd calculation. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -883,7 +1116,8 @@ gcd_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000843 Delegates finite native integer Bezout assignment. */
+/*!
+  @satisfies PPL-SPEC-000843 Delegates finite native integer Bezout assignment. */
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
           typename To1, typename To2, typename To3,
@@ -909,7 +1143,8 @@ gcdext_ext(To1& to, To2& s, To3& t, const From1& x, const From2& y,
   }
 }
 
-/*! @satisfies PPL-SPEC-000841 Delegates finite native integer lcm calculation. */
+/*!
+  @satisfies PPL-SPEC-000841 Delegates finite native integer lcm calculation. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -926,10 +1161,19 @@ lcm_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
-    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
-    @satisfies PPL-SPEC-000920 Interprets infinity ordering and unordered scalar predicates.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares scalars in the extended ordering, retaining unordered NaN.
+
+  Non-native infinities order below or above every finite value, with equal
+  signs comparing equal. A NaN returns VR_EMPTY. Delegate other comparisons
+  to cmp() and its exact mixed-type contract.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
 */
+#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline Result_Relation
@@ -958,10 +1202,20 @@ cmp_ext(const Type1& x, const Type2& y) {
   return cmp<Policy1, Policy2>(x, y);
 }
 
-/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
-    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
-    @satisfies PPL-SPEC-000920 Interprets infinity ordering and unordered scalar predicates.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests strict ordering, with false for a NaN operand.
+
+  Interpret admitted non-native infinities before the scalar comparison.
+  Equal infinities are not strictly ordered; negative infinity precedes
+  finite values, which precede positive infinity. Other values delegate to
+  lt_p().
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
 */
+#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -982,10 +1236,18 @@ lt_ext(const Type1& x, const Type2& y) {
   return lt_p<Policy1, Policy2>(x, y);
 }
 
-/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
-    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
-    @satisfies PPL-SPEC-000920 Interprets infinity ordering and unordered scalar predicates.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests greater-than by reversing the extended less-than comparison.
+
+  Both operands keep their own policies when their order is reversed. A NaN
+  operand yields false.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
 */
+#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -993,10 +1255,19 @@ gt_ext(const Type1& x, const Type2& y) {
   return lt_ext<Policy2, Policy1>(y, x);
 }
 
-/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
-    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
-    @satisfies PPL-SPEC-000920 Interprets infinity ordering and unordered scalar predicates.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests non-strict ordering, with false for a NaN operand.
+
+  Interpret admitted non-native infinities before the scalar comparison.
+  Equal-sign infinities compare equal; negative infinity precedes finite
+  values, which precede positive infinity. Other values delegate to le_p().
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
 */
+#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1017,10 +1288,18 @@ le_ext(const Type1& x, const Type2& y) {
   return le_p<Policy1, Policy2>(x, y);
 }
 
-/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
-    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
-    @satisfies PPL-SPEC-000920 Interprets infinity ordering and unordered scalar predicates.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests greater-or-equal by reversing the extended comparison.
+
+  Both operands keep their own policies when their order is reversed. A NaN
+  operand yields false.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
 */
+#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1028,10 +1307,19 @@ ge_ext(const Type1& x, const Type2& y) {
   return le_ext<Policy2, Policy1>(y, x);
 }
 
-/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
-    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
-    @satisfies PPL-SPEC-000920 Interprets infinity ordering and unordered scalar predicates.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests scalar equality, with false for a NaN operand.
+
+  Equal-sign admitted infinities compare equal; no finite value equals
+  infinity. Other values delegate to eq_p(), retaining exact mixed-storage
+  comparisons.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
 */
+#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1058,10 +1346,17 @@ eq_ext(const Type1& x, const Type2& y) {
   return eq_p<Policy1, Policy2>(x, y);
 }
 
-/*! @satisfies PPL-SPEC-000575 Interprets finite exact scalar policy representations.
-    @satisfies PPL-SPEC-000576 Interprets mixed finite scalar policy representations.
-    @satisfies PPL-SPEC-000920 Interprets infinity ordering and unordered scalar predicates.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Negates policy-aware scalar equality, including unordered NaN.
+
+  A NaN operand yields true, even when comparing a NaN object to itself.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
 */
+#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1069,9 +1364,18 @@ ne_ext(const Type1& x, const Type2& y) {
   return !eq_ext<Policy1, Policy2>(x, y);
 }
 
-/*!
-    @satisfies PPL-SPEC-000529
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Writes a scalar with explicit non-native special spellings.
+
+  Write nan for NaN and -inf or +inf for signed infinities. Finite or
+  natively handled values delegate to output() with the supplied format and
+  direction. Special NaN output returns V_NAN; either written infinity
+  returns V_EQ. Ordinary stream failures propagate.
+
+  @satisfies PPL-SPEC-000529
 */
+#endif
 template <typename Policy, typename Type>
 inline Result
 output_ext(std::ostream& os, const Type& x,

@@ -54,8 +54,10 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Octagonal_Shape
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Octagonal_Shape
   Writes a textual representation of \p oct on \p s:
   <CODE>false</CODE> is written if \p oct is an empty polyhedron;
   <CODE>true</CODE> is written if \p oct is a universe polyhedron;
@@ -68,8 +70,11 @@ operator<<(std::ostream& s, const Octagonal_Shape<T>& oct);
 
 } // namespace IO_Operators
 
-//! Swaps \p x with \p y.
-/*! \relates Octagonal_Shape */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates Octagonal_Shape
+*/
 template <typename T>
 void swap(Octagonal_Shape<T>& x, Octagonal_Shape<T>& y);
 
@@ -93,16 +98,29 @@ bool operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
 template <typename T>
 bool operator!=(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the rectilinear distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed rectilinear distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<To, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001231
+  @satisfies PPL-SPEC-001230
 */
 template <typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -110,16 +128,29 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const Octagonal_Shape<T>& y,
                                  Rounding_Dir dir);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the rectilinear distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed rectilinear distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<Temp, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001231
+  @satisfies PPL-SPEC-001230
 */
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -127,16 +158,30 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const Octagonal_Shape<T>& y,
                                  Rounding_Dir dir);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the rectilinear distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed rectilinear distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using the temporary variables
-  \p tmp0, \p tmp1 and \p tmp2.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. The supplied workspaces must be pairwise distinct and disjoint
+  from source-owned storage. r must also be disjoint from sources, but may
+  overlap one workspace or its compatible raw storage. Rounded closure
+  tables need not be canonical or independent of representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001231
+  @satisfies PPL-SPEC-001230
 */
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -147,16 +192,29 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  Temp& tmp1,
                                  Temp& tmp2);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the euclidean distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed Euclidean distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the strongly closed physical bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero.
+  Count each physical signed normal once, retaining doubled unary bounds; do
+  not add its coherent duplicate. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<To, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001232
+  @satisfies PPL-SPEC-001230
 */
 template <typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -164,16 +222,29 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const Octagonal_Shape<T>& y,
                                Rounding_Dir dir);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the euclidean distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed Euclidean distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the strongly closed physical bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero.
+  Count each physical signed normal once, retaining doubled unary bounds; do
+  not add its coherent duplicate. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<Temp, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001232
+  @satisfies PPL-SPEC-001230
 */
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -181,16 +252,30 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const Octagonal_Shape<T>& y,
                                Rounding_Dir dir);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the euclidean distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed Euclidean distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the strongly closed physical bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero.
+  Count each physical signed normal once, retaining doubled unary bounds; do
+  not add its coherent duplicate. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 
-  All computations are performed using the temporary variables
-  \p tmp0, \p tmp1 and \p tmp2.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. The supplied workspaces must be pairwise distinct and disjoint
+  from source-owned storage. r must also be disjoint from sources, but may
+  overlap one workspace or its compatible raw storage. Rounded closure
+  tables need not be canonical or independent of representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001232
+  @satisfies PPL-SPEC-001230
 */
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -201,16 +286,29 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                Temp& tmp1,
                                Temp& tmp2);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the \f$L_\infty\f$ distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed maximum-coordinate distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<To, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001233
+  @satisfies PPL-SPEC-001230
 */
 template <typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -218,16 +316,29 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const Octagonal_Shape<T>& y,
                                 Rounding_Dir dir);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the \f$L_\infty\f$ distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed maximum-coordinate distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<Temp, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001233
+  @satisfies PPL-SPEC-001230
 */
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -235,16 +346,30 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const Octagonal_Shape<T>& y,
                                 Rounding_Dir dir);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates Octagonal_Shape
-  If the \f$L_\infty\f$ distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed maximum-coordinate distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using the temporary variables
-  \p tmp0, \p tmp1 and \p tmp2.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. The supplied workspaces must be pairwise distinct and disjoint
+  from source-owned storage. r must also be disjoint from sources, but may
+  overlap one workspace or its compatible raw storage. Rounded closure
+  tables need not be canonical or independent of representation history.
+
+  \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001233
+  @satisfies PPL-SPEC-001230
 */
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -260,43 +385,45 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 class Octagonal_Shape_Helper {
 public:
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  //! Decodes the constraint \p c as an octagonal difference.
-  /*! \relates Octagonal_Shape
+  /*! \brief
+    Decodes a row into the signed indices of the stored octagonal matrix.
+
+    Require a matching c_space_dim and initially zero count/index outputs.
+    Accept at most two nonzero homogeneous coefficients with equal absolute
+    values. Unary rows use complementary signed indices and a doubled
+    constant; binary rows put the larger variable first to address the
+    stored matrix half. False can leave partial outputs. Required
+    coefficient negations and doubling must be representable.
+
     \return
-    <CODE>true</CODE> if the constraint \p c is an octagonal difference;
-    <CODE>false</CODE> otherwise.
+    True for the admitted homogeneous syntax, false otherwise.
 
     \param c
-    The constraint to be decoded.
+    The live valid constraint whose public expression is inspected.
 
     \param c_space_dim
-    The space dimension of the constraint \p c (it is <EM>assumed</EM>
-    to match the actual space dimension of \p c).
+    The actual public dimension of c.
 
     \param c_num_vars
-    If <CODE>true</CODE> is returned, then it will be set to the number
-    of variables having a non-zero coefficient. The only legal values
-    will therefore be 0, 1 and 2.
+    Receives zero, one or two on success.
 
     \param c_first_var
-    If <CODE>true</CODE> is returned and if \p c_num_vars is not set to 0,
-    then it will be set to the index of the first variable having
-    a non-zero coefficient in \p c.
+    On nonconstant success, receives a signed matrix row index, not a
+    Variable identifier.
 
     \param c_second_var
-    If <CODE>true</CODE> is returned and if \p c_num_vars is set to 2,
-    then it will be set to the index of the second variable having
-    a non-zero coefficient in \p c.
+    On nonconstant success, receives the corresponding signed matrix column
+    index.
 
     \param c_coeff
-    If <CODE>true</CODE> is returned and if \p c_num_vars is not set to 0,
-    then it will be set to the value of the first non-zero coefficient
-    in \p c.
+    Receives the first selected coefficient, including its sign; for a
+    binary row the selected variable is the larger-index variable.
 
     \param c_term
-    If <CODE>true</CODE> is returned and if \p c_num_vars is not set to 0,
-    then it will be set to the right value of the inhomogeneous term
-    of \p c.
+    Receives the original constant for a constant or binary row, and twice
+    that constant for a unary row.
+
+    \relates Octagonal_Shape
   */
   #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   static bool extract_octagonal_difference(const Constraint& c,
@@ -310,8 +437,10 @@ public:
 
 } // namespace Parma_Polyhedra_Library
 
-//! An octagonal shape.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  An octagonal shape.
+
+  \ingroup PPL_CXX_interface
   The class template Octagonal_Shape<T> allows for the efficient
   representation of a restricted kind of <EM>topologically closed</EM>
   convex polyhedra called <EM>octagonal shapes</EM> (OSs, for short).
@@ -430,8 +559,10 @@ private:
 
 public:
 
-  //! The numeric base type upon which OSs are built.
-  //! @satisfies PPL-SPEC-001146
+  /*! \brief
+    The numeric base type upon which OSs are built.
+    @satisfies PPL-SPEC-001146
+  */
   typedef T coefficient_type_base;
 
   /*! \brief
@@ -457,8 +588,9 @@ public:
   //! \name Constructors, Assignment, Swap and Destructor
   //@{
 
-  //! Builds an universe or empty OS of the specified space dimension.
-  /*!
+  /*! \brief
+    Builds an universe or empty OS of the specified space dimension.
+
     \param num_dimensions
     The number of dimensions of the vector space enclosing the OS;
 
@@ -471,15 +603,17 @@ public:
   explicit Octagonal_Shape(dimension_type num_dimensions = 0,
                            Degenerate_Element kind = UNIVERSE);
 
-  //! Ordinary copy constructor.
-  /*!
+  /*! \brief
+    Ordinary copy constructor.
+
     The complexity argument is ignored.
   */
   Octagonal_Shape(const Octagonal_Shape& y,
                   Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a conservative, upward approximation of \p y.
-  /*!
+  /*! \brief
+    Builds a conservative, upward approximation of \p y.
+
     The complexity argument is ignored.
 
     \exception std::length_error
@@ -490,8 +624,9 @@ public:
   explicit Octagonal_Shape(const Octagonal_Shape<U>& y,
                            Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds an OS from the system of constraints \p cs.
-  /*!
+  /*! \brief
+    Builds an OS from the system of constraints \p cs.
+
     The OS inherits the space dimension of \p cs.
 
     \param cs
@@ -507,8 +642,9 @@ public:
   */
   explicit Octagonal_Shape(const Constraint_System& cs);
 
-  //! Builds an OS from a system of congruences.
-  /*!
+  /*! \brief
+    Builds an OS from a system of congruences.
+
     The OS inherits the space dimension of \p cgs
 
     \param cgs
@@ -524,8 +660,9 @@ public:
   */
   explicit Octagonal_Shape(const Congruence_System& cgs);
 
-  //! Builds an OS from the system of generators \p gs.
-  /*!
+  /*! \brief
+    Builds an OS from the system of generators \p gs.
+
     Builds the smallest OS containing the polyhedron defined by \p gs.
     The OS inherits the space dimension of \p gs.
 
@@ -546,8 +683,9 @@ public:
   */
   explicit Octagonal_Shape(const Generator_System& gs);
 
-  //! Builds an OS from the polyhedron \p ph.
-  /*!
+  /*! \brief
+    Builds an OS from the polyhedron \p ph.
+
     Builds an OS containing \p ph using algorithms whose complexity
     does not exceed the one specified by \p complexity.  If
     \p complexity is \p ANY_COMPLEXITY, then the OS built is the
@@ -560,8 +698,9 @@ public:
   explicit Octagonal_Shape(const Polyhedron& ph,
                            Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds an OS out of a box.
-  /*!
+  /*! \brief
+    Builds an OS out of a box.
+
     The OS inherits the space dimension of the box.
     The built OS is the most precise OS that includes the box.
 
@@ -580,8 +719,9 @@ public:
   explicit Octagonal_Shape(const Box<Interval>& box,
                            Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds an OS that approximates a grid.
-  /*!
+  /*! \brief
+    Builds an OS that approximates a grid.
+
     The OS inherits the space dimension of the grid.
     The built OS is the most precise OS that includes the grid.
 
@@ -599,8 +739,9 @@ public:
   explicit Octagonal_Shape(const Grid& grid,
                            Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds an OS from a BD shape.
-  /*!
+  /*! \brief
+    Builds an OS from a BD shape.
+
     The OS inherits the space dimension of the BD shape.
     The built OS is the most precise OS that includes the BD shape.
 
@@ -649,11 +790,20 @@ public:
   */
   dimension_type affine_dimension() const;
 
-  //! Returns the system of constraints defining \p *this.
+  /*! \brief
+    Returns an independently owned defining system of octagonal constraints.
+
+    Preserves ambient dimension and the exact mathematical values of stored
+    finite bounds. Emits doubled unary coefficients when needed, so
+    fractional coordinates remain possible under integer storage. Opposing
+    inverse bounds may be combined into one equality. The returned rows
+    survive later source mutation or destruction.
+  */
   Constraint_System constraints() const;
 
-  //! Returns a minimized system of constraints defining \p *this.
-  /*!
+  /*! \brief
+    Returns a minimized system of constraints defining \p *this.
+
     When arithmetic can round, including integer halving, exact graph
     traversal may be needed. Its worst-case complexity is \f$O(n^4)\f$
     time, with \f$O(n)\f$ rational temporary storage and \f$O(n^2)\f$
@@ -672,15 +822,18 @@ public:
   */
   Congruence_System minimized_congruences() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this contains \p y.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this contains \p y.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
   */
   bool contains(const Octagonal_Shape& y) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this strictly contains \p y.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this strictly contains \p
+    y.
+
     This is proper set inclusion: every point of \p y belongs to \p *this,
     and some point of \p *this does not belong to \p y. Equal sets never
     strictly contain one another. A nonempty set strictly contains the empty
@@ -691,8 +844,9 @@ public:
   */
   bool strictly_contains(const Octagonal_Shape& y) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
+
     \exception std::invalid_argument
     Thrown if \p x and \p y are topology-incompatible or
     dimension-incompatible.
@@ -1201,8 +1355,9 @@ public:
   @satisfies PPL-SPEC-001205 */
   void unconstrain(const Variables_Set& vars);
 
-  //! Assigns to \p *this the intersection of \p *this and \p y.
-  /*!
+  /*! \brief
+    Assigns to \p *this the intersection of \p *this and \p y.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
   */
@@ -1655,7 +1810,8 @@ public:
                                     Complexity_Class complexity
                                     = ANY_COMPLEXITY);
 
-  /*! Assigns to \p *this its topological closure. @satisfies PPL-SPEC-001226 */
+  /*! Assigns to \p *this its topological closure.
+    @satisfies PPL-SPEC-001226 */
   void topological_closure_assign();
 
   /*! \brief
@@ -1786,24 +1942,26 @@ public:
   //! \name Member Functions that May Modify the Dimension of the Vector Space
   //@{
 
-  //! Adds \p m new dimensions and embeds the old OS into the new space.
-  /*!
-    \param m
-    The number of dimensions to add.
+  /*! \brief
+    Adds \p m new dimensions and embeds the old OS into the new space.
 
-    The new dimensions will be those having the highest indexes in the new OS,
-    which is characterized by a system of constraints in which the variables
-    running through the new dimensions are not constrained.
-    For instance, when starting from the OS \f$\cO \sseq \Rset^2\f$
-    and adding a third dimension, the result will be the OS
-    \f[
-      \bigl\{\,
-        (x, y, z)^\transpose \in \Rset^3
-      \bigm|
-        (x, y)^\transpose \in \cO
-      \,\bigr\}.
-    \f]
-  @satisfies PPL-SPEC-001198 */
+    \param m
+      The number of dimensions to add.
+
+      The new dimensions will be those having the highest indexes in the new OS,
+      which is characterized by a system of constraints in which the variables
+      running through the new dimensions are not constrained.
+      For instance, when starting from the OS \f$\cO \sseq \Rset^2\f$
+      and adding a third dimension, the result will be the OS
+      \f[
+        \bigl\{\,
+          (x, y, z)^\transpose \in \Rset^3
+        \bigm|
+          (x, y)^\transpose \in \cO
+        \,\bigr\}.
+      \f]
+    @satisfies PPL-SPEC-001198
+  */
   void add_space_dimensions_and_embed(dimension_type m);
 
   /*! \brief
@@ -1839,15 +1997,17 @@ public:
   */
   void concatenate_assign(const Octagonal_Shape& y);
 
-  //! Removes all the specified dimensions.
-  /*!
-    \param vars
-    The set of Variable objects corresponding to the dimensions to be removed.
+  /*! \brief
+    Removes all the specified dimensions.
 
-    \exception std::invalid_argument
-    Thrown if \p *this is dimension-incompatible with one of the Variable
-    objects contained in \p vars.
-  @satisfies PPL-SPEC-001200 */
+    \param vars
+      The set of Variable objects corresponding to the dimensions to be removed.
+
+      \exception std::invalid_argument
+      Thrown if \p *this is dimension-incompatible with one of the Variable
+      objects contained in \p vars.
+    @satisfies PPL-SPEC-001200
+  */
   void remove_space_dimensions(const Variables_Set& vars);
 
   /*! \brief
@@ -1903,56 +2063,61 @@ public:
   template <typename Partial_Function>
   void map_space_dimensions(const Partial_Function& pfunc);
 
-  //! Creates \p m copies of the space dimension corresponding to \p var.
-  /*!
+  /*! \brief
+    Creates \p m copies of the space dimension corresponding to \p var.
+
     \param var
-    The variable corresponding to the space dimension to be replicated;
+      The variable corresponding to the space dimension to be replicated;
 
-    \param m
-    The number of replicas to be created.
+      \param m
+      The number of replicas to be created.
 
-    \exception std::invalid_argument
-    Thrown if \p var does not correspond to a dimension of the vector space.
+      \exception std::invalid_argument
+      Thrown if \p var does not correspond to a dimension of the vector space.
 
-    \exception std::length_error
-    Thrown if adding \p m new space dimensions would cause the
-    vector space to exceed dimension <CODE>max_space_dimension()</CODE>.
+      \exception std::length_error
+      Thrown if adding \p m new space dimensions would cause the
+      vector space to exceed dimension <CODE>max_space_dimension()</CODE>.
 
-    If \p *this has space dimension \f$n\f$, with \f$n > 0\f$,
-    and <CODE>var</CODE> has space dimension \f$k \leq n\f$,
-    then the \f$k\f$-th space dimension is
-    \ref expand_space_dimension "expanded" to \p m new space dimensions
-    \f$n\f$, \f$n+1\f$, \f$\dots\f$, \f$n+m-1\f$.
-  @satisfies PPL-SPEC-001203 */
+      If \p *this has space dimension \f$n\f$, with \f$n > 0\f$,
+      and <CODE>var</CODE> has space dimension \f$k \leq n\f$,
+      then the \f$k\f$-th space dimension is
+      \ref expand_space_dimension "expanded" to \p m new space dimensions
+      \f$n\f$, \f$n+1\f$, \f$\dots\f$, \f$n+m-1\f$.
+    @satisfies PPL-SPEC-001203
+  */
   void expand_space_dimension(Variable var, dimension_type m);
 
-  //! Folds the space dimensions in \p vars into \p dest.
-  /*!
+  /*! \brief
+    Folds the space dimensions in \p vars into \p dest.
+
     \param vars
-    The set of Variable objects corresponding to the space dimensions
-    to be folded;
+      The set of Variable objects corresponding to the space dimensions
+      to be folded;
 
-    \param dest
-    The variable corresponding to the space dimension that is the
-    destination of the folding operation.
+      \param dest
+      The variable corresponding to the space dimension that is the
+      destination of the folding operation.
 
-    \exception std::invalid_argument
-    Thrown if \p *this is dimension-incompatible with \p dest or with
-    one of the Variable objects contained in \p vars.
-    Also thrown if \p dest is contained in \p vars.
+      \exception std::invalid_argument
+      Thrown if \p *this is dimension-incompatible with \p dest or with
+      one of the Variable objects contained in \p vars.
+      Also thrown if \p dest is contained in \p vars.
 
-    If \p *this has space dimension \f$n\f$, with \f$n > 0\f$,
-    <CODE>dest</CODE> has space dimension \f$k \leq n\f$,
-    \p vars is a set of variables whose maximum space dimension
-    is also less than or equal to \f$n\f$, and \p dest is not a member
-    of \p vars, then the space dimensions corresponding to
-    variables in \p vars are \ref fold_space_dimensions "folded"
-    into the \f$k\f$-th space dimension.
-  @satisfies PPL-SPEC-001204 */
+      If \p *this has space dimension \f$n\f$, with \f$n > 0\f$,
+      <CODE>dest</CODE> has space dimension \f$k \leq n\f$,
+      \p vars is a set of variables whose maximum space dimension
+      is also less than or equal to \f$n\f$, and \p dest is not a member
+      of \p vars, then the space dimensions corresponding to
+      variables in \p vars are \ref fold_space_dimensions "folded"
+      into the \f$k\f$-th space dimension.
+    @satisfies PPL-SPEC-001204
+  */
   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
 
-  //! Applies to \p dest the interval constraints embedded in \p *this.
-  /*!
+  /*! \brief
+    Applies to \p dest the interval constraints embedded in \p *this.
+
     \param dest
     The object to which the constraints will be added.
 
@@ -1979,16 +2144,19 @@ public:
     \endcode
     restricts the object by applying the upper bound \p ub to the space
     dimension \p dim and returns <CODE>false</CODE> if and only if the
-    object becomes empty. @satisfies PPL-SPEC-001240
+    object becomes empty.
+    @satisfies PPL-SPEC-001240
   */
   template <typename U>
   void export_interval_constraints(U& dest) const;
 
-  //! Refines \p store with the constraints defining \p *this.
-  /*!
+  /*! \brief
+    Refines \p store with the constraints defining \p *this.
+
     \param store
-    The interval floating point abstract store to refine.
-  @satisfies PPL-SPEC-001239 */
+      The interval floating point abstract store to refine.
+    @satisfies PPL-SPEC-001239
+  */
   template <typename Interval_Info>
   void refine_fp_interval_abstract_store(
                           Box< Interval<T, Interval_Info> >& store) const;
@@ -2004,17 +2172,25 @@ public:
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Restores an octagonal shape from a complete compatible valid record.
+
+    Reads the dimension, status and packed matrix, requiring their
+    dimensions to agree. Rounded or bounded profiles can recheck feasibility
+    of a stored closure claim. This is not exhaustive semantic validation of
+    arbitrary text; additional invariant checks may assert in debug builds.
+    On false or an exception, fields may already have changed and only safe
+    destruction is guaranteed until a valid replacement is installed.
+
     @satisfies PPL-SPEC-001228
   */
   bool ascii_load(std::istream& s);
 
-  /*! Returns the total owned-memory estimate. @satisfies PPL-SPEC-001235 */
+  /*! Returns the total owned-memory estimate.
+    @satisfies PPL-SPEC-001235 */
   memory_size_type total_memory_in_bytes() const;
 
-  /*! Returns the external owned-memory estimate. @satisfies PPL-SPEC-001235 */
+  /*! Returns the external owned-memory estimate.
+    @satisfies PPL-SPEC-001235 */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -2087,8 +2263,9 @@ private:
   //! Returns <CODE>true</CODE> if the OS is the zero-dimensional universe.
   bool marked_zero_dim_univ() const;
 
-  //! Returns <CODE>true</CODE> if the OS is known to be empty.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if the OS is known to be empty.
+
     The return value <CODE>false</CODE> does not necessarily
     implies that \p *this is non-empty.
   */
@@ -2118,19 +2295,30 @@ private:
   //! Marks \p *this as possibly not strongly closed.
   void reset_strongly_closed();
 
+  /*! \brief Borrows the mutable bound at logical matrix coordinates i,j.
+
+    Both coordinates must be below the physical row count. A coordinate
+    outside the stored pseudo-triangle borrows its coherently equivalent
+    entry with both signs reversed; no second coefficient is created.
+  */
   coefficient_type& matrix_at(dimension_type i, dimension_type j);
+
+  //! Borrows the read-only logical bound, using the same coherent mapping.
   const coefficient_type& matrix_at(dimension_type i, dimension_type j) const;
 
   /*! \brief
-    Returns an upper bound for \p lf according to the constraints
-    embedded in \p *this.
+    Computes an outward support bound from the current unary enclosure.
 
-    \p lf is dimension-compatible and has nonempty coefficient intervals.
-    Original input forms have bounded coefficients; derived interval forms
-    may have infinite endpoints. \p result encloses their values under the
-    constraints in \p *this. Zero endpoint products contribute zero; other
-    products use outward rounding.
-  @satisfies PPL-SPEC-001236 @satisfies PPL-SPEC-001237 */
+    Requires a dimension-compatible form with valid nonempty coefficient
+    intervals. Original input forms have bounded coefficients; derived forms
+    may have infinite endpoints under the selected numerical policies. Uses
+    directed interval products and treats zero endpoint products as zero.
+    The output must not overlap the form or receiver storage. This unary
+    evaluation need not be the least relational support bound.
+
+    @satisfies PPL-SPEC-001236
+    @satisfies PPL-SPEC-001237
+  */
   template <typename Interval_Info>
   void linear_form_upper_bound(
                    const Linear_Form< Interval<T, Interval_Info> >& lf,
@@ -2148,10 +2336,13 @@ private:
   */
   void refine_no_check(const Constraint& c);
 
-  //! Refines an affine guard, approximating nonrepresentable constraints.
-  /*! Uses one pass of native-direction isolation and residual optimization.
-      @satisfies PPL-SPEC-001210
-      @satisfies PPL-SPEC-001211 */
+  /*! \brief
+    Refines an affine guard, approximating nonrepresentable constraints.
+
+    Uses one pass of native-direction isolation and residual optimization.
+    @satisfies PPL-SPEC-001210
+    @satisfies PPL-SPEC-001211
+  */
   void refine_affine_guard(const Constraint& c);
 
   /*! \brief
@@ -2201,11 +2392,20 @@ private:
               Coefficient_traits::const_reference denominator
               = Coefficient_one());
 
-  //! Removes all the constraints on variable \p v_id.
+  /*! \brief
+    Removes every stored bound involving one coordinate.
+
+    Requires an in-range zero-based coordinate index. Replaces its two
+    signed rows and columns by positive infinity, retaining constraints
+    between other coordinates. Does not compute closure or update cache
+    flags; callers establish the projection preconditions and invalidate
+    affected claims.
+  */
   void forget_all_octagonal_constraints(dimension_type v_id);
 
-  //! An helper function for the computation of affine relations.
-  /*!
+  /*! \brief
+    An helper function for the computation of affine relations.
+
     For each variable index \c u_id (less than or equal to \p last_id
     and different from \p v_id), deduce constraints of the form
     <CODE>v - u \<= k</CODE> and <CODE>v + u \<= k</CODE>,
@@ -2237,8 +2437,9 @@ private:
                             Coefficient_traits::const_reference sc_denom,
                             const N& ub_v);
 
-  //! An helper function for the computation of affine relations.
-  /*!
+  /*! \brief
+    An helper function for the computation of affine relations.
+
     For each variable index \c u_id (less than or equal to \p last_id
     and different from \p v_id), deduce constraints of the form
     <CODE>-v + u \<= k</CODE> and <CODE>-v - u \<= k</CODE>,
@@ -2272,30 +2473,77 @@ private:
                                   const N& minus_lb_v);
 
   /*! \brief
-    Adds to \p limiting_octagon the octagonal differences in \p cs
-    that are satisfied by \p *this.
-  @satisfies PPL-SPEC-001217 @satisfies PPL-SPEC-001219 */
+    Adds selected outward octagonal inequality limits to a destination.
+
+    Requires a dimension-compatible non-strict input system and a separate
+    same-dimensional \p limiting_octagon. Ignores constants, equalities and
+    unsupported linear forms. Adds a normalized unary or signed binary
+    inequality only when the receiver's closed-table bound implies its
+    outward normalization. A normalized limit can be weaker than its
+    original row. Invalidates the destination's closure flag when a bound
+    changes.
+
+    @satisfies PPL-SPEC-001217
+    @satisfies PPL-SPEC-001219
+  */
   void get_limiting_octagon(const Constraint_System& cs,
                             Octagonal_Shape& limiting_octagon) const;
   //! Certify that native unary bounds imply every stored binary bound.
   bool native_box_certificate() const;
 
-  //! Certify a strict coherent point on a binary64 quarter grid.
+  /*! \brief
+    Tries a strict coherent interior point on a binary64 quarter grid.
+
+    Requires a dimension-compatible finite candidate vector. Only the
+    supported binary128/binary64 layout combination enables this shortcut.
+    Rounds a candidate to the quarter grid, restores opposite signed
+    coordinates, then compares exact differences against the original
+    bounds, rejecting unordered encodings. True proves full dimension; false
+    only means this sufficient certificate failed.
+  */
   bool native_quarter_grid_certificate(const std::vector<N>& point) const;
 
-  //! Certify a strict coherent point chosen from unary midpoints.
+  /*! \brief
+    Tries a strict coherent interior point derived from unary midpoints.
+
+    Requires the owning shape's valid representation. Missing or fixed
+    unary bounds reject this candidate. Candidate construction may round,
+    but acceptance certifies every original inequality strictly, using exact
+    scaled integers, native comparisons or directed arithmetic as
+    appropriate. True proves full affine dimension; false is inconclusive.
+  */
   bool native_interior_certificate() const;
 
   //! Certify a complete system of native equality components.
   bool native_affine_certificate(
     std::vector<dimension_type>* certified_leaders = nullptr) const;
 
-  //! Certify nonsingular affine components using original inverse edges.
+  /*! \brief
+    Tries an equality-forest certificate with no fixed-coordinate
+    components.
+
+    Requires a certified nonempty shape. Original inverse edges must connect
+    complementary nonsingular components, and every finite constraint must
+    stay within its component. On true, assigns the affine dimension and
+    optionally appends an equality basis to an initially empty, same-
+    dimensional \p cgs or replaces \p non_redundant with a physical entry
+    mask. A set mask bit means retained. False leaves these outputs
+    uncommitted.
+  */
   bool native_affine_forest_certificate(
     Congruence_System* cgs, dimension_type& affine_dim,
     std::vector<Bit_Row>* non_redundant = nullptr) const;
 
-  //! Certify exact closure with inward native path approximations.
+  /*! \brief
+    Certifies the exact triangle and strong-coherence closure inequalities.
+
+    Requires a nonempty shape after strong_closure_assign(). Downward native
+    path approximations can prove that each stored bound is no larger than
+    its exact derived path or half-sum. A failed or unrepresentable check
+    returns false for fallback, without proving that exact closure fails.
+    Integer unbounded triangles are already certified by closure, while
+    their half-sums still require checking.
+  */
   bool native_exact_closure_certificate() const;
 
   //! Transient affine-hull information; no rational matrix is materialized.
@@ -2307,36 +2555,95 @@ private:
     bool native;
   };
 
+  /*! \brief
+    Finds exact equality components without relying on rounded opposite
+    bounds.
+
+    Requires a certified nonempty strongly closed shape and a fresh \p
+    analysis. Certifies a native feasible potential or obtains an exact
+    rational one, then finds strongly connected components of exactly tight
+    signed-coordinate edges. The potential need not itself be a coherent
+    point; its tight-edge components determine the affine restrictions.
+  */
   void compute_rounded_affine_analysis(Rounded_Affine_Analysis& analysis) const;
 
+  /*! \brief
+    Computes exact affine dimension and optionally exports an equality
+    basis.
+
+    Can classify latent emptiness and update normalization caches. An
+    optional \p cgs must be an initially empty system of matching dimension.
+    Interior, box and native equality certificates avoid the general tight-
+    edge analysis where sufficient. Exact rational offsets preserve
+    fractional fixed coordinates even when their halves are not
+    representable in the stored bound type.
+  */
   dimension_type rounded_affine_hull(Congruence_System* cgs) const;
 
+  /*! \brief
+    Tests exact implication of a finite bound by a retained coherent graph.
+
+    Requires dimension-compatible entry masks and a feasible exact potential
+    for the graph searched, including \p context when nonnull. A set bit in
+    \p retained keeps the physical entry and its coherent counterpart. With
+    a context, each edge uses the tighter available bound. Exact shortest
+    paths and the two-unary half-sum decide whether the bound from \p source
+    to \p target follows; the original target bound is not automatically
+    retained.
+  */
   bool rounded_entry_implied(const std::vector<Bit_Row>& retained,
                              const std::vector<mpq_class>& potential,
                              dimension_type source, dimension_type target,
                              const Octagonal_Shape* context) const;
 
-  //! Select original native entries with exact retained-graph implications.
-  /*!
-    Worst-case time is \f$O(n^4)\f$, using \f$O(n)\f$ rational
-    temporary storage and the quadratic entry-selection mask.
+  /*! \brief
+    Selects an irredundant equivalent subset of original physical entries.
+
+    Requires a certified nonempty shape and an initially empty output
+    vector. A set bit in \p retained keeps an entry and its coherent
+    counterpart. Greedy deletion uses exact retained-graph implication, so a
+    bound indispensable at its turn remains indispensable as other bounds
+    are removed. Worst-case time is \f$O(n^4)\f$, with linear rational
+    workspace and a quadratic mask.
   */
   void compute_rounded_non_redundant_entries(
     std::vector<Bit_Row>& retained) const;
 
+  /*! \brief
+    Checks equivalence and irredundancy of a supplied physical entry mask.
+
+    Requires dimension-compatible live mask storage. Tests the represented
+    graph for exact feasibility, then removes each finite bound in turn. An
+    omitted bound must follow from the retained graph; a retained one must
+    cease to follow when removed. Operates on a copy of the mask and does
+    not trust the producer's deletion order.
+  */
   bool is_rounded_reduction_valid(std::vector<Bit_Row> retained) const;
 
+  /*! \brief
+    Drops bounds while preserving the intersection with a fixed context.
+
+    Requires compatible shapes; \p box must certify that the receiver's
+    unary bounds imply all its binary bounds. For boxes uses direct unary
+    dominance. Otherwise greedily removes only entries implied by the
+    remaining entries together with \p context, using an exactly feasible
+    intersection potential. Resets strong-closure status after deletion.
+    Returns false only for a disjoint intersection; an unchanged receiver is
+    permitted.
+  */
   bool rounded_simplify_using_context_assign(const Octagonal_Shape& context,
                                              bool box);
 
-  //! Compute the (zero-equivalence classes) successor relation.
-  /*!
+  /*! \brief
+    Compute the (zero-equivalence classes) successor relation.
+
     It is assumed that the octagon is not empty and strongly closed.
   */
   void compute_successors(std::vector<dimension_type>& successor) const;
 
-  //! Compute the leaders of zero-equivalence classes.
-  /*!
+  /*! \brief
+    Compute the leaders of zero-equivalence classes.
+
     It is assumed that the OS is not empty and strongly closed.
   */
   void compute_leaders(std::vector<dimension_type>& successor,
@@ -2344,8 +2651,9 @@ private:
                        bool& exist_sing_class,
                        dimension_type& sing_leader) const;
 
-  //! Compute the leaders of zero-equivalence classes.
-  /*!
+  /*! \brief
+    Compute the leaders of zero-equivalence classes.
+
     It is assumed that the OS is not empty and strongly closed.
   */
   void compute_leaders(std::vector<dimension_type>& leaders) const;
@@ -2360,11 +2668,16 @@ private:
   */
   void non_redundant_matrix_entries(std::vector<Bit_Row>& non_redundant) const;
 
-  //! Select strict original facets using exact native integer closure.
-  /*!
-    The mask changes only when an exact set-preserving and irredundancy
-    certificate succeeds. Equality classes or native integer overflow
-    require another reduction path.
+  /*! \brief
+    Tries an exact native-word certificate for original irredundant facets.
+
+    Requires a certified nonempty shape. Converts finite weights to a common
+    exact dyadic scale, using a wider integer word for supported extended
+    mantissas. Rejects equality components, unrepresentable scales,
+    arithmetic overflow and collisions with the infinity sentinel. Exact
+    triangle and strong-half margins select original facet bounds. Replaces
+    \p mask only on true; false requests another reduction path and leaves
+    the mask uncommitted.
   */
   bool native_strict_reduction_certificate(std::vector<Bit_Row>& mask) const;
 
@@ -2372,8 +2685,14 @@ private:
   void strong_reduction_assign() const;
 
   /*! \brief
-    Returns <CODE>true</CODE> if and only if \c this->matrix
-    is strongly reduced.
+    Tests whether the stored physical constraints are irredundant.
+
+    An empty shape is reduced. For rounded, bounded or integer-half-sum
+    profiles, checks exact retained-graph implication. For exact rational
+    closure, independently removes each finite physical constraint and tests
+    whether the represented set changes. This may allocate substantial
+    temporary storage; it is an invariant check rather than a cache-flag
+    query.
   */
   bool is_strongly_reduced() const;
 
@@ -2385,20 +2704,23 @@ private:
 
   bool tight_coherence_would_make_empty() const;
 
-  //! Assigns to \c this->matrix its strong closure.
-  /*!
-    Strong closure is a necessary condition for the precision and/or
-    the correctness of many methods. It explicitly records into \c matrix
-    those constraints that are implicitly obtainable by the other ones,
-    therefore obtaining a canonical representation for the OS.
+  /*! \brief
+    Assigns to \c this->matrix its strong closure.
+
+    Records implied path and strong-coherence bounds while preserving the
+    represented real set. Exact unbounded rational arithmetic exposes the
+    canonical strong closure. Rounded sums, saturation or integer half-sums
+    can leave a noncanonical outward closure; the cache flag records that the
+    selected normalization and feasibility checks have completed.
   */
   void strong_closure_assign() const;
 
   //! Applies the strong-coherence step to \c this->matrix.
   void strong_coherence_assign();
 
-  //! Checks feasibility when native closure can round or saturate.
-  /*!
+  /*! \brief
+    Checks feasibility when native closure can round or saturate.
+
     The main diagonal must contain PLUS_INFINITY. Native potentials
     certify common cases; exact graph relaxation detects hidden negative
     cycles when this certificate fails. Unbounded exact types need no
@@ -2406,8 +2728,9 @@ private:
   */
   void check_rounded_feasibility();
 
-  //! Assigns to \c this->matrix its tight closure.
-  /*!
+  /*! \brief
+    Assigns to \c this->matrix its tight closure.
+
     \note
     This is \e not marked as a <code>const</code> method,
     as it may modify the rational-valued geometric shape by cutting away
@@ -2433,8 +2756,9 @@ private:
   */
   void incremental_strong_closure_assign(Variable var) const;
 
-  //! Checks if and how \p expr is bounded in \p *this.
-  /*!
+  /*! \brief
+    Checks if and how \p expr is bounded in \p *this.
+
     Returns <CODE>true</CODE> if and only if \p from_above is
     <CODE>true</CODE> and \p expr is bounded from above in \p *this,
     or \p from_above is <CODE>false</CODE> and \p expr is bounded
@@ -2452,8 +2776,16 @@ private:
   */
   bool bounds(const Linear_Expression& expr, bool from_above) const;
 
-  //! Maximizes or minimizes \p expr subject to \p *this.
-  /*!
+  /*! \brief
+    Maximizes or minimizes \p expr subject to \p *this.
+
+    For an octagonal objective, rounded or saturating strong closure may
+    provide an outward bound: an upper approximation when maximizing and a
+    lower approximation when minimizing. The attainment flag describes the
+    actual finite extremum, and does not certify that this approximate bound
+    is attained. General affine objectives use exact optimization of the
+    represented constraints.
+
     \param expr
     The linear expression to be maximized or minimized subject to \p
     *this;
@@ -2469,7 +2801,7 @@ private:
 
     \param included
     <CODE>true</CODE> if and only if the extremum of \p expr can
-    actually be reached in \p * this;
+    actually be reached in \p *this;
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
@@ -2482,8 +2814,15 @@ private:
                bool maximize,
                Coefficient& ext_n, Coefficient& ext_d, bool& included) const;
 
-  //! Maximizes or minimizes \p expr subject to \p *this.
-  /*!
+  /*! \brief
+    Maximizes or minimizes \p expr subject to \p *this.
+
+    Uses exact optimization of the represented constraints. On success the
+    witness is an ordinary included point attaining the exact returned
+    rational extremum, even when native closure is rounded. Coefficient
+    outputs and witness storage must be independent of the expression and
+    one another.
+
     \param expr
     The linear expression to be maximized or minimized subject to \p
     *this;
@@ -2499,11 +2838,11 @@ private:
 
     \param included
     <CODE>true</CODE> if and only if the extremum of \p expr can
-    actually be reached in \p * this;
+    actually be reached in \p *this;
 
     \param g
     When maximization or minimization succeeds, will be assigned
-    a point or closure point where \p expr reaches the
+    an ordinary point where \p expr reaches the
     corresponding extremum value.
 
     \exception std::invalid_argument
@@ -2518,6 +2857,12 @@ private:
                Coefficient& ext_n, Coefficient& ext_d, bool& included,
                Generator& g) const;
 
+  /*! \brief Floors a nonintegral bound and invalidates strong closure.
+
+    elem must be an admitted bound value. Integers and positive infinity
+    are left unchanged; NaN is outside the domain. The scalar floor is
+    exact as an integer-valued operation, even when it changes the bound.
+  */
   void drop_some_non_integer_points_helper(N& elem);
 
   friend std::ostream&

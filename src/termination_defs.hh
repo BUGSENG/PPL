@@ -31,34 +31,97 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Provides shared constraint encodings for affine ranking synthesis.
+*/
+#endif
 class Termination_Helpers {
 public:
-  /*! Tests the aligned conjunction before applying vacuous ranking obligations.
-      @satisfies PPL-SPEC-001513
+  /*! \brief
+    Tests feasibility of the aligned before/after conjunction.
+
+    The before-state constraints must already be known satisfiable. Returns
+    early for a sufficient surjectivity certificate; otherwise aligns the
+    old coordinates and tests the exact conjunction, retaining strict
+    inequalities.
+
+    @satisfies PPL-SPEC-001513
   */
   static bool pair_constraints_are_satisfiable(const Constraint_System& before,
                                        const Constraint_System& after);
+  /*! \brief
+    Computes the PR coefficient space from paired closed descriptions.
+
+    Requires dimensions n and 2n, non-strict inequality inputs, and a
+    nonempty aligned transition relation. Projects the strict multiplier
+    certificate onto slopes, then adds the unrestricted constant coordinate.
+    Preserves generator types, including closure points, when applying the
+    coefficient map.
+  */
   static void
   all_affine_ranking_functions_PR(const Constraint_System& cs_before,
                                   const Constraint_System& cs_after,
                                   NNC_Polyhedron& mu_space);
+  /*! \brief
+    Finds one PR ranking witness for paired closed descriptions.
+
+    On true, assigns slopes obtained from a feasible multiplier point and a
+    zero additive constant. The positive witness divisor may be omitted
+    because positive scaling preserves PR ranking properties. Returns false
+    without replacing the witness when no certificate is found.
+  */
   static bool
   one_affine_ranking_function_PR(const Constraint_System& cs_before,
                                  const Constraint_System& cs_after,
                                  Generator& mu);
+  /*! \brief
+    Finds one PR ranking witness for a single closed transition description.
+
+    Requires an even input dimension with after coordinates first and only
+    non-strict inequalities. Maps the second multiplier block to slopes and
+    selects zero for the constant; leaves the witness unchanged on false.
+  */
   static bool
   one_affine_ranking_function_PR_original(const Constraint_System& cs,
                                           Generator& mu);
+  /*! \brief
+    Computes the original PR coefficient space for a nonempty closed
+    transition.
+
+    Projects out the first multiplier block, maps the remaining generators
+    to slope tuples without losing strict boundaries, and adds an
+    unrestricted constant coordinate. The public caller handles an empty
+    relation before invoking this helper.
+  */
   static void
   all_affine_ranking_functions_PR_original(const Constraint_System& cs,
                                            NNC_Polyhedron& mu_space);
 
+  /*! \brief
+    Aligns and relaxes paired transition constraints in an empty output
+    system.
+
+    Relaxes strict rows to non-strict inequalities and expands equalities,
+    with after coordinates first and before coordinates last. Separate
+    relaxation need not preserve emptiness of the aligned conjunction; use
+    the emptiness-preserving helper for complete coefficient spaces.
+  */
   template <typename PSET>
   static void
   assign_all_inequalities_approximation(const PSET& pset_before,
                                         const PSET& pset_after,
                                         Constraint_System& cs);
-  // Return true only when the joined transition is known to be nonempty.
+  /*! \brief
+    Builds a closed transition relaxation while preserving conjunction
+    emptiness.
+
+    Requires aligned input dimensions and a separate empty output. Strict
+    constraints are retained until feasibility of the conjunction is
+    established, unless a sufficient surjectivity certificate already proves
+    it. Returns true only when nonemptiness is known; false can also mean
+    that it remains uncertified.
+  */
   template <typename PSET>
   static bool
   assign_all_inequalities_approximation_preserving_emptiness

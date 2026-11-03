@@ -483,7 +483,6 @@ Linear_Form<C>::relative_error(
       break;
     default:
       PPL_UNREACHABLE;
-      break;
   }
 
   C error_propagator;

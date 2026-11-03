@@ -2077,7 +2077,8 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
   swap(x, x_hull_singleton);
 }
 
-/*! @satisfies PPL-SPEC-001431 */
+/*!
+  @satisfies PPL-SPEC-001431 */
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::ascii_dump(std::ostream& s) const {
@@ -2165,11 +2166,12 @@ namespace Implementation {
 namespace Pointset_Powersets {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Partitions polyhedron \p pset according to constraint \p c.
-/*! \relates Parma_Polyhedra_Library::Pointset_Powerset
-  On exit, the intersection of \p pset and constraint \p c is stored
-  in \p pset, whereas the intersection of \p pset with the negation of \p c
-  is added as a new disjunct of the powerset \p r.
+/*! \brief Splits the remaining polyhedron at one inequality.
+
+  c must be an admitted inequality, not an equality. Retain the part
+  satisfying c in pset and append its nonempty complementary part to r as
+  an NNC polyhedron. Use a non-strict complement for a strict cut, and a
+  strict complement otherwise. The caller splits equalities into two cuts.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename PSET>
@@ -2203,6 +2205,8 @@ linear_partition(const PSET& p, const PSET& q) {
   Pointset_Powerset<NNC_Polyhedron> r(p.space_dimension(), EMPTY);
   PSET pset = q;
   const Constraint_System& p_constraints = p.constraints();
+  // Each new residue is cut from the surviving part of q, so it is
+  // disjoint from every residue removed by an earlier constraint.
   for (const Constraint& c : std::as_const(p_constraints)) {
     if (c.is_equality()) {
       const Linear_Expression le(c.expression());

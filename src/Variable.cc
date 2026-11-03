@@ -35,11 +35,11 @@ PPL::Variable::OK() const {
 
 void
 PPL::Variable::default_output_function(std::ostream& s, const Variable v) {
-  const dimension_type varid = v.id();
+  const dimension_type variable_id = v.id();
   static const char var_name_letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const dimension_type num_letters = sizeof(var_name_letters) - 1;
-  s << var_name_letters[varid % num_letters];
-  if (const dimension_type i = varid / num_letters; i != 0) {
+  s << var_name_letters[variable_id % num_letters];
+  if (const dimension_type i = variable_id / num_letters; i != 0) {
     s << i;
   }
 }

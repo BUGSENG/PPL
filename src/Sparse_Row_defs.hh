@@ -30,8 +30,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Dense_Row_types.hh"
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! A finite sparse sequence of coefficients.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A finite sparse sequence of coefficients.
+
+  \ingroup PPL_CXX_interface
   This class is implemented using a CO_Tree. See the documentation of CO_Tree
   for details on the implementation and the performance.
 
@@ -54,7 +56,8 @@ site: http://bugseng.com/products/ppl/ . */
   \see CO_Tree
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000281
+/*!
+  @satisfies PPL-SPEC-000281
     @satisfies PPL-SPEC-000284
     @satisfies PPL-SPEC-000285
 */
@@ -62,146 +65,175 @@ class Parma_Polyhedra_Library::Sparse_Row {
 
 public:
 
-  //! An %iterator on the row elements
-  /*!
+  /*! \brief
+    An %iterator on the row elements
+
     This %iterator skips non-stored zeroes.
     \see CO_Tree::iterator
   */
   typedef CO_Tree::iterator iterator;
 
-  //! A const %iterator on the row elements
-  /*!
+  /*! \brief
+    A const %iterator on the row elements
+
     This %iterator skips non-stored zeroes.
     \see CO_Tree::const_iterator
   */
   typedef CO_Tree::const_iterator const_iterator;
 
-  //! Constructs a row with the specified size.
-  /*!
+  /*! \brief
+    Constructs a row with the specified size.
+
     \param n
-    The size for the new row.
+      The size for the new row.
 
-    The row will contain only non-stored zeroes.
+      The row will contain only non-stored zeroes.
 
-    This constructor takes \f$O(1)\f$ time.
+      This constructor takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000283
   */
-  /*! @satisfies PPL-SPEC-000283 */
   explicit Sparse_Row(dimension_type n = dimension_type{0});
 
-  //! Constructs a row with the specified size.
-  /*!
+  /*! \brief
+    Constructs a row with the specified size.
+
     \param n
-    The size for the new row.
+      The size for the new row.
 
-    \param capacity
-    It is ignored. This parameter is needed for compatibility with Dense_Row.
+      \param capacity
+      It is ignored. This parameter is needed for compatibility with Dense_Row.
 
-    The row will contain only non-stored zeroes.
+      The row will contain only non-stored zeroes.
 
-    This constructor takes \f$O(1)\f$ time.
+      This constructor takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000283
   */
-  /*! @satisfies PPL-SPEC-000283 */
   Sparse_Row(dimension_type n, dimension_type capacity);
 
-  //! Copy constructor with specified capacity.
-  /*!
+  /*! \brief
+    Copy constructor with specified capacity.
+
     It is assumed that \p capacity is greater than or equal to
-    the size of \p y.
+      the size of \p y.
+
+    @satisfies PPL-SPEC-000284
   */
-  /*! @satisfies PPL-SPEC-000284 */
   Sparse_Row(const Sparse_Row& y, dimension_type capacity);
 
-  //! Copy constructor with specified size and capacity.
-  /*!
+  /*! \brief
+    Copy constructor with specified size and capacity.
+
     It is assumed that \p sz is less than or equal to \p capacity.
+
+    @satisfies PPL-SPEC-000284
   */
-  /*! @satisfies PPL-SPEC-000284 */
   Sparse_Row(const Sparse_Row& y, dimension_type sz, dimension_type capacity);
 
-  //! Constructor from a Dense_Row.
-  /*!
-    \param row
-    The row that will be copied into *this.
+  /*! \brief
+    Constructor from a Dense_Row.
 
-    This constructor takes \f$O(n)\f$ time. Note that constructing of a row of
-    zeroes and then inserting n elements costs \f$O(n*\log^2 n)\f$ time.
+    \param row
+      The row that will be copied into *this.
+
+      This constructor takes \f$O(n)\f$ time. Note that constructing of a row of
+      zeroes and then inserting n elements costs \f$O(n*\log^2 n)\f$ time.
+
+    @satisfies PPL-SPEC-000284
   */
-  /*! @satisfies PPL-SPEC-000284 */
   explicit Sparse_Row(const Dense_Row& row);
 
-  //! Copy constructor from a Dense_Row with specified size and capacity.
-  /*!
+  /*! \brief
+    Copy constructor from a Dense_Row with specified size and capacity.
+
     It is assumed that \p sz is less than or equal to \p capacity.
+
+    @satisfies PPL-SPEC-000284
   */
-  /*! @satisfies PPL-SPEC-000284 */
   Sparse_Row(const Dense_Row& row, dimension_type sz, dimension_type capacity);
 
-  /*! @satisfies PPL-SPEC-000285 */
+  /*! \brief Replaces this vector with an independent sparse copy of row.
+
+    @satisfies PPL-SPEC-000285
+  */
   Sparse_Row& operator=(const Dense_Row& row) &;
 
-  //! Swaps *this and x.
-  /*!
-    \param x
-    The row that will be swapped with *this.
+  /*! \brief
+    Swaps *this and x.
 
-    This method takes \f$O(1)\f$ time.
+    \param x
+      The row that will be swapped with *this.
+
+      This method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000285
   */
-  /*! @satisfies PPL-SPEC-000285 */
   void m_swap(Sparse_Row& x) noexcept;
 
-  //! Returns the size of the row.
-  /*!
+  /*! \brief
+    Returns the size of the row.
+
     This method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000283
   */
-  /*! @satisfies PPL-SPEC-000283 */
   dimension_type size() const;
 
-  //! Returns the number of elements explicitly stored in the row.
-  /*!
+  /*! \brief
+    Returns the number of elements explicitly stored in the row.
+
     This is equivalent to std::distance(begin(), end()), but it's much faster.
 
-    This method takes \f$O(1)\f$ time.
+      This method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000283
   */
-  /*! @satisfies PPL-SPEC-000283 */
   dimension_type num_stored_elements() const;
 
-  //! Resizes the row to the specified size.
-  /*!
-    \param n
-    The new size for the row.
+  /*! \brief
+    Resizes the row to the specified size.
 
-    This method takes \f$O(k*\log^2 n)\f$ amortized time when shrinking the
-    row and removing the trailing k elements.
-    It takes \f$O(1)\f$ time when enlarging the row.
+    \param n
+      The new size for the row.
+
+      This method takes \f$O(k*\log^2 n)\f$ amortized time when shrinking the
+      row and removing the trailing k elements.
+      It takes \f$O(1)\f$ time when enlarging the row.
+
+    @satisfies PPL-SPEC-000287
   */
-  /*! @satisfies PPL-SPEC-000287 */
   void resize(dimension_type n);
 
-  //! Resizes the row to size \p n.
-  /*!
+  /*! \brief
+    Resizes the row to size \p n.
+
     \param n
-    The new size for the row.
+      The new size for the row.
 
-    This method, with this signature, is needed for compatibility with
-    Dense_Row.
+      This method, with this signature, is needed for compatibility with
+      Dense_Row.
 
-    This method takes \f$O(1)\f$ time.
+      This method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000287
   */
-  /*! @satisfies PPL-SPEC-000287 */
   void expand_within_capacity(dimension_type n);
 
-  //! Resizes the row to size \p n.
-  /*!
+  /*! \brief
+    Resizes the row to size \p n.
+
     \param n
-    The new size for the row.
+      The new size for the row.
 
-    This method, with this signature, is needed for compatibility with
-    Dense_Row.
+      This method, with this signature, is needed for compatibility with
+      Dense_Row.
 
-    This method takes \f$O(k*\log^2 n)\f$ amortized time where k is the number
-    of removed elements.
+      This method takes \f$O(k*\log^2 n)\f$ amortized time where k is the number
+      of removed elements.
+
+    @satisfies PPL-SPEC-000287
   */
-  /*! @satisfies PPL-SPEC-000287 */
   void shrink(dimension_type n);
 
   /*!
@@ -217,51 +249,61 @@ public:
 
     This method takes \f$O(k+\log^2 n)\f$ amortized time, where k is the
     number of elements with index greater than i.
+
+  @satisfies PPL-SPEC-000294
   */
-  /*! @satisfies PPL-SPEC-000294 */
   void delete_element_and_shift(dimension_type i);
 
-  /*! Stably removes coordinates marked not_a_dimension() in index_map.
-      The map must have size() entries; the other entries must enumerate
-      [0, new_size) in order. Retains surviving explicit stored zeroes.
-      An allocation failure leaves a valid row with its old size and keys,
-      possibly with some selected stored entries already removed.
-      @satisfies PPL-SPEC-000294
+  /*! \brief
+    Stably removes and reindexes selected coordinates.
+
+    The map must have size() entries. Entries marked not_a_dimension()
+    are removed; the others must enumerate [0, new_size) in order.
+    Retain surviving explicitly stored zeroes. On allocation failure,
+    preserve a valid row with its old size and keys, possibly with some
+    selected stored entries already removed.
+
+    @satisfies PPL-SPEC-000294
   */
   void erase_and_reindex(const std::vector<dimension_type>& index_map,
                          dimension_type new_size);
 
-  //! Adds \p n zeroes before index \p i.
-  /*!
+  /*! \brief
+    Adds \p n zeroes before index \p i.
+
     \param n
-    The number of non-stored zeroes that will be added to the row.
+      The number of non-stored zeroes that will be added to the row.
 
-    \param i
-    The index of the element before which the zeroes will be added.
+      \param i
+      The index of the element before which the zeroes will be added.
 
-    Existing elements with index greater than or equal to \p i are shifted to
-    the right by \p n positions. The size is increased by \p n.
+      Existing elements with index greater than or equal to \p i are shifted to
+      the right by \p n positions. The size is increased by \p n.
 
-    Existing iterators are not invalidated, but are shifted to the right
-    by \p n if they pointed at or after index \p i (i.e., they point to
-    the same, possibly shifted, values as before).
+      Existing iterators are not invalidated, but are shifted to the right
+      by \p n if they pointed at or after index \p i (i.e., they point to
+      the same, possibly shifted, values as before).
 
-    This method takes \f$O(k + \log m)\f$ expected time, where \f$k\f$ is
-    the number of elements with index greater than or equal to \p i and
-    \f$m\f$ the number of stored elements.
+      This method takes \f$O(k + \log m)\f$ expected time, where \f$k\f$ is
+      the number of elements with index greater than or equal to \p i and
+      \f$m\f$ the number of stored elements.
+
+    @satisfies PPL-SPEC-000294
   */
-  /*! @satisfies PPL-SPEC-000294 */
   void add_zeroes_and_shift(dimension_type n, dimension_type i);
 
-  //! Returns an %iterator that points at the first stored element.
-  /*!
+  /*! \brief
+    Returns an %iterator that points at the first stored element.
+
     This method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000290
   */
-  /*! @satisfies PPL-SPEC-000290 */
   iterator begin();
 
-  //! Returns an %iterator that points after the last stored element.
-  /*!
+  /*! \brief
+    Returns an %iterator that points after the last stored element.
+
     This method always returns a reference to the same internal %iterator,
     that is kept valid.
     Client code can keep a const reference to that %iterator instead of
@@ -271,22 +313,28 @@ public:
   */
   const iterator& end();
 
-  //! Equivalent to <CODE>cbegin()</CODE>.
-  /*! @satisfies PPL-SPEC-000290 */
+  /*! \brief
+    Equivalent to <CODE>cbegin()</CODE>.
+
+    @satisfies PPL-SPEC-000290
+  */
   const_iterator begin() const;
 
   //! Equivalent to <CODE>cend()</CODE>.
   const const_iterator& end() const;
 
-  //! Returns an %iterator that points at the first element.
-  /*!
+  /*! \brief
+    Returns an %iterator that points at the first element.
+
     This method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000290
   */
-  /*! @satisfies PPL-SPEC-000290 */
   const_iterator cbegin() const;
 
-  //! Returns an %iterator that points after the last element.
-  /*!
+  /*! \brief
+    Returns an %iterator that points after the last element.
+
     This method always returns a reference to the same internal %iterator,
     that is updated at each operation that modifies the structure.
     Client code can keep a const reference to that %iterator instead of
@@ -296,522 +344,568 @@ public:
   */
   const const_iterator& cend() const;
 
-  //! Returns the size() of the largest possible Sparse_Row.
-  /*! @satisfies PPL-SPEC-000283 */
+  /*! \brief
+    Returns the size() of the largest possible Sparse_Row.
+
+    @satisfies PPL-SPEC-000283
+  */
   static dimension_type max_size();
 
-  //! Resets all the elements of this row.
-  /*!
+  /*! \brief
+    Resets all the elements of this row.
+
     This method takes \f$O(n)\f$ time.
+
+    @satisfies PPL-SPEC-000293
   */
-  /*! @satisfies PPL-SPEC-000293 */
   void clear();
 
-  //! Gets a reference to the i-th element.
-  /*!
+  /*! \brief
+    Gets a reference to the i-th element.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    For read-only access it's better to use get(), that avoids allocating
-    space for zeroes.
+      For read-only access it's better to use get(), that avoids allocating
+      space for zeroes.
 
-    If possible, use the insert(), find() or lower_bound() methods with
-    a hint instead of this, to improve performance.
+      If possible, use the insert(), find() or lower_bound() methods with
+      a hint instead of this, to improve performance.
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(\log n)\f$ amortized time when there is already an
-    element with index \p i, and \f$O(\log^2 n)\f$ otherwise.
+      This method takes \f$O(\log n)\f$ amortized time when there is already an
+      element with index \p i, and \f$O(\log^2 n)\f$ otherwise.
+
+    @satisfies PPL-SPEC-000288
   */
-  /*! @satisfies PPL-SPEC-000288 */
   Coefficient& operator[](dimension_type i);
 
-  //! Equivalent to <CODE>get(i)</CODE>, provided for convenience.
-  /*!
+  /*! \brief
+    Equivalent to <CODE>get(i)</CODE>, provided for convenience.
+
     This method takes \f$O(\log n)\f$ time.
+
+    @satisfies PPL-SPEC-000288
   */
-  /*! @satisfies PPL-SPEC-000288 */
   Coefficient_traits::const_reference operator[](dimension_type i) const;
 
-  //! Gets the i-th element in the sequence.
-  /*!
+  /*! \brief
+    Gets the i-th element in the sequence.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    If possible, use the insert(), find() or lower_bound() methods with
-    a hint instead of this, to improve performance.
+      If possible, use the insert(), find() or lower_bound() methods with
+      a hint instead of this, to improve performance.
 
-    This method takes \f$O(\log n)\f$ time.
+      This method takes \f$O(\log n)\f$ time.
+
+    @satisfies PPL-SPEC-000288
   */
-  /*! @satisfies PPL-SPEC-000288 */
   Coefficient_traits::const_reference get(dimension_type i) const;
 
-  //! Looks for an element with index i.
-  /*!
+  /*! \brief
+    Looks for an element with index i.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    If possible, use the find() method that takes a hint %iterator, to improve
-    performance.
+      If possible, use the find() method that takes a hint %iterator, to improve
+      performance.
 
-    This method takes \f$O(\log n)\f$ time.
+      This method takes \f$O(\log n)\f$ time.
+
+    @satisfies PPL-SPEC-000291
   */
-  /*! @satisfies PPL-SPEC-000291 */
   iterator find(dimension_type i);
 
-  //! Looks for an element with index i.
-  /*!
+  /*! \brief
+    Looks for an element with index i.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    \param hint
-    It is used as a hint. This method will be faster if the searched element
-    is near to \p hint.
+      \param hint
+      It is used as a hint. This method will be faster if the searched element
+      is near to \p hint.
 
-    The value of \p hint does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p hint may even be end().
+      The value of \p hint does not affect the result of this method, as long it
+      is a valid %iterator for this row. \p hint may even be end().
 
-    This method takes \f$O(\log n)\f$ time.
-    If the distance between \p hint and the searched position is \f$O(1)\f$,
-    this method takes \f$O(1)\f$ time.
+      This method takes \f$O(\log n)\f$ time.
+      If the distance between \p hint and the searched position is \f$O(1)\f$,
+      this method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000291
   */
-  /*! @satisfies PPL-SPEC-000291 */
   iterator find(iterator hint, dimension_type i);
 
-  //! Looks for an element with index i.
-  /*!
+  /*! \brief
+    Looks for an element with index i.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    If possible, use the find() method that takes a hint %iterator, to improve
-    performance.
+      If possible, use the find() method that takes a hint %iterator, to improve
+      performance.
 
-    This method takes \f$O(\log n)\f$ time.
+      This method takes \f$O(\log n)\f$ time.
+
+    @satisfies PPL-SPEC-000291
   */
-  /*! @satisfies PPL-SPEC-000291 */
   const_iterator find(dimension_type i) const;
 
-  //! Looks for an element with index i.
-  /*!
+  /*! \brief
+    Looks for an element with index i.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    \param hint
-    It is used as a hint. This method will be faster if the searched element
-    is near to \p hint.
+      \param hint
+      It is used as a hint. This method will be faster if the searched element
+      is near to \p hint.
 
-    The value of \p hint does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p hint may even be end().
+      The value of \p hint does not affect the result of this method, as long it
+      is a valid %iterator for this row. \p hint may even be end().
 
-    This method takes \f$O(\log n)\f$ time.
-    If the distance between \p hint and the searched position is \f$O(1)\f$,
-    this method takes \f$O(1)\f$ time.
+      This method takes \f$O(\log n)\f$ time.
+      If the distance between \p hint and the searched position is \f$O(1)\f$,
+      this method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000291
   */
-  /*! @satisfies PPL-SPEC-000291 */
   const_iterator find(const_iterator hint, dimension_type i) const;
 
-  //! Lower bound of index i.
-  /*!
+  /*! \brief
+    Finds the first stored entry at or above index \p i.
+
+    This method takes \f$O(\log n)\f$ time. Use a hinted overload when a nearby position is available.
+
+    \return
+    An %iterator to the first stored element with index at least \p i,
+    or end() if no such element exists.
+
     \param i
-    The index of the desired element.
+    The index whose lower bound is requested; it must be at most size().
 
-    \returns an %iterator to the first element with index greater than or
-             equal to i.
-             If there are no such elements, returns end().
-
-    If possible, use the find() method that takes a hint %iterator, to improve
-    performance.
-
-    This method takes \f$O(\log n)\f$ time.
+    @satisfies PPL-SPEC-000291
   */
-  /*! @satisfies PPL-SPEC-000291 */
   iterator lower_bound(dimension_type i);
 
-  //! Lower bound of index i.
-  /*!
-    \param i
-    The index of the desired element.
+  /*! \brief
+    Finds the first stored entry at or above index \p i.
+
+    This method takes \f$O(\log n)\f$ time. With a hint at constant
+    distance from the result, the search takes \f$O(1)\f$ time.
+    The hint must belong to this row, but may be end().
+
+    \return
+    An %iterator to the first stored element with index at least \p i,
+    or end() if no such element exists.
 
     \param hint
-    It is used as a hint. This method will be faster if the searched element
-    is near to \p hint.
+    A valid %iterator for this row, used to accelerate the search.
 
-    \returns an %iterator to the first element with index greater than or
-             equal to i.
-             If there are no such elements, returns end().
+    \param i
+    The index whose lower bound is requested; it must be at most size().
 
-    The value of \p hint does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p hint may even be end().
-
-    This method takes \f$O(\log n)\f$ time.
-    If the distance between \p hint and the searched position is \f$O(1)\f$,
-    this method takes \f$O(1)\f$ time.
+    @satisfies PPL-SPEC-000291
   */
-  /*! @satisfies PPL-SPEC-000291 */
   iterator lower_bound(iterator hint, dimension_type i);
 
-  //! Lower bound of index i.
-  /*!
+  /*! \brief
+    Finds the first stored entry at or above index \p i.
+
+    This method takes \f$O(\log n)\f$ time. Use a hinted overload when a nearby position is available.
+
+    \return
+    An %iterator to the first stored element with index at least \p i,
+    or end() if no such element exists.
 
     \param i
-    The index of the desired element.
+    The index whose lower bound is requested; it must be at most size().
 
-    \returns an %iterator to the first element with index greater than or
-             equal to i.
-             If there are no such elements, returns end().
-
-    If possible, use the find() method that takes a hint %iterator, to improve
-    performance.
-
-    This method takes \f$O(\log n)\f$ time.
+    @satisfies PPL-SPEC-000291
   */
-  /*! @satisfies PPL-SPEC-000291 */
   const_iterator lower_bound(dimension_type i) const;
 
-  //! Lower bound of index i.
-  /*!
-    \param i
-    The index of the desired element.
+  /*! \brief
+    Finds the first stored entry at or above index \p i.
+
+    This method takes \f$O(\log n)\f$ time. With a hint at constant
+    distance from the result, the search takes \f$O(1)\f$ time.
+    The hint must belong to this row, but may be end().
+
+    \return
+    An %iterator to the first stored element with index at least \p i,
+    or end() if no such element exists.
 
     \param hint
-    It is used as a hint. This method will be faster if the searched element
-    is near to \p hint.
+    A valid %iterator for this row, used to accelerate the search.
 
-    \returns an %iterator to the first element with index greater than or
-             equal to i.
-             If there are no such elements, returns end().
+    \param i
+    The index whose lower bound is requested; it must be at most size().
 
-    The value of \p hint does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p hint may even be end().
-
-    This method takes \f$O(\log n)\f$ time.
-    If the distance between \p hint and the searched position is \f$O(1)\f$,
-    this method takes \f$O(1)\f$ time.
+    @satisfies PPL-SPEC-000291
   */
-  /*! @satisfies PPL-SPEC-000291 */
   const_iterator lower_bound(const_iterator hint, dimension_type i) const;
 
-  //! Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
-  /*!
+  /*! \brief
+    Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    \param x
-    The value that will be associated to the element.
+      \param x
+      The value that will be associated to the element.
 
-    If possible, use versions of this method that take a hint, to improve
-    performance.
+      If possible, use versions of this method that take a hint, to improve
+      performance.
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(\log^2 n)\f$ amortized time.
+      This method takes \f$O(\log^2 n)\f$ amortized time.
+
+    @satisfies PPL-SPEC-000292
   */
-  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(dimension_type i, Coefficient_traits::const_reference x);
 
-  //! Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
-  /*!
+  /*! \brief
+    Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    \param x
-    The value that will be associated to the element.
+      \param x
+      The value that will be associated to the element.
 
-    \param itr
-    It is used as a hint. This method will be faster if the searched element
-    is near to \p itr, even faster than <CODE>(*this)[i] = x</CODE>.
+      \param itr
+      It is used as a hint. This method will be faster if the searched element
+      is near to \p itr, even faster than <CODE>(*this)[i] = x</CODE>.
 
-    The value of \p itr does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p itr may even be end().
+      The value of \p itr does not affect the result of this method, as long it
+      is a valid %iterator for this row. \p itr may even be end().
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(\log^2 n)\f$ amortized time. If the distance
-    between \p itr and the searched position is \f$O(1)\f$ and the row already
-    contains an element with this index, this method takes \f$O(1)\f$ time.
+      This method takes \f$O(\log^2 n)\f$ amortized time. If the distance
+      between \p itr and the searched position is \f$O(1)\f$ and the row already
+      contains an element with this index, this method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000292
   */
-  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(iterator itr, dimension_type i,
                   Coefficient_traits::const_reference x);
 
-  //! Equivalent to <CODE>(*this)[i]; find(i)</CODE>, but faster.
-  /*!
+  /*! \brief
+    Equivalent to <CODE>(*this)[i]; find(i)</CODE>, but faster.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    If possible, use versions of this method that take a hint, to improve
-    performance.
+      If possible, use versions of this method that take a hint, to improve
+      performance.
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(\log^2 n)\f$ amortized time.
+      This method takes \f$O(\log^2 n)\f$ amortized time.
+
+    @satisfies PPL-SPEC-000292
   */
-  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(dimension_type i);
 
-  //! Equivalent to <CODE>(*this)[i]; find(i)</CODE>, but faster.
-  /*!
+  /*! \brief
+    Equivalent to <CODE>(*this)[i]; find(i)</CODE>, but faster.
+
     \param i
-    The index of the desired element.
+      The index of the desired element.
 
-    \param itr
-    It is used as a hint. This method will be faster if the searched element
-    is near to \p itr, even faster than <CODE>(*this)[i]</CODE>.
+      \param itr
+      It is used as a hint. This method will be faster if the searched element
+      is near to \p itr, even faster than <CODE>(*this)[i]</CODE>.
 
-    The value of \p itr does not affect the result of this method, as long it
-    is a valid %iterator for this row. \p itr may even be end().
+      The value of \p itr does not affect the result of this method, as long it
+      is a valid %iterator for this row. \p itr may even be end().
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(\log^2 n)\f$ amortized time. If the distance
-    between \p itr and the searched position is \f$O(1)\f$ and the row already
-    contains an element with this index, this method takes \f$O(1)\f$ time.
+      This method takes \f$O(\log^2 n)\f$ amortized time. If the distance
+      between \p itr and the searched position is \f$O(1)\f$ and the row already
+      contains an element with this index, this method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000292
   */
-  /*! @satisfies PPL-SPEC-000292 */
   iterator insert(iterator itr, dimension_type i);
 
-  //! Swaps the i-th element with the j-th element.
-  /*!
+  /*! \brief
+    Swaps the i-th element with the j-th element.
+
     \param i
-    The index of an element.
+      The index of an element.
 
-    \param j
-    The index of another element.
+      \param j
+      The index of another element.
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(\log^2 n)\f$ amortized time.
+      This method takes \f$O(\log^2 n)\f$ amortized time.
+
+    @satisfies PPL-SPEC-000295
   */
-  /*! @satisfies PPL-SPEC-000295 */
   void swap_coefficients(dimension_type i, dimension_type j);
 
-  //! Equivalent to swap(i,itr.index()), but it assumes that
-  //! lower_bound(i)==itr.
-  /*!
-    Iterators that pointed to the itr.index()-th element remain valid
-    but now point to the i-th element. Other iterators are unaffected.
+  /*! \brief
+    Equivalent to swap(i,itr.index()), but it assumes that
+    lower_bound(i)==itr.
 
-    This method takes \f$O(1)\f$ time.
+    Iterators that pointed to the itr.index()-th element remain valid
+      but now point to the i-th element. Other iterators are unaffected.
+
+      This method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000295
   */
-  /*! @satisfies PPL-SPEC-000295 */
   void fast_swap(dimension_type i, iterator itr);
 
-  //! Swaps the element pointed to by i with the element pointed to by j.
-  /*!
+  /*! \brief
+    Swaps the element pointed to by i with the element pointed to by j.
+
     \param i
-    An %iterator pointing to an element.
+      An %iterator pointing to an element.
 
-    \param j
-    An %iterator pointing to another element.
+      \param j
+      An %iterator pointing to another element.
 
-    This method takes \f$O(1)\f$ time.
+      This method takes \f$O(1)\f$ time.
+
+    @satisfies PPL-SPEC-000295
   */
-  /*! @satisfies PPL-SPEC-000295 */
   void swap_coefficients(iterator i, iterator j);
 
-  //! Resets to zero the value pointed to by i.
-  /*!
+  /*! \brief
+    Resets to zero the value pointed to by i.
+
     \param i
-    An %iterator pointing to the element that will be reset (not stored
-    anymore).
+      An %iterator pointing to the element that will be reset (not stored
+      anymore).
 
-    By calling this method instead of getting a reference to the value and
-    setting it to zero, the element will no longer be stored.
+      By calling this method instead of getting a reference to the value and
+      setting it to zero, the element will no longer be stored.
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(\log^2 n)\f$ amortized time.
+      This method takes \f$O(\log^2 n)\f$ amortized time.
+
+    @satisfies PPL-SPEC-000293
   */
-  /*! @satisfies PPL-SPEC-000293 */
   iterator reset(iterator i);
 
-  //! Resets to zero the values in the range [first,last).
-  /*!
+  /*! \brief
+    Resets to zero the values in the range [first,last).
+
     \param first
-    An %iterator pointing to the first element to reset.
+      An %iterator pointing to the first element to reset.
 
-    \param last
-    An %iterator pointing after the last element to reset.
+      \param last
+      An %iterator pointing after the last element to reset.
 
-    By calling this method instead of getting a reference to the values and
-    setting them to zero, the elements will no longer be stored.
+      By calling this method instead of getting a reference to the values and
+      setting them to zero, the elements will no longer be stored.
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(k*\log^2 n)\f$ amortized time, where k is the
-    number of elements in [first,last).
+      This method takes \f$O(k*\log^2 n)\f$ amortized time, where k is the
+      number of elements in [first,last).
+
+    @satisfies PPL-SPEC-000293
   */
-  /*! @satisfies PPL-SPEC-000293 */
   iterator reset(iterator first, iterator last);
 
-  //! Resets to zero the i-th element.
-  /*!
+  /*! \brief
+    Resets to zero the i-th element.
+
     \param i
-    The index of the element to reset.
+      The index of the element to reset.
 
-    By calling this method instead of getting a reference to the value and
-    setting it to zero, the element will no longer be stored.
+      By calling this method instead of getting a reference to the value and
+      setting it to zero, the element will no longer be stored.
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(\log^2 n)\f$ amortized time.
+      This method takes \f$O(\log^2 n)\f$ amortized time.
+
+    @satisfies PPL-SPEC-000293
   */
-  /*! @satisfies PPL-SPEC-000293 */
   void reset(dimension_type i);
 
-  //! Resets to zero the elements with index greater than or equal to i.
-  /*!
+  /*! \brief
+    Resets to zero the elements with index greater than or equal to i.
+
     \param i
-    The index of the first element to reset.
+      The index of the first element to reset.
 
-    By calling this method instead of getting a reference to the values and
-    setting them to zero, the elements will no longer be stored.
+      By calling this method instead of getting a reference to the values and
+      setting them to zero, the elements will no longer be stored.
 
-    This operation invalidates existing iterators.
+      This operation invalidates existing iterators.
 
-    This method takes \f$O(k*\log^2 n)\f$ amortized time, where k is the
-    number of elements with index greater than or equal to i.
+      This method takes \f$O(k*\log^2 n)\f$ amortized time, where k is the
+      number of elements with index greater than or equal to i.
+
+    @satisfies PPL-SPEC-000293
   */
-  /*! @satisfies PPL-SPEC-000293 */
   void reset_after(dimension_type i);
 
-  //! Normalizes the modulo of coefficients so that they are mutually prime.
-  /*!
-    Computes the Greatest Common Divisor (GCD) among the elements of the row
-    and normalizes them by the GCD itself.
+  /*! \brief
+    Normalizes the modulo of coefficients so that they are mutually prime.
 
-    This method takes \f$O(n)\f$ time.
+    Computes the Greatest Common Divisor (GCD) among the elements of the row
+      and normalizes them by the GCD itself.
+
+      This method takes \f$O(n)\f$ time.
+
+    @satisfies PPL-SPEC-000296
   */
-  /*! @satisfies PPL-SPEC-000296 */
   void normalize();
 
-  //! Calls g(x[i],y[i]), for each i.
-  /*!
+  /*! \brief
+    Calls g(x[i],y[i]), for each i.
+
     \param y
-    The row that will be combined with *this.
+      The row that will be combined with *this.
 
-    \param f
-    A functor that should take a Coefficient&.
-    f(c1) must be equivalent to g(c1, 0).
+      \param f
+      A functor that should take a Coefficient&.
+      f(c1) must be equivalent to g(c1, 0).
 
-    \param g
-    A functor that should take a Coefficient& and a
-    Coefficient_traits::const_reference.
-    g(c1, c2) must do nothing when c1 is zero.
+      \param g
+      A functor that should take a Coefficient& and a
+      Coefficient_traits::const_reference.
+      g(c1, c2) must do nothing when c1 is zero.
 
-    This method takes \f$O(n*\log^2 n)\f$ time.
+      This method takes \f$O(n*\log^2 n)\f$ time.
 
-    \note
-    The functors will only be called when necessary, assuming the requested
-    properties hold.
+      \note
+      The functors will only be called when necessary, assuming the requested
+      properties hold.
 
-    \see combine_needs_second
-    \see combine
+      \see combine_needs_second
+      \see combine
+
+    @satisfies PPL-SPEC-000297
   */
-  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2>
   void combine_needs_first(const Sparse_Row& y,
                            const Func1& f, const Func2& g);
 
-  //! Calls g(x[i],y[i]), for each i.
-  /*!
+  /*! \brief
+    Calls g(x[i],y[i]), for each i.
+
     \param y
-    The row that will be combined with *this.
+      The row that will be combined with *this.
 
-    \param g
-    A functor that should take a Coefficient& and a
-    Coefficient_traits::const_reference.
-    g(c1, 0) must do nothing, for every c1.
+      \param g
+      A functor that should take a Coefficient& and a
+      Coefficient_traits::const_reference.
+      g(c1, 0) must do nothing, for every c1.
 
-    \param h
-    A functor that should take a Coefficient& and a
-    Coefficient_traits::const_reference.
-    h(c1, c2) must be equivalent to g(c1, c2) when c1 is zero.
+      \param h
+      A functor that should take a Coefficient& and a
+      Coefficient_traits::const_reference.
+      h(c1, c2) must be equivalent to g(c1, c2) when c1 is zero.
 
-    This method takes \f$O(n*\log^2 n)\f$ time.
+      This method takes \f$O(n*\log^2 n)\f$ time.
 
-    \note
-    The functors will only be called when necessary, assuming the requested
-    properties hold.
+      \note
+      The functors will only be called when necessary, assuming the requested
+      properties hold.
 
-    \see combine_needs_first
-    \see combine
+      \see combine_needs_first
+      \see combine
+
+    @satisfies PPL-SPEC-000297
   */
-  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2>
   void combine_needs_second(const Sparse_Row& y,
                             const Func1& g, const Func2& h);
 
-  //! Calls g(x[i],y[i]), for each i.
-  /*!
+  /*! \brief
+    Calls g(x[i],y[i]), for each i.
+
     \param y
-    The row that will be combined with *this.
+      The row that will be combined with *this.
 
-    \param f
-    A functor that should take a Coefficient&.
-    f(c1) must be equivalent to g(c1, 0).
+      \param f
+      A functor that should take a Coefficient&.
+      f(c1) must be equivalent to g(c1, 0).
 
-    \param g
-    A functor that should take a Coefficient& and a
-    Coefficient_traits::const_reference.
-    g(c1, c2) must do nothing when both c1 and c2 are zero.
+      \param g
+      A functor that should take a Coefficient& and a
+      Coefficient_traits::const_reference.
+      g(c1, c2) must do nothing when both c1 and c2 are zero.
 
-    \param h
-    A functor that should take a Coefficient& and a
-    Coefficient_traits::const_reference.
-    h(c1, c2) must be equivalent to g(c1, c2) when c1 is zero.
+      \param h
+      A functor that should take a Coefficient& and a
+      Coefficient_traits::const_reference.
+      h(c1, c2) must be equivalent to g(c1, c2) when c1 is zero.
 
-    This method takes \f$O(n*\log^2 n)\f$ time.
+      This method takes \f$O(n*\log^2 n)\f$ time.
 
-    \note
-    The functors will only be called when necessary, assuming the requested
-    properties hold.
+      \note
+      The functors will only be called when necessary, assuming the requested
+      properties hold.
 
-    \see combine_needs_first
-    \see combine_needs_second
+      \see combine_needs_first
+      \see combine_needs_second
+
+    @satisfies PPL-SPEC-000297
   */
-  /*! @satisfies PPL-SPEC-000297 */
   template <typename Func1, typename Func2, typename Func3>
   void combine(const Sparse_Row& y,
                const Func1& f, const Func2& g, const Func3& h);
 
-  //! Executes <CODE>(*this)[i] = (*this)[i]*coeff1 + y[i]*coeff2</CODE>, for
-  //! each i.
-  /*!
+  /*! \brief
+    Executes <CODE>(*this)[i] = (*this)[i]*coeff1 + y[i]*coeff2</CODE>, for
+    each i.
+
     \param y
-    The row that will be combined with *this.
+      The row that will be combined with *this.
 
-    \param coeff1
-    The coefficient used for elements of *this.
-    This must not be 0.
+      \param coeff1
+      The coefficient used for elements of *this.
+      This must not be 0.
 
-    \param coeff2
-    The coefficient used for elements of y.
-    This must not be 0.
+      \param coeff2
+      The coefficient used for elements of y.
+      This must not be 0.
 
-    This method takes \f$O(n*\log^2 n)\f$ time.
+      This method takes \f$O(n*\log^2 n)\f$ time.
 
-    \note
-    The functors will only be called when necessary.
-    This method can be implemented in user code, too. It is provided for
-    convenience only.
+      \note
+      The functors will only be called when necessary.
+      This method can be implemented in user code, too. It is provided for
+      convenience only.
 
-    \see combine_needs_first
-    \see combine_needs_second
-    \see combine
+      \see combine_needs_first
+      \see combine_needs_second
+      \see combine
+
+    @satisfies PPL-SPEC-000298
   */
-  /*! @satisfies PPL-SPEC-000298 */
   void linear_combine(const Sparse_Row& y,
                       Coefficient_traits::const_reference coeff1,
                       Coefficient_traits::const_reference coeff2);
 
-  //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
-  //! for each i in [start, end).
-  /*!
+  /*! \brief
+    Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>, for
+    each i in [start, end).
+
     This method, unlike the other linear_combine() method, detects when
-    coeff1==1 and/or coeff2==1 or coeff2==-1 in order to save some work.
+      coeff1==1 and/or coeff2==1 or coeff2==-1 in order to save some work.
+
+    @satisfies PPL-SPEC-000299
   */
-  /*! @satisfies PPL-SPEC-000299 */
   void linear_combine(const Sparse_Row& y,
                       Coefficient_traits::const_reference c1,
                       Coefficient_traits::const_reference c2,
@@ -820,83 +914,116 @@ public:
   PPL_OUTPUT_DECLARATIONS
 
   /*! @fn void Sparse_Row::ascii_dump(std::ostream& s) const
+      \brief Writes logical size and ascending stored entries, including zeroes.
+
       @satisfies PPL-SPEC-000302 Writes the reloadable coefficient row.
   */
 
   /*! @fn void Sparse_Row::ascii_dump() const
+      \brief Writes the reloadable sparse record to the diagnostic stream.
+
       @satisfies PPL-SPEC-000302 Writes the reloadable row to standard error.
   */
 
   /*! @fn void Sparse_Row::print() const
+      \brief Writes the sparse ASCII record to the diagnostic stream.
+
       @satisfies PPL-SPEC-000302 Writes the ASCII row representation.
   */
 
-  //! Loads the row from an ASCII representation generated using ascii_dump().
-  /*!
+  /*! \brief
+    Loads the row from an ASCII representation generated using ascii_dump().
+
+    The record must use compatible coefficient formatting and valid indices.
+    On success return true and consume one record. Rejection returns false
+    and may leave a new extent and only a prefix of the stored entries;
+    no rollback is promised.
+
     \param s
-    The stream from which the ASCII representation will be loaded.
+      The stream from which the ASCII representation will be loaded.
+
+    @satisfies PPL-SPEC-000302
   */
-  /*! @satisfies PPL-SPEC-000302 */
   bool ascii_load(std::istream& s);
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     This method takes \f$O(n)\f$ time.
+
+    @satisfies PPL-SPEC-000303
   */
-  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     This method is provided for compatibility with Dense_Row.
 
-    This method takes \f$O(n)\f$ time.
+      This method takes \f$O(n)\f$ time.
 
-    \param capacity
-    This parameter is ignored.
+      \param capacity
+      This parameter is ignored.
+
+    @satisfies PPL-SPEC-000303
   */
-  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type external_memory_in_bytes(dimension_type capacity) const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     This method takes \f$O(n)\f$ time.
+
+    @satisfies PPL-SPEC-000303
   */
-  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     This method is provided for compatibility with Dense_Row.
 
-    This method takes \f$O(n)\f$ time.
+      This method takes \f$O(n)\f$ time.
 
-    \param capacity
-    This parameter is ignored.
+      \param capacity
+      This parameter is ignored.
+
+    @satisfies PPL-SPEC-000303
   */
-  /*! @satisfies PPL-SPEC-000303 */
   memory_size_type total_memory_in_bytes(dimension_type capacity) const;
 
-  //! Checks the invariant.
-  /*! @satisfies PPL-SPEC-000303 */
+  /*! \brief
+    Tests whether the largest stored index is below the logical size.
+
+    Valid tree ordering, storage ownership and safe traversal are
+    prerequisites; this query does not revalidate the tree structure.
+
+    @satisfies PPL-SPEC-000303
+  */
   bool OK() const;
 
-  //! Checks the invariant.
-  /*!
+  /*! \brief
+    Tests whether the largest stored index is below the logical size.
+
+    Valid tree ordering, storage ownership and safe traversal are
+    prerequisites; this query does not revalidate the tree structure.
+
     This method is provided for compatibility with Dense_Row.
 
-    \param capacity
-    This parameter is ignored.
+      \param capacity
+      This parameter is ignored.
+
+    @satisfies PPL-SPEC-000303
   */
-  /*! @satisfies PPL-SPEC-000303 */
   bool OK(dimension_type capacity) const;
 
 private:
   //! The tree used to store the elements.
   CO_Tree tree;
 
-  //! The size of the row.
-  /*!
+  /*! \brief
+    The size of the row.
+
     The elements contained in this row have indexes that are less than size_.
   */
   dimension_type size_;
@@ -906,111 +1033,169 @@ private:
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Swaps \p x with \p y.
-/*! \relatesalso Sparse_Row */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relatesalso Sparse_Row
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y) noexcept;
 
-/*! @satisfies PPL-SPEC-000285 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Exchanges both complete vectors, retaining their respective row types.
+
+  @satisfies PPL-SPEC-000285
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Dense_Row& y);
 
-/*! @satisfies PPL-SPEC-000285 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Exchanges both complete vectors, retaining their respective row types.
+
+  @satisfies PPL-SPEC-000285
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void swap(Parma_Polyhedra_Library::Dense_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
-/*! \relatesalso Sparse_Row */
+/*! \brief Compares complete coefficient vectors, including logical size.
+
+  @satisfies PPL-SPEC-000300
+  \relatesalso Sparse_Row
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000300 */
 bool operator==(const Sparse_Row& x, const Sparse_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-/*! \relatesalso Sparse_Row */
+/*! \brief Tests inequality of complete vectors, including logical size.
+
+  @satisfies PPL-SPEC-000300
+  \relatesalso Sparse_Row
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000300 */
 bool operator!=(const Sparse_Row& x, const Sparse_Row& y);
 
-/*! @satisfies PPL-SPEC-000300 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Compares complete coefficient vectors, including logical size.
+
+  @satisfies PPL-SPEC-000300
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Dense_Row& x, const Sparse_Row& y);
-/*! @satisfies PPL-SPEC-000300 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Tests inequality of complete vectors, including logical size.
+
+  @satisfies PPL-SPEC-000300
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Dense_Row& x, const Sparse_Row& y);
 
-/*! @satisfies PPL-SPEC-000300 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Compares complete coefficient vectors, including logical size.
+
+  @satisfies PPL-SPEC-000300
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Sparse_Row& x, const Dense_Row& y);
-/*! @satisfies PPL-SPEC-000300 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Tests inequality of complete vectors, including logical size.
+
+  @satisfies PPL-SPEC-000300
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Sparse_Row& x, const Dense_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
-//! for each i in [start, end).
-/*! \relatesalso Sparse_Row */
+/*! \brief
+  Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>, for each i in
+  [start, end).
+
+  \relatesalso Sparse_Row
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000298 */
+/*!
+  @satisfies PPL-SPEC-000298 */
 void linear_combine(Sparse_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
-//! for each i in [start, end).
-/*! \relatesalso Sparse_Row
+/*! \brief
+  Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>, for each i in
+  [start, end).
+
+  \relatesalso Sparse_Row
   This function detects when coeff1==1 and/or coeff2==1 or coeff2==-1 in
   order to save some work.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000299 */
+/*!
+  @satisfies PPL-SPEC-000299 */
 void linear_combine(Sparse_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,
                     dimension_type start, dimension_type end);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
-//! for each i in [start, end).
-/*! \relatesalso Sparse_Row */
+/*! \brief
+  Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>, for each i in
+  [start, end).
+
+  \relatesalso Sparse_Row
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000298 */
+/*!
+  @satisfies PPL-SPEC-000298 */
 void linear_combine(Dense_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
-//! for each i in [start, end).
-/*! \relatesalso Sparse_Row
+/*! \brief
+  Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>, for each i in
+  [start, end).
+
+  \relatesalso Sparse_Row
   This function detects when coeff1==1 and/or coeff2==1 or coeff2==-1 in
   order to save some work.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000299 */
+/*!
+  @satisfies PPL-SPEC-000299 */
 void linear_combine(Dense_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,
                     dimension_type start, dimension_type end);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
-//! for each i in [start, end).
-/*! \relatesalso Sparse_Row */
+/*! \brief
+  Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>, for each i in
+  [start, end).
+
+  \relatesalso Sparse_Row
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000298 */
+/*!
+  @satisfies PPL-SPEC-000298 */
 void linear_combine(Sparse_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>,
-//! for each i in [start, end).
-/*! \relatesalso Sparse_Row
+/*! \brief
+  Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>, for each i in
+  [start, end).
+
+  \relatesalso Sparse_Row
   This function detects when coeff1==1 and/or coeff2==1 or coeff2==-1 in
   order to save some work.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000299 */
+/*!
+  @satisfies PPL-SPEC-000299 */
 void linear_combine(Sparse_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,

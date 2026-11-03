@@ -43,6 +43,8 @@ inline
 Partially_Reduced_Product<D1, D2, R>
 ::Partially_Reduced_Product(dimension_type num_dimensions,
                             const Degenerate_Element kind)
+  // Check the common structural limit before either component allocates
+  // storage proportional to the requested dimension.
   : d1([this, num_dimensions]() {
       if (num_dimensions > max_space_dimension()) {
         throw_space_dimension_overflow("Partially_Reduced_Product(n, k)",
@@ -743,7 +745,8 @@ Partially_Reduced_Product<D1, D2, R>::set_reduced_flag() const {
 
 PPL_OUTPUT_3_PARAM_TEMPLATE_DEFINITIONS(D1, D2, R, Partially_Reduced_Product)
 
-/*! @satisfies PPL-SPEC-001464 */
+/*!
+  @satisfies PPL-SPEC-001464 */
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::ascii_dump(std::ostream& s) const {

@@ -869,7 +869,16 @@ PPL::Generator_System::OK() const {
   return sys.OK();
 }
 
-/*! \relates Parma_Polyhedra_Library::Generator_System */
+/*! \brief
+  Writes publicly exposed generators separated by commas.
+
+  Print false for an empty exposed range. Return the supplied stream without
+  a newline; stream/formatter failure can leave partial output. This
+  presentation uses the public iterator filtering, rather than every
+  internal row.
+
+  \relates Parma_Polyhedra_Library::Generator_System
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Generator_System& gs) {
   Generator_System::const_iterator i = gs.begin();

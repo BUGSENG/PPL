@@ -55,8 +55,10 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::BD_Shape
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::BD_Shape
   Writes a textual representation of \p bds on \p s:
   <CODE>false</CODE> is written if \p bds is an empty polyhedron;
   <CODE>true</CODE> is written if \p bds is the universe polyhedron;
@@ -69,38 +71,57 @@ operator<<(std::ostream& s, const BD_Shape<T>& bds);
 
 } // namespace IO_Operators
 
-//! Swaps \p x with \p y.
-/*! \relates BD_Shape
-  */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates BD_Shape
+*/
 template <typename T>
 void swap(BD_Shape<T>& x, BD_Shape<T>& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are the same BDS.
-/*! \relates BD_Shape
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are the same BDS.
+
+  \relates BD_Shape
   Note that \p x and \p y may be dimension-incompatible shapes:
   in this case, the value <CODE>false</CODE> is returned.
-  */
+*/
 template <typename T>
 bool operator==(const BD_Shape<T>& x, const BD_Shape<T>& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are not the same BDS.
-/*! \relates BD_Shape
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are not the same
+  BDS.
+
+  \relates BD_Shape
   Note that \p x and \p y may be dimension-incompatible shapes:
   in this case, the value <CODE>true</CODE> is returned.
-  */
+*/
 template <typename T>
 bool operator!=(const BD_Shape<T>& x, const BD_Shape<T>& y);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the rectilinear distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed rectilinear distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<To, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001142
+  @satisfies PPL-SPEC-001145
 */
 template <typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -108,16 +129,28 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const BD_Shape<T>& y,
                                  Rounding_Dir dir);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the rectilinear distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed rectilinear distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<Temp, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001142
+  @satisfies PPL-SPEC-001145
 */
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -125,16 +158,29 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const BD_Shape<T>& y,
                                  Rounding_Dir dir);
 
-//! Computes the rectilinear (or Manhattan) distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the rectilinear distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed rectilinear distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using the temporary variables
-  \p tmp0, \p tmp1 and \p tmp2.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. The supplied workspaces must be pairwise distinct and disjoint
+  from source-owned storage. r must also be disjoint from sources, but may
+  overlap one workspace or its compatible raw storage. Rounded closure
+  tables need not be canonical or independent of representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001142
+  @satisfies PPL-SPEC-001145
 */
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -145,16 +191,28 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  Temp& tmp1,
                                  Temp& tmp2);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the euclidean distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed Euclidean distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the shortest-path-normalized bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero. Use
+  every ordered off-diagonal bound. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<To, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001143
+  @satisfies PPL-SPEC-001145
 */
 template <typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -162,16 +220,28 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const BD_Shape<T>& y,
                                Rounding_Dir dir);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the euclidean distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed Euclidean distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the shortest-path-normalized bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero. Use
+  every ordered off-diagonal bound. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<Temp, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001143
+  @satisfies PPL-SPEC-001145
 */
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -179,16 +249,29 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const BD_Shape<T>& y,
                                Rounding_Dir dir);
 
-//! Computes the euclidean distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the euclidean distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed Euclidean distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the shortest-path-normalized bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero. Use
+  every ordered off-diagonal bound. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 
-  All computations are performed using the temporary variables
-  \p tmp0, \p tmp1 and \p tmp2.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. The supplied workspaces must be pairwise distinct and disjoint
+  from source-owned storage. r must also be disjoint from sources, but may
+  overlap one workspace or its compatible raw storage. Rounded closure
+  tables need not be canonical or independent of representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001143
+  @satisfies PPL-SPEC-001145
 */
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -199,16 +282,28 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                Temp& tmp1,
                                Temp& tmp2);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the \f$L_\infty\f$ distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed maximum-coordinate distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<To, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<To, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001144
+  @satisfies PPL-SPEC-001145
 */
 template <typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -216,16 +311,28 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const BD_Shape<T>& y,
                                 Rounding_Dir dir);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the \f$L_\infty\f$ distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed maximum-coordinate distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using variables of type
-  <CODE>Checked_Number\<Temp, Extended_Number_Policy\></CODE>.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. Use three Checked_Number<Temp, Extended_Number_Policy> workspaces.
+  Rounded closure tables need not be canonical or independent of
+  representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001144
+  @satisfies PPL-SPEC-001145
 */
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -233,16 +340,29 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const BD_Shape<T>& y,
                                 Rounding_Dir dir);
 
-//! Computes the \f$L_\infty\f$ distance between \p x and \p y.
-/*! \relates BD_Shape
-  If the \f$L_\infty\f$ distance between \p x and \p y is defined,
-  stores an approximation of it into \p r and returns <CODE>true</CODE>;
-  returns <CODE>false</CODE> otherwise.
+/*! \brief
+  Computes a directed maximum-coordinate distance of selected bound tables.
 
-  The direction of the approximation is specified by \p dir.
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 
-  All computations are performed using the temporary variables
-  \p tmp0, \p tmp1 and \p tmp2.
+  Finite differences require ROUND_DOWN or ROUND_UP, optionally strict, and
+  supported intermediate conversions and arithmetic. All occurrences use
+  source values on entry; logically const normalization may update source
+  caches. The supplied workspaces must be pairwise distinct and disjoint
+  from source-owned storage. r must also be disjoint from sources, but may
+  overlap one workspace or its compatible raw storage. Rounded closure
+  tables need not be canonical or independent of representation history.
+
+  \relates BD_Shape
+  @satisfies PPL-SPEC-001144
+  @satisfies PPL-SPEC-001145
 */
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -258,36 +378,36 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 class BD_Shape_Helpers {
 public:
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  //! Decodes the constraint \p c as a bounded difference.
-  /*! \relates BD_Shape
+  /*! \brief
+    Decodes a constant, unary or equal-opposite-coefficient difference row.
+
+    Require c_num_vars, c_first_var and c_second_var initially zero. True
+    recognizes only the homogeneous syntax; it does not check strictness,
+    consistency or the source relation kind. False may leave partial
+    outputs. Negation of a coefficient must be representable.
+
     \return
-    <CODE>true</CODE> if the constraint \p c is a
-    \ref Bounded_Difference_Shapes "bounded difference";
-    <CODE>false</CODE> otherwise.
+    True for the admitted homogeneous syntax, false otherwise.
 
     \param c
-    The constraint to be decoded.
+    The live valid constraint whose public expression is inspected.
 
     \param c_num_vars
-    If <CODE>true</CODE> is returned, then it will be set to the number
-    of variables having a non-zero coefficient. The only legal values
-    will therefore be 0, 1 and 2.
+    Receives zero, one or two on success.
 
     \param c_first_var
-    If <CODE>true</CODE> is returned and if \p c_num_vars is not set to 0,
-    then it will be set to the index of the first variable having
-    a non-zero coefficient in \p c.
+    On a nonconstant success, receives the first nonzero expression slot:
+    Variable i has slot i+1, with zero reserved for the anchor.
 
     \param c_second_var
-    If <CODE>true</CODE> is returned and if \p c_num_vars is set to 2,
-    then it will be set to the index of the second variable having
-    a non-zero coefficient in \p c. If \p c_num_vars is set to 1, this must be
-    0.
+    Receives the second nonzero expression slot for a binary row, or zero
+    for a unary row. It has no coordinate meaning for a constant row.
 
     \param c_coeff
-    If <CODE>true</CODE> is returned and if \p c_num_vars is not set to 0,
-    then it will be set to the value of the first non-zero coefficient
-    in \p c.
+    On a nonconstant success, receives the negation of the first nonzero
+    coefficient, equal to the second coefficient in a binary row.
+
+    \relates BD_Shape
   */
   #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   static bool extract_bounded_difference(const Constraint& c,
@@ -298,16 +418,21 @@ public:
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Extracts leader indices from the predecessor relation.
-/*! \relates BD_Shape */
+/*! \brief
+  Extracts leader indices from the predecessor relation.
+
+  \relates BD_Shape
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void compute_leader_indices(const std::vector<dimension_type>& predecessor,
                             std::vector<dimension_type>& indices);
 
 } // namespace Parma_Polyhedra_Library
 
-//! A bounded difference shape.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A bounded difference shape.
+
+  \ingroup PPL_CXX_interface
   The class template BD_Shape<T> allows for the efficient representation
   of a restricted kind of <EM>topologically closed</EM> convex polyhedra
   called <EM>bounded difference shapes</EM> (BDSs, for short).
@@ -412,7 +537,7 @@ void compute_leader_indices(const std::vector<dimension_type>& predecessor,
     BD_Shape<T> bd(cs);
   \endcode
   @satisfies PPL-SPEC-001056
-  */
+*/
 template <typename T>
 class Parma_Polyhedra_Library::BD_Shape {
 private:
@@ -427,8 +552,10 @@ private:
 #endif
 
 public:
-  //! The numeric base type upon which bounded differences are built.
-  //! @satisfies PPL-SPEC-001056
+  /*! \brief
+    The numeric base type upon which bounded differences are built.
+    @satisfies PPL-SPEC-001056
+  */
   typedef T coefficient_type_base;
 
   /*! \brief
@@ -438,8 +565,10 @@ public:
   */
   typedef N coefficient_type;
 
-  //! Returns the maximum space dimension that a BDS can handle.
-  //! @satisfies PPL-SPEC-001057
+  /*! \brief
+    Returns the maximum space dimension that a BDS can handle.
+    @satisfies PPL-SPEC-001057
+  */
   static dimension_type max_space_dimension();
 
   /*! \brief
@@ -457,8 +586,9 @@ public:
   //! \name Constructors, Assignment, Swap and Destructor
   //@{
 
-  //! Builds a universe or empty BDS of the specified space dimension.
-  /*!
+  /*! \brief
+    Builds a universe or empty BDS of the specified space dimension.
+
     \param num_dimensions
     The number of dimensions of the vector space enclosing the BDS;
 
@@ -472,16 +602,18 @@ public:
   explicit BD_Shape(dimension_type num_dimensions = 0,
                     Degenerate_Element kind = UNIVERSE);
 
-  //! Ordinary copy constructor.
-  /*!
+  /*! \brief
+    Ordinary copy constructor.
+
     The complexity argument is ignored.
     @satisfies PPL-SPEC-001058
   */
   BD_Shape(const BD_Shape& y,
            Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a conservative, upward approximation of \p y.
-  /*!
+  /*! \brief
+    Builds a conservative, upward approximation of \p y.
+
     The complexity argument is ignored.
 
     \exception std::length_error
@@ -493,8 +625,9 @@ public:
   explicit BD_Shape(const BD_Shape<U>& y,
                     Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a BDS from the system of constraints \p cs.
-  /*!
+  /*! \brief
+    Builds a BDS from the system of constraints \p cs.
+
     The BDS inherits the space dimension of \p cs.
 
     \param cs
@@ -511,8 +644,9 @@ public:
   */
   explicit BD_Shape(const Constraint_System& cs);
 
-  //! Builds a BDS from a system of congruences.
-  /*!
+  /*! \brief
+    Builds a BDS from a system of congruences.
+
     The BDS inherits the space dimension of \p cgs
 
     \param cgs
@@ -529,8 +663,9 @@ public:
   */
   explicit BD_Shape(const Congruence_System& cgs);
 
-  //! Builds a BDS from the system of generators \p gs.
-  /*!
+  /*! \brief
+    Builds a BDS from the system of generators \p gs.
+
     Builds the smallest BDS containing the polyhedron defined by \p gs.
     The BDS inherits the space dimension of \p gs.
 
@@ -552,8 +687,9 @@ public:
   */
   explicit BD_Shape(const Generator_System& gs);
 
-  //! Builds a BDS from the polyhedron \p ph.
-  /*!
+  /*! \brief
+    Builds a BDS from the polyhedron \p ph.
+
     Builds a BDS containing \p ph using algorithms whose complexity
     does not exceed the one specified by \p complexity.  If
     \p complexity is \p ANY_COMPLEXITY, then the BDS built is the
@@ -567,8 +703,9 @@ public:
   explicit BD_Shape(const Polyhedron& ph,
                     Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a BDS out of a box.
-  /*!
+  /*! \brief
+    Builds a BDS out of a box.
+
     The BDS inherits the space dimension of the box.
     The built BDS is the most precise BDS that includes the box.
 
@@ -588,8 +725,9 @@ public:
   explicit BD_Shape(const Box<Interval>& box,
                     Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a BDS out of a grid.
-  /*!
+  /*! \brief
+    Builds a BDS out of a grid.
+
     The BDS inherits the space dimension of the grid.
     The built BDS is the most precise BDS that includes the grid.
 
@@ -608,8 +746,9 @@ public:
   explicit BD_Shape(const Grid& grid,
                     Complexity_Class complexity = ANY_COMPLEXITY);
 
-  //! Builds a BDS from an octagonal shape.
-  /*!
+  /*! \brief
+    Builds a BDS from an octagonal shape.
+
     The BDS inherits the space dimension of the octagonal shape.
     The built BDS is the most precise BDS that includes the octagonal shape.
 
@@ -643,8 +782,10 @@ public:
   */
   void m_swap(BD_Shape& y);
 
-  //! Destructor.
-  //! @satisfies PPL-SPEC-001058
+  /*! \brief
+    Destructor.
+    @satisfies PPL-SPEC-001058
+  */
   ~BD_Shape();
 
   //@} Constructors, Assignment, Swap and Destructor
@@ -652,8 +793,10 @@ public:
   //! \name Member Functions that Do Not Modify the BD_Shape
   //@{
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  //! @satisfies PPL-SPEC-001063
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+    @satisfies PPL-SPEC-001063
+  */
   dimension_type space_dimension() const;
 
   /*! \brief
@@ -664,16 +807,27 @@ public:
   */
   dimension_type affine_dimension() const;
 
-  //! Returns a system of constraints defining \p *this.
-  //! @satisfies PPL-SPEC-001064
+  /*! \brief
+    Returns an independently owned defining constraint system.
+
+    Retains the ambient dimension and exact stored bound values. Combines
+    certified opposing bounds into equalities where possible; if a reduced
+    representation is available, exports its minimized system. Does not turn
+    integer bound storage into an integer-coordinate domain.
+    @satisfies PPL-SPEC-001064
+  */
   Constraint_System constraints() const;
 
-  //! Returns a minimized system of constraints defining \p *this.
-  //! @satisfies PPL-SPEC-001064
+  /*! \brief
+    Returns a minimized system of constraints defining \p *this.
+    @satisfies PPL-SPEC-001064
+  */
   Constraint_System minimized_constraints() const;
 
-  //! Returns a system of (equality) congruences satisfied by \p *this.
-  //! @satisfies PPL-SPEC-001064
+  /*! \brief
+    Returns a system of (equality) congruences satisfied by \p *this.
+    @satisfies PPL-SPEC-001064
+  */
   Congruence_System congruences() const;
 
   /*! \brief
@@ -880,16 +1034,19 @@ public:
                  Coefficient& freq_n, Coefficient& freq_d,
                  Coefficient& val_n, Coefficient& val_d) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this contains \p y.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this contains \p y.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001066
   */
   bool contains(const BD_Shape& y) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this strictly contains \p y.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this strictly contains \p
+    y.
+
     This is proper set inclusion: every point of \p y belongs to \p *this,
     and some point of \p *this does not belong to \p y. Equal sets never
     strictly contain one another. A nonempty set strictly contains the empty
@@ -901,8 +1058,9 @@ public:
   */
   bool strictly_contains(const BD_Shape& y) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
+
     \exception std::invalid_argument
     Thrown if \p x and \p y are topology-incompatible or
     dimension-incompatible.
@@ -910,40 +1068,54 @@ public:
   */
   bool is_disjoint_from(const BD_Shape& y) const;
 
-  //! Returns the relations holding between \p *this and the constraint \p c.
-  /*!
+  /*! \brief
+    Returns the relations holding between \p *this and the constraint \p c.
+
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
     @satisfies PPL-SPEC-001067
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
-  //! Returns the relations holding between \p *this and the congruence \p cg.
-  /*!
+  /*! \brief
+    Returns the relations holding between \p *this and the congruence \p cg.
+
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
     @satisfies PPL-SPEC-001068
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
-  //! Returns the relations holding between \p *this and the generator \p g.
-  /*!
+  /*! \brief
+    Returns the relations holding between \p *this and the generator \p g.
+
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
     @satisfies PPL-SPEC-001069
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is an empty BDS.
-  //! @satisfies PPL-SPEC-001065
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this is an empty BDS.
+    @satisfies PPL-SPEC-001065
+  */
   bool is_empty() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is a universe BDS.
-  //! @satisfies PPL-SPEC-001065
+  /*! \brief
+    Tests whether the represented set is the entire ambient space.
+
+    A nonempty zero-dimensional shape is universe. In positive dimension
+    every stored finite nontrivial bound excludes some point, so universe
+    has no finite matrix entries.
+
+    @satisfies PPL-SPEC-001065
+  */
   bool is_universe() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is discrete.
-  //! @satisfies PPL-SPEC-001065
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this is discrete.
+    @satisfies PPL-SPEC-001065
+  */
   bool is_discrete() const;
 
   /*! \brief
@@ -953,8 +1125,15 @@ public:
   */
   bool is_topologically_closed() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is a bounded BDS.
-  //! @satisfies PPL-SPEC-001065
+  /*! \brief
+    Tests boundedness of the represented real pointset.
+
+    Empty and zero-dimensional shapes are bounded. After closure, finite
+    pairwise difference bounds, including both directions to the zero node,
+    certify boundedness; logically const normalization can update caches.
+
+    @satisfies PPL-SPEC-001065
+  */
   bool is_bounded() const;
 
   /*! \brief
@@ -1209,8 +1388,9 @@ public:
                    const Linear_Form<Interval<T, Interval_Info> >& right,
                    Relation_Symbol relsym);
 
-  //! Applies to \p dest the interval constraints embedded in \p *this.
-  /*!
+  /*! \brief
+    Applies to \p dest the interval constraints embedded in \p *this.
+
     \param dest
     The object to which the constraints will be added.
 
@@ -1271,8 +1451,9 @@ public:
   */
   void unconstrain(const Variables_Set& vars);
 
-  //! Assigns to \p *this the intersection of \p *this and \p y.
-  /*!
+  /*! \brief
+    Assigns to \p *this the intersection of \p *this and \p y.
+
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001096
@@ -1736,8 +1917,10 @@ public:
                                     Complexity_Class complexity
                                     = ANY_COMPLEXITY);
 
-  //! Assigns to \p *this its topological closure.
-  //! @satisfies PPL-SPEC-001132
+  /*! \brief
+    Assigns to \p *this its topological closure.
+    @satisfies PPL-SPEC-001132
+  */
   void topological_closure_assign();
 
   /*! \brief
@@ -1893,8 +2076,10 @@ public:
   */
   void H79_widening_assign(const BD_Shape& y, unsigned* tp = nullptr);
 
-  //! Same as H79_widening_assign(y, tp).
-  //! @satisfies PPL-SPEC-001126
+  /*! \brief
+    Same as H79_widening_assign(y, tp).
+    @satisfies PPL-SPEC-001126
+  */
   void widening_assign(const BD_Shape& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -1926,8 +2111,9 @@ public:
   //! \name Member Functions that May Modify the Dimension of the Vector Space
   //@{
 
-  //! Adds \p m new dimensions and embeds the old BDS into the new space.
-  /*!
+  /*! \brief
+    Adds \p m new dimensions and embeds the old BDS into the new space.
+
     \param m
     The number of dimensions to add.
 
@@ -1988,8 +2174,9 @@ public:
   */
   void concatenate_assign(const BD_Shape& y);
 
-  //! Removes all the specified dimensions.
-  /*!
+  /*! \brief
+    Removes all the specified dimensions.
+
     \param vars
     The set of Variable objects corresponding to the dimensions to be removed.
 
@@ -2056,8 +2243,9 @@ public:
   template <typename Partial_Function>
   void map_space_dimensions(const Partial_Function& pfunc);
 
-  //! Creates \p m copies of the space dimension corresponding to \p var.
-  /*!
+  /*! \brief
+    Creates \p m copies of the space dimension corresponding to \p var.
+
     \param var
     The variable corresponding to the space dimension to be replicated;
 
@@ -2080,8 +2268,9 @@ public:
   */
   void expand_space_dimension(Variable var, dimension_type m);
 
-  //! Folds the space dimensions in \p vars into \p dest.
-  /*!
+  /*! \brief
+    Folds the space dimensions in \p vars into \p dest.
+
     \param vars
     The set of Variable objects corresponding to the space dimensions
     to be folded;
@@ -2106,8 +2295,9 @@ public:
   */
   void fold_space_dimensions(const Variables_Set& vars, Variable dest);
 
-  //! Refines \p store with the constraints defining \p *this.
-  /*!
+  /*! \brief
+    Refines \p store with the constraints defining \p *this.
+
     \param store
     The interval floating point abstract store to refine.
     @satisfies PPL-SPEC-001135
@@ -2138,12 +2328,16 @@ public:
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  //! @satisfies PPL-SPEC-001140
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+    @satisfies PPL-SPEC-001140
+  */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  //! @satisfies PPL-SPEC-001140
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+    @satisfies PPL-SPEC-001140
+  */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -2290,8 +2484,9 @@ private:
   */
   void incremental_shortest_path_closure_assign(Variable var) const;
 
-  //! Checks if and how \p expr is bounded in \p *this.
-  /*!
+  /*! \brief
+    Checks if and how \p expr is bounded in \p *this.
+
     Returns <CODE>true</CODE> if and only if \p from_above is
     <CODE>true</CODE> and \p expr is bounded from above in \p *this,
     or \p from_above is <CODE>false</CODE> and \p expr is bounded
@@ -2309,8 +2504,9 @@ private:
   */
   bool bounds(const Linear_Expression& expr, bool from_above) const;
 
-  //! Maximizes or minimizes \p expr subject to \p *this.
-  /*!
+  /*! \brief
+    Maximizes or minimizes \p expr subject to \p *this.
+
     \param expr
     The linear expression to be maximized or minimized subject to \p
     *this;
@@ -2345,8 +2541,9 @@ private:
                Coefficient& ext_n, Coefficient& ext_d, bool& included,
                Generator& g) const;
 
-  //! Maximizes or minimizes \p expr subject to \p *this.
-  /*!
+  /*! \brief
+    Maximizes or minimizes \p expr subject to \p *this.
+
     \param expr
     The linear expression to be maximized or minimized subject to \p
     *this;
@@ -2406,10 +2603,13 @@ private:
   */
   void refine_no_check(const Constraint& c);
 
-  //! Refines an affine guard, approximating nonrepresentable constraints.
-  /*! Uses one pass of native-direction isolation and residual optimization.
-      @satisfies PPL-SPEC-001115
-      @satisfies PPL-SPEC-001116 */
+  /*! \brief
+    Refines an affine guard, approximating nonrepresentable constraints.
+
+    Uses one pass of native-direction isolation and residual optimization.
+    @satisfies PPL-SPEC-001115
+    @satisfies PPL-SPEC-001116
+  */
   void refine_affine_guard(const Constraint& c);
 
   /*! \brief
@@ -2453,8 +2653,9 @@ private:
   //! Removes all binary constraints on row/column \p v.
   void forget_binary_dbm_constraints(dimension_type v);
 
-  //! An helper function for the computation of affine relations.
-  /*!
+  /*! \brief
+    An helper function for the computation of affine relations.
+
     For each dbm index \p u (less than or equal to \p last_v and different
     from \p v), deduce constraints of the form <CODE>v - u \<= c</CODE>,
     starting from \p ub_v which is an upper bound for \p v.
@@ -2475,8 +2676,14 @@ private:
                                const N& ub_v);
 
   /*! \brief
-    Auxiliary function for \ref affine_form_relation "affine form image" that
-    handle the general case: \f$l = c\f$
+    Assigns a constant interval to one coordinate of a closed nonempty
+    shape.
+
+    \p var_id is the positive matrix index, one more than the public
+    variable index. Removes its unary and binary rows/columns, then installs
+    the constant interval bounds. Other coordinate relations are preserved.
+    The caller supplies bounded, nonempty interval data and the established
+    floating-point rounding environment.
   */
   template <typename Interval_Info>
   void inhomogeneous_affine_form_image(const dimension_type& var_id,
@@ -2495,8 +2702,14 @@ private:
                                  const dimension_type& space_dim);
 
   /*! \brief
-    Auxiliary function for \ref affine_form_relation "affine form image" that
-    handle the general case: \f$l = ax + by + c\f$
+    Encloses a general interval-affine assignment using difference bounds.
+
+    \p var_id is the positive matrix index of the target; \p space_dim is
+    the receiver dimension. Computes target differences before replacing
+    unary bounds, so support calculations still read the entry unary
+    enclosure. Replaces target-related rows, preserves bounds between other
+    coordinates, and invalidates closure and reduction. The general helper
+    is not restricted to exactly two variables.
   */
   template <typename Interval_Info>
   void
@@ -2505,8 +2718,13 @@ private:
                                   const dimension_type& space_dim);
 
   /*! \brief
-    Auxiliary function for refine with linear form that handle
-    the general case: \f$l = ax + c\f$
+    Refines a constant compared with a singleton unit-coefficient form.
+
+    The left form is constant; \p right_t counts the right form's nonzero
+    variable coefficients and \p right_w_id names its sole variable when
+    that count is one. Uses the left constant's lower endpoint and right
+    constant's upper endpoint to add the corresponding unary inequality.
+    Other forms contribute no bound here.
   */
   template <typename Interval_Info>
   void
@@ -2535,22 +2753,32 @@ private:
                       const Linear_Form<Interval<T, Interval_Info> >& right);
 
   /*! \brief
-    Auxiliary function for refine with linear form that handle
-    the general case.
+    Derives unary and difference consequences of an interval-form
+    comparison.
+
+    The two indices bound the variable supports of \p left and \p right.
+    Uses outward upper bounds of the right-minus-left form after adding or
+    subtracting selected coordinate normals. Adds only supported
+    consequences; it need not find every useful constraint or detect a false
+    constant-only comparison. The public caller establishes valid
+    dimensions, bounded coefficients and the floating rounding environment.
   */
   template <typename Interval_Info>
   void general_refine(const dimension_type& left_w_id,
                       const dimension_type& right_w_id,
                       const Linear_Form<Interval<T, Interval_Info> >& left,
                       const Linear_Form<Interval<T, Interval_Info> >& right);
-  /*! @satisfies PPL-SPEC-001119 @satisfies PPL-SPEC-001133 */
+  /*!
+    @satisfies PPL-SPEC-001119
+    @satisfies PPL-SPEC-001133 */
   template <typename Interval_Info>
   void linear_form_upper_bound(const Linear_Form<Interval<T, Interval_Info> >&
                                lf,
                                N& result) const;
 
-  //! An helper function for the computation of affine relations.
-  /*!
+  /*! \brief
+    An helper function for the computation of affine relations.
+
     For each dbm index \p u (less than or equal to \p last_v and different
     from \p v), deduce constraints of the form <CODE>u - v \<= c</CODE>,
     starting from \p minus_lb_v which is a lower bound for \p v.
@@ -2607,35 +2835,89 @@ private:
   */
   bool compute_feasible_potential(Affine_Hull_Analysis& analysis) const;
 
-  //! Analyze a closed matrix, returning false if its constraints are inconsistent.
+  /*! \brief
+    Finds exact feasibility and equality components of the stored difference
+    graph.
+
+    Requires the matrix representation used by compute_feasible_potential().
+    Returns false for an inconsistent graph. A strict-origin certificate
+    leaves components implicit; otherwise strongly connected components of
+    zero reduced-cost edges identify fixed coordinate differences. A native
+    potential is used only after exact feasibility is certified; rational
+    fallback does not copy the full matrix.
+  */
   bool compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const;
 
-  //! Materialize components and exact potentials when reduction needs them.
+  /*! \brief
+    Materializes the optional component and rational-potential data.
+
+    Requires a successful affine-hull analysis for this unchanged matrix. A
+    strict-origin result has singleton equality components. Converts a
+    certified native potential exactly when the rational vector is not
+    already available; this does not perform a new feasibility test.
+  */
   void complete_affine_hull_analysis(Affine_Hull_Analysis& analysis) const;
 
-  //! Return -1 for inconsistent unary bounds, 1 for an interval system, else 0.
+  /*! \brief
+    Classifies whether unary bounds alone imply every stored difference
+    bound.
+
+    Returns -1 if opposing unary bounds prove inconsistency, 1 if their
+    outward sums imply all finite binary entries, and 0 if that sufficient
+    interval certificate fails. Zero does not prove inconsistency or genuine
+    relational dependence. Does not compute closure or change cache status.
+  */
   int interval_constraints_status() const;
 
-  //! Select an irredundant system of original native matrix entries.
+  /*! \brief
+    Selects an irredundant equivalent subset of the original stored edges.
+
+    Requires an exactly feasible potential, the zero reduced-cost components
+    and their leaders for this matrix, and a dimension-compatible output bit
+    matrix. A set bit in \p redundancy means the edge is omitted. Retains a
+    pruned strongly connected graph within equality components, then
+    indispensable quotient edges. Uses certified scaled int64 arithmetic
+    when its common scale and intermediate range are proved; otherwise uses
+    exact rationals. Derived rounded bounds are not substituted for original
+    inequalities.
+  */
   void compute_rounded_redundancy(const std::vector<mpq_class>& potential,
                                  const std::vector<dimension_type>& component,
                                  const std::vector<dimension_type>& leaders,
                                  Bit_Matrix& redundancy) const;
 
-  //! Export the exact represented set using the rounded reduction invariant.
+  /*! \brief
+    Exports an owned irredundant description using exact graph certificates.
+
+    Preserves the exact set denoted by the stored finite bounds, even when
+    native closure is rounded. Exports equality-component offsets exactly
+    and selects original cross-component inequalities using the redundancy
+    mask. Can refresh closure/reduction caches and classify latent
+    emptiness; the returned system owns its coefficients independently.
+  */
   Constraint_System rounded_minimized_constraints() const;
 
-  //! Independently check equivalence and irredundancy of the selected graph.
+  /*! \brief
+    Checks the selected graph for exact equivalence and irredundancy.
+
+    Requires live owned matrix storage. Checks closure status and mask
+    dimensions, selected-edge finiteness, equality-component connectivity,
+    implication of every original edge and absence of dispensable selected
+    edges. Uses exact paths over the selected graph rather than trusting the
+    producer's search trees; may allocate and update temporary workspaces.
+  */
   bool is_rounded_reduction_valid() const;
 
-  //! Compute the (zero-equivalence classes) predecessor relation.
-  /*!
+  /*! \brief
+    Compute the (zero-equivalence classes) predecessor relation.
+
     It is assumed that the BDS is not empty and shortest-path closed.
   */
   void compute_predecessors(std::vector<dimension_type>& predecessor) const;
 
-  //! Compute the leaders of zero-equivalence classes.
-  /*!
+  /*! \brief
+    Compute the leaders of zero-equivalence classes.
+
     It is assumed that the BDS is not empty and shortest-path closed.
   */
   void compute_leaders(std::vector<dimension_type>& leaders) const;

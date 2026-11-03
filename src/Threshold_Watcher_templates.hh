@@ -27,10 +27,10 @@ namespace Parma_Polyhedra_Library {
 template <typename Traits>
 typename Threshold_Watcher<Traits>::TW_Pending_List::iterator
 Threshold_Watcher<Traits>::add_threshold(typename Traits::Threshold threshold,
-                                         const TW_Handler& handler,
+                                         const TW_Handler& event_handler,
                                          bool& expired_flag) {
   typename TW_Pending_List::iterator position
-    = state().pending.insert(threshold, handler, expired_flag);
+    = state().pending.insert(threshold, event_handler, expired_flag);
   Traits::check_function = Threshold_Watcher::check;
   return position;
 }

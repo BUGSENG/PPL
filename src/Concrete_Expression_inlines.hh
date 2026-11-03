@@ -35,27 +35,27 @@ Concrete_Expression_Type
 ::bounded_integer(const Bounded_Integer_Type_Width width,
                   const Bounded_Integer_Type_Representation representation,
                   const Bounded_Integer_Type_Overflow overflow) {
-  Implementation impl;
-  impl.bounded_integer = 1U;
-  impl.bounded_integer_type_width = width;
-  impl.bounded_integer_type_representation = static_cast<unsigned char>(representation);
-  impl.bounded_integer_type_overflow = static_cast<unsigned char>(overflow);
+  Implementation encoding;
+  encoding.bounded_integer = 1U;
+  encoding.bounded_integer_type_width = width;
+  encoding.bounded_integer_type_representation = static_cast<unsigned char>(representation);
+  encoding.bounded_integer_type_overflow = static_cast<unsigned char>(overflow);
   // Arbitrary choice to ensure determinism.
-  impl.floating_point_format = static_cast<unsigned char>(IEEE754_HALF);
-  return Concrete_Expression_Type(impl);
+  encoding.floating_point_format = static_cast<unsigned char>(IEEE754_HALF);
+  return Concrete_Expression_Type(encoding);
 }
 
 inline Concrete_Expression_Type
 Concrete_Expression_Type
 ::floating_point(const Floating_Point_Format format) {
-  Implementation impl;
-  impl.bounded_integer = 0U;
-  impl.floating_point_format = static_cast<unsigned char>(format);
+  Implementation encoding;
+  encoding.bounded_integer = 0U;
+  encoding.floating_point_format = static_cast<unsigned char>(format);
   // Arbitrary choices to ensure determinism.
-  impl.bounded_integer_type_width = static_cast<unsigned int>(BITS_128);
-  impl.bounded_integer_type_representation = static_cast<unsigned char>(SIGNED_2_COMPLEMENT);
-  impl.bounded_integer_type_overflow = static_cast<unsigned char>(OVERFLOW_IMPOSSIBLE);
-  return Concrete_Expression_Type(impl);
+  encoding.bounded_integer_type_width = static_cast<unsigned int>(BITS_128);
+  encoding.bounded_integer_type_representation = static_cast<unsigned char>(SIGNED_2_COMPLEMENT);
+  encoding.bounded_integer_type_overflow = static_cast<unsigned char>(OVERFLOW_IMPOSSIBLE);
+  return Concrete_Expression_Type(encoding);
 }
 
 inline bool

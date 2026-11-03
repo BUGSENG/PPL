@@ -25,11 +25,12 @@ site: http://bugseng.com/products/ppl/ . */
 #include "assertions.hh"
 #include "Variable_defs.hh"
 #include "Linear_Form_defs.hh"
-#include <climits>
+#include <limits>
 
 namespace Parma_Polyhedra_Library {
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_half::inf_sign() const {
   if (word == NEG_INF) {
@@ -41,14 +42,16 @@ float_ieee754_half::inf_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline bool
 float_ieee754_half::is_nan() const {
   return (static_cast<unsigned int>(word)
           & ~static_cast<unsigned int>(SGN_MASK)) > POS_INF;
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_half::zero_sign() const {
   if (word == NEG_ZERO) {
@@ -60,33 +63,38 @@ float_ieee754_half::zero_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline void
 float_ieee754_half::negate() {
   word = static_cast<uint16_t>(static_cast<unsigned int>(word)
                                ^ static_cast<unsigned int>(SGN_MASK));
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline bool
 float_ieee754_half::sign_bit() const {
   return (static_cast<unsigned int>(word)
           & static_cast<unsigned int>(SGN_MASK)) != 0U;
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_ieee754_half::dec() {
   --word;
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_ieee754_half::inc() {
   ++word;
 }
 
-/*! @satisfies PPL-SPEC-001588 */
+/*!
+  @satisfies PPL-SPEC-001588 */
 inline void
 float_ieee754_half::set_max(const bool negative) {
   word = WRD_MAX;
@@ -96,7 +104,8 @@ float_ieee754_half::set_max(const bool negative) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001589 */
+/*!
+  @satisfies PPL-SPEC-001589 */
 inline void
 float_ieee754_half::build(const bool negative,
                           mpz_t mantissa, const int exponent) {
@@ -115,7 +124,8 @@ float_ieee754_half::build(const bool negative,
                                   << MANTISSA_BITS));
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_single::inf_sign() const {
   if (word == NEG_INF) {
@@ -127,13 +137,15 @@ float_ieee754_single::inf_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline bool
 float_ieee754_single::is_nan() const {
   return (word & ~SGN_MASK) > POS_INF;
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_single::zero_sign() const {
   if (word == NEG_ZERO) {
@@ -145,31 +157,36 @@ float_ieee754_single::zero_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline void
 float_ieee754_single::negate() {
   word ^= SGN_MASK;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline bool
 float_ieee754_single::sign_bit() const {
   return (word & SGN_MASK) != 0;
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_ieee754_single::dec() {
   --word;
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_ieee754_single::inc() {
   ++word;
 }
 
-/*! @satisfies PPL-SPEC-001588 */
+/*!
+  @satisfies PPL-SPEC-001588 */
 inline void
 float_ieee754_single::set_max(const bool negative) {
   word = WRD_MAX;
@@ -178,7 +195,8 @@ float_ieee754_single::set_max(const bool negative) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001589 */
+/*!
+  @satisfies PPL-SPEC-001589 */
 inline void
 float_ieee754_single::build(const bool negative,
                             mpz_t mantissa, const int exponent) {
@@ -194,7 +212,8 @@ float_ieee754_single::build(const bool negative,
   word |= static_cast<uint32_t>(exponent_repr) << MANTISSA_BITS;
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_double::inf_sign() const {
   if (lsp != LSP_INF) {
@@ -209,14 +228,16 @@ float_ieee754_double::inf_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline bool
 float_ieee754_double::is_nan() const {
   const uint32_t a = msp & ~MSP_SGN_MASK;
   return (a > MSP_POS_INF) || ((a == MSP_POS_INF) && (lsp != LSP_INF));
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_double::zero_sign() const {
   if (lsp != LSP_ZERO) {
@@ -231,19 +252,22 @@ float_ieee754_double::zero_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline void
 float_ieee754_double::negate() {
   msp ^= MSP_SGN_MASK;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline bool
 float_ieee754_double::sign_bit() const {
   return (msp & MSP_SGN_MASK) != 0;
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_ieee754_double::dec() {
   if (lsp == 0) {
@@ -255,7 +279,8 @@ float_ieee754_double::dec() {
   }
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_ieee754_double::inc() {
   if (lsp == LSP_MAX) {
@@ -267,7 +292,8 @@ float_ieee754_double::inc() {
   }
 }
 
-/*! @satisfies PPL-SPEC-001588 */
+/*!
+  @satisfies PPL-SPEC-001588 */
 inline void
 float_ieee754_double::set_max(const bool negative) {
   msp = MSP_MAX;
@@ -277,20 +303,23 @@ float_ieee754_double::set_max(const bool negative) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001589 */
+/*!
+  @satisfies PPL-SPEC-001589 */
 inline void
 float_ieee754_double::build(const bool negative,
                             mpz_t mantissa, const int exponent) {
   unsigned long m{};
-#if ULONG_MAX == 0xffffffffUL
-  lsp = mpz_get_ui(mantissa);
-  mpz_tdiv_q_2exp(mantissa, mantissa, 32);
-  m = mpz_get_ui(mantissa);
-#else
-  m = mpz_get_ui(mantissa);
-  lsp = static_cast<uint32_t>(m & LSP_MAX);
-  m >>= 32;
-#endif
+  if constexpr (std::numeric_limits<unsigned long>::digits == 32) {
+    // Consume the low word before extracting the remaining high fraction.
+    lsp = static_cast<uint32_t>(mpz_get_ui(mantissa));
+    mpz_tdiv_q_2exp(mantissa, mantissa, 32);
+    m = mpz_get_ui(mantissa);
+  }
+  else {
+    m = mpz_get_ui(mantissa);
+    lsp = static_cast<uint32_t>(m & LSP_MAX);
+    m = static_cast<unsigned long>(static_cast<uint64_t>(m) >> 32);
+  }
   msp = static_cast<uint32_t>(m & ((1UL << (MANTISSA_BITS - 32)) - 1));
   if (negative) {
     msp |= MSP_SGN_MASK;
@@ -302,7 +331,8 @@ float_ieee754_double::build(const bool negative,
   msp |= static_cast<uint32_t>(exponent_repr) << (MANTISSA_BITS - 32);
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_intel_double_extended::inf_sign() const {
   if (lsp != LSP_INF) {
@@ -318,14 +348,16 @@ float_intel_double_extended::inf_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline bool
 float_intel_double_extended::is_nan() const {
   return ((msp & MSP_POS_INF) == MSP_POS_INF)
     && (lsp != LSP_INF);
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_intel_double_extended::zero_sign() const {
   if (lsp != LSP_ZERO) {
@@ -341,23 +373,28 @@ float_intel_double_extended::zero_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline void
 float_intel_double_extended::negate() {
   msp ^= MSP_SGN_MASK;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline bool
 float_intel_double_extended::sign_bit() const {
   return (msp & MSP_SGN_MASK) != 0;
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_intel_double_extended::dec() {
+  // Borrowing across the fraction field may enter the subnormal range.
   if ((lsp & LSP_DMAX) == 0) {
     --msp;
+    // Subnormals clear the explicit integer bit; normals retain it.
     lsp = ((msp & MSP_POS_INF) == 0) ? LSP_DMAX : LSP_NMAX;
   }
   else {
@@ -365,9 +402,11 @@ float_intel_double_extended::dec() {
   }
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_intel_double_extended::inc() {
+  // Carrying out of the fraction installs the next exponent and integer bit.
   if ((lsp & LSP_DMAX) == LSP_DMAX) {
     ++msp;
     lsp = LSP_DMAX + 1;
@@ -377,7 +416,8 @@ float_intel_double_extended::inc() {
   }
 }
 
-/*! @satisfies PPL-SPEC-001588 */
+/*!
+  @satisfies PPL-SPEC-001588 */
 inline void
 float_intel_double_extended::set_max(const bool negative) {
   msp = MSP_MAX;
@@ -387,16 +427,19 @@ float_intel_double_extended::set_max(const bool negative) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001589 */
+/*!
+  @satisfies PPL-SPEC-001589 */
 inline void
 float_intel_double_extended::build(const bool negative,
                                    mpz_t mantissa, const int exponent) {
-#if ULONG_MAX == 0xffffffffUL
-  lsp = 0;
-  mpz_export(&lsp, 0, -1, sizeof(lsp), 0, 0, mantissa);
-#else
-  lsp = mpz_get_ui(mantissa);
-#endif
+  if constexpr (std::numeric_limits<unsigned long>::digits == 32) {
+    // GMP exports no words for zero, so initialize the whole significand.
+    lsp = 0;
+    (void) mpz_export(&lsp, nullptr, -1, sizeof(lsp), 0, 0, mantissa);
+  }
+  else {
+    lsp = mpz_get_ui(mantissa);
+  }
   msp = (negative ? MSP_SGN_MASK : 0);
   const int exponent_repr = exponent + EXPONENT_BIAS;
   PPL_ASSERT(exponent_repr >= 0
@@ -405,7 +448,8 @@ float_intel_double_extended::build(const bool negative,
   msp |= static_cast<uint32_t>(exponent_repr);
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_quad::inf_sign() const {
   if (lsp != LSP_INF) {
@@ -420,14 +464,16 @@ float_ieee754_quad::inf_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline bool
 float_ieee754_quad::is_nan() const {
   return ((msp & MSP_POS_INF) == MSP_POS_INF)
     && (((msp & ~(MSP_SGN_MASK | MSP_POS_INF)) != 0) || (lsp != LSP_INF));
 }
 
-/*! @satisfies PPL-SPEC-001585 */
+/*!
+  @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_quad::zero_sign() const {
   if (lsp != LSP_ZERO) {
@@ -442,19 +488,22 @@ float_ieee754_quad::zero_sign() const {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline void
 float_ieee754_quad::negate() {
   msp ^= MSP_SGN_MASK;
 }
 
-/*! @satisfies PPL-SPEC-001586 */
+/*!
+  @satisfies PPL-SPEC-001586 */
 inline bool
 float_ieee754_quad::sign_bit() const {
   return (msp & MSP_SGN_MASK) != 0;
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_ieee754_quad::dec() {
   if (lsp == 0) {
@@ -466,7 +515,8 @@ float_ieee754_quad::dec() {
   }
 }
 
-/*! @satisfies PPL-SPEC-001587 */
+/*!
+  @satisfies PPL-SPEC-001587 */
 inline void
 float_ieee754_quad::inc() {
   if (lsp == LSP_MAX) {
@@ -478,7 +528,8 @@ float_ieee754_quad::inc() {
   }
 }
 
-/*! @satisfies PPL-SPEC-001588 */
+/*!
+  @satisfies PPL-SPEC-001588 */
 inline void
 float_ieee754_quad::set_max(const bool negative) {
   msp = MSP_MAX;
@@ -488,10 +539,12 @@ float_ieee754_quad::set_max(const bool negative) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001589 */
+/*!
+  @satisfies PPL-SPEC-001589 */
 inline void
 float_ieee754_quad::build(const bool negative,
                           mpz_t mantissa, const int exponent) {
+  // Zero-fill also covers zero exports and significands using only one word.
   uint64_t parts[2] = {0, 0};
   (void) mpz_export(parts, nullptr, -1, sizeof(parts[0]), 0, std::size_t{0}, mantissa);
   lsp = parts[0];

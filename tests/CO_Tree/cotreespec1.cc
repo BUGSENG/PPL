@@ -48,6 +48,15 @@ struct CO_Tree_Test_Access {
       return true;
     }
     using Node = CO_Tree::tree_iterator;
+    using Read_Node = CO_Tree::const_tree_iterator;
+    static_assert(sizeof(Node) == sizeof(Read_Node));
+    static_assert(std::is_constructible_v<Read_Node, const Node&>);
+    static_assert(!std::is_convertible_v<Node, Read_Node>);
+    static_assert(!std::is_convertible_v<Read_Node, Node>);
+    static_assert(std::is_same_v<decltype(*std::declval<Read_Node&>()),
+                                 Coefficient_traits::const_reference>);
+    static_assert(!std::is_assignable_v<decltype(std::declval<Read_Node&>().index()),
+                                      dimension_type>);
     const dimension_type root = tree.reserved_size / 2 + 1;
     std::map<dimension_type, std::pair<dimension_type, int>> occupied;
     std::vector<dimension_type> queries{0, 1, 2, 3, 6, 8, 12};
@@ -89,6 +98,23 @@ struct CO_Tree_Test_Access {
           cursor.is_leaf() != (expected.offset == 1) ||
           cursor.is_right_child() != expected.right) {
         return false;
+      }
+      Read_Node readonly(cursor);
+      Read_Node direct(std::as_const(tree), expected.slot);
+      if (readonly != direct || readonly.dfs_index() != cursor.dfs_index()
+          || readonly.get_offset() != cursor.get_offset()
+          || readonly.depth() != cursor.depth()
+          || readonly.index() != cursor.index()) {
+        return false;
+      }
+      if (!readonly.is_leaf()) {
+        readonly.get_left_child();
+        readonly.get_parent();
+        readonly.get_right_child();
+        readonly.get_parent();
+        if (readonly != direct) {
+          return false;
+        }
       }
       Node copy(cursor), assigned(tree);
       assigned = cursor;
@@ -156,6 +182,13 @@ struct CO_Tree_Test_Access {
       for (dimension_type query : queries) {
         Node result(cursor);
         result.go_down_searching_key(query);
+        Read_Node read_result(direct);
+        read_result.go_down_searching_key(query);
+        if (read_result.dfs_index() != result.dfs_index()
+            || read_result.index() != result.index()
+            || *read_result != *result) {
+          return false;
+        }
         const auto found = occupied.find(result.dfs_index());
         if (found == occupied.end() || result.dfs_index() < first ||
             result.dfs_index() > last) {

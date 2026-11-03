@@ -26,75 +26,128 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Doubly_Linked_Object_defs.hh"
 #include "EList_Iterator_defs.hh"
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  A simple kind of embedded list (i.e., a doubly linked objects
-  where the links are embedded in the objects themselves).
-*/
-/*! @satisfies PPL-SPEC-000642 Owns heap nodes in an embedded ring with a distinct stable sentinel. */
+  Owns a doubly linked ring with links embedded in its nodes.
+
+  Linked node addresses must remain stable and nodes must be eligible for
+  scalar delete through T*. Insertion takes ownership of an unlinked node;
+  erasure returns ownership without deleting it. Destruction deletes all
+  nodes that remain in the list. Copying link fields does not copy a ring.
+
+  @satisfies PPL-SPEC-000642 Owns heap nodes in an embedded ring with a distinct stable sentinel.
+  */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 class Parma_Polyhedra_Library::Implementation::EList
   : private Doubly_Linked_Object {
 public:
-  //! A const iterator to traverse the list.
-  /*! @satisfies PPL-SPEC-000649 Provides a const element range over the same embedded nodes. */
+  /*! \brief
+    A const iterator to traverse the list.
+
+    @satisfies PPL-SPEC-000649 Provides a const element range over the same embedded nodes.
+  */
   typedef EList_Iterator<const T> const_iterator;
 
-  //! A non-const iterator to traverse the list.
-  /*! @satisfies PPL-SPEC-000649 Provides a mutable element range over the embedded nodes. */
+  /*! \brief
+    A non-const iterator to traverse the list.
+
+    @satisfies PPL-SPEC-000649 Provides a mutable element range over the embedded nodes.
+  */
   typedef EList_Iterator<T> iterator;
 
-  //! Constructs an empty list.
-  /*! @satisfies PPL-SPEC-000646 Constructs an empty owner and self-linked sentinel. */
+  /*! \brief
+    Constructs an empty list.
+
+    @satisfies PPL-SPEC-000646 Constructs an empty owner and self-linked sentinel.
+  */
   EList();
 
-  //! Destructs the list and all the elements in it.
-  /*! @satisfies PPL-SPEC-000646 Removes and deletes every node still owned by this list. */
+  /*! \brief
+    Destructs the list and all the elements in it.
+
+    @satisfies PPL-SPEC-000646 Removes and deletes every node still owned by this list.
+  */
   ~EList();
 
-  //! Pushes \p obj to the front of the list.
-  /*! @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor at the front. */
+  /*! \brief
+    Pushes \p obj to the front of the list.
+
+    @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor at the front.
+  */
   void push_front(T& obj);
 
-  //! Pushes \p obj to the back of the list.
-  /*! @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor at the back. */
+  /*! \brief
+    Pushes \p obj to the back of the list.
+
+    @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor at the back.
+  */
   void push_back(T& obj);
 
   /*! \brief
     Inserts \p obj just before \p position and returns an iterator
     that points to the inserted object.
+
+  @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor immediately before the current position.
   */
-  /*! @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor immediately before the current position. */
   iterator insert(iterator position, T& obj);
 
   /*! \brief
-    Removes the element pointed to by \p position, returning
+    Detaches the element pointed to by \p position, returning
     an iterator pointing to the next element, if any, or end(), otherwise.
+
+    position must be an occupied position in this list. The detached node
+    is not deleted and becomes caller-owned, independently destructible or
+    eligible for reinsertion. Other node positions and end() remain valid.
+
+  @satisfies PPL-SPEC-000648 Removes membership without deleting the node and returns its following position.
   */
-  /*! @satisfies PPL-SPEC-000648 Removes membership without deleting the node and returns its following position. */
   iterator erase(iterator position);
 
-  //! Returns <CODE>true</CODE> if and only if the list is empty.
-  /*! @satisfies PPL-SPEC-000649 Reports whether the sentinel range has no nodes. */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if the list is empty.
+
+    @satisfies PPL-SPEC-000649 Reports whether the sentinel range has no nodes.
+  */
   bool empty() const;
 
-  //! Returns an iterator pointing to the beginning of the list.
-  /*! @satisfies PPL-SPEC-000649 Returns the first mutable node or this owner sentinel. */
+  /*! \brief
+    Returns an iterator pointing to the beginning of the list.
+
+    @satisfies PPL-SPEC-000649 Returns the first mutable node or this owner sentinel.
+  */
   iterator begin();
 
-  //! Returns an iterator pointing one past the last element in the list.
-  /*! @satisfies PPL-SPEC-000649 Returns this owner sentinel position. */
+  /*! \brief
+    Returns an iterator pointing one past the last element in the list.
+
+    @satisfies PPL-SPEC-000649 Returns this owner sentinel position.
+  */
   iterator end();
 
-  //! Returns a const iterator pointing to the beginning of the list.
-  /*! @satisfies PPL-SPEC-000649 Returns the first const node or this owner sentinel. */
+  /*! \brief
+    Returns a const iterator pointing to the beginning of the list.
+
+    @satisfies PPL-SPEC-000649 Returns the first const node or this owner sentinel.
+  */
   const_iterator begin() const;
 
-  //! Returns a const iterator pointing one past the last element in the list.
-  /*! @satisfies PPL-SPEC-000649 Returns this owner sentinel as a const element position. */
+  /*! \brief
+    Returns a const iterator pointing one past the last element in the list.
+
+    @satisfies PPL-SPEC-000649 Returns this owner sentinel as a const element position.
+  */
   const_iterator end() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000650 Checks node hooks in order until the first false result or the end. */
+  /*! \brief
+    Tests node OK() hooks in list order, stopping on the first failure.
+
+    The ring must already be structurally valid. True certifies the node
+    hook results, including vacuous success for an empty list; it does not
+    establish ownership, link reciprocity or safe traversal.
+
+    @satisfies PPL-SPEC-000650 Checks node hooks in order until the first false result or the end.
+  */
   bool OK() const;
 };
 

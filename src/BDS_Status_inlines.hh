@@ -26,49 +26,56 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-/*! @satisfies PPL-SPEC-001612 */
+/*!
+  @satisfies PPL-SPEC-001612 */
 template <typename T>
 inline
 BD_Shape<T>::Status::Status()
   : flags(ZERO_DIM_UNIV) {
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline bool
 BD_Shape<T>::Status::test_all(flags_t mask) const {
   return (flags & mask) == mask;
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline bool
 BD_Shape<T>::Status::test_any(flags_t mask) const {
   return (flags & mask) != 0;
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::set(flags_t mask) {
   flags |= mask;
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::reset(flags_t mask) {
   flags &= ~mask;
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline bool
 BD_Shape<T>::Status::test_zero_dim_univ() const {
   return flags == ZERO_DIM_UNIV;
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::reset_zero_dim_univ() {
@@ -79,7 +86,8 @@ BD_Shape<T>::Status::reset_zero_dim_univ() {
   }
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::set_zero_dim_univ() {
@@ -87,35 +95,40 @@ BD_Shape<T>::Status::set_zero_dim_univ() {
   flags = ZERO_DIM_UNIV;
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline bool
 BD_Shape<T>::Status::test_empty() const {
   return test_any(EMPTY);
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::reset_empty() {
   reset(EMPTY);
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::set_empty() {
   flags = EMPTY;
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline bool
 BD_Shape<T>::Status::test_shortest_path_closed() const {
   return test_any(SHORTEST_PATH_CLOSED);
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::reset_shortest_path_closed() {
@@ -123,28 +136,32 @@ BD_Shape<T>::Status::reset_shortest_path_closed() {
   reset(SHORTEST_PATH_CLOSED | SHORTEST_PATH_REDUCED);
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::set_shortest_path_closed() {
   set(SHORTEST_PATH_CLOSED);
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline bool
 BD_Shape<T>::Status::test_shortest_path_reduced() const {
   return test_any(SHORTEST_PATH_REDUCED);
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::reset_shortest_path_reduced() {
   reset(SHORTEST_PATH_REDUCED);
 }
 
-/*! @satisfies PPL-SPEC-001613 */
+/*!
+  @satisfies PPL-SPEC-001613 */
 template <typename T>
 inline void
 BD_Shape<T>::Status::set_shortest_path_reduced() {
@@ -152,7 +169,8 @@ BD_Shape<T>::Status::set_shortest_path_reduced() {
   set(SHORTEST_PATH_REDUCED);
 }
 
-/*! @satisfies PPL-SPEC-001614 */
+/*!
+  @satisfies PPL-SPEC-001614 */
 template <typename T>
 bool
 BD_Shape<T>::Status::OK() const {
@@ -205,13 +223,27 @@ const char yes = '+';
 const char no = '-';
 const char separator = ' ';
 
-/*! \relates Parma_Polyhedra_Library::BD_Shape::Status
+/*! \brief Reads one signed keyword, assigning its Boolean on success.
+
+  A token must be a single + or - followed by exactly \p keyword.
+  Rejection preserves \p positive but consumes any extracted token;
+  stream and allocation exceptions propagate normally.
+
+  \return
+  true on an exact match, false on extraction failure or mismatch.
+
+  \param s
+  Input stream.
+
+  \param keyword
+  Live, nonnull, null-terminated keyword to match.
+
+  \param positive
+  Receives true for + and false for -; unchanged on rejection.
+
+  \relates Parma_Polyhedra_Library::BD_Shape::Status
+
   @satisfies PPL-SPEC-001616
-  Reads a keyword and its associated on/off flag from \p s.
-  Returns <CODE>true</CODE> if the operation is successful,
-  returns <CODE>false</CODE> otherwise.
-  When successful, \p positive is set to <CODE>true</CODE> if the flag
-  is on; it is set to <CODE>false</CODE> otherwise.
 */
 inline bool
 get_field(std::istream& s, const char* const keyword, bool& positive) {
@@ -232,7 +264,8 @@ get_field(std::istream& s, const char* const keyword, bool& positive) {
 /*! \brief Writes the serialized shape-status assertions.
     @satisfies PPL-SPEC-001138
 */
-/*! @satisfies PPL-SPEC-001615 */
+/*!
+  @satisfies PPL-SPEC-001615 */
 template <typename T>
 void
 BD_Shape<T>::Status::ascii_dump(std::ostream& s) const {
@@ -249,7 +282,8 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(T, BD_Shape<T>::Status)
 /*! \brief Reads the serialized shape-status assertions.
     @satisfies PPL-SPEC-001139
 */
-/*! @satisfies PPL-SPEC-001616 */
+/*!
+  @satisfies PPL-SPEC-001616 */
 template <typename T>
 bool
 BD_Shape<T>::Status::ascii_load(std::istream& s) {
