@@ -90,14 +90,16 @@ struct sigaction previous_signal_action;
 // Avoid extreme kernel timer conversions by using bounded checkpoints.
 constexpr long maximum_timer_seconds = 24L * 60 * 60;
 
-/*! @satisfies PPL-SPEC-000887
+/*!
+  @satisfies PPL-SPEC-000887
     @satisfies PPL-SPEC-000888 */
 void
 throw_syscall_error(const char* syscall_name, int error = errno) {
   throw std::runtime_error(std::string(syscall_name) + ": " + strerror(error));
 }
 
-/*! @satisfies PPL-SPEC-000887 */
+/*!
+  @satisfies PPL-SPEC-000887 */
 template <typename Interval>
 bool
 valid_timer_interval(const Interval& interval) noexcept {
@@ -112,7 +114,8 @@ valid_timer_interval(const Interval& interval) noexcept {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-000887 */
+/*!
+  @satisfies PPL-SPEC-000887 */
 void
 my_getitimer(int which, struct itimerval* value) {
   if (getitimer(which, value) != 0) {
@@ -123,7 +126,8 @@ my_getitimer(int which, struct itimerval* value) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000878
+/*!
+  @satisfies PPL-SPEC-000878
     @satisfies PPL-SPEC-000880 */
 void
 my_setitimer(int which,
@@ -133,9 +137,18 @@ my_setitimer(int which,
   }
 }
 
-/*! @satisfies PPL-SPEC-000877
-    @satisfies PPL-SPEC-000880
-    @satisfies PPL-SPEC-000886 */
+/*! \brief
+  Attempts to arm a bounded physical checkpoint without throwing.
+
+  Require a normalized nonnegative Time under the surrounding timer
+  protocol. Cap the requested span at maximum_timer_seconds. On success
+  write the actual span to armed_time; on failure return false without
+  publishing new bookkeeping.
+
+  @satisfies PPL-SPEC-000880
+  @satisfies PPL-SPEC-000886
+  @satisfies PPL-SPEC-000877
+*/
 bool
 try_setitimer(const PPL::Implementation::Watchdog::Time& time,
               PPL::Implementation::Watchdog::Time& armed_time) noexcept {
@@ -160,7 +173,8 @@ try_setitimer(const PPL::Implementation::Watchdog::Time& time,
   return true;
 }
 
-/*! @satisfies PPL-SPEC-000888
+/*!
+  @satisfies PPL-SPEC-000888
     @satisfies PPL-SPEC-000889 */
 void
 my_sigaction(int signum,
@@ -170,7 +184,8 @@ my_sigaction(int signum,
   }
 }
 
-/*! @satisfies PPL-SPEC-000888
+/*!
+  @satisfies PPL-SPEC-000888
     @satisfies PPL-SPEC-000889
     @satisfies PPL-SPEC-000890 Restores the preceding signal action without changing errno. */
 void
@@ -184,7 +199,8 @@ restore_previous_signal_action() noexcept {
 
 } // namespace
 
-/*! @satisfies PPL-SPEC-000882
+/*!
+  @satisfies PPL-SPEC-000882
     @satisfies PPL-SPEC-000890 Blocks the selected signal and saves the caller mask. */
 PPL::Watchdog::Signal_Mask::Signal_Mask()
   : previous_mask{} {
@@ -199,7 +215,8 @@ PPL::Watchdog::Signal_Mask::Signal_Mask()
   }
 }
 
-/*! @satisfies PPL-SPEC-000882
+/*!
+  @satisfies PPL-SPEC-000882
     @satisfies PPL-SPEC-000890 Restores the exact saved mask or terminates. */
 PPL::Watchdog::Signal_Mask::~Signal_Mask() noexcept {
   const int saved_errno = errno;
@@ -240,7 +257,8 @@ PPL::Watchdog::stop_timer() {
   my_setitimer(THE_TIMER, &signal_once, nullptr);
 }
 
-/*! @satisfies PPL-SPEC-000883
+/*!
+  @satisfies PPL-SPEC-000883
     @satisfies PPL-SPEC-000884
     @satisfies PPL-SPEC-000885
     @satisfies PPL-SPEC-000886
@@ -294,7 +312,8 @@ PPL::PPL_handle_timeout(int signum) {
   PPL::Watchdog::handle_timeout(signum);
 }
 
-/*! @satisfies PPL-SPEC-000876
+/*!
+  @satisfies PPL-SPEC-000876
     @satisfies PPL-SPEC-000877
     @satisfies PPL-SPEC-000878 Maintains logical event deadlines across bounded physical timer changes. */
 PPL::Watchdog::WD_Pending_List::iterator
@@ -341,7 +360,8 @@ PPL::Watchdog::new_watchdog_event(long csecs,
   return position;
 }
 
-/*! @satisfies PPL-SPEC-000879
+/*!
+  @satisfies PPL-SPEC-000879
     @satisfies PPL-SPEC-000880 Retains prior timer bookkeeping when cancellation cannot change the timer. */
 void
 PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) noexcept {
@@ -382,7 +402,8 @@ PPL::Watchdog::remove_watchdog_event(WD_Pending_List::iterator position) noexcep
 
 PPL::Implementation::Watchdog::Time PPL::Watchdog::reschedule_time(1L);
 
-/*! @satisfies PPL-SPEC-000888 Installs the one-shot watchdog signal action. */
+/*!
+  @satisfies PPL-SPEC-000888 Installs the one-shot watchdog signal action. */
 void
 PPL::Watchdog::initialize() {
   signal_once.it_interval.tv_sec = 0;
@@ -399,7 +420,8 @@ PPL::Watchdog::initialize() {
   my_sigaction(THE_SIGNAL, &s, &previous_signal_action);
 }
 
-/*! @satisfies PPL-SPEC-000889
+/*!
+  @satisfies PPL-SPEC-000889
     @satisfies PPL-SPEC-000890 Stops and disposes of owned notifications before restoring the caller action. */
 void
 PPL::Watchdog::finalize() {
@@ -433,7 +455,8 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-/*! @satisfies PPL-SPEC-000888 Restores only the acquired signal action during pre-event initialization rollback. */
+/*!
+  @satisfies PPL-SPEC-000888 Restores only the acquired signal action during pre-event initialization rollback. */
 void
 rollback_watchdog_initialization() noexcept {
   // Failed library setup has not acquired or armed the interval timer.

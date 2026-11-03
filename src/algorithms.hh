@@ -34,6 +34,10 @@ namespace Parma_Polyhedra_Library {
   to \p p and <CODE>true</CODE> is returned,
   otherwise <CODE>false</CODE> is returned.
 
+  Require same-dimensional compatible polyhedra. Partition the candidate hull
+  by q and test each residual piece for inclusion in the entry p. A failed
+  exactness test preserves p; only a successful test assigns the candidate.
+
   \relates Polyhedron
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)

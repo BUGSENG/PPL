@@ -52,14 +52,16 @@ site: http://bugseng.com/products/ppl/ . */
   must remain in their constructing thread and be destroyed before it exits;
   other threads may independently compute and use their own watchers.
 */
-/*! @satisfies PPL-SPEC-000851
+/*!
+  @satisfies PPL-SPEC-000851
     @satisfies PPL-SPEC-000855
     @satisfies PPL-SPEC-000861
     @satisfies PPL-SPEC-000862 Defines the trait protocol, shared queue and stable exclusive-use lifetimes. */
 template <typename Traits>
 class Parma_Polyhedra_Library::Threshold_Watcher {
 public:
-  /*! @satisfies PPL-SPEC-000852
+  /*!
+    @satisfies PPL-SPEC-000852
       @satisfies PPL-SPEC-000854
       @satisfies PPL-SPEC-000860 Binds a flag notification and validates/registers its threshold with handler ownership cleanup. */
   template <typename Flag_Base, typename Flag>
@@ -80,13 +82,15 @@ public:
                     Flag& flag);
 #endif // defined(PPL_THREAD_SAFE)
 
-  /*! @satisfies PPL-SPEC-000853
+  /*!
+    @satisfies PPL-SPEC-000853
       @satisfies PPL-SPEC-000854
       @satisfies PPL-SPEC-000860 Binds a function notification and validates/registers its threshold with handler ownership cleanup. */
   Threshold_Watcher(const typename Traits::Delta& delta,
                     void (*function)());
 
-  /*! @satisfies PPL-SPEC-000859 Cancels an unexpired event and deletes the owned handler. */
+  /*!
+    @satisfies PPL-SPEC-000859 Cancels an unexpired event and deletes the owned handler. */
   ~Threshold_Watcher();
 
 private:
@@ -120,22 +124,41 @@ private:
     return shared;
   }
 
-  /*! @satisfies PPL-SPEC-000855
+  /*! \brief
+    Registers a pending threshold before publishing the checking hook.
+
+    Use the trait-selected owner queue and borrow the handler/flag until
+    dispatch or cancellation. If insertion fails, leave the existing hook
+    unchanged. Access must satisfy the queue's exclusive-use and owning-
+    thread protocol.
+
     @satisfies PPL-SPEC-000856
-    @satisfies PPL-SPEC-000860 Registers the event before publishing the checking hook. */
+    @satisfies PPL-SPEC-000860
+    @satisfies PPL-SPEC-000855
+  */
   // Handle the addition of a new threshold.
   static typename TW_Pending_List::iterator
   add_threshold(typename Traits::Threshold threshold,
                 const TW_Handler& event_handler,
                 bool& expired_flag);
 
-  /*! @satisfies PPL-SPEC-000856
-    @satisfies PPL-SPEC-000859 Clears the checking hook exactly when the final event is removed. */
+  /*! \brief
+    Cancels one active threshold and clears the hook when the queue becomes
+    empty.
+
+    Require a live position in the selected owner queue. Return its next
+    active position. Cancellation does not notify the handler or set the
+    expired flag; erased node storage remains reusable.
+
+    @satisfies PPL-SPEC-000859
+    @satisfies PPL-SPEC-000856
+  */
   // Handle the removal of a threshold.
   static typename TW_Pending_List::iterator
   remove_threshold(typename TW_Pending_List::iterator position);
 
-  /*! @satisfies PPL-SPEC-000857
+  /*!
+    @satisfies PPL-SPEC-000857
       @satisfies PPL-SPEC-000858 Notifies due events before marking/removing them; propagates action failures. */
   //! Check threshold reaching.
   static void check();
