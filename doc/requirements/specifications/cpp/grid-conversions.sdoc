@@ -49,6 +49,11 @@ VERIFICATION_CRITERIA: >>>
 Compare rational/open/closed/unbounded and empty boxes with independently
 selected singleton-coordinate equations, both numerical representations and
 dimension boundaries.
+Exercise empty, universe, fixed, mixed and open non-singleton boxes at dimensions
+63, 64 and 65 and above, with every complexity choice. Compare each reconstructed
+minimal representation and subsequent prefix projections with independent
+fixed-coordinate equations. Check preservation of the source box and of the
+floating-point rounding mode and exception flags for dyadic floating bounds.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.

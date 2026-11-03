@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cfenv>
 
 namespace {
 
@@ -472,9 +473,113 @@ nonempty_open_box_retains_only_coordinate_equality() {
   return ok;
 }
 
+template <typename Interval>
+bool
+check_box_minimal_forms_match_fixed_axis_hulls() {
+  for (dimension_type dimension : {0U, 1U, 63U, 64U, 65U, 128U}) {
+    for (unsigned pattern = 0; pattern < 6; ++pattern) {
+      Box<Interval> box(dimension, pattern == 4 ? EMPTY : UNIVERSE);
+      Grid expected(dimension, pattern == 4 ? EMPTY : UNIVERSE);
+      Grid prefix(dimension / 2, pattern == 4 ? EMPTY : UNIVERSE);
+      for (dimension_type i = 0; i < dimension && pattern != 4; ++i) {
+        const Variable v(i);
+        if ((pattern == 1 && i % 2 == 0) || pattern == 2
+            || (pattern == 5 && i + 1 < dimension)) {
+          const Constraint fixed = (i % 2 ? 3 : 2)*v
+            == static_cast<int>(i % 3);
+          box.add_constraint(fixed);
+          expected.add_constraint(fixed);
+          if (i < dimension / 2) {
+            prefix.add_constraint(fixed);
+          }
+        }
+        else if (pattern == 3) {
+          box.add_constraint(v > -1);
+          box.add_constraint(v < 2);
+        }
+      }
+      const Box<Interval> saved(box);
+      for (Complexity_Class complexity : {ANY_COMPLEXITY,
+                                         POLYNOMIAL_COMPLEXITY,
+                                         SIMPLEX_COMPLEXITY}) {
+        Grid actual(box, complexity);
+        std::ostringstream state;
+        actual.ascii_dump(state);
+        if (dimension >= 64 && pattern != 4
+            && (state.str().find("+CM") == std::string::npos
+                || state.str().find("+GM") == std::string::npos)) {
+          return false;
+        }
+        if (!actual.OK(pattern != 4)
+            || Grid(actual.minimized_congruences()) != expected
+            || Grid(actual.minimized_grid_generators()) != expected
+            || box != saved) {
+          return false;
+        }
+        actual.remove_higher_space_dimensions(dimension / 2);
+        if (!actual.OK(pattern != 4)
+            || Grid(actual.minimized_congruences()) != prefix
+            || Grid(actual.minimized_grid_generators()) != prefix) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! Box hulls retain exactly their fixed axes across representation queries.
+ * @verifies PPL-SPEC-001312
+ */
+bool
+box_minimal_forms_match_fixed_axis_hulls() {
+  return check_box_minimal_forms_match_fixed_axis_hulls<Rational_Box::interval_type>()
+    && check_box_minimal_forms_match_fixed_axis_hulls<rt_r_oc>();
+}
+
+/*! Dyadic floating boxes have exact hulls without changing the FPU state.
+ * @verifies PPL-SPEC-001312
+ */
+bool
+box_minimal_forms_preserve_floating_environment() {
+  for (dimension_type dimension : {0U, 1U, 63U, 64U, 65U}) {
+    for (unsigned pattern = 0; pattern < 6; ++pattern) {
+      Box<db_r_oc> box(dimension, pattern == 5 ? EMPTY : UNIVERSE);
+      Grid expected(dimension, pattern == 5 ? EMPTY : UNIVERSE);
+      for (dimension_type i = 0; i < dimension && pattern != 5; ++i) {
+        const Variable v(i);
+        if (pattern == 2 || (pattern == 1 && i % 2 == 0)) {
+          const Constraint fixed = 2*v == static_cast<int>(i % 3);
+          box.add_constraint(fixed);
+          expected.add_constraint(fixed);
+        }
+        else if (pattern == 3) {
+          box.add_constraint(v > -1);
+          box.add_constraint(v < 2);
+        }
+        else if (pattern == 4) {
+          box.add_constraint(v >= -1);
+        }
+      }
+      const int mode = std::fegetround();
+      const int flags = std::fetestexcept(FE_ALL_EXCEPT);
+      Grid actual(box);
+      if (std::fegetround() != mode || std::fetestexcept(FE_ALL_EXCEPT) != flags
+          || !actual.OK(pattern != 5)
+          || Grid(actual.minimized_congruences()) != expected
+          || Grid(actual.minimized_grid_generators()) != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(box_minimal_forms_match_fixed_axis_hulls);
+  DO_TEST(box_minimal_forms_preserve_floating_environment);
   DO_TEST(box_conversion_retains_fixed_coordinate);
   DO_TEST(box_conversion_recognizes_coincident_bounds_as_equality);
   DO_TEST_F8(rational_singleton_coordinates);

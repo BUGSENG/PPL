@@ -65,7 +65,6 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
     for (dimension_type k = space_dim; k-- > 0; ) {
       const Variable v_k = Variable(k);
       bool closed = false;
-      // TODO: Consider producing the system(s) in minimized form.
       if (box.has_lower_bound(v_k, l_n, l_d, closed)) {
         if (box.has_upper_bound(v_k, u_n, u_d, closed)) {
           if (l_n * u_d == u_n * l_d) {
@@ -105,8 +104,33 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
       // A universe interval allows any value in dimension k.
       gen_sys.insert(grid_line(v_k));
     }
-    set_congruences_up_to_date();
-    set_generators_up_to_date();
+    if (space_dim >= 64) {
+      // The box gives independent fixed axes and free coordinate lines.
+      // Classify axes using the smaller of those two existing row sets.
+      if (con_sys.num_rows() <= gen_sys.num_rows() - 1) {
+        dim_kinds.assign(space_dim + 1, LINE);
+        for (const Congruence& cg : con_sys.rows) {
+          dim_kinds[cg.expression().last_nonzero()] = GEN_VIRTUAL;
+        }
+      }
+      else {
+        dim_kinds.assign(space_dim + 1, GEN_VIRTUAL);
+        for (dimension_type i = 1; i < gen_sys.num_rows(); ++i) {
+          dim_kinds[gen_sys[i].expression().last_nonzero()] = LINE;
+        }
+      }
+      dim_kinds[0] = PARAMETER;
+      gen_sys.sys.rows[0].strong_normalize();
+      std::reverse(gen_sys.sys.rows.begin() + 1, gen_sys.sys.rows.end());
+      con_sys.insert(Congruence::zero_dim_integrality());
+      con_sys.rows.back().expr.set_inhomogeneous_term(Coefficient_one());
+      set_congruences_minimized();
+      set_generators_minimized();
+    }
+    else {
+      set_congruences_up_to_date();
+      set_generators_up_to_date();
+    }
   }
 
   PPL_ASSERT(OK());
