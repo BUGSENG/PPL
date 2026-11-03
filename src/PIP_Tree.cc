@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "PIP_Tree_defs.hh"
 #include "PIP_Problem_defs.hh"
+#include "PIP_Divisibility.hh"
 #include <algorithm>
 #include <climits>
 #include <memory>
@@ -36,6 +37,8 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 namespace {
+
+using PIP_Implementation::coefficient_is_divisible;
 
 // Protect a subtree while solving may delete it or transfer its ownership.
 // release_and_reset relinquishes the old pointer without deleting it, then
@@ -2380,7 +2383,7 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
         WEIGHT_ADD(70);
         const dimension_type mi = mapping[i];
         Coefficient_traits::const_reference denom = scaling[mi];
-        if (s[mi].get(dimension_type{0}) % denom == 0) {
+        if (coefficient_is_divisible(s[mi].get(dimension_type{0}), denom)) {
           continue;
         }
         // Here constant term is not integer.
@@ -2464,7 +2467,7 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
           for (dimension_type i = num_rows; i-- > 0; ) {
             Row& s_i = s[i];
             product = s_i.get(pj) * pivot_j;
-            if (product % pivot_pj != 0) {
+            if (!coefficient_is_divisible(product, pivot_pj)) {
               WEIGHT_ADD(103);
               // Must scale row s_i to stay in integer case.
               gcd_assign(gcd, product, pivot_pj);
@@ -2494,7 +2497,7 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
         Row& s_i = s[i];
         Coefficient& s_i_pj = s_i[pj];
         product = s_i_pj * pivot_denom;
-        if (product % pivot_pj != 0) {
+        if (!coefficient_is_divisible(product, pivot_pj)) {
           WEIGHT_ADD(98);
           // As above, perform row scaling.
           gcd_assign(gcd, product, pivot_pj);
@@ -3060,7 +3063,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
               // Do nothing if the j-th pivot element is zero.
               if (s_pivot_j != 0) {
                 product = s_pivot_j * s_i_pj;
-                if (product % s_pivot_pj != 0) {
+                if (!coefficient_is_divisible(product, s_pivot_pj)) {
                   // Must scale matrix to stay in integer case.
                   gcd_assign(gcd, product, s_pivot_pj);
                   exact_div_assign(scale_factor, s_pivot_pj, gcd);
@@ -3117,7 +3120,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             // Do nothing if the j-th pivot element is zero.
             if (t_pivot_j != 0) {
               product = t_pivot_j * s_i_pj;
-              if (product % s_pivot_pj != 0) {
+              if (!coefficient_is_divisible(product, s_pivot_pj)) {
                 // Must scale matrix to stay in integer case.
                 gcd_assign(gcd, product, s_pivot_pj);
                 exact_div_assign(scale_factor, s_pivot_pj, gcd);
@@ -3179,7 +3182,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           }
           WEIGHT_ADD(43);
           product = *itr * pivot_denom;
-          if (product % s_pivot_pj != 0) {
+          if (!coefficient_is_divisible(product, s_pivot_pj)) {
             // As above, perform matrix scaling.
             gcd_assign(gcd, product, s_pivot_pj);
             exact_div_assign(scale_factor, s_pivot_pj, gcd);
@@ -3519,7 +3522,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         Row::const_iterator j = t_i.begin();
         for (Row::const_iterator j_end = t_i.end(); j != j_end; ++j) {
           WEIGHT_ADD(27);
-          if (*j % denom != 0) {
+          if (!coefficient_is_divisible(*j, denom)) {
             goto non_integer;
           }
         }
@@ -3702,7 +3705,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
     WEIGHT_BEGIN();
     for ( ; j != j_end; ++j) {
       WEIGHT_ADD(7);
-      if (*j % denom != 0) {
+      if (!coefficient_is_divisible(*j, denom)) {
         generate_parametric_cut = true;
         break;
       }

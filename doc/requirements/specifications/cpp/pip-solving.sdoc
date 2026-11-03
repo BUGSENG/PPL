@@ -48,8 +48,10 @@ SOURCE: >>>
 ``tests/pipcolumnsspec1.cc``;
 ``tests/PIP_Problem/contextrefinement1.cc``;
 ``tests/PIP_Problem/initialtableau1.cc``.
+``src/PIP_Divisibility.hh``;
 ``tests/PIP_Problem/pip_test_oracle.hh``;
-``tests/PIP_Problem/compatibilitysingleton1.cc``.
+``tests/PIP_Problem/compatibilitysingleton1.cc``;
+``tests/PIP_Problem/pipdivisibility1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -107,7 +109,8 @@ Traverse both accessor results with an independent interpreter for guards and ar
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/zerofaces1.cc``; ``tests/PIP_Problem/initialtableau1.cc``.
 ``tests/PIP_Problem/pip_test_oracle.hh``;
-``tests/PIP_Problem/compatibilitysingleton1.cc``.
+``tests/PIP_Problem/compatibilitysingleton1.cc``;
+``tests/PIP_Problem/pipdivisibility1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -166,7 +169,8 @@ Check defaults, all six cutting/pivot combinations, invalid setting values and l
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem2.cc``.
 ``tests/PIP_Problem/pip_test_oracle.hh``;
-``tests/PIP_Problem/compatibilitysingleton1.cc``.
+``tests/PIP_Problem/compatibilitysingleton1.cc``;
+``tests/PIP_Problem/pipdivisibility1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
