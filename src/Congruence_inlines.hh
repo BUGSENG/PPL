@@ -177,8 +177,14 @@ Congruence::operator/=(Coefficient_traits::const_reference k) & {
   return *this;
 }
 
-/*! \relates Congruence
-    Compares constant truth before normalized rows.
+/*! \brief Tests equality of the admitted rational solution sets.
+
+  Different public dimensions compare unequal. Compare constant relations by
+  truth before considering normalized rows, so distinct constant tautologies
+  or inconsistencies can compare equal despite differing syntax. Otherwise
+  compare strongly normalized copies; preserve both original descriptors.
+
+  \relates Congruence
 */
 inline bool
 operator==(const Congruence& x, const Congruence& y) {

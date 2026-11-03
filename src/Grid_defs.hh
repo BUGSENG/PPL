@@ -626,22 +626,49 @@ public:
   */
   Constraint_System minimized_constraints() const;
 
-  //! Returns the system of congruences.
+  /*! \brief
+    Borrows a congruence description of this grid.
+
+    Computes the description if stale, without changing the represented set
+    or ambient dimension. The reference, its rows and iterators remain
+    usable only while the receiver is live and no operation replaces or
+    normalizes this storage. Copy the returned system for an independent
+    value.
+  */
   const Congruence_System& congruences() const &;
 
   //! Prevent borrowing from a temporary object.
   const Congruence_System& congruences() const && = delete;
 
-  //! Returns the system of congruences in minimal form.
+  /*! \brief
+    Borrows a minimized congruence description of this grid.
+
+    Has the ownership and invalidation conditions of congruences(). The
+    triangular representation may include administrative integrality rows;
+    equivalent grids need not have byte-identical storage.
+  */
   const Congruence_System& minimized_congruences() const;
 
-  //! Returns the system of generators.
+  /*! \brief
+    Borrows a generator description of this grid.
+
+    Computes the description if stale, without changing the represented set
+    or ambient dimension. The reference, its rows and iterators require a
+    live receiver and no intervening replacement or normalization of this
+    storage. Copy the returned system for independent ownership.
+  */
   const Grid_Generator_System& grid_generators() const &;
 
   //! Prevent borrowing from a temporary object.
   const Grid_Generator_System& grid_generators() const && = delete;
 
-  //! Returns the minimized system of generators.
+  /*! \brief
+    Borrows a minimized generator description of this grid.
+
+    Has the ownership and invalidation conditions of grid_generators().
+    Returns the corresponding minimized triangular description without
+    promising a unique physical row order.
+  */
   const Grid_Generator_System& minimized_grid_generators() const &;
 
   //! Prevent borrowing from a temporary object.
@@ -1665,7 +1692,8 @@ public:
                                     = ANY_COMPLEXITY);
 
   //! Assigns to \p *this its topological closure.
-  /*! @satisfies PPL-SPEC-001306 */
+  /*!
+    @satisfies PPL-SPEC-001306 */
   void topological_closure_assign();
 
   /*! \brief
@@ -2028,9 +2056,13 @@ public:
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads a complete compatible grid record from the stream.
+
+    Returns true after replacing the dimension, status and stored dual
+    descriptions and checking their invariants. Cached reduced forms may be
+    rebuilt under the current reduction rules. Returns false on rejected or
+    incomplete input; after false or an exception, only destruction is
+    guaranteed. Human-readable grid output is a different format.
   */
   bool ascii_load(std::istream& s);
 
@@ -2242,7 +2274,15 @@ private:
   //! Polynomial but incomplete equivalence test between grids.
   Three_Valued_Boolean quick_equivalence_test(const Grid& y) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is included in \p y.
+  /*! \brief
+    Tests inclusion in a same-dimensional grid using the dual descriptions.
+
+    The caller must rule out marked empty values and zero dimensions. After
+    making the receiver's generators and \p y's congruences current, every
+    receiver generator must satisfy every defining congruence of \p y.
+    Conversion can discover that the receiver is empty. Both operands may
+    update their caches.
+  */
   bool is_included_in(const Grid& y) const;
 
   //! Checks if and how \p expr is bounded in \p *this.
@@ -2265,37 +2305,17 @@ private:
   */
   bool bounds(const Linear_Expression& expr, const char* method_call) const;
 
-  //! Maximizes or minimizes \p expr subject to \p *this.
-  /*!
-    \param expr
-    The linear expression to be maximized or minimized subject to \p
-    *this;
+  /*! \brief
+    Computes the constant value of a bounded affine expression on this grid.
 
-    \param method_call
-    The call description of the public parent method, for example
-    "maximize(e)".  Passed to throw_dimension_incompatible, as the
-    first argument;
-
-    \param ext_n
-    The numerator of the extremum value;
-
-    \param ext_d
-    The denominator of the extremum value;
-
-    \param included
-    <CODE>true</CODE> if and only if the extremum of \p expr in \p
-    *this can actually be reached (which is always the case);
-
-    \param point
-    When maximization or minimization succeeds, will be assigned the
-    point where \p expr reaches the extremum value.
-
-    \exception std::invalid_argument
-    Thrown if \p expr and \p *this are dimension-incompatible.
-
-    If \p *this is empty or \p expr is not bounded in the appropriate
-    direction, <CODE>false</CODE> is returned and \p ext_n, \p ext_d,
-    \p included and \p point are left untouched.
+    Returns false for empty or an unbounded expression, preserving all
+    outputs. Otherwise assigns a reduced fraction with positive denominator,
+    sets \p included to true, and, when \p point is nonnull, assigns an
+    attaining point. On a nonempty grid an expression bounded in either
+    direction is constant, so maximization and minimization share this
+    implementation. The writable outputs must be separate and must not
+    overlap the expression or receiver storage. \p method_call supplies the
+    public operation name for dimension errors.
   */
   bool max_min(const Linear_Expression& expr,
                const char* method_call,
@@ -2351,12 +2371,13 @@ private:
   bool bounds_no_check(const Linear_Expression& expr) const;
 
   /*! \brief
-    Adds the congruence \p cg to \p *this.
+    Intersects a nonempty grid with a dimension-compatible congruence.
 
-    \warning
-    If \p cg and \p *this are dimension-incompatible,
-    the grid generator system is not minimized or \p *this is
-    empty, then the behavior is undefined.
+    The caller must ensure that the receiver is not marked empty and that
+    its dimension accommodates \p cg. The congruence description is made
+    current, then extended; its minimality and the generator cache are
+    invalidated. Inconsistency can remain undetected until a later query. No
+    minimized-generator precondition is required.
   */
   void add_congruence_no_check(const Congruence& cg);
 
@@ -2391,11 +2412,27 @@ private:
   //! \name Widening- and Extrapolation-Related Functions
   //@{
 
-  //! Copies a widened selection of congruences from \p y to \p selected_cgs.
+  /*! \brief
+    Appends the equalities and pivot-stable proper congruences for widening.
+
+    Requires equal positive dimensions, nonempty minimized congruence
+    descriptions, and inclusion of \p y in the receiver. Retains every
+    current equality and each current proper congruence whose corresponding
+    normalized pivot agrees with \p y. Rows are appended in their existing
+    order to \p selected_cgs.
+  */
   void select_wider_congruences(const Grid& y,
                                 Congruence_System& selected_cgs) const;
 
-  //! Copies widened generators from \p y to \p widened_ggs.
+  /*! \brief
+    Appends the supporting point, lines and widened parameter directions.
+
+    Requires same-dimensional nonempty minimized generator descriptions and
+    inclusion of \p y in the receiver. Copies current lines and pivot-stable
+    parameters; replaces a changing parameter by a real line in its
+    direction. The zero-dimensional pivot supplies the supporting point.
+    Appends to \p widened_ggs in generator order.
+  */
   void select_wider_generators(const Grid& y,
                                Grid_Generator_System& widened_ggs) const;
 
@@ -2642,7 +2679,15 @@ private:
                              const Dimension_Kinds& sys_dim_kinds,
                              bool generators = true);
 
-  //! Multiply the elements of \p dest by \p multiplier.
+  /*! \brief
+    Rescales the congruence rows needed by an elimination step.
+
+    For an equality, scales only \p cg. For a proper congruence, scales all
+    proper congruences in the first \p num_rows entries of \p dest,
+    including their moduli. The caller supplies a nonzero admissible factor
+    and valid row bounds; this is representation scaling, not a new
+    geometric restriction.
+  */
   // A member of Grid for access to Matrix<Dense_Row>::rows and cgs::operator[].
   // The type of `dest' is Swapping_Vector<Congruence> instead of
   // Congruence_System to simplify the implementation of conversion().
@@ -2651,7 +2696,15 @@ private:
                             Swapping_Vector<Congruence>& dest,
                             dimension_type num_rows);
 
-  //! Multiply the elements of \p dest by \p multiplier.
+  /*! \brief
+    Rescales the generator rows needed by an elimination step.
+
+    For a line, scales only \p gen. For a point or parameter, scales every
+    point and parameter in the first \p num_rows entries of \p dest,
+    including divisor fields. The caller supplies a nonzero admissible
+    factor and valid row bounds and restores any temporary row invariants
+    before exposing the result.
+  */
   // A member of Grid for access to Grid_Generator::operator[].
   // The type of `dest' is Swapping_Vector<Grid_Generator> instead of
   // Grid_Generator_System to simplify the implementation of conversion().
@@ -2670,8 +2723,12 @@ private:
                                const Dimension_Kinds& dimension_kinds);
 
   /*! \brief
-    If \p sys is upper triangular return <CODE>true</CODE>, else
-    return <CODE>false</CODE>.
+    Checks the generator pivot pattern described by the dimension kinds.
+
+    The caller supplies dimension kinds consistent with the number of stored
+    rows. Nonvirtual columns must have positive pivots, with zero entries
+    before each pivot. This checks the triangular storage pattern, not the
+    full validity or mathematical minimality of \p sys.
   */
   static bool upper_triangular(const Grid_Generator_System& sys,
                                const Dimension_Kinds& dimension_kinds);

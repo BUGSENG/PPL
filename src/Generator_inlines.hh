@@ -579,10 +579,16 @@ Generator::m_swap(Generator& y) noexcept {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Generator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! Evaluates admitted equal-dimensional points with the original arithmetic
-    order. Standard norms may collapse common-zero runs to one zero step,
-    preserving signed zero, workspaces and floating-point exception flags.
-    @satisfies PPL-SPEC-001653
+/*! \brief Evaluates a prevalidated positive-dimensional generator distance.
+
+  Public admission, output/scratch separation and numerical prerequisites must
+  already hold. Traverse coordinates in descending order using each divisor.
+  Only standard norms on sparse rows may collapse common-zero runs to one
+  ordinary zero step, preserving arithmetic order elsewhere, signed zero,
+  final workspaces and floating-point exception flags. Other specializations
+  receive every coordinate callback.
+
+  @satisfies PPL-SPEC-001653
 */
 template <bool Skip_Common_Zero_Runs, typename Specialization,
           typename Temp, typename To>
@@ -650,7 +656,12 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Generator */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! Computes a generator distance with admission and workspace validation.
+/*! \brief Dispatches an admitted point distance to its numerical kernel.
+
+    Reject lines, rays and differing dimensions without output/scratch writes.
+    Workspaces follow the public separation prerequisites; this dispatcher
+    does not dynamically validate their aliases. A zero-dimensional pair
+    assigns zero; standard sparse norms may use the zero-run kernel.
     @satisfies PPL-SPEC-001582
 */
 template <typename Specialization, typename Temp, typename To>

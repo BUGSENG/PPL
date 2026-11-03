@@ -437,14 +437,26 @@ PPL::Grid_Generator::fancy_print(std::ostream& s) const {
   s << ")";
 }
 
-/*! \relates Parma_Polyhedra_Library::Grid_Generator */
+/*! \brief Writes the named generator kind token: LINE, PARAMETER or POINT.
+
+  Require an admitted enumeration value. Return the supplied stream; state
+  and exception masks govern output failure.
+
+  \relates Parma_Polyhedra_Library::Grid_Generator
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Grid_Generator& g) {
   g.fancy_print(s);
   return s;
 }
 
-/*! \relates Parma_Polyhedra_Library::Grid_Generator */
+/*! \brief Writes the named generator kind token: LINE, PARAMETER or POINT.
+
+  Require an admitted enumeration value. Return the supplied stream; state
+  and exception masks govern output failure.
+
+  \relates Parma_Polyhedra_Library::Grid_Generator
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s,
                               const Grid_Generator::Type& t) {

@@ -30,7 +30,8 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
-/*! @satisfies PPL-SPEC-001243 */
+/*!
+  @satisfies PPL-SPEC-001243 */
 PPL::Grid::Grid(const Grid& y, Complexity_Class)
   : con_sys(),
     gen_sys(),
@@ -57,7 +58,8 @@ PPL::Grid::Grid(const Grid& y, Complexity_Class)
   }
 }
 
-/*! @satisfies PPL-SPEC-001247 */
+/*!
+  @satisfies PPL-SPEC-001247 */
 PPL::Grid::Grid(const Constraint_System& cs)
   : con_sys(check_space_dimension_overflow(cs.space_dimension(),
                                            max_space_dimension(),
@@ -99,7 +101,8 @@ PPL::Grid::Grid(const Constraint_System& cs)
   construct(cgs);
 }
 
-/*! @satisfies PPL-SPEC-001247 */
+/*!
+  @satisfies PPL-SPEC-001247 */
 PPL::Grid::Grid(Constraint_System& cs, Recycle_Input)
   : con_sys(check_space_dimension_overflow(cs.space_dimension(),
                                            max_space_dimension(),
@@ -243,7 +246,8 @@ PPL::Grid::Grid(const Polyhedron& ph,
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001243 */
+/*!
+  @satisfies PPL-SPEC-001243 */
 PPL::Grid&
 PPL::Grid::operator=(const Grid& y) & {
   space_dim = y.space_dim;
@@ -266,7 +270,8 @@ PPL::Grid::operator=(const Grid& y) & {
   return *this;
 }
 
-/*! @satisfies PPL-SPEC-001248 */
+/*!
+  @satisfies PPL-SPEC-001248 */
 PPL::dimension_type
 PPL::Grid::affine_dimension() const {
   if ((space_dim == 0) || is_empty()) {
@@ -294,7 +299,8 @@ PPL::Grid::affine_dimension() const {
   return d;
 }
 
-/*! @satisfies PPL-SPEC-001250 */
+/*!
+  @satisfies PPL-SPEC-001250 */
 const PPL::Congruence_System&
 PPL::Grid::congruences() const & {
   if (marked_empty()) {
@@ -314,7 +320,8 @@ PPL::Grid::congruences() const & {
   return con_sys;
 }
 
-/*! @satisfies PPL-SPEC-001250 */
+/*!
+  @satisfies PPL-SPEC-001250 */
 const PPL::Congruence_System&
 PPL::Grid::minimized_congruences() const {
   if (congruences_are_up_to_date() && !congruences_are_minimized()) {
@@ -329,7 +336,8 @@ PPL::Grid::minimized_congruences() const {
   return congruences();
 }
 
-/*! @satisfies PPL-SPEC-001250 */
+/*!
+  @satisfies PPL-SPEC-001250 */
 const PPL::Grid_Generator_System&
 PPL::Grid::grid_generators() const & {
   if (space_dim == 0) {
@@ -352,7 +360,8 @@ PPL::Grid::grid_generators() const & {
   return gen_sys;
 }
 
-/*! @satisfies PPL-SPEC-001250 */
+/*!
+  @satisfies PPL-SPEC-001250 */
 const PPL::Grid_Generator_System&
 PPL::Grid::minimized_grid_generators() const & {
   if (space_dim == 0) {
@@ -385,7 +394,8 @@ PPL::Grid::minimized_grid_generators() const & {
   return gen_sys;
 }
 
-/*! @satisfies PPL-SPEC-001256 */
+/*!
+  @satisfies PPL-SPEC-001256 */
 PPL::Poly_Con_Relation
 PPL::Grid::relation_with(const Congruence& cg) const {
   // Dimension-compatibility check.
@@ -572,7 +582,8 @@ PPL::Grid::relation_with(const Congruence& cg) const {
   return Poly_Con_Relation::is_disjoint();
 }
 
-/*! @satisfies PPL-SPEC-001258 */
+/*!
+  @satisfies PPL-SPEC-001258 */
 PPL::Poly_Gen_Relation
 PPL::Grid::relation_with(const Grid_Generator& g) const {
   // Dimension-compatibility check.
@@ -603,7 +614,8 @@ PPL::Grid::relation_with(const Grid_Generator& g) const {
     : Poly_Gen_Relation::nothing();
 }
 
-/*! @satisfies PPL-SPEC-001259 */
+/*!
+  @satisfies PPL-SPEC-001259 */
 PPL::Poly_Gen_Relation
 PPL::Grid::relation_with(const Generator& g) const {
   const dimension_type g_space_dim = g.space_dimension();
@@ -648,7 +660,8 @@ PPL::Grid::relation_with(const Generator& g) const {
     : Poly_Gen_Relation::nothing();
 }
 
-/*! @satisfies PPL-SPEC-001257 */
+/*!
+  @satisfies PPL-SPEC-001257 */
 PPL::Poly_Con_Relation
 PPL::Grid::relation_with(const Constraint& c) const {
   // Dimension-compatibility check.
@@ -773,7 +786,8 @@ PPL::Grid::relation_with(const Constraint& c) const {
   return Poly_Con_Relation::is_disjoint();
 }
 
-/*! @satisfies PPL-SPEC-001249 */
+/*!
+  @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_empty() const {
   if (marked_empty()) {
@@ -800,7 +814,8 @@ PPL::Grid::is_empty() const {
   return false;
 }
 
-/*! @satisfies PPL-SPEC-001249 */
+/*!
+  @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_universe() const {
   if (marked_empty()) {
@@ -835,7 +850,8 @@ PPL::Grid::is_universe() const {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001249 */
+/*!
+  @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_bounded() const {
   // A zero-dimensional or empty grid is bounded.
@@ -873,7 +889,8 @@ PPL::Grid::is_bounded() const {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001249 */
+/*!
+  @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_discrete() const {
   // A zero-dimensional or empty grid is discrete.
@@ -902,13 +919,15 @@ PPL::Grid::is_discrete() const {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001249 */
+/*!
+  @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::is_topologically_closed() const {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001249 */
+/*!
+  @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::contains_integer_point() const {
   // Empty grids have no points.
@@ -934,7 +953,8 @@ PPL::Grid::contains_integer_point() const {
   return !gr.is_empty();
 }
 
-/*! @satisfies PPL-SPEC-001249 */
+/*!
+  @satisfies PPL-SPEC-001249 */
 bool
 PPL::Grid::constrains(const Variable var) const {
   // `var' should be one of the dimensions of the grid.
@@ -1008,7 +1028,8 @@ PPL::Grid::constrains(const Variable var) const {
   return false;
 }
 
-/*! @satisfies PPL-SPEC-001264 */
+/*!
+  @satisfies PPL-SPEC-001264 */
 bool
 PPL::Grid::OK(bool check_not_empty) const {
 #ifndef NDEBUG
@@ -1314,7 +1335,8 @@ PPL::Grid::add_constraints(const Constraint_System& cs) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001273 */
+/*!
+  @satisfies PPL-SPEC-001273 */
 void
 PPL::Grid::add_grid_generator(const Grid_Generator& g) {
   // The dimension of `g' must be at most space_dim.
@@ -1409,7 +1431,8 @@ PPL::Grid::add_recycled_congruences(Congruence_System& cgs) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001272 */
+/*!
+  @satisfies PPL-SPEC-001272 */
 void
 PPL::Grid::add_recycled_grid_generators(Grid_Generator_System& gs) {
   // Dimension-compatibility check.
@@ -1471,7 +1494,8 @@ PPL::Grid::add_recycled_grid_generators(Grid_Generator_System& gs) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001271 */
+/*!
+  @satisfies PPL-SPEC-001271 */
 void
 PPL::Grid::add_grid_generators(const Grid_Generator_System& gs) {
   if (space_dim < gs.space_dimension()) {
@@ -1803,7 +1827,11 @@ struct Ruled_Out_Pair {
 };
 
 struct Ruled_Out_Less_Than {
-  /*! @satisfies PPL-SPEC-001285 */
+  /*! \brief
+    Orders candidates by decreasing number of excluded congruences.
+
+    @satisfies PPL-SPEC-001285
+  */
   bool operator()(const Ruled_Out_Pair& x,
                   const Ruled_Out_Pair& y) const {
     return x.num_ruled_out > y.num_ruled_out;
@@ -2854,7 +2882,8 @@ PPL::Grid::time_elapse_assign(const Grid& y) {
   PPL_ASSERT(x.OK(true) && y.OK(true));
 }
 
-/*! @satisfies PPL-SPEC-001270 */
+/*!
+  @satisfies PPL-SPEC-001270 */
 bool
 PPL::Grid::frequency(const Linear_Expression& expr,
                      Coefficient& freq_n, Coefficient& freq_d,
@@ -2885,7 +2914,8 @@ PPL::Grid::frequency(const Linear_Expression& expr,
 }
 
 /*! \relates Parma_Polyhedra_Library::Grid */
-/*! @satisfies PPL-SPEC-001251 */
+/*!
+  @satisfies PPL-SPEC-001251 */
 bool
 PPL::operator==(const Grid& x, const Grid& y) {
   if (x.space_dim != y.space_dim) {
@@ -2919,7 +2949,8 @@ PPL::operator==(const Grid& x, const Grid& y) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001253 */
+/*!
+  @satisfies PPL-SPEC-001253 */
 bool
 PPL::Grid::contains(const Grid& y) const {
   const Grid& x = *this;
@@ -2944,7 +2975,8 @@ PPL::Grid::contains(const Grid& y) const {
   return y.is_included_in(x);
 }
 
-/*! @satisfies PPL-SPEC-001255 */
+/*!
+  @satisfies PPL-SPEC-001255 */
 bool
 PPL::Grid::is_disjoint_from(const Grid& y) const {
   // Dimension-compatibility check.
@@ -2956,7 +2988,15 @@ PPL::Grid::is_disjoint_from(const Grid& y) const {
   return z.is_empty();
 }
 
-/*! @satisfies PPL-SPEC-001261 */
+/*! \brief
+  Writes the complete stored grid state in its reloadable format.
+
+  Includes the ambient dimension, status, both dual descriptions and their
+  currency markers, and any dimension kinds required by a minimized
+  description. Does not normalize either cache or change the represented
+  grid.
+  @satisfies PPL-SPEC-001261
+*/
 void
 PPL::Grid::ascii_dump(std::ostream& s) const {
   using std::endl;
@@ -2989,7 +3029,8 @@ PPL::Grid::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS(Grid)
 
-/*! @satisfies PPL-SPEC-001262 */
+/*!
+  @satisfies PPL-SPEC-001262 */
 bool
 PPL::Grid::ascii_load(std::istream& s) {
   std::string str;
@@ -3087,7 +3128,8 @@ PPL::Grid::ascii_load(std::istream& s) {
   return OK();
 }
 
-/*! @satisfies PPL-SPEC-001263 */
+/*!
+  @satisfies PPL-SPEC-001263 */
 PPL::memory_size_type
 PPL::Grid::external_memory_in_bytes() const {
   return
@@ -3390,7 +3432,8 @@ PPL::Grid::drop_some_non_integer_points(const Variables_Set& vars,
 }
 
 /*! \relates Parma_Polyhedra_Library::Grid */
-/*! @satisfies PPL-SPEC-001260 */
+/*!
+  @satisfies PPL-SPEC-001260 */
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Grid& gr) {
   if (gr.is_empty()) {

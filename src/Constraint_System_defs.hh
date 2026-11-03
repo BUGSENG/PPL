@@ -41,8 +41,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*!
+/*! \brief
+  Output operator.
+
   \relates Parma_Polyhedra_Library::Constraint_System
   Writes <CODE>true</CODE> if \p cs is empty.  Otherwise, writes on
   \p s the constraints of \p cs, all in one row and separated by ", ".
@@ -54,14 +55,20 @@ std::ostream& operator<<(std::ostream& s, const Constraint_System& cs);
 } // namespace IO_Operators
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
-/*! \relates Constraint_System */
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
+
+  \relates Constraint_System
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Constraint_System& x, const Constraint_System& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-/*! \relates Constraint_System */
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
+
+  \relates Constraint_System
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Constraint_System& x, const Constraint_System& y);
 
@@ -73,8 +80,10 @@ swap(Constraint_System& x, Constraint_System& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
-//! A system of constraints.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A system of constraints.
+
+  \ingroup PPL_CXX_interface
     An object of the class Constraint_System is a system of constraints,
     i.e., a multiset of objects of the class Constraint.
     When inserting constraints in a system, space dimensions are
@@ -142,22 +151,32 @@ public:
 
   static const Representation default_representation = SPARSE;
 
-  //! Default constructor: builds an empty system of constraints.
-  /*! @satisfies PPL-SPEC-000114 */
+  /*! \brief
+    Default constructor: builds an empty system of constraints.
+
+    @satisfies PPL-SPEC-000114
+  */
   explicit Constraint_System(Representation r = default_representation);
 
-  //! Builds the singleton system containing only constraint \p c.
-  /*! @satisfies PPL-SPEC-000114 */
+  /*! \brief
+    Builds the singleton system containing only constraint \p c.
+
+    @satisfies PPL-SPEC-000114
+  */
   explicit Constraint_System(const Constraint& c,
                              Representation r = default_representation);
 
-  //! Builds a system containing copies of any equalities in \p cgs.
-  /*! @satisfies PPL-SPEC-000120 */
+  /*! \brief
+    Builds a system containing copies of any equalities in \p cgs.
+
+    @satisfies PPL-SPEC-000120
+  */
   explicit Constraint_System(const Congruence_System& cgs,
                              Representation r = default_representation);
 
-  //! Ordinary copy constructor.
-  /*!
+  /*! \brief
+    Ordinary copy constructor.
+
     \note The copy will have the same representation as \c cs, to make it
           indistinguishable from \c cs.
 
@@ -165,20 +184,36 @@ public:
   */
   Constraint_System(const Constraint_System& cs);
 
-  //! Copy constructor with specified representation.
-  /*! @satisfies PPL-SPEC-000115 */
+  /*! \brief
+    Copy constructor with specified representation.
+
+    @satisfies PPL-SPEC-000115
+  */
   Constraint_System(const Constraint_System& cs, Representation r);
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000115 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000115
+  */
   ~Constraint_System();
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000115 */
+  /*! \brief
+    Replaces this system with an independently owned copy of y.
+
+    Preserve the source value and representation, return *this and admit
+    self-assignment. Construct the replacement before exchanging ownership,
+    so failed copying preserves the target.
+
+    @satisfies PPL-SPEC-000115
+  */
   Constraint_System& operator=(const Constraint_System& y) &;
 
-  //! Returns the current representation of *this.
-  /*! @satisfies PPL-SPEC-000115 */
+  /*! \brief
+    Returns the current representation of *this.
+
+    @satisfies PPL-SPEC-000115
+  */
   Representation representation() const;
 
   /*! \brief
@@ -189,16 +224,25 @@ public:
   */
   void set_representation(Representation r);
 
-  //! Returns the maximum space dimension a Constraint_System can handle.
-  /*! @satisfies PPL-SPEC-000116 */
+  /*! \brief
+    Returns the maximum space dimension a Constraint_System can handle.
+
+    @satisfies PPL-SPEC-000116
+  */
   static dimension_type max_space_dimension();
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*! @satisfies PPL-SPEC-000116 */
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
+    @satisfies PPL-SPEC-000116
+  */
   dimension_type space_dimension() const;
 
-  //! Sets the space dimension of the rows in the system to \p space_dim .
-  /*! @satisfies PPL-SPEC-000116 */
+  /*! \brief
+    Sets the space dimension of the rows in the system to \p space_dim .
+
+    @satisfies PPL-SPEC-000116
+  */
   void set_space_dimension(dimension_type space_dim);
 
   /*! \brief
@@ -228,7 +272,12 @@ public:
   //! Initializes the class.
   static void initialize();
 
-  //! Finalizes the class.
+  /*! \brief
+    Releases the shared dimension-zero system and clears its pointer.
+
+    Require balanced successful initialization and no remaining borrowed
+    uses in the owning thread.
+  */
   static void finalize();
 
   /*! \brief
@@ -240,8 +289,11 @@ public:
 
   typedef Constraint_System_const_iterator const_iterator;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this has no constraints.
-  /*! @satisfies PPL-SPEC-000117 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this has no constraints.
+
+    @satisfies PPL-SPEC-000117
+  */
   bool empty() const;
 
   /*! \brief
@@ -261,45 +313,60 @@ public:
   */
   const_iterator begin() const;
 
-  //! Returns the past-the-end const_iterator.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Returns the past-the-end const_iterator.
+
+    @satisfies PPL-SPEC-000118
+  */
   const_iterator end() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000113 */
+  /*! \brief
+    Checks common stored-row metadata through Linear_System.
+
+    Check row dimensions, topology, representation, pending boundary and any
+    sorted-prefix claim. This does not invoke every row's numerical
+    invariant checker, minimize the system or decide its geometric
+    nonemptiness.
+
+    @satisfies PPL-SPEC-000113
+  */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
 
-  /*! @fn void Constraint_System::ascii_dump(std::ostream& s) const
-      @satisfies PPL-SPEC-000119 Writes the reloadable representation.
-  */
-  /*! @fn void Constraint_System::ascii_dump() const
-      @satisfies PPL-SPEC-000119 Writes the reloadable form to standard error.
-  */
-  /*! @fn void Constraint_System::print() const
-      @satisfies PPL-SPEC-000112 Displays the public constraint relation.
-  */
-
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads a complete compatible stored-system record.
+
+    Replace encoded dimension, row sequence and storage/state metadata. A
+    false result can leave partial replacement and consumed input; establish
+    a valid complete value before geometric use. Compatible numeric formats
+    and representable coefficients are required. This interface does not
+    promise rollback or cross-version wire-format stability.
 
     @satisfies PPL-SPEC-000119
+    @satisfies PPL-SPEC-000112
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*! @satisfies PPL-SPEC-000113 */
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
+    @satisfies PPL-SPEC-000113
+  */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000113 */
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000113
+  */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Swaps \p *this with \p y.
-  /*! @satisfies PPL-SPEC-000115 */
+  /*! \brief
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-000115
+  */
   void m_swap(Constraint_System& y) noexcept;
 
 private:
@@ -358,8 +425,9 @@ private:
   //! Returns <CODE>true</CODE> if \p g satisfies all the constraints.
   bool satisfies_all_constraints(const Generator& g) const;
 
-  //! Substitutes a given column of coefficients by a given affine expression.
-  /*!
+  /*! \brief
+    Substitutes a given column of coefficients by a given affine expression.
+
     \param v
     The variable to which the affine transformation is substituted.
 
@@ -404,7 +472,14 @@ private:
   */
   void insert_pending(const Constraint& c);
 
-  //! Adds low-level constraints to the constraint system.
+  /*! \brief
+    Adds the internal positivity or epsilon bounds required by row
+    conversion.
+
+    For closed topology insert positivity; for NNC topology insert epsilon
+    <= 1 and epsilon >= 0. These implementation rows do not assert an
+    additional public coordinate relation.
+  */
   void add_low_level_constraints();
 
   //! Returns the system topology.
@@ -433,29 +508,37 @@ private:
   //! Sets the sortedness flag of the system to \p b.
   void set_sorted(bool b);
 
-  //! Makes the system shrink by removing its i-th row.
-  /*!
-    When \p keep_sorted is \p true and the system is sorted, sortedness will
-    be preserved, but this method costs O(n).
+  /*! \brief
+    Removes a stored row while retaining survivors' processed/pending
+    status.
 
-    Otherwise, this method just swaps the i-th row with the last and then
-    removes it, so it costs O(1).
+    Require an in-range index. Preserve a certified processed order when
+    keep_sorted requests it, in linear time; otherwise use constant-time
+    status-aware swaps and clear the certificate when needed. See
+    Linear_System::remove_row().
   */
   void remove_row(dimension_type i, bool keep_sorted = false);
 
-  //! Removes the specified rows. The row ordering of remaining rows is
-  //! preserved.
-  /*!
-    \param indexes specifies a list of row indexes.
-                   It must be sorted.
+  /*! \brief
+    Removes the specified rows.
+
+    The row ordering of remaining rows is preserved.
+
+    \param indexes
+    specifies a list of row indexes.
+    It must be sorted.
   */
   void remove_rows(const std::vector<dimension_type>& indexes);
 
   //! Makes the system shrink by removing its \p n trailing rows.
   void remove_trailing_rows(dimension_type n);
 
-  //! Shift by \p n positions the coefficients of variables, starting from
-  //! the coefficient of \p v. This increases the space dimension by \p n.
+  /*! \brief
+    Shift by \p n positions the coefficients of variables, starting from the
+    coefficient of \p v.
+
+    This increases the space dimension by \p n.
+  */
   void shift_space_dimensions(Variable v, dimension_type n);
 
   //! Permutes the space dimensions of the matrix.
@@ -492,8 +575,10 @@ private:
   */
   void insert_pending(Constraint& c, Recycle_Input);
 
-  //! Adds the rows of \c y to the pending part of \c *this, stealing them from
-  //! \c y.
+  /*! \brief
+    Adds the rows of \c y to the pending part of \c *this, stealing them
+    from \c y.
+  */
   void insert_pending(Constraint_System& r, Recycle_Input);
 
   /*! \brief
@@ -502,8 +587,9 @@ private:
   */
   void insert(Constraint& c, Recycle_Input);
 
-  //! Adds to \p *this a the rows of \c y, stealing them from \c y.
-  /*!
+  /*! \brief
+    Adds to \p *this a the rows of \c y, stealing them from \c y.
+
     It is assumed that \p *this has no pending rows.
   */
   void insert(Constraint_System& r, Recycle_Input);
@@ -521,28 +607,32 @@ private:
   */
   void merge_rows_assign(const Constraint_System& y);
 
-  //! Adds to \p *this a copy of  the rows of \p y.
-  /*!
+  /*! \brief
+    Adds to \p *this a copy of  the rows of \p y.
+
     It is assumed that \p *this has no pending rows.
   */
   void insert(const Constraint_System& y);
 
-  //! Marks the epsilon dimension as a standard dimension.
-  /*!
+  /*! \brief
+    Marks the epsilon dimension as a standard dimension.
+
     The system topology is changed to <CODE>NOT_NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is increased by 1.
   */
   void mark_as_necessarily_closed();
 
-  //! Marks the last dimension as the epsilon dimension.
-  /*!
+  /*! \brief
+    Marks the last dimension as the epsilon dimension.
+
     The system topology is changed to <CODE>NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is decreased by 1.
   */
   void mark_as_not_necessarily_closed();
 
-  //! Minimizes the subsystem of equations contained in \p *this.
-  /*!
+  /*! \brief
+    Minimizes the subsystem of equations contained in \p *this.
+
     This method works only on the equalities of the system:
     the system is required to be partially sorted, so that
     all the equalities are grouped at its top; it is assumed that
@@ -597,8 +687,9 @@ private:
   */
   dimension_type num_lines_or_equalities() const;
 
-  //! Adds \p n rows and space dimensions to the system.
-  /*!
+  /*! \brief
+    Adds \p n rows and space dimensions to the system.
+
     \param n
     The number of rows and space dimensions to be added: must be strictly
     positive.
@@ -616,25 +707,28 @@ private:
   friend class Termination_Helpers;
 };
 
-//! An iterator over a system of constraints.
-/*! \ingroup PPL_CXX_interface
-  A const_iterator is used to provide read-only access
-  to each constraint contained in a Constraint_System object.
+/*! \brief
+  An iterator over a system of constraints.
 
-  \par Example
-  The following code prints the system of constraints
-  defining the polyhedron <CODE>ph</CODE>:
-  \code
-const Constraint_System& cs = ph.constraints();
-for (Constraint_System::const_iterator i = cs.begin(),
-        cs_end = cs.end(); i != cs_end; ++i)
-  cout << *i << endl;
-  \endcode
+  \ingroup PPL_CXX_interface
+    A const_iterator is used to provide read-only access
+    to each constraint contained in a Constraint_System object.
+
+    \par Example
+    The following code prints the system of constraints
+    defining the polyhedron <CODE>ph</CODE>:
+    \code
+  const Constraint_System& cs = ph.constraints();
+  for (Constraint_System::const_iterator i = cs.begin(),
+          cs_end = cs.end(); i != cs_end; ++i)
+    cout << *i << endl;
+    \endcode
 */
 // NOTE: This is not an inner class of Constraint_System, so Constraint can
 // declare that this class is his friend without including this file
 // (the .types.hh file suffices).
-/*! @satisfies PPL-SPEC-000118 */
+/*!
+  @satisfies PPL-SPEC-000118 */
 class Parma_Polyhedra_Library::Constraint_System_const_iterator {
 public:
   typedef std::forward_iterator_tag iterator_category;
@@ -642,37 +736,61 @@ public:
   typedef std::ptrdiff_t difference_type;
   typedef const Constraint* pointer;
   typedef const Constraint& reference;
-  //! Default constructor.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Default constructor.
+
+    @satisfies PPL-SPEC-000118
+  */
   Constraint_System_const_iterator();
 
-  //! Ordinary copy constructor.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Ordinary copy constructor.
+
+    @satisfies PPL-SPEC-000118
+  */
   Constraint_System_const_iterator(const Constraint_System_const_iterator& y);
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000118
+  */
   ~Constraint_System_const_iterator();
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Assignment operator.
+
+    @satisfies PPL-SPEC-000118
+  */
   Constraint_System_const_iterator&
   operator=(const Constraint_System_const_iterator& y) &;
 
-  //! Dereference operator.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Dereference operator.
+
+    @satisfies PPL-SPEC-000118
+  */
   const Constraint& operator*() const;
 
-  //! Indirect member selector.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Indirect member selector.
+
+    @satisfies PPL-SPEC-000118
+  */
   const Constraint* operator->() const;
 
-  //! Prefix increment operator.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Prefix increment operator.
+
+    @satisfies PPL-SPEC-000118
+  */
   Constraint_System_const_iterator& operator++() &;
 
-  //! Postfix increment operator.
-  /*! @satisfies PPL-SPEC-000118 */
+  /*! \brief
+    Postfix increment operator.
+
+    @satisfies PPL-SPEC-000118
+  */
   Constraint_System_const_iterator operator++(int);
 
   /*! \brief
@@ -704,7 +822,13 @@ private:
   Constraint_System_const_iterator(const Linear_System<Constraint>::const_iterator& iter,
                                    const Constraint_System& cs);
 
-  //! \p *this skips to the next non-trivial constraint.
+  /*! \brief
+    Advances past stored tautologies to the next exposed row or end.
+
+    Require a valid borrowed position in an unchanged owner. This only
+    filters individual tautologies; it does not remove redundant rows or
+    prove consistency of their conjunction.
+  */
   void skip_forward();
 };
 

@@ -37,8 +37,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*!
+/*! \brief
+  Output operator.
+
   \relates Parma_Polyhedra_Library::Generator_System
   Writes <CODE>false</CODE> if \p gs is empty.  Otherwise, writes on
   \p s the generators of \p gs, all in one row and separated by ", ".
@@ -50,14 +51,20 @@ std::ostream& operator<<(std::ostream& s, const Generator_System& gs);
 } // namespace IO_Operators
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
-/*! \relates Generator_System */
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
+
+  \relates Generator_System
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Generator_System& x, const Generator_System& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-/*! \relates Generator_System */
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
+
+  \relates Generator_System
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Generator_System& x, const Generator_System& y);
 
@@ -69,8 +76,10 @@ swap(Generator_System& x, Generator_System& y);
 
 } // namespace Parma_Polyhedra_Library
 
-//! A system of generators.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A system of generators.
+
+  \ingroup PPL_CXX_interface
     An object of the class Generator_System is a system of generators,
     i.e., a multiset of objects of the class Generator
     (lines, rays, points and closure points).
@@ -193,34 +202,60 @@ public:
 
   static const Representation default_representation = SPARSE;
 
-  //! Default constructor: builds an empty system of generators.
-  /*! @satisfies PPL-SPEC-000195 */
+  /*! \brief
+    Default constructor: builds an empty system of generators.
+
+    @satisfies PPL-SPEC-000195
+  */
   Generator_System(Representation r = default_representation);
 
-  //! Builds the singleton system containing only generator \p g.
-  /*! @satisfies PPL-SPEC-000195 */
+  /*! \brief
+    Builds the singleton system containing only generator \p g.
+
+    @satisfies PPL-SPEC-000195
+  */
   explicit Generator_System(const Generator& g,
                             Representation r = default_representation);
 
-  //! Ordinary copy constructor.
-  //! The new Generator_System will have the same representation as \c gs.
-  /*! @satisfies PPL-SPEC-000196 */
+  /*! \brief
+    Ordinary copy constructor.
+
+    The new Generator_System will have the same representation as \c gs.
+
+    @satisfies PPL-SPEC-000196
+  */
   Generator_System(const Generator_System& gs);
 
-  //! Copy constructor with specified representation.
-  /*! @satisfies PPL-SPEC-000196 */
+  /*! \brief
+    Copy constructor with specified representation.
+
+    @satisfies PPL-SPEC-000196
+  */
   Generator_System(const Generator_System& gs, Representation r);
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000196 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000196
+  */
   ~Generator_System();
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000196 */
+  /*! \brief
+    Replaces this system with an independently owned copy of y.
+
+    Preserve the source value and representation, return *this and admit
+    self-assignment. Construct the replacement before exchanging ownership,
+    so failed copying preserves the target.
+
+    @satisfies PPL-SPEC-000196
+  */
   Generator_System& operator=(const Generator_System& y) &;
 
-  //! Returns the current representation of *this.
-  /*! @satisfies PPL-SPEC-000196 */
+  /*! \brief
+    Returns the current representation of *this.
+
+    @satisfies PPL-SPEC-000196
+  */
   Representation representation() const;
 
   /*! \brief
@@ -231,16 +266,25 @@ public:
   */
   void set_representation(Representation r);
 
-  //! Returns the maximum space dimension a Generator_System can handle.
-  /*! @satisfies PPL-SPEC-000198 */
+  /*! \brief
+    Returns the maximum space dimension a Generator_System can handle.
+
+    @satisfies PPL-SPEC-000198
+  */
   static dimension_type max_space_dimension();
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*! @satisfies PPL-SPEC-000198 */
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
+    @satisfies PPL-SPEC-000198
+  */
   dimension_type space_dimension() const;
 
-  //! Sets the space dimension of the rows in the system to \p space_dim .
-  /*! @satisfies PPL-SPEC-000198 */
+  /*! \brief
+    Sets the space dimension of the rows in the system to \p space_dim .
+
+    @satisfies PPL-SPEC-000198
+  */
   void set_space_dimension(dimension_type space_dim);
 
   /*! \brief
@@ -270,7 +314,12 @@ public:
   //! Initializes the class.
   static void initialize();
 
-  //! Finalizes the class.
+  /*! \brief
+    Releases the shared dimension-zero system and clears its pointer.
+
+    Require balanced successful initialization and no remaining borrowed
+    uses in the owning thread.
+  */
   static void finalize();
 
   /*! \brief
@@ -282,8 +331,11 @@ public:
 
   typedef Generator_System_const_iterator const_iterator;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this has no generators.
-  /*! @satisfies PPL-SPEC-000198 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this has no generators.
+
+    @satisfies PPL-SPEC-000198
+  */
   bool empty() const;
 
   /*! \brief
@@ -295,49 +347,60 @@ public:
   */
   const_iterator begin() const;
 
-  //! Returns the past-the-end const_iterator.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Returns the past-the-end const_iterator.
+
+    @satisfies PPL-SPEC-000199
+  */
   const_iterator end() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000194 */
+  /*! \brief
+    Checks common stored-row metadata through Linear_System.
+
+    Check row dimensions, topology, representation, pending boundary and any
+    sorted-prefix claim. This does not invoke every row's numerical
+    invariant checker, minimize the system or decide its geometric
+    nonemptiness.
+
+    @satisfies PPL-SPEC-000194
+  */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
 
-  /*! @fn void Generator_System::ascii_dump(std::ostream& s) const
-      @satisfies PPL-SPEC-000200 Writes the reloadable representation.
-  */
-  /*! @fn void Generator_System::ascii_dump() const
-      @satisfies PPL-SPEC-000200 Writes the reloadable form to standard error.
-  */
-  /*! @fn void Generator_System::print() const
-      @satisfies PPL-SPEC-000193 Displays the generator system.
-  */
-
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads a complete compatible stored-system record.
 
-    Resizes the matrix of generators using the numbers of rows and columns
-    read from \p s, then initializes the coordinates of each generator
-    and its type reading the contents from \p s.
+    Replace encoded dimension, row sequence and storage/state metadata. A
+    false result can leave partial replacement and consumed input; establish
+    a valid complete value before geometric use. Compatible numeric formats
+    and representable coefficients are required. This interface does not
+    promise rollback or cross-version wire-format stability.
 
     @satisfies PPL-SPEC-000200
+    @satisfies PPL-SPEC-000193
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*! @satisfies PPL-SPEC-000194 */
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
+    @satisfies PPL-SPEC-000194
+  */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000194 */
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000194
+  */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Swaps \p *this with \p y.
-  /*! @satisfies PPL-SPEC-000196 */
+  /*! \brief
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-000196
+  */
   void m_swap(Generator_System& y);
 
 private:
@@ -346,8 +409,9 @@ private:
 
   bool has_no_rows() const;
 
-  //! Removes all the specified dimensions from the generator system.
-  /*!
+  /*! \brief
+    Removes all the specified dimensions from the generator system.
+
     The space dimension of the variable with the highest space
     dimension in \p vars must be at most the space dimension
     of \p this.
@@ -373,8 +437,9 @@ private:
 
   dimension_type num_rows() const;
 
-  //! Adds \p n rows and space dimensions to the system.
-  /*!
+  /*! \brief
+    Adds \p n rows and space dimensions to the system.
+
     \param n
     The number of rows and space dimensions to be added: must be strictly
     positive.
@@ -447,29 +512,34 @@ private:
   */
   dimension_type num_lines_or_equalities() const;
 
-  //! Makes the system shrink by removing its i-th row.
-  /*!
-    When \p keep_sorted is \p true and the system is sorted, sortedness will
-    be preserved, but this method costs O(n).
+  /*! \brief
+    Removes a stored row while retaining survivors' processed/pending
+    status.
 
-    Otherwise, this method just swaps the i-th row with the last and then
-    removes it, so it costs O(1).
+    Require an in-range index. Preserve a certified processed order when
+    keep_sorted requests it, in linear time; otherwise use constant-time
+    status-aware swaps and clear the certificate when needed. See
+    Linear_System::remove_row().
   */
   void remove_row(dimension_type i, bool keep_sorted = false);
 
-  //! Removes the specified rows. The row ordering of remaining rows is
-  //! preserved.
-  /*!
-    \param indexes specifies a list of row indexes.
-                   It must be sorted.
+  /*! \brief
+    Removes the specified rows.
+
+    The row ordering of remaining rows is preserved.
+
+    \param indexes
+    specifies a list of row indexes.
+    It must be sorted.
   */
   void remove_rows(const std::vector<dimension_type>& indexes);
 
   //! Makes the system shrink by removing its \p n trailing rows.
   void remove_trailing_rows(dimension_type n);
 
-  //! Minimizes the subsystem of equations contained in \p *this.
-  /*!
+  /*! \brief
+    Minimizes the subsystem of equations contained in \p *this.
+
     This method works only on the equalities of the system:
     the system is required to be partially sorted, so that
     all the equalities are grouped at its top; it is assumed that
@@ -507,8 +577,9 @@ private:
   */
   void merge_rows_assign(const Generator_System& y);
 
-  //! Adds to \p *this a copy of  the rows of \p y.
-  /*!
+  /*! \brief
+    Adds to \p *this a copy of  the rows of \p y.
+
     It is assumed that \p *this has no pending rows.
   */
   void insert(const Generator_System& y);
@@ -582,8 +653,10 @@ private:
   */
   bool has_closure_points() const;
 
-  //! Converts this generator system into a non-necessarily closed generator
-  //! system.
+  /*! \brief
+    Converts this generator system into a non-necessarily closed generator
+    system.
+  */
   void convert_into_non_necessarily_closed();
 
   //! Returns a constant reference to the \p k- th generator of the system.
@@ -599,20 +672,23 @@ private:
   //! Returns <CODE>true</CODE> if all the generators satisfy \p c.
   bool satisfied_by_all_generators(const Constraint& c) const;
 
-  //! Returns <CODE>true</CODE> if all the generators satisfy \p c.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if all the generators satisfy \p c.
+
     It is assumed that <CODE>c.is_necessarily_closed()</CODE> holds.
   */
   bool satisfied_by_all_generators_C(const Constraint& c) const;
 
-  //! Returns <CODE>true</CODE> if all the generators satisfy \p c.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if all the generators satisfy \p c.
+
     It is assumed that <CODE>c.is_necessarily_closed()</CODE> does not hold.
   */
   bool satisfied_by_all_generators_NNC(const Constraint& c) const;
 
-  //! Assigns to a given variable an affine expression.
-  /*!
+  /*! \brief
+    Assigns to a given variable an affine expression.
+
     \param v
     The variable to which the affine transformation is assigned;
 
@@ -648,8 +724,9 @@ private:
   //! Returns the number of rays of the system.
   dimension_type num_rays() const;
 
-  //! Removes all the invalid lines and rays.
-  /*!
+  /*! \brief
+    Removes all the invalid lines and rays.
+
     The invalid lines and rays are those with all
     the homogeneous terms set to zero.
   */
@@ -685,28 +762,30 @@ private:
   friend class Polyhedron;
 };
 
-//! An iterator over a system of generators
-/*! \ingroup PPL_CXX_interface
-    A const_iterator is used to provide read-only access
-    to each generator contained in an object of Generator_System.
+/*! \brief
+  An iterator over a system of generators
 
-    \par Example
-    The following code prints the system of generators
-    of the polyhedron <CODE>ph</CODE>:
-    \code
-const Generator_System& gs = ph.generators();
-for (Generator_System::const_iterator i = gs.begin(),
-        gs_end = gs.end(); i != gs_end; ++i)
-  cout << *i << endl;
-    \endcode
-    The same effect can be obtained more concisely by using
-    more features of the STL:
-    \code
-const Generator_System& gs = ph.generators();
-copy(gs.begin(), gs.end(), ostream_iterator<Generator>(cout, "\n"));
-    \endcode
+  \ingroup PPL_CXX_interface
+      A const_iterator is used to provide read-only access
+      to each generator contained in an object of Generator_System.
 
-  @satisfies PPL-SPEC-000199
+      \par Example
+      The following code prints the system of generators
+      of the polyhedron <CODE>ph</CODE>:
+      \code
+  const Generator_System& gs = ph.generators();
+  for (Generator_System::const_iterator i = gs.begin(),
+          gs_end = gs.end(); i != gs_end; ++i)
+    cout << *i << endl;
+      \endcode
+      The same effect can be obtained more concisely by using
+      more features of the STL:
+      \code
+  const Generator_System& gs = ph.generators();
+  copy(gs.begin(), gs.end(), ostream_iterator<Generator>(cout, "\n"));
+      \endcode
+
+    @satisfies PPL-SPEC-000199
 */
 class Parma_Polyhedra_Library::Generator_System_const_iterator {
 public:
@@ -715,36 +794,60 @@ public:
   typedef std::ptrdiff_t difference_type;
   typedef const Generator* pointer;
   typedef const Generator& reference;
-  //! Default constructor.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Default constructor.
+
+    @satisfies PPL-SPEC-000199
+  */
   Generator_System_const_iterator();
 
-  //! Ordinary copy constructor.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Ordinary copy constructor.
+
+    @satisfies PPL-SPEC-000199
+  */
   Generator_System_const_iterator(const Generator_System_const_iterator& y);
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000199
+  */
   ~Generator_System_const_iterator();
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Assignment operator.
+
+    @satisfies PPL-SPEC-000199
+  */
   Generator_System_const_iterator& operator=(const Generator_System_const_iterator& y) &;
 
-  //! Dereference operator.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Dereference operator.
+
+    @satisfies PPL-SPEC-000199
+  */
   const Generator& operator*() const;
 
-  //! Indirect member selector.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Indirect member selector.
+
+    @satisfies PPL-SPEC-000199
+  */
   const Generator* operator->() const;
 
-  //! Prefix increment operator.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Prefix increment operator.
+
+    @satisfies PPL-SPEC-000199
+  */
   Generator_System_const_iterator& operator++() &;
 
-  //! Postfix increment operator.
-  /*! @satisfies PPL-SPEC-000199 */
+  /*! \brief
+    Postfix increment operator.
+
+    @satisfies PPL-SPEC-000199
+  */
   Generator_System_const_iterator operator++(int);
 
   /*! \brief
@@ -777,8 +880,13 @@ private:
       const Generator_System& gsys);
 
   /*! \brief
-    \p *this skips to the next generator, skipping those
-    closure points that are immediately followed by a matching point.
+    Skips a closure point immediately followed by its matching included
+    point.
+
+    Require a valid position in the borrowed unchanged NNC system, possibly
+    end. Matching compares rational coordinates rather than raw numerators.
+    Only the adjacent closure/point pair is suppressed; no global duplicate
+    search takes place.
   */
   void skip_forward();
 };
