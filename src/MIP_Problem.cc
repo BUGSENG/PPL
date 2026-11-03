@@ -1019,7 +1019,8 @@ namespace {
 // controlled floating point rounding is not available (even if the
 // rounding mode would be set to ROUND_IGNORE).
 
-/*! @satisfies PPL-SPEC-001480 */
+/*!
+  @satisfies PPL-SPEC-001480 */
 inline void
 assign(double& d, PPL::Coefficient_traits::const_reference c) {
 #ifdef PPL_GMP_INTEGERS
@@ -1401,7 +1402,7 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
   PPL_ASSERT(y_k != 0 && x_k != 0);
   // Let g be the GCD between `x[k]' and `y[k]'.
   // For each i the following computes
-  //   x[i] = x[i]*y[k]/g - y[i]*x[k]/g.
+  //   x[i] = -x[i]*y[k]/g + y[i]*x[k]/g.
   PPL_DIRTY_TEMP_COEFFICIENT(normalized_x_k);
   PPL_DIRTY_TEMP_COEFFICIENT(normalized_y_k);
   normalize2(x_k, y_k, normalized_x_k, normalized_y_k);
@@ -2962,7 +2963,14 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   return OK();
 }
 
-/*! \relates Parma_Polyhedra_Library::MIP_Problem */
+/*! \brief Displays constraints, objective, optimization mode and integer variables.
+
+  Return the supplied stream. This description uses formatted mathematical
+  descriptors and differs from the reloadable solver-state representation.
+  It does not solve the problem; output failure may leave a partial display.
+
+  \relates Parma_Polyhedra_Library::MIP_Problem
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const MIP_Problem& mip) {
   s << "Constraints:";

@@ -40,8 +40,11 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::PIP_Problem */
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::PIP_Problem
+*/
 /*!
   @satisfies PPL-SPEC-001493
 */
@@ -50,8 +53,11 @@ operator<<(std::ostream& s, const PIP_Problem& pip);
 
 } // namespace IO_Operators
 
-//! Swaps \p x with \p y.
-/*! \relates PIP_Problem */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates PIP_Problem
+*/
 /*!
   @satisfies PPL-SPEC-001485
 */
@@ -59,8 +65,10 @@ void swap(PIP_Problem& x, PIP_Problem& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
-//! A Parametric Integer (linear) Programming problem.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A Parametric Integer (linear) Programming problem.
+
+  \ingroup PPL_CXX_interface
   An object of this class encodes a parametric integer (linear)
   programming problem. The PIP problem is specified by providing:
    - the dimension of the vector space;
@@ -507,8 +515,9 @@ void swap(PIP_Problem& x, PIP_Problem& y) noexcept;
 */
 class Parma_Polyhedra_Library::PIP_Problem {
 public:
-  //! Builds a trivial PIP problem.
-  /*!
+  /*! \brief
+    Builds a trivial PIP problem.
+
     A trivial PIP problem requires to compute the lexicographic minimum
     on a vector space under no constraints and with no parameters:
     due to the implicit non-negativity constraints, the origin of the
@@ -560,32 +569,37 @@ public:
   PIP_Problem(dimension_type dim, In first, In last,
               const Variables_Set& p_vars);
 
-  //! Ordinary copy-constructor.
-  /*!
+  /*! \brief
+    Ordinary copy-constructor.
+
     @satisfies PPL-SPEC-001485
   */
   PIP_Problem(const PIP_Problem& y);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001485
   */
   ~PIP_Problem();
 
-  //! Assignment operator.
-  /*!
+  /*! \brief
+    Assignment operator.
+
     @satisfies PPL-SPEC-001485
   */
   PIP_Problem& operator=(const PIP_Problem& y) &;
 
-  //! Returns the maximum space dimension a PIP_Problem can handle.
-  /*!
+  /*! \brief
+    Returns the maximum space dimension a PIP_Problem can handle.
+
     @satisfies PPL-SPEC-001484
   */
   static dimension_type max_space_dimension();
 
-  //! Returns the space dimension of the PIP problem.
-  /*!
+  /*! \brief
+    Returns the space dimension of the PIP problem.
+
     @satisfies PPL-SPEC-001484
   */
   dimension_type space_dimension() const;
@@ -631,11 +645,14 @@ public:
   */
   const_iterator constraints_end() const;
 
-  //! Resets \p *this to be equal to the trivial PIP problem.
-  /*!
-    The space dimension is reset to \f$0\f$.
-  */
-  /*!
+  /*! \brief
+    Resets the problem to dimension zero with default controls and no
+    parameters.
+
+    Delete the owned solution tree, clear constraints and context, remove
+    the big-parameter designation and leave the trivial problem pending for
+    a future solution query.
+
     @satisfies PPL-SPEC-001485
   */
   void clear();
@@ -705,18 +722,22 @@ public:
   */
   void add_constraints(const Constraint_System& cs);
 
-  //! Checks satisfiability of \p *this.
-  /*!
-    \return
-    \c true if and only if the PIP problem is satisfiable.
-  */
-  /*!
+  /*! \brief
+    Decides whether any admitted parameter assignment has a feasible
+    decision tuple.
+
+    Solve pending constraints as needed. True is a global existence result,
+    not feasibility for every parameter assignment; a partially feasible
+    context can contain infeasible branches. Numerical, resource and
+    cancellation failures are not successful mathematical conclusions.
+
     @satisfies PPL-SPEC-001489
   */
   bool is_satisfiable() const;
 
-  //! Optimizes the PIP problem.
-  /*!
+  /*! \brief
+    Optimizes the PIP problem.
+
     \return
     A PIP_Problem_Status flag indicating the outcome of the optimization
     attempt (unfeasible or optimized problem).
@@ -726,32 +747,52 @@ public:
   */
   PIP_Problem_Status solve() const;
 
-  //! Returns a feasible solution for \p *this, if it exists.
-  /*!
-    A null pointer is returned for an unfeasible PIP problem.
-  */
-  /*!
+  /*! \brief
+    Borrows the current context-relative lexicographic optimum tree, solving
+    if needed.
+
+    Return null for global infeasibility. Under nonnegative parameter
+    assignments satisfying the initial context, a reached feasible leaf
+    supplies the least decision tuple; a missing branch or failed local
+    guard means infeasibility for that subcontext. Mutation, replacement,
+    destruction or a cache-replacing query can invalidate the tree and
+    derived views.
+
     @satisfies PPL-SPEC-001490
   */
   PIP_Tree solution() const;
 
-  //! Returns an optimizing solution for \p *this, if it exists.
-  /*!
-    A null pointer is returned for an unfeasible PIP problem.
-  */
-  /*!
+  /*! \brief
+    Borrows the current context-relative lexicographic optimum tree, solving
+    if needed.
+
+    This accessor has the same solution meaning as solution(). Return null
+    for global infeasibility. Interpret the tree only in the original
+    parameter context; missing branches or failed leaf guards denote local
+    infeasibility. Retain no borrowed tree view across owner mutation,
+    replacement or destruction.
+
     @satisfies PPL-SPEC-001490
   */
   PIP_Tree optimizing_solution() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*!
+  /*! \brief
+    Checks implemented problem dimensions, controls, context and tree
+    ownership.
+
+    Inspect constraint extents, admitted strategies, big-parameter
+    membership, parameter/context integrity and the recursive tree checks.
+    Verify that every owned node refers to this problem. This does not
+    establish a new mathematical solution or validate arbitrary corrupted
+    ownership.
+
     @satisfies PPL-SPEC-001495
   */
   bool OK() const;
 
-  //! Prints on \p s the solution computed for \p *this.
-  /*!
+  /*! \brief
+    Prints on \p s the solution computed for \p *this.
+
     \param s
     The output stream.
 
@@ -776,32 +817,51 @@ public:
   /*! @fn void print() const
       @satisfies PPL-SPEC-001493
   */
+  /*! \fn void ascii_dump(std::ostream& s) const
+      \brief Exports problem data, parameter context and incremental solution-tree state.
+
+      Include controls, big-parameter selection and node encodings needed by
+      a matching loader. Preserve the problem; stream failure may leave a
+      partial record. Human-readable problem/tree display is a separate format.
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  */
-  /*!
+    Replaces original problem data and incremental tree state from a
+    compatible record.
+
+    Clear the old problem first. Load context, controls, status and tree,
+    then rebind every loaded node to this owner. Reject malformed extents,
+    counts, selections and status/tree combinations. False may leave partial
+    state and does not authorize solving; owned storage remains
+    destructible. Valid component encodings and a matching
+    coefficient/format configuration are required.
+
     @satisfies PPL-SPEC-001494
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*!
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
     @satisfies PPL-SPEC-001495
   */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Estimates managed context, tree, constraint and parameter storage.
+
+    Include retained constraint-vector capacity, each constraint's external
+    storage, the owned solution tree and the parameter set's node estimate.
+    This is not a process-memory or allocator-overhead measurement.
+
     @satisfies PPL-SPEC-001495
   */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Swaps \p *this with \p y.
-  /*!
+  /*! \brief
+    Swaps \p *this with \p y.
+
     Solved trees are transferred without copying or allocating nodes.
     Their nodes are visited to update ownership, so the cost is linear
     in the total number of nodes in the two solution trees.
@@ -811,8 +871,9 @@ public:
   */
   void m_swap(PIP_Problem& y) noexcept;
 
-  //! Possible names for PIP_Problem control parameters.
-  /*!
+  /*! \brief
+    Possible names for PIP_Problem control parameters.
+
     @satisfies PPL-SPEC-001491
   */
   enum Control_Parameter_Name : int {
@@ -826,8 +887,9 @@ public:
     CONTROL_PARAMETER_NAME_SIZE
   };
 
-  //! Possible values for PIP_Problem control parameters.
-  /*!
+  /*! \brief
+    Possible values for PIP_Problem control parameters.
+
     @satisfies PPL-SPEC-001491
   */
   enum Control_Parameter_Value {
@@ -864,14 +926,21 @@ public:
   */
   get_control_parameter(Control_Parameter_Name name) const;
 
-  //! Sets control parameter \p value.
-  /*!
+  /*! \brief
+    Sets control parameter \p value.
+
     @satisfies PPL-SPEC-001491
   */
   void set_control_parameter(Control_Parameter_Value value);
 
-  //! Sets the dimension for the big parameter to \p big_dim.
-  /*!
+  /*! \brief
+    Selects an existing unprocessed parameter for asymptotic sign decisions.
+
+    Reject a nonparameter or an already processed coordinate. Its nonzero
+    coefficient dominates the remaining expression during symbolic sign
+    tests. This models an arbitrarily large parameter; finite assignments
+    must satisfy the resulting asymptotic sign conditions.
+
     @satisfies PPL-SPEC-001492
   */
   void set_big_parameter_dimension(dimension_type big_dim);

@@ -41,8 +41,11 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::MIP_Problem */
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::MIP_Problem
+*/
 /*!
   @satisfies PPL-SPEC-001482
 */
@@ -51,8 +54,11 @@ operator<<(std::ostream& s, const MIP_Problem& mip);
 
 } // namespace IO_Operators
 
-//! Swaps \p x with \p y.
-/*! \relates MIP_Problem */
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates MIP_Problem
+*/
 /*!
   @satisfies PPL-SPEC-001470
 */
@@ -60,8 +66,10 @@ void swap(MIP_Problem& x, MIP_Problem& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
-//! A Mixed Integer (linear) Programming problem.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A Mixed Integer (linear) Programming problem.
+
+  \ingroup PPL_CXX_interface
   An object of this class encodes a mixed integer (linear) programming
   problem.
   The MIP problem is specified by providing:
@@ -94,8 +102,9 @@ void swap(MIP_Problem& x, MIP_Problem& y) noexcept;
 */
 class Parma_Polyhedra_Library::MIP_Problem {
 public:
-  //! Builds a trivial MIP problem.
-  /*!
+  /*! \brief
+    Builds a trivial MIP problem.
+
     A trivial MIP problem requires to maximize the objective function
     \f$0\f$ on a vector space under no constraints at all:
     the origin of the vector space is an optimal solution.
@@ -231,32 +240,37 @@ public:
               const Linear_Expression& obj = Linear_Expression::zero(),
               Optimization_Mode mode = MAXIMIZATION);
 
-  //! Ordinary copy constructor.
-  /*!
+  /*! \brief
+    Ordinary copy constructor.
+
     @satisfies PPL-SPEC-001470
   */
   MIP_Problem(const MIP_Problem& y);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001470
   */
   ~MIP_Problem();
 
-  //! Assignment operator.
-  /*!
+  /*! \brief
+    Assignment operator.
+
     @satisfies PPL-SPEC-001470
   */
   MIP_Problem& operator=(const MIP_Problem& y) &;
 
-  //! Returns the maximum space dimension an MIP_Problem can handle.
-  /*!
+  /*! \brief
+    Returns the maximum space dimension an MIP_Problem can handle.
+
     @satisfies PPL-SPEC-001468
   */
   static dimension_type max_space_dimension();
 
-  //! Returns the space dimension of the MIP problem.
-  /*!
+  /*! \brief
+    Returns the space dimension of the MIP problem.
+
     @satisfies PPL-SPEC-001468
   */
   dimension_type space_dimension() const;
@@ -278,10 +292,11 @@ private:
   typedef std::vector<Constraint*> Constraint_Sequence;
 
 public:
-  //! A read-only iterator on the constraints defining the feasible region.
-  /*!
-  @satisfies PPL-SPEC-001471
-*/
+  /*! \brief
+    A read-only iterator on the constraints defining the feasible region.
+
+    @satisfies PPL-SPEC-001471
+  */
 class const_iterator {
   private:
     typedef Constraint_Sequence::const_iterator Base;
@@ -294,74 +309,86 @@ class const_iterator {
     typedef const Constraint* pointer;
     typedef const Constraint& reference;
 
-    //! Iterator difference: computes distances.
-    /*!
+    /*! \brief
+      Iterator difference: computes distances.
+
       @satisfies PPL-SPEC-001471
     */
     difference_type operator-(const const_iterator& y) const;
 
-    //! Prefix increment.
-    /*!
+    /*! \brief
+      Prefix increment.
+
       @satisfies PPL-SPEC-001471
     */
     const_iterator& operator++() &;
 
-    //! Prefix decrement.
-    /*!
+    /*! \brief
+      Prefix decrement.
+
       @satisfies PPL-SPEC-001471
     */
     const_iterator& operator--() &;
 
-    //! Postfix increment.
-    /*!
+    /*! \brief
+      Postfix increment.
+
       @satisfies PPL-SPEC-001471
     */
     const_iterator operator++(int);
 
-    //! Postfix decrement.
-    /*!
+    /*! \brief
+      Postfix decrement.
+
       @satisfies PPL-SPEC-001471
     */
     const_iterator operator--(int);
 
-    //! Moves iterator forward of \p n positions.
-    /*!
+    /*! \brief
+      Moves iterator forward of \p n positions.
+
       @satisfies PPL-SPEC-001471
     */
     const_iterator& operator+=(difference_type n) &;
 
-    //! Moves iterator backward of \p n positions.
-    /*!
+    /*! \brief
+      Moves iterator backward of \p n positions.
+
       @satisfies PPL-SPEC-001471
     */
     const_iterator& operator-=(difference_type n) &;
 
-    //! Returns an iterator \p n positions forward.
-    /*!
+    /*! \brief
+      Returns an iterator \p n positions forward.
+
       @satisfies PPL-SPEC-001471
     */
     const_iterator operator+(difference_type n) const;
 
-    //! Returns an iterator \p n positions backward.
-    /*!
+    /*! \brief
+      Returns an iterator \p n positions backward.
+
       @satisfies PPL-SPEC-001471
     */
     const_iterator operator-(difference_type n) const;
 
-    //! Returns a reference to the "pointed" object.
-    /*!
+    /*! \brief
+      Returns a reference to the "pointed" object.
+
       @satisfies PPL-SPEC-001471
     */
     reference operator*() const;
 
-    //! Returns the address of the "pointed" object.
-    /*!
+    /*! \brief
+      Returns the address of the "pointed" object.
+
       @satisfies PPL-SPEC-001471
     */
     pointer operator->() const;
 
-    //! Compares \p *this with y.
-    /*!
+    /*! \brief
+      Compares \p *this with y.
+
       \param y
       The %iterator that will be compared with *this.
     */
@@ -370,8 +397,9 @@ class const_iterator {
     */
     bool operator==(const const_iterator& y) const;
 
-    //! Compares \p *this with y.
-    /*!
+    /*! \brief
+      Compares \p *this with y.
+
       \param y
       The %iterator that will be compared with *this.
     */
@@ -408,8 +436,9 @@ class const_iterator {
   */
   const_iterator constraints_end() const;
 
-  //! Returns the objective function.
-  /*!
+  /*! \brief
+    Returns the objective function.
+
     @satisfies PPL-SPEC-001471
   */
   const Linear_Expression& objective_function() const &;
@@ -417,14 +446,16 @@ class const_iterator {
   //! Prevent borrowing from a temporary object.
   const Linear_Expression& objective_function() const && = delete;
 
-  //! Returns the optimization mode.
-  /*!
+  /*! \brief
+    Returns the optimization mode.
+
     @satisfies PPL-SPEC-001471
   */
   Optimization_Mode optimization_mode() const;
 
-  //! Resets \p *this to be equal to the trivial MIP problem.
-  /*!
+  /*! \brief
+    Resets \p *this to be equal to the trivial MIP problem.
+
     The space dimension is reset to \f$0\f$.
   */
   /*!
@@ -489,25 +520,34 @@ class const_iterator {
   */
   void add_constraints(const Constraint_System& cs);
 
-  //! Sets the objective function to \p obj.
-  /*!
-    \exception std::invalid_argument
-    Thrown if the space dimension of \p obj is strictly greater than
-    the space dimension of \p *this.
-  */
-  /*!
+  /*! \brief
+    Copies the new affine objective and invalidates objective-dependent
+    conclusions.
+
+    Reject a dimension exceeding the problem before mutation. Preserve
+    constraints and integral-coordinate restrictions; retain a known
+    feasible state but recompute optimum or unboundedness for the new
+    objective.
+
     @satisfies PPL-SPEC-001474
   */
   void set_objective_function(const Linear_Expression& obj);
 
-  //! Sets the optimization mode to \p mode.
-  /*!
+  /*! \brief
+    Selects minimization or maximization while preserving the feasible
+    region.
+
+    Require a named mode. A changed direction discards cached
+    unboundedness/optimality while retaining a known feasible state.
+    Subsequent solving uses the current direction.
+
     @satisfies PPL-SPEC-001474
   */
   void set_optimization_mode(Optimization_Mode mode);
 
-  //! Checks satisfiability of \p *this.
-  /*!
+  /*! \brief
+    Checks satisfiability of \p *this.
+
     \return
     <CODE>true</CODE> if and only if the MIP problem is satisfiable.
   */
@@ -516,8 +556,9 @@ class const_iterator {
   */
   bool is_satisfiable() const;
 
-  //! Optimizes the MIP problem.
-  /*!
+  /*! \brief
+    Optimizes the MIP problem.
+
     \return
     An MIP_Problem_Status flag indicating the outcome of the optimization
     attempt (unfeasible, unbounded or optimized problem).
@@ -528,9 +569,10 @@ class const_iterator {
   MIP_Problem_Status solve() const;
 
   /*! \brief
-    Sets \p num and \p denom so that
-    \f$\frac{\mathtt{numer}}{\mathtt{denom}}\f$ is the result of
-    evaluating the objective function on \p evaluating_point.
+    Evaluates the objective at a point as the exact fraction numer/denom.
+
+    Sets \p numer and \p denom to the numerator and denominator of the
+    objective value at \p evaluating_point.
 
     \param evaluating_point
     The point on which the objective function will be evaluated.
@@ -552,27 +594,33 @@ class const_iterator {
                                    Coefficient& numer,
                                    Coefficient& denom) const;
 
-  //! Returns a feasible point for \p *this, if it exists.
-  /*!
+  /*! \brief
+    Returns a feasible point for \p *this, if it exists.
+
     \exception std::domain_error
     Thrown if the MIP problem is not satisfiable.
   */
   /*!
     @satisfies PPL-SPEC-001478
+    \note The result borrows this problem's cached point. Do not retain it
+    across mutation, destruction or another query that can replace the cache.
   */
   const Generator& feasible_point() const &;
 
   //! Prevent borrowing from a temporary object.
   const Generator& feasible_point() const && = delete;
 
-  //! Returns an optimal point for \p *this, if it exists.
-  /*!
+  /*! \brief
+    Returns an optimal point for \p *this, if it exists.
+
     \exception std::domain_error
-    Thrown if \p *this does not not have an optimizing point, i.e.,
+    Thrown if \p *this does not have an optimizing point, i.e.,
     if the MIP problem is unbounded or not satisfiable.
   */
   /*!
     @satisfies PPL-SPEC-001479
+    \note The result borrows this problem's cached point. Do not retain it
+    across mutation, destruction or another query that can replace the cache.
   */
   const Generator& optimizing_point() const &;
 
@@ -585,7 +633,7 @@ class const_iterator {
     optimization problem.
 
     \exception std::domain_error
-    Thrown if \p *this does not not have an optimizing point, i.e.,
+    Thrown if \p *this does not have an optimizing point, i.e.,
     if the MIP problem is unbounded or not satisfiable.
   */
   /*!
@@ -593,8 +641,9 @@ class const_iterator {
   */
   void optimal_value(Coefficient& numer, Coefficient& denom) const;
 
-  //! Checks if all the invariants are satisfied.
-  /*!
+  /*! \brief
+    Checks if all the invariants are satisfied.
+
     @satisfies PPL-SPEC-001482
   */
   bool OK() const;
@@ -608,38 +657,55 @@ class const_iterator {
   /*! @fn void print() const
       @satisfies PPL-SPEC-001482
   */
+  /*! \fn void ascii_dump(std::ostream& s) const
+      \brief Exports the modeled problem and its incremental simplex state.
+
+      Include constraints, objective, direction, integral coordinates, tableau,
+      basis, mappings and cached witness. Compatible reloading is distinct from
+      the human-readable problem display. Stream failure can leave a prefix.
+  */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
-  */
-  /*!
+    Replaces the problem and incremental solver state from a compatible
+    record.
+
+    Release old owned constraints and reset inherited ownership before
+    parsing; loaded constraints become independently owned even when the
+    record reports inheritance. Validate dimensions, counts, indices and
+    final implemented structural invariants. False can leave partial state
+    and does not authorize further solving; surviving resources remain
+    destructible. Compatible coefficient/format configuration and valid
+    component records are required.
+
     @satisfies PPL-SPEC-001481
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*!
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
     @satisfies PPL-SPEC-001482
   */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*!
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
     @satisfies PPL-SPEC-001482
   */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Swaps \p *this with \p y.
-  /*!
+  /*! \brief
+    Swaps \p *this with \p y.
+
     @satisfies PPL-SPEC-001470
   */
   void m_swap(MIP_Problem& y) noexcept;
 
-  //! Names of MIP problems' control parameters.
-  /*!
+  /*! \brief
+    Names of MIP problems' control parameters.
+
     @satisfies PPL-SPEC-001480
   */
   enum Control_Parameter_Name {
@@ -647,8 +713,9 @@ class const_iterator {
     PRICING
   };
 
-  //! Possible values for MIP problem's control parameters.
-  /*!
+  /*! \brief
+    Possible values for MIP problem's control parameters.
+
     @satisfies PPL-SPEC-001480
   */
   enum Control_Parameter_Value {
@@ -667,8 +734,9 @@ class const_iterator {
   */
   get_control_parameter(Control_Parameter_Name name) const;
 
-  //! Sets control parameter \p value.
-  /*!
+  /*! \brief
+    Sets control parameter \p value.
+
     @satisfies PPL-SPEC-001480
   */
   void set_control_parameter(Control_Parameter_Value value);
@@ -697,8 +765,9 @@ private:
   //! The working cost function.
   working_cost_type working_cost;
 
-  //! A map between the variables of \c input_cs and \c tableau.
-  /*!
+  /*! \brief
+    A map between the variables of \c input_cs and \c tableau.
+
     Contains all the pairs (i, j) such that mapping[i].first encodes the index
     of the column in the tableau where input_cs[i] is stored; if
     mapping[i].second is not a zero, it encodes the split part of the tableau
@@ -783,7 +852,8 @@ private:
     MIP_Problem& lp;
     Variables_Set i_vars;
 
-    /*! @satisfies PPL-SPEC-001475
+    /*!
+      @satisfies PPL-SPEC-001475
         @satisfies PPL-SPEC-001476 */
     RAII_Temporary_Real_Relaxation(MIP_Problem& mip)
       : lp(mip), i_vars() {
@@ -792,7 +862,8 @@ private:
       swap(i_vars, lp.i_variables);
     }
 
-    /*! @satisfies PPL-SPEC-001475
+    /*!
+      @satisfies PPL-SPEC-001475
         @satisfies PPL-SPEC-001476 */
     ~RAII_Temporary_Real_Relaxation() {
       // Restore the original set of integer variables.
@@ -805,8 +876,9 @@ private:
   //! A tag type to distinguish normal vs. inheriting copy constructor.
   struct Inherit_Constraints {};
 
-  //! Copy constructor inheriting constraints.
-  /*!
+  /*! \brief
+    Copy constructor inheriting constraints.
+
     @satisfies PPL-SPEC-001469
   */
   MIP_Problem(const MIP_Problem& y, Inherit_Constraints);
@@ -818,8 +890,14 @@ private:
   void process_pending_constraints(bool use_cached_point);
 
   /*! \brief
-    Optimizes the MIP problem using the second phase of the
-    primal simplex algorithm.
+    Optimizes an already feasible real relaxation with the primal simplex
+    algorithm.
+
+    Require a valid SATISFIABLE, UNBOUNDED or OPTIMIZED state; already
+    concluded states return immediately. Build the signed objective in
+    split-variable coordinates, eliminate basic columns, run the selected
+    pricing path and compute a rational witness. Set the state to OPTIMIZED
+    or UNBOUNDED only after the corresponding completed simplex conclusion.
   */
   void second_phase();
 
@@ -905,35 +983,40 @@ private:
                          bool use_cached_point) const;
 
   /*! \brief
-    Computes the row index of the variable exiting the base
-    of the MIP problem. Implemented with anti-cycling rule.
+    Selects a leaving row by the exact ratio test and basic-index tie break.
 
-    \return
-    The row index of the variable exiting the base.
-
-    \param entering_var_index
-    The column index of the variable entering the base.
+    Among rows whose entering coefficient has the basic coefficient's sign,
+    minimize the absolute constant/entering-coefficient ratio by exact
+    scaled comparisons. Break ties by the smaller basic variable index.
+    Return tableau.num_rows() if no row can leave, indicating an unbounded
+    improving direction. Require a valid feasible simplex tableau and an
+    admitted entering column.
   */
   dimension_type
   get_exiting_base_index(dimension_type entering_var_index) const;
 
-  //! Linearly combines \p x with \p y so that <CODE>*this[k]</CODE> is 0.
-  /*!
-    \param x
-    The row that will be combined with \p y object.
+  /*! \brief
+    Eliminates x[k] by a fraction-free combination with y, then normalizes
+    x.
 
-    \param y
-    The row that will be combined with \p x object.
-
-    \param k
-    The position of \p *this that have to be \f$0\f$.
-
-    Computes a linear combination of \p x and \p y having
-    the element of index \p k equal to \f$0\f$. Then it assigns
-    the resulting Row to \p x and normalizes it.
+    Require equal row sizes, an in-range k and nonzero pivot coefficients in
+    both rows. For their positive gcd g form (-y[k]/g)*x + (x[k]/g)*y. This
+    is a simplex equation-row operation; its sign need not preserve an
+    independently interpreted inequality. Every evaluated coefficient
+    operation must be representable.
   */
   static void linear_combine(Row& x, const Row& y, const dimension_type k);
 
+  /*! \brief
+    Tests objective unboundedness when only variable nonnegativity
+    constraints remain.
+
+    Require a valid external-to-split-coordinate mapping and named mode. A
+    nonzero objective coefficient on a split unrestricted variable is
+    unbounded in either direction; on an unsplit nonnegative variable its
+    sign must improve the selected objective. This shortcut is not a general
+    constrained-problem unboundedness test.
+  */
   static bool is_unbounded_obj_function(
     const Linear_Expression& obj_function,
     const std::vector<std::pair<dimension_type, dimension_type> >& coordinate_mapping,
@@ -990,15 +1073,14 @@ private:
   dimension_type steepest_edge_exact_entering_index() const;
 
   /*! \brief
-    Same as steepest_edge_exact_entering_index,
-    but using floating points.
+    Selects an eligible entering column using floating column-norm scores.
 
-    \note
-    Due to rounding errors, the index of the variable entering the base
-    of the MIP problem is not predictable across different architectures.
-    Hence, the overall simplex computation may differ in the path taken
-    to reach the optimum. Anyway, the exact final result will be computed
-    for the MIP_Problem.
+    Use reduced-cost sign to select eligible columns, then compare computed
+    square-root column norms, scanning candidates in descending index order.
+    This implementation does not evaluate the exact steepest-edge ratio.
+    Floating scores can vary across architectures; exact tableau pivots and
+    conclusion tests retain the completed result's mathematical meaning.
+    Zero reports no eligible entering column.
   */
   dimension_type steepest_edge_float_entering_index() const;
 
@@ -1042,6 +1124,13 @@ private:
   void erase_artificials(dimension_type begin_artificials,
                          dimension_type end_artificials);
 
+  /*! \brief
+    Searches the current basis for a tableau variable.
+
+    On true, row_index identifies the last matching basis row. On false,
+    row_index has no usable row meaning. Require live valid basis storage;
+    this helper does not modify solver state.
+  */
   bool is_in_base(dimension_type var_index,
                   dimension_type& row_index) const;
 
@@ -1065,7 +1154,15 @@ private:
   */
   dimension_type merge_split_variable(dimension_type var_index);
 
-  //! Returns <CODE>true</CODE> if and only if \p c is satisfied by \p g.
+  /*! \brief
+    Tests a point against an equality or nonstrict inequality.
+
+    Require valid closed/nonstrict input row and point layouts with
+    representable scalar products. Compare the appropriately ordered
+    augmented product with zero. Strict constraints are outside this
+    helper's admitted input; they are not checked by a greater-than test
+    here.
+  */
   static bool is_satisfied(const Constraint& c, const Generator& g);
 
   //! Returns <CODE>true</CODE> if and only if \p c is saturated by \p g.
@@ -1120,20 +1217,17 @@ private:
                                  Generator& p);
 
   /*! \brief
-    Returns \c true if and if only \c mip.last_generator satisfies all the
-    integrality conditions implicitly stated using by \p i_vars.
+    Tests cached-point integrality and selects a fractional branching
+    coordinate.
 
-    \param mip
-    The MIP problem. This is assumed to have no integral space dimension
-    (so that it is a pure LP problem).
+    Require a valid feasible cached point and in-dimension i_vars. True
+    preserves branching_index. With one fractional candidate select it
+    immediately; otherwise maximize appearances in active input rows,
+    counting repeated rows separately and choosing the greatest variable
+    index on a tie. This is a branching heuristic, not a proof of integer
+    infeasibility.
 
-    \param i_vars
-    The variables that are constrained to take an integer value.
-
-    \param branching_index
-    If \c false is returned, this will encode the non-integral variable
-    index on which the branch and bound algorithm should be applied.
-      @satisfies PPL-SPEC-001652
+    @satisfies PPL-SPEC-001652
   */
   static bool choose_branching_variable(const MIP_Problem& mip,
                                         const Variables_Set& i_vars,

@@ -37,27 +37,43 @@ namespace Parma_Polyhedra_Library {
 
 namespace {
 
-// Protect a subtree while solving may delete it or transfer its ownership.
-// release_and_reset relinquishes the old pointer without deleting it, then
-// protects the replacement. Any modernization of this guard must preserve
-// that ownership-transfer protocol rather than use std::unique_ptr::reset.
+/*! \brief Temporarily owns a subtree while solving may consume or transfer it.
+
+  Destruction deletes only the currently protected pointer. release() and
+  get_and_release() relinquish ownership; release_and_reset() relinquishes
+  the old pointer without deleting it, then protects the replacement. The
+  solving operation must already have disposed of or transferred the old
+  subtree. These semantics differ from std::unique_ptr::reset().
+*/
 template <typename T>
 struct Safe_Ptr {
-  /*! @satisfies PPL-SPEC-001499 */
+  /*!
+    @satisfies PPL-SPEC-001499 */
   explicit Safe_Ptr(T* ptr) : raw(ptr) {}
-  /*! @satisfies PPL-SPEC-001499 */
+  /*!
+    @satisfies PPL-SPEC-001499 */
   void release() { raw = nullptr; }
-  /*! @satisfies PPL-SPEC-001499 */
+  /*!
+    @satisfies PPL-SPEC-001499 */
   void release_and_reset(T* ptr) { raw = ptr; }
-  /*! @satisfies PPL-SPEC-001499 */
+  /*!
+    @satisfies PPL-SPEC-001499 */
   T* get() { return raw; }
-  /*! @satisfies PPL-SPEC-001499 */
+  /*! \brief
+    Returns the protected subtree and relinquishes its ownership.
+
+    Clear the guard before returning; the caller acquires the returned
+    pointer's deletion obligation, including when null.
+
+    @satisfies PPL-SPEC-001499
+  */
   T* get_and_release() {
     T* result = raw;
     raw = nullptr;
     return result;
   }
-  /*! @satisfies PPL-SPEC-001499 */
+  /*!
+    @satisfies PPL-SPEC-001499 */
   ~Safe_Ptr() { delete raw; }
 private:
   T* raw;
@@ -67,7 +83,8 @@ private:
 
 typedef Safe_Ptr<PIP_Tree_Node> Safe_Node;
 
-/*! @satisfies PPL-SPEC-001489 */
+/*!
+  @satisfies PPL-SPEC-001489 */
 //! Assigns to \p x the positive remainder of the division of \p y by \p z.
 inline void
 pos_rem_assign(Coefficient& x,
@@ -81,12 +98,17 @@ pos_rem_assign(Coefficient& x,
 
 class Add_Mul_Assign_Row_Helper1 {
 public:
-  /*! @satisfies PPL-SPEC-001489 */
+  /*!
+    @satisfies PPL-SPEC-001489 */
   Add_Mul_Assign_Row_Helper1(Coefficient_traits::const_reference coeff)
     : c(coeff) {
   }
 
-  /*! @satisfies PPL-SPEC-001489 */
+  /*! \brief Adds the saved multiplier times y to the current target coefficient.
+
+    Require representable arithmetic and the row callback's alias conditions.
+    @satisfies PPL-SPEC-001489
+  */
   void
   operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
     add_mul_assign(x, c, y);
@@ -96,8 +118,16 @@ private:
   Coefficient c;
 }; // class Add_Mul_Assign_Row_Helper1
 
-/*! @satisfies PPL-SPEC-001489 */
-// Compute x += c * y
+/*! \brief
+  Adds c times y to x through the selected row combiner.
+
+  Snapshot c in the helper before any row mutation, so later coefficient
+  changes cannot change the multiplier. Require the combiner's size/alias
+  prerequisites and representability of each product and sum. Only
+  coefficients supported by y need work.
+
+  @satisfies PPL-SPEC-001489
+*/
 inline void
 add_mul_assign_row(PIP_Tree_Node::Row& x,
                    Coefficient_traits::const_reference c,
@@ -109,15 +139,26 @@ add_mul_assign_row(PIP_Tree_Node::Row& x,
 }
 
 struct Sub_Assign_Helper1 {
-  /*! @satisfies PPL-SPEC-001489 */
+  /*! \brief Subtracts the donor coefficient from the target coefficient.
+
+    Require representable subtraction and the row callback's alias conditions.
+    @satisfies PPL-SPEC-001489
+  */
   void
   operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
     x -= y;
   }
 }; // struct Sub_Assign_Helper1
 
-/*! @satisfies PPL-SPEC-001489 */
-// Compute x -= y
+/*! \brief
+  Subtracts y from x through the selected row combiner.
+
+  Require the combiner's size/alias prerequisites and representable
+  coefficient subtractions. Apply the same callback to shared entries and
+  entries present only in the donor.
+
+  @satisfies PPL-SPEC-001489
+*/
 inline void
 sub_assign(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
@@ -126,8 +167,17 @@ sub_assign(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_ADD_MUL(10, x.size());
 }
 
-/*! @satisfies PPL-SPEC-001489 */
-// Merge constraint system to a matrix-form context such as x = x U y
+/*! \brief
+  Appends nonstrict parameter guards to the matrix-form context.
+
+  Require x to have one constant column plus one column per selected
+  parameter, in increasing parameter-index order. Guards must depend only on
+  those parameters and be nonstrict inequalities. Preserve existing rows and
+  translate public variable identifiers to parameter ranks, retaining zero
+  gaps. This conjoins guards; it is not a union of feasible contexts.
+
+  @satisfies PPL-SPEC-001489
+*/
 void
 merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
              const Variables_Set& parameters) {
@@ -181,7 +231,16 @@ merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
 
 #if PPL_USE_SPARSE_MATRIX
 
-/*! Assigns to row x the negation of row y. @satisfies PPL-SPEC-001489 */
+/*! \brief
+  Copies the donor row and negates each stored coefficient.
+
+  Preserve row extent and sparse support after admitted coefficient
+  negation. The copy captures source storage before iteration; every
+  evaluated negation must be representable.
+
+  @satisfies PPL-SPEC-001489
+*/
+
 inline void
 neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
@@ -197,7 +256,8 @@ neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
 
 #else // !PPL_USE_SPARSE_MATRIX
 
-/*! @satisfies PPL-SPEC-001489 */
+/*!
+  @satisfies PPL-SPEC-001489 */
 inline void
 neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
@@ -209,11 +269,19 @@ neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
 
 #endif // !PPL_USE_SPARSE_MATRIX
 
-/*! @satisfies PPL-SPEC-001489 */
-// Given context row \p y and denominator \p denom,
-// to be interpreted as expression expr = y / denom,
-// assigns to context row \p x a new value such that
-//     x / denom == - expr - 1.
+/*! \brief
+  Negates a scaled integer-tableau guard and selects the next strict cutoff.
+
+  Require a positive denominator independent of mutated x. Negate every
+  homogeneous coefficient and replace the constant by the greatest multiple
+  of denom strictly below the negative source constant. This gives the
+  logical complement on assignments where the source row divided by denom is
+  integral; it is not an exact complement for arbitrary fractional affine
+  values. Source and destination rows may coincide under the row-negation
+  protocol.
+
+  @satisfies PPL-SPEC-001489
+*/
 inline void
 complement_assign(PIP_Tree_Node::Row& x,
                   const PIP_Tree_Node::Row& y,
@@ -235,7 +303,8 @@ complement_assign(PIP_Tree_Node::Row& x,
   }
 }
 
-/*! @satisfies PPL-SPEC-001489 */
+/*!
+  @satisfies PPL-SPEC-001489 */
 // Add to `context' the columns for new artificial parameters.
 inline void
 add_artificial_parameters(Matrix<PIP_Tree_Node::Row>& context,
@@ -245,7 +314,8 @@ add_artificial_parameters(Matrix<PIP_Tree_Node::Row>& context,
   }
 }
 
-/*! @satisfies PPL-SPEC-001489 */
+/*!
+  @satisfies PPL-SPEC-001489 */
 // Add to `params' the indices of new artificial parameters.
 inline void
 add_artificial_parameters(Variables_Set& params,
@@ -256,7 +326,8 @@ add_artificial_parameters(Variables_Set& params,
   }
 }
 
-/*! @satisfies PPL-SPEC-001489 */
+/*!
+  @satisfies PPL-SPEC-001489 */
 // Update `context', `params' and `space_dim' to account for
 // the addition of the new artificial parameters.
 inline void
@@ -269,13 +340,19 @@ add_artificial_parameters(Matrix<PIP_Tree_Node::Row>& context,
   space_dim += num_art_params;
 }
 
-/*! @satisfies PPL-SPEC-001646 */
-/* Compares two columns lexicographically in a revised simplex tableau:
-  - returns true if
-    <CODE>
-      (column ja)*(-cst_a)/pivot_a[ja] < (column jb)*(-cst_b)/pivot_b[jb];
-    </CODE>
-  - returns false otherwise.
+/*! \brief
+  Compares two scaled reconstructed revised-tableau columns
+  lexicographically.
+
+  Require compatible mapping/basis sequences covering the admitted tableau,
+  lexicographically positive compared columns and positive selected pivot
+  entries. Compare (-cst_a)*column(ja)/pivot_a[ja] with the corresponding b
+  column by exact cross-products, without changing inputs. The final
+  reconstructed component may be omitted only under the unit-entry/pivot
+  invariants of PPL-SPEC-001646, which prove it cannot be the first
+  difference.
+
+  @satisfies PPL-SPEC-001646
 */
 bool
 column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
@@ -316,6 +393,9 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
   while (true) {
     const dimension_type mk = mapping[k];
     const bool in_base = basis[k];
+    // The mapped basic unit entries and positive pivot rows ensure that
+    // unequal scaled columns differ before the final reconstructed component.
+    // PPL-SPEC-001646 states the admitted invariants for this omission.
     if (++k >= num_vars) {
       return false;
     }
@@ -389,12 +469,17 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
   PPL_UNREACHABLE;
 }
 
-/*! @satisfies PPL-SPEC-001491 */
-/* Find the column j in revised simplex tableau such that
-  - j is in candidates
-  - (column j) / pivot_row[j] is lexico-minimal
-  When this function returns, candidates contains the minimum(s) column(s)
-  index(es).
+/*! \brief
+  Retains exactly the lexicographically minimal normalized column
+  candidates.
+
+  Require a sorted nonempty set of admitted columns with positive pivot-row
+  entries and valid revised-tableau mappings. Reconstruct implicit unit
+  entries in original variable order; use exact cross-products to discard
+  larger normalized columns while retaining ties. Replace candidates,
+  preserving its sorted order.
+
+  @satisfies PPL-SPEC-001491
 */
 void
 find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
@@ -513,10 +598,17 @@ find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
   }
 }
 
-/*! @satisfies PPL-SPEC-001491 */
-/* Find the column j in revised simplex tableau such that
-  - pivot_row[j] is positive;
-  - (column j) / pivot_row[j] is lexico-minimal.
+/*! \brief
+  Finds the least-index lexicographically minimal positive pivot candidate.
+
+  Search stored pivot entries from start_j, retaining only positive values
+  and comparing normalized reconstructed columns. Require start_j <=
+  pivot_row.size() and valid revised-tableau mappings. On true assign j_out.
+  False does not promise an unchanged or usable j_out: an exhausted initial
+  range leaves it unchanged, while an empty candidate set assigns the
+  column-count sentinel.
+
+  @satisfies PPL-SPEC-001491
 */
 bool
 find_lexico_minimal_column(const Matrix<PIP_Tree_Node::Row>& tableau,
@@ -560,8 +652,16 @@ find_lexico_minimal_column(const Matrix<PIP_Tree_Node::Row>& tableau,
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001489 */
-// Computes into gcd the GCD of gcd and all coefficients in [first, last).
+/*! \brief
+  Accumulates the nonnegative gcd of its entry value and a coefficient
+  range.
+
+  Require a nonzero entry gcd and a valid half-open range, with every
+  evaluated negation and gcd representable. Skip zero donor coefficients and
+  stop once the common gcd reaches one.
+
+  @satisfies PPL-SPEC-001489
+*/
 template <typename Iter>
 void
 gcd_assign_iter(Coefficient& gcd, Iter first, Iter last) {
@@ -585,8 +685,17 @@ gcd_assign_iter(Coefficient& gcd, Iter first, Iter last) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001489 */
-// Simplify row by exploiting variable integrality.
+/*! \brief
+  Tightens an integer inequality's constant modulo its homogeneous gcd.
+
+  When the constant is nonzero, require at least one nonzero homogeneous
+  coefficient. Replace the constant by the greatest multiple of the
+  homogeneous gcd not above it, then normalize the complete row. Integer
+  parameter valuations make this tightening equivalent; the argument is not
+  an arbitrary real-coordinate inequality.
+
+  @satisfies PPL-SPEC-001489
+*/
 void
 integral_simplification(PIP_Tree_Node::Row& row) {
   if (row[0] != 0) {
@@ -614,8 +723,16 @@ integral_simplification(PIP_Tree_Node::Row& row) {
   row.normalize();
 }
 
-/*! @satisfies PPL-SPEC-001489 */
-// Divide all coefficients in row x and denominator y by their GCD.
+/*! \brief
+  Divides a numerator row and its positive denominator by their common gcd.
+
+  Require an independent positive denominator and the row arithmetic
+  prerequisites. A denominator of one is already reduced. Otherwise compute
+  the gcd across every stored numerator entry and divide both numerator and
+  denominator exactly, preserving their rational ratio.
+
+  @satisfies PPL-SPEC-001489
+*/
 void
 row_normalize(PIP_Tree_Node::Row& x, Coefficient& denom) {
   if (denom == 1) {
@@ -648,7 +765,16 @@ struct compatibility_check_find_pivot_in_set_data {
   Coefficient value;
 };
 
-/*! @satisfies PPL-SPEC-001491 */
+/*! \brief
+  Filters compatibility pivots to the minimum scaled reconstructed column.
+
+  Require a nonempty sorted candidate collection, positive pivot values and
+  valid revised-tableau mappings. Inspect original variable order,
+  reconstruct implicit unit entries and compare exact scaled components.
+  Preserve ties and candidate order; mutate only the candidate collection.
+
+  @satisfies PPL-SPEC-001491
+*/
 void
 compatibility_check_find_pivot_in_set(
     std::vector<std::pair<dimension_type,
@@ -816,9 +942,19 @@ compatibility_check_find_pivot_in_set(
   }
 }
 
-/*! @satisfies PPL-SPEC-001491 */
-// Returns false if there is not a positive pivot candidate.
-// Otherwise, it sets pi, pj to the coordinates of the pivot in s.
+/*! \brief
+  Finds an admissible compatibility pivot or a feasibility stopping
+  condition.
+
+  Inspect rows with negative constants and select their positive
+  lexicographic pivot candidates. False means one such row has no admissible
+  positive column, proving incompatibility under the solver invariants. True
+  with pi == s.num_rows() means no negative row remains; otherwise pi and pj
+  identify the chosen pivot. Inputs and outputs follow valid tableau mapping
+  and exact arithmetic prerequisites.
+
+  @satisfies PPL-SPEC-001491
+*/
 bool
 compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
                                const std::vector<dimension_type>& mapping,
@@ -924,14 +1060,16 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
 
 namespace IO_Operators {
 
-/*! @satisfies PPL-SPEC-001505 */
+/*!
+  @satisfies PPL-SPEC-001505 */
 std::ostream&
 operator<<(std::ostream& os, const PIP_Tree_Node& x) {
   x.print(os);
   return os;
 }
 
-/*! @satisfies PPL-SPEC-001505 */
+/*!
+  @satisfies PPL-SPEC-001505 */
 std::ostream&
 operator<<(std::ostream& os, const PIP_Tree_Node::Artificial_Parameter& x) {
   const Linear_Expression& expr = static_cast<const Linear_Expression&>(x);
@@ -1711,7 +1849,8 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
   return check_decision_invariants();
 }
 
-/*! @satisfies PPL-SPEC-001489 */
+/*!
+  @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node::Tableau::normalize() {
   if (denom == 1) {
@@ -1782,7 +1921,8 @@ PIP_Solution_Node::Tableau::normalize() {
   exact_div_assign(denom, denom, gcd);
 }
 
-/*! @satisfies PPL-SPEC-001489 */
+/*!
+  @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node::Tableau::scale(Coefficient_traits::const_reference ratio) {
   WEIGHT_BEGIN();
@@ -1807,7 +1947,8 @@ PIP_Solution_Node::Tableau::scale(Coefficient_traits::const_reference ratio) {
   denom *= ratio;
 }
 
-/*! @satisfies PPL-SPEC-001491 */
+/*!
+  @satisfies PPL-SPEC-001491 */
 bool
 PIP_Solution_Node::Tableau
 ::is_better_pivot(const std::vector<dimension_type>& var_mapping,

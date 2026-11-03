@@ -25,7 +25,14 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
-/*! \relates Parma_Polyhedra_Library::PIP_Problem */
+/*! \brief Displays dimension, constraints, parameters and big-parameter selection.
+
+  Return the supplied stream without solving the problem. Use the active
+  descriptor/Variable formatter; partial output can remain on stream failure.
+  This is a problem description, not its reloadable solver representation.
+
+  \relates Parma_Polyhedra_Library::PIP_Problem
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const PIP_Problem& pip) {
   s << "Space dimension: " << pip.space_dimension();
