@@ -434,6 +434,7 @@ Projection and a one-to-one coordinate relabeling preserve coordinate identity; 
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare independent projection followed by column permutation for every valid partial injection on small dimensions, including sparse domains, reversed and cyclic orders, all/none retention, correlated halfspaces and cache histories. Check the query protocol with a recording mapping, no queries for zero dimensions and no maximum/maps query for an empty image. Inject query exceptions and verify propagation, temporary cleanup and safe replacement/retry. Review invalid-map preconditions without invoking undefined mappings.
+Check verified identity maps without temporary C++ allocation, unchanged cached representations and owned capacity after copying and grow/shrink histories. Compare first/last/middle swaps, reversal, cycles and projections against literal coordinate oracles; preserve floating-point mode/flags. Inject every mapping-query exception and check propagation, safe replacement and temporary cleanup.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ09FMSD | Whole work, journal background on signed octagonal bounds and closure.
@@ -451,6 +452,7 @@ SOURCE: >>>
 ``tests/bdshapeconversionoracle.hh``; ``tests/bdshapevalueoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxsetoracle.hh``;
 ``tests/Octagonal_Shape/mapspacedims1.cc``.
+``tests/coordinatemappingfixture.hh``;
 <<<
 RELATIONS:
 - TYPE: Parent

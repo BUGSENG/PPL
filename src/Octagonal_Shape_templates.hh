@@ -5959,6 +5959,22 @@ Octagonal_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
     return;
   }
 
+  if constexpr (std::is_same_v<T, mpq_class>) {
+    if (new_space_dim == space_dim) {
+      bool identity = true;
+      for (dimension_type i = 0; i < space_dim; ++i) {
+        dimension_type mapped;
+        if (!pfunc.maps(i, mapped) || mapped != i) {
+          identity = false;
+          break;
+        }
+      }
+      if (identity) {
+        return;
+      }
+    }
+  }
+
   // We create a new matrix with the new space dimension.
   OR_Matrix<N> x(new_space_dim);
 
