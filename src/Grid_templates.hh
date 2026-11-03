@@ -114,7 +114,6 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
         }
       }
       dim_kinds[0] = PARAMETER;
-      gen_sys.sys.rows[0].strong_normalize();
       std::reverse(gen_sys.sys.rows.begin() + 1, gen_sys.sys.rows.end());
       con_sys.insert(Congruence::zero_dim_integrality());
       con_sys.rows.back().expr.set_inhomogeneous_term(Coefficient_one());

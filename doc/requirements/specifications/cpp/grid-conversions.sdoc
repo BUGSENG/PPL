@@ -60,6 +60,10 @@ Check both extracted fractions and the resulting fixed or free coordinate.
 Check negative integer and dyadic singleton coordinates through positive
 canonical bound denominators, including preservation of the source box and
 floating environment.
+Inspect LCM-scaled anchors before minimizing queries: compare literal primitive
+coordinates and positive divisors for free, mixed and fixed axes, coprime and
+nested denominators, and confirm that reading the generator view leaves the
+serialized representation unchanged.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.

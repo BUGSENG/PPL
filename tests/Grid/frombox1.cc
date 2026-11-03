@@ -681,9 +681,94 @@ negative_box_singletons_keep_positive_divisors() {
     && check_negative_box_singletons<db_r_oc>();
 }
 
+
+template <typename Interval>
+bool
+check_box_lcm_anchors() {
+  for (dimension_type dimension : {63U, 64U, 65U, 128U}) {
+    for (unsigned pattern = 0; pattern < 4; ++pattern) {
+      Box<Interval> box(dimension);
+      Linear_Expression anchor(0);
+      anchor.set_space_dimension(dimension);
+      Grid_Generator_System expected_generators;
+      const int divisor = pattern == 0 ? 1 : pattern == 3 ? 4 : 6;
+      dimension_type expected_lines = 0;
+      for (dimension_type i = 0; i < dimension; ++i) {
+        const Variable v(i);
+        if (pattern == 0 || (pattern == 1 && i % 4 == 3)) {
+          expected_generators.insert(grid_line(v));
+          ++expected_lines;
+          continue;
+        }
+        const unsigned position = i % 4;
+        if (pattern == 3) {
+          const int numerators[] = {1, -1, 3, 0};
+          const int denominators[] = {2, 4, 4, 1};
+          const int coordinates[] = {2, -1, 3, 0};
+          box.add_constraint(denominators[position]*v == numerators[position]);
+          anchor += coordinates[position]*v;
+        }
+        else {
+          const int numerators[] = {1, -2, 3, 0};
+          const int denominators[] = {2, 3, 2, 1};
+          const int coordinates[] = {3, -4, 9, 0};
+          box.add_constraint(denominators[position]*v == numerators[position]);
+          anchor += coordinates[position]*v;
+        }
+      }
+      expected_generators.insert(grid_point(anchor, divisor));
+      const Grid expected(expected_generators);
+      const Box<Interval> saved(box);
+      Grid actual(box);
+      std::ostringstream before;
+      actual.ascii_dump(before);
+      dimension_type points = 0;
+      dimension_type lines = 0;
+      for (const Grid_Generator& generator : actual.grid_generators()) {
+        if (generator.is_point()) {
+          ++points;
+          if (generator.divisor() != divisor) {
+            return false;
+          }
+          for (dimension_type i = 0; i < dimension; ++i) {
+            if (generator.coefficient(Variable(i)) != anchor.coefficient(Variable(i))) {
+              return false;
+            }
+          }
+        }
+        else if (generator.is_line()) {
+          ++lines;
+        }
+        else {
+          return false;
+        }
+      }
+      std::ostringstream after;
+      actual.ascii_dump(after);
+      if (before.str() != after.str() || points != 1 || lines != expected_lines
+          || !actual.OK(true) || actual != expected || box != saved
+          || Grid(actual.minimized_congruences()) != expected
+          || Grid(actual.minimized_grid_generators()) != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! LCM-scaled anchors have their primitive literal coordinates before queries.
+ * @verifies PPL-SPEC-001312
+ */
+bool
+box_lcm_anchors_are_primitive_before_queries() {
+  return check_box_lcm_anchors<Rational_Box::interval_type>()
+    && check_box_lcm_anchors<rt_r_oc>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(box_lcm_anchors_are_primitive_before_queries);
   DO_TEST(negative_box_singletons_keep_positive_divisors);
   DO_TEST(canonical_box_endpoints_distinguish_singletons);
   DO_TEST(box_minimal_forms_match_fixed_axis_hulls);
