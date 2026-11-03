@@ -64,7 +64,10 @@ PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -c -oobtained -r -M egout.mps
 PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -c -oobtained -r -m ex1.mps
-PPL error code -6: Positive overflow.
+Optimum value: -3.75
+Optimum location:
+x1 = 1.25
+x2 = 2.5
 *** ./ppl_lpsol -s -p1 -c -oobtained -r -M ex1.mps
 Optimum value: 2.5
 Optimum location:

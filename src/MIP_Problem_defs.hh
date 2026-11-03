@@ -990,8 +990,9 @@ private:
   dimension_type steepest_edge_exact_entering_index() const;
 
   /*! \brief
-    Same as steepest_edge_exact_entering_index,
-    but using floating points.
+    Approximates the same cost-to-edge quotient as
+    steepest_edge_exact_entering_index(), using floating point mantissas
+    and separate exponents to accommodate large integer coefficients.
 
     \note
     Due to rounding errors, the index of the variable entering the base

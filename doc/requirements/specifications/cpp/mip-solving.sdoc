@@ -20,6 +20,14 @@ shall include feasible problems with unbounded objective. The query may update
 solver caches without changing the problem. A real-relaxation witness alone
 shall not establish mixed integer feasibility.
 
+When the initial auxiliary objective is zero, the feasibility phase shall
+recognize that its upper bound is attained without pricing. Before removing
+basic artificial variables, it shall discard this completed objective. Cleanup
+pivots shall prefer a non-artificial column occurring in the fewest current
+tableau rows, retaining the lowest column index on a tie. Redundant rows shall
+be removed. These steps shall preserve the feasible point; subsequent
+optimization shall use the stored client objective.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -35,12 +43,18 @@ The mixed integer feasible region can be empty even when its real relaxation is 
 <<<
 VERIFICATION_CRITERIA: >>>
 Check real-relaxation-only solutions, exact integral witnesses, infeasible and unbounded problems, repeated queries and queries before/after solve.
+
+Check homogeneous equalities with a certified feasible origin, dependent rows,
+and all pricing rules, both fresh and after a feasibility query. Include
+bounded-coefficient cases where pricing the completed auxiliary objective,
+retaining it during cleanup, or choosing a more coupled pivot would overflow
+despite a representable cleanup. Check a later constraint excluding the origin.
 <<<
 BIBLIOGRAPHY: >>>
 Schrijver99 | Whole work; background on linear and integer optimization.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/pricing1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -292,6 +306,17 @@ shall exclude a column only when integer bounds prove its score strictly
 smaller than another candidate's; overlapping bounds shall retain exact
 comparison.
 
+Floating steepest-edge pricing shall approximate the same cost-to-edge
+ratio. Coefficient magnitudes and normalized edge lengths outside the
+direct range of ``double`` shall remain comparable without infinities or
+NaNs in the scores. Ties in the computed floating scores shall retain
+the candidate with the highest column index.
+
+When there are no eligible entering columns, both steepest-edge rules shall
+return zero without pricing arithmetic. When there is exactly one, they shall
+return its index without computing basis LCMs or edge norms, including when
+those intermediate calculations would exceed the coefficient range.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -313,6 +338,15 @@ Compare exact entering-column choices with independent rational score oracles,
 including sparse gaps, signed basis coefficients, unequal coefficient sizes,
 equal scores and near ties. Check outward integer bounds and arithmetic-limit
 fallbacks against unbounded integer calculations.
+
+Check floating selections against rational squared-score oracles for
+well-separated scores and equal columns. Include reversed cost and edge
+rankings, signed coefficients, sparse gaps, and coefficient magnitudes
+beyond the floating exponent range. Scaling a row and its basis coefficient,
+or all candidate costs, by a common power of two shall preserve these choices.
+
+Check zero and sole eligible columns with consecutive basis coefficients near
+the coefficient limit, whose LCM would overflow, in sparse and dense layouts.
 <<<
 SOURCE: >>>
 ``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem3.cc``; ``tests/MIP_Problem/pricing1.cc``; ``tests/MIP_Problem/pricing1_impl.cc``.

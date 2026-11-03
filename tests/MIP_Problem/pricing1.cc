@@ -1,4 +1,4 @@
-/* Test exact steepest-edge pricing against rational score oracles.
+/* Test steepest-edge pricing against rational score oracles.
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -50,11 +50,207 @@ struct Choose {
   using type = dimension_type (MIP_Problem::*)() const;
   friend type member(Choose);
 };
+struct Choose_Float {
+  using type = dimension_type (MIP_Problem::*)() const;
+  friend type member(Choose_Float);
+};
 template struct Pricing_Access<Tableau, &MIP_Problem::tableau>;
 template struct Pricing_Access<Cost, &MIP_Problem::working_cost>;
 template struct Pricing_Access<Basis, &MIP_Problem::base>;
 template struct Pricing_Access<Choose,
                                &MIP_Problem::steepest_edge_exact_entering_index>;
+template struct Pricing_Access<Choose_Float,
+                               &MIP_Problem::steepest_edge_float_entering_index>;
+
+Coefficient
+coefficient(const mpz_class& value) {
+  Coefficient result;
+  assign_r(result, value, ROUND_NOT_NEEDED);
+  return result;
+}
+
+mpz_class
+integer(const Coefficient& value) {
+  mpz_class result;
+  assign_r(result, value, ROUND_NOT_NEEDED);
+  return result;
+}
+
+// Floating test inputs have well-separated scores, or exact ties. The oracle
+// compares rational squared scores, so no numerical tolerance is needed.
+bool
+floating_case(const std::vector<mpz_class>& costs,
+              const std::vector<std::vector<mpz_class>>& entries,
+              const std::vector<mpz_class>& bases, int sign,
+              dimension_type prescribed = not_a_dimension(),
+              unsigned row_bits = 0, unsigned cost_bits = 0) {
+  constexpr dimension_type positions[] = {1, 3, 17, 25};
+  constexpr dimension_type columns = 40;
+  MIP_Problem problem;
+  auto& tableau = problem.*member(Tableau{});
+  auto& cost = problem.*member(Cost{});
+  auto& basis = problem.*member(Basis{});
+  tableau.resize(entries.size(), columns);
+  cost.resize(columns);
+  cost[columns - 1] = sign;
+  for (size_t j = 0; j != costs.size(); ++j) {
+    if (costs[j] != 0) {
+      cost[positions[j]] = coefficient(mpz_class(costs[j] << cost_bits));
+    }
+  }
+  for (size_t i = 0; i != entries.size(); ++i) {
+    const mpz_class scale = mpz_class(1) << row_bits;
+    basis.push_back(30 + i);
+    tableau[i][basis.back()] = coefficient(mpz_class(bases[i] * scale));
+    tableau[i][0] = coefficient(scale);
+    tableau[i][7] = coefficient(scale); // Not a pricing candidate.
+    for (size_t j = 0; j != costs.size(); ++j) {
+      if (entries[i][j] != 0) {
+        tableau[i][positions[j]] = coefficient(mpz_class(entries[i][j] * scale));
+      }
+    }
+  }
+  const dimension_type actual = (problem.*member(Choose_Float{}))();
+  bool eligible = false;
+  mpq_class best = 0;
+  mpq_class selected = 0;
+  for (size_t j = 0; j != costs.size(); ++j) {
+    const auto& value = cost.get(positions[j]);
+    if (sgn(value) != sign) {
+      continue;
+    }
+    eligible = true;
+    mpq_class norm = 1;
+    for (size_t i = 0; i != entries.size(); ++i) {
+      mpq_class ratio(integer(tableau[i].get(positions[j])),
+                      integer(tableau[i].get(basis[i])));
+      ratio.canonicalize();
+      norm += ratio * ratio;
+    }
+    const mpz_class numerator = integer(value);
+    const mpq_class score = mpq_class(numerator * numerator) / norm;
+    if (score > best) {
+      best = score;
+    }
+    if (actual == positions[j]) {
+      selected = score;
+    }
+  }
+  const bool ok = (!eligible ? actual == 0 : selected == best)
+                  && (prescribed == not_a_dimension() || actual == prescribed);
+  if (!ok) {
+    nout << "floating choice=" << actual << " prescribed=" << prescribed
+         << " selected score=" << selected << " best=" << best
+         << " row bits=" << row_bits << " cost bits=" << cost_bits << '\n';
+  }
+  return ok;
+}
+
+/*! @verifies PPL-SPEC-001480 */
+bool
+floating_pricing_uses_cost_and_edge_length() {
+  if (!floating_case({2, 1}, {{0, 0}}, {1}, 1, 1)
+      || !floating_case({1, 1}, {{1, 2}}, {1}, 1, 1)
+      || !floating_case({1, 1}, {{1, 1}}, {1}, 1, 3)
+      || !floating_case({-4, -1}, {{-1, 2}}, {-1}, -1, 1)
+      || !floating_case({4, -127, 3, 0}, {{4, 0, 1, 0}}, {1}, 1, 17)
+      || !floating_case({1, 2}, {{0, 7}, {9, 0}}, {-3, 5}, 1, 3)
+      || !floating_case({-128, -1}, {{-128, 127}}, {-128}, -1, 1)
+      || !floating_case({-1, -2}, {{1, 2}}, {1}, 1, 0)
+      || !floating_case({-1, 2}, {{1, 2}}, {1}, 1, 3)) {
+    return false;
+  }
+#if PPL_COEFFICIENT_BITS != 0
+  const mpz_class minimum = -(mpz_class(1) << (PPL_COEFFICIENT_BITS - 1));
+  const mpz_class maximum = -minimum - 1;
+  if (!floating_case({minimum, -1}, {{minimum, maximum}}, {minimum}, -1, 1)) {
+    return false;
+  }
+#endif
+  unsigned state = 12345;
+  auto next = [&state]() {
+    state = state * 1664525U + 1013904223U;
+    return state;
+  };
+  for (unsigned pattern = 0; pattern != 256; ++pattern) {
+    std::vector<mpz_class> costs(4);
+    std::vector<mpz_class> bases(3);
+    std::vector<std::vector<mpz_class>> entries(3, std::vector<mpz_class>(4));
+    for (auto& value : costs) {
+      value = static_cast<int>(next() % 11) - 5;
+    }
+    for (size_t i = 0; i != entries.size(); ++i) {
+      bases[i] = 1 << (next() % 3);
+      for (auto& value : entries[i]) {
+        value = static_cast<int>(next() % 11) - 5;
+      }
+    }
+    if (!floating_case(costs, entries, bases, pattern % 2 == 0 ? 1 : -1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001480 */
+bool
+floating_pricing_handles_extreme_magnitudes() {
+#ifdef PPL_GMP_INTEGERS
+  for (unsigned bits : {64U, 1024U, 2048U, 8192U}) {
+    const mpz_class scale = mpz_class(1) << bits;
+    if (!floating_case({2, 1}, {{1, 2}}, {1}, 1, 1, bits, bits)
+        || !floating_case({1, 1}, {{1, 2}}, {-1}, 1, 1, bits)
+        || !floating_case({1, 1}, {{1, 1}}, {1}, 1, 3, bits, bits)
+        || !floating_case({scale, 2}, {{scale, 1}}, {1}, 1, 3)
+        || !floating_case({2, 1}, {{1, 2}}, {scale}, 1, 1)
+        || !floating_case({scale, 2}, {{scale, 1}, {1, 2}},
+                          {1, scale}, 1, 3)) {
+      return false;
+    }
+  }
+#endif
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001480 */
+bool
+unambiguous_columns_do_not_need_pricing_arithmetic() {
+#if PPL_COEFFICIENT_BITS != 0
+  const mpz_class maximum = (mpz_class(1) << (PPL_COEFFICIENT_BITS - 1)) - 1;
+#else
+  const mpz_class maximum = (mpz_class(1) << 8192) - 1;
+#endif
+  // Consecutive large basis coefficients have an LCM that is unrepresentable
+  // with bounded coefficients. The answer needs only cost signs and indices.
+  for (int sign : {-1, 1}) {
+    for (dimension_type sole : {dimension_type{0}, dimension_type{1},
+                               dimension_type{25}}) {
+      MIP_Problem problem;
+      auto& tableau = problem.*member(Tableau{});
+      auto& cost = problem.*member(Cost{});
+      auto& basis = problem.*member(Basis{});
+      tableau.resize(2, 40);
+      cost.resize(40);
+      cost[39] = sign;
+      cost[3] = -sign;
+      cost[17] = 0; // Explicitly stored zero, never an eligible column.
+      if (sole != 0) {
+        cost[sole] = sign;
+      }
+      basis.push_back(30);
+      basis.push_back(31);
+      tableau[0][30] = coefficient(maximum);
+      tableau[1][31] = coefficient(mpz_class(maximum - 1));
+      tableau[0][1] = 1;
+      tableau[1][25] = -1;
+      if ((problem.*member(Choose{}))() != sole
+          || (problem.*member(Choose_Float{}))() != sole) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
 
 #ifdef PPL_GMP_INTEGERS
 
@@ -170,9 +366,94 @@ exact_pricing_matches_rational_oracles() {
   return true;
 }
 
+// The two independent homogeneous equalities force x=y=0 (determinant
+// 24). The duplicate row must be discarded during artificial cleanup.
+// Starting phase I at zero already attains its upper bound. Pricing or
+// updating its discarded objective can needlessly overflow checked int8.
+/*! @verifies PPL-SPEC-001475, PPL-SPEC-001476 */
+bool
+zero_auxiliary_objective_needs_only_artificial_cleanup() {
+  const Variable x(0), y(1);
+  for (auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                       MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                       MIP_Problem::PRICING_TEXTBOOK}) {
+    for (bool incremental : {false, true}) {
+      MIP_Problem problem(2);
+      problem.set_control_parameter(pricing);
+      problem.add_constraint(x >= 0);
+      problem.add_constraint(y >= 0);
+      if (incremental && !problem.is_satisfiable()) {
+        return false;
+      }
+      problem.add_constraint(5*x + y == 0);
+      problem.add_constraint(x + 5*y == 0);
+      problem.add_constraint(5*x + y == 0);
+      problem.set_objective_function(-x - y + 7);
+      if (!problem.is_satisfiable() || !problem.OK()
+          || problem.feasible_point() != point(0*y)
+          || problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()
+          || problem.optimizing_point() != point(0*y)) {
+        return false;
+      }
+      Coefficient numerator, denominator;
+      problem.optimal_value(numerator, denominator);
+      if (numerator != 7 || denominator != 1) {
+        return false;
+      }
+      // A pending row that excludes the certified origin still requires
+      // phase I and must be reported infeasible, rather than skipped.
+      problem.add_constraint(x + y >= 1);
+      if (problem.is_satisfiable() || !problem.OK()
+          || problem.solve() != UNFEASIBLE_MIP_PROBLEM) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// Nonnegativity and the two equalities force the origin, attaining the
+// upper bound 7 on 7-x. Eliminating x first would form 12*12 and overflow
+// checked int8. Pivoting the less coupled y and z needs no such combination.
+/*! @verifies PPL-SPEC-001475, PPL-SPEC-001476 */
+bool
+artificial_cleanup_avoids_unnecessary_row_fill() {
+  const Variable x(0), y(1), z(2);
+  for (auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                       MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                       MIP_Problem::PRICING_TEXTBOOK}) {
+    MIP_Problem problem(3);
+    problem.set_control_parameter(pricing);
+    problem.add_constraint(x >= 0);
+    problem.add_constraint(y >= 0);
+    problem.add_constraint(z >= 0);
+    problem.add_constraint(12*x + y == 0);
+    problem.add_constraint(11*x + 12*z == 0);
+    problem.add_constraint(12*x + y == 0);
+    problem.set_objective_function(7 - x);
+    if (!problem.is_satisfiable() || !problem.OK()
+        || problem.feasible_point() != point(0*z)
+        || problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()
+        || problem.optimizing_point() != point(0*z)) {
+      return false;
+    }
+    Coefficient numerator, denominator;
+    problem.optimal_value(numerator, denominator);
+    if (numerator != 7 || denominator != 1) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(zero_auxiliary_objective_needs_only_artificial_cleanup);
+  DO_TEST(artificial_cleanup_avoids_unnecessary_row_fill);
   DO_TEST(test_pricing_bounds);
   DO_TEST(exact_pricing_matches_rational_oracles);
+  DO_TEST(floating_pricing_uses_cost_and_edge_length);
+  DO_TEST(floating_pricing_handles_extreme_magnitudes);
+  DO_TEST(unambiguous_columns_do_not_need_pricing_arithmetic);
 END_MAIN
