@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "coordinatemappingfixture.hh"
 
 namespace {
 
@@ -263,9 +264,39 @@ ignore_unused_mapping_entries_in_zero_dimensions() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-000966 */
+bool
+box_identity_preserves_cached_values() {
+  return Coordinate_Mapping_Fixture::identities<Rational_Box>();
+}
+
+/*! @verifies PPL-SPEC-000966 */
+bool
+box_fallbacks_match_literal_coordinates() {
+  return Coordinate_Mapping_Fixture::fallback_values<Rational_Box>() &&
+         Coordinate_Mapping_Fixture::fallback_values<Box<db_r_oc>>();
+}
+
+/*! @verifies PPL-SPEC-000966 */
+bool
+box_mapping_query_exceptions_release_temporaries() {
+  return Coordinate_Mapping_Fixture::query_failures<Rational_Box>() &&
+         Coordinate_Mapping_Fixture::query_failures<Box<db_r_oc>>();
+}
+
+/*! @verifies PPL-SPEC-000966 */
+bool
+box_identity_avoids_temporary_allocation() {
+  return Coordinate_Mapping_Fixture::allocation_free_identity<Rational_Box>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(box_identity_preserves_cached_values);
+  DO_TEST(box_fallbacks_match_literal_coordinates);
+  DO_TEST(box_mapping_query_exceptions_release_temporaries);
+  DO_TEST(box_identity_avoids_temporary_allocation);
   DO_TEST(empty_mapping_projects_universe_to_zero_dimensions);
   DO_TEST(empty_mapping_preserves_emptiness);
   DO_TEST(permutation_mapping_resizes_empty_shape);
