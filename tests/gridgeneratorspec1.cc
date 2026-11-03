@@ -1025,6 +1025,56 @@ stored_identity_retains_the_grid_kind() {
   return true;
 }
 
+
+std::string numeric_reload_record(Representation storage, long constant,
+                                  const std::vector<int>& coefficients) {
+  Linear_Expression expression(storage);
+  expression.set_space_dimension(coefficients.size());
+  expression.set_inhomogeneous_term(constant);
+  for (unsigned i = 0; i < coefficients.size(); ++i)
+    expression.set_coefficient(Variable(i), coefficients[i]);
+  std::ostringstream out;
+  expression.ascii_dump(out);
+  return out.str();
+}
+
+/*! @verifies PPL-SPEC-000233 */
+bool grid_reload_rejects_invalid_numeric_fields() {
+  const Variable x(0);
+  for (Representation source : {DENSE, SPARSE})
+    for (Representation target : {DENSE, SPARSE}) {
+      const Grid_Generator original = grid_point(x, 2, source);
+      std::ostringstream valid;
+      original.ascii_dump(valid);
+      const std::vector<std::string> bad = {
+        numeric_reload_record(source, 0, {0, 0}) + " Q\n",
+        numeric_reload_record(source, 0, {1, -1}) + " Q\n",
+        numeric_reload_record(source, -1, {1, 0}) + " P\n",
+        numeric_reload_record(source, 1, {1, 2}) + " P\n",
+        numeric_reload_record(source, 0, {}) + " Q\n",
+        numeric_reload_record(source, 1, {1, 0}) + " L\n"};
+      for (const auto& record : bad) {
+        Grid_Generator value(target);
+        std::istringstream invalid(record);
+        if (value.ascii_load(invalid)) return false;
+        std::istringstream replacement(valid.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != target
+            || !value.is_equivalent_to(original)
+            || !(replacement >> suffix) || suffix != "END") return false;
+      }
+      const Grid_Generator zero = parameter(source);
+      Grid_Generator restored(target);
+      std::ostringstream output;
+      zero.ascii_dump(output);
+      std::istringstream input(output.str());
+      if (!restored.ascii_load(input) || !restored.OK()
+          || !restored.is_equivalent_to(zero)) return false;
+    }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1041,4 +1091,5 @@ DO_TEST(grid_reload_rejects_kind_field_mismatches);
 DO_TEST(grid_removed_coordinates_preserve_line_equivalence);
 DO_TEST(grid_system_counts_and_sorted_claim_rejection);
 DO_TEST(stored_identity_retains_the_grid_kind);
+  DO_TEST(grid_reload_rejects_invalid_numeric_fields);
 END_MAIN

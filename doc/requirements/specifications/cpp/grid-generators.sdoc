@@ -794,6 +794,10 @@ A declared point token must not silently load as a parameter merely because its 
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip all kinds, zero/nonzero parameters, rational and unreduced tuples across destination choices. Check exact kind/divisor/coordinate fields and reject malformed/truncated expressions, kind mismatches, invalid counts/divisors and unsupported structure.
+Reject missing hidden divisor storage, nonpositive parameter/point divisors
+and inconsistent point/line fields through false rather than assertion failure.
+Exercise dense/sparse destination replacement and preserve positive-divisor
+zero parameters and valid line records retaining hidden divisor metadata.
 <<<
 SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
