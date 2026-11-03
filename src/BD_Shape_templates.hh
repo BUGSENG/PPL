@@ -3577,6 +3577,20 @@ BD_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
     return;
   }
 
+  if (new_space_dim == space_dim) {
+    bool identity = true;
+    for (dimension_type i = 0; i < space_dim; ++i) {
+      dimension_type mapped;
+      if (!pfunc.maps(i, mapped) || mapped != i) {
+        identity = false;
+        break;
+      }
+    }
+    if (identity) {
+      return;
+    }
+  }
+
   // Shortest-path closure is maintained (if it was holding).
   // TODO: see whether reduction can be (efficiently!) maintained too.
   if (marked_shortest_path_reduced()) {
