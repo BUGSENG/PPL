@@ -509,7 +509,9 @@ ms_witness_uses_affine_offset_and_coordinate_difference() {
   ph.add_constraint(C - F <= -1);
 
   Generator witness(point());
-  one_affine_ranking_function_MS(ph, witness);
+  if (!one_affine_ranking_function_MS(ph, witness)) {
+    return false;
+  }
 
   print_generator(witness, "*** witness ***");
 
@@ -519,9 +521,32 @@ ms_witness_uses_affine_offset_and_coordinate_difference() {
   Variable mu0(3);
   Generator known_result(point(-1*mu0 + 1*mu1 - 1*mu3));
 
-  print_generator(known_result, "*** known_result ***");
+  print_generator(known_result, "*** another valid witness ***");
 
-  return known_result == witness;
+  const auto satisfies_ranking_obligations = [&ph](const Generator& candidate) {
+    if (!candidate.is_point() || candidate.space_dimension() != 4
+        || candidate.divisor() <= 0) {
+      return false;
+    }
+    Linear_Expression before(candidate.coefficient(Variable(3)));
+    Linear_Expression after(before);
+    for (dimension_type i = 0; i < 3; ++i) {
+      before += candidate.coefficient(Variable(i))*Variable(i + 3);
+      after += candidate.coefficient(Variable(i))*Variable(i);
+    }
+    // A positive divisor makes these integer inequalities equivalent to
+    // nonnegativity and unit decrease of the rational affine function.
+    return ph.relation_with(before >= 0)
+      .implies(Poly_Con_Relation::is_included())
+      && ph.relation_with(before - after >= candidate.divisor())
+      .implies(Poly_Con_Relation::is_included());
+  };
+
+  return satisfies_ranking_obligations(witness)
+    && satisfies_ranking_obligations(known_result)
+    && !satisfies_ranking_obligations(point(0*mu0))
+    && !satisfies_ranking_obligations(point(mu1 - mu3 - 2*mu0))
+    && !satisfies_ranking_obligations(point(-mu1 + mu3 + 0*mu0));
 }
 
 bool
