@@ -1318,6 +1318,54 @@ generator_equivalence_retains_public_divisors() {
   return true;
 }
 
+
+std::string numeric_reload_record(Representation storage, long constant,
+                                  const std::vector<int>& coefficients) {
+  Linear_Expression expression(storage);
+  expression.set_space_dimension(coefficients.size());
+  expression.set_inhomogeneous_term(constant);
+  for (unsigned i = 0; i < coefficients.size(); ++i)
+    expression.set_coefficient(Variable(i), coefficients[i]);
+  std::ostringstream out;
+  expression.ascii_dump(out);
+  return out.str();
+}
+
+/*! @verifies PPL-SPEC-000192 */
+bool generator_reload_rejects_invalid_numeric_fields() {
+  const Variable x(0);
+  for (Representation source : {DENSE, SPARSE})
+    for (Representation target : {DENSE, SPARSE}) {
+      const Generator original = point(x, 2, source);
+      std::ostringstream valid;
+      original.ascii_dump(valid);
+      const std::vector<std::string> bad = {
+        numeric_reload_record(source, 1, {1}),
+        numeric_reload_record(source, 1, {1}) + " P",
+        numeric_reload_record(source, 1, {1}) + " L (C)\n",
+        numeric_reload_record(source, 0, {0}) + " R (C)\n",
+        numeric_reload_record(source, 0, {0}) + " L (C)\n",
+        numeric_reload_record(source, -1, {1}) + " P (C)\n",
+        numeric_reload_record(source, 0, {1}) + " P (C)\n",
+        numeric_reload_record(source, 1, {1, -1}) + " P (NNC)\n",
+        numeric_reload_record(source, 1, {1, 0}) + " P (NNC)\n",
+        numeric_reload_record(source, 0, {1, 1}) + " R (NNC)\n",
+        numeric_reload_record(source, 1, {}) + " P (NNC)\n"};
+      for (const auto& record : bad) {
+        Generator value(target);
+        std::istringstream invalid(record);
+        if (value.ascii_load(invalid)) return false;
+        std::istringstream replacement(valid.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != target
+            || !value.is_equivalent_to(original)
+            || !(replacement >> suffix) || suffix != "END") return false;
+      }
+    }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1334,4 +1382,5 @@ DO_TEST(failed_expression_stops_generator_reload);
 DO_TEST(generator_directed_distances_preserve_sources);
 DO_TEST(generator_dimension_shrink_preserves_valid_systems);
 DO_TEST(generator_equivalence_retains_public_divisors);
+  DO_TEST(generator_reload_rejects_invalid_numeric_fields);
 END_MAIN
