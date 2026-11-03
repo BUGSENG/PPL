@@ -30,18 +30,38 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Extract the numerator and denominator components of \p from.
+/*! \brief
+  Extracts the exact canonical rational components of a finite scalar.
+
+  Interpret a native floating value as its exact binary rational. Copy the
+  source value before assigning the numerator, then the positive
+  denominator. Outputs must be distinct, with representable components in
+  the configured coefficient profile. One may alias a whole integral source,
+  but neither may alias a rational component subobject. A denominator-
+  assignment failure may follow a completed numerator assignment.
+
+  @satisfies PPL-SPEC-000098
+  @satisfies PPL-SPEC-000919
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000098 Extracts canonical rational components into configured coefficients.
-    @satisfies PPL-SPEC-000919 Extracts exact scalar components before ordered coefficient assignments. */
 template <typename T>
 std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
 numer_denom(const T& from, Coefficient& numer, Coefficient& denom);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Divides \p x by \p y into \p to, rounding the result towards plus infinity.
+/*! \brief
+  Converts the exact ratio x/y upward into to.
+
+  Require finite coefficients and nonzero y. Form the exact rational ratio
+  before the destination conversion, admitting destination/source overlap
+  when types permit. Return void without exposing Result codes or
+  dispatching the destination policy handler; callers requiring a
+  represented answer must satisfy its range conditions. Use serialized
+  pooled scratch in a non-thread-safe build.
+
+  @satisfies PPL-SPEC-000918
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000918 Converts an exact coefficient ratio upward without policy-handler dispatch. */
 template <typename T>
 std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
 div_round_up(T& to, Coefficient_traits::const_reference x,
@@ -50,7 +70,8 @@ div_round_up(T& to, Coefficient_traits::const_reference x,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Assigns to \p x the minimum between \p x and \p y.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000059 Assigns the smaller integral coefficient.
+/*!
+  @satisfies PPL-SPEC-000059 Assigns the smaller integral coefficient.
     @satisfies PPL-SPEC-000913 Selects the finite minimum with receiver-preserving ties. */
 template <typename N>
 void
@@ -59,7 +80,8 @@ min_assign(N& x, const N& y);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Assigns to \p x the maximum between \p x and \p y.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000059 Assigns the larger integral coefficient.
+/*!
+  @satisfies PPL-SPEC-000059 Assigns the larger integral coefficient.
     @satisfies PPL-SPEC-000913 Selects the finite maximum with receiver-preserving ties. */
 template <typename N>
 void
@@ -68,48 +90,67 @@ max_assign(N& x, const N& y);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns <CODE>true</CODE> if and only if \p x is an even number.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000059 Tests integral coefficient parity.
+/*!
+  @satisfies PPL-SPEC-000059 Tests integral coefficient parity.
     @satisfies PPL-SPEC-000914 Tests finite scalar membership in the even integers. */
 template <typename T>
 std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_even(const T& x);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns <CODE>true</CODE> if and only if \f$x = -y\f$.
+/*! \brief
+  Tests finite mathematical additive inverses without overflowing negation.
+
+  Bounded signed minima are admitted: negate only a nonnegative operand,
+  selecting its opposite by sign. Unsigned operands can be additive inverses
+  only when both are zero. Other supported scalar/policy combinations
+  delegate to exact checked negation and comparison. Do not interpret a
+  reserved special payload as a finite operand.
+
+  @satisfies PPL-SPEC-000059
+  @satisfies PPL-SPEC-000914
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000059 Tests the mathematical additive-inverse relation.
-    @satisfies PPL-SPEC-000914 Tests finite mathematical additive inverses without range restrictions. */
 template <typename T>
 std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_additive_inverse(const T& x, const T& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  If \f$g\f$ is the GCD of \p x and \p y, the values of \p x and \p y
-  divided by \f$g\f$ are assigned to \p n_x and \p n_y, respectively.
+  Divides a nonzero coefficient pair by its positive gcd.
 
-  \note
-  \p x and \p n_x may be the same object and likewise for
-  \p y and \p n_y.  Any other aliasing results in undefined behavior.
+  Require finite x and y, not both zero, with representable nonnegative gcd
+  and exact quotients. Preserve signs and reduce the pair to relatively
+  prime magnitudes. Outputs must be distinct; n_x may alias x and n_y may
+  alias y, with other overlap excluded.
+
+  @satisfies PPL-SPEC-000058
 */
-#endif
-/*! @satisfies PPL-SPEC-000058 Reduces an integral coefficient pair by its positive gcd. */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void
 normalize2(Coefficient_traits::const_reference x,
            Coefficient_traits::const_reference y,
            Coefficient& n_x, Coefficient& n_y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Returns <CODE>true</CODE> if and only if \p x is in canonical form.
+/*! \brief
+  Tests positive-denominator reduced form without changing x.
+
+  Reject a nonpositive denominator, then canonicalize an independent copy
+  and compare denominators. With a positive denominator, reduction changes
+  it exactly when numerator and denominator share a nontrivial gcd.
+
+  @satisfies PPL-SPEC-000098
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000098 Inspects rational canonical form without modifying the source. */
 bool
 is_canonical(const mpq_class& x);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Returns a mask for the lowest \p n bits,
 #endif
-/*! @satisfies PPL-SPEC-000915 Constructs the admitted nonnegative low-bit mask. */
+/*!
+  @satisfies PPL-SPEC-000915 Constructs the admitted nonnegative low-bit mask. */
 template <typename T>
 T
 low_bits_mask(unsigned n);

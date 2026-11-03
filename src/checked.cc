@@ -33,7 +33,8 @@ PPL_TLS constinit Not_A_Number NOT_A_NUMBER;
 namespace Checked {
 
 //! Holds the precision parameter used for irrational calculations.
-/*! @satisfies PPL-SPEC-000503 Stores the configured shared or per-thread
+/*!
+  @satisfies PPL-SPEC-000503 Stores the configured shared or per-thread
     rational precision parameter. */
 PPL_TLS unsigned irrational_precision;
 
@@ -49,11 +50,12 @@ struct number_struct {
 namespace {
 
 /*! \brief
-  @satisfies PPL-SPEC-000525 Recognizes radix-limited case-insensitive digits.
+  Decodes a case-insensitive digit admitted by base.
 
-  Returns the integer value associated with the ASCII code \p c, in
-  the base \p base positional number system, if there is such an
-  association; returns \f$-1\f$ otherwise.
+  Return -1 for a nondigit or a digit outside the selected radix; digits
+  above nine use letters a through z.
+
+  @satisfies PPL-SPEC-000525
 */
 inline int
 get_digit(char c, unsigned int base = 10) {
@@ -105,13 +107,14 @@ get_digit(char c, unsigned int base = 10) {
 }
 
 /*! \brief
-  @satisfies PPL-SPEC-000525 Combines signed exponent adjustments without overflow.
+  Adds two signed magnitudes without overflowing the selected bound.
 
-  Adds the number represented (in the modulus-and-sign representation)
-  by \p b_neg and \p b_mod to the number represented by \p a_neg and
-  \p a_mod, assigning the result to the latter.  Returns
-  <CODE>false</CODE> is the result cannot be represented; returns
-  <CODE>true</CODE> otherwise.
+  Require both magnitudes at most Magnitude_Max. Equal signs add after a
+  range check; opposite signs subtract smaller from larger and retain the
+  larger's sign. False preserves the first signed magnitude. A zero
+  magnitude need not have a unique sign.
+
+  @satisfies PPL-SPEC-000525
 */
 template <unsigned long Magnitude_Max = C_Integer<unsigned long>::max>
 inline bool
@@ -135,14 +138,21 @@ sum_sign(bool& a_neg, unsigned long& a_mod,
 
 } // namespace
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  @satisfies PPL-SPEC-000525 Parses a finite signed mantissa and exponent.
-  @satisfies PPL-SPEC-000526 Recognizes syntax, special tokens and stream failures.
+  Parses a signed mantissa and exponent into a normalized token part.
 
-  Helper function for parse_number(): reads the numerator or
-  denominator part of a number from \p is into \p numer, returning the
-  appropriate Result value.
+  The state machine separates radix selection, integer/fractional digits and
+  decimal exponent digits. Track the radix-point displacement separately,
+  strip insignificant zero digits, then combine exponent adjustments as
+  signed magnitudes. Hexadecimal p exponents scale fractional offsets by
+  four. No native floating approximation is formed. A delimiter is put back;
+  a rejected prefix is not rolled back.
+
+  @satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <long Encoded_Max = C_Integer<long>::max,
           unsigned long Magnitude_Max = C_Integer<unsigned long>::max>
 static Result
@@ -398,14 +408,20 @@ parse_number_part(std::istream& is, number_struct& numer) {
   return V_CVT_STR_UNK;
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  @satisfies PPL-SPEC-000525 Composes exact numerator and denominator tokens.
-  @satisfies PPL-SPEC-000526 Retains token terminators and parse failures.
+  Parses one numerator with an optional immediately following denominator.
 
-  Reads a number from \p is writing it into \p numer, the numerator,
-  and \p denom, the denominator; the appropriate Result value is
-  returned.
+  A slash requires a finite denominator part; otherwise base == 0 marks its
+  absence. When both parts use the same mantissa and exponent radices,
+  cancel signed exponent magnitudes before constructing powers, reducing
+  later exact-arithmetic work. A special numerator propagates its outcome
+  directly.
+
+  @satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 static Result
 parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
   // Read the numerator.
@@ -450,7 +466,8 @@ parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
 }
 
 
-/*! @satisfies PPL-SPEC-000525 Builds the exact token value.
+/*!
+  @satisfies PPL-SPEC-000525 Builds the exact token value.
     @satisfies PPL-SPEC-000526 Canonicalizes finite input and reports stream outcomes. */
 Result
 input_mpq(mpq_class& to, std::istream& is) {
@@ -541,7 +558,8 @@ input_mpq(mpq_class& to, std::istream& is) {
   return V_EQ;
 }
 
-/*! @satisfies PPL-SPEC-000529 Builds exact finite decimal text.
+/*!
+  @satisfies PPL-SPEC-000529 Builds exact finite decimal text.
     The temporary rational q is overwritten. */
 std::string float_mpq_to_string(mpq_class& q) {
   const mpz_ptr n = q.get_num().get_mpz_t();

@@ -49,7 +49,8 @@ hash_code_from_dimension(dimension_type dim) {
   return static_cast<int32_t>(dim);
 }
 
-/*! @satisfies PPL-SPEC-000863 Returns the live configured counter by const reference. */
+/*!
+  @satisfies PPL-SPEC-000863 Returns the live configured counter by const reference. */
 inline const Weightwatch_Traits::Threshold&
 Weightwatch_Traits::get() {
   return weight;
@@ -63,7 +64,8 @@ Weightwatch_Traits::less_than(const Threshold& a, const Threshold& b) {
     && ((b - a) < (1ULL << (sizeof_to_bits(sizeof(Threshold)) - 1)));
 }
 
-/*! @satisfies PPL-SPEC-000864 Rejects unrepresentable nonzero scaling and accepts zero at every scale. */
+/*!
+  @satisfies PPL-SPEC-000864 Rejects unrepresentable nonzero scaling and accepts zero at every scale. */
 inline Weightwatch_Traits::Delta
 Weightwatch_Traits::compute_delta(unsigned long unscaled, unsigned scale) {
   if (unscaled == 0) {
@@ -78,13 +80,15 @@ Weightwatch_Traits::compute_delta(unsigned long unscaled, unsigned scale) {
   return static_cast<Delta>(unscaled) << scale;
 }
 
-/*! @satisfies PPL-SPEC-000865 Evaluates the unsigned sum before assigning its possibly aliased output. */
+/*!
+  @satisfies PPL-SPEC-000865 Evaluates the unsigned sum before assigning its possibly aliased output. */
 inline void
 Weightwatch_Traits::from_delta(Threshold& threshold, const Delta& delta) {
   threshold = weight + delta;
 }
 
-/*! @satisfies PPL-SPEC-000868
+/*!
+  @satisfies PPL-SPEC-000868
     @satisfies PPL-SPEC-000870 Skips assertions, dispatches the current hook, then reads the borrowed request. */
 inline void
 maybe_abandon() {
@@ -195,8 +199,14 @@ ascii_dump(std::ostream& s, Representation r) {
   }
 }
 
-/*!
-    @satisfies PPL-SPEC-001634
+/*! \brief
+  Reads exactly DENSE or SPARSE and updates r only on acceptance.
+
+  Extract one case-sensitive whitespace-delimited token. A failed extraction
+  or any other token returns false with r unchanged; subsequent tokens
+  remain available. Stream exceptions follow the configured mask.
+
+  @satisfies PPL-SPEC-001634
 */
 inline bool
 ascii_load(std::istream& s, Representation& r) {

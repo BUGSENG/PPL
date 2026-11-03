@@ -235,8 +235,14 @@ const FP_Interval_Type& compute_absolute_error(
   return *to_compute;
 }
 
-/*!
-    @satisfies PPL-SPEC-000988
+/*! \brief Erases symbolic bindings whose form depends on var.
+
+  A coefficient unequal to singleton zero counts as a dependency, including
+  an uncertain coefficient containing zero. Preserve every other binding;
+  references to erased forms become invalid. Valid form and key prerequisites
+  apply, and a coordinate beyond a form's dimension has zero coefficient.
+
+  @satisfies PPL-SPEC-000988
 */
 template <typename FP_Interval_Type>
 void
@@ -258,9 +264,15 @@ discard_occurrences(std::map<dimension_type,
 /*!
     @satisfies PPL-SPEC-000990
 */
-// Neither store records which keys changed, and a missing right-hand key
-// must also invalidate the left-hand form.  Scan every left-hand key so
-// joining arbitrary stores cannot retain an unproved symbolic equality.
+/*! \brief Retains only left-store bindings with an equal form in the right store.
+
+  Erase absent keys and unequal forms, without adding right-only bindings.
+  Self-join preserves every binding. Equality ignores trailing zero
+  coefficients according to Linear_Form's contract. Comparisons can throw
+  after earlier erasures; no whole-store rollback is promised.
+
+  @satisfies PPL-SPEC-000990
+*/
 template <typename FP_Interval_Type>
 void upper_bound_assign(std::map<dimension_type,
                                  Linear_Form<FP_Interval_Type> >& ls1,
@@ -288,14 +300,20 @@ void upper_bound_assign(std::map<dimension_type,
 
 namespace Implementation {
 
-// Select a bounded operand for intervalization.  Widths are heuristics:
-/*!
-    @satisfies PPL-SPEC-001007
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Selects a bounded multiplication operand for intervalization.
+
+  Return false only when neither input is bounded. Otherwise set
+  intervalize_first to select the bounded scalar operand. When both are
+  bounded and nonempty, compare outward half-width enclosures to avoid a
+  full-width subtraction overflow. Prefer the only representable full width,
+  or the narrower upper width; ties and two excessive widths select first.
+  This heuristic does not promise an optimal abstraction. Interval numerical
+  and FPU prerequisites apply.
+
+  @satisfies PPL-SPEC-001007
 */
-// compute outward half-width enclosures through interval arithmetic, avoiding
-// overflowing full-width subtraction even for policies that forbid infinity.
-// Compare finite upper bounds; if both full widths exceed the boundary range,
-// or they tie, choose the first operand.
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename FP_Interval_Type>
 bool
 select_multiplication_operand(const FP_Interval_Type& first,
