@@ -72,6 +72,133 @@ coordinate_is_integral(PPL::Coefficient_traits::const_reference numerator,
 #endif
 }
 
+// Keep expression views and sparse-search state out of the early probes.
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+PPL::dimension_type
+first_fractional_sparse_suffix(
+    const PPL::Generator& point, const PPL::Variables_Set& variables,
+    PPL::Coefficient_traits::const_reference divisor,
+    PPL::dimension_type start) {
+  auto variable = variables.lower_bound(start);
+  const auto end = variables.end();
+  if (variables.size() >= 64 && point.representation() == PPL::SPARSE
+      && point.expression().num_zeroes(1, 33) >= 28) {
+    const auto expression = point.expression();
+    const auto limit = point.space_dimension() + 1;
+    unsigned consecutive_matches = 0;
+    while (variable != end && consecutive_matches != 4) {
+      const auto position = expression.first_nonzero(*variable + 1, limit);
+      if (position == limit) {
+        return PPL::not_a_dimension();
+      }
+      if (position != *variable + 1) {
+        variable = variables.lower_bound(position - 1);
+        consecutive_matches = 0;
+        continue;
+      }
+      const auto variable_id = *variable;
+      if (!coordinate_is_integral(
+            point.expression().get(PPL::Variable(variable_id)), divisor)) {
+        return variable_id;
+      }
+      ++variable;
+      ++consecutive_matches;
+    }
+  }
+  for (; variable != end; ++variable) {
+    const auto variable_id = *variable;
+    if (!coordinate_is_integral(
+          point.expression().get(PPL::Variable(variable_id)), divisor)) {
+      return variable_id;
+    }
+  }
+  return PPL::not_a_dimension();
+}
+
+/*! Scans valid selected coordinates when the divisor is greater than one.
+    @satisfies PPL-SPEC-001651
+*/
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+PPL::dimension_type
+first_fractional_nonunit(const PPL::Generator& point,
+                        const PPL::Variables_Set& variables,
+                        PPL::Coefficient_traits::const_reference divisor) {
+  auto variable = variables.begin();
+  const auto end = variables.end();
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  // The selected indices are valid: internal expression access avoids
+  // repeating Generator::coefficient()'s dimension check for each one.
+  const auto first_id = *variable;
+  if (!coordinate_is_integral(
+        point.expression().get(PPL::Variable(first_id)), divisor)) {
+    return first_id;
+  }
+  ++variable;
+  // Peel three more probes without a counter or a captured iterator.
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  const auto second_id = *variable;
+  if (!coordinate_is_integral(
+        point.expression().get(PPL::Variable(second_id)), divisor)) {
+    return second_id;
+  }
+  ++variable;
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  const auto third_id = *variable;
+  if (!coordinate_is_integral(
+        point.expression().get(PPL::Variable(third_id)), divisor)) {
+    return third_id;
+  }
+  ++variable;
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  const auto fourth_id = *variable;
+  if (!coordinate_is_integral(
+        point.expression().get(PPL::Variable(fourth_id)), divisor)) {
+    return fourth_id;
+  }
+  ++variable;
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  return first_fractional_sparse_suffix(point, variables, divisor, *variable);
+}
+
+/*! Finds the first fractional selected coordinate without changing the point.
+    @satisfies PPL-SPEC-001651
+*/
+#if defined(__GNUC__)
+__attribute__((always_inline))
+#endif
+inline PPL::dimension_type
+first_fractional_coordinate(const PPL::Generator& point,
+                            const PPL::Variables_Set& variables) {
+  const auto& divisor = point.divisor();
+#ifdef PPL_GMP_INTEGERS
+  // The divisor is positive. Test its full limb, without a GMP comparison
+  // call or truncating a possibly wider limb to unsigned long.
+  const auto d = divisor.get_mpz_t();
+  const bool unit_divisor = mpz_size(d) == 1 && mpz_getlimbn(d, 0) == 1;
+#else
+  const bool unit_divisor = raw_value(divisor) == 1;
+#endif
+  if (unit_divisor) {
+    return PPL::not_a_dimension();
+  }
+  // Outlining keeps the divisor-one path free of the scan's register saves.
+  return first_fractional_nonunit(point, variables, divisor);
+}
+
 } // namespace
 
 #if PPL_NOISY_SIMPLEX
@@ -478,6 +605,88 @@ PPL::MIP_Problem::merge_split_variable(dimension_type var_index) {
   return unfeasible_tableau_row;
 }
 
+
+/*! Compacts split-variable columns while retaining affected-row order.
+    @satisfies PPL-SPEC-001475
+*/
+void
+PPL::MIP_Problem::merge_split_variables(
+    const std::deque<bool>& merging,
+    std::vector<dimension_type>& unfeasible_rows) {
+  PPL_ASSERT(merging.size() == internal_space_dim);
+  PPL_ASSERT(unfeasible_rows.empty());
+  dimension_type count = 0;
+  dimension_type small[4];
+  for (dimension_type v = internal_space_dim; v-- > 0;) {
+    if (merging[v]) {
+      if (count < 4) {
+        small[count] = v;
+      }
+      ++count;
+    }
+  }
+  // A few removals cost less than setting up the bulk index map.
+  if (count <= 4) {
+    for (dimension_type i = 0; i < count; ++i) {
+      const auto row = merge_split_variable(small[i]);
+      if (row != not_a_dimension()) {
+        unfeasible_rows.push_back(row);
+      }
+    }
+    return;
+  }
+
+  // First record the descending-variable rank of each removed column.
+  const dimension_type width = tableau.num_columns();
+  std::vector<dimension_type> renaming(width, not_a_dimension());
+  dimension_type rank = 0;
+  for (dimension_type v = internal_space_dim; v-- > 0;) {
+    if (merging[v]) {
+      const auto column = mapping[v + 1].second;
+      PPL_ASSERT(column != 0);
+      PPL_ASSERT(std::find(base.begin(), base.end(), column) == base.end()
+                 || std::find(base.begin(), base.end(), mapping[v + 1].first)
+                      == base.end());
+      renaming[column] = rank++;
+    }
+  }
+  unfeasible_rows.assign(count, not_a_dimension());
+  for (dimension_type i = base.size(); i-- > 0;) {
+    const auto r = renaming[base[i]];
+    if (r != not_a_dimension()) {
+      unfeasible_rows[r] = i;
+      base[i] = 0;
+    }
+  }
+  unfeasible_rows.erase(
+    std::remove(unfeasible_rows.begin(), unfeasible_rows.end(), not_a_dimension()),
+    unfeasible_rows.end());
+
+  // Stable compaction leaves constants and the order of all retained columns.
+  dimension_type next = 0;
+  for (dimension_type c = 0; c < width; ++c) {
+    if (renaming[c] == not_a_dimension()) {
+      renaming[c] = next++;
+    }
+    else {
+      renaming[c] = not_a_dimension();
+    }
+  }
+  for (auto& b : base) {
+    b = renaming[b];
+  }
+  for (auto& m : mapping) {
+    m.first = renaming[m.first];
+    const auto second = renaming[m.second];
+    m.second = second == not_a_dimension() ? 0 : second;
+  }
+  for (dimension_type i = 0; i < tableau.num_rows(); ++i) {
+    tableau[i].erase_and_reindex(renaming, width - count);
+  }
+
+  tableau.remove_trailing_columns(count);
+}
+
 bool
 PPL::MIP_Problem::is_satisfied(const Constraint& c, const Generator& g) {
   // Scalar_Products::sign() requires the second argument to be at least
@@ -716,17 +925,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   // Merge back any variable that was previously split into a positive
   // and a negative part and is now known to be nonnegative.
   std::vector<dimension_type> unfeasible_tableau_rows;
-  for (dimension_type i = internal_space_dim; i-- > 0; ) {
-    if (!is_remergeable_variable[i]) {
-      continue;
-    }
-    // TODO: merging all rows in a single shot may be more efficient
-    // as it would require a single call to permute_columns().
-    const dimension_type unfeasible_row = merge_split_variable(i);
-    if (unfeasible_row != not_a_dimension()) {
-      unfeasible_tableau_rows.push_back(unfeasible_row);
-    }
-  }
+  merge_split_variables(is_remergeable_variable, unfeasible_tableau_rows);
 
   // Merging a basic negative part changes the current basis point: the
   // old cached point no longer justifies a feasible new slack variable.
@@ -2365,22 +2564,8 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
     }
   }
 
-  bool found_satisfiable_generator = true;
-  Coefficient_traits::const_reference p_divisor = p.divisor();
-  dimension_type non_int_dim = mip.space_dimension();
-  if (p_divisor != 1) {
-    // TODO: This can be optimized more, exploiting the (possible)
-    // sparseness of p, if the size of i_vars is expected to be greater than
-    // the number of nonzeroes in p in most cases.
-    for (const dimension_type variable_id : std::as_const(i_vars)) {
-      if (!coordinate_is_integral(p.coefficient(Variable(variable_id)),
-                                  p_divisor)) {
-        non_int_dim = variable_id;
-        found_satisfiable_generator = false;
-        break;
-      }
-    }
-  }
+  const dimension_type non_int_dim = first_fractional_coordinate(p, i_vars);
+  const bool found_satisfiable_generator = non_int_dim == not_a_dimension();
   if (found_satisfiable_generator) {
     // All the coordinates of `point' are satisfiable.
     if (mip_status == UNBOUNDED_MIP_PROBLEM) {
@@ -2413,7 +2598,7 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
 
   (void) assign_r(tmp_rational.get_num(), p.coefficient(Variable(non_int_dim)),
            ROUND_NOT_NEEDED);
-  (void) assign_r(tmp_rational.get_den(), p_divisor, ROUND_NOT_NEEDED);
+  (void) assign_r(tmp_rational.get_den(), p.divisor(), ROUND_NOT_NEEDED);
   tmp_rational.canonicalize();
   (void) assign_r(tmp_coeff1, tmp_rational, ROUND_DOWN);
   (void) assign_r(tmp_coeff2, tmp_rational, ROUND_UP);
@@ -2616,19 +2801,8 @@ PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
   found_satisfiable_generator
     = choose_branching_variable(mip, i_vars, non_int_dim);
 #else
-  if (p_divisor != 1) {
-    // TODO: This can be optimized more, exploiting the (possible)
-    // sparseness of p, if the size of i_vars is expected to be greater than
-    // the number of nonzeroes in p in most cases.
-    for (const dimension_type variable_id : std::as_const(i_vars)) {
-      if (!coordinate_is_integral(p.coefficient(Variable(variable_id)),
-                                  p_divisor)) {
-        non_int_dim = variable_id;
-        found_satisfiable_generator = false;
-        break;
-      }
-    }
-  }
+  non_int_dim = first_fractional_coordinate(p, i_vars);
+  found_satisfiable_generator = non_int_dim == not_a_dimension();
 #endif
 
   if (found_satisfiable_generator) {
@@ -2794,18 +2968,9 @@ PPL::MIP_Problem::OK() const {
     // Check that every integer declared variable is really integer.
     // in the solution found.
     if ((status != PARTIALLY_SATISFIABLE) && !i_variables.empty()) {
-      Coefficient_traits::const_reference divisor = last_generator.divisor();
-      if (divisor != 1) {
-        // TODO: This can be optimized more, exploiting the (possible)
-        // sparseness of last_generator, if the size of i_variables is expected
-        // to be greater than the number of nonzeroes in last_generator in most
-        // cases.
-        for (const dimension_type variable_id : std::as_const(i_variables)) {
-          if (!coordinate_is_integral(
-                last_generator.coefficient(Variable(variable_id)), divisor)) {
-            return false;
-          }
-        }
+      if (first_fractional_coordinate(last_generator, i_variables)
+          != not_a_dimension()) {
+        return false;
       }
     }
 

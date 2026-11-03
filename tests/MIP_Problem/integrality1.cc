@@ -27,6 +27,9 @@ site: http://bugseng.com/products/ppl/ . */
 bool test_coordinate_is_integral(Coefficient_traits::const_reference,
                                  Coefficient_traits::const_reference);
 
+dimension_type test_first_fractional_coordinate(const Generator&,
+                                                 const Variables_Set&);
+
 namespace {
 
 mpz_class
@@ -167,9 +170,145 @@ fractional_relaxations_match_integer_enumeration() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-001651 */
+bool
+first_fractional_scans_match_exact_coordinate_oracles() {
+  for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+       dimension_type(8), dimension_type(63), dimension_type(64),
+       dimension_type(65), dimension_type(129), dimension_type(257)}) {
+    for (Representation representation : {DENSE, SPARSE}) {
+      for (unsigned pattern = 0; pattern != 13; ++pattern) {
+        Linear_Expression expression(representation);
+        expression.set_space_dimension(dimension);
+        for (dimension_type i = 0; i < dimension; ++i) {
+          int value = 0;
+          if (pattern == 0) value = i + 1 == dimension ? -1 : 0;
+          if (pattern == 1) value = i == 0 ? 1 : 0;
+          if (pattern == 2) value = i == 3 || i == 4 ? 1 : 0;
+          if (pattern == 3) value = i >= 32 ? (i % 2 == 0 ? 3 : -1) : 0;
+          if (pattern == 4) value = i < 32 ? 1 : 0;
+          if (pattern == 5) value = i % 11 == 0 ? -1 : 0;
+          if (pattern == 6) value = (i >= 40 && i < 44) || i == 60 ? 3 : 0;
+          if (pattern == 7) value = i < 4 ? 3 : (i + 1 == dimension ? 1 : 0);
+          if (pattern == 8) value = i == 5 || i == 62 ? -1 : 0;
+          if (pattern == 9) value = 3;
+          if (pattern == 10) value = i == 0 ? 1 : 3;
+          if (pattern == 11) value = i >= 4 ? -1 : 0;
+          if (pattern == 12) value = i < 5 ? 3 : (i + 1 == dimension ? 1 : 0);
+          expression.set_coefficient(Variable(i), Coefficient(value));
+        }
+        const Generator point = Parma_Polyhedra_Library::point(
+          expression, pattern == 9 ? 1 : 3, representation);
+        for (unsigned subset = 0; subset != 10; ++subset) {
+          Variables_Set variables;
+          for (dimension_type i = 0; i < dimension; ++i) {
+            if (subset == 0 || (subset == 1 && i % 2 == 0)
+                || (subset == 2 && i >= 32) || (subset == 3 && i < 4)
+                || (subset == 4 && i != 0) || (subset == 5 && i < 63)
+                || (subset == 6 && i % 7 == 0) || (subset == 8 && i < 3)
+                || (subset == 9 && i < 2)) variables.insert(i);
+          }
+          dimension_type expected = not_a_dimension();
+          for (auto variable : variables) {
+            const mpz_class numerator = integer(point.coefficient(Variable(variable)));
+            const mpz_class denominator = integer(point.divisor());
+            const mpz_class quotient = numerator / denominator;
+            if (quotient * denominator != numerator) { expected = variable; break; }
+          }
+          const Generator saved(point);
+          if (test_first_fractional_coordinate(point, variables) != expected
+              || !point.is_equal_to(saved)) return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001651 */
+bool
+first_fractional_scans_distinguish_large_positive_divisors() {
+#ifdef PPL_GMP_INTEGERS
+  for (unsigned shift : {unsigned(GMP_NUMB_BITS - 1), unsigned(GMP_NUMB_BITS),
+                         unsigned(2 * GMP_NUMB_BITS)}) {
+    Coefficient divisor(1);
+    mpz_mul_2exp(divisor.get_mpz_t(), divisor.get_mpz_t(), shift);
+    ++divisor;
+    for (Representation representation : {DENSE, SPARSE}) {
+      Linear_Expression expression(representation);
+      expression.set_space_dimension(129);
+      expression.set_coefficient(Variable(0), Coefficient(1));
+      expression.set_coefficient(Variable(1), divisor);
+      expression.set_coefficient(Variable(128), Coefficient(1));
+      const Generator p = point(expression, divisor, representation);
+      const Generator saved(p);
+      Variables_Set variables(Variable(1));
+      if (test_first_fractional_coordinate(p, variables) != not_a_dimension()) {
+        return false;
+      }
+      for (dimension_type i = 2; i != 129; ++i) variables.insert(i);
+      if (test_first_fractional_coordinate(p, variables) != 128) {
+        return false;
+      }
+      variables.insert(0);
+      if (test_first_fractional_coordinate(p, variables) != 0
+          || !p.is_equal_to(saved)) {
+        return false;
+      }
+    }
+  }
+#endif
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001475
+    @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001651 */
+bool
+wide_mixed_integer_histories_have_certified_answers() {
+  const Variable continuous(0), integer_variable(128);
+  for (auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                       MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                       MIP_Problem::PRICING_TEXTBOOK}) {
+    for (bool feasible : {false, true}) {
+      MIP_Problem problem(129);
+      problem.set_control_parameter(pricing);
+      problem.add_constraint(2*continuous == 1);
+      problem.add_constraint(integer_variable >= 0);
+      problem.add_constraint(feasible ? 2*integer_variable <= 3
+                                      : 2*integer_variable == 1);
+      Variables_Set variables;
+      for (dimension_type i = 1; i != 129; ++i) variables.insert(i);
+      problem.add_to_integer_space_dimensions(variables);
+      problem.set_objective_function(integer_variable);
+      if (problem.is_satisfiable() != feasible || !problem.OK()) return false;
+      if (!feasible) {
+        if (problem.solve() != UNFEASIBLE_MIP_PROBLEM) return false;
+        continue;
+      }
+      if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) return false;
+      Coefficient numerator, denominator;
+      problem.optimal_value(numerator, denominator);
+      if (numerator != denominator) return false;
+      const auto& point = problem.optimizing_point();
+      if (point.coefficient(integer_variable) != point.divisor()
+          || 2*point.coefficient(continuous) != point.divisor()) return false;
+      for (auto i : variables) {
+        if (integer(point.coefficient(Variable(i))) % integer(point.divisor()) != 0)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(first_fractional_scans_distinguish_large_positive_divisors);
+  DO_TEST(first_fractional_scans_match_exact_coordinate_oracles);
+  DO_TEST(wide_mixed_integer_histories_have_certified_answers);
   DO_TEST(positive_divisors_match_exact_quotients);
   DO_TEST(fractional_relaxations_match_integer_enumeration);
 END_MAIN

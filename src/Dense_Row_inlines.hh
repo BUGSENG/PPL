@@ -238,6 +238,23 @@ Dense_Row::delete_element_and_shift(const dimension_type i) {
   shrink(new_size);
 }
 
+/*! @satisfies PPL-SPEC-000294 */
+inline void
+Dense_Row::erase_and_reindex(const std::vector<dimension_type>& index_map,
+                        dimension_type new_size) {
+  PPL_ASSERT(index_map.size() == size());
+  PPL_ASSERT(new_size <= size());
+  for (dimension_type from = 0; from < size(); ++from) {
+    const auto to = index_map[from];
+    if (to != not_a_dimension() && to != from) {
+      using std::swap;
+      swap((*this)[to], (*this)[from]);
+    }
+  }
+  shrink(new_size);
+  PPL_ASSERT(OK());
+}
+
 inline void
 Dense_Row::reset(const dimension_type i) {
   (*this)[i] = 0;

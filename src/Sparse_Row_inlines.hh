@@ -100,6 +100,17 @@ Sparse_Row::delete_element_and_shift(dimension_type i) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-000294 */
+inline void
+Sparse_Row::erase_and_reindex(const std::vector<dimension_type>& index_map,
+                        dimension_type new_size) {
+  PPL_ASSERT(index_map.size() == size());
+  PPL_ASSERT(new_size <= size());
+  tree.erase_and_reindex(index_map);
+  size_ = new_size;
+  PPL_ASSERT(OK());
+}
+
 inline void
 Sparse_Row::add_zeroes_and_shift(dimension_type n, dimension_type i) {
   PPL_ASSERT(i <= size_);

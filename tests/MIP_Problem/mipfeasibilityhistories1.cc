@@ -605,9 +605,85 @@ fractional_integer_selection_and_branching() {
   return true;
 }
 
+// The old optimum makes every negative part basic in the negative-objective
+// histories. Noncontiguous nonnegativity cuts and a cross-row cut must agree
+// with fresh construction, including when several cached hints become invalid.
+/*! @verifies PPL-SPEC-001475
+    @verifies PPL-SPEC-001476 */
+bool
+batched_remerges_preserve_literal_optima() {
+  const Variable x(0), y(1), z(2), t(3), u(4), v(5), w(6), q(7);
+  for (auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                       MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                       MIP_Problem::PRICING_TEXTBOOK}) {
+    for (int sign : {-1, 1}) {
+      for (unsigned history = 0; history != 4; ++history) {
+        Constraint_System constraints;
+        Linear_Expression objective;
+        for (dimension_type i = 0; i != 8; ++i) {
+          constraints.insert(Variable(i) >= -1);
+          constraints.insert(Variable(i) <= 1);
+          objective += sign*Variable(i);
+        }
+        MIP_Problem problem(8, constraints, objective, MAXIMIZATION);
+        problem.set_control_parameter(pricing);
+        if (history != 0) {
+          if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) {
+            return false;
+          }
+          Coefficient numerator, denominator;
+          problem.optimal_value(numerator, denominator);
+          if (numerator != 8*denominator) {
+            return false;
+          }
+          const auto& old = problem.optimizing_point();
+          for (dimension_type i = 0; i != 8; ++i) {
+            if (old.coefficient(Variable(i)) != sign*old.divisor()) {
+              return false;
+            }
+          }
+        }
+        if (history == 2) {
+          problem.add_constraint(y - x >= 1);
+        }
+        problem.add_constraint(q >= 0);
+        problem.add_constraint(v >= 0);
+        problem.add_constraint(t >= 0);
+        problem.add_constraint(z >= 0);
+        problem.add_constraint(x >= 0);
+        if (history == 3 && !problem.is_satisfiable()) {
+          return false;
+        }
+        if (history != 2) {
+          problem.add_constraint(y - x >= 1);
+        }
+        if (!problem.is_satisfiable() || !problem.OK()
+            || problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) {
+          return false;
+        }
+        Coefficient numerator, denominator;
+        problem.optimal_value(numerator, denominator);
+        // For sign=-1, lower bounds and y>=x+1 give -sum <= 1,
+        // attained uniquely at (0,1,0,0,-1,0,-1,0).
+        // For sign=+1, upper bounds and y>=x+1 force x=0 and sum<=7,
+        // attained uniquely at (0,1,1,1,1,1,1,1).
+        const int optimum = sign < 0 ? 1 : 7;
+        const Generator expected = sign < 0 ? point(y - u - w + 0*q)
+                                            : point(y + z + t + u + v + w + q);
+        if (numerator != optimum*denominator
+            || problem.optimizing_point() != expected) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(batched_remerges_preserve_literal_optima);
 DO_TEST(first_integer_feasibility_has_literal_positive_witness);
 DO_TEST(first_integer_feasibility_has_literal_negative_witness);
 DO_TEST(first_integer_feasibility_survives_sparse_coordinate_numbering);

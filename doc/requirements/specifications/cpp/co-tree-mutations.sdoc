@@ -263,7 +263,7 @@ RELATIONS:
 
 [SW_SPEC]
 UID: PPL-SPEC-000621
-TITLE: Coordinate removal shifts precisely the greater stored keys
+TITLE: Coordinate removal and order-preserving reindexing
 STATUS: DRAFT
 COMPONENT: CORE_DATA_STRUCTURES
 APPLICABILITY: IF_CPP
@@ -279,6 +279,17 @@ map. The result shall contain exactly the transformed ordered map,
 including all surviving explicitly stored zeros. Ordinary iterators and
 coefficient references shall be reacquired; cached ends shall retain
 [LINK: PPL-SPEC-000609].
+
+``erase_and_reindex(index_map)`` shall require a map covering every stored key.
+A value of ``not_a_dimension()`` shall select erasure; all other images of
+stored keys shall be valid and strictly increasing. The operation shall
+produce exactly those surviving entries with the mapped keys and unchanged
+coefficients, including explicitly stored zeroes. All erasures shall precede
+key renumbering. If an erasure allocation fails, the tree shall remain valid,
+possibly with some selected entries erased, and surviving keys shall retain
+their original numbering. Completed reindexing shall preserve cached-end
+behavior; ordinary iterators and coefficient references shall be reacquired.
+
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -288,12 +299,19 @@ Internal source header: ``CO_Tree_defs.hh``. Names belong to
 .. code-block:: cpp
 
    void erase_element_and_shift_left(dimension_type key);
+   void erase_and_reindex(const std::vector<dimension_type>& index_map);
 <<<
 RATIONALE: >>>
 Forgetting one coefficient-vector coordinate must shift later coordinates even if the removed coordinate had no stored entry.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compute an independent remove-and-decrement key transform for present/absent coordinates, zero and extreme valid keys, empty maps, stored zeros and repeated histories.
+
+Compare bulk erasure/reindexing with an independent ordered-map model for
+empty, identity, complete and partial removals, gaps in the images, absent
+entries and stored zeroes. Check cached ends, subsequent insertion and
+recoverable allocation failures after earlier erasures have completed.
+
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;

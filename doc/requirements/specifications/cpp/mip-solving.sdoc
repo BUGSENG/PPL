@@ -28,6 +28,14 @@ tableau rows, retaining the lowest column index on a tie. Redundant rows shall
 be removed. These steps shall preserve the feasible point; subsequent
 optimization shall use the stored client objective.
 
+When pending nonnegativity constraints permit merging split variables, the
+implementation shall stably remove the negative-part columns and renumber
+all retained basis and variable mappings. Rows losing a basic negative part
+shall be reported in descending original-variable order. Any such loss shall
+invalidate cached-point satisfaction hints for pending inequalities. Larger
+merge batches shall compact row indices together; small batches may retain
+individual removals.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -49,6 +57,11 @@ and all pricing rules, both fresh and after a feasibility query. Include
 bounded-coefficient cases where pricing the completed auxiliary objective,
 retaining it during cleanup, or choosing a more coupled pivot would overflow
 despite a representable cleanup. Check a later constraint excluding the origin.
+Check simultaneous noncontiguous merges with basic and nonbasic negative
+parts, fresh construction, pending cross-row cuts and intermediate feasibility
+queries. Use independent literal bounds and optimizing points under every
+pricing rule, including bounded coefficients and both matrix layouts.
+
 <<<
 BIBLIOGRAPHY: >>>
 Schrijver99 | Whole work; background on linear and integer optimization.
@@ -383,6 +396,16 @@ value of a bounded signed coefficient type, shall be admitted. The predicate
 shall not require the quotient or the absolute numerator to be representable
 as a coefficient. It shall not construct quotient or GCD coefficient
 objects, own scratch containers, or introduce floating-point arithmetic.
+``first_fractional_coordinate(point,variables)`` shall require a valid point
+with a positive divisor and selected indices within its dimension. It shall
+preserve its inputs and return the least selected index having a nonintegral
+coordinate, or ``not_a_dimension()`` when all selected coordinates are integral.
+An empty selection and divisor one shall yield that sentinel. The scan shall
+check early selected coordinates before sparsity admission, skip only zero
+coordinates, and retain an ordinary scan for dense suffixes. It shall allocate
+no scratch containers and shall be used by optimization, heuristic-disabled
+feasibility, and the cached integer-witness invariant check.
+
 Coefficient objects and their backend allocation/lifetime facilities
 shall satisfy the applicable conditions of [LINK: PPL-SPEC-001466].
 <<<
@@ -395,6 +418,8 @@ The coefficient types belong to ``Parma_Polyhedra_Library``.
    bool coordinate_is_integral(
        Coefficient_traits::const_reference numerator,
        Coefficient_traits::const_reference divisor);
+   dimension_type first_fractional_coordinate(
+       const Generator& point, const Variables_Set& variables);
 <<<
 RATIONALE: >>>
 A rational point coordinate is integral precisely when its positive divisor
@@ -409,6 +434,13 @@ positive divisors; large GMP values and reproducible pseudorandom inputs.
 Preserve the arguments. Exercise the predicate through optimization,
 feasibility with and without the branching heuristic, and cached integer
 witness validation. Inspect coefficient dispatch and scratch allocation.
+Compare first-fractional selection with an independent exact quotient oracle
+for dense/sparse points, empty and noncontiguous subsets, early/late fractions,
+sparsity-admission boundaries, nonselected fractional coordinates, integral
+nonzero suffixes and zero runs. Include positive GMP divisors with a low limb
+equal to one, spanning single- and multiple-limb values. Check a late fractional
+cached integer and wide public mixed-integer histories with independent literal
+optima.
 <<<
 SOURCE: >>>
 ``src/MIP_Problem.cc``;

@@ -1065,6 +1065,12 @@ private:
     The index of the variable that has to be merged.
   */
   dimension_type merge_split_variable(dimension_type var_index);
+  /*! Merges the flagged split variables, stably compacting their negative
+      columns. Requires one flag per internal variable and an empty output.
+      Reports rows losing a basic negative part in descending variable order.
+  */
+  void merge_split_variables(const std::deque<bool>& merging,
+                             std::vector<dimension_type>& unfeasible_rows);
 
   //! Returns <CODE>true</CODE> if and only if \p c is satisfied by \p g.
   static bool is_satisfied(const Constraint& c, const Generator& g);

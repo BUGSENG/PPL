@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_DENSE_ROW_DEFS_HH 1
 
 #include "Dense_Row_types.hh"
+#include <vector>
 
 #include "globals_defs.hh"
 
@@ -150,6 +151,14 @@ public:
   */
   /*! @satisfies PPL-SPEC-000294 */
   void delete_element_and_shift(dimension_type i);
+
+  /*! Stably removes coordinates marked not_a_dimension() in index_map.
+      The map must have size() entries; the other entries must enumerate
+      [0, new_size) in order. Retains capacity and invalidates iterators.
+      @satisfies PPL-SPEC-000294
+  */
+  void erase_and_reindex(const std::vector<dimension_type>& index_map,
+                         dimension_type new_size);
 
   //! Expands the row to size \p new_size.
   /*!

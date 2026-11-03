@@ -789,6 +789,17 @@ zeroes shall stay implicit unless already explicitly represented.
 Dense shifts/deletions and sparse deletions shall invalidate prior iterators.
 Sparse insertion of zero positions shall preserve stored-entry iterator values
 and update affected indices, retaining their coefficient association.
+
+For ``erase_and_reindex(index_map,new_size)``, ``index_map`` shall contain
+``size()`` entries. Selected coordinates shall be marked ``not_a_dimension()``;
+the remaining images shall enumerate ``[0,new_size)`` in order. The result
+shall be the stable subsequence of retained coefficients with the specified
+size. Dense rows shall retain capacity. Sparse rows shall retain surviving
+explicit stored zeroes without materializing implicit zeroes. The operation
+shall invalidate ordinary iterators and coefficient references. If a sparse
+erasure allocation fails, the row shall remain valid at its old size and
+numbering, with possibly some selected stored entries already erased.
+
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -797,12 +808,21 @@ INTERFACE: >>>
    void Sparse_Row::add_zeroes_and_shift(dimension_type n, dimension_type i);
    void Dense_Row::delete_element_and_shift(dimension_type i);
    void Sparse_Row::delete_element_and_shift(dimension_type i);
+   void Dense_Row::erase_and_reindex(
+       const std::vector<dimension_type>& index_map, dimension_type new_size);
+   void Sparse_Row::erase_and_reindex(
+       const std::vector<dimension_type>& index_map, dimension_type new_size);
 <<<
 RATIONALE: >>>
 Coordinate renumbering must move the coefficient associated with each surviving position.
 <<<
 VERIFICATION_CRITERIA: >>>
 Enumerate front/interior/end insertion and all deletion indices against literal vector insertion/erase, including empty rows, holes, stored zeroes, spare dense capacity and sparse iterator index updates.
+
+Compare all removal subsets of small vectors, including empty/identity/all
+removed maps, signed coefficient boundaries, explicit sparse zeroes and spare
+dense capacity. Check retained stored entries and growth after compaction.
+
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
