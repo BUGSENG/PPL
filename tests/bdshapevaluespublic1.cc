@@ -43,8 +43,11 @@ extremum(const Shape& shape, const Linear_Expression& expression, bool upper,
   const bool finite =
     upper ? shape.maximize(expression, numerator, denominator, attained)
           : shape.minimize(expression, numerator, denominator, attained);
+  mpq_class actual;
+  assign_r(actual.get_num(), numerator, ROUND_NOT_NEEDED);
+  assign_r(actual.get_den(), denominator, ROUND_NOT_NEEDED);
   return finite && attained && denominator > 0 &&
-         mpq_class(numerator, denominator) == expected;
+         actual == expected;
 }
 
 /*! @verifies PPL-SPEC-001056

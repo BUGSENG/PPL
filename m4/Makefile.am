@@ -66,7 +66,7 @@ EXTRA_DIST = $(m4macros) $(m4data_DATA) check-java-tools check-java-tool-wrapper
 
 TESTS = check-gmp-include check-java-tool-wrappers
 LOG_COMPILER = $(SHELL)
-TESTS_ENVIRONMENT = srcdir="$(srcdir)" \
+TESTS_ENVIRONMENT = srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)" \
   CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
   CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
   LIBS="$(LIBS)" GMP_TEST_CPPFLAGS="$(extra_includes)" \

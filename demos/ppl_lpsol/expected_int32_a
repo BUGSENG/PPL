@@ -200,8 +200,8 @@ PPL error code -6: Positive overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -n mas74.mps
 PPL error code -6: Positive overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m -c0.0000273 modglob.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M -c0.0290 modglob.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -n modglob.mps
 PPL error code -6: Negative overflow.

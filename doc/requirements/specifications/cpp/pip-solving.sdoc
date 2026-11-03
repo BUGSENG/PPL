@@ -38,12 +38,24 @@ Every nonempty subset of nonnegative integer tuples has a lexicographic minimum;
 <<<
 VERIFICATION_CRITERIA: >>>
 Check global and partial feasibility, empty initial contexts, zero coordinates, all parameters, repeated queries and independently enumerated contexts.
+Compare fresh ordinary initialization and post-pivot incremental updates against
+literal optima and bounded integer enumeration, including sparse dimension gaps,
+strict rows and coefficients larger than a native machine word.
+Exercise absent and explicitly stored zero coordinates during compatibility
+pivots, with independently bounded integer blocks and differing physical
+row capacities.
 <<<
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/zerofaces1.cc``;
 ``src/PIP_Tree.cc``;
 ``tests/pipcolumnsspec1.cc``;
-``tests/PIP_Problem/contextrefinement1.cc``.
+``tests/PIP_Problem/contextrefinement1.cc``;
+``tests/PIP_Problem/initialtableau1.cc``.
+``src/PIP_Divisibility.hh``;
+``tests/PIP_Problem/pip_test_oracle.hh``;
+``tests/PIP_Problem/compatibilitysingleton1.cc``;
+``tests/PIP_Problem/pipdivisibility1.cc``;
+``tests/PIP_Problem/compatibilityzero1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -99,7 +111,11 @@ VERIFICATION_CRITERIA: >>>
 Traverse both accessor results with an independent interpreter for guards and artificial parameters; compare feasible leaves and missing branches against bounded enumeration.
 <<<
 SOURCE: >>>
-``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/zerofaces1.cc``.
+``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/zerofaces1.cc``; ``tests/PIP_Problem/initialtableau1.cc``.
+``tests/PIP_Problem/pip_test_oracle.hh``;
+``tests/PIP_Problem/compatibilitysingleton1.cc``;
+``tests/PIP_Problem/pipdivisibility1.cc``;
+``tests/PIP_Problem/compatibilityzero1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -157,6 +173,11 @@ Check defaults, all six cutting/pivot combinations, invalid setting values and l
 <<<
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem2.cc``.
+``tests/PIP_Problem/pip_test_oracle.hh``;
+``tests/PIP_Problem/compatibilitysingleton1.cc``;
+``tests/PIP_Problem/compatibilitycandidates1.cc``;
+``tests/PIP_Problem/pipdivisibility1.cc``;
+``tests/PIP_Problem/compatibilityzero1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

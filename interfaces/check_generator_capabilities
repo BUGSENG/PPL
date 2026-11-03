@@ -20,6 +20,24 @@
 # site: http://bugseng.com/products/ppl/ .
 
 set -eu
+: "${GREP:=grep}"
+: "${EGREP:=$GREP -E}"
+
+# Configure variables may contain a command and arguments.  A failed tool
+# must not satisfy a negative assertion merely because it found no match.
+checked_grep() {
+  grep_command=$1
+  shift
+  grep_status=0
+  (set -f; $grep_command "$@") || grep_status=$?
+  case $grep_status in
+    0|1) return "$grep_status" ;;
+    *) echo "Generator capabilities: $grep_command failed ($grep_status)" >&2
+       exit "$grep_status" ;;
+  esac
+}
+match() { checked_grep "$GREP" "$@"; }
+match_ere() { checked_grep "$EGREP" "$@"; }
 source_dir=$(cd "$1" && pwd)
 build_dir=$(cd "$2" && pwd)
 m4=$3
@@ -58,9 +76,9 @@ generate_checked() {
 check_prolog_ranking_dependencies() {
   case $selection in
     rational-powerset|powersets)
-      grep 'Pointset_Powerset_Rational_Box_BHZ03_CC76_CC76' "$case_dir/output" >/dev/null ;;
+      match 'Pointset_Powerset_Rational_Box_BHZ03_CC76_CC76' "$case_dir/output" >/dev/null ;;
   esac
-  if grep -E 'Pointset_Powerset_(Z_Box|Uint8_Box)_BHZ03' "$case_dir/output" >/dev/null; then
+  if match_ere 'Pointset_Powerset_(Z_Box|Uint8_Box)_BHZ03' "$case_dir/output" >/dev/null; then
     echo 'Uncertified box widening was generated' >&2
     exit 1
   fi
@@ -70,13 +88,13 @@ check_prolog_ranking_dependencies() {
       ppl_all_affine_ranking_functions_PR_Grid \
       ppl_all_affine_quasi_ranking_functions_MS_Grid; do
       for suffix in '' _2; do
-        if ! grep -E "$name$suffix([^_[:alnum:]]|$)" "$case_dir/output" >/dev/null; then
+        if ! match_ere "$name$suffix([^_[:alnum:]]|$)" "$case_dir/output" >/dev/null; then
           echo "Prolog omitted $name$suffix ($selection, $generator)" >&2
           exit 1
         fi
       done
     done
-  elif grep -E 'ppl_all_affine_(quasi_)?ranking_functions_' \
+  elif match_ere 'ppl_all_affine_(quasi_)?ranking_functions_' \
        "$case_dir/output" >/dev/null; then
     echo 'Prolog generated ranking-function polyhedra without their interface' >&2
     exit 1
@@ -87,7 +105,7 @@ check_prolog_ranking_dependencies() {
       ppl_one_affine_ranking_function_MS_Grid \
       ppl_one_affine_ranking_function_PR_Grid; do
       for suffix in '' _2; do
-        if ! grep -E "$name$suffix([^_[:alnum:]]|$)" "$case_dir/output" >/dev/null; then
+        if ! match_ere "$name$suffix([^_[:alnum:]]|$)" "$case_dir/output" >/dev/null; then
           echo "Prolog omitted $name$suffix ($selection, $generator)" >&2
           exit 1
         fi
@@ -97,7 +115,7 @@ check_prolog_ranking_dependencies() {
 }
 
 check_powerset_constructors() {
-  if grep 'm4_interface_class' "$case_dir/output" >/dev/null; then
+  if match 'm4_interface_class' "$case_dir/output" >/dev/null; then
     echo 'Unresolved interface name in generated Prolog code' >&2
     exit 1
   fi
@@ -110,12 +128,12 @@ check_powerset_constructors() {
   for domain in $domains; do
     class=Pointset_Powerset_$domain
     for suffix in '' _with_complexity; do
-      grep -E "ppl_new_${class}_from_${class}${suffix}([^_[:alnum:]]|$)" \
+      match_ere "ppl_new_${class}_from_${class}${suffix}([^_[:alnum:]]|$)" \
         "$case_dir/output" >/dev/null
       source_constructor="ppl_new_${class}_from_${domain}${suffix}([^_[:alnum:]]|$)"
       if test "$selection" = powersets; then
-        grep -E "$source_constructor" "$case_dir/output" >/dev/null
-      elif grep -E "$source_constructor" "$case_dir/output" >/dev/null; then
+        match_ere "$source_constructor" "$case_dir/output" >/dev/null
+      elif match_ere "$source_constructor" "$case_dir/output" >/dev/null; then
         echo 'Powerset constructor uses an unselected source interface' >&2
         exit 1
       fi
@@ -165,8 +183,8 @@ for selection in none Grid partition isolated-powersets rational-powerset powers
     >"$case_dir/common"
   sed -n '/^JAVA_BEGIN$/,/^JAVA_END$/p' "$case_dir/output" \
     >"$case_dir/java"
-  grep '_with_tokens/' "$case_dir/common" >/dev/null
-  if grep '_with_tokens/' "$case_dir/java" >/dev/null; then
+  match '_with_tokens/' "$case_dir/common" >/dev/null
+  if match '_with_tokens/' "$case_dir/java" >/dev/null; then
     echo 'Java retained separate token schemas' >&2
     exit 1
   fi
@@ -175,7 +193,7 @@ for selection in none Grid partition isolated-powersets rational-powerset powers
     'ppl_@CLASS@_widening_assign/2' \
     'ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign/3' \
     'ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign/2'; do
-    grep "$schema" "$case_dir/java" >/dev/null
+    match "$schema" "$case_dir/java" >/dev/null
   done
   for generator in \
     Prolog/ppl_interface_generator_prolog_hh_files.m4 \
@@ -184,25 +202,26 @@ for selection in none Grid partition isolated-powersets rational-powerset powers
     generate_checked "$source_dir/interfaces/$generator"
     check_powerset_constructors
     check_prolog_ranking_dependencies
-    if grep 'BHZ03_.*_widening_assign_with_tokens' "$case_dir/output" >/dev/null; then
+    if match 'BHZ03_.*_widening_assign_with_tokens' "$case_dir/output" >/dev/null; then
       echo 'Prolog generated unsupported BHZ03 token predicates' >&2
       exit 1
     fi
     if test "$selection" = powersets; then
-      grep 'Pointset_Powerset_C_Polyhedron' "$case_dir/output" >/dev/null
-      grep 'Pointset_Powerset_NNC_Polyhedron' "$case_dir/output" >/dev/null
-      grep 'Pointset_Powerset_Grid' "$case_dir/output" >/dev/null
-      grep 'Pointset_Powerset_Rational_Box' "$case_dir/output" >/dev/null
+      match 'Pointset_Powerset_C_Polyhedron' "$case_dir/output" >/dev/null
+      match 'Pointset_Powerset_NNC_Polyhedron' "$case_dir/output" >/dev/null
+      match 'Pointset_Powerset_Grid' "$case_dir/output" >/dev/null
+      match 'Pointset_Powerset_Rational_Box' "$case_dir/output" >/dev/null
       # Every powerset widening names its algorithm and disjunct widening;
       # an unqualified default cannot supply a matching certificate.
-      if grep 'ppl_Pointset_Powerset_[A-Za-z0-9_]*_widening_assign' \
-          "$case_dir/output" | grep -v '_BHZ03_' >/dev/null; then
+      match 'ppl_Pointset_Powerset_[A-Za-z0-9_]*_widening_assign' \
+        "$case_dir/output" >"$case_dir/powerset-widenings" || :
+      if match -v '_BHZ03_' "$case_dir/powerset-widenings" >/dev/null; then
         echo 'An implicit powerset widening default was generated' >&2
         exit 1
       fi
-      grep 'Pointset_Powerset_C_Polyhedron_BHZ03_H79_H79' \
+      match 'Pointset_Powerset_C_Polyhedron_BHZ03_H79_H79' \
         "$case_dir/output" >/dev/null
-      grep 'Pointset_Powerset_NNC_Polyhedron_BGP99_H79' \
+      match 'Pointset_Powerset_NNC_Polyhedron_BGP99_H79' \
         "$case_dir/output" >/dev/null
     fi
   done
@@ -219,17 +238,17 @@ for selection in none Grid partition isolated-powersets rational-powerset powers
     check_powerset_constructors
     check_prolog_ranking_dependencies
     for placeholder in CLASS WIDEN DISJUNCT A_DISJUNCT EXTRAPOLATION; do
-      if grep "@$placeholder" "$case_dir/output" >/dev/null; then
+      if match "@$placeholder" "$case_dir/output" >/dev/null; then
         echo 'Unexpanded Prolog system schema delimiter' >&2
         exit 1
       fi
     done
     if test "$selection" = powersets; then
-      grep 'ppl_Pointset_Powerset_C_Polyhedron_BHZ03_H79_H79_widening_assign' \
+      match 'ppl_Pointset_Powerset_C_Polyhedron_BHZ03_H79_H79_widening_assign' \
         "$case_dir/output" >/dev/null
-      grep 'ppl_Pointset_Powerset_NNC_Polyhedron_BGP99_H79_extrapolation_assign' \
+      match 'ppl_Pointset_Powerset_NNC_Polyhedron_BGP99_H79_extrapolation_assign' \
         "$case_dir/output" >/dev/null
-      grep 'ppl_Pointset_Powerset_Rational_Box_BHZ03_CC76_CC76_widening_assign' \
+      match 'ppl_Pointset_Powerset_Rational_Box_BHZ03_CC76_CC76_widening_assign' \
         "$case_dir/output" >/dev/null
     fi
   done
@@ -246,19 +265,19 @@ for selection in none Grid partition isolated-powersets rational-powerset powers
     generate_checked "$source_dir/interfaces/$generator"
     case $selection in
       rational-powerset|powersets)
-        grep -E 'BHZ03(_|_1)CC76(_|_1)CC76' "$case_dir/output" >/dev/null ;;
+        match_ere 'BHZ03(_|_1)CC76(_|_1)CC76' "$case_dir/output" >/dev/null ;;
     esac
-    if grep -E 'Pointset_Powerset_(Z_Box|Uint8_Box)_BHZ03' "$case_dir/output" >/dev/null; then
+    if match_ere 'Pointset_Powerset_(Z_Box|Uint8_Box)_BHZ03' "$case_dir/output" >/dev/null; then
       echo 'Uncertified box widening was generated' >&2
       exit 1
     fi
-    if grep -i 'm4_interface_class' "$case_dir/output" >/dev/null; then
+    if match -i 'm4_interface_class' "$case_dir/output" >/dev/null; then
       echo "Unresolved typed interface name in $generator" >&2
       exit 1
     fi
     case $selection in
       partition|isolated-powersets|rational-powerset)
-        if grep -E '(_get_disjunct|_add_disjunct|_iterator_dereference|_const_iterator_dereference| get_disjunct\(| add_disjunct\(|_get_1disjunct|_add_1disjunct)' \
+        if match_ere '(_get_disjunct|_add_disjunct|_iterator_dereference|_const_iterator_dereference| get_disjunct\(| add_disjunct\(|_get_1disjunct|_add_1disjunct)' \
             "$case_dir/output" >/dev/null; then
           echo "Typed disjunct API without its source interface in $generator" >&2
           exit 1
@@ -267,13 +286,13 @@ for selection in none Grid partition isolated-powersets rational-powerset powers
     case $generator in
       OCaml/*)
         if test "$selection" != powersets && \
-            grep -E 'ppl_all_affine_(quasi_)?ranking_functions_' \
+            match_ere 'ppl_all_affine_(quasi_)?ranking_functions_' \
               "$case_dir/output" >/dev/null; then
           echo "OCaml ranking result without Polyhedron in $generator" >&2
           exit 1
         fi
         if test "$selection" = powersets; then
-          grep 'ppl_all_affine_ranking_functions_MS_Grid' \
+          match 'ppl_all_affine_ranking_functions_MS_Grid' \
             "$case_dir/output" >/dev/null
         fi ;;
     esac
@@ -284,9 +303,9 @@ for selection in none Grid partition isolated-powersets rational-powerset powers
   awk -f "$source_dir/interfaces/Prolog/tests/check_test_bodies.awk" \
     "$case_dir/output" >&2
   if test "$selection" = partition; then
-    grep '^ppl_BD_Shape_int8_t_linear_partition_4_test :-' \
+    match '^ppl_BD_Shape_int8_t_linear_partition_4_test :-' \
       "$case_dir/output" >/dev/null
-    if grep 'ppl_Polyhedron_' "$case_dir/output" >/dev/null; then
+    if match 'ppl_Polyhedron_' "$case_dir/output" >/dev/null; then
       echo 'Partition test requires an unselected Polyhedron interface' >&2
       exit 1
     fi
@@ -311,7 +330,7 @@ if generate "$work_dir/unsupported-box.m4"; then
   echo 'Unexported Box binding certificate substitution unexpectedly succeeded' >&2
   exit 1
 fi
-grep 'Certified powerset-box widening is only exposed for Rational_Box\.' \
+match 'Certified powerset-box widening is only exposed for Rational_Box\.' \
   "$case_dir/diagnostics" >/dev/null
 echo 'Generator capabilities: unexported Box binding certificate rejected'
 
@@ -340,7 +359,7 @@ for input in "$case_dir/output" \
     copy && NF { print }
   ' "$input" >"$case_dir/$(basename "$input").ranking"
 done
-grep 'ppl_one_affine_ranking_function_MS_C_Polyhedron' \
+match 'ppl_one_affine_ranking_function_MS_C_Polyhedron' \
   "$case_dir/output.ranking" >/dev/null
 diff -u "$case_dir/output.ranking" \
   "$case_dir/Prolog_interface_sysindep_domains.dox.ranking"

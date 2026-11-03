@@ -516,9 +516,81 @@ backing_growth_and_shrink_failures_preserve_the_map() {
   }
   return true;
 }
+
+/*! @verifies PPL-SPEC-000621 */
+bool
+bulk_erasure_and_reindexing_preserve_the_ordered_map() {
+  for (dimension_type size : {dimension_type(0), dimension_type(1),
+                              dimension_type(8)}) {
+    for (unsigned pattern = 0; pattern != 4; ++pattern) {
+      Map original;
+      for (dimension_type i = 0; i < size; ++i) {
+        if (pattern == 1 || (pattern == 2 && i % 2 == 0)
+            || (pattern == 3 && i % 3 == 1)) original[i] = int(i % 5) - 2;
+      }
+      for (unsigned removed = 0; removed < (1U << size); ++removed) {
+        for (unsigned stride : {1U, 3U}) {
+          std::vector<dimension_type> map(size, not_a_dimension()), kept;
+          for (dimension_type i = 0; i < size; ++i) {
+            if (!(removed & (1U << i))) {
+              map[i] = stride * kept.size();
+              kept.push_back(i);
+            }
+          }
+          Map expected;
+          for (dimension_type i = 0; i < kept.size(); ++i) {
+            const auto entry = original.find(kept[i]);
+            if (entry != original.end()) expected[stride*i] = entry->second;
+          }
+          CO_Tree tree = tree_from(original);
+          const auto& end = tree.end();
+          const auto& cend = static_cast<const CO_Tree&>(tree).cend();
+          tree.erase_and_reindex(map);
+          if (!matches(tree, expected)) return false;
+          auto e = tree.begin();
+          auto c = tree.cbegin();
+          for (dimension_type i = 0; i < expected.size(); ++i) { ++e; ++c; }
+          if (e != end || c != cend) return false;
+          tree.insert(stride*size + 1, Coefficient(7));
+          expected[stride*size + 1] = 7;
+          if (!matches(tree, expected)) return false;
+        }
+      }
+    }
+  }
+  // Force repeated backing-array shrinkage. Failed erasures retain old keys;
+  // survivors of completed erasures must still have their original values.
+  bool observed_failure = false;
+  for (long failure = 0; failure != 12; ++failure) {
+    Map original;
+    for (dimension_type i = 0; i != 37; ++i) original[i] = int(i % 13) - 6;
+    CO_Tree tree = tree_from(original);
+    std::vector<dimension_type> map(37, not_a_dimension());
+    map[36] = 0;
+    Test_Allocation::countdown = failure;
+    bool caught = false;
+    try { tree.erase_and_reindex(map); }
+    catch (const std::bad_alloc&) { caught = true; }
+    catch (...) { Test_Allocation::countdown = -1; throw; }
+    Test_Allocation::countdown = -1;
+    if (!CO_Tree_Test_Access::valid(tree)) return false;
+    if (caught) {
+      observed_failure = true;
+      for (auto e = tree.begin(); e != tree.end(); ++e) {
+        if (original.find(e.index()) == original.end()
+            || *e != original.at(e.index())) return false;
+      }
+      tree.erase_and_reindex(map);
+    }
+    if (!matches(tree, Map{{0, original.at(36)}})) return false;
+  }
+  return observed_failure;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(bulk_erasure_and_reindexing_preserve_the_ordered_map);
 DO_TEST(default_explicit_and_hinted_insertions);
 DO_TEST(borrowed_values_retain_entry_meaning);
 DO_TEST(key_and_iterator_erasure_models);

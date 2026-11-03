@@ -487,9 +487,76 @@ fold_correlated_fractional_offsets() {
   print_generators(actual, "*** folded correlated rational offsets ***");
   return ok;
 }
+
+// Each oracle image is taken from the entry grid, not the growing join.
+/*!
+ * @verifies PPL-SPEC-001302
+ */
+bool
+fold_original_grid_images_with_periods_and_lines() {
+  for (const Representation rep : {DENSE, SPARSE}) {
+    for (const dimension_type destination : {0U, 2U, 4U}) {
+      const Variable dest(destination);
+      for (unsigned kind = 0; kind < 5; ++kind) {
+        Grid_Generator_System gs(rep);
+        Linear_Expression a(rep);
+        a.set_space_dimension(5);
+        a.set_coefficient(Variable(0), 1);
+        a.set_coefficient(Variable(2), -1);
+        a.set_coefficient(Variable(4), 1);
+        gs.insert(grid_point(a, 2));
+        gs.insert(grid_point(a + Variable(1) + Variable(3), 2));
+        if (kind == 3) {
+          gs.insert(parameter(dest, 2));
+          gs.insert(parameter(Variable(1) - Variable(3), 2));
+        }
+        if (kind == 4) {
+          gs.insert(grid_line(dest));
+          gs.insert(grid_line(Variable(1) - Variable(3)));
+        }
+        const Grid seed = kind == 0 ? Grid(5, UNIVERSE)
+                        : kind == 1 ? Grid(5, EMPTY) : Grid(gs);
+        for (unsigned history = 0; history < 3; ++history) {
+          Grid input(seed);
+          if (history == 1) {
+            input.minimized_congruences();
+            input.minimized_grid_generators();
+          }
+          else if (history == 2) {
+            input.add_congruence(Variable(1) %= 0);
+          }
+          for (const unsigned count : {0U, 1U, 3U}) {
+            Variables_Set sources;
+            for (dimension_type i = 0; i < 5 && sources.size() < count; ++i) {
+              if (i != destination) {
+                sources.insert(Variable(i));
+              }
+            }
+            Grid expected(input);
+            for (const dimension_type i : sources) {
+              Grid image(input);
+              image.affine_image(dest, Variable(i));
+              expected.upper_bound_assign(image);
+            }
+            expected.remove_space_dimensions(sources);
+            Grid actual(input);
+            actual.fold_space_dimensions(sources, dest);
+            if (actual != expected || !actual.OK()
+                || actual.space_dimension() != 5 - count) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(fold_original_grid_images_with_periods_and_lines);
   DO_TEST(folding_universe_preserves_universe);
   DO_TEST(folding_empty_grid_preserves_emptiness);
   DO_TEST(empty_dimension_fold_is_identity);

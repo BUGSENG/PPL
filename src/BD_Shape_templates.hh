@@ -73,6 +73,10 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
   DB_Row<N>& dbm_0 = dbm[0];
   PPL_DIRTY_TEMP(N, tmp);
 
+  const bool cache_coefficients
+    = std::is_lvalue_reference_v<Coefficient_traits::const_reference>
+      && space_dim >= 64 && gs.representation() == SPARSE;
+  std::unique_ptr<const Coefficient*[]> coefficients;
   bool dbm_initialized = false;
   bool point_seen = false;
   // Going through all the points and closure points.
@@ -84,26 +88,39 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
       point_seen = true;
       FALLTHROUGH;
       // Fall through.
-    case Generator::CLOSURE_POINT:
+    case Generator::CLOSURE_POINT: {
+      const auto expression = g.expression();
+      if (cache_coefficients) {
+        if (!coefficients) {
+          coefficients.reset(new const Coefficient*[space_dim]);
+        }
+        // The immutable generator owns all borrowed coefficients.
+        for (dimension_type i = 0; i < space_dim; ++i) {
+          const Coefficient& c = expression.get(Variable(i));
+          coefficients[i] = &c;
+        }
+      }
+      const auto coefficient = [&](dimension_type i)
+        -> Coefficient_traits::const_reference {
+        return cache_coefficients ? *coefficients[i] : expression.get(Variable(i));
+      };
       if (!dbm_initialized) {
         // When handling the first (closure) point, we initialize the DBM.
         dbm_initialized = true;
         const Coefficient& d = g.divisor();
-        // TODO: Check if the following loop can be optimized used
-        // Generator::expr_type::const_iterator.
         for (dimension_type i = space_dim; i > 0; --i) {
-          const Coefficient& g_i = g.expression().get(Variable(i - 1));
+          const Coefficient& g_i = coefficient(i - 1);
           DB_Row<N>& dbm_i = dbm[i];
           for (dimension_type j = space_dim; j > 0; --j) {
             if (i != j) {
-              const Coefficient& g_j = g.expression().get(Variable(j - 1));
+              const Coefficient& g_j = coefficient(j - 1);
               div_round_up(dbm_i[j], g_j - g_i, d);
             }
           }
           div_round_up(dbm_i[0], -g_i, d);
         }
         for (dimension_type j = space_dim; j > 0; --j) {
-          const Coefficient& g_j = g.expression().get(Variable(j - 1));
+          const Coefficient& g_j = coefficient(j - 1);
           div_round_up(dbm_0[j], g_j, d);
         }
         // Note: no need to initialize the first element of the main diagonal.
@@ -112,14 +129,12 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
         // This is not the first point: the DBM already contains
         // valid values and we must compute maxima.
         const Coefficient& d = g.divisor();
-        // TODO: Check if the following loop can be optimized used
-        // Generator::expr_type::const_iterator.
         for (dimension_type i = space_dim; i > 0; --i) {
-          const Coefficient& g_i = g.expression().get(Variable(i - 1));
+          const Coefficient& g_i = coefficient(i - 1);
           DB_Row<N>& dbm_i = dbm[i];
           // The loop correctly handles the case when i == j.
           for (dimension_type j = space_dim; j > 0; --j) {
-            const Coefficient& g_j = g.expression().get(Variable(j - 1));
+            const Coefficient& g_j = coefficient(j - 1);
             div_round_up(tmp, g_j - g_i, d);
             max_assign(dbm_i[j], tmp);
           }
@@ -127,12 +142,13 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
           max_assign(dbm_i[0], tmp);
         }
         for (dimension_type j = space_dim; j > 0; --j) {
-          const Coefficient& g_j = g.expression().get(Variable(j - 1));
+          const Coefficient& g_j = coefficient(j - 1);
           div_round_up(tmp, g_j, d);
           max_assign(dbm_0[j], tmp);
         }
       }
       break;
+    }
     default:
       // Lines and rays temporarily ignored.
       break;
@@ -152,18 +168,24 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
     const Generator& g = *gs_i;
     switch (g.type()) {
     case Generator::LINE:
-      // TODO: Check if the following loop can be optimized used
-      // Generator::expr_type::const_iterator.
       for (dimension_type i = space_dim; i > 0; --i) {
         const Coefficient& g_i = g.expression().get(Variable(i - 1));
         DB_Row<N>& dbm_i = dbm[i];
-        // The loop correctly handles the case when i == j.
-        for (dimension_type j = space_dim; j > 0; --j) {
-          if (g_i != g.expression().get(Variable(j - 1))) {
+        if (g_i == 0) {
+          const auto expression = g.expression();
+          for (dimension_type j = expression.first_nonzero(1, space_dim + 1);
+               j <= space_dim;
+               j = expression.first_nonzero(j + 1, space_dim + 1)) {
             assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
           }
         }
-        if (g_i != 0) {
+        else {
+          // The loop correctly handles the case when i == j.
+          for (dimension_type j = space_dim; j > 0; --j) {
+            if (g_i != g.expression().get(Variable(j - 1))) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
+          }
           assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
         }
       }
@@ -177,19 +199,29 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
       }
       break;
     case Generator::RAY:
-      // TODO: Check if the following loop can be optimized used
-      // Generator::expr_type::const_iterator.
       for (dimension_type i = space_dim; i > 0; --i) {
         const Coefficient& g_i = g.expression().get(Variable(i - 1));
         DB_Row<N>& dbm_i = dbm[i];
-        // The loop correctly handles the case when i == j.
-        for (dimension_type j = space_dim; j > 0; --j) {
-          if (g_i < g.expression().get(Variable(j - 1))) {
-            assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+        if (g_i == 0) {
+          const auto expression = g.expression();
+          for (dimension_type j = expression.first_nonzero(1, space_dim + 1);
+               j <= space_dim;
+               j = expression.first_nonzero(j + 1, space_dim + 1)) {
+            if (expression.get(j) > 0) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
           }
         }
-        if (g_i < 0) {
-          assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
+        else {
+          // The loop correctly handles the case when i == j.
+          for (dimension_type j = space_dim; j > 0; --j) {
+            if (g_i < g.expression().get(Variable(j - 1))) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
+          }
+          if (g_i < 0) {
+            assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
+          }
         }
       }
       {
@@ -1401,14 +1433,18 @@ BD_Shape<T>::frequency(const Linear_Expression& expr,
   PPL_DIRTY_TEMP_COEFFICIENT(val_denom);
   val_denom = 1;
 
-  // TODO: This loop can be optimized more, if needed, exploiting the
-  // (possible) sparseness of le.
-  for (dimension_type i = dbm.num_rows(); i-- > 1; ) {
-    const Variable v(i-1);
-    coeff = le.coefficient(v);
+  for (dimension_type i = expr.space_dimension() + 1; i-- > 1; ) {
+    coeff = le.coefficient(Variable(i - 1));
     if (coeff == 0) {
-      continue;
+      // Substitutions may have cancelled lower coefficients: search le anew.
+      const dimension_type position = le.last_nonzero(1, i);
+      if (position == i) {
+        break;
+      }
+      i = position;
+      coeff = le.coefficient(Variable(i - 1));
     }
+    const Variable v(i - 1);
     const DB_Row<N>& dbm_i = dbm[i];
     // Check if `v' is constant in the BD shape.
     assign_r(tmp, dbm_i[0], ROUND_NOT_NEEDED);
@@ -3577,6 +3613,20 @@ BD_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
   if (marked_empty()) {
     remove_higher_space_dimensions(new_space_dim);
     return;
+  }
+
+  if (new_space_dim == space_dim) {
+    bool identity = true;
+    for (dimension_type i = 0; i < space_dim; ++i) {
+      dimension_type mapped;
+      if (!pfunc.maps(i, mapped) || mapped != i) {
+        identity = false;
+        break;
+      }
+    }
+    if (identity) {
+      return;
+    }
   }
 
   // Shortest-path closure is maintained (if it was holding).

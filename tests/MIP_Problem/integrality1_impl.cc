@@ -27,3 +27,10 @@ test_coordinate_is_integral(
     Parma_Polyhedra_Library::Coefficient_traits::const_reference d) {
   return coordinate_is_integral(n, d);
 }
+
+Parma_Polyhedra_Library::dimension_type
+test_first_fractional_coordinate(
+    const Parma_Polyhedra_Library::Generator& point,
+    const Parma_Polyhedra_Library::Variables_Set& variables) {
+  return first_fractional_coordinate(point, variables);
+}

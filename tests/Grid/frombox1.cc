@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <cfenv>
 
 namespace {
 
@@ -472,9 +473,306 @@ nonempty_open_box_retains_only_coordinate_equality() {
   return ok;
 }
 
+template <typename Interval>
+bool
+check_box_minimal_forms_match_fixed_axis_hulls() {
+  for (dimension_type dimension : {0U, 1U, 63U, 64U, 65U, 128U}) {
+    for (unsigned pattern = 0; pattern < 6; ++pattern) {
+      Box<Interval> box(dimension, pattern == 4 ? EMPTY : UNIVERSE);
+      Grid expected(dimension, pattern == 4 ? EMPTY : UNIVERSE);
+      Grid prefix(dimension / 2, pattern == 4 ? EMPTY : UNIVERSE);
+      for (dimension_type i = 0; i < dimension && pattern != 4; ++i) {
+        const Variable v(i);
+        if ((pattern == 1 && i % 2 == 0) || pattern == 2
+            || (pattern == 5 && i + 1 < dimension)) {
+          const Constraint fixed = (i % 2 ? 3 : 2)*v
+            == static_cast<int>(i % 3);
+          box.add_constraint(fixed);
+          expected.add_constraint(fixed);
+          if (i < dimension / 2) {
+            prefix.add_constraint(fixed);
+          }
+        }
+        else if (pattern == 3) {
+          box.add_constraint(v > -1);
+          box.add_constraint(v < 2);
+        }
+      }
+      const Box<Interval> saved(box);
+      for (Complexity_Class complexity : {ANY_COMPLEXITY,
+                                         POLYNOMIAL_COMPLEXITY,
+                                         SIMPLEX_COMPLEXITY}) {
+        Grid actual(box, complexity);
+        std::ostringstream state;
+        actual.ascii_dump(state);
+        if (dimension >= 64 && pattern != 4
+            && (state.str().find("+CM") == std::string::npos
+                || state.str().find("+GM") == std::string::npos)) {
+          return false;
+        }
+        if (!actual.OK(pattern != 4)
+            || Grid(actual.minimized_congruences()) != expected
+            || Grid(actual.minimized_grid_generators()) != expected
+            || box != saved) {
+          return false;
+        }
+        actual.remove_higher_space_dimensions(dimension / 2);
+        if (!actual.OK(pattern != 4)
+            || Grid(actual.minimized_congruences()) != prefix
+            || Grid(actual.minimized_grid_generators()) != prefix) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! Box hulls retain exactly their fixed axes across representation queries.
+ * @verifies PPL-SPEC-001312
+ */
+bool
+box_minimal_forms_match_fixed_axis_hulls() {
+  return check_box_minimal_forms_match_fixed_axis_hulls<Rational_Box::interval_type>()
+    && check_box_minimal_forms_match_fixed_axis_hulls<rt_r_oc>();
+}
+
+/*! Dyadic floating boxes have exact hulls without changing the FPU state.
+ * @verifies PPL-SPEC-001312
+ */
+bool
+box_minimal_forms_preserve_floating_environment() {
+  for (dimension_type dimension : {0U, 1U, 63U, 64U, 65U}) {
+    for (unsigned pattern = 0; pattern < 6; ++pattern) {
+      Box<db_r_oc> box(dimension, pattern == 5 ? EMPTY : UNIVERSE);
+      Grid expected(dimension, pattern == 5 ? EMPTY : UNIVERSE);
+      for (dimension_type i = 0; i < dimension && pattern != 5; ++i) {
+        const Variable v(i);
+        if (pattern == 2 || (pattern == 1 && i % 2 == 0)) {
+          const Constraint fixed = 2*v == static_cast<int>(i % 3);
+          box.add_constraint(fixed);
+          expected.add_constraint(fixed);
+        }
+        else if (pattern == 3) {
+          box.add_constraint(v > -1);
+          box.add_constraint(v < 2);
+        }
+        else if (pattern == 4) {
+          box.add_constraint(v >= -1);
+        }
+      }
+      const int mode = std::fegetround();
+      const int flags = std::fetestexcept(FE_ALL_EXCEPT);
+      Grid actual(box);
+      if (std::fegetround() != mode || std::fetestexcept(FE_ALL_EXCEPT) != flags
+          || !actual.OK(pattern != 5)
+          || Grid(actual.minimized_congruences()) != expected
+          || Grid(actual.minimized_grid_generators()) != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+
+template <typename Interval>
+bool
+check_canonical_box_endpoints() {
+  for (dimension_type dimension : {1U, 2U, 63U, 64U, 65U}) {
+    for (unsigned pattern = 0; pattern < 4; ++pattern) {
+      Box<Interval> box(dimension);
+      Grid expected(dimension);
+      for (dimension_type i = 0; i < dimension; i += 2) {
+        const Variable v(i);
+        if (pattern == 0) {
+          box.add_constraint(2*v == 1);
+          expected.add_constraint(2*v == 1);
+        }
+        else if (pattern == 3) {
+          box.add_constraint(v == 0);
+          expected.add_constraint(v == 0);
+        }
+        else {
+          box.add_constraint(4*v >= 1);
+          box.add_constraint(pattern == 1 ? 4*v <= 3 : 2*v <= 1);
+        }
+        Coefficient ln, ld, un, ud;
+        bool lc = false;
+        bool uc = false;
+        if (!box.has_lower_bound(v, ln, ld, lc)
+            || !box.has_upper_bound(v, un, ud, uc) || !lc || !uc
+            || ln != (pattern == 3 ? 0 : 1)
+            || ld != (pattern == 0 ? 2 : pattern == 3 ? 1 : 4)
+            || un != (pattern == 1 ? 3 : pattern == 3 ? 0 : 1)
+            || ud != (pattern == 1 ? 4 : pattern == 3 ? 1 : 2)) {
+          return false;
+        }
+      }
+      const Box<Interval> saved(box);
+      Grid actual(box);
+      if (!actual.OK(true) || actual != expected || box != saved
+          || Grid(actual.minimized_congruences()) != expected
+          || Grid(actual.minimized_grid_generators()) != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! Canonical endpoints distinguish fixed axes from positive-width intervals.
+ * @verifies PPL-SPEC-001312
+ * @verifies PPL-SPEC-001030
+ */
+bool
+canonical_box_endpoints_distinguish_singletons() {
+  return check_canonical_box_endpoints<Rational_Box::interval_type>()
+    && check_canonical_box_endpoints<rt_r_oc>()
+    && check_canonical_box_endpoints<db_r_oc>();
+}
+
+
+template <typename Interval>
+bool
+check_negative_box_singletons() {
+  for (dimension_type dimension : {1U, 4U, 63U, 64U, 65U}) {
+    Box<Interval> box(dimension);
+    Grid expected(dimension);
+    for (dimension_type i = 0; i < dimension; ++i) {
+      const Variable v(i);
+      const int numerator = i % 3 == 1 ? -1 : -3;
+      const int denominator = i % 3 == 0 ? 1 : i % 3 == 1 ? 2 : 4;
+      const Constraint fixed = denominator*v == numerator;
+      box.add_constraint(fixed);
+      expected.add_constraint(fixed);
+      Coefficient ln, ld, un, ud;
+      bool lc = false;
+      bool uc = false;
+      if (!box.has_lower_bound(v, ln, ld, lc)
+          || !box.has_upper_bound(v, un, ud, uc) || !lc || !uc
+          || ln != numerator || un != numerator
+          || ld != denominator || ud != denominator) {
+        return false;
+      }
+    }
+    const Box<Interval> saved(box);
+    const int mode = std::fegetround();
+    const int flags = std::fetestexcept(FE_ALL_EXCEPT);
+    Grid actual(box);
+    if (std::fegetround() != mode || std::fetestexcept(FE_ALL_EXCEPT) != flags
+        || !actual.OK(true) || actual != expected || box != saved
+        || Grid(actual.minimized_congruences()) != expected
+        || Grid(actual.minimized_grid_generators()) != expected) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! Negative singleton coordinates retain positive canonical divisors.
+ * @verifies PPL-SPEC-001312
+ * @verifies PPL-SPEC-001030
+ */
+bool
+negative_box_singletons_keep_positive_divisors() {
+  return check_negative_box_singletons<Rational_Box::interval_type>()
+    && check_negative_box_singletons<rt_r_oc>()
+    && check_negative_box_singletons<db_r_oc>();
+}
+
+
+template <typename Interval>
+bool
+check_box_lcm_anchors() {
+  for (dimension_type dimension : {63U, 64U, 65U, 128U}) {
+    for (unsigned pattern = 0; pattern < 4; ++pattern) {
+      Box<Interval> box(dimension);
+      Linear_Expression anchor(0);
+      anchor.set_space_dimension(dimension);
+      Grid_Generator_System expected_generators;
+      const int divisor = pattern == 0 ? 1 : pattern == 3 ? 4 : 6;
+      dimension_type expected_lines = 0;
+      for (dimension_type i = 0; i < dimension; ++i) {
+        const Variable v(i);
+        if (pattern == 0 || (pattern == 1 && i % 4 == 3)) {
+          expected_generators.insert(grid_line(v));
+          ++expected_lines;
+          continue;
+        }
+        const unsigned position = i % 4;
+        if (pattern == 3) {
+          const int numerators[] = {1, -1, 3, 0};
+          const int denominators[] = {2, 4, 4, 1};
+          const int coordinates[] = {2, -1, 3, 0};
+          box.add_constraint(denominators[position]*v == numerators[position]);
+          anchor += coordinates[position]*v;
+        }
+        else {
+          const int numerators[] = {1, -2, 3, 0};
+          const int denominators[] = {2, 3, 2, 1};
+          const int coordinates[] = {3, -4, 9, 0};
+          box.add_constraint(denominators[position]*v == numerators[position]);
+          anchor += coordinates[position]*v;
+        }
+      }
+      expected_generators.insert(grid_point(anchor, divisor));
+      const Grid expected(expected_generators);
+      const Box<Interval> saved(box);
+      Grid actual(box);
+      std::ostringstream before;
+      actual.ascii_dump(before);
+      dimension_type points = 0;
+      dimension_type lines = 0;
+      for (const Grid_Generator& generator : actual.grid_generators()) {
+        if (generator.is_point()) {
+          ++points;
+          if (generator.divisor() != divisor) {
+            return false;
+          }
+          for (dimension_type i = 0; i < dimension; ++i) {
+            if (generator.coefficient(Variable(i)) != anchor.coefficient(Variable(i))) {
+              return false;
+            }
+          }
+        }
+        else if (generator.is_line()) {
+          ++lines;
+        }
+        else {
+          return false;
+        }
+      }
+      std::ostringstream after;
+      actual.ascii_dump(after);
+      if (before.str() != after.str() || points != 1 || lines != expected_lines
+          || !actual.OK(true) || actual != expected || box != saved
+          || Grid(actual.minimized_congruences()) != expected
+          || Grid(actual.minimized_grid_generators()) != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! LCM-scaled anchors have their primitive literal coordinates before queries.
+ * @verifies PPL-SPEC-001312
+ */
+bool
+box_lcm_anchors_are_primitive_before_queries() {
+  return check_box_lcm_anchors<Rational_Box::interval_type>()
+    && check_box_lcm_anchors<rt_r_oc>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(box_lcm_anchors_are_primitive_before_queries);
+  DO_TEST(negative_box_singletons_keep_positive_divisors);
+  DO_TEST(canonical_box_endpoints_distinguish_singletons);
+  DO_TEST(box_minimal_forms_match_fixed_axis_hulls);
+  DO_TEST(box_minimal_forms_preserve_floating_environment);
   DO_TEST(box_conversion_retains_fixed_coordinate);
   DO_TEST(box_conversion_recognizes_coincident_bounds_as_equality);
   DO_TEST_F8(rational_singleton_coordinates);

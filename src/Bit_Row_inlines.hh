@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "compiler.hh"
 #include "globals_defs.hh"
 #include "assertions.hh"
+#include <bit>
 
 // For the declaration of ffs(3).
 #if defined(PPL_HAVE_STRINGS_H)
@@ -156,6 +157,41 @@ Bit_Row::union_assign(const Bit_Row& x, const Bit_Row& y) {
     }
     union_helper(y, x);
   }
+}
+
+inline unsigned long
+Bit_Row::union_assign_and_count(const Bit_Row& x, const Bit_Row& y) {
+#if GMP_NAIL_BITS == 0
+  const mp_size_t x_size = x.vec->_mp_size;
+  const mp_size_t y_size = y.vec->_mp_size;
+  PPL_ASSERT(x_size >= 0 && y_size >= 0);
+  if (x_size <= 2 && y_size <= 2) {
+    const auto size = (x_size < y_size) ? y.vec->_mp_size : x.vec->_mp_size;
+    // Save both source values before growing storage: either may alias us.
+    const mp_limb_t low = ((x_size > 0) ? x.vec->_mp_d[0] : 0)
+      | ((y_size > 0) ? y.vec->_mp_d[0] : 0);
+    const mp_limb_t high = ((x_size > 1) ? x.vec->_mp_d[1] : 0)
+      | ((y_size > 1) ? y.vec->_mp_d[1] : 0);
+    PPL_ASSERT(static_cast<unsigned long>(size)
+               <= C_Integer<unsigned long>::max / PPL_BITS_PER_GMP_LIMB);
+    if (vec->_mp_alloc < size) {
+      mpz_realloc2(vec, static_cast<unsigned long>(size) * PPL_BITS_PER_GMP_LIMB);
+    }
+    if (size > 0) {
+      vec->_mp_d[0] = low;
+    }
+    if (size > 1) {
+      vec->_mp_d[1] = high;
+    }
+    // The highest source limb is nonzero, so the union is normalized.
+    vec->_mp_size = size;
+    return static_cast<unsigned long>(std::popcount(low))
+      + static_cast<unsigned long>(std::popcount(high));
+  }
+#endif
+  // Retain GMP's tuned population count for longer rows and nail builds.
+  union_assign(x, y);
+  return count_ones();
 }
 
 inline void

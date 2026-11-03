@@ -1073,14 +1073,15 @@ private:
   dimension_type steepest_edge_exact_entering_index() const;
 
   /*! \brief
-    Selects an eligible entering column using floating column-norm scores.
+    Selects an entering column using scaled floating steepest-edge scores.
 
-    Use reduced-cost sign to select eligible columns, then compare computed
-    square-root column norms, scanning candidates in descending index order.
-    This implementation does not evaluate the exact steepest-edge ratio.
-    Floating scores can vary across architectures; exact tableau pivots and
-    conclusion tests retain the completed result's mathematical meaning.
-    Zero reports no eligible entering column.
+    Approximate the same reduced-cost-to-edge quotient as the exact pricing
+    method. Separate mantissas and exponents keep large integer coefficients
+    and normalized edge lengths comparable without infinite or NaN scores.
+    Scan eligible columns in descending index order, retaining the highest
+    index on a computed tie. Floating scores can vary across architectures;
+    exact tableau pivots and conclusion tests retain the completed result's
+    mathematical meaning. Zero reports no eligible entering column.
   */
   dimension_type steepest_edge_float_entering_index() const;
 
@@ -1153,6 +1154,12 @@ private:
     The index of the variable that has to be merged.
   */
   dimension_type merge_split_variable(dimension_type var_index);
+  /*! Merges the flagged split variables, stably compacting their negative
+      columns. Requires one flag per internal variable and an empty output.
+      Reports rows losing a basic negative part in descending variable order.
+  */
+  void merge_split_variables(const std::deque<bool>& merging,
+                             std::vector<dimension_type>& unfeasible_rows);
 
   /*! \brief
     Tests a point against an equality or nonstrict inequality.

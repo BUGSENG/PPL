@@ -56,6 +56,7 @@ ascii_dump_load1 \
 boundedcontexts1 \
 contextrefinement1 \
 exceptions1 \
+initialtableau1 \
 pipproblem1 pipproblem2 pipproblem3 \
 weightwatch1
 
@@ -74,6 +75,8 @@ boundedcontexts1_SOURCES = boundedcontexts1.cc
 contextrefinement1_SOURCES = contextrefinement1.cc
 
 exceptions1_SOURCES = exceptions1.cc
+
+initialtableau1_SOURCES = initialtableau1.cc
 
 pipproblem1_SOURCES = pipproblem1.cc
 pipproblem2_SOURCES = pipproblem2.cc
@@ -107,3 +110,14 @@ persistenceadmission1_SOURCES = persistenceadmission1.cc
 
 TESTS += zerofaces1
 zerofaces1_SOURCES = zerofaces1.cc
+
+# Exact public-tree oracles for PIP arithmetic and pivot fast paths.
+TESTS += compatibilitysingleton1
+compatibilitysingleton1_SOURCES = compatibilitysingleton1.cc
+TESTS += compatibilitycandidates1
+compatibilitycandidates1_SOURCES = compatibilitycandidates1.cc
+TESTS += pipdivisibility1
+pipdivisibility1_SOURCES = pipdivisibility1.cc
+TESTS += compatibilityzero1
+compatibilityzero1_SOURCES = compatibilityzero1.cc
+EXTRA_DIST = pip_test_oracle.hh

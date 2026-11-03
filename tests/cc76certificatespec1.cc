@@ -181,9 +181,16 @@ nested_endpoint_cases() {
 bool
 cc76_every_nested_endpoint_case_has_a_strict_widened_rank_drop() {
   return nested_endpoint_cases<rt_r_oc>()
+#if PPL_SUPPORTED_FLOAT
     && nested_endpoint_cases<fl_r_oc>()
+#endif
+#if PPL_SUPPORTED_DOUBLE
     && nested_endpoint_cases<db_r_oc>()
-    && nested_endpoint_cases<ld_r_oc>();
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+    && nested_endpoint_cases<ld_r_oc>()
+#endif
+    ;
 }
 
 /*! @verifies PPL-SPEC-001647 */

@@ -249,7 +249,7 @@ optimal_value_with_half_integral_unused_coordinates() {
 }
 
 bool
-negative_integer_optimum_has_expected_point() {
+negative_integer_optimum_has_certified_witness() {
   Variable A(0);
   Variable B(1);
   Variable C(2);
@@ -315,11 +315,9 @@ negative_integer_optimum_has_expected_point() {
             + Coefficient("11790576924325290")*B
             - Coefficient("4503599627370496")*D
             >= -Coefficient("38155108379509776"));
-  cs.insert(Coefficient("562949953421312")*A
-            + Coefficient("562949953421312")*B
-            + Coefficient("562949953421312")*C
-            + Coefficient("562949953421312")*D
-            >= -Coefficient("2947644226577723"));
+  const Coefficient objective_scale("562949953421312");
+  const Coefficient objective_bound("-2947644226577723");
+  cs.insert(objective_scale*(A + B + C + D) >= objective_bound);
   cs.insert(Coefficient("562949953421312")*A
             + Coefficient("562949953421312")*B
             + Coefficient("562949953421312")*C
@@ -762,8 +760,56 @@ negative_integer_optimum_has_expected_point() {
   Coefficient num_kr = -5;
   Coefficient den_kr = 1;
 
-  return pg == point(-A - 2*B - C - D)
-    && num == num_kr && den == den_kr;
+  // The displayed lower bound gives A+B+C+D > -6. Integrality therefore
+  // gives a lower bound of -5. The literal reference point attains it, but
+  // the minimizing point is not unique and may change with the pricing rule.
+  if (objective_bound <= -6*objective_scale
+      || objective_bound > -5*objective_scale
+      || num != num_kr || den != den_kr || !mip.OK()) {
+    return false;
+  }
+  const Generator reference = point(-A - 2*B - C - D);
+  for (const Generator& witness : {pg, reference}) {
+    if (!witness.OK() || !witness.is_point() || witness.space_dimension() != 4) {
+      return false;
+    }
+    mpz_class divisor;
+    assign_r(divisor, witness.divisor(), ROUND_NOT_NEEDED);
+    if (divisor <= 0) {
+      return false;
+    }
+    std::vector<mpz_class> coordinates(4);
+    mpz_class sum = 0;
+    for (dimension_type j = 0; j != 4; ++j) {
+      assign_r(coordinates[j], witness.coefficient(Variable(j)),
+               ROUND_NOT_NEEDED);
+      if (!mpz_divisible_p(coordinates[j].get_mpz_t(), divisor.get_mpz_t())) {
+        return false;
+      }
+      sum += coordinates[j];
+    }
+    if (sum != -5*divisor) {
+      return false;
+    }
+    // Evaluate the original inequalities directly over unbounded integers,
+    // independently of the solver's tableau and objective evaluation.
+    for (const Constraint& constraint : cs) {
+      mpz_class activity, coefficient;
+      assign_r(activity, constraint.inhomogeneous_term(), ROUND_NOT_NEEDED);
+      activity *= divisor;
+      for (dimension_type j = 0; j != 4; ++j) {
+        assign_r(coefficient, constraint.coefficient(Variable(j)),
+                 ROUND_NOT_NEEDED);
+        activity += coefficient*coordinates[j];
+      }
+      if (constraint.is_equality() ? activity != 0
+          : constraint.is_strict_inequality() ? activity <= 0 : activity < 0) {
+        return false;
+      }
+    }
+  }
+  mip.evaluate_objective_function(pg, num, den);
+  return den > 0 && num == -5*den;
 }
 
 bool
@@ -1588,7 +1634,7 @@ BEGIN_MAIN
   DO_TEST_F8(exact_steepest_edge_pricing_returns_rational_vertex);
   DO_TEST(optimal_value_with_half_integral_unused_coordinates);
 #ifndef PPL_NATIVE_INTEGERS
-  DO_TEST_F64(negative_integer_optimum_has_expected_point);
+  DO_TEST_F64(negative_integer_optimum_has_certified_witness);
   DO_TEST_F64(high_precision_optimum_has_expected_rational_point);
   DO_TEST_F64(large_coefficient_problem_reoptimizes_both_modes);
 #endif

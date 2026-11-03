@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "coordinatemappingfixture.hh"
 
 namespace {
 
@@ -488,9 +489,39 @@ map_sparse_source_dense_target() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001202 */
+bool
+octagonal_identity_preserves_cached_values() {
+  return Coordinate_Mapping_Fixture::identities<Octagonal_Shape<mpq_class>>();
+}
+
+/*! @verifies PPL-SPEC-001202 */
+bool
+octagonal_fallbacks_match_literal_coordinates() {
+  return Coordinate_Mapping_Fixture::fallback_values<Octagonal_Shape<mpq_class>>() &&
+         Coordinate_Mapping_Fixture::fallback_values<Octagonal_Shape<double>>();
+}
+
+/*! @verifies PPL-SPEC-001202 */
+bool
+octagonal_mapping_query_exceptions_release_temporaries() {
+  return Coordinate_Mapping_Fixture::query_failures<Octagonal_Shape<mpq_class>>() &&
+         Coordinate_Mapping_Fixture::query_failures<Octagonal_Shape<double>>();
+}
+
+/*! @verifies PPL-SPEC-001202 */
+bool
+octagonal_identity_avoids_temporary_allocation() {
+  return Coordinate_Mapping_Fixture::allocation_free_identity<Octagonal_Shape<mpq_class>>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(octagonal_identity_preserves_cached_values);
+  DO_TEST(octagonal_fallbacks_match_literal_coordinates);
+  DO_TEST(octagonal_mapping_query_exceptions_release_temporaries);
+  DO_TEST(octagonal_identity_avoids_temporary_allocation);
   DO_TEST(empty_mapping_projects_universe_to_zero_dimensions);
   DO_TEST(empty_mapping_projects_empty_to_zero_dimensions);
   DO_TEST(permuting_empty_preserves_emptiness_and_codomain_dimension);

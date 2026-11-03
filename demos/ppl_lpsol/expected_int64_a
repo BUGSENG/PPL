@@ -138,17 +138,17 @@ x1 = 0
 x2 = 0
 x3 = 0
 *** ./ppl_lpsol -s -p1 -oobtained -r -m sc105.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M sc105.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m sc50a.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M sc50a.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m sc50b.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M sc50b.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m unboundedmin.mps
 Unbounded problem.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M unboundedmin.mps
@@ -188,15 +188,15 @@ PPL error code -6: Positive overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -n boeing1.mps
 PPL error code -6: Positive overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m -c0.00000000863 boeing2.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M -c0.00000000213 boeing2.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -n boeing2.mps
 PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m mas74.mps
 PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -M -c0.000123 mas74.mps
-PPL error code -6: Positive overflow.
+PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -n mas74.mps
 PPL error code -6: Negative overflow.
 *** ./ppl_lpsol -s -p1 -oobtained -r -m -c0.0000273 modglob.mps

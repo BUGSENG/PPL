@@ -28,6 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <memory>
 #include <cstddef>
 #include <type_traits>
+#include <vector>
 
 #ifndef PPL_CO_TREE_EXTRA_DEBUG
 #ifdef PPL_ABI_BREAKING_EXTRA_DEBUG
@@ -898,6 +899,18 @@ public:
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   void erase_element_and_shift_left(dimension_type key);
+  /*! \brief
+    Removes entries mapped to not_a_dimension() and renumbers survivors.
+
+    index_map must cover every stored key. Its surviving images must be
+    valid, strictly increasing keys. Values, including stored zeroes, are
+    preserved. Iterators and coefficient references must be reacquired.
+    An allocation failure during erasure leaves a valid, possibly partially
+    erased map with its original keys; reindexing itself cannot throw.
+
+    @satisfies PPL-SPEC-000621
+  */
+  void erase_and_reindex(const std::vector<dimension_type>& index_map);
 
   /*! \brief
     Adds \p n to all keys greater than or equal to \p key.

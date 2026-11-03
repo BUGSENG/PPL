@@ -55,12 +55,15 @@ check 1 'a non-negative integer' -R -1
 huge=9999999999999999999999999999999999999999
 check 0 '' -R "$huge"
 
-# The check option is unavailable in the multi-threaded solver.
+# Validate finite comparison tolerances in serial and worker builds.
 if grep -F '  -c,' "$workdir/help" >/dev/null; then
   check 0 '' -R "$huge" -c0
   check 0 '' -c0 -R "$huge"
   check 1 'non-negative floating point number' -c1e999999
   check 1 'non-negative floating point number' -c-1
+  check 1 'non-negative floating point number' -cNaN
+  check 1 'non-negative floating point number' -cinf
+  check 1 'non-negative floating point number' --check=
 fi
 
 echo 'Solver option regressions passed.'

@@ -9,9 +9,11 @@ trap 'rm -rf "$work"' 0
 trap 'exit 1' 1 2 3 15
 work=$(cd "$work" && pwd)
 makefile=$abs_builddir/Makefile
-configured=$(sed -n 's/^automatic_manual_formats *= *//p' "$makefile")
-case $INSTALL_MANUALS:$configured in
-  'yes:html pdf ps'|'no:') ;;
+configured_install=$(sed -n 's/^automatic_manual_install_targets *= *//p' "$makefile")
+configured_installdirs=$(sed -n 's/^automatic_manual_installdirs_targets *= *//p' "$makefile")
+configured_uninstall=$(sed -n 's/^automatic_manual_uninstall_targets *= *//p' "$makefile")
+case $INSTALL_MANUALS:$configured_install:$configured_installdirs:$configured_uninstall in
+  'yes:install-html install-pdf install-ps:installdirs-html installdirs-pdf installdirs-ps:uninstall-html uninstall-pdf uninstall-ps'|'no:::') ;;
   *) echo 'Configured manual-install policy is inconsistent' >&2; exit 1 ;;
 esac
 mkdir -p "$work/source/doc" "$work/archive/manual-html/ocamldoc"
@@ -34,32 +36,53 @@ run_make() {
     pdfdir=/share/doc/ppl psdir=/share/doc/ppl txtdir=/share/doc/ppl \
     INSTALL_HTML_DOCS=manual-html.tar.gz INSTALL_PDF_DOCS=manual.pdf \
     INSTALL_PS_DOCS=manual.ps.gz CONTINUE_IF_NO_DOC=continue \
-    "automatic_manual_formats=$formats" "$1"
+    "automatic_manual_install_targets=$install_targets" \
+    "automatic_manual_installdirs_targets=$installdirs_targets" \
+    "automatic_manual_uninstall_targets=$uninstall_targets" "$@"
 }
-for scenario in enabled disabled absent; do
+for scenario in enabled disabled explicit absent; do
   stage="$work/stage $scenario"
   mkdir -p "$work/build-$scenario"
-  formats='html pdf ps'
-  test "$scenario" != disabled || formats=
+  install_targets='install-html install-pdf install-ps'
+  installdirs_targets='installdirs-html installdirs-pdf installdirs-ps'
+  uninstall_targets='uninstall-html uninstall-pdf uninstall-ps'
+  case $scenario in
+    disabled|explicit)
+      install_targets=
+      installdirs_targets=
+      uninstall_targets= ;;
+  esac
   if test "$scenario" = absent; then
     rm "$work/source/doc/manual-html.tar.gz" \
       "$work/source/doc/manual.pdf" "$work/source/doc/manual.ps.gz"
   fi
   (
     cd "$work/build-$scenario"
+    run_make installdirs-local
     run_make install-data-local
+    if test "$scenario" = explicit; then
+      run_make install-html install-pdf install-ps
+    fi
     for name in BUGS COPYING CREDITS ChangeLog NEWS README README.configure README.packaging TODO agpl.txt gpl.txt fdl.txt README.doc; do
       test -f "$stage/share/doc/ppl/$name"
     done
-    if test "$scenario" = enabled; then
+    if test "$scenario" = enabled || test "$scenario" = explicit; then
       test -f "$stage/share/doc/ppl/manual-html/index.html"
       test -f "$stage/share/doc/ppl/manual-html/ocamldoc/index.html"
       test -f "$stage/share/doc/ppl/manual.pdf"
       test -f "$stage/share/doc/ppl/manual.ps.gz"
     else
-      test ! -e "$stage/share/doc/ppl/manual-html"
+      if test -d "$stage/share/doc/ppl/manual-html"; then
+        test -z "$(find "$stage/share/doc/ppl/manual-html" -type f -print)"
+      fi
+      if test "$scenario" = disabled; then
+        test ! -e "$stage/share/doc/ppl/manual-html"
+      fi
       test ! -e "$stage/share/doc/ppl/manual.pdf"
       test ! -e "$stage/share/doc/ppl/manual.ps.gz"
+    fi
+    if test "$scenario" = explicit; then
+      run_make uninstall-html uninstall-pdf uninstall-ps
     fi
     run_make uninstall-local
     test -z "$(find "$stage" -type f -print)"

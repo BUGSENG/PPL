@@ -84,6 +84,7 @@ equality1 \
 expandspacedim1 \
 foldspacedims1 \
 frequency1 \
+sparsefrequency1 \
 frombdshape1 \
 frombox1 \
 fromgensys1 \
@@ -230,6 +231,8 @@ expandspacedim1_SOURCES = expandspacedim1.cc
 foldspacedims1_SOURCES = foldspacedims1.cc
 
 frequency1_SOURCES = frequency1.cc
+
+sparsefrequency1_SOURCES = sparsefrequency1.cc
 
 frombdshape1_SOURCES = frombdshape1.cc
 

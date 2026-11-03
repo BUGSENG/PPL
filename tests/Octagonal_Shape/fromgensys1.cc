@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "generatorconstructionfixture.hh"
 
 namespace {
 
@@ -522,6 +523,32 @@ test_sparse_relational_frame() {
   return matches_generator_hull(gs, expected);
 }
 
+
+/*! @verifies PPL-SPEC-001162 */
+bool
+test_octagonal_generator_point_support() {
+  return Generator_Construction_Fixture::point_cases<TOctagonal_Shape>();
+}
+
+/*! @verifies PPL-SPEC-001162 */
+bool
+test_octagonal_generator_point_source_lifetime() {
+  return Generator_Construction_Fixture::source_lifetime<TOctagonal_Shape>();
+}
+
+/*! @verifies PPL-SPEC-001162 */
+bool
+test_octagonal_generator_point_float_state() {
+  return Generator_Construction_Fixture::floating_state<Octagonal_Shape<double>>();
+}
+
+
+/*! @verifies PPL-SPEC-001162 */
+bool
+test_octagonal_generator_direction_support() {
+  return Generator_Construction_Fixture::direction_cases<TOctagonal_Shape>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -544,4 +571,8 @@ BEGIN_MAIN
   DO_TEST(test_ambient_empty_and_zero_dimensions);
   DO_TEST(test_nonempty_system_requires_actual_point);
   DO_TEST(test_sparse_relational_frame);
+  DO_TEST(test_octagonal_generator_point_support);
+  DO_TEST(test_octagonal_generator_point_source_lifetime);
+  DO_TEST(test_octagonal_generator_point_float_state);
+  DO_TEST(test_octagonal_generator_direction_support);
 END_MAIN

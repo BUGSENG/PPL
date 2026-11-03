@@ -255,6 +255,7 @@ VERIFICATION_CRITERIA: >>>
 Use exact subgroup-index and phase calculations, index-two complements,
 partial overlap, continuous and singleton factors, coupled coordinates,
 empty/self operands and dimension errors.
+Check exact integer-grid complement cosets, disjoint cosets, equality cuts and singleton factors in different dimensions, both representations and pending or minimized caches. After operand destruction, verify the result, invariants, independent copies and self difference.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.

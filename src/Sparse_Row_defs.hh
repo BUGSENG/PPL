@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_SPARSE_ROW_DEFS_HH 1
 
 #include "Sparse_Row_types.hh"
+#include <vector>
 
 #include "CO_Tree_defs.hh"
 #include "Coefficient_defs.hh"
@@ -252,6 +253,20 @@ public:
   @satisfies PPL-SPEC-000294
   */
   void delete_element_and_shift(dimension_type i);
+
+  /*! \brief
+    Stably removes and reindexes selected coordinates.
+
+    The map must have size() entries. Entries marked not_a_dimension()
+    are removed; the others must enumerate [0, new_size) in order.
+    Retain surviving explicitly stored zeroes. On allocation failure,
+    preserve a valid row with its old size and keys, possibly with some
+    selected stored entries already removed.
+
+    @satisfies PPL-SPEC-000294
+  */
+  void erase_and_reindex(const std::vector<dimension_type>& index_map,
+                         dimension_type new_size);
 
   /*! \brief
     Adds \p n zeroes before index \p i.

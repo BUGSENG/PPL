@@ -65,10 +65,9 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
     for (dimension_type k = space_dim; k-- > 0; ) {
       const Variable v_k = Variable(k);
       bool closed = false;
-      // TODO: Consider producing the system(s) in minimized form.
       if (box.has_lower_bound(v_k, l_n, l_d, closed)) {
         if (box.has_upper_bound(v_k, u_n, u_d, closed)) {
-          if (l_n * u_d == u_n * l_d) {
+          if (l_n == u_n && l_d == u_d) {
             // A point interval sets dimension k of every point to a
             // single value.
             con_sys.insert(l_d * v_k == l_n);
@@ -83,15 +82,9 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
             gcd_assign(u_n, l_d, point_divisor);
             // `u_n' now holds the gcd.
             exact_div_assign(u_n, point_divisor, u_n);
-            if (l_d < 0) {
-              neg_assign(u_n);
-            }
-            // l_d * u_n == abs(l_d * (point_divisor / gcd(l_d, point_divisor)))
+            // Both divisors are positive: l_d * u_n is their lcm.
             point.scale_to_divisor(l_d * u_n);
             // Set dimension k of the point to the lower bound.
-            if (l_d < 0) {
-              neg_assign(u_n);
-            }
             // point[k + 1] = l_n * point_divisor / gcd(l_d, point_divisor)
             point.expr.set(Variable(k), l_n * u_n);
             PPL_ASSERT(point.OK());
@@ -105,8 +98,32 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
       // A universe interval allows any value in dimension k.
       gen_sys.insert(grid_line(v_k));
     }
-    set_congruences_up_to_date();
-    set_generators_up_to_date();
+    if (space_dim >= 64) {
+      // The box gives independent fixed axes and free coordinate lines.
+      // Classify axes using the smaller of those two existing row sets.
+      if (con_sys.num_rows() <= gen_sys.num_rows() - 1) {
+        dim_kinds.assign(space_dim + 1, LINE);
+        for (const Congruence& cg : con_sys.rows) {
+          dim_kinds[cg.expression().last_nonzero()] = GEN_VIRTUAL;
+        }
+      }
+      else {
+        dim_kinds.assign(space_dim + 1, GEN_VIRTUAL);
+        for (dimension_type i = 1; i < gen_sys.num_rows(); ++i) {
+          dim_kinds[gen_sys[i].expression().last_nonzero()] = LINE;
+        }
+      }
+      dim_kinds[0] = PARAMETER;
+      std::reverse(gen_sys.sys.rows.begin() + 1, gen_sys.sys.rows.end());
+      con_sys.insert(Congruence::zero_dim_integrality());
+      con_sys.rows.back().expr.set_inhomogeneous_term(Coefficient_one());
+      set_congruences_minimized();
+      set_generators_minimized();
+    }
+    else {
+      set_congruences_up_to_date();
+      set_generators_up_to_date();
+    }
   }
 
   PPL_ASSERT(OK());
@@ -144,15 +161,39 @@ Grid::map_space_dimensions(const Partial_Function& pfunc) {
     // maximum efficiency, we will simply permute the columns of the
     // constraint system and/or the generator system.
 
+    // Fixed suffix coordinates cannot participate in another permutation cycle.
+    dimension_type cycle_limit = space_dim;
+    dimension_type first_image = 0;
+    while (cycle_limit > 0) {
+      const dimension_type i = cycle_limit - 1;
+      if (!pfunc.maps(i, first_image)) {
+        throw_invalid_argument("map_space_dimensions(pfunc)",
+                               " pfunc is inconsistent");
+      }
+      if (first_image != i) {
+        break;
+      }
+      --cycle_limit;
+    }
+    if (cycle_limit == 0) {
+      return;
+    }
+
     std::vector<Variable> cycle;
-    cycle.reserve(space_dim);
+    cycle.reserve(cycle_limit);
 
     // Used to mark elements as soon as they are inserted in a cycle.
     std::deque<bool> visited(space_dim);
 
-    for (dimension_type i = space_dim; i-- > 0; ) {
+    for (dimension_type i = cycle_limit; i-- > 0; ) {
       if (!visited[i]) {
         dimension_type j = i;
+        if (i == cycle_limit - 1) {
+          // Reuse the lookup that ended the fixed-suffix scan.
+          visited[i] = true;
+          cycle.push_back(Variable(i));
+          j = first_image;
+        }
         do {
           visited[j] = true;
           // The following initialization is only to make the compiler happy.

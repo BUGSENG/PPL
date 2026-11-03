@@ -304,6 +304,7 @@ Closure changes membership at limits without changing the affine hull or introdu
 <<<
 VERIFICATION_CRITERIA: >>>
 Check half-open intervals, lower-dimensional open sets, latent empty strict systems, both representation routes and idempotence.
+Check generator-derived receivers with both representations minimized before closure, including multiple boundary points that become unsorted on insertion; verify the exact closed generator hull, invariants and idempotence.
 <<<
 SOURCE: >>>
 ``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/topclosure1.cc``.

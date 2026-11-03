@@ -25,18 +25,20 @@ RHS
  RHS1 UPPER 1
 ENDATA
 EOF
-cp "$workdir/in dir/first.mps" "$workdir/in dir/second.mps" || exit 1
+sed 's/X COST 1 /X COST 2 /' "$workdir/in dir/first.mps" \
+  >"$workdir/in dir/second.mps" || exit 1
 
 for directory in "$workdir/out dir" "$workdir/out dir/"; do
   rm -f "$workdir/out dir/first.mps.out" "$workdir/out dir/second.mps.out"
-  if ! "$solver" -s -r -v2 -o "$directory" \
+  if ! "$solver" -s -r -v2 -c0 -o "$directory" \
        "$workdir/in dir/first.mps" "$workdir/in dir/second.mps" \
        >"$workdir/stdout" 2>"$workdir/stderr"; then
     cat "$workdir/stderr" >&2
     exit 1
   fi
   for name in first second; do
-    if ! grep '^Optimum value: 1$' "$workdir/out dir/$name.mps.out" >/dev/null; then
+    case $name in first) expected=1 ;; second) expected=2 ;; esac
+    if ! grep "^Optimum value: $expected\$" "$workdir/out dir/$name.mps.out" >/dev/null; then
       echo "Missing worker result for $name" >&2
       exit 1
     fi

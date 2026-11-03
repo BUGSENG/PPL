@@ -779,18 +779,18 @@ Polyhedron::conversion(Source_Linear_System& source,
         // `new_satrow' corresponds to a ray that saturates all the
         // constraints saturated by both `dest_rows[i]' and
         // `dest_rows[j]'.
+#if (PPL_QUICK_NON_ADJ_TEST || PPL_QUICK_ADJ_TEST)
+        dimension_type new_satrow_ones
+          = new_satrow.union_assign_and_count(sat[i], sat[j]);
+#else
         new_satrow.union_assign(sat[i], sat[j]);
+#endif
 
         // Even before actually creating the new ray as a
         // positive combination of `dest_rows[i]' and `dest_rows[j]',
         // we exploit saturation information to perform:
         //  - a quick non-adjacency test;
         //  - a quick adjacency test.
-
-#if (PPL_QUICK_NON_ADJ_TEST || PPL_QUICK_ADJ_TEST)
-        // Compute the number of common saturators.
-        dimension_type new_satrow_ones = new_satrow.count_ones();
-#endif // (PPL_QUICK_NON_ADJ_TEST || PPL_QUICK_ADJ_TEST)
 
 #if PPL_QUICK_NON_ADJ_TEST
         const dimension_type num_common_satur

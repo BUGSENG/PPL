@@ -80,8 +80,29 @@ integrality_invariant_rejects_a_fractional_cached_integer() {
   return rejects && problem.OK();
 }
 
+
+/*! @verifies PPL-SPEC-001651 */
+bool
+integrality_invariant_rejects_a_late_sparse_fraction() {
+  const Variable continuous(0), selected(64);
+  MIP_Problem problem(129);
+  problem.add_constraint(2*continuous == 1);
+  Variables_Set integers;
+  for (dimension_type i = 1; i != 129; ++i) integers.insert(i);
+  problem.add_to_integer_space_dimensions(integers);
+  if (!problem.is_satisfiable() || !problem.OK()) return false;
+  const Generator saved(problem.*member(Cached_Point{}));
+  Linear_Expression expression(continuous + selected);
+  expression.set_space_dimension(129);
+  problem.*member(Cached_Point{}) = point(expression, 2, SPARSE);
+  const bool rejects = !problem.OK();
+  problem.*member(Cached_Point{}) = saved;
+  return rejects && problem.OK();
+}
+
 } // namespace
 BEGIN_MAIN
+  DO_TEST(integrality_invariant_rejects_a_late_sparse_fraction);
   DO_TEST(empty_and_singleton_candidates_preserve_selection);
   DO_TEST(integrality_invariant_rejects_a_fractional_cached_integer);
 END_MAIN

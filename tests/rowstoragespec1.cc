@@ -968,9 +968,65 @@ sparse_second_callbacks_preserve_self_entries() {
          matches(source, right);
 }
 
+
+/*! @verifies PPL-SPEC-000294 */
+bool
+bulk_coordinate_removal_matches_vector_erasure() {
+  const Values values = {-128, 0, -1, 0, 127, 3, -7};
+  for (dimension_type size = 0; size <= values.size(); ++size) {
+    const Values input(values.begin(), values.begin() + size);
+    for (unsigned mask = 0; mask < (1U << size); ++mask) {
+      std::vector<dimension_type> map(size, not_a_dimension()), kept;
+      Values expected(input);
+      for (dimension_type i = size; i-- > 0;) {
+        if (mask & (1U << i)) expected.erase(expected.begin() + i);
+      }
+      for (dimension_type i = 0; i < size; ++i) {
+        if (!(mask & (1U << i))) {
+          map[i] = kept.size();
+          kept.push_back(i);
+        }
+      }
+      for (bool stored_zeroes : {false, true}) {
+        Dense_Row dense = row_from<Dense_Row>(input);
+        dense.resize(size, size + 17);
+        const auto* address = size == 0 ? nullptr : &dense[0];
+        Sparse_Row sparse = row_from<Sparse_Row>(input);
+        if (stored_zeroes) {
+          for (dimension_type i = 0; i < size; ++i) {
+            if (input[i] == 0) sparse.insert(i, Coefficient(0));
+          }
+        }
+        std::vector<dimension_type> stored;
+        for (dimension_type i = 0; i < kept.size(); ++i) {
+          if (sparse.find(kept[i]) != sparse.end()) stored.push_back(i);
+        }
+        dense.erase_and_reindex(map, expected.size());
+        sparse.erase_and_reindex(map, expected.size());
+        if (!matches(dense, expected) || !matches(sparse, expected)
+            || sparse.num_stored_elements() != stored.size()) return false;
+        auto e = sparse.begin();
+        for (auto i : stored) {
+          if (e == sparse.end() || e.index() != i || *e != expected[i])
+            return false;
+          ++e;
+        }
+        if (e != sparse.end()) return false;
+        dense.resize(size);
+        Values grown(expected);
+        grown.resize(size, 0);
+        if (!matches(dense, grown)
+            || (size != 0 && &dense[0] != address)) return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(bulk_coordinate_removal_matches_vector_erasure);
 DO_TEST(zero_construction_and_extent);
 DO_TEST(copies_assignments_and_row_swaps);
 DO_TEST(resizing_and_indexed_values);

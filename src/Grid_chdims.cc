@@ -344,6 +344,21 @@ PPL::Grid::remove_higher_space_dimensions(const dimension_type new_dimension) {
     return;
   }
 
+  // Keep a minimal congruence system when its triangular row kinds survive.
+  if (congruences_are_minimized()
+      && (!generators_are_up_to_date() || generators_are_minimized())) {
+    con_sys.set_space_dimension(new_dimension);
+    // Count the actual number of rows that are now redundant.
+    dimension_type num_redundant = 0;
+    for (dimension_type row = space_dim; row > new_dimension; --row) {
+      if (dim_kinds[row] != CON_VIRTUAL) {
+        ++num_redundant;
+      }
+    }
+
+    con_sys.remove_rows(0, num_redundant, true);
+  }
+
   // Favor the generators, as is done by is_empty().
   if (generators_are_up_to_date()) {
     gen_sys.set_space_dimension(new_dimension);
@@ -361,29 +376,19 @@ PPL::Grid::remove_higher_space_dimensions(const dimension_type new_dimension) {
         gen_sys.unset_pending_rows();
       }
       dim_kinds.resize(new_dimension + 1);
-      // TODO: Consider if it is worth also preserving the congruences
-      //       if they are also in minimal form.
     }
-    clear_congruences_up_to_date();
-    // Extend the zero dim false congruence system to the appropriate
-    // dimension and then swap it with `con_sys'.
-    Congruence_System cgs(Congruence::zero_dim_false());
-    // Extra 2 columns for inhomogeneous term and modulus.
-    cgs.set_space_dimension(new_dimension + 2);
-    swap(con_sys, cgs);
+    if (!generators_are_minimized() || !congruences_are_minimized()) {
+      clear_congruences_up_to_date();
+      // Extend the zero dim false congruence system to the appropriate
+      // dimension and then swap it with `con_sys'.
+      Congruence_System cgs(Congruence::zero_dim_false());
+      // Extra 2 columns for inhomogeneous term and modulus.
+      cgs.set_space_dimension(new_dimension + 2);
+      swap(con_sys, cgs);
+    }
   }
   else {
     PPL_ASSERT(congruences_are_minimized());
-    con_sys.set_space_dimension(new_dimension);
-    // Count the actual number of rows that are now redundant.
-    dimension_type num_redundant = 0;
-    for (dimension_type row = space_dim; row > new_dimension; --row) {
-      if (dim_kinds[row] != CON_VIRTUAL) {
-        ++num_redundant;
-      }
-    }
-
-    con_sys.remove_rows(0, num_redundant, true);
     (void) dim_kinds.erase(dim_kinds.begin() + (new_dimension + 1),
                            dim_kinds.end());
 
@@ -453,8 +458,6 @@ PPL::Grid::expand_space_dimension(const Variable var, const dimension_type m) {
 void
 PPL::Grid::fold_space_dimensions(const Variables_Set& vars,
                                  const Variable dest) {
-  // TODO: this implementation is _really_ an executable specification.
-
   // `dest' should be one of the dimensions of the grid.
   if (dest.space_dimension() > space_dim) {
     throw_dimension_incompatible("fold_space_dimensions(vs, v)", "v", dest);
@@ -485,10 +488,20 @@ PPL::Grid::fold_space_dimensions(const Variables_Set& vars,
   // Having grid generators, we now know if the grid is empty:
   // in that case, folding is equivalent to just removing space dimensions.
   if (!marked_empty()) {
-    for (const dimension_type variable_id : std::as_const(vars)) {
+    if (vars.size() == 1) {
       Grid copy = *this;
-      copy.affine_image(dest, Linear_Expression(Variable(variable_id)));
+      copy.affine_image(dest, Linear_Expression(Variable(*vars.begin())));
       upper_bound_assign(copy);
+    }
+    else {
+      Grid_Generator_System image = gen_sys;
+      // Each image overwrites only dest, leaving all source coordinates
+      // intact, so the same original generator system can be reused.
+      for (const dimension_type variable_id : std::as_const(vars)) {
+        image.affine_image(dest, Linear_Expression(Variable(variable_id)),
+                           Coefficient_one());
+        add_grid_generators(image);
+      }
     }
   }
   remove_space_dimensions(vars);

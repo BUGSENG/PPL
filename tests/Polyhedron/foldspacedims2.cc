@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <type_traits>
 
 namespace {
 
@@ -235,9 +236,97 @@ fold_open_coordinates_into_intermediate_coordinate() {
   return ok;
 }
 
+
+// Join images of the entry value, independently of the folding recurrence.
+template <typename PH>
+bool
+fold_original_images_for_topology() {
+  for (const Representation rep : {DENSE, SPARSE}) {
+    for (const dimension_type destination : {0U, 2U, 4U}) {
+      const Variable dest(destination);
+      for (unsigned kind = 0; kind < 5; ++kind) {
+        Generator_System gs(rep);
+        Linear_Expression a(rep);
+        a.set_space_dimension(5);
+        a.set_coefficient(Variable(0), 1);
+        a.set_coefficient(Variable(2), -1);
+        a.set_coefficient(Variable(4), 1);
+        gs.insert(point(a, 2));
+        gs.insert(point(a + Variable(1) + Variable(3), 2));
+        if (kind == 3) {
+          gs.insert(ray(dest));
+          gs.insert(line(Variable(1) - Variable(3)));
+        }
+        if (kind == 4) {
+          if (std::is_same<PH, NNC_Polyhedron>::value) {
+            gs.insert(closure_point(a + Variable(0) + Variable(4), 2));
+          }
+          else {
+            gs.insert(point(a + Variable(0) + Variable(4), 2));
+          }
+        }
+        const PH seed = kind == 0 ? PH(5, UNIVERSE)
+                       : kind == 1 ? PH(5, EMPTY) : PH(gs);
+        for (unsigned history = 0; history < 3; ++history) {
+          PH input(seed);
+          if (history == 1) {
+            input.minimized_constraints();
+            input.minimized_generators();
+          }
+          else if (history == 2) {
+            input.add_constraint(Variable(1) >= -1);
+          }
+          for (const unsigned count : {0U, 1U, 3U}) {
+            Variables_Set sources;
+            for (dimension_type i = 0; i < 5 && sources.size() < count; ++i) {
+              if (i != destination) {
+                sources.insert(Variable(i));
+              }
+            }
+            PH expected(input);
+            for (const dimension_type i : sources) {
+              PH image(input);
+              image.affine_image(dest, Variable(i));
+              expected.poly_hull_assign(image);
+            }
+            expected.remove_space_dimensions(sources);
+            PH actual(input);
+            actual.fold_space_dimensions(sources, dest);
+            if (actual != expected || !actual.OK()
+                || actual.space_dimension() != 5 - count) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*!
+ * @verifies PPL-SPEC-001359
+ */
+bool
+folding_original_images_preserves_correlations() {
+  // Closure-point fixtures require the NNC topology.
+  return fold_original_images_for_topology<NNC_Polyhedron>();
+}
+
+/*!
+ * @verifies PPL-SPEC-001359
+ */
+bool
+closed_folding_reuses_original_images() {
+  // Construct closed inputs from the same exact rational generators.
+  return fold_original_images_for_topology<C_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(folding_original_images_preserves_correlations);
+  DO_TEST(closed_folding_reuses_original_images);
   DO_TEST(fold_nnc_empty_preserves_emptiness);
   DO_TEST(empty_fold_set_preserves_strict_constraints);
   DO_TEST_F8(fold_open_gopan_example_to_open_interval);

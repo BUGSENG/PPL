@@ -11,14 +11,14 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
-solver=./ppl_lpsol
-test -x "$solver" || solver=./ppl_lpsol.exe
 workdir=check-incremental-test.$$
 (umask 077 && mkdir "$workdir") || exit 1
 trap 'rm -rf "$workdir"' 0
 trap 'exit 1' 1 2 3 15
 LC_ALL=C
 export LC_ALL
+. "${srcdir:-.}/lpsol_test_functions"
+lpsol_init || exit 1
 
 # With x,y >= 0 and x+y <= 1, maximize 2x+y at (1,0), with value 2.
 # The minimum is 0. Rational optima and integrality are checked below.
@@ -97,11 +97,14 @@ check () {
   optimum=$3
   model=$4
   shift 4
-  prefix=$workdir/$name-$mode
+  prefix=$workdir/$name-$mode-$comparison
   if test "$mode" = incremental; then
     set -- -i "$@"
   fi
-  if ! "$solver" -s -p1 -v4 "-o$prefix.output" "$@" \
+  if test "$comparison" = checked; then
+    set -- -c0 "$@"
+  fi
+  if ! lpsol_run "$prefix.output" -s -p1 -v4 "$@" \
        "$workdir/$model.mps" >"$prefix.screen" 2>"$prefix.error"; then
     echo "$name ($mode): solver failed" >&2
     cat "$prefix.error" >&2
@@ -136,18 +139,20 @@ check () {
 }
 
 for mode in batch incremental; do
-  check relaxed_max Optimized 2 bounded -r -M
-  check relaxed_min Optimized 0 bounded -r -m
-  check integer_max Optimized 1 integer -M
-  check relaxed_integer_max Optimized 1.5 integer -r -M
-  check feasible Feasible 0 bounded -r -n
-  check infeasible_opt Unfeasible 0 infeasible -M
-  check infeasible_sat Unfeasible 0 infeasible -n
-  check unbounded_opt Unbounded 0 unbounded -M
-  check unbounded_sat Feasible 0 unbounded -n
-  check integer_infeasible_opt Unfeasible 0 integer-infeasible -M
-  check integer_infeasible_sat Unfeasible 0 integer-infeasible -n
-  check relaxed_half Optimized 0.5 integer-infeasible -r -M
+  for comparison in plain checked; do
+    check relaxed_max Optimized 2 bounded -r -M
+    check relaxed_min Optimized 0 bounded -r -m
+    check integer_max Optimized 1 integer -M
+    check relaxed_integer_max Optimized 1.5 integer -r -M
+    check feasible Feasible 0 bounded -r -n
+    check infeasible_opt Unfeasible 0 infeasible -M
+    check infeasible_sat Unfeasible 0 infeasible -n
+    check unbounded_opt Unbounded 0 unbounded -M
+    check unbounded_sat Feasible 0 unbounded -n
+    check integer_infeasible_opt Unfeasible 0 integer-infeasible -M
+    check integer_infeasible_sat Unfeasible 0 integer-infeasible -n
+    check relaxed_half Optimized 0.5 integer-infeasible -r -M
+  done
 done
 
-echo 'Batch and incremental solver regressions passed (24 runs).'
+echo 'Batch and incremental solver regressions passed (48 runs).'

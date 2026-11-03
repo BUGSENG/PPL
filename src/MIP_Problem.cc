@@ -45,6 +45,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <limits>
 
 #if PPL_NOISY_SIMPLEX
 #include <iostream>
@@ -68,6 +70,133 @@ coordinate_is_integral(PPL::Coefficient_traits::const_reference numerator,
 #else
   return raw_value(numerator) % raw_value(divisor) == 0;
 #endif
+}
+
+// Keep expression views and sparse-search state out of the early probes.
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+PPL::dimension_type
+first_fractional_sparse_suffix(
+    const PPL::Generator& point, const PPL::Variables_Set& variables,
+    PPL::Coefficient_traits::const_reference divisor,
+    PPL::dimension_type start) {
+  auto variable = variables.lower_bound(start);
+  const auto end = variables.end();
+  if (variables.size() >= 64 && point.representation() == PPL::SPARSE
+      && point.expression().num_zeroes(1, 33) >= 28) {
+    const auto expression = point.expression();
+    const auto limit = point.space_dimension() + 1;
+    unsigned consecutive_matches = 0;
+    while (variable != end && consecutive_matches != 4) {
+      const auto position = expression.first_nonzero(*variable + 1, limit);
+      if (position == limit) {
+        return PPL::not_a_dimension();
+      }
+      if (position != *variable + 1) {
+        variable = variables.lower_bound(position - 1);
+        consecutive_matches = 0;
+        continue;
+      }
+      const auto variable_id = *variable;
+      if (!coordinate_is_integral(
+            point.expression().get(PPL::Variable(variable_id)), divisor)) {
+        return variable_id;
+      }
+      ++variable;
+      ++consecutive_matches;
+    }
+  }
+  for (; variable != end; ++variable) {
+    const auto variable_id = *variable;
+    if (!coordinate_is_integral(
+          point.expression().get(PPL::Variable(variable_id)), divisor)) {
+      return variable_id;
+    }
+  }
+  return PPL::not_a_dimension();
+}
+
+/*! Scans valid selected coordinates when the divisor is greater than one.
+    @satisfies PPL-SPEC-001651
+*/
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+PPL::dimension_type
+first_fractional_nonunit(const PPL::Generator& point,
+                        const PPL::Variables_Set& variables,
+                        PPL::Coefficient_traits::const_reference divisor) {
+  auto variable = variables.begin();
+  const auto end = variables.end();
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  // The selected indices are valid: internal expression access avoids
+  // repeating Generator::coefficient()'s dimension check for each one.
+  const auto first_id = *variable;
+  if (!coordinate_is_integral(
+        point.expression().get(PPL::Variable(first_id)), divisor)) {
+    return first_id;
+  }
+  ++variable;
+  // Peel three more probes without a counter or a captured iterator.
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  const auto second_id = *variable;
+  if (!coordinate_is_integral(
+        point.expression().get(PPL::Variable(second_id)), divisor)) {
+    return second_id;
+  }
+  ++variable;
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  const auto third_id = *variable;
+  if (!coordinate_is_integral(
+        point.expression().get(PPL::Variable(third_id)), divisor)) {
+    return third_id;
+  }
+  ++variable;
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  const auto fourth_id = *variable;
+  if (!coordinate_is_integral(
+        point.expression().get(PPL::Variable(fourth_id)), divisor)) {
+    return fourth_id;
+  }
+  ++variable;
+  if (variable == end) {
+    return PPL::not_a_dimension();
+  }
+  return first_fractional_sparse_suffix(point, variables, divisor, *variable);
+}
+
+/*! Finds the first fractional selected coordinate without changing the point.
+    @satisfies PPL-SPEC-001651
+*/
+#if defined(__GNUC__)
+__attribute__((always_inline))
+#endif
+inline PPL::dimension_type
+first_fractional_coordinate(const PPL::Generator& point,
+                            const PPL::Variables_Set& variables) {
+  const auto& divisor = point.divisor();
+#ifdef PPL_GMP_INTEGERS
+  // The divisor is positive. Test its full limb, without a GMP comparison
+  // call or truncating a possibly wider limb to unsigned long.
+  const auto d = divisor.get_mpz_t();
+  const bool unit_divisor = mpz_size(d) == 1 && mpz_getlimbn(d, 0) == 1;
+#else
+  const bool unit_divisor = raw_value(divisor) == 1;
+#endif
+  if (unit_divisor) {
+    return PPL::not_a_dimension();
+  }
+  // Outlining keeps the divisor-one path free of the scan's register saves.
+  return first_fractional_nonunit(point, variables, divisor);
 }
 
 } // namespace
@@ -476,6 +605,88 @@ PPL::MIP_Problem::merge_split_variable(dimension_type var_index) {
   return unfeasible_tableau_row;
 }
 
+
+/*! Compacts split-variable columns while retaining affected-row order.
+    @satisfies PPL-SPEC-001475
+*/
+void
+PPL::MIP_Problem::merge_split_variables(
+    const std::deque<bool>& merging,
+    std::vector<dimension_type>& unfeasible_rows) {
+  PPL_ASSERT(merging.size() == internal_space_dim);
+  PPL_ASSERT(unfeasible_rows.empty());
+  dimension_type count = 0;
+  dimension_type small[4];
+  for (dimension_type v = internal_space_dim; v-- > 0;) {
+    if (merging[v]) {
+      if (count < 4) {
+        small[count] = v;
+      }
+      ++count;
+    }
+  }
+  // A few removals cost less than setting up the bulk index map.
+  if (count <= 4) {
+    for (dimension_type i = 0; i < count; ++i) {
+      const auto row = merge_split_variable(small[i]);
+      if (row != not_a_dimension()) {
+        unfeasible_rows.push_back(row);
+      }
+    }
+    return;
+  }
+
+  // First record the descending-variable rank of each removed column.
+  const dimension_type width = tableau.num_columns();
+  std::vector<dimension_type> renaming(width, not_a_dimension());
+  dimension_type rank = 0;
+  for (dimension_type v = internal_space_dim; v-- > 0;) {
+    if (merging[v]) {
+      const auto column = mapping[v + 1].second;
+      PPL_ASSERT(column != 0);
+      PPL_ASSERT(std::find(base.begin(), base.end(), column) == base.end()
+                 || std::find(base.begin(), base.end(), mapping[v + 1].first)
+                      == base.end());
+      renaming[column] = rank++;
+    }
+  }
+  unfeasible_rows.assign(count, not_a_dimension());
+  for (dimension_type i = base.size(); i-- > 0;) {
+    const auto r = renaming[base[i]];
+    if (r != not_a_dimension()) {
+      unfeasible_rows[r] = i;
+      base[i] = 0;
+    }
+  }
+  unfeasible_rows.erase(
+    std::remove(unfeasible_rows.begin(), unfeasible_rows.end(), not_a_dimension()),
+    unfeasible_rows.end());
+
+  // Stable compaction leaves constants and the order of all retained columns.
+  dimension_type next = 0;
+  for (dimension_type c = 0; c < width; ++c) {
+    if (renaming[c] == not_a_dimension()) {
+      renaming[c] = next++;
+    }
+    else {
+      renaming[c] = not_a_dimension();
+    }
+  }
+  for (auto& b : base) {
+    b = renaming[b];
+  }
+  for (auto& m : mapping) {
+    m.first = renaming[m.first];
+    const auto second = renaming[m.second];
+    m.second = second == not_a_dimension() ? 0 : second;
+  }
+  for (dimension_type i = 0; i < tableau.num_rows(); ++i) {
+    tableau[i].erase_and_reindex(renaming, width - count);
+  }
+
+  tableau.remove_trailing_columns(count);
+}
+
 bool
 PPL::MIP_Problem::is_satisfied(const Constraint& c, const Generator& g) {
   // Scalar_Products::sign() requires the second argument to be at least
@@ -714,17 +925,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   // Merge back any variable that was previously split into a positive
   // and a negative part and is now known to be nonnegative.
   std::vector<dimension_type> unfeasible_tableau_rows;
-  for (dimension_type i = internal_space_dim; i-- > 0; ) {
-    if (!is_remergeable_variable[i]) {
-      continue;
-    }
-    // TODO: merging all rows in a single shot may be more efficient
-    // as it would require a single call to permute_columns().
-    const dimension_type unfeasible_row = merge_split_variable(i);
-    if (unfeasible_row != not_a_dimension()) {
-      unfeasible_tableau_rows.push_back(unfeasible_row);
-    }
-  }
+  merge_split_variables(is_remergeable_variable, unfeasible_tableau_rows);
 
   // Merging a basic negative part changes the current basis point: the
   // old cached point no longer justifies a feasible new slack variable.
@@ -983,11 +1184,14 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
     return;
   }
 
-  // Now we are ready to solve the first phase.
+  // The first-phase objective is minus the sum of nonnegative artificial
+  // variables. Zero already attains its upper bound: further pricing would
+  // only change the basis through degenerate pivots.
   const bool first_phase_successful
-    = (get_control_parameter(PRICING) == PRICING_STEEPEST_EDGE_FLOAT)
-    ? compute_simplex_using_steepest_edge_float()
-    : compute_simplex_using_exact_pricing();
+    = working_cost.get(dimension_type{0}) == 0
+      || ((get_control_parameter(PRICING) == PRICING_STEEPEST_EDGE_FLOAT)
+          ? compute_simplex_using_steepest_edge_float()
+          : compute_simplex_using_exact_pricing());
 
 #if PPL_NOISY_SIMPLEX
   std::cout << "MIP_Problem::process_pending_constraints(): "
@@ -1003,6 +1207,11 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
 
   // Prepare *this for a possible second phase.
   if (begin_artificials != 0) {
+    // The auxiliary objective has served its purpose. Keeping it through
+    // cleanup would waste row combinations and could overflow unnecessarily.
+    // second_phase() rebuilds the client's objective from input_obj_function.
+    working_cost = working_cost_type(tableau_num_cols);
+    working_cost[tableau_num_cols - 1] = 1;
     erase_artificials(begin_artificials, end_artificials);
   }
   compute_generator();
@@ -1011,148 +1220,386 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
 
 namespace {
 
-// NOTE: the following `assign' helper function is needed to
-// handle the assignment of a Coefficient to a double in method
-//     MIP_Problem::steepest_edge_float_entering_index().
-// We cannot use assign_r(double, Coefficient, Rounding_Dir) as it would
-// lead to a compilation error on those platforms (e.g., ARM) where
-// controlled floating point rounding is not available (even if the
-// rounding mode would be set to ROUND_IGNORE).
+#if defined(PPL_GMP_INTEGERS) && PPL_USE_SPARSE_MATRIX
 
-/*!
-  @satisfies PPL-SPEC-001480 */
-inline void
-assign(double& d, PPL::Coefficient_traits::const_reference c) {
+// Integer bounds discard only provably inferior exact-pricing candidates.
+// Fifteen leading bits per factor keep the squared product within uint64_t;
+// a separate power-of-two scale preserves arbitrarily large coefficients.
+struct Pricing_Bounds {
+  std::uint64_t lower, upper;
+};
+struct Pricing_Leading {
+  std::uint64_t lower, upper;
+  mp_bitcnt_t shift;
+};
+Pricing_Leading
+pricing_leading(const mpz_class& value, mpz_class& scratch) {
+  Pricing_Leading r;
+  const auto bits = mpz_sizeinbase(value.get_mpz_t(), 2);
+  r.shift = bits > 15 ? bits - 15 : 0;
+  mpz_tdiv_q_2exp(scratch.get_mpz_t(), value.get_mpz_t(), r.shift);
+  r.lower = mpz_get_ui(scratch.get_mpz_t());
+  r.upper = r.lower + (r.shift != 0);
+  return r;
+}
+
+// Outward rounding encloses a squared product divided by 2^scale.  On
+// overflow, leave the sum unchanged and retain exact evaluation instead.
+bool
+pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
+                   const Pricing_Leading& b, mp_bitcnt_t scale) {
+  std::uint64_t lo = a.lower * b.lower, hi = a.upper * b.upper;
+  lo *= lo;
+  hi *= hi;
+  const auto shift = 2 * (a.shift + b.shift);
+  if (shift >= scale) {
+    const auto n = shift - scale;
+    if (n >= 64 || hi > (std::numeric_limits<std::uint64_t>::max() >> n)) {
+      return false;
+    }
+    lo <<= n;
+    hi <<= n;
+  }
+  else {
+    const auto n = scale - shift;
+    if (n >= 64) {
+      lo = 0;
+      hi = hi != 0;
+    }
+    else {
+      lo >>= n;
+      hi = (hi >> n) + ((hi & ((std::uint64_t{1} << n) - 1)) != 0);
+    }
+  }
+  if (result.upper > std::numeric_limits<std::uint64_t>::max() - hi) {
+    return false;
+  }
+  result.lower += lo;
+  result.upper += hi;
+  return true;
+}
+
+mpz_class
+pricing_integer(std::uint64_t n) {
+  mpz_class r;
+  // unsigned long can be narrower than uint64_t.
+  mpz_import(r.get_mpz_t(), 1, 1, sizeof(n), 0, 0, &n);
+  return r;
+}
+
+// Compare dyadic bounds without materializing arbitrarily long zero tails.
+int
+pricing_compare(const mpz_class& x, mp_bitcnt_t sx, const mpz_class& y,
+                mp_bitcnt_t sy) {
+  if (x == 0 || y == 0) {
+    return mpz_cmp(x.get_mpz_t(), y.get_mpz_t());
+  }
+  const auto bx = mpz_sizeinbase(x.get_mpz_t(), 2) + sx,
+             by = mpz_sizeinbase(y.get_mpz_t(), 2) + sy;
+  if (bx != by) {
+    return bx > by ? 1 : -1;
+  }
+  mpz_class z;
+  if (sx > sy) {
+    mpz_mul_2exp(z.get_mpz_t(), x.get_mpz_t(), sx - sy);
+    return mpz_cmp(z.get_mpz_t(), y.get_mpz_t());
+  }
+  mpz_mul_2exp(z.get_mpz_t(), y.get_mpz_t(), sy - sx);
+  return mpz_cmp(x.get_mpz_t(), z.get_mpz_t());
+}
+
+void
+prune_exact_pricing_columns(
+    const PPL::Matrix<PPL::Sparse_Row>& tableau,
+    const PPL::Sparse_Row& working_cost,
+    const std::vector<PPL::Coefficient>& norm_factor,
+    const mpz_class& squared_lcm_basis,
+    std::vector<std::pair<PPL::dimension_type, PPL::Coefficient>>& columns) {
+  const auto tableau_num_rows = tableau.num_rows();
+
+  const size_t count = columns.size();
+  PPL_ASSERT(count > 1);
+  PPL_ASSERT(mpz_sizeinbase(squared_lcm_basis.get_mpz_t(), 2) > 30);
+  std::vector<size_t> max_product(
+      count, (mpz_sizeinbase(squared_lcm_basis.get_mpz_t(), 2) + 1) / 2);
+  std::vector<Pricing_Leading> factors;
+  factors.reserve(tableau_num_rows);
+  mpz_class scratch;
+  for (PPL::dimension_type i = 0; i < tableau_num_rows; ++i) {
+    factors.push_back(pricing_leading(norm_factor[i], scratch));
+    const auto fbits = mpz_sizeinbase(norm_factor[i].get_mpz_t(), 2);
+    auto j = tableau[i].begin();
+    size_t k = 0;
+    while (j != tableau[i].end() && k < count) {
+      while (k < count && j.index() > columns[k].first) {
+        ++k;
+      }
+      if (k == count) {
+        break;
+      }
+      if (j.index() < columns[k].first) {
+        j = tableau[i].lower_bound(j, columns[k].first);
+      }
+      else {
+        max_product[k] = std::max(
+          max_product[k], fbits + mpz_sizeinbase((*j).get_mpz_t(), 2));
+        ++j;
+        ++k;
+      }
+    }
+  }
+  std::vector<mp_bitcnt_t> scale(count);
+  std::vector<Pricing_Bounds> norms(count, {0, 0});
+  std::vector<Pricing_Leading> costs;
+  costs.reserve(count);
+  for (size_t k = 0; k < count; ++k) {
+    // Keep each summand within 30 significant bits. The initial quotient
+    // also fits unsigned long on 32-bit platforms.
+    scale[k] = 2 * max_product[k] - 30;
+    mpz_tdiv_q_2exp(scratch.get_mpz_t(), squared_lcm_basis.get_mpz_t(),
+                   scale[k]);
+    norms[k].lower = mpz_get_ui(scratch.get_mpz_t());
+    mpz_cdiv_q_2exp(scratch.get_mpz_t(), squared_lcm_basis.get_mpz_t(),
+                   scale[k]);
+    norms[k].upper = mpz_get_ui(scratch.get_mpz_t());
+    costs.push_back(
+        pricing_leading(working_cost.get(columns[k].first), scratch));
+    costs.back().lower *= costs.back().lower;
+    costs.back().upper *= costs.back().upper;
+    costs.back().shift *= 2;
+  }
+  for (PPL::dimension_type i = 0; i < tableau_num_rows; ++i) {
+    const PPL::Sparse_Row& row = tableau[i];
+    auto j = row.begin();
+    size_t k = 0;
+    while (j != row.end() && k < count) {
+      while (k < count && j.index() > columns[k].first) {
+        ++k;
+      }
+      if (k == count) {
+        break;
+      }
+      if (j.index() < columns[k].first) {
+        j = row.lower_bound(j, columns[k].first);
+      }
+      else {
+        if (!pricing_add_square(norms[k], pricing_leading(*j, scratch),
+                                factors[i], scale[k])) {
+          return;
+        }
+        ++j;
+        ++k;
+      }
+    }
+  }
+  // The lower score uses the upper norm. Discard a challenger only if its
+  // upper score is strictly smaller, keeping ties and overlapping bounds
+  // for the original exact calculation and reverse-column tie ordering.
+  size_t best = 0;
+  for (size_t k = 1; k < count; ++k) {
+    if (pricing_compare(mpz_class(pricing_integer(costs[k].lower) *
+                                  pricing_integer(norms[best].upper)),
+                        costs[k].shift + scale[best],
+                        mpz_class(pricing_integer(costs[best].lower) *
+                                  pricing_integer(norms[k].upper)),
+                        costs[best].shift + scale[k]) > 0) {
+      best = k;
+    }
+  }
+  size_t out = 0;
+  for (size_t k = 0; k < count; ++k) {
+    if (k == best ||
+        pricing_compare(mpz_class(pricing_integer(costs[best].lower) *
+                                  pricing_integer(norms[k].lower)),
+                        costs[best].shift + scale[k],
+                        mpz_class(pricing_integer(costs[k].upper) *
+                                  pricing_integer(norms[best].upper)),
+                        costs[k].shift + scale[best]) <= 0) {
+      columns[out++].first = columns[k].first;
+    }
+  }
+  columns.resize(out);
+}
+
+#endif // defined(PPL_GMP_INTEGERS) && PPL_USE_SPARSE_MATRIX
+
+// A positive magnitude is represented as fraction * 2^exponent. Keeping
+// exponents separate avoids overflowing the conversion of large integers.
+struct Floating_Magnitude {
+  double fraction;
+  std::int64_t exponent;
+};
+
+Floating_Magnitude
+floating_magnitude(PPL::Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
-  d = c.get_d();
+  long exponent = 0;
+  const double fraction = std::abs(mpz_get_d_2exp(&exponent, value.get_mpz_t()));
 #else
-  d = static_cast<double>(raw_value(c));
+  int exponent = 0;
+  const double fraction = std::frexp(
+    std::abs(static_cast<double>(raw_value(value))), &exponent);
 #endif
+  return {fraction, exponent};
+}
+
+// The squared edge length is sum * 2^(2*scale). Its initial 1 term is
+// represented exactly, and rescaling keeps each added square bounded.
+struct Floating_Edge {
+  double sum = 1.0;
+  std::int64_t scale = 0;
+};
+
+double
+scale_square(double value, std::int64_t shift) {
+  PPL_ASSERT(shift <= 0);
+  if (shift == 0) {
+    return value;
+  }
+  if (shift < std::numeric_limits<double>::min_exponent
+                - std::numeric_limits<double>::digits) {
+    // The omitted square is below the range of the scaled accumulator.
+    return 0.0;
+  }
+  return std::ldexp(value, static_cast<int>(2 * shift));
+}
+
+void
+add_edge_square(Floating_Edge& edge, const Floating_Magnitude& coefficient,
+                const Floating_Magnitude& basis) {
+  const double ratio = coefficient.fraction / basis.fraction;
+  const double square = ratio * ratio;
+  const auto exponent = coefficient.exponent - basis.exponent;
+  if (exponent > edge.scale) {
+    edge.sum = scale_square(edge.sum, edge.scale - exponent) + square;
+    edge.scale = exponent;
+  }
+  else {
+    edge.sum += scale_square(square, exponent - edge.scale);
+  }
+}
+
+Floating_Magnitude
+floating_score(PPL::Coefficient_traits::const_reference cost,
+               const Floating_Edge& edge) {
+  const auto magnitude = floating_magnitude(cost);
+  int adjustment;
+  const double fraction = std::frexp(
+    magnitude.fraction / std::sqrt(edge.sum), &adjustment);
+  return {fraction, magnitude.exponent - edge.scale + adjustment};
+}
+
+bool
+larger_score(const Floating_Magnitude& x, const Floating_Magnitude& y) {
+  return x.exponent > y.exponent
+         || (x.exponent == y.exponent && x.fraction > y.fraction);
+}
+
+// Return 0 for no eligible column, its index for a sole eligible column,
+// or not_a_dimension() when pricing really needs to compare candidates.
+template <typename Row>
+PPL::dimension_type
+sole_pricing_column(const Row& cost, int sign) {
+  PPL::dimension_type candidate = 0;
+  const auto last = cost.size() - 1;
+  for (auto i = cost.lower_bound(1), end = cost.find(last); i != end; ++i) {
+    if (sgn(*i) == sign) {
+      if (candidate != 0) {
+        return PPL::not_a_dimension();
+      }
+      candidate = i.index();
+    }
+  }
+  return candidate;
 }
 
 } // namespace
 
+/*! @satisfies PPL-SPEC-001480 */
 PPL::dimension_type
 PPL::MIP_Problem::steepest_edge_float_entering_index() const {
-  const dimension_type tableau_num_rows = tableau.num_rows();
-  const dimension_type tableau_num_columns = tableau.num_columns();
-  PPL_ASSERT(tableau_num_rows == base.size());
-  double current_value = 0.0;
-  // Due to our integer implementation, the `1' term in the denominator
-  // of the original formula has to be replaced by `squared_lcm_basis'.
-  double float_tableau_value{};
-  double float_tableau_denom{};
+  const dimension_type rows = tableau.num_rows();
+  const dimension_type last = tableau.num_columns() - 1;
+  PPL_ASSERT(rows == base.size());
+  const int cost_sign = sgn(working_cost.get(last));
+#if PPL_USE_SPARSE_MATRIX
+  static PPL_TLS std::vector<std::pair<dimension_type, Floating_Edge>> columns;
+  columns.clear();
+#endif
+  const auto candidate = sole_pricing_column(working_cost, cost_sign);
+  if (candidate != not_a_dimension()) {
+    return candidate;
+  }
   dimension_type entering_index = 0;
-  const int cost_sign = sgn(working_cost.get(working_cost.size() - 1));
+  Floating_Magnitude current{0.0, 0};
 
-  // These two implementation work for both sparse and dense matrices.
-  // However, when using sparse matrices the first one is fast and the second
-  // one is slow, and when using dense matrices the first one is slow and
-  // the second one is fast.
 #if PPL_USE_SPARSE_MATRIX
 
-  const dimension_type tableau_num_columns_minus_1 = tableau_num_columns - 1;
-  // This is static to improve performance.
-  // A vector of <column_index, challenger_denom> pairs, ordered by
-  // column_index.
-  static PPL_TLS std::vector<std::pair<dimension_type, double> > columns;
-  columns.clear();
-  // (working_cost.size() - 2) is an upper bound only.
   columns.reserve(working_cost.size() - 2);
-  {
-    working_cost_type::const_iterator i = working_cost.lower_bound(1);
-    // Note that find() is used instead of lower_bound().
-    working_cost_type::const_iterator i_end
-      = working_cost.find(tableau_num_columns_minus_1);
-    for ( ; i != i_end; ++i) {
-      if (sgn(*i) == cost_sign) {
-        columns.push_back(std::make_pair(i.index(), 1.0));
-      }
+  for (auto i = working_cost.lower_bound(1), end = working_cost.find(last);
+       i != end; ++i) {
+    if (sgn(*i) == cost_sign) {
+      columns.emplace_back(i.index(), Floating_Edge{});
     }
   }
-  for (dimension_type i = tableau_num_rows; i-- > 0; ) {
-    const Row& tableau_i = tableau[i];
-    assign(float_tableau_denom, tableau_i.get(base[i]));
-    Row::const_iterator j = tableau_i.begin();
-    Row::const_iterator j_end = tableau_i.end();
-    std::vector<std::pair<dimension_type, double> >::iterator k
-      = columns.begin();
-    std::vector<std::pair<dimension_type, double> >::iterator k_end
-      = columns.end();
-    while ((j != j_end) && (k != k_end)) {
-      const dimension_type column = j.index();
-      while ((k != k_end) && (column > k->first)) {
+  for (dimension_type i = rows; i-- > 0;) {
+    const Row& row = tableau[i];
+    PPL_ASSERT(row.get(base[i]) != 0);
+    const auto basis = floating_magnitude(row.get(base[i]));
+    auto j = row.begin();
+    auto k = columns.begin();
+    while (j != row.end() && k != columns.end()) {
+      while (k != columns.end() && j.index() > k->first) {
         ++k;
       }
-      if (k == k_end) {
+      if (k == columns.end()) {
         break;
       }
-      if (k->first > column) {
-        j = tableau_i.lower_bound(j, k->first);
+      if (j.index() < k->first) {
+        j = row.lower_bound(j, k->first);
       }
       else {
-        PPL_ASSERT(k->first == column);
-        PPL_ASSERT(tableau_i.get(base[i]) != 0);
         WEIGHT_BEGIN();
-        assign(float_tableau_value, *j);
-        float_tableau_value /= float_tableau_denom;
-        float_tableau_value *= float_tableau_value;
-        k->second += float_tableau_value;
+        add_edge_square(k->second, floating_magnitude(*j), basis);
         WEIGHT_ADD(22);
         ++j;
         ++k;
       }
     }
   }
-  // The candidates are processed backwards to get the same result in both
-  // this implementation and the dense implementation below.
-  {
-    std::vector<std::pair<dimension_type, double> >::const_reverse_iterator i
-      = columns.rbegin();
-    for (std::vector<std::pair<dimension_type, double> >::const_reverse_iterator i_end = columns.rend();
-         i != i_end; ++i) {
-      const double challenger_value = sqrt(i->second);
-      if ((entering_index == 0) || (challenger_value > current_value)) {
-        current_value = challenger_value;
-        entering_index = i->first;
-      }
+  // Backwards traversal preserves the highest-column tie ordering.
+  auto cost = working_cost.end();
+  for (auto i = columns.rbegin(); i != columns.rend(); ++i) {
+    cost = working_cost.lower_bound(cost, i->first);
+    PPL_ASSERT(cost != working_cost.end() && cost.index() == i->first);
+    const auto challenger = floating_score(*cost, i->second);
+    if (entering_index == 0 || larger_score(challenger, current)) {
+      current = challenger;
+      entering_index = i->first;
     }
   }
 
 #else // !PPL_USE_SPARSE_MATRIX
 
-  double challenger_numer = 0.0;
-  double challenger_denom = 0.0;
-  for (dimension_type j = tableau_num_columns - 1; j-- > 1; ) {
-    Coefficient_traits::const_reference cost_j = working_cost.get(j);
-    if (sgn(cost_j) == cost_sign) {
+  for (dimension_type j = last; j-- > 1;) {
+    Coefficient_traits::const_reference cost = working_cost[j];
+    if (sgn(cost) == cost_sign) {
       WEIGHT_BEGIN();
-      // We cannot compute the (exact) square root of abs(\Delta x_j).
-      // The workaround is to compute the square of `cost[j]'.
-      assign(challenger_numer, cost_j);
-      challenger_numer = std::abs(challenger_numer);
-      // Due to our integer implementation, the `1' term in the denominator
-      // of the original formula has to be replaced by `squared_lcm_basis'.
-      challenger_denom = 1.0;
-      for (dimension_type i = tableau_num_rows; i-- > 0; ) {
-        const Row& tableau_i = tableau[i];
-        Coefficient_traits::const_reference tableau_ij = tableau_i[j];
-        if (tableau_ij != 0) {
-          PPL_ASSERT(tableau_i[base[i]] != 0);
-          assign(float_tableau_value, tableau_ij);
-          assign(float_tableau_denom, tableau_i[base[i]]);
-          float_tableau_value /= float_tableau_denom;
-          challenger_denom += float_tableau_value * float_tableau_value;
+      Floating_Edge edge;
+      for (dimension_type i = rows; i-- > 0;) {
+        Coefficient_traits::const_reference value = tableau[i][j];
+        if (value != 0) {
+          PPL_ASSERT(tableau[i][base[i]] != 0);
+          add_edge_square(edge, floating_magnitude(value),
+                          floating_magnitude(tableau[i][base[i]]));
         }
       }
-      double challenger_value = sqrt(challenger_denom);
-      // Initialize `current_value' during the first iteration.
-      // Otherwise update if the challenger wins.
-      if (entering_index == 0 || challenger_value > current_value) {
-        current_value = challenger_value;
+      const auto challenger = floating_score(cost, edge);
+      if (entering_index == 0 || larger_score(challenger, current)) {
+        current = challenger;
         entering_index = j;
       }
-      WEIGHT_ADD_MUL(10, tableau_num_rows);
+      WEIGHT_ADD_MUL(10, rows);
     }
   }
 
@@ -1166,6 +1613,17 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
   using std::swap;
   const dimension_type tableau_num_rows = tableau.num_rows();
   PPL_ASSERT(tableau_num_rows == base.size());
+  const int cost_sign = sgn(working_cost.get(working_cost.size() - 1));
+#if PPL_USE_SPARSE_MATRIX
+  // Retain column storage between calls, releasing previous coefficient
+  // values even when this call can take the unambiguous-choice shortcut.
+  static PPL_TLS std::vector<std::pair<dimension_type, Coefficient>> columns;
+  columns.clear();
+#endif
+  const auto candidate = sole_pricing_column(working_cost, cost_sign);
+  if (candidate != not_a_dimension()) {
+    return candidate;
+  }
   // The square of the lcm of all the coefficients of variables in base.
   PPL_DIRTY_TEMP_COEFFICIENT(squared_lcm_basis);
   // The normalization factor for each coefficient in the tableau.
@@ -1197,7 +1655,6 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
   PPL_DIRTY_TEMP_COEFFICIENT(current_numer);
   PPL_DIRTY_TEMP_COEFFICIENT(current_denom);
   dimension_type entering_index = 0;
-  const int cost_sign = sgn(working_cost.get(working_cost.size() - 1));
 
   // These two implementation work for both sparse and dense matrices.
   // However, when using sparse matrices the first one is fast and the second
@@ -1207,11 +1664,8 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
 
   const dimension_type tableau_num_columns = tableau.num_columns();
   const dimension_type tableau_num_columns_minus_1 = tableau_num_columns - 1;
-  // This is static to improve performance.
   // A pair (i, x) means that sgn(working_cost[i]) == cost_sign and x
   // is the denominator of the challenger, for the column i.
-  static PPL_TLS std::vector<std::pair<dimension_type, Coefficient> > columns;
-  columns.clear();
   // tableau_num_columns - 2 is only an upper bound on the required elements.
   // This helps to reduce the number of calls to new [] and delete [] and
   // the construction/destruction of Coefficient objects.
@@ -1228,6 +1682,17 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
       }
     }
   }
+#ifdef PPL_GMP_INTEGERS
+  // For a short common basis denominator, direct exact arithmetic is cheaper.
+  if (columns.size() > 1
+      && mpz_sizeinbase(squared_lcm_basis.get_mpz_t(), 2) > 2048) {
+    prune_exact_pricing_columns(tableau, working_cost, norm_factor,
+                                squared_lcm_basis, columns);
+    if (columns.size() == 1) {
+      return columns.front().first;
+    }
+  }
+#endif
   for (dimension_type i = tableau_num_rows; i-- > 0; ) {
     const Row& tableau_i = tableau[i];
     Row::const_iterator j = tableau_i.begin();
@@ -1689,26 +2154,54 @@ PPL::MIP_Problem::erase_artificials(const dimension_type begin_artificials,
 
   const dimension_type old_last_column = tableau.num_columns() - 1;
   dimension_type tableau_n_rows = tableau.num_rows();
-  // Step 1: try to remove from the base all the remaining slack variables.
+  std::vector<dimension_type> column_counts;
+  // Step 1: remove the remaining artificial variables from the base.
   for (dimension_type i = 0; i < tableau_n_rows; ++i) {
     if ((begin_artificials <= base[i]) && (base[i] < end_artificials)) {
       // Search for a non-zero element to enter the base.
       Row& tableau_i = tableau[i];
-      bool redundant = true;
       Row::const_iterator j = tableau_i.begin();
       Row::const_iterator j_end = tableau_i.end();
       // Skip the first element
       if ((j != j_end) && (j.index() == 0)) {
         ++j;
       }
+      const auto first = j;
+      dimension_type entering = 0;
+      dimension_type candidates = 0;
       for ( ; (j != j_end) && (j.index() < begin_artificials); ++j) {
         if (*j != 0) {
-          pivot(j.index(), i);
-          redundant = false;
-          break;
+          if (entering == 0) {
+            entering = j.index();
+          }
+          ++candidates;
         }
       }
-      if (redundant) {
+      if (candidates > 1) {
+        // All these pivots preserve the feasible point. Prefer the column
+        // affecting the fewest rows, to limit fill and integer arithmetic.
+        // Recount after each pivot: row supports may have changed.
+        column_counts.assign(begin_artificials, 0);
+        for (dimension_type k = 0; k < tableau_n_rows; ++k) {
+          const Row& row = tableau[k];
+          for (auto e = row.lower_bound(1);
+               e != row.end() && e.index() < begin_artificials; ++e) {
+            if (*e != 0) {
+              ++column_counts[e.index()];
+            }
+          }
+        }
+        for (j = first; j != j_end && j.index() < begin_artificials; ++j) {
+          if (*j != 0
+              && column_counts[j.index()] < column_counts[entering]) {
+            entering = j.index();
+          }
+        }
+      }
+      if (entering != 0) {
+        pivot(entering, i);
+      }
+      else {
         // No original variable entered the base:
         // the constraint is redundant and should be deleted.
         --tableau_n_rows;
@@ -2071,22 +2564,8 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
     }
   }
 
-  bool found_satisfiable_generator = true;
-  Coefficient_traits::const_reference p_divisor = p.divisor();
-  dimension_type non_int_dim = mip.space_dimension();
-  if (p_divisor != 1) {
-    // TODO: This can be optimized more, exploiting the (possible)
-    // sparseness of p, if the size of i_vars is expected to be greater than
-    // the number of nonzeroes in p in most cases.
-    for (const dimension_type variable_id : std::as_const(i_vars)) {
-      if (!coordinate_is_integral(p.coefficient(Variable(variable_id)),
-                                  p_divisor)) {
-        non_int_dim = variable_id;
-        found_satisfiable_generator = false;
-        break;
-      }
-    }
-  }
+  const dimension_type non_int_dim = first_fractional_coordinate(p, i_vars);
+  const bool found_satisfiable_generator = non_int_dim == not_a_dimension();
   if (found_satisfiable_generator) {
     // All the coordinates of `point' are satisfiable.
     if (mip_status == UNBOUNDED_MIP_PROBLEM) {
@@ -2119,7 +2598,7 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
 
   (void) assign_r(tmp_rational.get_num(), p.coefficient(Variable(non_int_dim)),
            ROUND_NOT_NEEDED);
-  (void) assign_r(tmp_rational.get_den(), p_divisor, ROUND_NOT_NEEDED);
+  (void) assign_r(tmp_rational.get_den(), p.divisor(), ROUND_NOT_NEEDED);
   tmp_rational.canonicalize();
   (void) assign_r(tmp_coeff1, tmp_rational, ROUND_DOWN);
   (void) assign_r(tmp_coeff2, tmp_rational, ROUND_UP);
@@ -2172,13 +2651,37 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   }
   Variables_Set candidate_variables;
 
-  // TODO: This can be optimized more, exploiting the (possible)
-  // sparseness of last_generator, if the size of i_vars is expected to be
-  // greater than the number of nonzeroes in last_generator in most cases.
-  for (const dimension_type variable_id : std::as_const(i_vars)) {
-    if (!coordinate_is_integral(mip.last_generator.coefficient(Variable(variable_id)),
+  // Use a bounded prefix probe, then stop seeking if a dense suffix appears.
+  auto integer_variable = i_vars.begin();
+  if (i_vars.size() >= 64 && mip.last_generator.representation() == SPARSE
+      && mip.last_generator.expression().num_zeroes(1, 33) >= 28) {
+    const auto expression = mip.last_generator.expression();
+    const dimension_type end = mip.last_generator.space_dimension() + 1;
+    unsigned consecutive_matches = 0;
+    while (integer_variable != i_vars.end() && consecutive_matches != 4) {
+      const dimension_type position
+        = expression.first_nonzero(*integer_variable + 1, end);
+      if (position == end) {
+        integer_variable = i_vars.end();
+        break;
+      }
+      if (position != *integer_variable + 1) {
+        integer_variable = i_vars.lower_bound(position - 1);
+        consecutive_matches = 0;
+        continue;
+      }
+      if (!coordinate_is_integral(mip.last_generator.coefficient(Variable(*integer_variable)),
+                                  last_generator_divisor)) {
+        (void) candidate_variables.insert(*integer_variable);
+      }
+      ++integer_variable;
+      ++consecutive_matches;
+    }
+  }
+  for (; integer_variable != i_vars.end(); ++integer_variable) {
+    if (!coordinate_is_integral(mip.last_generator.coefficient(Variable(*integer_variable)),
                                 last_generator_divisor)) {
-      (void) candidate_variables.insert(variable_id);
+      (void) candidate_variables.insert(*integer_variable);
     }
   }
   // If this set is empty, we have finished.
@@ -2296,19 +2799,8 @@ PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
   found_satisfiable_generator
     = choose_branching_variable(mip, i_vars, non_int_dim);
 #else
-  if (p_divisor != 1) {
-    // TODO: This can be optimized more, exploiting the (possible)
-    // sparseness of p, if the size of i_vars is expected to be greater than
-    // the number of nonzeroes in p in most cases.
-    for (const dimension_type variable_id : std::as_const(i_vars)) {
-      if (!coordinate_is_integral(p.coefficient(Variable(variable_id)),
-                                  p_divisor)) {
-        non_int_dim = variable_id;
-        found_satisfiable_generator = false;
-        break;
-      }
-    }
-  }
+  non_int_dim = first_fractional_coordinate(p, i_vars);
+  found_satisfiable_generator = non_int_dim == not_a_dimension();
 #endif
 
   if (found_satisfiable_generator) {
@@ -2474,18 +2966,9 @@ PPL::MIP_Problem::OK() const {
     // Check that every integer declared variable is really integer.
     // in the solution found.
     if ((status != PARTIALLY_SATISFIABLE) && !i_variables.empty()) {
-      Coefficient_traits::const_reference divisor = last_generator.divisor();
-      if (divisor != 1) {
-        // TODO: This can be optimized more, exploiting the (possible)
-        // sparseness of last_generator, if the size of i_variables is expected
-        // to be greater than the number of nonzeroes in last_generator in most
-        // cases.
-        for (const dimension_type variable_id : std::as_const(i_variables)) {
-          if (!coordinate_is_integral(
-                last_generator.coefficient(Variable(variable_id)), divisor)) {
-            return false;
-          }
-        }
+      if (first_fractional_coordinate(last_generator, i_variables)
+          != not_a_dimension()) {
+        return false;
       }
     }
 

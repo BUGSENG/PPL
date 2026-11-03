@@ -324,6 +324,11 @@ projection.
 VERIFICATION_CRITERIA: >>>
 Compare with independent generator truncation and selected-coordinate removal,
 including latent empty, every prefix and greater-dimension rejection.
+Compare literal prefix descriptions of equalities, independent residue lattices
+and coupled modular rows across dense and sparse representations, both minimal
+systems, each minimal system alone and current nonminimal generators. Check
+that compatible minimal caches survive projection before querying them again,
+then reconstruct and compare both representations of the result.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
@@ -403,6 +408,7 @@ VERIFICATION_CRITERIA: >>>
 Check independent permutations and partial projections, empty/self mappings,
 zero dimensions, callback counters and both descriptions. Exercise only
 mappings meeting the dense-image prerequisite.
+Check verified identity maps without temporary C++ allocation, unchanged cached representations and owned capacity after copying and grow/shrink histories. Compare first/last/middle swaps, reversal, cycles and projections against literal coordinate oracles; preserve floating-point mode/flags. Inject every mapping-query exception and check propagation, safe replacement and temporary cleanup. Enforce at most one lookup per source coordinate, including the first nontrivial cycle after a fixed suffix.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
@@ -412,6 +418,7 @@ SOURCE: >>>
 ``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
 ``tests/Grid/mapspacedims1.cc``; ``tests/gridoperationsspec1.cc``;
 ``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+``tests/coordinatemappingfixture.hh``;
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -549,6 +556,7 @@ VERIFICATION_CRITERIA: >>>
 Compute independent affine alternatives, their grid hull and projection. Check
 multiple sources, correlations, empty selection/input and each
 invalid-selection/destination case.
+Compare independent entry-grid affine images followed by grid join and projection, with zero/single/multiple noncontiguous sources, different destination positions, dense/sparse rows, rational anchors, destination-only periods or lines, correlations and pending or minimized caches.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.

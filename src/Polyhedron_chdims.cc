@@ -471,8 +471,6 @@ PPL::Polyhedron::expand_space_dimension(Variable var, dimension_type m) {
 void
 PPL::Polyhedron::fold_space_dimensions(const Variables_Set& vars,
                                        Variable dest) {
-  // TODO: this implementation is _really_ an executable specification.
-
   // `dest' should be one of the dimensions of the polyhedron.
   if (dest.space_dimension() > space_dim) {
     throw_dimension_incompatible("fold_space_dimensions(vs, v)", "v", dest);
@@ -504,10 +502,20 @@ PPL::Polyhedron::fold_space_dimensions(const Variables_Set& vars,
   // Having generators, we now know if the polyhedron is empty:
   // in that case, folding is equivalent to just removing space dimensions.
   if (!marked_empty()) {
-    for (const dimension_type variable_id : std::as_const(vars)) {
+    if (vars.size() == 1) {
       Polyhedron copy = *this;
-      copy.affine_image(dest, Linear_Expression(Variable(variable_id)));
+      copy.affine_image(dest, Linear_Expression(Variable(*vars.begin())));
       poly_hull_assign(copy);
+    }
+    else {
+      Generator_System image = gen_sys;
+      // Each image overwrites only dest, leaving all source coordinates
+      // intact, so the same original generator system can be reused.
+      for (const dimension_type variable_id : std::as_const(vars)) {
+        image.affine_image(dest, Linear_Expression(Variable(variable_id)),
+                           Coefficient_one());
+        add_generators(image);
+      }
     }
   }
   remove_space_dimensions(vars);

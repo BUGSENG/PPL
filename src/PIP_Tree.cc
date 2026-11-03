@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "PIP_Tree_defs.hh"
 #include "PIP_Problem_defs.hh"
+#include "PIP_Divisibility.hh"
 #include <algorithm>
 #include <climits>
 #include <memory>
@@ -36,6 +37,8 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 namespace {
+
+using PIP_Implementation::coefficient_is_divisible;
 
 /*! \brief Temporarily owns a subtree while solving may consume or transfer it.
 
@@ -790,6 +793,10 @@ compatibility_check_find_pivot_in_set(
   candidates_t new_candidates;
   const dimension_type num_vars = mapping.size();
   for (dimension_type var_index = 0; var_index < num_vars; ++var_index) {
+    // A sole remaining candidate cannot be displaced by further refinement.
+    if (candidates.size() == 1) {
+      break;
+    }
     const dimension_type row_index = mapping[var_index];
     const bool in_base = basis[var_index];
     candidates_t::const_iterator i = candidates.begin();
@@ -986,7 +993,7 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
         current_data.value = s_ij;
       }
       else {
-        data_struct& current_data = candidates_map[j];
+        data_struct& current_data = itr->second;
         PPL_ASSERT(current_data.value > 0);
 
         // Before computing and comparing the actual values, the signs are
@@ -1010,12 +1017,11 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
         else {
           // Sign comparison is not enough this time.
           // Do the full computation.
-          Coefficient_traits::const_reference value_b = s_i.get(j);
-          PPL_ASSERT(value_b > 0);
+          PPL_ASSERT(s_ij > 0);
 
           PPL_DIRTY_TEMP_COEFFICIENT(lhs_coeff);
           lhs_coeff = current_data.cost;
-          lhs_coeff *= value_b;
+          lhs_coeff *= s_ij;
 
           PPL_DIRTY_TEMP_COEFFICIENT(rhs_coeff);
           rhs_coeff = s_i0;
@@ -1035,7 +1041,17 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
       }
     }
   }
+  // Refinement cannot displace a sole cached candidate.  Return it before
+  // copying its coefficient-bearing record into a vector.
+  if (candidates_map.size() == 1) {
+    candidates_map_t::const_iterator i = candidates_map.begin();
+    pi = i->second.row_index;
+    pj = i->first;
+    return true;
+  }
+
   candidates_t candidates;
+  candidates.reserve(candidates_map.size());
   {
     candidates_map_t::iterator i = candidates_map.begin();
     for (candidates_map_t::iterator i_end = candidates_map.end(); i != i_end; ++i) {
@@ -2514,7 +2530,7 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
         WEIGHT_ADD(70);
         const dimension_type mi = mapping[i];
         Coefficient_traits::const_reference denom = scaling[mi];
-        if (s[mi].get(dimension_type{0}) % denom == 0) {
+        if (coefficient_is_divisible(s[mi].get(dimension_type{0}), denom)) {
           continue;
         }
         // Here constant term is not integer.
@@ -2597,8 +2613,12 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
           WEIGHT_BEGIN();
           for (dimension_type i = num_rows; i-- > 0; ) {
             Row& s_i = s[i];
-            product = s_i.get(pj) * pivot_j;
-            if (product % pivot_pj != 0) {
+            Coefficient_traits::const_reference s_i_pj = s_i.get(pj);
+            if (s_i_pj == 0) {
+              continue;
+            }
+            product = s_i_pj * pivot_j;
+            if (!coefficient_is_divisible(product, pivot_pj)) {
               WEIGHT_ADD(103);
               // Must scale row s_i to stay in integer case.
               gcd_assign(gcd, product, pivot_pj);
@@ -2626,9 +2646,12 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
       WEIGHT_BEGIN();
       for (dimension_type i = num_rows; i-- > 0; ) {
         Row& s_i = s[i];
+        if (s_i.get(pj) == 0) {
+          continue;
+        }
         Coefficient& s_i_pj = s_i[pj];
         product = s_i_pj * pivot_denom;
-        if (product % pivot_pj != 0) {
+        if (!coefficient_is_divisible(product, pivot_pj)) {
           WEIGHT_ADD(98);
           // As above, perform row scaling.
           gcd_assign(gcd, product, pivot_pj);
@@ -2663,6 +2686,22 @@ PIP_Solution_Node
                  const dimension_type first_pending_constraint,
                  const Constraint_Sequence& input_cs,
                  const Variables_Set& parameters) {
+
+  // An ordinary problem with a pristine tableau has no substitutions yet:
+  // the original variables will form the identity basis and denom is one.
+  // Keep all existing-tableau, parameter and big-parameter updates on the
+  // general path below, where contributions may have to be accumulated.
+  const bool initial_ordinary_tableau
+    = parameters.empty()
+      && pip.big_parameter_dimension == not_a_dimension()
+      && pip.internal_space_dim == 0 && first_pending_constraint == 0
+      && tableau.s.num_rows() == 0 && tableau.t.num_rows() == 0
+      && tableau.s.num_columns() == 0 && tableau.t.num_columns() <= 1
+      && basis.empty() && mapping.empty()
+      && var_row.empty() && var_column.empty()
+      && big_dimension == not_a_dimension()
+      && special_equality_row == 0 && artificial_parameters.empty()
+      && tableau.denominator() == 1;
 
   // Make sure a parameter column exists, for the inhomogeneous term.
   if (tableau.t.num_columns() == 0) {
@@ -2772,7 +2811,17 @@ PIP_Solution_Node
         WEIGHT_BEGIN();
         dimension_type last_dim = 0;
         const Constraint::expr_type e = constraint.expression();
-        {
+        if (initial_ordinary_tableau) {
+          Row::iterator hint = v_row.end();
+          for (Constraint::expr_type::const_iterator i = e.begin(),
+                 i_end = e.end(); i != i_end; ++i) {
+            // Each original variable occurs once in the expression. In a
+            // fresh row assignment equals adding its coefficient times one.
+            WEIGHT_ADD(140);
+            hint = v_row.insert(hint, i.variable().id(), *i);
+          }
+        }
+        else {
           Constraint::expr_type::const_iterator i = e.begin();
           for (Constraint::expr_type::const_iterator i_end = e.end();
                i != i_end; ++i) {
@@ -3168,7 +3217,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
               // Do nothing if the j-th pivot element is zero.
               if (s_pivot_j != 0) {
                 product = s_pivot_j * s_i_pj;
-                if (product % s_pivot_pj != 0) {
+                if (!coefficient_is_divisible(product, s_pivot_pj)) {
                   // Must scale matrix to stay in integer case.
                   gcd_assign(gcd, product, s_pivot_pj);
                   exact_div_assign(scale_factor, s_pivot_pj, gcd);
@@ -3225,7 +3274,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             // Do nothing if the j-th pivot element is zero.
             if (t_pivot_j != 0) {
               product = t_pivot_j * s_i_pj;
-              if (product % s_pivot_pj != 0) {
+              if (!coefficient_is_divisible(product, s_pivot_pj)) {
                 // Must scale matrix to stay in integer case.
                 gcd_assign(gcd, product, s_pivot_pj);
                 exact_div_assign(scale_factor, s_pivot_pj, gcd);
@@ -3287,7 +3336,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           }
           WEIGHT_ADD(43);
           product = *itr * pivot_denom;
-          if (product % s_pivot_pj != 0) {
+          if (!coefficient_is_divisible(product, s_pivot_pj)) {
             // As above, perform matrix scaling.
             gcd_assign(gcd, product, s_pivot_pj);
             exact_div_assign(scale_factor, s_pivot_pj, gcd);
@@ -3625,7 +3674,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         Row::const_iterator j = t_i.begin();
         for (Row::const_iterator j_end = t_i.end(); j != j_end; ++j) {
           WEIGHT_ADD(27);
-          if (*j % denom != 0) {
+          if (!coefficient_is_divisible(*j, denom)) {
             goto non_integer;
           }
         }
@@ -3808,7 +3857,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
     WEIGHT_BEGIN();
     for ( ; j != j_end; ++j) {
       WEIGHT_ADD(7);
-      if (*j % denom != 0) {
+      if (!coefficient_is_divisible(*j, denom)) {
         generate_parametric_cut = true;
         break;
       }

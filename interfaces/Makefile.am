@@ -65,6 +65,7 @@ check-local:
 	if test -n "$(C_SUBDIR)$(JAVA_SUBDIR)$(OCAML_SUBDIR)$(PROLOG_SUBDIR)"; then \
 	  $(SHELL) "$(srcdir)/check_instantiations" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
+	  GREP="$(GREP)" EGREP="$(EGREP)" \
 	  $(SHELL) "$(srcdir)/check_generator_capabilities" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)"; \
 	fi

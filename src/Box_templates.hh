@@ -2451,10 +2451,28 @@ Box<ITV>::map_space_dimensions(const Partial_Function& pfunc) {
     return;
   }
 
+  dimension_type fixed_prefix = 0;
+  if constexpr (std::is_same_v<typename ITV::boundary_type, mpq_class>) {
+    if (new_space_dim == space_dim) {
+      for (; fixed_prefix < space_dim; ++fixed_prefix) {
+        dimension_type mapped;
+        if (!pfunc.maps(fixed_prefix, mapped) || mapped != fixed_prefix) {
+          break;
+        }
+      }
+      if (fixed_prefix == space_dim) {
+        return;
+      }
+    }
+  }
+
   // We create a new Box with the new space dimension.
   Box<ITV> tmp(new_space_dim);
   // Map the intervals, exchanging the indexes.
-  for (dimension_type i = 0; i < space_dim; ++i) {
+  for (dimension_type i = 0; i < fixed_prefix; ++i) {
+    swap(seq[i], tmp.seq[i]);
+  }
+  for (dimension_type i = fixed_prefix; i < space_dim; ++i) {
     dimension_type new_i;
     if (pfunc.maps(i, new_i)) {
       swap(seq[i], tmp.seq[new_i]);

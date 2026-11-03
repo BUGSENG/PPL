@@ -295,10 +295,13 @@ Coordinate remapping combines projection with a specified renaming, without conf
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare partial injections, permutations, empty maps and removal-plus-permutation against independent factor-index vectors. Exercise callback ordering and short-circuiting with a protocol-checking adapter; retain empty/lazy-empty and zero-dimensional values.
+Check verified identity maps without temporary C++ allocation, unchanged cached representations and owned capacity after copying and grow/shrink histories. Compare first/last/middle swaps, reversal, cycles and projections against literal coordinate oracles; preserve floating-point mode/flags. Inject every mapping-query exception and check propagation, safe replacement and temporary cleanup.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
 ``tests/boxcoordinatesspec1.cc``; ``tests/boxpublic1.cc``.
+``tests/coordinatemappingfixture.hh``;
+``tests/Box/mapspacedims1.cc``;
 <<<
 RELATIONS:
 - TYPE: Parent

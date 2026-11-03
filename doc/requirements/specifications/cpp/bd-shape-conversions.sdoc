@@ -76,6 +76,20 @@ computed affine dimension, empty and zero dimensions, fractional divisors,
 repeated extrema, missing trailing coordinates and invalid point-free systems.
 Exercise admitted integer and native target profiles with independent
 outward-bound models.
+Check literal support entries for dense and sparse systems at dimensions 0,
+1, 2, 63, 64, 65 and 128, including implicit zero tails, dyadic coordinates,
+origin and fully populated points, closure-first updates and repeated points.
+Exercise exact, integral and native boundaries, source lifetime independence
+and unchanged native floating state. Bound additional C++ allocation against
+independently constructed matrix storage, including value-returning coefficient
+traits, and sweep observed allocation failures after numeric-pool warmup;
+require incomplete-result cleanup and unchanged source values.
+Compare every stored support bound for positive and negative first, middle
+and last coordinate lines and rays, zero-coordinate rows, equal/opposite
+pairs and fixed nonzero point coordinates in dense and sparse storage.
+Exercise exact, integral and native boundaries and require finite bounds for
+zero directional products. Retain the selected coefficient profile's admitted
+arithmetic and failure behavior.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ05FAC | Section 4.1, Definition 4.2 and Theorem 4.4.
@@ -88,6 +102,7 @@ SOURCE: >>>
 ``tests/boxallocationfixture.hh``; ``tests/bdshapeconversionspublic1.cc``;
 ``tests/BD_Shape/fromgensys1.cc``;
 ``tests/BD_Shape/dimensionlimits1.cc``.
+``tests/generatorconstructionfixture.hh``; ``tests/generatorconstructionallocationsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

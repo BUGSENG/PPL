@@ -59,7 +59,7 @@ for variant in first second; do
 done
 cmp "$work/first/manual.tar.gz" "$work/second/manual.tar.gz"
 cmp "$work/first/manual.tar" "$work/second/manual.tar"
-# The actual %.gz rule must omit both the differing input names and mtimes.
+# The actual PostScript compression rule must omit input names and mtimes.
 cmp "$work/first/first.ps.gz" "$work/second/second.ps.gz"
 # Invalid epochs and tar failures must preserve an existing valid output.
 for epoch in -1 invalid 1.5 ''; do

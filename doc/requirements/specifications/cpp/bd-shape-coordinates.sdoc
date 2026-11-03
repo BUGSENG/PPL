@@ -384,6 +384,7 @@ Mapping combines existential projection with a permutation; its query protocol a
 <<<
 VERIFICATION_CRITERIA: >>>
 Independently eliminate and permute coordinates for every small contiguous-image injection, including nonadjacent domains, permutations, empty and identity maps, implied relations, empty/zero-dimensional and cached values. Use a custom query recorder to verify mandatory ordering and forbidden queries after an empty answer, and check source mapping preservation.
+Check verified identity maps without temporary C++ allocation, unchanged cached representations and owned capacity after copying and grow/shrink histories. Compare first/last/middle swaps, reversal, cycles and projections against literal coordinate oracles; preserve floating-point mode/flags. Inject every mapping-query exception and check propagation, safe replacement and temporary cleanup.
 <<<
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
@@ -393,6 +394,7 @@ SOURCE: >>>
 ``tests/bdshapeconversionoracle.hh``;
 ``tests/bdshapevalueoracle.hh``; ``tests/bdshapecoordinatespublic1.cc``;
 ``tests/BD_Shape/mapspacedims1.cc``.
+``tests/coordinatemappingfixture.hh``;
 <<<
 RELATIONS:
 - TYPE: Parent

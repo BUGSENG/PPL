@@ -192,6 +192,40 @@ PPL::CO_Tree::erase_element_and_shift_left(const dimension_type key) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-000621 */
+void
+PPL::CO_Tree::erase_and_reindex(const std::vector<dimension_type>& index_map) {
+#ifndef NDEBUG
+  dimension_type previous = not_a_dimension();
+  for (auto i = begin(); i != end(); ++i) {
+    PPL_ASSERT(i.index() < index_map.size());
+    const auto to = index_map[i.index()];
+    if (to != not_a_dimension()) {
+      PPL_ASSERT(previous == not_a_dimension() || previous < to);
+      previous = to;
+    }
+  }
+#endif
+  // Keep the old keys until all erasures have completed: erase() may rebalance
+  // or shrink the backing arrays, and its searches still need those keys.
+  for (auto i = begin(); i != end();) {
+    if (index_map[i.index()] == not_a_dimension()) {
+      i = erase(i);
+    }
+    else {
+      ++i;
+    }
+  }
+  // The order-preserving map leaves the tree shape valid. Change keys in one
+  // array pass, without moving or performing arithmetic on coefficients.
+  for (dimension_type i = 1; i <= reserved_size; ++i) {
+    if (indexes[i] != unused_index) {
+      indexes[i] = index_map[indexes[i]];
+    }
+  }
+  PPL_ASSERT(OK());
+}
+
 void
 PPL::CO_Tree::increase_keys_from(const dimension_type key,
                                  const dimension_type n) {
