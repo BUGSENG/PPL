@@ -44,7 +44,7 @@ classify_mpq(const mpq_class& v, bool nan, bool inf, bool sign) {
     if (!inf && !sign) {
       return V_LGE;
     }
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       if (s < 0) {
         return inf ? V_EQ_MINUS_INFINITY : V_LT;
       }

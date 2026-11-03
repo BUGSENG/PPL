@@ -96,7 +96,7 @@ classify_mpz(const mpz_class& v, bool nan, bool inf, bool sign) {
     if (!inf && !sign) {
       return V_LGE;
     }
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       if (s == C_Integer<mp_size_field_t>::min) {
         return inf ? V_EQ_MINUS_INFINITY : V_LT;
       }

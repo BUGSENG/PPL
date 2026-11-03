@@ -102,11 +102,13 @@ set_neg_overflow_int(To& to, Rounding_Dir dir) {
     return V_LT_INF;
   }
   else {
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       to = Extended_Int<Policy, To>::minus_infinity;
       return V_GT_MINUS_INFINITY;
     }
-    return V_GT_MINUS_INFINITY | V_UNREPRESENTABLE;
+    else {
+      return V_GT_MINUS_INFINITY | V_UNREPRESENTABLE;
+    }
   }
 }
 
@@ -122,11 +124,13 @@ set_pos_overflow_int(To& to, Rounding_Dir dir) {
     return V_GT_SUP;
   }
   else {
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       to = Extended_Int<Policy, To>::plus_infinity;
       return V_LT_PLUS_INFINITY;
     }
-    return V_LT_PLUS_INFINITY | V_UNREPRESENTABLE;
+    else {
+      return V_LT_PLUS_INFINITY | V_UNREPRESENTABLE;
+    }
   }
 }
 
@@ -165,11 +169,13 @@ inline Result
 round_lt_int(To& to, Rounding_Dir dir) {
   if (round_down(dir)) {
     if (to == Extended_Int<Policy, To>::min) {
-      if (Policy::has_infinity) {
+      if constexpr (Policy::has_infinity) {
         to = Extended_Int<Policy, To>::minus_infinity;
         return V_GT_MINUS_INFINITY;
       }
-      return V_GT_MINUS_INFINITY | V_UNREPRESENTABLE;
+      else {
+        return V_GT_MINUS_INFINITY | V_UNREPRESENTABLE;
+      }
     }
     else {
       --to;
@@ -186,11 +192,13 @@ inline Result
 round_gt_int(To& to, Rounding_Dir dir) {
   if (round_up(dir)) {
     if (to == Extended_Int<Policy, To>::max) {
-      if (Policy::has_infinity) {
+      if constexpr (Policy::has_infinity) {
         to = Extended_Int<Policy, To>::plus_infinity;
         return V_LT_PLUS_INFINITY;
       }
-      return V_LT_PLUS_INFINITY | V_UNREPRESENTABLE;
+      else {
+        return V_LT_PLUS_INFINITY | V_UNREPRESENTABLE;
+      }
     }
     else {
       ++to;
@@ -224,7 +232,7 @@ classify_int(const Type v, bool nan, bool inf, bool sign) {
   if (!inf && !sign) {
     return V_LGE;
   }
-  if (Policy::has_infinity) {
+  if constexpr (Policy::has_infinity) {
     if (v == Extended_Int<Policy, Type>::minus_infinity) {
       return inf ? V_EQ_MINUS_INFINITY : V_LT;
     }

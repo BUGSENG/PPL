@@ -83,7 +83,7 @@ special_is_open(const Boundary_Type, const T&, const Info&) {
 template <typename T, typename Info>
 inline bool
 normal_is_open(const Boundary_Type type, const T& x, const Info& info) {
-  if (Info::store_open) {
+  if constexpr (Info::store_open) {
     return info.get_boundary_property(type, OPEN);
   }
   else {
@@ -96,7 +96,7 @@ normal_is_open(const Boundary_Type type, const T& x, const Info& info) {
 template <typename T, typename Info>
 inline bool
 is_open(const Boundary_Type type, const T& x, const Info& info) {
-  if (Info::store_open) {
+  if constexpr (Info::store_open) {
     return info.get_boundary_property(type, OPEN);
   }
   else {
@@ -114,7 +114,7 @@ set_unbounded(const Boundary_Type type, T& x, Info& info) {
                 || std::numeric_limits<T>::has_infinity,
                 "unbounded is not representable");
   Result r{};
-  if (Info::store_special) {
+  if constexpr (Info::store_special) {
     r = special_set_boundary_infinity(type, x, info);
   }
   else if (type == LOWER) {
@@ -140,7 +140,7 @@ set_minus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false
     PPL_ASSERT(Info::may_contain_infinity);
   }
   Result r;
-  if (Info::store_special) {
+  if constexpr (Info::store_special) {
     PPL_ASSERT(type == LOWER);
     r = special_set_boundary_infinity(type, x, info);
   }
@@ -165,7 +165,7 @@ set_plus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false)
     PPL_ASSERT(Info::may_contain_infinity);
   }
   Result r;
-  if (Info::store_special) {
+  if constexpr (Info::store_special) {
     PPL_ASSERT(type == UPPER);
     r = special_set_boundary_infinity(type, x, info);
   }
@@ -186,7 +186,7 @@ set_boundary_infinity(const Boundary_Type type, T& x, Info& info,
                       const bool open = false) {
   PPL_ASSERT(open || Info::may_contain_infinity);
   Result r{};
-  if (Info::store_special) {
+  if constexpr (Info::store_special) {
     r = special_set_boundary_infinity(type, x, info);
   }
   else if (type == LOWER) {
@@ -242,14 +242,16 @@ is_domain_sup(const Boundary_Type type, const T& x, const Info& info) {
 template <typename T, typename Info>
 inline bool
 normal_is_boundary_infinity(const Boundary_Type type, const T& x, const Info&) {
-  if (!std::numeric_limits<T>::has_infinity) {
+  if constexpr (!std::numeric_limits<T>::has_infinity) {
     return false;
   }
-  if (type == LOWER) {
-    return Parma_Polyhedra_Library::is_minus_infinity(x);
-  }
   else {
-    return Parma_Polyhedra_Library::is_plus_infinity(x);
+    if (type == LOWER) {
+      return Parma_Polyhedra_Library::is_minus_infinity(x);
+    }
+    else {
+      return Parma_Polyhedra_Library::is_plus_infinity(x);
+    }
   }
 }
 
@@ -257,7 +259,7 @@ normal_is_boundary_infinity(const Boundary_Type type, const T& x, const Info&) {
 template <typename T, typename Info>
 inline bool
 is_boundary_infinity(const Boundary_Type type, const T& x, const Info& info) {
-  if (Info::store_special) {
+  if constexpr (Info::store_special) {
     return info.get_boundary_property(type, SPECIAL);
   }
   else {
@@ -269,7 +271,7 @@ is_boundary_infinity(const Boundary_Type type, const T& x, const Info& info) {
 template <typename T, typename Info>
 inline bool
 normal_is_reverse_infinity(const Boundary_Type type, const T& x, const Info&) {
-  if (!Info::may_contain_infinity) {
+  if constexpr (!Info::may_contain_infinity) {
     return false;
   }
   else if (type == LOWER) {
@@ -285,7 +287,7 @@ template <typename T, typename Info>
 inline bool
 is_minus_infinity(const Boundary_Type type, const T& x, const Info& info) {
   if (type == LOWER) {
-    if (Info::store_special) {
+    if constexpr (Info::store_special) {
       return info.get_boundary_property(type, SPECIAL);
     }
     else {
@@ -302,7 +304,7 @@ template <typename T, typename Info>
 inline bool
 is_plus_infinity(const Boundary_Type type, const T& x, const Info& info) {
   if (type == UPPER) {
-    if (Info::store_special) {
+    if constexpr (Info::store_special) {
       return info.get_boundary_property(type, SPECIAL);
     }
     else {
