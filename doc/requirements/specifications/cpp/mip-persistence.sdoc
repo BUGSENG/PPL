@@ -42,6 +42,11 @@ Reloading is replacement, and structural admission must hold in optimized as wel
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip unsolved and every solved state into fresh and populated destinations, then modify/solve; reject every truncated token, malformed extent, count, mapping and status combination.
+Reject raw coordinate sets containing the largest ``dimension_type`` value,
+reserved indices and indices outside the ambient dimension before using a
+derived coordinate-set dimension. Exercise unsolved and solved records, zero
+ambient dimensions, empty/unsorted/duplicate valid sets, trailing input and
+complete valid replacement after false.
 <<<
 SOURCE: >>>
 ``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/ascii_dump_load1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
