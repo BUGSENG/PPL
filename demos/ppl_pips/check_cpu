@@ -125,30 +125,43 @@ for limit in -C0 -C10; do
   test ! -s "$workdir/stderr"
   cmp "$workdir/solution" "$workdir/stdout"
 done
-# A last zero option cancels an earlier requested limit. Increase a finite
-# real solving workload until it consumes over two seconds of user CPU time.
-# This avoids relying on a fixed iteration count across machines/build modes.
+# Calibrate using an actual CPU-limit expiration. Reported CPU clocks can
+# remain at zero even when the kernel correctly enforces CPU limits.
+printf 'TIMEOUT\n' >"$workdir/timeout expected"
 iterations=16
 while :; do
-  run "$PPL_PIPS" -C1 -C0 -t -i "$iterations" -p "$input"
-  require_status 0
+  run "$PPL_PIPS" -C1 -i "$iterations" -p "$input"
   test ! -s "$workdir/stdout"
-  if ! awk 'END { exit !($NF ~ /^[0-9]+\.[0-9]+$/) }' "$workdir/stderr"; then
-    echo 'CPU clock unavailable: checked zero with the quick solve only.'
+  if test "$status" -eq 124; then
+    cmp "$workdir/timeout expected" "$workdir/stderr"
     break
   fi
-  if awk 'END { exit !($NF + 0 >= 2.1) }' "$workdir/stderr"; then
-    break
-  fi
+  require_status 0
+  test ! -s "$workdir/stderr"
   if test "$iterations" -ge 1073741824; then
-    echo 'Could not calibrate the zero-limit CPU workload.' >&2
+    echo 'Could not calibrate a CPU-limited workload.' >&2
     exit 1
   fi
   iterations=$((iterations * 2))
 done
+# Double and confirm the expiring workload before testing cancellation.
+# Keep the finite workload representable on platforms with 32-bit long.
+if test "$iterations" -ge 1073741824; then
+  echo 'Could not select a larger finite CPU-limited workload.' >&2
+  exit 1
+fi
+iterations=$((iterations * 2))
+run "$PPL_PIPS" -C1 -i "$iterations" -p "$input"
+require_status 124
+test ! -s "$workdir/stdout"
+cmp "$workdir/timeout expected" "$workdir/stderr"
+# A last zero option must cancel the earlier limit for that same workload.
+run "$PPL_PIPS" -C1 -C0 -i "$iterations" -p "$input"
+require_status 0
+test ! -s "$workdir/stdout"
+test ! -s "$workdir/stderr"
 # The benchmark repeatedly copies and solves a real parameterized PIP. The
 # process must fail at its CPU limit, before finishing all requested solves.
-printf 'TIMEOUT\n' >"$workdir/timeout expected"
 for limit in -C1 --max-cpu=1; do
   if test "$limit" = --max-cpu=1 && test "$long_options" = no; then continue; fi
   run "$PPL_PIPS" "$limit" -i 2147483647 -p "$input"
