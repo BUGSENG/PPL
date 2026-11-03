@@ -116,4 +116,6 @@ TESTS += compatibilitysingleton1
 compatibilitysingleton1_SOURCES = compatibilitysingleton1.cc
 TESTS += pipdivisibility1
 pipdivisibility1_SOURCES = pipdivisibility1.cc
+TESTS += compatibilityzero1
+compatibilityzero1_SOURCES = compatibilityzero1.cc
 EXTRA_DIST = pip_test_oracle.hh

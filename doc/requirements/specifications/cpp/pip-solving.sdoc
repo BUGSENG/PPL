@@ -41,6 +41,9 @@ Check global and partial feasibility, empty initial contexts, zero coordinates, 
 Compare fresh ordinary initialization and post-pivot incremental updates against
 literal optima and bounded integer enumeration, including sparse dimension gaps,
 strict rows and coefficients larger than a native machine word.
+Exercise absent and explicitly stored zero coordinates during compatibility
+pivots, with independently bounded integer blocks and differing physical
+row capacities.
 <<<
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/zerofaces1.cc``;
@@ -51,7 +54,8 @@ SOURCE: >>>
 ``src/PIP_Divisibility.hh``;
 ``tests/PIP_Problem/pip_test_oracle.hh``;
 ``tests/PIP_Problem/compatibilitysingleton1.cc``;
-``tests/PIP_Problem/pipdivisibility1.cc``.
+``tests/PIP_Problem/pipdivisibility1.cc``;
+``tests/PIP_Problem/compatibilityzero1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -110,7 +114,8 @@ SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/zerofaces1.cc``; ``tests/PIP_Problem/initialtableau1.cc``.
 ``tests/PIP_Problem/pip_test_oracle.hh``;
 ``tests/PIP_Problem/compatibilitysingleton1.cc``;
-``tests/PIP_Problem/pipdivisibility1.cc``.
+``tests/PIP_Problem/pipdivisibility1.cc``;
+``tests/PIP_Problem/compatibilityzero1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -170,7 +175,8 @@ SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/pipproblem2.cc``.
 ``tests/PIP_Problem/pip_test_oracle.hh``;
 ``tests/PIP_Problem/compatibilitysingleton1.cc``;
-``tests/PIP_Problem/pipdivisibility1.cc``.
+``tests/PIP_Problem/pipdivisibility1.cc``;
+``tests/PIP_Problem/compatibilityzero1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

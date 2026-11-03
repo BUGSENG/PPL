@@ -2466,7 +2466,11 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
           WEIGHT_BEGIN();
           for (dimension_type i = num_rows; i-- > 0; ) {
             Row& s_i = s[i];
-            product = s_i.get(pj) * pivot_j;
+            Coefficient_traits::const_reference s_i_pj = s_i.get(pj);
+            if (s_i_pj == 0) {
+              continue;
+            }
+            product = s_i_pj * pivot_j;
             if (!coefficient_is_divisible(product, pivot_pj)) {
               WEIGHT_ADD(103);
               // Must scale row s_i to stay in integer case.
@@ -2495,6 +2499,9 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
       WEIGHT_BEGIN();
       for (dimension_type i = num_rows; i-- > 0; ) {
         Row& s_i = s[i];
+        if (s_i.get(pj) == 0) {
+          continue;
+        }
         Coefficient& s_i_pj = s_i[pj];
         product = s_i_pj * pivot_denom;
         if (!coefficient_is_divisible(product, pivot_pj)) {
