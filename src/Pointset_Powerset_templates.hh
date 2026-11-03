@@ -73,6 +73,26 @@ struct Strict_Affine_Admission<BD_Shape<T>> : std::false_type {};
 template <typename T>
 struct Strict_Affine_Admission<Octagonal_Shape<T>> : std::false_type {};
 
+/*! \brief Identifies exact library bases whose topological closure is identity.
+
+    Unknown extensions conservatively invalidate their reduction certificate.
+    The recognized closed bases need neither mutation nor copy-on-write detachment.
+    @satisfies PPL-SPEC-001424
+*/
+template <typename PSET>
+struct Closure_Is_Identity : std::false_type {};
+template <>
+struct Closure_Is_Identity<C_Polyhedron> : std::true_type {};
+template <>
+struct Closure_Is_Identity<Grid> : std::true_type {};
+template <typename T>
+struct Closure_Is_Identity<BD_Shape<T>> : std::true_type {};
+template <typename T>
+struct Closure_Is_Identity<Octagonal_Shape<T>> : std::true_type {};
+template <typename Boundary, typename Info>
+struct Closure_Is_Identity<Box<Interval<Boundary, Info>>>
+  : std::bool_constant<!Info::store_open> {};
+
 // Preserve reduction only when converting a disjunct to NNC_Polyhedron is
 // known to preserve its represented set. Derived/custom domains must prove
 // this independently, even when their base class has an exact conversion.
@@ -1076,14 +1096,18 @@ Pointset_Powerset<PSET>
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::topological_closure_assign() {
-  Pointset_Powerset& x = *this;
-  {
-    Sequence_iterator si = x.sequence.begin();
-    for (Sequence_iterator s_end = x.sequence.end(); si != s_end; ++si) {
-      si->pointset().topological_closure_assign();
+  using Implementation::Pointset_Powersets::Closure_Is_Identity;
+  if constexpr (!Closure_Is_Identity<PSET>::value) {
+    Pointset_Powerset& x = *this;
+    x.reduced = false;
+    {
+      Sequence_iterator si = x.sequence.begin();
+      for (Sequence_iterator s_end = x.sequence.end(); si != s_end; ++si) {
+        si->pointset().topological_closure_assign();
+      }
     }
+    PPL_ASSERT_HEAVY(x.OK());
   }
-  PPL_ASSERT_HEAVY(x.OK());
 }
 
 template <typename PSET>
