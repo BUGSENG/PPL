@@ -666,7 +666,7 @@ Linear_System<Row>::gauss_sparse(const dimension_type n_lines_or_equalities) {
   dimension_type rank = 0;
   bool changed = false;
   dimension_type end_column = is_necessarily_closed()
-    ? space_dimension() + 1 : space_dimension() + 2;
+    ? (space_dimension() + 1) : (space_dimension() + 2);
   while ((rank < n_lines_or_equalities) && (end_column != 0)) {
     dimension_type pivot = n_lines_or_equalities;
     dimension_type column = 0;
@@ -677,7 +677,7 @@ Linear_System<Row>::gauss_sparse(const dimension_type n_lines_or_equalities) {
               && (rows[i].expr.get(dimension_type{0}) != 0))) {
         column = last;
         pivot = i;
-        if (column + 1 == end_column) {
+        if ((column + 1) == end_column) {
           break;
         }
       }

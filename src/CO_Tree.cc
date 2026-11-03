@@ -1107,7 +1107,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
       PPL_ASSERT(stack_first_empty + 2
                  < stack + sizeof(stack)/sizeof(stack[0]));
 
-      const dimension_type offset = (top_i & -top_i) / 2;
+      const dimension_type offset = (top_i & (dimension_type{0} - top_i)) / 2;
       const dimension_type half = (top_n + 1) / 2;
 
       PPL_ASSERT(half > 0);
@@ -1411,8 +1411,8 @@ PPL::CO_Tree::basic_tree_iterator<Const>::OK() const {
     return false;
   }
 
-  // This assumes two's complement encoding.
-  const dimension_type correct_offset = i & -i;
+  // Unsigned subtraction isolates the least significant set bit.
+  const dimension_type correct_offset = i & (dimension_type{0} - i);
 
   if (offset != correct_offset) {
     return false;

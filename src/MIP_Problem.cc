@@ -2222,7 +2222,7 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
       const dimension_type end = constraint.space_dimension() + 1;
       auto variable = candidate_variables.begin();
       const auto variables_end = candidate_variables.end();
-      while (variable != variables_end && *variable < constraint.space_dimension()) {
+      while ((variable != variables_end) && (*variable < constraint.space_dimension())) {
         const dimension_type position = expression.first_nonzero(*variable + 1, end);
         if (position == end) {
           break;

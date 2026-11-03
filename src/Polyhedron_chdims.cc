@@ -259,7 +259,7 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
     gen_sys.add_universe_rows_and_space_dimensions(added_columns);
     // Prepending unconstrained lines adds zero saturation columns in sat_g.
     bool update_sat_g = !sat_c_is_up_to_date()
-      && sat_g.num_rows() <= sat_g.num_columns();
+      && (sat_g.num_rows() <= sat_g.num_columns());
     if constexpr (std::numeric_limits<dimension_type>::digits
                   > std::numeric_limits<unsigned long>::digits) {
       const dimension_type bit_limit = C_Integer<unsigned long>::max;

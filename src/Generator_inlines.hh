@@ -604,12 +604,12 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
     if constexpr (Skip_Common_Zero_Runs) {
       Coefficient_traits::const_reference x_coefficient = x.coefficient(Variable(i));
       Coefficient_traits::const_reference y_coefficient = y.coefficient(Variable(i));
-      if (x_coefficient == 0 && y_coefficient == 0 && i != 0) {
+      if ((x_coefficient == 0) && (y_coefficient == 0) && (i != 0)) {
         const dimension_type end = i + 1;
         const dimension_type x_last = x.expression().last_nonzero(1, end);
         const dimension_type y_last = y.expression().last_nonzero(1, end);
-        i = std::max(x_last == end ? dimension_type(0) : x_last,
-                     y_last == end ? dimension_type(0) : y_last);
+        i = std::max((x_last == end) ? dimension_type(0) : x_last,
+                     (y_last == end) ? dimension_type(0) : y_last);
       }
       assign_r(x_coord, x_coefficient, ROUND_NOT_NEEDED);
       div_assign_r(x_coord, x_coord, x_div, ROUND_NOT_NEEDED);
@@ -679,16 +679,16 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     return true;
   }
 
-  if constexpr (std::is_same_v<Specialization, Rectilinear_Distance_Specialization<Temp>>
-                || std::is_same_v<Specialization, Euclidean_Distance_Specialization<Temp>>
-                || std::is_same_v<Specialization, L_Infinity_Distance_Specialization<Temp>>) {
-    if (x_space_dim >= 64 && x.representation() == SPARSE
-        && y.representation() == SPARSE) {
+  if constexpr ((std::is_same_v<Specialization, Rectilinear_Distance_Specialization<Temp>>)
+                || (std::is_same_v<Specialization, Euclidean_Distance_Specialization<Temp>>)
+                || (std::is_same_v<Specialization, L_Infinity_Distance_Specialization<Temp>>)) {
+    if ((x_space_dim >= 64) && (x.representation() == SPARSE)
+        && (y.representation() == SPARSE)) {
       const dimension_type maximum_nonzero = x_space_dim / 8;
-      if (x.expression().num_zeroes(1, x_space_dim + 1)
-            >= x_space_dim - maximum_nonzero
-          && y.expression().num_zeroes(1, x_space_dim + 1)
-            >= x_space_dim - maximum_nonzero) {
+      if ((x.expression().num_zeroes(1, x_space_dim + 1)
+             >= (x_space_dim - maximum_nonzero))
+          && (y.expression().num_zeroes(1, x_space_dim + 1)
+              >= (x_space_dim - maximum_nonzero))) {
         return l_m_distance_assign_impl<true, Specialization>(r, x, y, dir,
                                                                tmp0, tmp1, tmp2);
       }
