@@ -790,6 +790,9 @@ Expression syntax and modulus both need validation before a loaded object can be
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip equality/proper, constant, gapped and trailing-zero forms across storage choices. Check exact coefficient/modulus preservation, rational meaning and trailing input; reject malformed/truncated expressions, negative modulus and invalid counts, and replace destinations after failures. Reject invalid expression prefixes followed by otherwise valid modulus suffixes, checking that those suffixes remain unread.
+Reject representable negative moduli through false with assertions enabled
+or disabled. Replace failed targets completely across storage representations,
+retaining modulus-zero equality and trailing input.
 <<<
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;

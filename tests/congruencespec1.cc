@@ -1144,6 +1144,36 @@ congruence_system_identity_retains_dimension() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-000153 */
+bool congruence_reload_rejects_negative_moduli() {
+  const Variable x(0);
+  for (Representation source : {DENSE, SPARSE})
+    for (Representation target : {DENSE, SPARSE}) {
+      const Linear_Expression expression(x, source);
+      std::ostringstream prefix;
+      expression.ascii_dump(prefix);
+      const Congruence equality((x %= 1) / 0, source);
+      std::ostringstream valid;
+      equality.ascii_dump(valid);
+      const std::vector<std::string> bad = {
+        prefix.str(), prefix.str() + " m", prefix.str() + " m -1 END",
+        prefix.str() + " m -3 END", prefix.str() + " m -127 END"};
+      for (const auto& record : bad) {
+        Congruence value(target);
+        std::istringstream invalid(record);
+        if (value.ascii_load(invalid)) return false;
+        std::istringstream replacement(valid.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != target || value != equality
+            || value.modulus() != 0 || !(replacement >> suffix)
+            || suffix != "END") return false;
+      }
+    }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1161,4 +1191,5 @@ DO_TEST(failed_expression_stops_congruence_reload);
 DO_TEST(equality_conversion_with_explicit_modulus);
 DO_TEST(constant_congruence_equivalence_uses_truth);
 DO_TEST(congruence_system_identity_retains_dimension);
+  DO_TEST(congruence_reload_rejects_negative_moduli);
 END_MAIN
