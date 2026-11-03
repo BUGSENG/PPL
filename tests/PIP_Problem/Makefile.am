@@ -114,6 +114,8 @@ zerofaces1_SOURCES = zerofaces1.cc
 # Exact public-tree oracles for PIP arithmetic and pivot fast paths.
 TESTS += compatibilitysingleton1
 compatibilitysingleton1_SOURCES = compatibilitysingleton1.cc
+TESTS += compatibilitycandidates1
+compatibilitycandidates1_SOURCES = compatibilitycandidates1.cc
 TESTS += pipdivisibility1
 pipdivisibility1_SOURCES = pipdivisibility1.cc
 TESTS += compatibilityzero1

@@ -859,7 +859,7 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
         current_data.value = s_ij;
       }
       else {
-        data_struct& current_data = candidates_map[j];
+        data_struct& current_data = itr->second;
         PPL_ASSERT(current_data.value > 0);
 
         // Before computing and comparing the actual values, the signs are
@@ -883,12 +883,11 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
         else {
           // Sign comparison is not enough this time.
           // Do the full computation.
-          Coefficient_traits::const_reference value_b = s_i.get(j);
-          PPL_ASSERT(value_b > 0);
+          PPL_ASSERT(s_ij > 0);
 
           PPL_DIRTY_TEMP_COEFFICIENT(lhs_coeff);
           lhs_coeff = current_data.cost;
-          lhs_coeff *= value_b;
+          lhs_coeff *= s_ij;
 
           PPL_DIRTY_TEMP_COEFFICIENT(rhs_coeff);
           rhs_coeff = s_i0;
@@ -908,7 +907,17 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
       }
     }
   }
+  // Refinement cannot displace a sole cached candidate.  Return it before
+  // copying its coefficient-bearing record into a vector.
+  if (candidates_map.size() == 1) {
+    candidates_map_t::const_iterator i = candidates_map.begin();
+    pi = i->second.row_index;
+    pj = i->first;
+    return true;
+  }
+
   candidates_t candidates;
+  candidates.reserve(candidates_map.size());
   {
     candidates_map_t::iterator i = candidates_map.begin();
     for (candidates_map_t::iterator i_end = candidates_map.end(); i != i_end; ++i) {
