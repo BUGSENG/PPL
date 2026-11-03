@@ -845,7 +845,8 @@ idiv_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
 
 /*!
-  @satisfies PPL-SPEC-000833 Dispatches exact native truncated quotient or remainder. */
+  @satisfies PPL-SPEC-000833 Dispatches exact native truncated quotient or remainder.
+  @satisfies PPL-SPEC-001654 Classifies an infinite divisor by its own policy. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -860,7 +861,7 @@ rem_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
       return assign_nan<To_Policy>(to, V_INF_MOD);
     }
     else {
-      if (is_minf<From1_Policy>(y) || is_pinf<From2_Policy>(y)) {
+      if (is_minf<From2_Policy>(y) || is_pinf<From2_Policy>(y)) {
         to = x;
         return V_EQ;
       }
