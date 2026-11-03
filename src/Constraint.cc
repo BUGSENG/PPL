@@ -370,26 +370,18 @@ PPL::Constraint::ascii_load(std::istream& s) {
     }
   }
 
-  // Checking for equality of actual and declared types.
-  switch (type()) {
-  case EQUALITY:
-    if (str != "=") {
+  if (is_not_necessarily_closed()) {
+    if (expr.space_dimension() == 0) {
       return false;
     }
-    break;
-  case NONSTRICT_INEQUALITY:
-    if (str != ">=") {
-      return false;
+    const Coefficient& epsilon = epsilon_coefficient();
+    if (is_equality()) {
+      return epsilon == 0;
     }
-    break;
-  case STRICT_INEQUALITY:
-    if (str != ">") {
-      return false;
-    }
-    break;
+    // Positive epsilon is valid for internal bounds such as epsilon >= 0.
+    return (epsilon < 0) == (str == ">");
   }
-
-  return true;
+  return str != ">";
 }
 
 /*! \brief

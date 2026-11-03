@@ -678,6 +678,10 @@ A reloadable constraint must retain strictness and public dimensions rather than
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip every relation type, constants, sparse gaps and trailing dimensions through both producer/destination representations. Compare exposed coefficients, kind and rational truth. Test malformed/truncated expressions and relation/topology fields, invalid counts, trailing-input preservation and complete replacement after reported failure. Reject invalid expression prefixes followed by otherwise valid relation/topology suffixes, checking that those suffixes remain unread.
+Reject missing NNC epsilon storage and nonzero equality epsilon across
+source/destination representations. Preserve the exported internal epsilon
+bounds, including positive epsilon inequalities. Exercise both inequality
+strictness signs, trailing input and complete valid replacement after false.
 <<<
 SOURCE: >>>
 ``src/Constraint_defs.hh``; ``src/Constraint_inlines.hh``; ``src/Constraint.cc``;

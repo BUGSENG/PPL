@@ -1072,6 +1072,88 @@ constraint_equivalence_ignores_zero_epsilon() {
          constraint_comparison_pair(closed, open, false);
 }
 
+
+std::string
+constraint_record_expression(Representation storage, const Terms& terms) {
+  std::ostringstream out;
+  expression(terms, storage).ascii_dump(out);
+  return out.str();
+}
+
+/*! @verifies PPL-SPEC-000111 */
+bool
+constraint_reload_rejects_missing_or_equality_epsilon() {
+  const Variable x(0);
+  for (Representation source : representations) {
+    const Constraint replacement(x == 1, source);
+    std::ostringstream valid;
+    replacement.ascii_dump(valid);
+    for (Representation target : representations) {
+      const std::vector<std::string> bad = {
+        constraint_record_expression(source, Terms{0}) + " = (NNC)\n",
+        constraint_record_expression(source, Terms{0}) + " >= (NNC)\n",
+        constraint_record_expression(source, Terms{0}) + " > (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1, 1}) + " = (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1, -1}) + " = (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1, 0}) + " > (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1, -1}) + " >= (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1}) + " > (C)\n"};
+      for (const auto& record : bad) {
+        Constraint value(x >= 0, target);
+        std::istringstream rejected(record);
+        if (value.ascii_load(rejected)) {
+          return false;
+        }
+        // A failed load permits complete replacement before value queries.
+        std::istringstream input(valid.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(input) || !value.OK()
+            || value.representation() != target
+            || !value.is_equal_to(replacement)
+            || !(input >> suffix) || suffix != "END") {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000111 */
+bool
+constraint_reload_retains_internal_epsilon_bounds() {
+  const Variable x(0), y(1);
+  for (Representation source : representations) {
+    Constraint_System nnc(source);
+    nnc.insert(x > 0);
+    nnc.insert(y == 0);
+    std::vector<Constraint> originals = {
+      Constraint(Constraint::epsilon_geq_zero(), source),
+      Constraint(Constraint::epsilon_leq_one(), source),
+      Constraint(x >= 0, source), Constraint(x == 1, source),
+      Constraint(x > 0, source)};
+    for (const Constraint& c : nnc) {
+      originals.push_back(c);
+    }
+    for (Representation target : representations) {
+      for (const Constraint& original : originals) {
+        std::ostringstream record;
+        original.ascii_dump(record);
+        Constraint value(x == 2, target);
+        std::istringstream input(record.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(input) || !value.OK()
+            || value.representation() != target
+            || !value.is_equal_to(original)
+            || !(input >> suffix) || suffix != "END") {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1088,4 +1170,6 @@ DO_TEST(constraint_output_and_storage_queries);
 DO_TEST(failed_expression_stops_constraint_reload);
 DO_TEST(constant_constraint_equivalence_uses_truth);
 DO_TEST(constraint_equivalence_ignores_zero_epsilon);
+  DO_TEST(constraint_reload_rejects_missing_or_equality_epsilon);
+  DO_TEST(constraint_reload_retains_internal_epsilon_bounds);
 END_MAIN
