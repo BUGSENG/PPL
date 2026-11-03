@@ -350,6 +350,61 @@ bool powerset_empty_and_zero_dimensional_cylinders_and_maps() {
     && disjunctive_degenerate_cylinders<NNC_Polyhedron>();
 }
 
+
+template <typename Shape>
+bool folded_reduced_universes(bool reduce_first) {
+  const Variable x(0), y(1);
+  Shape p(2, UNIVERSE), q(2, UNIVERSE);
+  p.add_constraint(x >= 0); p.add_constraint(y <= 0);
+  q.add_constraint(x <= -1); q.add_constraint(y >= 1);
+  Pointset_Powerset<Shape> value(2, EMPTY);
+  value.add_disjunct(p); value.add_disjunct(q);
+  if (reduce_first) value.omega_reduce();
+  value.fold_space_dimensions(Variables_Set(y), x);
+  return value.space_dimension() == 1 && value.is_universe() && value.OK();
+}
+
+/*! @verifies PPL-SPEC-001422
+    @verifies PPL-SPEC-001399 */
+bool folded_disjuncts_invalidate_reduction() {
+  for (bool reduced : {false, true}) {
+    if (!folded_reduced_universes<C_Polyhedron>(reduced)
+        || !folded_reduced_universes<NNC_Polyhedron>(reduced)
+        || !folded_reduced_universes<BD_Shape<mpq_class>>(reduced)
+        || !folded_reduced_universes<Octagonal_Shape<mpq_class>>(reduced)
+        || !folded_reduced_universes<Rational_Box>(reduced)) return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001422 */
+bool folding_empty_and_invalid_coordinate_sets() {
+  const Variable x(0), y(1), outside(2);
+  Pointset_Powerset<C_Polyhedron> universe(2, UNIVERSE);
+  universe.fold_space_dimensions(Variables_Set(), x);
+  if (universe.space_dimension() != 2 || !universe.is_universe()) return false;
+  Pointset_Powerset<C_Polyhedron> empty(2, EMPTY);
+  empty.fold_space_dimensions(Variables_Set(y), x);
+  if (empty.space_dimension() != 1 || !empty.is_empty()) return false;
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001422 */
+bool invalid_fold_coordinates_are_rejected() {
+  const Variable x(0), outside(2);
+  unsigned rejected = 0;
+  for (unsigned which = 0; which < 3; ++which) {
+    Pointset_Powerset<C_Polyhedron> value(2, UNIVERSE);
+    try {
+      if (which == 0) value.fold_space_dimensions(Variables_Set(), outside);
+      else if (which == 1) value.fold_space_dimensions(Variables_Set(x), x);
+      else value.fold_space_dimensions(Variables_Set(outside), x);
+    }
+    catch (const std::invalid_argument&) { ++rejected; }
+  }
+  return rejected == 3;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -362,4 +417,7 @@ BEGIN_MAIN
   DO_TEST(powerset_multi_axis_cylinders_and_reduction_merge_visible_fibers);
   DO_TEST(powerset_full_permutations_and_partial_maps_have_literal_images);
   DO_TEST(powerset_empty_and_zero_dimensional_cylinders_and_maps);
+  DO_TEST(folded_disjuncts_invalidate_reduction);
+  DO_TEST(folding_empty_and_invalid_coordinate_sets);
+  DO_TEST(invalid_fold_coordinates_are_rejected);
 END_MAIN

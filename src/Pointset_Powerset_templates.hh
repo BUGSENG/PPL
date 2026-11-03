@@ -561,6 +561,7 @@ Pointset_Powerset<PSET>::fold_space_dimensions(const Variables_Set& vars,
   Pointset_Powerset& x = *this;
   Variables_Set::size_type num_folded = vars.size();
   if (num_folded > 0) {
+    x.reduced = false;
     {
       Sequence_iterator si = x.sequence.begin();
       for (Sequence_iterator s_end = x.sequence.end(); si != s_end; ++si) {
